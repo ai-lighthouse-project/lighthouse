@@ -113,13 +113,16 @@ RULES.update({
     "galaxia.db": {
         **{t: f"group_name {_IN_G}" for t in ("avatars", "filed", "folders", "folders_changed", "hiding", "saved",
                                                "seen", "tasked", "tasks", "tasks_grouped", "titles", "touched",
-                                               "placed", "gatherers_filed", "tasks_left", "tasks_own_only")},
+                                               "placed", "gatherers_filed", "tasks_left", "tasks_own_only", "app_agents_filed")},
         "nodes": f"(grp {_IN_G} OR (grp IS NULL AND id IN {_UP}))", "groups": f"name {_IN_G}",
         # (an item: an agent, by its channel; an app instance, "<app>:<id>", by the node of its group's it is in)
         "items": f"(item {_IN_C} OR (instr(item, ':') > 0 AND node IN (SELECT id FROM main.nodes WHERE grp {_IN_G})))",
         "grants": f"(asker {_IN_C} AND target {_IN_C})", "coordinator_over": f"agent {_IN_C}",
         "lead_folders": f"lead {_IN_C}", "lead_subagents": f"(agent {_IN_C} AND lead {_IN_C})",
         "own_agents": f"agent {_IN_C}",
+        # The singleton is the server's filing target. The copied tree already keeps the folder where a selected
+        # item needs it. The singleton can otherwise outlive that node in the copy when the selected items move.
+        "app_agents_folder": NOTHING,
         "gatherer_folders": NOTHING,                    # (step 35's groups' folders, before the tree: names, migrated)
         **{t: None for t in ("home_instances", "node_numbers", "untie_pending")},
     },
