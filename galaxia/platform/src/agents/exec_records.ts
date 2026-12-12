@@ -2,17 +2,54 @@ import path from "node:path";
 import type { AgentToolsParts } from "../interfaces/agents.ts";
 import type { EventType } from "../interfaces/apps.ts";
 import type { Recorder } from "./answered.ts";
-import { EXEC, PROGRAMS_STREAM, RECORD_TYPES } from "./exec_names.ts";
+import { EXEC, EXEC_ENDED, EXEC_STARTED, PROGRAMS_STREAM, RECORD_TYPES } from "./exec_names.ts";
 
-/** The recorder for a tool call routed on behalf of one agent. */
+type NativeCall =
+  { harness: "claude"; call_id: string } | { harness: "codex"; call_id: string; item_id?: string; thread_id?: string };
+
+function nativeId(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 && value.length <= 512 && !/\s/.test(value) ? value : undefined;
+}
+
+/** IDs observed in Claude Code 2.1.346 and Codex 0.174.0. These are hints inside the authenticated session's channel.
+ * Codex Code Mode gives each nested call its own callId and shares the outer exec's itemId among them. */
+function nativeCall(harness: unknown, metadata: Record<string, unknown> | undefined): NativeCall | undefined {
+  if (harness === "claude") {
+    const call_id = nativeId(metadata?.["claudecode/toolUseId"]);
+    return call_id === undefined ? undefined : { harness, call_id };
+  }
+  if (harness === "codex") {
+    const call_id = nativeId(metadata?.callId);
+    if (call_id === undefined) return undefined;
+    const item_id = nativeId(metadata?.itemId);
+    const thread_id = nativeId(metadata?.threadId);
+    return { harness, call_id, ...(item_id ? { item_id } : {}), ...(thread_id ? { thread_id } : {}) };
+  }
+  return undefined;
+}
+
+/** The recorder for a tool call routed on behalf of one agent. Save native provenance alongside the run UUID
+ * without altering the tool answer or waiting for the agent's local copy to catch up. */
 export function programRecorder(
   { record, flushRecords }: Pick<AgentToolsParts, "record" | "flushRecords">,
   group: string,
   channel: string,
-  chat: boolean,
+  harness: unknown,
+  metadata?: Record<string, unknown>,
 ): Recorder | undefined {
   if (!record || !flushRecords) return undefined;
-  return { chat, record: (kind, payload) => record(group, channel, kind, payload), flush: flushRecords };
+  const native_call = nativeCall(harness, metadata);
+  return {
+    chat: harness === "codex",
+    record: (kind, payload) =>
+      record(
+        group,
+        channel,
+        kind,
+        native_call && (kind === EXEC_STARTED || kind === EXEC_ENDED) ? { ...payload, native_call } : payload,
+      ),
+    flush: flushRecords,
+  };
 }
 
 /** The host's writer as a program's records use it (apps/' `write` and `flush`), and its notes' follower (apps/'

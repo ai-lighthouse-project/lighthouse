@@ -292,6 +292,7 @@ export interface AgentToolsOffered {
     args: Record<string, unknown>,
     signal?: AbortSignal,
     token?: string | null,
+    mcpMetadata?: Record<string, unknown>,
   ): Promise<ToolResult>;
   /** (37.3a) the platform stopping: no new call taken, a long one in flight cut short and answered, the rest given
    * `ms` to finish */

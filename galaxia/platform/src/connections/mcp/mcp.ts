@@ -9,7 +9,7 @@
 //                                 `instructions` where it has some (what Claude Code adds to its system prompt)
 //     notifications/*             taken, nothing answered (202); notifications/cancelled aborts the call it names
 //     tools/list                  `tools`: each one's name, description and input schema
-//     tools/call                  `call(name, arguments, signal)`: what it says, as MCP's result ({content, isError})
+//     tools/call                  `call(name, arguments, signal, metadata)`: what it says, as MCP's result ({content, isError})
 //     ping                        {}
 //
 // A call the client no longer waits for -- cancelled (`notifications/cancelled`, its request's id: what Claude Code
@@ -59,7 +59,12 @@ export interface Served {
   tools: readonly ListedTool[];
   /** a tool's result (`result`: a CallToolResult -- an app's content items as the app gave them, passed on); an error
    * thrown, the model told it as the result's text; `signal` aborted once the client no longer waits for it */
-  call(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<Result> | Result;
+  call(
+    name: string,
+    args: Record<string, unknown>,
+    signal?: AbortSignal,
+    metadata?: Record<string, unknown>,
+  ): Promise<Result> | Result;
   /** the server's name (NAME) */
   name?: string;
   /** the server's endpoint (`endpoint`): its `tools/list` answered kept (`listed`) */
@@ -270,7 +275,8 @@ async function one(message: unknown, served: Served, listings: Listings, calls: 
     if (!isDict(args)) return error(mid, -32602, "arguments: an object, please");
     const control = calls.begin(served.at, mid, served.gone);
     try {
-      return ok(mid, await served.call(name as string, args, control.signal));
+      const metadata = get(params, "_meta");
+      return ok(mid, await served.call(name as string, args, control.signal, isDict(metadata) ? metadata : undefined));
     } catch (err) {
       // the model is told, and goes on
       return ok(mid, result(`${(err as Error)?.name || "Error"}: ${(err as Error)?.message ?? String(err)}`, true));

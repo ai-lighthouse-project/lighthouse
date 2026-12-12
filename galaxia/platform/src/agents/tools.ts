@@ -313,8 +313,9 @@ export class AgentTools implements AgentToolsOffered {
     args: Record<string, unknown>,
     signal?: AbortSignal,
     token: string | null = null,
+    mcpMetadata?: Record<string, unknown>,
   ): Promise<ToolResult> {
-    return this.drains.enter(name, () => this.call(rows, actor, name, args, signal, { token }));
+    return this.drains.enter(name, () => this.call(rows, actor, name, args, signal, { token, mcpMetadata }));
   }
 
   /** (37.3a) The platform stopping gracefully (main.ts's stop, before it stops listening): no new call of an agent's
@@ -337,7 +338,7 @@ export class AgentTools implements AgentToolsOffered {
     name: string,
     args: Record<string, unknown>,
     signal?: AbortSignal,
-    via: { token?: string | null; program?: boolean } = {},
+    via: { token?: string | null; program?: boolean; mcpMetadata?: Record<string, unknown> } = {},
   ): Promise<ToolResult> {
     let row: Row;
     let resolved: [string, string, Instance, Record<string, unknown>];
@@ -356,7 +357,7 @@ export class AgentTools implements AgentToolsOffered {
           });
         const group = textOf(row.gatherer);
         const channel = String(row.session_id);
-        const recorder = programRecorder(this.p, group, channel, row.harness === "codex");
+        const recorder = programRecorder(this.p, group, channel, row.harness, via.mcpMetadata);
         const tools = await this.programTools(row);
         const after = afterAnswer(this.p, group, channel);
         return await this.programs.run(actorOf(row), programArgs(args), tools, asActor, signal, recorder, after);

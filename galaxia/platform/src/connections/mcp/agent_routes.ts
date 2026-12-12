@@ -162,9 +162,11 @@ export class AgentRoutes {
         req.body,
         {
           tools,
-          call: async (name, args, signal) => {
+          call: async (name, args, signal, metadata) => {
             try {
-              return { ...(await this.tools.callOf(await this.sessions(), actor, name, args, signal, tokenOf(req))) };
+              return {
+                ...(await this.tools.callOf(await this.sessions(), actor, name, args, signal, tokenOf(req), metadata)),
+              };
             } catch (err) {
               if (notBegun(err)) return result(this.tools.restarting(name), true); // (37.3c: its words, not rpc's)
               throw err;

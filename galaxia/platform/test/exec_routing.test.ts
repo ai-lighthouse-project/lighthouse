@@ -12,6 +12,7 @@ import {
   EXEC,
   EXEC_CALL,
   EXEC_ENDED,
+  EXEC_STARTED,
   leftRunning,
   programRecords,
   Programs,
@@ -26,7 +27,8 @@ import { coordinatesGroup, type Row } from "../src/interfaces/agents.ts";
 import { LEAD_WHY } from "../src/relationships/access/access.ts";
 import { AG_TOOL_NAMES, AG_TOOLS, CLI, PROGRAMS, PYTHON } from "../src/agents/told.ts";
 import type { Jobs } from "../src/interfaces/services.ts";
-import { app, CHAT_APP, inst, parts, ROWS, text } from "./agent_tools_parts.ts";
+import { AgentRoutes } from "../src/connections/mcp/agent_routes.ts";
+import { app, CHAT_APP, inst, OPEN_RUNS, parts, req, ROWS, text } from "./agent_tools_parts.ts";
 
 /** Chat's tool with no response (1.13), as programs call it: galaxia.say */
 const SAY = "chat_say";
@@ -100,6 +102,77 @@ describe("tools.ts: galaxia_exec, part of routing", () => {
       assert.equal(text(await g.call(ROWS, "c2", EXEC, { code: asked })), text(direct) + "\n");
     },
   );
+
+  it("records MCP provenance in the agent's channel without changing tool output", { skip }, async () => {
+    const rows = [
+      { ...ROWS[0], harness: "claude" },
+      { ...ROWS[1], harness: "codex" },
+    ];
+    const { p } = parts({ rows });
+    const recs: { channel: string; kind: string; payload: Record<string, unknown> }[] = [];
+    const tools = new AgentTools({
+      ...p,
+      jobs,
+      record: (_group, channel, kind, payload) => void recs.push({ channel, kind, payload }),
+      flushRecords: async () => {},
+    });
+    const gateway = new AgentRoutes({ tools, sessions: p.sessions, now: Date.now, runs: OPEN_RUNS });
+    const output = "[galaxia-exec-run=00000000-0000-4000-8000-000000000000]";
+    const run = async (actor: string, id: number, metadata?: Record<string, unknown>) => {
+      const got = await gateway.mcp(
+        req(
+          "/mcp/" + actor,
+          {
+            jsonrpc: "2.0",
+            id,
+            method: "tools/call",
+            params: { name: EXEC, arguments: { code: "print(" + JSON.stringify(output) + ")" }, _meta: metadata },
+          },
+          actor,
+        ),
+      );
+      assert.equal(got.status, 200);
+      assert.equal(text(JSON.parse(got.body.toString()).result), output + "\n");
+    };
+
+    await run("c1", 1, { "claudecode/toolUseId": "toolu_test", channel: "other", callId: "other-harness" });
+    await run("c1", 2);
+    await run("c1", 3, { "claudecode/toolUseId": { id: "invalid" }, callId: "other-harness" });
+
+    const codex = { itemId: "fc_wrapper", threadId: "thread_test", sessionId: "unused", channel: "other" };
+    await Promise.all([
+      run("c2", 1, { ...codex, callId: "exec-a" }),
+      run("c2", 2, { ...codex, callId: "exec-b" }),
+      run("c2", 3, { ...codex, callId: "exec-a" }),
+    ]);
+
+    assert.deepEqual(
+      recs.filter((r) => r.channel === "c1").map((r) => [r.kind, r.payload.native_call]),
+      [
+        [EXEC_ENDED, { harness: "claude", call_id: "toolu_test" }],
+        [EXEC_ENDED, undefined],
+        [EXEC_ENDED, undefined],
+      ],
+    );
+    const starts = recs.filter((r) => r.channel === "c2" && r.kind === EXEC_STARTED);
+    const ends = recs.filter((r) => r.channel === "c2" && r.kind === EXEC_ENDED);
+    assert.equal(new Set(starts.map((r) => r.payload.run)).size, 3);
+    const native = (call_id: string) => ({
+      harness: "codex",
+      call_id,
+      item_id: "fc_wrapper",
+      thread_id: "thread_test",
+    });
+    assert.deepEqual(
+      starts.map((r) => r.payload.native_call).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+      [native("exec-a"), native("exec-a"), native("exec-b")],
+    );
+    assert.deepEqual(
+      new Map(ends.map((r) => [r.payload.run, r.payload.native_call])),
+      new Map(starts.map((r) => [r.payload.run, r.payload.native_call])),
+    );
+    assert.ok(recs.every((r) => r.channel === "c1" || r.channel === "c2"));
+  });
 
   it(
     "records each call a program makes and its end, in its agent's channel, the end written before it answers",
