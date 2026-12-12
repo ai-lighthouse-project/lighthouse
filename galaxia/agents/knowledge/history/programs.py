@@ -20,10 +20,7 @@ them, and the agent's message, at the result's place (after all of them).
     view(call), shown(call)          an exec_call's view and output as a harness's own tool's (a command, a file)
     cut(call)                        whether its output was cut (exec.ts's KEPT_OUTPUT): not the call's whole output
 
-The pairing: the platform writes a run's exec_ended -- and flushes it -- before the program's answer goes back to the
-harness, so a call's run is always before its result, in the agent's own channel. Two runs of the same code (a retry):
-each result takes the latest before it -- its own, the runs and their results coming in turn. A run in another channel
-is never read.
+Chat pairs direct native slots through program_identity.py. run_of is the historical code-hash lookup only.
 """
 
 import hashlib
@@ -125,99 +122,6 @@ def run_of(conn: sqlite3.Connection, channel: str, row: int, given: Any) -> Opti
         return None
     calls.sort(key=_place)
     return {"run": run, "ended": ended[1], "calls": calls}
-
-
-def runtime_runs(conn: sqlite3.Connection, channel: str, after: int, before: Optional[int],
-                 ids: Set[str]) -> Dict[str, Dict[str, Any]]:
-    """Read each requested run's completed calls and result in one pass over the turn's records."""
-    upper = before if before is not None else 2**63 - 1
-    runs: Dict[str, Dict[str, Any]] = {run: {"run": run, "calls": [], "ended": None} for run in ids}
-    for _, payload in _latest(conn, event_types.EXEC_CALL, channel, upper, after):
-        run = runs.get(payload.get("run"))
-        if run is not None and payload.get("chat"):
-            run["calls"].append(payload)
-    for _, payload in _latest(conn, event_types.EXEC_ENDED, channel, upper, after):
-        run = runs.get(payload.get("run"))
-        if run is not None and payload.get("chat") and run["ended"] is None:
-            run["ended"] = payload
-    for run in runs.values():
-        run["calls"].sort(key=_place)
-    return runs
-
-
-def _runtime_wrapper(conn: sqlite3.Connection, channel: str, before: int,
-                     started: Dict[str, Any], binding: int) -> Optional[Dict[str, Any]]:
-    """Find the model call that started the program, even if Codex yielded before it started."""
-    from galaxia.utils.files.shell import CODE_MODE
-
-    floor = max(binding, before - RUN_SPAN)
-    step = next((row for row, p in _latest(conn, event_types.MODEL_CALL, channel, before, floor)
-                 if p.get("kind") == "turn"), floor)
-    wrappers = []
-    for _, reply in _latest(conn, event_types.REPLY_PART, channel, before, step):
-        p = agent_log.obj(reply.get("payload"))
-        name = p.get("name")
-        if p.get("call_id") and (is_program(name) or (name == CODE_MODE and isinstance(p.get("input"), str))):
-            wrappers.append(p)
-            if len(wrappers) > 1:
-                return None
-    if wrappers:
-        return wrappers[0]
-
-    # Code Mode can yield to the next model call while the tool is still starting. Beyond the current
-    # answer, require the Python code to match and stay within this user turn.
-    code = code_of(started)
-    if code is None:
-        return None
-    recent, _ = next(_latest(conn, event_types.USER_MESSAGE, channel, step, floor), (floor, {}))
-    match = None
-    for _, reply in islice(_latest(conn, event_types.REPLY_PART, channel, step, recent), RUNS_LOOKED_AT):
-        p = agent_log.obj(reply.get("payload"))
-        source = p.get("input")
-        if not (p.get("call_id") and p.get("name") == CODE_MODE and isinstance(source, str)):
-            continue
-        direct = direct_program_script(source)
-        if len(direct) != 1:
-            continue
-        given = agent_log.obj(direct[0][1])
-        description = given.get("description")
-        if code_of(given) != code:
-            continue
-        if isinstance(description, str) and (" ".join(description.split()) or None) != started.get("description"):
-            continue
-        if match is not None:
-            return None
-        match = p
-    return match
-
-
-def direct_program_script(source: str) -> List[Tuple[str, Any]]:
-    """The direct calls of a script with exactly one program invocation, or [] if its coverage is uncertain."""
-    from galaxia.utils.files.shell import direct_tool_calls
-
-    calls = direct_tool_calls(source)
-    return calls if sum(is_program(name) for name, _ in calls) == 1 else []
-
-
-def runtime_parent(conn: sqlite3.Connection, channel: str, before: int, started: Dict[str, Any],
-                   binding: int) -> Optional[str]:
-    """A wrapper Chat can hide whole because its only invocation started a recorded program."""
-    wrapper = _runtime_wrapper(conn, channel, before, started, binding)
-    if wrapper is None:
-        return None
-    if is_program(wrapper.get("name")):
-        return wrapper["call_id"]
-    calls = direct_program_script(wrapper["input"])
-    return wrapper["call_id"] if len(calls) == 1 else None
-
-
-def has_runtime_program(conn: sqlite3.Connection, channel: str, before: int, cid: str, binding: int) -> bool:
-    """Whether the preceding run in this harness binding was started by this exact Code Mode call."""
-    started = next(_latest(conn, event_types.EXEC_STARTED, channel, before, max(binding, before - RUN_SPAN)), None)
-    if started is None:
-        return False
-    wrapper = _runtime_wrapper(conn, channel, started[0], started[1], binding)
-    return wrapper is not None and wrapper.get("call_id") == cid
 
 
 def runtime_parts(kind: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:

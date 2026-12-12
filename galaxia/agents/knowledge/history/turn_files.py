@@ -35,7 +35,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple, c
 from galaxia.agents import db as store
 from galaxia.agents import log as agent_log
 from galaxia.agents.execution import harnesses
-from galaxia.agents.knowledge.history import call_files, calls as readings, events, parts as view_parts, programs
+from galaxia.agents.knowledge.history import call_files, calls as readings, events, parts as view_parts, program_index, programs
 from galaxia.agents.model import agent as kept_agents, event_types, harness_history
 from galaxia.agents.model.agent import GroupId
 
@@ -285,6 +285,7 @@ class _Pass:
 
     def __init__(self, conn: sqlite3.Connection, channel: str, cwd: str) -> None:
         self.conn, self.channel, self.cwd = conn, channel, cwd
+        self.programs = events.ProgramRows(conn, channel)
         self.harness = events.agent_harness(conn, channel)
         self.switches = harness_history.boundaries(conn, channel)
         self.rec = _Rec()
@@ -359,23 +360,18 @@ class _Pass:
         else:                               # the latest turn: the answer's pieces after its newest event, not stored yet
             evs += _pending(_read(self.conn, self.channel, last_conv, types=REPLIES))
         runs: Dict[str, Dict[str, Any]] = {}
-        used = {harness_history.harness_at(self.switches, span.start, self.harness)}
-        used.update(s.target for s in self.switches
-                    if s.row >= span.start and (span.next is None or s.row < span.next))
-        if any(rules and rules.records_program_runs
-               for rules in (harnesses.get(kept_agents.harness_of(name)) for name in used)):
-            runtime = _read(self.conn, self.channel, span.start - 1, span.next, types=[event_types.EXEC_STARTED])
-            if runtime:
-                parents = {p["parent"] for e in runtime for p in e["parts"] if p.get("parent")}
-                evs = [dict(e, parts=[p for p in e["parts"] if p.get("id") not in parents]) for e in evs]
-                evs += runtime
-                evs.sort(key=lambda e: e["row"] or e.get("_source_row", 0))
-                first = next((i for i, e in enumerate(evs) if (e["row"] or e.get("_source_row", 0)) >= span.start),
-                             len(evs))
-                nxt = next((i for i, e in enumerate(evs) if span.next is not None and e["row"] == span.next), None)
-                ids = {p["id"] for e in runtime for p in e["parts"] if p.get("kind") == "call"}
-                if ids:
-                    runs = programs.runtime_runs(self.conn, self.channel, span.start, span.late, ids)
+        runtime = _read(self.conn, self.channel, span.start - 1, span.next,
+                        types=[event_types.EXEC_STARTED, event_types.EXEC_ENDED])
+        runtime = [e for e in runtime if any(p.get("kind") == "call" for p in e["parts"])]
+        if runtime:
+            evs += runtime
+            evs.sort(key=lambda e: (e["row"] or e.get("_source_row", 0)))
+            first = next((i for i, e in enumerate(evs) if (e["row"] or e.get("_source_row", 0)) >= span.start),
+                         len(evs))
+            nxt = next((i for i, e in enumerate(evs) if span.next is not None and e["row"] == span.next), None)
+            for e in runtime:
+                run = e["payload"]["run"]
+                runs[run] = self.programs.details(run)
         return self.made(evs, first, nxt, path, runs)
 
     @staticmethod
@@ -423,12 +419,12 @@ class _Pass:
             for p in e["parts"]:
                 if p.get("kind") == "call":
                     q = {**p, "_at": e.get("at"), "_row": e.get("row")}
-                    run = runs.get(p["id"]) if e["type"] == event_types.EXEC_STARTED else None
+                    run = runs.get(p["id"]) if e["type"] in event_types.EXEC_RECORDS else None
                     if run is not None:
                         ran, views, _ = programs.split(run)
                         ended = run["ended"]
                         if ended:
-                            results[p["id"]] = programs.runtime_parts(event_types.EXEC_ENDED, ended)[0]
+                            results[p["id"]] = programs.runtime_parts(event_types.EXEC_ENDED, {**ended, "chat": True})[0]
                         q.update(calls=views, ran=ran)
                         if not ran:
                             q["program"] = {**readings.program(p["id"], p["input"], (ended or {}).get("output"),
@@ -455,7 +451,9 @@ class _Pass:
             result = results.get(str(x["id"])) if x.get("id") else None
             part = x
             if result is not None and programs.is_program(x.get("name")) and x.get("ran") is None:
-                run = programs.run_of(self.conn, self.channel, result["row_id"], x.get("input"))
+                harness = harness_history.harness_at(self.switches, x.get("_row") or 0, self.harness)
+                owner = self.programs.match((str(kept_agents.harness_of(harness)), x.get("id")))
+                run = self.programs.details(owner) if owner else None
                 if run is not None:
                     ran, views, _ = programs.split(run)
                     part = {**x, "calls": views, "ran": ran}
@@ -645,6 +643,7 @@ def _changed(conn: sqlite3.Connection, channel: str) -> Tuple[Any, ...]:
 def forget(path: Optional[str] = None) -> None:
     """The turns' reads kept (`listed`) forgotten: those of the database `path`, or all -- for one that had rows put in
     below its newest (a recorded run's replay), which `_changed` does not tell."""
+    program_index.forget(path)
     with _KEPT_LOCK:
         for key in [k for k in _KEPT if path is None or k[0] == path]:
             del _KEPT[key]

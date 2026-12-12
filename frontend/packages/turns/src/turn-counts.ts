@@ -30,7 +30,8 @@ export async function refreshCounts(v: AgentView, source: Source, page: Page, cu
     : [];
   const filterChanged = leftOut.length !== carry.leftOut.length || leftOut.some((r, i) => r !== carry.leftOut[i]);
   const replayed = page.events.some((e) => e.row <= cursor);
-  if (filterChanged || replayed || page.events.some((e) => e.type.startsWith("exec_"))) v.counts.clear();
+  if (filterChanged || replayed || page.events.some((e) => e.type.startsWith("exec_") || e.properties?.program_rows))
+    v.counts.clear();
   carry.leftOut = leftOut;
   if (!filterChanged && !replayed && !page.events.some((e) => e.type === "delivered")) return;
 

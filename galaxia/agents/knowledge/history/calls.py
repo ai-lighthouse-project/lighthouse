@@ -127,11 +127,11 @@ def opened(rules: Optional[Harness], part: Dict[str, Any], result: Optional[Dict
     script's `calls`, in their order -- so each other's view is still its own); in a program it is one of them, a
     command in its place (and the agent's message too, after them: events.py). A command's result that is the script's
     whole output, not its own (shell.py's `own_output`), says so (`own`: false): what it read of a file is somewhere in
-    it, not known where (readings.py's `_found`). A script's call of galaxia_exec whose run is recorded (`programs`:
-    events.py's `_programs_in`) is its program's calls, in its place. Each of a program's calls says which program it
-    is of (`program`: {id, n, of, text, error}, the first also with its code and what it printed: `program`)."""
+    it, not known where (readings.py's `_found`). A wrapper with nested programs keeps its own output.
+    Each of a program's calls says which program it is of (`program`: {id, n, of, text, error}, the first also with its code and what it printed: `program`)."""
     inner: List[Tuple[Any, ...]]
     printed: Optional[str]
+    wrapper = False
     heads: List[Optional[Dict[str, Any]]]
     if part.get("ran") is not None:                  # a program's, recorded: what it printed its row's -- but none
         text = "" if result is None else str(result.get("text") or "")          # (the platform's words for it)
@@ -145,13 +145,11 @@ def opened(rules: Optional[Harness], part: Dict[str, Any], result: Optional[Dict
                                                                            bool(result.get("error")))) \
             if part.get("calls") and rules is not None else ([], "")
         inner = [x for x in inner if message_types.said(x[1], x[2]) is None]
+        wrapper = any(message_types.bare(x[1]) == message_types.EXEC for x in inner)
+        if wrapper:
+            inner = [x for x in inner if message_types.bare(x[1]) != message_types.EXEC]
+            printed = None
         heads = [None] * len(inner)
-    for entry in sorted(part.get("programs") or [], key=lambda x: -x[0]):    # a script's programs (a Codex agent's
-        k, ran = entry[0], entry[1]                                          # galaxia_exec calls): each in place of
-        if 0 <= k < len(inner):                                              # its call, its calls (events.py)
-            inner[k:k + 1] = [tuple(x) for x in ran]
-            made: Dict[str, Any] = entry[3] if len(entry) > 3 and isinstance(entry[3], dict) else {}
-            heads[k:k + 1] = [program(made.get("run"), made.get("input"), None, made.get("ok") is False)] * len(ran)
     if not inner:
         return [(part, result)]
     views: List[Any] = list(part.get("calls") or [])
@@ -177,6 +175,8 @@ def opened(rules: Optional[Harness], part: Dict[str, Any], result: Optional[Dict
                                                                **({} if own_output(got) else {"own": False})).items()
                                       if k not in ("shown", "exit", "took", "files", "spawned", "waited")}   # the script's
         out.append((q, r))
+    if wrapper:
+        out.append(({k: v for k, v in part.items() if k != "calls"}, result))
     return out
 
 

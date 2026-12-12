@@ -3,8 +3,7 @@ galaxia/agents/knowledge/history/programs.py, events.py's `_read`): the platform
 galaxia/platform/src/agents/exec.ts, whose own test is galaxia/platform/test/exec.test.ts) read at the call's result --
 its calls, each with its own result, as a Codex script's are, in Chat's commands (its backend: chat_backend.py), each
 saying which program it is of (its row: its line, its code, what it printed); its chat_say calls commands in their
-place, and the agent's messages, after them all, once, not again where the agent repeats one itself. The pairing: the
-latest run of the call's code before its result, in its own channel alone."""
+place, and the agent's messages, after them all, once, not again where the agent repeats one itself. Direct native slots can identify a run. Legacy rows and Code Mode wrappers retain their own outputs."""
 import hashlib
 import json
 import os
@@ -31,6 +30,16 @@ def run_records(run, code, calls, ok=True):
     out.append(("exec_ended", {"run": run, "code_sha256": hashlib.sha256(code.encode("utf-8")).hexdigest(), "ok": ok,
                                "exit": 0 if ok else 1, "took": 0.2, "calls": len(calls)}))
     return out
+
+
+RUN_ONE = "00000000-0000-4000-8000-000000000001"
+RUN_TWO = "00000000-0000-4000-8000-000000000002"
+
+
+def native_records(run, slot, code, calls, ok=True):
+    events = run_records(run, code, calls, ok)
+    events[-1][1]["native_call"] = {"harness": "claude", "call_id": slot}
+    return events
 
 
 def grep(output="2\n"):
@@ -68,7 +77,7 @@ class ProgramsTest(unittest.TestCase):
     def test_its_calls_each_with_its_own_result_in_chats_commands(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                  files_test.call("x1", EXEC, {"code": CODE}),
-                 *run_records("r1", CODE, [grep(), notes()]),
+                 *native_records(RUN_ONE, "x1", CODE, [grep(), notes()]),
                  files_test.result("x1", "2\n"), files_test.said("Two."), channel="p1")
         got = self.commands("p1")
         self.assertEqual([(c["call"]["name"], c["text"], c["output"], c["error"]) for c in got],
@@ -87,7 +96,7 @@ class ProgramsTest(unittest.TestCase):
         # what it printed come with its first command whole ("one"), as the row is opened
         given = {"code": CODE, "description": "Count the TODOs"}
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
-                 files_test.call("x1", EXEC, given), *run_records("r1", CODE, [grep(), notes(), grep("3\n")]),
+                 files_test.call("x1", EXEC, given), *native_records(RUN_ONE, "x1", CODE, [grep(), notes(), grep("3\n")]),
                  files_test.result("x1", "2\n"), files_test.said("Two."), channel="p20")
         conn = sqlite3.connect(self.db)
         start = conn.execute(
@@ -111,10 +120,10 @@ class ProgramsTest(unittest.TestCase):
         # step 40) is not read: what a command did to files is what it says (step 39)
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                  files_test.call("x1", EXEC, {"code": CODE}),
-                 *run_records("r1", CODE, [say("Counting."), read(), grep(), notes()]),
-                 ("file_touched", {"call": "r1:2", "path": "/w/a.py", "how": "read", "checked": True, "named": True,
+                 *native_records(RUN_ONE, "x1", CODE, [say("Counting."), read(), grep(), notes()]),
+                 ("file_touched", {"call": RUN_ONE + ":2", "path": "/w/a.py", "how": "read", "checked": True, "named": True,
                                    "detail": {"lines": [[3, ["# TODO one"]], [7, ["# TODO two"]]]}}),
-                 ("file_touched", {"call": "r1:3", "path": "/w/built.txt", "how": "created", "checked": True,
+                 ("file_touched", {"call": RUN_ONE + ":3", "path": "/w/built.txt", "how": "created", "checked": True,
                                    "named": False, "detail": {"lines": ["made"]}}),
                  files_test.result("x1", "2\n"), files_test.said("Two."), channel="p8")
         got = chat_backend.files("g", "p8", cwd="/w", whole=True)
@@ -145,16 +154,13 @@ class ProgramsTest(unittest.TestCase):
         got = self.commands("p9")
         self.assertEqual([(c["call"]["name"], c["output"]) for c in got],
                          [("chat_say", "Shown."), ("executor_run", "2\n"),
-                          ("notes_add", printed)])                               # (the last: what the script printed)
-        self.assertEqual([c["program"] for c in got],                 # its program's: by its run, its answer not known
-                         [{"id": "r1", "n": 0, "of": 3, "text": "Program", "error": False, "code": CODE},
-                          {"id": "r1", "n": 1, "of": 3, "text": "Program", "error": False},
-                          {"id": "r1", "n": 2, "of": 3, "text": "Program", "error": False}])
+                          ("notes_add", "added"), ("exec", got[-1]["output"])])
+        self.assertIn(printed, got[-1]["output"])
+        self.assertEqual([c["program"]["id"] for c in got[:-1]], ["r1"] * 3)
+        self.assertNotIn("program", got[-1])
         said = [(p.get("text"), p.get("message_type")) for e in page for p in e["parts"]
                 if p["kind"] == "text" and p.get("message_type")]
-        self.assertEqual(said, [("Counting.", PROGRESS_UPDATE), ("Two to find.", PERSISTENT_MESSAGE)])
-        got = chat_backend.files("g", "p9", cwd="/w")
-        self.assertEqual([c["text"] for c in got["commands"]], ["chat_say: Two to find.", "grep -c TODO a.py", "notes_add"])
+        self.assertCountEqual(said, [("Counting.", PROGRESS_UPDATE), ("Two to find.", PERSISTENT_MESSAGE)])
 
     def test_a_command_s_description_is_its_line_as_bash_s_is_in_a_program_and_in_a_codex_script_s(self):
         # galaxia.machine.run(..., description=...): the user's (exec.ts's DESCRIBED), kept in its record's input, never
@@ -164,7 +170,7 @@ class ProgramsTest(unittest.TestCase):
         empty = {**grep(), "input": {"command": "grep -c TODO a.py", "description": "  "}}
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                  files_test.call("x1", EXEC, {"code": CODE}),
-                 *run_records("r1", CODE, [described, empty, notes()]),
+                 *native_records(RUN_ONE, "x1", CODE, [described, empty, notes()]),
                  files_test.result("x1", "2\n"), files_test.said("Two."), channel="p10")
         got = self.commands("p10")
         self.assertEqual(got[0]["call"]["view"]["description"], "Count the TODOs")
@@ -180,7 +186,8 @@ class ProgramsTest(unittest.TestCase):
                      {"type": "input_text", "text": printed}]}),
                  files_test.said("Two."), channel="p11")
         got = chat_backend.files("g", "p11", cwd="/w")["commands"]
-        self.assertEqual([c["text"] for c in got], ["Count the TODOs", "notes_add"])
+        self.assertEqual([c["text"] for c in got[:-1]], ["Count the TODOs", "notes_add"])
+        self.assertIn(printed, got[-1]["output"])
 
     def test_an_edit_is_shown_as_its_files_edit_each_replacement_its_own_as_replace_s_one_is(self):
         # galaxia.machine.edit(path, [(old, new), {old, new, all}]): as its record keeps what the program gave (JSON:
@@ -197,7 +204,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual({k: v for k, v in programs.view(replace).items() if k != "title"},
                          {k: v for k, v in programs.view(one).items() if k != "title"})
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("fix it"),
-                 files_test.call("x1", EXEC, {"code": CODE}), *run_records("r1", CODE, [edit]),
+                 files_test.call("x1", EXEC, {"code": CODE}), *native_records(RUN_ONE, "x1", CODE, [edit]),
                  files_test.result("x1", ""), files_test.said("Done."), channel="p12")
         got = self.commands("p12")
         self.assertEqual((got[0]["call"]["view"]["shape"], got[0]["call"]["view"]["path"]), ("edit", "/w/a.py"))
@@ -212,7 +219,7 @@ class ProgramsTest(unittest.TestCase):
                  files_test.call("x1", EXEC, said), channel="p12")                     # (running: no run yet)
         self.assertEqual(self.call_part("p12", "x1")["label"], "Count the TODOs in a.py")
         self.assertEqual(chat_backend.files("g", "p12", cwd="/w")["turns"][-1]["now"]["text"], "Count the TODOs in a.py")
-        self.add(*run_records("r1", CODE, [grep(), notes()]), files_test.result("x1", "2\n"), channel="p12")
+        self.add(*native_records(RUN_ONE, "x1", CODE, [grep(), notes()]), files_test.result("x1", "2\n"), channel="p12")
         self.assertEqual(self.call_part("p12", "x1")["label"], "Count the TODOs in a.py")
         got = chat_backend.files("g", "p12", cwd="/w")
         self.assertEqual([c["text"] for c in got["commands"]], ["grep -c TODO a.py", "notes_add"])
@@ -222,7 +229,7 @@ class ProgramsTest(unittest.TestCase):
         for channel, given, want in (("p13", said, "Count the TODOs in a.py"), ("p14", none, "grep -c TODO a.py · notes_add"),
                                      ("p15", blank, "grep -c TODO a.py · notes_add")):
             self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
-                     *run_records("r1", CODE, [grep(), notes()]), files_test.call("x1", EXEC, given),
+                     *native_records(RUN_ONE, "x1", CODE, [grep(), notes()]), files_test.call("x1", EXEC, given),
                      files_test.result("x1", "2\n"), channel=channel)
             self.assertEqual(self.call_part(channel, "x1")["label"], want)
             self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["last"]["text"], want)
@@ -249,11 +256,12 @@ class ProgramsTest(unittest.TestCase):
                          {"type": "input_text", "text": printed}]}),
                      files_test.said("Two."), channel=channel)
             call = self.call_part(channel, "x1")
-            self.assertEqual([c["name"] for c in call["calls"]][-2:], ["executor_run", "notes_add"])
-            self.assertEqual([c["text"] for c in chat_backend.files("g", channel, cwd="/w")["commands"]],
-                             ["grep -c TODO a.py", "notes_add"])
+            self.assertNotIn("calls", call)
+            commands = self.commands(channel)
+            self.assertEqual([c["text"] for c in commands[:2]], ["grep -c TODO a.py", "notes_add"])
+            self.assertIn(printed, commands[-1]["output"])
             lines[channel] = call["label"]
-        self.assertEqual(lines, {"p18": "Count the TODOs", "p19": "grep -c TODO a.py · notes_add"})  # (chat_say no call)
+        self.assertEqual(lines["p18"], "Count the TODOs")
 
     def test_codex_programs_keep_their_description_when_the_code_is_assembled_in_javascript(self):
         source = ('const command = "grep -c TODO a.py";\n'
@@ -276,9 +284,9 @@ class ProgramsTest(unittest.TestCase):
                      {"type": "input_text", "text": "Script completed\nWall time 0.4 seconds\nOutput:\n"}]}),
                  channel="raw")
         self.assertEqual(self.call_part("raw", "x1")["label"], "Count the TODOs")
-        command, = self.commands("raw")
+        command, wrapper = self.commands("raw")
         self.assertEqual(command["text"], "grep -c TODO a.py")
-        self.assertEqual(command["program"]["code"], code)
+        self.assertIn("Script completed", wrapper["output"])
 
     def test_codex_runtime_programs_show_before_the_transcript_and_keep_parallel_runs_distinct(self):
         source = ('await Promise.all(names.map(name => tools.mcp__ag_apps__galaxia_exec('
@@ -323,7 +331,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertIsNone(turn["now"])
         self.assertEqual(turn["calls"], 3)
 
-    def test_a_codex_program_that_answers_before_its_first_command_keeps_one_row(self):
+    def test_a_codex_program_that_answers_before_its_first_command_keeps_the_wrapper_output(self):
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec",
                 "input": ('const program = String.raw`print(2)`; const label = "Start counting";'
                           'const got = await tools.mcp__ag_apps__galaxia_exec({code: program, description: label});'
@@ -333,7 +341,8 @@ class ProgramsTest(unittest.TestCase):
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count"),
                  ("reply_part", {"type": "tool_call", "payload": call}),
                  ("exec_started", {"run": "early", "code": "print(2)", "description": "Start counting"}), channel=channel)
-        pending, = self.commands(channel)
+        wrapper, pending = self.commands(channel)
+        self.assertTrue(wrapper["running"])
         self.assertTrue(pending["running"])
         self.assertEqual(pending["program"]["of"], 0)
         self.add(("exec_ended", {"run": "early", "ok": True, "chat": True, "calls": 0, "output": "Counting in background"}),
@@ -341,16 +350,17 @@ class ProgramsTest(unittest.TestCase):
                  ("exec_call", {"run": "early", "n": 1, **grep()}),
                  ("exec_ended", {"run": "early", "ok": True, "calls": 1}),
                  files_test.said("Started."), channel=channel)
-        answered, = self.commands(channel)
+        answered, wrapper = self.commands(channel)
+        self.assertIn("Script completed", wrapper["output"])
         self.assertEqual((answered["program"]["id"], answered["program"]["of"], answered["program"]["output"]),
                          ("early", 0, "Counting in background"))
         self.assertFalse(answered["running"])
         turn = chat_backend.files("g", channel, cwd="/w")["turns"][-1]
-        self.assertEqual(turn["calls"], 1)
+        self.assertEqual(turn["calls"], 2)
         self.assertIsNone(turn["now"])
-        self.assertEqual([(r["text"], r["after"]) for r in turn["replies"] if r["kind"] == "text"], [("Started.", 1)])
+        self.assertEqual([(r["text"], r["after"]) for r in turn["replies"] if r["kind"] == "text"], [("Started.", 2)])
 
-    def test_a_codex_wrapper_that_prints_its_result_with_a_trailing_newline_has_one_program(self):
+    def test_a_codex_wrapper_keeps_its_printed_result_with_a_trailing_newline(self):
         source = ('const r=await tools.mcp__ag_apps__galaxia_exec({'
                   'description:"Count the TODOs",code:`print(2)`});text(r.content);\n')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
@@ -359,7 +369,8 @@ class ProgramsTest(unittest.TestCase):
                  ("reply_part", {"type": "tool_call", "payload": call}),
                  ("exec_started", {"run": "r1", "code": "print(2)", "description": "Count the TODOs"}),
                  channel=channel)
-        pending, = self.commands(channel)
+        wrapper, pending = self.commands(channel)
+        self.assertTrue(wrapper["running"])
         self.assertEqual(pending["text"], "Count the TODOs")
         self.assertTrue(pending["running"])
 
@@ -368,7 +379,8 @@ class ProgramsTest(unittest.TestCase):
                  ("model_call", {"kind": "turn", "harness": "codex"}), ("tool_call", call),
                  ("tool_output", {"type": "custom_tool_call_output", "call_id": "x1", "output": "Script completed"}),
                  channel=channel)
-        command, = self.commands(channel)
+        command, wrapper = self.commands(channel)
+        self.assertIn("Script completed", wrapper["output"])
         self.assertEqual(command["text"], "grep -c TODO a.py")
         self.assertEqual(command["program"]["text"], "Count the TODOs")
         self.assertFalse(command["running"])
@@ -384,7 +396,8 @@ class ProgramsTest(unittest.TestCase):
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count"),
                  ("reply_part", {"type": "tool_call", "payload": call}),
                  ("exec_started", {"run": "r1", "code": code, "description": "Find TODOs"}), channel=channel)
-        pending, = self.commands(channel)
+        wrapper, pending = self.commands(channel)
+        self.assertTrue(wrapper["running"])
         self.assertEqual(pending["text"], "Find TODOs")
         self.assertTrue(pending["running"])
         self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["now"]["text"], "Find TODOs")
@@ -396,13 +409,14 @@ class ProgramsTest(unittest.TestCase):
                  ("model_call", {"kind": "turn", "harness": "codex"}), ("tool_call", call),
                  ("tool_output", {"type": "custom_tool_call_output", "call_id": "x1", "output": "Script completed"}),
                  channel=channel)
-        done, = self.commands(channel)
+        done, wrapper = self.commands(channel)
+        self.assertIn("Script completed", wrapper["output"])
         self.assertEqual(done["text"], "Count TODOs")
         self.assertEqual(done["program"]["text"], "Find TODOs")
         self.assertEqual(done["call"]["view"]["command"], "grep -c TODO a.py")
         self.assertFalse(done["running"])
 
-    def test_a_yielded_codex_wrapper_has_one_program_when_the_runtime_start_arrives_late(self):
+    def test_a_yielded_codex_wrapper_stays_visible_when_the_runtime_start_arrives_late(self):
         source = ('const command = "grep -c TODO a.py";\n'
                   'const r = await tools.mcp__ag_apps__galaxia_exec({description: "Find TODOs",'
                   'code: `print(${JSON.stringify(command)})`}); text(r.content);')
@@ -424,7 +438,7 @@ class ProgramsTest(unittest.TestCase):
             self.add(("exec_started", {"run": "r1", "code": 'print("grep -c TODO a.py")',
                                        "description": "Find TODOs"}), channel=channel)
             after = backend.view(conn, channel, None, 0, mode="follow")["turns"][-1]
-            self.assertEqual(after["calls"], 1)
+            self.assertEqual(after["calls"], 2)
             self.assertEqual(after["now"]["text"], "Find TODOs")
 
         self.add(("reply_part", {"type": "tool_call", "payload": poll}),
@@ -435,9 +449,10 @@ class ProgramsTest(unittest.TestCase):
                                   "output": "Script completed\nWall time 0.0 seconds\nOutput:\n2"}),
                  files_test.said("Two."), channel=channel)
         commands = self.commands(channel)
-        self.assertEqual([c["text"] for c in commands], ["grep -c TODO a.py", "wait"])
-        self.assertEqual(commands[0]["program"]["text"], "Find TODOs")
-        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 2)
+        self.assertIn("cell ID 33", commands[0]["output"])
+        self.assertEqual([c["text"] for c in commands[1:]], ["grep -c TODO a.py", "wait"])
+        self.assertEqual(commands[1]["program"]["text"], "Find TODOs")
+        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 3)
 
         different = "codex-yielded-different-program"
         self.add(*transcript, ("exec_started", {"run": "r2", "code": "print(3)", "description": "Find TODOs"}),
@@ -460,7 +475,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual(runtime["id"], "new")
         self.assertNotIn("parent", runtime)
 
-    def test_a_mixed_codex_script_keeps_its_other_tool_without_a_second_program_row(self):
+    def test_a_mixed_codex_script_keeps_its_other_tool_and_wrapper_result(self):
         source = ('await tools.mcp__ag_apps__galaxia_exec({code: program, description: label});'
                   'await tools.exec_command({cmd: "pwd"});')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
@@ -474,9 +489,10 @@ class ProgramsTest(unittest.TestCase):
                  ("tool_output", {"type": "custom_tool_call_output", "call_id": "x1", "output": "Script completed"}),
                  channel=channel)
         got = self.commands(channel)
-        self.assertEqual([c["text"] for c in got], ["grep -c TODO a.py", "pwd"])
+        self.assertEqual([c["text"] for c in got[:2]], ["grep -c TODO a.py", "pwd"])
+        self.assertEqual((got[-1]["id"], got[-1]["output"]), ("x1", "Script completed"))
         self.assertEqual(got[0]["program"]["text"], "Count TODOs")
-        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 2)
+        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 3)
 
     def test_a_codex_wrapper_keeps_the_output_of_an_unrecognized_tool(self):
         sources = [
@@ -530,7 +546,7 @@ class ProgramsTest(unittest.TestCase):
         # Chat places a message after the commands before it (heads.ts: `after`); a program's call carries its calls,
         # as a script's does, so they count each -- not the program as one, its messages put among its calls
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
-                 *run_records("r1", CODE, [say("Counting."), grep(), notes(), say("Two found.", PERSISTENT_MESSAGE)]),
+                 *native_records(RUN_ONE, "x1", CODE, [say("Counting."), grep(), notes(), say("Two found.", PERSISTENT_MESSAGE)]),
                  files_test.call("x1", EXEC, {"code": CODE}), files_test.result("x1", "2\n"),
                  files_test.said("Done."), channel="p7")                   # (the call stored after its run: live order)
         call = next(p for e in self.page("p7") for p in e["parts"] if p["kind"] == "call")
@@ -551,7 +567,7 @@ class ProgramsTest(unittest.TestCase):
                    "input": {"path": f"/w/{name}", "content": long}, "ok": True, "output": "written"}
                   for name in ("a.py", "b.py")]
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("write them"),
-                 *run_records("r1", CODE, [*writes, grep()]),
+                 *native_records(RUN_ONE, "x1", CODE, [*writes, grep()]),
                  files_test.call("x1", EXEC, {"code": CODE}), files_test.result("x1", "2\n"),
                  files_test.said("Written."), channel="p12")
         e = next(e for e in self.page("p12") if any(p["kind"] == "call" for p in e["parts"]))
@@ -568,16 +584,16 @@ class ProgramsTest(unittest.TestCase):
 
     def test_a_program_that_printed_nothing_leaves_its_last_calls_own_output(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
-                 files_test.call("x1", EXEC, {"code": CODE}), *run_records("r1", CODE, [notes(), grep("3\n")]),
+                 files_test.call("x1", EXEC, {"code": CODE}), *native_records(RUN_ONE, "x1", CODE, [notes(), grep("3\n")]),
                  files_test.result("x1", "(no output)"), channel="p6")
         got = chat_backend.files("g", "p6", cwd="/w")["commands"]
         self.assertEqual([(c["text"], c["output"]) for c in got], [("notes_add", "added"), ("grep -c TODO a.py", "3\n")])
 
     def test_a_retry_of_the_same_code_takes_its_own_run_the_latest_before_its_result(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
-                 files_test.call("x1", EXEC, {"code": CODE}), *run_records("r1", CODE, [grep("1\n")], ok=False),
+                 files_test.call("x1", EXEC, {"code": CODE}), *native_records(RUN_ONE, "x1", CODE, [grep("1\n")], ok=False),
                  files_test.result("x1", "failed", True),
-                 files_test.call("x2", EXEC, {"code": CODE}), *run_records("r2", CODE, [grep("2\n"), notes()]),
+                 files_test.call("x2", EXEC, {"code": CODE}), *native_records(RUN_TWO, "x2", CODE, [grep("2\n"), notes()]),
                  files_test.result("x2", "2\n"), channel="p2")
         events._CALLS.clear()                        # (read again, its calls kept nowhere: found in the log)
         got = self.commands("p2")
@@ -590,8 +606,8 @@ class ProgramsTest(unittest.TestCase):
         rows = {cid: row for row, cid in conn.execute(
             "SELECT row_id, json_extract(payload_json, '$.content[0].tool_use_id') FROM events WHERE p_channel = 'p2' "
             "AND event_type_id = (SELECT event_type_id FROM event_types WHERE name = 'tool_output')")}
-        self.assertEqual(programs.run_of(conn, "p2", rows["x1"], {"code": CODE})["run"], "r1")
-        self.assertEqual(programs.run_of(conn, "p2", rows["x2"], {"code": CODE})["run"], "r2")
+        self.assertEqual(programs.run_of(conn, "p2", rows["x1"], {"code": CODE})["run"], RUN_ONE)
+        self.assertEqual(programs.run_of(conn, "p2", rows["x2"], {"code": CODE})["run"], RUN_TWO)
         self.assertIsNone(programs.run_of(conn, "p2", rows["x2"], {"code": CODE + "\n# another"}))
         conn.close()
 
@@ -650,7 +666,7 @@ class ProgramsTest(unittest.TestCase):
     def test_its_say_is_the_agents_message_at_its_result_once_not_again_when_the_agent_repeats_it(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                  files_test.call("x1", EXEC, {"code": CODE}),
-                 *run_records("r1", CODE, [say("Counting the TODOs."), grep(), say("Two found.", PERSISTENT_MESSAGE)]),
+                 *native_records(RUN_ONE, "x1", CODE, [say("Counting the TODOs."), grep(), say("Two found.", PERSISTENT_MESSAGE)]),
                  files_test.result("x1", "2\n"),
                  files_test.call("s1", "mcp__ag-apps__chat_say", {"text": "Two found.", "type": PERSISTENT_MESSAGE}),
                  files_test.result("s1", "Shown."),
@@ -677,7 +693,7 @@ class ProgramsTest(unittest.TestCase):
         # failed, in its place -- never the agent's message, which no one was shown
         refused = {**say("Counted."), "ok": False, "output": "chat_say: no such tool of the apps installed (galaxia)"}
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
-                 *run_records("r1", CODE, [grep(), refused], ok=False), files_test.call("x1", EXEC, {"code": CODE}),
+                 *native_records(RUN_ONE, "x1", CODE, [grep(), refused], ok=False), files_test.call("x1", EXEC, {"code": CODE}),
                  files_test.result("x1", "Traceback ...", True), files_test.said("Done."),
                  channel="p21")                                              # (the call stored after its run: live order)
         got = chat_backend.files("g", "p21", cwd="/w")

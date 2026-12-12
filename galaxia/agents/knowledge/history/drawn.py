@@ -45,6 +45,7 @@ import sqlite3
 import threading
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, cast
 
+from galaxia.agents.model import event_types
 from galaxia.agents import log as agent_log
 from galaxia.agents.knowledge.agents import agent_records
 from galaxia.agents.knowledge.history import events as ev
@@ -473,7 +474,25 @@ def _read_on(conn: sqlite3.Connection, channel: str, turn: _Turn, upper: int, k:
     outline sends none: a script's input its digest, of the whole) -- and each of its user messages whose sender is no
     longer its outline's (a delivery or a firing recorded since) outlined again."""
     if upper > turn.upto:
-        for e in ev.span(conn, channel, turn.upto + 1, upper, SKIP, None, None, lean=True):  # (none cut: none sent)
+        added = ev.span(conn, channel, turn.upto + 1, upper, SKIP, None, None, lean=True, changed_programs=True)
+        changed = {r for e in added for r in e["properties"].get("program_rows", ()) if turn.first <= r <= turn.upto}
+        if changed:
+            # Previously hidden standalone programs can reappear when another run claims the same slot.
+            by_row = dict(zip(turn.rows, zip(turn.lines, turn.marks)))
+            for row in changed:
+                old = by_row.pop(row, None)
+                if old is not None:
+                    turn.size -= len(json.dumps(old[0], separators=(",", ":")))
+            for e in ev.span(conn, channel, turn.first, turn.upto, SKIP, None, None, lean=True, rows=sorted(changed)):
+                line = outlined(e)
+                by_row[e["row"]] = (line, _marks(e))
+                turn.size += len(json.dumps(line, separators=(",", ":")))
+            turn.rows = sorted(by_row)
+            turn.lines = [by_row[r][0] for r in turn.rows]
+            turn.marks = [by_row[r][1] for r in turn.rows]
+        for e in added:
+            if e["type"] in event_types.EXEC_RECORDS and not e["parts"]:
+                continue
             line = outlined(e)
             turn.rows.append(e["row"])
             turn.lines.append(line)

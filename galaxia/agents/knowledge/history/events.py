@@ -78,6 +78,7 @@ from galaxia.agents.knowledge.history import artifacts, parts as view_parts, pro
     subagents
 from galaxia.core.log import query  # the log's read schema: direct reads (step 19)
 
+from galaxia.agents.knowledge.history.program_identity import ProgramRows
 from galaxia.agents.knowledge.history import calls as readings
 from galaxia.agents.model import event_types, message_types
 from galaxia.agents.model.agent import GroupId
@@ -189,6 +190,7 @@ class _Calls:
         self.switches = harness_history.boundaries(conn, channel)
         path = next((r[2] for r in conn.execute("PRAGMA database_list") if r[1] == "main"), "")
         self.key = (path, channel)
+        self.programs = ProgramRows(conn, channel)
         self._delivered: Optional[Dict[str, Dict[str, Any]]] = None
         self._delivered_rows: Optional[Dict[int, Dict[str, Any]]] = None
         self._fired: Optional[Dict[str, List[Tuple[float, Dict[str, Any], bool]]]] = None
@@ -240,8 +242,6 @@ class _Calls:
                "action": part.get("action"), "view": {k: v[k] for k in CALL_VIEW if k in v}}
         if part.get("calls"):                        # a script's calls (codex's code mode): as its result reads them
             own["calls"] = part["calls"]
-        if part.get("programs"):                     # its programs' calls, in their calls' places (`_programs_in`)
-            own["programs"] = part["programs"]
         with _CALLS_LOCK:
             kept = _CALLS.get(self.key)
             if kept is None:
@@ -290,61 +290,6 @@ KEPT_CALLS, KEPT_CHANNELS, CALL_SPAN = 512, 64, 200_000
 CALL_VIEW = ("shape", "command", "cwd", "path")
 
 
-def _programs_in(part: Dict[str, Any], calls: "_Calls", row: int) -> Optional[str]:
-    """A script's calls (a Codex agent's code-mode `exec`: its view's `calls`) whose galaxia_exec programs have their
-    runs recorded: each such call's place in `calls` taken by its program's calls (programs.py's `split`, each its id
-    `<run>:<n>`), so a reader counts them and shows each, as it does a program called on its own; `programs` [[its
-    place among the script's calls, its run's (id, name, input, result)s, its galaxia.say messages, the program
-    ({run, input, ok}: its run's id, its call's input, whether it ended well)]] -- for calls.py's `opened`, which puts
-    them in place of that call's own result, each saying which program it is of. Nothing where none has its run. -> the script's line
-    where a program among them was given a description (calls.py's `program_said`): its calls' lines, as calls.py's
-    `label` joins them, each such program's its description in place of its calls'; None where none was (its line
-    then `label`'s, of its calls as they are now)."""
-    views: List[Dict[str, Any]] = list(part.get("calls") or [])
-    found: List[List[Any]] = []
-    out: List[Dict[str, Any]] = []
-    lines: List[str] = []
-    told = False
-    program_slots = [k for k, v in enumerate(views) if programs.is_program(v.get("name"))]
-    runtime_slots = set()
-    if program_slots and part.get("id") and programs.has_runtime_program(
-            calls.conn, calls.channel, row, part["id"], calls.binding_at(row)):
-        source = part.get("input")
-        direct = programs.direct_program_script(source) if isinstance(source, str) else []
-        if not direct:
-            # Keep the script's own response when recorded runs cannot account for all its tool actions.
-            part.pop("calls", None)
-            return None
-        if len(program_slots) < len(views):
-            runtime_slots.update(program_slots)
-
-    def line(v: Dict[str, Any]) -> str:                  # (a call's line, as `label` reads a script's)
-        return readings.label(v, "") or v.get("name") or ""
-
-    for k, v in enumerate(views):
-        if k in runtime_slots:
-            # Keep the original index for opened(), which still decodes all of Codex's result slots.
-            found.append([k, [], [], {}])
-            told = True
-            continue
-        run = programs.run_of(calls.conn, calls.channel, row, v.get("input")) \
-            if programs.is_program(v.get("name")) else None
-        if run is None or agent_log.obj(run.get("ended")).get("chat"):
-            out.append(v)
-            lines.append(line(v))
-            continue
-        ran, inner_views, said = programs.split(run)
-        found.append([k, ran, said, {"run": run.get("run"), "input": v.get("input"),
-                                     "ok": agent_log.obj(run.get("ended")).get("ok")}])
-        out += inner_views
-        described = readings.program_said(v)
-        told = told or described is not None
-        lines += [described] if described else [line(x) for x in inner_views]
-    if found:
-        part["calls"], part["programs"] = out, found
-    return " · ".join(lines)[:200] if told else None
-
-
 def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], text: Optional[str], harness: Optional[str],
           calls: Optional[_Calls], row: int, at: Optional[float] = None, lean: bool = False) -> None:
     """What the harness's rules (and the agent layer's reading of a call) say of an event beside its parts, put in them,
@@ -369,18 +314,21 @@ def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], tex
         if p.get("kind") == "text" and p.get("id") and calls is not None:     # (a chat_say call: its result found by it)
             calls.take({"id": p["id"], "name": message_types.SAY, "input": None}, row)
         if p.get("kind") == "call":
-            ran: List[Tuple[Any, ...]] = []
             line: Optional[str] = None                   # (a script's own, where a program it ran was described)
-            if calls is not None and not p.get("calls") and programs.is_program(p.get("name")):
-                # a galaxia_exec program whose run is already recorded (its call is stored with the next request,
-                # after it ran): its calls as a script's, so a reader counts them as it counts a script's
-                run = programs.run_of(calls.conn, calls.channel, row, p.get("input"))
-                if run is not None and not agent_log.obj(run.get("ended")).get("chat"):
-                    ran, views, _ = programs.split(run)
+            if calls is not None and p.get("id") and programs.is_program(p.get("name")):
+                run = calls.programs.match((str(kept_agents.harness_of(harness)), p["id"]))
+                if run:
+                    _, views, _ = programs.split(calls.programs.details(run))
                     if views:
                         p["calls"] = views
-            elif calls is not None and p.get("calls"):
-                line = _programs_in(p, calls, row)        # a script's galaxia_exec calls (a Codex agent's): their runs
+            elif p.get("calls") and any(programs.is_program(v.get("name")) for v in p["calls"]):
+                # A Code Mode wrapper has its own output. Its item ID cannot identify a nested program slot.
+                line = readings.label(p, "")
+                others = [v for v in p["calls"] if not programs.is_program(v.get("name"))]
+                if others:
+                    p["calls"] = [*others, {"name": p["name"], "input": None, "view": {"shape": "script"}}]
+                else:
+                    p.pop("calls")
             if not lean:
                 p["label"] = line or readings.label(p, "")
                 writes = readings.writes(p)
@@ -393,26 +341,12 @@ def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], tex
             if started is not None and message_types.bare(started.get("name")) == message_types.SAY:
                 spoken.append(p)
                 continue
-            if started is not None and started.get("calls") and not started.get("programs") \
-                    and not programs.is_program(started.get("name")):
-                started = dict(started)                          # (the kept call left as it was)
-                _programs_in(started, calls, row)
-            if started is not None and started.get("programs"):  # its programs' galaxia.say: the agent's messages
-                said_in = [x for entry in started["programs"] for x in entry[2]]
-                if said_in:
-                    programs_said[id(p)] = [{"kind": "text", "role": "assistant", "text": words,
-                                             "message_type": typed} for typed, words in said_in]
             if started is not None and programs.is_program(started.get("name")):
-                # a galaxia_exec program: its calls, as the platform recorded them, as a script's are; its chat_say
-                # calls the agent's messages, here at its result (programs.py)
-                run = programs.run_of(calls.conn, calls.channel, row, started.get("input"))
-                if run is not None and not agent_log.obj(run.get("ended")).get("chat"):
-                    ran, views, said = programs.split(run)
-                    started = dict(started)                      # (the kept call left as it was)
-                    started["calls"], started["ran"] = views, ran
-                    if said:                                     # (no call's id: no call of the agent's own said it)
-                        programs_said[id(p)] = [{"kind": "text", "role": "assistant", "text": words,
-                                                 "message_type": typed} for typed, words in said]
+                run = calls.programs.match((str(kept_agents.harness_of(harness)), p["id"]))
+                if run:
+                    _, _, said = programs.split(calls.programs.details(run))
+                    programs_said[id(p)] = [{"kind": "text", "role": "assistant", "text": words,
+                                             "message_type": typed} for typed, words in said]
             made = rules.spawned(harnesses.ToolCall(p["id"], started["name"], started["input"]), p.get("text") or "") \
                 if started is not None else None
             if not (made and made.get("id")):
@@ -471,14 +405,23 @@ def _event(r: Sequence[Any], cols: _Columns, channel: str, harness: Optional[str
             payload = raw
     parts: List[Dict[str, Any]] = [] if record else view_parts.parts(typ, raw, text, None, harness, properties.get("kind"))
     if typ in event_types.EXEC_RECORDS and is_object(payload):
-        parts = programs.runtime_parts(typ, payload)
-        if typ == event_types.EXEC_STARTED and parts and calls is not None:
-            parent = programs.runtime_parent(calls.conn, channel, r[0], payload, calls.binding_at(r[0]))
-            if parent:
-                parts[0]["parent"] = parent
+        if calls is not None and isinstance(payload.get("run"), str):
+            parts = calls.programs.standalone(typ, r[0], payload)
+            earlier = [row for row in calls.programs.affected(payload["run"], typ == event_types.EXEC_CALL) if row < r[0]]
+            if earlier:
+                properties["program_rows"] = sorted(earlier)
     if typ == "reply_part" and is_object(payload):
         parts = view_parts.parts(str(payload.get("type") or "?"), json.dumps(payload.get("payload")), payload.get("text"),
                            None, harness)
+    if calls is not None and typ in (event_types.TOOL_CALL, event_types.TOOL_OUTPUT):
+        for p in parts:
+            if not p.get("id"):
+                continue
+            slot = (str(kept_agents.harness_of(harness)), p["id"])
+            earlier = {row for run in calls.programs.index.owners.get(slot, ()) for row in calls.programs.affected(run)
+                       if row < r[0]}
+            if earlier:
+                properties["program_rows"] = sorted(earlier.union(properties.get("program_rows", ())))
     if typ not in event_types.EXEC_RECORDS:
         _read(typ, parts, properties, text, harness, calls, r[0], agent_log.seconds(r[2]), lean)
     if not (record or stored):
@@ -578,7 +521,7 @@ def _opening_words(conn: sqlite3.Connection, channel: str) -> List[Tuple[int, st
 
 def span(conn: sqlite3.Connection, channel: str, first: int, upper: int, skip: Sequence[str] = (),
          preview: Optional[int] = PREVIEW, uncut: Optional[Sequence[str]] = None, lean: bool = False,
-         rows: Optional[Sequence[int]] = None) -> List[Dict[str, Any]]:
+         rows: Optional[Sequence[int]] = None, changed_programs: bool = False) -> List[Dict[str, Any]]:
     """The channel's events from row `first` to row `upper` -- or, `rows`, of those rows alone -- none of `skip`'s
     types nor any record, each as `page` reads it (from no directory; `lean`: as `_read`'s) -- MOST at most, oldest
     first: a turn's conversation (drawn.py's `tail`)."""
@@ -598,7 +541,8 @@ def span(conn: sqlite3.Connection, channel: str, first: int, upper: int, skip: S
     whole = {cols.ids[t] for t in uncut or () if t in cols.ids}
     out = [_event(r, cols, channel, harness, None if r[1] in whole else preview, False, reading, lean)
            for r in got]
-    return [e for e in out if e["type"] not in event_types.EXEC_RECORDS or e["parts"]]
+    return [e for e in out if e["type"] not in event_types.EXEC_RECORDS or e["parts"]
+            or (changed_programs and e["properties"].get("program_rows"))]
 
 
 def withdrawn(conn: sqlite3.Connection, channel: str) -> List[Dict[str, Any]]:

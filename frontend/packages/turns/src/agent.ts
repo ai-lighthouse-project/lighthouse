@@ -27,6 +27,7 @@ import { keptOf, restore } from "./disk.ts";
 import { fromOutline } from "./outline.ts";
 import { isRecord, REPLIES, SKIP_FOLLOW, TOLD, type Reply } from "./kinds.ts";
 
+import { refreshProgramRows } from "./program-rows.ts";
 import { refreshCounts } from "./turn-counts.ts";
 import { changesHistory, indexedHead } from "./indexed.ts";
 import {
@@ -61,8 +62,8 @@ export const TAIL = 60;
  * the turns' starts and those of the latest turn kept as the agent layer gives them -- step 36's (B): one kept before
  * set aside, disk.ts's `setAside`); 13: an agent's message its answer ended with marked `ends_turn` (ends.ts's
  * `answerGoesOn`), which Chat keeps open; 14: a galaxia_exec program's galaxia.say calls counted among its calls, each a
- * command in its place, its messages after them all; 15: Codex program records visible as they arrive; 16: cursors refer to the local event log. */
-export const FORMAT = 16;
+ * command in its place, its messages after them all; 15: Codex program records visible as they arrive; 16: local log cursors; 17: native program associations. */
+export const FORMAT = 17;
 
 /** One agent's kept events and view. */
 export class AgentView {
@@ -255,8 +256,8 @@ export class AgentView {
       this.reset();
       return;
     }
-    const cursor = this.next;
-    const revision = this.historyRevision;
+    const { next: cursor, historyRevision: revision } = this;
+    if (await refreshProgramRows(this, source, page, cursor)) return;
     await this.apply(page, source);
     this.next = Math.max(this.next, page.next);
     this.readsNext = Math.max(this.readsNext, page.reads_next);
