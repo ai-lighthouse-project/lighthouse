@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { NotFound } from "@galaxia/app";
 import { FakeGalaxia } from "@galaxia/app/testing";
 import { chats, setup } from "./backend.ts";
 import type { PageAsk } from "@galaxia/turns/types";
@@ -161,6 +162,37 @@ describe("Chat's backend's first read as a session starts", () => {
     await v.catchUp(source);
     assert.notEqual(v.historyRevision, afterWithdrawal);
     assert.match(JSON.stringify((await compare())[0].stopped), /Historical stop/);
+  });
+
+  it("checks membership before serving an open or saved view after the actor moves", async () => {
+    let fake = await start("same-log");
+    assert.equal((await view(fake)).turns_count, 2);
+    const refuseScope = () => {
+      const read = fake.platform.answers["agents.events"] as (a: PageAsk) => unknown;
+      fake.platform.answers["agents.events"] = (a: PageAsk & { group: string }) => {
+        if (a.group === "g") throw new NotFound("The actor moved");
+        return read(a);
+      };
+    };
+    const first = async (group: string) => {
+      const response = await fake.request(null, "GET", `chat/${AGENT}/watch`, { query: { group } });
+      const items = (response.items as AsyncIterable<unknown>)[Symbol.asyncIterator]();
+      try {
+        return await viewsOf<{ error?: boolean; turns_count?: number }>(items)();
+      } finally {
+        await items.return?.(undefined);
+      }
+    };
+    refuseScope();
+    assert.deepEqual(await first("g"), { error: true });
+    await chats!.close();
+    await fake.close();
+    started.length = 0;
+
+    fake = await start("same-log");
+    refuseScope();
+    assert.deepEqual(await first("g"), { error: true });
+    assert.equal((await first("new-group")).turns_count, 2);
   });
 
   it("discards a snapshot when the source changes at the same high-water row", async () => {

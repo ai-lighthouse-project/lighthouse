@@ -30,7 +30,7 @@ export function LiveReply({ turn }: { turn?: Turn }) {
   const messages = useShown((s) => s.on.messages);
   const hidden = useShown((s) => s.hiddenMsgs);
   const current = visiblePreview(streamed, feed.view?.version?.[0], turn?.replies);
-  if (!messages || !current || hidden.has(msgKind(current))) return null;
+  if (!feed.view || !messages || !current || hidden.has(msgKind(current))) return null;
   return (
     <div className="fl-reply main fl-live-reply">
       <div className="fl-live-face" aria-hidden="true">

@@ -1,6 +1,7 @@
 // What Chat's backend keeps of an agent on disk, made lighter (agent.ts's `toJSON`, `fromJSON`: `keptOf`, `restore`);
 // the FORMAT it was written in; views of another set aside, and let go of.
 import fs from "node:fs";
+import path from "node:path";
 import type { AgentView } from "./agent.ts";
 import { WINDOW } from "./chat.ts";
 import type { Carry, Ev, Head } from "./heads.ts";
@@ -91,6 +92,32 @@ export function lighter(carry: Carry | null): Carry | null {
     return out as Head;
   });
   return { ...carry, heads, bareBefore: k };
+}
+
+/** Load a cached view and set it aside when it cannot be restored. */
+export function readKept<T>(file: string, restoreView: (saved: Obj) => T | null): T | null {
+  try {
+    const view = restoreView(JSON.parse(fs.readFileSync(file, "utf8")));
+    if (view) return view;
+    setAside(file);
+  } catch {
+    // Only a cache. A missing or unreadable file is rebuilt.
+  }
+  return null;
+}
+
+/** Write the cached view atomically. True if it added a new file, for trimming. */
+export function writeKept(file: string, view: Obj): boolean {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const part = `${file}.${process.pid}.tmp`;
+    const fresh = !fs.existsSync(file);
+    fs.writeFileSync(part, JSON.stringify(view));
+    fs.renameSync(part, file);
+    return fresh;
+  } catch {
+    return false;
+  }
 }
 
 /** The FORMAT a view kept on disk was written in (its first key, as `toJSON` writes it): null, none readable. */

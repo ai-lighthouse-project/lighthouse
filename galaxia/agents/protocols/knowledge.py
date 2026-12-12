@@ -83,7 +83,7 @@ class Knowledge(Protocol):
                types: Optional[Sequence[str]] = ..., skip: Optional[Sequence[str]] = ..., limit: int = ...,
                preview: Optional[int] = ..., stored: bool = ..., reads_after: Optional[int] = ...,
                newest: Optional[Dict[str, int]] = ..., spans: bool = ..., uncut: Optional[Sequence[str]] = ...,
-               tail: Optional[int] = ..., openings: bool = ..., digests: bool = ...) -> EventPage:
+               tail: Optional[int] = ..., openings: bool = ..., digests: bool = ..., scoped: bool = ...) -> EventPage:
         """`page` of the group's database (store.py's: in the home's one database, every group's); a group with no
         database yet, an empty page."""
         ...

@@ -90,7 +90,7 @@ export function setup(galaxia: Galaxia, o: ChatOptions = {}): void {
 
   const folder = galaxia.data.folder();
   folder.catch(() => {}); // (asked again by each read of it)
-  const views = (chats = new Chats(system.of(galaxia).agents, folder, o.chats));
+  const views = (chats = new Chats(system.of(galaxia).agents, folder, { scoped: true, ...o.chats }));
   if (o.warm !== false) void views.warm(); // the latest views kept read back as it starts (step 11b: a restart's)
   const groupOf = (here: { instance?: { gatherer?: string } } | null, query: Record<string, unknown>) => {
     const group = String(query.group || here?.instance?.gatherer || "");

@@ -47,6 +47,13 @@ export function spanOf(plan: FilesPlan, pick: number = plan.pick): TurnSpan | nu
   };
 }
 
+/** A turn's span without its start, which is a separate argument to the agent layer. */
+export function turnFileOptions(span: TurnSpan, group: string, cwd: string) {
+  const options: Partial<TurnSpan> = { ...span };
+  delete options.start;
+  return { ...options, cwd, group };
+}
+
 /** A path followed through its links, as Python's os.path.realpath: the part that exists resolved, the rest as given. */
 function real(p: string): string {
   const abs = path.resolve(p);

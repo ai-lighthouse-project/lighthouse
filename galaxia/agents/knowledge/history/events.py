@@ -71,7 +71,7 @@ from galaxia.agents.execution.harnesses import Kind
 from galaxia.agents.model.errors import Invalid, NotFound
 from galaxia.agents.protocols.agent_api import AppEvent, EventPage
 from galaxia.agents.model import agent as kept_agents
-from galaxia.agents.knowledge.agents import agent_records
+from galaxia.agents.knowledge.agents import agent_records, placement
 from galaxia.agents import db as store
 from galaxia.agents import log as agent_log
 from galaxia.agents.knowledge.history import artifacts, parts as view_parts, programs, reads as view_reads, senders, \
@@ -760,14 +760,19 @@ def events(group: GroupId, agent: str, after: int = 0, before: Optional[int] = N
            types: Optional[Sequence[str]] = None, skip: Optional[Sequence[str]] = None, limit: int = LIMIT,
            preview: Optional[int] = PREVIEW, stored: bool = False, reads_after: Optional[int] = None,
            newest: Optional[Dict[str, int]] = None, spans: bool = False, uncut: Optional[Sequence[str]] = None,
-           tail: Optional[int] = None, openings: bool = False, digests: bool = False) -> EventPage:
+           tail: Optional[int] = None, openings: bool = False, digests: bool = False,
+           scoped: bool = False) -> EventPage:
     """`page` of the group's database (store.py's: in the home's one database, every group's); a group with no
     database yet, an empty page."""
     try:
         log, context = store.history_files(group)
     except FileNotFoundError:
+        if scoped:
+            raise NotFound(f"no agent {agent} in {group}") from None
         return EventPage.from_dict(empty(after, reads_after))
     if not os.path.exists(log):
+        if scoped:
+            raise NotFound(f"no agent {agent} in {group}")
         return EventPage.from_dict(empty(after, reads_after))
 
     # A replaced replica may have exactly the same last row as the old log.
@@ -783,6 +788,8 @@ def events(group: GroupId, agent: str, after: int = 0, before: Optional[int] = N
         conn.execute("BEGIN")
         pos = changes.held(conn) or {}
         scope = (pos.get("scope"), pos.get("channels"))
+        if scoped and placement.group_of(conn, agent) != group:
+            raise NotFound(f"no agent {agent} in {group}")
         got = page(conn, agent, after=after, before=before, types=types, skip=skip, limit=limit, preview=preview,
                    stored=stored, reads_after=reads_after, newest=newest, spans=spans, uncut=uncut, tail=tail,
                    openings=openings, digests=digests)

@@ -141,6 +141,11 @@ def _read(conn: sqlite3.Connection) -> Placement:
     return p
 
 
+def group_of(conn: sqlite3.Connection, channel: str) -> Optional[str]:
+    """The agent's recorded group in the caller's log snapshot."""
+    return group_records.of(conn).get(channel)
+
+
 def members(conn: sqlite3.Connection, group: GroupId) -> Optional[Set[Any]]:
     """The channels of `gatherer` in its database: None -- every one -- while each group has a database of its own;
     in the home's one database (ag's `paths.merged`), those whose latest `group` record names it (placement.py)."""

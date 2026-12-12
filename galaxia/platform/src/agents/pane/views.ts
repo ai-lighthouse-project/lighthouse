@@ -165,7 +165,10 @@ export class Views {
   async watchEvents(c: CallContext, a: Row): Promise<Streamed> {
     const channel = asText(a.channel);
     const group = await this.pane.groupOf(c, a);
-    return this.watched(c, group, channel, (watch, cancelled) => this.eventItems(watch, cancelled, a, group, channel));
+    const scoped = c.who.firstParty && c.who.name === "chat";
+    return this.watched(c, group, channel, (watch, cancelled) =>
+      this.eventItems(watch, cancelled, a, group, channel, scoped),
+    );
   }
 
   private async *eventItems(
@@ -174,6 +177,7 @@ export class Views {
     a: Row,
     group: string,
     channel: string,
+    scoped: boolean,
   ): AsyncGenerator<Row> {
     let after = wholeOr(a, "after", 0);
     let readsAfter = wholeOrNone(a, "reads_after");
@@ -193,7 +197,7 @@ export class Views {
       }
       for (;;) {
         // to the newest, a page at a time
-        const page = await this.pane.eventsPage(a, channel, group, after, readsAfter);
+        const page = await this.pane.eventsPage(a, channel, group, after, readsAfter, null, scoped);
         if (!first && page.source !== source) page.remade = true;
         source = page.source;
         if (

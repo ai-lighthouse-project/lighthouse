@@ -88,6 +88,7 @@ class LocalContext(CopyBed):
         from galaxia.agents.context.interface.store import Ref
         from galaxia.agents.context.store import reads
         from galaxia.agents.knowledge.history.events import events
+        from galaxia.agents.model.errors import NotFound
         from galaxia.core.db import changes, copy
         from galaxia.core.log import log_client
 
@@ -120,8 +121,11 @@ class LocalContext(CopyBed):
                 return ops.insert(group="g", events=[{"type": kind, "id": key, "payload": key}], properties=props)["rows"][0]
 
             with mock.patch.object(self.running.svc.up, "call", side_effect=AssertionError("upstream in local read")):
+                ops.insert(group="g", events=[{"type": "group", "payload": {"group": "g"}}], properties=props)
                 first = insert("user_message", "question")
-                cursor = events("g", "c").next
+                cursor = events("g", "c", scoped=True).next
+                with self.assertRaises(NotFound):
+                    events("wrong-group", "c", scoped=True)
                 seen = []
                 notified = threading.Event()
                 from galaxia.agents.knowledge import feed
@@ -145,7 +149,7 @@ class LocalContext(CopyBed):
                     server.stop()
                 self.assertEqual(seen, [second])
                 connection.release()
-                self.assertEqual([e.row for e in events("g", "c", after=cursor, stored=True).events], [second])
+                self.assertEqual([e.row for e in events("g", "c", after=cursor, stored=True, scoped=True).events], [second])
                 local = connection.connection("g")
                 reads.record_read(local, props, [Ref(second), Ref(first), Ref(second)], manager="test", row_id=second)
                 from galaxia.agents.context.policies.proactive_context_manager import tables
@@ -167,14 +171,14 @@ class LocalContext(CopyBed):
             owner.synchronize(self.home)
             self.assertTrue(self.running.svc.copy_of(homes.log_db(self.home)).settle())
             owner.synchronize(self.home)
-            self.assertEqual([e.row for e in events("g", "c", after=cursor, stored=True).events], [second])
+            self.assertEqual([e.row for e in events("g", "c", after=cursor, stored=True, scoped=True).events], [second])
             read_db = self.there("agents/context.db")
             self.assertEqual(read_db.execute("SELECT open_from_row-through_row FROM _builds WHERE channel_key='c'").fetchone(), (1,))
         for file in (homes.log_db, homes.context_db):
             self.assertTrue(other.svc.copy_of(file(str(peer))).settle())
         with building.at(str(peer)), mock.patch.object(homes, "HOME", str(peer)):
             owner.synchronize(str(peer))
-            page = events("g", "c", stored=True, reads_after=0)
+            page = events("g", "c", stored=True, reads_after=0, scoped=True)
             replies = [e for e in page.events if e.type == "reply_part"]
             self.assertEqual(len(replies), 1)
             self.assertNotEqual(replies[0].row, second)

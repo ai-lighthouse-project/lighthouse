@@ -288,7 +288,11 @@ def entries(group: GroupId, channels: Set[Any], started: List[Listed], given: Gi
     starters: Dict[str, Dict[str, Dict[str, Any]]] = {}
     try:
         # A pane must not catch up or persist the workspace-wide index while reading one agent.
-        agents = home_reads.agents_of(conn, now, channels) if conn is not None else []
+        listed = channels
+        if conn is not None and paths.merged():
+            groups = store_groups.of(conn)
+            listed = {channel for channel in channels if groups.get(channel) == group}
+        agents = home_reads.agents_of(conn, now, listed) if conn is not None and listed else []
         if conn is not None and {s.agent.id for s in mine} - {a.channel for a in agents}:
             starters[group] = home_reads.starts_of(conn, channels)
     finally:

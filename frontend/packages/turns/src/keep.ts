@@ -25,9 +25,9 @@ import { countRange, readCounts } from "./turn-counts.ts";
 import { summarized } from "./window.ts";
 import { commandsFirst } from "./work.ts";
 import { restored } from "./spans.ts";
-import { fileChanges, spanOf, type FilesPlan, type TurnSpan } from "./turn-files.ts";
+import { fileChanges, spanOf, turnFileOptions, type FilesPlan, type TurnSpan } from "./turn-files.ts";
 import type { AgentNow, Agents, FilesAsk, Obj, Page, Source } from "./types.ts";
-import { dropSetAside, keptFormat, SET_ASIDE, setAside, trimKept } from "./disk.ts";
+import { dropSetAside, keptFormat, readKept, SET_ASIDE, trimKept, writeKept } from "./disk.ts";
 import { Entry, FOLLOW_AGAIN, letGo } from "./entry.ts";
 
 export type { Agents, Followed } from "./types.ts";
@@ -53,6 +53,8 @@ export interface ChatsOptions {
   /** Seconds since the epoch, now. */
   now?: () => number;
   idleMs?: number;
+  /** Recheck the agent's group before serving a view already open in memory. */
+  scoped?: boolean;
   saveMs?: number;
   /** When a first read's earlier turns, known by their messages alone, are read whole (`#fill`): "asked" (the
    * default since step 36's step 2: it read a long session's whole history after each first view) once one is asked for
@@ -63,6 +65,7 @@ export interface ChatsOptions {
 
 export class Chats {
   readonly #agents: Agents;
+  readonly #scoped: boolean;
   readonly #folder: Promise<string>;
   readonly #entries = new Map<string, Entry>();
   readonly #now: () => number;
@@ -78,6 +81,7 @@ export class Chats {
    * where what is kept is written (an app's data folder: <folder>/chats/). */
   constructor(agents: Agents, folder: Promise<string>, o: ChatsOptions = {}) {
     this.#agents = agents;
+    this.#scoped = o.scoped ?? false;
     this.#folder = folder;
     this.#now = o.now || (() => Date.now() / 1000);
     this.#idle = o.idleMs ?? IDLE_MS;
@@ -142,6 +146,13 @@ export class Chats {
       this.#close(e);
       throw err;
     }));
+  }
+
+  async #openForRead(e: Entry): Promise<void> {
+    const alreadyOpen = e.opened !== null;
+    await this.#open(e);
+    if (alreadyOpen && this.#scoped)
+      await this.source(e.agent, e.group).events({ after: e.view!.next, types: [], limit: 1 });
   }
 
   /** A pane's ask: `fn` run, the views warmed as the backend starts waiting for it (`warm`, `#noneAsking`). */
@@ -236,15 +247,12 @@ export class Chats {
   }
 
   async #load(e: Entry): Promise<AgentView> {
-    const file = await this.#file(e);
-    try {
-      const got = AgentView.fromJSON(JSON.parse(fs.readFileSync(file, "utf8")));
-      if (got && got.agent === e.agent) return got;
-      setAside(file);
-    } catch {
-      // (none kept, or not readable: read anew)
-    }
-    return new AgentView(e.agent);
+    return (
+      readKept(await this.#file(e), (saved) => {
+        const view = AgentView.fromJSON(saved);
+        return view?.agent === e.agent ? view : null;
+      }) ?? new AgentView(e.agent)
+    );
   }
 
   #saveSoon(e: Entry): void {
@@ -259,21 +267,7 @@ export class Chats {
   async #write(e: Entry): Promise<void> {
     if (!e.view) return;
     const file = await this.#file(e);
-    try {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      const part = `${file}.${process.pid}.tmp`;
-      const fresh = !fs.existsSync(file);
-      fs.writeFileSync(part, JSON.stringify(e.view.toJSON()));
-      fs.renameSync(part, file);
-      if (fresh) this.#trim();
-    } catch {
-      // (only a cache: not kept where the folder can't be written)
-    }
-  }
-
-  /** The least lately written of what is kept on disk let go of, past ON_DISK. */
-  #trim(): void {
-    void this.#folder.then((data) => trimKept(path.join(data, FOLDER), ON_DISK));
+    if (writeKept(file, e.view.toJSON())) void this.#folder.then((data) => trimKept(path.join(data, FOLDER), ON_DISK));
   }
 
   /** A turn's files and commands (null: the latest), its paths read from `cwd`: {turns (the latest WINDOW), turn, files,
@@ -291,7 +285,9 @@ export class Chats {
       return { turns: [], turn: null, files: [], commands: [], count: 0, home, turns_from: 0, turns_count: 0 };
     const span = spanOf(got.plan);
     const made = (
-      span ? await this.#agents.turnFiles(agent, span.start, { ...this.#options(span, group, cwd), ...ask, part }) : {}
+      span
+        ? await this.#agents.turnFiles(agent, span.start, { ...turnFileOptions(span, group, cwd), ...ask, part })
+        : {}
     ) as Obj;
     // a part of them alone (lines, one, the files): its turn and what the agent layer gave, not the turns again
     if (part !== "all" && part !== "head") return { turn: got.plan.pick, ...made };
@@ -312,22 +308,15 @@ export class Chats {
     const got = await this.#plan(this.#entry(agent, group), turn);
     const span = got.plan ? spanOf(got.plan) : null;
     if (!got.plan || !span) return { path: file, turn: got.plan ? got.plan.pick : null, sources: null };
-    const made = (await this.#agents.turnFile(agent, span.start, file, this.#options(span, group, cwd))) as Obj;
+    const made = (await this.#agents.turnFile(agent, span.start, file, turnFileOptions(span, group, cwd))) as Obj;
     return { path: file, turn: got.plan.pick, sources: made.sources ?? null };
   }
 
   /** The turns' plan of files (agent.ts's `filesPlan`), its view read first: its turns numbered from its start. */
   async #plan(e: Entry, turn: number | null): Promise<{ plan: FilesPlan | null; turns: Obj[] }> {
-    await this.#asked(() => this.#open(e));
+    await this.#asked(() => this.#openForRead(e));
     const source = this.source(e.agent, e.group);
     return (await e.locked(() => e.view!.filesPlanOf(source, turn))) as { plan: FilesPlan | null; turns: Obj[] };
-  }
-
-  /** A turn's span (but its start) as the agent layer's reads take it, with the group and the directory. */
-  #options(span: TurnSpan, group: string, cwd: string) {
-    const rest: Partial<TurnSpan> = { ...span };
-    delete rest.start;
-    return { ...rest, cwd, group };
   }
 
   /** What the agent did to the file `file` since `since` (seconds; files.py's `changes`): {path, changes, home} --
@@ -336,11 +325,11 @@ export class Chats {
    * asked in it). The file is the same by its path as given or followed through links (/tmp, /private/tmp). */
   async changes(agent: string, group: string, file: string, since: number, cwd: string): Promise<Obj> {
     const e = this.#entry(agent, group);
-    await this.#asked(() => this.#open(e));
+    await this.#asked(() => this.#openForRead(e));
     if (e.view?.bare || e.view?.partial) await this.#filled(e); // (each turn's end known: its events read)
     const all = await this.#plan(e, null);
     const fileOf = async (span: TurnSpan, name: string) =>
-      (await this.#agents.turnFile(agent, span.start, name, this.#options(span, group, cwd))) as { sources?: Obj[] };
+      (await this.#agents.turnFile(agent, span.start, name, turnFileOptions(span, group, cwd))) as { sources?: Obj[] };
     return { path: file, changes: await fileChanges(fileOf, all, file, since), home: os.homedir() };
   }
 
@@ -386,7 +375,7 @@ export class Chats {
   /** The agent's view now (module doc). */
   async view(agent: string, group: string, from?: number | null, to?: number | null, summaries = false): Promise<Obj> {
     const e = this.#entry(agent, group);
-    await this.#asked(() => this.#open(e));
+    await this.#asked(() => this.#openForRead(e));
     // its turns numbered from the session's start before any is shown (step 36's step 2: a first read's window is a
     // few turns, a short session's too -- a link to turn n, n is the session's)
     const c = e.view?.carry;
@@ -578,7 +567,13 @@ export class Chats {
     e.listeners.add(ring);
     e.watching++;
     try {
-      await this.#asked(() => this.#open(e));
+      try {
+        await this.#asked(() => this.#openForRead(e));
+      } catch (err) {
+        if (!this.#scoped || (err as { kind?: string } | null)?.kind !== "not_found") throw err;
+        yield ["view", { error: true }];
+        return;
+      }
       let sent = "";
       for (;;) {
         if (!dirty) await new Promise<void>((ok) => (wake = ok));

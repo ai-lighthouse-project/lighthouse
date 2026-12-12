@@ -355,6 +355,7 @@ export class Pane {
     after: number,
     readsAfter: number | null,
     before: number | null = null,
+    scoped = false,
   ): Promise<Row> {
     const preview = a.preview;
     return (await this.agents.call("events", {
@@ -380,6 +381,7 @@ export class Pane {
       tail: wholeOrNone(a, "tail"),
       openings: truthy(a.openings),
       digests: truthy(a.digests),
+      ...(scoped ? { scoped: true } : {}),
     })) as Row;
   }
 
@@ -394,6 +396,7 @@ export class Pane {
       wholeOr(a, "after", 0),
       wholeOrNone(a, "reads_after"),
       wholeOrNone(a, "before"),
+      c.who.firstParty && c.who.name === "chat",
     );
   }
 

@@ -1,4 +1,4 @@
-"""agent_api 11.8's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
+"""agent_api 11.9's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -22,7 +22,7 @@ from galaxia.utils import rpc
 from galaxia.agents.model.plain import Base, new_dict, new_list, plain, typed
 
 INTERFACE = "agent_api"
-VERSION = "11.8"
+VERSION = "11.9"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -2236,7 +2236,8 @@ class Handlers(Protocol):
                types: Optional[Sequence[str]] = None, skip: Optional[Sequence[str]] = None, limit: int = 2000,
                preview: Optional[int] = 4000, stored: bool = False, reads_after: Optional[int] = None,
                newest: Optional[Dict[str, int]] = None, spans: bool = False, uncut: Optional[Sequence[str]] = None,
-               tail: Optional[int] = None, openings: bool = False, digests: bool = False) -> EventPage:
+               tail: Optional[int] = None, openings: bool = False, digests: bool = False, scoped: bool = False
+               ) -> EventPage:
         """A page of the agent's events (`EventPage`; galaxia/agents/knowledge/history/events.py): after row `after`
         (its cursor) and before row `before` (None: to the newest), of `types` alone (None: any) and none of `skip`,
         `limit` at most. Each event as it was stored, a conversation's as its harness's rules read it (`parts`; its text
@@ -2254,7 +2255,8 @@ class Handlers(Protocol):
         newest conversation events and what of the rest it draws, whole; the rest outlined. `openings`: each turn's
         start beside the page (EventPage's `openings`). `digests`: of its records, each whose message is stored with its
         words' digest as matched (the agent's own messages to other actors before the latest turn too) -- a first read's
-        (step 36's B2)."""
+        (step 36's B2). `scoped`: require the actor to belong to the named group in the same log snapshot, or raise
+        NotFound."""
         ...
 
     def event_body(self, agent: AgentId, row: int, path: Sequence[Any], *, group: str) -> Json:
@@ -3052,7 +3054,7 @@ class Client:
                types: Optional[Sequence[str]] = None, skip: Optional[Sequence[str]] = None, limit: int = 2000,
                preview: Optional[int] = 4000, stored: bool = False, reads_after: Optional[int] = None,
                newest: Optional[Dict[str, int]] = None, spans: bool = False, uncut: Optional[Sequence[str]] = None,
-               tail: Optional[int] = None, openings: bool = False, digests: bool = False,
+               tail: Optional[int] = None, openings: bool = False, digests: bool = False, scoped: bool = False,
                timeout: Optional[float] = None) -> EventPage:
         """A page of the agent's events (`EventPage`; galaxia/agents/knowledge/history/events.py): after row `after`
         (its cursor) and before row `before` (None: to the newest), of `types` alone (None: any) and none of `skip`,
@@ -3071,8 +3073,9 @@ class Client:
         newest conversation events and what of the rest it draws, whole; the rest outlined. `openings`: each turn's
         start beside the page (EventPage's `openings`). `digests`: of its records, each whose message is stored with its
         words' digest as matched (the agent's own messages to other actors before the latest turn too) -- a first read's
-        (step 36's B2)."""
-        return typed(EventPage, self.rpc.call("events", plain({"agent": agent, "group": group, "after": after, "before": before, "types": types, "skip": skip, "limit": limit, "preview": preview, "stored": stored, "reads_after": reads_after, "newest": newest, "spans": spans, "uncut": uncut, "tail": tail, "openings": openings, "digests": digests}),
+        (step 36's B2). `scoped`: require the actor to belong to the named group in the same log snapshot, or raise
+        NotFound."""
+        return typed(EventPage, self.rpc.call("events", plain({"agent": agent, "group": group, "after": after, "before": before, "types": types, "skip": skip, "limit": limit, "preview": preview, "stored": stored, "reads_after": reads_after, "newest": newest, "spans": spans, "uncut": uncut, "tail": tail, "openings": openings, "digests": digests, "scoped": scoped}),
                                                         timeout=timeout))
 
     def event_body(self, agent: AgentId, row: int, path: Sequence[Any], *, group: str, timeout: Optional[float] = None

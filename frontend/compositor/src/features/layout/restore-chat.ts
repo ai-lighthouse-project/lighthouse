@@ -1,9 +1,9 @@
-import { galaxia } from "../../core/features";
 import { isApp, isTask, parse } from "../../core/model/keys";
 import { frames } from "../../core/page/frames";
 import { state } from "../../core/page/state";
+import { useHome } from "../../core/store/home";
 import { layout as savedLayout } from "../../core/store/layout";
-import { framedPane } from "./chat-frames";
+import { agentApp, framedPane } from "./chat-frames";
 import { workPlacer } from "./work-area";
 
 function target() {
@@ -16,32 +16,24 @@ function target() {
   if (!group || left?.focusApp || (left?.shut && !left.actors.length)) return null;
   const actor = left?.focus || left?.actors[0] || id;
   if (!actor || isTask(actor) || isApp(actor)) return null;
-  return { tab: tab.id, group, actor, view: left?.views?.[actor] };
+  return { group, actor, view: left?.views?.[actor] };
 }
 
-/** A stored layout identifies the pane. Confirm the actor on its normal scoped
- * stream before displaying it. An intervening tab selection supersedes the read. */
+/** The saved layout can place the pane immediately. Chat loads its history and
+ * actor metadata independently, using the saved group and actor as their scope. */
 export function restoreChatWhileLoading(): void {
+  if (state.home || state.selected || workPlacer?.tabs.showsExplicitBlank() || !agentApp()) return;
   const picked = target();
-  if (!picked || state.home || state.selected) return;
-  const stream = galaxia.system.agents.view(picked.actor, { group: picked.group, actor: true });
-  stream.on((item) => {
-    if (!("actor" in item)) return;
-    stream.close();
-    const now = target();
-    if (
-      state.home ||
-      state.selected ||
-      workPlacer?.tabs.showsExplicitBlank() ||
-      picked.tab !== now?.tab ||
-      picked.group !== now.group ||
-      picked.actor !== now.actor
-    )
-      return;
-    if ((item.actor as { channel?: string } | null)?.channel !== picked.actor) return;
-    state.selected = [picked.group, picked.actor];
-    if (picked.view) frames.here.view = picked.view;
-    framedPane(frames.here);
+  if (!picked || (picked.view ?? frames.here.view) !== "files") return;
+  const selection: [string, string] = [picked.group, picked.actor];
+  state.selected = selection;
+  if (picked.view) frames.here.view = picked.view;
+  framedPane(frames.here);
+  const stop = useHome.subscribe(({ home }) => {
+    if (!home) return;
+    stop();
+    if (state.selected !== selection) return;
+    const group = home.gatherers.find((g) => g.name === picked.group);
+    if (!group?.agents.some((actor) => actor.channel === picked.actor)) state.selected = null;
   });
-  void stream.done.catch(() => {});
 }
