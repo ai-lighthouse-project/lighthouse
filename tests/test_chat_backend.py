@@ -96,6 +96,26 @@ class RecordedRuns(unittest.TestCase):
                     with self.subTest(name, mode=mode, tail=tail, steps=steps):
                         self.assertEqual(self.replay(name, run, mode, tail=tail), [])
 
+    def test_indexed_completed_turns_match_full_replay(self):
+        compared = 0
+        for name, run in runs():
+            conn = chat_replay.at_end(run)
+            try:
+                channel = run["channel"]
+                self.backend.forget(channel)
+                fresh = self.fresh.view(conn, channel, None, 0, mode="fresh", start=0, now={})
+                self.backend.view(conn, channel, None, 0, mode="first", now={})
+                for n, wanted in enumerate(fresh["turns"][:-1]):
+                    with self.subTest(name=name, turn=n):
+                        got = self.backend.view(conn, channel, None, 0, mode="indexed",
+                                                start=n, stop=n + 1, now={})
+                        if got["_took"]["indexed"]:
+                            compared += 1
+                            self.assertEqual(got["turns"], [wanted])
+            finally:
+                conn.close()
+        self.assertGreater(compared, 0)
+
     def test_what_is_kept_moved_on_every_turn(self):
         self.backend.steps(1, 1)
         try:

@@ -150,7 +150,8 @@ const TurnItem = memo(function TurnItem({ n }: { n: number }) {
   const turns = turnsOf(feed),
     t = turns[n];
   if (!t) return opening && n === turns.length ? <OpenedTurn o={opening} n={n} interrupting={interrupting} /> : null;
-  if (isStub(t)) return <Fetching actor={feed.key} n={n} to={loadedAfter(turns, n)} />;
+  if (isStub(t))
+    return <Fetching key={feed.view?.history_revision} actor={feed.key} n={n} to={loadedAfter(turns, n)} />;
   return (
     <TurnBoundary n={t.n} of={t}>
       <Turn t={t} place={placeOf(t)} />

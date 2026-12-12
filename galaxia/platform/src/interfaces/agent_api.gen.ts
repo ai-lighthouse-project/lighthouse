@@ -1,4 +1,4 @@
-// agent_api 11.7's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
+// agent_api 11.8's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
 // by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
@@ -418,6 +418,7 @@ export interface EventPage {
   turn_count: number | null;
   openings: Opening[] | null;
   others: Json | null;
+  source: string | null;
 }
 
 /** A change rung on the agent layer's hub (the `rings` feed): of `group` (None: of any), for `agent` (None: of any of

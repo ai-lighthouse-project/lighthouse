@@ -21,7 +21,8 @@ import os from "node:os";
 import { AgentView, FORMAT, SKIP_FOLLOW, UNCUT } from "./agent.ts";
 import { foldTurns, WINDOW, windowed } from "./chat.ts";
 import type { Head } from "./heads.ts";
-import { contextOf } from "./pass-input.ts";
+import { countRange, readCounts } from "./turn-counts.ts";
+import { summarized } from "./window.ts";
 import { commandsFirst } from "./work.ts";
 import { restored } from "./spans.ts";
 import { fileChanges, spanOf, type FilesPlan, type TurnSpan } from "./turn-files.ts";
@@ -119,8 +120,18 @@ export class Chats {
       const source = this.source(e.agent, e.group);
       await e.locked(async () => {
         if (!e.view) e.view = await this.#load(e);
-        if (e.view.opened) await e.view.catchUp(source);
-        else {
+        // An authorized, bounded probe checks both the row namespace and its scope.
+        // Once validated, watchEvents replays from the saved cursor after first paint.
+        if (e.view.opened && e.view.sourceId) {
+          const probe = await source.events({ after: e.view.next, types: [], limit: 1 });
+          if (
+            probe.remade ||
+            (probe.source ?? null) !== e.view.sourceId ||
+            JSON.stringify(probe.withdrawn) !== JSON.stringify(e.view.store.withdrawn)
+          )
+            e.view.reset();
+        } else if (e.view.opened) await e.view.catchUp(source);
+        if (!e.view.opened) {
           await e.view.drawn(source); // a first read: what Chat draws (step 36's (B): agent.ts's `drawn`)
           this.#saveSoon(e); // (kept as read: a restart reads on from it)
         }
@@ -182,9 +193,10 @@ export class Chats {
         void e.locked(async () => {
           if (e.events !== events) return; // (a stream let go of: its pages are another's to read)
           try {
-            if (page.remade) {
+            if (page.remade || v.sourceId !== (page.source ?? null)) {
               letGo(e);
-              await v.drawn(source); // (its database made again: read from its start, and followed from there)
+              e.view = new AgentView(e.agent);
+              await e.view.drawn(source); // (its database made again: read from its start, and followed from there)
               this.#follow(e, source);
             } else await v.follow(page, source);
             e.caughtUp();
@@ -372,14 +384,24 @@ export class Chats {
   }
 
   /** The agent's view now (module doc). */
-  async view(agent: string, group: string, from?: number | null, to?: number | null): Promise<Obj> {
+  async view(agent: string, group: string, from?: number | null, to?: number | null, summaries = false): Promise<Obj> {
     const e = this.#entry(agent, group);
     await this.#asked(() => this.#open(e));
     // its turns numbered from the session's start before any is shown (step 36's step 2: a first read's window is a
     // few turns, a short session's too -- a link to turn n, n is the session's)
     const c = e.view?.carry;
     const k = c?.bareBefore || (c?.bare ? c.heads.length : 0); // (the turns before it: their messages alone)
-    if (k && from !== null && from !== undefined && from < k) await this.#extended(e, from); // (earlier than it kept whole)
+    if (summaries && from != null && to != null) return summarized(await this.#made(e, from, to, WINDOW, true));
+    if (k && from != null && from < k) {
+      const one =
+        from >= 0 &&
+        to === from + 1 &&
+        (await e.locked(() => e.view!.readIndexed(this.source(e.agent, e.group), from)));
+      if (one) {
+        this.#saveSoon(e);
+        e.changed();
+      } else await this.#extended(e, from);
+    }
     // the latest turn asked for, its far events read as outlines (a first read's): read whole first (a fold of it
     // opened, Expand all, a link into it -- the panel's readTurn)
     const n = from !== null && from !== undefined && e.view?.outlined ? e.view.outlinedTurn() : null;
@@ -406,19 +428,21 @@ export class Chats {
     await e.wholeRead;
   }
 
-  #made(e: Entry, from?: number | null, to?: number | null): Promise<Obj> {
+  #made(e: Entry, from?: number | null, to?: number | null, visible = WINDOW, summaries = false): Promise<Obj> {
     const got = e.locked(async () => {
+      if (summaries && from != null && to != null) await countRange(this.#agents, e.view!, e.group, from, to);
       const at = this.#now();
-      const got = await e.view!.viewOf(this.source(e.agent, e.group), { now: e.now, at, from, to });
+      const got = await e.view!.viewOf(this.source(e.agent, e.group), { now: e.now, at, from, to, visible });
+      got.history_revision = e.view!.historyRevision;
       if (e.reading) got.reading = { ...e.reading }; // (an earlier turn asked for: how far its read has come)
       this.#wakeAt(e, (got.wake as number | null | undefined) ?? null, at);
+      this.#count(e);
       return got;
     });
     void got.then(
       () => {
         e.shown = true;
         this.#fill(e);
-        this.#count(e);
       },
       () => {},
     );
@@ -483,19 +507,21 @@ export class Chats {
       return; // (made again at the next view)
     }
     if (!want) return;
-    const ask = { group: e.group, end: want.end, left_out: [...contextOf(v.store).leftOut].sort((a, b) => a - b) };
-    e.countingTurns = this.#agents
-      .turnCounts(e.agent, want.starts, ask)
+    const revision = v.historyRevision;
+    e.countingTurns = readCounts(this.#agents, v, e.group, want)
       .then((got) =>
         e.locked(async () => {
-          if (e.view !== v) return;
-          v.takeCounts(((got as Obj)?.counts as { row: number; calls: number; replied: boolean }[]) || []);
+          if (e.view !== v || v.historyRevision !== revision) return;
+          v.takeCounts(got);
           this.#saveSoon(e);
           e.changed();
         }),
       )
       .catch(() => {})
-      .finally(() => (e.countingTurns = null));
+      .finally(() => {
+        e.countingTurns = null;
+        if (e.view !== v || v.historyRevision !== revision) e.changed();
+      });
   }
 
   /** The earlier turns read now, asked for: `#fill`'s, waited on. */
@@ -516,6 +542,7 @@ export class Chats {
       .earlier(this.source(e.agent, e.group))
       .then((got) =>
         e.locked(async () => {
+          if (e.view !== v) return;
           v.takeEarlier(got);
           try {
             v.turns(); // (passed over once now, what is kept moved on: the next view finds them made)
@@ -540,7 +567,7 @@ export class Chats {
   }
 
   /** The agent's view at once and each time it changes (module doc): items ["view", view]. */
-  async *watch(agent: string, group: string): AsyncGenerator<[string, unknown]> {
+  async *watch(agent: string, group: string, visible = WINDOW): AsyncGenerator<[string, unknown]> {
     const e = this.#entry(agent, group);
     let wake: () => void = () => {};
     let dirty = true;
@@ -557,7 +584,7 @@ export class Chats {
         if (!dirty) await new Promise<void>((ok) => (wake = ok));
         dirty = false;
         e.used = Date.now();
-        const v = await this.#made(e);
+        const v = await this.#made(e, undefined, undefined, visible);
         const sig = JSON.stringify(v);
         if (sig !== sent) {
           sent = sig;

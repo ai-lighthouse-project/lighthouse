@@ -7,9 +7,9 @@
 import { key, parse as parseKey } from "../core/model/keys";
 import { chatOf, pickTurn, showTurn, useActors, viewAtWork as viewAtWorkOf, viewTaken } from "./actors";
 import { infoOf, stampOf, turnsOf, useChatData, viewOf, viewOrNone, viewSeq } from "./data";
-import { forgetEarlier, onEarlier, whole } from "./earlier";
+import { forgetEarlier, onEarlier, takeHistoryRevision, whole } from "./earlier";
 import { interrupt as interruptActor } from "./esc";
-import { filesSeq, keptFiles, loadFiles as loadFilesOf, type FilesOf } from "./files";
+import { filesClient, filesSeq, keptFiles, loadFiles as loadFilesOf, type FilesOf } from "./files";
 import { harnessFacts } from "./harnesses";
 import { CHAT_HOST } from "./host";
 import { P, paneActor, type Pane, type PaneFiles } from "./link";
@@ -119,7 +119,13 @@ export function takeChatView(g: string, c: string, got: unknown): void {
     came = viewOrNone(got),
     p = P().paneOf(g, c);
   const count = came?.turns_count ?? 0;
-  if (count < (counts.get(k) ?? 0)) forgetEarlier(k); // fewer turns than before: its earlier ones read again
+  const previous = latest.get(k);
+  if (previous && previous.source !== came?.source) {
+    filesClient.removeQueries({ queryKey: ["files", g, c] });
+    if (p?.files?.key === k) p.files = filesFor(k);
+  }
+  if (previous?.source !== came?.source || count < (counts.get(k) ?? 0)) forgetEarlier(k);
+  takeHistoryRevision(k, came?.history_revision);
   counts.set(k, count);
   latest.set(k, came);
   const view = came && wholeView(k, came);
@@ -137,8 +143,7 @@ const latest = new Map<string, ChatView | null>(),
   counts = new Map<string, number>();
 
 /** A view of the actor's, its turns every one of them: those before its latest as fetched, else stubs (earlier.ts). */
-const wholeView = (k: string, v: ChatView): ChatView =>
-  v.turns_from ? { ...v, turns: whole(k, v.turns, v.turns_from) } : v;
+const wholeView = (k: string, v: ChatView): ChatView => ({ ...v, turns: whole(k, v.turns, v.turns_from) });
 
 // earlier turns fetched: the actor's view made whole with them, and drawn
 onEarlier((k) => {

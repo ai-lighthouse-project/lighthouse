@@ -18,6 +18,7 @@ import { galaxia } from "../core/features";
 import { parse } from "../core/model/keys";
 import { useChatData } from "./data";
 import { takeChatView } from "./files-view";
+import { TURNS_SHOWN } from "./store";
 import { P } from "./link";
 import { takeLiveReply } from "./LiveReply";
 import type { Actor, Harnesses } from "./types";
@@ -84,6 +85,7 @@ const enc = encodeURIComponent;
 const chatStream = (group: string, id: string, again?: string): GalaxiaStream<GalaxiaFrame> =>
   galaxia.stream(`chat/${enc(id)}/watch`, {
     group,
+    visible: String(TURNS_SHOWN),
     ...(again ? { again } : {}),
   }) as unknown as GalaxiaStream<GalaxiaFrame>;
 

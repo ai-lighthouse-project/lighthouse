@@ -201,7 +201,8 @@ def _light_program(c: Dict[str, Any]) -> Dict[str, Any]:
     """A command's program as its kind or its line carries it (`_kind`, `_line`): which, and its row's line -- not its
     code nor what it printed, its first command's whole (`one`)."""
     p = _d(c.get("program"))
-    return {"program": {k: p[k] for k in ("id", "n", "of", "text", "error", "running") if k in p}} if p else {}
+    identity = {"id": c["id"]} if c.get("id") else {}
+    return {**identity, "program": {k: p[k] for k in ("id", "n", "of", "text", "error", "running") if k in p}} if p else identity
 
 
 def _matched(a: List[Any], b: List[Any]) -> int:
@@ -300,6 +301,7 @@ class _Pass:
         view = _call_view(part) if rec is not None else {}
         if rec is not None:
             rec.current = None if v.get("shape") == "todo" else {
+                **({"id": part["id"]} if part.get("id") else {}),
                 "text": readings.label(part, self.cwd), "error": error, "running": result is None, "call": view,
                 "output": _cut(str(result.get("printed") if result and "printed" in result else _shown(result)),
                                COMMAND_OUTPUT),

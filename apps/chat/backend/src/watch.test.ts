@@ -7,12 +7,21 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { FakeGalaxia } from "@galaxia/app/testing";
-import type { PageAsk } from "@galaxia/turns/types";
+import type { Page, PageAsk, Source } from "@galaxia/turns/types";
+import { AgentView } from "@galaxia/turns/agent";
 import { chats, setup } from "./backend.ts";
 import { AGENT, frames, Log, NOW, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
 process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER);
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
 
 describe("Chat's backend's view of an agent as it changes", () => {
   let tmp: string, log: Log;
@@ -63,6 +72,91 @@ describe("Chat's backend's view of an agent as it changes", () => {
     for (const fake of started.splice(0)) await fake.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   });
+
+  for (const change of ["withdraw a skill", "withdraw an opening", "delay the watch count"] as const) {
+    it(change + " after counting a historical turn", { timeout: 5000 }, async () => {
+      log = new Log();
+      log.user("First");
+      const skill = log.add("context", [
+        { kind: "note", said: { kind: "skill", detail: { name: "drawing", instructions: "Draw." } } },
+      ]);
+      const opening = log.user("Second");
+      log.add("tool_call", [
+        { kind: "call", name: "Bash", id: "run", input: { command: "ls" }, view: { shape: "shell", command: "ls" } },
+      ]);
+      // Keep turn 0 outside the automatic count window except in the delayed-watch case.
+      for (let i = 0; i < (change === "delay the watch count" ? 1 : 25); i++) log.user("Tail " + i);
+      const fake = await start();
+      let withdrawn: Page["withdrawn"] = [];
+      const page = (a: PageAsk) => ({ ...log.page(a), withdrawn });
+      const source: Source = { events: async (a) => page(a), body: async () => null };
+      fake.platform.answers["agents.events"] = page;
+      let firstReads = 0;
+      const waiting = deferred();
+      const release = deferred();
+      fake.platform.answers["agents.turn_counts"] = async (a: {
+        starts: number[];
+        end: number;
+        left_out: number[];
+      }) => {
+        const got = log.counts(a);
+        // A standalone skill note contributes one command unless the projection withdrew it.
+        const i = a.starts.findIndex((row, k) => row <= skill.row && skill.row < (a.starts[k + 1] ?? a.end));
+        if (i >= 0 && !a.left_out.includes(skill.row)) got.counts[i].calls++;
+        if (a.starts.includes(1) && ++firstReads === 1 && change === "delay the watch count") {
+          waiting.resolve();
+          await release.promise;
+        }
+        return got;
+      };
+      const summary = async () => {
+        const [status, result] = await fake.json(null, "GET", `chat/${AGENT}`, undefined, {
+          query: { group: "g", from: "0", to: "1", summaries: "1" },
+        });
+        assert.equal(status, 200);
+        return result as { history_revision: string; turns: { row_id: number; calls: number; replied: boolean }[] };
+      };
+      const replayCount = async () => {
+        const v = new AgentView(AGENT);
+        await v.readAll(source);
+        return v.turns()[0].calls;
+      };
+      const items = await watch(fake);
+      const next = viewsOf<{ history_revision: string; turns: { calls: number; replied?: boolean }[] }>(items);
+      try {
+        const first = await next();
+        assert.equal(await replayCount(), 1);
+        if (change === "delay the watch count") await waiting.promise;
+        else assert.equal((await summary()).turns[0].calls, 1);
+        const before = log.events.length;
+        log.add("agent_message", [{ kind: "text", role: "assistant", text: "Still working" }]);
+        fake.platform.shell.push("agents.watch_events", { page: page({ after: before }) });
+        if (change !== "delay the watch count") {
+          assert.equal((await summary()).history_revision, first.history_revision);
+          assert.equal(firstReads, 1);
+        }
+        withdrawn = [{ row: (change === "withdraw an opening" ? opening : skill).row, read: null, at: null }];
+        fake.platform.shell.push("agents.watch_events", { page: page({ after: log.events.length }) });
+        let current = await next();
+        while (current.history_revision === first.history_revision) current = await next();
+        const expected = await replayCount();
+        assert.equal(expected, change === "withdraw an opening" ? 2 : 0);
+        if (change === "delay the watch count") {
+          release.resolve();
+          while (current.turns[0].replied === undefined) current = await next();
+          assert.equal(current.turns[0].calls, expected);
+        }
+        const fresh = await summary();
+        assert.equal(fresh.history_revision, current.history_revision);
+        assert.equal(fresh.turns[0].calls, expected);
+        assert.equal((await summary()).turns[0].calls, expected);
+        assert.equal(firstReads, 2);
+      } finally {
+        release.resolve();
+        await items.return?.(undefined);
+      }
+    });
+  }
 
   it("opens history while the first status is still pending", { timeout: 4000 }, async () => {
     const fake = await start();

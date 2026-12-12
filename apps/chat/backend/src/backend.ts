@@ -43,6 +43,7 @@
 // that is not one. The rest of the hot path -- send, Esc, its terminal, its files -- never comes here: Chat's panel
 // calls the platform for those (the system tier's `chat`); the agent's view is read through it too (agents.events,
 // agents.watch_events, agents.now: system.of(galaxia), as Chat's panels are bound to no instance).
+import { WINDOW } from "@galaxia/turns/window";
 import path from "node:path";
 import { Invalid, NotFound, Response, type Galaxia } from "@galaxia/app";
 import { system } from "@galaxia/app/system";
@@ -98,7 +99,7 @@ export function setup(galaxia: Galaxia, o: ChatOptions = {}): void {
   };
   const turn = (x: unknown) => (x === undefined || x === null || x === "" ? null : Math.trunc(Number(x)));
   galaxia.requests.get("chat/<agent>", async (here, query, { agent }) =>
-    views.view(agent, groupOf(here as never, query), turn(query.from), turn(query.to)),
+    views.view(agent, groupOf(here as never, query), turn(query.from), turn(query.to), query.summaries === "1"),
   );
   galaxia.requests.get("chat/<agent>/files", async (here, query, { agent }) => {
     const part = query.part === undefined || query.part === "" ? "all" : String(query.part);
@@ -132,7 +133,12 @@ export function setup(galaxia: Galaxia, o: ChatOptions = {}): void {
     ),
   );
   galaxia.requests.get("chat/<agent>/watch", async (here, query, { agent }) => {
-    const items = views.watch(agent, groupOf(here as never, query));
+    const visible = Number(query.visible);
+    const items = views.watch(
+      agent,
+      groupOf(here as never, query),
+      Number.isInteger(visible) && visible > 0 ? Math.min(visible, WINDOW) : WINDOW,
+    );
     // a pane that could not take a patch reads its view whole again: said here, where the app's log keeps it
     if (query.again)
       console.error(

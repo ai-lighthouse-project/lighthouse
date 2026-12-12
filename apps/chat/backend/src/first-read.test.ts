@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { FakeGalaxia } from "@galaxia/app/testing";
 import { chats, setup } from "./backend.ts";
 import type { PageAsk } from "@galaxia/turns/types";
+import { AgentView } from "@galaxia/turns/agent";
+import type { Page, Source } from "@galaxia/turns/types";
 import { AGENT, Log, NOW, T, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
@@ -17,14 +19,14 @@ process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier
 describe("Chat's backend's first read as a session starts", () => {
   let tmp: string, home: string, data: string, log: Log;
   const started: FakeGalaxia[] = [];
-  const start = async () => {
+  const start = async (source?: string) => {
     const fake = await FakeGalaxia.start((g) => setup(g, { chats: { saveMs: 10 } }), { folder: FOLDER, home, data });
     started.push(fake);
     const answers = fake.platform.answers;
-    answers["agents.events"] = (a: PageAsk) => log.page(a);
+    answers["agents.events"] = (a: PageAsk) => ({ ...log.page(a), source });
     answers["agents.event_body"] = () => ({ value: null });
     answers["agents.turn_counts"] = (a: { starts?: number[]; end?: number }) => log.counts(a);
-    answers["agents.watch_events"] = (a: PageAsk) => ({ page: log.page(a) });
+    answers["agents.watch_events"] = (a: PageAsk) => ({ page: { ...log.page(a), source } });
     answers["agents.now"] = () => ({ now: NOW });
     return fake;
   };
@@ -62,6 +64,121 @@ describe("Chat's backend's first read as a session starts", () => {
     await chats?.close();
     for (const fake of started.splice(0)) await fake.close();
     fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("expands one indexed turn independently of intervening turns, also after restart", async () => {
+    for (let n = 0; n < 155; n++) {
+      log.user("Q" + n);
+      log.add("agent_message", [{ kind: "text", role: "assistant", text: "A" + n }]);
+    }
+    let fake = await start();
+    await view(fake);
+    const read = async () => {
+      const [status, result] = await fake.json(null, "GET", `chat/${AGENT}`, undefined, {
+        query: { group: "g", from: "1", to: "2" },
+      });
+      assert.equal(status, 200, JSON.stringify(result));
+      return (result as { turns: { replies: { text: string }[] }[] }).turns[0];
+    };
+    const summary = async () => {
+      const [status, page] = await fake.json(null, "GET", `chat/${AGENT}`, undefined, {
+        query: { group: "g", from: "1", to: "2", summaries: "1" },
+      });
+      assert.equal(status, 200);
+      const [head] = (page as { turns: { bare: boolean; calls: number; replied: boolean; replies: unknown[] }[] })
+        .turns;
+      assert.deepEqual(Object.keys(head).sort(), [
+        "at",
+        "bare",
+        "calls",
+        "kind",
+        "n",
+        "replied",
+        "replies",
+        "row_id",
+        "text",
+      ]);
+      assert.deepEqual([head.bare, head.calls, head.replied, head.replies], [true, 1, true, []]);
+    };
+    await summary();
+    const before = log.asked.length;
+    const at = performance.now();
+    const turn = await read();
+    console.log("157 turns, first expansion ms", Math.round(performance.now() - at));
+    assert.deepEqual(
+      turn.replies.map((r) => r.text),
+      ["Two files."],
+    );
+    const bounds = log.asked.slice(before).filter((a) => a.before != null && !a.types);
+    assert.deepEqual(
+      bounds.map((a) => [a.after, a.before]),
+      [[3, 8]],
+    );
+    await chats!.close();
+    fake = await start();
+    const restarted = log.asked.length;
+    assert.deepEqual(await read(), turn);
+    await summary();
+    assert.ok(!log.asked.slice(restarted).some((a) => a.before != null && !a.types));
+  });
+
+  it("reprojects an expanded turn after a withdrawal or late stop while retaining it across plain tail appends", async () => {
+    log = new Log();
+    log.user("First");
+    log.add("agent_message", [{ kind: "text", role: "assistant", text: "Saved answer" }]);
+    const given = log.given("Withdraw this note");
+    log.user("Second");
+    let withdrawn: Page["withdrawn"] = [];
+    const source: Source = {
+      events: async (ask) => ({ ...log.page(ask), source: "same", withdrawn }),
+      body: async () => null,
+    };
+    const v = new AgentView(AGENT);
+    await v.drawn(source);
+    const ask = { at: T + 100, now: null, from: 0, to: 1 };
+    const compare = async () => {
+      assert.ok(await v.readIndexed(source, 0));
+      const replay = new AgentView(AGENT);
+      await replay.readAll(source);
+      const actual = v.view(ask);
+      assert.deepEqual(actual.turns, replay.view(ask).turns);
+      return actual.turns as { replies: unknown[]; stopped: unknown }[];
+    };
+    assert.match(JSON.stringify(await compare()), /Withdraw this note/);
+    const firstRevision = v.historyRevision;
+    log.add("agent_message", [{ kind: "text", role: "assistant", text: "Later answer" }]);
+    await v.catchUp(source);
+    assert.equal(v.historyRevision, firstRevision);
+    const reads = log.asked.length;
+    assert.ok(await v.readIndexed(source, 0));
+    assert.equal(log.asked.length, reads);
+    withdrawn = [{ row: given.row, read: null, at: T + 6 }];
+    await v.catchUp(source);
+    assert.notEqual(v.historyRevision, firstRevision);
+    assert.doesNotMatch(JSON.stringify(await compare()), /Withdraw this note/);
+    const afterWithdrawal = v.historyRevision;
+    log.add("turn_stopped", [], { payload: { at: T + 3.5, how: "error", error: "Historical stop" } });
+    await v.catchUp(source);
+    assert.notEqual(v.historyRevision, afterWithdrawal);
+    assert.match(JSON.stringify((await compare())[0].stopped), /Historical stop/);
+  });
+
+  it("discards a snapshot when the source changes at the same high-water row", async () => {
+    let fake = await start("first-source");
+    assert.equal((await view(fake)).turns_count, 2);
+    await chats!.close();
+    await fake.close();
+    started.length = 0;
+    log = new Log();
+    log.user("Only this conversation");
+    for (let i = 0; i < 6; ++i) log.add("model_call");
+    fake = await start("replacement");
+    const got = await view(fake);
+    assert.deepEqual(
+      got.turns.map((t) => t.text),
+      ["Only this conversation"],
+    );
+    assert.equal(got.source, "replacement");
   });
 
   it("draws a turn come after a first read whose turns begin at a message it read, as before (step 36)", async () => {

@@ -104,6 +104,27 @@ class LongSession(unittest.TestCase):
 
     # -- the cursor
 
+    def test_chat_cursor_source_survives_appends_and_changes_on_database_replacement(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            live = Path(tmp) / "history.db"
+            next_file = Path(tmp) / "replacement.db"
+            for db in (live, next_file):
+                with sqlite3.connect(str(db)) as copy:
+                    self.conn.backup(copy)
+            with patch.object(events.store, "history_files", return_value=(str(live), None)):
+                def source():
+                    return events.events("g", self.channel, limit=1, types=[]).source
+                old = source()
+                self.assertTrue(old)
+                with sqlite3.connect(str(live)) as copy:
+                    copy.execute("CREATE TABLE chat_source_test(i INTEGER)")
+                self.assertEqual(source(), old)
+                next_file.replace(live)
+                self.assertNotEqual(source(), old)
+
     def test_every_event_once_in_order_page_by_page_as_rows_are_stored(self):
         self.held_back(self.top // 4)
         seen, after = [], 0

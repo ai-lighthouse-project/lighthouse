@@ -10,10 +10,13 @@ import { RECEIVED, type Head, type Held } from "./heads.ts";
 import { FACTS_READ, type Store } from "./store.ts";
 import { linked, linksOf, RECORD_READ, sends, type Send } from "./sends.ts";
 import { strip } from "./text.ts";
-import { foldOutlined, sameSaid } from "./outline.ts";
+import { sameSaid } from "./outline.ts";
 import { sessionArtifacts } from "./artifacts.ts";
 import { fromWhom, ownSender, whose } from "./senders.ts";
 import type { AgentNow, Obj } from "./types.ts";
+
+import { foldTurns, windowed } from "./window.ts";
+export { foldTurns, windowed, WINDOW } from "./window.ts";
 
 export const OPENING = "opening",
   WORKING = "working",
@@ -26,9 +29,6 @@ export const SENT_BEFORE = 1.0;
 export const MESSAGES_READ = 200;
 /** The harness's record of the user's messages: held, sent, withdrawn. */
 export const MESSAGE_RECORDS = ["message_queued", "message_sent", "message_withdrawn"];
-/** How many of a session's latest turns the view gives at first (files.py's WINDOW). */
-export const WINDOW = 20;
-
 const num = (x: unknown): x is number => typeof x === "number";
 
 interface Back {
@@ -315,6 +315,7 @@ export interface ViewAsk {
   to?: number | null;
   /** What tells the view changed (`version`): the newest row read, and the cursor's. */
   newest?: number;
+  visible?: number;
   /** The row of the newest conversation event the view has (agent.ts's `lastConv`): its status is put beside the events
    * it came of (`behindOf`). None: the status read as it is. */
   conv?: number;
@@ -481,33 +482,8 @@ export function view(s: Store, allTurns: Head[], ask: ViewAsk): Obj {
     ask.from,
     ask.to,
     wakes.length ? Math.min(...wakes) : null,
+    ask.visible,
   );
-}
-
-/** Turns as the view sends them (step 36's (B)): each one's replies made of outlined events -- a first read's, never
- * drawn -- folded to what the panel counts them by (outline.ts's `foldOutlined`). */
-export const foldTurns = (turns: Head[]): Head[] =>
-  turns.map((t) => {
-    const replies = foldOutlined((t.replies as Obj[]) || []);
-    return replies === t.replies ? t : { ...t, replies };
-  });
-
-/** `out` with only its turns `start` to `stop` -- null: the latest WINDOW, and to the end (files.py's `windowed`);
- * `wake`, when the time alone changes it (none: null), beside it (a View's `wake`). */
-export function windowed(out: Obj, start?: number | null, stop?: number | null, wake: number | null = null): Obj {
-  const turns = (out.turns as Obj[]) || [];
-  const count = turns.length;
-  const to = stop === null || stop === undefined ? count : Math.max(0, Math.min(Math.trunc(stop), count));
-  const from =
-    start === null || start === undefined ? Math.max(0, to - WINDOW) : Math.max(0, Math.min(Math.trunc(start), to));
-  const got: Obj = {
-    ...out,
-    turns: turns.slice(from, to).map((t) => ({ ...t })),
-    turns_from: from,
-    turns_count: count,
-  };
-  Object.defineProperty(got, "wake", { value: wake, enumerable: false }); // (not the view's: not sent)
-  return got;
 }
 
 /** The view of a conversation nothing of which is stored yet (chat_view's `unstored`). */

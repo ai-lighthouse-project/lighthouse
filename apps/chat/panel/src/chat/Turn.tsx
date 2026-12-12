@@ -116,7 +116,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   const held = isBare(t);
   useEffect(() => {
     if (whole && held) void readTurn(feed.key, t.n);
-  }, [whole, held, feed.key, t.n]);
+  }, [whole, held, feed.key, t.n, feed.view?.history_revision]);
   // its files shown in the panel at the left (ChatMain.tsx draws it); its commands, fetched once shown among its replies
   const filesOn = folds.filesAt === t.n;
   const cmdsOn = shown.commands && whole && (t.calls || 0) > 0;
@@ -157,7 +157,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
     );
   useEffect(() => {
     if (outlineShown) void readTurn(feed.key, t.n);
-  }, [outlineShown, feed.key, t.n]);
+  }, [outlineShown, feed.key, t.n, feed.view?.history_revision]);
   const lastCall = call && cmdShown(call) && (!shown.commands || !calls || holdSteps) ? call : null;
   // its message -- the user's, another agent's, a notice -- always drawn, whatever the switches: the message the turn
   // began with (the switches leave out messages not the user's among its rows alone)

@@ -44,7 +44,7 @@ describe("a long conversation's earlier turns", () => {
 
   it("are fetched a page at a time, once, and kept for every view after", async () => {
     await Promise.all([fetchEarlier("g\0a", 75, 80), fetchEarlier("g\0a", 78, 80)]);
-    expect(asked).toEqual([{ channel: "a", group: "g", from: 80 - PAGE, to: 80 }]);
+    expect(asked).toEqual([{ channel: "a", group: "g", from: 80 - PAGE, to: 80, summaries: 1 }]);
     expect(came).toEqual(["g\0a"]);
     const got = whole("g\0a", all.slice(80), 80);
     expect(got.slice(80 - PAGE, 80)).toEqual(all.slice(80 - PAGE, 80));

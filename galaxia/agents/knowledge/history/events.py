@@ -55,6 +55,8 @@ deletes one, so every row a later read finds is after it -- a database made agai
 (`remade`).
 """
 
+import hashlib
+import os
 import sqlite3
 import collections
 import json
@@ -817,13 +819,32 @@ def events(group: GroupId, agent: str, after: int = 0, before: Optional[int] = N
            tail: Optional[int] = None, openings: bool = False, digests: bool = False) -> EventPage:
     """`page` of the group's database (store.py's: in the home's one database, every group's); a group with no
     database yet, an empty page."""
-    conn = store.group_db(group)
-    if conn is None:
-        return EventPage.from_dict(empty(after, reads_after))
     try:
+        log, context = store.history_files(group)
+    except FileNotFoundError:
+        return EventPage.from_dict(empty(after, reads_after))
+    if not os.path.exists(log):
+        return EventPage.from_dict(empty(after, reads_after))
+
+    # A replaced replica may have exactly the same last row as the old log.
+    def file_ids():
+        attached = context or query.context_beside(log)
+        paths = (log, attached) if attached else (log,)
+        return [(s.st_dev, s.st_ino) for s in map(os.stat, paths)]
+
+    files = file_ids()
+    conn = query.connect(log, store.TIMEOUT, context=context)
+    try:
+        from galaxia.core.db import changes
+        conn.execute("BEGIN")
+        pos = changes.held(conn) or {}
+        scope = (pos.get("scope"), pos.get("channels"))
         got = page(conn, agent, after=after, before=before, types=types, skip=skip, limit=limit, preview=preview,
                    stored=stored, reads_after=reads_after, newest=newest, spans=spans, uncut=uncut, tail=tail,
                    openings=openings, digests=digests)
+        if files != file_ids():
+            raise sqlite3.OperationalError("history was replaced during read")
+        got["source"] = hashlib.sha256(json.dumps([files, scope]).encode()).hexdigest()
     finally:
         conn.close()
     return EventPage.from_dict(got)

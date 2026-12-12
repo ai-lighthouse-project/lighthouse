@@ -5,12 +5,7 @@ import { useChat } from "./context";
 import { msgKind, useShown } from "./shown";
 import type { Turn } from "./types";
 
-interface Preview {
-  part: string;
-  text: string;
-  saved?: number;
-  message_type?: string;
-}
+import { visiblePreview, type Preview } from "@galaxia/turns/live";
 
 const useLiveReplies = create(() => new Map<string, Preview>());
 
@@ -31,12 +26,11 @@ export function takeLiveReply(actor: string, preview: unknown): void {
 
 export function LiveReply({ turn }: { turn?: Turn }) {
   const { feed } = useChat();
-  const current = useLiveReplies((replies) => replies.get(feed.key));
+  const streamed = useLiveReplies((replies) => replies.get(feed.key));
   const messages = useShown((s) => s.on.messages);
   const hidden = useShown((s) => s.hiddenMsgs);
-  if (!messages || !current?.text.trim() || hidden.has(msgKind(current))) return null;
-  if (turn?.replies?.some((r) => r.preview === current.part)) return null;
-  if (current.saved && Number(feed.view?.version?.[0]) >= current.saved) return null;
+  const current = visiblePreview(streamed, feed.view?.version?.[0], turn?.replies);
+  if (!messages || !current || hidden.has(msgKind(current))) return null;
   return (
     <div className="fl-reply main fl-live-reply">
       <div className="fl-live-face" aria-hidden="true">

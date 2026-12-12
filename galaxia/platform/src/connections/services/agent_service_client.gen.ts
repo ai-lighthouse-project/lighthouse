@@ -1,11 +1,11 @@
-// agent_api 11.7's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.8's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.7";
+export const VERSION = "11.8";
 
 /** an agent's stable Galaxia channel id */
 export type AgentId = string;
@@ -422,6 +422,7 @@ export interface EventPage {
 	turn_count: number | null;
 	openings: Opening[] | null;
 	others: Json | null;
+	source: string | null;
 }
 
 /** A change rung on the agent layer's hub (the `rings` feed): of `group` (None: of any), for `agent` (None: of any of

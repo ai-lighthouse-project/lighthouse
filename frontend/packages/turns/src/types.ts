@@ -16,7 +16,7 @@ import type { AgentNow as Now, Event as SentEvent, EventPage, Part as SentPart }
  * (agent.ts) -- an agent service before step 22.4c sent its own. */
 export type Part = SentPart & { doing?: string; parent?: string; preview?: string };
 export type Event = Omit<SentEvent, "parts"> & { parts: Part[] };
-export type Page = Omit<EventPage, "events"> & { events: Event[] };
+export type Page = Omit<EventPage, "events" | "source"> & { events: Event[]; source?: string | null };
 
 /** What a page is asked for (agents.events' options). */
 export interface PageAsk {

@@ -177,6 +177,7 @@ export class Views {
   ): AsyncGenerator<Row> {
     let after = wholeOr(a, "after", 0);
     let readsAfter = wholeOrNone(a, "reads_after");
+    let source: unknown = null;
     let withdrawn: unknown = null;
     let first = true;
     while (!cancelled()) {
@@ -193,6 +194,8 @@ export class Views {
       for (;;) {
         // to the newest, a page at a time
         const page = await this.pane.eventsPage(a, channel, group, after, readsAfter);
+        if (!first && page.source !== source) page.remade = true;
+        source = page.source;
         if (
           first ||
           truthy(page.remade) ||

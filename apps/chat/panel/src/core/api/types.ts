@@ -102,9 +102,9 @@ export type Sender = Schemas["Sender"];
 export type SentMessage = Schemas["SentMessage"];
 /** A file a turn touched, and a call of a turn as its commands list it. */
 export type TurnFile = Schemas["TurnFile"];
-export type Command = Schemas["Command"];
+export type Command = Schemas["Command"] & { id?: string };
 /** What Chat shows of an actor's conversation (the stream's `chat`: chat_view.py's). */
-export type ChatView = Schemas["ChatView"];
+export type ChatView = Schemas["ChatView"] & { source?: string; history_revision?: string };
 export type Opening = Schemas["Opening"];
 export type Current = Schemas["Current"];
 export type Waits = Schemas["Waits"];

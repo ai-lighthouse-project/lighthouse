@@ -192,6 +192,11 @@ async function handle(m: Obj): Promise<unknown> {
     const head = v.carry!.heads[Math.max(0, Math.trunc(ask.from))];
     if (head && head.row_id !== null) v.takeExtended(await v.extend(source, head.row_id));
   }
+  if (mode === "indexed" && ask.from != null) {
+    const indexed = await v.readIndexed(source, ask.from);
+    const view = await v.viewOf(source, ask);
+    return { ...view, _took: { ready, indexed, expansion: performance.now() - t - ready, asked: spent.asked } };
+  }
   let view = await v.viewOf(source, ask);
   const shown = performance.now() - t;
   if (!drawnOnly && mode !== "back" && v.outlined) {

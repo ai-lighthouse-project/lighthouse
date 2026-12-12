@@ -16,6 +16,7 @@ export function keptOf(v: AgentView): Obj {
   const s = v.store;
   return {
     agent: v.agent,
+    sourceId: v.sourceId,
     next: v.next,
     readsNext: v.readsNext,
     newest: v.newest,
@@ -31,13 +32,15 @@ export function keptOf(v: AgentView): Obj {
     others: v.others,
     replies: v.replies,
     tests: [...v.tests],
-    counts: [...v.counts],
+    revisionCounts: [...v.counts],
+    indexed: [...v.indexed],
     digested: v.digested,
   };
 }
 
 /** What `keptOf` wrote, read back into `v` (agent.ts's `fromJSON`, of its FORMAT). */
 export function restore(v: AgentView, o: Obj): void {
+  v.sourceId = typeof o.sourceId === "string" ? o.sourceId : null;
   v.next = o.next as number;
   v.readsNext = o.readsNext as number;
   v.newest = o.newest as number;
@@ -57,7 +60,9 @@ export function restore(v: AgentView, o: Obj): void {
   v.others = (o.others as number[]) || [];
   v.replies = (o.replies as Reply[]) || [];
   for (const id of (o.tests as string[]) || []) v.tests.add(id);
-  for (const [row, c] of (o.counts as [number, { calls: number; replied: boolean }][]) || []) v.counts.set(row, c);
+  for (const [row, c] of (o.revisionCounts as [number, { calls: number; replied: boolean }][]) || [])
+    v.counts.set(row, c);
+  v.indexed = new Map((o.indexed as [number, { before: number; head: Head }][]) || []);
   v.digested = !!o.digested;
 }
 
@@ -73,7 +78,14 @@ export function lighter(carry: Carry | null): Carry | null {
   if (k <= 0) return carry;
   const heads = carry.heads.map((h, n) => {
     if (n >= k) return h;
-    const out: Record<string, unknown> = { replies: [], now: null, last: null, calls: 0 };
+    const out: Record<string, unknown> = {
+      replies: [],
+      now: null,
+      last: null,
+      calls: h.calls,
+      bare: true,
+      replied: !!(h.replied || h.replies.length),
+    };
     for (const key of BARE_HEAD) if (key in h) out[key] = (h as Record<string, unknown>)[key];
     if (!("more" in out)) out.more = [];
     return out as Head;

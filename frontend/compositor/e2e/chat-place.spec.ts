@@ -152,8 +152,9 @@ for (const [where, readTo] of [
     const sent = await chatAs(page, (v, of) => {
       if (of.channel !== CLAUDE_CHANNEL || !more) return v;
       const turns = v.turns as { n: number }[];
+      const count = Number(v.turns_count ?? turns.length);
       const added = Array.from({ length: more }, (_, i) => {
-        const n = turns.length + i;
+        const n = count + i;
         return {
           n,
           row_id: 900_000 + n,
@@ -165,7 +166,12 @@ for (const [where, readTo] of [
           calls: 0,
         };
       });
-      return { ...v, turns: [...turns, ...added], current: { state: "done", turn: turns.length + more - 1 } };
+      return {
+        ...v,
+        turns: [...turns, ...added],
+        turns_count: count + more,
+        current: { state: "done", turn: count + more - 1 },
+      };
     });
     const was = await readTo(page);
     await row(page, CODEX).click();

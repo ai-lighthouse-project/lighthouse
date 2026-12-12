@@ -72,7 +72,7 @@ function command(c: Record<string, unknown>): Command {
 }
 
 function sameProgramCommand(a: Command, b: Command): boolean {
-  return a.program?.id === b.program?.id && a.program?.n === b.program?.n;
+  return a.id === b.id && a.program?.id === b.program?.id && a.program?.n === b.program?.n;
 }
 
 /** Keep the child command's details while taking the program's status and count from the latest head. */

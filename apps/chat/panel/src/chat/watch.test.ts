@@ -97,7 +97,7 @@ describe("Chat's own streams", () => {
     follow(A); // once
     expect(fake.streams("agents.view")).toHaveLength(1);
     expect(fake.stream("agents.view").args).toEqual({ channel: "a", group: "g", actor: true }); // (its detail not wanted)
-    expect(fake.stream("stream").args).toEqual({ path: "chat/a/watch", query: { group: "g" } });
+    expect(fake.stream("stream").args).toEqual({ path: "chat/a/watch", query: { group: "g", visible: "5" } });
     expect(fake.stream("agents.live_reply").args).toEqual({ channel: "a", group: "g" });
     const record = actorOf("a", { status: "running", session: sessionOf({ session_id: "a", terminal: true }) });
     pushView(fake, view(1));
@@ -349,7 +349,7 @@ describe("an actor's view as what changed (step 36's 3a)", () => {
     expect(first.closed).toBe(true);
     expect(second.args).toEqual({
       path: "chat/a/watch",
-      query: { group: "g", again: expect.stringContaining("a patch on view") },
+      query: { group: "g", visible: "5", again: expect.stringContaining("a patch on view") },
     });
     push(second, framesOf([vs[2]])[0]); // (a new stream: the view whole first)
     await settled();

@@ -5,6 +5,7 @@ import { AGO_MS, SNAPSHOT, state } from "../../core/page/state";
 import { chromeActs, useChrome } from "../../core/store/chrome";
 import { frames } from "../../core/page/frames";
 import { refresh, render } from "./page-data";
+import { restoreChatWhileLoading } from "./restore-chat";
 import { connect } from "./page-stream";
 import { home as homeCalls, layout } from "./provide";
 import { bindPaneActions } from "./lifecycle";
@@ -35,7 +36,10 @@ export function start(): void {
     layout.startPlacing(); // the work area placed from now on (features/layout/panes.js's placeWork)
     apps
       .load()
-      .then(() => layout.restoreAppPanes())
+      .then(() => {
+        restoreChatWhileLoading();
+        return layout.restoreAppPanes();
+      })
       // (1.4: the screen's own places' apps, not waited for -- in every window of the app's: each a whole Galaxia)
       .then(() => void layout.placeSlots())
       .then(() => {

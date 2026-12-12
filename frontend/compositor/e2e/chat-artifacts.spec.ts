@@ -53,8 +53,21 @@ const ARTIFACTS = [art(14, "Turn fourteen"), art(12, "Turn twelve"), art(2, "Tur
  * `held` is let go). */
 async function charted(page: Page, from = 0, held: Promise<void> = Promise.resolve()) {
   let all: Record<string, unknown>[] = [];
+  let revision: unknown;
   await chatAs(page, (v) => {
-    all = withCharts(v.turns as Record<string, unknown>[]);
+    // The panel subscribes to the latest five turns. Supply the fixture's
+    // earlier chart turns by their absolute indices, as its range route does.
+    revision = v.history_revision;
+    const prefix = Array.from({ length: Number(v.turns_from ?? 0) }, (_, n) => ({
+      n,
+      row_id: 100 + n,
+      text: `Fixture question ${n}`,
+      kind: "user",
+      calls: 0,
+      replies: [],
+    }));
+    all = withCharts([...prefix, ...(v.turns as Record<string, unknown>[])]);
+
     return { ...v, turns: all.slice(from), turns_from: from, turns_count: all.length, artifacts: ARTIFACTS };
   });
   const fetched: [number, number][] = [];
@@ -63,7 +76,9 @@ async function charted(page: Page, from = 0, held: Promise<void> = Promise.resol
     const [a, b] = [Number(q.get("from")), Number(q.get("to"))];
     fetched.push([a, b]);
     await held;
-    await route.fulfill({ json: { turns: all.slice(a, b), turns_from: a, turns_count: all.length } });
+    await route.fulfill({
+      json: { history_revision: revision, turns: all.slice(a, b), turns_from: a, turns_count: all.length },
+    });
   });
   return fetched;
 }
@@ -109,7 +124,7 @@ test("a visualization in a turn the page has not fetched yet: fetched, drawn and
   const held = new Promise<void>((r) => (letGo = r));
   const fetched = await charted(page, 10, held); // turns 10 to 15 sent alone; the earlier ones not answered yet
   await openActor(page, CLAUDE);
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns · scroll up for more");
+  await expect(turn(page, 2).locator(".md-html")).toHaveCount(0);
   await goTo(page, "Turn two");
   letGo();
   await expect(turn(page, 2).locator(".md-html")).toBeInViewport();
