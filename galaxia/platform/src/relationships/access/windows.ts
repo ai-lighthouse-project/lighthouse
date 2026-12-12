@@ -40,6 +40,7 @@ import { HOME_GROUP as HOME, instanceDict, type AppInstances as Instances } from
 import type { TaskLinks } from "./task_links.ts";
 import { appItem, type Tasks } from "../tasks.ts";
 import type { OwnAgents } from "../apps_seen.ts";
+import { MOVABLE } from "../../shared/files_machines.ts";
 
 /** (DESIGN.md step 44) What a refusal to put an agent with an app, or take one from it, says after its app's name. */
 export const OWN_ONLY = "every agent of the group may use it, and none is added to it or taken from it";
@@ -198,6 +199,7 @@ export class Answers {
     const ins = this.d.instances;
     return {
       get: (id: string) => ins.get(id),
+      moves: (id: string) => ins.moves.get(id) ?? 0,
       find: (group: string, id: string, app?: string) => ins.find(group, id, app),
       all: () => ins.all(),
       agentsOf: (id: string) => ins.agentsOf(id),
@@ -247,6 +249,15 @@ export class Answers {
         if (v !== null && v !== undefined) out[k === "group" ? "gatherer" : k === "id" ? "instance" : k] = v;
       return out;
     };
+    // (1.23) The calling Files instance, as it is now: instances.machines and instances.move are Files's alone, and only
+    // ever of the instance the call is bound to.
+    const files = (c: CallContext): Instance => {
+      const i = c.instance ? (this.d.instances.get(c.instance.id) ?? (c.instance as Instance)) : null;
+      if (!i) throw new AppError("which instance?", 400);
+      if (c.who.name !== MOVABLE || i.app !== MOVABLE)
+        throw new AppError(`${c.who.name}: only Files shows its instance on another machine`, 403);
+      return i;
+    };
     const bound = (c: CallContext): Instance => {
       if (!c.instance) throw new AppError("which instance?", 400);
       if (!c.instance.gatherer)
@@ -277,6 +288,19 @@ export class Answers {
         await this.d.instances.closeInstance(i.gatherer, i.id, "app");
         if (i.gatherer !== HOME) this.d.links.closed(i.gatherer, i.id);
         return null;
+      },
+      "instances.machines": (c) => this.d.instances.machinesOf(files(c)),
+      "instances.move": async (c, a) => {
+        const i = files(c);
+        const row = (a ?? {}) as Row;
+        const machine = typeof row.machine === "string" ? row.machine.trim() : "";
+        if (!machine) throw new AppError("Files: name the machine to show", 400);
+        const to = this.d.instances.machinesOf(i).find((x) => x.name === machine);
+        if (!to) throw new AppError(`Files: ${machine} is not a machine Files can show here`, 404);
+        if (to.why !== null && !to.current) throw new AppError(`Files: ${to.why}`, 503, "gone");
+        const folder = typeof row.folder === "string" && row.folder.trim() ? row.folder.trim() : null;
+        const view = typeof row.view === "string" ? row.view : undefined; // (the placement its panel shows)
+        return instanceDict(await this.d.instances.toMachine(i.gatherer, i.id, machine, "user", folder, view));
       },
     });
     routes.add(

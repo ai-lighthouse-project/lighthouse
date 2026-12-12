@@ -33,6 +33,7 @@ import { answer, dumps, failure, HttpError, jsonBody, notFound } from "../shared
 import { framed as frameBytes } from "./backends/backend.ts";
 import type { Apps } from "./apps.ts";
 import type { Panels } from "./panels.ts";
+import { SHOWN_ON } from "./remote_files.ts";
 import { allowed, chooseOnTask, LINKS_OPEN, listedWithOnTask, type LinksOpen } from "./settings.ts";
 
 /** A backend request naming its instance in its path, /api/w/<gatherer>/<instance>/<rest>. */
@@ -275,6 +276,7 @@ export function appApi(host: Apps, panels: Panels): (r: AppApiRequest) => Promis
     let query = lastValues(r.query);
     query._here = LOOPBACK.has(r.client) ? "1" : "0"; // the host's own: never the page's
     delete query._panel; // (the host's own too: below)
+    delete query[SHOWN_ON]; // (1.23: the host's own, as _panel)
     let rest = r.path;
     const at = IN_PATH.exec(rest); // /api/w/<gatherer>/<instance>/...: what a URL with no query names
     if (at) {
@@ -288,7 +290,8 @@ export function appApi(host: Apps, panels: Panels): (r: AppApiRequest) => Promis
       rest = at[3] ?? "";
     }
     const panel = r.headers[PANEL_HEADER] || "";
-    if (panel && query.instance && panels.opened(r.app, query.instance, panel)) query._panel = panel;
+    if (panel && query.instance && panels.opened(r.app, query.instance, panel))
+      query = { ...query, _panel: panel, [SHOWN_ON]: panels.viewOn(panel) };
     let got;
     try {
       const inst = query.instance ? await host.places.find(query.gatherer ?? "", query.instance, r.app) : null;

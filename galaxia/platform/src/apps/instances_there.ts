@@ -16,7 +16,7 @@ import type { AppInstances } from "../interfaces/apps.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { Galaxias } from "./galaxias.ts";
-import { instanceDict, instanceOf } from "./instance_keys.ts";
+import { instanceDict, instanceOf, movedTo } from "./instance_keys.ts";
 
 /** A record of the host's, as AgentAPI's `app_events` gives it. */
 export interface Followed {
@@ -34,6 +34,8 @@ export interface Held {
   readonly byId: Map<string, Instance>;
   readonly attached: Map<string, Set<string>>;
   readonly closedIds: Set<string>;
+  /** (1.23) each instance's moves to another machine so far */
+  readonly moves: Map<string, number>;
   apps: AppsHost;
   hooks: InstanceHooks;
   readonly calls: AgentCalls;
@@ -229,9 +231,10 @@ export class There {
     let now = held;
     if (kind === "app_named") now = { ...held, name: String(p.name || "") };
     else if (kind === "app_regrouped" && p.group) now = { ...held, gatherer: String(p.group) };
-    else if (kind === "app_machine" && typeof p.machine === "string")
-      now = instanceOf({ ...instanceDict(held), machine: p.machine });
-    else if (kind === "app_attached" && channel && !agents.has(channel)) return (agents.add(channel), held);
+    else if (kind === "app_machine" && typeof p.machine === "string") {
+      now = movedTo(held, p);
+      this.held.moves.set(held.id, typeof p.moves === "number" ? p.moves : (this.held.moves.get(held.id) ?? 0) + 1);
+    } else if (kind === "app_attached" && channel && !agents.has(channel)) return (agents.add(channel), held);
     else if (kind === "app_detached" && channel) return agents.delete(channel) ? held : null;
     if (JSON.stringify(now) === JSON.stringify(held)) return null;
     this.held.byId.set(held.id, now);

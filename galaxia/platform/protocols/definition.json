@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.22",
+  "protocol": "1.23",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -23,7 +23,8 @@
     "1.19": "an app's own agents closed by the app (DESIGN.md, step 44, its 44.7): agents.close -- one of the instance's own agents (agents.list's `own`) closed as the list's × closes one, its process ended and its conversation kept; any other agent refused -- so an app can run a job on an agent of its own, start it, wait for its turn to end and close it (the Python library's here.agents.job, @galaxia/app's agents.job)",
     "1.20": "apps.open_as lets the platform's agent tools open an app instance in the calling agent's group and folder",
     "1.21": "Settings can plan and run client lifecycle jobs with machines.starting and machines.start",
-    "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]"
+    "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]",
+    "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -677,6 +678,24 @@
       "stream": false,
       "since": "1.3",
       "doc": "the instance ended by its own app (a shell that exited): closed as the user closes one -- its agents detached, its `close` handler told, out of its task. 1.3"
+    },
+    "instances.machines": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.23",
+      "doc": "(Files) the machines the Files instance can show, this Galaxia's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` \"reachable\" or \"unreachable\" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23"
+    },
+    "instances.move": {
+      "where": "both",
+      "params": {"machine": "string", "folder?": "string", "view?": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.23",
+      "doc": "(Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Galaxia instance opened. 1.23"
     },
     "badges.set": {
       "where": "both",

@@ -6,7 +6,7 @@ import { LOCAL } from "../interfaces/machines.ts";
 import type { Apps } from "./apps.ts";
 
 export class RemoteFilesRouting {
-  private readonly host: Pick<Apps, "o" | "hostedApps" | "backend" | "live" | "galaxias">;
+  private readonly host: Pick<Apps, "o" | "hostedApps" | "backend" | "live" | "galaxias" | "places">;
 
   constructor(host: RemoteFilesRouting["host"]) {
     this.host = host;
@@ -20,6 +20,23 @@ export class RemoteFilesRouting {
     const machine = o.machines?.list().find((m) => m.name === instance.machine);
     // A removed machine must still follow the remote path, which reports it as unavailable.
     return !machine?.client || machine.window === false;
+  }
+
+  /** (1.23) Why request `method` of a Files panel (`query`) is not the instance's as it is now (module doc); null: it is. */
+  /** (1.23) Why request `method` of a Files panel (`query`) is not the instance's as it is now (module doc); null: it is. */
+  stale(name: string, instance: Instance | null, method: string, query: Record<string, string>): string | null {
+    if (name !== "files" || !instance) return null;
+    const on = instance.machine || LOCAL;
+    const moves = this.host.places.moves?.(instance.id) ?? 0;
+    const asked = query[VIEW] || query[SHOWN_ON];
+    if (asked) {
+      if (asked === `${on}@${moves}`) return null;
+      const was = asked.slice(0, asked.lastIndexOf("@")) || asked;
+      const now = was === on ? `${on} again, at another folder` : `${on}, not ${was}`;
+      return `Files moved since this view opened: it shows ${now}. Nothing was read or written: reload Files`;
+    }
+    if (method === "GET" || method === "HEAD" || moves === 0) return null;
+    return `Files now shows ${on}, and this view was opened before it moved. Nothing was written: reload Files`;
   }
 
   folder(app: string, machine: string, folder: string) {
@@ -47,6 +64,8 @@ export class RemoteFilesRouting {
     query: Record<string, string>,
     body: Buffer,
   ) {
+    const stale = this.stale(name, instance, method, query);
+    if (stale) throw new AppError(stale, 412);
     const { o } = this.host;
     if (!o.remoteFiles || !this.applies(name, instance))
       return (await this.host.backend(name, instance)).request(instance, method, route, query, body);
@@ -56,6 +75,16 @@ export class RemoteFilesRouting {
     return o.remoteFiles.request(instance, method, route, query, body);
   }
 }
+
+// (1.23) A Files panel's request made for another placement than its instance has now -- a view opened before a move,
+// its content and edits that machine's and folder's -- refused, never served where the instance is now. A placement is
+// `<machine>@<moves>` (instance_moves.ts's viewOf), so a view of A is refused after A -> B -> A too. Files's panel says
+// the placement it shows on every request (`files_view`); one that doesn't (a Files panel of before 1.23) is checked by
+// the placement the instance had as its panel's connection opened (routes.ts sets `_shown`, the host's own key:
+// panels.ts's `viewOn`); one naming no panel at all -- a request that outlived it -- is refused a write once the
+// instance has moved.
+export const VIEW = "files_view";
+export const SHOWN_ON = "_shown";
 
 function isPanelAsset(method: string, route: string): boolean {
   if ((method !== "GET" && method !== "HEAD") || !route.startsWith("fileedit/")) return false;

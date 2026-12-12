@@ -3,7 +3,7 @@
   [
    "notepad's hello",
    {
-    "protocol": "1.22",
+    "protocol": "1.23",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -42,6 +42,8 @@
      "events.read",
      "events.subscribe",
      "instances.close",
+     "instances.machines",
+     "instances.move",
      "machines.add",
      "machines.list",
      "machines.port",
@@ -60,7 +62,7 @@
   [
    "shelf's hello",
    {
-    "protocol": "1.22",
+    "protocol": "1.23",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -99,6 +101,8 @@
      "events.read",
      "events.subscribe",
      "instances.close",
+     "instances.machines",
+     "instances.move",
      "machines.add",
      "machines.list",
      "machines.port",
@@ -970,6 +974,14 @@
      "events.subscribe: types is required"
     ],
     "instances.close": "answers",
+    "instances.machines": [
+     "not_found",
+     "<id:1>: no such instance of notepad in g"
+    ],
+    "instances.move": [
+     "not_found",
+     "<id:1>: no such instance of notepad in g"
+    ],
     "machines.add": [
      "not_found",
      "<id:1>: no such instance of notepad in g"

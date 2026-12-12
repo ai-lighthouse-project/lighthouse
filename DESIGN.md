@@ -9737,7 +9737,7 @@ in its own session and is ended whole (`service.py`'s `_end`).
 | A machine tool goes to the agent's executor: the executor window of its task (the task node's window whose app has the `[executor]` role), else its own Local executor for its folder (opened when it starts). Executor tools offered to no agent by name | `relationships/access/serving.ts` (`gateway/tools.ts`) |
 | A new agent's Local executor | `agents/starts.ts` (same) |
 | An agent's contributions carry its executor's address | `tool_gateway/tool_gateway.ts` (`gateway/gateway.ts`) |
-| An instance's machine (`app_opened`'s `machine`; `app_machine` when it moves) | `apps/instances.ts` (`places/instances.ts`) |
+| An instance's machine (`app_opened`'s `machine`; `app_machine` when it moves -- 1.23, Files's own switcher: `instances.machines`, `instances.move`, opened at the new machine's home folder before anything changes, its folder, title and data in the record; a Files panel opened before the move refused, `_shown`) | `apps/instances.ts`, `apps/instance_moves.ts`, `apps/remote_files.ts` (`places/instances.ts`) |
 | Backends started through the instance's machine's supervisor (`output: "stream"`, `restart: "always"`, `client: true`), then `stream`; their own spawning, backoff and log rotation gone. The web service declared `client: true` | `apps/backends/process.ts` (`apps/process.ts`); `galaxia/cli/supervised.py`'s `web_spec` |
 | A machine unreachable: its backends' calls fail saying so; reattached when it is back | `apps/apps.ts` (`apps/host.ts`) |
 | The reattach hello | `apps/backends/backend.ts` (`apps/backend.ts`) |

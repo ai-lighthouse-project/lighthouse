@@ -7,6 +7,7 @@ import type { JSONObject } from "@galaxia/kit/galaxia";
 import type { AppListed, Apps, Instance } from "../../core/model/types";
 import { galaxia } from "../../core/features";
 import { LOCAL } from "@galaxia/ui/home/executors";
+export { movedPane, type Moved } from "./links"; // (1.23: a pane's instance moved to another machine)
 
 type AppInfo = AppListed;
 type Listed = Apps;

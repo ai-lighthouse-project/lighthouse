@@ -60,6 +60,7 @@ import { backendOf, closedElsewhere, Hosted, stopsOf, type Starts } from "./host
 import { LOCAL } from "../interfaces/machines.ts";
 import { servedAs, servedFile, servedThere } from "./backends/served_files.ts";
 import { RemoteFilesRouting } from "./remote_files.ts";
+import { filesMachines, type MachineChoice } from "../shared/files_machines.ts";
 import { Settings } from "./settings.ts";
 import { servedCall } from "./backends/streamed.ts";
 import { Tools } from "./tools.ts";
@@ -331,13 +332,23 @@ export class Apps implements Host {
   }
 
   async closed(instance: Instance, by: string): Promise<void> {
+    await this.movedFrom(instance);
+    this.tell(instance, { ag: "instance", attached: [], name: instance.name, closed: by }); // its panels: by whom
+    this.contributions.closed(instance.id); // its badges taken off
+  }
+
+  /** (1.23) The machines a Files instance shown on `current` can show (shared/files_machines.ts). */
+  filesMachines(current: string, view: string): MachineChoice[] {
+    return filesMachines(this.o.machines ?? null, current, view);
+  }
+
+  /** Its backend told it closed, where it ran (`closed`'s, and 1.23's move away). */
+  async movedFrom(instance: Instance): Promise<void> {
     if (this.hasInstanceBackend(instance))
       await this.backend(instance.app, instance).then(
         (b) => b.close(instance),
         (err: unknown) => closedElsewhere(instance, err, (line) => this.say(line)), // (its machine gone: step 25.3)
       );
-    this.tell(instance, { ag: "instance", attached: [], name: instance.name, closed: by }); // its panels: by whom
-    this.contributions.closed(instance.id); // its badges taken off
   }
 
   async sleep(instance: Instance): Promise<void> {

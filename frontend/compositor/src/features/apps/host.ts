@@ -27,7 +27,7 @@ import { hold, madeNode, type Held } from "../../core/ui/FrameHost";
 import { heard, PanelPartsIn, type PanelState, type PanelStore } from "./PanelParts";
 import { ANSWERS, isCall, uiServed } from "./calls";
 import { checked, isShell, openStream, SHELL, shellServed } from "./shell-calls";
-import { groupApps } from "./found";
+import { groupApps, movedPane, type Moved } from "./found";
 import { dragEnd, dragMove, openPanes, type DragItem } from "./drag";
 import { drawing, type Drawing } from "./drawn";
 import { desktop, nativePanes, nativeSoon, type NativePlace } from "./native";
@@ -597,6 +597,7 @@ export class AppPane {
           if (value.closed !== "group") this.hooks.closed?.(); // (a group's merge: its move's)
           return;
         }
+        if (typeof (item as Moved).machine === "string") this.instance = movedPane(this.instance, item as Moved); // (1.23)
         if (typeof value.name === "string") {
           this.instance = { ...this.instance, name: value.name };
           this.node.setAttribute("aria-label", paneName(this.app, this.instance));

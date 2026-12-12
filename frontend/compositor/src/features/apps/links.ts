@@ -146,3 +146,17 @@ export function joinPath(from: string, path: string): string {
 export const fileHref = (app: string, path: string, line = 0): string =>
   `ag://${app}/file/${joinPath("/", path).slice(1).split("/").map(encodeURIComponent).join("/")}` +
   (line > 0 ? `#L${line}` : "");
+
+/** (1.23) What the platform tells a pane's page of its instance moved to another machine (Files's switcher). */
+export interface Moved {
+  machine?: unknown;
+  folder?: unknown;
+}
+/** Instance `i` as it is once moved (`moved`): on its machine now (`local`: the home's, said by none), at its folder
+ * there -- so a link to a file finds the instance on the file's machine, never this one where it was. */
+export function movedPane<T extends { folder: string | null }>(i: T, moved: Moved): T {
+  const out: T & { machine?: string } = { ...i, folder: typeof moved.folder === "string" ? moved.folder : null };
+  delete out.machine;
+  if (typeof moved.machine === "string" && moved.machine !== "local") out.machine = moved.machine;
+  return out;
+}

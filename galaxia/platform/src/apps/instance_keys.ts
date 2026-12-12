@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Instance } from "../interfaces/relationships.ts";
+import { has, type Store } from "../shared/store.ts";
 
 /** The home's own machine (interfaces/machines.ts's LOCAL): an instance's where it says none. */
 export const LOCAL = "local";
@@ -39,6 +40,20 @@ export function instanceOf(d: Record<string, unknown>): Instance {
     ...(typeof d.machine === "string" && d.machine && d.machine !== LOCAL ? { machine: d.machine } : {}),
     ...(typeof d.agent === "string" && d.agent ? { agent: d.agent } : {}),
   };
+}
+
+/** Instance `i` as an `app_machine` record `p` leaves it (step 23; 1.23: Files's move): run on `p.machine` from now on
+ * (`local`: the home's, said by none), and -- a move that names them -- at folder `p.folder` there, its title and data
+ * as its backend there opened it. */
+export function movedTo(i: Instance, p: Record<string, unknown>): Instance {
+  const d: Record<string, unknown> = { ...instanceDict(i) };
+  delete d.machine;
+  if (typeof p.machine === "string" && p.machine && p.machine !== LOCAL) d.machine = p.machine;
+  if (typeof p.folder === "string" && p.folder) d.folder = p.folder;
+  if (typeof p.title === "string") d.title = p.title;
+  if (p.data && typeof p.data === "object" && !Array.isArray(p.data))
+    d.data = { ...(p.data as Record<string, unknown>) };
+  return instanceOf(d);
 }
 
 /** An instance's folder as given -- a path shown with ~, or relative -- made absolute, its links followed; none
@@ -102,4 +117,23 @@ export function instanceKey(instances: string, folder: string | null): string | 
     if (got) return realpath(got);
   }
   return real;
+}
+
+/** Every instance of the home's own kept (instances.ts's `home_instances`), as listed, in the order they were opened. */
+export function homeStored(store: Store): Record<string, unknown>[] {
+  return store.reading((db) => {
+    if (!db || !has(db, "home_instances")) return [];
+    const out: Record<string, unknown>[] = [];
+    for (const r of db.prepare("SELECT instance FROM home_instances ORDER BY at, id").all() as {
+      instance: string;
+    }[]) {
+      try {
+        const got = JSON.parse(r.instance);
+        if (got && typeof got === "object" && !Array.isArray(got)) out.push(got);
+      } catch {
+        continue;
+      }
+    }
+    return out;
+  });
 }

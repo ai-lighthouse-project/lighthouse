@@ -10,6 +10,8 @@ const CALLS: Readonly<Record<string, string>> = {
   "agents.save": "relationships",
   "instances.list": "relationships",
   "instances.close": "relationships",
+  "instances.machines": "relationships",
+  "instances.move": "relationships",
   "home.read": "overview",
   "home.watch": "overview",
   "home.launch_options": "overview",

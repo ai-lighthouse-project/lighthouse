@@ -1918,7 +1918,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "Notepad is written for Galaxia's app protocol 9.0, and this Galaxia speaks 1.22: a different major version. Update Galaxia to run it."
+     "error": "Notepad is written for Galaxia's app protocol 9.0, and this Galaxia speaks 1.23: a different major version. Update Galaxia to run it."
     }
    }
   ],

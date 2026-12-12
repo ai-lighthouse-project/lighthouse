@@ -50,10 +50,11 @@ import type { AgentCalls } from "../interfaces/services.ts";
 import type { AppSeen, AppsHost, Instance, InstanceHooks } from "../interfaces/relationships.ts";
 import type { Manifest } from "@galaxia/protocol";
 import { AppError } from "../interfaces/dispatch.ts";
-import { folderOf, instanceDict, instanceKey, instanceOf, LOCAL } from "./instance_keys.ts";
+import { folderOf, homeStored, instanceDict, instanceKey, instanceOf, LOCAL, movedTo } from "./instance_keys.ts";
+import { moveInstance, Serial, viewOf } from "./instance_moves.ts";
 import { cut, oneLine } from "../shared/text.ts";
 import { isoNow } from "../shared/clock.ts";
-import { has, type Store } from "../shared/store.ts";
+import type { Store } from "../shared/store.ts";
 import { There, type Followed, type Owned } from "./instances_there.ts";
 import type { Galaxias } from "./galaxias.ts";
 
@@ -91,6 +92,9 @@ export class Instances implements AppInstances {
   readonly attached = new Map<string, Set<string>>();
   /** Closed IDs must stay closed even while their legacy agents still refer to them. */
   readonly closedIds = new Set<string>();
+  /** (1.23) each instance's moves to another machine (instance_moves.ts), and its moves and closes, run in turn */
+  readonly moves = new Map<string, number>();
+  readonly serial = new Serial();
   private loaded = new Set<string>();
   private loading = new Map<string, Promise<void>>();
   /** (I5b) whose each instance is, with several Galaxia instances of the server (instances_there.ts) */
@@ -196,7 +200,7 @@ export class Instances implements AppInstances {
   }
 
   /** The app found by its name: AppError 404 for none. */
-  private hosted(name: string) {
+  hosted(name: string) {
     const h = this.apps.hosted(name);
     if (!h) throw new AppError(`${name}: no such app`, 404);
     return h;
@@ -314,7 +318,9 @@ export class Instances implements AppInstances {
 
   /** The instance closed -- by the user (`by`), its app itself, its group's merge: its backend told, its agents
    * detached; and the pages told at once. */
-  async closeInstance(group: string, id: string, by = "user"): Promise<void> {
+  closeInstance = (group: string, id: string, by = "user"): Promise<void> =>
+    this.serial.run(id, () => this.closing(group, id, by)); // (1.23: after a move under way, never during it)
+  private async closing(group: string, id: string, by: string): Promise<void> {
     const i = await this.instance(group, id);
     const there = this.elsewhere(i.id);
     if (there && !this.galaxias?.removed(there.id)) {
@@ -367,7 +373,7 @@ export class Instances implements AppInstances {
    * there would work in: shared/folders_there.ts's `lastPartOn`, the user's "same as an agent" -- resolved and made
    * there; none named: refused, saying to name one. Any other app's: as named (null: kept as given). Its making said
    * in the instance's `app_opened` (`made`). AppError (409) where it can't be made: never opened with no folder. */
-  private async folderOn(
+  async folderOn(
     m: Manifest,
     machine: string,
     folder: string | null,
@@ -378,18 +384,11 @@ export class Instances implements AppInstances {
     return this.apps.dataThere.folder(machine, folder, m.name);
   }
 
-  /** (step 23) The instance run on machine `machine` from now on (`app_machine`): its backend there -> it. Its
-   * panels told. */
-  async toMachine(group: string, id: string, machine: string, by = "user"): Promise<Instance> {
-    const i = await this.instance(group, id);
-    const was = i.machine ?? LOCAL;
-    if (machine === was) return i;
-    const now = instanceOf({ ...instanceDict(i), machine });
-    this.byId.set(i.id, now);
-    this.record(now, "app_machine", { machine, was, by });
-    this.ring(now);
-    return now;
-  }
+  /** (step 23) The instance run on machine `machine` from now on (`app_machine`) -> it: (1.23) at `folder` there,
+   * opened there before anything changes (instance_moves.ts). The machines Files instance `i` can show. */
+  toMachine = (group: string, id: string, machine: string, by = "user", folder: string | null = null, view?: string) =>
+    moveInstance(this, group, id, machine, by, folder, view ?? null);
+  machinesOf = (i: Instance) => this.apps.filesMachines?.(i.machine ?? LOCAL, viewOf(this, i)) ?? [];
 
   /** What the app keeps for the group `was` carried into `instance`'s (groups.ts's `merge`). */
   async folded(was: string, instance: Instance, title: string): Promise<void> {
@@ -452,9 +451,9 @@ export class Instances implements AppInstances {
 
   /** The instance's word -- its name, its agents -- told its pages' panels at once, and the home read again for its
    * streams. */
-  ring(instance: Instance): void {
+  ring(instance: Instance, also: Record<string, unknown> = {}): void {
     const now = this.byId.get(instance.id) ?? instance;
-    this.apps.tell(instance, { ag: "instance", attached: this.agentsOf(instance.id), name: now.name });
+    this.apps.tell(instance, { ag: "instance", attached: this.agentsOf(instance.id), name: now.name, ...also });
     try {
       this.hooks.told(now.gatherer);
     } catch {
@@ -464,20 +463,20 @@ export class Instances implements AppInstances {
 
   // -- the host's records
 
-  private record(instance: Instance, kind: string, payload: Record<string, unknown>, channel: string | null = null) {
+  record(instance: Instance, kind: string, payload: Record<string, unknown>, channel: string | null = null) {
     if (instance.gatherer === HOME) return this.recordHome(instance, kind); // the home's own: kept in galaxia.db
     const owner = kind === "app_opened" ? (this.galaxias?.owners.get(instance.id) ?? null) : null;
     this.apps.record(instance, kind, owner ? { ...payload, galaxia: owner } : payload, channel); // (I5b: whose)
   }
 
-  /** An instance of the home's own kept as it opens or is named, forgotten as it closes; nothing else of it is kept.
-   * A failure is said, never the change's. */
+  /** An instance of the home's own kept as it opens, is named or moves (with its moves), forgotten as it closes;
+   * nothing else of it is kept. A failure is said, never the change's. */
   private recordHome(instance: Instance, kind: string): void {
     try {
-      if (kind === "app_opened" || kind === "app_named") {
+      if (kind === "app_opened" || kind === "app_named" || kind === "app_machine") {
         const now = this.byId.get(instance.id) ?? instance;
         const owner = this.galaxias?.owners.get(now.id); // (I5b: whose -- `open` said, as it opened it)
-        const kept = { ...instanceDict(now), ...(owner ? { galaxia: owner } : {}) };
+        const kept = { ...instanceDict(now), ...(owner ? { galaxia: owner } : {}), moves: this.moves.get(now.id) ?? 0 };
         this.store.transaction(OWNER, ["home_instances"], (db) =>
           db
             .prepare(
@@ -540,7 +539,7 @@ export class Instances implements AppInstances {
       let kept: Record<string, unknown>[] = [];
       await this.galaxias?.waitReady(); // (I5b: whose each is, known first)
       try {
-        kept = this.homeStored();
+        kept = homeStored(this.store);
       } catch (err) {
         process.stderr.write(`platform: the home's own instances not read (${(err as Error).message})\n`);
       }
@@ -554,6 +553,7 @@ export class Instances implements AppInstances {
         if (this.galaxias && !this.galaxias.mine(d.galaxia as string | undefined)) continue; // (I5b: another's own)
         this.galaxias?.owned(inst.id, d.galaxia);
         if (this.apps.hosted(inst.app) && inst.gatherer === HOME) {
+          if (typeof d.moves === "number" && d.moves > 0) this.moves.set(inst.id, d.moves); // (1.23: its moves, kept)
           if (!this.byId.has(inst.id)) this.byId.set(inst.id, inst);
           if (!this.attached.has(inst.id)) this.attached.set(inst.id, new Set());
         }
@@ -585,9 +585,10 @@ export class Instances implements AppInstances {
         opened.set(inst, { ...(opened.get(inst) as Instance), name: String(p.name || "") });
       else if (e.type === "app_regrouped" && opened.has(inst) && p.group)
         opened.set(inst, { ...(opened.get(inst) as Instance), gatherer: String(p.group) });
-      else if (e.type === "app_machine" && opened.has(inst) && typeof p.machine === "string")
-        opened.set(inst, instanceOf({ ...instanceDict(opened.get(inst) as Instance), machine: p.machine }));
-      else if (e.type === "app_closed") {
+      else if (e.type === "app_machine" && opened.has(inst) && typeof p.machine === "string") {
+        opened.set(inst, movedTo(opened.get(inst) as Instance, p));
+        this.moves.set(inst, typeof p.moves === "number" ? p.moves : (this.moves.get(inst) ?? 0) + 1);
+      } else if (e.type === "app_closed") {
         this.closedIds.add(inst);
         opened.delete(inst);
         attached.delete(inst);
@@ -613,25 +614,6 @@ export class Instances implements AppInstances {
     } catch {
       // what is told of it is not what reads it
     }
-  }
-
-  /** Every instance of the home's own kept, as listed, in the order they were opened. */
-  private homeStored(): Record<string, unknown>[] {
-    return this.store.reading((db) => {
-      if (!db || !has(db, "home_instances")) return [];
-      const out: Record<string, unknown>[] = [];
-      for (const r of db.prepare("SELECT instance FROM home_instances ORDER BY at, id").all() as {
-        instance: string;
-      }[]) {
-        try {
-          const got = JSON.parse(r.instance);
-          if (got && typeof got === "object" && !Array.isArray(got)) out.push(got);
-        } catch {
-          continue;
-        }
-      }
-      return out;
-    });
   }
 
   /** An instance of an app no longer found, taken over by an app whose manifest `replaces` that app: the one whose

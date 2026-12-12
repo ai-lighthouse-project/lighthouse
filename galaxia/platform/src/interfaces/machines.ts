@@ -49,6 +49,20 @@ export interface MachineSeen {
 export const notClient = (name: string): string =>
   `${name} is no client of this Galaxia: start a client there first (Settings -> Machines, "Start a client here")`;
 
+/** (1.23) A machine a Files instance can show, as instances.machines answers it (shared/files_machines.ts). */
+export interface MachineChoice {
+  name: string;
+  label: string;
+  state: "reachable" | "unreachable";
+  /** why it can't be reached now, in words (null: it can) */
+  why: string | null;
+  /** the machine the instance shows now */
+  current: boolean;
+  /** (the current one's) the placement it shows, `<machine>@<moves>`: what instances.move's `view` and a Files panel's
+   * requests (`files_view`) are checked against */
+  view?: string;
+}
+
 export interface MachinesOffered {
   /** every machine: the home first, then those listed, by name, as last told */
   list(): MachineSeen[];

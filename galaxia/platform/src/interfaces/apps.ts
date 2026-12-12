@@ -9,6 +9,7 @@
 // other's.
 import type { Manifest } from "@galaxia/protocol";
 import type { BackendResponse } from "./http.ts";
+import type { MachineChoice } from "./machines.ts";
 import type { AppsHost, Host as InstancesSeen, InstanceHooks } from "./relationships.ts";
 
 /** The group of an instance of the home's own: no group's (app_host.py's HOME) -- an app that comes with Galaxia alone
@@ -118,6 +119,8 @@ export interface EventType {
 export interface AppPlaces {
   /** the instance open now by its id, wherever its group is (null: none open) */
   get(id: string): Instance | null;
+  /** (1.23) instance `id`'s moves to another machine so far (none: 0) */
+  moves?(id: string): number;
   /** group `gatherer`'s open instance `id` (of app `app`), the group's records read first: AppError 404 else */
   find(gatherer: string, id: string, app?: string): Promise<Instance>;
   /** every open instance of the groups read so far */
@@ -268,8 +271,20 @@ export interface AppInstances extends InstancesSeen {
     by?: string,
     machine?: string | null,
   ): Promise<Instance>;
-  /** (step 23) the instance run on machine `machine` from now on (`app_machine`) */
-  toMachine(group: string, id: string, machine: string, by?: string): Promise<Instance>;
+  /** (step 23) the instance run on machine `machine` from now on (`app_machine`) -- (1.23) one that works in a folder,
+   * at `folder` there (none: the home folder there) */
+  toMachine(
+    group: string,
+    id: string,
+    machine: string,
+    by?: string,
+    folder?: string | null,
+    view?: string,
+  ): Promise<Instance>;
+  /** (1.23) each instance's moves to another machine so far (none: 0) */
+  readonly moves: ReadonlyMap<string, number>;
+  /** (1.23) the machines Files instance `i` can show, this Galaxia's own first */
+  machinesOf(i: Instance): MachineChoice[];
   adopt(name: string, group: string, id: string, folder: string | null, channel: string): Promise<Instance>;
   rename(group: string, id: string, name: unknown, by?: string): Promise<Instance>;
   sleep(group: string, id: string): Promise<void>;

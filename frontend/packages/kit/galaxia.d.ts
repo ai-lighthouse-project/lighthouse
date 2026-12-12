@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.22: within a major version only additions. */
-export type GalaxiaProtocol = "1.22";
+/** Protocol 1.23: within a major version only additions. */
+export type GalaxiaProtocol = "1.23";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
@@ -330,6 +330,10 @@ export interface Galaxia {
   readonly instances: {
     /** the instance ended by its own app (a shell that exited): closed as the user closes one -- its agents detached, its `close` handler told, out of its task. 1.3 */
     close(): Promise<void>;
+    /** (Files) the machines the Files instance can show, this Galaxia's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` "reachable" or "unreachable" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23 (capability `docs`) */
+    machines(): Promise<unknown[]>;
+    /** (Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Galaxia instance opened. 1.23 (capability `docs`) */
+    move(machine: string, options?: { folder?: string; view?: string }): Promise<JSONObject>;
   };
   readonly badges: {
     /** one of the manifest's [[badges]] set on an actor -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the actor's row is; kept until set again or taken off, or the instance closes. 1.4 */

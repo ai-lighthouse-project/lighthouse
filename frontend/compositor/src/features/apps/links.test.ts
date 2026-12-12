@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { FILE_FORM, fileHref, filePath, isAppHref, joinPath, matchPath, parseHref } from "./links";
+import { FILE_FORM, fileHref, filePath, isAppHref, joinPath, matchPath, movedPane, parseHref } from "./links";
 
 /** The interface's test vectors of links (the bar any implementation passes: its README.md, "Links"). */
 interface LinkVectors {
@@ -92,5 +92,15 @@ describe("a link to something in an app", () => {
     for (const c of LINKS.match)
       expect(matchPath([{ form: c.form }], c.path)?.values ?? null, `${c.form} ${c.path}`).toEqual(c.values);
     for (const bad of LINKS.bad_forms) expect(matchPath([{ form: bad }], "page/x"), bad).toBeNull();
+  });
+});
+
+describe("a pane's instance moved to another machine (1.23)", () => {
+  const i = { id: "i", app: "files", gatherer: "g", folder: "/Users/me", title: "", data: {}, name: "" };
+  it("is on that machine at its folder there, and back on the home's with no machine said", () => {
+    const there = movedPane(i, { machine: "vm", folder: "/home/me" });
+    expect(there).toEqual({ ...i, folder: "/home/me", machine: "vm" });
+    expect(movedPane(there, { machine: "local", folder: "/Users/me" })).toEqual(i);
+    expect(i).not.toHaveProperty("machine");
   });
 });

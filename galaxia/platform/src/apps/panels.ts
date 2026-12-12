@@ -41,6 +41,8 @@ interface Open {
   sub: Sub | null;
   leave: (() => void) | null;
   closedThen: (() => void) | null;
+  /** (1.23) its instance's placement as it opened, `<machine>@<moves>` (instance_moves.ts's viewOf) */
+  view: string;
 }
 
 export class Panels implements PanelSide {
@@ -53,11 +55,12 @@ export class Panels implements PanelSide {
   }
 
   begin(p: PanelLink): void {
-    const o: Open = { link: p, instance: null, messages: [], sub: null, leave: null, closedThen: null };
+    const o: Open = { link: p, instance: null, messages: [], sub: null, leave: null, closedThen: null, view: "" };
     this.open.set(p.id, o);
     if (p.instance === null) return; // an agent pane's: no instance to follow, nor its backend's
     const inst = full(this.host, p.instance);
     o.instance = inst;
+    o.view = `${inst.machine || "local"}@${this.host.places.moves?.(inst.id) ?? 0}`;
     const [sub, leave] = this.host.follow(p.app, inst, [], 0, true, null);
     o.sub = sub;
     o.leave = leave;
@@ -221,6 +224,11 @@ export class Panels implements PanelSide {
   settingsChanged(app: string, settings: Record<string, unknown>): void {
     for (const o of this.open.values())
       if (o.link.app === app) o.link.ask("settings_changed", { settings: { ...settings } }).catch(() => {});
+  }
+
+  /** (1.23) The placement panel `conn`'s instance had as the panel's connection opened (remote_files.ts's `stale`). */
+  viewOn(conn: string): string {
+    return this.open.get(conn)?.view || "";
   }
 
   opened(app: string, instance: string, conn: string): boolean {

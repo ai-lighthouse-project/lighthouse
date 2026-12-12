@@ -3,6 +3,7 @@
 // agents.coordinator, step 15.6), what is in a place of the list for an agent (agents/tools.ts's platform_ls, step 15.8)
 // -- and what it asks of apps/ for an app's instance (`AppsHost`, step 15.5: apps/' Host is one).
 import type { Manifest } from "@galaxia/protocol";
+import type { MachineChoice } from "./machines.ts";
 
 type Row = Record<string, unknown>;
 
@@ -64,6 +65,14 @@ export interface AppsHost {
   opened(instance: Instance, args: Record<string, unknown>): Promise<{ title: string; data: Record<string, unknown> }>;
   /** the instance closed (by `by`): its backend told, its panels told it closed and by whom, its badges taken off */
   closed(instance: Instance, by: string): Promise<void>;
+  /** (1.23) the instance moved to another machine: its backend where it ran (`instance` as it was) told it closed, its
+   * panels and badges left as they are */
+  movedFrom?(instance: Instance): Promise<void>;
+  /** a line for the platform's log */
+  say?(line: string): void;
+  /** (1.23) the machines a Files instance shown on `current` can show, its placement `view` said on that one
+   * (shared/files_machines.ts) */
+  filesMachines?(current: string, view: string): MachineChoice[];
   /** (1.17, DESIGN.md step 44) a new instance's [[agents]] made for it. */
   declareAgents?(instance: Instance, manifest: Manifest): Promise<unknown>;
   /** an instance closed by the user or an agent takes its own agents with it. A merge leaves them with the other
