@@ -23,6 +23,8 @@ from galaxia.utils import rpc
 PROBE_WAIT = 120
 #: the oldest Python a machine may have
 OLDEST = (3, 9)
+#: ssh's notice where a terminal was asked for and its standard input is none: nothing wrong
+NO_TERMINAL = "Pseudo-terminal will not be allocated because stdin is not a terminal."
 #: the PATH a command is looked up on, after this process's own: where Homebrew, gcloud and Docker Desktop put theirs
 MORE_PATH = ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin")
 
@@ -36,8 +38,11 @@ class Ran:
         return self.code == 0 and not self.timed_out
 
     def said(self, most: int = 600) -> str:
-        """What it said wrong, in a few lines: its stderr's last lines (else its stdout's)."""
-        text = (self.err or self.out or b"").decode("utf-8", "replace").strip()
+        """What it said wrong, in a few lines: its stderr's last lines (else its stdout's) -- ssh's notice that it
+        allocated no terminal (gcloud's ssh asks for one) left out of its stderr first, as it says nothing wrong."""
+        err = (self.err or b"").decode("utf-8", "replace")
+        err = "\n".join(line for line in err.splitlines() if line.strip() != NO_TERMINAL).strip()
+        text = err or (self.out or b"").decode("utf-8", "replace").strip()
         if self.timed_out:
             text = (text + "\n" if text else "") + "(it took too long)"
         return text[-most:] if text else f"exit {self.code}"

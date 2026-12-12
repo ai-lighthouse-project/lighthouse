@@ -450,6 +450,18 @@ class FolderThereTest(Case):
         self.assertEqual(list(self.machines.used_said.values()), [False])
 
 
+class SaidTest(unittest.TestCase):
+    def test_what_went_wrong_leaves_out_sshs_no_terminal_notice(self):
+        ran = run.Ran(1, b"", (run.NO_TERMINAL + "\nThe full client did not start.\n").encode())
+        self.assertEqual(ran.said(), "The full client did not start.")
+        self.assertEqual(run.Ran(1, b"", (run.NO_TERMINAL + "\n").encode()).said(), "exit 1")
+        # (the notice alone on stderr: what stdout says, as with no stderr)
+        self.assertEqual(run.Ran(1, b"no Galaxia there\n", (run.NO_TERMINAL + "\n").encode()).said(), "no Galaxia there")
+        # (its other stderr kept, stdout's then not)
+        ran = run.Ran(1, b"out", f"warning: first\n{run.NO_TERMINAL}\nfailed\n".encode())
+        self.assertEqual(ran.said(), "warning: first\nfailed")
+
+
 class CarriedOverTest(unittest.TestCase):
     """What the Sandboxes app kept (its data folder's sandboxes.json) taken as the service's own, once."""
 

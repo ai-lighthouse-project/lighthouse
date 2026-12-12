@@ -407,6 +407,55 @@ def _ts_problem() -> str:
     return supervised.ts_problem(build=False) or ""
 
 
+class ServesTest(unittest.TestCase):
+    """A platform found answering when its /api/home is slow to come: a large home's, on a busy machine."""
+
+    def slow(self, home: str) -> str:
+        """A server answering /api/home after 3 s, saying `home`: its URL."""
+        class Slow(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                time.sleep(3)
+                body = json.dumps({"home": home}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Slow)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}/"
+
+    def test_a_platform_slow_to_say_its_home_still_answers(self):
+        from galaxia.cli import supervised
+
+        home = tempfile.mkdtemp(prefix="serves-")
+        self.addCleanup(shutil.rmtree, home, True)
+        url = self.slow(home)
+        self.assertTrue(supervised.serves(url, home))
+        self.assertFalse(supervised.serves(url, home + "-other"))
+
+    def test_a_start_waits_no_longer_than_its_wait_for_a_slow_one(self):
+        from galaxia.cli import supervised
+
+        class Listed:
+            def list(self):
+                return []
+
+        home = tempfile.mkdtemp(prefix="serves-")
+        self.addCleanup(shutil.rmtree, home, True)
+        url = self.slow(home)
+        spec = {"env": {"GALAXIA_HOME": home}, "log": os.path.join(home, "platform.log")}
+        began = time.monotonic()
+        self.assertFalse(supervised._answers(Listed(), url, spec, wait=1.0))
+        self.assertLess(time.monotonic() - began, 2.5)
+
+
 class OutTest(Supervised):
     """`galaxia start --out FILE`: the page written with the home's data inside it, by the platform in this process's
     place, its agents the home's agent service's (the supervisor's, running)."""

@@ -326,8 +326,15 @@ def _log_tail(path: str, lines: int = 12) -> str:
         return ""
 
 
-def serves(url: str, home: str, timeout: float = 2.0) -> bool:
-    """Whether the server at `url` (ending in "/") is the platform of `home`: its /api/home says so."""
+#: seconds a check that a platform answers waits for its /api/home, as `galaxia restart`'s check does: the whole home
+#: (megabytes on a large one), slow on a machine busy as a new platform starts (its apps' backends built) -- a shorter
+#: limit drops every try of a platform that answers, the platform still making each read dropped
+SERVES_WAIT = 10.0
+
+
+def serves(url: str, home: str, timeout: float = SERVES_WAIT) -> bool:
+    """Whether the server at `url` (ending in "/") is the platform of `home`: its /api/home says so, its connection and
+    each read waited for `timeout` s at most."""
     import json
     import urllib.request
     try:
@@ -343,7 +350,9 @@ def _answers(client: Any, url: str, spec: dict, wait: float = START_WAIT) -> boo
     home = spec["env"]["GALAXIA_HOME"]
     end = time.time() + wait
     while time.time() < end:
-        if serves(url, home):
+        # (each try's I/O timeout -- connecting, and each read: no deadline for the whole answer -- from what is left
+        # of the wait, 0.1 s at least)
+        if serves(url, home, min(SERVES_WAIT, max(0.1, end - time.time()))):
             return True
         p = _listed(client, WEB)
         if p is not None and p["state"] == "exited":
