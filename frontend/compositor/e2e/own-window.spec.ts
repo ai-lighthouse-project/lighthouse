@@ -6,11 +6,13 @@
 // as much window around it as the one it came from has. As each is dragged, the desktop app is told what to picture and
 // where it is held, and told once the drag is over, however it ends. In a browser, none of it is offered.
 import type { Locator, Page } from "@playwright/test";
-import { chat, expect, oneProcess, panelMenu, paneChat, test } from "./test";
+import { chat, expect, homeAs, oneProcess, panelMenu, paneChat, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { addNotepad } from "./task-home";
 import { side } from "./sidebar";
 import { menuItem } from "./sidebar-starts-kit";
+import { newTabBox } from "./launcher";
+import { listCalls } from "./list-calls";
 import { desktopWindows, windowPage } from "./desktop-windows";
 
 oneProcess(); // (a drag out of a frame: e2e/test.ts)
@@ -122,22 +124,57 @@ test("a window's page is a whole Galaxia -- its list, top bar and tabs -- its la
   await expect.poll(async () => (await app.asked()).length).toBe(1);
   const kept = await page.evaluate(() => localStorage.getItem("ag-platform-layout"));
   const [{ spec }] = await app.asked();
-  const { page: own, app: ownApp } = await windowPage(page, spec);
+  const own = await page.context().newPage();
+  const ownApp = await desktopWindows(own);
+  // The recorded actor has no live process. Give it a closable session in the detached window.
+  let stopped = false;
+  await homeAs(own, (home) => {
+    if (!stopped)
+      for (const group of home.gatherers as { agents: Record<string, unknown>[] }[])
+        for (const actor of group.agents)
+          if (actor.channel === spec.item)
+            Object.assign(actor, {
+              session: { ...(actor.session as object), session_id: spec.item, status: "idle", pid: 42 },
+              chattable: true,
+            });
+    return home;
+  });
+  const closes = await listCalls(
+    own,
+    () => {
+      stopped = true;
+      return {};
+    },
+    /^agents\.close$/,
+  );
+  await own.goto(`/?${new URLSearchParams({ window: JSON.stringify(spec) })}`);
   await expect(ownChat(own)).toBeVisible();
   await whole(own);
   await expect(tabs(own)).toHaveCount(1);
   const ownWindow = await own.evaluate(() => sessionStorage.getItem("ag-platform-layout"));
   expect(ownWindow).toContain(spec.item); // its layout its own,
   expect(await own.evaluate(() => localStorage.getItem("ag-platform-layout"))).toBe(kept); // the main window's untouched
+  const actorTab = tabs(own).filter({ hasText: CLAUDE });
   // a new tab in it, as in the main window; closed again
   await ownApp.key("newTab");
   await expect(tabs(own)).toHaveCount(2);
+  await expect(newTabBox(own)).toBeVisible();
   await ownApp.key("closeTab");
   await expect(tabs(own)).toHaveCount(1);
   expect(await closedCount(own)).toBe(0);
-  // its pane closed (its ×): the window stays, its tab a new tab's
-  await paneChat(own.locator("#pane-here")).locator("#pane-close").click();
-  await own.waitForTimeout(300);
+  // Removing this pane takes its tab with it. Keep another Chat in the window.
+  await side(own).locator("#agents .agent:not([data-of-app])", { hasText: CODEX }).click();
+  const remaining = tabs(own).filter({ hasText: CODEX });
+  await expect(remaining).toHaveAttribute("aria-selected", "true");
+  await expect(tabs(own)).toHaveCount(2);
+  await actorTab.click();
+  await expect(actorTab).toHaveAttribute("aria-selected", "true");
+  await paneChat(own.locator("#pane-here")).getByRole("button", { name: "Close session", exact: true }).click();
+  await expect.poll(() => closes.map((call) => call.channel)).toEqual([spec.item]);
+  await expect(actorTab).toHaveCount(0);
+  await expect(tabs(own)).toHaveCount(1);
+  await expect(remaining).toHaveAttribute("aria-selected", "true");
+  await expect(ownChat(own)).toBeVisible();
   expect(await closedCount(own)).toBe(0);
   // its last tab closed (Close Tab): the window closes, as a browser's does
   await ownApp.key("closeTab");
@@ -191,8 +228,59 @@ async function headFree(page: Page): Promise<{ x: number; y: number }> {
   return { x: alls.x + alls.width + 40, y: head.y + head.height / 2 };
 }
 
+type Point = { x: number; y: number };
+
+/** Headless Firefox stops sending pointer events at the viewport edge. Start the captured drag with the real
+ * mouse, then deliver its missing outside pointerup to the frame that received the press. */
+async function pointerDragOutside(page: Page, from: Point, to: Point, source: Locator, browserName: string) {
+  const firefox = browserName === "firefox";
+  if (firefox) {
+    await source.evaluate((element) => {
+      window.addEventListener(
+        "pointerdown",
+        (event) => element.setAttribute("data-test-pointer", String(event.pointerId)),
+        {
+          capture: true,
+          once: true,
+        },
+      );
+    });
+  }
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 10, from.y + 10, { steps: 3 });
+  if (firefox) {
+    const viewport = page.viewportSize()!;
+    await page.mouse.move(Math.min(to.x, viewport.width - 2), Math.min(to.y, viewport.height - 2), { steps: 6 });
+    const box = await source.boundingBox();
+    expect(box).not.toBeNull();
+    await source.evaluate(
+      (element, { x, y }) => {
+        const rect = element.getBoundingClientRect();
+        const pointer = element.getAttribute("data-test-pointer");
+        if (pointer === null) throw new Error("The source frame did not receive pointerdown");
+        element.removeAttribute("data-test-pointer");
+        window.dispatchEvent(
+          new PointerEvent("pointerup", {
+            pointerId: Number(pointer),
+            pointerType: "mouse",
+            isPrimary: true,
+            clientX: x + rect.left,
+            clientY: y + rect.top,
+          }),
+        );
+      },
+      { x: to.x - box!.x, y: to.y - box!.y },
+    );
+  } else {
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+  }
+  await page.mouse.up();
+}
+
 test("a pane dragged out of the window by its head and let go there: in a window of its own, under the pointer", async ({
   page,
+  browserName,
 }) => {
   const app = await desktopWindows(page);
   await open(page);
@@ -201,12 +289,8 @@ test("a pane dragged out of the window by its head and let go there: in a window
   const pane = (await page.locator("#pane-here").boundingBox())!;
   const around = await aroundOf(page);
   const from = await headFree(page);
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 10, from.y + 10, { steps: 3 });
   const vw = page.viewportSize()!.width;
-  await page.mouse.move(vw + 200, from.y + 40, { steps: 8 }); // past the window's right edge
-  await page.mouse.up();
+  await pointerDragOutside(page, from, { x: vw + 200, y: from.y + 40 }, chat(page).locator("#pane-here"), browserName);
   await expect.poll(async () => (await app.asked()).length).toBe(1);
   const [{ spec, at: said }] = await app.asked();
   const at = said!; // (let go out of the window: where, said)
@@ -260,6 +344,7 @@ test("a pane's drag let go in the window, or given up by Esc: the desktop app to
 
 test("an item's row dragged out of the window from the list and let go there: that item in a window of its own", async ({
   page,
+  browserName,
 }) => {
   const app = await desktopWindows(page);
   await open(page);
@@ -267,17 +352,13 @@ test("an item's row dragged out of the window from the list and let go there: th
   const b = (await row.boundingBox())!;
   const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   const vh = page.viewportSize()!.height;
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 10, from.y + 10, { steps: 3 });
-  await page.mouse.move(from.x + 10, vh + 150, { steps: 10 }); // past the window's bottom edge
-  await page.mouse.up();
+  await pointerDragOutside(page, from, { x: from.x + 10, y: vh + 150 }, row, browserName);
   await expect.poll(async () => (await app.asked()).length).toBe(1);
   const [{ spec, at: said }] = await app.asked();
   const at = said!; // (let go out of the window: where, said)
-  expect(spec).toMatchObject({ kind: "item", group: GATHERER });
-  expect(spec.item).not.toMatch(/^app:/);
+  expect(spec).toMatchObject({ kind: "item", group: GATHERER, item: "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b" });
   expect(at.y).toBeGreaterThan(vh); // where it was let go
+  await expect.poll(() => app.said()).toEqual(["drag", "open", "end"]);
 });
 
 /** Claude with a Notepad, one task, in tab 1; Codex in tab 2, shown. */
@@ -316,21 +397,38 @@ test("a screen tab opened in a window of its own from its menu: its tasks there 
 
 test("a tab dragged off the bar and let go out of the window: in a window of its own, pictured as it went", async ({
   page,
+  browserName,
 }) => {
   const app = await desktopWindows(page);
   await twoTabs(page);
-  const id = await tabs(page).nth(1).getAttribute("data-id"); // Codex's, shown
-  const chip = (await tabs(page).nth(1).boundingBox())!;
+  const tab = tabs(page).nth(1); // Codex's, shown
+  const id = await tab.getAttribute("data-id");
+  const chip = (await tab.boundingBox())!;
+  const around = await aroundOf(page);
   const vw = page.viewportSize()!.width;
   await page.mouse.move(chip.x + chip.width / 2, chip.y + chip.height / 2);
   await page.mouse.down();
   await page.mouse.move(chip.x + chip.width / 2 + 10, chip.y + chip.height / 2 + 10, { steps: 3 });
-  await page.mouse.move(vw + 200, chip.y + 60, { steps: 8 }); // past the window's right edge
+  if (browserName === "chromium") {
+    await page.mouse.move(vw + 200, chip.y + 60, { steps: 8 });
+  } else {
+    // Firefox drops dragend outside the viewport. WebKit reports dropEffect "all" for an unaccepted drop.
+    // Deliver the desktop renderer's dragend after the real native dragstart.
+    await expect.poll(() => app.said()).toEqual(["drag"]);
+    await page.mouse.move(vw - 20, chip.y + 120, { steps: 4 });
+    const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await tab.dispatchEvent("dragend", { clientX: vw + 200, clientY: chip.y + 60, dataTransfer });
+    await dataTransfer.dispose();
+    await page.keyboard.press("Escape");
+  }
   await page.mouse.up();
   await expect.poll(async () => (await app.asked()).length).toBe(1);
-  const [{ spec }] = await app.asked();
+  const [{ spec, at }] = await app.asked();
   expect(spec).toMatchObject({ kind: "tab", tab: id });
+  expect(at).not.toBeNull();
   const [drag] = await app.drags();
+  near(at!.x, vw + 200 - drag.hold.x - around.l);
+  near(at!.y, chip.y + 60 - drag.hold.y - around.t);
   expect(drag.spec.tab).toBe(id);
   const work = (await page.locator(".work").boundingBox())!;
   expect(drag.shot).toEqual({ x: work.x, y: work.y, w: work.width, h: work.height }); // the tab shown: pictured

@@ -88,6 +88,12 @@ test("a task's strip dragged onto the bottom of another task: the two one over t
     return s.y >= o.y + o.height - 1 && Math.abs(s.x - o.x) < 1; // Claude's task under Codex's, as wide
   };
   await expect.poll(under).toBe(true);
+  const savedScreen = () =>
+    page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem("ag-platform-layout") ?? "{}");
+      return saved.tabs?.find((tab: { id: string }) => tab.id === saved.current)?.screen ?? null;
+    });
+  await expect.poll(savedScreen).toMatchObject({ dir: "col" });
   await page.reload(); // kept in this browser
   await expect(page.locator("#top-row > .app-pane[data-app=notepad]")).toHaveCount(1);
   await expect.poll(under).toBe(true);

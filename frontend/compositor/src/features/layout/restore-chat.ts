@@ -9,8 +9,9 @@ import { workPlacer } from "./work-area";
 function target() {
   const saved = savedLayout();
   const tab = saved.tabs.find((t) => t.id === saved.current);
-  if (!tab?.tasks.length || tab.page) return null;
-  const task = tab.focus && tab.tasks.includes(tab.focus) ? tab.focus : tab.tasks[0];
+  // A multi-pane layout restores which actor belongs in the main pane along with its geometry.
+  if (tab?.tasks.length !== 1 || tab.page || saved.panes?.others.length) return null;
+  const task = tab.tasks[0];
   const { group, id } = parse(task);
   const left = saved.tasks[task]?.left;
   if (!group || left?.focusApp || (left?.shut && !left.actors.length)) return null;
