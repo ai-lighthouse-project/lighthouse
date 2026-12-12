@@ -6,7 +6,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { StrokeIcon } from "@galaxia/ui/Icon";
-import { peerLaunch, peerLaunches, runsOnOffered } from "@galaxia/ui/home/instances";
+import { instancesOffered, peerLaunch, peerLaunches } from "@galaxia/ui/home/instances";
 import {
   byLabel,
   everyActor,
@@ -330,7 +330,7 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
   const alone = groupOfStart(s, p) === ALONE,
     off = !p || alone || !!s.busy;
   const tooled = tooledOf(s.home, harnesses(s));
-  const machines = s.home ? runsOnOffered(s.home) : [];
+  const fileMachines = s.home ? [...instancesOffered(s.home), ...peerLaunches(s.home)] : [];
   const apps = s.apps.filter((a) => !a.failed).sort(byLabel); // (a group's "+ ⋯" order)
   const why = alone ? "Apps open in a group. Pick one under Group." : !p ? "Make a group first" : "";
   const markOf = (a: AppFound) =>
@@ -349,8 +349,8 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
       <div className="nt-lbl">Or open</div>
       <div className="nt-row">
         {apps.map((a) =>
-          a.name === "files" && machines.length > 1 ? (
-            <FilesPicker key={a.name} app={a} machines={machines} cwd={cwdOf(s, p)} disabled={off} title={why}>
+          a.name === "files" && fileMachines.length > 1 ? (
+            <FilesPicker key={a.name} app={a} machines={fileMachines} cwd={cwdOf(s, p)} disabled={off} title={why}>
               {markOf(a)}
             </FilesPicker>
           ) : (

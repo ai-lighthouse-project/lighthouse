@@ -116,6 +116,6 @@ describe("the list's form for a new actor", () => {
     expect(folderOn("/work/demo/", { machine: "mac-client" }, files)).toBe("~/demo");
     expect(folderOn("/work/demo", { machine: "mac-client" }, memo)).toBe("~/demo");
     expect(folderOn("/work/demo", { machine: "mac-client" }, browser)).toBeNull(); // (works in no folder)
-    expect(folderOn("/work/demo", { machine: "vm" }, files)).toBeNull(); // (a backend-only client)
+    expect(folderOn("/work/demo", { machine: "vm" }, files)).toBe("~");
   });
 });

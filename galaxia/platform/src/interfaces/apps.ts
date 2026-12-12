@@ -8,6 +8,7 @@
 // asks), what runs for it and what it writes are apps/' (`Host`, which relationships/ asks) -- main.ts hands each the
 // other's.
 import type { Manifest } from "@galaxia/protocol";
+import type { BackendResponse } from "./http.ts";
 import type { AppsHost, Host as InstancesSeen, InstanceHooks } from "./relationships.ts";
 
 /** The group of an instance of the home's own: no group's (app_host.py's HOME) -- an app that comes with Galaxia alone
@@ -284,4 +285,21 @@ export interface AppInstances extends InstancesSeen {
   follow?(): Promise<void>;
   /** (I5b) the Galaxia instance that owns the open instance `id`, where it is another: {id, name, home, up} */
   elsewhere?(id: string): { id: string; name: string; home: string; up: boolean | null } | null;
+}
+
+/** Disk requests for the Files panel when its machine has only a supervisor connection. */
+export interface RemoteFilesPanel {
+  folder(machine: string, folder: string): Promise<{ folder: string; made: boolean }>;
+  request(
+    instance: Instance & { machine: string },
+    method: string,
+    route: string,
+    query: Record<string, string>,
+    body: Buffer,
+  ): Promise<BackendResponse>;
+  open(
+    instance: Instance & { machine: string },
+    args: Record<string, unknown>,
+    show: (path: string, line: number) => void,
+  ): Promise<ToolResult>;
 }

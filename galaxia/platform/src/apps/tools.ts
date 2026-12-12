@@ -27,6 +27,7 @@ export const WAITS_CALL_WAIT = WAITS_MOST + 60;
 export interface ToolHost {
   need(name: string): { manifest: Manifest };
   backend(name: string, on?: Instance | null): Promise<Backend>;
+  openFile?(instance: Instance, args: Record<string, unknown>): Promise<ToolResult> | null;
   mayUse(instance: Instance, caller: Caller): Promise<boolean>;
   record(instance: Instance, kind: string, payload: Record<string, unknown>, channel?: string | null): void;
   /** (I5b) the Galaxia instances of the server, and whose each app instance is (none: every one this one's) */
@@ -75,9 +76,15 @@ export class Tools {
       got =
         t.handled_by === "panel"
           ? await this.askPanel(m.label, instance, tool, given, caller, pageWait ?? this.pageWait)
-          : await (
-              await this.host.backend(name, instance)
-            ).call(instance, tool, given, caller, waits !== undefined ? WAITS_CALL_WAIT : undefined, signal);
+          : await ((name === "files" && tool === "open" && this.host.openFile?.(instance, given)) ||
+              (await this.host.backend(name, instance)).call(
+                instance,
+                tool,
+                given,
+                caller,
+                waits !== undefined ? WAITS_CALL_WAIT : undefined,
+                signal,
+              ));
     } catch (err) {
       if (err instanceof AppError) got = toolError(err.message);
       else got = toolError(`${tool} failed: ${(err as Error)?.name ?? "Error"}: ${(err as Error)?.message ?? err}`);

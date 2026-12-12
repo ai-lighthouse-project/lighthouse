@@ -300,9 +300,9 @@ describe("a new tab's page", () => {
     expect(fake.made("agents.create")).toEqual([{ group: "demo", machine, cwd: "~", harness: "claude" }]);
   });
 
-  it("opens Files with the chosen client and its directory", async () => {
+  it("opens Files with the chosen backend-only machine and its directory", async () => {
     fake.answers["apps.list"] = { apps: [{ name: "files", label: "Files" }] };
-    homeIs(home({ machines: [{ name: "vm1", client: true, state: "reachable" }] }));
+    homeIs(home({ machines: [{ name: "vm1", state: "reachable" }] }));
     tab();
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Files" }));

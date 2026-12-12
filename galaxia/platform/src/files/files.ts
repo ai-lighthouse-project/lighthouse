@@ -46,3 +46,5 @@ export class Files {
     addRoutes(routes, this.needs);
   }
 }
+
+export { HeadlessFilesPanel } from "./headless_panel.ts";

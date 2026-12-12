@@ -32,6 +32,22 @@ export interface FileThere {
   folders: string[];
   /** what the 403 says where it is under none of them */
   refused: string;
+  supervisorFile?: { size: number; mtime: number; version: string };
+}
+
+/** A request's answer, as a backend gave it (app_backend.py's Response): a body; or a stream -- `events` (name, value)
+ * pairs, `chunks` (bytes) or `frames` ({head, data}) -- as each comes, `close()` once it is over however; or a file
+ * on disk, served as it is, its ranges as asked for. */
+export interface BackendResponse {
+  status: number;
+  headers: Record<string, string>;
+  body: Buffer;
+  stream?: {
+    kind: "events" | "chunks" | "frames";
+    items: AsyncIterable<unknown>;
+    close(): void;
+  };
+  file?: { path: string; mediaType: string; filename: string; download: boolean; there?: FileThere };
 }
 
 /** An answer to a request: its status, its headers (lower case), its body -- or, `stream`, a body sent piece by piece

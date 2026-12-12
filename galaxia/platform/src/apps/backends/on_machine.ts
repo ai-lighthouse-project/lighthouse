@@ -54,13 +54,21 @@ export class DataThere {
   private readonly machines: () => MachinesOffered | null;
   private readonly made = new Set<string>();
 
-  constructor(machines: () => MachinesOffered | null) {
+  private readonly appFolder?: (
+    app: string,
+    machine: string,
+    folder: string,
+  ) => Promise<{ folder: string; made: boolean }> | null;
+
+  constructor(machines: () => MachinesOffered | null, appFolder?: DataThere["appFolder"]) {
     this.machines = machines;
+    this.appFolder = appFolder;
   }
 
   /** (32.4c) Folder `folder` resolved and made on machine `machine` (shared/folders_there.ts's `folderThere`). */
-  folder(machine: string, folder: string): Promise<{ folder: string; made: boolean }> {
-    return folderThere(this.machines(), machine, folder);
+  async folder(machine: string, folder: string, app?: string): Promise<{ folder: string; made: boolean }> {
+    const known = app ? await this.appFolder?.(app, machine, folder) : null;
+    return known ?? folderThere(this.machines(), machine, folder);
   }
 
   async of(name: string, machine: string): Promise<string> {

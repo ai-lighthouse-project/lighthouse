@@ -48,12 +48,7 @@ import {
 } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { DataThere } from "./backends/on_machine.ts";
-import type { InstalledApps } from "../interfaces/installer.ts";
-import type { AgentCalls, LogCalls, SupervisorCalls } from "../interfaces/services.ts";
-import type { Clock } from "../shared/clock.ts";
-import type { Home } from "../shared/home_folder.ts";
-import type { Store } from "../shared/store.ts";
-import { Backend, type BackendResponse } from "./backends/backend.ts";
+import { Backend } from "./backends/backend.ts";
 import { Contributions } from "./contributions.ts";
 import { checkedInsert, hostType, readEvents } from "./events.ts";
 import { Live, type Sub } from "./live.ts";
@@ -62,17 +57,19 @@ import { made, settled } from "./notices.ts";
 import { Messenger, OwnAgentsTable } from "./own_agents.ts";
 import { NoteFollows, waking } from "./note_follow.ts";
 import { backendOf, closedElsewhere, Hosted, stopsOf, type Starts } from "./hosted.ts";
-import { LOCAL, type MachinesOffered } from "../interfaces/machines.ts";
+import { LOCAL } from "../interfaces/machines.ts";
 import { servedAs, servedFile, servedThere } from "./backends/served_files.ts";
+import { RemoteFilesRouting } from "./remote_files.ts";
 import { Settings } from "./settings.ts";
-import { servedCall, type ServeAs } from "./backends/streamed.ts";
+import { servedCall } from "./backends/streamed.ts";
 import { Tools } from "./tools.ts";
 import { executorsOf, forAgents, isExecutorTool } from "./for_agents.ts";
 import { Writer } from "./event_writes.ts";
 import { format } from "./words.ts";
 import { withClass } from "../shared/message_class.ts";
 import type { Galaxias } from "./galaxias.ts";
-import type { ListedWith } from "./connected.ts";
+import type { AppsOptions } from "./options.ts";
+export type { AppsOptions } from "./options.ts";
 export { Connected } from "./connected.ts";
 export { waking } from "./note_follow.ts";
 
@@ -93,32 +90,6 @@ export const NO_PLACES: AppPlaces = new Proxy({} as AppPlaces, {
   },
 });
 
-export interface AppsOptions {
-  home: Home;
-  clock: Clock;
-  /** the installed apps -- and (step 28) those that connected, beside them: connected.ts's `over`, its `connected` */
-  installed: InstalledApps & { dataFolder?(name: string): string; connected?: ListedWith["connected"] };
-  agents: AgentCalls;
-  log: LogCalls;
-  store: Store;
-  /** a call an app's backend makes, served as the gate serves it (its seat named for the connection it came on) */
-  serve: ServeAs;
-  /** the calls the platform serves app `app`'s backend: what its hello lists */
-  callsServed: (app: string) => string[];
-  /** the app's panel's origin */
-  origin: (app: string) => string | null;
-  /** the folder this Galaxia's galaxia_app is in, in a checkout (built.ts's `sdk`) */
-  sdk?: string | null;
-  /** the supervisor the platform runs under (step 23): each app's backend its process, attached to by its stream; none
-   * (a platform started on its own), no backend started (NO_SUPERVISOR) */
-  supervisor?: SupervisorCalls | null;
-  /** (step 23) the machines: an instance's backend on the machine it runs on, through that machine's supervisor */
-  machines?: MachinesOffered | null;
-  /** (step 27.3) app `name` placed on machine `machine` where an instance there needs it (the installer's `place`) */
-  place?: (name: string, machine: string) => Promise<unknown>;
-  say?: (line: string) => void;
-}
-
 export class Apps implements Host {
   readonly o: AppsOptions;
   places: AppPlaces = NO_PLACES;
@@ -130,6 +101,7 @@ export class Apps implements Host {
   version = 0;
   readonly live: Live;
   readonly tools: Tools;
+  readonly remoteFiles = new RemoteFilesRouting(this);
   readonly contributions: Contributions;
   readonly settings: Settings;
   readonly ownAgents: OwnAgentsTable;
@@ -158,6 +130,7 @@ export class Apps implements Host {
       {
         need: (name) => this.need(name),
         backend: (name, on) => this.backend(name, on),
+        openFile: (instance, args) => this.remoteFiles.open(instance, args),
         mayUse: (instance, caller) => this.mayUse(instance, caller),
         record: (instance, kind, payload, channel) => this.record(instance, kind, payload, channel),
         galaxias: () => this.galaxias, // (I5b: another Galaxia instance's, asked of it)
@@ -305,8 +278,11 @@ export class Apps implements Host {
     return servedCall(this.o.serve, name, call, args, cancelled, serial);
   }
 
-  /** (step 27.3) The data folders of its backends on other machines (on_machine.ts's DataThere). */
-  readonly dataThere = new DataThere(() => this.o.machines ?? null);
+  /** (step 27.3) An app's data folders on each machine. */
+  readonly dataThere = new DataThere(
+    () => this.o.machines ?? null,
+    (...args) => this.remoteFiles.folder(...args),
+  );
 
   /** App `name`'s data folder, <home>/apps/<name>/data: made (the installer's, where it says). */
   dataFolder(name: string): string {
@@ -347,13 +323,15 @@ export class Apps implements Host {
   // -- what relationships/ asks (Host)
 
   async opened(instance: Instance, args: Record<string, unknown>) {
+    const remote = this.remoteFiles.opened(instance);
+    if (remote) return remote;
     if (!this.hasBackend(instance.app)) return { title: instance.title, data: instance.data };
     const got = await (await this.backend(instance.app, instance)).open(instance, args);
     return { title: got.title, data: got.data };
   }
 
   async closed(instance: Instance, by: string): Promise<void> {
-    if (this.hasBackend(instance.app))
+    if (this.hasInstanceBackend(instance))
       await this.backend(instance.app, instance).then(
         (b) => b.close(instance),
         (err: unknown) => closedElsewhere(instance, err, (line) => this.say(line)), // (its machine gone: step 25.3)
@@ -363,11 +341,11 @@ export class Apps implements Host {
   }
 
   async sleep(instance: Instance): Promise<void> {
-    if (this.hasBackend(instance.app)) await (await this.backend(instance.app, instance)).sleep(instance);
+    if (this.hasInstanceBackend(instance)) await (await this.backend(instance.app, instance)).sleep(instance);
   }
 
   async folded(instance: Instance, was: string, title: string): Promise<void> {
-    if (!this.hasBackend(instance.app)) return;
+    if (!this.hasInstanceBackend(instance)) return;
     try {
       await (await this.backend(instance.app, instance)).folded(instance, was, title);
     } catch (err) {
@@ -376,6 +354,7 @@ export class Apps implements Host {
   }
 
   async takesOver(app: string, instance: Instance): Promise<number> {
+    if (this.remoteFiles.applies(app, instance)) return 0;
     try {
       return await (await this.backend(app, instance)).takesOver({ ...instance, app });
     } catch {
@@ -387,7 +366,7 @@ export class Apps implements Host {
    * queue, in the order they came -- so whoever attached it is answered at once, whatever the backend's handler does.
    * One closed meanwhile is told nothing more. */
   tellBackend(instance: Instance, channel: string, attached: boolean): void {
-    if (!this.hasBackend(instance.app) || this.galaxias?.elsewhere(instance.id)) return; // (I5b: its owner's backend)
+    if (!this.hasInstanceBackend(instance) || this.galaxias?.elsewhere(instance.id)) return; // (I5b: its owner's backend)
     const name = instance.app;
     const next = (this.backendsTold.get(name) ?? Promise.resolve()).then(async () => {
       const i = this.places.get(instance.id);
@@ -666,15 +645,10 @@ export class Apps implements Host {
     this.tools.answerPanel(instance, cid, result);
   }
 
-  async request(
-    name: string,
-    instance: Instance | null,
-    method: string,
-    rest: string,
-    query: Record<string, string>,
-    body: Buffer,
-  ): Promise<BackendResponse> {
-    return (await this.backend(name, instance)).request(instance, method, rest, query, body);
+  request: RemoteFilesRouting["request"] = (...args) => this.remoteFiles.request(...args);
+
+  hasInstanceBackend(instance: Instance): boolean {
+    return this.hasBackend(instance.app) && !this.remoteFiles.applies(instance.app, instance);
   }
 
   /** App `name`'s settings changed by the user: its backend told, if it runs. */

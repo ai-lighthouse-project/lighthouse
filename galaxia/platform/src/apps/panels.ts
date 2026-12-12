@@ -199,7 +199,7 @@ export class Panels implements PanelSide {
   /** A panel of the instance connected: its backend told -- and of the panel gone, after, once the returned function
    * is called. */
   private panelOpened(instance: Instance, panel: string): () => void {
-    if (!this.host.hasBackend(instance.app)) return () => {};
+    if (!this.host.hasInstanceBackend(instance)) return () => {};
     let gone: () => void = () => {};
     const over = new Promise<void>((resolve) => (gone = resolve));
     void (async () => {

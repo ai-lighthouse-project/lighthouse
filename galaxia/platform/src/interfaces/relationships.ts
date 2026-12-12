@@ -57,7 +57,9 @@ export interface AppsHost {
   hasBackend(app: string): boolean;
   /** (27.3) its backends' folders on other machines -- (32.4c) `folder`: folder `folder` resolved and made on machine
    * `machine` (shared/folders_there.ts), its real path there and whether it was made now; AppError saying why not */
-  dataThere?: { folder(machine: string, folder: string): Promise<{ folder: string; made: boolean }> };
+  dataThere?: {
+    folder(machine: string, folder: string, app?: string): Promise<{ folder: string; made: boolean }>;
+  };
   /** a new instance opened by its backend -> its title and data as the app sets them (none: as made) */
   opened(instance: Instance, args: Record<string, unknown>): Promise<{ title: string; data: Record<string, unknown> }>;
   /** the instance closed (by `by`): its backend told, its panels told it closed and by whom, its badges taken off */

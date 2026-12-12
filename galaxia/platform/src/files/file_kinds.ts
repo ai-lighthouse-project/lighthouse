@@ -110,6 +110,11 @@ export function about(file: string, root: string, max = MAX_BYTES): Record<strin
     if (code(err) === "EACCES" || code(err) === "EPERM") throw new FileRefused(`no permission to read ${file}`);
     throw fileError(err, real);
   }
+  return classifyFile(file, real, Number(st.size), mtimeOf(st), head, max);
+}
+
+/** Classify a regular file from its metadata and the bytes read on its machine. */
+export function classifyFile(file: string, real: string, size: number, mtime: number, head: Buffer, max: number) {
   const name = path.basename(file.replace(/\/+$/, "")) || path.basename(real);
   const ext = extOf(name).slice(1).toLowerCase();
   const starts = (magic: number[]) => magic.every((b, i) => head[i] === b);
@@ -132,9 +137,9 @@ export function about(file: string, root: string, max = MAX_BYTES): Record<strin
     name,
     kind,
     type: kindType || (isText ? "text/plain; charset=utf-8" : "application/octet-stream"),
-    size: Number(st.size),
-    mtime: mtimeOf(st),
-    text: isText && st.size <= BigInt(max),
+    size,
+    mtime,
+    text: isText && size <= max,
     max,
   };
 }

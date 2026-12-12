@@ -375,7 +375,7 @@ export class Instances implements AppInstances {
     if (!m.panel || !(m.capabilities?.docs || m.instances === "per-folder") || !this.apps.dataThere) return null;
     if (!folder)
       throw new AppError(`${m.label} works in a folder: name one on ${machine} (a full path there, ~/...)`, 400);
-    return this.apps.dataThere.folder(machine, folder);
+    return this.apps.dataThere.folder(machine, folder, m.name);
   }
 
   /** (step 23) The instance run on machine `machine` from now on (`app_machine`): its backend there -> it. Its

@@ -11,6 +11,7 @@
 //
 //   new Http(o); await front.start() -> its address; front.listenApps(names); front.listenConnected(name);
 //   front.close()
+import { once } from "node:events";
 import http from "node:http";
 import type { Duplex } from "node:stream";
 import type { Manifest } from "@galaxia/protocol";
@@ -28,7 +29,8 @@ import { APP_MAX_BODY, framed, panelFiles, plain, typeOf } from "./app_origins.t
 import { MAX_BODY, namedHere, ownPageSocket, refusal } from "./own_page.ts";
 import { HOST, listenOn, Ports } from "./app_ports.ts";
 import { firstValues, Router } from "./router.ts";
-import { serveFile } from "./file_ranges.ts";
+import { HeadlessDisk } from "../../shared/remote_files_disk.ts";
+import { serveFile, serveRanges } from "./file_ranges.ts";
 import { FilesThere } from "./files_there.ts";
 import { follow, SocketTransport } from "./socket_frames.ts";
 
@@ -76,6 +78,7 @@ export interface HttpOptions {
 export class Http implements Routes {
   readonly o: HttpOptions;
   private readonly filesThere: FilesThere;
+  private readonly headlessDisk: HeadlessDisk;
   readonly router = new Router();
   readonly ports: Ports;
   readonly wss = new WebSocketServer({
@@ -93,6 +96,7 @@ export class Http implements Routes {
     this.o = o;
     this.ports = new Ports(o.home.portsFile);
     this.filesThere = new FilesThere(() => o.machines);
+    this.headlessDisk = new HeadlessDisk(() => o.machines);
     addPageFiles(this.router, o.built, o.installed);
   }
 
@@ -215,12 +219,14 @@ export class Http implements Routes {
     }
     if (answered.file) {
       try {
-        if (answered.file.there)
+        if (answered.file.there?.supervisorFile) await this.serveHeadlessFile(req, res, answered);
+        else if (answered.file.there)
           await this.filesThere.serve(req, res, answered); // (32.4b: served on its machine)
         else await serveFile(req, res, answered);
       } catch (err) {
         if (!res.headersSent) {
-          const failed = failure(500, `${(err as Error)?.name || "Error"}: ${(err as Error)?.message ?? err}`);
+          for (const name of ["content-length", "content-range", "content-disposition"]) res.removeHeader(name);
+          const failed = failedWith(err);
           res.statusCode = failed.status;
           for (const [k, v] of Object.entries(failed.headers)) res.setHeader(k, v);
           res.end(failed.body);
@@ -234,6 +240,38 @@ export class Http implements Routes {
     if (answered.close) res.setHeader("connection", "close");
     res.end(answered.body);
     if (answered.close) res.once("finish", () => req.socket.destroy());
+  }
+
+  private async serveHeadlessFile(req: http.IncomingMessage, res: http.ServerResponse, answer: Res): Promise<void> {
+    const file = answer.file?.there;
+    if (!file?.supervisorFile) return;
+    const {
+      machine,
+      path,
+      folders,
+      supervisorFile: { size, mtime, version },
+    } = file;
+    const client = new AbortController();
+    const closed = () => client.abort();
+    res.once("close", closed);
+    if (res.destroyed) closed();
+    try {
+      await serveRanges(req, res, answer, size, mtime, async (start, end) => {
+        if (end <= start || client.signal.aborted) return;
+        for await (const bytes of this.headlessDisk.stream(
+          machine,
+          "raw",
+          { path, root: folders[0], version, start, end },
+          client.signal,
+        )) {
+          if (!res.write(bytes)) await once(res, "drain", { signal: client.signal });
+        }
+      });
+    } catch (error) {
+      if (!client.signal.aborted) throw error;
+    } finally {
+      res.off("close", closed);
+    }
   }
 
   /** An answer sent piece by piece as each comes, until its pieces end or the other side goes; its `close()` once it is

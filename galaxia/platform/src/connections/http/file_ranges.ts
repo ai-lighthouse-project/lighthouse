@@ -107,9 +107,22 @@ async function pipeRange(res: http.ServerResponse, file: string, start: number, 
 }
 
 /** The file of `answer` (its `file`) served to `req` (module doc). */
-export async function serveFile(req: http.IncomingMessage, res: http.ServerResponse, answer: Res): Promise<void> {
+export function serveFile(req: http.IncomingMessage, res: http.ServerResponse, answer: Res): Promise<void> {
   const f = answer.file as NonNullable<Res["file"]>;
   const st = fs.statSync(f.path);
+  return serveRanges(req, res, answer, st.size, st.mtimeMs / 1000, (start, end) => pipeRange(res, f.path, start, end));
+}
+
+/** Serve the same HTTP ranges from a local file or a file stream on a linked machine. */
+export async function serveRanges(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  answer: Res,
+  size: number,
+  mtime: number,
+  pipe: (start: number, end: number) => Promise<void>,
+): Promise<void> {
+  const f = answer.file as NonNullable<Res["file"]>;
   const kind =
     f.mediaType.startsWith("text/") && !f.mediaType.toLowerCase().includes("charset=")
       ? `${f.mediaType}; charset=utf-8`
@@ -127,13 +140,12 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
       q !== f.filename ? `${f.disposition}; filename*=utf-8''${q}` : `${f.disposition}; filename="${f.filename}"`,
     );
   }
-  const mtime = st.mtimeMs / 1000;
-  set("content-length", String(st.size));
+  set("content-length", String(size));
   set("last-modified", httpDate(mtime));
   set(
     "etag",
     `"${createHash("md5")
-      .update(`${pyFloat(mtime)}-${st.size}`)
+      .update(`${pyFloat(mtime)}-${size}`)
       .digest("hex")}"`,
   );
   const head = (req.method || "GET").toUpperCase() === "HEAD";
@@ -147,7 +159,7 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
   let ranges: [number, number][] = [];
   if (useRange) {
     try {
-      ranges = parseRanges(range as string, st.size);
+      ranges = parseRanges(range as string, size);
     } catch (err) {
       if (err instanceof NotSatisfiable) return plain(res, 416, "", { "content-range": `bytes */${err.size}` });
       return plain(res, 400, (err as Error).message);
@@ -160,7 +172,7 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
   if (ranges.length === 0) {
     write(answer.status, headers);
     if (head) return void res.end();
-    await pipeRange(res, f.path, 0, st.size);
+    await pipe(0, size);
     res.end();
     return;
   }
@@ -168,11 +180,11 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
     const [start, end] = ranges[0];
     write(206, {
       ...headers,
-      "content-range": `bytes ${start}-${end - 1}/${st.size}`,
+      "content-range": `bytes ${start}-${end - 1}/${size}`,
       "content-length": String(end - start),
     });
     if (head) return void res.end();
-    await pipeRange(res, f.path, start, end);
+    await pipe(start, end);
     res.end();
     return;
   }
@@ -180,7 +192,7 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
   const type = headers["content-type"];
   const partHead = (s: number, e: number) =>
     Buffer.from(
-      `--${boundary}\r\nContent-Type: ${type}\r\nContent-Range: bytes ${s}-${e - 1}/${st.size}\r\n\r\n`,
+      `--${boundary}\r\nContent-Type: ${type}\r\nContent-Range: bytes ${s}-${e - 1}/${size}\r\n\r\n`,
       "latin1",
     );
   let length = 0;
@@ -194,7 +206,7 @@ export async function serveFile(req: http.IncomingMessage, res: http.ServerRespo
   if (head) return void res.end();
   for (const [s, e] of ranges) {
     res.write(partHead(s, e));
-    await pipeRange(res, f.path, s, e);
+    await pipe(s, e);
     res.write("\r\n");
   }
   res.end(`--${boundary}--`);

@@ -13,7 +13,7 @@
 // names a file on disk is served by the platform itself, ranges and all, once its path is checked (served.ts).
 import { frameBytes, type GalaxiaError } from "@galaxia/protocol";
 import { AppError } from "../../interfaces/dispatch.ts";
-import { withoutOurs, type FileThere } from "../../interfaces/http.ts";
+import { withoutOurs, type BackendResponse, type FileThere } from "../../interfaces/http.ts";
 import { callerDict, instanceDict, type Caller, type Instance, type ToolResult } from "../../interfaces/apps.ts";
 import type { Connection } from "./connection.ts";
 import { CALL_WAIT, SCHEDULED_WAIT, START_WAIT, STATUS, type BackendProcess } from "./process.ts";
@@ -22,21 +22,6 @@ import { CALL_WAIT, SCHEDULED_WAIT, START_WAIT, STATUS, type BackendProcess } fr
 export const FRAMES = "application/vnd.galaxia.frames";
 /** The panel a request came from, as the platform puts it in its query (api/apps.py). */
 export const PANEL_QUERY = "_panel";
-
-/** A request's answer, as a backend gave it (app_backend.py's Response): a body; or a stream -- `events` (name, value)
- * pairs, `chunks` (bytes) or `frames` ({head, data}) -- as each comes, `close()` once it is over however; or a file
- * on disk, served as it is, its ranges as asked for. */
-export interface BackendResponse {
-  status: number;
-  headers: Record<string, string>;
-  body: Buffer;
-  stream?: {
-    kind: "events" | "chunks" | "frames";
-    items: AsyncIterable<unknown>;
-    close(): void;
-  };
-  file?: { path: string; mediaType: string; filename: string; download: boolean; there?: FileThere };
-}
 
 /** A GalaxiaError as the AppError an app in the platform's process raised (process.py's `_app_error`). */
 export function appError(err: unknown): AppError {

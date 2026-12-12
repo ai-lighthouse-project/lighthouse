@@ -58,7 +58,7 @@ import { PEER_PREFIX, PeerLaunch } from "./shared/peer_launch.ts";
 import { start as startAgent } from "./agents/starts.ts";
 import { storeDraftImages } from "./agents/draft_images.ts";
 import { linksDefault, listedWithOnTask, shownSettings } from "./apps/settings.ts";
-import { Files } from "./files/files.ts";
+import { Files, HeadlessFilesPanel } from "./files/files.ts";
 import { docsHere } from "./files/there.ts";
 import { writeOut } from "./connections/http/page_files.ts";
 import { Http } from "./connections/http/http.ts";
@@ -167,6 +167,7 @@ export async function build(o: {
   // gate's principals read
   const listed = new Connected(store, home.appsFolder, config).over(installer);
   apps = new Apps({
+    remoteFiles: new HeadlessFilesPanel(machines, () => clock.now()),
     home,
     clock,
     installed: listed,

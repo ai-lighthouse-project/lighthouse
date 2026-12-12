@@ -46,9 +46,10 @@ export function folderOn(folder: string | null, opening: AppOpening, app?: AppMa
   const there = elsewhere(opening);
   if (!there) return folder;
   if (peerLaunch(there)) return folder;
-  const client = (state.home?.machines ?? []).some((m) => m.name === there && m.client === true);
+  const machine = state.home?.machines?.find((m) => m.name === there);
   const inFolder = !!app?.panel && (!!app.capabilities?.docs || app.instances === "per-folder");
-  if (!client || !inFolder) return null;
+  if (app?.name === "files" && (!machine?.client || machine.window === false)) return "~";
+  if (!machine?.client || !inFolder) return null;
   const name = (folder ?? "").replace(/\/+$/, "").split("/").pop() || "";
   return name ? `~/${name}` : "~";
 }
@@ -66,6 +67,7 @@ export function onWords(opening: AppOpening): string {
  * `panelRefusal`). */
 export function machinesFor(a: AppManifest): InstanceOffered[] {
   if (!state.home) return [];
+  if (a.name === "files") return [...instancesOffered(state.home, ago), ...peerLaunches(state.home)];
   return a.panel ? runsOnOffered(state.home, ago) : [...instancesOffered(state.home, ago), ...peerLaunches(state.home)];
 }
 
