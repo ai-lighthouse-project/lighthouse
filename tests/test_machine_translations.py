@@ -753,6 +753,11 @@ class ExecServerTest(Supervised):
             got = await self.ask(method, sandbox=None, **params)
             self.assertEqual(got.get("error", {}).get("message"), words[method], method)
         self.assertIn("Do not call apply_patch again", words["fs/writeFile"])
+        self.machine.mcp_tools = True
+        started = await self.ask("process/start", processId="mcp-p1", argv=["touch", "ran"], cwd=self.uri())
+        self.assertIn("Use `executor_run` on the ag-apps MCP server", started["error"]["message"])
+        wrote = await self.ask("fs/writeFile", path=self.uri("a.txt"), dataBase64=data, sandbox=None)
+        self.assertIn("Use `executor_edit` or `executor_write`", wrote["error"]["message"])
         await asyncio.sleep(0.3)
         self.assertEqual(sorted(os.listdir(self.folder)), ["a.txt"])                 # nothing run, written or made
         self.assertEqual(content(self.path("a.txt"), True), b"one\n")
@@ -1030,6 +1035,8 @@ class LaunchTest(unittest.TestCase):
         self.assertTrue(launch.own_machine_tools(given, self.agent("antigravity")))   # no MCP server, no galaxia_exec
         told = " ".join(launch.contributed_args(given, self.agent("claude")))
         self.assertIn(launch.MACHINE_TOLD.format(exec="galaxia_exec"), told)
+        self.configured('[agents]\nmachine_tools = "galaxia_exec"\n')
+        self.assertFalse(launch.machine_of(given, self.agent("codex")).own_tools)
         codex_told = " ".join(launch.contributed_args(given, self.agent("codex")))
         self.assertIn(launch.MACHINE_TOLD.format(exec="tools.mcp__ag_apps__galaxia_exec").replace('"', '\\"'),
                       codex_told.replace('"', '\\"'))
@@ -1046,6 +1053,38 @@ class LaunchTest(unittest.TestCase):
         self.assertEqual(Machine.of(m.as_dict()), m)                            # registered for the relay as it is
         before = Machine.of({k: v for k, v in m.as_dict().items() if k not in ("own_tools", "exec_name")})  # (before)
         self.assertEqual((before.own_tools, before.exec_name), (True, "galaxia_exec"))
+
+    def test_codex_uses_machine_mcp_and_direct_app_tools_unless_overridden(self):
+        given = Contributions(tools=[ToolServer("ag-apps", "http://127.0.0.1:47390/mcp/" + AGENT)],
+                              executor=Given(server="ag-apps", prefix="executor_"),
+                              skills={"galaxia-notes": "Use the notes app."})
+        codex, claude = self.agent("codex"), self.agent("claude")
+        self.configured("")
+        self.assertIsNone(launch.app_skill_root(given, codex, headless=True))
+        for mode, query in (("mcp", "machine"), ("harness", "direct")):
+            with self.subTest(mode=mode):
+                self.configured(f'[agents.machine_tools]\ndefault = "galaxia_exec"\ncodex = "{mode}"\n')
+                machine = launch.machine_of(given, codex)
+                self.assertEqual(machine.own_tools, mode == "harness")
+                self.assertEqual(machine.mcp_tools, mode == "mcp")
+                executor_url = given.tools[0].url
+                self.assertEqual(machine.url, executor_url + "?app_tools=machine" if mode == "mcp" else executor_url)
+                self.assertEqual(Machine.of(machine.as_dict()), machine)
+                self.assertFalse(launch.machine_of(given, claude).own_tools)
+                args = " ".join(launch.contributed_args(given, codex, skill_root="/legacy"))
+                self.assertIn(f"?app_tools={query}", args)
+                self.assertNotIn("app_skills", args)
+                self.assertNotIn("galaxia_exec", args)
+        self.configured("")
+        args = " ".join(launch.contributed_args(Contributions(tools=given.tools), codex))
+        self.assertIn("?app_tools=direct", args)
+        self.assertNotIn("are disabled", args)
+        self.configured('[agents.machine_tools]\ndefault = "harness"\ncodex = "galaxia_exec"\n')
+        self.assertFalse(launch.machine_of(given, codex).own_tools)
+        self.assertTrue(launch.machine_of(given, claude).own_tools)
+        args = " ".join(launch.contributed_args(given, codex, skill_root="/legacy"))
+        self.assertIn("?app_skills=notes", args)
+        self.assertNotIn("app_tools=direct", args)
 
     def test_its_own_machine_tools_taken_away_only_where_it_has_an_executor(self):
         """However it was started -- the page's "+", a coordinator's, an actor's subagent, the agent service alone, a

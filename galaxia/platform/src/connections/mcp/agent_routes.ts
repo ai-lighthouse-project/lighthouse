@@ -155,9 +155,16 @@ export class AgentRoutes {
       const g = String(row.gatherer);
       const channels = channelsOf(row);
       const head = coordinatesGroup(row); // a coordinator agent the user started: every app's (its row marked)
-      const skillNames = (req.query.app_skills ?? "").split(",").filter(Boolean);
-      const tools = await this.tools.tools(g, channels, head, skillNames);
-      const instructions = this.tools.instructions(false, head, skillNames);
+      const directMachine = row.harness === "codex" && req.query.app_tools === "machine";
+      const direct = directMachine || (row.harness === "codex" && req.query.app_tools === "direct");
+      const skillNames = direct ? [] : (req.query.app_skills ?? "").split(",").filter(Boolean);
+      const tools = await this.tools.tools(g, channels, head, skillNames, direct);
+      const instructions = this.tools.instructions(false, head, skillNames, direct);
+      if (directMachine) {
+        for (const { name, description, inputSchema } of await this.tools.machineTools(row, true)) {
+          tools.push({ name, description, inputSchema });
+        }
+      }
       const [status, got] = await handle(
         req.body,
         {
@@ -165,7 +172,16 @@ export class AgentRoutes {
           call: async (name, args, signal, metadata) => {
             try {
               return {
-                ...(await this.tools.callOf(await this.sessions(), actor, name, args, signal, tokenOf(req), metadata)),
+                ...(await this.tools.callOf(
+                  await this.sessions(),
+                  actor,
+                  name,
+                  args,
+                  signal,
+                  tokenOf(req),
+                  metadata,
+                  directMachine,
+                )),
               };
             } catch (err) {
               if (notBegun(err)) return result(this.tools.restarting(name), true); // (37.3c: its words, not rpc's)
@@ -176,7 +192,7 @@ export class AgentRoutes {
           at: endpoint(actor),
           instructions,
           unknown: (name) => this.tools.gone(name),
-          unlisted: (name) => this.tools.isMachine(name) || this.tools.isAppTool(name),
+          unlisted: (name) => (this.tools.isMachine(name) ? !directMachine : this.tools.isAppTool(name)),
           ...(req.gone ? { gone: req.gone } : {}),
         },
         this.listings,

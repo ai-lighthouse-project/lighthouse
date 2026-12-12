@@ -13,9 +13,10 @@ KEYS, the one place that maps them):
                       the platform's tools, its harness's own subagent tools off; "harness", with its harness's own
                       tools (anything else: DEFAULT_SUBAGENTS); read at each launch -- and `machine_tools` (DESIGN.md,
                       "Step 33", 33.5), how an agent given an executor reaches its machine: "galaxia_exec"
-                      (MACHINE_TOOLS' first, the default), through galaxia_exec alone, its harness's own machine tools
-                      not given it (Claude Code's stand-ins) or refused (Codex's commands and writes); "harness", its
-                      harness's own as well (anything else: DEFAULT_MACHINE_TOOLS); read at each launch
+                      through galaxia_exec alone, or "harness" for the harness's own tools. A string sets the
+                      default for every harness; a table may set "default" and individual harness names.
+                      "mcp" exposes the executor's tools directly to Codex. If unset, Codex uses MCP and other
+                      harnesses use galaxia_exec.
     StartSettings     [cli] (step 21: [start]): `group`, the group `galaxia <harness>` files a run into when none is
                       named (today's key `gatherer`; "." one per session); `detach_key`, the key that detaches a
                       terminal attached to an agent (`galaxia <harness>`, `galaxia attach`): "ctrl-\\" (DETACH_KEYS'
@@ -27,7 +28,7 @@ KEYS, the one place that maps them):
                       class's shipped defaults apply (launching.py's `settings`)
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, Mapping, Optional, cast
 
 #: The group a run files into when the settings name none (ag's DEFAULT_GROUP).
@@ -45,9 +46,9 @@ DEFAULT_SUBAGENTS = SUBAGENTS_ACTORS
 #: [agents] machine_tools' values (DESIGN.md, "Step 33", 33.5): an agent's machine reached through galaxia_exec alone;
 #: or its harness's own machine tools too, as before. The user's word (2026-12-07): galaxia_exec alone, the harness's
 #: own kept as this setting.
-MACHINE_TOOLS = ("galaxia_exec", "harness")
-MACHINE_GALAXIA_EXEC, MACHINE_HARNESS = MACHINE_TOOLS
-#: How an agent reaches its machine where the settings say nothing (or what no value of MACHINE_TOOLS is).
+MACHINE_TOOLS = ("galaxia_exec", "harness", "mcp")
+MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP = MACHINE_TOOLS
+#: Default for harnesses other than Codex when no mode is configured.
 DEFAULT_MACHINE_TOOLS = MACHINE_GALAXIA_EXEC
 #: The keys of a harness's section that name a class of the user's own: `class = "module:Class"` or "file.py:Class"
 #: (relative to the home), or `file = "file.py"` with `class = "Class"`.
@@ -56,27 +57,38 @@ OWN_CLASS = ("class", "file")
 
 @dataclass(frozen=True)
 class AgentSettings:
-    """[platform]'s settings the runtime reads (module doc). `chat` is the value as written where it is text, else
+    """[agents]' settings the runtime reads (module doc). `chat` is the value as written where it is text, else
     None: the runtime takes it where it is one of its modes. `subagents` one of SUBAGENTS; `machine_tools` one of
     MACHINE_TOOLS."""
     trust_folders: bool = True
     chat: Optional[str] = None
     subagents: str = DEFAULT_SUBAGENTS
-    machine_tools: str = DEFAULT_MACHINE_TOOLS
+    machine_tools: Optional[str] = None
+    machine_tools_by_harness: Mapping[str, str] = field(default_factory=dict)
+
+    def machine_tools_for(self, harness: str) -> str:
+        fallback = MACHINE_MCP if harness == "codex" else DEFAULT_MACHINE_TOOLS
+        mode = self.machine_tools_by_harness.get(harness, self.machine_tools or fallback)
+        return DEFAULT_MACHINE_TOOLS if mode == MACHINE_MCP and harness != "codex" else mode
 
     @classmethod
     def of(cls, table: object) -> "AgentSettings":
-        """Of [platform] as parsed (anything: a section that is not a table says nothing)."""
+        """Of [agents] as parsed; a section of any other type uses defaults."""
         if not isinstance(table, dict):
             return cls()
         section = cast(Dict[str, Any], table)
         chat = section.get("chat")
         subagents = section.get("subagents")
         machine = section.get("machine_tools")
+        modes = {name: mode for name, mode in machine.items() if mode in MACHINE_TOOLS} \
+            if isinstance(machine, dict) else {}
+        default = modes.pop("default", None)
+        if machine in MACHINE_TOOLS:
+            default = machine
         return cls(trust_folders=section.get("trust_folders") is not False,
                    chat=chat if isinstance(chat, str) else None,
                    subagents=subagents if subagents in SUBAGENTS else DEFAULT_SUBAGENTS,
-                   machine_tools=machine if machine in MACHINE_TOOLS else DEFAULT_MACHINE_TOOLS)
+                   machine_tools=default, machine_tools_by_harness=modes)
 
 
 @dataclass(frozen=True)

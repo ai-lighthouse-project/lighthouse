@@ -679,7 +679,8 @@ def launch(h, run: Run, settings: Dict[str, Any], home: str) -> Launch:
     notes.append(f"codex's own limit: {p.limit} tokens, {how}; the context manager keeps under it")
     env = p.env(run.env, server_url, run.group)
     if run.machine is not None:                         # its machine side an executor's: the relay's exec-server
-        _, set_env, said = h.machine_launch(run, server_url)
+        given, set_env, said = h.machine_launch(run, server_url)
+        p.args = [*given, *p.args]
         env.update(set_env)
         notes += said
     return Launch(p.argv(run.command, server_url, run.group), env, notes, p.session)

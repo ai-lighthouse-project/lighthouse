@@ -57,7 +57,7 @@ from galaxia.agents.model.plain import as_object
 from galaxia.agents.model.agent import ACTOR_VAR, COORDINATOR, PLATFORM_VAR, RUN_TOKEN_VAR
 from galaxia.agents.model import message_types
 from galaxia.agents.model.ports import Contributions, ToolServer
-from galaxia.agents.model.settings import MACHINE_GALAXIA_EXEC, SUBAGENTS_ACTORS
+from galaxia.agents.model.settings import MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP, SUBAGENTS_ACTORS
 from galaxia.agents.protocols import declared
 from galaxia.agents.execution.runtime import edit_guard
 from galaxia.agents.execution.runtime.errors import SessionError
@@ -362,12 +362,31 @@ MACHINE_TOLD = ("Your harness's own tools for commands and files are turned off 
                 "next.")
 
 
-def own_machine_tools(given: Contributions, s: Agent) -> bool:
-    """Whether the agent `s`'s harness's own machine tools are served (Machine's `own_tools`): yes unless the home's
-    config.toml says galaxia_exec alone (`[agents] machine_tools`, read anew at each launch) and its harness takes the
-    tool server its executor's tools -- and galaxia_exec -- are on as an MCP server (`mcp_args`): a harness that takes
-    none has no galaxia_exec, and keeps its own."""
-    if home_settings.agents(home.HOME).machine_tools != MACHINE_GALAXIA_EXEC or given.executor is None:
+def machine_tools_mode(s: Agent) -> str:
+    return home_settings.agents(home.HOME).machine_tools_for(s.harness)
+
+
+def direct_app_tools(s: Agent, mode: str) -> bool:
+    return s.harness == "codex" and mode in (MACHINE_HARNESS, MACHINE_MCP)
+
+
+def machine_mcp(given: Contributions, s: Agent, mode: str) -> bool:
+    """Whether this Codex launch reaches its assigned executor through the apps MCP endpoint."""
+    return (s.harness == "codex" and mode == MACHINE_MCP and given.executor is not None
+            and given.executor.server == "ag-apps" and any(t.name == "ag-apps" for t in given.tools))
+
+
+def app_tool_url(url: str, name: str, value: str) -> str:
+    parts = urlsplit(url)
+    return parts._replace(query=urlencode([*parse_qsl(parts.query), (name, value)])).geturl()
+
+
+def own_machine_tools(given: Contributions, s: Agent, mode: Optional[str] = None) -> bool:
+    """Keep native tools unless the launch gives the agent executor MCP tools or galaxia_exec."""
+    mode = mode or machine_tools_mode(s)
+    if machine_mcp(given, s, mode):
+        return False
+    if mode != MACHINE_GALAXIA_EXEC or given.executor is None:
         return True
     h = harnesses.get(s.harness)
     server = next((t for t in given.tools if t.name == given.executor.server), None)
@@ -383,17 +402,23 @@ def exec_name(given: Contributions, s: Agent) -> str:
     return (named(server, message_types.EXEC) if named is not None and server else None) or message_types.EXEC
 
 
-def told_of_machine(given: Contributions, s: Agent) -> str:
-    """MACHINE_TOLD, galaxia_exec named as its harness's model calls it (`exec_name`), where the agent reaches its
-    machine through galaxia_exec alone; else ""."""
-    if given.executor is None or own_machine_tools(given, s):
+def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) -> str:
+    """Point the model at the executor MCP tools or galaxia_exec when its native tools are blocked."""
+    mode = mode or machine_tools_mode(s)
+    if machine_mcp(given, s, mode):
+        return ("Use the executor tools on the ag-apps MCP server to run commands and work with files. "
+                "Use the executor's run, read, edit and write tools. Codex's exec_command and apply_patch "
+                "are disabled for this session.")
+    if given.executor is None or own_machine_tools(given, s, mode):
         return ""
     return MACHINE_TOLD.format(exec=exec_name(given, s))
 
 
-def app_skill_root(given: Contributions, s: Agent, headless: bool) -> Optional[str]:
+def app_skill_root(given: Contributions, s: Agent, headless: bool, mode: Optional[str] = None) -> Optional[str]:
     """Publish this launch's app skills under Galaxia's run directory for native harness discovery."""
     if not given.skills or s.machine or not (s.harness == "claude" or (s.harness == "codex" and headless)):
+        return None
+    if direct_app_tools(s, mode or machine_tools_mode(s)):
         return None
     if any(len(name) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in given.skills):
         return None
@@ -427,7 +452,7 @@ def app_skill_root(given: Contributions, s: Agent, headless: bool) -> Optional[s
 
 
 def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
-                     token: Optional[str] = None, skill_root: Optional[str] = None) -> List[str]:
+                     token: Optional[str] = None, skill_root: Optional[str] = None, mode: Optional[str] = None) -> List[str]:
     """What the agent `s` is started with for what the application gives it (`given`), besides
     its harness's own options: each tool server as an MCP server, where its harness takes one (`mcp_args`) -- where it
     takes none, what the server says to do instead is told; each carrying the run's `token` (`mcp_args`) -- each with
@@ -450,14 +475,19 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
     out: List[str] = []
     told: List[str] = []
     taken: List[str] = []
+    mode = mode or machine_tools_mode(s)
+    direct = direct_app_tools(s, mode)
+    if direct:
+        skill_root = None
     if skill_root and s.harness == "claude":
         out += ["--plugin-dir", skill_root]
     for server in given.tools:
         url = server.url
-        if skill_root and given.skills and server.name == "ag-apps":
-            parts = urlsplit(url)
-            names = ",".join(name.removeprefix("galaxia-") for name in given.skills)
-            url = parts._replace(query=urlencode([*parse_qsl(parts.query), ("app_skills", names)])).geturl()
+        if server.name == "ag-apps" and (direct or (skill_root and given.skills)):
+            if direct:
+                url = app_tool_url(url, "app_tools", "machine" if machine_mcp(given, s, mode) else "direct")
+            else:
+                url = app_tool_url(url, "app_skills", ",".join(name.removeprefix("galaxia-") for name in given.skills))
         served = mcp_args(h, server.name, url, token)
         if served is None:
             told.append(server.instead)
@@ -467,7 +497,7 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
     guidance = given.skill_instructions if skill_root and given.skill_instructions is not None else given.instructions
     chat = "Use galaxia.say(text, type) in a program for a message before your final reply." if skill_root else \
         told_of_tools(h, taken)
-    told = [t for t in (*told, guidance, chat, told_of_machine(given, s)) if t]
+    told = [t for t in (*told, guidance, chat, told_of_machine(given, s, mode)) if t]
     own = bool(s.role) if own is None else own   # a role of its own (an app's attachment is none): instructions of its own
     if told and not own:
         out += list(h.instruction_args("\n\n".join(told)) or [])
@@ -491,7 +521,8 @@ def own_subagents(s: Agent) -> List[str]:
     return list(h.own_subagents_off() or [])
 
 
-def machine_of(given: Contributions, s: Agent, token: Optional[str] = None) -> Optional[Machine]:
+def machine_of(given: Contributions, s: Agent, token: Optional[str] = None,
+               mode: Optional[str] = None) -> Optional[Machine]:
     """Where the agent `s`'s machine tools go, as what it is given says (`executor`, AgentAPI 10.1): its executor's
     tools, called through the tool server it names (its url, the tools' prefix there), from its folder, its commands
     told who runs them (ACTOR_VAR, PLATFORM_VAR, the home) and given its run's token (RUN_TOKEN_VAR: `token`, which
@@ -505,10 +536,14 @@ def machine_of(given: Contributions, s: Agent, token: Optional[str] = None) -> O
         _say_once(f"an executor through the tool server {given.executor.server!r}, which is not among an agent's "
                   f"tools: its machine tools stay its own")
         return None
+    mode = mode or machine_tools_mode(s)
     env = {ACTOR_VAR: s.started_as or s.id, "GALAXIA_HOME": home.HOME, **({PLATFORM_VAR: PLATFORM} if PLATFORM else {}),
            **({RUN_TOKEN_VAR: token} if token else {})}
-    return Machine(agent=s.id, url=server.url, prefix=given.executor.prefix, cwd=s.cwd, harness=s.harness or "",
-                   env=env, own_tools=own_machine_tools(given, s), exec_name=exec_name(given, s))
+    mcp_tools = machine_mcp(given, s, mode)
+    url = app_tool_url(server.url, "app_tools", "machine") if mcp_tools else server.url
+    return Machine(agent=s.id, url=url, prefix=given.executor.prefix, cwd=s.cwd, harness=s.harness or "",
+                   env=env, own_tools=own_machine_tools(given, s, mode), exec_name=exec_name(given, s),
+                   mcp_tools=mcp_tools)
 
 
 def trusts_folders() -> bool:

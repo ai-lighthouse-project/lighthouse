@@ -198,7 +198,8 @@ function gateway(h: ReturnType<typeof home>) {
     offered: (on, g, channels, head) => h.serving.offered(on, g, channels, head),
     resolve: (on, row, name, given) => h.serving.resolve(on, row, name, given),
     executorApp: (executors, row) => h.serving.executorApp(executors, row),
-    machine: (executors, row, name, given) => h.serving.machine(executors, row, name, given),
+    machine: (executors, row, name, given, assignedOnly) =>
+      h.serving.machine(executors, row, name, given, assignedOnly),
     call: async (a, i, t, args, caller): Promise<ToolResult> => {
       calls.push([a, i.id, t, args, caller]);
       return { content: [{ type: "text", text: `${a}_${t} on ${i.id}` }], isError: false };

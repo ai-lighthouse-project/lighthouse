@@ -238,6 +238,7 @@ export interface AgentToolsParts {
     row: Row,
     name: string,
     given: Record<string, unknown>,
+    assignedOnly?: boolean,
   ): Promise<[string, string, Instance, Record<string, unknown>]>;
   /** the group's tasks: {tasks: [{id, name}], tasked: {item: task id}} (tasks.py's `of`) */
   tasks(gatherer: string): { tasks: { id: number; name: string }[]; tasked: Record<string, number> };
@@ -271,9 +272,12 @@ export interface AgentToolsOffered {
     channels?: readonly string[],
     head?: boolean,
     skillNames?: readonly string[],
+    direct?: boolean,
   ): Promise<ListedTool[]>;
+  /** The machine tools of this actor's executor. */
+  machineTools(row: Row, direct?: boolean): Promise<ListedTool[]>;
   /** what every agent is told of the apps (`cli`: with how to reach them through `galaxia apps`) */
-  instructions(cli?: boolean, head?: boolean, skillNames?: readonly string[]): string;
+  instructions(cli?: boolean, head?: boolean, skillNames?: readonly string[], direct?: boolean): string;
   /** a tool called by an actor: MCP's result, a refusal one too; `signal` aborted, its harness no longer waits for it
    * (an agent call cancelled at the agent service) */
   call(
@@ -293,6 +297,7 @@ export interface AgentToolsOffered {
     signal?: AbortSignal,
     token?: string | null,
     mcpMetadata?: Record<string, unknown>,
+    directMachine?: boolean,
   ): Promise<ToolResult>;
   /** (37.3a) the platform stopping: no new call taken, a long one in flight cut short and answered, the rest given
    * `ms` to finish */

@@ -61,8 +61,8 @@ class Machine:
     harness's name and version (`harness`, `version`: whose translation serves it, and as which version's); whether its
     harness's own machine tools are served (`own_tools`: false where the agent reaches its machine through
     galaxia_exec alone, the settings' `[agents] machine_tools` -- Claude Code given no stand-ins, Codex's commands and
-    writes refused: DESIGN.md, "Step 33", 33.5), and the name its model calls galaxia_exec by (`exec_name`: Codex's
-    code mode's `tools.mcp__ag_apps__galaxia_exec`), which a refusal names."""
+    writes refused: DESIGN.md, "Step 33", 33.5). Refusals point to executor MCP tools (`mcp_tools`) or to the name
+    its model calls galaxia_exec by (`exec_name`)."""
     agent: str
     url: str
     prefix: str
@@ -73,6 +73,7 @@ class Machine:
     version: str = ""
     own_tools: bool = True
     exec_name: str = "galaxia_exec"
+    mcp_tools: bool = False
 
     def as_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -85,7 +86,7 @@ class Machine:
         env = {str(k): str(v) for k, v in (data.get("env") or {}).items()} if isinstance(data.get("env"), dict) else {}
         return cls(data["agent"], data["url"], data["prefix"], data["cwd"], str(data.get("harness") or ""), others,
                    env, str(data.get("version") or ""), data.get("own_tools") is not False,
-                   str(data.get("exec_name") or "galaxia_exec"))
+                   str(data.get("exec_name") or "galaxia_exec"), data.get("mcp_tools") is True)
 
 
 def _path(home: str, agent: str) -> str:

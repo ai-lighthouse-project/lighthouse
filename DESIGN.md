@@ -13306,6 +13306,22 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
 
 ##### As built (33.5, 2026-12-07): `galaxia_exec` alone, the harness's own machine tools a setting
 
+**Current configuration.** `[agents] machine_tools` still accepts a string for every harness. To set different
+modes, use a table:
+
+```toml
+[agents.machine_tools]
+default = "galaxia_exec"
+codex = "mcp"
+```
+
+Codex defaults to `"mcp"`. Other harnesses default to `"galaxia_exec"`. Codex's MCP mode lists its apps and
+assigned executor tools directly on the app MCP server. Codex launches with its shell tool hidden. The relay refuses
+native command starts and file writes while continuing to serve Codex's internal reads. Both use the assigned
+executor only, so a missing assignment during an MCP session causes a refusal. When a Codex launch has no
+assigned executor, it keeps its native machine tools. Set Codex to `"harness"` to use the app MCP tools alongside
+native shell and file tools, or to `"galaxia_exec"` for the Python tool workflow below. These settings apply at launch.
+
 The user's word: Claude Code's and Codex's own commands removed, so that they reach their machine through
 `galaxia_exec` alone; the harness's own kept as an option of the settings for now (and its three choices: the
 setting in config.toml alone; Codex's own commands refused in Galaxia; `galaxia.show` for images).

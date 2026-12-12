@@ -137,7 +137,7 @@ export class AgentTools implements AgentToolsOffered {
     return this.p.executors();
   }
 
-  /** Whether `name` is an executor's tool (`<app>_<tool>`): called by an agent's translations, listed to none. */
+  /** Whether `name` is an executor's tool (`<app>_<tool>`), for translations and direct MCP calls. */
   isMachine(name: string): boolean {
     return this.p.isExecutorTool(name);
   }
@@ -149,8 +149,7 @@ export class AgentTools implements AgentToolsOffered {
   }
 
   /** Where the machine tools of the session `s` go (its launch kit's `executor`): this server, and the tools' prefix
-   * of its executor's app -- its task's executor window's, else the Local executor's where every agent has one; null:
-   * it has none (relationships/' serving.ts). */
+   * of its assigned executor's app (relationships/access/serving.ts). */
   async executor(s: Row): Promise<{ server: string; prefix: string } | null> {
     const app = await this.p.executorApp(this.executors(), s);
     return app === null ? null : { server: APPS_SERVER, prefix: toolName(app, "") };
@@ -192,6 +191,7 @@ export class AgentTools implements AgentToolsOffered {
     channels: readonly string[] = [],
     head = false,
     skillNames: readonly string[] = [],
+    direct = false,
   ): Promise<ListedTool[]> {
     const agents = this.actorTools();
     const taken = new Set([...AG_TOOLS.map((t) => t.name), ...agents.map((t) => t.name)]);
@@ -206,7 +206,8 @@ export class AgentTools implements AgentToolsOffered {
       .filter((t) => !taken.has(t.name));
     const [inPlace, own] = inOrder(agents, offered); // (37.3c: the app's own watches where agents always found them)
     const skillBased = skillNames.includes(CLI_SKILL);
-    const platform = skillBased ? AG_TOOLS.filter((t) => [EXEC, RUNNING, OUTPUT, KILL].includes(t.name)) : AG_TOOLS;
+    const programs: readonly string[] = [EXEC, RUNNING, OUTPUT, KILL];
+    const platform = direct || skillBased ? AG_TOOLS.filter((t) => programs.includes(t.name) !== direct) : AG_TOOLS;
     return [
       ...platform.map((t) =>
         t.name === EXEC && skillBased
@@ -254,26 +255,29 @@ export class AgentTools implements AgentToolsOffered {
 
   /** The executor's tools a program of the actor of `row` is given (`programTools`), and galaxia_running and
    * galaxia_kill call as it: its executor's by the executor rule as a translation's call takes it, else the Local one
-   * where it has a folder -- each but stop_agent. */
-  async machineTools(row: Row): Promise<ProgramTool[]> {
-    const held = await this.p.executorApp(this.executors(), row);
-    const executor = held ?? (textOf(row.cwd) && this.executors().some((m) => m.name === EXECUTOR) ? EXECUTOR : null);
-    const own = this.executors().find((m) => m.name === executor);
+   * where it has a folder. Direct MCP tools require an assigned executor and use its original schemas. */
+  async machineTools(row: Row, direct = false): Promise<ProgramTool[]> {
+    const executors = this.executors();
+    const held = await this.p.executorApp(executors, row);
+    const executor = held ?? (!direct && textOf(row.cwd) ? EXECUTOR : null);
+    const own = executors.find((m) => m.name === executor);
+    const describeRun = !direct;
     return (own === undefined ? [] : own.tools)
       .filter((t) => !HIDDEN_MACHINE_TOOLS.includes(t.name))
       .map((t) => ({
         name: toolName(executor as string, t.name),
         description: t.description,
-        inputSchema: t.name === "run" ? described(t.input_schema) : (t.input_schema as ListedTool["inputSchema"]),
+        inputSchema:
+          describeRun && t.name === "run" ? described(t.input_schema) : (t.input_schema as ListedTool["inputSchema"]),
         kind: "machine" as const,
         tool: t.name,
-        ...(t.name === "run" ? { described: true } : {}),
+        ...(describeRun && t.name === "run" ? { described: true } : {}),
       }));
   }
 
   /** What every agent is told of the apps (told.ts): `cli`, with `galaxia apps`; `head`, for its coordinator. */
-  instructions(cli = false, head = false, skillNames: readonly string[] = []): string {
-    return instructions(this.on(), cli, head, skillNames);
+  instructions(cli = false, head = false, skillNames: readonly string[] = [], direct = false): string {
+    return instructions(this.on(), cli, head, skillNames, direct);
   }
 
   async launchKit(given: Row): Promise<LaunchKit> {
@@ -314,8 +318,11 @@ export class AgentTools implements AgentToolsOffered {
     signal?: AbortSignal,
     token: string | null = null,
     mcpMetadata?: Record<string, unknown>,
+    directMachine = false,
   ): Promise<ToolResult> {
-    return this.drains.enter(name, () => this.call(rows, actor, name, args, signal, { token, mcpMetadata }));
+    return this.drains.enter(name, () =>
+      this.call(rows, actor, name, args, signal, { token, mcpMetadata, directMachine }),
+    );
   }
 
   /** (37.3a) The platform stopping gracefully (main.ts's stop, before it stops listening): no new call of an agent's
@@ -338,7 +345,12 @@ export class AgentTools implements AgentToolsOffered {
     name: string,
     args: Record<string, unknown>,
     signal?: AbortSignal,
-    via: { token?: string | null; program?: boolean; mcpMetadata?: Record<string, unknown> } = {},
+    via: {
+      token?: string | null;
+      program?: boolean;
+      directMachine?: boolean;
+      mcpMetadata?: Record<string, unknown>;
+    } = {},
   ): Promise<ToolResult> {
     let row: Row;
     let resolved: [string, string, Instance, Record<string, unknown>];
@@ -370,10 +382,20 @@ export class AgentTools implements AgentToolsOffered {
       if (quiet !== null) return await this.answerItself(row, name, ...quiet, args);
       const asked = this.agentCall(name); // (37.3b: the platform's where no app names it as written)
       if (asked !== undefined && !ownedBy(this.on()).has(name)) return await this.askAs(row, asked, args, signal);
-      resolved = this.isMachine(name)
-        ? await this.p.machine(this.executors(), row, name, args) // (an executor's: its translation's call)
-        : await this.resolve(row, name, args);
-      if (via.program && this.isMachine(name)) resolved = identified(resolved, row, this.origin, via.token ?? null);
+      if (this.isMachine(name)) {
+        const executors = this.executors();
+        if (
+          via.directMachine &&
+          !executors.some((m) =>
+            m.tools.some((t) => toolName(m.name, t.name) === name && !HIDDEN_MACHINE_TOOLS.includes(t.name)),
+          )
+        )
+          throw new AppError(`${name}: no such tool of your executor`, 404);
+        resolved = await this.p.machine(executors, row, name, args, via.directMachine);
+        if (via.program || via.directMachine) resolved = identified(resolved, row, this.origin, via.token ?? null);
+      } else {
+        resolved = await this.resolve(row, name, args);
+      }
     } catch (err) {
       if (err instanceof AppError) return failed(err.message);
       throw err;

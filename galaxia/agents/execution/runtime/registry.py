@@ -146,13 +146,14 @@ class Sessions:
         its run's (run_tokens.py's `mint`), which its MCP servers' calls and its executor's commands carry."""
         if given is None:
             given = self.contributions.launch(s.session())
-        self.machines[s.id] = launch.machine_of(given, s, token)
+        mode = launch.machine_tools_mode(s)
+        self.machines[s.id] = launch.machine_of(given, s, token, mode)
         self.skill_roots.pop(s.id, None)
-        skill_root = launch.app_skill_root(given, s, headless)
+        skill_root = launch.app_skill_root(given, s, headless, mode)
         if skill_root and headless:
             self.skill_roots[s.id] = skill_root
         return [*launch.contributed_args(given, s, own=bool(self.told(s)) if s.role else False,
-                                         token=token, skill_root=skill_root),
+                                         token=token, skill_root=skill_root, mode=mode),
                 *launch.own_subagents(s)]
 
     def machine(self, s: Agent) -> Optional[Machine]:

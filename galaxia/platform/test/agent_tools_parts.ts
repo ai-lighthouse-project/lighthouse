@@ -68,6 +68,7 @@ export function parts(
      * `lead`: relationships/' access.ts's `why`) */
     usable?: Record<string, [Instance, string][]> | ((row: Row) => [Instance, string][]);
     reusable?: Record<string, Instance>;
+    executorWindows?: Instance[];
     agentCalls?: AgentCallsDefined;
     /** what the agent service answers a call (op, its arguments, its signal): a value, or an error thrown */
     answers?: (op: string, args: Record<string, unknown>, signal?: AbortSignal) => unknown;
@@ -81,6 +82,7 @@ export function parts(
   const asked: [string, Record<string, unknown>][] = [];
   const opened: string[] = [];
   const apps = new Map((o.apps ?? [app("book"), app("notes", { access: "group" })]).map((m) => [m.name, m]));
+  const executorWindows = o.executorWindows;
   const sp: ServingParts = {
     usable: async (row, which = null) =>
       (typeof o.usable === "function" ? o.usable(row) : (o.usable?.[String(row.session_id)] ?? [])).filter(
@@ -95,7 +97,15 @@ export function parts(
       return inst("n9", a, { folder });
     },
     onTask: (m) => (m.name === "book" ? "join" : "no"),
-    host: () => null,
+    host: () =>
+      executorWindows === undefined
+        ? null
+        : ({
+            app: (name: string) => apps.get(name) ?? null,
+            held: (id: string) => executorWindows.find((window) => window.id === id),
+            heldOf: (group: string) =>
+              executorWindows.filter((window) => window.gatherer === group).map((window) => [window, []]),
+          } as unknown as ReturnType<ServingParts["host"]>),
     tasksOf: () => ({ tasks: [], tasked: {} }),
     link: async () => true,
   };
@@ -120,7 +130,7 @@ export function parts(
     offered: (on, gatherer, channels, head) => serving.offered(on, gatherer, channels, head),
     resolve: (on, row, name, given) => serving.resolve(on, row, name, given),
     executorApp: (executors, row) => serving.executorApp(executors, row),
-    machine: (executors, row, name, given) => serving.machine(executors, row, name, given),
+    machine: (executors, row, name, given, assignedOnly) => serving.machine(executors, row, name, given, assignedOnly),
     agentCalls: () => o.agentCalls ?? AGENT_CALLS,
     marked: (row) => ((o.leads ?? []).includes(String(row.session_id)) ? { ...row, lead: true } : row),
     ask: async (op, args, signal) => {

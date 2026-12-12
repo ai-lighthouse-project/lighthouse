@@ -29,6 +29,7 @@ import asyncio
 import itertools
 import json
 import os
+from dataclasses import replace
 from typing import Any, Dict, Optional, Tuple
 
 from aiohttp import ClientSession, ClientTimeout, web
@@ -104,8 +105,7 @@ def carrying(machine: Machine, token: Optional[str]) -> Machine:
     env = dict(machine.env)
     if token:
         env[RUN_TOKEN_VAR] = token
-    return Machine(machine.agent, machine.url, machine.prefix, machine.cwd, machine.harness, list(machine.other_folders),
-                   env, machine.version, machine.own_tools, machine.exec_name)
+    return replace(machine, other_folders=list(machine.other_folders), env=env)
 
 
 class Machines:

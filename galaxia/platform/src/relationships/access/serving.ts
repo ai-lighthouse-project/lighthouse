@@ -288,13 +288,14 @@ export class Serving {
 
   /** [app, tool, instance, the tool's own arguments] of a machine tool's call by the agent of `row` -- `name` an
    * executor's tool, `<app>_<tool>`, as its translation calls it: the tool the name's, the window the executor rule's
-   * (`heldExecutor`), its own Local executor opened at its folder where none is open. AppError: no executor has a tool
-   * of that name, or none can run it. */
+   * (`heldExecutor`), its own Local executor opened at its folder where none is open. With `assignedOnly`, require an
+   * assigned window for the tool's own app. AppError: no executor has a tool of that name, or none can run it. */
   async machine(
     executors: readonly Manifest[],
     row: Row,
     name: string,
     given: Record<string, unknown>,
+    assignedOnly = false,
   ): Promise<[string, string, Instance, Record<string, unknown>]> {
     const apps = new Map(executors.map((m) => [m.name, m]));
     const split = splitToolName(name, apps.keys());
@@ -303,7 +304,9 @@ export class Serving {
     const tool = split[1];
     const group = typeof row.gatherer === "string" ? row.gatherer : "";
     await this.p.instancesOf(group, null);
-    let window = heldExecutor(this.p.host(), row, this.p.tasksOf(group));
+    let window = heldExecutor(this.p.host(), row, this.p.tasksOf(group), !assignedOnly);
+    if (assignedOnly && (window === null || window.app !== split[0]))
+      throw new AppError(`${name}: no such tool of your assigned executor`, 404);
     if (window === null) {
       const cwd = typeof row.cwd === "string" && row.cwd ? row.cwd : null;
       if (!apps.has(LOCAL_EXECUTOR) || cwd === null)

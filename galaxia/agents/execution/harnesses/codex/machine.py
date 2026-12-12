@@ -84,8 +84,7 @@ CHECKED_WITH = ("0.169.1", "0.174.0")
 PUMP_WAIT, READ_MOST = 20.0, 1 << 20
 NOT_FOUND, INVALID, INTERNAL, NO_METHOD, BAD_PARAMS = -32004, -32600, -32603, -32601, -32602
 #: What is refused where the agent reaches its machine through galaxia_exec alone (the machine's `own_tools` false:
-#: DESIGN.md, "Step 33", 33.5) -- Codex cannot be launched without exec_command and apply_patch (0.174.0: no option, nor
-#: code_mode_only, leaves them out) -- each method its refusal's words, which Codex hands its model, `{exec}` the name its
+#: DESIGN.md, "Step 33", 33.5) -- each method's refusal, which Codex hands its model, `{exec}` the name its
 #: model calls galaxia_exec by (the machine's `exec_name`: a model without the told line -- an agent with instructions
 #: of its own, a coordinator -- went looking for it otherwise): a command it starts (exec_command), a file it writes,
 #: makes, removes or copies (apply_patch); its own reads (AGENTS.md, .git, skills, its environment) are served as before.
@@ -125,7 +124,8 @@ class CodexMachine(MachineBase):
         if version not in CHECKED_WITH:
             notes.append(f"codex {version or '(its version unknown)'}: its exec-server protocol was checked with "
                          f"{', '.join(CHECKED_WITH)} (experimental, it may differ)")
-        return [], {"CODEX_EXEC_SERVER_URL": url}, notes
+        args = ["-c", "features.shell_tool=false"] if run.machine is not None and run.machine.mcp_tools else []
+        return args, {"CODEX_EXEC_SERVER_URL": url}, notes
 
     def machine_server(self, executor, machine: Machine) -> "ExecServer":
         return ExecServer(executor, machine)
@@ -387,7 +387,12 @@ class Connection:
             empty = {"layers": [], "cloudInsertionIndex": 0}
             return {"userHomeDir": uri_of(home), "codexHomeDir": uri_of(os.path.join(home, ".codex")),
                     "hostname": None, "config": empty, "requirements": empty}
-        if not self.machine.own_tools and method in TURNED_OFF:      # (galaxia_exec alone: its commands, writes refused)
+        if not self.machine.own_tools and method in TURNED_OFF:
+            if self.machine.mcp_tools:
+                action, tools = ("exec_command", f"`{self.machine.prefix}run`") if method == "process/start" else (
+                    "apply_patch", f"`{self.machine.prefix}edit` or `{self.machine.prefix}write`"
+                )
+                raise Failed(INVALID, f"{action} is disabled here. Use {tools} on the ag-apps MCP server.")
             raise Failed(INVALID, TURNED_OFF[method].format(exec=self.machine.exec_name))
         if method.startswith("process/"):
             return await self.process(method, p)

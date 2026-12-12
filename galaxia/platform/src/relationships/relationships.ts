@@ -361,7 +361,8 @@ export class Relationships implements Offered {
       offered: (on, gatherer, channels, head) => this.serving.offered(on, gatherer, channels, head),
       resolve: (on, row, name, given) => this.serving.resolve(on, row, name, given),
       executorApp: (executors, row) => this.serving.executorApp(executors, row),
-      machine: (executors, row, name, given) => this.serving.machine(executors, row, name, given),
+      machine: (executors, row, name, given, assignedOnly) =>
+        this.serving.machine(executors, row, name, given, assignedOnly),
       marked: (row) => this.marked(row),
     };
   }

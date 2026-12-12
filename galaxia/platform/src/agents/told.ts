@@ -245,11 +245,14 @@ export function instructions(
   cli = false,
   head = false,
   skillNames: readonly string[] = [],
+  direct = false,
 ): string {
-  const intro = skillNames.includes(CLI_SKILL)
-    ? APP_DISCOVERY +
-      " Use the galaxia-cli skill for platform workflows when available. Use galaxia.say in a program for progress in Chat."
-    : ABOUT + (cli ? " " + CLI + " " + PYTHON : " " + PROGRAMS);
+  const intro = direct
+    ? ABOUT
+    : skillNames.includes(CLI_SKILL)
+      ? APP_DISCOVERY +
+        " Use the galaxia-cli skill for platform workflows when available. Use galaxia.say in a program for progress in Chat."
+      : ABOUT + (cli ? " " + CLI + " " + PYTHON : " " + PROGRAMS);
   const parts = [intro + (head ? " " + LEAD : "")];
   if (skillNames.includes(COORDINATION_SKILL))
     parts.push(COORDINATION_DISCOVERY + " Use the galaxia-coordination skill for more workflows when available.");
