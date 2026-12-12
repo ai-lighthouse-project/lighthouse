@@ -216,8 +216,11 @@ class LaunchTest(SessionsBase):
         self.s.send(sid, "hi")
         self.until(lambda: os.path.exists(self.log) and self.argvs())
         [argv] = self.argvs()
-        directory = argv[argv.index("--add-dir") + 1]
-        with open(os.path.join(directory, ".claude", "skills", name, "SKILL.md"), encoding="utf-8") as fh:
+        self.assertNotIn("--add-dir", argv)
+        directory = argv[argv.index("--plugin-dir") + 1]
+        with open(os.path.join(directory, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh), {"name": "galaxia"})
+        with open(os.path.join(directory, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), skill)
         config = json.loads(argv[argv.index("--mcp-config") + 1])
         self.assertEqual(config["mcpServers"]["ag-apps"]["url"], URL + "?app_skills=notes")

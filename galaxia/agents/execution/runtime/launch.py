@@ -399,10 +399,16 @@ def app_skill_root(given: Contributions, s: Agent, headless: bool) -> Optional[s
         return None
     digest = hashlib.sha256(json.dumps(given.skills, sort_keys=True).encode()).hexdigest()
     root = Path(home.run(home.HOME)) / "app-skills" / digest
-    skills = root / ".claude" / "skills" if s.harness == "claude" else root / "skills"
+    claude = s.harness == "claude"
+    if claude:
+        root = root / "claude"
+    skills = root / "skills"
+    files = {skills / name / "SKILL.md": text for name, text in given.skills.items()}
+    if claude:
+        # A session plugin loads skills without adding the generated directory as a workspace.
+        files[root / ".claude-plugin" / "plugin.json"] = json.dumps({"name": "galaxia"}) + "\n"
     try:
-        for name, text in given.skills.items():
-            path = skills / name / "SKILL.md"
+        for path, text in files.items():
             path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
             if path.is_file() and path.read_text(encoding="utf-8") == text:
                 continue
@@ -417,7 +423,7 @@ def app_skill_root(given: Contributions, s: Agent, headless: bool) -> Optional[s
                         os.unlink(tmp)
     except (OSError, UnicodeError):
         return None
-    return str(root if s.harness == "claude" else skills)
+    return str(root if claude else skills)
 
 
 def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
@@ -445,7 +451,7 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
     told: List[str] = []
     taken: List[str] = []
     if skill_root and s.harness == "claude":
-        out += ["--add-dir", skill_root]
+        out += ["--plugin-dir", skill_root]
     for server in given.tools:
         url = server.url
         if skill_root and given.skills and server.name == "ag-apps":

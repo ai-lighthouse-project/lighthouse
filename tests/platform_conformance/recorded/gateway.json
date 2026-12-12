@@ -4578,8 +4578,8 @@
       "<uuid:7>"
      ],
      [
-      "--add-dir",
-      "<home>/run/app-skills/<skill digest>",
+      "--plugin-dir",
+      "<home>/run/app-skills/<skill digest>/claude",
       "--mcp-config",
       "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:7>?app_skills=cli%2Ccoordination%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
       "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
@@ -4594,8 +4594,8 @@
       "<uuid:7>"
      ],
      [
-      "--add-dir",
-      "<home>/run/app-skills/<skill digest>",
+      "--plugin-dir",
+      "<home>/run/app-skills/<skill digest>/claude",
       "--mcp-config",
       "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:7>?app_skills=cli%2Ccoordination%2Capp-chat%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
       "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
@@ -4643,8 +4643,8 @@
       "<uuid:8>"
      ],
      [
-      "--add-dir",
-      "<home>/run/app-skills/<skill digest>",
+      "--plugin-dir",
+      "<home>/run/app-skills/<skill digest>/claude",
       "--mcp-config",
       "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>?app_skills=cli%2Ccoordination%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
       "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
@@ -4659,8 +4659,8 @@
       "<uuid:8>"
      ],
      [
-      "--add-dir",
-      "<home>/run/app-skills/<skill digest>",
+      "--plugin-dir",
+      "<home>/run/app-skills/<skill digest>/claude",
       "--mcp-config",
       "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>?app_skills=cli%2Ccoordination%2Capp-chat%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
       "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",

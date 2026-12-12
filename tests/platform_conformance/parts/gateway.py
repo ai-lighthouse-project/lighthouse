@@ -301,11 +301,13 @@ def _given(launch) -> list:
     argv = launch["argv"]
     at = next((i for i, a in enumerate(argv) if a == launch.get("harness")), -1)
     args = [_GUARD.sub("<python> <edit_guard.py>", a) for a in argv[at + 1:]]
-    if launch.get("harness") == "claude" and "--add-dir" in args:
-        root_at = args.index("--add-dir") + 1
+    if launch.get("harness") == "claude" and "--plugin-dir" in args:
+        root_at = args.index("--plugin-dir") + 1
         root = Path(args[root_at])
-        assert root.parent.name == "app-skills" and re.fullmatch(r"[0-9a-f]{64}", root.name), root
-        args[root_at] = str(root.parent / "<skill digest>")
+        cache = root.parent.parent
+        assert cache.name == "app-skills" and re.fullmatch(r"[0-9a-f]{64}", root.parent.name), root
+        assert root.name == "claude", root
+        args[root_at] = str(cache / "<skill digest>" / root.name)
     return args
 
 
@@ -323,14 +325,18 @@ def _claude_launch(s, launch) -> list:
         installed = page.value("apps.list", {})["apps"]
     has_chat = any(app["name"] == "chat" for app in installed)
     prompt = args[args.index("--append-system-prompt") + 1]
-    if "--add-dir" not in args:
+    assert "--add-dir" not in args, args
+    if "--plugin-dir" not in args:
         assert "app_skills" not in parse_qs(url.query) and "galaxia.say(text, type)" not in prompt
         assert {"notepad_add", "actors_send", "galaxia_exec"} <= set(tools), tools
         assert ("chat_say" in tools) == has_chat, tools
         return args
 
     raw = launch["argv"]
-    directory = Path(raw[raw.index("--add-dir") + 1]) / ".claude" / "skills"
+    plugin = Path(raw[raw.index("--plugin-dir") + 1])
+    manifest = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert manifest == {"name": "galaxia"}, manifest
+    directory = plugin / "skills"
     names = parse_qs(url.query)["app_skills"][0].split(",")
     expected = {"cli", "coordination", "app-galaxia", "app-notepad", "app-scribe", "app-shelf"}
     if has_chat:
