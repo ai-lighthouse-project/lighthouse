@@ -15,7 +15,7 @@ export const DIAGNOSE = "diagnose";
 export interface HomeRead {
   merged?: boolean;
   home_dir?: string;
-  gatherers?: { name: string; alone?: boolean; last?: number | null }[];
+  gatherers?: { name: string; title?: string; alone?: boolean; last?: number | null }[];
 }
 
 /** Where its actor starts: the group it runs under -- the latest active, as the list head's "+" picks one for an actor

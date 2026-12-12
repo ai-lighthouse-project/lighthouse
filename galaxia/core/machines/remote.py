@@ -74,6 +74,7 @@ import os
 import posixpath
 import re
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, cast
@@ -908,8 +909,12 @@ class Remote:
         if scope != "whole":
             groups = scope.get("groups") if isinstance(scope, dict) else None
             scope = scope_of([str(g) for g in groups] if isinstance(groups, list) else None, False)
-        entry = self.machine(machine, near)
-        reach = list(entry["reach"])
+        if machine == store.LOCAL:
+            if standby or scope == "whole":
+                raise RemoteError("a local replica requires selected groups")
+            reach = [sys.executable]
+        else:
+            reach = list(self.machine(machine, near)["reach"])
         transport = K.transport_of(reach)
         home = as_said_there(home)
         if not home:

@@ -4,6 +4,7 @@
 // the browser. Every start is the user's click, then what it would run said -- the machine, the folder, the exact
 // command (machines.starting) -- and only Start runs it (machines.start): never a look, never the page's load.
 import { useState } from "react";
+import { useClientGroups } from "./ClientGroups";
 import type { InstanceRow } from "./galaxias";
 import { homeMachine, nameOf, reachable } from "./model";
 import { begin, openGalaxia, plan, use, type Planned, type StartAsk } from "./store";
@@ -53,6 +54,7 @@ function Confirm({
 export function Asking({
   label,
   confirm = "Start",
+  ready = true,
   fields,
   ask,
   all,
@@ -60,6 +62,7 @@ export function Asking({
 }: {
   label: string;
   confirm?: string;
+  ready?: boolean;
   fields: React.ReactNode;
   ask: () => StartAsk | null;
   all: Machine[];
@@ -73,12 +76,13 @@ export function Asking({
       aria-label={label}
       onSubmit={(e) => {
         e.preventDefault();
+        if (!ready) return;
         const a = ask();
         if (a) void plan(a).then((p) => p && setPlanned({ p, a }));
       }}
     >
       {fields}
-      <button type="submit" className="mc-btn primary">
+      <button type="submit" className="mc-btn primary" disabled={!ready}>
         Review
       </button>
       <button type="button" className="mc-btn" onClick={close}>
@@ -171,6 +175,7 @@ export function AddClientHere({ r, all }: { r: InstanceRow; all: Machine[] }) {
   const named = r.machine === LOCAL ? `here-${(r.path ?? "").split("/").pop()?.replace(/^\./, "")}` : r.machine;
   const [open, setOpen] = useState(false);
   const [folder, setFolder] = useState(`~/.galaxia-clients/${named}`);
+  const sharing = useClientGroups(false);
   if (!open)
     return (
       <button type="button" className="mc-btn" onClick={() => setOpen(true)}>
@@ -180,10 +185,16 @@ export function AddClientHere({ r, all }: { r: InstanceRow; all: Machine[] }) {
   return (
     <Asking
       label={`A client of ${r.name} here`}
+      ready={sharing.ready}
       all={all}
       close={() => setOpen(false)}
       ask={() => ({ what: "client", machine: r.machine, path: r.path ?? "", folder })}
-      fields={field("folder", `Its folder on ${homeMachine(all)}`, folder, setFolder)}
+      fields={
+        <>
+          {field("folder", `Its folder on ${homeMachine(all)}`, folder, setFolder)}
+          {sharing.field}
+        </>
+      }
     />
   );
 }

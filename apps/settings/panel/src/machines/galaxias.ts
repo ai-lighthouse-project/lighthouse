@@ -30,6 +30,7 @@ export interface InstanceRow {
   id?: string | null;
   clientAlias?: string;
   noWindow?: boolean;
+  canCopyGroups?: boolean;
   registration?: string;
   /** (a server's) found only by following a client's join: shown only once a client of it is found */
   followed?: boolean;
@@ -140,6 +141,7 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
     head: {
       key: LOCAL,
       id: me?.id,
+      canCopyGroups: !!me?.data && me.data !== me.path && !replica,
       name: "This Galaxia",
       kind: me ? "the data server" : "",
       where: line(homeMachine(all), local?.there ?? local?.home, "running"),
@@ -187,7 +189,10 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
   for (const f of found)
     for (const s of f.found)
       if (s.kind === "server" && !s.this) {
-        if (replica?.machine === f.machine && s.data === replica.path && !s.replica_of) {
+        if (
+          (replica?.machine === f.machine && (s.replica_of || s.data) === replica.path) ||
+          (mine.head.canCopyGroups && s.replica_of === me?.data)
+        ) {
           mine.clients.push({
             key: `${f.machine}:${s.path}`,
             name: s.path.split("/").pop() || f.machine,

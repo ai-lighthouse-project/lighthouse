@@ -31,6 +31,22 @@ from test_machines import Home, until  # noqa: E402
 
 
 class DirectUpgradeTest(unittest.TestCase):
+    def test_selected_groups_use_a_distinct_scoped_start(self):
+        with tempfile.TemporaryDirectory() as source:
+            store.add(source, "vm", ["ssh", "vm", "python3"])
+            target = {"machine": "vm", "home": "/remote/standby", "code": "/remote/galaxia", "copy": "move"}
+            data = "/remote/standby/data"
+            machines = service.Machines(source)
+            self.addCleanup(machines.close)
+            with unittest.mock.patch.object(service.found, "moved_server", return_value=target):
+                with self.assertRaisesRegex(rpc.Invalid, "select at least one group"):
+                    machines._plan("client-copy-direct", "vm", data, "~/client", None, {"groups": []})
+                plan = machines._plan("client-copy-direct", "vm", data, "~/client", None,
+                                      {"groups": ["papers", "default", "papers"]})
+            self.assertEqual(plan["what"], "client-copy-direct")
+            self.assertEqual(plan["argv"][-2:], ["default", "papers"])
+            self.assertIn("groups default, papers", plan["command"])
+
     def test_retires_backend_only_after_the_remote_start_succeeds(self):
         from galaxia.core.machines import starts
 

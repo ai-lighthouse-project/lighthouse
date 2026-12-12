@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useClientGroups } from "./ClientGroups";
 import { Asking, field } from "./GalaxiaActions";
 import type { InstanceRow } from "./galaxias";
 import { homeMachine, nameOf, reachable } from "./model";
@@ -10,6 +11,7 @@ const direct = (m: Machine) => !m.local && m.listed && !m.dialed && reachable(m)
 export function DirectClientUpgrade({ machine, data, all }: { machine: string; data: string; all: Machine[] }) {
   const [open, setOpen] = useState(false);
   const [folder, setFolder] = useState("~/.galaxia-clients/" + machine + "-full");
+  const sharing = useClientGroups(true);
   const available = all.some((m) => m.name === machine && direct(m));
   if (!available) return null;
   const label = "Upgrade to full client…";
@@ -23,9 +25,16 @@ export function DirectClientUpgrade({ machine, data, all }: { machine: string; d
     <Asking
       label={label}
       confirm="Upgrade"
+      ready={sharing.ready}
       all={all}
       close={() => setOpen(false)}
-      ask={() => ({ what: "client-direct", machine, path: data, folder: folder.trim() })}
+      ask={() => ({
+        what: sharing.selected ? "client-copy-direct" : "client-direct",
+        machine,
+        path: data,
+        folder: folder.trim(),
+        ...(sharing.selected ? { client: { groups: sharing.selected } } : {}),
+      })}
       fields={
         <div className="mc-client-setup">
           <h4>Upgrade to full client</h4>
@@ -36,6 +45,7 @@ export function DirectClientUpgrade({ machine, data, all }: { machine: string; d
             </div>
           </div>
           <div className="mc-client-fields">{field("folder", "Client folder", folder, setFolder, 0)}</div>
+          {sharing.field}
           <p className="mc-quiet">Existing work can finish on the old connection.</p>
         </div>
       }
@@ -64,6 +74,8 @@ export function FullClientForm({
   const [reach, setReach] = useState("");
   const [folder, setFolder] = useState("");
   const picked = choices.find((m) => m.name === machine) ?? choices[0];
+  const directData = !replace && data && data.machine === picked?.name && !picked?.client ? data : undefined;
+  const sharing = useClientGroups(!!directData || !!server.canCopyGroups);
   const label = replace ? "Upgrade to full client…" : "Add a full client…";
   if (!picked || !server.path || !server.id) return null;
   if (!open)
@@ -84,28 +96,36 @@ export function FullClientForm({
       </select>
     </label>
   ) : null;
-  if (!replace && data && data.machine === picked.name && !picked.client) {
+  if (directData) {
     const directFolder = folder || "~/.galaxia-clients/" + picked.name + "-full";
     return (
       <Asking
         label={label}
         confirm="Connect client"
+        ready={sharing.ready}
         all={all}
         close={() => setOpen(false)}
-        ask={() => ({ what: "client-direct", machine: picked.name, path: data.path, folder: directFolder.trim() })}
+        ask={() => ({
+          what: sharing.selected ? "client-copy-direct" : "client-direct",
+          machine: picked.name,
+          path: directData.path,
+          folder: directFolder.trim(),
+          ...(sharing.selected ? { client: { groups: sharing.selected } } : {}),
+        })}
         fields={
           <div className="mc-client-setup">
             <h4>Add a full client</h4>
             <div className="mc-client-target">
               <span>Data server on {picked.name}</span>
               <div>
-                <code>{data.path}</code>
+                <code>{directData.path}</code>
               </div>
             </div>
             <div className="mc-client-fields">
               {machineField}
               {field("folder", "Client folder", directFolder, setFolder, 0)}
             </div>
+            {sharing.field}
             {picked.used !== false ? (
               <p className="mc-quiet">
                 Replaces {picked.name}’s backend-only connection. Existing work can finish on it.
@@ -117,26 +137,30 @@ export function FullClientForm({
     );
   }
   const clientName = name || picked.name + "-full";
-  const clientFolder = folder || (alias ? "~/.galaxia-clients/" + alias : "");
+  const folderName = sharing.selected ? clientName : alias;
+  const clientFolder = folder || (folderName ? "~/.galaxia-clients/" + folderName : "");
   const endpoint = server.here ? homeMachine(all) : server.machine;
   return (
     <Asking
       label={label}
       confirm={replace ? "Upgrade" : "Connect client"}
+      ready={sharing.ready}
       all={all}
       close={() => setOpen(false)}
       ask={() => ({
-        what: "client-connect",
+        what: sharing.selected ? "client-copy" : "client-connect",
         machine: picked.name,
         path: server.path ?? "",
-        folder: clientFolder,
-        client: {
-          id: server.id ?? "",
-          server: alias.trim(),
-          name: clientName.trim(),
-          reach: reach.trim(),
-          replace: !!replace,
-        },
+        folder: clientFolder.trim(),
+        client: sharing.selected
+          ? { id: server.id ?? "", name: clientName.trim(), groups: sharing.selected, replace: !!replace }
+          : {
+              id: server.id ?? "",
+              server: alias.trim(),
+              name: clientName.trim(),
+              reach: reach.trim(),
+              replace: !!replace,
+            },
       })}
       fields={
         <>
@@ -148,21 +172,24 @@ export function FullClientForm({
                 {endpoint} <code>{server.path}</code>
               </div>
             </div>
-            <div className="mc-client-fields">
-              {machineField}
-              {field("server", "Server alias on the client", alias, setAlias, 0)}
-              <label className={replace ? "mc-field" : "mc-field mc-reach"}>
-                <span>Command to reach the server from the client</span>
-                <input
-                  name="reach"
-                  value={reach}
-                  onChange={(e) => setReach(e.currentTarget.value)}
-                  placeholder="ssh server python3"
-                  spellCheck={false}
-                  autoComplete="off"
-                />
-              </label>
-            </div>
+            <div className="mc-client-fields">{machineField}</div>
+            {sharing.field}
+            {!sharing.selected ? (
+              <div className="mc-client-fields">
+                {field("server", "Server alias on the client", alias, setAlias, 0)}
+                <label className={replace ? "mc-field" : "mc-field mc-reach"}>
+                  <span>Command to reach the server from the client</span>
+                  <input
+                    name="reach"
+                    value={reach}
+                    onChange={(e) => setReach(e.currentTarget.value)}
+                    placeholder="ssh server python3"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                </label>
+              </div>
+            ) : null}
             <details className="mc-details">
               <summary>Client name and folder</summary>
               <div className="mc-client-fields">

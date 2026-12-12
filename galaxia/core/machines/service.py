@@ -765,7 +765,8 @@ class Machines:
                     raise ValueError("the selected client registration has changed")
                 return {"what": what, "machine": machine, "folder": path, "port": None,
                         "command": starts.said(["galaxia", "--home", self.home, "machines", "remove", machine])}
-            if what in ("client-connect", "client-direct", "client-upgrade", "client-disconnect"):
+            if what in ("client-connect", "client-direct", "client-copy", "client-copy-direct",
+                        "client-upgrade", "client-disconnect"):
                 return self._client_plan(what, machine, path, folder, client or {})
             if what in ("prepare-move", "prepare-client", "switch-move", "abort-move", "stage-replicas"):
                 from galaxia.cli.server import RETURN_DESTINATION, moved_source
@@ -819,13 +820,24 @@ class Machines:
             raise rpc.NotFound(f"{machine}: no such machine")
         if machine != store.LOCAL and (store.dialed(entries[machine]) or store.instance(entries[machine])):
             raise ValueError("manage the client on its machine or through a direct machine connection")
-        if what == "client-direct":
+        if what in ("client-direct", "client-copy-direct"):
             local_data = homes.data(self.home)
             target = found.moved_server(local_data, path) if path else None
             entry = entries.get(machine)
             if not target or target["machine"] != machine or not entry or store.client(entry):
                 raise ValueError("choose a backend client on this Galaxia's active data server")
-            return starts.client_direct(machine, folder or "", str(path), target)
+            groups = starts.client_groups(client) if what == "client-copy-direct" else None
+            return starts.client_direct(machine, folder or "", str(path), target, groups)
+        if what == "client-copy":
+            data = homes.data(self.home)
+            if (machine == store.LOCAL or not homes.split_here(self.home) or not homes.is_server(data)
+                    or not path or os.path.realpath(path) != os.path.realpath(self.home)
+                    or client.get("id") != homes.home_id(self.home)):
+                raise ValueError("Open Settings on the active data server to choose which groups to share.")
+            name = client.get("name")
+            if not isinstance(name, str) or not name or name in entries:
+                raise ValueError("choose a new client name")
+            return starts.scoped_client(machine, folder or "", data, self.home, name, starts.client_groups(client))
         if what != "client-connect":
             return starts.client_action(what, machine, path or "", folder or "")
         if machine == store.LOCAL:
@@ -850,6 +862,8 @@ class Machines:
                        path: Optional[str]) -> Dict[str, Any]:
         what, machine = plan["what"], plan["machine"]
         action = {"client-connect": "Connecting the full client", "client-direct": "Starting a full client on the data server",
+                  "client-copy": "Creating a client with selected groups",
+                  "client-copy-direct": "Creating a client with selected groups on the data server",
                   "client-upgrade": "Enabling the client's window",
                   "client-disconnect": "Disconnecting the client", "client-unlist": "Removing client registration"}[what]
 
@@ -860,13 +874,18 @@ class Machines:
                 self.remove(machine)
                 return
             argv = plan["argv"]
-            if machine == store.LOCAL:
+            copy_wait = servers.INSTALL_WAIT + servers.BUILD_WAIT + servers.START_WAIT + starts.WAIT
+            if what == "client-copy":
+                code, tail = starts.run_here(argv, None, copy_wait, on_step=job.step)
+            elif machine == store.LOCAL:
                 import sys
 
                 code, tail = starts.run_here([sys.executable, "-P", "-m", "galaxia.cli", *argv], None, starts.WAIT)
             else:
-                script = starts.DIRECT_CLIENT if what == "client-direct" else starts.CLIENT_THERE
-                ran = self.served._there(self.served._transport(machine), script, argv, starts.WAIT)
+                direct = what in ("client-direct", "client-copy-direct")
+                script = starts.DIRECT_CLIENT if direct else starts.CLIENT_THERE
+                wait = copy_wait if what == "client-copy-direct" else starts.WAIT
+                ran = self.served._there(self.served._transport(machine), script, argv, wait)
                 code = 0 if ran.ok else 1
                 tail = ran.out.decode("utf-8", "replace").strip()
                 if not ran.ok:
@@ -876,11 +895,12 @@ class Machines:
                 raise rpc.Refused(tail[-600:] or f"exit {code}")
             if tail.strip():
                 job.said(tail.strip().splitlines()[-1])
-            if what in ("client-connect", "client-direct"):
+            if what in ("client-connect", "client-direct", "client-copy", "client-copy-direct"):
                 searched = store.folders(self.home, machine)
                 if plan["folder"] not in searched:
                     store.set_folders(self.home, machine, [*searched, plan["folder"]])
-                if what == "client-direct":
+                if what in ("client-direct", "client-copy-direct") or (
+                        what == "client-copy" and client and client.get("replace")):
                     self.unuse(machine)
                     job.said("The previous connection can finish its existing work")
                 elif client and client.get("replace"):

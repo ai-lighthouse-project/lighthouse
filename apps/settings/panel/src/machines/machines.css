@@ -181,6 +181,36 @@
 .mc-client-fields .mc-reach {
   grid-column: 1 / -1;
 }
+.mc-client-groups {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mc-client-groups legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+}
+.mc-client-group-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.mc-client-group-list {
+  display: grid;
+  gap: 4px;
+  max-height: 12rem;
+  overflow: auto;
+  margin-top: 8px;
+}
+.mc-client-groups label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
 .mc-client-setup .mc-details,
 .mc-discovery.mc-details,
 .mc-discovery .mc-details {

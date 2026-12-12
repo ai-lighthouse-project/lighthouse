@@ -15,6 +15,8 @@ const STARTS = new Set([
   "serve",
   "client-connect",
   "client-direct",
+  "client-copy",
+  "client-copy-direct",
   "client-upgrade",
   "client-disconnect",
   "client-unlist",

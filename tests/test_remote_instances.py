@@ -199,6 +199,20 @@ class AddTest(Case):
                      "Making the instance's home", "Listing it on the server", "Not started"):
             self.assertIn(step, said)
 
+    def test_local_replica_keeps_the_selected_scope_and_rolls_back_a_failed_start(self):
+        scope = {"groups": ["g1"]}
+        operation = self.remote(runner=Played(fail=["start"]), listing=Up(self.srv))
+        with self.assertRaisesRegex(remote.RemoteError, "what was made is undone"):
+            operation.add(self.home, store.LOCAL, scope)
+        self.nothing_made()
+        operation = self.remote(listing=Up(self.srv))
+        record = operation.add(self.home, store.LOCAL, scope)
+        self.assertEqual(changes.copies(self.srv)[record["copy"]]["scope"], scope)
+        self.assertEqual(record["address"], ADDRESS["url"])
+        self.assertEqual(homes.home_id(self.home), record["copy"])
+        operation.remove(record["name"], purge=True)
+        self.nothing_made()
+
     def test_whole_and_a_name_of_its_own(self):
         _, rec = self.added(scope="whole", name="gcp-one", port=4390)
         self.assertEqual((rec["name"], rec["link"], rec["port"]), ("gcp-one", "vm-gcp-one", 4390))

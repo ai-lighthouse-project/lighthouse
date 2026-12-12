@@ -101,6 +101,13 @@ function page(answers: Record<string, unknown> = {}) {
     "machines.folders": (a: { name: string; folders?: string[] }) =>
       a.folders ? (a.folders.length ? a.folders : FOLDERS) : a.name === "local" ? ["~/.galaxia", "/opt/g"] : FOLDERS,
     "machines.instances": FOUND,
+    "home.read": {
+      gatherers: [
+        { name: "default", agents: [] },
+        { name: "papers", title: "Research", agents: [] },
+        { name: ".private", alone: true, agents: [] },
+      ],
+    },
     "machines.starting": PLANNED,
     "machines.start": {
       id: "j1",
@@ -202,6 +209,7 @@ describe("what can be done", () => {
     expect(within(vm).queryByRole("button", { name: "Open…" })).toBeNull(); // (not this machine's)
     fireEvent.click(within(vm).getByRole("button", { name: "Add a client here" }));
     expect((vm.querySelector('[name="folder"]') as HTMLInputElement).value).toBe("~/.galaxia-clients/vm");
+    fireEvent.click(within(vm).getByRole("radio", { name: "All groups" }));
     fireEvent.click(within(vm).getByRole("button", { name: "Review" }));
     await settle();
     fireEvent.click(within(screen.getByRole("group", { name: "Start it?" })).getByRole("button", { name: "Start" }));
@@ -262,7 +270,10 @@ describe("what can be done", () => {
     fireEvent.change(form.getByLabelText("Command to reach the server from the client"), {
       target: { value: "ssh mac python3" },
     });
-    fireEvent.click(form.getByRole("button", { name: "Review" }));
+    const review = form.getByRole("button", { name: "Review" }) as HTMLButtonElement;
+    expect(review.disabled).toBe(true);
+    fireEvent.click(form.getByRole("radio", { name: "All groups" }));
+    fireEvent.click(review);
     await settle();
     expect(fake.made("machines.start")).toEqual([]);
     fireEvent.click(within(screen.getByRole("group", { name: "Start it?" })).getByRole("button", { name: "Upgrade" }));
@@ -274,6 +285,35 @@ describe("what can be done", () => {
         path: "/Users/u/.galaxia",
         folder: "~/.galaxia-clients/mac",
         client: { id: "me", name: "vm-full", server: "mac", reach: "ssh mac python3", replace: true },
+      },
+    ]);
+  });
+
+  it("adds a full client with the chosen groups from a split server", async () => {
+    const found = FOUND.map((machine) => ({
+      ...machine,
+      found: machine.found.map((instance) => (instance.this ? { ...instance, data: "/server/data" } : instance)),
+    }));
+    const fake = page({ "machines.instances": found });
+    await settle();
+    fireEvent.click(within(card("This Galaxia")).getByRole("button", { name: "Add a full client…" }));
+    const form = within(screen.getByRole("form", { name: "Add a full client…" }));
+    fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "box" } });
+    fireEvent.click(form.getByRole("radio", { name: "Selected groups" }));
+    fireEvent.click(form.getByRole("checkbox", { name: "Research" }));
+    expect(form.queryByLabelText("Command to reach the server from the client")).toBeNull();
+    fireEvent.click(form.getByRole("button", { name: "Review" }));
+    await settle();
+    expect(fake.made("machines.start")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Connect client" }));
+    await settle();
+    expect(fake.made("machines.start")).toEqual([
+      {
+        what: "client-copy",
+        machine: "box",
+        path: "/Users/u/.galaxia",
+        folder: "~/.galaxia-clients/box-full",
+        client: { id: "me", name: "box-full", groups: ["papers"], replace: false },
       },
     ]);
   });
@@ -298,6 +338,7 @@ describe("what can be done", () => {
     expect(form.queryByLabelText("Server alias on the client")).toBeNull();
     expect(form.queryByLabelText("Command to reach the server from the client")).toBeNull();
     expect((form.getByLabelText("Client folder") as HTMLInputElement).value).toBe("~/.galaxia-clients/vm-full");
+    fireEvent.click(form.getByRole("radio", { name: "All groups" }));
     fireEvent.click(form.getByRole("button", { name: "Review" }));
     await settle();
     expect(fake.made("machines.start")).toEqual([]);
@@ -310,7 +351,7 @@ describe("what can be done", () => {
     ]);
   });
 
-  it("upgrades a backend on the data server without asking for a route back to this Mac", async () => {
+  it("upgrades a backend on the data server with only the chosen group", async () => {
     const data = "/vm/standby/data";
     const found = FOUND.map((f) => ({
       ...f,
@@ -323,13 +364,24 @@ describe("what can be done", () => {
     expect(form.getByText(data)).toBeTruthy();
     expect(form.queryByLabelText("Server alias on the client")).toBeNull();
     expect(form.queryByLabelText("Command to reach the server from the client")).toBeNull();
-    fireEvent.click(form.getByRole("button", { name: "Review" }));
+    fireEvent.click(form.getByRole("radio", { name: "Selected groups" }));
+    const review = form.getByRole("button", { name: "Review" }) as HTMLButtonElement;
+    expect(review.disabled).toBe(true);
+    expect(form.queryByRole("checkbox", { name: ".private" })).toBeNull();
+    fireEvent.click(form.getByRole("checkbox", { name: "Research" }));
+    fireEvent.click(review);
     await settle();
     expect(fake.made("machines.start")).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Upgrade" }));
     await settle();
     expect(fake.made("machines.start")).toEqual([
-      { what: "client-direct", machine: "vm", path: data, folder: "~/.galaxia-clients/vm-full" },
+      {
+        what: "client-copy-direct",
+        machine: "vm",
+        path: data,
+        folder: "~/.galaxia-clients/vm-full",
+        client: { groups: ["papers"] },
+      },
     ]);
   });
 

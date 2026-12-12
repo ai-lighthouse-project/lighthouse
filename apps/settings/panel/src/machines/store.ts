@@ -26,6 +26,7 @@ interface MachinesState {
   localFolders: string[] | null;
   /** (step 34) what runs on each of this Galaxia's instances (galaxias.ts's hereOf), as last read */
   here: Record<string, Here>;
+  groups: { name: string; title?: string }[];
   /** why they couldn't be read, or what was just refused */
   error: string;
   /** the add form shown */
@@ -45,6 +46,7 @@ export const useMachines = create<MachinesState>()(() => ({
   looking: false,
   localFolders: null,
   here: {},
+  groups: [],
   error: "",
   adding: false,
   opened: null,
@@ -70,14 +72,14 @@ export async function load(): Promise<void> {
   void loadServers();
   void loadLocalFolders();
   try {
-    const [listed, details, jobs, { running, here }] = await Promise.all([
+    const [listed, details, jobs, { running, here, groups }] = await Promise.all([
       g.machines.list() as Promise<unknown> as Promise<Listed[]>,
       g.system.machines.details() as Promise<unknown> as Promise<Details[]>,
       g.system.machines.jobs() as Promise<unknown> as Promise<Job[]>,
       agentsRunning(),
     ]);
     const machines = machinesOf(listed || [], details || [], running);
-    set({ machines, jobs: jobs || [], here });
+    set({ machines, jobs: jobs || [], here, groups });
     startsDone(jobs || []);
     if ((jobs || []).some((j) => j.state === "running")) watch();
     else if (machines.some(troubled)) watch(TROUBLE_WATCH);
@@ -88,18 +90,28 @@ export async function load(): Promise<void> {
 
 /** The agents running on each machine (model.ts's runningOn), and (step 34) what runs on each of this Galaxia's
  * instances (galaxias.ts's hereOf), read now; none known where they can't be read. */
-async function agentsRunning(): Promise<{ running: Record<string, string[]>; here: Record<string, Here> }> {
+async function agentsRunning(): Promise<{
+  running: Record<string, string[]>;
+  here: Record<string, Here>;
+  groups: MachinesState["groups"];
+}> {
   const g = galaxia();
   try {
     const [home, found] = await Promise.all([
       g.system.home.read({ topics: ["instances", "gatherers"] }) as Promise<unknown> as Promise<
-        Parameters<typeof runningOn>[0] & Parameters<typeof hereOf>[0]
+        Parameters<typeof runningOn>[0] & Parameters<typeof hereOf>[0] & HomeRead
       >,
       g.system.apps.list() as Promise<unknown> as Promise<{ apps?: Parameters<typeof hereOf>[1] }>,
     ]);
-    return { running: runningOn(home || {}, found?.apps || []), here: hereOf(home || {}, found?.apps || []) };
+    const groups: HomeRead["gatherers"] = home?.gatherers;
+    const shareableGroups = (groups ?? []).filter((g) => !g.alone).map(({ name, title }) => ({ name, title }));
+    return {
+      running: runningOn(home || {}, found?.apps || []),
+      here: hereOf(home || {}, found?.apps || []),
+      groups: shareableGroups,
+    };
   } catch {
-    return { running: {}, here: {} };
+    return { running: {}, here: {}, groups: [] };
   }
 }
 
@@ -364,6 +376,8 @@ export interface StartAsk {
     | "stage-replicas"
     | "client-connect"
     | "client-direct"
+    | "client-copy"
+    | "client-copy-direct"
     | "client-upgrade"
     | "client-disconnect"
     | "client-unlist";
@@ -371,7 +385,9 @@ export interface StartAsk {
   path?: string;
   folder?: string;
   port?: number;
-  client?: { id: string; server: string; name: string; reach: string; replace: boolean };
+  client?:
+    | { id: string; server: string; name: string; reach: string; replace: boolean }
+    | { groups: string[]; id?: string; name?: string; replace?: boolean };
 }
 /** What it would run, for the confirmation (machines.starting): the machine, the folder, the port, the exact command. */
 export interface Planned {

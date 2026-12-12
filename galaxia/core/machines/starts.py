@@ -23,6 +23,7 @@ other's supervisor -- but the clients' folder's (GALAXIA_CLIENTS).
 
 import os
 import posixpath
+import re
 import shlex
 import socket
 import subprocess
@@ -192,6 +193,25 @@ exec galaxia "$@"
 """
 
 
+def client_groups(client: Dict[str, Any]) -> List[str]:
+    groups = client.get("groups")
+    if (not isinstance(groups, list) or not groups
+            or any(not isinstance(group, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", group) for group in groups)):
+        raise ValueError("select at least one group to share")
+    return sorted(set(groups))
+
+
+def scoped_client(machine: str, folder: str, server: str, source: str, name: str,
+                  groups: List[str]) -> Dict[str, Any]:
+    store.check(name, ["python3"])
+    if not folder.startswith(("/", "~/")) or posixpath.normpath(folder) != folder:
+        raise ValueError("choose a new client folder as an absolute path or under ~/")
+    argv = ["server", "add", "--home", source, "--folder", server, "--on", machine,
+            "--name", name, "--groups=" + ",".join(groups), "--", folder]
+    return {"what": "client-copy", "machine": machine, "folder": folder, "port": None,
+            "argv": [*_galaxia_here(), *argv], "command": said(["galaxia", *argv])}
+
+
 def client_connect(machine: str, server: str, reach: List[str], home: str,
                    folder: str, named: str, server_id: str) -> Dict[str, Any]:
     store.check(server, reach)
@@ -209,12 +229,14 @@ def client_connect(machine: str, server: str, reach: List[str], home: str,
 DIRECT_CLIENT = r"""set -eu
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$1"
+shift
 exec .venv/bin/python -P -c '
 import os, subprocess, sys
 from galaxia.cli import server, supervised
 from galaxia.core import home
 from galaxia.core.db import write_gate
-from galaxia.core.machines import probe
+from galaxia.core.db import changes
+from galaxia.core.machines import probe, remote
 from galaxia.core.router.server import interface
 from galaxia.utils import rpc
 
@@ -222,7 +244,7 @@ def address_of(folder):
     address = probe._server(folder)["address"]
     return address if address and supervised.serves(address.rstrip("/") + "/", folder) else None
 
-standby, data, move, folder = sys.argv[1:]
+standby, data, move, folder, *groups = sys.argv[1:]
 folder = os.path.abspath(os.path.expanduser(folder))
 if (os.path.realpath(home.data(standby)) != data or not home.is_server(data)
         or write_gate.read_state(data) != ("open", move)):
@@ -232,39 +254,56 @@ with server._switch_lock(data):
         raise SystemExit("The active data server is unavailable or moving.")
     if os.path.realpath(folder) != folder or folder in (standby, data):
         raise SystemExit("Choose a separate client folder without symbolic links.")
-    if os.path.exists(os.path.join(folder, home.DATA_FILE)):
-        if home.data(folder) != data:
-            raise SystemExit("The client folder belongs to another Galaxia.")
+    if groups:
+        name = os.path.basename(folder).lstrip(".")
+        scope = {"groups": groups}
+        record = remote.kept(data).get(name)
+        if record:
+            listed = changes.copies(data).get(record["copy"], {})
+            if record["home"] != folder or listed.get("scope") != scope:
+                raise SystemExit("Choose a new client folder with a unique name.")
+            address = address_of(folder)
+            if not address:
+                raise SystemExit("The existing scoped client is stopped. Start it from the data server.")
+        else:
+            address = server.remote(data).add(folder, "local", scope, name=name)["address"]
     else:
-        server.add(folder, data, start=False)
-    address = address_of(folder)
-    if not address:
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_"))}
-        argv = [sys.executable, "-P", "-m", "galaxia.cli", "--home", folder, "start",
-                "--port", str(server._free_port()), "--no-open"]
-        if subprocess.run(argv, stdin=subprocess.DEVNULL, env=env).returncode:
-            raise SystemExit("The full client did not start.")
+        if os.path.exists(os.path.join(folder, home.DATA_FILE)):
+            if home.data(folder) != data:
+                raise SystemExit("The client folder belongs to another Galaxia.")
+        else:
+            server.add(folder, data, start=False)
         address = address_of(folder)
         if not address:
-            raise SystemExit("The full client has no running interface.")
+            env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_"))}
+            argv = [sys.executable, "-P", "-m", "galaxia.cli", "--home", folder, "start",
+                    "--port", str(server._free_port()), "--no-open"]
+            if subprocess.run(argv, stdin=subprocess.DEVNULL, env=env).returncode:
+                raise SystemExit("The full client did not start.")
+            address = address_of(folder)
+            if not address:
+                raise SystemExit("The full client has no running interface.")
     with rpc.Client(home.router_socket(data), interface=interface()) as router:
         peers = router.call("instances")["instances"]
         if not any(peer["home"] == folder and peer["connected"] for peer in peers):
             raise SystemExit("The full client has not joined the data server yet. Retry the upgrade.")
     print(f"Full client running at {address}")
-' "$2" "$3" "$4" "$5" </dev/null
+' "$@" </dev/null
 """
 
 
-def client_direct(machine: str, folder: str, data: str, target: Dict[str, Any]) -> Dict[str, Any]:
+def client_direct(machine: str, folder: str, data: str, target: Dict[str, Any],
+                  groups: Optional[List[str]] = None) -> Dict[str, Any]:
     if (not folder.startswith(("/", "~/")) or folder.rstrip("/") in ("", "~")
             or posixpath.normpath(folder) != folder):
         raise ValueError("choose a new client folder as an absolute path or under ~/")
     if not all(isinstance(target.get(key), str) and target[key].startswith("/") for key in ("code", "home")):
         raise ValueError("the active data server has no recorded installation")
-    argv = [target["code"], target["home"], data, target["copy"], folder]
-    return {"what": "client-direct", "machine": machine, "folder": folder, "port": None, "argv": argv,
-            "command": f"Start a full client in {folder} using the data server at {data}"}
+    argv = [target["code"], target["home"], data, target["copy"], folder, *(groups or [])]
+    what = "client-copy-direct" if groups else "client-direct"
+    scope = "groups " + ", ".join(groups) if groups else "all groups"
+    return {"what": what, "machine": machine, "folder": folder, "port": None, "argv": argv,
+            "command": f"Start a full client in {folder} using the data server at {data} with {scope}"}
 
 
 def client_action(what: str, machine: str, folder: str, server: str) -> Dict[str, Any]:
