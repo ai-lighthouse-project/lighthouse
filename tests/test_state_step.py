@@ -538,6 +538,77 @@ class BackgroundTest(unittest.TestCase):
         ch.fact("task_started", task="b1", kind="command", label="true", call="toolu_bg")
         self.assertEqual(ch.answered().status, StatusCode.IDLE)
 
+    def test_a_call_moved_to_the_background_as_it_ended_never_runs_though_its_end_is_stored_first(self):
+        """A call Claude Code moved to the background as it ended (its own time limit reached as the delay before it is
+        moved ran out): the task's end stored before its start, stamped a second before it -- never listed."""
+        ch = Channel()
+        ch.turn()
+        ch.fact("task_ended", task="call-a", status="failed")
+        ch.fact("task_started", task="call-a", kind="call", how="started", label="A slow lookup", call="toolu_a")
+        state = ch.answered()
+        self.assertEqual((state.status, state.background), (StatusCode.IDLE, []))
+
+    def test_a_call_moved_to_the_background_ends_with_its_end_though_stamped_before_its_start(self):
+        ch = Channel()
+        ch.turn()
+        ch.fact("task_started", task="call-b", kind="call", how="started", label="A long build", call="toolu_b")
+        started = ch.at
+        self.assertEqual(ch.answered().status, StatusCode.BACKGROUND)
+        state = ch.fact("task_ended", task="call-b", status="failed", at=started - 0.004)
+        self.assertEqual((state.status, state.background), (StatusCode.IDLE, []))
+
+    def test_an_end_from_before_a_command_started_again_is_not_this_run_s(self):
+        """A resumed agent's command started again: an end from before (its record read again from its start by a
+        follower, stored late) leaves it running; its own end ends it."""
+        ch = Channel()
+        ch.turn()
+        ch.fact("task_started", task="cmd-a", kind="command", label="Build the docs")
+        started = ch.at
+        ch.answered()
+        state = ch.fact("task_ended", task="cmd-a", status="killed", at=started - 30)
+        self.assertEqual((state.status, [t.text for t in state.background]), (StatusCode.BACKGROUND, ["Build the docs"]))
+        self.assertEqual(ch.fact("task_ended", task="cmd-a", status="completed").status, StatusCode.IDLE)
+
+    def test_a_command_s_start_stored_after_its_end_starts_nothing_but_one_started_again_runs(self):
+        ch = Channel()
+        ch.turn()
+        ch.fact("task_ended", task="cmd-b", status="completed", at=ch.at + 3)    # stored first, stamped after its start
+        ch.fact("task_started", task="cmd-b", kind="command", label="Run the tests")    # (stamped before its end)
+        self.assertEqual((ch.answered().status, ch.state.background), (StatusCode.IDLE, []))
+        state = ch.fact("task_started", task="cmd-b", kind="command", label="Run the tests")    # started again, after
+        self.assertEqual((state.status, [t.text for t in state.background]), (StatusCode.BACKGROUND, ["Run the tests"]))
+
+    def test_a_command_s_latest_end_holds_through_older_and_undated_ends_read_again(self):
+        """Its run listed while it runs, then its end. An older end of it read again (its record read again from its
+        start by a follower) and one with no time keep the latest end known: its start stored late, stamped after the
+        older end, lists nothing. Started again after its end, it runs until its own end."""
+        ch = Channel()
+        ch.turn()
+        ch.fact("task_started", task="cmd-c", kind="command", label="Serve the preview")
+        started = ch.at
+        state = ch.answered()
+        self.assertEqual((state.status, [t.text for t in state.background]), (StatusCode.BACKGROUND, ["Serve the preview"]))
+        self.assertEqual(ch.fact("task_ended", task="cmd-c", status="completed").background, [])   # its end, later
+        ch.fact("task_ended", task="cmd-c", status="killed", at=started + 0.5)    # an older one, read again
+        late = ch.fact("task_started", task="cmd-c", kind="command", label="Serve the preview", at=started + 1)
+        self.assertEqual((late.status, late.background), (StatusCode.IDLE, []))
+        ch.fact("task_ended", task="cmd-c", status="completed", at=None)          # one with no time
+        late = ch.fact("task_started", task="cmd-c", kind="command", label="Serve the preview", at=started + 1)
+        self.assertEqual((late.status, late.background), (StatusCode.IDLE, []))
+        again = ch.fact("task_started", task="cmd-c", kind="command", label="Serve the preview")    # started again
+        self.assertEqual((again.status, [t.text for t in again.background]), (StatusCode.BACKGROUND, ["Serve the preview"]))
+        self.assertEqual(ch.fact("task_ended", task="cmd-c", status="completed").background, [])
+
+    def test_the_ends_remembered_are_the_newest_ENDED_KEPT(self):
+        ch = Channel()
+        ch.turn()
+        for k in range(reducer.ENDED_KEPT + 5):
+            ch.fact("task_ended", task=f"t{k}", status="completed", after=0.01)
+        ended = ch.state.memory.ended
+        self.assertEqual(len(ended), reducer.ENDED_KEPT)
+        self.assertEqual(list(ended)[-1], f"t{reducer.ENDED_KEPT + 4}")
+        self.assertNotIn("t0", ended)
+
     def test_one_with_no_sign_of_life_counts_as_over_where_no_process_is_known(self):
         ch = Channel()
         self.idle_with_a_task(ch)

@@ -105,6 +105,7 @@ SENT_BEFORE = 1.0                # a message stored this long before its harness
 SETTLED_KEPT = 500               # how many settled asks are remembered (an ask settled before its own fact is stored)
 OUTPUTS_KEPT = 200                # the most tasks' outputs remembered
 RAN_KEPT = 200                    # how many calls an executor said ran are remembered (a start stored after its end)
+ENDED_KEPT = 200                  # how many tasks' ends are remembered (a start stored after its end)
 QUEUE_KEPT = 20                  # the most messages held for its turn's end remembered (one never sent nor taken out
                                  # stays in its record's queue)
 TEXT_CHARS = 600                 # the most of a message's, a recap's or an ask's words kept
@@ -553,22 +554,56 @@ def _task(m: Memory, kind: str, p: Dict[str, Any]) -> None:
             m.outputs = dict(list(dict(m.outputs, **{task: p["output"]}).items())[-OUTPUTS_KEPT:])
         if p.get("call") and p["call"] in m.ran:            # its command ended before its start was stored
             return
+        if task in m.ended and _ended_after(m.ended[task], p.get("kind"), p.get("at")):    # its run's end stored first
+            return
         waited = p.get("waited_on")
         m.tasks = dict(tasks, **{task: {"kind": p.get("kind"), "label": p.get("label"), "started": p.get("at"),
                                            "output": output, "event": None, "event_at": None, "written": None,
                                            "call": p.get("call"),
                                            "waited_on": waited if isinstance(waited, bool) else None}})
+    elif kind == "task_ended":
+        m.ended = _end_kept(m.ended, task, p.get("at"))
+        if task in tasks and _ends(p.get("at"), tasks[task]["kind"], tasks[task]["started"]):
+            m.tasks = {k: v for k, v in tasks.items() if k != task}
     elif task not in tasks:
         return
-    elif kind == "task_ended":                      # an end from before it started (again) is not this run's
-        started, ended = tasks[task]["started"], p.get("at")
-        if started is None or ended is None or ended >= started:
-            m.tasks = {k: v for k, v in tasks.items() if k != task}
     elif p.get("event"):
         m.tasks = dict(tasks, **{task: dict(tasks[task], event=_clip(p["event"], TEXT_CHARS), event_at=p.get("at"))})
     else:
         written = max(tasks[task]["written"] or 0, p.get("at") or 0) or None
         m.tasks = dict(tasks, **{task: dict(tasks[task], written=written)})
+
+
+def _time_of(at: Any) -> Optional[float]:
+    return float(at) if isinstance(at, (int, float)) and not isinstance(at, bool) else None
+
+
+def _end_kept(ended: Dict[str, Any], task: str, at: Any) -> Dict[str, Any]:
+    """`ended` with an end of task `task` at `at` taken in: the latest end known of it kept -- an older end read again
+    (its record read again from its start by a follower), or one with no time, never replaces a later one -- the task
+    newest last, the most ENDED_KEPT remembered."""
+    was, now = _time_of(ended.get(task)), _time_of(at)
+    if was is not None and (now is None or now < was):
+        at = ended[task]
+    rest = {k: v for k, v in ended.items() if k != task}
+    return dict(list(dict(rest, **{task: at}).items())[-ENDED_KEPT:])
+
+
+def _ends(ended: Any, kind: Any, started: Any) -> bool:
+    """Whether an end at `ended` ends the run of a task of `kind` that started at `started`. A call Claude Code moved to
+    the background (kind "call": its id its own, never started again) whenever it is stamped -- it may be stamped before
+    its start, the call ending as it was moved there; any other, at or after its start: an end from before it started
+    again (a resumed agent's task, its record read again from its start by a follower and stored late) is not this
+    run's."""
+    return kind == "call" or started is None or ended is None or ended >= started
+
+
+def _ended_after(ended: Any, kind: Any, started: Any) -> bool:
+    """Whether a start, at `started`, stored after an end of its task at `ended` is of the run that end ended: a call
+    moved to the background always (`_ends`); any other only where both times say so -- an end from before it started
+    again leaves the new run listed."""
+    end, start = _time_of(ended), _time_of(started)
+    return kind == "call" or (end is not None and start is not None and end >= start)
 
 
 def _browser_notification(m: Memory, payload: Dict[str, Any]) -> None:

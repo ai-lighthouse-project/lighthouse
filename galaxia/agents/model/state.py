@@ -109,6 +109,9 @@ class Memory(Base):
     tasks: Dict[str, Any] = field(default_factory=new_dict)
     #: each task's output, as its first start said (a resumed agent's start may not)
     outputs: Dict[str, Any] = field(default_factory=new_dict)
+    #: the tasks whose end was read, newest last: {task: when it ended} -- a start of the same run stored after its end
+    #: starts nothing (step.py's `_task`)
+    ended: Dict[str, Any] = field(default_factory=new_dict)
     #: the messages its harness holds for its turn's end: {key: {words, at (queued)}}
     queue: Dict[str, Any] = field(default_factory=new_dict)
     #: the user's newest messages stored, each [its words (as `said` compares them), at]

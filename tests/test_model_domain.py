@@ -19,11 +19,11 @@ from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
 from galaxia.agents.execution.runtime import agents as kept_agents  # noqa: E402
 
 #: The reducer's memory as it was kept before it was typed (a snapshot's `memory`, by these names): the same names now.
-KEPT_BEFORE = ("now", "row", "harness", "created", "events", "last_event", "event_row", "conversation", "answers", "turned",
-               "reads", "last_read", "answered", "failed", "said_at", "said_row", "calls", "followed", "opened", "asks",
-               "settled", "stop", "tasks", "outputs", "queue", "said_lately", "answer_end", "call_row", "said_row_any",
-               "session", "discarded", "chat_at", "answer_at", "typed", "recap", "turn", "ran", "delivered", "user_last",
-               "todos", "todos_at")
+KEPT_BEFORE = ("now", "row", "harness", "created", "events", "last_event", "event_row", "conversation", "answers",
+               "turned", "reads", "last_read", "answered", "failed", "said_at", "said_row", "calls", "followed",
+               "opened", "asks", "settled", "stop", "dismissed_errors", "dismissed_question", "tasks", "outputs",
+               "ended", "queue", "said_lately", "answer_end", "call_row", "said_row_any", "session", "discarded",
+               "chat_at", "answer_at", "typed", "recap", "turn", "ran", "delivered", "user_last", "todos", "todos_at")
 
 
 class DefaultsTest(unittest.TestCase):
