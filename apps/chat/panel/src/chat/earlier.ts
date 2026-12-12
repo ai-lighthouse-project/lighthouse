@@ -15,11 +15,49 @@ export const PAGE = 20;
 /** Each actor's earlier turns fetched, by number. */
 const kept = new Map<string, Map<number, Turn>>();
 const revisions = new Map<string, string>();
-/** Drop bodies and in-flight reads together before drawing the new revision. */
+/** Drop bodies and in-flight reads together before drawing the new revision -- each body dropped leaving the height it
+ * was drawn at (`reservedHeight`), its place held while it is read again: "Loading" drawn in it, not its old words, and
+ * nothing under it moved. A turn still read again from a revision before keeps its own. Not when the conversation's
+ * source or scope changed (forgotten before: no revision then), its turns not the same ones. */
 export function takeHistoryRevision(actor: string, revision?: string): void {
   if (revisions.get(actor) === revision) return;
+  const held = revisions.has(actor)
+    ? new Map([...(reserved.get(actor) ?? []), ...drawnHeights(kept.get(actor))])
+    : null;
   forgetEarlier(actor);
+  if (held?.size) reserved.set(actor, held);
   if (revision !== undefined) revisions.set(actor, revision);
+}
+
+/** The heights the earlier turns were drawn at as a new revision dropped their bodies (px, by actor and turn number),
+ * until each is read again (`take`). */
+const reserved = new Map<string, Map<number, number>>();
+/** The height turn `n` of `actor` is held at while it is read again after a new revision (none: not held). */
+export const reservedHeight = (actor: string, n: number): number | undefined => reserved.get(actor)?.get(n);
+
+/** The heights the turns `mine` are drawn at now, by number (the panel's turns: `#fl-turn-<n>`). */
+function drawnHeights(mine: Map<number, Turn> | undefined): Map<number, number> {
+  const out = new Map<number, number>();
+  if (!mine?.size || typeof document === "undefined") return out;
+  for (const n of mine.keys()) {
+    const h = document.getElementById(`fl-turn-${n}`)?.getBoundingClientRect().height;
+    if (h) out.set(n, h);
+  }
+  return out;
+}
+
+/** Turns of `actor` read, from number `at` on, kept: a held height let go once its turn came whole. */
+function take(actor: string, at: number, turns: Turn[], keep: (n: number, t: Turn) => boolean): void {
+  const into = kept.get(actor) ?? new Map<number, Turn>();
+  const held = reserved.get(actor);
+  turns.forEach((t, i) => {
+    if (!keep(at + i, t)) return;
+    into.set(at + i, t);
+    if (!t.bare) held?.delete(at + i);
+  });
+  if (held && !held.size) reserved.delete(actor);
+  kept.set(actor, into);
+  cameTo(actor);
 }
 
 /** The fetches under way, by the actor and the turn they end before. */
@@ -96,14 +134,11 @@ export function fetchEarlier(actor: string, from: number, to: number): Promise<v
     .then((answer) => {
       const a = answer as { turns?: Turn[]; turns_from?: number; history_revision?: string };
       if (flying.get(id) !== got || a.history_revision !== revisions.get(actor)) return;
-      const at = a.turns_from ?? from;
-      const into = kept.get(actor) ?? new Map<number, Turn>();
-      (a.turns ?? []).forEach((t, i) => {
-        const old = into.get(at + i);
-        if (!old || !t.bare || old.bare || old.row_id !== t.row_id) into.set(at + i, t);
+      const mine = kept.get(actor);
+      take(actor, a.turns_from ?? from, a.turns ?? [], (n, t) => {
+        const old = mine?.get(n);
+        return !old || !t.bare || !!old.bare || old.row_id !== t.row_id;
       });
-      kept.set(actor, into);
-      cameTo(actor);
     })
     .catch(() => {})
     .finally(() => {
@@ -128,11 +163,7 @@ export function readTurn(actor: string, n: number): Promise<void> {
     .then((answer) => {
       const a = answer as { turns?: Turn[]; turns_from?: number; history_revision?: string };
       if (reads.get(id) !== got || a.history_revision !== revisions.get(actor)) return;
-      const at = a.turns_from ?? n;
-      const into = kept.get(actor) ?? new Map<number, Turn>();
-      (a.turns ?? []).forEach((t, i) => into.set(at + i, t));
-      kept.set(actor, into);
-      cameTo(actor);
+      take(actor, a.turns_from ?? n, a.turns ?? [], () => true);
     })
     .catch(() => {})
     .finally(() => {
@@ -149,11 +180,13 @@ export const isBare = (t: Turn | null | undefined): boolean => !!t && t.bare ===
 export function forgetEarlier(actor?: string): void {
   if (actor === undefined) {
     revisions.clear();
+    reserved.clear();
     kept.clear();
     flying.clear();
     reads.clear();
   } else {
     revisions.delete(actor);
+    reserved.delete(actor);
     kept.delete(actor);
     for (const pending of [flying, reads])
       for (const id of pending.keys()) if (id.startsWith(actor + "\u0000")) pending.delete(id);

@@ -5,9 +5,9 @@ import { carried, pass, type Carry, type Head, type Ev } from "./heads.ts";
 import { contextOf, keptBy } from "./pass-input.ts";
 import type { Store } from "./store.ts";
 
-/** The user's messages kept, as the passes read them (the context's left out). */
-export function usersOf(store: Store): Ev[] {
-  const kept = keptBy(contextOf(store).leftOut);
+/** The user's messages kept, as the passes read them (the context's left out: `leftOut`, when already made). */
+export function usersOf(store: Store, leftOut: Set<number> = contextOf(store).leftOut): Ev[] {
+  const kept = keptBy(leftOut);
   return store.users
     .filter((u) => kept(u.row, "user_message"))
     .map((u) => ({

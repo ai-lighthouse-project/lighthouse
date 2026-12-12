@@ -75,10 +75,15 @@ for (const paged of [false, true])
       await expect(chat(page).locator("#fl-turn-15")).toContainText(tail);
       await expect(old).toContainText("Withdraw this note");
       expect(requests).toEqual(["before"]);
+      const tall = (await old.boundingBox())!.height;
       revision = "changed";
       frame.again();
       await expect(old).not.toContainText("Withdraw this note");
       await expect.poll(() => requests).toContain("changed");
+      // read again (its answer held back): "Loading" in its place, held at the height it was drawn at -- nothing under it
+      // moved -- and none of its old words
+      await expect(old).toContainText("Loading");
+      expect(Math.abs((await old.boundingBox())!.height - tall)).toBeLessThanOrEqual(1);
       revision = "final";
       frame.again();
       await expect(old).toContainText("Final report");

@@ -19,7 +19,7 @@ import { appSenderOf, bashOutput, Bubble, envelopeOf } from "./Bubble";
 import { useChat } from "./context";
 import { Pending, Unsent, waiting } from "./Pending";
 import { LATEST_SHOWN, laid } from "./laid";
-import { isBare, readTurn } from "./earlier";
+import { isBare, readTurn, reservedHeight } from "./earlier";
 import { keepTurn } from "./pull";
 import { drawn, fromOther, LastCall, Reply, useLastCall } from "./Reply";
 import { LiveReply } from "./LiveReply";
@@ -114,6 +114,8 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   const whole = folds.flips.has(t.n) ? folds.flips.get(t.n)! : atFirst;
   // held by its message alone (a first read's earlier turns, step 36): read whole once it is shown so
   const held = isBare(t);
+  // read again after a new revision: held at the height it was drawn at, "Loading" in it, until it comes (earlier.ts)
+  const reserve = reservedHeight(feed.key, t.n);
   useEffect(() => {
     if (whole && held) void readTurn(feed.key, t.n);
   }, [whole, held, feed.key, t.n, feed.view?.history_revision]);
@@ -277,6 +279,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
       }
       id={`fl-turn-${t.n}`}
       data-files={filesOn ? "" : undefined}
+      style={whole && held && reserve ? { minHeight: reserve } : undefined}
     >
       <div
         className={"fl-head" + (other ? " by-other" : "")}

@@ -4,7 +4,18 @@
 import type { FakeGalaxia } from "@galaxia/kit/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { backendAnswers, fakeGalaxia, turnOf } from "../core/api/testing";
-import { PAGE, fetchEarlier, forgetEarlier, isStub, loadedAfter, missing, onEarlier, whole } from "./earlier";
+import {
+  PAGE,
+  fetchEarlier,
+  forgetEarlier,
+  isStub,
+  loadedAfter,
+  missing,
+  onEarlier,
+  reservedHeight,
+  takeHistoryRevision,
+  whole,
+} from "./earlier";
 import type { Turn } from "./types";
 
 const turn = (n: number): Turn => turnOf(n, { text: `t${n}`, row_id: 10 * n, end: n });
@@ -65,5 +76,42 @@ describe("a long conversation's earlier turns", () => {
     await fetchEarlier("g\0a", 60, 80);
     expect(isStub(whole("g\0a", all.slice(80), 80)[70])).toBe(true);
     expect(came).toEqual([]);
+  });
+
+  it("hold the heights they were drawn at while a new revision reads them again, not after a source change", async () => {
+    let revision = "r1";
+    backendAnswers(fake, {
+      view: (_channel, query) => {
+        const from = query.from as number,
+          to = query.to as number;
+        return { turns: all.slice(from, to), turns_from: from, turns_count: all.length, history_revision: revision };
+      },
+    });
+    takeHistoryRevision("g\0a", revision);
+    await fetchEarlier("g\0a", 70, 80);
+    expect(whole("g\0a", all.slice(80), 80)[70]).toEqual(all[70]);
+    const drawn = document.createElement("div");
+    drawn.id = "fl-turn-70";
+    drawn.getBoundingClientRect = () => ({ height: 240 }) as DOMRect;
+    document.body.append(drawn);
+    try {
+      revision = "r2";
+      takeHistoryRevision("g\0a", revision);
+      expect(isStub(whole("g\0a", all.slice(80), 80)[70])).toBe(true); // its old body not drawn
+      expect(reservedHeight("g\0a", 70)).toBe(240); // its place held
+      expect(reservedHeight("g\0a", 71)).toBeUndefined(); // (not drawn: none held)
+      revision = "r3"; // another before it came: still held
+      takeHistoryRevision("g\0a", revision);
+      expect(reservedHeight("g\0a", 70)).toBe(240);
+      await fetchEarlier("g\0a", 70, 80);
+      expect(reservedHeight("g\0a", 70)).toBeUndefined(); // read again: let go
+      await fetchEarlier("g\0a", 70, 80);
+      revision = "r4";
+      forgetEarlier("g\0a"); // (its source changed: takeChatView's)
+      takeHistoryRevision("g\0a", revision);
+      expect(reservedHeight("g\0a", 70)).toBeUndefined();
+    } finally {
+      drawn.remove();
+    }
   });
 });

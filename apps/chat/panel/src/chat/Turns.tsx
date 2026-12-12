@@ -29,7 +29,7 @@ import { Virtuoso, type ItemProps, type VirtuosoHandle } from "react-virtuoso";
 import { plural } from "@galaxia/ui/format";
 import { Measured, OVERSCAN_PX, holdHeight } from "@galaxia/ui/lists";
 import { TurnBoundary } from "./Boundary";
-import { PAGE, fetchEarlier, isStub, loadedAfter } from "./earlier";
+import { PAGE, fetchEarlier, isStub, loadedAfter, reservedHeight } from "./earlier";
 import { useChat } from "./context";
 import { followContent, followEnd, placeAt, placed, unfollow } from "./follow";
 import { OpenedTurn } from "./Pending";
@@ -165,8 +165,9 @@ function Fetching({ actor, n, to }: { actor: string; n: number; to: number }) {
   useLayoutEffect(() => {
     void fetchEarlier(actor, Math.min(n, to - PAGE), to);
   }, [actor, n, to]);
+  const h = reservedHeight(actor, n); // (drawn whole before a new revision: its place held as it is read again)
   return (
-    <div className="fl-earlier" id={`fl-turn-${n}`}>
+    <div className="fl-earlier" id={`fl-turn-${n}`} style={h ? { minHeight: h } : undefined}>
       Loading…
     </div>
   );

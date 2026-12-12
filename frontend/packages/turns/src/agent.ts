@@ -29,7 +29,7 @@ import { isRecord, REPLIES, SKIP_FOLLOW, TOLD, type Reply } from "./kinds.ts";
 
 import { refreshProgramRows } from "./program-rows.ts";
 import { refreshCounts } from "./turn-counts.ts";
-import { changesHistory, indexedHead } from "./indexed.ts";
+import { historyBefore, historyChanged, indexedHead, newRevision } from "./indexed.ts";
 import {
   eventsBetween,
   isProgramEvent,
@@ -125,13 +125,11 @@ export class AgentView {
       this.reset();
       return;
     }
-    if (this.opened && changesHistory(page, this.next, this.store.withdrawn)) {
-      this.indexed.clear();
-      this.historyRevision = crypto.randomUUID();
-    }
+    const was = this.opened && historyBefore(page, this.next, this.store); // (the closed turns as read: indexed.ts)
     for (const e of page.events) await this.#take(e, source, conv);
     this.store.withdrawn = page.withdrawn || [];
     if (page.reads?.length) this.store.addReads(page.reads);
+    if (historyChanged(page, was, this.store)) newRevision(this);
     this.newest = Math.max(this.newest, page.newest || 0);
     this.#turns = null;
     this.changed++;

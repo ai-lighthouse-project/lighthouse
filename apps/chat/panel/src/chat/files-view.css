@@ -313,6 +313,10 @@
 .files .fl-reply.call > summary .dot.run { color: var(--warning); animation: term-blink 1s steps(2) infinite; }
 .files .fl-reply.call > summary .dot.wait { color: var(--warning); } .files .fl-reply.call > summary .dot.stop { color: var(--muted); }
 .files .fl-reply.call > summary .lbl { flex: none; color: var(--muted); }
+/* as wide as "Running:" whatever it says, so the call's words stay put as "Running:" turns to "Ran:" and the next call
+   comes (an invisible "Running:" under it, no height: the label as wide as the wider of the two) */
+.files .fl-reply.call > summary .lbl { display: inline-flex; flex-direction: column; }
+.files .fl-reply.call > summary .lbl::after { content: "Running:"; height: 0; overflow: hidden; visibility: hidden; }
 .files .fl-reply.call > summary .lbl.err { color: var(--critical); }
 .files .fl-reply.call[open] > summary .first { display: block; }
 /* a galaxia_exec program (TurnFiles.tsx's ProgramStep): its row, how many calls it made after its line; opened, its code
