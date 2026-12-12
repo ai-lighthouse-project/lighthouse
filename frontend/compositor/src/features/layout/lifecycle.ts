@@ -8,10 +8,14 @@ import { snap } from "./common";
 import { paneNote } from "./heads";
 import * as H from "./home";
 import { closeItem } from "./items";
+import { closesWindow, paneBack, paneFrom, paneTaken, tabBack, type TabItem } from "./close-back";
 import { shownPanels } from "./open";
 import { taskFacts } from "./remember";
 import { loadHome } from "./page-data";
 import type { Actor, Pane } from "./types";
+import type { Tab } from "../../core/model/layout";
+import * as store from "../../core/store/layout";
+import { windowSpecHere } from "../../core/page/window";
 
 const how = (actor: Actor) => closeHow(H.CTX, actor as Parameters<typeof closeHow>[1]);
 
@@ -55,17 +59,32 @@ async function endAgent(actor: Actor): Promise<void> {
   if (action) await galaxia.system.agents[action](actor.session!.session_id);
 }
 
+/** Close an agent's session. Its pane goes at once, as Minimize removes it, and the session stops behind it: that takes
+ * seconds (its harness exits, then its end is recorded on the data server). A session still open after a refused close
+ * has its pane put back where it was (close-back.ts). A window's last pane waits: the window closes with it. */
 export async function closeAgent(group: string, channel: string): Promise<void> {
   const actor = appActor(group, channel);
   if (!actor || !how(actor)) return;
-  try {
-    await endAgent(actor);
-    await closeItem(group, actor.channel);
-    await loadHome();
-  } catch (err) {
-    paneNote(`Could not close the session: ${(err as Error).message}`);
-  }
+  const ending = endAgent(actor).then(
+    () => null,
+    (err: unknown) => err as Error,
+  );
+  const waits = closesWindow(group, channel),
+    from = waits ? null : paneFrom(group, channel);
+  const failed = waits ? await ending : null; // (a window's last pane: closed once its session is)
+  if (!failed)
+    await closeItem(group, actor.channel).catch((err: Error) => paneNote(`Could not close the pane: ${err.message}`));
+  if (from) paneTaken(from);
+  const refused = failed ?? (await ending);
+  await loadHome().catch(() => {});
+  if (!refused || !stillOpen(group, channel)) return; // (closed all the same: by another window, or its reply lost)
+  paneNote(`Could not close the session: ${refused.message}`);
+  if (from) await paneBack(from).catch(() => {});
 }
+const stillOpen = (group: string, channel: string): boolean => {
+  const now = appActor(group, channel);
+  return !!now && !!how(now);
+};
 
 const closingApps = new Map<string, Promise<void>>();
 export const appClosing = (id: string): boolean => closingApps.has(id);
@@ -101,16 +120,18 @@ export async function closeApp(group: string, instance: string): Promise<void> {
   }
 }
 
-/** End this tab's apps and sessions. Take the list before a close can change the task or tab. */
-export async function closeTabItems(tasks: string[], shown: boolean): Promise<boolean> {
-  if (snap()) return false;
+/** End the apps and sessions of tab `was` (its tasks `tasks`, by their keys now; `shown`, the tab shown): true at once,
+ * the closes going on behind it, and the tasks of what did not close put back after (close-back.ts) -- a window's last
+ * tab, once all has closed (it closes the window). False: nothing may be closed. */
+export function closeTabItems(tasks: string[], shown: boolean, was: Tab): Promise<boolean> {
+  if (snap()) return Promise.resolve(false);
+  const at = store.now().tabs.findIndex((t) => t.id === was.id);
   const panels = shown ? shownPanels() : [];
-  const actors = new Set<Actor>();
-  const apps = new Map<string, string>();
+  const items = new Map<string, TabItem>();
   for (const key of tasks) {
     const { group } = parseKey(key);
     const saved = shown ? null : taskFacts(key);
-    const items = shown
+    const list = shown
       ? panels.filter((panel) => panel.key === key).map((panel) => panel.item)
       : saved
         ? [
@@ -119,20 +140,25 @@ export async function closeTabItems(tasks: string[], shown: boolean): Promise<bo
             ...saved.apps.map((app) => H.appItem(app.id)),
           ]
         : [];
-    for (const item of items) {
-      if (H.isAppItem(item)) apps.set(item.slice(H.APP_ITEM.length), group);
-      else {
-        const actor = appActor(group, item);
-        if (actor) actors.add(actor);
-      }
-    }
+    for (const item of list) items.set(`${group}\u0000${item}`, { task: key, group, item });
   }
-
-  const stopped = await Promise.allSettled([...actors].map(endAgent));
-  const closed = await Promise.allSettled([...apps].map(([id, group]) => endApp(group, id)));
-  if (actors.size) void loadHome().catch(() => {});
-  const errors = [...stopped, ...closed].filter((result) => result.status === "rejected");
-  if (errors.length)
-    paneNote(`Could not close everything in the tab: ${errors.map((error) => error.reason.message).join(", ")}`);
-  return errors.length === 0;
+  const ending = [...items.values()].flatMap((e) => {
+    if (H.isAppItem(e.item)) return [{ ...e, end: endApp(e.group, e.item.slice(H.APP_ITEM.length)) }];
+    const actor = appActor(e.group, e.item);
+    return actor ? [{ ...e, end: endAgent(actor) }] : [];
+  });
+  const done = Promise.allSettled(ending.map((e) => e.end)).then(async (results) => {
+    if (ending.some((e) => !H.isAppItem(e.item))) await loadHome().catch(() => {});
+    // what did not close: a refused app's close (one closed elsewhere is not refused: endApp), a session still open
+    const kept = ending.flatMap((e, i) => {
+      const result = results[i];
+      if (result.status !== "rejected") return [];
+      return H.isAppItem(e.item) || stillOpen(e.group, e.item) ? [{ ...e, why: String(result.reason?.message) }] : [];
+    });
+    if (kept.length) paneNote(`Could not close everything in the tab: ${kept.map((e) => e.why).join(", ")}`);
+    return { kept, gone: ending.filter((e) => !kept.some((k) => k.item === e.item && k.group === e.group)) };
+  });
+  if (windowSpecHere && store.now().tabs.length < 2) return done.then(({ kept }) => !kept.length);
+  void done.then(({ kept, gone }) => tabBack(was, tasks, at, kept, gone)).catch(() => {});
+  return Promise.resolve(true);
 }

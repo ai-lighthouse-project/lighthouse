@@ -256,8 +256,8 @@ export async function closeTaskHere(k: string): Promise<void> {
  * for another tab (forgetActor); an app of one: its panel closed with it (the list's closeApp). */
 export async function closedInTabs(k: string | null, item: string | null = null): Promise<void> {
   if (!workPlacer || !k || snap()) return;
-  const { group: g, id } = parseKey(k);
-  if (item === null || id === item || onlyShown(g, id, item)) return workPlacer.tabs.closed(k, () => closeTaskHere(k));
+  const { group: g } = parseKey(k);
+  if (item === null || takesTask(k, item)) return workPlacer.tabs.closed(k, () => closeTaskHere(k));
   if (H.isAppItem(item)) {
     const id = item.slice(H.APP_ITEM.length);
     const panel = frames.apps.find((p) => p.g === g && p.instance.id === id);
@@ -280,6 +280,12 @@ export async function closedInTabs(k: string | null, item: string | null = null)
     }
   if (isAt(state.selected, g, item) && !isAway()) await closeHerePane();
   forgetActor(k, item);
+}
+/** Whether closing `item` of task `k` here (closedInTabs) takes its whole task out of the tabs: a task of its own, or
+ * the one item it shows. */
+export function takesTask(k: string, item: string | null): boolean {
+  const { group: g, id } = parseKey(k);
+  return item === null || id === item || onlyShown(g, id, item);
 }
 /** Whether `item` is all task `id` of `g` shows: none of its other actors open, none of its apps with a panel (an agent's
  * own executor has none) -- its task closed with it, not left in its tab showing nothing. */

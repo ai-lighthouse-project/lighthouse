@@ -67,7 +67,9 @@ export interface TabsHooks {
   screen: () => Node | null;
   setScreen: (screen: Node | null) => void;
   hold: (on: boolean) => void;
-  closeItems?: (tasks: string[], shown: boolean) => Promise<boolean>;
+  /** What tab `was` shows ended -- its sessions, its apps -- whether the tab can go now: at once, what does not close put
+   * back later (close-back.ts); a window's last tab, once all has closed. */
+  closeItems?: (tasks: string[], shown: boolean, was: Tab) => Promise<boolean>;
   /** A tab shown, made, closed: the work area placed again (and the list marked again). */
   changed: () => void;
   /** A tab's name picked up to be dragged (its id), or let go (null): dropped on the work area, its tasks open there. */
@@ -438,7 +440,7 @@ export class Tabs {
     this.ending.add(id);
     try {
       const keys = this.tasksOf(tab);
-      if (!keys.length || !this.hooks.closeItems || (await this.hooks.closeItems(keys, id === this.current)))
+      if (!keys.length || !this.hooks.closeItems || (await this.hooks.closeItems(keys, id === this.current, tab)))
         await this.minimize(id);
     } finally {
       this.ending.delete(id);
@@ -489,10 +491,14 @@ export class Tabs {
   /** (29.3) A tab of another window of the app's (`tasks`, its tasks' records there) put here at place `at` among the
    * tabs, and shown -- its tasks out of any other tab here -- the tab shown kept as it is first. */
   /** The tab shown entered again, as it is (enter.ts's enterSkipped: tasks it skipped, their groups not in the home
-   * yet, now there) -- once a tab being shown is. */
-  async again(): Promise<void> {
-    if (this.switching) await this.settling;
-    await this.enter();
+   * yet, now there) -- once a tab being shown is. With `change` (close-back.ts: a closed tab put back), that change made
+   * first, and the tab shown entered again only if it showed nothing and now does: refilled. */
+  async again(change?: (l: M.Layout) => M.Layout): Promise<void> {
+    while (this.switching) await this.settling;
+    const empty = !M.holds(this.tab());
+    if (change) store.update(change);
+    if (!change || (empty && M.holds(this.tab()))) await this.enter();
+    else this.hooks.changed();
   }
 
   async takeIn(tab: M.Tab, tasks: Record<string, M.TaskLayout>, at: number): Promise<void> {
