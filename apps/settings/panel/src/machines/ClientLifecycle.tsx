@@ -43,7 +43,19 @@ export function DirectClientUpgrade({ machine, data, all }: { machine: string; d
   );
 }
 
-export function FullClientForm({ server, all, replace }: { server: InstanceRow; all: Machine[]; replace?: string }) {
+/** A full client of `server`. Where `server` is this Galaxia and its data server runs on another machine (`data`), a
+ * client on that machine starts there and joins the data server directly (client-direct): no alias, no route back. */
+export function FullClientForm({
+  server,
+  all,
+  replace,
+  data,
+}: {
+  server: InstanceRow;
+  all: Machine[];
+  replace?: string;
+  data?: { machine?: string | null; path: string };
+}) {
   const choices = all.filter((m) => direct(m) && m.name !== server.machine && (!replace || m.name === replace));
   const [open, setOpen] = useState(false);
   const [machine, setMachine] = useState("");
@@ -60,6 +72,50 @@ export function FullClientForm({ server, all, replace }: { server: InstanceRow; 
         {label}
       </button>
     );
+  const machineField = !replace ? (
+    <label className="mc-field">
+      <span>Client machine</span>
+      <select value={picked.name} onChange={(e) => setMachine(e.currentTarget.value)}>
+        {choices.map((m) => (
+          <option key={m.name} value={m.name}>
+            {nameOf(m)}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : null;
+  if (!replace && data && data.machine === picked.name && !picked.client) {
+    const directFolder = folder || "~/.galaxia-clients/" + picked.name + "-full";
+    return (
+      <Asking
+        label={label}
+        confirm="Connect client"
+        all={all}
+        close={() => setOpen(false)}
+        ask={() => ({ what: "client-direct", machine: picked.name, path: data.path, folder: directFolder.trim() })}
+        fields={
+          <div className="mc-client-setup">
+            <h4>Add a full client</h4>
+            <div className="mc-client-target">
+              <span>Data server on {picked.name}</span>
+              <div>
+                <code>{data.path}</code>
+              </div>
+            </div>
+            <div className="mc-client-fields">
+              {machineField}
+              {field("folder", "Client folder", directFolder, setFolder, 0)}
+            </div>
+            {picked.used !== false ? (
+              <p className="mc-quiet">
+                Replaces {picked.name}’s backend-only connection. Existing work can finish on it.
+              </p>
+            ) : null}
+          </div>
+        }
+      />
+    );
+  }
   const clientName = name || picked.name + "-full";
   const clientFolder = folder || (alias ? "~/.galaxia-clients/" + alias : "");
   const endpoint = server.here ? homeMachine(all) : server.machine;
@@ -93,18 +149,7 @@ export function FullClientForm({ server, all, replace }: { server: InstanceRow; 
               </div>
             </div>
             <div className="mc-client-fields">
-              {!replace ? (
-                <label className="mc-field">
-                  <span>Client machine</span>
-                  <select value={picked.name} onChange={(e) => setMachine(e.currentTarget.value)}>
-                    {choices.map((m) => (
-                      <option key={m.name} value={m.name}>
-                        {nameOf(m)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
+              {machineField}
               {field("server", "Server alias on the client", alias, setAlias, 0)}
               <label className={replace ? "mc-field" : "mc-field mc-reach"}>
                 <span>Command to reach the server from the client</span>

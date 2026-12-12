@@ -113,6 +113,7 @@ function Card({ c, all }: { c: ServerCard; all: Machine[] }) {
         location={c.replica?.path}
         tag={c.mine ? (c.replica ? "Current Galaxia" : "this page") : null}
         all={all}
+        data={c.mine ? c.replica : undefined}
       />
       <div className="mc-clients" role="group" aria-label="Clients">
         <h3>Clients</h3>
@@ -140,17 +141,19 @@ function Actions({
   all,
   server,
   directData,
+  data,
 }: {
   r: InstanceRow;
   all: Machine[];
   server?: InstanceRow;
   directData?: string;
+  data?: ServerCard["replica"];
 }) {
   if (r.what === "this")
     return (
       <>
         <AddClientOfThis all={all} />
-        <FullClientForm server={r} all={all} />
+        <FullClientForm server={r} all={all} data={data} />
         <MoveServer all={all} />
       </>
     );
@@ -196,6 +199,7 @@ function Row({
   all,
   server,
   directData,
+  data,
 }: {
   r: InstanceRow;
   heading?: string;
@@ -204,6 +208,7 @@ function Row({
   all: Machine[];
   server?: InstanceRow;
   directData?: string;
+  data?: ServerCard["replica"];
 }) {
   return (
     <div className="mc-row" data-instance={r.key} data-state={r.running ? "running" : "stopped"}>
@@ -223,7 +228,7 @@ function Row({
           {location || r.where ? <div className="mc-facts mc-where">{location || r.where}</div> : null}
         </div>
         <div className="mc-actions">
-          <Actions r={r} all={all} server={server} directData={directData} />
+          <Actions r={r} all={all} server={server} directData={directData} data={data} />
         </div>
       </div>
       {r.lines.length ? (

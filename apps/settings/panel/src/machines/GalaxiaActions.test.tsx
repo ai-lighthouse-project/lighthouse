@@ -278,6 +278,38 @@ describe("what can be done", () => {
     ]);
   });
 
+  it("adds a full client on the data server's machine straight to it, from the server's card", async () => {
+    const data = "/vm/standby/data";
+    const found = FOUND.map((f) => ({
+      ...f,
+      found: f.found.map((x) => (x.this ? { ...x, replica_machine: "vm", replica_of: data } : x)),
+    }));
+    const fake = page({ "machines.instances": found });
+    await settle();
+    fireEvent.click(within(card("Data server on vm")).getByRole("button", { name: "Add a full client…" }));
+    const form = within(screen.getByRole("form", { name: "Add a full client…" }));
+    fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "box" } });
+    expect(form.getByText("/Users/u/.galaxia")).toBeTruthy();
+    expect(form.getByLabelText("Server alias on the client")).toBeTruthy();
+    fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "vm" } });
+    expect(form.getByText("Data server on vm")).toBeTruthy();
+    expect(form.getByText(data)).toBeTruthy();
+    expect(form.getByText(/Replaces vm’s backend-only connection/)).toBeTruthy();
+    expect(form.queryByLabelText("Server alias on the client")).toBeNull();
+    expect(form.queryByLabelText("Command to reach the server from the client")).toBeNull();
+    expect((form.getByLabelText("Client folder") as HTMLInputElement).value).toBe("~/.galaxia-clients/vm-full");
+    fireEvent.click(form.getByRole("button", { name: "Review" }));
+    await settle();
+    expect(fake.made("machines.start")).toEqual([]);
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Start it?" })).getByRole("button", { name: "Connect client" }),
+    );
+    await settle();
+    expect(fake.made("machines.start")).toEqual([
+      { what: "client-direct", machine: "vm", path: data, folder: "~/.galaxia-clients/vm-full" },
+    ]);
+  });
+
   it("upgrades a backend on the data server without asking for a route back to this Mac", async () => {
     const data = "/vm/standby/data";
     const found = FOUND.map((f) => ({
