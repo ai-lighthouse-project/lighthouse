@@ -339,13 +339,50 @@ class HookServerTest(unittest.IsolatedAsyncioTestCase):
                 await asyncio.wait_for(ready.wait(), 5)
             writer.close()                                   # Esc: Claude Code drops the call
             for _ in range(60):
-                if hook.failures:
+                if hook.failures or getattr(hook, "answers", None):
                     break
                 await asyncio.sleep(0.05)
             await asyncio.sleep(0.2)
         finally:
             await runner.cleanup()
             await up.close()
+
+    async def test_codex_disconnect_after_response_completed_keeps_the_answer(self):
+        class Completed(ToyHook):
+            async def __call__(self, request):
+                request.state["kept"] = True
+
+            async def failed(self, request, status, error):
+                self.failures.append((status, error))
+                release.set()
+
+            async def answered(self, request, status, answer):
+                self.answers.append((status, answer))
+                release.set()
+
+        item = {"type": "message", "role": "assistant",
+                "content": [{"type": "output_text", "text": "The answer is complete."}]}
+        final = {"type": "response.completed",
+                 "response": {"id": "resp_done", "status": "completed", "output": [item]}}
+        terminal_event = f"data: {json.dumps(final)}\n\n".encode()
+        release = asyncio.Event()
+
+        async def upstream(request):
+            response = web.StreamResponse()
+            await response.prepare(request)
+            await response.write(terminal_event)
+            await release.wait()                           # Codex closes before the upstream HTTP stream ends
+            return response
+
+        hook = Completed()
+        hook.failures, hook.answers = [], []
+        try:
+            await self._hang_up(hook, upstream, terminal_event)
+        finally:
+            release.set()
+        self.assertEqual(hook.failures, [])
+        self.assertEqual([(status, answer["status"], answer["output_items"]) for status, answer in hook.answers],
+                         [(200, "completed", [item])])
 
     async def test_a_call_the_harness_hung_up_on_while_the_hook_ran_is_not_sent_and_is_reported_stopped(self):
         class Slow(ToyHook):                                 # as ag reads, behind other sessions' calls

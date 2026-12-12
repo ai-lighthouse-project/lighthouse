@@ -480,16 +480,23 @@ def make_app(upstream: str, hook: Callable, log_dir: Optional[str] = None,
                         if status == 200 and "text/event-stream" in up.headers.get("Content-Type", "") else None
                     tail = b""
                     while True:
-                        chunk = await next_bytes(up, request)
-                        if not chunk:
-                            break
-                        if given.answer_started is None:
-                            given.answer_started = time.time()
+                        try:
+                            chunk = await next_bytes(up, request)
+                            if not chunk:
+                                break
+                            if given.answer_started is None:
+                                given.answer_started = time.time()
+                            out = strip.feed(chunk) if strip is not None else chunk
+                            if out:
+                                await resp.write(out)
+                        except ConnectionResetError:
+                            # Codex can close after receiving the completed response, before HTTP EOF.
+                            if status == 200 and answer and hung_up(request) \
+                                    and response_of(b"".join(answer)).get("status") == "completed":
+                                break
+                            raise
                         if answer is not None:
                             answer.append(chunk)
-                        out = strip.feed(chunk) if strip is not None else chunk
-                        if out:
-                            await resp.write(out)
                         # Codex's ChatGPT endpoint sends SSE without a Content-Type header.
                         if given.live_text is not None and status == 200:
                             given.live_text.feed(chunk)
@@ -520,9 +527,9 @@ def make_app(upstream: str, hook: Callable, log_dir: Optional[str] = None,
                                 await result
                         except Exception as exc:  # noqa: BLE001 - never breaks the answer
                             print(f"#{n:04d} before_end failed: {exc!r}", file=sys.stderr, flush=True)
-                    if strip is not None and (held := strip.end()):
-                        await resp.write(held)                # (a text's start held to its end: as it came)
                     try:
+                        if strip is not None and (held := strip.end()):
+                            await resp.write(held)            # (a text's start held to its end: as it came)
                         await resp.write_eof()
                     except ConnectionResetError:              # the harness hung up once it had the whole answer
                         pass                                  # (as some do, at its end): the answer is still its

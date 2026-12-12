@@ -903,6 +903,8 @@ def _status(m: Memory, now: float, outside: Optional[Outside] = None, info: Opti
     elif stop:
         status, trouble, turn_over = StatusCode.IDLE, None, True
         stopped = "esc" if stop["how"] == "interrupted" else None
+        if stop["how"] == "over":
+            cut = None                                  # the harness completed this turn despite the disconnect
     elif trouble and not trouble["retrying"]:
         after = give_up_after(trouble, m.followed)
         if now - (trouble["at"] or now) > after:

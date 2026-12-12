@@ -366,6 +366,30 @@ class EscTest(unittest.TestCase):
         ch.add("user_message", text="go on", after=5.0)
         self.assertEqual(ch.state.status, StatusCode.RUNNING)
 
+    def test_codex_completion_wins_over_a_disconnect_from_its_turn(self):
+        for completion_first in (True, False):
+            with self.subTest(completion_first=completion_first):
+                ch = Channel(harness="codex")
+                ch.user()
+                ch.call()
+                ch.stored("tool_output")
+                if completion_first:
+                    ch.fact("turn_stopped", how="over")
+                ch.failed(agent_records.HUNG_UP, "client closed request", reached="text")
+                if not completion_first:
+                    ch.fact("turn_stopped", how="over")
+                state, why = reducer.as_read(ch.state, ch.agent, ch.at, info=registry.info)
+                self.assertEqual((state.status, state.stopped, why.cut), (StatusCode.IDLE, None, None))
+
+    def test_codex_completion_does_not_hide_a_disconnect_from_the_next_call(self):
+        ch = Channel(harness="codex")
+        ch.turn()
+        ch.fact("turn_stopped", how="over")
+        ch.user("go on")
+        ch.call()
+        state = ch.failed(agent_records.HUNG_UP, "client closed request", reached="text")
+        self.assertEqual((state.status, state.stopped), (StatusCode.STOPPED, "esc"))
+
     def test_a_record_that_ends_turns_ends_them(self):
         ch = Channel(harness="codex")
         ch.turn()
