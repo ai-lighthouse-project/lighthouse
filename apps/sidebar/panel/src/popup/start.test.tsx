@@ -1,10 +1,8 @@
 // The start box's popup page drawing the executor picker (step 25.3): its machines, This Mac first, the folder offered
 // on each and kept as typed, Move handing back the machine and folder, a refusal said.
 import { fireEvent } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
-import { setGalaxia } from "../frame/features";
 import type { ExecutorBoxWire, StartBoxWire } from "../list/card-wire";
 import { startBox } from "./start";
 
@@ -31,9 +29,12 @@ const wire: ExecutorBoxWire = {
   error: "",
 };
 
-// (the keys asked of the page as it opens: granted)
-beforeAll(() => setGalaxia({ ui: { requestFocus: () => Promise.resolve() } } as unknown as GalaxiaFirstParty));
-afterEach(() => document.body.replaceChildren());
+// The popup already has the window's focus when the form opens.
+beforeEach(() => vi.spyOn(document, "hasFocus").mockReturnValue(true));
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
 
 it("passes an empty directory through when the app supplies a default", () => {
   const p = popupOf();
@@ -54,6 +55,7 @@ it("passes an empty directory through when the app supplies a default", () => {
   };
   p.say(app);
   const input = document.querySelector<HTMLInputElement>("input")!;
+  expect(document.activeElement).toBe(input);
   fireEvent.keyDown(input, { key: "Enter" });
   fireEvent.change(input, { target: { value: " ~/work " } });
   fireEvent.click(document.querySelector("button.go")!);

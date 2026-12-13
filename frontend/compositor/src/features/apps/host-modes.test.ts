@@ -7,6 +7,11 @@ import { appListedOf } from "../../core/galaxia/testing";
 import type { Instance } from "../../core/model/types";
 import { AppPane, COMPACT, type PaneHooks } from "./host";
 
+// jsdom does not supply matchMedia. The layout reads the viewport query at module load.
+vi.hoisted(() => {
+  vi.stubGlobal("matchMedia", (media: string) => Object.assign(new EventTarget(), { media, matches: false }));
+});
+
 // the features' parts this test stands in for, filled by each test as it needs them (the layout's whole graph not loaded)
 vi.mock("../layout/provide", () => ({ layout: {}, home: {} }));
 
