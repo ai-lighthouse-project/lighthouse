@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+from contextlib import closing
 from typing import Any, Dict, Hashable, List, Optional
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
@@ -181,6 +182,39 @@ class HelloTest(Base):
             self.assertEqual(header["error"], "mismatch")
             self.assertIsNone(reader.read())                       # and closed
             sock.close()
+
+    def test_a_bounded_hello_times_out_and_closes_its_socket(self):
+        local, peer = socket.socketpair()
+        with closing(local), closing(peer):
+            peer.settimeout(2)
+            started = time.monotonic()
+            with self.assertRaisesRegex(rpc.Lost, "no answer to the hello"):
+                rpc.connect(self.path, connect_timeout=0.1, open_connection=lambda path, wait: local)
+            self.assertLess(time.monotonic() - started, 2)
+            reader = frames.Reader(peer)
+            self.assertEqual(reader.read()[0]["op"], "hello")
+            self.assertIsNone(reader.read())
+
+    def test_a_bounded_hello_has_only_the_dial_s_remaining_time(self):
+        local, peer = socket.socketpair()
+        with closing(local), closing(peer):
+            peer.settimeout(2)
+
+            def slow_dial(path, wait):
+                self.assertGreater(wait, 0)
+                self.assertLessEqual(wait, 0.1)
+                time.sleep(wait + 0.01)
+                return local
+
+            with self.assertRaises(rpc.Lost):
+                rpc.connect(self.path, connect_timeout=0.1, open_connection=slow_dial)
+            self.assertEqual(peer.recv(1), b"")
+
+    def test_a_bounded_dial_to_an_unavailable_socket_stops(self):
+        started = time.monotonic()
+        with self.assertRaisesRegex(rpc.Lost, "nothing answers"):
+            rpc.connect(self.path, connect_timeout=0.1)
+        self.assertLess(time.monotonic() - started, 2)
 
     def test_a_ping_says_the_server_s_hello(self):
         self.assertIsNone(rpc.ping(self.path, 0.2))                # nothing there

@@ -988,7 +988,43 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
         parts.session_sync_stop = threading.Event()
         threading.Thread(target=session_sync.run, args=(homes.HOME, parts.session_sync_stop, say),
                          name="session-sync", daemon=True).start()
+    # A copy's own local sessions' records kept on this machine first (local_records.py) -- and, whatever the home's
+    # data is now, what its journal holds from before committed or set aside: none left there unseen.
+    from galaxia.agents.execution.runtime import agents as kept_agents, local_records
+    if homes.copied(homes.HOME) or local_records.kept_in(homes.HOME):
+        from galaxia.agents import log as agent_log
+        from galaxia.agents.organization import members
+        from galaxia.core.db import copy
+        parts.local_records = local_records.LocalRecords(
+            homes.HOME, kept_agents.local_state, members.runs_under, lambda: kept_agents.own_instance,
+            lambda: copy.applied_position(homes.log_db(homes.HOME)), lambda: history_generation(homes.HOME),
+            say, discard_confirmed=kept_agents.discard_confirmed).start()
+        agent_log.keep_local(parts.local_records)
     return LocalAgentAPI(parts)
+
+
+def history_generation(root: str) -> Optional[str]:
+    """Which copy of the home's data this is and which writable history of it (local_records.py's `generation`): the
+    copy's identity (galaxia/core/db/copy.py's `identity_key`: its data folder and the id the server knows it by) and
+    the id its history was made with (its owner log's: a history made again has another) -- as the context service's
+    `insert_expected` reads them of the history it writes (context/store/owner.py's `expect`). None: the home's
+    data is no copy. Raises where either is not read."""
+    from galaxia.core import home as homes
+    if not homes.copied(root):
+        return None
+    from galaxia.agents import db as store
+    from galaxia.core.db import copy
+    from galaxia.core.log import query
+    folder = copy.context_owner_folder(root)
+    log = folder / "current" / "log.db"
+    # Pin its identity even during a membership refresh. The writable owner connection verifies the scope before use.
+    if not log.is_file():
+        store.history_files("")
+    with query.reading(str(log)) as conn:
+        made = conn.execute("SELECT instance FROM _owner_position").fetchone() if conn is not None else None
+    if not made:
+        raise LookupError("this copy's history has no id yet")
+    return f"{folder.name}:{made[0]}"
 
 
 def start_watching(parts: "AgentParts") -> None:
@@ -1064,6 +1100,10 @@ def shutdown(parts: "AgentParts") -> None:
         parts.sessions.close()
     if parts.session_sync_stop is not None:
         parts.session_sync_stop.set()
+    if parts.local_records is not None:
+        from galaxia.agents import log as agent_log
+        agent_log.keep_local(None)
+        parts.local_records.stop()
 
 
 def _locked(path: str, pid_path: str) -> Optional[int]:

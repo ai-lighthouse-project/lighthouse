@@ -12,6 +12,10 @@ from galaxia.core.db import changes, scope
 
 from . import owner
 
+class MembershipChanging(sqlite3.OperationalError):
+    """The local replicas have not finished applying the same membership."""
+
+
 _checked = {}
 _lock = threading.Lock()
 
@@ -43,7 +47,7 @@ def check(home: str, *, draining: bool = False, refresh: bool = False) -> bool:
             if log["scope"] != ctx["scope"] or set(log.get("channels", ())) != set(ctx.get("channels", ())):
                 if draining:
                     return False
-                raise sqlite3.OperationalError("local replicas are applying a membership change")
+                raise MembershipChanging("local replicas are applying a membership change")
             revoked = any(now["scope"] != was["scope"] or set(was.get("channels", ())) - set(now.get("channels", ()))
                           for now, was in states)
             if revoked and log["scope"] != "whole":

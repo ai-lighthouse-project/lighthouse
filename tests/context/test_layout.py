@@ -166,8 +166,10 @@ def rel(path):
 # The generic context runner treats properties as opaque. These operations work with a specific schema:
 # harness-handoff formatting for the requester, and the copied database's scope and replication metadata.
 RESPONSE_AND_COPY_OPERATIONS = {
+    f"{CTX}/ops.py": {"Ops.expected"},
     f"{CTX}/response.py": {"as_events"},
-    f"{CTX}/store/owner.py": {"_seed_pair", "Connection.enqueue_read"},
+    f"{CTX}/store/owner.py": {"_seed_pair", "Connection.enqueue_read", "expect", "discard_barrier", "seal_discard",
+                             "clear_discard"},
     f"{CTX}/store/owner_incoming.py": {"policy"},
     f"{CTX}/store/owner_policy.py": {"KEYS"},
     f"{CTX}/store/owner_reads.py": {"receive"},

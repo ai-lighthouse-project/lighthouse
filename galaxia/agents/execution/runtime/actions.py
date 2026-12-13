@@ -31,6 +31,14 @@ keep none.
     insert(group, events)            events put in, waited for (what keeps state in a group: groups.py's and
                                         folders.py's records, the runtime's facts) -> each one's row
     record(group, channel, events)   events of the actor's channel put in, not waited for (unless `wait`)
+
+ON A COPY (a home whose data is a copy of a server's on another machine), for a session this instance runs on this
+machine (agents/log.py's `local_records`), each is kept on this machine first (local_records.py), by what it records:
+a fact of what already happened -- every `record`: a message given, keys typed, an answer, a question settled, one not
+sent -- is written to its journal before `record` returns and committed here in the order taken, the server never
+waited for; a record its action waits for -- `chat_sending`, a new session's membership (`start_record`) -- is
+committed here before the action is taken, and NotSaved, in plain words, where it was not: then nothing is typed and
+nothing started.
 """
 
 import os
@@ -38,9 +46,10 @@ import sys
 import threading
 import time
 import uuid
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple, cast
 
 from galaxia.core.log import writer
+from galaxia.agents import log as agent_log
 from galaxia.agents.organization import members as store_groups
 from galaxia.core import home
 from galaxia.agents.model import event_types
@@ -53,6 +62,7 @@ ASKED = event_types.ASKED                 # a harness's fact, kept here for what
 ACTIONS = (CHAT_SENT, ANSWER_GIVEN, TERMINAL_INPUT, DELIVERED)
 QUIET_SECONDS = 2.0             # keys typed after this long with none: another terminal_input
 ENABLED = False                 # whether the actions are kept: by an agent service that follows ag (`keep`)
+NotSaved = agent_log.NotSaved                 # a record an action waited for, not committed on this machine
 NO_DATABASE = writer.NO_LOG                   # before a new group's first call made its database: tried again
 NEW_GROUP_SECONDS = 30.0                   # for this long,
 AGAIN_SECONDS = 2.0                           # this often
@@ -92,6 +102,14 @@ def insert(group: GroupId, events: List[Dict[str, Any]]) -> List[Optional[int]]:
 
 
 def start_record(group: GroupId, event: Dict[str, Any]) -> None:
+    """A new session's membership (`event`, in its own channel), committed before its first turn: NotSaved (a
+    RuntimeError) where a copy's own local session's was not committed on this machine -- nothing is started then."""
+    own: Any = event.get("properties")
+    channel: Any = cast(Dict[str, Any], own).get("channel") if isinstance(own, dict) else None
+    local = agent_log.local_records(channel if isinstance(channel, str) else None)
+    if local is not None:
+        local.before(group, channel, [event], followup=True)
+        return
     if home.copied(home.HOME):
         store_groups.start_record(group, event)
     else:
@@ -103,6 +121,10 @@ def record(group: Optional[GroupId], channel: Optional[str], events: List[Dict[s
     A new group's, before its first call made its database: tried again, AGAIN_SECONDS apart, for
     NEW_GROUP_SECONDS, while its home is there; any other failure a line in the log."""
     if not ENABLED or not group or not channel or not events:
+        return
+    local = agent_log.local_records(channel)
+    if local is not None:                 # a copy's own local session: what happened, in this machine's journal now
+        local.after(group, channel, events)
         return
     end, root, galaxia = time.time() + NEW_GROUP_SECONDS, home.HOME, home.galaxia()
 
@@ -159,10 +181,15 @@ def chat_sending(group: GroupId, channel: str, text: str, at: float, cid: str,
     it is -- so the call that stores it, however soon, finds it -- but tried once: a group with no database yet (its
     first call makes it), or a log that did not take it, gets it in the background, as the rest are. `sender`: who it
     is from, another's (as `delivered` has it): what an agent service that never said it gave it says of it after
-    (runner.py's `_lost_since`)."""
+    (runner.py's `_lost_since`). A copy's own local session's (module doc, ON A COPY): committed on this machine
+    before anything is typed, or NotSaved -- the message is not sent then, and never kept to be recorded later."""
     if not ENABLED or not group or not channel:
         return
     events = [new_event(CHAT_SENDING, text=text, at=at, cid=cid, **({"sender": sender} if sender is not None else {}))]
+    local = agent_log.local_records(channel)
+    if local is not None:
+        local.before(group, channel, events, followup=True)
+        return
     try:
         if home.copied(home.HOME):
             from galaxia.agents.log import insert_local

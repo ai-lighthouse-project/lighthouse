@@ -26,6 +26,7 @@ from galaxia.agents.model.agent import (NOTHING_RUNNING, Agent, RunPhase, Answer
                                          Running, SentMessage)
 from galaxia.agents.model.ask import Asked, Choice
 from galaxia.core import home
+from galaxia.agents import log as agent_log
 from galaxia.agents.execution.harnesses.executor import Machine
 from galaxia.agents.execution.runtime import actions, facts, launch, on_machine, sessions
 from galaxia.agents.execution.runtime.on_machine import LOCAL
@@ -344,6 +345,12 @@ class Sessions:
                     actions.start_record(under, event)
                 except (RuntimeError, OSError, ValueError) as exc:
                     self.discard(session_id)
+                    if isinstance(exc, agent_log.SavedAfterWait):
+                        raise SessionError("Galaxia saved the session's membership record. Nothing was started "
+                                           "because the wait ended.") from None
+                    if isinstance(exc, actions.NotSaved) and exc.uncertain:      # (its record may be stored)
+                        raise SessionError(f"Galaxia could not confirm its record was saved on this machine "
+                                           f"({exc}). Nothing was started.") from None
                     raise SessionError(f"Galaxia couldn't record it ({exc}). Nothing was started.") from None
             facts.made(made.group, session_id, made)
             self._changed(made.group, session_id)
@@ -387,13 +394,32 @@ class Sessions:
             if row is not None:                  # Chat's view has it at once
                 kept = self._runner(session_id)
                 with kept.lock:
-                    kept.sent.append(sent)
-                    del kept.sent[:-SENT_KEPT]
+                    kept.sent.append(sent)           # (shown at once; the older ones dropped once it is taken)
+                self._changed(row.group, session_id)
+                try:
+                    actions.chat_sending(row.group, row.id, sent.text, sent.at, sent.cid,   # before the harness can
+                                         sender)                                            # have it
+                except (actions.NotSaved, agent_log.SavedAfterWait) as exc:
+                    with kept.lock:                  # not taken: it alone gone -- what was there before, and what
+                        if sent in kept.sent:        # another send did meanwhile, as they are
+                            kept.sent.remove(sent)
+                    self._changed(row.group, session_id)
+                    if isinstance(exc, agent_log.SavedAfterWait):
+                        actions.chat_not_sent(row.group, row.id, sent.cid)
+                        raise SessionError(f"Galaxia confirms {exc}. Nothing was sent.") from None
+                    if exc.uncertain:                # (its record may be stored all the same: a record that it
+                        actions.chat_not_sent(row.group, row.id, sent.cid)   # was not sent asked for -- no more
+                        raise SessionError(f"Galaxia could not confirm the message's record was saved on this "  # is
+                                           f"machine ({exc}). Nothing was sent.") from None            # known of it
+                    raise SessionError(f"Galaxia couldn't save the message on this machine ({exc}). "
+                                       "Nothing was sent.") from None
+                with kept.lock:                      # taken: the oldest shown let go, and -- the user's own -- what
+                    del kept.sent[:-SENT_KEPT]       # was said not sent before it (the user has had them)
+                    cleared = sender is None and bool(kept.unsent)
                     if sender is None:
                         kept.unsent.clear()
-                self._changed(row.group, session_id)
-                actions.chat_sending(row.group, row.id, sent.text, sent.at, sent.cid,   # before the harness can have it
-                                     sender)
+                if cleared:
+                    self._changed(row.group, session_id)
         try:
             got = self._send(session_id, text, cols, rows, fullscreen, sent if kept is not None else None)
         except Exception:
@@ -452,11 +478,13 @@ class Sessions:
         runner = self._runner_of(session_id, removed=True)   # (step 45: a removed instance's agent, discarded here)
         if runner is None:
             raise SessionError(f"no session {session_id} started from the platform")
-        s = runner.call(runner.discard)
+        local = agent_log.local_records(session_id)          # (asked while its row is there to ask by)
+        s = runner.call(runner.discard, local)
         with self.lock:
             if self.runners.get(session_id) is runner:
                 del self.runners[session_id]
-        facts.discarded(s.group, session_id)
+        if local is None:
+            facts.discarded(s.group, session_id)
         if self.on_discarded is not None:
             try:
                 self.on_discarded(s.group, session_id)

@@ -20,6 +20,7 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional, Sequence, cast
 
+from galaxia.agents import log as agent_log
 from galaxia.agents.execution import harnesses
 from galaxia.agents.execution.runtime import actions
 from galaxia.agents.model.errors import Invalid, NotFound, Refused
@@ -210,8 +211,14 @@ class AgentsCalls:
                                  **{key: given[key] for key in ("shared", "kept", "line") if key in given}},
                         "sender": given}}
         try:
-            self.parts.organization.insert(under, [event])
+            local = agent_log.local_records(agent)
+            if local is not None:          # a copy's own local session: the note is its record, on this machine
+                local.before(under, agent, [event])
+            else:
+                self.parts.organization.insert(under, [event])
         except RuntimeError as exc:
+            if getattr(exc, "uncertain", False):       # (sent, its answer not had: sent again with its id, kept once)
+                raise Refused(f"the note may or may not have been kept: {exc}") from None
             raise Refused(f"the note was not kept: {exc}") from None
         return Sent(v=self._version(), queued=False)
 
@@ -284,9 +291,19 @@ class AgentsCalls:
             data = {"source": source, "error_at": error_at}
         event = actions.new_event(NOTICE_DISMISSED, **data)
         event["properties"] = {"channel": agent}
+        local = agent_log.local_records(agent)
+        if local is not None and data.get("interrupt"):
+            if not local.after(group, agent, [event]):
+                raise Refused("The question was cancelled, but Galaxia could not confirm that its dismissal was saved.")
+            return self._version()
         try:
-            self.parts.organization.insert(group, [event])
+            if local is None:
+                self.parts.organization.insert(group, [event])
+            else:
+                local.before(group, agent, [event])
         except RuntimeError as exc:
+            if getattr(exc, "uncertain", False):       # (sent, its answer not had: it may be kept all the same)
+                raise Refused(f"the dismissal may or may not have been kept: {exc}") from None
             raise Refused(f"the dismissal was not kept: {exc}") from None
         return self._version()
 

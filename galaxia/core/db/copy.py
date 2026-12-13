@@ -116,8 +116,8 @@ class Unreached(Exception):
 
 def _down(what: str, exc: BaseException) -> rpc.Refused:
     return rpc.Refused(f"the server's {what} is not reached from this machine ({getattr(exc, 'message', None) or exc}):"
-                       " its link is down or it is starting again -- a write waits for it; reads go on, on this "
-                       "machine's copy", {"sqlite": "OperationalError", "unavailable": "database"})
+                       " its link is down or it is starting again -- a write is refused until it is back; reads go "
+                       "on, on this machine's copy", {"sqlite": "OperationalError", "unavailable": "database"})
 
 
 def identity_key(home: str) -> str:

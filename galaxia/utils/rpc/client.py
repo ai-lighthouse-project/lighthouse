@@ -3,7 +3,7 @@ thread at once, each waiting for its own answer. For asyncio's callers, aio.py's
 library only.
 
     connect(path, ...) -> Client     connected and said hello (Lost: nothing answers there within `connect_wait`;
-                                     Mismatch: it refuses this client's interface or version)
+                                     `connect_timeout` optionally caps dial and hello together. Mismatch: it refuses this client's interface or version)
     client.call(op, args, key=, lane=, timeout=)    its answer's value; a Feed where it answers with one. Raises the
                                      error it is answered with (errors.py's class of its kind, or the client's
                                      `errors`); Lost where the connection ends first; TimedOut after `timeout` seconds
@@ -37,19 +37,27 @@ CONNECT_WAIT = 2.0          # how long a connection is tried for before it is Lo
 T = TypeVar("T")
 
 
-def open_socket(path: str, wait: float = CONNECT_WAIT) -> socket.socket:
+def open_socket(path: str, wait: float = CONNECT_WAIT, *, bounded: bool = False) -> socket.socket:
     """A connection to the Unix socket `path`, tried for `wait` seconds. Lost: none."""
     end = time.monotonic() + wait
     while True:
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
+            if bounded:
+                left = end - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("the connection wait has ended")
+                sock.settimeout(left)
             sock.connect(path)
+            if bounded:
+                sock.setblocking(True)
             return sock
         except OSError as exc:
             sock.close()
-            if time.monotonic() >= end:
+            left = end - time.monotonic()
+            if left <= 0:
                 raise Lost(f"nothing answers at {path}: {exc}") from None
-            time.sleep(0.02)
+            time.sleep(min(0.02, left) if bounded else 0.02)
 
 
 def hello_of(interface: Union[None, str, Interface], version: Optional[str], caller: Optional[str],
@@ -109,10 +117,12 @@ class Client:
                  timeout: Optional[float] = CALL_WAIT, connect_wait: float = CONNECT_WAIT,
                  handlers: Optional[Handlers] = None, callbacks: Optional[Interface] = None,
                  errors: Optional[Mapping[str, Type[Error]]] = None, reconnect: bool = True, lazy: bool = False,
-                 name: str = "rpc-client", open_connection: Callable[[str, float], socket.socket] = open_socket):
+                 name: str = "rpc-client", open_connection: Callable[[str, float], socket.socket] = open_socket,
+                 connect_timeout: Optional[float] = None):
         self.path, self.timeout, self.connect_wait, self.reconnect, self.name = \
             path, timeout, connect_wait, reconnect, name
         self._open_connection = open_connection
+        self.connect_timeout = connect_timeout
         self.said = hello_of(interface, version, caller, hello)
         self.kinds: Dict[str, Type[Error]] = {**KINDS, **(errors or {})}
         self.server: Dict[str, Any] = {}                    # its hello, as the server answered it
@@ -137,13 +147,20 @@ class Client:
                 return link
             if self._closed or (link is not None and not self.reconnect):
                 raise Lost(link.why if link is not None else "closed")
-            sock = self._open_connection(self.path, self.connect_wait)
+            end = None if self.connect_timeout is None else time.monotonic() + self.connect_timeout
+            dial_wait = self.connect_wait if end is None else min(self.connect_wait, end - time.monotonic())
+            sock = (open_socket(self.path, dial_wait, bounded=True)
+                    if end is not None and self._open_connection is open_socket
+                    else self._open_connection(self.path, dial_wait))
             link = Link(sock, requests=self._incoming if self._answerer is not None else None, name=self.name)
             link.data["pending"] = {}
-            link.start()
-            waiting = link.ask("hello", frames.dumps(self.said))
             try:
-                header, body = link.wait(waiting, max(self.connect_wait, 5.0))
+                if end is not None and time.monotonic() >= end:
+                    raise TimeoutError("the connection wait has ended")
+                link.start()
+                waiting = link.ask("hello", frames.dumps(self.said))
+                hello_wait = max(self.connect_wait, 5.0) if end is None else max(0.0, end - time.monotonic())
+                header, body = link.wait(waiting, hello_wait)
             except Exception:
                 link.close("no answer to its hello")
                 raise Lost(f"no answer to the hello at {self.path}") from None

@@ -41,6 +41,9 @@ ALLOWED = {
 # Each additional exception records the exact operation and its owning function. For a URI assigned just before
 # the open, include the assignment so a change from read-only or existing-file mode needs review as well.
 EXACT_OPENS = {
+    "galaxia/agents/execution/runtime/local_records.py": [  # Agent-owned journal outside the replica, writable offline.
+        ("LocalRecords._open", "conn = sqlite3.connect(self.file, timeout=8, isolation_level=None)"),
+    ],
     "galaxia/agents/context/store/measurements.py": [  # The context worker's durable journal, outside the replica.
         ("Measurements._local", "conn = sqlite3.connect(self.path, timeout=8)"),
     ],

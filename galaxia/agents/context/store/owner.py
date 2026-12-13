@@ -10,7 +10,7 @@ import threading
 import uuid
 from contextlib import closing
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable, Dict, List
 
 from galaxia.core import home as homes
 from galaxia.core.db import changes
@@ -124,6 +124,63 @@ class Connection(sqlite3.Connection):
     def enqueue_event(self, row, event):
         seq = self.outbox.enqueue(event)
         self.execute("INSERT INTO log._owner_events(local,seq) VALUES (?,?)", (row, seq))
+
+
+def expect(conn: sqlite3.Connection, want: Dict[str, Any], values: List[Any]) -> None:
+    """What an insert expects of this copy's history (context.json's `insert_expected`), read on the connection that
+    writes it -- inside its write transaction, what is checked is what is written to: a membership change is a write
+    of the same file. The history itself (this copy's folder and the id it was made with: one made again has
+    another); and the copy's membership as the history holds it: its scope, and -- where the caller found its
+    conversation listed -- one of the conversation's `values` (its identifying properties') listed still.
+    rpc.Refused, {"expectation": which}, for the first that does not hold. A precondition its caller asks for: it
+    grants nothing."""
+    from galaxia.utils import rpc
+
+    def no(which: str, words: str) -> None:
+        raise rpc.Refused(f"what this insert expects no longer holds here: {words}", {"expectation": which})
+    made = conn.execute("SELECT instance FROM log._owner_position").fetchone()
+    root = getattr(conn, "owner_root", None)
+    if not made or root is None or want.get("history") != f"{Path(root).name}:{made[0]}":
+        no("history", "this is not the copy of the home's data, or not the history of it, that was checked")
+    try:
+        held = conn.execute("SELECT scope, channels FROM log." + changes.POSITION).fetchone()
+        channels = json.loads(held[1]) if held and isinstance(held[1], str) else None
+    except (sqlite3.OperationalError, ValueError):
+        no("scope", "this copy's membership cannot be read")
+        return
+    if not held or not isinstance(held[0], str) or not held[0]:
+        no("scope", "this copy's membership is missing")
+        return
+    scope = held[0]
+    if scope != want.get("scope"):
+        no("scope", "this copy's membership changed")
+    if scope != "whole":
+        if not isinstance(channels, list) or any(not isinstance(v, str) for v in channels):
+            no("scope", "this copy's channels cannot be read")
+            return
+        if bool(set(values) & set(channels)) != want.get("listed"):
+            no("listed", "this copy's listing of its conversation changed")
+
+
+def discard_barrier(conn: Connection, channel: str) -> str | None:
+    """The receipt id this history fenced the channel for, if a discard was prepared."""
+    if conn.execute("SELECT 1 FROM log.sqlite_master WHERE name='_owner_discard_barriers'").fetchone() is None:
+        return None
+    row = conn.execute("SELECT receipt FROM log._owner_discard_barriers WHERE channel=?", (channel,)).fetchone()
+    return str(row[0]) if row else None
+
+
+def seal_discard(conn: Connection, channel: str, receipt: str) -> None:
+    """The guarded insert has already taken the write lock and checked this channel."""
+    conn.execute("CREATE TABLE IF NOT EXISTS log._owner_discard_barriers "
+                 "(channel TEXT PRIMARY KEY, receipt TEXT NOT NULL)")
+    conn.execute("INSERT OR IGNORE INTO log._owner_discard_barriers VALUES (?,?)", (channel, receipt))
+
+
+def clear_discard(conn: Connection, channel: str, receipt: str) -> None:
+    """Lift only the barrier for the operation whose rejection the server confirmed."""
+    if discard_barrier(conn, channel) == receipt:
+        conn.execute("DELETE FROM log._owner_discard_barriers WHERE channel=? AND receipt=?", (channel, receipt))
 
 
 def connect(home: str, *, check: bool = True) -> Connection:

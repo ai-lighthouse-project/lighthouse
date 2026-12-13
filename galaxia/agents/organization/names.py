@@ -10,9 +10,11 @@ Its harness is told it too, by execution (the agent service's rename: protocols/
 the harness's own store; Execution's `rename`, typed into the terminal it runs in once its turn is over).
 """
 
+import uuid
 from typing import Optional
 
 from galaxia.core.log import writer
+from galaxia.agents import log as agent_log
 from galaxia.agents.organization import members as store_groups
 from galaxia.agents.model.agent import GroupId
 from galaxia.core import home
@@ -35,7 +37,20 @@ def record(group: GroupId, channel: str, name: str) -> None:
     writer), waited for. NamingError, in ag's words, where it was not."""
     if not group or not channel:
         raise NamingError("which actor?")
-    event = {"type": "name", "payload": {"text": clean(name), "by": BY}}
+    # (its id made once, here: stored once however often it is sent)
+    event = {"type": "name", "id": f"name:{uuid.uuid4().hex}", "payload": {"text": clean(name), "by": BY}}
+    local = agent_log.local_records(channel)
+    if local is not None:              # a copy's own local session: the name is its record, kept on this machine
+        try:
+            local.before(group, channel, [event], followup=True)
+        except agent_log.SavedAfterWait as exc:
+            raise NamingError("Galaxia saved the name here. The wait ended before it could rename the harness.") from exc
+        except agent_log.NotSaved as exc:
+            if exc.uncertain:              # (sent, its answer not had: it may be kept all the same)
+                raise NamingError(f"the name may or may not have been kept: {exc}. Look at its name before naming "
+                                  f"it again.") from None
+            raise NamingError(str(exc)) from None
+        return
     try:
         writer.insert(home.galaxia(), store_groups.runs_under(group), [event], {"channel": channel})
     except (writer.NoLog, writer.NotWritten, ValueError) as exc:

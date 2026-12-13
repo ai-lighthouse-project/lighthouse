@@ -23,7 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: application keeps its own in a database of its own: galaxia/platform/src/shared/store.ts).
 PACKAGES = (os.path.join("galaxia", "agents"),)
 #: Tables in separate local databases, outside agent.db's ownership and migration rules.
-LOCAL_TABLES = {"galaxia.agents.execution.runtime.session_sync": {"pending"}}
+LOCAL_TABLES = {
+    "galaxia.agents.execution.runtime.session_sync": {"pending"},
+    "galaxia.agents.execution.runtime.local_records": {"journal", "refused", "discard_intents"},
+}
 #: The tables agent branches kept (removed since), as a home from before has them: left as they are -- another
 #: platform on the same home may still keep them -- never read, moved, merged or discarded here.
 BRANCH_TABLES = """CREATE TABLE IF NOT EXISTS projects (

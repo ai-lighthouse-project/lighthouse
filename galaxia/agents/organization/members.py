@@ -288,6 +288,32 @@ def launch_group(channel: str, group: GroupId) -> str:
     return names[0] if names else group
 
 
+def recorded_here(channel: str) -> bool:
+    """Whether a `group` record of `channel` can be read on this machine now: in the home's log or, on a copy, in this
+    copy's own history (what `launch_group` reads). What the runtime asks before it keeps an actor on its own's
+    records on this machine first (agents.py's `local_own`): until its membership is here, a record of it committed
+    here would be given a group by default -- and which group an actor is in is never a default's to say."""
+    candidates = [paths.home_db()]
+    if home.copied(home.HOME):
+        from galaxia.agents import db
+        try:
+            candidates.append(db.history_files(channel)[0])
+        except FileNotFoundError:
+            pass
+    for path in candidates:
+        with query.reading(path) as conn:
+            if conn is None:
+                continue
+            try:
+                if conn.execute("SELECT 1 FROM events e JOIN event_types t ON t.event_type_id = e.event_type_id "
+                                "WHERE t.name = ? AND ifnull(e.p_channel, '') = ? LIMIT 1",
+                                (GROUP, channel)).fetchone():
+                    return True
+            except sqlite3.Error:
+                pass
+    return False
+
+
 def insert(group: GroupId, events: List[Dict[str, Any]]) -> List[Optional[int]]:
     """`events` put in in one insert, waited for -- each in the channel its own `properties` name -- under the group a
     write of `group`'s runs under -> each one's row (None: stored already). RuntimeError if the log's writer did not

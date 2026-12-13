@@ -101,6 +101,7 @@ RULES.update({
         "sessions": f"session_id {_IN_C}", "agent_states": f"agent {_IN_C}", "run_tokens": f"agent {_IN_C}",
         "claims": f"session {_IN_C}", "git_found": f"session {_IN_C}", "home_index_channels": f"channel {_IN_C}",
         "scopes": f"agent {_IN_C}", "old_rule": f"agent {_IN_C}",
+        "session_discards": f"(group_name {_IN_G} AND session_id {_IN_C})",
         "git_read": NOTHING,                            # (what git did, as knowledge found it until step 39: read by
         #                                                  nothing since -- its rows name logs and agents of every group)
         "home_index": None, "agent_state_rows": None, "old_rule_taken": None,

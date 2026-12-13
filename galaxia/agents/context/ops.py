@@ -43,7 +43,7 @@ from typing import Any, Callable, Dict, Hashable, Iterator, List, Optional, Sequ
 from urllib.request import pathname2url
 
 from galaxia.agents.context.interface import Event, EventType, Property
-from galaxia.agents.context.interface.event_types import CHAT_STORED, GROUP, USER_MESSAGE
+from galaxia.agents.context.interface.event_types import CHAT_STORED, GROUP, SESSION_DISCARDED, USER_MESSAGE
 from galaxia.core.db.client import DbDown, kept_columns
 from galaxia.utils import rpc
 from galaxia.utils.rpc.server import UNKNOWN
@@ -541,6 +541,121 @@ class Ops:
         return self.stored(group, properties_of(properties), events)
 
     @_settled
+    def insert_expected(self, group: str, event: Any, expect: Any, properties: Optional[Dict[str, Any]] = None,
+                        lane: Optional[str] = None) -> Dict[str, Any]:
+        return self.expected(group, properties_of(properties), event, expect)
+
+    def expected(self, group: str, properties: Dict[str, Any], event: Any, expect: Any) -> Dict[str, Any]:
+        """`insert_expected` (context.json): one event stored only while what its caller checked still holds here --
+        read when the request runs (after its lane's wait), and again in the transaction that stores it -- refused,
+        nothing written, where it does not, and where this history cannot check it (no owner's: the home's data no
+        copy here; or its conversations not told apart yet). What is checked: the conversation is one -- the
+        request's identifying properties, the event's own and the one expected; this copy's history and membership
+        (owner.py's `expect`); and the group the conversation is in (its latest `group` record's; with none, the
+        group asked). All that `stored` does for one event is done in that one transaction -- its conversation's
+        first `group` record (`grouped`), the event, or, stored already, its rows kept again -- so a refusal leaves
+        none of it, and one sent again is refused too where it no longer holds. (An event type the group had none of
+        the name of is declared before it: a name, no event.)"""
+        from .store import events as stored_events, owner, owner_scope
+        event_store: Any = stored_events
+        if not isinstance(expect, dict) or (event is not None and not isinstance(event, dict)):
+            raise rpc.Invalid("an expected insert takes one event, and what it expects")
+        want = cast(Dict[str, Any], expect)
+        receipt = want.get("discard")
+        sealing = event is None
+        cancelling = want.get("cancel_discard") is True
+        if cancelling and not sealing:
+            raise rpc.Invalid("a discard barrier can only be lifted without an event")
+        given = cast(Dict[str, Any], event) if event is not None else {}
+        if receipt is not None and (not isinstance(receipt, str) or not receipt.startswith(f"{SESSION_DISCARDED}:")):
+            raise rpc.Invalid("the discard's receipt id is invalid")
+        if sealing and (not receipt or want.get("group") is None):
+            raise rpc.Invalid("a discard barrier needs a receipt id and the session's current group")
+        if receipt is not None and not sealing and (given.get("type") != SESSION_DISCARDED or
+                                                    given.get("id") != receipt):
+            raise rpc.Invalid("a discard receipt is only for its own session_discarded record")
+        its: Any = given.get("properties") if isinstance(given.get("properties"), dict) else {}
+        try:
+            made: Any = self.manager(group)
+            conn = connection.connection(group)     # this thread's, now: which history it is, its membership applied
+        except owner_scope.MembershipChanging as exc:
+            raise rpc.Refused(f"this history cannot open its checked connection yet: {exc}",
+                              {"before_expected_insert": True}) from None
+        except sqlite3.OperationalError as exc:
+            raise rpc.Refused(f"this history cannot open its checked connection yet: {exc}") from None
+        if not isinstance(conn, owner.Connection):
+            raise rpc.Refused("this history checks no expected insert: the home's data is no copy here",
+                              {"expectation": "owner"})
+        names = self.identifying(group) or ()
+        own = {n: properties.get(n) for n in names}
+        if not names or any(v is None for v in own.values()):
+            raise rpc.Refused("this history cannot tell which conversation an expected insert is of",
+                              {"expectation": "conversation"})
+        if want.get("conversation") != own or any(cast(Dict[str, Any], its).get(n, own[n]) != own[n] for n in names):
+            raise rpc.Invalid("an expected insert is of one conversation: its event's, its request's and the one "
+                              "expected")
+
+        channel = own.get("channel")
+        if not isinstance(channel, str):
+            raise rpc.Invalid("an expected insert needs a channel")
+
+        def held() -> List[Any]:
+            """What it expects, read now -> the conversation's latest `group` record ([]: none)."""
+            owner.expect(conn, want, list(own.values()))
+            barrier = owner.discard_barrier(conn, channel)
+            if barrier != receipt and (barrier is not None or not sealing):
+                raise rpc.Refused("this history has a discard barrier for the channel",
+                                  {"expectation": "discard"})
+            last: List[Any] = event_store.latest(conn, own, 1, types=[GROUP])
+            said: Any = last[-1][1] if last else None
+            now: Any = cast(Dict[str, Any], said).get("group") if isinstance(said, dict) else group
+            if want.get("group") is not None and now != want["group"]:
+                raise rpc.Refused(f"what this insert expects no longer holds here: its conversation is in the group "
+                                  f"{now} now", {"expectation": "group"})
+            return last
+        held()                                      # before anything is declared or written
+        if sealing:
+            with conn:
+                if not conn.in_transaction:
+                    conn.execute("BEGIN IMMEDIATE")
+                held()
+                if cancelling:
+                    owner.clear_discard(conn, channel, cast(str, receipt))
+                else:
+                    owner.seal_discard(conn, channel, cast(str, receipt))
+            return {"rows": []}
+        first = self.events_of(made, group, [{"type": GROUP, "id": f"{GROUP}:{':'.join(str(v) for v in own.values())}"
+                                                                  f":first", "payload": {"group": group}}],
+                               own)[0] if given.get("type") != GROUP else None   # (as `stored`: none made up
+        #                                                                          beside a `group` record given)
+        stored = self.events_of(made, group, [given], properties)[0]
+        spec = made._spec(group, stored.type_id)
+        event_store.check(stored)
+        values = event_store.property_values(stored, spec)
+        kept: List[int] = []
+        row: Optional[int] = None
+        told: List[Tuple[Any, Optional[int]]] = []
+        with conn:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            if not held() and first is not None:    # under the write lock: what is checked is what is written to
+                first_spec = made._spec(group, first.type_id)
+                at = event_store.row_of(first, event_store.property_values(first, first_spec), made.tokenizer)
+                told.append((first.properties, event_store._insert_local(conn, first_spec, first, at)))
+            if stored.id and event_store.stored(conn, spec, values, stored.id):
+                kept = event_store.sent_again(conn, spec, values, stored.id)
+                told += [(stored.properties, None)] if kept else []
+            else:
+                row = event_store._insert_local(conn, spec, stored,
+                                                event_store.row_of(stored, values, made.tokenizer))
+                told.append((stored.properties, row))
+        self.grouped_seen.add((group, tuple(own.values())))
+        for props, at_row in told:
+            change_feed.changed(group, "events", props, at_row)
+        last = row if row is not None else made.locate(group, stored.id, properties=properties) if stored.id else None
+        return {"rows": [row], "last": last, "kept": kept}
+
+    @_settled
     def locate(self, group: str, event_id: str, properties: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         return {"row": self.manager(group).locate(group, event_id, properties=properties_of(properties))}
 
@@ -711,7 +826,7 @@ class ContextLanes:
         names = cast(Tuple[str, ...], basis) if isinstance(basis, tuple) else ()
         props: Dict[str, Any] = cast(Dict[str, Any], properties) if isinstance(properties, dict) else {}
         key: Tuple[Any, ...] = (group, tuple((n, _hashable(props.get(n))) for n in names))
-        if op == "insert" and lane == RECORDS_LANE:
+        if op in ("insert", "insert_expected") and lane == RECORDS_LANE:
             return key + (RECORDS_LANE,)
         return key
 

@@ -343,6 +343,32 @@ class ByGroup(Base):
         self.assertEqual(sorted(r[0] for r in self.cp[self.agents].execute("SELECT session_id FROM sessions")),
                          ["a", "b", "c"])
 
+    def test_discard_receipts_follow_only_their_effective_group(self):
+        self.ag.execute("CREATE TABLE session_discards "
+                        "(receipt TEXT PRIMARY KEY, session_id TEXT, instance TEXT, group_name TEXT)")
+        stmt = "INSERT INTO session_discards VALUES (?,?,?,?)"
+        for ch, group in (("gone-a", "g1"), ("gone-b", "g2"), ("moved", "g2")):
+            self.group(ch, group)
+        self.ag.executemany(stmt, [("a-first", "gone-a", "vm1", "g1"), ("b-first", "gone-b", "vm2", "g2"),
+                                   ("stale", "moved", "vm1", "g1")])
+        self.copies()
+
+        def receipts(conn):
+            return [r[0] for r in conn.execute("SELECT receipt FROM session_discards ORDER BY receipt")]
+
+        self.assertEqual(receipts(self.cp[self.agents]), ["a-first"])
+        self.group("gone-a2", "g1")
+        self.group("gone-b2", "g2")
+        self.ag.executemany(stmt, [("a-next", "gone-a2", "vm1", "g1"), ("b-next", "gone-b2", "vm2", "g2")])
+        self.follow_all()
+        self.assertEqual(receipts(self.cp[self.agents]), ["a-first", "a-next"])
+        self.list_copy_scoped("vm1", ["g2"])
+        fresh = self.raw.call("changes", {"db": self.agents, "copy": "vm1", "since": C.held(self.cp[self.agents]),
+                                          "compress": False})
+        self.assertTrue(fresh["fresh"], fresh)
+        self.copies()
+        self.assertEqual(receipts(self.cp[self.agents]), ["b-first", "b-next"])
+
     def test_a_channel_leaving_or_the_scope_changed_starts_the_copy_again(self):
         self.copies()
         self.group("a", "g2")

@@ -82,6 +82,27 @@ def _stays(conn: sqlite3.Connection, group: GroupId, to: str, actors: Sequence[s
 
 db.table(TABLE, SCHEMA, added=ADDED, on_added=_added, actor="session_id", merged=db.MOVE, on_move=_stays)
 
+DISCARDS = "session_discards"
+db.table(DISCARDS, """CREATE TABLE IF NOT EXISTS session_discards (
+    receipt TEXT PRIMARY KEY, session_id TEXT NOT NULL, instance TEXT NOT NULL, group_name TEXT NOT NULL
+)""", merged=db.STAY)
+
+
+def discard_confirmed(receipt: str, channel: str, instance: str, group: str) -> bool:
+    """A copy's evidence from the same server transaction that deleted this session."""
+    with db.reading() as conn:
+        return conn is not None and db.has(conn, DISCARDS) and conn.execute(
+            "SELECT 1 FROM session_discards WHERE receipt=? AND session_id=? AND instance=? AND group_name=?",
+            (receipt, channel, instance, group)).fetchone() is not None
+
+
+def discard_rejected(conn: sqlite3.Connection, agent: Agent, receipt: str) -> bool:
+    """Read on the server's ordered write connection after the delete attempt. Missing evidence is unknown."""
+    row = conn.execute("SELECT instance, machine, group_name FROM sessions WHERE session_id=?",
+                       (agent.id,)).fetchone()
+    return (own_instance is not None and row == (own_instance, None, agent.started_in) and
+            conn.execute("SELECT 1 FROM session_discards WHERE receipt=?", (receipt,)).fetchone() is None)
+
 
 def _agent(row: sqlite3.Row | Dict[str, Any], recorded: Dict[str, Optional[str]]) -> Agent:
     r: Dict[str, Any] = dict(row)
@@ -175,6 +196,50 @@ def mine(agent_id: str) -> bool:
         return True
     owner = instance_of(agent_id)
     return owner is None or owner == own_instance
+
+
+def local_state(agent_id: str) -> Any:
+    """What the agent is to this process's instance, and the group it is in, as read now (local_records.py's Owned):
+    OWN -- this instance started it and runs it on this machine (no `machine` of its own); UNSETTLED -- the same, but
+    an actor on its own (a group of its own, or another's private one) with no `group` record of it on this machine
+    yet: a record committed here before would be given a group by default (the context service's `grouped`), and its
+    group is the server's or its start's to record, never that; OTHER -- another instance's, or run on another
+    machine, or no instance is registered here; NONE -- its table was read, and holds no row of it (never made, or
+    discarded); UNKNOWN -- not read now (no table to read, a column it lacks, a database that does not answer):
+    nothing is to be taken from it. Its group: its latest `group` record's, else the one it was started in (as `get`
+    has it)."""
+    from galaxia.agents.execution.runtime import local_records as kept_here
+    if own_instance is None:
+        return kept_here.Owned(kept_here.OTHER)
+    try:
+        pending = session_sync.rows(session_sync.path(home.HOME), agent_id)
+        row: Dict[str, Any]
+        if agent_id in pending:
+            row = pending[agent_id]
+        else:
+            with db.reading(rows=True) as conn:
+                if conn is None or not db.has(conn, TABLE) or not {"instance", "machine"} <= db.columns(conn, TABLE):
+                    return kept_here.Owned(kept_here.UNKNOWN)
+                r = conn.execute("SELECT * FROM sessions WHERE session_id=?", (agent_id,)).fetchone()
+            if r is None:
+                return kept_here.Owned(kept_here.NONE)
+            row = dict(r)
+        if row.get("instance") != own_instance or row.get("machine"):
+            return kept_here.Owned(kept_here.OTHER)
+        started_in = str(row.get("group_name") or "")
+        group = groups.group_of(groups.recorded_for(agent_id, row.get("started_as")), agent_id,
+                                row.get("started_as")) or started_in
+        if groups.is_alone(started_in) and not groups.recorded_here(agent_id):
+            return kept_here.Owned(kept_here.UNSETTLED, group)
+    except (OSError, sqlite3.Error):
+        return kept_here.Owned(kept_here.UNKNOWN)
+    return kept_here.Owned(kept_here.OWN, group)
+
+
+def local_own(agent_id: str) -> bool:
+    """Whether the agent's records are kept on this machine first (`local_state` OWN)."""
+    from galaxia.agents.execution.runtime import local_records as kept_here
+    return local_state(agent_id).state == kept_here.OWN
 
 
 def gone(agent_id: str) -> bool:
@@ -295,13 +360,23 @@ def placed_running() -> Dict[str, str]:
         conn.close()
 
 
-def discard(conn: sqlite3.Connection, agent: Agent) -> None:
+def discard(conn: sqlite3.Connection, agent: Agent, receipt: Optional[str] = None) -> None:
     """In `conn`'s transaction: the agent's row gone, with every row the agent layer keeps of it as an actor
     (db.py's `discard_actor`, by the group its row names), its scope (scopes.py), its runs' token (run_tokens.py) and
     the relay's word of its executor, which holds that token (harnesses/executor.py's `forget`)."""
     from galaxia.agents.execution.harnesses import executor
     from galaxia.agents.execution.runtime import run_tokens
+    if receipt is not None:
+        row = conn.execute("SELECT instance, machine, group_name, turns, status FROM sessions WHERE session_id=?",
+                           (agent.id,)).fetchone()
+        if own_instance is None or row is None or row[0] != own_instance or row[1] or row[2] != agent.started_in \
+                or row[3] or row[4] in (RunPhase.STARTING, RunPhase.RUNNING, RunPhase.IDLE, RunPhase.TERMINAL):
+            raise ValueError("the server's session changed before it could be discarded")
+        conn.execute("INSERT INTO session_discards VALUES (?,?,?,?)",
+                     (receipt, agent.id, own_instance, agent.group))
     db.discard_actor(conn, agent.started_in, agent.id)
+    if receipt is not None and conn.execute("SELECT 1 FROM sessions WHERE session_id=?", (agent.id,)).fetchone():
+        raise ValueError("the server did not delete the session")
     scopes.forget(conn, agent.id)
     run_tokens.forget(conn, agent.id)
     executor.forget(home.HOME, agent.id)

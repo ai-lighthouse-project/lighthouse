@@ -52,6 +52,7 @@ from galaxia.agents.execution.runtime.errors import NotAtBox, SessionError
 from galaxia.utils.terminal import ptys
 from galaxia.agents.execution.runtime import agents
 from galaxia.agents import db as store
+from galaxia.agents.log import SavedAfterWait
 
 IDLE_SECONDS = 30.0                # a runner's thread with no command this long ends; the next command starts another
 CLOSING = "the platform is closing"   # what a command refused at the platform's end says
@@ -312,12 +313,20 @@ class Runner:
         self._changed(group)
         return taken
 
+    def _check_discard(self) -> None:
+        from galaxia.agents.log import NotSaved, check_discard
+        try:
+            check_discard(self.session_id)
+        except NotSaved as exc:
+            raise SessionError(str(exc)) from None
+
     def send(self, text: str, cols: int, rows: int, fullscreen: bool, sent: Optional[SentMessage] = None) -> Listed:
         """The registry's `send`, its message not empty: typed into its terminal's message box, or its terminal opened
         with it, or a turn of its agent -- now, or after the one that runs. `sent`: the send as Chat knows it (the
         registry's SentMessage; None for a command of the harness's, `/...`): taken (`later`) until it is given its
         harness, and recorded as sent then (`_given`) -- not before: a message never given is never recorded as sent
         or delivered. Refused: not taken."""
+        self._check_discard()
         if self.switching:
             raise SessionError("The harness is switching. Send this message once the new harness opens.")
         if sent is not None:
@@ -430,6 +439,7 @@ class Runner:
         return idle()
 
     def _arm_handoff(self, target: HarnessName):
+        self._check_discard()
         with self.lock:
             s = self._agent_now()
             if s.harness == target:
@@ -550,7 +560,7 @@ class Runner:
                 a.cut_off()
             return self.listed()
 
-    def discard(self) -> Agent:
+    def discard(self, local: Any = None) -> Agent:
         """The registry's `discard`: refused while a process of it runs or a message waits, and once it has had a turn;
         else its row, and the agent layer's rows of it as an actor, deleted. -> the row it had."""
         with self.lock:
@@ -563,10 +573,37 @@ class Runner:
                 raise SessionError("it's running. Close it first.")
             if s.turns:
                 raise SessionError("it has already had a turn. Close it instead.")
+            if self.switching:
+                raise SessionError("The harness is switching. Try discarding once it finishes.")
             from . import session_sync
             session_sync.flush(s.id)
-            with store.transaction("sessions") as conn:  # its row and every one kept of it as an actor; a task it
-                agents.discard(conn, s)                     # was one of two in, gone
+            if local is None:
+                self._check_discard()
+                with store.transaction("sessions") as conn:
+                    agents.discard(conn, s)
+            else:
+                try:
+                    receipt = local.seal_discard(s.group, s.id)
+                except SavedAfterWait:
+                    raise SessionError("This attempt did not send a discard request. "
+                                       "Choose Discard again to resume the same pending operation.") from None
+                except RuntimeError as exc:
+                    raise SessionError(f"Galaxia did not ask the server to discard this session: {exc}") from None
+                try:
+                    with store.transaction("sessions", agents.DISCARDS) as conn:
+                        agents.discard(conn, s, receipt)
+                except (OSError, sqlite3.Error, ValueError) as exc:
+                    try:
+                        with store.transaction("sessions", agents.DISCARDS) as conn:
+                            rejected = agents.discard_rejected(conn, s, receipt)
+                        if rejected:
+                            local.reject_discard(receipt)
+                            raise SessionError(f"The server did not discard the session. Galaxia will restore it for "
+                                               f"use. {exc}") from None
+                    except (OSError, sqlite3.Error):
+                        pass
+                    raise SessionError(f"Galaxia could not confirm the discard. Its record will wait for the server's "
+                                       f"receipt. {exc}") from None
             self.agent, self.answered, self.rename_held, self.sent = None, None, None, []
             return s
 
@@ -594,6 +631,7 @@ class Runner:
     def open_terminal(self, cols: int, rows: int, fullscreen: bool = False, prompt: Optional[str] = None) -> Listed:
         """The registry's `terminal`: its idle agent ended first (refused mid-turn, or where another process has the
         session open), then its terminal started -- or, open already, sized and the prompt typed in."""
+        self._check_discard()
         sid = self.session_id
         a = None
         with self.lock:

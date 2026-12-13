@@ -42,6 +42,7 @@ class AgentParts:
     follower: Optional["Follower"] = None           # the reducer's follower, once watching: what each
     #                                                 read of the home takes its agents' states from
     session_sync_stop: Optional[threading.Event] = None
+    local_records: Any = None           # a copy's own local sessions' records (execution/runtime/local_records.py)
     keeps_actions: bool = False                     # the reader's actions kept in the gatherers while this serves
     keeps_index: bool = False                       # the home's index kept in agent.db while this serves (home_index.py)
     #: the application's side (model/ports.py's Application), handed in by `build`: what coordination and groups read of

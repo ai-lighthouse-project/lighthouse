@@ -16,6 +16,9 @@ its `session_state` as its row now says, so `state` knows every session the runt
 Each carries `at`, when it happened, and `seq`, its place among this process's facts. They are written by one thread,
 in the order they happened, so ag's rows keep that order for a channel; a write that fails is a line in the platform's
 log, never in the way of what the runtime does. Only a runtime that serves a page writes them (`actions.ENABLED`).
+
+On a copy, a session this instance runs on this machine has each fact written to this machine's journal as it is
+made (local_records.py's `after`: no thread's queue between, so one made is one kept), committed here in that order.
 """
 
 import itertools
@@ -28,6 +31,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from galaxia.agents.model.agent import Agent, GroupId
 from galaxia.agents.execution.runtime import actions
 from galaxia.agents import db as store
+from galaxia.agents import log as agent_log
 from galaxia.agents.model import event_types
 
 SESSION_MADE, SESSION_STATE, SESSION_DISCARDED = (event_types.SESSION_MADE, event_types.SESSION_STATE,
@@ -64,14 +68,20 @@ def state(group: GroupId, channel: str, agent: Agent) -> None:
     _put(group, channel, SESSION_STATE, **_state(agent))
 
 
-def discarded(group: GroupId, channel: str) -> None:
-    _put(group, channel, SESSION_DISCARDED)
+def discarded(group: GroupId, channel: str, local: Any = None) -> None:
+    """`local`: the copy's local records, asked while its row was still there (a discarded session has none to ask
+    by)."""
+    _put(group, channel, SESSION_DISCARDED, _local=local)
 
 
-def _put(group: Optional[GroupId], channel: Optional[str], kind: str, **payload: Any) -> None:
+def _put(group: Optional[GroupId], channel: Optional[str], kind: str, _local: Any = None, **payload: Any) -> None:
     if not actions.ENABLED or not group or not channel:
         return
     event = actions.new_event(kind, seq=next(_order), **payload)
+    local = _local if _local is not None else agent_log.local_records(channel)
+    if local is not None:
+        local.after(group, channel, [event])
+        return
     _waiting.put((group, channel, event))
     _ensure_writer()
 

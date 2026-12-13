@@ -15,6 +15,11 @@ these are the agent layer's words for its rows.
     seconds(value), parsed(raw), readable(payload_json)
     NOTHING_YET, HOME_SOURCE, say(line)          what a view says of a group with nothing stored; the home's one
                                                  database as a source; a line in the platform's log, once a minute
+    NotSaved, keep_local(records), local_records(channel)
+                                                 a copy's own local sessions' records, kept on this machine first
+                                                 (execution/runtime/local_records.py): the error of one an action
+                                                 waited for; the agent service's, kept here by its process; and it,
+                                                 where `channel` is such a session -- else None: the path it had
 """
 
 
@@ -165,6 +170,49 @@ def readable(payload_json: Optional[str]) -> str:
         return "\n\n".join(words)
     has_blocks = any(isinstance(got.get(k), list) for k in ("content", "summary", "parts"))
     return "" if has_blocks else payload_json or ""
+
+
+class NotSaved(RuntimeError):
+    """A record an action waits for was not committed on this machine, in plain words: the action is not taken.
+    `uncertain`: it was sent and its answer not had -- it may be stored all the same."""
+
+    def __init__(self, why: str, uncertain: bool = False):
+        super().__init__(why)
+        self.uncertain = uncertain
+
+
+class SavedAfterWait(RuntimeError):
+    """The record was acknowledged, but permission to perform its follow-up action has expired."""
+
+
+_local_records: Any = None
+
+
+def keep_local(records: Any) -> Any:
+    """The copy's local records from now on (execution/runtime/local_records.py's LocalRecords; None: none) -- the
+    agent service's process's to say, as it starts and stops -> what was kept before."""
+    global _local_records
+    was, _local_records = _local_records, records
+    return was
+
+
+def local_records(channel: Optional[str]) -> Any:
+    """The copy's local records, where `channel` is a session this instance runs on this machine; else None."""
+    kept = _local_records
+    return kept if kept is not None and channel and kept.applies(channel) else None
+
+
+def check_discard(channel: str) -> None:
+    """Refuse to drive a session while an unresolved discard fences it."""
+    kept = _local_records
+    if kept is None:
+        return
+    try:
+        pending = kept.discard_pending(channel)
+    except (OSError, sqlite3.Error) as exc:
+        raise NotSaved(f"Galaxia could not check for a pending discard ({exc})") from None
+    if pending:
+        raise NotSaved("This session's discard still waits for confirmation from the server.")
 
 
 def insert_local(group: str, events: List[Dict[str, Any]], properties: Dict[str, Any]) -> List[Optional[int]]:

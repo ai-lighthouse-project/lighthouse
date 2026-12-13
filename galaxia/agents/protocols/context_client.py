@@ -1,4 +1,4 @@
-"""context 2.0's clients and types: GENERATED from galaxia/agents/protocols/context.json by `python -m
+"""context 2.1's clients and types: GENERATED from galaxia/agents/protocols/context.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -18,7 +18,7 @@ from galaxia.utils import rpc
 from galaxia.utils.rpc import aio
 
 INTERFACE = "context"
-VERSION = "2.0"
+VERSION = "2.1"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -409,6 +409,22 @@ class Handlers(Protocol):
         hook's of what it saw), in a lane of their own beside the session's."""
         ...
 
+    def insert_expected(self, group: str, event: Any, expect: Any, properties: Optional[Properties] = None,
+                        lane: Optional[str] = None) -> Inserted:
+        """One event stored as `insert` stores it, but only while what its caller checked still holds here (`expect`:
+        {conversation, history, scope, listed, group}): the conversation -- its identifying properties, as the request's
+        and the event's own name them; this history itself (a copy made anew, or its history made again, is another);
+        this copy's membership as the history holds it (its scope, and the conversation listed where the caller found it
+        listed); and the group its conversation is in (its latest `group` record's; with none, the group asked; null:
+        not asked -- its session is gone). Checked once the request runs, after its lane's wait, in the transaction that
+        stores it: refused ({expectation: which}), nothing written, where one does not hold, and wherever this history
+        cannot check it (the home's data no copy here, or its conversations not told apart yet). A precondition its
+        caller asks for: it grants nothing. For an authorized discard, event=null and expect.discard set its durable
+        barrier; afterwards only a session_discarded with that receipt id can pass the barrier. The caller obtains
+        explicit server deletion evidence before sending that event. With event=null and expect.cancel_discard=true the
+        matching barrier is lifted after the server confirms it rejected the discard. `lane` as `insert`'s."""
+        ...
+
     def locate(self, group: str, event_id: str, properties: Optional[Properties] = None) -> Located:
         """The row of the event `event_id` with these properties."""
         ...
@@ -582,6 +598,23 @@ class Client:
         hook's of what it saw), in a lane of their own beside the session's."""
         return cast(Inserted, self.rpc.call("insert", {"group": group, "events": events, "properties": properties, "lane": lane},
                                                       key=group, timeout=timeout))
+
+    def insert_expected(self, group: str, event: Any, expect: Any, properties: Optional[Properties] = None,
+                        lane: Optional[str] = None, *, timeout: Optional[float] = None) -> Inserted:
+        """One event stored as `insert` stores it, but only while what its caller checked still holds here (`expect`:
+        {conversation, history, scope, listed, group}): the conversation -- its identifying properties, as the request's
+        and the event's own name them; this history itself (a copy made anew, or its history made again, is another);
+        this copy's membership as the history holds it (its scope, and the conversation listed where the caller found it
+        listed); and the group its conversation is in (its latest `group` record's; with none, the group asked; null:
+        not asked -- its session is gone). Checked once the request runs, after its lane's wait, in the transaction that
+        stores it: refused ({expectation: which}), nothing written, where one does not hold, and wherever this history
+        cannot check it (the home's data no copy here, or its conversations not told apart yet). A precondition its
+        caller asks for: it grants nothing. For an authorized discard, event=null and expect.discard set its durable
+        barrier; afterwards only a session_discarded with that receipt id can pass the barrier. The caller obtains
+        explicit server deletion evidence before sending that event. With event=null and expect.cancel_discard=true the
+        matching barrier is lifted after the server confirms it rejected the discard. `lane` as `insert`'s."""
+        return cast(Inserted, self.rpc.call("insert_expected", {"group": group, "event": event, "expect": expect, "properties": properties, "lane": lane},
+                                                               key=group, timeout=timeout))
 
     def locate(self, group: str, event_id: str, properties: Optional[Properties] = None, *,
                timeout: Optional[float] = None) -> Located:
@@ -777,6 +810,23 @@ class AsyncClient:
         hook's of what it saw), in a lane of their own beside the session's."""
         return cast(Inserted, await self.rpc.call("insert", {"group": group, "events": events, "properties": properties, "lane": lane},
                                                             key=group, timeout=timeout))
+
+    async def insert_expected(self, group: str, event: Any, expect: Any, properties: Optional[Properties] = None,
+                              lane: Optional[str] = None, *, timeout: Optional[float] = None) -> Inserted:
+        """One event stored as `insert` stores it, but only while what its caller checked still holds here (`expect`:
+        {conversation, history, scope, listed, group}): the conversation -- its identifying properties, as the request's
+        and the event's own name them; this history itself (a copy made anew, or its history made again, is another);
+        this copy's membership as the history holds it (its scope, and the conversation listed where the caller found it
+        listed); and the group its conversation is in (its latest `group` record's; with none, the group asked; null:
+        not asked -- its session is gone). Checked once the request runs, after its lane's wait, in the transaction that
+        stores it: refused ({expectation: which}), nothing written, where one does not hold, and wherever this history
+        cannot check it (the home's data no copy here, or its conversations not told apart yet). A precondition its
+        caller asks for: it grants nothing. For an authorized discard, event=null and expect.discard set its durable
+        barrier; afterwards only a session_discarded with that receipt id can pass the barrier. The caller obtains
+        explicit server deletion evidence before sending that event. With event=null and expect.cancel_discard=true the
+        matching barrier is lifted after the server confirms it rejected the discard. `lane` as `insert`'s."""
+        return cast(Inserted, await self.rpc.call("insert_expected", {"group": group, "event": event, "expect": expect, "properties": properties, "lane": lane},
+                                                                     key=group, timeout=timeout))
 
     async def locate(self, group: str, event_id: str, properties: Optional[Properties] = None, *,
                      timeout: Optional[float] = None) -> Located:

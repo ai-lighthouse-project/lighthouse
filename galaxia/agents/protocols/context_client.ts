@@ -1,11 +1,11 @@
-// context 2.0's client and types: GENERATED from galaxia/agents/protocols/context.json by
+// context 2.1's client and types: GENERATED from galaxia/agents/protocols/context.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../utils/rpc/client.ts";
 
 export const INTERFACE = "context";
-export const VERSION = "2.0";
+export const VERSION = "2.1";
 
 /** properties by name: what the group's event types declare (the harness's `channel`, its `cwd`, ...); a request's are
  * on every event it inserts, and its read is made with them
@@ -425,6 +425,16 @@ export interface InsertArgs {
 	lane?: string | null;
 }
 
+/** insert_expected's arguments. */
+export interface InsertExpectedArgs {
+	group: string;
+	event: unknown;
+	/** {conversation, history, scope, listed, group, discard?, cancel_discard?} */
+	expect: unknown;
+	properties?: Properties | null;
+	lane?: string | null;
+}
+
 /** locate's arguments. */
 export interface LocateArgs {
 	group: string;
@@ -624,6 +634,23 @@ export class ContextClient {
 	 */
 	insert(args: InsertArgs, options: CallOptions = {}): Promise<Inserted> {
 		return this.rpc.call("insert", args, { key: args.group ?? undefined, ...options }) as Promise<Inserted>;
+	}
+
+	/** One event stored as `insert` stores it, but only while what its caller checked still holds here (`expect`:
+	 * {conversation, history, scope, listed, group}): the conversation -- its identifying properties, as the request's and
+	 * the event's own name them; this history itself (a copy made anew, or its history made again, is another); this
+	 * copy's membership as the history holds it (its scope, and the conversation listed where the caller found it listed);
+	 * and the group its conversation is in (its latest `group` record's; with none, the group asked; null: not asked --
+	 * its session is gone). Checked once the request runs, after its lane's wait, in the transaction that stores it:
+	 * refused ({expectation: which}), nothing written, where one does not hold, and wherever this history cannot check it
+	 * (the home's data no copy here, or its conversations not told apart yet). A precondition its caller asks for: it
+	 * grants nothing. For an authorized discard, event=null and expect.discard set its durable barrier; afterwards only a
+	 * session_discarded with that receipt id can pass the barrier. The caller obtains explicit server deletion evidence
+	 * before sending that event. With event=null and expect.cancel_discard=true the matching barrier is lifted after the
+	 * server confirms it rejected the discard. `lane` as `insert`'s.
+	 */
+	insert_expected(args: InsertExpectedArgs, options: CallOptions = {}): Promise<Inserted> {
+		return this.rpc.call("insert_expected", args, { key: args.group ?? undefined, ...options }) as Promise<Inserted>;
 	}
 
 	/** The row of the event `event_id` with these properties. */
