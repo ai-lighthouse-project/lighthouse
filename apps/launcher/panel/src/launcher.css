@@ -408,6 +408,11 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* (a choice with no mark, a machine: its name, and its note, the row's whole width -- not the mark's 16px) */
+.br-menu button > .nm:first-child,
+.br-menu button > .nm:first-child ~ .at {
+  grid-column: 1 / -1;
+}
 .br-menu button .at {
   grid-column: 2;
   color: var(--muted);
