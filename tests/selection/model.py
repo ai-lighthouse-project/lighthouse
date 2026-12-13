@@ -173,7 +173,7 @@ class Map:
         return out
 
     def deps(self) -> Dict[str, Dict[str, str]]:
-        """Every part's dependencies, with why: declared, Python's imports, TypeScript's imports and packages."""
+        """Dependencies for test selection, with reasons for imports and declarations."""
         if self._deps is None:
             deps: Dict[str, Dict[str, str]] = {name: {} for name in self.parts}
             for name in self.parts:
@@ -183,6 +183,9 @@ class Map:
                 for src, targets in derived.items():
                     for dst, why in targets.items():
                         deps[src].setdefault(dst, why)
+            for src, part in self.parts.items():
+                for dst in self.expand(part.get("test_deps", [])):
+                    deps[src].setdefault(dst, "test-only declaration")
             self._deps = deps
         return self._deps
 

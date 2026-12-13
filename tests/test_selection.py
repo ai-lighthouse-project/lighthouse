@@ -106,6 +106,16 @@ class MapTest(unittest.TestCase):
         base = s.plan(["pnpm-lock.yaml"], base="b")
         self.assertEqual(set(base.selected), set(base.tests))
 
+    def test_policy_reads_select_the_context_server_integration(self):
+        selector = Selector(self.m)
+        for module in ("assembly", "parallel"):
+            with self.subTest(module=module):
+                path = f"galaxia/agents/context/policies/proactive_context_manager/read/{module}.py"
+                plan = selector.plan([path], base="b")
+                self.assertFalse(plan.everything)
+                self.assertIn("ctx:test_server", plan.selected)
+                self.assertIn("py:test_types", plan.selected)
+
 
 def _write(root, files):
     for path, text in files.items():
@@ -289,6 +299,7 @@ class SelectorTest(unittest.TestCase):
         _write(self.root, {"pkg/core/back.py": "from pkg.svc import serve\n"})
         try:
             m = Map(root=self.root, files=sorted(REPO) + ["pkg/core/back.py"])
+            m.parts["core"]["test_deps"] = ["svc"]
             self.assertEqual(set(checks.undeclared_imports(m)), {"core"})
             self.assertIn("svc", checks.undeclared_imports(m)["core"])
         finally:

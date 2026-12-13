@@ -8,6 +8,7 @@
 #            (and every Python file of the repository is a part's, the shared base's or a test's)
 #   TypeScript  derived: the workspace dependencies of the part's package (package.json) and the imports of its files
 #            (`deps` adds what neither says, such as a contract read as data)
+#   test_deps  runtime integrations the tests exercise through a dynamic loader. Used for test selection only.
 #   contract  a file two processes or two languages share (agent_api.json, context.json, log.json, the apps' interface
 #            data, their generated clients): a part of its own, which its providers and consumers depend on -- so a
 #            change to it selects their tests, and a change behind it (the agent service's internals) does not reach
@@ -20,7 +21,7 @@
 # packages' unit tests and checks: node:<package>; repository checks: check:<name>; browser tests: pw:<path>). A test
 # crossing parts (a send through the platform to the agent layer) is tagged with each.
 #
-# `@name` in a tag or `deps` is the group of that name ([groups]).
+# `@name` in a tag, `deps` or `test_deps` is the group of that name ([groups]).
 
 [base]
 # The shared base: a change to one of these selects every test.
@@ -203,14 +204,16 @@ deps = [
   "agents.model", "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.services", "utils",
   "utils.rpc",
 ]
+# building.Home.policy_class loads the built-in default by its name in settings.
+test_deps = ["agents.context.policies"]
 
 [parts."agents.context.store"]
 paths = ["galaxia/agents/context/store/"]
-deps = ["agents.context", "agents.context.interface", "core", "core.db", "core.log", "utils.rpc"]
+deps = ["agents.context", "agents.context.interface", "agents.context.policy_schema", "core", "core.db", "core.log", "utils.rpc"]
 
 [parts."agents.context.policies"]
 paths = ["galaxia/agents/context/policies/"]
-deps = ["agents.context.interface"]
+deps = ["agents.context.interface", "agents.context.policy_schema"]
 
 [parts."agents.context.sources"]
 paths = ["galaxia/agents/context/sources/"]
@@ -226,6 +229,9 @@ deps = ["agents.context", "agents.context.interface", "core"]
 [parts."agents.context.interface"]
 paths = ["galaxia/agents/context/interface/"]
 deps = ["agents.model"]
+
+[parts."agents.context.policy_schema"]
+paths = ["galaxia/agents/context/interface/policy_schema.py"]
 
 [parts."agents.context.home"]
 paths = ["galaxia/agents/context/home/"]

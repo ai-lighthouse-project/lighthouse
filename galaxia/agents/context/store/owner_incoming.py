@@ -70,8 +70,8 @@ def policy(home, local, seed):
             return
         names = ("tasks", "_builds", "_boundaries", "cleaned_messages")
         if not set(names) <= local_tables:
-            from ..policies.proactive_context_manager import tables as policy_tables
-            policy_tables.create(local)
+            from ..interface import policy_schema
+            policy_schema.create(local)
         version = replica.execute("SELECT max(seq) FROM _db_copy_table_positions WHERE tbl IN (?,?,?,?)", names
                                   ).fetchone()[0] if "_db_copy_table_positions" in tables else 0
         stamp = str((owner_scope.identity(path), version))

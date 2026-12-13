@@ -45,6 +45,7 @@ def unknown_names(m: Map) -> List[str]:
 
     for p, d in m.parts.items():
         look(f"parts.{p}.deps", d.get("deps", []))
+        look(f"parts.{p}.test_deps", d.get("test_deps", []))
     for g, items in m.groups.items():
         look(f"groups.{g}", items)
     for i, t in enumerate(m.tags()):

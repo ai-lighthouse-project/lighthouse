@@ -524,8 +524,8 @@ def send_records(home: str, local: Connection) -> int:
                        "(instance TEXT, local INTEGER, read_id INTEGER, PRIMARY KEY(instance,local))")
         policies = [u for u in updates if u[2] in owner_policy.KEYS]
         if policies:
-            from ..policies.proactive_context_manager import tables
-            tables.create(server)
+            from ..interface import policy_schema
+            policy_schema.create(server)
             server.execute("CREATE TABLE IF NOT EXISTS _context_owner_builds "
                            "(instance TEXT, local INTEGER, remote INTEGER, PRIMARY KEY(instance,local))")
             for entry in sorted(policies, key=lambda u: u[2] != "_builds"):
