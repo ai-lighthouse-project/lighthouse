@@ -13,7 +13,7 @@ import { L, S } from "./link";
 import { CTX, renderAgents } from "./list";
 import { appStatusOf } from "./status";
 import { closeApp, selectApp } from "./task-acts";
-import { appShown, appTaskOf, hasPanel, taskStatus } from "./tasks";
+import { appShown, appTaskOf, hasPanel, inAgentsOwn, taskStatus } from "./tasks";
 import { startItemRename } from "./naming";
 import { appPeerOf, peerSaid } from "./peer";
 import type { AppItem, AppManifest, Gatherer, Status } from "./types";
@@ -145,7 +145,9 @@ export function dockMenu(entry: DockApp): MenuInfo {
   );
   for (const [i, { g, item, status, notified }] of instances.entries()) {
     const folder =
-      item.folder && !item.folder.endsWith("/" + labels[i]) && item.folder !== labels[i] ? item.folder : null;
+      item.folder && !inAgentsOwn(item) && !item.folder.endsWith("/" + labels[i]) && item.folder !== labels[i]
+        ? item.folder
+        : null;
     const { peer } = appPeerOf(item.inst);
     const note = [
       peer ? peerSaid(peer).text : null,

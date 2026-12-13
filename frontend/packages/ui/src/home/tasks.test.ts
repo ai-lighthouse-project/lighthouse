@@ -2,9 +2,9 @@
 // and made again as either changes.
 import { describe, expect, it } from "vitest";
 import { listFrom } from "./list";
-import { soleActor, taskById, taskLead, taskMembers, taskOf } from "./tasks";
+import { appShown, appTitle, soleActor, taskById, taskLead, taskMembers, taskOf } from "./tasks";
 import { actorOf, gathererOf, sessionOf } from "./testing";
-import type { Ctx, Home } from "./types";
+import type { AppItem, Ctx, Home } from "./types";
 
 const ctxOf = (home: Partial<Home>): Ctx =>
   ({ home: { gatherers: [], ...home }, now: () => 2000, apps: () => [] }) as unknown as Ctx;
@@ -56,5 +56,28 @@ describe("a task's members", () => {
     Object.assign(ctx.home, listFrom({ tasks: { ...tasks, tasked: { ...tasks.tasked, a4: 1, a5: 1 } } }));
     expect(channels(taskMembers(ctx, g2, 1))).toEqual(["a1", "a2", "a4", "a5"]);
     expect(channels(taskMembers(ctx, g, 1))).toEqual(["a1", "a2", "a4"]); // (g's actors, as they were)
+  });
+});
+
+describe("an app's name", () => {
+  const browser = (over: Partial<AppItem>): AppItem => ({
+    app: { name: "browser", label: "Browser" } as AppItem["app"],
+    id: "i1",
+    title: "",
+    name: "",
+    folder: null,
+    ...over,
+  });
+  it("is its kind when it works only in its agents' own folder, which it titled itself by", () => {
+    const o = browser({ title: "agent", folder: "/home/u/.galaxia/apps/browser/agent" });
+    expect(appShown(o)).toBe("Browser");
+    expect(appTitle(o)).toBe("Browser");
+  });
+  it("is its folder's where the user gave it one, even one called agent, and the user's name over either", () => {
+    expect(appShown(browser({ title: "agent", folder: "/home/u/work/agent" }))).toBe("agent");
+    expect(appShown(browser({ title: "papers", folder: "/home/u/papers" }))).toBe("papers");
+    expect(appShown(browser({ title: "agent", folder: "/home/u/.galaxia/apps/browser/agent", name: "Flights" }))).toBe(
+      "Flights",
+    );
   });
 });

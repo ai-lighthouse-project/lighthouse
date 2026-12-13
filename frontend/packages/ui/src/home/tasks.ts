@@ -117,8 +117,14 @@ export function taskStatus(ctx: Ctx, g: Group, id: number): Status {
 /** An actor as named: its name, else its last request's first line, else that it has none. */
 export const actorTitle = (a: Actor): string =>
   (a.name && a.name.text) || (a.last_user_message ? firstLine(a.last_user_message, 120) : "No message yet");
-/** What an app shows, as a name: none when it is only its group's (a group's Notes shows the group's notebook). */
-export const appSays = (o: AppItem): string => (o.title && o.title !== o.group ? o.title : "");
+/** Whether an app's instance works in no folder of the user's: only in its app's agents' own (the platform's
+ * `agentWorkspace`, `<home>/apps/<app>/agent`), where an app started with an agent and no folder is put. */
+export const inAgentsOwn = (o: AppItem): boolean =>
+  !!o.folder && o.folder.replace(/\/+$/, "").endsWith(`/apps/${o.app.name}/agent`);
+/** What an app shows, as a name: none when it is only its group's (a group's Notes shows the group's notebook), or
+ * only its agents' own folder's ("agent": what an app that titles itself by its folder says there). */
+export const appSays = (o: AppItem): string =>
+  o.title && o.title !== o.group && !(o.title === "agent" && inAgentsOwn(o)) ? o.title : "";
 /** An app as said: the user's name for it, else its kind and what it shows. */
 export const appTitle = (o: AppItem): string => o.name || (appSays(o) ? `${o.app.label} · ${appSays(o)}` : o.app.label);
 /** In its row and card: its name, else what it shows, else its kind (its face says the kind). */

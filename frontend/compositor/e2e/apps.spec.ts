@@ -198,7 +198,7 @@ test("an app's panel can be minimized and reopened or closed for good", async ({
     .poll(() =>
       notepadFrame(page).evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ag-corner")),
     )
-    .toBe("72px");
+    .toBe("104px"); // its ×, its minimize button and its handle
   await expect(panel.locator("body[data-ready='1']")).toHaveCount(1);
   const row = side(page).locator(`#agents .dock-entry[data-instance="${instance}"]`);
   await pane.getByRole("button", { name: "Minimize Notepad", exact: true }).click();
