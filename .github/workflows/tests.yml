@@ -130,6 +130,7 @@ jobs:
       - name: Galaxia installed, with the checks' dependencies (pyright, tests/test_types.py)
         # The remote-move tests stage peers using the deployed checkout's .venv/bin/python.
         run: |
+          printf '\n/.venv/\n' >> "$(git rev-parse --git-path info/exclude)"
           python -m venv .venv
           .venv/bin/python -m pip install -e ".[dev]"
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
