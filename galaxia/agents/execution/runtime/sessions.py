@@ -269,7 +269,7 @@ def _named_id(group: GroupId, channel: str, switch_id: Optional[str] = None, har
     turns' calls recorded it (its `model_call`'s `session`); None: none named (one kept under its own id, or no call
     yet)."""
     from galaxia.agents.model import harness_history
-    conn = harness_history.open_log(group) if switch_id else store.group_db(group)
+    conn = store.harness_log(group) if switch_id else store.group_db(group)
     if conn is None:
         return None
     try:

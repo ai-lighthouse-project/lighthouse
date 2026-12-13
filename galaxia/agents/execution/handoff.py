@@ -10,6 +10,7 @@ from contextlib import nullcontext, closing
 from pathlib import Path
 from typing import Optional
 
+from galaxia.agents import db
 from galaxia.agents.execution.model_calls.relay import Answer
 from galaxia.agents.model import harness_history
 from galaxia.core import home
@@ -45,7 +46,7 @@ def receipt(path: Path, switch_id: str) -> Path:
 
 
 def _opened(group: str):
-    conn = harness_history.open_log(group)
+    conn = db.harness_log(group)
     return closing(conn) if conn is not None else nullcontext()
 
 

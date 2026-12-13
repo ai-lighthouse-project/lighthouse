@@ -14,17 +14,6 @@ class Boundary(NamedTuple):
     final_reply: tuple[str, ...]
 
 
-def open_log(group: str):
-    """Read the same event order as a context rewrite on this machine."""
-    from galaxia.agents import db
-    from galaxia.agents.context.store import owner
-    from galaxia.core import home
-    root = home.galaxia()
-    if owner.active_log(root):
-        return owner.readonly(owner.seed(root) / "log.db")
-    return db.group_db(group)
-
-
 def marker_row(conn, channel: str, event_id: Optional[str]) -> Optional[int]:
     if event_id is None:
         return 0

@@ -345,6 +345,16 @@ def group_db(name: str) -> Optional[sqlite3.Connection]:
     return query.connect(p, TIMEOUT, context=context) if os.path.exists(p) else None
 
 
+def harness_log(name: str) -> Optional[sqlite3.Connection]:
+    """Read the event order used by a harness handoff on this machine."""
+    from galaxia.agents.context.store import owner
+
+    root = home.galaxia()
+    if owner.active_log(root):
+        return owner.readonly(owner.seed(root) / "log.db")
+    return group_db(name)
+
+
 #: Connections to the log kept open between asks (`kept_group_db`), by its file: each lent to one thread at a time.
 _KEPT_CONNS: Dict[str, List[Tuple[sqlite3.Connection, int]]] = {}
 _KEPT_CONNS_LOCK = threading.Lock()
