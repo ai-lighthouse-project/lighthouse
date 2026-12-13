@@ -596,6 +596,10 @@
      "invalid",
      "history.stop: job is required"
     ],
+    "home.launch_options": [
+     "refused",
+     "Launcher only"
+    ],
     "home.read": "answers",
     "home.seen": [
      "invalid",

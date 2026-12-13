@@ -6491,6 +6491,7 @@
      "history.job",
      "history.save",
      "history.stop",
+     "home.launch_options",
      "home.read",
      "home.seen",
      "home.watch",
