@@ -280,7 +280,8 @@ paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.db.copy_config", "core.log.reader", "core.move_id", "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.link.return_route", "core.log.reader", "core.move_id",
+        "core.services", "utils.rpc"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
@@ -303,18 +304,22 @@ deps = ["utils.terminal"]
 [parts."core.link"]
 # the link to another machine (step 23): the standard library alone, sent to the machine as it is
 paths = ["galaxia/core/link/"]
-deps = ["core.link.channels"]
+deps = ["core.link.channels", "core.link.return_route"]
 
 [parts."core.link.channels"]
 # The channel transport also supplies the router's socket connector.
 paths = ["galaxia/core/link/channels.py"]
+
+[parts."core.link.return_route"]
+# The return route is read by the write fence and shipped with the far end.
+paths = ["galaxia/core/link/return_route.py"]
 
 [parts."core.machines"]
 # the machines, their links kept up, and the bundle a machine is sent -- the supervisor, its terminal library and the
 # link's far end, read as files (not imported): a change to them is the bundle's
 paths = ["galaxia/core/machines/"]
 deps = [
-  "contract.machines", "core", "core.link", "core.link.channels", "core.machines.kept", "core.move_id",
+  "contract.machines", "core", "core.link", "core.link.channels", "core.link.return_route", "core.machines.kept", "core.move_id",
   "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
 ]
 

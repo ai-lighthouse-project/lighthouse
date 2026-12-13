@@ -30,7 +30,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 LOADER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loader.py")
 FILES = ("galaxia/utils/terminal/ptys.py", "galaxia/core/supervisor/supervisor.py", "galaxia/core/link/channels.py",
-         "galaxia/core/link/link.py", "galaxia/core/link/attach.py", "galaxia/core/clients/supervisor.py")
+         "galaxia/core/link/link.py", "galaxia/core/link/attach.py", "galaxia/core/link/return_route.py",
+         "galaxia/core/clients/supervisor.py")
 PACKAGES = ("galaxia", "galaxia/utils", "galaxia/utils/terminal", "galaxia/core", "galaxia/core/link",
             "galaxia/core/clients")
 PYTHON_FLAGS = ("-I", "-S", "-q", "-i")

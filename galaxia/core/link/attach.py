@@ -53,6 +53,7 @@ if not __package__:              # run as a script: <root>/galaxia/core/link/thi
         sys.path.insert(0, _ROOT)
 from galaxia.core.link import channels  # noqa: E402 - the frames and the loop (standard library only)
 from galaxia.core.link import link as near  # noqa: E402 - its Listener, for the way back (standard library only)
+from galaxia.core.link.return_route import RETURN_ROUTE as RETURN_ROUTE  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SUPERVISOR = os.path.join(ROOT, "galaxia", "core", "supervisor", "supervisor.py")
@@ -286,9 +287,6 @@ def _server_sockets(data, mux, sockets):
             listener.close()
         raise
     return made
-
-
-RETURN_ROUTE = "server-return.json"
 
 
 def _serve_return(home, mux):

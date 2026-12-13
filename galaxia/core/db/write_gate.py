@@ -289,7 +289,8 @@ class Gate:
                 return
             if self.phase != "paused" or self.move != move or self.active:
                 raise rpc.Refused("the matching move must be paused and drained before fencing")
-            from galaxia.core.machines import endpoints, remote
+            from galaxia.core.link.return_route import return_route
+            from galaxia.core.machines import remote
 
             with remote.locked_move_roster(self.home) as roster:
                 self.require_copy(destination, os.path.realpath(self.home))
@@ -298,7 +299,7 @@ class Gate:
                     if prepared["destination_copy"] != destination:
                         raise rpc.Refused("the prepared move names another destination")
                     self._check_client_roster(prepared, roster)
-                route = endpoints.return_route(self.home)
+                route = return_route(self.home)
                 if route and route["source"] == self.home and route["move"] == move:
                     others = changes.copies(self.home).keys() - {destination}
                     if others:

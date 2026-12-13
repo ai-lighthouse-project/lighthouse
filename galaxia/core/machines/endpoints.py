@@ -42,6 +42,7 @@ if not __package__:              # run as a script
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 from galaxia.core import home as homes  # noqa: E402
 from galaxia.core.clients import supervisor as sv  # noqa: E402
+from galaxia.core.link.return_route import return_route as return_route  # noqa: E402
 
 CARRIED = ("context", "agents")
 SERVER_DIR = os.path.join(homes.RUN, homes.SERVER_RUN)
@@ -247,20 +248,6 @@ def _check_data_route(home: str, machine: Any, sockets: Any) -> None:
             or sockets.keys() != data_socket_paths(home).keys()
             or any(not isinstance(path, str) or not os.path.isabs(path) for path in sockets.values())):
         raise ValueError("a data route needs a machine and four absolute socket paths")
-
-
-def return_route(home: str) -> Optional[Dict[str, Any]]:
-    from galaxia.core.link.attach import RETURN_ROUTE
-
-    try:
-        with open(os.path.join(home, RETURN_ROUTE), encoding="utf-8") as file:
-            value = json.load(file)
-    except FileNotFoundError:
-        return None
-    if not isinstance(value, dict) or any(not isinstance(value.get(key), str) or not value[key]
-                                          for key in ("copy", "source", "destination", "link", "move", "prior")):
-        raise ValueError("invalid return route")
-    return value
 
 
 def save_return_route(home: str, value: Dict[str, Any]) -> None:
