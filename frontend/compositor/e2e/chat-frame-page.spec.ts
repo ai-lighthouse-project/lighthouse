@@ -140,6 +140,16 @@ test("two agents in a split tab keep their header controls on one line", async (
       return left >= 0 && right <= document.documentElement.clientWidth;
     }),
   ).toBe(true);
+  // a width that is a fraction of a pixel, as another system's fonts give it (Linux's: 190.4px, which offsetWidth
+  // rounds down): placed again, still inside the frame
+  expect(
+    await menu.evaluate((el) => {
+      (el as HTMLElement).style.width = "190.4px";
+      window.dispatchEvent(new Event("resize"));
+      const { left, right } = el.getBoundingClientRect();
+      return left >= 0 && right <= document.documentElement.clientWidth;
+    }),
+  ).toBe(true);
 });
 
 test("a press in a pane marks it in focus as it comes, in its frame and on the page", async ({ page, browserName }) => {
