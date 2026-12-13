@@ -1,4 +1,4 @@
-// agent_api 11.9's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
+// agent_api 11.10's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
 // by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
@@ -172,6 +172,10 @@ export interface Executor {
   server: string;
   /** what the executor's tools' names begin with there ("executor_": executor_run, executor_read, ...) */
   prefix: string;
+  /** (11.10) the executor is on the machine the agent's run is on, so its harness's own tools would act on the same
+   * files and processes (`[agents] machine_tools = "native"` keeps them then)
+   */
+  same_machine: boolean;
 }
 
 /** What an agent's harness runs at a point of its own (`when`): a url asked, or a command run, with what the harness

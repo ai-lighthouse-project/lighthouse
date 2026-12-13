@@ -280,10 +280,16 @@ export class Serving {
    * null: none, its harness runs its own (an agent started before step 25 keeps what it had). `executors`: the apps
    * found with the [executor] role. */
   async executorApp(executors: readonly Manifest[], row: Row): Promise<string | null> {
+    return (await this.executorWindow(executors, row))?.app ?? null;
+  }
+
+  /** That window itself (`executorApp`'s): where it is says whether the agent's harness's own tools would act on the
+   * same machine (agents/tools.ts's `executor`: its launch kit's `same_machine`). */
+  async executorWindow(executors: readonly Manifest[], row: Row): Promise<Instance | null> {
     const group = typeof row.gatherer === "string" ? row.gatherer : "";
     if (!group || !executors.length) return null;
     await this.p.instancesOf(group, null);
-    return heldExecutor(this.p.host(), row, this.p.tasksOf(group), false)?.app ?? null;
+    return heldExecutor(this.p.host(), row, this.p.tasksOf(group), false);
   }
 
   /** [app, tool, instance, the tool's own arguments] of a machine tool's call by the agent of `row` -- `name` an

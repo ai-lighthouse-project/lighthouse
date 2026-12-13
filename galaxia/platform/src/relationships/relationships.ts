@@ -351,7 +351,16 @@ export class Relationships implements Offered {
    * decide by `marked` first. */
   toolParts(): Pick<
     AgentToolsParts,
-    "usable" | "shown" | "tasks" | "treeText" | "offered" | "resolve" | "executorApp" | "machine" | "marked"
+    | "usable"
+    | "shown"
+    | "tasks"
+    | "treeText"
+    | "offered"
+    | "resolve"
+    | "executorApp"
+    | "executorWindow"
+    | "machine"
+    | "marked"
   > {
     return {
       usable: (row, app = null) => this.access.usable(row, app),
@@ -361,6 +370,7 @@ export class Relationships implements Offered {
       offered: (on, gatherer, channels, head) => this.serving.offered(on, gatherer, channels, head),
       resolve: (on, row, name, given) => this.serving.resolve(on, row, name, given),
       executorApp: (executors, row) => this.serving.executorApp(executors, row),
+      executorWindow: (executors, row) => this.serving.executorWindow(executors, row),
       machine: (executors, row, name, given, assignedOnly) =>
         this.serving.machine(executors, row, name, given, assignedOnly),
       marked: (row) => this.marked(row),

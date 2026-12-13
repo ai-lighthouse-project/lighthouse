@@ -362,8 +362,26 @@ MACHINE_TOLD = ("Your harness's own tools for commands and files are turned off 
                 "next.")
 
 
+#: What an agent is told where it keeps its harness's own tools for its machine (`native_machine`): galaxia.machine is
+#: not in its programs, whatever a skill of the platform's says of it.
+NATIVE_TOLD = ("Your own tools for commands and files act on your machine directly here: {exec} programs have no "
+               "galaxia.machine, so run commands and read, write and edit files with your own tools.")
+#: The ag-apps server's query that says so to the platform, which then gives its programs no galaxia.machine.
+NATIVE_QUERY = ("machine_tools", "native")
+
+
 def machine_tools_mode(s: Agent) -> str:
     return home_settings.agents(home.HOME).machine_tools_for(s.harness)
+
+
+def native_machine(given: Contributions, s: Agent) -> bool:
+    """Whether the agent `s` keeps its harness's original machine tools, run by its harness (`[agents] machine_tools =
+    "native"`: DESIGN.md, "Step 33", 33.6): the settings say so for its harness, and its executor is on the machine its
+    run is on (the platform's word: Executor's `same_machine`). Its launch is then one given no executor -- no
+    stand-ins, no relay, nothing refused -- and its programs have no galaxia.machine (NATIVE_QUERY). An executor
+    elsewhere: reached as `machine_tools_mode` says."""
+    return (given.executor is not None and given.executor.same_machine
+            and home_settings.agents(home.HOME).native_machine_tools_for(s.harness))
 
 
 def direct_app_tools(s: Agent, mode: str) -> bool:
@@ -374,6 +392,7 @@ def direct_app_tools(s: Agent, mode: str) -> bool:
 def machine_mcp(given: Contributions, s: Agent, mode: str) -> bool:
     """Whether this launch reaches its assigned executor through the apps MCP endpoint."""
     return (mode == MACHINE_MCP and direct_app_tools(s, mode) and given.executor is not None
+            and not native_machine(given, s)
             and given.executor.server == "ag-apps" and any(t.name == "ag-apps" for t in given.tools))
 
 
@@ -387,7 +406,7 @@ def own_machine_tools(given: Contributions, s: Agent, mode: Optional[str] = None
     mode = mode or machine_tools_mode(s)
     if machine_mcp(given, s, mode):
         return False
-    if mode != MACHINE_GALAXIA_EXEC or given.executor is None:
+    if mode != MACHINE_GALAXIA_EXEC or given.executor is None or native_machine(given, s):
         return True
     h = harnesses.get(s.harness)
     server = next((t for t in given.tools if t.name == given.executor.server), None)
@@ -406,6 +425,9 @@ def exec_name(given: Contributions, s: Agent) -> str:
 def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) -> str:
     """Point the model at the executor MCP tools or galaxia_exec when its native tools are blocked."""
     mode = mode or machine_tools_mode(s)
+    if native_machine(given, s):
+        # told only where its model runs programs (galaxia_exec listed, not Codex's apps' tools by name)
+        return "" if direct_app_tools(s, mode) else NATIVE_TOLD.format(exec=exec_name(given, s))
     if machine_mcp(given, s, mode):
         return harnesses.HARNESSES[s.harness].machine_mcp_instructions
     if given.executor is None or own_machine_tools(given, s, mode):
@@ -483,6 +505,8 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
                 url = app_tool_url(url, "app_tools", "machine" if machine_mcp(given, s, mode) else "direct")
             else:
                 url = app_tool_url(url, "app_skills", ",".join(name.removeprefix("galaxia-") for name in given.skills))
+        if server.name == "ag-apps" and native_machine(given, s):
+            url = app_tool_url(url, *NATIVE_QUERY)
         served = mcp_args(h, server.name, url, token)
         if served is None:
             told.append(server.instead)
@@ -523,8 +547,9 @@ def machine_of(given: Contributions, s: Agent, token: Optional[str] = None,
     told who runs them (ACTOR_VAR, PLATFORM_VAR, the home) and given its run's token (RUN_TOKEN_VAR: `token`, which
     the relay's calls of that tool server carry too: model_calls/machines.py) -- for the launch to give its harness
     (its machine part, where it has one: else the launch says in the agent's log that it runs its own, launching.py). None: none given, or
-    the tool server it names is not among its tools (said in this process's log)."""
-    if given.executor is None:
+    the tool server it names is not among its tools (said in this process's log); or its harness's own tools kept for an
+    executor on its own machine (`native_machine`)."""
+    if given.executor is None or native_machine(given, s):
         return None
     server = next((t for t in given.tools if t.name == given.executor.server), None)
     if server is None:

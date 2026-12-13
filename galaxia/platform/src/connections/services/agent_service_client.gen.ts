@@ -1,11 +1,11 @@
-// agent_api 11.9's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.10's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.9";
+export const VERSION = "11.10";
 
 /** an agent's stable Galaxia channel id */
 export type AgentId = string;
@@ -176,6 +176,10 @@ export interface Executor {
 	server: string;
 	/** what the executor's tools' names begin with there ("executor_": executor_run, executor_read, ...) */
 	prefix: string;
+	/** (11.10) the executor is on the machine the agent's run is on, so its harness's own tools would act on the same files
+	 * and processes (`[agents] machine_tools = "native"` keeps them then)
+	 */
+	same_machine: boolean;
 }
 
 /** What an agent's harness runs at a point of its own (`when`): a url asked, or a command run, with what the harness

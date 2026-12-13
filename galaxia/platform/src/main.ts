@@ -340,6 +340,7 @@ export async function build(o: {
     launchAgentThere: (body) => launch.ask("agents.create", body),
     stageImagesThere: (body) => launch.ask("agents.stageImages", body),
     executorElsewhere: (id) => !!galaxias.elsewhere(id),
+    keepsOwnTools: (channel) => agentTools.native.has(channel), // (33.6: its MCP server's requests say so)
     agentPeer: async (session) => {
       await galaxias.waitReady();
       if (!galaxias.several()) return null;
@@ -382,6 +383,7 @@ export async function build(o: {
     executors: () => apps.executors(),
     isExecutorTool: (name) => apps.isExecutorTool(name),
     ...places.toolParts(), // relationships/': access, serving, tasks, platform_ls; each row marked (a lead: step 26)
+    elsewhere: (id) => !!galaxias.elsewhere(id), // (an executor another Galaxia instance runs: not this machine's)
     call: (app, instance, tool, args, caller, reachesAll, signal) =>
       apps.call(app, instance, tool, args, caller, false, reachesAll, undefined, signal),
     agentCalls: () => AGENT_CALLS,

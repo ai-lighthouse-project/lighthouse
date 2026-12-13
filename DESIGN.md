@@ -13537,6 +13537,55 @@ newest; read and index alike, GALAXIA_HOME_INDEX_CHECK=1). Live, the scratch hom
 five a note had woken (Claude Code and Codex) titled by their notes before, by the user's requests now, index and
 full read alike.
 
+##### As built (33.6, 2026-12-13): `native` -- the harness's original tools where its executor is on its own machine
+
+The user's word: where an agent and its executor run on the same machine, allow the harness's original tools and
+remove `galaxia.machine`.
+
+```toml
+[agents]
+machine_tools = "native"        # or, a harness each: [agents.machine_tools] claude = "native"
+```
+
+- **The rule:** an agent whose settings say `native` for its harness, and whose executor is on the machine its run is
+  on, is launched as one given no executor: its harness's own tools for commands and files, run by its harness -- no
+  stand-ins, no relay route, no exec-server, nothing refused, no machine registered (launch.py's `native_machine`:
+  `machine_of` None, `own_machine_tools` true). One whose executor is on another machine reaches it as its harness
+  does where nothing is set (Codex `"mcp"`, the others `"galaxia_exec"`: settings.py's `machine_tools_for` never
+  answers `native`). Not the default: `galaxia_exec` alone stays what main ships.
+- **Who says "the same machine":** the platform, which knows where both are. Its launch kit's `executor` carries
+  `same_machine` (AgentAPI 11.10; agents/tools.ts's `sameMachine`): the executor window's machine is the run's --
+  the home's own for both, or the one client for both (the session's `machine`, 32.3c2) -- and the window is not
+  another Galaxia instance's (galaxias.ts's `elsewhere`). A platform before 11.10 says nothing: not the same.
+- **No `galaxia.machine`:** the agent layer adds `?machine_tools=native` to the agent's ag-apps server (launch.py's
+  NATIVE_QUERY), as it adds Codex's `app_tools`. For such a request the platform lists `galaxia_exec` with a
+  description that names no `galaxia.machine`, no `galaxia.show(path)` and no executor (told.ts's
+  `execDescription(false)`; with it, word for word what it was), and gives its programs no machine tool
+  (tools.ts's `programTools`). The agent is told one line (NATIVE_TOLD): its own tools act on its machine, programs
+  have no `galaxia.machine` -- the galaxia-cli skill's words still name it, and are the kit's, made before the agent
+  layer decides. Codex, whose apps' tools are listed by name with no `galaxia_exec`, is told nothing.
+- **The edit guard holds** for Claude Code: its PreToolUse hook on its own edit tools is given at every launch
+  (`edit_guard_args`), whatever its machine tools. Codex runs no such hook: its own writes are not held to an app's
+  Review or Hands off in this mode (open).
+- **Its executor window stays:** opened as it starts, as ever -- what Chat reads its files and images through
+  (agent_files.ts), and what makes `same_machine` true.
+- **Its executor moved to another machine** (`agents.executor`): its own tools would go on acting on the machine it
+  left. The platform knows who was launched so (each MCP request's query: AgentTools' `native`), and ends such an
+  agent, kept (AgentAPI's `put_away`: Idle, its next message or terminal launches it -- then without its own tools,
+  its executor elsewhere). Mid-turn it is not ended: asked again every 5 s for an hour (executors.ts's
+  `putAwayOnceIdle`), until it is, or it was launched again. The other way -- an executor moved onto its machine --
+  takes at its next launch. Not followed: an executor closed with its machine removed (`closeOwnOn`), whose agent's
+  tools fall back to this machine.
+- **What changes for the user:** Chat's commands and files come from the harness's own tool calls, as before step 33;
+  a background command's end is told by the harness, not the executor; a command typed with ! runs in the harness's
+  own shell.
+
+**Tests:** test_machine_translations (`native`: the launch of one given no executor, the query, what it is told; an
+executor elsewhere as where nothing is set; one harness's in the table); native_machine_tools.test.ts (the kit's
+`same_machine` -- the home, a client, another machine, another instance; the description and a program's tools with
+no machine; who was launched so, by its requests; an executor moved away: put away, asked again mid-turn, left alone
+where it keeps none of its own tools).
+
 ##### What runs, the agent's own (2026-12-08): galaxia_running, galaxia_kill, and no program past its time
 
 **Why.** An agent waiting on a 20-minute test run waited in programs: a loop reading the log every 10 s, `timeout`

@@ -1,4 +1,4 @@
-"""agent_api 11.9's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
+"""agent_api 11.10's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -22,7 +22,7 @@ from galaxia.utils import rpc
 from galaxia.agents.model.plain import Base, new_dict, new_list, plain, typed
 
 INTERFACE = "agent_api"
-VERSION = "11.9"
+VERSION = "11.10"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -384,6 +384,9 @@ class Executor(Base):
     """the tool server (Contributions' `tools`, by name) its calls go through"""
     prefix: str
     """what the executor's tools' names begin with there ("executor_": executor_run, executor_read, ...)"""
+    same_machine: bool = False
+    """(11.10) the executor is on the machine the agent's run is on, so its harness's own tools would act on the same
+    files and processes (`[agents] machine_tools = "native"` keeps them then)"""
 
 
 @dataclass

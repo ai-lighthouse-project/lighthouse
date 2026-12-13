@@ -78,7 +78,8 @@ import {
 import type { Instance, ToolResult } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { textOf } from "../shared/text.ts";
-import { AG_TOOL_NAMES, AG_TOOLS, gone, GROUP, instructions, paneOf, restarting } from "./told.ts";
+import { LOCAL } from "../interfaces/machines.ts";
+import { AG_TOOL_NAMES, AG_TOOLS, execDescription, gone, GROUP, instructions, paneOf, restarting } from "./told.ts";
 import { APP_DISCOVERY, appSkill, CLI_SKILL, COORDINATION_DISCOVERY, COORDINATION_SKILL } from "./skills.ts";
 import { APP_OWN, argumentsOf, inOrder, LONG, ownedBy, said, toolsOf } from "./actor_tools.ts";
 import { Drain } from "./drain.ts";
@@ -105,6 +106,9 @@ export class AgentTools implements AgentToolsOffered {
   readonly flights = new Flights();
   /** (37.3a) the agents' own calls in flight, as the platform stops (drain.ts) */
   private readonly drains = new Drain();
+  /** (33.6) the agents launched with their harness's own machine tools (`[agents] machine_tools = "native"`), by
+   * channel: each as its MCP server's last request said (agent_routes.ts) -- agents/executors.ts reads it */
+  readonly native = new Set<string>();
   /** the programs galaxia_exec runs (exec.ts) */
   readonly programs: Programs;
   /** (2026-12-10) the agents' status timers (galaxia_timer: timers.ts), kept beside the answered programs */
@@ -150,9 +154,24 @@ export class AgentTools implements AgentToolsOffered {
 
   /** Where the machine tools of the session `s` go (its launch kit's `executor`): this server, and the tools' prefix
    * of its assigned executor's app (relationships/access/serving.ts). */
-  async executor(s: Row): Promise<{ server: string; prefix: string } | null> {
-    const app = await this.p.executorApp(this.executors(), s);
-    return app === null ? null : { server: APPS_SERVER, prefix: toolName(app, "") };
+  async executor(s: Row): Promise<{ server: string; prefix: string; same_machine?: boolean } | null> {
+    const window = await this.p.executorWindow?.(this.executors(), s);
+    const app = window === undefined ? await this.p.executorApp(this.executors(), s) : (window?.app ?? null);
+    if (app === null) return null;
+    return {
+      server: APPS_SERVER,
+      prefix: toolName(app, ""),
+      ...(window && this.sameMachine(s, window) ? { same_machine: true } : {}),
+    };
+  }
+
+  /** (AgentAPI 11.10) Whether the executor window `window` is on the machine the run of the session `s` is on: the
+   * home's own for both, or the one client for both (its row's `machine`, step 32.3c2) -- never one another Galaxia
+   * instance runs. Its harness's own tools would then act on the same files and processes (`[agents] machine_tools =
+   * "native"`, the agent layer's to read: DESIGN.md, "Step 33", 33.6). */
+  sameMachine(s: Row, window: Instance): boolean {
+    const of = (machine: unknown) => (typeof machine === "string" && machine && machine !== LOCAL ? machine : LOCAL);
+    return of(window.machine) === of(s.machine) && !this.p.elsewhere?.(window.id);
   }
 
   /** What an agent is told of a call of a tool it isn't given now (told.ts). */
@@ -192,6 +211,7 @@ export class AgentTools implements AgentToolsOffered {
     head = false,
     skillNames: readonly string[] = [],
     direct = false,
+    native = false,
   ): Promise<ListedTool[]> {
     const agents = this.actorTools();
     const taken = new Set([...AG_TOOLS.map((t) => t.name), ...agents.map((t) => t.name)]);
@@ -221,7 +241,9 @@ export class AgentTools implements AgentToolsOffered {
                 .filter(Boolean)
                 .join(" "),
             }
-          : { ...t },
+          : t.name === EXEC && native
+            ? { ...t, description: execDescription(false) } // (its harness's own machine tools: no galaxia.machine)
+            : { ...t },
       ),
       ...(skillNames.includes(COORDINATION_SKILL) ? [] : inPlace),
       ...own,
@@ -235,7 +257,7 @@ export class AgentTools implements AgentToolsOffered {
    * call -- so a program reaches the executor its harness's translations would, one held or not yet. Its `run` takes a
    * `description` and a `waited_on` too, the platform's (exec.ts's OWN_ARGS: a command's line for the user, and
    * whether its agent waits on one it leaves running), never the executor's. */
-  async programTools(row: Row): Promise<ProgramTool[]> {
+  async programTools(row: Row, native = false): Promise<ProgramTool[]> {
     const gatherer = textOf(row.gatherer);
     const platform = AG_TOOLS.filter((t) => t.name !== EXEC).map((t) => ({ ...t, kind: "platform" as const }));
     const agents = this.actorTools().map((t) => ({ ...t, kind: "agent" as const }));
@@ -250,7 +272,9 @@ export class AgentTools implements AgentToolsOffered {
         }))
         .filter((t) => !taken.has(t.name)),
     );
-    return [...platform, ...agents, ...apps, ...(await this.machineTools(row))];
+    // (`native`: an agent that keeps its harness's own machine tools -- its launch's word, agent_routes.ts -- has no
+    // galaxia.machine: its files and commands are its own tools')
+    return [...platform, ...agents, ...apps, ...(native ? [] : await this.machineTools(row))];
   }
 
   /** The executor's tools a program of the actor of `row` is given (`programTools`), and galaxia_running and
@@ -319,9 +343,10 @@ export class AgentTools implements AgentToolsOffered {
     token: string | null = null,
     mcpMetadata?: Record<string, unknown>,
     directMachine = false,
+    native = false,
   ): Promise<ToolResult> {
     return this.drains.enter(name, () =>
-      this.call(rows, actor, name, args, signal, { token, mcpMetadata, directMachine }),
+      this.call(rows, actor, name, args, signal, { token, mcpMetadata, directMachine, native }),
     );
   }
 
@@ -349,6 +374,7 @@ export class AgentTools implements AgentToolsOffered {
       token?: string | null;
       program?: boolean;
       directMachine?: boolean;
+      native?: boolean;
       mcpMetadata?: Record<string, unknown>;
     } = {},
   ): Promise<ToolResult> {
@@ -370,7 +396,7 @@ export class AgentTools implements AgentToolsOffered {
         const group = textOf(row.gatherer);
         const channel = String(row.session_id);
         const recorder = programRecorder(this.p, group, channel, row.harness, via.mcpMetadata);
-        const tools = await this.programTools(row);
+        const tools = await this.programTools(row, via.native);
         const after = afterAnswer(this.p, group, channel);
         return await this.programs.run(actorOf(row), programArgs(args), tools, asActor, signal, recorder, after);
       }

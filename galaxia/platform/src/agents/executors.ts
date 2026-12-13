@@ -38,14 +38,63 @@ export async function moveExecutor(parts: AgentsParts, a: Row): Promise<Row> {
   if (!session || typeof session !== "object" || textOf(session.gatherer) !== group)
     throw new AppError(`${channel}: no such agent in ${group || "the home"}`, 404);
   const where = { machine: machine === LOCAL ? null : machine, folder };
+  let moved: Row;
   try {
-    return await parts.moveExecutor(session, where);
+    moved = await parts.moveExecutor(session, where);
   } catch (err) {
     // the executor not placed on that machine yet (hosted.ts's 409): placed there, then opened
     if (!(err instanceof AppError && err.status === 409 && where.machine && parts.place)) throw err;
     await parts.place(EXECUTOR, where.machine);
-    return parts.moveExecutor(session, where);
+    moved = await parts.moveExecutor(session, where);
   }
+  if (keepsOwnTools(parts, session) && onAnother(session, moved)) void putAwayOnceIdle(parts, session);
+  return moved;
+}
+
+/** How often, and how many times, an agent that keeps its harness's own machine tools is asked to end once idle after
+ * its executor moved to another machine (`putAwayOnceIdle`): every 5 s, for an hour. */
+export const NATIVE_RETRY = { ms: 5000, times: 720 };
+
+const machineOf = (machine: unknown): string =>
+  typeof machine === "string" && machine && machine !== LOCAL ? machine : LOCAL;
+
+/** Whether the agent of `session` was launched with its harness's own machine tools (`[agents] machine_tools =
+ * "native"`: its MCP server's requests say so, agent_routes.ts). */
+function keepsOwnTools(parts: AgentsParts, session: Row): boolean {
+  return !!parts.keepsOwnTools?.(textOf(session.session_id));
+}
+
+/** Whether the executor window `window` is on another machine than the run of `session` (its row's `machine`: a
+ * client's; none, the home's). */
+function onAnother(session: Row, window: Row): boolean {
+  return machineOf(window.machine) !== machineOf(session.machine);
+}
+
+/** (DESIGN.md, "Step 33", 33.6) An agent that keeps its harness's own machine tools, its executor moved to another
+ * machine: its own tools would go on acting on the machine it left, so its process is ended, kept (AgentAPI's
+ * `put_away`: shown Idle), and its next message or terminal launches it without them -- its machine reached through
+ * its executor from then on. Mid-turn it is not ended (`put_away` answers false): asked again every NATIVE_RETRY.ms
+ * until it is, or it runs without its own tools (launched again meanwhile), or NATIVE_RETRY.times have passed. */
+export async function putAwayOnceIdle(
+  parts: AgentsParts,
+  session: Row,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms).unref()),
+): Promise<boolean> {
+  const agent = textOf(session.session_id);
+  for (let tries = 0; tries < NATIVE_RETRY.times; tries++) {
+    if (!keepsOwnTools(parts, session)) return false; // (launched again since: its executor's tools now)
+    try {
+      // (unused "since" a moment from now: whatever was last done with it, only a turn in flight keeps it)
+      if (await parts.agents.call("put_away", { agent, unused_since: Date.now() / 1000 + 60 })) {
+        parts.say(`agent ${agent}: its executor moved to another machine -- ended, to start without its own tools`);
+        return true;
+      }
+    } catch {
+      // (the agent service away a moment: asked again)
+    }
+    await wait(NATIVE_RETRY.ms);
+  }
+  return false;
 }
 
 type Where = { machine?: string | null; folder?: string | null };

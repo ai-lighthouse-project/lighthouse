@@ -1110,6 +1110,44 @@ class LaunchTest(unittest.TestCase):
         for args in (claude_args, codex_args):
             self.assertTrue(any("?app_skills=notes" in arg for arg in args))
 
+    def test_native_keeps_the_harness_s_own_tools_for_an_executor_on_its_own_machine(self):
+        """`[agents] machine_tools = "native"` (DESIGN.md, "Step 33", 33.6): an agent whose executor is on its own
+        machine (the platform's word: Executor's same_machine) is launched as one given no executor -- its harness's
+        original tools, no machine registered for the relay, nothing turned off -- and its ag-apps server is asked for
+        programs with no galaxia.machine; one whose executor is elsewhere reaches it as where nothing is set."""
+        server = ToolServer("ag-apps", "http://127.0.0.1:47390/mcp/" + AGENT)
+        here = Contributions(tools=[server], executor=Given(server="ag-apps", prefix="executor_", same_machine=True))
+        there = Contributions(tools=[server], executor=Given(server="ag-apps", prefix="executor_"))
+        claude, codex = self.agent("claude"), self.agent("codex")
+        self.assertFalse(there.executor.same_machine)                    # (a platform before 11.10 says nothing)
+        self.configured("")                                              # not asked for: the same machine changes nothing
+        self.assertFalse(launch.native_machine(here, claude))
+        self.assertFalse(launch.machine_of(here, claude).own_tools)
+        self.configured('[agents]\nmachine_tools = "native"\n')
+        for s in (claude, codex):
+            with self.subTest(harness=s.harness):
+                self.assertTrue(launch.native_machine(here, s))
+                self.assertIsNone(launch.machine_of(here, s))
+                self.assertTrue(launch.own_machine_tools(here, s))
+                args = " ".join(launch.contributed_args(here, s))
+                self.assertIn("machine_tools=native", args)
+                self.assertNotIn("turned off here", args)
+                self.assertNotIn("app_tools=machine", args)
+                self.assertFalse(launch.native_machine(there, s))        # elsewhere: as where nothing is set
+                self.assertFalse(launch.machine_of(there, s).own_tools)
+                self.assertNotIn("machine_tools=native", " ".join(launch.contributed_args(there, s)))
+        self.assertIn(launch.NATIVE_TOLD.format(exec="galaxia_exec"), " ".join(launch.contributed_args(here, claude)))
+        self.assertIn("app_tools=direct", " ".join(launch.contributed_args(here, codex)))   # its apps' tools by name
+        self.assertTrue(launch.machine_of(there, codex).mcp_tools)       # Codex's own default
+        self.assertIn(launch.MACHINE_TOLD.format(exec="galaxia_exec"), " ".join(launch.contributed_args(there, claude)))
+        self.configured('[agents.machine_tools]\ndefault = "galaxia_exec"\nclaude = "native"\n')    # one harness's
+        self.assertTrue(launch.native_machine(here, claude))
+        self.assertFalse(launch.native_machine(here, codex))
+        self.assertFalse(launch.machine_of(here, codex).own_tools)       # (the table's default: galaxia_exec alone)
+        self.configured('[agents.machine_tools]\ndefault = "native"\ncodex = "galaxia_exec"\n')
+        self.assertTrue(launch.native_machine(here, claude))
+        self.assertFalse(launch.machine_of(here, codex).own_tools)
+
     def test_its_own_machine_tools_taken_away_only_where_it_has_an_executor(self):
         """However it was started -- the page's "+", a coordinator's, an actor's subagent, the agent service alone, a
         restart, a client's run -- an agent whose harness's own machine tools are taken away (galaxia_exec alone) has an

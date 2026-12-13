@@ -16,7 +16,8 @@ KEYS, the one place that maps them):
                       through galaxia_exec alone, or "harness" for the harness's own tools. A string sets the
                       default for every harness; a table may set "default" and individual harness names.
                       "mcp" exposes the executor's tools directly to Codex. If unset, Codex uses MCP and other
-                      harnesses use galaxia_exec.
+                      harnesses use galaxia_exec. "native" (33.6): the harness's original tools, run by the
+                      harness, where its executor is on the machine its run is on; elsewhere, as if unset.
     StartSettings     [cli] (step 21: [start]): `group`, the group `galaxia <harness>` files a run into when none is
                       named (today's key `gatherer`; "." one per session); `detach_key`, the key that detaches a
                       terminal attached to an agent (`galaxia <harness>`, `galaxia attach`): "ctrl-\\" (DETACH_KEYS'
@@ -46,8 +47,11 @@ DEFAULT_SUBAGENTS = SUBAGENTS_ACTORS
 #: [agents] machine_tools' values (DESIGN.md, "Step 33", 33.5): an agent's machine reached through galaxia_exec alone;
 #: or its harness's own machine tools too, as before. The user's word (2026-12-07): galaxia_exec alone, the harness's
 #: own kept as this setting.
-MACHINE_TOOLS = ("galaxia_exec", "harness", "mcp")
-MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP = MACHINE_TOOLS
+#: "native" (2026-12-13, DESIGN.md "Step 33", 33.6): an agent whose executor is on the machine it runs on itself keeps
+#: its harness's original tools, run by its harness -- no stand-ins, no relay, no galaxia.machine; one whose executor is
+#: elsewhere reaches it as its harness does where nothing is set (Codex "mcp", the others "galaxia_exec").
+MACHINE_TOOLS = ("galaxia_exec", "harness", "mcp", "native")
+MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP, MACHINE_NATIVE = MACHINE_TOOLS
 #: Default for harnesses other than Codex when no mode is configured.
 DEFAULT_MACHINE_TOOLS = MACHINE_GALAXIA_EXEC
 #: The keys of a harness's section that name a class of the user's own: `class = "module:Class"` or "file.py:Class"
@@ -67,9 +71,18 @@ class AgentSettings:
     machine_tools_by_harness: Mapping[str, str] = field(default_factory=dict[str, str])
 
     def machine_tools_for(self, harness: str) -> str:
+        """How `harness` reaches an executor: never MACHINE_NATIVE, which says so only for an executor that is not on
+        the agent's own machine -- what it is where nothing is set (`native_machine_tools_for` says the rest)."""
         fallback = MACHINE_MCP if harness == "codex" else DEFAULT_MACHINE_TOOLS
         mode = self.machine_tools_by_harness.get(harness, self.machine_tools or fallback)
+        if mode == MACHINE_NATIVE:
+            return fallback
         return DEFAULT_MACHINE_TOOLS if mode == MACHINE_MCP and harness != "codex" else mode
+
+    def native_machine_tools_for(self, harness: str) -> bool:
+        """Whether `harness` keeps its original machine tools where its executor is on its own machine
+        (MACHINE_NATIVE)."""
+        return self.machine_tools_by_harness.get(harness, self.machine_tools) == MACHINE_NATIVE
 
     @classmethod
     def of(cls, table: object) -> "AgentSettings":

@@ -312,6 +312,8 @@ class Executor(Base):
     agent layer starts it without them and translates its calls to these."""
     server: str                                # the tool server (Contributions' `tools`, by name) its calls go through
     prefix: str                                # what the executor's tools' names begin with there ("executor_")
+    same_machine: bool = False                 # (11.10) the executor is on the machine the agent's run is on: its
+                                               # harness's own tools would act on the same files and processes
 
 
 @dataclass

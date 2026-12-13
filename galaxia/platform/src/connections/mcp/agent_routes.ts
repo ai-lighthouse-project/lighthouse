@@ -158,7 +158,12 @@ export class AgentRoutes {
       const directMachine = row.harness === "codex" && req.query.app_tools === "machine";
       const direct = directMachine || (row.harness === "codex" && req.query.app_tools === "direct");
       const skillNames = direct ? [] : (req.query.app_skills ?? "").split(",").filter(Boolean);
-      const tools = await this.tools.tools(g, channels, head, skillNames, direct);
+      // its launch kept its harness's own machine tools (`[agents] machine_tools = "native"`, its executor on its own
+      // machine: the agent layer's launch.py NATIVE_QUERY): galaxia_exec told and run with no galaxia.machine
+      const native = req.query.machine_tools === "native";
+      if (native) this.tools.native.add(String(row.session_id));
+      else this.tools.native.delete(String(row.session_id));
+      const tools = await this.tools.tools(g, channels, head, skillNames, direct, native);
       const instructions = this.tools.instructions(false, head, skillNames, direct);
       if (directMachine) {
         for (const { name, description, inputSchema } of await this.tools.machineTools(row, true)) {
@@ -181,6 +186,7 @@ export class AgentRoutes {
                   tokenOf(req),
                   metadata,
                   directMachine,
+                  native,
                 )),
               };
             } catch (err) {

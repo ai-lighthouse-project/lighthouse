@@ -77,6 +77,9 @@ export interface AgentsParts {
   isClient?(name: string): boolean;
   launchAgentThere?(body: Row): Promise<Row | null>;
   stageImagesThere?(body: Row): Promise<Row | null>;
+  /** (33.6) whether the agent `channel` was launched with its harness's own machine tools (`[agents] machine_tools =
+   * "native"`), as its MCP server's requests say (connections/mcp/agent_routes.ts) */
+  keepsOwnTools?(channel: string): boolean;
   /** The selected executor is hosted on another machine or by another Galaxia instance. */
   executorElsewhere?(id: string): boolean;
   /** The Galaxia instance running an agent with no executor window. */
@@ -179,7 +182,7 @@ export interface LaunchKit {
   skills?: Record<string, string>;
   skill_instructions?: string;
   /** (AgentAPI 10.1) where its machine tools go: this server, and its executor's tools' prefix; none, its harness's */
-  executor?: { server: string; prefix: string };
+  executor?: { server: string; prefix: string; same_machine?: boolean };
 }
 
 /** What agents/' tools (agents/tools.ts) ask of the other parts, handed in by main.ts: the apps agents are given and
@@ -228,6 +231,11 @@ export interface AgentToolsParts {
   /** the app of the executor that runs the machine tools of the agent of `row` -- its task's executor window's, else
    * the Local executor's where every agent is given one; null: none (relationships/' serving.ts) */
   executorApp(executors: readonly Manifest[], row: Row): Promise<string | null>;
+  /** that executor's window itself (serving.ts's `executorWindow`), where the parts say it: what says which machine it
+   * is on (AgentAPI 11.10: its launch kit's `same_machine`) */
+  executorWindow?(executors: readonly Manifest[], row: Row): Promise<Instance | null>;
+  /** whether the instance `id` is another Galaxia instance's (apps/galaxias.ts's `elsewhere`) */
+  elsewhere?(id: string): boolean;
   /** a galaxia_exec program's record `kind` (agents/exec.ts's EXEC_TYPES) written in group `group`, in the channel
    * `channel` -- behind, in order with the host's other writes (apps/' `write`); none: not recorded */
   record?(group: string, channel: string, kind: string, payload: Record<string, unknown>): void;
@@ -273,6 +281,8 @@ export interface AgentToolsParts {
 export interface AgentToolsOffered {
   /** where the platform serves (http://127.0.0.1:<port>), set once it listens: "" until then */
   origin: string;
+  /** (33.6) the agents launched with their harness's own machine tools, by channel (their MCP requests' word) */
+  readonly native: Set<string>;
   /** the session an actor's id names, of `rows`, else AppError 404 */
   rowOf(rows: readonly Row[], actor: string): Row;
   /** the tools an agent of `gatherer` (any of `channels`; `head`, its coordinator) is given, as MCP lists them */
@@ -282,6 +292,7 @@ export interface AgentToolsOffered {
     head?: boolean,
     skillNames?: readonly string[],
     direct?: boolean,
+    native?: boolean,
   ): Promise<ListedTool[]>;
   /** The machine tools of this actor's executor. */
   machineTools(row: Row, direct?: boolean): Promise<ListedTool[]>;
@@ -307,6 +318,7 @@ export interface AgentToolsOffered {
     token?: string | null,
     mcpMetadata?: Record<string, unknown>,
     directMachine?: boolean,
+    native?: boolean,
   ): Promise<ToolResult>;
   /** (37.3a) the platform stopping: no new call taken, a long one in flight cut short and answered, the rest given
    * `ms` to finish */

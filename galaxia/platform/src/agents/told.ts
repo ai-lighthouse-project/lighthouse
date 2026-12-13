@@ -75,6 +75,63 @@ export const WHO: Readonly<Record<string, string>> = {
   [ALL]: "every agent",
 };
 
+/** galaxia_exec's description. `machine`: its programs reach the agent's machine through its executor (galaxia.machine);
+ * false for an agent that keeps its harness's own tools for commands and files (`[agents] machine_tools = "native"`, its
+ * executor on its own machine: DESIGN.md, "Step 33", 33.6), whose programs have none. */
+export function execDescription(machine = true): string {
+  return (
+    "Run a Python program that calls your tools: loops, conditions, filtering and combining results, with no " +
+    "round trip to you between calls -- only what it prints comes back. Give it a description, a few words for " +
+    "the user in the active voice ('Read the test files'): Chat shows it as the program's line. It runs in a " +
+    "sandbox that exists only for that run: it can't reach files, the network or commands itself, and nothing is " +
+    "kept between runs. Your files are not in it: open, os and pathlib see only the program's own empty folder, " +
+    "and raise for anything else (galaxia.NotHere where a walk or a glob would find nothing)" +
+    (machine ? " -- read, list and search your files with galaxia.machine. " : ": use your own tools for them. ") +
+    '`galaxia` is already loaded (import galaxia works too). In it, galaxia.app("<app>").<tool>(...) calls an ' +
+    "app's tool -- your tool <app>_<tool>, its arguments as a Python function's: by position (required ones " +
+    "first, then the rest, as help() lists them) or by name -- " +
+    'galaxia.actors.<call>(...) one of your actors_<call> tools, galaxia.call("<tool name>", {...}) any tool by ' +
+    (machine
+      ? "its name, and " +
+        `galaxia.machine.<tool>(...) acts on your machine through your executor: ${MACHINE_CALLS}. ` +
+        "read with line= and count= gives those lines numbered (N<tab>text) and the file's total. edit makes several " +
+        "replacements in a file in one call: its edits [(old, new), ...] in order, each old where it is once (or {old, " +
+        "new, all}), all of them or none; where old is not there as written, a loose match leaving aside line endings, " +
+        "spaces at a line's end and typographic quotes or dashes (never indentation) takes it, and says so. grep takes " +
+        "type= (py, ts, md, ...), context= (or before=, after=), count=, multiline=, hidden= and skip=. run takes " +
+        "tty=True for a program that wants a terminal (input types its keys). galaxia.machine.sh(command, " +
+        "description=) runs a command and prints what it printed, with its exit code where it failed, for you to read. "
+      : "its name. ") +
+    "galaxia.tools() lists every tool's name, help(galaxia.app(\"<app>\")) an app's, and help() of one what it " +
+    "takes. Each call is checked as your own; a refused or failed one raises galaxia.ToolError. A result is the " +
+    "tool's text, parsed where it is JSON. " +
+    (machine
+      ? "To keep something for a later run, write it to your machine with " +
+        "galaxia.machine.write. Give each galaxia.machine.run a description= for the user, a few words in the active " +
+        "voice ('Run the tests'): Chat shows it as the command's line. A command run with background=True, or one " +
+        "still running when its timeout passes, runs on and answers its id: give it waited_on=True if you need its " +
+        "result (tests, a build), even if you end your turn meanwhile, False only if it is meant to keep running " +
+        "after your work is done (a server, a watcher). You are told in your conversation when it ends, so don't poll " +
+        "for it; galaxia.machine.output(id) reads what it printed. Don't wait inside a program either (a loop that " +
+        "sleeps and checks): start what you wait for with background=True, waited_on=True instead. "
+      : "A program runs no command and touches no file of your machine: do that with your own tools. ") +
+    "A program runs " +
+    "until it ends or its timeout passes, even where your harness stops waiting for it (Claude Code moves a call " +
+    `past 120 s to the background): ${RUNNING} lists your programs and commands still running, ${OUTPUT} reads ` +
+    `what one printed, ${KILL} stops one. galaxia.answer_now() answers this call at once with what the program ` +
+    "printed so far, and the program runs on as your background task: you are told when it ends, with what it " +
+    "printed after -- for a long program whose first results you can use now; then galaxia.notify(text) tells you " +
+    "something while it runs on, waking you if your turn is over (once a minute at most: notes within a minute " +
+    "come together). " +
+    (machine
+      ? "galaxia.show(path) shows you an image (PNG, JPEG, GIF, WebP) on your machine: it " +
+        "comes back with what the program printed. "
+      : "") +
+    "galaxia.say(text, type) is chat_say: the user sees its message in " +
+    "Chat when the program ends, beside the program's calls -- don't repeat it yourself."
+  );
+}
+
 /** The platform's own tool: galaxia_exec (the tools for the apps themselves -- apps_list, apps_help, apps_mine,
  * apps_call, platform_ls -- are the galaxia app's since step 37.2: apps/galaxia). */
 export const AG_TOOLS: readonly ListedTool[] = [
@@ -98,47 +155,7 @@ export const AG_TOOLS: readonly ListedTool[] = [
         },
       },
     },
-    description:
-      "Run a Python program that calls your tools: loops, conditions, filtering and combining results, with no " +
-      "round trip to you between calls -- only what it prints comes back. Give it a description, a few words for " +
-      "the user in the active voice ('Read the test files'): Chat shows it as the program's line. It runs in a " +
-      "sandbox that exists only for that run: it can't reach files, the network or commands itself, and nothing is " +
-      "kept between runs. Your files are not in it: open, os and pathlib see only the program's own empty folder, " +
-      "and raise for anything else (galaxia.NotHere where a walk or a glob would find nothing) -- read, list and " +
-      "search your files with galaxia.machine. " +
-      '`galaxia` is already loaded (import galaxia works too). In it, galaxia.app("<app>").<tool>(...) calls an ' +
-      "app's tool -- your tool <app>_<tool>, its arguments as a Python function's: by position (required ones " +
-      "first, then the rest, as help() lists them) or by name -- " +
-      'galaxia.actors.<call>(...) one of your actors_<call> tools, galaxia.call("<tool name>", {...}) any tool by ' +
-      "its name, and " +
-      `galaxia.machine.<tool>(...) acts on your machine through your executor: ${MACHINE_CALLS}. ` +
-      "read with line= and count= gives those lines numbered (N<tab>text) and the file's total. edit makes several " +
-      "replacements in a file in one call: its edits [(old, new), ...] in order, each old where it is once (or {old, " +
-      "new, all}), all of them or none; where old is not there as written, a loose match leaving aside line endings, " +
-      "spaces at a line's end and typographic quotes or dashes (never indentation) takes it, and says so. grep takes " +
-      "type= (py, ts, md, ...), context= (or before=, after=), count=, multiline=, hidden= and skip=. run takes " +
-      "tty=True for a program that wants a terminal (input types its keys). galaxia.machine.sh(command, " +
-      "description=) runs a command and prints what it printed, with its exit code where it failed, for you to read. " +
-      "galaxia.tools() lists every tool's name, help(galaxia.app(\"<app>\")) an app's, and help() of one what it " +
-      "takes. Each call is checked as your own; a refused or failed one raises galaxia.ToolError. A result is the " +
-      "tool's text, parsed where it is JSON. To keep something for a later run, write it to your machine with " +
-      "galaxia.machine.write. Give each galaxia.machine.run a description= for the user, a few words in the active " +
-      "voice ('Run the tests'): Chat shows it as the command's line. A command run with background=True, or one " +
-      "still running when its timeout passes, runs on and answers its id: give it waited_on=True if you need its " +
-      "result (tests, a build), even if you end your turn meanwhile, False only if it is meant to keep running " +
-      "after your work is done (a server, a watcher). You are told in your conversation when it ends, so don't poll " +
-      "for it; galaxia.machine.output(id) reads what it printed. Don't wait inside a program either (a loop that " +
-      "sleeps and checks): start what you wait for with background=True, waited_on=True instead. A program runs " +
-      "until it ends or its timeout passes, even where your harness stops waiting for it (Claude Code moves a call " +
-      `past 120 s to the background): ${RUNNING} lists your programs and commands still running, ${OUTPUT} reads ` +
-      `what one printed, ${KILL} stops one. galaxia.answer_now() answers this call at once with what the program ` +
-      "printed so far, and the program runs on as your background task: you are told when it ends, with what it " +
-      "printed after -- for a long program whose first results you can use now; then galaxia.notify(text) tells you " +
-      "something while it runs on, waking you if your turn is over (once a minute at most: notes within a minute " +
-      "come together). " +
-      "galaxia.show(path) shows you an image (PNG, JPEG, GIF, WebP) on your machine: it " +
-      "comes back with what the program printed. galaxia.say(text, type) is chat_say: the user sees its message in " +
-      "Chat when the program ends, beside the program's calls -- don't repeat it yourself.",
+    description: execDescription(),
   },
   {
     name: RUNNING,
