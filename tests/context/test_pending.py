@@ -228,6 +228,47 @@ class CodexHookTest(unittest.TestCase):
         self.assertEqual(kept["end"]["read_id"], [i for i, (op, _) in enumerate(server.asked, 1) if op == "rewrite"][0])
         self.assertEqual([(e["type"], e["text"]) for e in kept["parts"]], [("agent_message", "There are 42 rows.")])
 
+    def test_codex_records_replies_after_the_context_server_changes_read_id_ranges(self):
+        from galaxia.agents.execution.harnesses.codex import hook as codex_ag
+
+        ids = iter((4_503_599_627_383_078, 131_466))
+
+        class MovingServer(Server):
+            async def request(self, op, body=None, timeout=None):
+                result = await super().request(op, body, timeout)
+                if op == "rewrite":
+                    result["read_id"] = next(ids)
+                return result
+
+        server = MovingServer()
+        hook = codex_ag.CodexHook(context=Requests(lambda g: server), log=lambda g, l: None, count="off")
+        user = {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "count the rows"}]}
+
+        def request(items):
+            return SimpleNamespace(method="POST", path="/v1/responses", label="g", limit=None, state={}, upstream=None,
+                                   headers={"thread-id": "t1"}, body={"model": "m", "input": items})
+
+        async def go():
+            first = response_of(RESPONSES)
+            before = request([user])
+            after = request([user, *first["output_items"], user])
+            await hook(before)
+            await hook(after)
+            latest = dict(first, response_id="resp_2", output_items=[dict(first["output_items"][0], id="msg_10")])
+            await hook.answered(before, 200, first)   # The second call already carried this reply back.
+            self.assertEqual(server.answers(), [])
+            await hook.streamed(after, latest)
+            streamed, = server.answers()
+            self.assertIsNone(streamed["end"])
+            self.assertEqual([p["text"] for p in streamed["parts"]], ["There are 42 rows."])
+            await hook.answered(after, 200, latest)
+
+        asyncio.run(go())
+        kept, = server.answers()
+        self.assertEqual(len(kept["parts"]), 1)
+        self.assertEqual((kept["end"]["read_id"], kept["end"]["answer_id"], kept["end"]["stop"]),
+                         (131_466, "resp_2", "completed"))
+
     def test_codex_s_output_items_are_kept_as_each_is_done(self):
         from galaxia.agents.execution.harnesses.codex import hook as codex_ag
         server = Server()
