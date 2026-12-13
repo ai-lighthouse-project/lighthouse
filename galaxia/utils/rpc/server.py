@@ -228,13 +228,14 @@ class Threads:
                     if work is None and cell in self._idle:
                         self._idle.remove(cell)
         finally:
-            with self._lock:
-                self.alive -= 1
-            if self.ended is not None:
-                try:
+            try:
+                if self.ended is not None:
                     self.ended()
-                except Exception:  # noqa: BLE001
-                    pass
+            except Exception:  # noqa: BLE001
+                pass
+            finally:
+                with self._lock:
+                    self.alive -= 1
 
     def close(self) -> None:
         """No more work: the idle threads end (those working, once done)."""

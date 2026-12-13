@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
@@ -170,7 +171,15 @@ class LanesTest(unittest.TestCase):
         server = StubServer(lambda properties, row: time.sleep(0.2))
         out = Out()
         began = time.monotonic()
-        serve(server, [json.dumps(dict(read(c, n), id=n)) for n, c in enumerate("aabbc", 1)], out)   # linger: 60 s
+        release = connection.release
+
+        def close_worker():
+            time.sleep(0.05)
+            release()
+
+        # A worker closing its connection still belongs to the server until cleanup finishes.
+        with mock.patch.object(connection, "release", close_worker):
+            serve(server, [json.dumps(dict(read(c, n), id=n)) for n, c in enumerate("aabbc", 1)], out)
         self.assertEqual(sorted(a["id"] for a in out.seen), [1, 2, 3, 4, 5])
         self.assertLess(time.monotonic() - began, WAIT)                    # lanes left idle do not linger on
         self.assertEqual([t.name for t in threading.enumerate() if t.name.startswith("context-worker")], [])
