@@ -48,9 +48,9 @@ import time
 import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple, cast
 
+from galaxia.core.db.copy_config import COPIES_FILE as COPIES_FILE, copies as copies
 from galaxia.core.db.sql import value_out
 
-COPIES_FILE = "copies.json"
 FILES = ("log.db", "galaxia.db", os.path.join("agents", "agents.db"), os.path.join("agents", "context.db"))
 CHANGES = "_db_changes"
 PRUNED = "_db_changes_pruned"
@@ -64,22 +64,6 @@ LIMIT_EVENTS = 5000
 LIMIT_BYTES = 8 * 1024 * 1024
 KEEP_SECONDS = 7 * 86400.0
 CHUNK = 500
-
-
-def copies(folder: str) -> Dict[str, Dict[str, Any]]:
-    """The copies listed in the server's copies.json: {id: {name, machine, scope}} ({} where there is none)."""
-    try:
-        with open(os.path.join(folder, COPIES_FILE), encoding="utf-8") as f:
-            data: Any = json.load(f)
-    except FileNotFoundError:
-        return {}
-    except (OSError, ValueError) as exc:
-        raise ValueError(f"{os.path.join(folder, COPIES_FILE)} can't be read: {exc}") from None
-    listed: Any = cast(Dict[str, Any], data).get("copies") if isinstance(data, dict) else None
-    if not isinstance(listed, dict):
-        return {}
-    return {str(k): dict(cast(Dict[str, Any], v)) for k, v in cast(Dict[str, Any], listed).items()
-            if isinstance(v, dict)}
 
 
 def enabled(folder: str) -> bool:

@@ -259,13 +259,17 @@ deps = ["contract.log", "core", "core.db", "core.services", "utils.rpc"]
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.services", "utils.rpc"]
+
+[parts."core.db.copy_config"]
+# A router consults the same on-disk copy roster as the database services.
+paths = ["galaxia/core/db/copy_config.py"]
 
 [parts."core.router"]
 # (step 43) the server's router: how the Galaxia instances of one server reach one another (its service, a service of
 # core.services', and an instance's link to it)
 paths = ["galaxia/core/router/"]
-deps = ["core", "core.router.bound_socket", "core.services", "utils.rpc"]
+deps = ["core", "core.db.copy_config", "core.router.bound_socket", "core.services", "utils.rpc"]
 
 [parts."core.router.bound_socket"]
 paths = ["galaxia/core/router/bound_socket.py"]

@@ -35,6 +35,7 @@ import sqlite3
 from typing import Any, Dict, Iterable, List, Optional, Set, cast
 
 from galaxia.core import home as homes
+from galaxia.core.db.copy_config import scope_of as scope_of
 
 SHARED_EVENTS = ("app_opened", "app_closed", "app_regrouped", "folder")
 JOIN_EVENTS = 20000                      # a joining channel's earlier events sent with the answer, at most (all of them)
@@ -131,16 +132,6 @@ RULES.update({
 
 #: {(database, table): the table its kept rows refer to} -- the keys referred to: `referred`
 DEPENDS = {(homes.CONTEXT_DB, "_reads"): "_preambles", ("galaxia.db", "items"): "nodes"}
-
-
-def scope_of(listed: Dict[str, Any]) -> Optional[Set[str]]:
-    """A copies.json entry's scope: None for "whole"; its groups (a set, perhaps empty) for {"groups": [...]} -- and
-    for an entry that says neither: by group, no group (nothing of anyone's), never the whole by default."""
-    scope: Any = listed.get("scope")
-    if scope == "whole":
-        return None
-    groups: Any = cast(Dict[str, Any], scope).get("groups") if isinstance(scope, dict) else None
-    return {str(g) for g in cast(List[Any], groups)} if isinstance(groups, list) else set()
 
 
 def fingerprint(groups: Optional[Iterable[str]]) -> str:

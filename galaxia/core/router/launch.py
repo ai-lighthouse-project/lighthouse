@@ -2,7 +2,7 @@
 
 from typing import Any, Dict, Optional
 
-from galaxia.core.db import changes, scope
+from galaxia.core.db import copy_config
 from galaxia.utils import rpc
 from galaxia.utils.rpc.interface import compatible
 
@@ -33,7 +33,7 @@ def allows(copies: Dict[str, Dict[str, Any]], instance: str, bound: Optional[str
         return replica is None
     if bound != "copy" or replica is None:
         return False
-    groups = scope.scope_of(replica)
+    groups = copy_config.scope_of(replica)
     return groups is None or (not alone and group in groups)
 
 
@@ -43,7 +43,7 @@ def authorize(folder: Optional[str], sender: rpc.Link, receiver: rpc.Link, key: 
     if not isinstance(group, str) or not group.strip():
         raise rpc.Error("Choose a group for this launch.", kind="launch_forbidden")
     try:
-        copies = changes.copies(folder) if folder else None
+        copies = copy_config.copies(folder) if folder else None
     except ValueError:
         copies = None
     if copies is None:
