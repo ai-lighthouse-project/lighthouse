@@ -315,11 +315,15 @@ class FilesTest(unittest.TestCase):
         latest = head["commands"][-turn_files.HEAD:]                                             # the latest, by their lines
         self.assertEqual([(c["have"], c["text"], c["error"]) for c in latest],
                          [("line", c["text"], c["error"]) for c in cmds[-turn_files.HEAD:]])
-        self.assertEqual(head["commands"][:-turn_files.HEAD],                                     # the others' kinds
-                         [{"have": "kind", "shape": c["call"]["view"]["shape"]} for c in cmds[:-turn_files.HEAD]])
+        self.assertEqual(head["commands"][:-turn_files.HEAD],                              # the others' kinds and IDs
+                         [{"have": "kind", "shape": c["call"]["view"]["shape"], "id": c["id"]}
+                          for c in cmds[:-turn_files.HEAD]])
         lines = part("lines", first=1, last=3)
         self.assertEqual((lines["first"], [c["text"] for c in lines["commands"]]), (1, [c["text"] for c in cmds[1:3]]))
-        self.assertEqual({k for c in lines["commands"] for k in c} & {"output", "files", "did"}, set())  # its line alone
+        self.assertEqual({k for c in lines["commands"] for k in c} & {"files", "did"}, set())
+        self.assertEqual([c["id"] for c in lines["commands"]], [c["id"] for c in cmds[1:3]])
+        self.assertEqual([c.get("output", "") for c in lines["commands"]],
+                         [(c.get("output") or "")[:600] for c in cmds[1:3]])
         self.assertEqual([c["call"]["view"]["shape"] for c in lines["commands"]], [c["call"]["view"]["shape"] for c in cmds[1:3]])
         self.assertEqual(part("one", index=2)["command"], cmds[2])
         self.assertIsNone(part("one", index=n)["command"])
