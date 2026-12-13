@@ -91,21 +91,25 @@ class EventPropertiesTest(HomeBase):
     def test_an_event_s_own_properties_are_kept_and_declared_on_its_type(self):
         sent = events(DEV, user("q", 1), *cat("a.py", 2))
         self.assertEqual([e.get("properties") for e in sent],
-                         [{"kind": "environment"}, {"kind": "user", "words": "q"},
+                         [{"kind": "environment", "native_preamble": "yes"}, {"kind": "user", "words": "q"},
                           {"kind": "tool_call", "action": "shell", "call_id": "c2"}, {"kind": "tool_result", "call_id": "c2"}])
         inserted, read = self.ask({"op": "insert", "gatherer": "s", "properties": {"channel": "c"}, "events": sent},
                                   {"op": "read", "gatherer": "s", "properties": {"channel": "c"}, "row": 5})
         self.assertEqual(inserted["rows"], [2, 3, 4, 5])                    # (row 1: the channel's `group` record)
         self.assertEqual(len(without_guide(read["context"])), 4)            # a read naming none of them sees them all
         conn = joined(paths.db_path("s"))
-        rows = conn.execute("SELECT p_channel, p_kind, p_words, p_action, p_call_id FROM events ORDER BY row_id").fetchall()
+        rows = conn.execute("SELECT p_channel, p_kind, p_words, p_action, p_call_id, p_native_preamble "
+                            "FROM events ORDER BY row_id").fetchall()
         declared = {r[0] for r in conn.execute("SELECT p.name FROM event_type_properties p JOIN event_types t "
                                                 "USING (event_type_id) WHERE t.name = 'tool_call'")}
+        context_declared = {r[0] for r in conn.execute("SELECT p.name FROM event_type_properties p JOIN event_types t "
+                                                        "USING (event_type_id) WHERE t.name = 'context'")}
         conn.close()
-        self.assertEqual(rows, [("c", None, None, None, None),             # its `group` record
-                                ("c", "environment", None, None, None), ("c", "user", "q", None, None),
-                                ("c", "tool_call", None, "shell", "c2"), ("c", "tool_result", None, None, "c2")])
+        self.assertEqual(rows, [("c", None, None, None, None, None),             # its `group` record
+                                ("c", "environment", None, None, None, "yes"), ("c", "user", "q", None, None, None),
+                                ("c", "tool_call", None, "shell", "c2", None), ("c", "tool_result", None, None, "c2", None)])
         self.assertLessEqual({"kind", "action", "call_id"}, declared)
+        self.assertIn("native_preamble", context_declared)
 
     def test_the_request_s_properties_win(self):
         sent = [{"type": "context", "id": "x", "payload": {}, "properties": {"channel": "other", "kind": "note"}}]
