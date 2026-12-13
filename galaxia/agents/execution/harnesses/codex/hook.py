@@ -122,6 +122,7 @@ a call needs until its own count is back; differencing, which needs the last cal
 starts again at the next call after one whose events the store has counted.
 """
 
+import itertools
 import os
 from typing import Optional, Set, Tuple
 from urllib.parse import urlsplit
@@ -141,7 +142,6 @@ from galaxia.agents.execution.harnesses import registry
 from galaxia.agents.execution.model_calls.reach import Context
 from galaxia.agents.execution.model_calls.adaptor import CHANNEL, Adaptor, load_adaptor
 from galaxia.agents.execution.model_calls.call import call_ag, preamble_of
-from galaxia.agents.execution.model_calls.turn import read_of
 from galaxia.agents.execution.model_calls.hook import ProxyHook
 from .adaptor import CodexAdaptor
 
@@ -225,6 +225,7 @@ class Counter(counting.Counter):
 ANSWERED = "codex_answered"   # the hook's key in the hook server's `request.state`: where a call's answer is kept
 FILES = "codex_files"         # the same, for what the answer's calls do to files: (group, thread, cwd, since)
 SIDE = "codex_side"                   # the same, for a side call whose answer is kept: (kind, group, thread)
+CALL_ORDER = "codex_call_order"       # the turn call's order in this relay, independent of the context server
 KEPT = ("thread_title", "system")     # the side calls whose answers are kept: a title, a recap
 NAME_CHARS = 120                      # the longest name kept (codex asks for 36 characters at most)
 
@@ -272,7 +273,8 @@ class CodexHook(ProxyHook):
         self.counter = Counter(self.adaptor, enabled=count != "off", log=log)
         self.count_events = count == "on"
         self.runs = {}                    # (label, run) -> (group, thread): the thread whose own turn it sent last
-        self.latest = {}                  # (group, thread) -> the read its newest call's context came from
+        self.call_order = itertools.count(1)
+        self.latest = {}                  # (group, channel) -> order of its newest call that read context
 
     async def recorded(self, group: str, channel: str, events: list) -> Optional[dict]:
         """Keep call and reply records ordered together, beside context requests that may wait for a build."""
@@ -315,6 +317,8 @@ class CodexHook(ProxyHook):
             return handoff
         preamble = preamble_of({"instructions": body.get("instructions"), "tools": body.get("tools")})
         learn = lambda out: self.counter.learn(group, channel, out.get("context"))   # noqa: E731 - reasoning as
+        if isinstance(getattr(request, "state", None), dict):
+            request.state[CALL_ORDER] = next(self.call_order)
         messages, out = await self.turn(request, call, group, channel, cwd, items, "input", body, preamble, since,
                                         run=run, first=learn)                            # costed: for the check
         if messages is None or messages == items:
@@ -322,8 +326,10 @@ class CodexHook(ProxyHook):
         return dict(body, input=messages)
 
     def kept(self, request, group: str, channel: str, call, out: dict, stored) -> None:
-        if isinstance(out.get("read_id"), int):           # the newest read of the channel's (`overtaken`)
-            self.latest[(group, channel)] = max(out["read_id"], self.latest.get((group, channel), 0))
+        order = (getattr(request, "state", None) or {}).get(CALL_ORDER)
+        if order is not None and isinstance(out.get("read_id"), int):
+            key = group, channel
+            self.latest[key] = max(order, self.latest.get(key, 0))
 
     async def compaction(self, request, group: str, channel: str, body: dict, cwd: Optional[str], history: list,
                          trigger: list) -> Optional[dict]:
@@ -343,8 +349,9 @@ class CodexHook(ProxyHook):
         once it has the whole answer -- before the end of its stream is written, before the hook server
         is done with it -- and that call carries this answer back, stored. Recorded now, it would show
         twice until the thread's next call."""
-        read_id = read_of(request)
-        return isinstance(read_id, int) and read_id < self.latest.get((group, channel), 0)
+        # Context read IDs belong to the server that issued them and can go down when the server moves.
+        order = (getattr(request, "state", None) or {}).get(CALL_ORDER)
+        return order is not None and order < self.latest.get((group, channel), 0)
 
     async def side_answered(self, request, status: int, answer) -> bool:
         """A side call's answer, kept for the thread it was for: a title as its name (by "codex"); a recap
