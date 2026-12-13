@@ -449,12 +449,15 @@ class _Pass:
         harness's: a command (`executor_run`), its executor's `executor.ran` in this channel, of the same command line
         where it ran (its code the call's `exit`); any other tool of an app, the platform's `app_call` of that app's
         tool in this channel (not ok: failed). A record that names its call (the call's own `call`, given to its
-        tool) ends that call alone. No other record says which call it is of, so one ends a call only where no other
-        call can be the one it is of: of the turn's calls of the same kind (the same command and folder; the same
-        tool), every one made before some record has a record by then -- those with a result counted too, a record
-        of theirs no other call's. Fewer records than calls: which ended is not known, none is marked. Calls at work
-        together whose records differ and cannot be told apart: commands end with no code; of other calls, one
-        failed and which is not known, none is marked. Only the call is ended: no other call of its script, nor the
+        tool) ends that call alone, where one call has that name and one record of its tool says it. No other record
+        says which call it is of, so the calls of one kind (a command: the same line in the same folder, both said;
+        any other: the same tool) and their records are read in the order they came: a record is of a call made
+        before it that has none yet -- those with a result counted too, a record of theirs no other call's -- and
+        one with no such call is another's, counting for no call after it. A call is over where a record leaves no
+        call of its kind without one: fewer records than calls, which ended is not known, none is marked. Calls at
+        work together whose records differ and cannot be told apart: commands end with no code; of other calls, one
+        failed and which is not known, none is marked. A command that does not say where it runs is left as it is.
+        Only the call is ended: no other call of its script, nor the
         script. A call that is no script's, and a program's (ended by its run's own records), are left as they are;
         a result that comes later (a wait at last) is the call's, the mark not read. The records read are the
         turn's: those before the next turn's message (`before`; None: the latest turn, to the newest)."""
@@ -466,65 +469,79 @@ class _Pass:
         ran, called = _ended_records(self.conn, self.channel, min(int(c.get("_row") or 0) for c in calls), before)
         if not ran and not called:
             return
+        def mine(c: Dict[str, Any]) -> bool:
+            return id(c) not in answered and bool(c.get("_scripted"))
+
+        def row_of(c: Dict[str, Any]) -> int:
+            return int(c.get("_row") or 0)
+
         kinds: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
-        names = {n for n in (agent_log.obj(c.get("input")).get("call") for c in calls) if isinstance(n, str) and n}
+        named: Dict[str, List[Dict[str, Any]]] = {}
         for c in calls:
             tool, given = _tool(c), agent_log.obj(c.get("input"))
-            named = given.get("call")
-            if isinstance(named, str) and named:         # its records name it: no other's, and no other record its
-                if id(c) not in answered and c.get("_scripted"):
-                    for r in ran if tool == EXECUTOR_RUN else called:
-                        if r["call"] == named and r["row"] > int(c.get("_row") or 0):
-                            c["_ended"] = {"error": False, "exit": r["code"]} if tool == EXECUTOR_RUN else \
-                                {"error": not r["ok"]}
-                            break
+            name = given.get("call")
+            if isinstance(name, str) and name:           # its records name it: no other's, and no other record its
+                named.setdefault(name, []).append(c)
                 continue
             if tool == EXECUTOR_RUN:
-                shown = given.get("shown")
+                shown, where = given.get("shown"), given.get("cwd")
                 line = shown if isinstance(shown, str) and shown.strip() else str(given.get("command") or "")
-                where = given.get("cwd")
-                key: Tuple[Any, ...] = (tool, line[:RAN_COMMAND],
-                                        os.path.normpath(where) if isinstance(where, str) and where else None)
+                if not isinstance(where, str) or not where.startswith("/"):
+                    continue                             # where it ran not said: no record is its for sure
+                key: Tuple[Any, ...] = (tool, line[:RAN_COMMAND], os.path.normpath(where))
             else:
                 key = (tool,)
             kinds.setdefault(key, []).append(c)
+        for name, same in named.items():                 # one call of that name, one record of its tool: its own
+            c = same[0]
+            tool = _tool(c)
+            theirs = [r for r in (ran if tool == EXECUTOR_RUN else called)
+                      if r["call"] == name and r["row"] > row_of(c) and (tool == EXECUTOR_RUN or r["tool"] == tool)]
+            if len(same) == 1 and len(theirs) == 1 and mine(c):
+                c["_ended"] = {"error": False, "exit": theirs[0]["code"]} if tool == EXECUTOR_RUN else \
+                    {"error": not theirs[0]["ok"]}
         for key, same in kinds.items():
-            if not any(id(c) not in answered and c.get("_scripted") for c in same):
+            if not any(mine(c) for c in same):
                 continue
             if key[0] == EXECUTOR_RUN:
-                records = [r for r in ran if r["command"] == key[1] and (key[2] is None or r["cwd"] is None
-                                                                         or os.path.normpath(r["cwd"]) == key[2])]
+                records = [r for r in ran if r["command"] == key[1] and isinstance(r["cwd"], str)
+                           and os.path.normpath(r["cwd"]) == key[2]]
             else:
                 records = [r for r in called if r["tool"] == key[0]]
-            records = [r for r in records if r["call"] not in names]
-            same.sort(key=lambda c: int(c.get("_row") or 0))
-            rows = [int(c.get("_row") or 0) for c in same]
-            # its calls and its records, oldest first, in the groups that are each other's for sure: every call made
-            # before a record has one by then -- one call and one record, that call's own; more (calls at work
-            # together), theirs in some order. More records than calls (another's among them): one group, all
-            groups: List[Tuple[int, int, int, int]] = []
-            done = seen = 0
-            loose = False
-            for n, r in enumerate(records, 1):
-                made = sum(1 for row in rows if row < r["row"])
-                if made and n >= made:
-                    loose = loose or n > made
-                    groups.append((done, made, seen, n))
-                    done, seen = made, n
-            if loose and groups:
-                groups = [(0, groups[-1][1], 0, groups[-1][3])]
-            for c0, c1, r0, r1 in groups:
-                theirs = records[r0:r1]
-                if key[0] == EXECUTOR_RUN:
-                    codes = {r["code"] for r in theirs}
-                    mark: Dict[str, Any] = {"error": False, "exit": next(iter(codes)) if len(codes) == 1 else None}
-                elif len({r["ok"] for r in theirs}) == 1:
-                    mark = {"error": not theirs[0]["ok"]}
-                else:                                    # one failed, which is not known: none marked
+            records = [r for r in records if r["call"] not in named]
+            # its calls and its records in the order they came. A record is of a call made before it that has none
+            # yet: with none such it is another's, and counts for no later call. Where a record leaves no call
+            # without one, every call since the last such place is over, and those records are theirs -- one call
+            # and one record, that call's own; more (calls at work together), theirs in some order
+            came = sorted([(row_of(c), 1, c) for c in same] + [(r["row"], 0, r) for r in records],
+                          key=lambda x: (x[0], x[1]))
+            waiting: List[Dict[str, Any]] = []
+            got: List[Dict[str, Any]] = []
+            left = 0
+            for _row, is_call, x in came:
+                if is_call:
+                    waiting.append(x)
+                    left += 1
                     continue
-                for c in same[c0:c1]:
-                    if id(c) not in answered and c.get("_scripted"):
-                        c["_ended"] = dict(mark)
+                if not left:
+                    continue
+                got.append(x)
+                left -= 1
+                if left:
+                    continue
+                if key[0] == EXECUTOR_RUN:
+                    codes = {r["code"] for r in got}
+                    mark: Optional[Dict[str, Any]] = {"error": False,
+                                                      "exit": next(iter(codes)) if len(codes) == 1 else None}
+                elif len({r["ok"] for r in got}) == 1:
+                    mark = {"error": not got[0]["ok"]}
+                else:                                    # one failed, which is not known: none marked
+                    mark = None
+                if mark is not None:
+                    for c in waiting:
+                        if mine(c):
+                            c["_ended"] = dict(mark)
+                waiting, got = [], []
 
     def made(self, evs: List[Dict[str, Any]], first: int, nxt: Optional[int], path: Optional[str],
              runs: Dict[str, Dict[str, Any]]) -> _Rec:
