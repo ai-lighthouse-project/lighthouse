@@ -1,8 +1,7 @@
 // The marks a new tab's page draws, each an SVG path in a 16x16 box (StrokeIcon's): the page's own (its
-// core/page/icons.ts's) -- the list's top, a group, a folder, an actor, an app -- and the message box's, as chat apps
+// core/page/icons.ts's) -- a group, a folder, an actor, an app -- and the message box's, as chat apps
 // draw a composer's: attach, the machine it runs on, the directory it works in, send, and a drop-down's caret.
 export const ICONS = {
-  top: "M8 2.25l6 3-6 3-6-3zM2 8l6 3 6-3M2 10.75l6 3 6-3",
   group:
     "M5.75 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM10.25 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM2.5 12.5c0-1.9 1.4-3.25 3.25-3.25S9 10.6 9 12.5M7 12.5c0-1.9 1.4-3.25 3.25-3.25s3.25 1.35 3.25 3.25",
   folder: "M1.75 4a1 1 0 0 1 1-1h3.4l1.5 1.6h5.6a1 1 0 0 1 1 1v6.65a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1z",

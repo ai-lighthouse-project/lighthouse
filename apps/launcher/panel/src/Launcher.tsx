@@ -101,7 +101,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
     keep({ place: q });
   };
   const places: Item[] = placesOf(home).map((x) => ({
-    mark: <StrokeIcon d={x.folder ? ICONS.folder : ICONS.top} size={16} />,
+    mark: <StrokeIcon d={ICONS.folder} size={16} />,
     text: x.name,
     note: at(x.place),
     depth: x.depth,
@@ -113,7 +113,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
         onClose={focusBox}
         pop="nt:in"
         label="In"
-        mark={<StrokeIcon d={p?.folder ? ICONS.folder : ICONS.top} size={16} />}
+        mark={<StrokeIcon d={ICONS.folder} size={16} />}
         tip={inTitle}
         bare
         head="Start in"
