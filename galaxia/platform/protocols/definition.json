@@ -612,6 +612,7 @@
     "ui.close": {
       "where": "panel",
       "params": {"channel?": "string"},
+      "params_since": {"channel": "1.21"},
       "returns": "null",
       "capability": null,
       "stream": false,
