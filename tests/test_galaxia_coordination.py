@@ -34,6 +34,7 @@ class Platform:
     def __init__(self):
         self.asked, self.due, self.busy, self.answered, self.refused = [], {}, set(), set(), set()
         self.telling = set()
+        self.tells, self.closed, self.down = [], [], False      # watches.tell's next answers; grants closed
         self.handing = {"watches": [], "subagents": [], "next": 1}
         me = self
 
@@ -72,12 +73,21 @@ class Platform:
         if call == "grants.handed":
             return {"handed": args[0]}
         if call == "watches.look":
+            if self.down:
+                raise RuntimeError("the database service does not answer at /test/db.sock")
             looked = [{"id": w["id"], "group": w["group"], "seen_running": True, **self.due.get(w["id"], {})}
-                      for w in args[0] if w["id"] not in self.refused]
+                      for w in args[0] if w["id"] not in self.refused and not w.get("ended")]
+            self.closed += [w["id"] for w in args[0] if w.get("ended")]
             return {"looked": looked, "refused": [{"id": n, "why": "revoked (discarded)"} for n in self.refused
-                                                  if any(w["id"] == n for w in args[0])]}
+                                                  if any(w["id"] == n for w in args[0])] +
+                    [{"id": w["id"], "why": "ended by its app"} for w in args[0] if w.get("ended")]}
         if call == "watches.tell":
             w = args[0]
+            if self.tells:
+                got = self.tells.pop(0)
+                if isinstance(got, Exception):
+                    raise got
+                return got
             if w["id"] in self.busy:
                 return {"told": False, "busy": "a dialog", "due": True, "look": {"tell": "idle"}}
             return {"told": True, "due": True, "look": self.due.get(w["id"], {})}
@@ -204,6 +214,63 @@ class LookTest(unittest.TestCase):
         k.look()
         self.assertEqual((k.watches[1]["done"], p.told()), (True, []))
         self.assertIn("grant refused", k.watches[1]["outcome"])
+
+    def test_a_telling_that_asked_nothing_is_asked_again_and_the_watch_told_once(self):
+        p = Platform()
+        k, store = keeper(p)
+        self.watched(p, k)
+        p.due[1] = {"tell": "idle"}
+        p.tells = [{"told": False, "due": False, "look": None, "retry": "the database service does not answer"}] * 2
+        k.look()
+        k.look()
+        self.assertEqual((k.watches[1]["done"], k.watches[1]["outcome"]), (False, None))
+        k.look()
+        k.look()
+        self.assertEqual((len(p.told()), k.watches[1]["outcome"], p.closed), (3, "told", []))
+
+    def test_a_telling_that_may_have_reached_its_watcher_is_not_asked_again_and_its_grant_is_closed(self):
+        p = Platform()
+        k, store = keeper(p)
+        for _ in range(3):
+            self.watched(p, k)
+            p.due[k.next - 1] = {"tell": "idle"}
+        p.tells = [RuntimeError("the database service does not answer at /test/db.sock"),
+                   {"told": True, "due": True, "look": {"tell": "idle"}, "unsettled": True},
+                   {"told": False, "failed": "no actor to tell", "due": True, "look": {"tell": "idle"},
+                    "unsettled": True}]
+        p.down = False
+        k.look()                                                           # (each told once, ended, to be settled)
+        self.assertEqual([(w["done"], w.get("settle")) for w in k.watches.values()], [(True, True)] * 3)
+        self.assertEqual([w["outcome"] for w in k.watches.values()],
+                         ["not told: the database service does not answer at /test/db.sock", "told",
+                          "not told: no actor to tell"])
+        p.down = True
+        with self.assertRaises(RuntimeError):
+            k.look()                                                       # (not closed yet: asked again)
+        p.down = False
+        again, _ = keeper(p, store)                                        # (and after the app was down)
+        again.read()
+        again.look()
+        again.look()
+        self.assertEqual((len(p.told()), p.closed), (3, [1, 2, 3]))        # (told once each, closed once each)
+        self.assertEqual([w.get("settle") for w in store.load()[0]], [False] * 3)
+
+    def test_watches_an_outage_ended_untold_before_have_their_grants_closed_and_are_not_told(self):
+        p = Platform()
+        k, store = keeper(p)
+        outcomes = ("not told: the database service at /test/db.sock has not answered for 15 s",
+                    "not told: the server's database service is not reached from this machine",
+                    "not told: no actor to tell", "told")
+        for n, outcome in enumerate(outcomes, start=1):
+            self.watched(p, k)
+            store.put("watch", n, {**k.watches[n], "outcome": outcome, "done": True})
+            p.due[n] = {"tell": "idle"}
+        again, _ = keeper(p, store)
+        again.read()
+        again.look()
+        again.look()
+        self.assertEqual((p.told(), p.closed), ([], [1, 2]))
+        self.assertEqual([w["outcome"] for w in store.load()[0]], list(outcomes))
 
     def test_what_it_keeps_is_read_back_after_the_app_was_down_and_a_due_watch_told_once_then(self):
         p = Platform()

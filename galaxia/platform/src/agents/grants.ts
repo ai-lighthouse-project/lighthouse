@@ -40,6 +40,8 @@ export const ACTS = [TELL_END, CLOSE_ANSWERED, CLOSE_SELF] as const;
 export type Act = (typeof ACTS)[number];
 /** seconds a use may stay claimed before another may claim it (its app went mid-way) */
 export const CLAIM_STALE = 120;
+/** Why a claim is refused while another use of the grant stands (until it is done, given back or stale). */
+export const UNDER_WAY = "a use of it is under way";
 
 export const SCHEMA = `CREATE TABLE IF NOT EXISTS grants (
     id          INTEGER PRIMARY KEY,
@@ -245,7 +247,7 @@ export class Grants {
         )
         .run(now, g.id, now - CLAIM_STALE),
     );
-    if (Number(got.changes) !== 1) throw refused("a use of it is under way");
+    if (Number(got.changes) !== 1) throw refused(UNDER_WAY);
     return { ...g, claimed_at: now };
   }
 

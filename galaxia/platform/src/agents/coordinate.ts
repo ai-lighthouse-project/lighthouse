@@ -17,10 +17,13 @@
 //                                        stay, not touched), each with its CLOSE_ANSWERED -- the one other place that
 //                                        mints; those the app keeps: minted no more, no longer looked at there
 //     watches.look {watches}             each watch (with its grant) looked at by the agent layer: its group, seen at
-//                                        work, due or not -- one whose grant is refused not looked at, said
+//                                        work, due or not -- one whose grant is refused not looked at, said; one the
+//                                        app ended itself (`ended`) not looked at, its grant closed, said refused
 //     watches.tell {watch}               its telling, if the agent layer's look finds it due now: its grant claimed,
 //                                        used once told (or not tellable at all, as today), given back where its
-//                                        watcher's box is busy (told at a later look)
+//                                        watcher's box is busy (told at a later look). `retry`: nothing was asked of
+//                                        the agent layer's telling (its grant not claimed, or its look not answered)
+//                                        -- safe to ask again; `unsettled`: answered, its grant not yet closed
 //     subagents.look {subagents}         each subagent (with its grant) looked at: answered or not; one the user
 //                                        touched: its grant revoked, said
 //     subagents.close {id, grant}        closed, if the agent layer finds it answered and the user has not touched it
@@ -30,7 +33,7 @@ import type { ToolResult } from "../interfaces/apps.ts";
 import { actorOf, type Row } from "../interfaces/agents.ts";
 import { AppError, type CallContext } from "../interfaces/dispatch.ts";
 import { textOf } from "../shared/text.ts";
-import { CLOSE_ANSWERED, type Grant, type Grants, TELL_END } from "./grants.ts";
+import { CLOSE_ANSWERED, type Grant, type Grants, TELL_END, UNDER_WAY } from "./grants.ts";
 
 /** The agent calls an app may make as the agent whose call it answers (actors.call_as): actors_<op>. */
 export const CALL_AS = ["send", "new", "close", "wait", "list", "show", "who", "coordinators", "apps"];
@@ -205,6 +208,15 @@ export class Coordinate {
     const valid: Dict[] = [];
     const refused: Dict[] = [];
     for (const w of watches) {
+      if (w.ended === true) {
+        // The app ended this watch itself (told with its grant left open, or not told at all): the grant closed,
+        // so it is no longer shown as waiting. Another app's, or one already used or revoked: left as it is.
+        const kept = this.p.grants.find(textOf(w.grant));
+        if (kept !== null && kept.app === c.who.name && kept.act === TELL_END)
+          this.p.grants.revoke(c.who.name, textOf(w.grant), "ended by its app");
+        refused.push({ id: w.id, why: "ended by its app" });
+        continue;
+      }
       let grant: Grant;
       try {
         grant = this.watchGrant(c.who.name, w, false);
@@ -224,15 +236,29 @@ export class Coordinate {
 
   private async tell(c: CallContext, a: Dict): Promise<Dict> {
     const w = isDict(a.watch) ? a.watch : {};
-    const g = this.watchGrant(c.who.name, w, true);
-    let told: Dict;
+    const retry = (err: unknown): Dict => ({ told: false, due: false, look: null, retry: (err as Error).message });
+    let g: Grant;
+    try {
+      g = this.watchGrant(c.who.name, w, true);
+    } catch (err) {
+      // Refused for good (revoked, used, another's): said. Not claimed -- the database not answering, or an earlier
+      // claim of it still standing: nothing was told, asked again at a later look.
+      if (err instanceof AppError && err.kind === "refused" && !err.message.includes(UNDER_WAY)) throw err;
+      return retry(err);
+    }
     let look: Dict | undefined;
     try {
       [look] = ((await this.p.askService("watch_look", { watches: [bare(w)] })) as { looked: Dict[] }).looked;
-      if (look === undefined || (!look.tell && !look.moved)) {
-        this.p.grants.release(g);
-        return { told: false, due: false, look: look ?? null };
-      }
+    } catch (err) {
+      this.giveBack(g); // (only looked at: nothing told)
+      return retry(err);
+    }
+    if (look === undefined || (!look.tell && !look.moved)) {
+      this.giveBack(g);
+      return { told: false, due: false, look: look ?? null };
+    }
+    let told: Dict;
+    try {
       told = (await this.p.askService("watch_tell", {
         watch: bare(w),
         tell: look.tell ?? null,
@@ -240,12 +266,36 @@ export class Coordinate {
         told_in: look.told_in ?? null,
       })) as Dict;
     } catch (err) {
-      this.p.grants.release(g); // (not asked: tried at a later look)
+      // Whether its watcher was told is not known: never told twice, so not tried again -- its grant closed, so the
+      // watch is not shown waiting for good (not closed now: the app says it ended, `look`'s `ended`).
+      this.settle(g);
       throw err;
     }
-    if (typeof told.busy === "string") this.p.grants.release(g);
-    else this.p.grants.done(g); // (told -- or not tellable at all, as today: not tried again)
-    return { ...told, due: true, look };
+    if (typeof told.busy === "string") {
+      this.giveBack(g);
+      return { ...told, due: true, look };
+    }
+    // (told -- or not tellable at all, as today: not tried again)
+    return this.settle(g) ? { ...told, due: true, look } : { ...told, due: true, look, unsettled: true };
+  }
+
+  /** A claimed grant given back; where that cannot be written now, its claim goes stale by itself. */
+  private giveBack(g: Grant): void {
+    try {
+      this.p.grants.release(g);
+    } catch {
+      // (the database not answering: claimable again once the claim is stale)
+    }
+  }
+
+  /** A claimed grant used -> whether that was written (not: the app says so at a later look, `ended`). */
+  private settle(g: Grant): boolean {
+    try {
+      this.p.grants.done(g);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** A subagent's grant, for the app `app`: its CLOSE_ANSWERED, about it, for its starter. */

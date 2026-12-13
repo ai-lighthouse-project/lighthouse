@@ -181,6 +181,83 @@ describe("coordinate.ts: the galaxia app's coordination, its grants checked here
     assert.equal(grants.find(grant)?.acked, true);
   });
 
+  it("asks again a telling a database outage stopped before anything was told, and tells it once", async (t) => {
+    let lookDown = false;
+    const { call, grants, asked } = setUp((op) => {
+      if (op === "watch_look") {
+        if (lookDown) throw new DbDownError("the database service has not answered");
+        return { looked: [{ id: 3, group: "g", seen_running: true, tell: "idle" }] };
+      }
+      return op === "watch_tell" ? { told: true } : {};
+    });
+    const grant = grants.mint("galaxia", TELL_END, "c1", "t1");
+    const w = { id: 3, group: "g", watcher: "c1", target: "t1", grant };
+    const tells = () => asked.filter(([op]) => op === "watch_tell").length;
+    const outage = t.mock.method(grants, "claim", () => {
+      throw new DbDownError("the database service has not answered");
+    });
+    assert.match(String((await call("watches.tell", { watch: w })).retry), /has not answered/); // (not claimed)
+    outage.mock.restore();
+    lookDown = true;
+    assert.match(String((await call("watches.tell", { watch: w })).retry), /has not answered/); // (not looked at)
+    assert.equal(grants.find(grant)?.claimed_at, null); // (given back)
+    lookDown = false;
+    grants.claim("galaxia", grant, TELL_END, "t1"); // (an earlier claim written though its answer was lost)
+    assert.match(String((await call("watches.tell", { watch: w })).retry), /under way/);
+    assert.equal(tells(), 0);
+    grants.release(grants.find(grant)!);
+    assert.deepEqual(await call("watches.tell", { watch: w }), {
+      told: true,
+      due: true,
+      look: { id: 3, group: "g", seen_running: true, tell: "idle" },
+    });
+    assert.equal(tells(), 1);
+    await assert.rejects(call("watches.tell", { watch: w }), refused(/already used/)); // (for good: said, not retried)
+  });
+
+  it("never asks a telling twice once it may have reached the watcher; its grant closed when the app says it ended", async (t) => {
+    let fail = true;
+    const { call, grants, asked } = setUp((op) => {
+      if (op === "watch_look") return { looked: [{ id: 3, group: "g", seen_running: true, tell: "idle" }] };
+      if (op === "watch_tell") {
+        if (fail) throw new Error("the agent service closed the connection");
+        return { told: true };
+      }
+      return {};
+    });
+    const lost = grants.mint("galaxia", TELL_END, "c1", "t1");
+    const w = { id: 3, group: "g", watcher: "c1", target: "t1", grant: lost };
+    await assert.rejects(call("watches.tell", { watch: w }), /closed the connection/);
+    assert.notEqual(grants.find(lost)?.used_at, null); // (not known told: used, not tried again)
+    assert.deepEqual(grants.watchesOf("c1"), []);
+    fail = false;
+    const unacked = grants.mint("galaxia", TELL_END, "c1", "t1");
+    const w2 = { ...w, id: 4, grant: unacked };
+    await call("watches.look", { watches: [w2] });
+    const outage = t.mock.method(grants, "done", () => {
+      throw new DbDownError("the database service has not answered");
+    });
+    const told = await call("watches.tell", { watch: w2 });
+    assert.deepEqual([told.told, told.unsettled], [true, true]); // (told: said, its grant still open)
+    outage.mock.restore();
+    assert.equal(grants.watchesOf("c1").length, 1);
+    const other = grants.mint("notes", TELL_END, "c1", "t1");
+    const ended = await call("watches.look", {
+      watches: [
+        { ...w2, ended: true },
+        { ...w, ended: true },
+        { ...w, id: 5, grant: other, ended: true },
+        { ...w, id: 6, grant: "g1_none", ended: true },
+      ],
+    });
+    assert.deepEqual(ended, { looked: [], refused: [4, 3, 5, 6].map((id) => ({ id, why: "ended by its app" })) });
+    assert.deepEqual(grants.watchesOf("c1"), []); // (no longer shown waiting)
+    assert.equal(grants.find(unacked)?.why, "ended by its app");
+    assert.equal(grants.find(lost)?.revoked_at, null); // (used already: left as it is)
+    assert.equal(grants.find(other)?.revoked_at, null); // (another app's: never closed here)
+    assert.equal(asked.filter(([op]) => op === "watch_tell").length, 2);
+  });
+
   it("tells a watch only when the agent layer's look finds it due; used once told, given back when its box is busy", async () => {
     let due = false;
     let busy = true;

@@ -16,6 +16,12 @@ subagents.look, subagents.close: the agent service's own look and telling): this
                                service's own kept it (told; due <status>: why, told at a later look; not told; moved)
                                -- and each subagent that has answered closed
 
+A telling the platform says asked nothing of the agent layer (`retry`: the database not answering as its grant was
+claimed or the watch looked at) leaves the watch open, asked again at the next look. One that may have reached its
+watcher (the call failed, or its grant was not closed after it) ends the watch -- never told twice -- with `settle`
+kept: the platform is asked to close its grant (the look's `ended`) until it says so, so Chat stops showing the watch
+as waiting.
+
 A record holds its grant's token: the app's alone to present, kept in its own folder alone (store.py) -- never in the
 log, so no context build, history or Chat view can show it."""
 import threading
@@ -27,6 +33,8 @@ HANDOVER_EVERY = 60.0          # how often it takes over what the agent layer st
 NOTE_CHARS = 2000              # the longest note a watch keeps (the agent service's)
 BUSY = ("running", "asking", "background")    # an actor at work (the agent service's watches.py BUSY)
 DUE = "due "                   # a watch's outcome while its watcher's box could not take it (the agent service's)
+# how a watch's outcome begins where a database outage ended it untold, its grant left open (before `settle`)
+UNTOLD_BY_OUTAGE = ("not told: the database service ", "not told: the server's database service ")
 
 
 class Keeper:
@@ -52,6 +60,10 @@ class Keeper:
                                                         "grant refused: the database service does not answer at ")):
                     w = {**w, "done": False, "outcome": None}
                     self._put_watch(w)
+                # Ended untold during a database outage before grants were closed for such watches: not told now
+                # (it may have been), its grant closed so it is no longer shown as waiting.
+                elif w.get("done") and "settle" not in w and outcome.startswith(UNTOLD_BY_OUTAGE):
+                    self._put_watch({**w, "settle": True})
                 else:
                     self.watches[int(w["id"])] = w
                 self.next = max(self.next, int(w["id"]) + 1)
@@ -108,13 +120,14 @@ class Keeper:
             w = self.watches.get(n)
             return w if w is not None and w.get("watcher") == watcher and not w.get("done") else None
 
-    def end_watch(self, w: Dict[str, Any], outcome: str) -> None:
-        """The watch `w` ended, `outcome` -- once: one ended already (dropped as it was being looked at) kept as it is."""
+    def end_watch(self, w: Dict[str, Any], outcome: str, settle: bool = False) -> None:
+        """The watch `w` ended, `outcome` -- once: one ended already (dropped as it was being looked at) kept as it is.
+        `settle`: its grant may still be open at the platform, which is asked to close it (the look's `ended`)."""
         with self.lock:
             now = self.watches.get(int(w["id"]))
             if now is not None and now.get("done"):
                 return
-            self._put_watch({**w, "outcome": outcome, "done": True})
+            self._put_watch({**w, "outcome": outcome, "done": True, **({"settle": True} if settle else {})})
 
     def add_subagent(self, sid: str, by: str, grant: str) -> None:
         self._put_subagent({"id": sid, "by": by, "grant": grant, "done": False})
@@ -133,14 +146,18 @@ class Keeper:
     def _look_watches(self) -> None:
         with self.lock:
             open_ = [dict(w) for w in self.watches.values() if not w.get("done")]
-        if not open_:
+            ended = [dict(w) for w in self.watches.values() if w.get("done") and w.get("settle")]
+        if not open_ and not ended:
             return
-        got = self.ask.watches.look(open_)
+        got = self.ask.watches.look(open_ + [{**w, "ended": True} for w in ended])
         by = {int(w["id"]): w for w in open_}
+        settling = {int(w["id"]): w for w in ended}
         for r in got.get("refused") or []:                # its grant revoked (unwatched, discarded): ended
             w = by.get(int(r["id"]))
             if w is not None:
                 self.end_watch(w, f"grant refused: {r.get('why')}"[:300])
+            elif int(r["id"]) in settling:                # an ended watch's grant closed (or closed already)
+                self._put_watch({**settling[int(r["id"])], "settle": False})
         for look in got.get("looked") or []:
             w = by.get(int(look["id"]))
             if w is None:
@@ -155,15 +172,18 @@ class Keeper:
         try:
             told = self.ask.watches.tell(w)
         except Exception as exc:  # noqa: BLE001 - delivery may have happened before the acknowledgement was lost
-            self.end_watch(w, f"not told: {exc}"[:300])
+            self.end_watch(w, f"not told: {exc}"[:300], settle=True)
             return
         look = told.get("look") or {}
+        unsettled = bool(told.get("unsettled"))
         if told.get("told"):
-            self.end_watch(w, "moved" if look.get("moved") else "told")
+            self.end_watch(w, "moved" if look.get("moved") else "told", settle=unsettled)
+        elif told.get("retry"):                           # nothing asked of the telling: open, asked at the next look
+            return
         elif told.get("busy"):
             self._put_watch({**w, "outcome": f"{DUE}{look.get('tell')}: {told['busy']}"[:300]})
         elif told.get("failed"):
-            self.end_watch(w, f"not told: {told['failed']}"[:300])
+            self.end_watch(w, f"not told: {told['failed']}"[:300], settle=unsettled)
 
     def _look_subagents(self) -> None:
         with self.lock:

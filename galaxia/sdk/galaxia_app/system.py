@@ -1333,13 +1333,17 @@ class SystemWatches(parts.Part):
         """(1.15) each watch the app keeps ({id, group, watcher, target, note, created, seen_running, outcome,
         grant}) looked at by the agent layer: its group and whether its target was seen at work as they are now,
         and whether it is due (`tell`, or `moved`, `told_in`) -> {looked, refused}: one whose grant is refused not
-        looked at, said why (capability `coordinate`)"""
+        looked at, said why; one the app ended itself (`ended`: true) not looked at either, its grant closed, said
+        in `refused` (capability `coordinate`)"""
         return self._call("watches.look", {"watches": watches})
 
     def tell(self, watch: Dict[str, Any]) -> Dict[str, Any]:
         """(1.15) the watch told, if the agent layer's look finds it due now -- its grant claimed, used once told (or
         once it cannot be told at all, as the agent layer's own watches), given back where its watcher's box
-        cannot take it now (`busy`: told at a later look) -> {told, due, busy?, failed?, look} (capability
+        cannot take it now (`busy`: told at a later look) -> {told, due, busy?, failed?, look, retry?,
+        unsettled?}: `retry` (why) where nothing was asked of the telling -- its grant not claimed or the watch
+        not looked at, the database not answering: asked again at a later look; `unsettled` where it was answered
+        and its grant could not be closed: the app ends the watch and says so at a look (`ended`) (capability
         `coordinate`)"""
         return self._call("watches.tell", {"watch": watch})
 
