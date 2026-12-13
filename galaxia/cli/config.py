@@ -108,6 +108,7 @@ ENVIRONMENT = (
                                                    "calls made as that agent carry it, and are refused without it."),
     ("GALAXIA_CLIENTS", "", "~/.galaxia-clients", "Where this machine's clients of Galaxia servers live, a folder "
                                                   "each (galaxia client; DESIGN.md, Step 32)."),
+    ("GALAXIA_MOVE_PROGRESS", "", "set by the platform", "1: mark home-move progress lines for the platform to report."),
     ("GALAXIA_HOME_INDEX_CHECK", "", "", "1: every answer of the home's index compared with the database's (tests)."),
     ("GALAXIA_STUB_HARNESS", "", "", "Set: the stub stands in for every harness (tests, test homes); nothing real "
                                      "runs."),
