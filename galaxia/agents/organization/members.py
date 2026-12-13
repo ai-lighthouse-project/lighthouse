@@ -178,7 +178,7 @@ def recorded_for(*channels: Optional[str]) -> Dict[str, Optional[str]]:
     """Only the requested channels' latest valid membership records, using the log's channel index."""
     if not home.merged() or not os.path.exists(home.home_db()):
         return {}
-    found = {}
+    found: Dict[str, Optional[str]] = {}
     with query.reading(home.home_db()) as conn:
         if conn is None:
             return {}

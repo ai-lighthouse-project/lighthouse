@@ -10,7 +10,7 @@ import sqlite3
 import threading
 from contextlib import closing
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 from galaxia.agents import db
 from galaxia.core import home
@@ -114,7 +114,7 @@ def flush_group(group: str) -> None:
                 publish(root, file, sid, flushing=True)
 
 
-def run(root: str, stop: threading.Event, warn) -> None:
+def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
     file = path(root)
     if file is None:
         return

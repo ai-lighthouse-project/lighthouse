@@ -28,7 +28,7 @@ import sqlite3
 import sys
 import time
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Set, cast
+from typing import Any, Dict, List, Mapping, Optional, Set, cast
 
 from galaxia.agents.model import event_types
 
@@ -223,7 +223,9 @@ def insert_local(group: str, events: List[Dict[str, Any]], properties: Dict[str,
     try:
         client = context_client.connect(home.context_socket(home.HOME), name="runtime records")
         try:
-            return client.insert(group, events, properties=properties)["rows"]
+            inserted = cast(Mapping[str, object], client.insert(group, events, properties=properties))
+            # This caller requires the acknowledgment field. Indexing preserves a missing row list as a KeyError.
+            return cast(List[Optional[int]], inserted["rows"])
         finally:
             client.rpc.close()
     except rpc.Error as exc:

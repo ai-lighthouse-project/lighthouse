@@ -598,6 +598,7 @@ class Daemon:
             raise Refused(str(exc)) from None
 
         if op == "agents.create" and isinstance(result, dict):
+            result = cast(Dict[str, Any], result)
             channel = result.get("session_id")
             if isinstance(channel, str) and channel:
                 self._wait_for_launch_owner(channel, to)
