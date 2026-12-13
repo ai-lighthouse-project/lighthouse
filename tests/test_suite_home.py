@@ -121,9 +121,13 @@ class GuardTest(unittest.TestCase):
 
     def test_what_is_temporary(self):
         self.assertTrue(_suite_home.temporary(self.tmp.name))
-        self.assertFalse(_suite_home.temporary(tempfile.gettempdir()))      # the temporary folder itself: not a home in it
+        # the temporary folder itself is not a home in it: this process's (in a test run, the run's own folder, which
+        # is in the system's: tests/selection/runfolder.py), nor the system's it was made in
+        system = os.environ.get("GALAXIA_TESTS_TMP_ROOT") or tempfile.gettempdir()
+        self.assertFalse(_suite_home.temporary(tempfile.gettempdir()))
+        self.assertFalse(_suite_home.temporary(system))
         self.assertFalse(_suite_home.temporary("/no-such-user/.ag"))
-        self.assertFalse(_suite_home.temporary(os.path.join(tempfile.gettempdir(), "..", "elsewhere")))
+        self.assertFalse(_suite_home.temporary(os.path.join(system, "..", "elsewhere")))
         os.symlink("/no-such-user/.ag", os.path.join(self.tmp.name, "link"))
         self.assertFalse(_suite_home.temporary(os.path.join(self.tmp.name, "link")))     # a link out of it
         os.environ[_suite_home.NOT_TEMPORARY] = os.pathsep.join([self.tmp.name, "/elsewhere"])
