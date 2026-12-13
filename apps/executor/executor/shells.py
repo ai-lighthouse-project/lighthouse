@@ -98,8 +98,11 @@ def build(said: Dict[str, object], env: Dict[str, str]) -> str:
             lines.append(f"builtin export -f {name}")
     lines.append(str(said.get("ALIASES") or ""))
     lines.append(str(said.get("SET") or ""))                        # (before shopt: `set +o posix` resets some)
+    # (`shopt -u compatNN` left out: off is how a shell starts, and saying so is not nothing in bash 5 -- it sets
+    # BASH_COMPAT, "", which the login shell never had; one a profile set, `-s`, is kept, after its BASH_COMPAT)
     lines += [line for line in str(said.get("SHOPT") or "").splitlines()
-              if not line.endswith((" login_shell", " restricted_shell"))]
+              if not line.endswith((" login_shell", " restricted_shell"))
+              and not (line.startswith("shopt -u compat") and line[len("shopt -u compat"):].isdigit())]
     lines.append(str(said.get("TRAPS") or ""))
     lines.append(f"builtin umask {said.get('UMASK')}")
     kept = [e for e in entries if _name(e) == "BASH_ENV"]
