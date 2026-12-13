@@ -58,10 +58,8 @@ choices = ["day", "week"]
 default = "day"
 """
 
-#: Galaxia's own apps of the screen's own places (a system slot: Chat's agent pane, the Monitor's overlay,
-#: Notifications' corner, Groups' overlay, the Launcher's new tab, the Sidebar's side): the page's,
-#: not in the app manager's catalog (the app host's `offered`).
-SLOTTED = {"chat", "monitor", "notifications", "groups", "launcher", "sidebar"}
+#: System panels hidden from the app catalog. Chat is listed there so its appearance can be configured.
+HIDDEN_SYSTEM_PANELS = {"monitor", "notifications", "groups", "launcher", "sidebar"}
 
 
 def app(root: str, name: str, caps: str = "", version: str = "1", more: str = "") -> str:
@@ -149,7 +147,10 @@ class SettingsCallsTest(HomeBase):
         catalog = self.value("apps.catalog")
         self.assertEqual(catalog["installed"], self.d.get("/api/apps/catalog")["installed"])
         self.assertEqual({a["name"] for a in catalog["installed"]},
-                         {"prefs", "stranger", "plain", *shipped_apps()} - SLOTTED)   # (Chat, the Monitor: slots')
+                         {"prefs", "stranger", "plain", *shipped_apps()} - HIDDEN_SYSTEM_PANELS)
+        chat = next(a for a in catalog["installed"] if a["name"] == "chat")
+        self.assertEqual(chat["origin"], "galaxia")
+        self.assertIn("chat_style", {setting["name"] for setting in chat["settings"]})
         shipped = next(a for a in catalog["installed"] if a["name"] == "settings")      # Galaxia's own: shipped
         self.assertEqual(shipped["origin"], "galaxia")
         got = self.error("apps.uninstall", {"name": "settings"})                       # never uninstalled
