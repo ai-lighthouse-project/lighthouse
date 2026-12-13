@@ -304,8 +304,8 @@ class _Pass:
             rec.current = None if v.get("shape") == "todo" else {
                 **({"id": part["id"]} if part.get("id") else {}),
                 "text": readings.label(part, self.cwd), "error": error, "running": result is None, "call": view,
-                "output": _cut(str(result.get("printed") if result and "printed" in result else _shown(result)),
-                               COMMAND_OUTPUT),
+                "output": _cut(str(result.get("printed") if result and "printed" in result else
+                                   _shown(result) if result else part.get("_so_far") or ""), COMMAND_OUTPUT),
                 "exit": (result or {}).get("exit"), "took": (result or {}).get("took"), "files": [],
                 **({"program": _program(part["program"])} if part.get("program") else {})}
             if rec.current is not None:
@@ -412,6 +412,7 @@ class _Pass:
             ahead[i] = flag
         calls: Dict[str, Dict[str, Any]] = {}
         results: Dict[str, Dict[str, Any]] = {}
+        so_far: Dict[str, str] = {}
         order: List[Tuple[str, bool, Any]] = []
         for i, e in enumerate(evs):
             mine = want(i)
@@ -434,6 +435,8 @@ class _Pass:
                         calls[str(p["id"])] = q
                 elif p.get("kind") == "result" and p.get("id"):
                     results[str(p["id"])] = {**p, "row_id": e.get("row")}
+                elif p.get("kind") == events.PROGRESS and p.get("id"):   # a call still running: its output so far
+                    so_far[str(p["id"])] = str(p.get("text") or "")
                 elif p.get("kind") == "note":
                     by = str(props["call_id"]) if props.get("kind") == "skill" and props.get("call_id") else None
                     n = _skill_note(p, calls.get(by) if by else None)
@@ -459,11 +462,14 @@ class _Pass:
                     part = {**x, "calls": views, "ran": ran}
             rules = harnesses.get(kept_agents.harness_of(source))
             inner = readings.opened(rules, part, result) if (part.get("calls") or part.get("ran")) else [(part, result)]
+            printing = so_far.get(str(x["id"])) if result is None and x.get("id") else None
             if len(inner) == 1 and inner[0][0] is part:
-                items.append(("call", mine, (x, result)))
+                items.append(("call", mine, ({**x, "_so_far": printing} if printing else x, result)))
                 continue
-            for q, qr in inner:
+            for n, (q, qr) in enumerate(inner):
                 call: Dict[str, Any] = {k: v for k, v in q.items() if k not in ("calls", "files", "ran", "programs")}
+                if printing and n == len(inner) - 1:     # (a script's: under the last of its calls, as its output is)
+                    call["_so_far"] = printing
                 if x.get("id") in runs and result is None:
                     call["program"] = {**call["program"], "running": True}
                 items.append(("call", mine, (call, qr if result is not None or x.get("ran") is not None else None)))

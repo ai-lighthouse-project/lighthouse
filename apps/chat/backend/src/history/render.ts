@@ -94,6 +94,10 @@ export function part(p: Part, clip: Clip | null): string {
     const out = cut(text(p.text), n("output"));
     return `**Tool output${truthy(p.error) ? " (error)" : ""}:**\n\n${strip(out) ? fenced(out) : "(none)"}`;
   }
+  if (kind === "progress") {
+    const out = cut(text(p.text), n("output")); // (a call still running: what it printed so far)
+    return strip(out) ? `**Tool output so far:**\n\n${fenced(out)}` : "";
+  }
   if (kind === "thinking") {
     const words = cut(strip(text(p.text)), n("thinking"));
     return words ? `*Thinking:* ${words}` : "";

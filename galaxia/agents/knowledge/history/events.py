@@ -60,6 +60,7 @@ import os
 import sqlite3
 import collections
 import json
+from itertools import islice
 import re
 import threading
 from typing import Any, Collection, Dict, List, Optional, Sequence, Tuple
@@ -240,7 +241,7 @@ class _Calls:
             return
         v = agent_log.obj(part.get("view"))
         own = {"id": part["id"], "name": part.get("name") or "", "input": part.get("input"),
-               "action": part.get("action"), "view": {k: v[k] for k in CALL_VIEW if k in v}}
+               "action": part.get("action"), "view": {k: v[k] for k in CALL_VIEW if k in v}, "row": row}
         if part.get("calls"):                        # a script's calls (codex's code mode): as its result reads them
             own["calls"] = part["calls"]
         with _CALLS_LOCK:
@@ -282,6 +283,60 @@ class _Calls:
                         return kept.get(key) if kept is not None else None
         return None
 
+    def waited(self, rules: "harnesses.Harness", call: Optional[Dict[str, Any]], row: int) -> Optional[Dict[str, Any]]:
+        """What `call` (a part at row `row`, or one as kept) only waits on: {of: the id of the call that left that
+        work running, before: what that call and the waits on it since answered while it ran, oldest first} -- None:
+        `call` is no wait (the harness's `waits_on`), or whose work it waits on is not certain. That call is the
+        latest before the wait whose result says, by its harness's own status head, that it left this very work
+        running (`left_running`: codex's script that yielded -- no other tool's output, whatever its words); looked
+        for among the channel's latest WAITS_LOOKED_AT tool results before the wait, back to none whose wait says the
+        work ended (`wait_over`: a wait after that waits on nothing known). Read once for each wait and kept by its
+        id: a cell's number says which script only at that place in the channel."""
+        if not call or not call.get("id"):
+            return None
+        asked = harnesses.ToolCall(call["id"], call.get("name") or "", call.get("input"))
+        work = rules.waits_on(asked)
+        if work is None:
+            return None
+        at = call["row"] if isinstance(call.get("row"), int) else row
+        binding = self.binding_at(at)
+        key = (binding, WAIT_KEY + str(call["id"]))
+        with _CALLS_LOCK:
+            kept = _CALLS.get(self.key)
+            got = kept.get(key) if kept is not None else None
+        if got is not None:
+            return got if got["of"] is not None else None
+        of: Optional[str] = None
+        before: List[str] = []
+        try:
+            for found, payload in islice(programs.latest(self.conn, event_types.TOOL_OUTPUT, self.channel, at,
+                                                         max(binding, at - CALL_SPAN)), WAITS_LOOKED_AT):
+                over = False
+                for p in view_parts.parts(event_types.TOOL_OUTPUT, json.dumps(payload), None, None, self.harness_at(found)):
+                    if p.get("kind") != "result" or not p.get("id") or p["id"] == call["id"]:
+                        continue
+                    started = self.find(p["id"], found)
+                    if started is None:
+                        continue
+                    made = harnesses.ToolCall(started["id"], started.get("name") or "", started.get("input"))
+                    text = p.get("text") or ""
+                    if rules.waits_on(made) == work and rules.wait_over(made, text):
+                        over = True                      # the work ended before this wait: it waits on nothing known
+                    elif rules.left_running(made, text) == work:
+                        before.append(text)
+                        if rules.waits_on(made) is None:
+                            of = str(p["id"])
+                if of is not None or over:
+                    break
+        except sqlite3.Error:
+            return None
+        answer = {"of": of, "before": before[::-1] if of is not None else []}
+        with _CALLS_LOCK:
+            kept = _CALLS.get(self.key)
+            if kept is not None:
+                kept[key] = answer
+        return answer if of is not None else None
+
 
 _CALLS: "collections.OrderedDict[Tuple[str, str], collections.OrderedDict[Tuple[int, str], Dict[str, Any]]]" = (
     collections.OrderedDict())
@@ -289,6 +344,11 @@ _CALLS_LOCK = threading.Lock()
 #: Calls kept for each channel (`_Calls`), the latest read last; channels kept; and how many rows (of every channel)
 #: before a result its call is looked for, where it is kept nowhere.
 KEPT_CALLS, KEPT_CHANNELS, CALL_SPAN = 512, 64, 200_000
+#: How many of the channel's latest tool results before a wait are read for the call it waits on (`_Calls.waited`);
+#: and what a wait's answer is kept under, before its call's id, among the channel's kept calls.
+WAITS_LOOKED_AT, WAIT_KEY = 64, "\0waits:"
+#: The kind of a part that says what a call still running has printed so far (`_read`): no result, it ends nothing.
+PROGRESS = "progress"
 #: What of a call's view is kept for its result's reading (readings.py's `result_reading`): its shape, a command and its
 #: directory, a file's or a search's path -- not a write's content.
 CALL_VIEW = ("shape", "command", "cwd", "path")
@@ -310,10 +370,22 @@ def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], tex
     made for the user to look at, a result's (by its call) or its reply text's: each part's `artifacts` (artifacts.py's
     `found`), none put in where none. A call of the platform's chat_say is the agent's message (parts.py), and its result
     -- the platform's "Shown." -- is left out of `parts`: no command was run. `lean`: no call's line nor the files it
-    says it changes (an outline's event: drawn.py's, which keeps neither)."""
+    says it changes (an outline's event: drawn.py's, which keeps neither).
+    A call that only waits on work an earlier call left running (the harness's `waits_on`: codex's `wait` on a script
+    that yielded) is no command of its own, where that earlier call is certain (`_Calls.waited`): the wait is left out
+    of `parts`. A result that says the work still runs (the script's own when it yielded, a wait's that came back
+    early) is no result -- a result ends its call for every reader, and the call is not over: where it printed
+    something new it is a part of its own kind, {"kind": "progress", "id": the call's, "text": all the call has
+    printed so far, under that answer's head} (PROGRESS: its readers show it as the running call's output and end
+    nothing by it); where it printed nothing new it is left out. The wait's result that says the work ended (`wait_over`: completed or failed) is that call's one result
+    (its `id`), with what the answers before it printed put before its own (the harness's `continued`: a wait
+    answers only what is new). Only the harness's own status head on its script's or its wait's output says any of it: no other tool's
+    result is touched, whatever its words. A wait's result that says neither (a wait refused) stays the wait's own,
+    its call put back before it; a wait whose call is not certain stays as it is."""
     rules = harnesses.get(kept_agents.harness_of(harness))
     spoken: List[Dict[str, Any]] = []
     programs_said: Dict[int, List[Dict[str, Any]]] = {}         # a program's result: its chat_say messages, put before it
+    restored: Dict[int, Dict[str, Any]] = {}                    # a refused wait's result: its call, put back before it
     for p in parts:
         if p.get("kind") == "text" and p.get("id") and calls is not None:     # (a chat_say call: its result found by it)
             calls.take({"id": p["id"], "name": message_types.SAY, "input": None}, row)
@@ -340,11 +412,38 @@ def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], tex
                     p["writes"] = writes
             if calls is not None:
                 calls.take(p, row)
+                if rules is not None and calls.waited(rules, p, row) is not None:
+                    spoken.append(p)                     # a wait on an earlier call's work: no command of its own
+                    continue
         elif p.get("kind") == "result" and p.get("id") and rules is not None and calls is not None:
             started = calls.find(p["id"], row)
             if started is not None and message_types.bare(started.get("name")) == message_types.SAY:
                 spoken.append(p)
                 continue
+            if started is not None:
+                made = harnesses.ToolCall(p["id"], started.get("name") or "", started.get("input"))
+                answered = p.get("text") or ""
+                on = calls.waited(rules, started, row)
+                running = rules.left_running(made, answered) is not None
+                if running and (on is not None or rules.waits_on(made) is None):
+                    # still running: no result -- what it has printed so far, where this answer adds to it
+                    if not rules.continued([], answered)[1]:
+                        spoken.append(p)
+                        continue
+                    whole = rules.continued(on["before"] if on is not None else [], answered)[0]
+                    of = on["of"] if on is not None else p["id"]
+                    p.clear()
+                    p.update(kind=PROGRESS, id=of, text=whole)
+                    continue
+                if on is not None and rules.wait_over(made, answered):
+                    p["id"], p["text"] = on["of"], rules.continued(on["before"], answered)[0]   # all it printed
+                    p.pop("shown", None)
+                    started = calls.find(on["of"], row)
+                elif on is not None:                     # a wait that says neither (refused): its own, its call back
+                    back = {"kind": "call", **{k: started.get(k) for k in ("id", "name", "input", "action", "view")}}
+                    if not lean:
+                        back["label"] = readings.label(back, "")
+                    restored[id(p)] = back
             if started is not None and programs.is_program(started.get("name")):
                 run = calls.programs.match((str(kept_agents.harness_of(harness)), p["id"]))
                 if run:
@@ -373,6 +472,8 @@ def _read(typ: str, parts: List[Dict[str, Any]], properties: Dict[str, Any], tex
         parts[:] = [p for p in parts if not any(p is s for s in spoken)]
     if programs_said:
         parts[:] = [q for p in parts for q in (*programs_said.get(id(p), ()), p)]
+    if restored:
+        parts[:] = [q for p in parts for q in (*([restored[id(p)]] if id(p) in restored else ()), p)]
     if typ == "user_message" and not (properties.get("kind") and properties.get("words") is not None):
         said = next((p.get("text") or "" for p in parts if p.get("kind") == "text" and p.get("role") == "user"), None)
         kind, words = harnesses.words(said if said is not None else text or "", harness)   # (its words as sent)

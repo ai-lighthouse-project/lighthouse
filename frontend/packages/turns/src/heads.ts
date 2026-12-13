@@ -20,6 +20,7 @@ import { Kind, Shape, type Obj, type Part, type Sender } from "./types.ts";
 import { ok, summary, type Act } from "./work.ts";
 import { ARTIFACT, keep } from "./artifacts.ts";
 import { Ending } from "./ends.ts";
+import { lastCall, printedSoFar, settled } from "./last-call.ts";
 import { appNoteSender, callView, COMMAND_OUTPUT, note, view } from "./parts.ts";
 
 export const HELD_SECONDS = 30;
@@ -340,14 +341,7 @@ export function pass(
         if (p.id && view(p).shape === Shape.SKILL) skills[p.id] = p.input ?? null;
         const label = p.label || "";
         head.now = { kind: "call", id: p.id ?? null, text: label };
-        head.last = {
-          id: p.id ?? null,
-          text: label,
-          call: callView(p, e.cuts, k),
-          running: true,
-          error: false,
-          output: "",
-        };
+        head.last = lastCall(p, label, callView(p, e.cuts, k));
         if (e.type === "exec_started" && p.id)
           runningPrograms.set(p.id, { now: head.now as Obj, last: head.last as Obj });
         acts.set(p.id || `#${acts.size}`, { id: p.id ?? null, kind: p.doing || "run", ended: null, ok: true });
@@ -359,15 +353,7 @@ export function pass(
           Object.assign(a, { ended: e.at || 0, seq: results.size, ok: ok(a.kind, !!p.error, !!e.failed?.[k]) });
         if (e.type === "exec_ended") runningPrograms.delete(p.id);
         if ((head.now as Obj | null)?.id === p.id) head.now = null;
-        const last = head.last as Obj | null;
-        if (last && last.id === p.id)
-          Object.assign(last, {
-            running: false,
-            error: !!p.error,
-            output: pySlice(String(p.shown ?? p.text ?? "") || "", COMMAND_OUTPUT),
-            exit: p.exit ?? null,
-            took: p.took ?? null,
-          });
+        settled(head.last as Obj | null, p);
         if (e.type === "exec_ended" && !head.now && runningPrograms.size) {
           const active = Array.from(runningPrograms.values()).at(-1)!;
           head.now = active.now;
@@ -394,6 +380,8 @@ export function pass(
         }
         // what it made for the user to look at (a page it published): the turn's, and a card where its call came back
         if (p.artifacts?.length) keep(head, p.artifacts, order.length, e.at, e.row);
+      } else if (p.kind === "progress") {
+        printedSoFar(head.last as Obj | null, p); // (a call still running: its output so far, nothing ended)
       } else if (p.kind === "text" && p.role === "assistant" && strip(p.text || "")) {
         // its words, and the type it gave them (persistent_message, progress_update: knowledge's parts.py)
         const typed = p.message_type ? { message_type: p.message_type } : {};

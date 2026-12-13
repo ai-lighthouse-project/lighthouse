@@ -140,6 +140,9 @@ class _Kept:
     def __init__(self):
         self.kept = {}
 
+    def waited(self, _rules, _call, _row):
+        return None                                  # (no call here waits on another's work)
+
     def take(self, part, _row):
         self.kept[part["id"]] = {"id": part["id"], "name": part.get("name") or "", "input": part.get("input"),
                                  "view": {}}

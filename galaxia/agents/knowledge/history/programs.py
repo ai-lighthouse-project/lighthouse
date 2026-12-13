@@ -37,7 +37,7 @@ from galaxia.agents.model import event_types, message_types
 #: The platform's tool (its agents/exec.ts's EXEC), by its name after any MCP prefix.
 EXEC = message_types.EXEC
 #: How many rows before a result its run is looked for (of every channel's: read back from the result through the
-#: index of each type's rows, `_latest`, and no further than the run).
+#: index of each type's rows, `latest`, and no further than the run).
 RUN_SPAN = 200_000
 #: The most runs of one channel looked at for one result, the latest first.
 RUNS_LOOKED_AT = 64
@@ -60,7 +60,7 @@ def code_of(given: Any) -> Optional[str]:
     return code if isinstance(code, str) else None
 
 
-def _latest(conn: sqlite3.Connection, kind: str, channel: str, before: int, after: int
+def latest(conn: sqlite3.Connection, kind: str, channel: str, before: int, after: int
             ) -> Iterator[Tuple[int, Dict[str, Any]]]:
     """The records `kind` of `channel` between rows `after` and `before`, the latest first, one at a time: a reader that
     has what it looks for stops, and nothing further back is read. Each through the index of each type's rows by row
@@ -94,14 +94,14 @@ def _latest(conn: sqlite3.Connection, kind: str, channel: str, before: int, afte
 
 def run_of(conn: sqlite3.Connection, channel: str, row: int, given: Any) -> Optional[Dict[str, Any]]:
     """The run whose result is row `row` (module doc): {run, ended (its exec_ended), calls (its exec_calls, by n)} --
-    read back from the result (`_latest`): its run, the first of the RUNS_LOOKED_AT latest whose code is the call's;
+    read back from the result (`latest`): its run, the first of the RUNS_LOOKED_AT latest whose code is the call's;
     its calls, till each one it says it made (its `calls`, n 1 to that) is found."""
     code = code_of(given)
     if code is None or not channel:
         return None
     sha = hashlib.sha256(code.encode("utf-8")).hexdigest()
     try:
-        ended = next(((r, p) for r, p in islice(_latest(conn, event_types.EXEC_ENDED, channel, row, row - RUN_SPAN),
+        ended = next(((r, p) for r, p in islice(latest(conn, event_types.EXEC_ENDED, channel, row, row - RUN_SPAN),
                                                 RUNS_LOOKED_AT)
                       if p.get("code_sha256") == sha and isinstance(p.get("run"), str)), None)
         if ended is None:
@@ -111,7 +111,7 @@ def run_of(conn: sqlite3.Connection, channel: str, row: int, given: Any) -> Opti
         calls: List[Dict[str, Any]] = []
         found: Set[Any] = set()
         if whole != set():
-            for _, p in _latest(conn, event_types.EXEC_CALL, channel, row, ended[0] - RUN_SPAN):
+            for _, p in latest(conn, event_types.EXEC_CALL, channel, row, ended[0] - RUN_SPAN):
                 if p.get("run") != run:
                     continue
                 calls.append(p)

@@ -18,7 +18,8 @@ export const endsAnswer = (type: string, p: Part): boolean =>
 export function answerGoesOn(p: Part): boolean | null {
   if (p.kind === "thinking" || (p.kind === "text" && p.role === "assistant" && !p.id && !strip(p.text || "")))
     return null;
-  return p.kind === "call" || p.kind === "result" || (p.kind === "text" && p.role === "assistant" && !!p.id);
+  if (p.kind === "call" || p.kind === "result" || p.kind === "progress") return true;
+  return p.kind === "text" && p.role === "assistant" && !!p.id;
 }
 
 /** A pass's latest message of the agent's that an answer of its may have ended with (`endsAnswer`), marked `ends_turn`

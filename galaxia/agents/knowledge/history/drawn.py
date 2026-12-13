@@ -543,6 +543,8 @@ def _heads(p: Dict[str, Any]) -> bool:
     output printed (its `output`, drawn under the user's command) or an app's message given as it worked (who it is
     from, read from its text) -- kept whole wherever it came."""
     said = _dict(p.get("said"))
+    if p.get("kind") == "progress":                        # (what a call still running printed so far: its output)
+        return True
     return p.get("kind") == "note" and (said.get("kind") == "command_output" or p.get("name") == "context_stream")
 
 
@@ -612,7 +614,7 @@ def _goes_on(part: Dict[str, Any]) -> Optional[bool]:
     kind, mine = part.get("kind"), part.get("kind") == "text" and part.get("role") == "assistant"
     if kind == "thinking" or (mine and not part.get("id") and not _said(part)):
         return None
-    return kind in ("call", "result") or (mine and bool(part.get("id")))
+    return kind in ("call", "result", "progress") or (mine and bool(part.get("id")))
 
 
 def _compact(lines: List[Dict[str, Any]]) -> Dict[str, Any]:

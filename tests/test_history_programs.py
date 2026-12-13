@@ -465,15 +465,253 @@ class ProgramsTest(unittest.TestCase):
                                   "output": "Script completed\nWall time 0.0 seconds\nOutput:\n2"}),
                  files_test.said("Two."), channel=channel)
         commands = self.commands(channel)
-        self.assertIn("cell ID 33", commands[0]["output"])
-        self.assertEqual([c["text"] for c in commands[1:]], ["grep -c TODO a.py", "wait"])
+        # the wait is no command of its own: its result, the script's end, is the wrapper's
+        self.assertEqual(commands[0]["output"], "Script completed\nWall time 0.0 seconds\nOutput:\n2")
+        self.assertEqual([c["text"] for c in commands[1:]], ["grep -c TODO a.py"])
         self.assertEqual(commands[1]["program"]["text"], "Find TODOs")
-        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 3)
+        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 2)
 
         different = "codex-yielded-different-program"
         self.add(*transcript, ("exec_started", {"run": "r2", "code": "print(3)", "description": "Find TODOs"}),
                  channel=different)
         self.assertEqual(len(self.commands(different)), 2)
+
+    # ---- codex's code mode: a script still at work after its yield time answers "Script running with cell ID N", and
+    # the model calls `wait` on that cell till it ends -- each wait no command of its own, its result the script's
+
+    TURN = ("model_call", {"kind": "turn", "harness": "codex"})
+    SOURCE = 'const r = await tools.exec_command({cmd: "sleep 3; grep -c TODO a.py"}); text(r.output);'
+
+    @staticmethod
+    def script(cid, source=SOURCE):
+        return {"type": "custom_tool_call", "call_id": cid, "name": "exec", "input": source}
+
+    @staticmethod
+    def wait(cid, cell="21"):
+        return {"type": "function_call", "call_id": cid, "name": "wait",
+                "arguments": json.dumps({"cell_id": cell, "yield_time_ms": 1000})}
+
+    @staticmethod
+    def running(cell="21", printed=""):
+        return f"Script running with cell ID {cell}\nWall time 1.0 seconds\nOutput:\n{printed}"
+
+    @staticmethod
+    def completed(printed="", how="completed"):
+        return f"Script {how}\nWall time 0.0 seconds\nOutput:\n{printed}"
+
+    def called(self, call, output):
+        """A call as it comes (its piece of the reply, then stored with the next model call) and its result."""
+        kind = "custom_tool_call_output" if call["type"] == "custom_tool_call" else "function_call_output"
+        return (("reply_part", {"type": "tool_call", "payload": call}), self.TURN, ("tool_call", call),
+                ("tool_output", {"type": kind, "call_id": call["call_id"], "output": output}))
+
+    def drawn(self, channel, after=0, cold=False):
+        """The calls and results of the channel's page after row `after`: (kind, id, a result's text) -- `cold`: read
+        with nothing kept of an earlier read."""
+        if cold:
+            events._CALLS.clear()
+        page = events.events(GroupId("g"), channel, after=after).to_dict()["events"]
+        seen, out = set(), []
+        for e in page:
+            for p in e["parts"]:
+                if p["kind"] in ("result", "progress"):
+                    out.append((p["kind"], p["id"], p["text"]))
+                elif p["kind"] == "call" and p["id"] not in seen:        # (a call: its piece, then as stored)
+                    seen.add(p["id"])
+                    out.append(("call", p["id"]))
+        return out
+
+    def top(self):
+        with sqlite3.connect(self.db) as conn:
+            return conn.execute("SELECT max(row_id) FROM events").fetchone()[0]
+
+    def test_a_codex_wait_on_a_yielded_script_is_no_command_and_its_end_is_the_script_s_result(self):
+        channel = "codex-waits"
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running()),
+                 *self.called(self.wait("w1"), self.running()), channel=channel)
+        got = self.commands(channel)
+        self.assertEqual([(c["text"], c["output"]) for c in got], [("sleep 3; grep -c TODO a.py", "")])
+        with sqlite3.connect(self.db) as conn:                 # still at work: the script is what it is doing now
+            now = chat_backend.backend().view(conn, channel, None, 0, mode="first")["turns"][-1]
+        self.assertEqual((now["calls"], now["now"]["text"]), (1, "sleep 3; grep -c TODO a.py"))
+        self.assertEqual(self.drawn(channel), [("call", "s1")])
+        self.add(*self.called(self.wait("w2"), self.completed("2\n")), files_test.said("Two."), channel=channel)
+        got = self.commands(channel)
+        self.assertEqual([(c["text"], c["output"], c["error"]) for c in got], [("sleep 3; grep -c TODO a.py", "2\n", False)])
+        self.assertEqual(chat_backend.files("g", channel, cwd="/w")["turns"][-1]["calls"], 1)
+        self.assertEqual(self.drawn(channel), [("call", "s1"), ("result", "s1", self.completed("2\n"))])
+
+    def test_a_codex_script_that_fails_after_its_yield_is_a_failed_command(self):
+        channel = "codex-waits-failed"
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running()),
+                 *self.called(self.wait("w1"), self.completed("boom\n", "failed")), channel=channel)
+        self.assertEqual([(c["text"], c["error"]) for c in self.commands(channel)], [("sleep 3; grep -c TODO a.py", True)])
+        self.assertEqual(self.drawn(channel), [("call", "s1"), ("result", "s1", self.completed("boom\n", "failed"))])
+
+    def test_another_tool_s_output_with_a_yield_s_words_keeps_its_result_and_is_no_script_to_wait_on(self):
+        # only a code-mode script's own status head says it yielded: a command that prints the same words is over, its
+        # result its own, and a wait on that cell number waits on nothing known -- a command of its own, as before
+        channel = "codex-lookalike"
+        shell = {"type": "function_call", "call_id": "c1", "name": "exec_command",
+                 "arguments": json.dumps({"cmd": "cat log.txt"})}
+        self.add(self.TURN, files_test.asked("read"), *self.called(shell, self.running()),
+                 *self.called(self.wait("w1"), self.completed("2\n")), channel=channel)
+        self.assertEqual(self.drawn(channel), [("call", "c1"), ("result", "c1", self.running()),
+                                               ("call", "w1"), ("result", "w1", self.completed("2\n"))])
+        self.assertEqual(self.drawn(channel, cold=True), self.drawn(channel))
+        self.assertEqual([c["text"] for c in self.commands(channel)], ["cat log.txt", "wait"])
+        # words that are not the head -- no "Wall time", mid-output -- say nothing of a script either
+        other = "codex-lookalike-script"
+        self.add(self.TURN, files_test.asked("read"),
+                 *self.called(self.script("s1"), self.completed("Script running with cell ID 21\n")),
+                 *self.called(self.wait("w1"), "Script running with cell ID 21"), channel=other)
+        self.assertEqual(self.drawn(other), [("call", "s1"), ("result", "s1", self.completed("Script running with cell ID 21\n")),
+                                             ("call", "w1"), ("result", "w1", "Script running with cell ID 21")])
+
+    def test_waits_on_interleaved_scripts_each_end_their_own(self):
+        channel = "codex-interleaved"
+        self.add(self.TURN, files_test.asked("two"), *self.called(self.script("s1"), self.running("1")),
+                 *self.called(self.script("s2"), self.running("2")),
+                 *self.called(self.wait("w1", "2"), self.running("2")), *self.called(self.wait("w2", "1"), self.running("1")),
+                 *self.called(self.wait("w3", "2"), self.completed("B\n")),
+                 *self.called(self.wait("w4", "1"), self.completed("A\n")), channel=channel)
+        want = [("call", "s1"), ("call", "s2"), ("result", "s2", self.completed("B\n")), ("result", "s1", self.completed("A\n"))]
+        self.assertEqual(self.drawn(channel), want)
+        self.assertEqual(self.drawn(channel, cold=True), want)
+        # a cell's number used again by a later script: a wait is on the latest that yielded with it before the wait
+        self.add(*self.called(self.script("s3"), self.running("1")), *self.called(self.wait("w5", "1"), self.completed("C\n")),
+                 channel=channel)
+        self.assertEqual(self.drawn(channel, cold=True), want + [("call", "s3"), ("result", "s3", self.completed("C\n"))])
+
+    def shown(self, channel):
+        """What Chat shows of the channel's latest turn, read afresh: (its commands: (line, running, failed, output);
+        its head: (what it does now, its calls counted, its last call running, that call's output)) -- the head read
+        as history rebuilt and read on from a view kept before the channel's last event, the two the same."""
+        def head(turn):
+            last = turn.get("last") or {}
+            return (turn["now"] or {}).get("text"), turn["calls"], last.get("running"), last.get("output")
+        events._CALLS.clear()
+        commands = [(c["text"], c["running"], c["error"], c["output"]) for c in self.commands(channel)]
+        events._CALLS.clear()
+        with sqlite3.connect(self.db) as conn:
+            rebuilt = head(chat_backend.backend().view(conn, channel, None, 0, mode="first")["turns"][-1])
+            if channel in self.following:                      # read on: the view kept at the step before, then the new
+                on = head(self.following[channel].view(conn, channel, None, 0, mode="follow")["turns"][-1])
+                self.assertEqual(on, rebuilt)
+            else:
+                self.following[channel] = chat_backend.Backend()
+                self.following[channel].view(conn, channel, None, 0, mode="first")
+        self.assertEqual(self.drawn(channel, cold=True), self.drawn(channel))
+        return commands, rebuilt
+
+    following: dict = {}
+
+    def test_what_a_script_printed_shows_as_it_runs_and_only_its_end_settles_it(self):
+        # a wait answers only what is new; an answer that says the script still runs is no result but its progress:
+        # all it printed so far, the command still running -- till the wait that says it ended, its one result
+        channel = "codex-partial"
+        line = 'Script text("one"); await sleep(2000); text("two"); await sleep(2000); text("three");'
+        one, two = self.running(printed="one\n"), self.running(printed="one\ntwo\n")
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1", line[len("Script "):]), one),
+                 channel=channel)
+        self.assertEqual(self.drawn(channel), [("call", "s1"), ("progress", "s1", one)])     # first yield
+        self.assertEqual(self.shown(channel), ([(line, True, False, one)], (line, 1, True, one)))
+        self.add(*self.called(self.wait("w1"), self.running()), channel=channel)             # an empty poll
+        self.assertEqual(self.shown(channel), ([(line, True, False, one)], (line, 1, True, one)))
+        self.add(*self.called(self.wait("w2"), self.running(printed="two\n")), channel=channel)   # new output
+        self.assertEqual(self.drawn(channel), [("call", "s1"), ("progress", "s1", one), ("progress", "s1", two)])
+        self.assertEqual(self.shown(channel), ([(line, True, False, two)], (line, 1, True, two)))
+        refused = "wait was rejected by the user"
+        self.add(*self.called(self.wait("w3"), refused), channel=channel)                    # a refused poll
+        commands, head = self.shown(channel)
+        self.assertEqual(commands, [(line, True, False, two), ("wait", False, False, refused)])
+        self.assertEqual(head[1], 2)
+        mark = self.top()
+        self.add(*self.called(self.wait("w4"), self.completed("three\n")), channel=channel)  # its end
+        whole = self.completed("one\ntwo\nthree\n")
+        self.assertEqual(self.drawn(channel, after=mark, cold=True), [("result", "s1", whole)])   # a page after the script
+        commands, head = self.shown(channel)
+        self.assertEqual(commands, [(line, False, False, whole), ("wait", False, False, refused)])   # once, no duplicate
+        self.assertEqual(head[:2], (None, 2))
+        self.assertEqual([x for x in self.drawn(channel) if x[0] == "result" and x[1] == "s1"], [("result", "s1", whole)])
+
+    def test_a_script_that_fails_after_printing_is_settled_failed_with_all_it_printed(self):
+        channel = "codex-partial-failed"
+        line = "sleep 3; grep -c TODO a.py"
+        two = self.running(printed="one\ntwo\n")
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running(printed="one\n")),
+                 *self.called(self.wait("w1"), self.running(printed="two\n")), channel=channel)
+        self.assertEqual(self.shown(channel), ([(line, True, False, two)], (line, 1, True, two)))
+        self.add(*self.called(self.wait("w2"), self.completed("boom\n", "failed")), channel=channel)
+        commands, head = self.shown(channel)
+        self.assertEqual([(c[1], c[2]) for c in commands], [(False, True)])
+        self.assertEqual(self.drawn(channel)[-1], ("result", "s1", self.completed("one\ntwo\nboom\n", "failed")))
+        self.assertEqual(head[:2], (None, 1))
+
+    def test_a_turn_that_ends_with_no_final_wait_keeps_what_its_script_printed(self):
+        channel = "codex-partial-left"
+        line = "sleep 3; grep -c TODO a.py"
+        two = self.running(printed="one\ntwo\n")
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running(printed="one\n")),
+                 *self.called(self.wait("w1"), self.running(printed="two\n")), files_test.said("Left it running."),
+                 channel=channel)
+        commands, _ = self.shown(channel)
+        self.assertEqual(commands, [(line, True, False, two)])
+        self.add(self.TURN, files_test.asked("and now?"), files_test.said("Still going."), channel=channel)
+        with sqlite3.connect(self.db) as conn:
+            start = conn.execute("SELECT min(row_id) FROM events WHERE p_channel = ?", (channel,)).fetchone()[0] + 1
+            nxt = conn.execute("SELECT max(row_id) FROM events WHERE p_channel = ? AND event_type_id = (SELECT "
+                               "event_type_id FROM event_types WHERE name = 'user_message')", (channel,)).fetchone()[0]
+            earlier = turn_files.files(conn, channel, turn_files.Span(start, nxt), "/w", "all")["commands"]
+        self.assertEqual([(c["text"], c["output"]) for c in earlier], [(line, two)])
+
+    def test_a_poll_beyond_the_lookback_leaves_the_script_what_it_printed(self):
+        channel = "codex-partial-far"
+        one = self.running(printed="one\n")
+        shell = lambda k: {"type": "function_call", "call_id": f"c{k}", "name": "exec_command",   # noqa: E731
+                           "arguments": json.dumps({"cmd": "true"})}
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), one),
+                 *[x for k in range(events.WAITS_LOOKED_AT) for x in self.called(shell(k), "ok")],
+                 *self.called(self.wait("w1"), self.completed("two\n")), channel=channel)
+        got = self.drawn(channel, cold=True)
+        self.assertEqual(got[:2], [("call", "s1"), ("progress", "s1", one)])
+        self.assertEqual(got[-2:], [("call", "w1"), ("result", "w1", self.completed("two\n"))])
+        commands = self.commands(channel)
+        self.assertEqual((commands[0]["output"], commands[0]["running"]), (one, True))
+
+    def test_a_refused_wait_is_its_own_command_and_the_script_runs_on(self):
+        # a wait whose result is under no status head of the script's (refused, an error of the tool's) says nothing of
+        # the script: it is not its end -- the wait's call is put back with its own result, the script still running
+        channel = "codex-refused"
+        refused = "wait was rejected by the user"
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running()),
+                 *self.called(self.wait("w1"), refused), channel=channel)
+        want = [("call", "s1"), ("call", "w1"), ("result", "w1", refused)]
+        self.assertEqual(self.drawn(channel), want)
+        self.assertEqual(self.drawn(channel, cold=True), want)
+        self.assertEqual([(c["text"], c["output"]) for c in self.commands(channel)],
+                         [("sleep 3; grep -c TODO a.py", ""), ("wait", refused)])
+        self.add(*self.called(self.wait("w2"), self.completed("2\n")), channel=channel)
+        self.assertEqual(self.drawn(channel, cold=True), want + [("result", "s1", self.completed("2\n"))])
+        # a wait after the script ended waits on nothing known: a command of its own, whatever it answers
+        self.add(*self.called(self.wait("w3"), self.completed("")), channel=channel)
+        self.assertEqual(self.drawn(channel, cold=True)[-2:], [("call", "w3"), ("result", "w3", self.completed(""))])
+
+    def test_a_wait_whose_script_is_not_found_stays_a_command_of_its_own(self):
+        channel = "codex-unmatched"
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.wait("w1", "99"), self.completed("2\n")),
+                 *self.called(self.wait("w2", "98"), self.running("98")), channel=channel)
+        want = [("call", "w1"), ("result", "w1", self.completed("2\n")), ("call", "w2"), ("result", "w2", self.running("98"))]
+        self.assertEqual(self.drawn(channel), want)
+        self.assertEqual(self.drawn(channel, cold=True), want)
+        # its script further back than the results looked at: not certain, so as it is
+        far = "codex-far"
+        shell = lambda k: {"type": "function_call", "call_id": f"c{k}", "name": "exec_command",   # noqa: E731
+                           "arguments": json.dumps({"cmd": "true"})}
+        self.add(self.TURN, files_test.asked("count"), *self.called(self.script("s1"), self.running()),
+                 *[x for k in range(events.WAITS_LOOKED_AT) for x in self.called(shell(k), "ok")],
+                 *self.called(self.wait("w1"), self.completed("2\n")), channel=far)
+        self.assertEqual(self.drawn(far, cold=True)[-2:], [("call", "w1"), ("result", "w1", self.completed("2\n"))])
 
     def test_a_late_program_does_not_match_an_earlier_codex_binding(self):
         source = ('const r = await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"});'

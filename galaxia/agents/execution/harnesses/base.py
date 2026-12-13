@@ -566,6 +566,26 @@ class TranscriptBase:
         """A call that runs a script calling other tools (`call.calls`), as those calls, each a call of its own: ([(id,
         name, input, its own result (text, failed) or None)], what the script printed); ([], "") for any other."""
         return [], ""
+    def waits_on(self, call: ToolCall) -> Optional[str]:
+        """What a call that does nothing but wait on work an earlier call left running waits on (`left_running`'s
+        name for it); None for any other call. Its result is that earlier call's: a reader shows the wait as no
+        command of its own."""
+        return None
+    def left_running(self, call: ToolCall, output: str) -> Optional[str]:
+        """The work `call`'s result (`output`) says is still running, to be waited on with a later call, by the
+        harness's own name for it (codex: a yielded script's cell) -- said only of a call that can leave work running
+        (its script tool), or of a wait on that very work (`waits_on`), and only by the harness's own status head on
+        the output; None for anything else, whatever its words."""
+        return None
+    def wait_over(self, call: ToolCall, output: str) -> bool:
+        """Whether the result (`output`) of a wait (`call`: `waits_on`) says, by the harness's own status head, that
+        the work it waited on ended -- completed or failed. False: it says so of nothing (a wait refused, say)."""
+        return False
+    def continued(self, earlier: List[str], output: str) -> Tuple[str, bool]:
+        """A piece of work's outputs across its waits as one: (`output` with what the `earlier` ones said -- oldest
+        first, each without its status head -- put before what it says itself, under its own head; whether any of it
+        says anything). A wait answers only what is new since the one before."""
+        return output, bool((output or "").strip())
     def derived(self, parts: List["Part"], at: float, history: Optional[list] = None) -> List["Fact"]:
         """The facts pieces of a call or an answer say (`parts`, read; `history`, the conversation they came with, its
         pieces as the harness sent them) -- what it asks the user, a background task its tool's result says started,

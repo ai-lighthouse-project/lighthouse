@@ -127,6 +127,11 @@ SHAPES = {"message", "function_call", "function_call_output", "custom_tool_call"
 SPAWN = "spawn_agent"                 # its tool that starts a subagent
 
 
+WAIT = "wait"                         # its tool that waits on a code-mode script that yielded (its `cell_id`)
+#: What a code-mode script that yielded answers, and each `wait` on it till it ends: the cell it runs on in.
+YIELDED = re.compile(r"Script running with cell ID (\S+)\n")
+
+
 #: Its header on a command's output: how long it ran, how it exited, then "Output:".
 OUTPUT_HEAD = re.compile(r"^(?:Chunk ID: [^\n]*\n)?(?:Wall time: ([^\n]*)\n)?(?:Process exited with code (-?\d+)\n)?"
                          r"(?:Original token count: [^\n]*\n)?Output:\n")
@@ -504,6 +509,42 @@ class CodexTranscript(TranscriptBase):
         if call.name != CODE_MODE or not isinstance(call.input, str) or not call.id:
             return [], ""
         return opened_script(call.id, call.input, result), script_output(result[0])[0] if result else ""
+
+    def waits_on(self, call: ToolCall) -> Optional[str]:
+        """The cell a `wait` call waits on: the yielded script whose output, or end, its result is."""
+        if call.name != WAIT:
+            return None
+        given = call.input
+        if isinstance(given, str):
+            try:
+                given = json.loads(given)
+            except ValueError:
+                return None
+        cell = given.get("cell_id") if isinstance(given, dict) else None
+        return str(cell) if isinstance(cell, (str, int)) and not isinstance(cell, bool) and str(cell) else None
+
+    def left_running(self, call: ToolCall, output: str) -> Optional[str]:
+        """The cell a code-mode script (`exec`) yielded on, still at work, as its own result's head says ("Script
+        running with cell ID N") -- or the head of a `wait` on that very cell that came back before the script ended.
+        Any other tool's output is none, whatever its words."""
+        m = YIELDED.match(output or "")
+        if not m:
+            return None
+        if call.name == CODE_MODE and isinstance(call.input, str):
+            return m.group(1)
+        return m.group(1) if self.waits_on(call) == m.group(1) else None
+
+    def wait_over(self, call: ToolCall, output: str) -> bool:
+        """A `wait`'s result under a script's head that says it ended (completed, failed, terminated, an error)."""
+        return self.waits_on(call) is not None and script_output(output or "")[1] in ("completed", "failed")
+
+    def continued(self, earlier: List[str], output: str) -> Tuple[str, bool]:
+        """A script's output across its yields: `output`'s head, then what each earlier answer printed, then its own."""
+        body, how = script_output(output or "")
+        if how is None:
+            return output, bool((output or "").strip())
+        before = "".join(script_output(e)[0] for e in earlier)
+        return (output or "")[:len(output or "") - len(body)] + before + body, bool((before + body).strip())
 
     def items(self, history: list) -> list:
         return list(history or [])
