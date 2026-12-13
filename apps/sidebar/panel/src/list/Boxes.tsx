@@ -108,8 +108,8 @@ function FolderLine({ host, n }: { host: ListHost; n: FolderNode }) {
     t = n.tally;
   const toggle = () => host.toggleFolder(f.id);
   const says = closed
-    ? `${f.name}: closed, ${plural(held, "actor")} in it`
-    : `${f.name}: ${plural(t.open, "actor")} open${t.saved ? `, ${t.saved} saved` : ""}${t.closed ? `, ${t.closed} closed` : ""}`;
+    ? `${f.name}: closed, ${plural(held, "agent")} in it`
+    : `${f.name}: ${plural(t.open, "agent")} open${t.saved ? `, ${t.saved} saved` : ""}${t.closed ? `, ${t.closed} closed` : ""}`;
   return (
     <div
       className={"folder-line" + (closed ? " closed" : "")}
@@ -134,7 +134,7 @@ function FolderLine({ host, n }: { host: ListHost; n: FolderNode }) {
       <span className="fill" onClick={toggle}>
         {closed ? (
           held ? (
-            <span className="count closed" title={plural(held, "closed actor")}>
+            <span className="count closed" title={plural(held, "closed agent")}>
               <i aria-hidden="true" />
               {String(held)}
             </span>
@@ -188,7 +188,7 @@ function Fold({ host, n }: { host: ListHost; n: FoldNode }) {
           className="agent-group fold-more"
           type="button"
           data-key={`${n.key}/more`}
-          title={`${n.more} older ${n.name.toLowerCase()} actors not listed`}
+          title={`${n.more} older ${n.name.toLowerCase()} agents not listed`}
           onClick={() => host.foldMore(n.foldKey)}
         >
           {`Show ${Math.min(CLOSED_PAGE, n.more)} more of ${n.more}`}

@@ -31,7 +31,7 @@ async function says(page: Page, id: string, md: string) {
   return chat(page).locator(`#${id} a`);
 }
 
-test("no app here but Galaxia's own: the server says so, and the page lists its actors and opens one's Chat", async ({
+test("no app here but Galaxia's own: the server says so, and the page lists its agents and opens one's Chat", async ({
   page,
   request,
 }) => {
@@ -80,7 +80,7 @@ test("the group's menu offers no app, and Settings' Apps shows none installed bu
   await expect(page.locator(".lay-tabs:visible .lay-tab[aria-selected=true] .lay-name")).toHaveText("Settings");
 });
 
-test("a new tab and the actors' panes, with no app", async ({ page }) => {
+test("a new tab and the agents' panes, with no app", async ({ page }) => {
   await openActor(page, CLAUDE);
   const before = await tabs(page).count();
   await page.locator(".lay-tab-add").click();

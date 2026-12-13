@@ -36,7 +36,7 @@ async function withNotepad(page: Page) {
   await page.mouse.move(700, 700); // the task's card put away
 }
 
-test("the minus of an actor's Chat under an app closes its pane alone: the app takes the room; clicked, it is back", async ({
+test("the minus of an agent's Chat under an app closes its pane alone: the app takes the room; clicked, it is back", async ({
   page,
 }) => {
   await withNotepad(page);
@@ -65,7 +65,7 @@ test("a compact Chat has its Minimize button: the pane closed, the app above lef
   await expect(notes(page)).toBeVisible();
 });
 
-test("an actor's pane alone has a Minimize button too: closed, the tab shows its new-tab page; clicked, it is back", async ({
+test("an agent's pane alone has a Minimize button too: closed, the tab shows its new-tab page; clicked, it is back", async ({
   page,
 }) => {
   await open(page);
@@ -80,7 +80,7 @@ test("an actor's pane alone has a Minimize button too: closed, the tab shows its
   await expect(page.locator(".work > .lay-empty:not([hidden])")).toHaveCount(0);
 });
 
-test("a task left with its actor's pane closed comes back with its app alone: another tab and back, and reloaded", async ({
+test("a task left with its agent's pane closed comes back with its app alone: another tab and back, and reloaded", async ({
   page,
 }) => {
   await withNotepad(page);

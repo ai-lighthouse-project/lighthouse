@@ -37,7 +37,7 @@ const said = async (page: Page) =>
   (await allFrames(page, () => (window as unknown as { __said?: string[] }).__said ?? [])).join("\n---\n");
 const held = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-test("a reload says Loading… till the home has come, then the actor it showed -- never that there are no actors", async ({
+test("a reload says Loading… till the home has come, then the agent it showed -- never that there are no agents", async ({
   page,
 }) => {
   const failed: string[] = [];
@@ -53,12 +53,12 @@ test("a reload says Loading… till the home has come, then the actor it showed 
   await expect(chat(page).locator("#main .empty")).toHaveText("Loading…");
   await expect(chat(page).locator("#panes .fl-grid")).toBeVisible({ timeout: 10_000 }); // the actor shown again
   const all = await said(page);
-  expect(all).not.toContain("No actors yet");
+  expect(all).not.toContain("No agents yet");
   expect(all).not.toContain("view failed");
   expect(failed).toEqual([]);
 });
 
-test("an actor shown for the first time is drawn as its view comes, its files still to come -- never that its view failed", async ({
+test("an agent shown for the first time is drawn as its view comes, its files still to come -- never that its view failed", async ({
   page,
 }) => {
   let slow = false; // (the page's connection routed as it opens: before the page is)

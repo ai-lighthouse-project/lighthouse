@@ -5,7 +5,7 @@ import { chat, chatAs, expect, test } from "./test";
 import { CLAUDE, CODEX, masks, openActor } from "./home";
 import { pointerOffList, popupPage } from "./sidebar";
 
-test("shows a Claude Code actor's latest turn whole and its earlier turns folded", async ({ page }) => {
+test("shows a Claude Code agent's latest turn whole and its earlier turns folded", async ({ page }) => {
   await openActor(page, CLAUDE);
   const main = chat(page).locator("#main");
   await expect(main).toContainText("Ahoy, Bob!");
@@ -127,7 +127,7 @@ test("renders Codex's proposed plan as a card in Chat", async ({ page }) => {
   await expect(main).not.toContainText("<proposed_plan>");
 });
 
-test("shows a Codex actor's chat", async ({ page }) => {
+test("shows a Codex agent's chat", async ({ page }) => {
   await openActor(page, CODEX);
   await expect(chat(page).locator("#main")).toContainText("echo hi");
   // the pointer off the actor clicked, to empty space under the chat: its hover card not drawn over the turns

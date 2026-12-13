@@ -216,7 +216,7 @@ export async function showItem(g: string, item: string, keys: Keys, view: string
   const has = () => !!named(g)?.agents.some((a) => a.channel === item);
   if (!has()) await pageData.loadHome(); // (one started a moment ago, the page's follow not come with it yet: read now)
   if (moved()) return;
-  if (!has()) throw failure("not_found", `${item}: no such actor of ${g}`);
+  if (!has()) throw failure("not_found", `${item}: no such agent of ${g}`);
   await P.pick(g, item, ev as never);
   if (view) await P.show(g, item, view);
 }
@@ -232,7 +232,7 @@ export async function showLaunchedActor(
   const has = () => !!named(g)?.agents.some((a) => a.channel === actor);
   if (!has() && session?.session_id === actor && session.gatherer === g) pageData.addLaunchedActor(g, session);
   if (!has()) await pageData.loadHome();
-  if (!has()) throw failure("not_found", `${actor}: no such actor of ${g}`);
+  if (!has()) throw failure("not_found", `${actor}: no such agent of ${g}`);
   const task = P.taskKey(g, actor),
     tabs = P.workPlacer?.tabs;
   if (!task || !tabs) return false;

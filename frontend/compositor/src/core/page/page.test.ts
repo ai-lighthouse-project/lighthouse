@@ -58,7 +58,7 @@ describe("what it looks up in its home", () => {
   });
 });
 
-describe("an actor's avatar", () => {
+describe("an agent's avatar", () => {
   // drawn by the stage (@galaxia/ui's stage: its tests in stage.test.tsx and step.test.ts)
   const fox = home.gatherers[0].agents[0];
   it("its picture alone, and how one at work is drawn: acting, or simple", () => {

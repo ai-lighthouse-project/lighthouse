@@ -25,7 +25,7 @@ async function opacities(page: Page): Promise<() => Promise<string[]>> {
   return () => page.evaluate(() => (window as unknown as { given: string[] }).given);
 }
 
-test("a new tab's actor in the page's own pane, which drew another before: its frame unseen a moment, then seen", async ({
+test("a new tab's agent in the page's own pane, which drew another before: its frame unseen a moment, then seen", async ({
   page,
 }) => {
   await open(page);
@@ -41,7 +41,7 @@ test("a new tab's actor in the page's own pane, which drew another before: its f
   await expect(frame(page)).toHaveCSS("opacity", "1");
 });
 
-test("the page's own pane shown again with the actor it drew: seen at once, as it is", async ({ page }) => {
+test("the page's own pane shown again with the agent it drew: seen at once, as it is", async ({ page }) => {
   await open(page);
   await row(page, CLAUDE).click();
   await expect(frame(page)).toBeVisible();

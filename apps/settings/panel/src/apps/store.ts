@@ -100,7 +100,7 @@ export function openApp(a: CatalogApp, withAgent = false): void {
     type Group = { name: string; last?: number | null };
     const home = (await g.system.home.read({ topics: ["gatherers", "cwd"] })) as { gatherers?: Group[]; cwd?: string };
     const group = [...(home.gatherers || [])].sort((x, y) => (y.last || 0) - (x.last || 0))[0];
-    if (!group) throw new Error("apps open in a group: start an actor first");
+    if (!group) throw new Error("apps open in a group: start an agent first");
     const cwd = home.cwd || ""; // (where a new actor starts)
     const inst = (
       withAgent && a.with_agent

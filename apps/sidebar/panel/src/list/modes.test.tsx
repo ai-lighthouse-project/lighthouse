@@ -115,7 +115,7 @@ describe("the rail", () => {
 });
 
 describe("the top bar's counts", () => {
-  it("draws a count for each state an actor is in, idle only when nothing else is, and names them all", () => {
+  it("draws a count for each state an agent is in, idle only when nothing else is, and names them all", () => {
     const t = { asking: 1, error: 0, notified: 0, running: 2, background: 0, finished: 0, idle: 3 };
     drawTotals(boxOf(), t);
     expect([...box.querySelectorAll(".count")].map((c) => [c.className, c.textContent])).toEqual([
@@ -145,11 +145,11 @@ describe("the hover card", () => {
     badges: () => [],
     contributionIcon: () => null,
     startInfo: () => null,
-    closeAsk: () => ({ said: "closes 1 actor", where: "g" }),
+    closeAsk: () => ({ said: "closes 1 agent", where: "g" }),
     executor: () => ({ id: "x1", machine: "local", folder: "/w/csv", via: "own" }),
   };
 
-  it("says who an actor is: its name, its group and harness, what it was asked", () => {
+  it("says who an agent is: its name, its group and harness, what it was asked", () => {
     drawCard(
       boxOf(),
       { what: { kind: "actor", g, a: a1, shown: false }, edit: null },
@@ -289,14 +289,14 @@ describe("the hover card", () => {
     expect(box.querySelector(".c-tree .c-row .nm")?.textContent).toBe("Parser");
     drawCard(box, { what: { ...w, asking: true }, edit }, host);
     expect(box.querySelector("input.c-box")).toBe(input);
-    expect(box.querySelector(".f-ask")?.textContent).toContain("This closes 1 actor.");
+    expect(box.querySelector(".f-ask")?.textContent).toContain("This closes 1 agent.");
     fireEvent.click(box.querySelector('[data-ask="cancel"]')!);
     expect(calls(host).closeCancel).toHaveBeenCalled();
     fireEvent.click(box.querySelector(".c-acts .act.new")!);
     expect(calls(host).editIn).toHaveBeenCalledWith({ g: "", id: null, parent: 1 });
   });
 
-  it("a folder's: every group's actors filed in it listed in its tree, as its rows are in the list (step 35)", () => {
+  it("a folder's: every group's agents filed in it listed in its tree, as its rows are in the list (step 35)", () => {
     const b1 = actor("h", "b1", { name: { text: "Blog post", by: "user" } });
     const ctx = ctxOf({
       gatherers: [gatherer("g", []), gatherer("h", [b1])],

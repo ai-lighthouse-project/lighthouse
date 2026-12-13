@@ -49,7 +49,7 @@ async function twoTabs(page: Page) {
   return asked;
 }
 
-test("an actor closed in the list: its tab, shown, holding nothing else, closed -- the next shown; the only one emptied", async ({
+test("an agent closed in the list: its tab, shown, holding nothing else, closed -- the next shown; the only one emptied", async ({
   page,
 }) => {
   const asked = await twoTabs(page);
@@ -68,7 +68,7 @@ test("an actor closed in the list: its tab, shown, holding nothing else, closed 
   await expect(mark(page, CLAUDE)).toHaveCount(0);
 });
 
-test("an actor closed in the list, open in another tab: that tab closed, the tab shown as it is", async ({ page }) => {
+test("an agent closed in the list, open in another tab: that tab closed, the tab shown as it is", async ({ page }) => {
   const asked = await twoTabs(page);
   await closeRow(page, CLAUDE); // in tab 1, not shown
   await expect.poll(() => asked.length).toBe(1);
@@ -78,7 +78,7 @@ test("an actor closed in the list, open in another tab: that tab closed, the tab
   await expect(mark(page, CLAUDE)).toHaveCount(0);
 });
 
-test("an actor closed in the list, beside another in the tab shown: its pane closed, the tab kept with the other", async ({
+test("an agent closed in the list, beside another in the tab shown: its pane closed, the tab kept with the other", async ({
   page,
 }) => {
   await taskHome(page, false, true);
@@ -97,7 +97,7 @@ test("an actor closed in the list, beside another in the tab shown: its pane clo
   await expect(mark(page, CODEX)).toHaveCount(0);
 });
 
-test("one actor of a task closed from the task's card: its pane closed, the task kept in its tab", async ({ page }) => {
+test("one agent of a task closed from the task's card: its pane closed, the task kept in its tab", async ({ page }) => {
   await taskHome(page, true, true);
   const asked = await stops(page);
   await open(page);

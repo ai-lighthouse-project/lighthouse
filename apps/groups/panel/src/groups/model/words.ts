@@ -80,9 +80,9 @@ export function settingsLine(w: Words, from: Gatherer, to: Gatherer): string | n
   if (!names.length) return null;
   const one = names.length === 1;
   if (names.length > 3)
-    return `${names.length} folders that start new actors in ${title(w, from)} start them in ${title(w, to)} from now on.`;
+    return `${names.length} folders that start new agents in ${title(w, from)} start them in ${title(w, to)} from now on.`;
   const list = one ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `The ${one ? "folder" : "folders"} ${list} ${one ? "starts" : "start"} new actors in ${title(w, to)} from now on.`;
+  return `The ${one ? "folder" : "folders"} ${list} ${one ? "starts" : "start"} new agents in ${title(w, to)} from now on.`;
 }
 /** What "Merge into…" says of group `from` merged into `to` (`plan`): `from` removed, its actors and apps joining `to`,
  * sharing context with its actors from their next call, who of them rebuilds now; the apps; that nothing moves in the
@@ -92,14 +92,14 @@ export function mergeIntoLines(w: Words, from: Gatherer, to: Gatherer, plan: Mer
     n = actors.length,
     others = to.agents.filter((a) => !H.isCoordinator(a)).length;
   const apps = plan.apps.length;
-  const joining = [...(n ? [mvCount(n, "actor")] : []), ...(apps ? [mvCount(apps, "app")] : [])].join(" and ");
+  const joining = [...(n ? [mvCount(n, "agent")] : []), ...(apps ? [mvCount(apps, "app")] : [])].join(" and ");
   const one = n + apps === 1;
   const lines = [
     `${title(w, from)} will be removed.` +
       (joining
         ? ` Its ${joining} ${one ? "joins" : "join"} ${title(w, to)} and ${one ? "shares" : "share"} context with its ` +
-          `${mvCount(others, "actor")} from ${one ? "its" : "their"} next call.`
-        : ` It has no actors to join ${title(w, to)}.`),
+          `${mvCount(others, "agent")} from ${one ? "its" : "their"} next call.`
+        : ` It has no agents to join ${title(w, to)}.`),
   ];
   if (n) lines.push(rebuildLine(w.ctx, from, actors));
   const folded = (app: string) => (w.folded ? w.folded(app) : "");
@@ -117,11 +117,11 @@ export function mergeIntoLines(w: Words, from: Gatherer, to: Gatherer, plan: Mer
         .replace(/\{from\}/g, title(w, from))
         .replace(/\{to\}/g, title(w, to)),
     );
-  lines.push("Nothing moves in the list: each actor and app stays where it is filed.");
+  lines.push("Nothing moves in the list: each agent and app stays where it is filed.");
   const settled = settingsLine(w, from, to);
   if (settled) lines.push(settled);
   if (w.ctx.home.start_group === from.name)
-    lines.push(`New actors from the list's top start in ${title(w, to)} from now on.`);
-  lines.push("Its actors' history stays as it is.");
+    lines.push(`New agents from the list's top start in ${title(w, to)} from now on.`);
+  lines.push("Its agents' history stays as it is.");
   return lines;
 }

@@ -205,7 +205,7 @@ test("a long draft and many apps in a short window: the page scrolls to its end"
   await longHome(page, { apps: 40 });
   await newTab(page, { width: 1100, height: 440 });
   await launcher(page)
-    .getByRole("textbox", { name: "Message a new actor" })
+    .getByRole("textbox", { name: "Message a new agent" })
     .fill(Array.from({ length: 30 }, (_, i) => `line ${i + 1} of a long draft`).join("\n"));
   await expect(launcher(page).locator(".nt-app")).toHaveCount(41); // (and "Apps…")
   await frameFills(page);
@@ -223,7 +223,7 @@ test("a long draft and many apps in a short window: the page scrolls to its end"
   }).toPass();
 });
 
-test("narrowed to a phone's width, the new tab's frame is not left drawn under the actor shown", async ({ page }) => {
+test("narrowed to a phone's width, the new tab's frame is not left drawn under the agent shown", async ({ page }) => {
   await longHome(page);
   await newTab(page, { width: 1300, height: 800 });
   await page.setViewportSize({ width: 740, height: 800 }); // (the work area no longer placed: heads.ts's NARROW)

@@ -53,8 +53,8 @@ export function Composer({ actor, held, send, fit, say }: ComposerProps) {
     <textarea
       ref={box}
       rows={1}
-      placeholder={held ? "Open in another process" : "Message the actor"}
-      aria-label="Message the actor"
+      placeholder={held ? "Open in another process" : "Message the agent"}
+      aria-label="Message the agent"
       title="Enter sends · Shift+Enter for a new line"
       enterKeyHint="send"
       id="composer-text"

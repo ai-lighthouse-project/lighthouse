@@ -69,7 +69,7 @@ export const order = () =>
   fake.calls.map((c) => c.call).filter((c) => !["home.launch_options", "layout.new_tab", "apps.list"].includes(c));
 export const box = () =>
   screen.getByRole("textbox", {
-    name: "Message a new actor",
+    name: "Message a new agent",
   }) as HTMLTextAreaElement;
 export const chip = (which: string) => document.querySelector(`.nt-chip[data-pop="nt:${which}"] .val`)?.textContent;
 export const tab = (over: Record<string, unknown> = {}) =>

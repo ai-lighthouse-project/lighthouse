@@ -57,8 +57,8 @@ export const crewOverName = (over: string | null | undefined): string =>
 /** A message in a line (the list's): who it is from, and its words. */
 export const crewLine = (env: Envelope): string =>
   env.from === "update"
-    ? `${env.name || `Actor ${crewId(env.id)}`} is done: ${env.how}`
-    : `${env.from === "coordinator" ? `From ${crewOverName(env.over)}` : `From ${env.name || `actor ${crewId(env.id)}`}`}: ${env.text}`;
+    ? `${env.name || `Agent ${crewId(env.id)}`} is done: ${env.how}`
+    : `${env.from === "coordinator" ? `From ${crewOverName(env.over)}` : `From ${env.name || `agent ${crewId(env.id)}`}`}: ${env.text}`;
 
 /** (step 30) Who the record says a message is from (the agent layer's Sender: the home's `last_user_by`), as far as
  * the list reads it. */

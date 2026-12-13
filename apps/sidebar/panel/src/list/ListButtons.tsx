@@ -54,7 +54,7 @@ export function FullButton({ full, set }: { full: boolean; set: (full: boolean) 
       className="list-btn lb-full"
       type="button"
       aria-pressed={full ? "true" : "false"}
-      title={full ? "Back to the list (Esc)" : "Show every actor full screen"}
+      title={full ? "Back to the list (Esc)" : "Show every agent full screen"}
       aria-label={full ? "Leave full screen" : "Full screen"}
       onClick={() => set(!full)}
     >

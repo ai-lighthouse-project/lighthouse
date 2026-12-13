@@ -65,7 +65,7 @@ export function TaskCard({ host, g, t, edit }: { host: CardHost; g: Gatherer; t:
   const rank = (a: Actor) => LEAD_RANK[groupOf(ctx, g, a)] ?? 9;
   const all = taskMembers(ctx, g, t.id).sort((x, y) => rank(x) - rank(y) || (y.last || 0) - (x.last || 0));
   const apps = taskApps(ctx, g, t.id);
-  const what = [all.length ? plural(all.length, "actor") : null, apps.length ? plural(apps.length, "app") : null]
+  const what = [all.length ? plural(all.length, "agent") : null, apps.length ? plural(apps.length, "app") : null]
     .filter(Boolean)
     .join(", ");
   return (

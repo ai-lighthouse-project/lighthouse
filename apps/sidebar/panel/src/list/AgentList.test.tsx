@@ -255,7 +255,7 @@ describe("the list in React", () => {
     expect(drawn.querySelector('[data-key="g/a1"]')?.getAttribute("data-of-app")).toBeNull(); // (no app shown)
   });
 
-  it("calls the page for a press: a row shows its actor, its bookmark saves it, a folder's caret folds it", () => {
+  it("calls the page for a press: a row shows its agent, its bookmark saves it, a folder's caret folds it", () => {
     const host = hostOf();
     const aside = draw(home, host);
     fireEvent.click(aside.querySelector('[data-key="g/a1"] > .a-main')!);
@@ -286,7 +286,7 @@ describe("the list in React", () => {
   it("names a row in a box in its place, its main part a div then; the box typed in and ended through the page", () => {
     let value = "Parser";
     const host = hostOf({
-      renaming: () => ({ value, placeholder: "Name this actor", label: "This actor's name" }),
+      renaming: () => ({ value, placeholder: "Name this agent", label: "This agent's name" }),
       nameTyped: (v: string) => void (value = v),
     });
     const aside = draw(home, host, viewOf({ renaming: { g: "g", c: "a1" } }));
@@ -300,7 +300,7 @@ describe("the list in React", () => {
     expect(calls(host).endRename).toHaveBeenCalledWith(true);
   });
 
-  it("folds a box's closed actors under a line, and opens them", () => {
+  it("folds a box's closed agents under a line, and opens them", () => {
     const shut = actor("g", "s", { status: "closed" });
     const host = hostOf();
     const aside = draw({ gatherers: [gatherer("g", [a1, shut])] }, host);

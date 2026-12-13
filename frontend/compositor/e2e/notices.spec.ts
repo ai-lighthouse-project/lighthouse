@@ -308,7 +308,7 @@ test("the dock tracks work and unread notifications for an app's attached agent"
   await expect(dock).not.toHaveAttribute("data-status", "running");
 });
 
-test("an actor that comes to wait for you, or stops on an error, pops up -- unless in front of you, or turned off", async ({
+test("an agent that comes to wait for you, or stops on an error, pops up -- unless in front of you, or turned off", async ({
   page,
 }) => {
   let codex: Record<string, unknown> = {};

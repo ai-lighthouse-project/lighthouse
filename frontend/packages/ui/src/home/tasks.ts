@@ -140,7 +140,7 @@ export function taskName(ctx: Ctx, g: Group, t: Task): string {
 export function taskWhat(ctx: Ctx, g: Group, id: number): string {
   const all = taskMembers(ctx, g, id),
     apps = taskApps(ctx, g, id);
-  return [all.length ? plural(all.length, "actor") : null, apps.length ? plural(apps.length, "app") : null]
+  return [all.length ? plural(all.length, "agent") : null, apps.length ? plural(apps.length, "app") : null]
     .filter(Boolean)
     .join(", ");
 }

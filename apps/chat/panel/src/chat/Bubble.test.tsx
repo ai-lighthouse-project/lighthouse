@@ -54,7 +54,7 @@ describe("Bubble", () => {
     expect(plain.textContent).toBe("<b>hi</b>");
   });
 
-  it("draws a message from the gatherer agent given as a turn ran as an agent's message: 'Actor message', its first line; opened, from whom to whom", () => {
+  it("draws a message from the gatherer agent given as a turn ran as an agent's message: 'Agent message', its first line; opened, from whom to whom", () => {
     const t = given({ from: "coordinator", id: null, name: null, text: "Run the tests.\nThen report." }, [
       ACTOR,
       COORDINATOR,
@@ -64,13 +64,13 @@ describe("Bubble", () => {
     const msg = node.querySelector<HTMLDetailsElement>("#fl-turn-0 > .fl-minor > #fl-r-0-0")!;
     expect(msg.className).toBe("fl-reply actor-msg");
     expect(msg.open).toBe(false);
-    expect(msg.querySelector("summary .lbl")!.textContent).toBe("Actor message:");
+    expect(msg.querySelector("summary .lbl")!.textContent).toBe("Agent message:");
     expect(msg.querySelector("summary .first")!.textContent).toBe("Run the tests.");
-    expect(msg.querySelector(".msg-route")!.textContent).toBe("From Coordinator agent to this actor");
+    expect(msg.querySelector(".msg-route")!.textContent).toBe("From Coordinator agent to this agent");
     expect(msg.querySelector(".md")!.textContent).toContain("Then report.");
   });
 
-  it("names a message from another actor by the actor, and draws a watch's news as one: a notice's row", () => {
+  it("names a message from another agent by the agent, and draws a watch's news as one: a notice's row", () => {
     const told = { from: "update", id: "abc12345-6789", name: null, how: "its turn is over", watch: 3, text: "" };
     const replies = [
       replyOf({
@@ -82,13 +82,13 @@ describe("Bubble", () => {
     ];
     const node = page("Ask", { replies }, [ACTOR, HELPER]).page.draw();
     const from = node.querySelector("#fl-r-0-0.actor-msg")!;
-    expect(from.querySelector(".msg-route")!.textContent).toBe("From Fixer to this actor");
+    expect(from.querySelector(".msg-route")!.textContent).toBe("From Fixer to this agent");
     // the news: an actor message's row, a notice's -- which actor is done, and how; opened, from the watch
     const row = node.querySelector<HTMLDetailsElement>("#fl-r-0-1.actor-msg.notice")!;
     expect(row.open).toBe(false);
     expect(row.querySelector("summary .lbl")!.textContent).toBe("Notice:");
     expect(row.querySelector("summary .first")!.textContent).toBe("Fixer is done · its turn is over");
-    expect(row.querySelector(".msg-route")!.textContent).toBe("From Galaxia (watch 3) to this actor");
+    expect(row.querySelector(".msg-route")!.textContent).toBe("From Galaxia (watch 3) to this agent");
     expect(row.querySelector(".said")!.textContent).toBe("Fixer is done: its turn is over.");
     expect(node.querySelector(".fl-crew, .crew-more")).toBeNull(); // (no band, no toggle of its own)
   });
@@ -105,7 +105,7 @@ describe("Bubble", () => {
     expect(row.open).toBe(false);
     expect(row.querySelector("summary .lbl")!.textContent).toBe("Notice:");
     expect(row.querySelector("summary .first")!.textContent).toBe("Scheduled wakeup · Check the test log and report.");
-    expect(row.querySelector(".msg-route")!.textContent).toBe("From Scheduled wakeup to this actor");
+    expect(row.querySelector(".msg-route")!.textContent).toBe("From Scheduled wakeup to this agent");
     expect(row.querySelector(".said")!.textContent).toBe(prompt);
     // the session's first message: the user's bubble, bordered, the notices' square
     const first = page(prompt, { sender: fired }, [ACTOR]).page.draw().querySelector(".fl-head > .fl-user")!;
@@ -115,7 +115,7 @@ describe("Bubble", () => {
     expect(first.querySelector(".other-words")!.textContent).toBe(prompt);
   });
 
-  it("knows a message from another actor by who the view says it is from, never by its words", () => {
+  it("knows a message from another agent by who the view says it is from, never by its words", () => {
     const text = "Message from actor abc12345-6789:\n\nDone with the parser."; // (the user's, typed so: no sender)
     const node = drawn(text, {}, [ACTOR, HELPER]).node;
     expect(node.querySelector(".fl-crew")).toBeNull();
@@ -123,7 +123,7 @@ describe("Bubble", () => {
     expect(node.querySelector(".fl-user > .tx")!.textContent).toBe(text);
   });
 
-  it("(1.10) draws an app's own message given as a turn ran as an actor message's row: 'Notice:', its kind's line, its fields as text", () => {
+  it("(1.10) draws an app's own message given as a turn ran as an agent message's row: 'Notice:', its kind's line, its fields as text", () => {
     const note =
       '(From the executor: background command) Background command "make" completed (exit code 0, after 3 s; ' +
       "executor command executor-1): read its output to see what it printed.";
@@ -146,7 +146,7 @@ describe("Bubble", () => {
     expect(row.open).toBe(false);
     act(() => row.querySelector<HTMLElement>("summary")!.click());
     expect(row.open).toBe(true);
-    expect(row.querySelector(".msg-route")!.textContent).toBe("From Executor to this actor");
+    expect(row.querySelector(".msg-route")!.textContent).toBe("From Executor to this agent");
     expect(row.querySelector(".said")!.textContent).toBe(note); // the words the agent was given, as they were
     expect(row.querySelector(".md")).toBeNull(); // (an app's words never markdown)
   });
@@ -245,11 +245,11 @@ describe("Bubble", () => {
     const sent = sentMessageOf("Please settle it.", { kind: "send", to: "ff-1", to_name: "Figures coordinator" });
     const node = drawn("Ask", { replies: [replyOf({ kind: "sent", sent })] }, [ACTOR, named]).node;
     expect(node.querySelector("#fl-turn-0 .actor-msg .msg-route")!.textContent).toBe(
-      "From this actor to Figures coordinator",
+      "From this agent to Figures coordinator",
     );
   });
 
-  it("draws what the actor sent another as an actor message, from it to its receiver, where it sent it", () => {
+  it("draws what the agent sent another as an agent message, from it to its receiver, where it sent it", () => {
     const sent = [
       sentMessageOf("Please review.", { kind: "send", to: "abc12345-6789" }),
       sentMessageOf("Coordinate.", { kind: "send", to: "x", to_name: "Coordinator agent" }),
@@ -269,14 +269,14 @@ describe("Bubble", () => {
     );
     const msgs = [...node.querySelectorAll("#fl-turn-0 details.actor-msg")];
     expect(msgs.map((b) => b.querySelector(".msg-route")!.textContent)).toEqual([
-      "From this actor to Fixer",
-      "From this actor to the coordinator agent",
-      "From this actor to actor ffff0000 (a new actor, started with it)",
+      "From this agent to Fixer",
+      "From this agent to the coordinator agent",
+      "From this agent to agent ffff0000 (a new agent, started with it)",
     ]);
     expect(msgs.map((b) => b.querySelector("summary")!.getAttribute("title"))).toEqual([
       "Sent with `galaxia actors send`",
       "Sent with `galaxia actors send`",
-      "A new actor, started with this message",
+      "A new agent, started with this message",
     ]);
     expect(msgs[0].querySelector("summary .first")!.textContent).toBe("Please review.");
   });

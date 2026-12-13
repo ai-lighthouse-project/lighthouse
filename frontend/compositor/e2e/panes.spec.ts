@@ -5,7 +5,7 @@ import { pointerOffList, side, popupPage } from "./sidebar";
 
 const beside = process.platform === "darwin" ? "Meta" : "Control";
 
-test("opens a second actor beside the first, and minimizes its pane", async ({ page }) => {
+test("opens a second agent beside the first, and minimizes its pane", async ({ page }) => {
   await openActor(page, CODEX);
   await side(page)
     .locator("#agents .agent:not([data-of-app])", { hasText: CLAUDE })

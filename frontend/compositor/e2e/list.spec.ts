@@ -10,7 +10,7 @@ import { folderLine, popupPage, SIDE, side } from "./sidebar";
 
 oneProcess(); // (hovers, drags and pulls across frames: e2e/test.ts)
 
-test("lists the test group's actors in its folder, each by its name alone: hovered, a card says who it is", async ({
+test("lists the test group's agents in its folder, each by its name alone: hovered, a card says who it is", async ({
   page,
 }) => {
   await open(page);
@@ -123,7 +123,7 @@ test("the head's buttons sit together: the column's hide right after the Sidebar
   }
 });
 
-test("the rail shows the list's tree, names each actor, says who it is hovered, and shows one clicked", async ({
+test("the rail shows the list's tree, names each agent, says who it is hovered, and shows one clicked", async ({
   page,
 }) => {
   await open(page);
@@ -319,7 +319,7 @@ test("a rail bookmark under a resting pointer stays shown, every frame, while th
 const monitorPane = (page: Page) => page.locator("#slot-overlay .app-pane[data-app=monitor]");
 const monitorPage = (page: Page) => monitorPane(page).frameLocator("iframe").locator("#monitor");
 
-test("shows every actor over the whole page", async ({ page }) => {
+test("shows every agent over the whole page", async ({ page }) => {
   await open(page);
   await expect(page.locator(".side .lb-full")).toHaveCount(0); // not the list's: the top bar's, by the logo
   const full = page.locator("#top-full .lb-full");
@@ -343,7 +343,7 @@ test("shows every actor over the whole page", async ({ page }) => {
   await expect(full).toHaveAttribute("aria-pressed", "false");
 });
 
-test("shows a card's actor once picked in the Monitor, the Monitor gone", async ({ page }) => {
+test("shows a card's agent once picked in the Monitor, the Monitor gone", async ({ page }) => {
   await open(page);
   await expect(side(page).locator('#agents .agent[data-current="true"]')).toContainText("Spawn one subagent");
   await page.locator("#top-full .lb-full").click();
@@ -356,7 +356,7 @@ test("shows a card's actor once picked in the Monitor, the Monitor gone", async 
   await expect(monitorPage(page).locator('.m-card[aria-current="true"]')).toContainText("Parser fixes");
 });
 
-test("lists a saved actor with the open ones while open, and in its saved line once closed", async ({ page }) => {
+test("lists a saved agent with the open ones while open, and in its saved line once closed", async ({ page }) => {
   // the home as the server has it, but both actors saved for later and the Codex one closed (its stream held back, so
   // the server's own home, with neither, does not replace it)
   let codexChannel = "";
@@ -395,7 +395,7 @@ test("lists a saved actor with the open ones while open, and in its saved line o
   await expect(side(page).locator(`#agents .agent[data-key="${GATHERER}/${codexChannel}"]`)).toBeVisible();
 });
 
-test("keeps each actor in its place whatever its status: the newest first, under no heading", async ({ page }) => {
+test("keeps each agent in its place whatever its status: the newest first, under no heading", async ({ page }) => {
   // the home as the server has it, but its older actor at work (its stream held back, so the server's own home does
   // not replace it): it stays under the newer one, as it would at rest
   let order: string[] = [];

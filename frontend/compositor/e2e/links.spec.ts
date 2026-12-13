@@ -116,7 +116,7 @@ test.beforeEach(async ({ page }) => {
   await useAppStartGroup(page);
 });
 
-test("a link of an actor with no app for it opens a new one in its task, at the link", async ({ page }) => {
+test("a link of an agent with no app for it opens a new one in its task, at the link", async ({ page }) => {
   let opened = false;
   const seen = await host(
     page,
@@ -134,7 +134,7 @@ test("a link of an actor with no app for it opens a new one in its task, at the 
   await expect(page).toHaveURL(/127\.0\.0\.1/); // still the platform, no tab of its own
 });
 
-test("a link of an actor with one opens in it, no other made", async ({ page }) => {
+test("a link of an agent with one opens in it, no other made", async ({ page }) => {
   const seen = await host(page, () => true);
   await openActor(page, CLAUDE);
   await page.mouse.move(0, 0);

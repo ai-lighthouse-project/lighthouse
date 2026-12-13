@@ -97,14 +97,14 @@ describe("a change of the folders, made at once", () => {
   });
   it("says what closing a folder does", () => {
     expect(FE.closeSays({ open: 2, busy: 1, marks: 1 })).toBe(
-      "closes 2 actors (stopping 1 mid-turn) and removes 1 bookmark",
+      "closes 2 agents (stopping 1 mid-turn) and removes 1 bookmark",
     );
     expect(FE.closeSays({ open: 0, busy: 0, marks: 0 })).toBe("closes it");
   });
 });
 
 describe("the looks a home brings", () => {
-  it("takes every actor as seen as of what was kept, else as of its last activity", () => {
+  it("takes every agent as seen as of what was kept, else as of its last activity", () => {
     const home = { gatherers: [gatherer("g", [actor("g", "a", { last: 5 }), actor("g", "b", { last: 9 })])] };
     expect(everySeen(home, { "g\u0000a": 3 })).toEqual({ "g\u0000a": 3, "g\u0000b": 9 });
   });

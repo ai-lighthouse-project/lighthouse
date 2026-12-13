@@ -223,7 +223,7 @@ test("leaves a turn due to fold whole while the reader has it in sight, and fold
   await expect(due).toHaveClass(/folded/); // and stays so, in sight again
 });
 
-test("folds the latest reply to its first line, and keeps it so across views; another actor's pick starts over", async ({
+test("folds the latest reply to its first line, and keeps it so across views; another agent's pick starts over", async ({
   page,
 }) => {
   await openActor(page, CLAUDE);
@@ -314,7 +314,7 @@ test("draws what was written mid-turn as a message of its own, where it came, st
   await expect(talk(page).locator(".fl-user.joined")).toHaveCount(0);
 });
 
-test("shows the latest turn over: the actor done under it", async ({ page }) => {
+test("shows the latest turn over: the agent done under it", async ({ page }) => {
   await openActor(page, CLAUDE);
   await expect(talk(page).locator(".fl-foot > .fl-done .done img")).toHaveCount(1);
   // beside it, how long the turn took and when it ended, as its harness's terminal ends a turn
@@ -408,7 +408,7 @@ test("sending and recording a message keeps the turn and avatar steady", async (
   expect(after).toEqual({ ...before, sameItem: true, sameStage: true });
 });
 
-test("shows the actor at work once the stream says so, while its conversation's load is held up", async ({ page }) => {
+test("shows the agent at work once the stream says so, while its conversation's load is held up", async ({ page }) => {
   // the page's loads held up (a browser's connections all taken by streams: here, never answered); the stream, open
   // already, says the actor works -- in the view it sends (chat_view.py's), which needs no load to be drawn
   let held = false;
@@ -430,7 +430,7 @@ test("shows the actor at work once the stream says so, while its conversation's 
   await expect(sofar).not.toHaveText(was!, { timeout: 5_000 });
 });
 
-test("draws the actor's first turn once stored, where the actor waved hello", async ({ page }) => {
+test("draws the agent's first turn once stored, where the agent waved hello", async ({ page }) => {
   // the actor's files, and what Chat shows of it (the stream's view), with no turn stored yet, until `stored`
   let stored = false;
   await galaxiaAs(page, {
@@ -510,7 +510,7 @@ test("starts every turn over as the setting has them, once it is picked", async 
   await expect(t).toHaveClass("fl-turn folded");
 });
 
-test("an actor shown before is drawn at once when picked again, while its loads are held up", async ({ page }) => {
+test("an agent shown before is drawn at once when picked again, while its loads are held up", async ({ page }) => {
   // once each actor was shown, the loads held up: the actor's files never answered, and what Chat shows of it (the
   // stream's view) not passed on -- an actor not shown before waits on them ("Loading…"), one shown before is drawn as
   // it was last loaded

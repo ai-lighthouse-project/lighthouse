@@ -68,7 +68,7 @@ test("the command palette lists every command an app puts there, and runs the on
   await expect(palette).toHaveCount(0);
 });
 
-test("an actor's menu in the list offers an app's command for it, run on that actor alone; its badge drawn", async ({
+test("an agent's menu in the list offers an app's command for it, run on that agent alone; its badge drawn", async ({
   page,
 }) => {
   await open(page);
@@ -108,7 +108,7 @@ test("a task's menu in the list offers an app's command for it, run on that task
   expect([...said.actors].sort()).toEqual([a, b].sort()); // the task's actors, by their channels
 });
 
-test("an actor's pane offers an app's command in its menu (Chat's: the point actor.pane) where its `when` holds -- the actor in a task with the app -- run on that actor alone", async ({
+test("an agent's pane offers an app's command in its menu (Chat's: the point actor.pane) where its `when` holds -- the agent in a task with the app -- run on that agent alone", async ({
   page,
 }) => {
   await open(page);
@@ -162,8 +162,8 @@ test("Settings' app manager says what an app adds to the screen", async ({ page 
   const adds = apps.locator(".ap-adds li");
   await expect(adds).toContainText([
     "The command “Tidy the beacon”, in the command palette and its item in the top bar",
-    "The command “Note this actor”, in an actor's menu in the list",
-    "The badge “Noted by Beacon” on actors' rows",
+    "The command “Note this actor”, in an agent's menu in the list",
+    "The badge “Noted by Beacon” on agents' rows",
     "“Beacon's count” in the top bar",
   ]);
 });

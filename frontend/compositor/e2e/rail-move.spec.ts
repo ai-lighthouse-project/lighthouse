@@ -17,7 +17,7 @@ const centre = async (n: Locator) => {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 };
 
-test("in the rail, an actor dragged onto a folder's name goes in it, onto another's name in that one", async ({
+test("in the rail, an agent dragged onto a folder's name goes in it, onto another's name in that one", async ({
   page,
 }) => {
   await open(page);
@@ -130,7 +130,7 @@ test("in the rail, a change of the home between a press and the drag it starts l
   }
 });
 
-test("in the rail, a folded folder held over opens; drilled in, an actor goes onto its name, up the path, Up or Root", async ({
+test("in the rail, a folded folder held over opens; drilled in, an agent goes onto its name, up the path, Up or Root", async ({
   page,
 }) => {
   await open(page);
@@ -182,7 +182,7 @@ test("in the rail, a folded folder held over opens; drilled in, an actor goes on
   }
 });
 
-test("in the rail, Shift+click selects several actors, and one dragged moves them all", async ({ page }) => {
+test("in the rail, Shift+click selects several agents, and one dragged moves them all", async ({ page }) => {
   await open(page);
   const later = await newFolder(page, "Later");
   try {

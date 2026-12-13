@@ -79,7 +79,7 @@ class RailBuilder {
     else nodes.push(...this.box(null, this.viewOf()));
     const tasks = here && here.hidden !== "hidden" ? [] : this.tasksIn(null); // (in a folder: there, `box`)
     const any = ctx.home.gatherers.some((g) => g.agents.length) || nodes.length > 0;
-    if (!nodes.length) nodes.push({ kind: "none", key: "none", text: any ? "Nothing open here" : "No actors yet" });
+    if (!nodes.length) nodes.push({ kind: "none", key: "none", text: any ? "Nothing open here" : "No agents yet" });
     return { tasks, nodes, foot: any || tasks.length > 0, forget, show: rv.show };
   }
 
@@ -168,7 +168,7 @@ class RailBuilder {
           foldKey: k,
           shown: unfolded,
           says: name === "Closed" ? closedSays(ctx, id, items.length) : `${items.length} ${what}`,
-          title: `${unfolded ? "Hide" : "Show"} the ${what} ${kids.length ? "folders and actors" : "actors"}`,
+          title: `${unfolded ? "Hide" : "Show"} the ${what} ${kids.length ? "folders and agents" : "agents"}`,
         });
         if (unfolded) {
           const [listed, more] =
@@ -325,7 +325,7 @@ class RailBuilder {
       dot: !!lead,
       current,
       open: !current && (all.some((a) => this.inPane(g, a)) || apps.some((o) => view.appPanels.has(o.id))),
-      what: plural(all.length, "actor"),
+      what: plural(all.length, "agent"),
       first: lead?.channel ?? null,
       items: taskItems(ctx, g, t.id),
       members: all.length,

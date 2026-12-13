@@ -102,11 +102,11 @@ test("Manage groups: a group's Merge into… asks first -- nothing moves in the 
   await expect(dialog.locator("h3")).toHaveText(`Merge ${GATHERER} into ${LAB}?`);
   expect(calls).toEqual([{ call: "tree.regroup", to: LAB, from_group: GATHERER, plan: true }]); // asked: nothing done
   await expect(dialog.locator(".mv-line")).toHaveText([
-    `${GATHERER} will be removed. Its 2 actors join ${LAB} and share context with its 1 actor from their next call.`,
+    `${GATHERER} will be removed. Its 2 agents join ${LAB} and share context with its 1 agent from their next call.`,
     "Each rebuilds its context when it next runs.",
-    "Nothing moves in the list: each actor and app stays where it is filed.",
-    `The folder ${GATHERER} starts new actors in ${LAB} from now on.`, // (demo's box made a folder: its setting demo)
-    "Its actors' history stays as it is.",
+    "Nothing moves in the list: each agent and app stays where it is filed.",
+    `The folder ${GATHERER} starts new agents in ${LAB} from now on.`, // (demo's box made a folder: its setting demo)
+    "Its agents' history stays as it is.",
   ]); // (no coordinator agent: nothing said of one)
   const names = dialog.locator(".mv-names li"); // who moves, by name
   await expect(names).toHaveCount(2);

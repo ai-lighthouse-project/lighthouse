@@ -66,10 +66,10 @@ function crewInfo(g: Parameters<ListHost["crew"]>[0], node: string): ReturnType<
   const place = LG.crewPlace(CTX, node),
     what =
       node === "all"
-        ? "every group's actors"
+        ? "every group's agents"
         : node.startsWith("group:")
-          ? `${place}'s actors`
-          : `the actors in ${place}`;
+          ? `${place}'s agents`
+          : `the agents in ${place}`;
   const starting = S().starting;
   return {
     disabled: !!starting,
@@ -200,8 +200,8 @@ export const LIST_HOST: ListHost = {
     return (
       r && {
         value: r.value,
-        placeholder: r.kind ? r.auto || "" : "Name this actor",
-        label: r.kind ? `This ${r.kind}'s name` : "This actor's name",
+        placeholder: r.kind ? r.auto || "" : "Name this agent",
+        label: r.kind ? `This ${r.kind}'s name` : "This agent's name",
       }
     );
   },

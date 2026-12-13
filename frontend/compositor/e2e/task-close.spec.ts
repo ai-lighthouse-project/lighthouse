@@ -68,7 +68,7 @@ test("a task without an app panel can be unsaved and its agents closed", async (
   }
 });
 
-test("in a task's card each actor has its own close, no bookmark, and nothing to take it out", async ({ page }) => {
+test("in a task's card each agent has its own close, no bookmark, and nothing to take it out", async ({ page }) => {
   await taskHome(page, true, true);
   const asked = await closings(page);
   await open(page);

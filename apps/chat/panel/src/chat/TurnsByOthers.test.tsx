@@ -31,8 +31,8 @@ const by = (from: "actor" | "coordinator", text: string, id: string | null = nul
   text,
 });
 
-describe("an actor's first message, not the user's", () => {
-  it("draws the first message another actor or a coordinator agent sent as the user's: a bubble with its sender's avatar and name, its files button, folded as the user's and shown by a click", () => {
+describe("an agent's first message, not the user's", () => {
+  it("draws the first message another agent or a coordinator agent sent as the user's: a bubble with its sender's avatar and name, its files button, folded as the user's and shown by a click", () => {
     for (const [first, name, words] of [
       [by("actor", "Fix the parser.", "abc12345-6789"), "Fixer", "Fix the parser."],
       [by("coordinator", "Rebase onto main."), "Coordinator agent", "Rebase onto main."],
@@ -89,7 +89,7 @@ describe("an actor's first message, not the user's", () => {
           text: "Update (watch 3): actor abc is done: its turn is over.",
           sender: { from: "update", id: "abc", name: null, how: "its turn is over", watch: 3, text: "" },
         },
-        "Galaxia (watch 3) · Actor abc is done · its turn is over",
+        "Galaxia (watch 3) · Agent abc is done · its turn is over",
       ],
     ] as const) {
       const ts = turns(4);
@@ -145,7 +145,7 @@ describe("a message not the user's that started the agent working again", () => 
     expect(head.querySelector(".fl-files-btn")).not.toBeNull();
     const row = node.querySelector<HTMLDetailsElement>("#fl-r-0-1")!;
     expect(row.className).toBe("fl-reply actor-msg");
-    expect(row.querySelector("summary .lbl")!.textContent).toBe("Actor message:");
+    expect(row.querySelector("summary .lbl")!.textContent).toBe("Agent message:");
     expect(row.querySelector("summary .first")!.textContent).toBe("Also fix its tests.");
     expect(node.querySelector("#fl-m-0-2 .md")!.textContent!.trim()).toBe("Tests fixed too.");
   });
@@ -193,9 +193,9 @@ describe("a message given as a turn ran", () => {
     act(() => more.click());
     const row = node.querySelector<HTMLDetailsElement>("#fl-r-0-1")!;
     expect(row.className).toBe("fl-reply actor-msg");
-    expect(row.querySelector("summary .lbl")!.textContent).toBe("Actor message:");
+    expect(row.querySelector("summary .lbl")!.textContent).toBe("Agent message:");
     expect(row.querySelector("summary .first")!.textContent).toBe("Also check b.py.");
-    expect(row.querySelector(".msg-route")!.textContent).toBe("From Coordinator agent to this actor");
+    expect(row.querySelector(".msg-route")!.textContent).toBe("From Coordinator agent to this agent");
     // in the order they came, among the agent's own
     expect([...node.querySelectorAll("#fl-turn-0 .fl-minor > details")].map((d) => d.id)).toEqual([
       "fl-r-0-0",

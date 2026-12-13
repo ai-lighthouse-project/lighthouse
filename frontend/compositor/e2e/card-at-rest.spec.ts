@@ -11,7 +11,7 @@ oneProcess(); // (a hover across frames: e2e/test.ts)
 
 const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 
-test("an app joining the task of the actor under a resting pointer brings up no card till the pointer moves", async ({
+test("an app joining the task of the agent under a resting pointer brings up no card till the pointer moves", async ({
   page,
 }) => {
   await open(page);

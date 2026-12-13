@@ -29,7 +29,7 @@ function files(last: Obj, o: { count?: number; files?: Obj[]; commands?: Obj[] }
   };
 }
 
-describe("an actor's card", () => {
+describe("an agent's card", () => {
   it("is its latest turn made small", () => {
     const got = card(
       files(
@@ -120,7 +120,7 @@ describe("an actor's card", () => {
   });
 });
 
-describe("several actors' cards", () => {
+describe("several agents' cards", () => {
   const turns = (fn: (agent: string) => Obj | Promise<Obj>): Turns & { asked: string[]; most: number } => {
     let reading = 0;
     const t = {
@@ -173,7 +173,7 @@ describe("several actors' cards", () => {
     assert.equal(t.most, AT_ONCE);
   });
 
-  it("names its actors as [[group, channel, cwd?], ...], or is refused", () => {
+  it("names its agents as [[group, channel, cwd?], ...], or is refused", () => {
     assert.deepEqual(
       wanted([
         ["g", "c1"],
@@ -221,7 +221,7 @@ describe("the Monitor's backend", () => {
     return fake;
   };
 
-  it("answers its panel's request for cards, an actor with nothing yet its {turns: 0}", async () => {
+  it("answers its panel's request for cards, an agent with nothing yet its {turns: 0}", async () => {
     const fake = await start();
     const [status, got] = await fake.json(null, "POST", "cards", {
       actors: [

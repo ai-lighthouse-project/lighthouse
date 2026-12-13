@@ -34,7 +34,7 @@ describe("app tasks in Agents", () => {
     expect(model.top[0]).toMatchObject({
       kind: "folder",
       tally: { notified: 0, idle: 1 },
-      kids: [{ kind: "task", status: ["idle", "Idle"], what: "1 actor" }],
+      kids: [{ kind: "task", status: ["idle", "Idle"], what: "1 agent" }],
     });
   });
 
@@ -81,7 +81,7 @@ describe("app tasks in Agents", () => {
     });
   });
 
-  it("keeps the direct row for a regular actor that joins an app", () => {
+  it("keeps the direct row for a regular agent that joins an app", () => {
     const joined = ctxOf(
       { ...filed.home, gatherers: [gatherer("g", [{ ...agent, role: undefined }])] },
       { apps: { g: [app("g", "i1")] } },

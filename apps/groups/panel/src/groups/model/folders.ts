@@ -126,20 +126,20 @@ export function putAllLines(w: Words, f: { name: string }, to: Gatherer, plan: P
   const from = [...new Set(plan.plans.map((p) => groupSaid(w.ctx, p.from)))];
   const others = to.agents.filter((a) => !H.isCoordinator(a)).length;
   const joining = [
-    ...(actors.length ? [mvCount(actors.length, "actor")] : []),
+    ...(actors.length ? [mvCount(actors.length, "agent")] : []),
     ...(nApps ? [mvCount(nApps, "app")] : []),
   ].join(" and ");
   const one = actors.length + nApps === 1;
   const lines = [
     `Its ${joining} (from ${from.join(", ")}) ${one ? "joins" : "join"} ${H.titleOf(to)} and ${one ? "shares" : "share"} ` +
-      `context with its ${mvCount(others, "actor")} from ${one ? "its" : "their"} next call; ` +
+      `context with its ${mvCount(others, "agent")} from ${one ? "its" : "their"} next call; ` +
       `${one ? "its context is" : "each one's context is"} rebuilt then.`,
   ];
   const named = (x: PlanApp) => w.label(x.app) + (x.title && x.title !== w.label(x.app) ? ` (${x.title})` : "");
   const closing = apps.filter((x) => x.joins);
   for (const x of closing)
     lines.push(`${named(x)} closes because ${H.titleOf(to)} has its own. Its agents will use that one.`);
-  lines.push("Nothing moves in the list: each actor and app stays where it is filed.");
+  lines.push("Nothing moves in the list: each agent and app stays where it is filed.");
   lines.push(`What starts in ${f.name} goes into ${H.titleOf(to)} from now on.`);
   return lines;
 }

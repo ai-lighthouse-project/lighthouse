@@ -40,7 +40,7 @@ async function says(page: Page, id: string, md: string) {
   return chat(page).locator(`#${id} a`);
 }
 
-test("a link to something in an app opens its panel above the actor, handed the link", async ({ page }) => {
+test("a link to something in an app opens its panel above the agent, handed the link", async ({ page }) => {
   await openActor(page, CLAUDE);
   const link = await says(page, "said-1", "Kept as [note 3](ag://notepad/note/3#line%202).");
   await expect(link).toHaveClass(/ag-link/);
@@ -173,7 +173,7 @@ test("an agent launch link opens the Launcher with its prompt still a draft", as
   const prompt = "Compare A & B.\nInclude the tradeoffs.";
   const link = await says(page, "draft-agent", `[New agent](ag://actors/new?prompt=${encodeURIComponent(prompt)})`);
   await link.click();
-  await expect(launcher(page).getByRole("textbox", { name: "Message a new actor" })).toHaveValue(prompt);
+  await expect(launcher(page).getByRole("textbox", { name: "Message a new agent" })).toHaveValue(prompt);
   await expect(page.locator(".lay-tabs .lay-tab")).toHaveCount(2);
 });
 
@@ -369,7 +369,7 @@ test("a file's path from an agent whose executor is on another machine opens in 
   await page.request.post("/api/apps/close", { data: { gatherer: GATHERER, instance: here } });
 });
 
-test("a relative path from an actor with no folder opens nothing and says why", async ({ page }) => {
+test("a relative path from an agent with no folder opens nothing and says why", async ({ page }) => {
   await openActor(page, CLAUDE);
   await (await says(page, "said-8", "[a](src/a.py#L3)")).click();
   await expect(page.locator(".pane-note")).toHaveText("src/a.py: from which folder isn't known");
@@ -406,7 +406,7 @@ test("a link to an app another task holds shows that task, as the app's row woul
 const current = (page: Page, text: string) =>
   side(page).locator("#agents .agent:not([data-of-app]):has(> .a-main[aria-current=true])", { hasText: text });
 
-test("a link to an actor, or its id named bare, shows it as a click on its row does", async ({ page }) => {
+test("a link to an agent, or its id named bare, shows it as a click on its row does", async ({ page }) => {
   await openActor(page, CLAUDE);
   const link = await says(page, "said-a1", `Ask [the other one](ag://actors/${CODEX_CHANNEL.slice(0, 8)}).`);
   await expect(link).toHaveClass(/ag-actor/);
@@ -432,12 +432,12 @@ test("a link to an actor, or its id named bare, shows it as a click on its row d
   ).toHaveText("Parser fixes");
 });
 
-test("a link to no actor here opens nothing and says so; a panel's link to an actor shows it", async ({ page }) => {
+test("a link to no agent here opens nothing and says so; a panel's link to an agent shows it", async ({ page }) => {
   await openActor(page, CLAUDE);
   const none = await says(page, "said-a4", "Ask [someone](ag://actors/deadbeef00).");
   await expect(none).toHaveClass(/ag-unknown/);
   await none.click();
-  await expect(page.locator(".pane-note")).toHaveText("No actor deadbeef00 here");
+  await expect(page.locator(".pane-note")).toHaveText("No agent deadbeef00 here");
   await expect(current(page, CLAUDE)).toHaveCount(1);
   // from a panel (galaxia.ui.link), as a click on it in a message
   await (await says(page, "said-a5", "[note 1](ag://notepad/note/1)")).click();

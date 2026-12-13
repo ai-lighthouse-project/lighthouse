@@ -59,7 +59,7 @@ test("a folder's × asks first, closes it into its parent's closed line, its boo
     // the Codex actor in it idle and saved: asked first, Cancel in focus; Esc takes it back, nothing done
     await line.locator(".folder-act.close").click();
     await expect(ask.locator("p")).toHaveText(
-      "Close Paper? This closes 1 actor and removes 1 bookmark. The folder moves to demo's closed line.",
+      "Close Paper? This closes 1 agent and removes 1 bookmark. The folder moves to demo's closed line.",
     );
     await expect(ask.locator('[data-ask="cancel"]')).toBeFocused();
     await page.keyboard.press("Escape");
@@ -130,7 +130,7 @@ test("in the rail, a folder's card asks before closing it; closed, it is in the 
     await expect(card.locator(".c-acts .act.close")).toBeVisible();
     await card.locator(".c-acts .act.close").click();
     await expect(card.locator(".f-ask p")).toHaveText(
-      "Close Paper? This closes 1 actor. The folder moves to demo's closed line.",
+      "Close Paper? This closes 1 agent. The folder moves to demo's closed line.",
     );
     await expect(card.locator('[data-ask="cancel"]')).toBeFocused();
     await card.getByRole("button", { name: "Close folder" }).click();

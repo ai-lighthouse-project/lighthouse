@@ -586,7 +586,7 @@ class Manifest:
             if any(x.command == c.name for x in self.status):
                 places.append("its item in the top bar")
             said.append(f"the command \u201c{c.title}\u201d" + (f", in {_and(places)}" if places else ""))
-        said += [f"the badge \u201c{b.title}\u201d on actors' rows" for b in self.badges]
+        said += [f"the badge \u201c{b.title}\u201d on agents' rows" for b in self.badges]
         said += [f"\u201c{x.title}\u201d in the top bar" for x in self.status]
         return said
 
@@ -683,7 +683,7 @@ class Manifest:
 
 
 #: (1.4) Each menu point as the user is told an app adds to it.
-_PLACES = {"actor.row": "an actor's menu in the list", "actor.pane": "an actor's pane's menu", "task": "a task's menu",
+_PLACES = {"actor.row": "an agent's menu in the list", "actor.pane": "an agent's pane's menu", "task": "a task's menu",
            "tab": "a tab's menu", "panel": "a panel's menu", "notice": "a notification's actions"}
 
 

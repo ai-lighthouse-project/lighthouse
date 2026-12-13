@@ -32,7 +32,7 @@ test("a task opened again has its chat minimized under its apps as it was left, 
   await expect(mini).toHaveCount(0);
 });
 
-test("a task opened again shows each of its actors in the view it showed, as wide as it was", async ({ page }) => {
+test("a task opened again shows each of its agents in the view it showed, as wide as it was", async ({ page }) => {
   const lone = await page.request.post("/api/apps/open", {
     data: { app: "notepad", gatherer: GATHERER, folder: "/w/lone" },
   });
@@ -69,7 +69,7 @@ test("a task opened again shows each of its actors in the view it showed, as wid
   await expect.poll(async () => Math.abs((await width(1)) - was[1])).toBeLessThan(3);
 });
 
-test("an actor of a task opened again shows the view it showed when the task was left", async ({ page }) => {
+test("an agent of a task opened again shows the view it showed when the task was left", async ({ page }) => {
   await taskHome(page, false);
   await open(page);
   const claude = side(page).locator("#agents .agent:not([data-of-app])", { hasText: CLAUDE });

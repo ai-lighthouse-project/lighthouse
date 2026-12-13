@@ -41,7 +41,7 @@ export function buildManage(ctx: Ctx, mv: ManageView): MgRow[] {
         key: `g:${g.name}`,
         g,
         title: H.titleOf(g),
-        says: [count(actors, "actor"), ...(apps ? [count(apps, "app")] : [])].join(" · "),
+        says: [count(actors, "agent"), ...(apps ? [count(apps, "app")] : [])].join(" · "),
         renaming: !!mv.naming && mv.naming.rename === g.name,
       };
     })

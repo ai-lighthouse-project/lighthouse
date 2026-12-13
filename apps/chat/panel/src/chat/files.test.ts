@@ -56,7 +56,7 @@ let actors = 0;
 const latest = (): FilesOf => ({ gatherer: "g", channel: `c${++actors}`, turn: null, cwd: "/w" });
 
 describe("the views", () => {
-  it("keeps each actor's latest view, and which it is", () => {
+  it("keeps each agent's latest view, and which it is", () => {
     const take = useChatData.getState().take;
     take("g\0a", view([turn(0)]));
     const first = viewSeq("g\0a");
@@ -66,7 +66,7 @@ describe("the views", () => {
     expect(viewSeq("g\0none")).toBe(0);
   });
 
-  it("keeps the actors shown lately, the one shown last last", () => {
+  it("keeps the agents shown lately, the one shown last last", () => {
     const take = useChatData.getState().take;
     for (let i = 0; i <= KEPT_ACTORS; i++) take(`g\0k${i}`, view([]));
     expect(viewOf("g\0k0")).toBeNull();
@@ -108,7 +108,7 @@ describe("a turn's files", () => {
     expect(keptFiles(f)?.turns).toHaveLength(1);
   });
 
-  it("asks for the turns too only where the actor's view has not come: its view has them (step 36's 2b)", async () => {
+  it("asks for the turns too only where the agent's view has not come: its view has them (step 36's 2b)", async () => {
     answerFiles(async (args: Record<string, unknown>) => {
       fetched.push(args);
       const d = files(served);

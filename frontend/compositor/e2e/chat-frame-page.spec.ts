@@ -36,14 +36,14 @@ async function messageBox(page: Page) {
   return box;
 }
 
-test("the palette's key in an actor's message box opens the page's palette, the box as it was", async ({ page }) => {
+test("the palette's key in an agent's message box opens the page's palette, the box as it was", async ({ page }) => {
   const box = await messageBox(page);
   await box.press(MAC ? "Meta+Shift+Space" : "Control+Shift+Space");
   await expect(page.getByRole("dialog", { name: "Commands" })).toBeVisible();
   await expect(box).toHaveValue("ab");
 });
 
-test("⌃T in an actor's message box opens a new tab, its letters as they were typed (a Mac's key)", async ({ page }) => {
+test("⌃T in an agent's message box opens a new tab, its letters as they were typed (a Mac's key)", async ({ page }) => {
   test.skip(!MAC, "⌃T is the page's on a Mac alone");
   const box = await messageBox(page);
   const tabs = page.locator(".lay-tabs:visible .lay-tab");
@@ -53,7 +53,7 @@ test("⌃T in an actor's message box opens a new tab, its letters as they were t
   await expect(tabs).toHaveCount(2);
 });
 
-test("an actor whose harness has a turn ag has not stored yet is running in the list, as Chat's view says", async ({
+test("an agent whose harness has a turn ag has not stored yet is running in the list, as Chat's view says", async ({
   page,
 }) => {
   let opening = false;

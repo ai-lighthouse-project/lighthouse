@@ -127,7 +127,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
   await expect(page_(page)).toHaveCount(0);
 });
 
-test("+ opens a new tab: Enter starts an actor where its line says, what was typed its first message, in this tab", async ({
+test("+ opens a new tab: Enter starts an agent where its line says, what was typed its first message, in this tab", async ({
   page,
 }) => {
   const { asked } = await newTabHome(page);
@@ -338,7 +338,7 @@ test("a new tab starts where the page's start pick says, on the home's default h
   await expect(chip(page, "on")).toHaveText("Claude Code");
 });
 
-test("on the home's one database, a new tab starts an actor on its own, on any harness", async ({ page }) => {
+test("on the home's one database, a new tab starts an agent on its own, on any harness", async ({ page }) => {
   const { asked } = await newTabHome(page, true);
   await open(page);
   await row(page, CLAUDE).click();

@@ -228,7 +228,7 @@ test.afterAll(async () => {
   rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
-test("an actor with two Browsers opened: both panels above it, each one's page shown over its own", async () => {
+test("an agent with two Browsers opened: both panels above it, each one's page shown over its own", async () => {
   const app = await electron.launch({ args: [DESKTOP, ONE_PROCESS, "--home", home, "--port", String(port)], env: env() });
   if (process.env.AG_E2E_DEBUG) app.process().stdout?.on("data", (d) => process.stdout.write(`[app] ${d}`));
   let page: Page | null = null;
@@ -262,7 +262,7 @@ test("an actor with two Browsers opened: both panels above it, each one's page s
   }
 });
 
-test("an actor with two Browsers opened beside another's Browser (⌘), then on its own: its pages shown each time", async () => {
+test("an agent with two Browsers opened beside another's Browser (⌘), then on its own: its pages shown each time", async () => {
   const app = await electron.launch({ args: [DESKTOP, ONE_PROCESS, "--home", home, "--port", String(port)], env: env() });
   if (process.env.AG_E2E_DEBUG) app.process().stdout?.on("data", (d) => process.stdout.write(`[app] ${d}`));
   const shown = async () => (await pagesOf(app)).filter((p) => p.visible && p.bounds.width > 50 && p.bounds.height > 50).map((p) => p.url);
@@ -450,7 +450,7 @@ test("the hidden list slides out over a Browser's page, never under it: the page
 // picture in its place -- as for anything of the platform's over them: a task's card, which the pointer can go onto,
 // and an actor's, which the pointer passes through (pointer-events: none), so that no look at what is at a point finds
 // it. (Last here: it takes the other actor out of its task.)
-test("a hover card in the rail over the Browsers: the pages under it covered while it shows, an actor's as a task's", async () => {
+test("a hover card in the rail over the Browsers: the pages under it covered while it shows, an agent's as a task's", async () => {
   const { app, page } = await launchInFront();
   const shown = async () => (await pagesOf(app)).filter((p) => p.visible && /\/(one|two)$/.test(p.url));
   try {
@@ -481,7 +481,7 @@ test("a hover card in the rail over the Browsers: the pages under it covered whi
     await ask("/_test/detach", { gatherer: "g", instance: keys[2], channel: otherAgent }); // (out of its app's task)
     const tile = sidebar(page).locator(`#rail .r-actor:not(.r-task)[data-card$="${otherAgent}"]`);
     await expect(tile).toHaveCount(1);
-    await hovered(tile, "the other actor's tile");
+    await hovered(tile, "the other agent's tile");
   } finally {
     await app.close();
   }

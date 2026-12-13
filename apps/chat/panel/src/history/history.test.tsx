@@ -158,7 +158,7 @@ afterEach(() => {
 });
 
 describe("the view, drawn by its mount", () => {
-  it("says it loads until the actor's outline is in, then lists its turns of the types shown", () => {
+  it("says it loads until the agent's outline is in, then lists its turns of the types shown", () => {
     queryClient.setQueryData(outlineKey(ACTOR), outline({ loaded: false }));
     const node = drawHistory(page, "History");
     expect(node.matches("div.chat-frame.hist#chat-list")).toBe(true);
@@ -191,7 +191,7 @@ describe("the view, drawn by its mount", () => {
     expect(histOf(ACTOR).getState().sel.size).toBe(5);
   });
 
-  it("keeps each actor's selection apart: two panes' History, each its own rows picked and its own panel", () => {
+  it("keeps each agent's selection apart: two panes' History, each its own rows picked and its own panel", () => {
     const OTHER = key("demo", "c2");
     queryClient.setQueryData(outlineKey(OTHER), outline({ key: OTHER, channel: "c2" }));
     const node = drawn(),
@@ -303,7 +303,7 @@ describe("the outline", () => {
     expect(outlineOf(ACTOR)).toMatchObject({ loaded: true, error: "Not loaded: demo: no database yet" });
   });
 
-  it("asks for a build once the view opens on an actor due one, and loads its tasks as it starts", async () => {
+  it("asks for a build once the view opens on an agent due one, and loads its tasks as it starts", async () => {
     let built = false;
     const fake = fakeGalaxia({
       answers: {

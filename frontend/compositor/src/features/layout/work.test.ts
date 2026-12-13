@@ -22,7 +22,7 @@ const shape = (n: Node | null): unknown =>
       : n.id;
 
 describe("a task's arrangement the first time it shows", () => {
-  it("puts its apps side by side above its actors side by side", () => {
+  it("puts its apps side by side above its agents side by side", () => {
     expect(shape(firstTree([at(T, "c1"), at(T, "c2"), at(T, "app:b")], null))).toEqual([
       "col",
       ["app:b", ["row", ["c1", "c2"], [1, 1]]],
@@ -52,7 +52,7 @@ describe("a panel opened in a task since", () => {
     expect(leaves(addItem(tree, items[1], items))).toEqual(["app:b", "c1", "c3", "c2"]);
   });
 
-  it("an app with none of its kind goes above them all; an actor with none, below", () => {
+  it("an app with none of its kind goes above them all; an agent with none, below", () => {
     const actors = firstTree([at(T, "c1")], null)!;
     const t = addItem(actors, at(T, "app:n"), [at(T, "c1"), at(T, "app:n")]) as Split;
     expect(shape(t)).toEqual(["col", ["app:n", "c1"], ["top", 1]]);

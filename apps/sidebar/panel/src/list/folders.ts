@@ -262,7 +262,7 @@ export async function closeFolder(f: TreeFolder): Promise<void> {
   const left = got.left || [];
   if (left.length)
     L.data.setLive(
-      `${f.name} closed, but ${plural(left.length, "actor")} in it ${left.length === 1 ? "stays" : "stay"} open: ${left[0].why}`,
+      `${f.name} closed, but ${plural(left.length, "agent")} in it ${left.length === 1 ? "stays" : "stay"} open: ${left[0].why}`,
     );
 }
 // Reopened: it and the folders in it with the open ones again, its actors as they are

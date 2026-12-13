@@ -35,7 +35,7 @@ describe("Unsent", () => {
     expect(node.querySelector(".fl-pending:not(.fl-unsent)")).toBeNull(); // the page's own send: the view has it
   });
 
-  it("says a first message that may not have been given, before any turn, under the actor's hello", () => {
+  it("says a first message that may not have been given, before any turn, under the agent's hello", () => {
     const lost = "the agent service stopped while it was being sent; it may not have reached the agent";
     const unsent = [{ cid: "p1", text: "first ask", at: NOW - 30, why: lost }];
     const { page } = testPage([], { view: chatView([], { unsent }) });

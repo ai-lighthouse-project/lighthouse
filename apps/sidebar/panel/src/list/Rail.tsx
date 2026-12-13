@@ -98,7 +98,7 @@ function NodeView({ n, host }: { n: RNode; host: RailHost }) {
         <button
           className="r-more"
           type="button"
-          title={`Show more: ${n.more} older closed actors not listed`}
+          title={`Show more: ${n.more} older closed agents not listed`}
           onClick={() => host.foldMore(n.foldKey)}
         >
           {`+${n.more}`}
@@ -136,7 +136,7 @@ const NameText = ({ name }: { name: string }) => (
   </span>
 );
 const folderSays = (f: TreeFolder, t: Tally) =>
-  `${f.name}: ${plural(t.open, "actor")} open${t.saved ? `, ${t.saved} saved` : ""}${t.closed ? `, ${t.closed} closed` : ""}`;
+  `${f.name}: ${plural(t.open, "agent")} open${t.saved ? `, ${t.saved} saved` : ""}${t.closed ? `, ${t.closed} closed` : ""}`;
 function CountsView({ t }: { t: Tally }) {
   return (
     <div className="r-counts">
@@ -183,7 +183,7 @@ function FolderView({ n, host }: { n: RFolder; host: RailHost }) {
         type="button"
         aria-expanded="false"
         data-card={n.card}
-        aria-label={`${f.name}, a folder: ${plural(t.open, "actor")} open`}
+        aria-label={`${f.name}, a folder: ${plural(t.open, "agent")} open`}
         title={host.hovers() ? undefined : folderSays(f, t)}
         onClick={nameClick(host, fold, at)}
         {...drops(host, f.id, () => host.railSpring(f.id, n.busy))}
@@ -306,9 +306,9 @@ function Foot({ show, host }: { show: RailModel["show"]; host: RailHost }) {
   return (
     <div className={"r-show" + (open ? " open" : "")} role="group" aria-label="What the rail shows">
       <div className="r-checks">
-        {box("folders", "Show every folder, not only those with open actors")}
-        {box("saved", "Show saved actors that are closed")}
-        {box("closed", "Show closed actors")}
+        {box("folders", "Show every folder, not only those with open agents")}
+        {box("saved", "Show saved agents that are closed")}
+        {box("closed", "Show closed agents")}
       </div>
       <button
         className="r-show-hd"

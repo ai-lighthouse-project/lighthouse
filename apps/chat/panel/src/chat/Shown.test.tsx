@@ -119,7 +119,7 @@ describe("what a turn shows", () => {
     });
   });
 
-  it("leaves out other agents' messages and the notices among a turn's rows while their switches are off -- those that started the agent working again too, the message an actor's first turn began with always drawn -- the replies to them drawn", () => {
+  it("leaves out other agents' messages and the notices among a turn's rows while their switches are off -- those that started the agent working again too, the message an agent's first turn began with always drawn -- the replies to them drawn", () => {
     const from = (f: string, more = {}) => ({ from: f, id: null, name: "Coordinator", text: "Do it.", ...more });
     const ts = [
       turn(0, { sender: from("coordinator"), replies: [replyOf({ kind: "text", text: "On it." })] }),

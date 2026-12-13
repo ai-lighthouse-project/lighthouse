@@ -257,7 +257,7 @@ function BuildNote({ h }: { h: Outline }) {
   if (b.status === "running" && !h.tasks.length) return null; // the checkbox says so
   const [cls, text, title] =
     b.status === "running"
-      ? ["run", "Updating tasks…", "Galaxia is splitting this actor's history into tasks again"]
+      ? ["run", "Updating tasks…", "Galaxia is splitting this agent's history into tasks again"]
       : asked && asked.failed
         ? ["bad", "Build not started", asked.failed]
         : b.status === "failed"
@@ -266,7 +266,7 @@ function BuildNote({ h }: { h: Outline }) {
             ? [
                 "",
                 `No tasks yet · ${plural(b.since, "user message")}`,
-                `Galaxia builds tasks once an actor has ${BUILD_MESSAGES} user messages`,
+                `Galaxia builds tasks once an agent has ${BUILD_MESSAGES} user messages`,
               ]
             : [
                 "",
@@ -307,7 +307,7 @@ function Bar({
           <SearchIcon />
           <input
             type="search"
-            placeholder="Search this actor's history"
+            placeholder="Search this agent's history"
             aria-label="Search the history"
             spellCheck="false"
             value={q}
@@ -325,8 +325,8 @@ function Bar({
             hasTasks
               ? "Group turns by the tasks Galaxia found"
               : building
-                ? "Galaxia is splitting this actor's history into tasks"
-                : `Galaxia splits an actor's history into tasks once it has ${BUILD_MESSAGES} user messages`
+                ? "Galaxia is splitting this agent's history into tasks"
+                : `Galaxia splits an agent's history into tasks once it has ${BUILD_MESSAGES} user messages`
           }
         >
           <input

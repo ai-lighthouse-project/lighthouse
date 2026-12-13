@@ -223,7 +223,7 @@ describe("the list", () => {
     expect(said).toContain("/h/logs/platform.log");
   });
 
-  it("leaves hidden folders out, each in the line of hidden folders, their actors not counted", () => {
+  it("leaves hidden folders out, each in the line of hidden folders, their agents not counted", () => {
     const ctx = ctxOf({
       start_group: "g",
       gatherers: [gatherer("g", [actor("g", "a", { status: "running" }), actor("g", "b", { status: "running" })])],
@@ -235,7 +235,7 @@ describe("the list", () => {
     expect(m.totals.running).toBe(1);
   });
 
-  it("lists an actor on its own where it is filed, closed in its box's closed line, and the coordinator over everything first", () => {
+  it("lists an agent on its own where it is filed, closed in its box's closed line, and the coordinator over everything first", () => {
     const shut = gatherer("self:a", [actor("self:a", "a", { status: "closed" })], { alone: true });
     const live = gatherer("self:b", [actor("self:b", "b", { created: 9 })], { alone: true });
     const top = gatherer("self:c", [actor("self:c", "c", { role: "coordinator", over: "all", created: 1 })], {
@@ -247,7 +247,7 @@ describe("the list", () => {
     expect(buildList(ctxOf({ gatherers: [] }), viewOf()).empty).toBe("No agents yet.");
   });
 
-  it("lists a coordinator agent closed or saved in its box's line, as any actor -- open, at its node's top", () => {
+  it("lists a coordinator agent closed or saved in its box's line, as any agent -- open, at its node's top", () => {
     const crew = actor("g", "crew", { role: "coordinator", status: "closed", last: 300 });
     const team = actor("g", "team", { role: "coordinator", over: "folder:1", status: "closed" });
     const shut = actor("g", "shut", { status: "closed", last: 200 });
@@ -292,7 +292,7 @@ describe("the list", () => {
     );
     const m = buildList(ctx, viewOf());
     expect(m.top.map(outline)).toEqual(["g/crew", "g/a1"]);
-    expect(m.tasks[0]).toMatchObject({ kind: "task", coordinator: true, what: "1 actor" });
+    expect(m.tasks[0]).toMatchObject({ kind: "task", coordinator: true, what: "1 agent" });
   });
 
   it("shows a closed folder in its parent's closed line, all it holds under it once opened", () => {
@@ -304,7 +304,7 @@ describe("the list", () => {
     const view = viewOf({ foldOpen: { Closed: new Set(["top"]), Saved: new Set() } });
     const [fold] = buildList(ctx, view).top as FoldNode[];
     expect(fold.says).toBe("1 closed");
-    expect(fold.title).toBe("Hide the closed folders and actors");
+    expect(fold.title).toBe("Hide the closed folders and agents");
     expect(fold.kids[0]).toMatchObject({ closed: true, held: 1, kids: null });
     const opened = buildList(ctx, { ...view, foldersOpen: new Set(["1"]) });
     const inside = (opened.top[0] as FoldNode).kids[0] as FolderNode;
@@ -345,11 +345,11 @@ describe("the list", () => {
     expect(m.top[1]).toMatchObject({ kind: "actor", task: "g\u0000t2", ofApp: false });
     expect(m.top[3]).toMatchObject({ kind: "actor", task: "g\u0000t3", ofApp: true });
     expect(m.tasks.map(outline)).toEqual(["g/task:3", "g/task:2"]);
-    expect(m.tasks[0]).toMatchObject({ kind: "task", what: "1 actor" });
-    expect(m.tasks[1]).toMatchObject({ kind: "task", what: "2 actors", apps: [] });
+    expect(m.tasks[0]).toMatchObject({ kind: "task", what: "1 agent" });
+    expect(m.tasks[1]).toMatchObject({ kind: "task", what: "2 agents", apps: [] });
   });
 
-  it("puts the form for a new actor under the line of the folder it starts in, or at the top", () => {
+  it("puts the form for a new agent under the line of the folder it starts in, or at the top", () => {
     const at = (folderId: number | null) => {
       const m = buildList(ctxOf(home, { apps }), viewOf({ adding: { folder: folderId } }));
       return [m.adding, (m.top.find((n) => n.kind === "folder") as FolderNode).adding];
@@ -451,7 +451,7 @@ describe("a closed line of many", () => {
     expect(folded.more).toBe(0);
   });
 
-  it("lists every saved actor: only a closed line is cut short", () => {
+  it("lists every saved agent: only a closed line is cut short", () => {
     const kept = Array.from({ length: 25 }, (_, i) => actor("g", `s${i}`, { status: "closed", last: 500 - i }));
     const saved = { g: Object.fromEntries(kept.map((a) => [a.channel, "2026-01-01"])) };
     const view = viewOf({ foldOpen: { Closed: new Set(), Saved: new Set(["top"]) } });

@@ -202,11 +202,11 @@ test("(step 35) Details' Group row: its group; Change… offers the others and o
   await expect(row.locator(".nm")).toHaveText(GATHERER);
   await row.getByRole("button", { name: "Change…" }).click();
   const box = section.locator(".group-box");
-  await expect(box.locator("button[data-to]")).toHaveText(["lab1 actor", "On its ownno one"]);
+  await expect(box.locator("button[data-to]")).toHaveText(["lab1 agent", "On its ownno one"]);
   await box.locator('button[data-to="lab"]').click();
   await expect(box.locator(".head")).toHaveText(/ in lab\?$/);
   await expect(box.locator(".said")).toHaveText(
-    /^It shares context with lab's 1 actor, no longer demo's, from its next call/,
+    /^It shares context with lab's 1 agent, no longer demo's, from its next call/,
   );
   expect(asked).toEqual([]); // (asked first)
   await box.getByRole("button", { name: "Put it in lab" }).click();

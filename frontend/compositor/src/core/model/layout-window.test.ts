@@ -52,7 +52,7 @@ describe("a window's spec", () => {
     expect(specOf({ ...actor, item: "x".repeat(3000) })).toBeNull();
   });
 
-  it("keeps only what its kind of item has: an actor's view, an app's app and the actor it keeps out of sight", () => {
+  it("keeps only what its kind of item has: an agent's view, an app's app and the agent it keeps out of sight", () => {
     expect(specOf({ ...actor, app: "notepad", shut: "ch2" })).toEqual(actor);
     expect(specOf({ ...app, view: "files" })).toEqual(app);
     const unshut: WindowSpec = { ...app };
@@ -62,7 +62,7 @@ describe("a window's spec", () => {
     expect(isAppItem(actor)).toBe(false);
   });
 
-  it("(29.4) an app's carries what its panel is handed: an intent and its data, read whole; none for an actor", () => {
+  it("(29.4) an app's carries what its panel is handed: an intent and its data, read whole; none for an agent", () => {
     const hand = handSaid({ intent: "link", data: { href: "ag://notepad/note/3", path: "note/3" } })!;
     const handing: WindowSpec = { ...app, hand };
     expect(specIn(`?${queryOf(handing)}`)).toEqual(handing);
@@ -74,7 +74,7 @@ describe("a window's spec", () => {
     expect(windowLayout(handing, 5)).toEqual(windowLayout(app, 5)); // (the layout the same)
   });
 
-  it("(29.4) what the page opens on by itself stands for its tab in the main window and an actor's, never an app's", () => {
+  it("(29.4) what the page opens on by itself stands for its tab in the main window and an agent's, never an app's", () => {
     expect(openedOnStands(null)).toBe(true); // (the app's main window)
     expect(openedOnStands(actor)).toBe(true); // (it opens on that actor)
     expect(openedOnStands(app)).toBe(false); // (its task entered as kept: its actor out of sight)
@@ -84,7 +84,7 @@ describe("a window's spec", () => {
 });
 
 describe("a window's layout", () => {
-  it("is one tab showing the actor's task, its pane alone, in the view it showed", () => {
+  it("is one tab showing the agent's task, its pane alone, in the view it showed", () => {
     const l = windowLayout(actor, 5);
     expect(l.tabs).toEqual([{ id: "w", name: "", tasks: [actor.task], screen: null, focus: actor.task }]);
     expect(l.current).toBe("w");
@@ -98,7 +98,7 @@ describe("a window's layout", () => {
     expect(l.apps).toEqual([]);
   });
 
-  it("is one tab showing the app's task, its panel alone: its task's actor out of sight", () => {
+  it("is one tab showing the app's task, its panel alone: its task's agent out of sight", () => {
     const l = windowLayout(app, 5);
     expect(l.tasks[app.task].left).toMatchObject({
       actors: [],

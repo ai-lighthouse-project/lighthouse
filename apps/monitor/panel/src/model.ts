@@ -119,7 +119,7 @@ export function buildMonitor(ctx: MonCtx, view: MonShown, mv: MonitorView): Moni
     });
   }
   return {
-    head: `${plural(total, "actor")}${many ? ` in ${plural(shown.length, "group")}` : ""}`,
+    head: `${plural(total, "agent")}${many ? ` in ${plural(shown.length, "group")}` : ""}`,
     columns,
   };
 }

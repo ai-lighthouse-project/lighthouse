@@ -24,7 +24,7 @@ describe("a task's members", () => {
     tasked: { a1: 1, a2: 1, was: 2 },
   };
 
-  it("are the group's actors in it, one in it as the channel it was started under too", () => {
+  it("are the group's agents in it, one in it as the channel it was started under too", () => {
     const ctx = ctxOf({ gatherers: [g], ...listFrom({ tasks }) });
     expect(channels(taskMembers(ctx, g, 1))).toEqual(["a1", "a2"]);
     expect(channels(taskMembers(ctx, g, 2))).toEqual(["a3"]);
@@ -44,7 +44,7 @@ describe("a task's members", () => {
     expect(channels(taskMembers(ctx, g, 1))).toEqual(["a1", "a2"]);
   });
 
-  it("follow the tree and the group as they change: a new tree, or a group's new actors", () => {
+  it("follow the tree and the group as they change: a new tree, or a group's new agents", () => {
     const ctx = ctxOf({ gatherers: [g], ...listFrom({ tasks }) });
     expect(channels(taskMembers(ctx, g, 1))).toEqual(["a1", "a2"]);
     // the tree changed (a home's change, or the page's own edit): a4 put in task 1

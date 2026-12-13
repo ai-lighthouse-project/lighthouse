@@ -12,7 +12,7 @@ import { offeredOf, settled, viewPicked, wrongView, type ChatView } from "./view
 const none = { items: [], pending: [], earlier: false };
 
 describe("what the card says", () => {
-  it("says why an actor cannot be messaged here: not run here, or held by another process", () => {
+  it("says why an agent cannot be messaged here: not run here, or held by another process", () => {
     expect(readOnlyWhy("Claude Code and Codex")).toBe(
       "Read only. Only Claude Code and Codex sessions with a known directory can be messaged here.",
     );
@@ -27,7 +27,7 @@ describe("what the card says", () => {
     expect(heldWhy({ chattable: true }, true)).toBe("");
   });
 
-  it("says there is no conversation yet as the actor stands", () => {
+  it("says there is no conversation yet as the agent stands", () => {
     expect(noneYetWords(true, "running", true)).toMatch(/^A snapshot has no conversation/);
     expect(noneYetWords(false, "starting", true)).toBe("Starting the agent…");
     expect(noneYetWords(false, "stopped", true)).toBe("No messages yet. Write one below.");
@@ -57,7 +57,7 @@ describe("a view's card", () => {
     ).toBe(false);
   });
 
-  it("has no box but the line saying so for an actor not messaged here, and neither in a snapshot or a view to read by", () => {
+  it("has no box but the line saying so for an agent not messaged here, and neither in a snapshot or a view to read by", () => {
     const ro = cardShape(view(), { writable: false, snapshot: false, data: none, queued: [] });
     expect([ro.readOnlyLine, ro.composer]).toEqual([true, false]);
     expect(cardShape(view(), { writable: false, snapshot: true, data: none, queued: [] }).readOnlyLine).toBe(false);
@@ -89,7 +89,7 @@ describe("the views", () => {
     ["mine", b],
   ]);
 
-  it("offers a view to the actors it says, those for them alone first; picks Chat for one not offered", () => {
+  it("offers a view to the agents it says, those for them alone first; picks Chat for one not offered", () => {
     expect(offeredOf(views.values(), actorOf("c", { harness: "x" })).map((v) => v.id)).toEqual(["mine", "files"]);
     expect(offeredOf(views.values(), actorOf("c", { harness: "y" })).map((v) => v.id)).toEqual(["files"]);
     expect(viewPicked(views, "mine", actorOf("c", { harness: "y" })).id).toBe("files");

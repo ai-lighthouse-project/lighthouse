@@ -106,7 +106,7 @@ function itemOf(): Record<string, unknown> | null {
     const a = actor && g ? g.agents.find((x) => x.channel === actor) : null;
     const label =
       d.cs.length > 1
-        ? `${d.cs.length} ${d.cs.some((c) => c.startsWith("app:")) ? "items" : "actors"}`
+        ? `${d.cs.length} ${d.cs.some((c) => c.startsWith("app:")) ? "items" : "agents"}`
         : a
           ? actorTitle(a)
           : d.cs[0];

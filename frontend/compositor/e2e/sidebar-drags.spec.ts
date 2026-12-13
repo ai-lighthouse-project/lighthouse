@@ -63,7 +63,7 @@ test("a row dragged out of the Sidebar onto the top of the work area: opened the
   await expect(page.locator(".lay-cover")).toHaveCount(0);
 });
 
-test("an actor's pane dragged by its head onto a folder's name in the Sidebar is filed there", async ({ page }) => {
+test("an agent's pane dragged by its head onto a folder's name in the Sidebar is filed there", async ({ page }) => {
   await folderMade(page, "Paper revisions");
   await openSidebar(page);
   await sideRows(page).filter({ hasText: CLAUDE }).locator(".a-main").click();
@@ -85,7 +85,7 @@ test("an actor's pane dragged by its head onto a folder's name in the Sidebar is
   await expect(page.locator("#panes > .pane")).toHaveCount(2); // (not moved: the pane where it was)
 });
 
-test("a screen tab dragged onto a folder's name in the Sidebar: its actors filed there, the tab left as it was", async ({
+test("a screen tab dragged onto a folder's name in the Sidebar: its agents filed there, the tab left as it was", async ({
   page,
 }) => {
   // (WebKit's drag of the tab -- the browser's own -- ends as it leaves the bar, a dragend with no event over the side

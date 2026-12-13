@@ -29,7 +29,7 @@ function moveMenu(g: Gatherer, list: Actor[]): MenuInfo {
   items.push({
     icon: "folderNew",
     text: "New folder…",
-    note: "at the top, with the selected actors",
+    note: "at the top, with the selected agents",
     run: async () => {
       const got = await makeFolder(freeName(null, "New folder"), null);
       if (got && got.made !== undefined) {
@@ -38,7 +38,7 @@ function moveMenu(g: Gatherer, list: Actor[]): MenuInfo {
       }
     },
   });
-  return { head: `Move ${list.length} actors to`, items };
+  return { head: `Move ${list.length} agents to`, items };
 }
 function movePicks(g: Gatherer, list: Actor[], id: number | null) {
   clearPicks(false);
@@ -80,7 +80,7 @@ export function drawPickBar(): void {
   if (!bar) {
     const node = Object.assign(document.createElement("div"), { id: "pick-bar", className: "pick-bar" });
     node.setAttribute("role", "toolbar");
-    node.setAttribute("aria-label", "Selected actors");
+    node.setAttribute("aria-label", "Selected agents");
     document.getElementById("agents")!.after(node);
     bar = { node, root: mountIn(node) };
   }

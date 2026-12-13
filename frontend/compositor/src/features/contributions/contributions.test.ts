@@ -15,7 +15,7 @@ vi.mock("../layout/provide", () => ({ layout: {}, home: {} }));
 const BEACON: Contributed = {
   commands: [
     { app: "beacon", label: "Beacon", name: "tidy", title: "Tidy up", icon: "sparkle", palette: true },
-    { app: "beacon", label: "Beacon", name: "sum", title: "Sum up this actor", icon: "", palette: false },
+    { app: "beacon", label: "Beacon", name: "sum", title: "Sum up this agent", icon: "", palette: false },
     { app: "notes", label: "Notes", name: "jot", title: "Jot it down", icon: "file", palette: true },
   ],
   menus: [

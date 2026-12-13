@@ -14,7 +14,7 @@ test("the Terminal view of a session with no terminal says so", async ({ page })
   await expect(chat(page).locator("#main")).toHaveScreenshot("terminal.png", { mask: masks(page) });
 });
 
-test("the History view lists the actor's history", async ({ page }) => {
+test("the History view lists the agent's history", async ({ page }) => {
   // the build of its tasks it asks for as it opens held, not answered: the view as it is while ag is asked
   await galaxiaHeld(page, (call) => call === "history.build");
   await openActor(page, CLAUDE);
@@ -105,7 +105,7 @@ test("Details opens beside the chat, and closes", async ({ page }) => {
   await details.click();
 });
 
-test("Details is one panel: the actor, its context and the Gatherer's work, one under another", async ({ page }) => {
+test("Details is one panel: the agent, its context and the Gatherer's work, one under another", async ({ page }) => {
   // the Claude Code actor run by the platform, its message box open: for `/context`, below
   const homes = await homeAs(page, (home) => {
     for (const g of home.gatherers as { agents: Record<string, unknown>[] }[])
@@ -122,7 +122,7 @@ test("Details is one panel: the actor, its context and the Gatherer's work, one 
   await chat(page).locator("#controls .details-btn").last().click();
   const drawer = chat(page).locator(".drawer"); // (Chat's: in its frame)
   await expect(drawer.locator(".drawer-head button")).toHaveCount(0); // no sides to pick, no × of its own
-  await expect(drawer.locator(".drawer-part > h4")).toContainText(["Actor", "Context", "Gatherer"]);
+  await expect(drawer.locator(".drawer-part > h4")).toContainText(["Agent", "Context", "Gatherer"]);
   await expect(drawer.locator(".facts")).toBeVisible();
   await chat(page).locator("#controls .details-btn").last().click(); // its button again closes it
   await expect(drawer).toHaveCount(0);
@@ -176,7 +176,7 @@ test("an item opened in the Context panel stays open as the context grows", asyn
   await expect(items.nth(1).locator("pre")).toBeVisible();
 });
 
-test("the actor's detail followed only while Details or Messages shows it: Details never said empty, nor another's", async ({
+test("the agent's detail followed only while Details or Messages shows it: Details never said empty, nor another's", async ({
   page,
 }) => {
   // each agents.view asking for an actor's detail (its own stream: chat/watch.ts), by the actor
@@ -203,12 +203,12 @@ test("the actor's detail followed only while Details or Messages shows it: Detai
       .evaluate(() => [...new Set((window as unknown as { said: string[] }).said)]);
   const parts = chat(page).locator(".drawer .drawer-part > h4");
   await details.click();
-  await expect(parts).toContainText(["Actor", "Context", "Gatherer"]);
+  await expect(parts).toContainText(["Agent", "Context", "Gatherer"]);
   expect(followed(CLAUDE_CHANNEL)).toBe(1);
   await details.click(); // closed: let go of, what came with it
   await expect(chat(page).locator(".drawer")).toHaveCount(0);
   await details.click(); // opened again: followed again
-  await expect(parts).toContainText(["Actor", "Context", "Gatherer"]);
+  await expect(parts).toContainText(["Agent", "Context", "Gatherer"]);
   expect(followed(CLAUDE_CHANNEL)).toBe(2);
   expect((await said()).filter((t) => t !== "Loading\u2026")).toEqual([]);
   // another actor shown in the pane, Details open: its own detail followed and drawn, never the last one's

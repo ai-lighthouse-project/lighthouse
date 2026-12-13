@@ -14,7 +14,7 @@ import { drag, folderLine, popupPage, side } from "./sidebar";
 
 oneProcess(); // (hovers, drags and pulls across frames: e2e/test.ts)
 
-test("a task is one row, its actors' faces at its right; opened, its actors side by side; its card lists them, nothing to take out", async ({
+test("a task is one row, its agents' faces at its right; opened, its agents side by side; its card lists them, nothing to take out", async ({
   page,
 }) => {
   await taskHome(page, true);
@@ -40,7 +40,7 @@ test("a task is one row, its actors' faces at its right; opened, its actors side
   await expect(row.locator(".task-add")).toHaveCount(0);
 });
 
-test("a task opened again is as it was left: an actor's pane closed in it stays closed", async ({ page }) => {
+test("a task opened again is as it was left: an agent's pane closed in it stays closed", async ({ page }) => {
   await taskHome(page, true);
   await open(page);
   const row = side(page).locator("#agents .agent.task");
@@ -56,7 +56,7 @@ test("a task opened again is as it was left: an actor's pane closed in it stays 
   await expect(panes).toHaveCount(1);
 });
 
-test("a task's card lists its actors and its app; the app closed from there, its panel goes", async ({ page }) => {
+test("a task's card lists its agents and its app; the app closed from there, its panel goes", async ({ page }) => {
   await taskHome(page, true);
   await open(page);
   const row = taskRow(page);
@@ -220,7 +220,7 @@ test("a task's card lists its app: selected by a click, its panel back", async (
   const card = popupPage(page).locator("#actor-card.live");
   const app = card.locator(".c-app-row", { hasText: "Notepad" });
   await expect(app).toHaveCount(1);
-  await expect(card.locator(".c-sub")).toHaveText(/2 actors, 1 app/);
+  await expect(card.locator(".c-sub")).toHaveText(/2 agents, 1 app/);
   await app.locator(".c-row").click(); // selected: its panel back
   await expect(notes).toHaveCount(1);
 });
@@ -251,7 +251,7 @@ test("a task with several apps still shows its agent in the Agents list", async 
   await expect((await cardOf(page, row)).locator(".c-app-row")).toHaveCount(2); // both, in its card
 });
 
-test("an app on the dock dropped on an actor does not create a task", async ({ page }) => {
+test("an app on the dock dropped on an agent does not create a task", async ({ page }) => {
   await taskHome(page, false);
   await fakeApps(page, [{ id: "n1", title: "Shopping list" }]);
   await open(page);
@@ -265,7 +265,7 @@ test("an app on the dock dropped on an actor does not create a task", async ({ p
   await expect(app).toHaveCount(1);
 });
 
-test("a task dragged onto a folder goes in it whole: every actor in it filed there, its group kept", async ({
+test("a task dragged onto a folder goes in it whole: every agent in it filed there, its group kept", async ({
   page,
 }) => {
   const fid = await newFolder(page, "Trips"); // (at the list's top: what starts in it goes in the start group)
@@ -293,7 +293,7 @@ test("a task dragged onto a folder goes in it whole: every actor in it filed the
   }
 });
 
-test("⌘/Ctrl+click on a task opens it whole beside the one shown: its actor and its apps, nothing closed", async ({
+test("⌘/Ctrl+click on a task opens it whole beside the one shown: its agent and its apps, nothing closed", async ({
   page,
 }) => {
   const beside = process.platform === "darwin" ? "Meta" : "Control";
@@ -318,7 +318,7 @@ test("⌘/Ctrl+click on a task opens it whole beside the one shown: its actor an
   await expect(claude).toHaveAttribute("data-open", "true"); // Claude's still open, beside
 });
 
-test("the actor the page opens on, given an app since, gets it once clicked, and keeps it when left and come back to", async ({
+test("the agent the page opens on, given an app since, gets it once clicked, and keeps it when left and come back to", async ({
   page,
 }) => {
   await taskHome(page, false);
@@ -341,7 +341,7 @@ test("the actor the page opens on, given an app since, gets it once clicked, and
   await expect(notes).toHaveCount(1);
 });
 
-test("an app is selected as an actor is: one thing selected, the panes below left as they are, ⌘ beside", async ({
+test("an app is selected as an agent is: one thing selected, the panes below left as they are, ⌘ beside", async ({
   page,
 }) => {
   const beside = process.platform === "darwin" ? "Meta" : "Control";
@@ -400,7 +400,7 @@ test("a row's buttons show over its face while it is hovered, its face alone at 
   await expect(acts.locator(".save-btn")).toBeVisible();
 });
 
-test("a row is one line; a click on the actor shown shows it, a double-click on its name names it", async ({
+test("a row is one line; a click on the agent shown shows it, a double-click on its name names it", async ({
   page,
 }) => {
   await taskHome(page, false);

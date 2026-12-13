@@ -16,7 +16,7 @@ type Answer = (p: AppPane, a: Args) => unknown;
 
 /** What each capability lets an app do, as a refusal says it lacks it. */
 const LACKS: Record<string, string> = {
-  message_actors: "may not message the actors",
+  message_actors: "may not message the agents",
   native_view: "shows no native page",
 };
 
@@ -37,7 +37,7 @@ export const ANSWERS: Record<string, Answer> = {
   "ui.show": async (p, a) => {
     need(p.app, "message_actors");
     const g = p.instance.gatherer;
-    if (!p.hooks.agentState(g, text(a.channel))) throw new Error(`${text(a.channel)}: not an actor of ${g}`);
+    if (!p.hooks.agentState(g, text(a.channel))) throw new Error(`${text(a.channel)}: not an agent of ${g}`);
     await p.hooks.showActor?.(g, text(a.channel));
     return null;
   },

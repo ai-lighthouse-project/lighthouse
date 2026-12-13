@@ -579,8 +579,8 @@ export function offers(m: Manifest, command: string, point: string): boolean {
 
 /** (1.4) Each menu point as the user is told an app adds to it. */
 const PLACES: Readonly<Record<string, string>> = {
-  "actor.row": "an actor's menu in the list",
-  "actor.pane": "an actor's pane's menu",
+  "actor.row": "an agent's menu in the list",
+  "actor.pane": "an agent's pane's menu",
   task: "a task's menu",
   tab: "a tab's menu",
   panel: "a panel's menu",
@@ -598,7 +598,7 @@ export function added(m: Manifest): string[] {
     if (m.status.some((x) => x.command === c.name)) places.push("its item in the top bar");
     said.push(`the command “${c.title}”` + (places.length ? `, in ${and(places)}` : ""));
   }
-  said.push(...m.badges.map((b) => `the badge “${b.title}” on actors' rows`));
+  said.push(...m.badges.map((b) => `the badge “${b.title}” on agents' rows`));
   said.push(...m.status.map((x) => `“${x.title}” in the top bar`));
   return said;
 }

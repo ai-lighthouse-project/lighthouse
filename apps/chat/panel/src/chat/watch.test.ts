@@ -91,7 +91,7 @@ describe("Chat's own streams", () => {
     onHarnesses(() => {});
   });
 
-  it("follows each actor shown by agents.view, its view, record and the harnesses' facts kept and drawn", async () => {
+  it("follows each agent shown by agents.view, its view, record and the harnesses' facts kept and drawn", async () => {
     shown = [A];
     follow(A);
     follow(A); // once
@@ -176,7 +176,7 @@ describe("Chat's own streams", () => {
     expect(useChatData.getState().harnessesSeq).toBe(seq);
   });
 
-  it("lets go of an actor no pane shows, and follows none while the page is not live", async () => {
+  it("lets go of an agent no pane shows, and follows none while the page is not live", async () => {
     shown = [A, B];
     follow(A);
     follow(B);
@@ -194,7 +194,7 @@ describe("Chat's own streams", () => {
     expect(fake.streams("agents.view")).toHaveLength(2);
   });
 
-  it("lets go of an actor whose item comes once the page is paused, or no pane shows it, and draws nothing of it", async () => {
+  it("lets go of an agent whose item comes once the page is paused, or no pane shows it, and draws nothing of it", async () => {
     shown = [A];
     follow(A);
     live = false; // paused, no draw since
@@ -213,7 +213,7 @@ describe("Chat's own streams", () => {
     expect(followedNow()).toEqual([]);
   });
 
-  it("follows an actor's detail in a stream of its own only while it is wanted, what came let go of with it", async () => {
+  it("follows an agent's detail in a stream of its own only while it is wanted, what came let go of with it", async () => {
     const details: [string, unknown][] = [];
     onDetail((actor, d) => details.push([actor, d]));
     shown = [A];
@@ -258,7 +258,7 @@ describe("Chat's own streams", () => {
     ]);
   });
 
-  it("follows the actor, its detail too, again a second after the platform ends its detail's stream", async () => {
+  it("follows the agent, its detail too, again a second after the platform ends its detail's stream", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     const details: [string, unknown][] = [];
     onDetail((actor, d) => details.push([actor, d]));
@@ -282,7 +282,7 @@ describe("Chat's own streams", () => {
     expect(details).toEqual([]); // (what came kept meanwhile: drawn as it was till it comes again)
   });
 
-  it("follows an actor again a second after the platform ends its stream, not one refused", async () => {
+  it("follows an agent again a second after the platform ends its stream, not one refused", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     shown = [A];
     follow(A);
@@ -296,7 +296,7 @@ describe("Chat's own streams", () => {
     expect(followedNow()).toEqual([]);
   });
 
-  it("reads an actor once, the page paused, till its view and record came", async () => {
+  it("reads an agent once, the page paused, till its view and record came", async () => {
     live = false;
     backendAnswers(fake, { view: () => view(7) });
     fake.onStream("agents.view", (s) => s.push({ actor: actorOf("a", { status: "idle" }) }));
@@ -307,7 +307,7 @@ describe("Chat's own streams", () => {
   });
 });
 
-describe("an actor's view as what changed (step 36's 3a)", () => {
+describe("an agent's view as what changed (step 36's 3a)", () => {
   /** Views as the backend makes them, one after another: a reply grows, one comes, the state moves. */
   const views = (): ChatView[] => {
     const a = { kind: "text", text: "Taken." },

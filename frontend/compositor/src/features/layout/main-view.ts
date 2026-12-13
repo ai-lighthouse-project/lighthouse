@@ -17,11 +17,11 @@ export function renderPane(p: Pane): void {
   // no panel: no actor in it yet (its home not come), or no Chat here to draw it
   p.controls.replaceChildren();
   const why = SNAPSHOT
-    ? "A snapshot keeps the list alone: open the platform to see an actor's conversation."
+    ? "A snapshot keeps the list alone: open the platform to see an agent's conversation."
     : !state.home || !apps.readYet()
       ? "Loading…"
       : !p.c
-        ? "No actors yet. Run a harness through Galaxia and it appears here."
+        ? "No agents yet. Run a harness through Galaxia and it appears here."
         : "Chat isn't here: its panel is not built (node build.mjs, in the repository).";
   const said = p.main.firstElementChild;
   if (p.main.childNodes.length === 1 && said?.className === "empty" && said.textContent === why) return; // (as it is)

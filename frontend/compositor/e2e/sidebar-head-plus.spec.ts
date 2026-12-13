@@ -11,7 +11,7 @@ import { expect, homeAs, oneProcess, test } from "./test";
 
 oneProcess(); // (Esc in a popup of the Sidebar's, which closes it: e2e/test.ts)
 
-test("on the home's one database, with no start group among its groups, the Sidebar's head + is a folder's: its menu's Agent opens a box for an actor on its own, its Coordinator agent one over everything", async ({
+test("on the home's one database, with no start group among its groups, the Sidebar's head + is a folder's: its menu's Agent opens a box for an agent on its own, its Coordinator agent one over everything", async ({
   page,
 }) => {
   const started = "a1012e00-0000-4000-8000-0000000000f3";
@@ -62,7 +62,7 @@ test("on the home's one database, with no start group among its groups, the Side
   await expect(pick(page, "Runs on")).toHaveCount(0);
   await menuItem(page, "Agent").click(); // the box asks the directory first, as with no directory known
   const box = sideBox(page);
-  await expect(box.locator(".head")).toHaveText("New actor on its own");
+  await expect(box.locator(".head")).toHaveText("New agent on its own");
   await expect(box).toHaveClass(/alone-box/);
   await expect(box.getByRole("textbox", { name: "Working directory" })).toHaveValue("/work/demo");
   await expect(box.locator("button.go")).toHaveCount(2); // each harness that runs here

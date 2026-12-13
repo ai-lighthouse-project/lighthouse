@@ -301,7 +301,7 @@ describe("screen tabs", () => {
     expect(again.shownTab().page).toBe("apps");
   });
 
-  it("each task's state marked on its lead's box in the map: its first actor's, top left first", () => {
+  it("each task's state marked on its lead's box in the map: its first agent's, top left first", () => {
     const t = tabs();
     const st = (mark: string, said: string): State => ({ mark, said });
     setShown(["a", "b", "c"]);

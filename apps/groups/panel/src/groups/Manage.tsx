@@ -186,7 +186,7 @@ function Manage({ rows, naming }: { rows: MgRow[]; naming: S.Naming | null }) {
         <button
           type="button"
           className="mg-new"
-          title="A new group, with no actors yet"
+          title="A new group, with no agents yet"
           onClick={() => S.startNaming(null, null, null)}
         >
           <Icon name="group" size={14} />
@@ -198,9 +198,9 @@ function Manage({ rows, naming }: { rows: MgRow[]; naming: S.Naming | null }) {
       </div>
       <div className="mg-top">
         <p className="mg-say">
-          Actors share context only within their group. Where something is filed in the list doesn&apos;t change its
+          Agents share context only within their group. Where something is filed in the list doesn&apos;t change its
           group: an agent&apos;s group is changed in its chat&apos;s Details (its ⓘ). Here, rename a group, merge it
-          into another, or set the group each folder starts new actors in.
+          into another, or set the group each folder starts new agents in.
         </p>
       </div>
       <div className="mg-tree mg-groups" role="list">
@@ -231,7 +231,7 @@ function Folders() {
     <section className="mg-part mg-folders-part" aria-label="Folders">
       <h4 className="mg-head">Folders</h4>
       <p className="mg-say">
-        What each folder&apos;s &ldquo;+&rdquo; starts new actors and apps in. Changing it moves no one; &ldquo;Put
+        What each folder&apos;s &ldquo;+&rdquo; starts new agents and apps in. Changing it moves no one; &ldquo;Put
         everything in it in…&rdquo; moves what is filed in it, asked first.
       </p>
       <div className="mg-tree mg-folders" role="list">
@@ -267,8 +267,8 @@ function FolderRow({ r, choices }: { r: F.MgFolderRow; choices: { name: string; 
       </span>
       <select
         className="mg-setting"
-        aria-label={`What ${r.name} starts new actors in`}
-        title={`What ${r.name}'s "+" starts new actors and apps in: ${F.groupSaid(CTX, r.starts)}${r.own ? "" : " (its parent's)"}`}
+        aria-label={`What ${r.name} starts new agents in`}
+        title={`What ${r.name}'s "+" starts new agents and apps in: ${F.groupSaid(CTX, r.starts)}${r.own ? "" : " (its parent's)"}`}
         value={r.own ?? ""}
         onChange={(ev) => {
           const v = ev.currentTarget.value;

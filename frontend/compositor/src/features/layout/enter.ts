@@ -113,7 +113,7 @@ const openIn = (g: string, to: string) => (ch: string) => {
   return !!a && statusOf(a)[0] !== "closed" && taskKey(g, ch) === to;
 };
 const tooMany = (n: number) =>
-  paneNote(`${plural(n, "actor")} of the task not opened. At most ${maxPanes()} fit side by side.`);
+  paneNote(`${plural(n, "agent")} of the task not opened. At most ${maxPanes()} fit side by side.`);
 
 /** A task opened BESIDE the one shown (⌘/Ctrl+click on it): nothing of the one shown closed -- its actors not closed, as
  * it was left (else its lead first; `first`, first), in panes beside the one in focus, as many as there is room for, and

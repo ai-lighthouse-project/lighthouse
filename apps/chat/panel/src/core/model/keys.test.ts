@@ -22,7 +22,7 @@ describe("item keys", () => {
     expect(parse(key("g", "a\u0000b"))).toEqual({ group: "g", id: "a\u0000b" });
   });
 
-  it("tell a task and an app from an actor's channel", () => {
+  it("tell a task and an app from an agent's channel", () => {
     expect([isTask("t3"), isTask("t"), isTask("tx3"), isTask("c-t3"), isTask(undefined)]).toEqual([
       true,
       false,

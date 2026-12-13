@@ -103,7 +103,7 @@ export function closeWhat(ctx: ListCtx, id: number): CloseWhat {
  * bookmark"). */
 export function closeSays(w: CloseWhat): string {
   const parts = [
-    w.open ? `closes ${plural(w.open, "actor")}${w.busy ? ` (stopping ${w.busy} mid-turn)` : ""}` : null,
+    w.open ? `closes ${plural(w.open, "agent")}${w.busy ? ` (stopping ${w.busy} mid-turn)` : ""}` : null,
     w.marks ? `removes ${plural(w.marks, "bookmark")}` : null,
   ].filter((x): x is string => !!x);
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "closes it";

@@ -100,12 +100,12 @@ export async function send(): Promise<void> {
   if (!p || !g)
     return set({
       error: alone
-        ? "Pick a group under Group: none to run an actor on its own under."
+        ? "Pick a group under Group: none to run an agent on its own under."
         : "Make a group first in Manage groups.",
     });
   if (!h)
     return set({
-      error: alone ? "No harness here can start an actor on its own. Pick a group under Group." : noHarness(home),
+      error: alone ? "No harness here can start an agent on its own. Pick a group under Group." : noHarness(home),
     });
   if (!cwd) return set({ error: "Which directory? Choose one under Directory." });
   set({ busy: "Starting…", error: "" });

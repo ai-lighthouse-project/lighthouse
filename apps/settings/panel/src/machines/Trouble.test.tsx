@@ -108,7 +108,7 @@ describe("the rules", () => {
     expect(nextSaid({ next: null, tries: null }, NOW * 1000)).toBe(""); // (an older platform: nothing said)
   });
 
-  it("starts the diagnosing actor under the latest active group, in Galaxia's home folder -- none where it can't", () => {
+  it("starts the diagnosing agent under the latest active group, in Galaxia's home folder -- none where it can't", () => {
     expect(startOf(HOME, "/h")).toEqual({ group: "work", cwd: "/h" });
     expect(startOf(HOME)).toEqual({ group: "work", cwd: "/Users/u" }); // (not known: the user's home folder)
     expect(startOf({ ...HOME, merged: false })).toBeNull();
@@ -156,7 +156,7 @@ describe("the page", () => {
     expect(fake.made("machines.retry")).toEqual([{ name: "vm" }]);
   });
 
-  it("diagnoses it: an actor on its own, given the brief as Settings' message of kind diagnose, shown", async () => {
+  it("diagnoses it: an agent on its own, given the brief as Settings' message of kind diagnose, shown", async () => {
     const fake = page({
       "home.read": HOME,
       "agents.create": { session_id: "c0ffee00", gatherer: "self:c0ffee00" },
@@ -177,13 +177,13 @@ describe("the page", () => {
     expect(fake.made("layout.show")).toEqual([{ group: "self:c0ffee00", item: "c0ffee00", focus: true }]);
   });
 
-  it("starts none where the home can't start an actor on its own, and says so", async () => {
+  it("starts none where the home can't start an agent on its own, and says so", async () => {
     const fake = page({ "home.read": { ...HOME, merged: false } });
     showing(true);
     const vm = await screen.findByRole("group", { name: "What failed on vm" });
     fireEvent.click(within(vm).getByRole("button", { name: "Diagnose" }));
     await settle();
     expect(fake.made("agents.create")).toEqual([]);
-    expect(screen.getByRole("alert").textContent).toContain("can't start an actor on its own");
+    expect(screen.getByRole("alert").textContent).toContain("can't start an agent on its own");
   });
 });

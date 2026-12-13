@@ -64,7 +64,7 @@ beforeEach(() => {
 });
 
 describe("Esc", () => {
-  it("goes only to an actor at work in a terminal the platform runs", () => {
+  it("goes only to an agent at work in a terminal the platform runs", () => {
     expect(
       [
         actor("running"),

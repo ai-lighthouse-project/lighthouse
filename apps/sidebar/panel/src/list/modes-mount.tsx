@@ -41,7 +41,7 @@ export function drawTotals(box: HTMLElement, t: Totals): void {
   const said = totalsSaid(t).map(([k, , what]) => `${k} ${what}`);
   if (said.length) {
     box.title = said.join(" · ");
-    box.setAttribute("aria-label", `Every group's actors: ${said.join(", ")}`);
+    box.setAttribute("aria-label", `Every group's agents: ${said.join(", ")}`);
   } else {
     box.removeAttribute("title");
     box.removeAttribute("aria-label");

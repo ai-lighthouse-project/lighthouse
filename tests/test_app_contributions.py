@@ -101,8 +101,8 @@ class ManifestTest(unittest.TestCase):
         m = load(beacon(tempfile.mkdtemp()))
         self.assertEqual(m.added(), [
             "the command “Tidy up”, in the command palette, a panel's menu and its item in the top bar",
-            "the command “Sum up this actor”, in an actor's menu in the list",
-            "the badge “Notes about it” on actors' rows",
+            "the command “Sum up this actor”, in an agent's menu in the list",
+            "the badge “Notes about it” on agents' rows",
             "“Notes kept” in the top bar"])
         self.assertTrue(m.offers("tidy", "palette") and m.offers("tidy", "panel") and m.offers("tidy", "status"))
         self.assertFalse(m.offers("sum", "palette") or m.offers("sum", "tab") or m.offers("none", "palette"))

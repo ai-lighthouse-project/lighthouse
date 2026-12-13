@@ -59,7 +59,7 @@ describe("an app's message", () => {
     expect(n.querySelector("summary .dot")!.textContent).toBe("■"); // (the notices' square)
     expect(n.querySelector("summary .lbl")!.textContent).toBe("Notice:");
     expect(n.querySelector("summary .first")!.textContent).toBe("Finished: make · exit 0");
-    expect(n.querySelector(".msg-route")!.textContent).toBe("From Executor to this actor");
+    expect(n.querySelector(".msg-route")!.textContent).toBe("From Executor to this agent");
     expect(n.querySelector(".said")!.textContent).toBe("the words the agent was given");
     expect(node.querySelector("#fl-turn-0")!.textContent).not.toContain("ReferenceError");
     act(() => useShown.getState().set("notices", false));

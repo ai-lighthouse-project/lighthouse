@@ -43,8 +43,8 @@ export function pageBox(
   const box = document.createElement("textarea");
   const all: Record<string, string> = {
     rows: "1",
-    placeholder: "Message the actor",
-    "aria-label": "Message the actor",
+    placeholder: "Message the agent",
+    "aria-label": "Message the agent",
     title: "Enter sends · Shift+Enter for a new line",
     enterkeyhint: "send",
     ...attrs,

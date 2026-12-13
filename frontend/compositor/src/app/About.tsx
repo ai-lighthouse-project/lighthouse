@@ -88,13 +88,13 @@ function Picks() {
           className="views"
           id="notify-actors"
           role="group"
-          aria-label="Actors waiting for you or stopped on an error"
+          aria-label="Agents waiting for you or stopped on an error"
         >
           {heedButton(
             "actors",
             true,
-            "Also notify when an actor is waiting for you or stops on an error",
-            "Actors too",
+            "Also notify when an agent is waiting for you or stops on an error",
+            "Agents too",
           )}
           {heedButton("actors", false, "Only app notifications", "Apps only")}
         </div>

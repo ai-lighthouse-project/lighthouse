@@ -132,7 +132,7 @@ for (const [where, readTo] of [
     await backAt(page, was);
   });
 
-  test(`${where}: another actor shown in its pane (⌥) and this one again, the conversation is where the reader left it`, async ({
+  test(`${where}: another agent shown in its pane (⌥) and this one again, the conversation is where the reader left it`, async ({
     page,
   }) => {
     const was = await readTo(page);

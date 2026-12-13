@@ -102,7 +102,7 @@ test("a merge made in Manage groups is followed by the page: its list read again
   await expect(labAtTop(page, GATHERER)).toBeVisible();
   await expect(labAtTop(page, LAB)).toHaveCount(0);
   await expect(mgRow(page, LAB)).toHaveCount(0); // and Manage groups' own: lab gone, its actor demo's
-  await expect(mgRow(page, GATHERER).locator(".mg-n")).toHaveText("3 actors");
+  await expect(mgRow(page, GATHERER).locator(".mg-n")).toHaveText("3 agents");
 });
 
 test("Manage groups, drawn out of sight, takes no keys as the home changes: the frame that has them keeps them", async ({

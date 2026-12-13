@@ -146,7 +146,7 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
   }
 });
 
-test("chosen a new window, the actor's own Scribe shown above it takes a link there; its panel closed, in a window", async ({
+test("chosen a new window, the agent's own Scribe shown above it takes a link there; its panel closed, in a window", async ({
   page,
 }) => {
   // an app the actor's task has, its panel shown here: here; closed, in a window of its own, the actor staying

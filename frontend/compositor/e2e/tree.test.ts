@@ -34,7 +34,7 @@ describe("withNodes", () => {
 });
 
 describe("inTask", () => {
-  it("makes an actor and its app window one task at the list's top", () => {
+  it("makes an agent and its app window one task at the list's top", () => {
     const tree = inTask({ nodes: [], items: {} } as Tree, 99, [CH, appItem(KEY)]);
     expect(tree.nodes).toEqual([{ id: "task:99", kind: "task", parent: null, name: "", hidden: null, closed: null }]);
     expect(tree.items).toEqual({ [CH]: "task:99", "app:0123456789abcdef": "task:99" });

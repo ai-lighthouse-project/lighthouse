@@ -7,7 +7,6 @@
 const LABELS: Record<string, string> = {
   "ag's sections": "Summarized history",
   "Recent history": "Recent raw history",
-  "Other agents' requests": "Other actors' requests",
 };
 export const label = (group: string): string => LABELS[group] || group;
 export const PREAMBLE = "Harness preamble",

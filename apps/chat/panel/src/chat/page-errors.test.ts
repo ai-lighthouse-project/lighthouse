@@ -43,7 +43,7 @@ describe("Ask to fix", () => {
     expect(start.endsWith("… ``.")).toBe(true);
   });
 
-  it("gives one set of options for each actor's replies, and its subagents' apart", () => {
+  it("gives one set of options for each agent's replies, and its subagents' apart", () => {
     expect(livePages("g\u0000a")).toBe(livePages("g\u0000a"));
     expect(livePages("g\u0000a")).not.toBe(livePages("g\u0000b"));
     expect(livePages("g\u0000a", "subagent")).not.toBe(livePages("g\u0000a"));

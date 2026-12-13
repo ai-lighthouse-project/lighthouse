@@ -68,7 +68,7 @@ test("keeps the folder demo's box became in its place, before one made since wha
   }
 });
 
-test("keeps actors in folders: made from the Agents heading, filled by dragging, nested, renamed and deleted; on the head, at the list's top, its group kept", async ({
+test("keeps agents in folders: made from the Agents heading, filled by dragging, nested, renamed and deleted; on the head, at the list's top, its group kept", async ({
   page,
 }) => {
   await open(page);
@@ -195,7 +195,7 @@ test("an action's answer, come late, does not undo a change the stream brought m
   }
 });
 
-test("lists a closed saved actor in its folder's saved line, folded till opened", async ({ page }) => {
+test("lists a closed saved agent in its folder's saved line, folded till opened", async ({ page }) => {
   // the tree as the server has it, with two folders more in the test group's folder -- Empty, and Paper holding the
   // Codex actor, closed and saved -- in the home and in the apps' lists read after it
   let codexCh = "";
@@ -240,7 +240,7 @@ test("lists a closed saved actor in its folder's saved line, folded till opened"
   await expect(codexRow).toHaveCount(isOpen);
 });
 
-test("moves several actors at once: Shift+click selects them, the bar under the list moves them", async ({ page }) => {
+test("moves several agents at once: Shift+click selects them, the bar under the list moves them", async ({ page }) => {
   await open(page);
   const [claudeCh, codexCh] = [await channelOf(page, "claude"), await channelOf(page, "codex")];
   const row = (text: string) => side(page).locator("#agents .agent:not([data-of-app])", { hasText: text });
@@ -287,7 +287,7 @@ test("moves several actors at once: Shift+click selects them, the bar under the 
   }
 });
 
-test("in the rail, a folder's card stays to be used: its buttons, and its actors to show", async ({ page }) => {
+test("in the rail, a folder's card stays to be used: its buttons, and its agents to show", async ({ page }) => {
   await open(page);
   const ideas = await newFolder(page, "Ideas");
   try {
@@ -403,7 +403,7 @@ test("the rail shows only a folder on a double-click, Up and Root go out again, 
   }
 });
 
-test("the rail shows the folders with an actor not closed in them, opened, and the rest and the saved and closed lines, at the top of their box, once checked", async ({
+test("the rail shows the folders with an agent not closed in them, opened, and the rest and the saved and closed lines, at the top of their box, once checked", async ({
   page,
 }) => {
   const demo = await groupFolder(page);
@@ -483,7 +483,7 @@ test("the rail shows the folders with an actor not closed in them, opened, and t
   }
 });
 
-test("in the rail, an actor's bookmark sits as far from its avatar in a folder in a folder as at the list's top", async ({
+test("in the rail, an agent's bookmark sits as far from its avatar in a folder in a folder as at the list's top", async ({
   page,
 }) => {
   const outer = await newFolder(page, "Outer");

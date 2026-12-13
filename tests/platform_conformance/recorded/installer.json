@@ -37,11 +37,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -550,11 +550,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -1176,11 +1176,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -2169,11 +2169,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -2926,11 +2926,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -3441,11 +3441,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -4026,11 +4026,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -4616,11 +4616,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -5155,11 +5155,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -5788,11 +5788,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,
@@ -6521,11 +6521,11 @@
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
-        "the command “Note this actor”, in an actor's menu in the list and an actor's pane's menu",
+        "the command “Note this actor”, in an agent's menu in the list and an agent's pane's menu",
         "the command “Note this task”, in a task's menu",
         "the command “Count this tab”, in a tab's menu",
         "the command “Which panel is this”, in a panel's menu",
-        "the badge “Noted by Beacon” on actors' rows",
+        "the badge “Noted by Beacon” on agents' rows",
         "“Beacon's count” in the top bar"
        ],
        "own_process": true,

@@ -103,7 +103,7 @@ test("⌘+click on a task of another tab brings that tab forward, nothing opened
   await expect(notes(page)).toHaveCount(0);
 });
 
-test("an actor stays in its tab though an app beside it was selected as the tab was left", async ({ page }) => {
+test("an agent stays in its tab though an app beside it was selected as the tab was left", async ({ page }) => {
   const made = await page.request.post("/api/apps/open", {
     data: { app: "notepad", gatherer: GATHERER, folder: "/w/lone" },
   });
@@ -139,7 +139,7 @@ test("a click while a tab is still being opened goes where it would once it is",
   await expect(mark(page, CLAUDE)).toHaveText("1");
 });
 
-test("a click is not held up by a tab still loading what its actor shows: it goes on at once", async ({ page }) => {
+test("a click is not held up by a tab still loading what its agent shows: it goes on at once", async ({ page }) => {
   // an actor's Chat slow to load, from here on: Claude's tab a long while opening (the page's connection routed as it
   // opens: before the page is)
   let slow = false;
@@ -159,7 +159,7 @@ test("a click is not held up by a tab still loading what its actor shows: it goe
   await expect(notes(page)).toHaveCount(1);
 });
 
-test("reloaded, the page shows the tab shown's actor again, whichever of its first answers comes first", async ({
+test("reloaded, the page shows the tab shown's agent again, whichever of its first answers comes first", async ({
   page,
 }) => {
   await twoTabs(page);
@@ -173,7 +173,7 @@ test("reloaded, the page shows the tab shown's actor again, whichever of its fir
   await expect(mark(page, CODEX)).toHaveText("2");
 });
 
-test("an app selected while the actor shown just before still loads its Chat stays selected once it has", async ({
+test("an app selected while the agent shown just before still loads its Chat stays selected once it has", async ({
   page,
 }) => {
   const made = await page.request.post("/api/apps/open", {
@@ -200,7 +200,7 @@ test('"+" opens a new tab, its page shown, the next task clicked shown in it; le
   await row(page, CLAUDE).click();
   await page.locator(".lay-tab-add").click();
   await expect(tabs(page)).toHaveCount(2);
-  await expect(launcher(page).getByRole("textbox", { name: "Message a new actor" })).toBeVisible(); // its page
+  await expect(launcher(page).getByRole("textbox", { name: "Message a new agent" })).toBeVisible(); // its page
   await expect(row(page, CLAUDE).locator(".a-main")).not.toHaveAttribute("aria-current", "true");
   await expect(mark(page, CLAUDE)).toHaveText("1");
   await row(page, CODEX).click(); // open nowhere: shown in the empty tab, not a third
@@ -360,7 +360,7 @@ test("a task moved from its card head's menu: to a new tab; or, its only panel's
   await expect(mark(page, CODEX)).toHaveClass(/here/);
 });
 
-test("a tab named by a double-click keeps its name; Minimize removes a tab, its actors go on; kept after a reload", async ({
+test("a tab named by a double-click keeps its name; Minimize removes a tab, its agents go on; kept after a reload", async ({
   page,
 }) => {
   await twoTabs(page);
@@ -413,7 +413,7 @@ test("each task's state marked on its lead's box in its tab's map: waiting, fail
   await expect(face.locator(".lay-dot")).toHaveCount(0);
 });
 
-test("an actor left in another tab is not looked at there: done since, its box is marked finished", async ({
+test("an agent left in another tab is not looked at there: done since, its box is marked finished", async ({
   page,
 }) => {
   let claude: Record<string, unknown> = {};

@@ -95,7 +95,7 @@ test("a window Dock shortcut opens a fresh app in a tab on the web", async ({ pa
   await expect(shown).not.toHaveAttribute("src", new RegExp("instance=" + id));
 });
 
-test("an actor's pane opened in a window of its own from its menu: asked of the desktop app, closed here", async ({
+test("an agent's pane opened in a window of its own from its menu: asked of the desktop app, closed here", async ({
   page,
 }) => {
   const app = await desktopWindows(page);

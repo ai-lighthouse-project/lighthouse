@@ -5,7 +5,7 @@ import { askingSaid, folderOfPath, mediaTypeOf } from "./app-said";
 
 describe("askingSaid", () => {
   const ask = askOf({ kind: "permission", id: "p1", input: { cmd: "ls" }, view: { shell: "ls" }, lines: ["x"], at: 5 });
-  it("tells what an actor asks, less what only Chat draws", () => {
+  it("tells what an agent asks, less what only Chat draws", () => {
     const a = actorOf("c", { status: "asking", asking: ask });
     expect(askingSaid(a)).toEqual({
       ask,

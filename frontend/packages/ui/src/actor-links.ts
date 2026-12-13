@@ -138,7 +138,7 @@ function drawLink(a: HTMLAnchorElement): void {
   a.classList.toggle("ag-no-mark", !who || !avatarSrc(who));
   if (!who) {
     a.style.removeProperty("--ag-mark");
-    a.title = `No actor ${id} here`;
+    a.title = `No agent ${id} here`;
     return;
   }
   const src = avatarSrc(who); // (in its frame: a coordinator agent's hexagon)

@@ -168,7 +168,7 @@ export function ContextCardBody({ actor, gatherer, agent, snapshot }: CallsOf) {
         {title}
         <div className="desc">
           {snapshot && !latest
-            ? "A snapshot keeps only each actor's latest context. Run `galaxia` live to see older ones."
+            ? "A snapshot keeps only each agent's latest context. Run `galaxia` live to see older ones."
             : "No context sent yet."}
         </div>
       </>

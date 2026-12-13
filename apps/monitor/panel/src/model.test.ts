@@ -11,7 +11,7 @@ const mv = { folded: new Set<string>(), got: new Map(), avatarMode: "acting" };
 const none = { focused: null, open: [] };
 
 describe("the rules", () => {
-  it("say an actor's status as the list does: what its session says first, finished till seen", () => {
+  it("say an agent's status as the list does: what its session says first, finished till seen", () => {
     const a = actor("g", "a", { last: 300 });
     const home = homeOf([gatherer("g", [a])]);
     expect(statusOf(ctxOf(home), a)).toEqual(["idle", "Idle"]);
@@ -28,7 +28,7 @@ describe("the rules", () => {
     expect(statusOf(ctxOf(home, { [a.key!]: 200 }), crew)).toEqual(["idle", "Idle"]);
   });
 
-  it("take what the reader saw from the home's `seen`; every actor seen, before any platform kept a look", () => {
+  it("take what the reader saw from the home's `seen`; every agent seen, before any platform kept a look", () => {
     const a = actor("g", "a", { last: 300 });
     expect(seenOf(homeOf([gatherer("g", [a])], { seen: { g: { a: 250 } } }))).toEqual({ "g\u0000a": 250 });
     expect(seenOf(homeOf([gatherer("g", [a])], { seen: null }))).toEqual({ "g\u0000a": 300 });
@@ -36,7 +36,7 @@ describe("the rules", () => {
 });
 
 describe("the view-model", () => {
-  it("has a column for each group of the list with actors, in the Monitor's order, its head counting the actors", () => {
+  it("has a column for each group of the list with agents, in the Monitor's order, its head counting the agents", () => {
     const home = homeOf([
       gatherer("g", [
         actor("g", "run", { status: "running" }),
@@ -45,7 +45,7 @@ describe("the view-model", () => {
       ]),
     ]);
     const m = buildMonitor(ctxOf(home), none, { ...mv, folded: new Set(["Closed"]) });
-    expect(m.head).toBe("3 actors");
+    expect(m.head).toBe("3 agents");
     expect(m.columns.map((c) => [c.name, c.open, c.count])).toEqual([
       ["Waiting for you", true, "1"],
       ["Running", true, "1"],
@@ -54,7 +54,7 @@ describe("the view-model", () => {
     expect(m.columns[2].rows).toEqual([]); // (folded: none drawn)
   });
 
-  it("leaves the actors in a hidden folder out (step 35), names each card's group where there are several", () => {
+  it("leaves the agents in a hidden folder out (step 35), names each card's group where there are several", () => {
     const home = homeOf(
       [
         gatherer("g", [actor("g", "a")]),
@@ -64,7 +64,7 @@ describe("the view-model", () => {
       listFrom({ tree: { folders: [{ id: 1, parent: null, name: "Old", hidden: "hidden" }], filed: { c: 1 } } }),
     );
     const m = buildMonitor(ctxOf(home), none, mv);
-    expect(m.head).toBe("2 actors in 2 groups");
+    expect(m.head).toBe("2 agents in 2 groups");
     const cards = m.columns[0].rows.filter((r) => r.kind === "card");
     expect(cards.map((r) => [r.key, r.many])).toEqual([
       ["g\u0000a", true],
@@ -89,7 +89,7 @@ describe("the view-model", () => {
     ]);
   });
 
-  it("puts every group's saved actors filed in a folder under that folder's heading, by its path (step 35)", () => {
+  it("puts every group's saved agents filed in a folder under that folder's heading, by its path (step 35)", () => {
     const a = actor("g", "a", { status: "closed" }),
       b = actor("h", "b", { status: "closed" });
     const home = homeOf([gatherer("h", [b]), gatherer("g", [a])], {
@@ -112,7 +112,7 @@ describe("the view-model", () => {
     ]);
   });
 
-  it("marks the actor shown and those open in a pane, and signs each card with all it shows", () => {
+  it("marks the agent shown and those open in a pane, and signs each card with all it shows", () => {
     const home = homeOf([gatherer("g", [actor("g", "a"), actor("g", "b"), actor("g", "c")])]);
     const rows = buildMonitor(
       ctxOf(home),

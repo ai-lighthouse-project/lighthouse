@@ -135,7 +135,7 @@ test.afterAll(async () => {
   rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
-test("a link opens a Browser above the actor, then new tabs of it, each a native page over its panel", async () => {
+test("a link opens a Browser above the agent, then new tabs of it, each a native page over its panel", async () => {
   const app = await electron.launch({ args: [DESKTOP, "--home", home, "--port", String(port)], env: env() });
   if (process.env.AG_E2E_DEBUG) app.process().stdout?.on("data", (d) => process.stdout.write(`[app] ${d}`));
   try {

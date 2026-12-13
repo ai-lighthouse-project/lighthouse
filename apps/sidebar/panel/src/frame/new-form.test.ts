@@ -24,7 +24,7 @@ import { agentItems } from "./agent-line";
 import { folderOn, machinePicks } from "./app-machines";
 import type { AppManifest } from "../list/types";
 
-describe("the list's form for a new actor", () => {
+describe("the list's form for a new agent", () => {
   it("offers a button for each harness and Cancel, never the apps -- an app with an agent of its own neither", () => {
     setListPage({ page: { state, SNAPSHOT: false, PANE: false } } as never);
     state.home = {
@@ -47,7 +47,7 @@ describe("the list's form for a new actor", () => {
     expect(buttons).toEqual(["Cancel", "claude", "codex"]); // (each harness's button by what it starts)
     expect(form.querySelector(".app-mark")).toBeNull();
     expect(form.querySelector<HTMLButtonElement>("button.primary")?.value).toBe("claude");
-    expect(form.querySelector(".desc")?.textContent).toBe("New actor in test · on gcpt");
+    expect(form.querySelector(".desc")?.textContent).toBe("New agent in test · on gcpt");
   });
 
   it("(34b) offers where it runs (this server, its full clients) apart from where its commands run (any), by instance", () => {

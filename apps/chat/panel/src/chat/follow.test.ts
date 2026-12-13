@@ -158,7 +158,7 @@ describe("further up", () => {
     expect(n.yOf(4)).toBe(-100);
   });
 
-  it("is where the reader left it in a box made again for its actor", () => {
+  it("is where the reader left it in a box made again for its agent", () => {
     const key = "g\0again";
     const a = box(key);
     a.scrolled(650);

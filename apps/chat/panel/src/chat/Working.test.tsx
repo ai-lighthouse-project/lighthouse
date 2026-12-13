@@ -111,7 +111,7 @@ describe("Working", () => {
     }
   });
 
-  it("does not keep an interruption label after switching actors or clearing the current record", () => {
+  it("does not keep an interruption label after switching agents or clearing the current record", () => {
     const turns = [turn(0, { stopped: { kind: "interrupted" } })];
     const first = testPage(turns, { home: HOME, info: { ...ACTOR, harness: "codex" } }).page;
     const second = testPage(turns, { home: HOME, info: { ...ACTOR, harness: "claude" } }).page;

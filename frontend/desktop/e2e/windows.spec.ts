@@ -262,7 +262,7 @@ const keyInOwn = (app: ElectronApplication, k: string) =>
       ?.webContents.send("ag:key", key);
   }, k);
 
-test("an actor's pane in a window of its own: a whole Galaxia holding it, closed once its last tab is", async () => {
+test("an agent's pane in a window of its own: a whole Galaxia holding it, closed once its last tab is", async () => {
   const { app, page } = await launch();
   try {
     await alone(page, agent);

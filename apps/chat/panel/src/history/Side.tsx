@@ -82,7 +82,7 @@ function Actions({ h, icons }: Pick<SideProps, "h" | "icons">) {
           {n ? (
             <>
               <b>{plural(n, "message")}</b>
-              {` · about ${compact(tokens)} tokens` + (actors > 1 ? ` · ${actors} actors` : "")}
+              {` · about ${compact(tokens)} tokens` + (actors > 1 ? ` · ${actors} agents` : "")}
             </>
           ) : (
             "Nothing selected"
@@ -237,7 +237,7 @@ function Record({ r, side }: { r: Rec; side: SideProps }) {
   const what = [
     plural(r.messages, "message"),
     plural(r.turns, "turn"),
-    r.channels.length > 1 ? `${r.channels.length} actors` : null,
+    r.channels.length > 1 ? `${r.channels.length} agents` : null,
     r.model && !running ? r.model : null,
   ]
     .filter(Boolean)

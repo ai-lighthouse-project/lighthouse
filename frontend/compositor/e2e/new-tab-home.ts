@@ -16,7 +16,7 @@ export const STARTED = "a1012e00-0000-4000-8000-0000000000e1";
 export const FOLDER = { id: 7, name: "fixes", closed: null };
 export const tabs = (page: Page) => page.locator(".lay-tabs:visible .lay-tab");
 export const page_ = newTabBox;
-export const box = (page: Page) => launcher(page).getByRole("textbox", { name: "Message a new actor" });
+export const box = (page: Page) => launcher(page).getByRole("textbox", { name: "Message a new agent" });
 export const chip = (page: Page, which: "in" | "group" | "dir" | "on") =>
   launcher(page).locator(`.nt-chip[data-pop="nt:${which}"] .val`);
 export const chipButton = (page: Page, which: "in" | "group" | "dir" | "on") =>

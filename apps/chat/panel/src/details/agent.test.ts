@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe("the agent's detail, followed", () => {
-  it("follows each actor shown, its detail alone, and hands each on as it comes", async () => {
+  it("follows each agent shown, its detail alone, and hands each on as it comes", async () => {
     const fake = fakeGalaxia();
     const took: [string, unknown][] = [];
     followAgents([ONE, TWO], (actor, agent) => took.push([actor, agent]));

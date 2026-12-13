@@ -43,7 +43,7 @@ export function Launcher() {
   const p = s.home ? placeOf(s) : null;
   return (
     <div className="nt-page">
-      <h1 className="nt-title">What should a new actor work on?</h1>
+      <h1 className="nt-title">What should a new agent work on?</h1>
       <MessageBox>{s.home ? <Line s={s} p={p} /> : null}</MessageBox>
       <div className="nt-err" role="alert">
         {s.error}
@@ -262,7 +262,7 @@ function DirBox(props: {
   const folders = props.g ? folderPicks(foldersOf(props.g, props.home), props.dir) : [];
   return (
     <div className="start-box" role="dialog" aria-label="Working directory">
-      <div className="head">Where the new actor works</div>
+      <div className="head">Where the new agent works</div>
       <label>
         Working directory
         <input
@@ -285,7 +285,7 @@ function DirBox(props: {
       </label>
       {folders.length ? (
         <div className="folders">
-          <div className="lbl">{props.alone ? "Where actors work" : "Where its actors work"}</div>
+          <div className="lbl">{props.alone ? "Where agents work" : "Where its agents work"}</div>
           {folders.map((d) => (
             <button
               key={d}
@@ -412,7 +412,7 @@ function GroupChip({ s, p }: { s: LauncherState; p: Place | null }) {
       tip={
         now === ALONE
           ? "On its own: shares context with no group"
-          : `Group ${named(now ?? def)}: shares context with its actors`
+          : `Group ${named(now ?? def)}: shares context with its agents`
       }
       bare
       head="Starts in"

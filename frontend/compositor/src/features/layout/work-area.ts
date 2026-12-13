@@ -278,7 +278,7 @@ function blockAbout(k: string): string {
   if (!gg || t === null) return "";
   const n = H.taskActors(gg, t).length,
     apps = H.taskApps(gg, t).map((o) => o.app.label);
-  return [n ? plural(n, "actor") : null, apps.length ? [...new Set(apps)].join(", ") : null]
+  return [n ? plural(n, "agent") : null, apps.length ? [...new Set(apps)].join(", ") : null]
     .filter(Boolean)
     .join(" · ");
 }

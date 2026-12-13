@@ -8,7 +8,7 @@ import { CODEX, GATHERER, open } from "./home";
 import { popupPage, side } from "./sidebar";
 
 for (const n of [1, 2]) {
-  test(`after ${n} lone app tab(s), a click on the actor put away leaves no app panel shown`, async ({ page }) => {
+  test(`after ${n} lone app tab(s), a click on the agent put away leaves no app panel shown`, async ({ page }) => {
     const folders = Array.from({ length: n }, (_, i) => `r${i + 1}`);
     for (const folder of folders)
       expect(

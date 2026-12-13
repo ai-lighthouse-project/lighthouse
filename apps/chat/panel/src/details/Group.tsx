@@ -26,7 +26,7 @@ const closed = (a: A): boolean => {
 const sharing = (g: G, but = ""): A[] =>
   g.agents.filter((a) => a.channel !== but && !closed(a) && a.role !== "coordinator");
 const counted = (g: G): number => sharing(g).length;
-const actors = (n: number) => `${n} actor${n === 1 ? "" : "s"}`;
+const actors = (n: number) => `${n} agent${n === 1 ? "" : "s"}`;
 
 /** What a pick does, said: the group it goes into (null: on its own) and the one it leaves. */
 export function changeSaid(to: G | null, from: G | null): string {
@@ -81,7 +81,7 @@ export function GroupRow({ feed, host, name }: { feed: DetailsFeed; host: Detail
         title={
           alone
             ? "On its own: it shares context with no one"
-            : `In the group ${titleOf(now)}: it shares context with its actors, wherever each is filed in the list`
+            : `In the group ${titleOf(now)}: it shares context with its agents, wherever each is filed in the list`
         }
       >
         <StrokeIcon d={alone ? ICONS.alone : ICONS.group} size={14} />

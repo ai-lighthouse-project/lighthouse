@@ -5,7 +5,7 @@ import { side } from "./sidebar";
 const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 const MESSAGE = "Keep this visible while the conversation loads";
 
-test("shows only this actor's pending send before its first Chat view and reconciles it when stored", async ({
+test("shows only this agent's pending send before its first Chat view and reconciles it when stored", async ({
   page,
 }) => {
   const homes = await homeAs(page, (home) => {

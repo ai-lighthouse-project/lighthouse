@@ -371,7 +371,7 @@ export function FolderActs({ host, n }: { host: ListHost; n: FolderNode }) {
         {del}
         <FolderAct
           cls="reopen"
-          title={`Reopen ${f.name} · its actors stay closed`}
+          title={`Reopen ${f.name} · its agents stay closed`}
           icon={host.icon("folderOpen", 14)}
           run={() => host.reopenFolder(f.id)}
         />
@@ -383,7 +383,7 @@ export function FolderActs({ host, n }: { host: ListHost; n: FolderNode }) {
       <RowMore host={host} k={`fmore:${f.id}`} name={f.name} menu={() => host.folderMore(f, n.crew)} />
       <FolderAct
         cls="close"
-        title={`Close ${f.name} and every actor in it`}
+        title={`Close ${f.name} and every agent in it`}
         icon={host.closeIcon()}
         run={() => host.pressClose(f)}
       />

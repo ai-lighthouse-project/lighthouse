@@ -29,7 +29,7 @@ export function PaneMenu({ items, icon, more, className }: PaneMenuProps) {
       <Menu.Portal>
         <Menu.Content
           className="br-menu row-menu pane-menu"
-          aria-label="Apps' commands for this actor"
+          aria-label="Apps' commands for this agent"
           side="bottom"
           align="end"
           sideOffset={4}

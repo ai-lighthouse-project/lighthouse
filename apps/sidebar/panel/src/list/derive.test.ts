@@ -32,7 +32,7 @@ import {
 import { actor, app, ctxOf, gatherer } from "./testing";
 import { closeSays, closeWhat } from "./folder-edits";
 
-describe("an actor's status and group", () => {
+describe("an agent's status and group", () => {
   const g = gatherer("g", []);
   it("says what the page started first, then a turn opened ahead, then what the server decided", () => {
     const ctx = ctxOf({ gatherers: [g] }, { opened: ["c2"], seenAt: { "g\u0000c1": 100, "g\u0000c2": 100 } });
@@ -101,7 +101,7 @@ describe("an actor's status and group", () => {
     expect(statusOf(ctx, { ...sub, subagent: undefined, user_turn_last: 300 })).toEqual(["finished", "Finished"]); // an
     // actor an agent started for the reader (a coordinator agent's), which the reader asked
   });
-  it("puts a closed actor saved in Saved, by its channel or the one it was started as", () => {
+  it("puts a closed agent saved in Saved, by its channel or the one it was started as", () => {
     const a = actor("g", "c1", { status: "closed", session: sessionOf({ started_as: "old" }) });
     const ctx = ctxOf({ gatherers: [gatherer("g", [a])], saved: { g: { old: "2026-01-01" } } });
     expect(savedAs(ctx, "g", a)).toBe("old");
@@ -133,7 +133,7 @@ describe("an actor's status and group", () => {
   });
 });
 
-describe("a message from another actor", () => {
+describe("a message from another agent", () => {
   it("is read as who it is from and its words, in a line", () => {
     const env = envelope(
       'Message from actor 1a2b3c4d-0000, "Fix it" (answer it with: galaxia actors send 1a2b3c4d-0000 "..."):\n\nhi',
@@ -145,19 +145,19 @@ describe("a message from another actor", () => {
     const news = envelope(
       "Update (you asked with `galaxia actors when`, watch 3): actor 1a2b3c4d-0000 is done: its turn is over.",
     );
-    expect(crewLine(news!)).toBe("Actor 1a2b3c4d is done: its turn is over");
+    expect(crewLine(news!)).toBe("Agent 1a2b3c4d is done: its turn is over");
     expect(askedOf("just words")).toBe("just words");
     expect(askedOf("")).toBe(null);
   });
 
-  it("(step 30) says who a message is from as the record says it: another actor's, a coordinator agent's, a watch's", () => {
+  it("(step 30) says who a message is from as the record says it: another agent's, a coordinator agent's, a watch's", () => {
     const words = 'Message from actor 1a2b3c4d-0000, "Old name":\n\nhi';
     expect(askedOf(words, { from: "actor", id: "1a2b3c4d-0000", name: "Fix it", text: "hi" })).toBe("From Fix it: hi");
     expect(askedOf("go", { from: "coordinator", id: null, name: null, over: "g/Figures", text: "go" })).toBe(
       "From the Figures coordinator: go",
     );
     expect(askedOf("x", { from: "update", id: "1a2b3c4d-0000", name: null, how: "its turn is over", watch: 3 })).toBe(
-      "Actor 1a2b3c4d is done: its turn is over",
+      "Agent 1a2b3c4d is done: its turn is over",
     );
     // the user's own, or an app's: as its words say
     expect(askedOf("just words", null)).toBe("just words");
@@ -181,7 +181,7 @@ describe("folders", () => {
     { id: 4, parent: null, name: "Away", hidden: "hidden" },
   ];
   const ctx = ctxOf({ gatherers: [g, h], tree: { folders, filed: { a1: 2, a3: 1, h1: 1, gone: 5 } } });
-  it("files each actor in one folder, or at the list's top, whatever its group", () => {
+  it("files each agent in one folder, or at the list's top, whatever its group", () => {
     expect(folderOf(ctx, a1)).toBe(2);
     expect(folderOf(ctx, a2)).toBe(null);
     expect(folderOf(ctx, h1)).toBe(1);
@@ -197,7 +197,7 @@ describe("folders", () => {
   it("counts what a folder holds, its folders' too, of every group", () => {
     expect(folderTally(ctx, 1)).toMatchObject({ open: 2, closed: 1, idle: 2, saved: 0 });
   });
-  it("counts a folder's actors in every state the top bar counts, the coordinator agents over it and its folders too (one at rest not)", () => {
+  it("counts a folder's agents in every state the top bar counts, the coordinator agents over it and its folders too (one at rest not)", () => {
     const over = (ch: string, at: string, status: string) => actor("g", ch, { role: "coordinator", over: at, status });
     const crewed = gatherer("g", [
       a1,
@@ -233,10 +233,10 @@ describe("folders", () => {
       saved: { g: { sub: "2026-01-01" } },
     });
     expect(closeWhat(c, 2)).toEqual({ open: 1, busy: 0, marks: 1 });
-    expect(closeSays(closeWhat(c, 2))).toBe("closes 1 actor and removes 1 bookmark");
+    expect(closeSays(closeWhat(c, 2))).toBe("closes 1 agent and removes 1 bookmark");
     expect(closeWhat(c, 1)).toEqual({ open: 2, busy: 1, marks: 1 });
   });
-  it("lists a box's open actors -- a coordinator agent over a group first -- newest first, then its saved and closed ones latest first", () => {
+  it("lists a box's open agents -- a coordinator agent over a group first -- newest first, then its saved and closed ones latest first", () => {
     const top = boxGroups(ctx, null);
     expect(top.map(([name, list]) => [name, list.map((x) => x.a.channel)])).toEqual([
       ["Open", ["a2"]],
@@ -278,13 +278,13 @@ describe("tasks", () => {
     tasked: { l: 7, o: 7, s: 7, "app:i1": 7, "app:i2": 8 },
   };
   const ctx = ctxOf({ gatherers: [g], tasks }, { apps: { g: [app("g", "i1"), app("g", "i2", { title: "Shop" })] } });
-  it("leads by the actor most pressing, the latest first among equals; closed ones never lead", () => {
+  it("leads by the agent most pressing, the latest first among equals; closed ones never lead", () => {
     expect(taskOf(ctx, other)).toBe(7);
     expect(taskActors(ctx, g, 7).map((a) => a.channel)).toEqual(["l", "o"]);
     expect(taskLead(ctx, g, 7)?.channel).toBe("l");
     expect(taskStatus(ctx, g, 7)).toEqual(["asking", "Waiting for you"]);
     expect(taskItems(ctx, g, 7)).toEqual(["l", "o", "s", "app:i1"]);
-    expect(taskWhat(ctx, g, 7)).toBe("3 actors, 1 app");
+    expect(taskWhat(ctx, g, 7)).toBe("3 agents, 1 app");
   });
   it("names a task by the reader's name, its lead's, else its first app's", () => {
     expect(taskName(ctx, g, { id: 8, name: "Named" })).toBe("Named");
@@ -314,7 +314,7 @@ describe("tasks", () => {
 });
 
 describe("gatherers", () => {
-  it("are named by the reader's title, an actor on its own so", () => {
+  it("are named by the reader's title, an agent on its own so", () => {
     expect(titleOf(gatherer("kept", [], { title: "Kept one" }))).toBe("Kept one");
     expect(titleOf(gatherer("plain", []))).toBe("plain");
     expect(titleOf(gatherer("self:z", [], { alone: true }))).toBe("On its own");
@@ -333,7 +333,7 @@ describe("gatherers", () => {
     expect(crewPlace(c, "all")).toBe("the list root");
     expect(crewPlace(c, "folder:9")).toBe("a folder");
   });
-  it("counts what each group's actors do, and every actor not in a hidden folder in the top bar (a coordinator at rest not)", () => {
+  it("counts what each group's agents do, and every agent not in a hidden folder in the top bar (a coordinator at rest not)", () => {
     const g = gatherer("g", [
       actor("g", "1", { status: "asking" }),
       actor("g", "2", { status: "running" }),

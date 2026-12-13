@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 describe("the message box", () => {
-  it("keeps what is typed as the actor's draft, and shows the draft as the page changes it", () => {
+  it("keeps what is typed as the agent's draft, and shows the draft as the page changes it", () => {
     const { form, again } = drawn("g\0a");
     const box = form.querySelector("textarea")!;
     expect(box.id).toBe("composer-text");

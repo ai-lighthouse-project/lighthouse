@@ -67,7 +67,7 @@ describe("the rail", () => {
     expect(m.tasks[0]).toMatchObject({
       n: 2,
       dot: true,
-      what: "2 actors",
+      what: "2 agents",
       first: "t1",
       face: t1,
     });
@@ -174,7 +174,7 @@ describe("the rail", () => {
     expect(gone.nodes.map(outline)[0]).toBe("a:g/crew");
   });
 
-  it("an actor on its own as any tile, where it is filed; closed, in its box's closed line, as its foot says", () => {
+  it("an agent on its own as any tile, where it is filed; closed, in its box's closed line, as its foot says", () => {
     const lone = gatherer("self:x", [actor("self:x", "x", { status: "closed", last: 99 })], { alone: true });
     const both = { ...home, gatherers: [g, lone], merged: true };
     expect(buildRail(ctxOf(both), viewOf(), railOf()).nodes.map(outline)).not.toContain("a:self:x/x");
@@ -186,7 +186,7 @@ describe("the rail", () => {
     expect(m.nodes.map(outline).slice(0, 2)).toEqual(["[1 closed]", "a:self:x/x"]);
   });
 
-  it("an actor's tile: who it is, and whether it is the one shown, open beside, or selected", () => {
+  it("an agent's tile: who it is, and whether it is the one shown, open beside, or selected", () => {
     const view = viewOf({
       focused: ["g", "idle"],
       open: [["g", "busy"]],
@@ -204,7 +204,7 @@ describe("the rail", () => {
       name: { text: "Coordinator agent", cls: "none" },
     });
     expect(buildRail(ctxOf({ gatherers: [] }), viewOf(), railOf())).toMatchObject({
-      nodes: [{ kind: "none", text: "No actors yet" }],
+      nodes: [{ kind: "none", text: "No agents yet" }],
       foot: false,
     });
   });

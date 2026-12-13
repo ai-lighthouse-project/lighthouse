@@ -216,7 +216,7 @@ describe("the migration from the six keys", () => {
     expect([l.panes, l.apps]).toEqual([panes, apps.apps]);
   });
 
-  it("focus: one item, an actor's or an app's; an app unselected, the actor last in focus again", () => {
+  it("focus: one item, an agent's or an app's; an app unselected, the agent last in focus again", () => {
     let l = focusOn(two(), "g\u0000c1", true);
     l = focusOn(l, "g\u0000app:i1", false);
     expect([l.focus, l.lastActor]).toEqual(["g\u0000app:i1", "g\u0000c1"]);
@@ -239,7 +239,7 @@ describe("the migration from the six keys", () => {
     expect("apps" in unwantApps(l, () => true)).toBe(false);
   });
 
-  it("the panes beside wanted at their place, once, each with an id; some no longer; one showing another actor; each one's view", () => {
+  it("the panes beside wanted at their place, once, each with an id; some no longer; one showing another agent; each one's view", () => {
     let l = wantPane(two(), { g: "g", c: "c2" }, 0);
     l = wantPane(l, { g: "g", c: "c1" }, 0);
     l = wantPane(l, { g: "g", c: "c1" }, 5);

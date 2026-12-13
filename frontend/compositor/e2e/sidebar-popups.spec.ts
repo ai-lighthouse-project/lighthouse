@@ -67,7 +67,7 @@ test("a folder hover preview keeps an app agent's badge out of the rows below it
   await expect(badge).toHaveCSS("display", "none");
 });
 
-test("a task's card is one to use: the pointer onto it keeps it, a press on an actor in it shows that actor", async ({
+test("a task's card is one to use: the pointer onto it keeps it, a press on an agent in it shows that agent", async ({
   page,
 }) => {
   const home = await (await page.request.get("/api/home")).json();

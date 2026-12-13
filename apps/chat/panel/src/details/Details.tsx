@@ -93,7 +93,7 @@ function UsageCard({ agent }: { agent: Agent }) {
     <section className="card">
       <h3>Tokens sent across all calls</h3>
       <div className="desc">
-        {`${full(u.tokens)} tokens sent over this actor's ${plural(u.calls, "call")}, by Galaxia's count. ` +
+        {`${full(u.tokens)} tokens sent over this agent's ${plural(u.calls, "call")}, by Galaxia's count. ` +
           `Each message, and the harness's preamble, counts once per call it was sent in.${real}` +
           (uncounted(u.not_counted)
             ? ` ${full(u.not_counted)} of the provider's count is shown as "${NOT_COUNTED}".`
@@ -218,7 +218,7 @@ function LlmCard({ agent }: { agent: Agent }) {
     <section className="card">
       <h3>Galaxia&apos;s own model calls</h3>
       <div className="desc">
-        The Gatherer&apos;s calls for this actor: new-task checks, segmentation, summaries, ranking.
+        The Gatherer&apos;s calls for this agent: new-task checks, segmentation, summaries, ranking.
       </div>
       {!rows.length ? (
         <div className="desc">None found in the call log.</div>
@@ -263,7 +263,7 @@ function LlmCard({ agent }: { agent: Agent }) {
             <div className="warn">{`* Excludes ${t.unpriced} calls to models LiteLLM has no price for.`}</div>
           ) : null}
           {agent.llm_attributed_by_time ? (
-            <div className="warn">{`${agent.llm_attributed_by_time} calls predate job tags and were matched to this actor by time.`}</div>
+            <div className="warn">{`${agent.llm_attributed_by_time} calls predate job tags and were matched to this agent by time.`}</div>
           ) : null}
         </>
       )}
@@ -335,11 +335,11 @@ export function DetailsPanel({ feed, host }: { feed: DetailsFeed; host: DetailsH
             {feed.loading
               ? "Loading…"
               : (got && failed(got) && got.error) ||
-                (feed.info.session ? "No calls yet. Send the agent a message." : "No data for this actor.")}
+                (feed.info.session ? "No calls yet. Send the agent a message." : "No data for this agent.")}
           </div>
         ) : (
           <>
-            <Part id="actor" name="Actor" what="calls and tokens sent">
+            <Part id="actor" name="Agent" what="calls and tokens sent">
               <ActorPart agent={a} />
             </Part>
             <Part id="context" name="Context" what="what the model was sent">

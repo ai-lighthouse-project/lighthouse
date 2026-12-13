@@ -70,7 +70,7 @@ const MESSAGES: Switches = {
 };
 
 describe("a view taken as patches", () => {
-  it("draws what the whole view would, in two panes of the same actor with different switches", () => {
+  it("draws what the whole view would, in two panes of the same agent with different switches", () => {
     const vs = growing();
     const p = new Patches();
     let at: Record<string, unknown> | null = null;

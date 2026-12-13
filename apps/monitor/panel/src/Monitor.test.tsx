@@ -32,7 +32,7 @@ describe("the monitor", () => {
   const mv = { folded: new Set(["Saved", "Closed"]), got: new Map(), avatarMode: "acting" };
   const none = { focused: null, open: [] };
 
-  it("draws a column for each group with actors, a card for each, and draws a card again only when it changed", () => {
+  it("draws a column for each group with agents, a card for each, and draws a card again only when it changed", () => {
     const host: MonitorHost = {
       ctx: ctxOf(home),
       besideKey: "⌘",
@@ -45,7 +45,7 @@ describe("the monitor", () => {
     };
     boxOf();
     draw(buildMonitor(host.ctx, none, mv), host);
-    expect(box.querySelector("h2")?.textContent).toBe("2 actors");
+    expect(box.querySelector("h2")?.textContent).toBe("2 agents");
     expect([...box.querySelectorAll(".m-col")].map((c) => [c.getAttribute("aria-label"), c.className])).toEqual([
       ["Running", "m-col"],
       ["Closed", "m-col folded"],
@@ -72,7 +72,7 @@ describe("the monitor", () => {
     expect(host.show).toHaveBeenCalledWith(home.gatherers[0], a1, expect.anything());
   });
 
-  it("names an actor with no avatar by its harness's mark, and saved ones under the bookmark", () => {
+  it("names an agent with no avatar by its harness's mark, and saved ones under the bookmark", () => {
     const shut = actor("g", "s", { status: "closed", harness: "claude" });
     const h = homeOf([gatherer("g", [shut])], { saved: { g: { s: "t" } } });
     const host: MonitorHost = {

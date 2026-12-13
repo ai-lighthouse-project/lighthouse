@@ -379,15 +379,15 @@ async function shownHanded(
 // saying why.
 async function openActorLink(href: string): Promise<void> {
   const id = actorId(href);
-  if (!id) throw new Error(`Not a link to an actor: ${href}`);
+  if (!id) throw new Error(`Not a link to an agent: ${href}`);
   if (snap()) return;
   let found = actorsNamed(id);
   if (!found.length) {
     await pageData.loadHome();
     found = actorsNamed(id);
   }
-  if (!found.length) throw new Error(`No actor ${id} here`);
-  if (found.length > 1) throw new Error(`${id} starts the ids of ${found.length} actors: the link needs more of it`);
+  if (!found.length) throw new Error(`No agent ${id} here`);
+  if (found.length > 1) throw new Error(`${id} starts the ids of ${found.length} agents: the link needs more of it`);
   const [g, a] = found[0];
   await I.showItem(g, a.channel, {}, null);
 }

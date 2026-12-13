@@ -127,7 +127,7 @@ describe("the page's answers to the system tier's calls of the page's", () => {
     ]);
   });
 
-  it("show what a new tab's page opens in its tab, an actor's box in focus, and keep what is typed as its draft", async () => {
+  it("show what a new tab's page opens in its tab, an agent's box in focus, and keep what is typed as its draft", async () => {
     const did: unknown[] = [];
     Object.assign(layout, {
       showItem: async (...a: unknown[]) => void did.push(["show", ...a]),

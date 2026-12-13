@@ -5,7 +5,7 @@ for (const [harness, actor] of [
   ["Claude", "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60"],
   ["Codex", "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b"],
 ]) {
-  test(`opens recorded ${harness} Chat content while workspace and actor metadata are held`, async ({ page }) => {
+  test(`opens recorded ${harness} Chat content while workspace and agent metadata are held`, async ({ page }) => {
     let release!: () => void;
     const blocked = new Promise<void>((ok) => (release = ok));
     await galaxiaHeld(page, (op, args) =>
@@ -35,7 +35,7 @@ for (const [harness, actor] of [
   });
 }
 
-test("a saved Chat reloads while workspace and actor metadata are held", async ({ page }) => {
+test("a saved Chat reloads while workspace and agent metadata are held", async ({ page }) => {
   const reply = chat(page).locator("#fl-turn-8");
   let release!: () => void;
   const blocked = new Promise<void>((done) => (release = done));
@@ -89,9 +89,9 @@ test("late Chat app discovery leaves an explicitly opened blank tab selected", a
 const recordedCodex = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 
 for (const [name, group, actor, move] of [
-  ["missing actor", GATHERER, "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", false],
+  ["missing agent", GATHERER, "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", false],
   ["nonexistent group", "obsolete-chat-group", recordedCodex, false],
-  ["actor moved out of its saved group", GATHERER, recordedCodex, true],
+  ["agent moved out of its saved group", GATHERER, recordedCodex, true],
 ] as const) {
   test(`saved Chat refuses a stale selection: ${name}`, async ({ page }) => {
     let release!: () => void;

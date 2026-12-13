@@ -62,7 +62,7 @@ test("a row's drop-down closes on a press in an app's panel", async ({ page }) =
   await expect(menu).toHaveCount(0);
 });
 
-test("Settings closes on a press in another actor's pane", async ({ page }) => {
+test("Settings closes on a press in another agent's pane", async ({ page }) => {
   await open(page);
   await side(page).locator("#agents .agent:not([data-of-app])", { hasText: CLAUDE }).click();
   await side(page)

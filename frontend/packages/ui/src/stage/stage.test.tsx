@@ -22,7 +22,7 @@ afterEach(cleanup);
 
 const fox = { channel: "c-fox", avatar: "animal/fox", avatar_hue: "red", avatar_motion: "bob sparkle" };
 
-describe("the actor's look", () => {
+describe("the agent's look", () => {
   it("has its picture without its circle, from the server, or from a snapshot's", () => {
     expect(bareAvatar(fox)).toBe("/avatars/animal/fox.svg?bare=1");
     expect(bareAvatar({ avatar: null })).toBeNull();

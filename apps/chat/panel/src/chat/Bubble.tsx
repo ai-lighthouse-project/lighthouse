@@ -91,10 +91,10 @@ export function ActorMessage({
   return (
     <details className={"fl-reply actor-msg" + (notice ? " notice" : "")} id={id}>
       <summary
-        title={title || (notice ? "Show or fold what the agent was told" : "Show or fold the message between actors")}
+        title={title || (notice ? "Show or fold what the agent was told" : "Show or fold the message between agents")}
       >
         {notice ? <span className="dot">■</span> : <FaceDot src={face} />}
-        <span className="lbl">{notice ? "Notice:" : "Actor message:"}</span>
+        <span className="lbl">{notice ? "Notice:" : "Agent message:"}</span>
         <span className="first">{first ?? firstOf(text)}</span>
       </summary>
       <div className="msg-route">
@@ -112,7 +112,7 @@ export function ActorMessage({
 }
 
 /** The actor shown, as a message to it names it. */
-const meOf = (feed: ChatFeed) => feed.info?.name?.text || "this actor";
+const meOf = (feed: ChatFeed) => feed.info?.name?.text || "this agent";
 
 /** A command, coloured as the shell reads it (the old page's shellSpan). */
 const ShellSpan = ({ text }: { text: string }) => (
@@ -186,7 +186,7 @@ const crewId = (id: string | null | undefined) => String(id || "").slice(0, 8);
 const crewOverName = (over: string | null | undefined) =>
   !over ? COORDINATOR_NAME : `${over === "everything" ? "Everything" : over.split("/").pop()} coordinator`;
 const crewName = (coordinator: boolean, a: Actor | null, env: Envelope) =>
-  coordinator ? a?.name?.text || crewOverName(env.over) : a?.name?.text || env.name || `Actor ${crewId(env.id)}`;
+  coordinator ? a?.name?.text || crewOverName(env.over) : a?.name?.text || env.name || `Agent ${crewId(env.id)}`;
 
 /** A message another actor or a coordinator agent sent the actor shown: an actor message, from its sender to it. */
 function Received({ env, id }: { env: Envelope; id?: string }) {
@@ -473,14 +473,14 @@ export function SentBubble({ m, id }: { m: SentMessage; id?: string }) {
     to = coordinator ? crew : crewActor(feed, host, false, String(m.to || ""));
   const who = coordinator
     ? to?.name?.text || (m.to_name && m.to_name !== COORDINATOR_NAME ? m.to_name : "the coordinator agent")
-    : to?.name?.text || m.to_name || `actor ${crewId(m.to)}`;
+    : to?.name?.text || m.to_name || `agent ${crewId(m.to)}`;
   return (
     <ActorMessage
       text={m.text}
       face={faceOf(feed.info)}
       from={meOf(feed)}
-      to={m.kind === "new" ? `${who} (a new actor, started with it)` : who}
-      title={m.kind === "new" ? "A new actor, started with this message" : "Sent with `galaxia actors send`"}
+      to={m.kind === "new" ? `${who} (a new agent, started with it)` : who}
+      title={m.kind === "new" ? "A new agent, started with this message" : "Sent with `galaxia actors send`"}
       id={id}
     />
   );

@@ -42,7 +42,7 @@ describe("where each panel goes", () => {
     ]);
   });
 
-  it("puts the apps above, as tall as dragged, and the actors' panes below in the rest", () => {
+  it("puts the apps above, as tall as dragged, and the agents' panes below in the rest", () => {
     const laid = lay(work(300), box);
     expect(laid.rects.get("n")).toEqual({ x: 0, y: 0, w: 500, h: 295 });
     expect(laid.rects.get("b")).toEqual({ x: 501, y: 0, w: 500, h: 295 });

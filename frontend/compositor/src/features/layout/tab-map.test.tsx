@@ -55,7 +55,7 @@ describe("a screen tab's map", () => {
     expect(cellsFor(undefined, [], (k) => k, lead)).toEqual([]);
   });
 
-  it("a task's state on its lead's box: its first actor's, top left first -- else its first box", () => {
+  it("a task's state on its lead's box: its first agent's, top left first -- else its first box", () => {
     const cells = [
       cell("app:n", "a", 0, 0, 1, 0.3), // its app, above
       cell("a2", "a", 0.5, 0.3, 0.5, 0.7),

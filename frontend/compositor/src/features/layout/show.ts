@@ -159,7 +159,7 @@ export function openBeside(g: string, c: string, view: string | null = null): Pr
   const there = actorPanes().find((p) => isAt([p.g, p.c], g, c)) || (isAt(state.selected, g, c) ? frames.here : null);
   if (there) return focusPane(there);
   if (allPanes().length >= maxPanes())
-    return paneNote(`At most ${maxPanes()} actors fit side by side. Close one to open another.`);
+    return paneNote(`At most ${maxPanes()} agents fit side by side. Close one to open another.`);
   const bk = taskKey(g, c);
   if (bk) store.update(model.open, bk, true);
   const from = focusedPane(),

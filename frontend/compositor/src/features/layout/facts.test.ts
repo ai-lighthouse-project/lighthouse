@@ -31,14 +31,14 @@ const task = (over: Partial<FactsIn> = {}): FactsIn => ({
 });
 
 describe("factsOf, a task of several items", () => {
-  it("never left: its lead first, its others in order, its apps for that actor", () => {
+  it("never left: its lead first, its others in order, its apps for that agent", () => {
     const asked: (string | null)[] = [];
     const f = factsOf(task({ apps: (first) => (asked.push(first), [app("i1")]) }));
     expect(f).toMatchObject({ first: "a", rest: ["b", "c"], shut: false, back: null, focusApp: null, mine: false });
     expect(f.apps).toEqual([app("i1")]);
     expect(asked).toEqual(["a"]);
   });
-  it("as it was left: its first actor then first, its others as they were, closed ones left out, its views", () => {
+  it("as it was left: its first agent then first, its others as they were, closed ones left out, its views", () => {
     const f = factsOf(
       task({
         was: left({ actors: ["c", "b", "x"], focus: "b", views: { c: "terminal" } }),
@@ -47,34 +47,34 @@ describe("factsOf, a task of several items", () => {
     );
     expect(f).toMatchObject({ first: "c", rest: ["b"], back: "b", views: { c: "terminal" } });
   });
-  it("the actor asked for first, nothing of what was in focus then", () => {
+  it("the agent asked for first, nothing of what was in focus then", () => {
     const f = factsOf(task({ was: left({ actors: ["b", "c"], focus: "b", focusApp: "i1" }) }), "c");
     expect(f).toMatchObject({ first: "c", rest: ["b"], back: null, focusApp: null });
   });
-  it("an actor asked for that is not its own is not taken", () => {
+  it("an agent asked for that is not its own is not taken", () => {
     expect(factsOf(task(), "z").first).toBe("a");
   });
-  it("its pane closed by the reader, none of its others open: that actor out of sight, its first app in focus", () => {
+  it("its pane closed by the reader, none of its others open: that agent out of sight, its first app in focus", () => {
     const f = factsOf(
       task({ was: left({ actors: [], shut: "b", apps: [{ app: "notes", id: "i1" }] }), apps: () => [app("i1")] }),
     );
     expect(f).toMatchObject({ first: "b", shut: true, focusApp: "i1" });
   });
-  it("apps alone (no actor to open first): its first app in focus", () => {
+  it("apps alone (no agent to open first): its first app in focus", () => {
     const f = factsOf(task({ members: [], lead: null, order: [], apps: () => [app("i2")] }));
     expect(f).toMatchObject({ first: null, focusApp: "i2", mine: false });
   });
-  it("the page's own pane showing one of its actors already: so told, while it opens one", () => {
+  it("the page's own pane showing one of its agents already: so told, while it opens one", () => {
     expect(factsOf(task({ mine: true })).mine).toBe(true);
   });
 });
 
 describe("factsOf, an item alone", () => {
-  it("an app: its apps, no actor", () => {
+  it("an app: its apps, no agent", () => {
     const f = factsOf(task({ kind: "app", id: "app:i1", apps: () => [app("i1")] }));
     expect(f).toMatchObject({ first: null, rest: [], apps: [app("i1")], views: {} });
   });
-  it("an actor: itself first, the others it was left with beside it; mine only if it is the one shown", () => {
+  it("an agent: itself first, the others it was left with beside it; mine only if it is the one shown", () => {
     const base = task({
       kind: "actor",
       id: "a",

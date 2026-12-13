@@ -90,7 +90,7 @@ describe("dismissing a Chat notice", () => {
     <Cards info={info} group="g1" home={home} answerable snapshot={false} terminalView host={host} />
   );
 
-  it("names the failed call and refreshes the actor after dismissal", async () => {
+  it("names the failed call and refreshes the agent after dismissal", async () => {
     const dismissed = vi.fn();
     fakeGalaxia().answers["agents.dismiss_notice"] = dismissed;
     host.answered = vi.fn(async () => {});

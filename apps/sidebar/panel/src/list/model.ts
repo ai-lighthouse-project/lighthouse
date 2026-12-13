@@ -201,8 +201,8 @@ class Builder {
       says: name === "Closed" ? closedSays(ctx, id, list.length) : `${list.length} ${name.toLowerCase()}`,
       title:
         name === "Saved"
-          ? `${shown ? "Hide" : "Show"} the saved actors that are closed`
-          : `${shown ? "Hide" : "Show"} the closed ${kids.length ? "folders and actors" : "actors"}`,
+          ? `${shown ? "Hide" : "Show"} the saved agents that are closed`
+          : `${shown ? "Hide" : "Show"} the closed ${kids.length ? "folders and agents" : "agents"}`,
       kids: shown
         ? [...kids.flatMap((f) => this.folderRows(f)), ...listed.flatMap(({ g, a }) => this.rowsOf(g, a, name))]
         : [...kids.flatMap((f) => this.openIn(f.id)), ...list.filter(({ g, a }) => this.inPane(g, a.channel))].map(
@@ -348,7 +348,7 @@ class Builder {
       name: taskName(ctx, g, t),
       current,
       open: !current && (all.some((a) => this.inPane(g, a.channel)) || apps.some((o) => view.appPanels.has(o.id))),
-      what: plural(all.length, "actor"),
+      what: plural(all.length, "agent"),
       first: lead?.channel ?? null,
       naming: this.naming(g.name, `task:${t.id}`),
       members: all,

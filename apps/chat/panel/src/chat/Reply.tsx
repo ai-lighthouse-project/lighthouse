@@ -135,7 +135,7 @@ function Subagent({ r, id, latest }: { r: ReplyData; id: string; latest: boolean
   const { host, feed } = useChat();
   const a = host.actors(null).find((x) => x.channel === r.id) ?? null;
   const name =
-    a?.name?.text || firstLine(a?.last_user_message || "", 120) || r.name || `Actor ${String(r.id).slice(0, 8)}`;
+    a?.name?.text || firstLine(a?.last_user_message || "", 120) || r.name || `Agent ${String(r.id).slice(0, 8)}`;
   return (
     <div className="fl-sub" id={id}>
       <a className="fl-sub-card" href={`ag://actors/${r.id}`} title={`Open ${name}`}>

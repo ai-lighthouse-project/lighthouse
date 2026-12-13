@@ -86,12 +86,12 @@ afterEach(() => {
 });
 
 describe("the Details panel", () => {
-  it("is one panel: the other views, the facts, then the actor, its context and the Gatherer's work", () => {
+  it("is one panel: the other views, the facts, then the agent, its context and the Gatherer's work", () => {
     const { node, showView } = drawn();
     expect(node.matches("aside.drawer[role=complementary][aria-label=Details]")).toBe(true);
     expect(node.querySelector(".drawer-head h2")!.textContent).toBe("Details");
     expect([...node.querySelectorAll(".drawer-part > h4")].map((h) => h.firstChild!.textContent)).toEqual([
-      "Actor",
+      "Agent",
       "Context",
       "Gatherer",
     ]);
@@ -125,7 +125,7 @@ describe("the Details panel", () => {
     const { node } = drawn(feed({ artifacts: [page] }));
     expect([...node.querySelectorAll(".drawer-part > h4")].map((h) => h.firstChild!.textContent)).toEqual([
       "Artifacts",
-      "Actor",
+      "Agent",
       "Context",
       "Gatherer",
     ]);
@@ -136,10 +136,10 @@ describe("the Details panel", () => {
     expect(drawn(feed({ artifacts: [] })).node.querySelector("#details-artifacts")).toBeNull();
   });
 
-  it("says why there is nothing to show for an actor with no calls", () => {
+  it("says why there is nothing to show for an agent with no calls", () => {
     const { node } = drawn(feed({ agent: { error: "no database for gatherer 'demo'" } }));
     expect(node.querySelector(".empty")!.textContent).toBe("no database for gatherer 'demo'");
-    expect(drawn(feed({ agent: null })).node.querySelector(".empty")!.textContent).toBe("No data for this actor.");
+    expect(drawn(feed({ agent: null })).node.querySelector(".empty")!.textContent).toBe("No data for this agent.");
   });
 
   it("lists the latest context's items the types shown let through, and the chips change them", () => {
@@ -397,14 +397,14 @@ describe("the agent's own section (step 25.4)", () => {
     const row = groupRow(node)!;
     expect(row.querySelector(".lbl")!.textContent).toBe("Group");
     expect(row.querySelector(".nm")!.textContent).toBe("Demo");
-    expect(row.querySelector(".via")!.textContent).toBe("with 1 actor"); // (c2: not itself, the closed, the coordinator)
+    expect(row.querySelector(".via")!.textContent).toBe("with 1 agent"); // (c2: not itself, the closed, the coordinator)
     fireEvent.click(row.querySelector("button.change")!);
     const box = node.querySelector<HTMLElement>(".group-box")!;
     const choices = [...box.querySelectorAll<HTMLButtonElement>("button[data-to]")];
     expect(choices.map((b) => b.dataset.to)).toEqual(["lab", "self:"]);
-    expect(choices.map((b) => b.textContent)).toEqual(["lab2 actors", "On its ownno one"]);
+    expect(choices.map((b) => b.textContent)).toEqual(["lab2 agents", "On its ownno one"]);
     expect(choices[0].title).toBe(
-      "It shares context with lab's 2 actors, no longer Demo's, from its next call: its context is rebuilt then. " +
+      "It shares context with lab's 2 agents, no longer Demo's, from its next call: its context is rebuilt then. " +
         "It stays where it is filed in the list.",
     );
     expect(choices[1].title).toMatch(/^It shares context with no one from its next call/);
@@ -420,7 +420,7 @@ describe("the agent's own section (step 25.4)", () => {
     const box = () => node.querySelector<HTMLElement>(".group-box");
     fireEvent.click(box()!.querySelector('button[data-to="lab"]')!);
     expect(box()!.querySelector(".head")!.textContent).toBe("Put Parser in lab?");
-    expect(box()!.querySelector(".said")!.textContent).toMatch(/^It shares context with lab's 2 actors/);
+    expect(box()!.querySelector(".said")!.textContent).toMatch(/^It shares context with lab's 2 agents/);
     expect(regroup).not.toHaveBeenCalled(); // (asked first)
     fireEvent.click(box()!.querySelector<HTMLButtonElement>("button:not(.primary)")!); // Cancel
     expect(box()!.querySelectorAll("button[data-to]")).toHaveLength(2);
@@ -451,7 +451,7 @@ describe("the agent's own section (step 25.4)", () => {
     expect(box()).toBeNull();
   });
 
-  it("(step 35) reads the pane's actors as they come (ui.all_actors): statuses as the list says them, groups of one by name", () => {
+  it("(step 35) reads the pane's agents as they come (ui.all_actors): statuses as the list says them, groups of one by name", () => {
     const home = homeOf({
       gatherers: [
         gathererOf("demo", {
@@ -466,7 +466,7 @@ describe("the agent's own section (step 25.4)", () => {
       ],
     });
     const node = drawnGroup({ regroup: vi.fn() }, { home });
-    expect(groupRow(node)!.querySelector(".via")!.textContent).toBe("with 1 actor"); // (c4: not c2, closed)
+    expect(groupRow(node)!.querySelector(".via")!.textContent).toBe("with 1 agent"); // (c4: not c2, closed)
     fireEvent.click(groupRow(node)!.querySelector("button.change")!);
     expect(
       [...node.querySelectorAll<HTMLButtonElement>(".group-box button[data-to]")].map((b) => b.dataset.to),

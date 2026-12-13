@@ -52,7 +52,7 @@ async function slowConversation(page: Page) {
   return hold;
 }
 
-test("a new actor started from the Sidebar's + is shown with its message box ready at once, not after the first read of its conversation", async ({
+test("a new agent started from the Sidebar's + is shown with its message box ready at once, not after the first read of its conversation", async ({
   page,
 }) => {
   const cwd = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "start-usable-")));

@@ -25,7 +25,7 @@ export const notification = (t: Task) => t.kind.startsWith("notification-");
 
 export const notificationKinds: Record<string, string> = {
   "notification-timer": "Timer",
-  "notification-actor-watch": "Actor watch",
+  "notification-actor-watch": "Agent watch",
   "notification-browser-watch": "Browser watch",
   "notification-browser-wait": "Browser wait",
 };

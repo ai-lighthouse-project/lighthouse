@@ -17,8 +17,8 @@ export const SHOWN: readonly (readonly [Shown, string, string])[] = [
   ["messages", "Messages", "what the agent said"],
   ["thoughts", "Thoughts", "what the agent thought on the way"],
   ["commands", "Commands", "every command the agent ran, among its messages"],
-  ["agents", "Other agents", "messages to and from other agents: the coordinator's, other actors', subagents' reports"],
-  ["notices", "Notices", "what apps and watches told the agent: a background command ended, an actor it watches"],
+  ["agents", "Other agents", "messages to and from other agents: the coordinator's, other agents', subagents' reports"],
+  ["notices", "Notices", "what apps and watches told the agent: a background command ended, an agent it watches"],
 ];
 
 export type CmdKind = "shell" | "read" | "edit" | "search" | "web" | "agent" | "skill" | "other";

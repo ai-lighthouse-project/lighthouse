@@ -217,7 +217,7 @@ test("the + menu's Agent line: its harness drop-down on the home's default -- Se
     });
 });
 
-test("the rail's card starts a new actor: its harness picked from a drop-down where the card was, its directory asked in a box there if it fails", async ({
+test("the rail's card starts a new agent: its harness picked from a drop-down where the card was, its directory asked in a box there if it fails", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
@@ -241,13 +241,13 @@ test("the rail's card starts a new actor: its harness picked from a drop-down wh
   await expect(card).toHaveClass(/live/);
   const plus = card.locator("button.new-actor");
   await expect(card.locator("button.new-more")).toHaveCount(0);
-  await expect(plus).toHaveAttribute("aria-label", `New actor in ${GATHERER}`);
+  await expect(plus).toHaveAttribute("aria-label", `New agent in ${GATHERER}`);
   const at = await settled(page);
   await plus.click();
   // its drop-down where the card was (the card gone), beside the rail
   await expect(sideCard(page)).toHaveCount(0);
   await expect(sideMenu(page).locator("[role=menuitem] .nm")).toHaveText(["Agent"]);
-  await expect(sideMenu(page).locator(".hd")).toContainText(`New actor in ${GATHERER}`);
+  await expect(sideMenu(page).locator(".hd")).toContainText(`New agent in ${GATHERER}`);
   const menu = await settled(page),
     frame = (await page.locator(SIDE).boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(frame.x + frame.width); // beside the rail, not over it
@@ -258,7 +258,7 @@ test("the rail's card starts a new actor: its harness picked from a drop-down wh
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/demo", harness: "codex" }]);
   const box = sideBox(page);
   await expect(box).toBeVisible();
-  await expect(box.locator(".head")).toHaveText(`New actor in ${GATHERER}`);
+  await expect(box.locator(".head")).toHaveText(`New agent in ${GATHERER}`);
   await expect(box.locator(".err")).toHaveText("no directory /gone");
   const input = box.getByRole("textbox", { name: "Working directory" });
   await expect(input).toHaveValue("/work/demo"); // the one tried
@@ -274,7 +274,7 @@ test("the rail's card starts a new actor: its harness picked from a drop-down wh
   await expect(sidePopup(page)).toHaveCount(0);
 });
 
-test("with no directory known, the + menu's Agent opens the list's form for a new actor -- its harnesses' buttons, no app's: Enter starts the one chosen", async ({
+test("with no directory known, the + menu's Agent opens the list's form for a new agent -- its harnesses' buttons, no app's: Enter starts the one chosen", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
@@ -295,7 +295,7 @@ test("with no directory known, the + menu's Agent opens the list's form for a ne
   await menuItem(page, "Agent").click();
   const form = side(page).locator("form.newform");
   await expect(form).toBeVisible();
-  await expect(form.locator(".desc")).toHaveText(`New actor in ${GATHERER}`);
+  await expect(form.locator(".desc")).toHaveText(`New agent in ${GATHERER}`);
   await expect(form.locator("button.primary")).toContainText("Claude Code"); // the one chosen: Enter's
   // an actor's start alone: Cancel and a button for each harness -- not Scribe, which starts with an agent of its own (the
   // menu's own line, opening its box); each fits in the form
@@ -320,7 +320,7 @@ test("with no directory known, the + menu's Agent opens the list's form for a ne
   expect(asked).toHaveLength(1);
 });
 
-test("an app with an agent of its own started from Apps: its box in the menu's place, then its panel above, its actor below, one task", async ({
+test("an app with an agent of its own started from Apps: its box in the menu's place, then its panel above, its agent below, one task", async ({
   page,
   request,
 }) => {

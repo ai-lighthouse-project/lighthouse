@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe("the transcript's blocks", () => {
-  it("draws each call with its result wherever it was stored, the latest stretch's at work while the actor is", () => {
+  it("draws each call with its result wherever it was stored, the latest stretch's at work while the agent is", () => {
     const items = [
       ev(1, { kind: "text", role: "user", text: "go" }),
       ev(2, call("a"), call("b")),

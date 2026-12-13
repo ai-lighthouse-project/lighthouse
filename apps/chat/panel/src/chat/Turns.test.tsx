@@ -95,7 +95,7 @@ describe("Turns", () => {
     expect(node.querySelector(".fl-foot > .fl-done")!.getAttribute("title")).toBe("Done · 10m ago");
   });
 
-  it("keeps its node, and the actor's stage while it shows the same, from draw to draw", () => {
+  it("keeps its node, and the agent's stage while it shows the same, from draw to draw", () => {
     const { page } = testPage(turns(3));
     const node = page.draw();
     const stage = node.querySelector(".fl-done > .done")!;
@@ -166,7 +166,7 @@ describe("Turns", () => {
     expect(main().open).toBe(true);
   });
 
-  it("draws a subagent it started as an actor as a card that opens it, its reply under it", () => {
+  it("draws a subagent it started as an agent as a card that opens it, its reply under it", () => {
     const sub = actorOf("a1b2c3d4-0000", { avatar: "animal/owl", name: { text: "Counter", by: "user" } });
     const t = turn(0, {
       replies: [
@@ -244,7 +244,7 @@ describe("Turns", () => {
     expect(words("done", false)).toBe("Ran:");
   });
 
-  it("draws the actor at work under a running turn, from the view: the line under it, its stage below", () => {
+  it("draws the agent at work under a running turn, from the view: the line under it, its stage below", () => {
     const at = turn(1, { at: NOW - 120, began: NOW - 125, work: workOf({ doing: "read" }) });
     const ts = [turn(0), at];
     const { page } = testPage(ts, {
@@ -350,7 +350,7 @@ describe("Turns", () => {
     expect(earlier.classList.contains("folded")).toBe(true);
   });
 
-  it("opens the turn of a message sent from here to an actor not at work, before the view has it", () => {
+  it("opens the turn of a message sent from here to an agent not at work, before the view has it", () => {
     const { page } = testPage(turns(1));
     expect(page.draw().querySelector(".fl-done")).not.toBeNull();
     const node = page.draw({ mine: [{ cid: "p1", text: "And now?", at: NOW * 1000 }] });
@@ -427,7 +427,7 @@ describe("Turns", () => {
     expect(node.querySelector("#fl-turn-1 > .fl-user")!.textContent).toBe("And that.");
   });
 
-  it("says how a turn stopped short, unless the actor's error note says it", () => {
+  it("says how a turn stopped short, unless the agent's error note says it", () => {
     const stopped = { kind: "error", text: "overloaded" };
     const { page } = testPage([turn(0, { stopped: { kind: "interrupted" } }), turn(1, { stopped })], {
       home: homeOf({
@@ -482,7 +482,7 @@ describe("a long conversation", () => {
 });
 
 describe("before the first turn", () => {
-  it("draws the actor waving hello and saying its line", () => {
+  it("draws the agent waving hello and saying its line", () => {
     const { page } = testPage([]);
     const node = page.draw();
     expect(node.className).toBe("fl-talk hi");
@@ -517,7 +517,7 @@ describe("before the first turn", () => {
     expect(node.querySelector(".fl-foot > .fl-status")).toBe(status);
   });
 
-  it("draws what waits before the first turn above the actor", () => {
+  it("draws what waits before the first turn above the agent", () => {
     const { page } = testPage([], { view: chatView([], { waiting: [waitsOf("in its queue", "platform")] }) });
     const node = page.draw();
     expect(node.querySelector(":scope > .fl-turn > .fl-pending .tx")!.textContent).toBe("in its queue");

@@ -21,7 +21,7 @@ beforeAll(() => {
 });
 afterEach(() => be([]));
 
-describe("an actor named by a link or its id", () => {
+describe("an agent named by a link or its id", () => {
   it("is the one whose id it is, else the one alone whose id starts with it (8 characters at least)", () => {
     be([
       { channel: PARSER, name: "Parser fixes" },
@@ -37,7 +37,7 @@ describe("an actor named by a link or its id", () => {
   });
 });
 
-describe("a link to an actor", () => {
+describe("a link to an agent", () => {
   const link = (md: string) => markdown(md).querySelector("a")!;
 
   it("is kept for the page to open, its avatar before its words and its name, group and status on hover", () => {
@@ -53,7 +53,7 @@ describe("a link to an actor", () => {
     expect(a.textContent).toBe("the parser's actor"); // its words, as written
   });
 
-  it("whose words are only the actor's id shows its name instead, and its words again once it is no actor here", () => {
+  it("whose words are only the agent's id shows its name instead, and its words again once it is no agent here", () => {
     be([{ channel: PARSER, name: "Parser fixes", avatar: "hamster" }]);
     const box = markdown(`Done by [8a8c9673](ag://actors/8a8c9673).`);
     const a = box.querySelector("a")!;
@@ -62,7 +62,7 @@ describe("a link to an actor", () => {
     linkActors(box);
     expect(a.textContent).toBe("8a8c9673");
     expect(a.classList.contains("ag-unknown")).toBe(true);
-    expect(a.title).toBe("No actor 8a8c9673 here");
+    expect(a.title).toBe("No agent 8a8c9673 here");
   });
 
   it("whose words are only the id in code shows its name too, its words as written back once renamed", () => {
@@ -95,7 +95,7 @@ describe("a link to an actor", () => {
     expect(other.style.getPropertyValue("--ag-mark")).toBe('url("/avatars/hamster.svg")');
   });
 
-  it("to no actor known keeps its words, marked as such, with no avatar", () => {
+  it("to no agent known keeps its words, marked as such, with no avatar", () => {
     const a = link("[someone](ag://actors/deadbeef00)");
     expect(a.classList.contains("ag-actor")).toBe(true);
     expect(a.classList.contains("ag-unknown")).toBe(true);
@@ -104,10 +104,10 @@ describe("a link to an actor", () => {
   });
 });
 
-describe("an actor's id named bare", () => {
-  it("is a link to it showing its name, where it names one actor known", () => {
+describe("an agent's id named bare", () => {
+  it("is a link to it showing its name, where it names one agent known", () => {
     be([{ channel: PARSER, name: "Parser fixes", avatar: "hamster" }]);
-    const box = markdown(`Tell actor 8a8c9673 and \`${PARSER}\`; not 2b8bba82, nor x8a8c9673, nor 8a8c9673x.`);
+    const box = markdown(`Tell agent 8a8c9673 and \`${PARSER}\`; not 2b8bba82, nor x8a8c9673, nor 8a8c9673x.`);
     const links = [...box.querySelectorAll("a")];
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Parser fixes", "ag://actors/8a8c9673"],
@@ -117,7 +117,7 @@ describe("an actor's id named bare", () => {
     expect(links[1].parentElement?.tagName).toBe("P"); // inline code that was only the id: the link in its place
     expect(box.querySelector("code")).toBeNull();
     expect(box.textContent?.trim()).toBe(
-      "Tell actor Parser fixes and Parser fixes; not 2b8bba82, nor x8a8c9673, nor 8a8c9673x.",
+      "Tell agent Parser fixes and Parser fixes; not 2b8bba82, nor x8a8c9673, nor 8a8c9673x.",
     );
   });
 
@@ -130,7 +130,7 @@ describe("an actor's id named bare", () => {
     expect(box.querySelector("code")?.textContent).toBe("galaxia actors send 8a8c9673 hi");
   });
 
-  it("shows its words again once the actor is no longer known, and its id where it has no name", () => {
+  it("shows its words again once the agent is no longer known, and its id where it has no name", () => {
     be([{ channel: PARSER, name: "Parser fixes" }]);
     const box = markdown("Ask 8a8c9673.");
     const a = box.querySelector("a")!;
@@ -151,7 +151,7 @@ describe("an actor's id named bare", () => {
     expect(box.querySelectorAll("a.ag-actor")).toHaveLength(0);
   });
 
-  it("is made a link once the actor is known, as the actors change", () => {
+  it("is made a link once the agent is known, as the agents change", () => {
     const box = markdown("Ask 8a8c9673.");
     expect(box.querySelector("a")).toBeNull();
     let told = 0;

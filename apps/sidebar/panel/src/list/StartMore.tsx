@@ -56,7 +56,7 @@ export function StartMore({
           <select
             className="pick group-pick"
             aria-label="Group"
-            title="The group it starts in: the actors of a group share context"
+            title="The group it starts in: the agents of a group share context"
             value={group}
             onChange={(ev) => setGroup(ev.target.value)}
           >

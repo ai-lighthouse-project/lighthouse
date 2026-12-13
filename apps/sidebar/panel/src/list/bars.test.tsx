@@ -49,14 +49,14 @@ describe("the list's head", () => {
   });
 });
 
-describe("the bar for the actors selected", () => {
+describe("the bar for the agents selected", () => {
   const host = (run = vi.fn()): PickBarHost & { run: typeof run } => ({
     run,
     icon: (name) => span(`icon ${name}`),
     saveIcon: () => span("bookmark"),
     closeIcon: () => span("x"),
     moveMenu: () => ({
-      head: "Move 2 actors to",
+      head: "Move 2 agents to",
       items: [
         { mark: span("top-mark"), text: "Top of g", run },
         { icon: "folder", text: "Work", depth: 1, run },

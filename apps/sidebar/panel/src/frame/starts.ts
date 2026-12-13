@@ -385,8 +385,8 @@ export function cardStart(g: Gatherer, f: Folder | null = null) {
     key,
     disabled: off,
     busy,
-    label: `New actor in ${place}`,
-    title: `New actor in ${place}${dir ? ` · ${dir}` : ""} · ${hs.map((h) => harnessName(h)).join(" or ")}`,
+    label: `New agent in ${place}`,
+    title: `New agent in ${place}${dir ? ` · ${dir}` : ""} · ${hs.map((h) => harnessName(h)).join(" or ")}`,
     haspopup: pops ? (cwd ? "menu" : "dialog") : null,
     expanded: pops ? rowPop.key === key : null,
   };
@@ -403,7 +403,7 @@ export function cardStartPress(g: Gatherer, f: Folder | null, at: HungFrom): voi
   else if (choices(hs))
     openPop(key, at, {
       menu: {
-        head: `New actor in ${f ? place : titleOf(g)}`,
+        head: `New agent in ${f ? place : titleOf(g)}`,
         items: agentItems(hs, null, nextFace(g)).map(({ h, ...it }) => ({
           ...it,
           run: (_b: HTMLElement, picked?: AgentPicked) => {
@@ -465,13 +465,13 @@ export function railNewBox(
   return {
     box: {
       wire: {
-        title: (alone || !g ? "New actor on its own" : `New actor in ${titleOf(g)}`) + whereWords(where),
+        title: (alone || !g ? "New agent on its own" : `New agent in ${titleOf(g)}`) + whereWords(where),
         alone,
         label: "Working directory",
         placeholder: "~/projects/my-project",
         dir,
         picks: peerLaunch(where.machine) ? [] : folderPicks(foldersOf(of, homeDir()), dir),
-        picksLabel: alone ? "Where actors work" : "Where its actors work",
+        picksLabel: alone ? "Where agents work" : "Where its agents work",
         runOn: "Run on",
         hs: harnessButtons(hs),
         enter: harness,
@@ -502,7 +502,7 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         placeholder: useAppDefaults ? "Browser app workspace" : "~/writing/my-paper",
         dir,
         picks: folderPicks(foldersOf(of, homeDir()), dir),
-        picksLabel: alone ? "Where actors work" : "Where its actors work",
+        picksLabel: alone ? "Where agents work" : "Where its agents work",
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
@@ -542,7 +542,7 @@ export function newForm(): HTMLFormElement {
     { class: "newform", "aria-label": "New session" },
     el("div", {
       class: "desc",
-      text: `New actor in ${fixed}` + whereWords(adding),
+      text: `New agent in ${fixed}` + whereWords(adding),
     }),
     el("label", {}, "Working directory", cwd),
     err,

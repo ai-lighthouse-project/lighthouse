@@ -44,8 +44,8 @@ describe("Manage groups' rows", () => {
     playHost(HOME, {}, { lab: [{ id: "n1" } as never] });
     const rows = buildManage(CTX, { naming: null });
     expect(rows.map((r) => (r.kind === "group" ? [r.title, r.says] : [r.kind]))).toEqual([
-      ["demo", "2 actors"], // its coordinator agent not counted
-      ["lab", "1 actor · 1 app"],
+      ["demo", "2 agents"], // its coordinator agent not counted
+      ["lab", "1 agent · 1 app"],
     ]);
     const naming = buildManage(CTX, { naming: { g: null } });
     expect(naming.map((r) => r.key)).toEqual(["naming", "g:demo", "g:lab"]);
@@ -66,14 +66,14 @@ describe("what a merge says first", () => {
     playHost(home);
     const [g, lab] = home.gatherers;
     expect(W.mergeIntoLines(w(), g, lab, { apps: [{ id: "i", app: "browser" }] })).toEqual([
-      "g will be removed. Its 2 actors and 1 app join Lab and share context with its 1 actor from their next call.",
+      "g will be removed. Its 2 agents and 1 app join Lab and share context with its 1 agent from their next call.",
       "1 of them is working now and will rebuild its context at the next call. The others rebuild when they next run.",
       "The app Browser goes with them.",
-      "Nothing moves in the list: each actor and app stays where it is filed.",
-      "Its actors' history stays as it is.",
+      "Nothing moves in the list: each agent and app stays where it is filed.",
+      "Its agents' history stays as it is.",
     ]);
   });
-  it("says the folders that start new actors in the group start them in the other from now on", () => {
+  it("says the folders that start new agents in the group start them in the other from now on", () => {
     const set = homeOf({
       gatherers: [gatherer("g", [a1]), gatherer("lab", [actor("b1")], { title: "Lab" })],
       ...listFrom({
@@ -90,10 +90,10 @@ describe("what a merge says first", () => {
     playHost(set);
     const [g, lab] = set.gatherers;
     const lines = W.mergeIntoLines(w(), g, lab, { apps: [] });
-    expect(lines[lines.indexOf("Nothing moves in the list: each actor and app stays where it is filed.") + 1]).toBe(
-      "The folders notes and Work start new actors in Lab from now on.",
+    expect(lines[lines.indexOf("Nothing moves in the list: each agent and app stays where it is filed.") + 1]).toBe(
+      "The folders notes and Work start new agents in Lab from now on.",
     );
-    expect(W.settingsLine(w(), lab, g)).toBe("The folder Other starts new actors in g from now on.");
+    expect(W.settingsLine(w(), lab, g)).toBe("The folder Other starts new agents in g from now on.");
     playHost(home);
     expect(W.settingsLine(w(), home.gatherers[0], home.gatherers[1])).toBeNull(); // none set: nothing said
   });
@@ -105,7 +105,7 @@ describe("what a merge says first", () => {
     playHost(started);
     const [g, lab] = started.gatherers;
     expect(W.mergeIntoLines(w(), g, lab, { apps: [] })).toContain(
-      "New actors from the list's top start in Lab from now on.",
+      "New agents from the list's top start in Lab from now on.",
     );
     expect(W.mergeIntoLines(w(), lab, g, { apps: [] }).join(" ")).not.toContain("list's top");
   });
@@ -188,8 +188,8 @@ describe("Manage groups", () => {
     expect(question()?.querySelector("h3")?.textContent).toBe("Put everything in Work in lab?");
     const lines = [...question()!.querySelectorAll(".mv-line")].map((l) => l.textContent);
     expect(lines).toEqual([
-      "Its 1 actor (from demo) joins lab and shares context with its 1 actor from its next call; its context is rebuilt then.",
-      "Nothing moves in the list: each actor and app stays where it is filed.",
+      "Its 1 agent (from demo) joins lab and shares context with its 1 agent from its next call; its context is rebuilt then.",
+      "Nothing moves in the list: each agent and app stays where it is filed.",
       "What starts in Work goes into lab from now on.",
     ]);
     const go = question()!.querySelector<HTMLButtonElement>("button[type=submit]")!;
@@ -217,10 +217,10 @@ describe("Manage groups", () => {
     expect(question()?.querySelector("h3")?.textContent).toBe("Merge lab into demo?");
     const lines = [...question()!.querySelectorAll(".mv-line")].map((l) => l.textContent);
     expect(lines[0]).toBe(
-      "lab will be removed. Its 1 actor joins demo and shares context with its 2 actors from its next call.",
+      "lab will be removed. Its 1 agent joins demo and shares context with its 2 agents from its next call.",
     );
-    expect(lines).toContain("Nothing moves in the list: each actor and app stays where it is filed.");
-    expect(lines).toContain("Its actors' history stays as it is.");
+    expect(lines).toContain("Nothing moves in the list: each agent and app stays where it is filed.");
+    expect(lines).toContain("Its agents' history stays as it is.");
     const go = question()!.querySelector<HTMLButtonElement>("button[type=submit]")!;
     expect(go.textContent).toBe("Merge");
     expect(document.activeElement).toBe(go); // its button in focus, once there is one

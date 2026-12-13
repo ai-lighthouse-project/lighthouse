@@ -91,7 +91,7 @@ export function FolderCard({ host, w, edit }: { host: CardHost; w: FolderWhat; e
               {del}
               <CardAct
                 cls="reopen"
-                title={`Reopen ${f.name} · its actors stay closed`}
+                title={`Reopen ${f.name} · its agents stay closed`}
                 icon={icon(host, "folderOpen", 14)}
                 run={() => host.reopenFolder(f.id)}
               />
@@ -109,7 +109,7 @@ export function FolderCard({ host, w, edit }: { host: CardHost; w: FolderWhat; e
               {del}
               <CardAct
                 cls="close"
-                title={`Close ${f.name} and every actor in it`}
+                title={`Close ${f.name} and every agent in it`}
                 icon={<Html node={host.closeIcon()} />}
                 run={() => host.pressClose(f)}
               />

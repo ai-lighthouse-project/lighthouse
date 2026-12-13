@@ -46,7 +46,7 @@ it("passes an empty directory through when the app supplies a default", () => {
     placeholder: "Browser app workspace",
     dir: "",
     picks: [],
-    picksLabel: "Where its actors work",
+    picksLabel: "Where its agents work",
     runOn: "Run its agent on",
     hs: [{ value: "codex", name: "Codex", html: "" }],
     enter: "codex",

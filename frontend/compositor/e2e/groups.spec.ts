@@ -73,7 +73,7 @@ async function withLab(page: Page, state: { filed: string[] }): Promise<ViewsCha
   return tree;
 }
 
-test("an actor dragged into a folder that starts things in another group is filed there at once, keeping its group", async ({
+test("an agent dragged into a folder that starts things in another group is filed there at once, keeping its group", async ({
   page,
 }) => {
   const state = { filed: [] as string[] };
@@ -101,7 +101,7 @@ test("an actor dragged into a folder that starts things in another group is file
   await expect(row(page, CLAUDE)).toHaveCount(1);
 });
 
-test("an actor dragged onto the list's head is filed at the list's top at once, keeping its group", async ({
+test("an agent dragged onto the list's head is filed at the list's top at once, keeping its group", async ({
   page,
 }) => {
   try {
@@ -148,7 +148,7 @@ test("a folder dragged onto the list's head goes to the list's top whole: what i
   }
 });
 
-test("on the home's one database, an actor on its own dragged onto the list's head is filed at its top, on its own still", async ({
+test("on the home's one database, an agent on its own dragged onto the list's head is filed at its top, on its own still", async ({
   page,
 }) => {
   const state = { claude: "", moved: false };
@@ -181,7 +181,7 @@ test("on the home's one database, an actor on its own dragged onto the list's he
   await expect(kidsOf(folderLine(page, GATHERER)).locator(".agent", { hasText: CLAUDE })).toHaveCount(0);
 });
 
-test("with a database per gatherer, the list head has no + for an actor on its own", async ({ page }) => {
+test("with a database per gatherer, the list head has no + for an agent on its own", async ({ page }) => {
   await homeRouted(page, (home) => {
     home.merged = false;
     return home;
@@ -199,7 +199,7 @@ test("with a database per gatherer, the list head has no + for an actor on its o
 // rows for the top's closed line, under them and above the top's folders (step 35), "1 closed", folded till opened (kept
 // in this browser); in the rail,
 // that line only once its foot shows the closed ones
-test("an actor on its own at the list's top, closed, goes into the top's closed line", async ({ page }) => {
+test("an agent on its own at the list's top, closed, goes into the top's closed line", async ({ page }) => {
   const state = { closed: false, claude: "" };
   const tree = (had: ListViews) => filedAlso(had, [], { [state.claude]: null }); // (at the top)
   await homeRouted(page, (home) => {
@@ -347,7 +347,7 @@ async function appInFolder(page: Page, mode: string, state: { carried: boolean; 
 
 // (an app of either kind: the group's only one of it, or one of many -- a drop never takes it out of its group)
 for (const mode of ["many", "one"])
-  test(`a folder holding an app (${mode === "one" ? "its group's only one" : "one of many"}), dragged into a folder that starts things in another group, goes there whole at once: its actor and app keep their group, the app's pane as it was`, async ({
+  test(`a folder holding an app (${mode === "one" ? "its group's only one" : "one of many"}), dragged into a folder that starts things in another group, goes there whole at once: its agent and app keep their group, the app's pane as it was`, async ({
     page,
   }) => {
     const state = { carried: false, claude: "" };

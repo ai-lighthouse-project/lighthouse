@@ -68,7 +68,7 @@ describe("a long conversation's earlier turns", () => {
     expect(whole("g\0b", all.slice(80), 80).slice(0, 80).every(isStub)).toBe(true); // another actor's: its own
   });
 
-  it("keeps a late page in its own actor and group even when revisions and row numbers match", async () => {
+  it("keeps a late page in its own agent and group even when revisions and row numbers match", async () => {
     const previous = "original\0actor-a";
     const otherActor = "original\0actor-b";
     const otherGroup = "destination\0actor-a";

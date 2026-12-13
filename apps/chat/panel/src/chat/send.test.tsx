@@ -79,7 +79,7 @@ describe("a send", () => {
     expect(chatOf(A).failed?.text).toBe("This image belongs to another Chat.");
   });
 
-  it("starts an actor with no session by its gatherer and channel", async () => {
+  it("starts an agent with no session by its gatherer and channel", async () => {
     await send(A, "hi", from({}, actorOf("c")));
     expect(posted()[0]).toMatchObject({ group: "g", channel: "c", text: "hi" });
   });

@@ -61,7 +61,7 @@ async function home(page: Page, o: { filed?: boolean; titles?: Record<string, st
 /** What a folder's line has under it, open: its box. */
 const kidsOf = (line: Locator) => line.locator("xpath=following-sibling::*[1][contains(@class,'f-kids')]");
 
-test("a folder holds every group's actors: each drawn where it is filed, with no inline group labels", async ({
+test("a folder holds every group's agents: each drawn where it is filed, with no inline group labels", async ({
   page,
 }) => {
   await home(page, { filed: true, titles: { [LAB]: LAB_TITLE } });
@@ -87,7 +87,7 @@ test("a folder holds every group's actors: each drawn where it is filed, with no
   await expect(workLine.locator(".f-acts button[aria-label*='group of its own']")).toHaveCount(0);
 });
 
-test("Manage groups lists the groups alone: each one's title, actors counted, its Rename and Merge into…; no actors or switches", async ({
+test("Manage groups lists the groups alone: each one's title, agents counted, its Rename and Merge into…; no agents or switches", async ({
   page,
 }) => {
   await home(page, { filed: true, titles: { [LAB]: LAB_TITLE } });
@@ -102,8 +102,8 @@ test("Manage groups lists the groups alone: each one's title, actors counted, it
   );
   const demo = mgRow(page, GATHERER),
     lab = mgRow(page, LAB_TITLE);
-  await expect(demo.locator(".mg-n")).toHaveText("2 actors");
-  await expect(lab.locator(".mg-n")).toHaveText("1 actor");
+  await expect(demo.locator(".mg-n")).toHaveText("2 agents");
+  await expect(lab.locator(".mg-n")).toHaveText("1 agent");
   await expect(demo.getByRole("button", { name: `Rename ${GATHERER}` })).toBeVisible(); // in sight, not on hover alone
   await expect(lab.getByRole("button", { name: `Rename ${LAB_TITLE}` })).toBeVisible();
   await expect(lab.locator("select.mg-merge option")).toHaveText(["Merge into…", GATHERER]);

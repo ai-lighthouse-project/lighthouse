@@ -45,9 +45,9 @@ export function MessageBox({ children }: { children: ReactNode }) {
         }}
         className="nt-text"
         rows={2}
-        placeholder="Message a new actor"
-        aria-label="Message a new actor"
-        title="Enter to start a new actor · Shift+Enter for a new line"
+        placeholder="Message a new agent"
+        aria-label="Message a new agent"
+        title="Enter to start a new agent · Shift+Enter for a new line"
         enterKeyHint="send"
         spellCheck
         value={s.text}
@@ -101,12 +101,12 @@ export function MessageBox({ children }: { children: ReactNode }) {
         <button
           className="nt-send"
           type="button"
-          aria-label="Start a new actor"
+          aria-label="Start a new agent"
           disabled={!s.tab.tab || !!s.busy || !s.text.trim()}
           onClick={() => void send()}
         >
           <StrokeIcon d={ICONS.send} size={16} />
-          <Tip text="Start a new actor · Enter" />
+          <Tip text="Start a new agent · Enter" />
         </button>
       </div>
     </div>

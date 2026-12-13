@@ -290,7 +290,7 @@ export async function diagnose(name: string): Promise<void> {
     const here = all.find((x) => x.local)?.home || null; // (Galaxia's home folder: This Mac's `home`)
     const where = startOf((await g.home.read()) as unknown as HomeRead, here);
     if (!where) {
-      set({ error: `Couldn't start an actor to diagnose ${name}: this home can't start an actor on its own.` });
+      set({ error: `Couldn't start an agent to diagnose ${name}: this home can't start an agent on its own.` });
       return;
     }
     const s = (await g.agents.create(where.group, { cwd: where.cwd, alone: true })) as unknown as {
@@ -302,7 +302,7 @@ export async function diagnose(name: string): Promise<void> {
     await g.agents.send(s.session_id, brief(m, all), { said, group: s.gatherer });
     await g.layout.show(s.gatherer, s.session_id, { focus: true });
   } catch (e) {
-    set({ error: `Couldn't start an actor to diagnose ${name}: ${said(e)}` });
+    set({ error: `Couldn't start an agent to diagnose ${name}: ${said(e)}` });
   } finally {
     set({ diagnosing: null });
   }

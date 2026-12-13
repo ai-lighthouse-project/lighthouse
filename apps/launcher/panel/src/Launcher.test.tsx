@@ -23,7 +23,7 @@ import {
 } from "./Launcher.testing";
 
 describe("a new tab's page", () => {
-  it("draws its tab's draft and where things start: the list's top in the selected actor's group, its directory, the first harness", async () => {
+  it("draws its tab's draft and where things start: the list's top in the selected agent's group, its directory, the first harness", async () => {
     homeIs(home());
     tab({ draft: "half a thought" });
     await act(async () => {}); // (the apps read)
@@ -53,7 +53,7 @@ describe("a new tab's page", () => {
     expect(fake.made("layout.set_draft").pop()).toEqual({ text: "q" });
   });
 
-  it("starts an actor on Enter where its line says: filed in its folder, sent what was typed, shown in this tab", async () => {
+  it("starts an agent on Enter where its line says: filed in its folder, sent what was typed, shown in this tab", async () => {
     homeIs(home());
     tab();
     act(() => useLauncher.setState({ place: { folder: 7 }, harness: "codex" })); // (picked from its chips)
@@ -103,7 +103,7 @@ describe("a new tab's page", () => {
   it("draws its choices as a chat app's composer: marks that keep their names, and a send button that starts as Enter", async () => {
     homeIs(home());
     tab();
-    const go = screen.getByRole("button", { name: "Start a new actor" }) as HTMLButtonElement;
+    const go = screen.getByRole("button", { name: "Start a new agent" }) as HTMLButtonElement;
     expect(go.disabled).toBe(true); // (nothing typed)
     // each choice named for what it is and its value, though attach, In and Group are drawn as their marks alone; a
     // tip's words, drawn on hover, no part of its name
@@ -162,7 +162,7 @@ describe("a new tab's page", () => {
     expect(document.querySelector(".nt-err")!.textContent).toBe("Make a group first in Manage groups.");
   });
 
-  it("shows the actor started whatever comes of its first message: refused, said over the page once it is shown", async () => {
+  it("shows the agent started whatever comes of its first message: refused, said over the page once it is shown", async () => {
     homeIs(home());
     tab();
     fake.answers["agents.send"] = () => {
@@ -195,7 +195,7 @@ describe("a new tab's page", () => {
     expect(fake.made("notify.say")).toEqual([]);
   });
 
-  it("takes a directory from its box -- typed, or one its group's actors work in, a click away -- and starts there", async () => {
+  it("takes a directory from its box -- typed, or one its group's agents work in, a click away -- and starts there", async () => {
     const demo = { name: "demo", last: 5, agents: [actor("a", "/h/demo", 5), actor("b", "/h/demo/sub", 2)] };
     homeIs(home({ gatherers: [demo, home().gatherers[1]] }));
     tab();
@@ -220,7 +220,7 @@ describe("a new tab's page", () => {
     expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo/sub", harness: "claude" }]);
   });
 
-  it("keeps the directory it suggests while its place stays -- its group's actors working on move it not -- anew for another place, a new tab", async () => {
+  it("keeps the directory it suggests while its place stays -- its group's agents working on move it not -- anew for another place, a new tab", async () => {
     const demo = (latest: string) => ({
       name: "demo",
       last: 5,

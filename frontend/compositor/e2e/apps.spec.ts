@@ -137,7 +137,7 @@ test("an intent opens the app that takes it and tells its panel; one no app take
   expect(refused).toContain("no app here takes explain-answer");
 });
 
-test("the panel follows the actor in focus, and the agents attached to it", async ({ page }) => {
+test("the panel follows the agent in focus, and the agents attached to it", async ({ page }) => {
   await openActor(page, CLAUDE);
   const { panel, instance } = await openNotepad(page); // in a tab of its own, Claude's left in the first
   await side(page)
@@ -252,7 +252,7 @@ test("an app's panel is kept in this browser", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("an app opened shows the actor it is attached to below it", async ({ page }) => {
+test("an app opened shows the agent it is attached to below it", async ({ page }) => {
   await openActor(page, CLAUDE);
   const { panel, instance } = await openNotepad(page);
   await attachTo(page, GATHERER, instance, CLAUDE_CHANNEL); // in Claude's task

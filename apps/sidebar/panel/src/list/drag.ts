@@ -62,7 +62,7 @@ export function startDrag(ev: AnyDrag, g: Gatherer | null, what: { cs?: string[]
     // several: said on what is dragged
     const ghost = Object.assign(document.createElement("div"), {
       className: "drag-ghost",
-      textContent: `${what.cs.length} ${what.cs.some((c) => c.startsWith("app:")) ? "items" : "actors"}`,
+      textContent: `${what.cs.length} ${what.cs.some((c) => c.startsWith("app:")) ? "items" : "agents"}`,
     });
     document.body.append(ghost);
     e.dataTransfer!.setDragImage(ghost, 14, 14);

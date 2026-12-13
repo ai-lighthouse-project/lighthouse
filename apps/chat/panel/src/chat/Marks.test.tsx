@@ -44,7 +44,7 @@ describe("a line's mark", () => {
     expect(rows[1].querySelector("img")!.getAttribute("alt")).toBe(""); // (its words say it: no name read out twice)
   });
 
-  it("is a message's writer's avatar between actors: the sender's, a coordinator's, the actor's own for one it sent", () => {
+  it("is a message's writer's avatar between agents: the sender's, a coordinator's, the agent's own for one it sent", () => {
     const from = (id: string, coordinator = false) => ({
       from: coordinator ? "coordinator" : "actor",
       id,
@@ -70,7 +70,7 @@ describe("a line's mark", () => {
     expect(mark(node.querySelector("#fl-turn-1 details.actor-msg")!)).toBe("face:fox"); // (it wrote it)
   });
 
-  it("keeps a notice's square: a watch's news is no actor's words", () => {
+  it("keeps a notice's square: a watch's news is no agent's words", () => {
     const told = { from: "update", id: "abc12345-6789", name: null, how: "its turn is over", watch: 3, text: "" };
     const node = drawn([
       turn(0, { text: "Update (watch 3): done.", sender: told }),

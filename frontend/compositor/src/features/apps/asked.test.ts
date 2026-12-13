@@ -15,7 +15,7 @@ const notes: AskingApp = {
 const words: AskingApp = { name: "doc", label: "Doc", asked: { when: "[doc]", pattern: "\\[doc\\] (.*)" } };
 const broken: AskingApp = { name: "bad", label: "Bad", asked: { when: "[bad]", pattern: "(" } };
 
-describe("an app's actor", () => {
+describe("an app's agent", () => {
   it("is known by its session's role, in either form", () => {
     expect(roleOf('{"app": "docwriter", "key": "i1"}')).toEqual({ app: "docwriter", key: "i1" });
     expect(roleOf('{"docwriter": "i2"}')).toEqual({ app: "docwriter", key: "i2" });
@@ -68,7 +68,7 @@ describe("(step 30) a message the record says an app sent", () => {
     expect(askedFrom(apps, text, { ...by, fields: {} })).toBe(askedIn(apps, text)); // (no words: as [asked] reads them)
     expect(askedOfFrom(apps, text, by)).toEqual({ app: "notes", item: "b1, b2" });
   });
-  it("reads any other message as its words say: none recorded, or another actor's", () => {
+  it("reads any other message as its words say: none recorded, or another agent's", () => {
     const text = "(From my Notes, page Todo, block b1.) water the plants";
     expect(askedFrom(apps, text, null)).toBe(askedIn(apps, text));
     expect(askedOfFrom(apps, text, null)).toEqual(askedOfIn(apps, text));

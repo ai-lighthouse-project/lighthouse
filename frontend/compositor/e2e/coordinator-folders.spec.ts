@@ -147,7 +147,7 @@ test("a folder with a group setting offers one coordinator for the folder", asyn
   expect(asked[0]).toMatchObject({ over: `folder:${await groupFolder(page)}` });
 });
 
-test('the list head\'s "+" starts one over everything from its menu, after an actor on its own; with one open, none', async ({
+test('the list head\'s "+" starts one over everything from its menu, after an agent on its own; with one open, none', async ({
   page,
 }) => {
   await withEditor(page, {}); // (the start group the test home's, "default": none of its groups)
@@ -179,7 +179,7 @@ test('with a start group, the list head\'s "+" still offers only its root coordi
   expect(asked[0]).toMatchObject({ over: "all" });
 });
 
-test('with one over everything open, the list head\'s "+" offers an actor on its own alone', async ({ page }) => {
+test('with one over everything open, the list head\'s "+" offers an agent on its own alone', async ({ page }) => {
   await withEditor(page, { all: true });
   await open(page);
   await side(page).getByRole("button", { name: "New agent", exact: true }).click();
@@ -221,7 +221,7 @@ test('an open coordinator agent\'s row: its bookmark, no "+"', async ({ page }) 
   await expect(row.locator(".task-add")).toHaveCount(0); // (no row has one: DESIGN.md step 44, nothing added to a task)
 });
 
-test("one over everything is listed first at the list's top, not as an actor on its own", async ({ page }) => {
+test("one over everything is listed first at the list's top, not as an agent on its own", async ({ page }) => {
   await withEditor(page, { all: true });
   await open(page);
   const first = side(page).locator("#agents > #agents-part + *"); // the first node under "Agents" (44.8)

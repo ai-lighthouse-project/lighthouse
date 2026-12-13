@@ -64,7 +64,7 @@ const home = (): Home => ({
 });
 
 describe("what wants the reader", () => {
-  it("an actor asking or stopped, an app's notification not yet seen -- each by its token", () => {
+  it("an agent asking or stopped, an app's notification not yet seen -- each by its token", () => {
     expect([...wanting(home()).keys()].map((k) => k.split("\u0000"))).toEqual([
       ["ask", "g", "c1", "x1"],
       ["error", "g", "c2", "50"],
@@ -72,7 +72,7 @@ describe("what wants the reader", () => {
     ]);
   });
 
-  it("(step 43, I5a) an actor another Galaxia instance runs: that instance's to say, not this page's", () => {
+  it("(step 43, I5a) an agent another Galaxia instance runs: that instance's to say, not this page's", () => {
     const h = home();
     const there = { name: "b", home: "/h/b", up: true };
     h.gatherers[0].agents = h.gatherers[0].agents.map((a) => (a.channel === "c1" ? { ...a, instance: there } : a));
@@ -90,7 +90,7 @@ describe("what wants the reader", () => {
     ]);
   });
 
-  it("is new only after the first home, and not in front of the reader, nor an actor's with actors' pop-ups off", () => {
+  it("is new only after the first home, and not in front of the reader, nor an agent's with agents' pop-ups off", () => {
     const now = wanting(home());
     expect(freshOf(now, null, true, () => false)).toEqual([]);
     const ask = [...now.keys()][0];
@@ -99,7 +99,7 @@ describe("what wants the reader", () => {
     expect(freshOf(now, new Set(), true, (w) => !!w.a)).toHaveLength(1);
   });
 
-  it("is said where it asks: an actor's always, an app's where its `show` says", () => {
+  it("is said where it asks: an agent's always, an app's where its `show` says", () => {
     const [ask, , n1] = [...wanting(home()).values()];
     const n2 = { ...n1, n: notice("n2") };
     expect([saidWhere(ask, "system"), saidWhere(n1, "ag"), saidWhere(n1, "system"), saidWhere(n2, "ag")]).toEqual([
@@ -134,7 +134,7 @@ const pop = (want: string, opened = () => {}) => ({
   title: `Waiting: ${want}`,
   line: "",
   where: "g",
-  tip: "Show this actor",
+  tip: "Show this agent",
   face: { kind: "app" as const, title: "An app" },
   open: opened,
 });

@@ -128,7 +128,7 @@ export function linesOf(m: MiniOf): Line[] | null {
   // the agent's: what it does now, else how its turn ended
   const state = opening ? "opening" : cur ? cur.state : m.running ? "working" : "done";
   if (opening)
-    rows.push({ kind: "now quiet", extra: "", icon: me(null, "history"), text: ["Sent · waiting for the actor"] });
+    rows.push({ kind: "now quiet", extra: "", icon: me(null, "history"), text: ["Sent · waiting for the agent"] });
   else if (state === "asking")
     rows.push({ kind: "now ask", extra: "", icon: me(m.marks.asking || null, "ask"), text: ["Waiting for you"] });
   else if (atWork || state === "working") {

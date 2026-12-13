@@ -25,7 +25,7 @@ describe("a minimized pane's lines", () => {
     expect(linesOf(of())).toBeNull();
   });
 
-  it("say the user's last message and what the actor said last, its turn over: its check", () => {
+  it("say the user's last message and what the agent said last, its turn over: its check", () => {
     const t = turn(1, { replies: [replyOf({ kind: "text", text: "**Done** with `x`" })] });
     const m = of({ turns: [turn(0), t], view: chatView([turn(0), t]) });
     const [you, now] = linesOf(m)!;
@@ -47,7 +47,7 @@ describe("a minimized pane's lines", () => {
     expect(restOf(of({ turns: [turn(0)], mine }))).toBeNull(); // something sent: not over
   });
 
-  it("say what the actor does at work: its latest call, thinking, retrying, or what it said", () => {
+  it("say what the agent does at work: its latest call, thinking, retrying, or what it said", () => {
     const at = turn(1, { last: callRunOf("npm test", { running: true }), replies: [], began: 99 });
     const working = (over = {}) =>
       chatView([turn(0), at], { current: currentOf({ state: "working", turn: 1, ...over }) });
@@ -68,7 +68,7 @@ describe("a minimized pane's lines", () => {
     expect([saying.extra, saying.text]).toEqual([" said", ["Looking"]]);
   });
 
-  it("say an asking actor waits for the reader, a stopped turn how it stopped, an error its mark", () => {
+  it("say an asking agent waits for the reader, a stopped turn how it stopped, an error its mark", () => {
     const t = turn(0, { stopped: { kind: "interrupted" }, calls: 2 });
     const asking = linesOf(
       of({ turns: [t], view: chatView([t], { current: currentOf({ state: "asking", turn: 0 }) }) }),

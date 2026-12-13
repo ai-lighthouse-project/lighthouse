@@ -72,7 +72,7 @@ describe("the Monitor's panel", () => {
     expect(fake.stream("home.watch").args).toEqual({ topics: TOPICS });
     expect(cards()).toHaveLength(0); // (nothing till the home has come)
     fake.push("home.watch", { home: home(), v: 1 });
-    expect(box.querySelector("h2")?.textContent).toBe("2 actors");
+    expect(box.querySelector("h2")?.textContent).toBe("2 agents");
     expect(cards().map((c) => c.dataset.key)).toEqual(["g\u0000a1", "g\u0000a2"]);
     // a change: the second actor asks the reader something -- its card in the column first
     fake.push("home.watch", {
@@ -97,7 +97,7 @@ describe("the Monitor's panel", () => {
     expect(cards().map((c) => c.dataset.key)).toEqual(["g\u0000a3"]);
   });
 
-  it("reads each card's turn once it is in sight, and again only when its actor changed", async () => {
+  it("reads each card's turn once it is in sight, and again only when its agent changed", async () => {
     await vi.waitFor(() => expect(fake.streams("home.watch")).toHaveLength(1));
     fake.push("home.watch", { home: home(), v: 1 });
     expect(box.querySelector(".m-card .c-wait")?.textContent).toBe("…"); // nothing read yet
@@ -117,7 +117,7 @@ describe("the Monitor's panel", () => {
     expect(cardsAsked()[1]).toEqual({ actors: [["g", "a2", null]] });
   });
 
-  it("marks the actor shown and those open in a pane, as the page tells it", async () => {
+  it("marks the agent shown and those open in a pane, as the page tells it", async () => {
     await vi.waitFor(() => expect(fake.streams("home.watch")).toHaveLength(1));
     fake.push("home.watch", { home: home(), v: 1 });
     fake.push("layout.watch", {
@@ -134,7 +134,7 @@ describe("the Monitor's panel", () => {
     ]);
   });
 
-  it("closes itself and shows a card's actor as a click on its row shows it, saying why when it can't", async () => {
+  it("closes itself and shows a card's agent as a click on its row shows it, saying why when it can't", async () => {
     await vi.waitFor(() => expect(fake.streams("home.watch")).toHaveLength(1));
     fake.push("home.watch", { home: home(), v: 1 });
     fireEvent.click(cards()[1], { metaKey: true });
@@ -146,13 +146,13 @@ describe("the Monitor's panel", () => {
       keys: { alt: false, shift: false, ctrl: false, meta: true },
     });
     fake.answers["layout.show"] = () => {
-      throw failure("not_found", "a1: no such actor of g");
+      throw failure("not_found", "a1: no such agent of g");
     };
     fireEvent.click(cards()[0]);
-    await vi.waitFor(() => expect(fake.made("notify.say")).toEqual([{ text: "Not shown: a1: no such actor of g" }]));
+    await vi.waitFor(() => expect(fake.made("notify.say")).toEqual([{ text: "Not shown: a1: no such agent of g" }]));
   });
 
-  it("draws an actor at work as the look says: acting, or simple", async () => {
+  it("draws an agent at work as the look says: acting, or simple", async () => {
     await vi.waitFor(() => expect(fake.streams("home.watch")).toHaveLength(1));
     fake.push("home.watch", { home: home(), v: 1 });
     expect(cards()[0].querySelector(".c-pic.acting .buddy")).not.toBeNull(); // (simple, until the look says)

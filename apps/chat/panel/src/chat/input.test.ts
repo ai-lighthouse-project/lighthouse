@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 describe("a view's own text box", () => {
-  it("starts with the actor's draft, sends on Enter, not Shift+Enter, and is not React's", () => {
+  it("starts with the agent's draft, sends on Enter, not Shift+Enter, and is not React's", () => {
     keepDraft("g\0a", "half");
     const b = box("g\0a", "", { placeholder: "Say it", id: "mine" });
     expect([b.id, b.dataset.draft, b.value, b.placeholder]).toEqual(["composer-text", "g\0a", "half", "Say it"]);

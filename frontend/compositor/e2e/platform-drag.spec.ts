@@ -76,7 +76,7 @@ test("a panel's note dragged onto another app's panel that takes drops: handed i
   await expect(panel.locator("#went")).toHaveText("on dock");
 });
 
-test("dragged onto the page: an actor shown, as a click on its row shows it; a note the page takes not", async ({
+test("dragged onto the page: an agent shown, as a click on its row shows it; a note the page takes not", async ({
   page,
 }) => {
   await open(page);
@@ -91,7 +91,7 @@ test("dragged onto the page: an actor shown, as a click on its row shows it; a n
   await expect(side(page).locator(`#agents .agent[data-current=true][data-card$="${channel}"]`)).toHaveCount(1); // shown
 });
 
-test("an actor's row dragged from the list onto a panel that takes drops: the panel is handed the actor", async ({
+test("an agent's row dragged from the list onto a panel that takes drops: the panel is handed the agent", async ({
   page,
 }) => {
   await open(page);

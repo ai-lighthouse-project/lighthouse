@@ -33,7 +33,7 @@ const nothing: Open = { here: { g: "g", c: "old" }, view: "files", others: [], a
 const app = (id: string) => ({ app: "notes", id, g: "g" });
 
 describe("tabPlan", () => {
-  it("puts the first task's first actor in the page's own pane, in its view, and its others beside it", () => {
+  it("puts the first task's first agent in the page's own pane, in its view, and its others beside it", () => {
     const plan = tabPlan(
       [task("g\u0000t1", { first: "a", rest: ["b", "c"], views: { a: "terminal", c: "history" }, apps: [app("i1")] })],
       "g\u0000t1",
@@ -51,7 +51,7 @@ describe("tabPlan", () => {
     expect([plan.order, plan.appsOnly, plan.left]).toEqual([["g\u0000t1"], null, 0]);
   });
 
-  it("opens each other task beside, those with actors before those of apps alone; one kept, room counted", () => {
+  it("opens each other task beside, those with agents before those of apps alone; one kept, room counted", () => {
     const now: Open = { ...nothing, others: [{ g: "g", c: "k", view: null, keep: true }] };
     const plan = tabPlan(
       [
@@ -71,7 +71,7 @@ describe("tabPlan", () => {
     expect(plan.focus).toEqual({ app: "i9" }); // the tab's task in focus: apps alone, its panel
   });
 
-  it("keeps the actor the page opened on, its task not laid out yet; shows one closed by the reader out of sight", () => {
+  it("keeps the agent the page opened on, its task not laid out yet; shows one closed by the reader out of sight", () => {
     const kept = tabPlan(
       [task("g\u0000t1", { first: "a", rest: ["b"], mine: true })],
       null,
@@ -93,7 +93,7 @@ describe("tabPlan", () => {
     expect(shut.focus).toEqual({ app: "i1" });
   });
 
-  it("shows a tab of apps alone with the actors' panes out of sight; the first task's panels open already kept", () => {
+  it("shows a tab of apps alone with the agents' panes out of sight; the first task's panels open already kept", () => {
     const plan = tabPlan(
       [task("g\u0000t2", { apps: [app("i2"), app("i3")], focusApp: "i3" })],
       "g\u0000t2",
@@ -111,7 +111,7 @@ describe("tabPlan", () => {
     expect(plan.focus).toEqual({ app: "i3" });
   });
 
-  it("puts the focus back on the actor in focus when the task was left", () => {
+  it("puts the focus back on the agent in focus when the task was left", () => {
     const plan = tabPlan([task("g\u0000t1", { first: "a", rest: ["b", "c"], back: "c" })], "g\u0000t1", nothing, 4);
     expect(plan.focus).toEqual({ g: "g", c: "c" });
   });
@@ -138,7 +138,7 @@ describe("clearPlan and closePlan", () => {
     expect([plan.here, plan.away, plan.apps, plan.order, plan.others]).toEqual([null, true, [], [], []]);
   });
 
-  it("a task closed here: its panels gone, the next pane's actor in the page's own, the focus on what is left", () => {
+  it("a task closed here: its panels gone, the next pane's agent in the page's own, the focus on what is left", () => {
     const plan = closePlan(open, "g\u0000t1");
     expect(plan.here).toEqual({ g: "g", c: "x", view: null, shut: false, keep: false, size: undefined });
     expect(plan.others).toEqual([]);
@@ -152,7 +152,7 @@ describe("clearPlan and closePlan", () => {
     expect([apps.appsOnly, apps.away]).toEqual([null, true]);
   });
 
-  it("a task alone: the others' panels closed, the page's own given its pane's actor; apps alone, out of sight", () => {
+  it("a task alone: the others' panels closed, the page's own given its pane's agent; apps alone, out of sight", () => {
     const plan = onlyPlan(open, "g\u0000x");
     expect(plan.here).toMatchObject({ c: "x", keep: false });
     expect(plan.others).toEqual([]);
@@ -181,7 +181,7 @@ describe("clearPlan and closePlan", () => {
     expect(back.focus).toEqual({ g: "g", c: "b" });
   });
 
-  it("the page's own pane closed: the next pane's actor moves into it; none beside, it out of sight, an app selected", () => {
+  it("the page's own pane closed: the next pane's agent moves into it; none beside, it out of sight, an app selected", () => {
     const moved = herePlan(open);
     expect(moved.here).toEqual({ g: "g", c: "b", view: "history", shut: false, keep: false, size: 2 });
     expect([moved.others.map((o) => o.c), moved.focus]).toEqual([["x"], { g: "g", c: "b" }]);
@@ -190,7 +190,7 @@ describe("clearPlan and closePlan", () => {
     expect(shut.focus).toEqual({ app: "i1" }); // (its task's app)
   });
 
-  it("a task of apps alone entered: the actors' panes closed, its apps alone", () => {
+  it("a task of apps alone entered: the agents' panes closed, its apps alone", () => {
     const plan = appsPlan(open, "g\u0000t1");
     expect([plan.appsOnly, plan.here, plan.others.map((o) => o.c), plan.apps.map((a) => a.id)]).toEqual([
       "g\u0000t1",
@@ -200,13 +200,13 @@ describe("clearPlan and closePlan", () => {
     ]);
   });
 
-  it("another task entered by a click: the others' panels closed, the page's own in focus for its actor", () => {
+  it("another task entered by a click: the others' panels closed, the page's own in focus for its agent", () => {
     const plan = enterPlan(open, "g\u0000x");
     expect([plan.others.map((o) => o.c), plan.apps, plan.focus]).toEqual([["x"], [], { g: "g", c: "a" }]);
     expect(plan.here).toMatchObject({ c: "a", keep: true });
   });
 
-  it("a task opened beside: its actors beside the pane in focus, as many as fit, its apps added, its first in focus", () => {
+  it("a task opened beside: its agents beside the pane in focus, as many as fit, its apps added, its first in focus", () => {
     const t = task("g\u0000t7", { first: "p", rest: ["q", "r"], views: { q: "terminal" }, apps: [app("i7")] });
     const plan = besidePlan({ ...open, at: 0 }, t, 4); // after b, in focus
     expect(plan.others.map((o) => o.c)).toEqual(["b", "p", "x"]);
@@ -219,7 +219,7 @@ describe("clearPlan and closePlan", () => {
     expect(out.others[0].view).toBe("terminal");
   });
 
-  it("the rest of a task laid out beside its actor just shown, as many as fit, it in focus", () => {
+  it("the rest of a task laid out beside its agent just shown, as many as fit, it in focus", () => {
     const plan = layOutPlan({ ...open, others: [], at: -1 }, "g", "a", ["a", "b", "c", "d", "e"], {}, 4);
     expect(plan.others.map((o) => o.c)).toEqual(["b", "c", "d"]);
     expect(plan.focus).toEqual({ g: "g", c: "a" });

@@ -41,24 +41,24 @@ const actor = (channel: string, cwd: string | null, last: number, session: strin
 });
 
 describe("directories", () => {
-  it("an actor's: its own, else its session's", () => {
+  it("an agent's: its own, else its session's", () => {
     expect(cwdOf(actor("a", "/w/a", 1))).toBe("/w/a");
     expect(cwdOf(actor("a", null, 1, "/w/s"))).toBe("/w/s");
     expect(cwdOf(actor("a", null, 1))).toBe("");
   });
-  it("a new actor's: the latest active actor's that has one", () => {
+  it("a new agent's: the latest active agent's that has one", () => {
     const g = { agents: [actor("a", "/w/a", 5), actor("b", null, 9), actor("c", "/w/c", 7)] };
     expect(startCwd(g)).toBe("/w/c");
     expect(startCwd({ agents: [] })).toBe("");
   });
-  it("(32.3d1) never an actor's on a client: its directory is a path there", () => {
+  it("(32.3d1) never an agent's on a client: its directory is a path there", () => {
     const there = { ...actor("m", "/Users/u/work", 9), session: sessionOf({ cwd: "/Users/u/work", machine: "mac1" }) };
     const g = { agents: [actor("a", "/h/a", 5), there] };
     expect(startCwd(g)).toBe("/h/a");
     expect(foldersOf(g, "/h")).toEqual(["~/a"]);
     expect(startCwd({ agents: [there] })).toBe(""); // (none here: the form asks)
   });
-  it("the folders its actors work in, newest first, each once, from the home folder; up to five a click away", () => {
+  it("the folders its agents work in, newest first, each once, from the home folder; up to five a click away", () => {
     const g = { agents: [actor("a", "/h/x", 1), actor("b", "/h/y", 3), actor("c", "/h/x", 2)] };
     expect(foldersOf(g, "/h")).toEqual(["~/y", "~/x"]);
     expect(folderPicks(["~/x"], "~/x")).toEqual([]);
@@ -74,7 +74,7 @@ describe("directories", () => {
 });
 
 describe("start buttons", () => {
-  it("say an app with its agent on a harness, or an actor on a harness", () => {
+  it("say an app with its agent on a harness, or an agent on a harness", () => {
     expect(startKind("app:docwriter:h1")).toEqual({ kind: "app", app: "docwriter", harness: "h1" });
     expect(startKind("app:docwriter:h:2")).toEqual({ kind: "app", app: "docwriter", harness: "h:2" });
     expect(startKind("h1")).toEqual({ kind: "actor", harness: "h1" });
@@ -127,7 +127,7 @@ function home(over: Partial<StartHome> = {}): StartHome {
 }
 
 describe("harnesses", () => {
-  it("those that run here start an actor; those that give tools, an app's", () => {
+  it("those that run here start an agent; those that give tools, an app's", () => {
     expect(startable(home())).toEqual(["claude"]);
     expect(tooledOf(home(), ["claude", "pi"])).toEqual(["claude"]);
     expect(startable(null)).toEqual([]);
@@ -170,7 +170,7 @@ describe("places (step 35: a folder of the list, and the group picked where it i
     expect(placeNow(h, { g: "demo", folder: null }, null)).toEqual({ folder: null, group: "demo" });
     expect(placeNow(h, { alone: true }, null)).toEqual({ folder: null, group: "self:" });
   });
-  it("where things start: the place kept, else the top -- in the selected actor's group", () => {
+  it("where things start: the place kept, else the top -- in the selected agent's group", () => {
     const h = home();
     expect(startPlace(h, { folder: 7 }, "side")).toEqual({ folder: 7 });
     expect(startPlace(h, null, "demo")).toEqual({ folder: null, group: "demo" });
@@ -201,7 +201,7 @@ describe("places (step 35: a folder of the list, and the group picked where it i
       ["Deep", 2],
     ]);
   });
-  it("a closed folder is shown closed until an actor in it is used after it was closed", () => {
+  it("a closed folder is shown closed until an agent in it is used after it was closed", () => {
     const h = home();
     const old = listViews(h).tree.folders.find((f) => f.id === 9)!;
     expect(folderClosed(h, old)).toBe(true);
@@ -210,7 +210,7 @@ describe("places (step 35: a folder of the list, and the group picked where it i
     h.gatherers[0].agents[0].last = Date.parse("2026-02-01T00:00:00Z") / 1000;
     expect(folderClosed(h, old)).toBe(false);
   });
-  it("its directory: its group's latest active actor's, from the home folder; on its own, any actor's", () => {
+  it("its directory: its group's latest active agent's, from the home folder; on its own, any agent's", () => {
     const h = home();
     expect(placeCwd(h, { folder: 7 }, null)).toBe("~/demo");
     expect(placeCwd(h, { folder: null }, null)).toBe("~/side");

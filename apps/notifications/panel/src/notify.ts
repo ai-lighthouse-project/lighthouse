@@ -135,7 +135,7 @@ export function startNotify(host: NotifyHost): () => void {
         title,
         line,
         where,
-        tip: w.n ? "Open in app" : "Show this actor",
+        tip: w.n ? "Open in app" : "Show this agent",
         face: words.face(w),
         open: () => open(w),
         actions: actionsOf(w),
