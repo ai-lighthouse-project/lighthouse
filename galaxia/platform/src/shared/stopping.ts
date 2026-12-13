@@ -5,6 +5,29 @@
 // (http.ts's own grace 1.5 s), the apps' 20 s, the drain its DRAIN_WAIT -- within the 30 s a supervisor or `galaxia
 // restart` gives it.
 
+import type { Changes } from "./changes.ts";
+
+/** Follow log commits with or without live updates. With live work enabled, stop the apps' schedules and close the
+ * peer connections after unfollowing the log. */
+export function startFollowing(
+  parts: {
+    log: { commits(told: (group: string | null) => void, say: (line: string) => void): () => void };
+    changes: Changes;
+    galaxias: { close(): void };
+  },
+  say: (line: string) => void,
+  startApps?: () => () => void,
+): () => void {
+  const unfollow = parts.log.commits((group) => parts.changes.ring(group, "log"), say);
+  if (!startApps) return unfollow;
+  const stopApps = startApps();
+  return () => {
+    unfollow();
+    stopApps();
+    parts.galaxias.close();
+  };
+}
+
 /** What stopping closes, of the platform's parts (main.ts's `build`). */
 export interface Stoppable {
   agents: { leave(): void; close(): void };

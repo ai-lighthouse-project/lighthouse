@@ -49,13 +49,12 @@ import { Apps, Connected } from "./apps/apps.ts";
 import { Panels } from "./apps/panels.ts";
 import { Kept, logsRead } from "./apps/notices.ts";
 import { addRoutes as addAppRoutes, appApi, listedApps } from "./apps/routes.ts";
-import { liveStart } from "./live_start.ts";
-export { STARTED_WITH } from "./live_start.ts";
+import { startLiveApps } from "./apps/live_start.ts";
 import { galaxiasFor } from "./apps/tools_there.ts";
 import { PanelsThere } from "./apps/panels_carried.ts";
 import { homeInstances } from "./apps/instances_there.ts";
 import { PEER_PREFIX, PeerLaunch } from "./shared/peer_launch.ts";
-import { start as startAgent } from "./agents/starts.ts";
+import { executorOpening, start as startAgent } from "./agents/starts.ts";
 import { storeDraftImages } from "./agents/draft_images.ts";
 import { linksDefault, listedWithOnTask, shownSettings } from "./apps/settings.ts";
 import { Files, HeadlessFilesPanel } from "./files/files.ts";
@@ -91,7 +90,7 @@ import { Clock, CLOCK_ENV } from "./shared/clock.ts";
 import { dataFolder, Home, homeFolder, LOG_DB, UPLOADS, whyNotServed } from "./shared/home_folder.ts";
 import { lifeline } from "./shared/lifeline.ts";
 import { Store } from "./shared/store.ts";
-import { stopper } from "./shared/stopping.ts";
+import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
 
 const say = (line: string): void => void process.stderr.write(`${line}\n`);
@@ -206,6 +205,7 @@ export async function build(o: {
     instances: (hooks, calls) => new Instances(store, calls, apps as Apps, hooks), // apps/' instances
     openThere: (body) => launch.ask("apps.open", body, refreshApps),
   });
+  places.application.executorOpening = executorOpening;
   gate.instances = places.instanceAnswers.gateInstances(); // the instance a call names: relationships/'s
   places.followMachines(machines, o.say ?? say); // (step 25.3: one removed, its agents' own executors there closed)
   apps.places = {
@@ -528,7 +528,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   parts.mcp.origin = `http://127.0.0.1:${parts.front.port}`; // (the url each agent is given its tools at)
   const connected = parts.apps.o.installed.connected; // (step 28: what an app it starts connects to)
   if (connected) connected.url = url;
-  const stopLive = liveStart(parts, say, live);
+  const stopLive = startFollowing(parts, say, live ? () => startLiveApps(parts, say) : undefined);
   parts.machines.start(); // (the machines service followed: each machine's state as it changes)
   let addressFile: string | null = null;
   if (live) {

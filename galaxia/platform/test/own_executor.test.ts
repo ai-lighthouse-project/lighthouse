@@ -20,7 +20,10 @@ describe("an agent's own executor (relationships/)", () => {
       { session_id: "c3", gatherer: "g", cwd: "" },
     ];
     const executor = manifest("executor", { instances: "per-folder", executor: true } as Partial<Manifest>);
-    const { places, home, apps } = platform({ rows, apps: [executor, manifest("pad", { instances: "per-folder" })] });
+    const { places, home, apps, reader } = platform({
+      rows,
+      apps: [executor, manifest("pad", { instances: "per-folder" })],
+    });
     const work = path.join(home, "work");
     fs.mkdirSync(work);
     for (const r of rows) r.cwd = work;
@@ -43,9 +46,28 @@ describe("an agent's own executor (relationships/)", () => {
     // kept as one agent's own: its record says so
     const kept = apps.recorded.find(([id, kind]) => id === two.id && kind === "app_opened");
     assert.equal((kept?.[2].instance as Row).agent, "c2");
-    // a discarded agent's own executor closed
-    await places.application.agentDiscarded("g", "c2");
+    // A discard waits for an executor the Launcher is still opening, then closes it.
+    reader.choose("g", "c2", true);
+    let opened: () => void = () => {};
+    const opening = new Promise<void>((resolve) => {
+      opened = resolve;
+    });
+    const asked: string[] = [];
+    places.application.executorOpening = (agent) => {
+      asked.push(agent);
+      return opening;
+    };
+    const discarded = places.application.agentDiscarded("g", "c2");
+    try {
+      assert.deepEqual(asked, ["c2"]);
+      assert.ok(ins.get(two.id));
+      assert.deepEqual(Object.keys(reader.saved()), ["g"]);
+    } finally {
+      opened();
+      await discarded;
+    }
     assert.equal(ins.get(two.id), null);
+    assert.deepEqual(reader.saved(), {});
   });
 
   it("moves an agent's own executor to another machine and folder, the one before closed (step 25.3)", async () => {
