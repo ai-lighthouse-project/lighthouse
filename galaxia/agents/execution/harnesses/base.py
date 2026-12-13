@@ -700,6 +700,13 @@ class TerminalBase:
 MCP_TOOL_SECONDS = 900
 
 
+class AppSkillLayout(NamedTuple):
+    """Paths relative to the app-skill bundle, and any metadata the launcher needs beside the skills."""
+    skills_dir: str
+    launch_root: str
+    extra_files: Tuple[Tuple[str, str], ...] = ()
+
+
 class LauncherBase:
     """The base of a harness's launcher part -- how it is started (its plugin's `launcher`): its arguments, its
     environment, its models, settings: what every harness has unless it says otherwise."""
@@ -724,6 +731,14 @@ class LauncherBase:
     #: Galaxia (runtime/launch_there.py), its relay there, its machine tools at that relay's route: only a harness
     #: whose launch was made to work there says so. Read through the runtime's on_machine.py, never by its name.
     on_clients: bool = False
+
+    def app_skill_layout(self, headless: bool) -> Optional[AppSkillLayout]:
+        """How a built-in launch discovers app skills in this mode, if supported."""
+        return None
+
+    def app_skill_args(self, root: str) -> List[str]:
+        """Command-line options for the published app-skill root, where used."""
+        return []
 
     def launch(self, run: "Run", settings: Dict[str, Any], home: str) -> "Launch":
         """The command and environment that run it once (launching.py's `Run` -> `Launch`), with what it is told

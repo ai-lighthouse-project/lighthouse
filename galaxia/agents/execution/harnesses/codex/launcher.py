@@ -95,7 +95,7 @@ from typing import Dict, List, Optional, Tuple
 from ..base import (Action, AnswerError, Box, Call, CallKind, Fact, Facts, Follower, Harness, Kind, Part, RenameError,
                    Shape, ToolCall, ToolResult, ask_arg, menu_of, one_line, other_view, output_of, picked, seconds,
                    typed_in)
-from ..base import LauncherBase, MCP_TOOL_SECONDS
+from ..base import AppSkillLayout, LauncherBase, MCP_TOOL_SECONDS
 from .record import codex_home  # noqa: F401
 import json
 import os
@@ -700,6 +700,10 @@ class CodexLauncher(LauncherBase):
     # What it sets for each command it runs (checked in 0.169.1's and 0.174.0's binaries): its thread and call, and, under its sandbox,
     # the sandbox's kind and that the network is off -- none of it to reach another session, or a shell an app opens
     session_env = ("CODEX_THREAD_ID", "CODEX_TOOL_CALL_ID", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED")
+
+    def app_skill_layout(self, headless: bool) -> Optional[AppSkillLayout]:
+        # The app-server driver registers the directory with skills/extraRoots/set.
+        return AppSkillLayout("skills", "skills") if headless else None
 
     def command(self, session: str, resume: bool = False, model: Optional[str] = None,
                 permission_mode: Optional[str] = None, fullscreen: bool = True,

@@ -415,22 +415,18 @@ def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) 
 
 def app_skill_root(given: Contributions, s: Agent, headless: bool, mode: Optional[str] = None) -> Optional[str]:
     """Publish this launch's app skills under Galaxia's run directory for native harness discovery."""
-    if not given.skills or s.machine or not (s.harness == "claude" or (s.harness == "codex" and headless)):
+    if not given.skills or s.machine:
         return None
-    if direct_app_tools(s, mode or machine_tools_mode(s)):
+    launcher = harnesses.HARNESSES.get(s.harness)
+    layout = launcher.app_skill_layout(headless) if launcher is not None else None
+    if layout is None or direct_app_tools(s, mode or machine_tools_mode(s)):
         return None
     if any(len(name) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in given.skills):
         return None
     digest = hashlib.sha256(json.dumps(given.skills, sort_keys=True).encode()).hexdigest()
     root = Path(home.run(home.HOME)) / "app-skills" / digest
-    claude = s.harness == "claude"
-    if claude:
-        root = root / "claude"
-    skills = root / "skills"
-    files = {skills / name / "SKILL.md": text for name, text in given.skills.items()}
-    if claude:
-        # A session plugin loads skills without adding the generated directory as a workspace.
-        files[root / ".claude-plugin" / "plugin.json"] = json.dumps({"name": "galaxia"}) + "\n"
+    files = {root / layout.skills_dir / name / "SKILL.md": text for name, text in given.skills.items()}
+    files.update({root / path: text for path, text in layout.extra_files})
     try:
         for path, text in files.items():
             path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -447,7 +443,7 @@ def app_skill_root(given: Contributions, s: Agent, headless: bool, mode: Optiona
                         os.unlink(tmp)
     except (OSError, UnicodeError):
         return None
-    return str(root if claude else skills)
+    return str(root / layout.launch_root)
 
 
 def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
@@ -478,8 +474,8 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
     direct = direct_app_tools(s, mode)
     if direct:
         skill_root = None
-    if skill_root and s.harness == "claude":
-        out += ["--plugin-dir", skill_root]
+    if skill_root and s.harness in harnesses.HARNESSES:
+        out += h.app_skill_args(skill_root)
     for server in given.tools:
         url = server.url
         if server.name == "ag-apps" and (direct or (skill_root and given.skills)):

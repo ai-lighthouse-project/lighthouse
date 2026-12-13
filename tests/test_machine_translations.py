@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1085,6 +1086,29 @@ class LaunchTest(unittest.TestCase):
         args = " ".join(launch.contributed_args(given, codex, skill_root="/legacy"))
         self.assertIn("?app_skills=notes", args)
         self.assertNotIn("app_tools=direct", args)
+
+    def test_local_app_skills_use_the_harness_s_launch_layout(self):
+        text = "Use the notes app.\n"
+        given = Contributions(tools=[ToolServer("ag-apps", "http://127.0.0.1:47390/mcp/" + AGENT)],
+                              skills={"galaxia-notes": text})
+        claude, codex = self.agent("claude"), self.agent("codex")
+        with mock.patch.object(launch.home, "HOME", self.home):
+            plugin = launch.app_skill_root(given, claude, headless=False, mode="galaxia_exec")
+            self.assertIsNotNone(plugin)
+            self.assertEqual(launch.app_skill_root(given, claude, headless=True, mode="galaxia_exec"), plugin)
+            self.assertIsNone(launch.app_skill_root(given, codex, headless=False, mode="galaxia_exec"))
+            skills = launch.app_skill_root(given, codex, headless=True, mode="galaxia_exec")
+            self.assertIsNotNone(skills)
+        self.assertEqual(Path(plugin).parent / "skills", Path(skills))
+        self.assertEqual((Path(plugin) / ".claude-plugin" / "plugin.json").read_text(), '{"name": "galaxia"}\n')
+        for directory in (Path(plugin) / "skills", Path(skills)):
+            self.assertEqual((directory / "galaxia-notes" / "SKILL.md").read_text(), text)
+        claude_args = launch.contributed_args(given, claude, skill_root=plugin, mode="galaxia_exec")
+        codex_args = launch.contributed_args(given, codex, skill_root=skills, mode="galaxia_exec")
+        self.assertEqual(claude_args[:2], ["--plugin-dir", plugin])
+        self.assertNotIn("--plugin-dir", codex_args)
+        for args in (claude_args, codex_args):
+            self.assertTrue(any("?app_skills=notes" in arg for arg in args))
 
     def test_its_own_machine_tools_taken_away_only_where_it_has_an_executor(self):
         """However it was started -- the page's "+", a coordinator's, an actor's subagent, the agent service alone, a

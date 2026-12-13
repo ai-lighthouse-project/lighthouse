@@ -62,7 +62,7 @@ from ..base import (Action, AnswerError, Box, Call, CallKind, Fact, Facts, Follo
                    SaveError, Shape, ToolCall, ToolResult, TrustError, ask_arg, one_line, other_view, output_of, picked,
                    seconds, tool_title, typed_in)
 from ..base import AT_DENY, menu_of, permission_choice, rule
-from ..base import LauncherBase, MCP_TOOL_SECONDS
+from ..base import AppSkillLayout, LauncherBase, MCP_TOOL_SECONDS
 import http.server
 import json
 import os
@@ -531,6 +531,14 @@ def describe(settings: Dict[str, Any], env: Dict[str, str]) -> List[str]:
 
 class ClaudeLauncher(LauncherBase):
     """Claude's launcher part (its harness class's members of it)."""
+
+    def app_skill_layout(self, headless: bool) -> AppSkillLayout:
+        # A session plugin loads skills without adding the bundle as a workspace.
+        manifest = json.dumps({"name": "galaxia"}) + "\n"
+        return AppSkillLayout("claude/skills", "claude", (("claude/.claude-plugin/plugin.json", manifest),))
+
+    def app_skill_args(self, root: str) -> List[str]:
+        return ["--plugin-dir", root]
 
     def screen_env(self, fullscreen: bool) -> Dict[str, Optional[str]]:
         """Its classic screen where not `fullscreen`, its environment's choice: what it prints goes into the
