@@ -3,7 +3,7 @@
 from collections import OrderedDict
 import threading
 import time
-from typing import Iterator, Optional
+from typing import Iterator, Mapping, Optional, cast
 
 from galaxia.utils import rpc
 
@@ -15,16 +15,20 @@ SAVED_SECONDS = 10
 class LiveReplies:
     def __init__(self):
         self.changed = threading.Condition()
-        self.latest: OrderedDict[tuple[str, str], tuple[float, str, Optional[dict], float]] = OrderedDict()
+        self.latest: OrderedDict[tuple[str, str], tuple[float, str, Optional[dict[str, object]], float]] = OrderedDict()
         self.closed = False
 
-    def update(self, group: str, channel: str, props: dict) -> None:
-        call, began, preview = props.get("call"), props.get("began"), props.get("preview")
+    def update(self, group: str, channel: str, props: Mapping[str, object]) -> None:
+        call, began, raw_preview = props.get("call"), props.get("began"), props.get("preview")
         if not isinstance(call, str) or not isinstance(began, (int, float)):
             return
-        if preview is not None and not (isinstance(preview, dict) and isinstance(preview.get("part"), str)
-                                        and isinstance(preview.get("text"), str)):
-            return
+        preview: Optional[dict[str, object]] = None
+        if raw_preview is not None:
+            if not isinstance(raw_preview, dict):
+                return
+            preview = cast(dict[str, object], raw_preview)
+            if not isinstance(preview.get("part"), str) or not isinstance(preview.get("text"), str):
+                return
         key = group, channel
         with self.changed:
             old = self.latest.get(key)
@@ -39,7 +43,7 @@ class LiveReplies:
                 self.latest.popitem(last=False)
             self.changed.notify_all()
 
-    def follow(self, group: str, channel: str) -> Iterator[dict]:
+    def follow(self, group: str, channel: str) -> Iterator[dict[str, Optional[dict[str, object]]]]:
         request = rpc.current()
         previous: object = object()
         key = group, channel
