@@ -123,14 +123,24 @@ def scenario_its_own_now(s):
     s.page("agents.close", {"channel": agent})
 
 
-def _counted(got, base):
+def _counted(got, base, source):
     """An answer's event rows counted from `base` -- a row of the scenario's own, so that what the scenarios before it
     wrote (each in its own time: a session's facts are written by a thread of the runtime's) is no part of what is
-    compared -- and a page's `newest` (the whole log's) left out."""
+    compared -- and a page's `newest` (the whole log's) left out. Only the source first observed in this scenario is
+    replaced by a placeholder, so a missing or different source still changes the comparison."""
     def walk(v):
         if isinstance(v, dict):
-            return {k: (x - base if k in ("row", "first", "next") and type(x) is int else walk(x))
-                    for k, x in v.items() if k != "newest"}
+            counted = {}
+            for key, value in v.items():
+                if key == "newest":
+                    continue
+                if key == "source" and value == source:
+                    counted[key] = "<history source>"
+                elif key in ("row", "first", "next") and type(value) is int:
+                    counted[key] = value - base
+                else:
+                    counted[key] = walk(value)
+            return counted
         if isinstance(v, list):
             return [walk(x) for x in v]
         return v
@@ -149,9 +159,12 @@ def scenario_its_events(s):
         got = page.call("agents.events", {"channel": "c2", "group": "g", "after": base - 1, "preview": 40,
                                           "reads_after": -1})
         value = got.get("value") or {}
-        s.saw("agents.events", _counted(got, base))
+        source = value.get("source")
+        if not isinstance(source, str) or re.fullmatch(r"[0-9a-f]{64}", source) is None:
+            raise AssertionError("agents.events did not return a history source digest")
+        s.saw("agents.events", _counted(got, base, source))
         s.saw("stored, whole", _counted(page.call("agents.events", {
-            "channel": "c2", "group": "g", "after": max(0, base - 1), "preview": 0, "stored": True}), base))
+            "channel": "c2", "group": "g", "after": max(0, base - 1), "preview": 0, "stored": True}), base, source))
         cut = next(((e, k) for e in value.get("events") or [] for k in e.get("cut") or []), None)
         if cut:
             s.page("agents.event_body", {"channel": "c2", "group": "g", "row": cut[0]["row"], "path": cut[1]["path"]})
@@ -160,10 +173,10 @@ def scenario_its_events(s):
             s.saw("no such body", {**nothing, "message": re.sub(r"event \d+", "event <row>",
                                                                 str(nothing.get("message")))})
         s.saw("of a type", _counted(page.call("agents.events", {"channel": "c2", "group": "g",
-                                                                "types": ["user_message"], "limit": 1}), 0))
+                                                                "types": ["user_message"], "limit": 1}), 0, source))
         watched = page.call("agents.watch_events", {"channel": "c2", "group": "g", "after": base - 1, "preview": 40})
         if "stream" in watched:
-            s.saw("agents.watch_events", _counted({"items": [page.item(watched["stream"])]}, base))
+            s.saw("agents.watch_events", _counted({"items": [page.item(watched["stream"])]}, base, source))
             page.panel.say({"cancel": watched["stream"]})
         else:
             s.saw("agents.watch_events", watched)
