@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { Programs } from "../src/agents/exec.ts";
+import { appSkill } from "../src/agents/skills.ts";
+import { CHAT_SAY_IN_PROGRAM } from "../src/agents/told.ts";
 import { AgentTools } from "../src/agents/tools.ts";
 import { AgentRoutes } from "../src/connections/mcp/agent_routes.ts";
 import { app, CHAT_APP, inst, OPEN_RUNS, parts, req, ROWS } from "./agent_tools_parts.ts";
@@ -68,6 +70,52 @@ it("lists only the program tools for a launch with skills, without hiding capabi
   const fallback = await g.launchKit(ROWS[0]);
   assert.equal(fallback.skills, undefined);
   assert.equal(fallback.instructions, "Use book.");
+});
+
+/** What Claude Code keeps of an MCP server's instructions: their first 4,096 characters (2.1.346 cuts the rest, marked
+ * "… [truncated]"), whatever else the platform says after them. */
+const KEPT = 4096;
+
+it("tells Chat's reply contract before the list of apps, within what Claude Code keeps, in each mode", () => {
+  const many = Array.from({ length: 40 }, (_, i) =>
+    app(`app${i}`, { access: i % 2 ? "group" : "task", description: "an app with a long description ".repeat(4) + i }),
+  );
+  const helper = app("helper", { access: "all", instructions: "Helper's own words." });
+  const { p } = parts({ apps: [...many.slice(0, 20), helper, CHAT_APP, ...many.slice(20)] });
+  const g = new AgentTools(p);
+  const skills = ["cli", "coordination", "app-chat", "app-helper", ...many.map((m) => appSkill(m.name))];
+  const modes: [string, string][] = [
+    ["skills", g.instructions(false, false, skills)],
+    ["no skills", g.instructions()],
+    ["a coordinator agent", g.instructions(false, true)],
+    ["Codex's direct mode", g.instructions(false, false, [], true)],
+  ];
+  for (const [mode, said] of modes) {
+    const start = said.indexOf("## Chat (chat)\n"),
+      end = said.indexOf("\n\nInstalled:\n");
+    assert.ok(start > 0 && end > start && end <= KEPT, `${mode}: Chat's words at ${start}-${end}`);
+    const words = said.slice(start, end);
+    for (const must of [
+      "```mermaid block",
+      "![what it shows](/absolute/path.png)",
+      "A ```html block",
+      "```html source",
+      "call chat_say with your words and their type",
+      "persistent_message",
+      "progress_update",
+    ])
+      assert.ok(words.includes(must), `${mode}: ${must}`);
+    assert.equal(said.split("## Chat (chat)").length, 2, `${mode}: Chat's words once`);
+    assert.ok(said.includes("- Chat (chat): every agent's pane"), `${mode}: Chat still listed`);
+    // where skills are made, no tool is listed by name: chat_say as a program calls it, and Chat's skill
+    assert.equal(words.includes(CHAT_SAY_IN_PROGRAM), mode === "skills", mode);
+    assert.equal(words.includes("Use the galaxia-app-chat skill when you work with Chat."), mode === "skills", mode);
+  }
+  const [, skilled] = modes[0];
+  assert.match(skilled, /## Helper \(helper\)\nUse the galaxia-app-helper skill when you work with Helper\./);
+  assert.doesNotMatch(skilled, /Helper's own words/); // (another app for every agent: its skill alone)
+  assert.match(skilled, /## App1 \(app1\)\nUse the galaxia-app-app1 skill/);
+  assert.doesNotMatch(modes[3][1], /galaxia_exec program/);
 });
 
 it("offers app tools directly to Codex and keeps the Python program out of that MCP session", async () => {

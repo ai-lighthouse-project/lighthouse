@@ -63,6 +63,11 @@ export const PROGRAMS =
   "`galaxia.tools()` lists them, and `help()` of one says what it takes. Nothing is kept between runs: to keep " +
   "something, write it to your machine with `galaxia.machine.write`. Only what the program prints comes back to " +
   "you; the user sees its calls in Chat once it ends.";
+/** Chat's name: its words are told before the list of apps (`instructions`). */
+export const CHAT = "chat";
+/** Where an agent is given skills, not the apps' tools by name: how its program calls chat_say, which Chat's words name. */
+export const CHAT_SAY_IN_PROGRAM =
+  "Here chat_say is galaxia.say(text, type) in a galaxia_exec program, which the user sees when the program ends.";
 export const LEAD = "Install, uninstall or update an app only when the user asks you to.";
 export const WHO: Readonly<Record<string, string>> = {
   [TASK]: "every agent of the group",
@@ -236,9 +241,13 @@ export function gone(name: string, apps: readonly Manifest[]): string {
   );
 }
 
+/** What an agent given an app's skill is told of the app in the app's place. */
+const skillLine = (m: Manifest): string =>
+  "Use the galaxia-" + appSkill(m.name) + " skill when you work with " + m.label + ".";
+
 /** What every agent is told of the apps (`apps`: apps/' forAgents): how they are used, every app installed and who may
  * use it, and the own words of the "group" apps and of those for every agent ("all": Chat's, how it shows the agent's
- * replies and its chat_say), each under its name -- for `head`, the gatherer's own agent, every app's. `cli`: with how
+ * replies and its chat_say: before the list of apps, beside its skill where one is made), each under its name -- for `head`, the gatherer's own agent, every app's. `cli`: with how
  * to reach them through `galaxia apps`, for a harness given no MCP server. With no app on yet, how they are used alone. */
 export function instructions(
   apps: readonly Manifest[],
@@ -261,16 +270,22 @@ export function instructions(
       "If your harness lists a skill's SKILL.md path, you can read it with galaxia.machine.read in galaxia_exec. You can discover and call tools in a program even when native skills are unavailable.",
     );
   if (!apps.length) return parts.join("\n\n");
+  // Chat's words -- how the agent's replies are drawn, and chat_say -- before the list of apps, which grows with what
+  // is installed: a harness that keeps only the start of a server's instructions (Claude Code: 4,096 characters) keeps
+  // them. Where skills are made (no tool is listed by name then), chat_say named as a program calls it, and Chat's skill.
+  const chat = apps.find((m) => m.name === CHAT);
+  if (chat) {
+    const skill = skillNames.includes(appSkill(chat.name)) ? skillLine(chat) : "";
+    const words = [told(chat).trim(), skillNames.length ? CHAT_SAY_IN_PROGRAM : "", skill].filter((w) => w);
+    parts.push(`## ${chat.label} (${chat.name})\n` + words.join("\n\n"));
+  }
   parts.push(
     "Installed:\n" +
       apps.map((m) => `- ${m.label} (${m.name}): ${m.description || m.label} -- used by ${WHO[m.access]}`).join("\n"),
   );
   for (const m of apps)
-    if (skillNames.includes(appSkill(m.name)) || m.access === GROUP || m.access === ALL || head) {
-      const key = appSkill(m.name);
-      const about = skillNames.includes(key)
-        ? "Use the galaxia-" + key + " skill when you work with " + m.label + "."
-        : (told(m) || m.description).trim();
+    if (m !== chat && (skillNames.includes(appSkill(m.name)) || m.access === GROUP || m.access === ALL || head)) {
+      const about = skillNames.includes(appSkill(m.name)) ? skillLine(m) : (told(m) || m.description).trim();
       parts.push(about ? `## ${m.label} (${m.name})\n${about}` : `## ${m.label} (${m.name})`);
     }
   return parts.join("\n\n");
