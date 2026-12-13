@@ -32,6 +32,7 @@ UNSET = ("PYTHONPATH", "GALAXIA_HOME", "GALAXIA_LOG_SOCKET", "GALAXIA_DB_SOCKET"
          # an app's process, as the platform starts it: the platform's pid and address, its name, the clock it holds
          # behind; and its children's mark (galaxia_app's)
          "GALAXIA_PLATFORM_PID", "GALAXIA_URL", "GALAXIA_APP", "GALAXIA_CLOCK_BEHIND", "GALAXIA_APP_PARENT",
+         "GALAXIA_MOVE_PROGRESS",
          # a context source's process, and a context job's (the worker's)
          "GALAXIA_SOURCE_TOKEN", "GALAXIA_SOURCE_DATA", "GALAXIA_SOURCE_NAME", "GALAXIA_JOB",
          # a harness's own: a command typed with ! sent to the live agent's executor (Claude Code's), the adaptor its
