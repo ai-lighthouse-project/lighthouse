@@ -162,6 +162,21 @@ class PlanTest(unittest.TestCase):
         self.assertFalse(p["can"])
         self.assertIn("data.json can't be read", p["why_not"])
 
+    def test_the_link_channels_restart_the_router_and_the_services_that_use_it(self):
+        from galaxia.core.machines import store
+
+        self.r.write("galaxia/core/link/channels.py", "# 2\n")
+        self.r.commit("the shared channel transport")
+        folder = os.path.join(os.path.dirname(self.home), "home-server")
+        homes.mark_server(folder)
+        homes.point_data(self.home, folder)
+        store.add(folder, "vm", ["ssh", "vm", "python3"], "~/.galaxia-vm", instance=True)
+        p = self.plan()
+        self.assertTrue(p["can"], p["why_not"])
+        self.assertEqual([(r["name"], r.get("server")) for r in p["restarts"]],
+                         [("router", folder), ("server-machines", folder), ("machines", None),
+                          ("agents", None), ("web", None)])
+
     def test_the_servers_machines_service_restarts_on_it_where_it_lists_an_instance(self):
         """(step 45, R1) A change to the link (core.link, which the machines service runs): on an instance whose server
         lists a Galaxia instance on another machine, its server's machines service restarts too -- on the server, before
