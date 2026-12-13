@@ -7,7 +7,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { popupPage } from "./sidebar";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const PY = process.env.GALAXIA_PYTHON || path.join(ROOT, ".venv", "bin", "python");
@@ -52,18 +53,29 @@ test.afterAll(async () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-/** The app's row in the page's list, its panel opened from it -> the panel's frame. */
+/** Open the app from its dock entry and return its panel and dock button. */
 async function opened(page: Page, url: string, instance: string) {
   await page.goto(`${url}/`);
   const side = page.frameLocator("#slot-side iframe");
-  const row = side.locator(`[data-instance="${instance}"]`).first();
-  await expect(row).toBeVisible({ timeout: 60_000 });
-  await row.click();
+  const dock = side.locator(`.dock-entry[data-instance="${instance}"]`).getByRole("button", { name: "Open Notepad" });
+  await expect(dock).toBeVisible({ timeout: 60_000 });
+  await dock.click();
   const pane = page.locator(`.app-pane[data-app=notepad]`);
   await expect(pane).toHaveCount(1);
   const panel = pane.frameLocator("iframe");
   await expect(panel.locator("body[data-ready='1']")).toHaveCount(1, { timeout: 60_000 });
-  return { side, row, panel };
+  return { dock, panel };
+}
+
+/** The instance's location and status are shown in its dock menu. */
+async function dockNote(page: Page, dock: Locator) {
+  await dock.click({ button: "right" });
+  const menu = popupPage(page);
+  const entry = menu.getByRole("menuitem").filter({ has: menu.getByText("work", { exact: true }) });
+  await expect(entry).toBeVisible();
+  const [note = ""] = await entry.locator(".at").allTextContents();
+  await entry.press("Escape");
+  return note.trim();
 }
 
 test("b's page opens a's Notepad: carried to a, typed into, kept by a's backend", async ({ page, browserName }) => {
@@ -71,13 +83,14 @@ test("b's page opens a's Notepad: carried to a, typed into, kept by a's backend"
   test.setTimeout(240_000);
   const s = said!;
   const onB = await opened(page, s.b, s.instance);
-  await expect(onB.row.locator(".row-peer")).toHaveText("on a");
+  await expect.poll(() => dockNote(page, onB.dock)).toBe("on a");
   await onB.panel.locator("#text").fill("from b's page");
   await onB.panel.locator("#add button").click();
   await expect(onB.panel.locator("#notes li", { hasText: "from b's page" })).toHaveCount(1);
   const pageA = await page.context().newPage();
   const onA = await opened(pageA, s.a, s.instance);
-  await expect(onA.row.locator(".row-peer")).toHaveCount(0); // (a's own)
+  // The dock menu puts the peer location first, before any local folder or status.
+  expect(await dockNote(pageA, onA.dock)).not.toMatch(/^on\s+\S/);
   await expect(onA.panel.locator("#notes li", { hasText: "from b's page" })).toHaveCount(1);
   expect(fs.existsSync(path.join(s.homes.b, "apps", "notepad", "data"))).toBe(false); // (b's backend never ran)
   await pageA.close();
@@ -90,5 +103,5 @@ test("b's page opens a's Notepad: carried to a, typed into, kept by a's backend"
     "Notepad runs on a, another Galaxia of this server, which isn't running now. It comes back here when a runs again.",
     { timeout: 60_000 },
   );
-  await expect(onB.row.locator(".row-peer")).toHaveText("on a · not running", { timeout: 30_000 });
+  await expect.poll(() => dockNote(page, onB.dock), { timeout: 30_000 }).toBe("on a · not running");
 });
