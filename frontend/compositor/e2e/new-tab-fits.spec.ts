@@ -27,15 +27,12 @@ async function longHome(page: Page, opts: { groups?: number; apps?: number } = {
       const info = home.harness_info as Record<string, Record<string, unknown>>;
       for (const name of home.harnesses as string[]) info[name] = { ...info[name], runs: true };
       const demo = home.gatherers.find((g) => g.name === GATHERER)!;
-      const a = demo.agents[0];
-      demo.agents = [
-        ...demo.agents,
-        ...[1, 2, 3, 4, 5].map((i) => ({
-          ...a,
-          channel: `${a.channel}-${i}`,
-          cwd: `/work/a-longer-name/project-${i}`,
-        })),
-      ];
+      // Launch options can arrive before the workspace has supplied any recent agents.
+      demo.agents = Array.from({ length: 6 }, (_, i) => ({
+        channel: `recent-actor-${i}`,
+        cwd: `/work/a-longer-name/project-${i}`,
+        last: i + 1,
+      }));
       for (let i = 1; i <= (opts.groups || 0); i++)
         home.gatherers.push({ ...demo, name: `group-${String(i).padStart(2, "0")}`, agents: [] });
       return home;
@@ -142,6 +139,7 @@ async function menusInside(page: Page) {
   ]) {
     await launcher(page).locator(`.nt-chip[data-pop="nt:${chip}"]`).click();
     await expect(launcher(page).locator(sel)).toBeVisible();
+    if (chip === "dir") await expect(launcher(page).locator(`${sel} .folders button`)).toHaveCount(5);
     expect(await menuOutside(page, sel), `the ${chip} chip's`).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(launcher(page).locator(sel)).toHaveCount(0);
