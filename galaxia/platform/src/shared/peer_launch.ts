@@ -41,9 +41,11 @@ export class PeerLaunch {
       .map(({ id, name, machine, up }) => ({ id, name, machine, up }));
   }
 
-  /** This Galaxia instance as its server lists it -- its alias and its machine; null: not listed (a whole home, or
-   * before the instances are read). */
+  /** This Galaxia instance as its server lists it -- its alias and its machine -- where it is one of several, a
+   * client among clients; null: its server's only instance (a whole home's own: said "This Galaxia"), or before the
+   * instances are read. */
   own(): { id: string; name: string; machine: string } | null {
+    if (this.router.list.length < 2) return null;
     const me = this.router.list.find((peer) => peer.id === this.router.own);
     return me ? { id: me.id, name: me.name, machine: me.machine } : null;
   }

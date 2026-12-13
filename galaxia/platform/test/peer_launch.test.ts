@@ -26,5 +26,8 @@ describe("this instance, as its server lists it", () => {
   it("says none where it is listed by no server: a whole home's own", () => {
     assert.equal(new PeerLaunch(router(null) as never, {} as never).own(), null);
     assert.equal(new PeerLaunch({ ...router("gone"), list: [] } as never, {} as never).own(), null);
+    // (its server's only instance: no client among clients -- "This Galaxia", as a home's read was recorded)
+    const alone = { ...router("me"), list: router("me").list.slice(0, 1) };
+    assert.equal(new PeerLaunch(alone as never, {} as never).own(), null);
   });
 });

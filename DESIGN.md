@@ -13701,8 +13701,8 @@ alias, machine and home path. The row this window is served by, the server's or 
 Where an instance is picked (a "+"'s Runs on and Its commands on, the Launcher's Run on, the executor picker) every row
 is said the same way: its alias, then its machine's name as a description ("mac-full · laptop-1") -- this window's own
 instance too, by what its server lists it as (the home read's `this_instance`: {id, name, machine}, the platform's
-shared/peer_launch.ts `own`, said only where the server's router lists it). A whole home's own instance, listed by no
-server, is still said "This Galaxia" there.
+shared/peer_launch.ts `own`, said only where its server lists another instance besides it). A server's only instance --
+a whole home's own -- is still said "This Galaxia" there.
 
 **An instance** is a server (a home: all of Galaxia's data) or a client of one -- full (a Galaxia of its own that
 connected itself, step 32) or backend-only (a supervisor its server runs on a machine it reaches: agents' commands and
