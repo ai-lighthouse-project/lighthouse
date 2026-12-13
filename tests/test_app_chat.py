@@ -87,24 +87,38 @@ class InAPlatformTest(HomeBase):
     def test_an_agent_s_view_made_of_its_events_through_the_platform(self):
         """Step 11b: Chat's view of an agent made by the backend, of its events -- read through the system tier bound
         to no instance (its panels are bound to none) -- and its status from agents.now: the same as the view its
-        driver makes of the same home read here (tests/chat_backend.py: but what each makes its own way, `version`);
-        kept in its data folder; and a turn's files beside it."""
+        driver makes of the same home read here (tests/chat_backend.py). The source identifies the scoped event log,
+        while the revision belongs to Chat's running projection. A turn range uses the same source and revision.
+        The projection is kept in its data folder, with a turn's files beside it."""
         import chat_backend
+        from galaxia.agents.knowledge.history import events
+
         for channel in ("c1", "c2"):
             with self.subTest(channel):
                 want = chat_backend.of("g", channel, None)
                 self.assertTrue(want["turns"])
+                source = events.events("g", channel, limit=1, scoped=True).source
+                self.assertTrue(source)
                 until = time.time() + 10
                 while True:      # (its earlier turns by their messages, what each did counted a moment after: step 36)
                     status, got, _ = self.d.app_ask("chat", None, "GET", f"chat/{channel}?group=g")
                     self.assertEqual(status, 200, got)
-                    diff = chat_backend.differences(*chat_backend.held(want, got))
+                    self.assertEqual(got["source"], source)
+                    revision = got["history_revision"]
+                    self.assertIsInstance(revision, str)
+                    self.assertTrue(revision)
+                    diff = chat_backend.differences(*chat_backend.held(want, got),
+                                                    own=(*chat_backend.OWN, "source", "history_revision"))
                     if not diff or time.time() > until:
                         break
                     time.sleep(0.2)
                 self.assertEqual(diff, [])
-        status, got, _ = self.d.app_ask("chat", None, "GET", "chat/c2?group=g&from=0&to=1")
-        self.assertEqual((status, got["turns_from"], [t["n"] for t in got["turns"]]), (200, 0, [0]))
+                for summary in ("", "&summaries=1"):
+                    status, earlier, _ = self.d.app_ask("chat", None, "GET",
+                                                       f"chat/{channel}?group=g&from=0&to=1{summary}")
+                    self.assertEqual(status, 200, earlier)
+                    self.assertEqual((earlier["turns_from"], [t["n"] for t in earlier["turns"]]), (0, [0]))
+                    self.assertEqual((earlier["source"], earlier["history_revision"]), (source, revision))
         self.assertEqual(self.d.app_ask("chat", None, "GET", "chat/c2")[0], 400)          # whose group?
         status, got, _ = self.d.app_ask("chat", None, "GET", "chat/c2/files?group=g&cwd=/w")
         self.assertEqual((status, got["turn"], got["turns_count"]), (200, got["turns_count"] - 1, len(want["turns"])))

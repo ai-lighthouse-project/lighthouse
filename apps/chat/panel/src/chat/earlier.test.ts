@@ -12,6 +12,7 @@ import {
   loadedAfter,
   missing,
   onEarlier,
+  readTurn,
   reservedHeight,
   takeHistoryRevision,
   whole,
@@ -94,6 +95,32 @@ describe("a long conversation's earlier turns", () => {
     expect(whole(otherActor, all.slice(80), 80)[79].text).toBe("original/actor-b");
     expect(whole(otherGroup, all.slice(80), 80)[79].text).toBe("destination/actor-a");
     expect(whole(previous, all.slice(80), 80)[79].text).toBe("original/actor-a");
+  });
+
+  it.each([
+    ["a summary page", (actor: string) => fetchEarlier(actor, 79, 80)],
+    ["an expanded turn", (actor: string) => readTurn(actor, 79)],
+  ] as const)("rejects a response from a different revision when reading %s", async (_label, read) => {
+    const actor = "g\0a";
+    takeHistoryRevision(actor, "current");
+    let revision = "superseded";
+    backendAnswers(fake, {
+      view: (_channel, { from, to }) => ({
+        turns: all.slice(Number(from), Number(to)),
+        turns_from: from,
+        turns_count: all.length,
+        history_revision: revision,
+      }),
+    });
+
+    await read(actor);
+    expect(came).toEqual([]);
+    expect(isStub(whole(actor, all.slice(80), 80)[79])).toBe(true);
+
+    revision = "current";
+    await read(actor);
+    expect(came).toEqual([actor]);
+    expect(whole(actor, all.slice(80), 80)[79]).toEqual(all[79]);
   });
 
   it("stay stubs when the fetch fails, and are asked for again", async () => {
