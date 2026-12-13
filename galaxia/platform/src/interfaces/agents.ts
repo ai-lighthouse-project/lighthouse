@@ -40,6 +40,8 @@ export interface AgentsParts {
   agents: AgentCalls;
   /** Passive notifications owned by the platform, shown in the agent's pane. */
   notifications?(channels: readonly string[], names: (target: string) => string): Row[];
+  /** The actor's stored avatar and presentation, read without assembling Home. */
+  avatar?(group: string, channel: string): AvatarFields | null;
   /** overview/: the home as the page gets it (an agent as the home lists it), and the hub a pane's stream waits on */
   home: Pick<HomeView, "read" | "watch" | "drop" | "timing"> & { cached?(): Row | null };
   /** relationships/: the coordinator agent over `node`, started if it has none -> its session (folders/coordinators.py)
@@ -89,6 +91,13 @@ export interface AgentsParts {
   /** (step 26) the reader touched the agent `channel` (of `group`, where known): messaged it from Chat, answered it,
    * renamed it (relationships/' marks/touched.ts) */
   touched?(channel: string, group?: string | null): void;
+}
+
+export interface AvatarFields {
+  avatar: string | null;
+  avatar_hue: string | null;
+  avatar_motion: string | null;
+  avatar_hello: string | null;
 }
 
 /** Each actor's avatar (agents/avatars.ts), as the overview gives every actor of the home one. */

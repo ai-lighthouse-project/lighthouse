@@ -9,7 +9,7 @@
 //     agents.watch_events   {page}: the agent's events as they are stored, a page at a time from a cursor
 //     agents.now            {now}: what is its own now and not an event, as the home lists it (`recordNow`)
 import { AppError, type CallContext, Streamed } from "../../interfaces/dispatch.ts";
-import type { AgentsParts } from "../../interfaces/agents.ts";
+import type { AgentsParts, AvatarFields } from "../../interfaces/agents.ts";
 import type { HomeWatch } from "../../interfaces/overview.ts";
 import { detailOf, signature } from "./details.ts";
 import { notFound, messageOf } from "../errors.ts";
@@ -124,8 +124,17 @@ export class Views {
     let record: Row | null = null;
     if (found) {
       const actor = { ...found };
+      let avatar: AvatarFields | null | undefined;
+      try {
+        avatar = this.parts.avatar?.(group, channel);
+      } catch (err) {
+        this.parts.say(`platform: agents.view's avatar not read now (${messageOf(err)})`);
+      }
+      if (avatar !== undefined)
+        Object.assign(actor, avatar ?? { avatar: null, avatar_hue: null, avatar_hello: null, avatar_motion: null });
       if (listed) {
-        for (const key of ["avatar", "avatar_hue", "avatar_hello", "avatar_motion", "lead", "touched"]) {
+        const keys = avatar === undefined ? ["avatar", "avatar_hue", "avatar_hello", "avatar_motion"] : [];
+        for (const key of [...keys, "lead", "touched"]) {
           if (key in listed) actor[key] = listed[key];
         }
         const previous = listed.session as Row | undefined;

@@ -307,6 +307,38 @@ describe("the pane's streams", () => {
     return (await it.next()).value as Row;
   }
 
+  it("agents.view: a cold pane reads the avatar only after the scoped actor read succeeds", async () => {
+    const { p } = parts({
+      calls: {
+        home_records: ({ group, agents }) => {
+          assert.deepEqual(agents, ["a"]);
+          return group === "g" ? [{ channel: "a", status: "idle" }] : [];
+        },
+      },
+      home: () => assert.fail("opening an actor must not build Home"),
+    });
+    const avatar = { avatar: "animal/cat", avatar_hue: "red", avatar_motion: "wave", avatar_hello: "meow" };
+    const looked: string[][] = [];
+    p.avatar = (group, actor) => {
+      looked.push([group, actor]);
+      return avatar;
+    };
+    const pane = new Pane(p);
+    async function first(group: string) {
+      const s = (await pane.answers()["agents.view"](ctx(), { group, channel: "a", actor: true })) as Streamed;
+      const it = s.items[Symbol.asyncIterator]();
+      try {
+        return (await it.next()).value;
+      } finally {
+        await it.return?.();
+      }
+    }
+    assert.deepEqual(await first("other"), { actor: null });
+    assert.deepEqual(looked, []);
+    assert.deepEqual(await first("g"), { actor: { channel: "a", status: "idle", ...avatar } });
+    assert.deepEqual(looked, [["g", "a"]]);
+  });
+
   it("agents.view: the agent as the home lists it first, then the harnesses, then its detail; a change told", async () => {
     let status = "idle";
     const { p, watches } = parts({

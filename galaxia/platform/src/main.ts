@@ -326,6 +326,7 @@ export async function build(o: {
   // agents/: what apps ask of agents -- an agent's pane, the public agents.* calls, starts, ag's settings
   const agentsPart = new Agents({
     agents,
+    avatar: (group, channel) => avatars.forActor(group, channel),
     notifications: (channels, names) => pendingNotifications(agentTools.timers, grants, channels, names),
     home: theHome,
     coordinator: (node, cwd, harness) => places.startCoordinator(node, cwd, harness),

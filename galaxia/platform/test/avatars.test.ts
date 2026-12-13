@@ -9,6 +9,39 @@ import { Avatars } from "../src/agents/avatars.ts";
 import { platform, type Row } from "./relationships_home.ts";
 
 describe("the marks (relationships/marks/) and the avatars (agents/avatars.ts)", () => {
+  it("reads a stored actor's current art without listing the workspace or assigning a picture", () => {
+    const { home, store } = platform();
+    const dir = path.join(home, "pics");
+    const file = path.join(dir, "animal", "cat.svg");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '<svg data-hue="red" data-motion="bounce"></svg>');
+    fs.writeFileSync(path.join(dir, "hello.toml"), 'cat = ["meow"]\n');
+    const first = new Avatars(store, dir);
+    const actor: Row = { channel: "a" };
+    first.assign({ gatherers: [{ name: "g", agents: [actor] }] });
+
+    const cold = new Avatars(store, dir);
+    cold.pictures = () => assert.fail("a stored assignment must not list the picture pool");
+    assert.deepEqual(cold.forActor("g", "a"), {
+      avatar: actor.avatar,
+      avatar_hue: actor.avatar_hue,
+      avatar_motion: actor.avatar_motion,
+      avatar_hello: actor.avatar_hello,
+    });
+    assert.equal(cold.forActor("other", "a"), null);
+    assert.equal(cold.forActor("g", "missing"), null);
+    fs.unlinkSync(file);
+    assert.equal(cold.forActor("g", "a"), null);
+    fs.writeFileSync(file, '<svg data-hue="blue" data-motion="wave"></svg>');
+    fs.utimesSync(file, 1, 1);
+    assert.deepEqual(cold.forActor("g", "a"), {
+      avatar: "animal/cat",
+      avatar_hue: "blue",
+      avatar_motion: "wave",
+      avatar_hello: "meow",
+    });
+  });
+
   it("gives each actor a picture once, a hue no other open actor of its group has, and keeps it", () => {
     const { home, store } = platform();
     const dir = path.join(home, "pics");

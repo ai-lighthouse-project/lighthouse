@@ -35,7 +35,7 @@ import type { Store } from "../shared/store.ts";
 import { has as hasTable, MOVE } from "../shared/store.ts";
 import { compare, compareKeys } from "../shared/order.ts";
 import { isoMicros, nowMicros } from "../shared/clock.ts";
-import type { AvatarsOffered } from "../interfaces/agents.ts";
+import type { AvatarFields, AvatarsOffered } from "../interfaces/agents.ts";
 
 /** the part that keeps the table (DESIGN.md, step 15, section 2, rule 4) */
 export const OWNER = "agents";
@@ -219,6 +219,19 @@ export class Avatars implements AvatarsOffered {
     return this.kept()[0];
   }
 
+  /** An existing assignment and its current art, without reading other actors or scanning the picture pool. */
+  forActor(group: string, channel: string): AvatarFields | null {
+    const row = this.store.reading((db) => {
+      if (!db || !hasTable(db, "avatars")) return null;
+      return db.prepare("SELECT avatar, said FROM avatars WHERE group_name = ? AND channel = ?").get(group, channel) as
+        { avatar: string; said: number | null } | undefined;
+    });
+    const file = row && this.path(row.avatar);
+    if (!row || !file) return null;
+    const [, hue] = this.readPicture(file, row.avatar);
+    return this.fields(channel, row.avatar, hue, row.said);
+  }
+
   /** {picture: when it was last given (ISO)}, read-only: {} when none is kept yet. */
   private lastGiven(): Map<string, string> {
     return this.store.reading((db) => {
@@ -298,6 +311,15 @@ export class Avatars implements AvatarsOffered {
     return lines[((said % lines.length) + lines.length) % lines.length];
   }
 
+  private fields(channel: string, avatar: string | null, hue: string | null, said?: number | null): AvatarFields {
+    return {
+      avatar,
+      avatar_hue: hue,
+      avatar_motion: avatar ? this.motion(avatar) : null,
+      avatar_hello: avatar ? Avatars.says(channel, this.hello(avatar), said) : null,
+    };
+  }
+
   /** Each actor's `avatar` in `home` set from `kept`, and its hue, motion and line (from `said`, which of its
    * picture's lines each says): null where it has none in `pool`. */
   attach<H extends Home>(home: H, kept: Map<Key, string>, pool: Map<string, string>, said?: Map<Key, number>): H {
@@ -306,10 +328,10 @@ export class Avatars implements AvatarsOffered {
         const channel = String(a.channel);
         const got = kept.get(key(g.name, channel));
         const mine = got !== undefined && pool.has(got) ? got : null;
-        a.avatar = mine;
-        a.avatar_hue = mine ? pool.get(mine) : null;
-        a.avatar_motion = mine ? this.motion(mine) : null;
-        a.avatar_hello = mine ? Avatars.says(channel, this.hello(mine), said?.get(key(g.name, channel))) : null;
+        Object.assign(
+          a,
+          this.fields(channel, mine, mine ? (pool.get(mine) ?? null) : null, said?.get(key(g.name, channel))),
+        );
       }
     return home;
   }
