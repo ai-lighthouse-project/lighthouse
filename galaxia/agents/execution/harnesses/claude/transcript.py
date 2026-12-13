@@ -7,12 +7,12 @@ import os
 import re
 import textwrap
 import zlib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple, cast
 from ..base import (Action, AnswerError, Box, Call, CallKind, Fact, Facts, Follower, Harness, Kind, Part, RenameError,
                    SaveError, Shape, ToolCall, ToolResult, TrustError, ask_arg, one_line, other_view, output_of, picked,
                    seconds, tool_title, typed_in)
 from ..base import AT_DENY, menu_of, permission_choice, rule, todo_item
-from ..base import TranscriptBase
+from ..base import NativeToolSlot, TranscriptBase
 from .files import TOOLS, own_tool  # noqa: F401
 
 
@@ -927,6 +927,21 @@ def plan_path(payload) -> Optional[Tuple[str, Optional[str]]]:
     return None
 class ClaudeTranscript(TranscriptBase):
     """Claude's transcript part (its harness class's members of it)."""
+
+    indexes_native_tools = True
+
+    def native_tool_slots(self, payload: Dict[str, Any], call: bool) -> Iterator[NativeToolSlot]:
+        blocks = payload.get("content")
+        if not isinstance(blocks, list):
+            return
+        kind, key = ("tool_use", "id") if call else ("tool_result", "tool_use_id")
+        for block in cast(List[Any], blocks):
+            if not isinstance(block, dict):
+                continue
+            record = cast(Dict[str, Any], block)
+            call_id = record.get(key)
+            if record.get("type") == kind and isinstance(call_id, str):
+                yield NativeToolSlot(call_id, True, record.get("name") if call else None)
 
     def call(self, method: str, path: str, headers, body) -> Optional[Call]:
         """The request as a model call: None unless it is a POST to .../messages with messages holding a user's.

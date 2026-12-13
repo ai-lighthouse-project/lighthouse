@@ -31,7 +31,7 @@ import zlib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 from galaxia.agents.model import event_types
 
@@ -498,6 +498,14 @@ class FilesBase:
         return ""
 
 
+class NativeToolSlot(NamedTuple):
+    """The identity of a stored tool call or result, without its input or output."""
+    call_id: str
+    direct: bool
+    name: Any = None
+    item_id: Optional[str] = None
+
+
 class TranscriptBase:
     """The base of a harness's transcript part -- its model-call format (its plugin's `transcript`): its calls, its
     conversation read, titles, recaps: what every harness has unless it says otherwise."""
@@ -532,6 +540,12 @@ class TranscriptBase:
         wrappers around them taken off. By default, the text as it is."""
         return Kind.USER, text
     # ---- its tools' calls and results, as a reader shows them
+
+    indexes_native_tools = False
+
+    def native_tool_slots(self, payload: Dict[str, Any], call: bool) -> Iterable[NativeToolSlot]:
+        """Native slots in a stored tool event, including wrappers that cannot match a program directly."""
+        return ()
 
     def _tool_output(self, text: str) -> Tuple[str, Optional[str], Optional[str]]:
         """(a tool's output without the harness's own lines about the run, the exit code they give, how long they say

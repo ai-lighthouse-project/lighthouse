@@ -3,12 +3,12 @@ conversation read into parts, titles, recaps, facts. Moved from its facts.py."""
 
 import json
 import re
-from typing import List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from ..base import (Action, AnswerError, Box, Call, CallKind, Fact, Facts, Follower, Harness, Kind, Part, RenameError,
                    Shape, ToolCall, ToolResult, ask_arg, menu_of, one_line, other_view, output_of, picked, seconds,
                    typed_in)
 from galaxia.utils.files.shell import CODE_MODE, opened_script, script_calls, script_output
-from ..base import TranscriptBase
+from ..base import NativeToolSlot, TranscriptBase
 
 
 # Codex item type -> Kind. None = a message: its role decides (ROLES). An item type not listed here is OTHER.
@@ -430,6 +430,16 @@ class CodexTranscript(TranscriptBase):
     """Codex's transcript part (its harness class's members of it)."""
 
     NAME_CHARS = 120                 # the longest title kept (codex asks for 36 characters at most)
+    indexes_native_tools = True
+
+    def native_tool_slots(self, payload: Dict[str, Any], call: bool) -> Tuple[NativeToolSlot, ...]:
+        kind, call_id = payload.get("type"), payload.get("call_id")
+        if kind not in ("function_call", "custom_tool_call", "function_call_output", "custom_tool_call_output") or \
+                not isinstance(call_id, str):
+            return ()
+        if call:
+            return (NativeToolSlot(call_id, kind == "function_call", payload.get("name"), payload.get("id")),)
+        return (NativeToolSlot(call_id, kind == "function_call_output"),)
 
     def call(self, method: str, path: str, headers, body) -> Optional[Call]:
         """The request as a model call (module doc), None if it is not one; `detail["metadata"]`, what codex said of it,

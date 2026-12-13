@@ -5,9 +5,10 @@ import sqlite3
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Set, Tuple, cast
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from galaxia.agents import log as agent_log
+from galaxia.agents.execution import harnesses
 from galaxia.agents.knowledge.history import programs
 from galaxia.agents.model import event_types as T
 from galaxia.core.db import changes
@@ -17,6 +18,9 @@ Slot = Tuple[str, str]
 Hint = Tuple[str, str, Optional[str], Optional[str]]
 Record = Tuple[str, int, Optional[int]]
 Call = Tuple[int, bool, Optional[str]]
+
+# One channel can contain records from several harnesses after a switch.
+_NATIVE_READERS = {name: h for name, h in harnesses.HARNESSES.items() if h.indexes_native_tools}
 
 
 @dataclass
@@ -44,7 +48,8 @@ class Index:
         self.records.setdefault(run, []).append((typ, row, p.get("n")))
         hint = agent_log.obj(p.get("native_call"))
         h, cid, item = hint.get("harness"), hint.get("call_id"), hint.get("item_id")
-        if typ in (T.EXEC_STARTED, T.EXEC_ENDED) and h in ("claude", "codex") and isinstance(cid, str) and cid:
+        if typ in (T.EXEC_STARTED, T.EXEC_ENDED) and isinstance(h, str) and h in _NATIVE_READERS \
+                and isinstance(cid, str) and cid:
             thread = hint.get("thread_id")
             self.hints.setdefault(run, set()).add((h, cid, item if isinstance(item, str) else None,
                                                    thread if isinstance(thread, str) else None))
@@ -52,27 +57,14 @@ class Index:
 
     def slot(self, typ: str, row: int, p: Dict[str, Any]) -> None:
         call = typ == T.TOOL_CALL
-        if p.get("type") in ("function_call", "custom_tool_call", "function_call_output", "custom_tool_call_output"):
-            cid = p.get("call_id")
-            if isinstance(cid, str):
+        for name, reader in _NATIVE_READERS.items():
+            for native in reader.native_tool_slots(p, call):
+                slot = (name, native.call_id)
                 if call:
-                    direct = p.get("type") == "function_call" and programs.is_program(p.get("name"))
-                    self.calls.setdefault(("codex", cid), []).append((row, direct, p.get("id")))
+                    direct = native.direct and programs.is_program(native.name)
+                    self.calls.setdefault(slot, []).append((row, direct, native.item_id))
                 else:
-                    self.outputs.setdefault(("codex", cid), []).append((row, p.get("type") == "function_call_output"))
-        blocks = p.get("content")
-        if not isinstance(blocks, list):
-            return
-        for value in cast(List[Any], blocks):
-            block = agent_log.obj(value)
-            if block.get("type") != ("tool_use" if call else "tool_result"):
-                continue
-            cid = block.get("id" if call else "tool_use_id")
-            if isinstance(cid, str):
-                if call:
-                    self.calls.setdefault(("claude", cid), []).append((row, programs.is_program(block.get("name")), None))
-                else:
-                    self.outputs.setdefault(("claude", cid), []).append((row, True))
+                    self.outputs.setdefault(slot, []).append((row, native.direct))
 
 
 _LOCK = threading.Lock()

@@ -10,6 +10,7 @@ import chat_backend
 import test_platform_files as file_events
 from test_history_programs import CODE, EXEC, grep, run_records, say
 from galaxia.agents.knowledge.history import turn_files
+from galaxia.agents.knowledge.history.program_identity import ProgramRows
 
 
 class IdentityTest(unittest.TestCase):
@@ -68,6 +69,21 @@ class IdentityTest(unittest.TestCase):
 
     def test_codex_direct_slot(self):
         self.check_transition("codex")
+
+    def test_same_call_id_on_two_harnesses_in_one_channel_keeps_both_runs(self):
+        channel, slot = "switched", "shared-call"
+        claude_run, codex_run = str(uuid4()), str(uuid4())
+        old = run_records(claude_run, CODE, [grep("old")])
+        old[-1][1]["native_call"] = {"harness": "claude", "call_id": slot}
+        new = run_records(codex_run, CODE, [grep("new")])
+        new[-1][1]["native_call"] = {"harness": "codex", "call_id": slot, "item_id": "item"}
+        self.add(file_events.call(slot, EXEC, {"code": CODE}), *old, file_events.result(slot, "old raw"),
+                 ("tool_call", {"type": "function_call", "call_id": slot, "id": "item", "name": EXEC}),
+                 *new, ("tool_output", {"type": "function_call_output", "call_id": slot}), channel=channel)
+        with closing(sqlite3.connect(self.db)) as db:
+            index = ProgramRows(db, channel)
+            self.assertEqual(index.match(("claude", slot)), claude_run)
+            self.assertEqual(index.match(("codex", slot)), codex_run)
 
     def test_only_the_proven_slot_changes_in_a_multi_result_message(self):
         channel, run = "parallel", str(uuid4())
