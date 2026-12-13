@@ -366,6 +366,16 @@ def scenario_what_an_agent_is_given_at_launch(s):
         actor = s.actor_new("hello", harness=harness, cwd=_made(os.path.join(s.work, harness)),
                             app="scribe")["actor"]["id"]
         launch = s.launched(actor)
+        if harness == "claude":
+            # One recording, of the setup the suite runs on: the platform built with its shipped apps (Chat among
+            # them), the agent on this machine, its app skills written under the home's run folder and given as a
+            # session plugin. (Where a launch gets its apps' tools with no plugin -- direct tools, a remote machine,
+            # skills that cannot be written -- is test_machine_translations' and test_contributions' to check.)
+            given = _given(launch)
+            assert "--plugin-dir" in given, f"Scribe's agent was launched with no app skills plugin: {given[:4]}"
+            with s._page() as page:
+                apps = [app["name"] for app in page.value("apps.list", {})["apps"]]
+            assert "chat" in apps, f"the platform under test has no Chat app (not built?): {apps}"
         s.saw(f"Scribe's own agent, {harness}: given",
               _claude_launch(s, launch) if harness == "claude" else _given(launch))
         s.http("POST", "/api/apps/agent", {"actor": actor}, label=f"Scribe's own agent, {harness}: galaxia apps")

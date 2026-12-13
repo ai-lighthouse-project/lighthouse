@@ -4626,56 +4626,22 @@
   ],
   [
    "Scribe's own agent, claude: given",
-   {
-    "$alternatives": [
-     [
-      "--mcp-config",
-      "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
-      "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
-      "--append-system-prompt",
-      "Notepad is a notepad the user sees beside your conversation. notepad_add keeps a note there (the user sees\nit at once); notepad_picked says which note the user has picked in it.\n\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://notepad/note/<n>)`, in one of these forms -- so the user opens it in Notepad with a click, rather than looking for it:\n- `ag://notepad/note/<n>`: A note: its number, the first 1. Add #<words> for where in it.\nAttached to more than one Notepad, add `?instance=<its id>` before any #.\n\nScribe is a writing desk the user sees beside your conversation. scribe_write keeps a line there (the user\nsees it at once). A file ending in .scribe is the desk's: change it with scribe_write, not your own edit tools.\n\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://scribe/file/<path...>)`, in one of these forms -- so the user opens it in Scribe with a click, rather than looking for it:\n- `ag://scribe/file/<path...>`: A file: its absolute path after file/. Add #L<line> for a line.\nAttached to more than one Scribe, add `?instance=<its id>` before any #.\n\nYour harness's own tools for commands and files are turned off here, and any of them still in your tool list is refused: reach your machine through galaxia_exec alone, giving each program a description too -- a few words for the user ('Find the failing test'), its line in Chat. In its program, galaxia.machine.run(command, description=...) runs a command -- its description, a few words for the user ('Run the tests'), is its line in Chat, as a shell command's was -- .read(path), .write(path, content), .replace(path, old, new) and .grep(pattern, path) read, write, edit and search files, and galaxia.show(path) shows you an image. Read what you need in one program, then edit and test in the next.",
-      "--settings",
-      "{\"hooks\": {\"PreToolUse\": [{\"matcher\": \"Edit|Write|MultiEdit|NotebookEdit\", \"hooks\": [{\"type\": \"command\", \"command\": <python> <edit_guard.py> 'http://127.0.0.1:<port:1>/api/apps/guard?gatherer=g&channel=<uuid:8>' claude\"}]}]}}",
-      "--disallowedTools=Agent,Workflow",
-      "--permission-mode",
-      "auto",
-      "--session-id",
-      "<uuid:8>"
-     ],
-     [
-      "--plugin-dir",
-      "<home>/run/app-skills/<skill digest>/claude",
-      "--mcp-config",
-      "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>?app_skills=cli%2Ccoordination%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
-      "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
-      "--append-system-prompt",
-      "Use galaxia.say(text, type) in a program for a message before your final reply.\n\nYour harness's own tools for commands and files are turned off here, and any of them still in your tool list is refused: reach your machine through galaxia_exec alone, giving each program a description too -- a few words for the user ('Find the failing test'), its line in Chat. In its program, galaxia.machine.run(command, description=...) runs a command -- its description, a few words for the user ('Run the tests'), is its line in Chat, as a shell command's was -- .read(path), .write(path, content), .replace(path, old, new) and .grep(pattern, path) read, write, edit and search files, and galaxia.show(path) shows you an image. Read what you need in one program, then edit and test in the next.",
-      "--settings",
-      "{\"hooks\": {\"PreToolUse\": [{\"matcher\": \"Edit|Write|MultiEdit|NotebookEdit\", \"hooks\": [{\"type\": \"command\", \"command\": <python> <edit_guard.py> 'http://127.0.0.1:<port:1>/api/apps/guard?gatherer=g&channel=<uuid:8>' claude\"}]}]}}",
-      "--disallowedTools=Agent,Workflow",
-      "--permission-mode",
-      "auto",
-      "--session-id",
-      "<uuid:8>"
-     ],
-     [
-      "--plugin-dir",
-      "<home>/run/app-skills/<skill digest>/claude",
-      "--mcp-config",
-      "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>?app_skills=cli%2Ccoordination%2Capp-chat%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
-      "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
-      "--append-system-prompt",
-      "Use galaxia.say(text, type) in a program for a message before your final reply.\n\nYour harness's own tools for commands and files are turned off here, and any of them still in your tool list is refused: reach your machine through galaxia_exec alone, giving each program a description too -- a few words for the user ('Find the failing test'), its line in Chat. In its program, galaxia.machine.run(command, description=...) runs a command -- its description, a few words for the user ('Run the tests'), is its line in Chat, as a shell command's was -- .read(path), .write(path, content), .replace(path, old, new) and .grep(pattern, path) read, write, edit and search files, and galaxia.show(path) shows you an image. Read what you need in one program, then edit and test in the next.",
-      "--settings",
-      "{\"hooks\": {\"PreToolUse\": [{\"matcher\": \"Edit|Write|MultiEdit|NotebookEdit\", \"hooks\": [{\"type\": \"command\", \"command\": <python> <edit_guard.py> 'http://127.0.0.1:<port:1>/api/apps/guard?gatherer=g&channel=<uuid:8>' claude\"}]}]}}",
-      "--disallowedTools=Agent,Workflow",
-      "--permission-mode",
-      "auto",
-      "--session-id",
-      "<uuid:8>"
-     ]
-    ]
-   }
+   [
+    "--plugin-dir",
+    "<home>/run/app-skills/<skill digest>/claude",
+    "--mcp-config",
+    "{\"mcpServers\": {\"ag-apps\": {\"type\": \"http\", \"url\": \"http://127.0.0.1:<port:1>/mcp/<uuid:8>?app_skills=cli%2Ccoordination%2Capp-chat%2Capp-galaxia%2Capp-notepad%2Capp-scribe%2Capp-shelf&machine_tools=native\", \"alwaysLoad\": true, \"timeout\": 900000, \"headers\": {\"Authorization\": \"Bearer ${GALAXIA_RUN_TOKEN}\"}}}}",
+    "--allowedTools=mcp__ag-apps__actors_list,mcp__ag-apps__actors_coordinators,mcp__ag-apps__actors_show,mcp__ag-apps__actors_who,mcp__ag-apps__actors_send,mcp__ag-apps__actors_new,mcp__ag-apps__actors_apps,mcp__ag-apps__actors_when,mcp__ag-apps__actors_watches,mcp__ag-apps__actors_unwatch,mcp__ag-apps__actors_wait,mcp__ag-apps__actors_close,mcp__ag-apps__chat_say",
+    "--append-system-prompt",
+    "Use galaxia.say(text, type) in a program for a message before your final reply.\n\nYour own tools for commands and files act on your machine directly here: galaxia_exec programs have no galaxia.machine, so run commands and read, write and edit files with your own tools.",
+    "--settings",
+    "{\"hooks\": {\"PreToolUse\": [{\"matcher\": \"Edit|Write|MultiEdit|NotebookEdit\", \"hooks\": [{\"type\": \"command\", \"command\": <python> <edit_guard.py> 'http://127.0.0.1:<port:1>/api/apps/guard?gatherer=g&channel=<uuid:8>' claude\"}]}]}}",
+    "--disallowedTools=Agent,Workflow",
+    "--permission-mode",
+    "auto",
+    "--session-id",
+    "<uuid:8>"
+   ]
   ],
   [
    "Scribe's own agent, claude: galaxia apps",
@@ -5318,7 +5284,7 @@
     "-c",
     "projects={\"<work>/codex\"={trust_level=\"trusted\"}}",
     "-c",
-    "mcp_servers.ag-apps.url=\"http://127.0.0.1:<port:1>/mcp/<uuid:9>?app_tools=machine\"",
+    "mcp_servers.ag-apps.url=\"http://127.0.0.1:<port:1>/mcp/<uuid:9>?app_tools=direct&machine_tools=native\"",
     "-c",
     "mcp_servers.ag-apps.tool_timeout_sec=900",
     "-c",
@@ -5350,7 +5316,7 @@
     "-c",
     "mcp_servers.ag-apps.tools.chat_say.approval_mode=\"approve\"",
     "-c",
-    "developer_instructions=\"Notepad is a notepad the user sees beside your conversation. notepad_add keeps a note there (the user sees\\nit at once); notepad_picked says which note the user has picked in it.\\n\\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://notepad/note/<n>)`, in one of these forms -- so the user opens it in Notepad with a click, rather than looking for it:\\n- `ag://notepad/note/<n>`: A note: its number, the first 1. Add #<words> for where in it.\\nAttached to more than one Notepad, add `?instance=<its id>` before any #.\\n\\nScribe is a writing desk the user sees beside your conversation. scribe_write keeps a line there (the user\\nsees it at once). A file ending in .scribe is the desk's: change it with scribe_write, not your own edit tools.\\n\\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://scribe/file/<path...>)`, in one of these forms -- so the user opens it in Scribe with a click, rather than looking for it:\\n- `ag://scribe/file/<path...>`: A file: its absolute path after file/. Add #L<line> for a line.\\nAttached to more than one Scribe, add `?instance=<its id>` before any #.\\n\\nYour messages to the user before your turn's last one go through the platform's tool chat_say: call `tools.mcp__ag_apps__chat_say({text, type})` with your words, together with your next tool call, rather than writing them as a message -- what you write between tool calls is not shown to the user as a message. The tool is there as written here: no need to look it up. `type` is \\\"persistent_message\\\" for what the user needs to know even if they didn't care how you did it or what you were doing at any point in time (Chat always shows it), or \\\"progress_update\\\" for what they would only want to know while waiting and watching you work (Chat folds it once it is past). Use \\\"persistent_message\\\" for a message that gives the user information -- facts, data or decisions -- rather than just being about your progress: a long message that holds information should likely be a \\\"persistent_message\\\". Your turn's last message, after your last tool call, is your reply: write it as a message, as always.\\n\\nUse the executor tools on the ag-apps MCP server to run commands and work with files. Use the executor's run, read, edit and write tools. Codex's exec_command and apply_patch are disabled for this session.\"",
+    "developer_instructions=\"Notepad is a notepad the user sees beside your conversation. notepad_add keeps a note there (the user sees\\nit at once); notepad_picked says which note the user has picked in it.\\n\\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://notepad/note/<n>)`, in one of these forms -- so the user opens it in Notepad with a click, rather than looking for it:\\n- `ag://notepad/note/<n>`: A note: its number, the first 1. Add #<words> for where in it.\\nAttached to more than one Notepad, add `?instance=<its id>` before any #.\\n\\nScribe is a writing desk the user sees beside your conversation. scribe_write keeps a line there (the user\\nsees it at once). A file ending in .scribe is the desk's: change it with scribe_write, not your own edit tools.\\n\\nLinks: whenever you refer to one of these in a reply (or in another app), link it -- `[its name](ag://scribe/file/<path...>)`, in one of these forms -- so the user opens it in Scribe with a click, rather than looking for it:\\n- `ag://scribe/file/<path...>`: A file: its absolute path after file/. Add #L<line> for a line.\\nAttached to more than one Scribe, add `?instance=<its id>` before any #.\\n\\nYour messages to the user before your turn's last one go through the platform's tool chat_say: call `tools.mcp__ag_apps__chat_say({text, type})` with your words, together with your next tool call, rather than writing them as a message -- what you write between tool calls is not shown to the user as a message. The tool is there as written here: no need to look it up. `type` is \\\"persistent_message\\\" for what the user needs to know even if they didn't care how you did it or what you were doing at any point in time (Chat always shows it), or \\\"progress_update\\\" for what they would only want to know while waiting and watching you work (Chat folds it once it is past). Use \\\"persistent_message\\\" for a message that gives the user information -- facts, data or decisions -- rather than just being about your progress: a long message that holds information should likely be a \\\"persistent_message\\\". Your turn's last message, after your last tool call, is your reply: write it as a message, as always.\"",
     "-c",
     "features.multi_agent=false",
     "-c",
