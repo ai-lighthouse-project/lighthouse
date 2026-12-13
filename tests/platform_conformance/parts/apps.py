@@ -164,10 +164,10 @@ def scenario_an_app_s_own_agent(s):
     """An app's own agent started from an actor's shell, `galaxia actors new --scribe` -- the agent service asks the
     platform back, `application.start_app_agent` (application_side.py; app_agents.py's `start`, as the page's
     apps.start makes one): a new Scribe on the folder given, its agent the instance's own, attached to it and in one
-    task with it; `galaxia actors apps` listing Scribe. Refused: a folder not there (the platform's words, through the
-    agent service's), an app with no agent of its own (Notepad: the agent service's). The page's way to the same,
+    task with it, filed by the platform under App agents; `galaxia actors apps` listing Scribe. Refused: a folder not
+    there (the platform's words, through the agent service's), an app with no agent of its own (Notepad: the agent
+    service's). The page's way to the same,
     apps.start, and its refusals."""
-    import json
     import os
     desk = os.path.join(s.work, "desk")
     os.makedirs(desk, exist_ok=True)
@@ -175,8 +175,8 @@ def scenario_an_app_s_own_agent(s):
     #                                     whose `galaxia actors` the platform answers -- through the galaxia app's tools)
     s.shell(["actors", "apps"], asker, "galaxia actors apps")
     got = s.shell(["actors", "--json", "new", "--scribe", "--harness", "codex", "--cwd", desk, "--name", "Writer",
-                   "write a line"], asker, "galaxia actors new --scribe")
-    made = json.loads(got["out"] or "{}")
+                   "write a line"], asker, "galaxia actors new --scribe", json_output=True)
+    made = got["out"] if got["status"] == 0 else {}
     actor, key = (made.get("actor") or {}).get("id", ""), (made.get("app") or {}).get("key", "")
     inst = next((i for i in s.d.instances("g", "scribe") if i.id == key), None)
     s.saw("its instance", inst and [inst.app, inst.folder, inst.name])

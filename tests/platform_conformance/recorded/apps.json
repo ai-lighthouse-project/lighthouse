@@ -5883,7 +5883,37 @@
    "galaxia actors new --scribe",
    {
     "status": 0,
-    "out": "{\n  \"started\": true,\n  \"actor\": {\n    \"saved\": false,\n    \"folder\": \"g\",\n    \"id\": \"<uuid:1>\",\n    \"channel\": \"<uuid:1>\",\n    \"link\": \"ag://actors/<uuid:1>\",\n    \"name\": \"Writer\",\n    \"status\": \"idle\",\n    \"harness\": \"codex\",\n    \"cwd\": \"<work>/desk\",\n    \"you\": false,\n    \"gatherer_agent\": false,\n    \"started_by\": \"<uuid:2>\",\n    \"group\": \"g\",\n    \"scribe\": true,\n    \"app\": {\n      \"name\": \"scribe\",\n      \"label\": \"Scribe\"\n    }\n  },\n  \"scribe\": {\n    \"key\": \"<id:3>\",\n    \"root\": \"<work>/desk\"\n  },\n  \"app\": {\n    \"name\": \"scribe\",\n    \"label\": \"Scribe\",\n    \"key\": \"<id:3>\",\n    \"root\": \"<work>/desk\"\n  }\n}\n",
+    "out": {
+     "started": true,
+     "actor": {
+      "id": "<uuid:1>",
+      "channel": "<uuid:1>",
+      "link": "ag://actors/<uuid:1>",
+      "name": "Writer",
+      "status": "idle",
+      "harness": "codex",
+      "cwd": "<work>/desk",
+      "you": false,
+      "gatherer_agent": false,
+      "started_by": "<uuid:2>",
+      "group": "g",
+      "scribe": true,
+      "app": {
+       "name": "scribe",
+       "label": "Scribe"
+      }
+     },
+     "scribe": {
+      "key": "<id:3>",
+      "root": "<work>/desk"
+     },
+     "app": {
+      "name": "scribe",
+      "label": "Scribe",
+      "key": "<id:3>",
+      "root": "<work>/desk"
+     }
+    },
     "err": []
    }
   ],

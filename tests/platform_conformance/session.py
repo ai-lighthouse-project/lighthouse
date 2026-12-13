@@ -269,10 +269,12 @@ class Session:
         ...}})."""
         return self.actors("new", text, asker=asker, **opts)
 
-    def shell(self, argv: Any, actor: str, label: str, script: bool = False, args: Iterable[str] = ()) -> dict:
+    def shell(self, argv: Any, actor: str, label: str, script: bool = False, args: Iterable[str] = (),
+              *, json_output: bool = False) -> dict:
         """The `galaxia` command (`argv`, its arguments) -- or, `script`, a Python script (`argv`, its text; `args`,
         its arguments) -- run as the actor's shell runs it: said and returned as {status, out, err: its last line},
-        each actor's status in a listing a placeholder (`listed`)."""
+        each actor's status in a listing a placeholder (`listed`). A successful command with `json_output` compares
+        the parsed JSON rather than its indentation or key order."""
         import subprocess
         import sys
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")}
@@ -281,7 +283,8 @@ class Session:
                     "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "galaxia", "cli", "pylib"), ROOT])})
         cmd = [sys.executable, "-c", argv, *args] if script else [sys.executable, "-m", "galaxia.cli", *argv]
         done = subprocess.run(cmd, env=env, cwd=self.work, capture_output=True, text=True, timeout=120)
-        return self.saw(label, {"status": done.returncode, "out": listed(done.stdout),
+        out = json.loads(done.stdout) if json_output and done.returncode == 0 else listed(done.stdout)
+        return self.saw(label, {"status": done.returncode, "out": out,
                                 "err": done.stderr.strip().splitlines()[-1:]})
 
     def launched(self, actor: str, wait: float = 20.0) -> Optional[dict]:
