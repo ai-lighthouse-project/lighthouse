@@ -130,17 +130,18 @@ deps = ["agents.model"]
 
 [parts."agents.shared"]
 paths = ["galaxia/agents/__init__.py", "galaxia/agents/db.py", "galaxia/agents/log.py"]
-deps = ["agents.context_client", "agents.model", "core", "core.db", "core.log", "utils.rpc"]
+deps = ["agents.context_client", "agents.model", "core", "core.db", "core.log", "core.log.reader", "utils.rpc"]
 
 [parts."agents.organization"]
 paths = ["galaxia/agents/organization/"]
-deps = ["agents.model", "agents.protocols", "agents.settings", "agents.shared", "core", "core.log"]
+deps = ["agents.model", "agents.protocols", "agents.settings", "agents.shared", "core", "core.log", "core.log.reader"]
 
 [parts."agents.knowledge"]
 paths = ["galaxia/agents/knowledge/"]
 deps = [
   "agents.context", "agents.harnesses", "agents.model", "agents.organization", "agents.protocols", "agents.settings",
-  "agents.shared", "agents.context_client", "core", "core.db", "core.log", "utils.files", "utils.processes", "utils.rpc",
+  "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.log.reader",
+  "utils.files", "utils.processes", "utils.rpc",
 ]
 
 [parts."agents.runtime"]
@@ -201,15 +202,16 @@ deps = ["agents.harnesses", "core"]
 paths = ["galaxia/agents/context/"]
 deps = [
   "agents.context.interface", "agents.context.models", "agents.context.sources", "agents.context.store",
-  "agents.model", "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.services", "utils",
-  "utils.rpc",
+  "agents.model", "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.log.reader",
+  "core.services", "utils", "utils.rpc",
 ]
 # building.Home.policy_class loads the built-in default by its name in settings.
 test_deps = ["agents.context.policies"]
 
 [parts."agents.context.store"]
 paths = ["galaxia/agents/context/store/"]
-deps = ["agents.context", "agents.context.interface", "agents.context.policy_schema", "core", "core.db", "core.log", "utils.rpc"]
+deps = ["agents.context", "agents.context.interface", "agents.context.policy_schema", "core", "core.db", "core.log",
+        "core.log.reader", "utils.rpc"]
 
 [parts."agents.context.policies"]
 paths = ["galaxia/agents/context/policies/"]
@@ -243,7 +245,7 @@ paths = ["galaxia/agents/service/", "galaxia/agents/service/coordinator.md"]   #
 deps = [
   "agents.context", "agents.context.sources", "agents.harnesses", "agents.knowledge", "agents.model",
   "agents.organization", "agents.protocols", "agents.runtime", "agents.shared", "contract.agent_api", "core",
-  "core.db", "core.log", "core.machines.kept", "core.router", "core.services", "utils.processes", "utils.rpc",
+  "core.db", "core.log", "core.log.reader", "core.machines.kept", "core.router", "core.services", "utils.processes", "utils.rpc",
   "utils.terminal",
 ]
 
@@ -263,13 +265,17 @@ deps = ["core", "utils.rpc"]
 
 [parts."core.log"]
 paths = ["galaxia/core/log/"]
-deps = ["contract.log", "core", "core.db", "core.services", "utils.rpc"]
+deps = ["contract.log", "core", "core.db", "core.log.reader", "core.services", "utils.rpc"]
+
+[parts."core.log.reader"]
+# Both log services can answer reads using the same SQLite schema and query code.
+paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/log/schema.py"]
 
 [parts."core.db"]
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.db.copy_config", "core.move_id", "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.log.reader", "core.move_id", "core.services", "utils.rpc"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
@@ -333,7 +339,7 @@ paths = ["galaxia/utils/terminal/"]
 paths = ["galaxia/cli/"]
 deps = [
   "agents.context", "agents.harnesses", "agents.model", "agents.model_calls", "agents.protocols", "agents.service",
-  "agents.settings", "core", "core.db", "core.link", "core.log", "core.machines", "core.machines.kept", "core.router",
+  "agents.settings", "core", "core.db", "core.link", "core.log", "core.log.reader", "core.machines", "core.machines.kept", "core.router",
   "core.services", "utils", "utils.processes", "utils.rpc",
 ]
 

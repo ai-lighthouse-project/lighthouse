@@ -48,7 +48,8 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence
 
 from galaxia.core import home as homes
 from galaxia.core.db import write_gate
-from galaxia.core.log import schema, store, sync
+from galaxia.core.log import read as reader, schema, store, sync
+from galaxia.core.log.read import Refused as Refused
 from galaxia.core.services import Service as Declared
 from galaxia.utils import rpc
 
@@ -70,10 +71,6 @@ LIMIT = 1 << 30                     # the longest line
 
 def say(text: str) -> None:
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} log service {os.getpid()}: {text}", flush=True)
-
-
-class Refused(Exception):
-    """A request that is not one, or names what is not there: answered {"error"}."""
 
 
 # -------------------------------------------------------------------------------------------- one database's writer
@@ -400,37 +397,9 @@ def _reader(path: str, *, memory_temp: bool = False) -> sqlite3.Connection:
     return conn
 
 
-def _body(conn: sqlite3.Connection, req: dict) -> dict:
-    row = req.get("row")
-    if not isinstance(row, int):
-        raise Refused("no row")
-    names = schema.property_names(conn)
-    r = conn.execute("SELECT e.row_id, t.name, e.event_id, e.payload_json, e.text, e.tokens, e.inserted_at"
-                     + "".join(f", e.{schema.column(n)}" for n in names)
-                     + " FROM events e JOIN event_types t ON t.event_type_id = e.event_type_id WHERE e.row_id = ?",
-                     (row,)).fetchone()
-    if r is None:
-        raise Refused(f"no row {row}")
-    return {"row": r[0], "type": r[1], "event_id": r[2], "payload_json": r[3], "text": r[4], "tokens": r[5],
-            "inserted_at": r[6], "properties": {n: v for n, v in zip(names, r[7:]) if v is not None}}
-
-
-def _query(conn: sqlite3.Connection, req: dict) -> dict:
-    from galaxia.core.log import query
-    after = req.get("after") if isinstance(req.get("after"), int) else 0
-    limit = req.get("limit") if isinstance(req.get("limit"), int) and req["limit"] > 0 else 500
-    types = req.get("types") if isinstance(req.get("types"), list) else None
-    match = req.get("match") if isinstance(req.get("match"), dict) else None
-    rows = query.rows(conn, after=after, types=types, match=match, limit=min(limit, 5000),
-                      withdrawn=bool(req.get("withdrawn")))
-    return {"rows": rows}
-
-
 def read(conn: sqlite3.Connection, op: str, req: Dict[str, Any]) -> Dict[str, Any]:
-    """Answer a log read against the supplied SQLite connection."""
-    if op == "synced_events":
-        return sync.page(conn, req["after"], req["limit"])
-    return _body(conn, req) if op == "body" else _query(conn, req)
+    """Answer a log read using the sync service's paging limits."""
+    return reader.answer(conn, op, req, read_page=sync.page)
 
 
 # -------------------------------------------------------------------------------------------- the service

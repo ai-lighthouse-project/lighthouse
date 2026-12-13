@@ -168,7 +168,7 @@ def _match(names: List[str], match: Optional[Dict[str, Any]], alias: str = "e") 
 
 def rows(conn: sqlite3.Connection, after: int = 0, types: Optional[Sequence[str]] = None,
          match: Optional[Dict[str, Any]] = None, limit: Optional[int] = 500, withdrawn: bool = False,
-         desc: bool = False, payloads: bool = False) -> List[dict]:
+         desc: bool = False, payloads: bool = False) -> List[Dict[str, Any]]:
     """Events after row `after` -- of those types (names; None: every type), with exactly those property values (None:
     unset) -- oldest first (newest first with `desc`, then before `after` where it is not 0), `limit` of them at most:
     each {row, type, event_id, inserted_at, text, tokens, counted, properties} (and payload_json with `payloads`). The

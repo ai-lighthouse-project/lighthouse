@@ -11,14 +11,14 @@ from typing import TYPE_CHECKING, Any, Dict, List
 
 from galaxia.utils import rpc
 
-from . import store
+from . import read, store
 
 if TYPE_CHECKING:
     from .log_client import Client
     from .service import Database
 
-BATCH = 256
-MAX_SEQUENCE = (1 << 63) - 1
+BATCH = read.BATCH
+MAX_SEQUENCE = read.MAX_SEQUENCE
 
 
 def serialized(event: Dict[str, Any]) -> str:
@@ -150,10 +150,4 @@ def receive(writer: "Database", conn: sqlite3.Connection, req: dict):
 
 
 def page(conn: sqlite3.Connection, after: int, limit: int) -> dict:
-    if type(after) is not int or not 0 <= after <= MAX_SEQUENCE or type(limit) is not int or not 1 <= limit <= BATCH:
-        raise ValueError("invalid sync cursor or page size")
-    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_event_sync'").fetchone():
-        return {"entries": []}
-    rows = conn.execute("SELECT position, instance, sequence, event_row FROM _event_sync "
-                        "WHERE position > ? ORDER BY position LIMIT ?", (after, limit))
-    return {"entries": [dict(position=p, instance=i, sequence=s, row=r) for p, i, s, r in rows]}
+    return read.page(conn, after, limit, max_sequence=MAX_SEQUENCE, batch=BATCH)

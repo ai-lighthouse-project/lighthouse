@@ -67,8 +67,7 @@ from galaxia.core.db import changes
 from galaxia.core.db import server as dbs
 from galaxia.core.db import write_gate
 from galaxia.core.db.sql import READS, keyword
-from galaxia.core.log import query as log_query
-from galaxia.core.log import service as log_service
+from galaxia.core.log import query as log_query, read as log_read
 from galaxia.utils import rpc
 from galaxia.utils.rpc.link import Link
 
@@ -579,8 +578,8 @@ class LogHandlers:
         with self.svc.swapping:
             try:
                 with closing(log_query.connect(local.path)) as conn:
-                    return log_service.read(conn, op, args)
-            except (sqlite3.Error, ValueError, log_service.Refused) as exc:
+                    return log_read.answer(conn, op, args)
+            except (sqlite3.Error, ValueError, log_read.Refused) as exc:
                 raise rpc.Refused(str(exc)) from None
 
     def body(self, db: str, row: Any) -> Any:
