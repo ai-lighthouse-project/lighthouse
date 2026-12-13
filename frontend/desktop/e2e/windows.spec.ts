@@ -775,6 +775,41 @@ test("a link clicked in a window in full screen: its window opened over that one
   }
 });
 
+test("closed in full screen: out of full screen before it is hidden, back in it as its Dock icon shows it", async () => {
+  test.skip(process.platform !== "darwin", "closing the main window hides it on a Mac alone");
+  const { app } = await launch();
+  /** The main window: whether it shows, and what it was asked of full screen (played: macOS's own would take the screen). */
+  const state = () =>
+    app.evaluate(({ BrowserWindow }) => {
+      const w = BrowserWindow.getAllWindows().find((x) => /^http.*\/$/.test(x.webContents.getURL()))!;
+      return { visible: w.isVisible(), asked: (w as unknown as { agAsked: string[] }).agAsked };
+    });
+  try {
+    await app.evaluate(({ BrowserWindow }) => {
+      const w = BrowserWindow.getAllWindows().find((x) => /^http.*\/$/.test(x.webContents.getURL()))!;
+      const asked: string[] = ((w as unknown as { agAsked: string[] }).agAsked = []);
+      w.setFullScreen = (f) => void asked.push(f ? "full" : "unfull");
+    });
+    await mainFull(app, true);
+    const close = () =>
+      app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()
+          .find((x) => /^http.*\/$/.test(x.webContents.getURL()))!
+          .close(),
+      );
+    await close();
+    await close(); // (pressed again on its way out)
+    expect(await state()).toEqual({ visible: true, asked: ["unfull"] }); // never hidden in its Space: it would stay, black
+    await mainFull(app, false);
+    await until(async () => !(await state()).visible, 5_000);
+    await app.evaluate(({ app: a }) => void a.emit("activate")); // its Dock icon
+    await until(async () => (await state()).visible, 5_000);
+    expect((await state()).asked).toEqual(["unfull", "full"]);
+  } finally {
+    await app.close();
+  }
+});
+
 test("no model set: Settings opened in the app's window alone, never in front of what a window of its own shows", async () => {
   const config = path.join(home, "config.toml");
   const was = readFileSync(config, "utf8");

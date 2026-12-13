@@ -110,7 +110,9 @@ the ag app (Electron)                                     the platform server (P
   those pages when the app starts again, as ag's own Chrome's do today after it stops. Logins are in the app's
   profile, so they last; what a page held only in memory (a half-filled form, where it was scrolled, a sign-in kept
   only until the browser closes) does not. Closing the window is not quitting: like other Mac apps, it stays open in
-  the Dock until Cmd+Q.
+  the Dock until Cmd+Q. Closed in full screen, the window leaves full screen before it is hidden and goes back to it
+  when the Dock icon shows it again (`src/away.ts`, since 2026-12-13): hidden while in full screen, macOS kept its
+  Space, black and empty, as one more "Galaxia" in Mission Control that no click opened.
 
 ### Its windows
 

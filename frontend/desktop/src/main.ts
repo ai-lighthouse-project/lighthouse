@@ -44,6 +44,7 @@ import { app, BrowserWindow, ipcMain, Menu, nativeTheme, screen, shell, View, ty
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { putAway, putBack } from "./away.ts";
 import { appToken, Link, Pages, type Dialog, type Stage } from "./browsers.ts";
 import { connect, DEFAULT_PORT, homeOf, loginEnv } from "./platform.ts";
 import { appMenu } from "./keys.ts";
@@ -106,7 +107,7 @@ const clientsOnly = !existsSync(home) && clientFolders(clients).length > 0;
 function boot(): void {
   if (!clientsOnly) {
     if (!win) openWindow({ kind: "home" });
-    else win.show();
+    else putBack(win);
   }
   for (const server of clientWindows(clients)) openWindow({ kind: "server", server });
 }
@@ -385,11 +386,12 @@ function openHome(): Shown {
   keepPlace(w);
   wire(w, () => platform?.origin ?? null);
   // Closing the window is not quitting (frontend/desktop/DESIGN.md): on a Mac it is hidden, its Browsers' pages kept open (the
-  // agent may be using them), until Cmd+Q; its Dock icon shows it again.
+  // agent may be using them), until Cmd+Q; its Dock icon shows it again. In full screen, it leaves it first and goes
+  // back to it as it is shown (away.ts): hidden there, its Space stayed, black and empty.
   w.on("close", (event) => {
     if (process.platform === "darwin" && !quitting) {
       event.preventDefault();
-      w.hide();
+      putAway(w);
     }
   });
   w.on("closed", () => (win = null));
@@ -887,7 +889,7 @@ app.whenReady().then(() => {
 app.on("before-quit", () => (quitting = true)); // Cmd+Q: the window closes, its pages with it (the Browsers pause)
 app.on("activate", () => {
   if (!win) boot();
-  else win.show();
+  else putBack(win);
 });
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
