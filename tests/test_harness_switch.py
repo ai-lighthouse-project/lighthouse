@@ -4,12 +4,13 @@ import concurrent.futures
 from types import SimpleNamespace
 from unittest import mock
 
+import _suite_home  # noqa: F401
 from test_harness_launch import until
 from test_local_api_agents import AgentsBase
 from galaxia.agents import db
 from galaxia.agents.context.interface import Ref
 from galaxia.agents.context.interface.policy import Context
-from galaxia.agents.context.manager import Manager
+from galaxia.agents.context.response import as_events
 from galaxia.agents.execution import handoff
 from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor, Continuity
 from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
@@ -177,13 +178,44 @@ class HarnessSwitchTest(AgentsBase):
             switches = harness_history.boundaries(conn, channel)
             self.assertEqual(switches[0].final_reply, ("Maple is remembered.",))
             ctx = Context(items=[None, None], refs=[Ref(row_id=start), Ref(row_id=end)])
-            stored = Manager.as_events(conn, ctx, channel=channel)
+            stored = as_events(conn, ctx, properties=properties)
         rendered = CodexAdaptor().to_messages(stored, next_items)
         words = [part["text"] for item in rendered for part in item["content"]]
         self.assertEqual(sum("Remember maple." in word for word in words), 1)
         self.assertEqual(sum("Maple is remembered." in word for word in words), 1)
         self.assertEqual(words[-1], "Which tree?")
         self.assertTrue(all(item["role"] == "user" for item in rendered))
+
+    def test_portable_response_uses_only_the_requesting_channels_switch(self):
+        first, second = self.made(), self.made()
+
+        def event(channel, event_id, kind, payload):
+            return {"id": event_id, "type": kind, "payload": payload, "properties": {"channel": channel}}
+
+        rows = members.insert("g", [
+            {**event(first, "first-old", "user_message", "First history."), "text": "First history."},
+            {**event(second, "second-old", "user_message", "Second history."), "text": "Second history."},
+            event(first, "first-switch", "harness",
+                  {"harness": "codex", "switched_from": "claude", "final_reply": ["First reply."]}),
+            event(second, "second-switch", "harness",
+                  {"harness": "codex", "switched_from": "claude", "final_reply": ["Second reply."]}),
+            event(first, "first-next", "user_message", "First next question."),
+            event(second, "second-next", "user_message", "Second next question."),
+        ])
+        ctx = Context(items=[None] * 4, refs=[Ref(row_id=r) for r in [*rows[:2], *rows[4:]]])
+        with db.kept_group_db("g") as conn:
+            native = as_events(conn, ctx)
+            self.assertEqual([e["id"] for e in native], ["first-old", "second-old", "first-next", "second-next"])
+            self.assertNotIn("after_harness_switch", native[0])
+            for channel, own, other, label in ((first, 0, 1, "First"), (second, 1, 0, "Second")):
+                with self.subTest(channel=channel):
+                    got = as_events(conn, ctx, properties={"channel": channel})
+                    self.assertTrue(got[0]["after_harness_switch"])
+                    self.assertEqual(got[other], {**native[other], "after_harness_switch": True}
+                                     if other == 0 else native[other])
+                    self.assertEqual([e["text"] for e in (got[own], got[2])],
+                                     [f"User: {label} history.", f"Assistant: {label} reply."])
+                    self.assertEqual(got[3:], native[2:])
 
     def test_return_to_codex_uses_the_current_threads_tools_and_instructions(self):
         channel = self.made(harness="codex")
@@ -211,14 +243,14 @@ class HarnessSwitchTest(AgentsBase):
             for selected in ([], fresh_prefix[:1], fresh_prefix):
                 ctx = Context(items=[None] * (len(old_prefix) + len(selected) + 1),
                               refs=[Ref(row_id=r) for r in [*old_prefix, *selected, ask]])
-                events = Manager.as_events(conn, ctx, channel=channel)
+                events = as_events(conn, ctx, properties=properties)
                 self.assertEqual(CodexAdaptor().to_messages(events, current), current)
 
-            empty = Manager.as_events(conn, Context(), channel=channel)
+            empty = as_events(conn, Context(), properties=properties)
             self.assertEqual(CodexAdaptor().to_messages(empty, current), current)
             # All selected rows can precede the boundary and be filtered out.
-            filtered = Manager.as_events(conn, Context(items=[None] * len(old_prefix),
-                                                       refs=[Ref(row_id=r) for r in old_prefix]), channel=channel)
+            filtered = as_events(conn, Context(items=[None] * len(old_prefix),
+                                                       refs=[Ref(row_id=r) for r in old_prefix]), properties=properties)
             self.assertEqual(CodexAdaptor().to_messages(filtered, current), current)
 
         # A newer call drops an entire tool and changes the instructions under another id.
@@ -233,7 +265,7 @@ class HarnessSwitchTest(AgentsBase):
         with db.kept_group_db("g") as conn:
             ctx = Context(items=[None] * (len(prior) + 2),
                           refs=[Ref(row_id=r) for r in [*prior, *newer[:2]]])
-            self.assertEqual(CodexAdaptor().to_messages(Manager.as_events(conn, ctx, channel=channel), revised), revised)
+            self.assertEqual(CodexAdaptor().to_messages(as_events(conn, ctx, properties=properties), revised), revised)
 
     def test_fresh_claude_ids_are_isolated_from_an_earlier_native_session(self):
         messages = [{"role": "user", "content": "Check this."}]

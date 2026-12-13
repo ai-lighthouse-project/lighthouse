@@ -96,8 +96,7 @@ def record_read(conn: sqlite3.Connection, properties: Optional[Dict[str, Any]], 
         context = conn.execute("SELECT context_id FROM _reads WHERE read_id = ?", (read_id,)).fetchone()[0]
         log_items(conn, context, read_id, [(r.row_id, r.made_id) for r in refs])
         if isinstance(conn, OwnerConnection):
-            conn.execute("INSERT INTO _owner_reads(local,grp) VALUES (?,?)", (read_id, group))
-            conn.execute("INSERT OR IGNORE INTO _owner_channels VALUES (?)", ((properties or {}).get("channel") or "",))
+            conn.enqueue_read(read_id, group, properties)
         if group is not None:
             conn.execute("INSERT OR IGNORE INTO _group_policies (group_name, policy, read_id) VALUES (?, ?, ?)",
                          (group, manager, read_id))

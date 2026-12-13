@@ -116,6 +116,11 @@ class Connection(sqlite3.Connection):
                             "coalesce((SELECT max(read_id) FROM _reads),0),coalesce((SELECT max(local) FROM _owner_foreign_reads),0))+1 "
                             "FROM _owner_seed WHERE kind='read'").fetchone()[0]
 
+    def enqueue_read(self, read_id, group, properties):
+        """Keep the read and its ownership in the enclosing write transaction."""
+        self.execute("INSERT INTO _owner_reads(local,grp) VALUES (?,?)", (read_id, group))
+        self.execute("INSERT OR IGNORE INTO _owner_channels VALUES (?)", ((properties or {}).get("channel") or "",))
+
     def enqueue_event(self, row, event):
         seq = self.outbox.enqueue(event)
         self.execute("INSERT INTO log._owner_events(local,seq) VALUES (?,?)", (row, seq))

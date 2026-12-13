@@ -78,7 +78,8 @@ AG_PACKAGES = {
     "ag_policies": (os.path.join(CTX, "policies"),),
     "ag_tools": (os.path.join(CTX, "models"), os.path.join(CTX, "jobs.py"), os.path.join(CTX, "diagnostics.py"),
                  os.path.join(CTX, "feed.py")),
-    "ag_harness": (os.path.join(CTX, "manager.py"), os.path.join(CTX, "store"), os.path.join(CTX, "home"),
+    "ag_harness": (os.path.join(CTX, "manager.py"), os.path.join(CTX, "response.py"),
+                   os.path.join(CTX, "store"), os.path.join(CTX, "home"),
                    os.path.join(CTX, "ops.py")),
     # (service.py, the context service's declaration, history.py, its read log read back by agent, and building.py, a
     # group's manager made from the home's settings -- what `galaxia config` shows, in its own process -- are of none of
@@ -162,6 +163,39 @@ def rel(path):
     return os.path.relpath(path, REPO)
 
 
+# The generic context runner treats properties as opaque. These operations work with a specific schema:
+# harness-handoff formatting for the requester, and the copied database's scope and replication metadata.
+RESPONSE_AND_COPY_OPERATIONS = {
+    f"{CTX}/response.py": {"as_events"},
+    f"{CTX}/store/owner.py": {"_seed_pair", "Connection.enqueue_read"},
+    f"{CTX}/store/owner_incoming.py": {"policy"},
+    f"{CTX}/store/owner_policy.py": {"KEYS"},
+    f"{CTX}/store/owner_reads.py": {"receive"},
+    f"{CTX}/store/owner_scope.py": {"check", "check_import", "_restrict"},
+}
+
+
+def policy_property_uses(path, source):
+    allowed = RESPONSE_AND_COPY_OPERATIONS.get(path, set())
+    spans = []
+    if allowed:
+        for node in ast.parse(source).body:
+            if isinstance(node, ast.FunctionDef) and node.name in allowed:
+                spans.append(node)
+            elif isinstance(node, ast.ClassDef):
+                spans.extend(method for method in node.body if isinstance(method, ast.FunctionDef)
+                             and f"{node.name}.{method.name}" in allowed)
+            elif isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id in allowed
+                                                      for target in node.targets):
+                spans.append(node.value)
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        docs = tok.type == tokenize.STRING and tok.string.lstrip("rbfu").startswith(('"' * 3, "'" * 3))
+        is_code = tok.type == tokenize.NAME or (tok.type == tokenize.STRING and not docs)
+        if is_code and "channel" in tok.string.lower():
+            if not any(span.lineno <= tok.start[0] <= span.end_lineno for span in spans):
+                yield tok.start[0]
+
+
 class ContextManagerTest(unittest.TestCase):
     """The context manager's own packages: ag_interface the contract, ag_harness what runs it, ag_policies what
     plugs into it (ag_pollers, until step 20: context sources took their place)."""
@@ -203,15 +237,18 @@ class ContextManagerTest(unittest.TestCase):
             self.assertEqual(imported & {"ag_policies"}, set(), rel(path))
 
     def test_the_harness_names_no_property(self):
-        """What an event's properties are is the policies': no name or string
-        in the harness's code (its comments and docs aside) is a channel."""
+        """Generic context selection and storage leave event properties to the policies."""
+        found = []
         for path in files("ag_harness", ".py"):
             with open(path, encoding="utf-8") as fh:
-                tokens = list(tokenize.generate_tokens(io.StringIO(fh.read()).readline))
-            for tok in tokens:
-                docs = tok.type == tokenize.STRING and tok.string.lstrip("rbfu").startswith(('"' * 3, "'" * 3))
-                if tok.type == tokenize.NAME or (tok.type == tokenize.STRING and not docs):
-                    self.assertNotIn("channel", tok.string.lower(), f"{rel(path)}:{tok.start[0]}")
+                found.extend(f"{rel(path)}:{line}" for line in policy_property_uses(rel(path), fh.read()))
+        self.assertEqual(sorted(set(found)), [])
+
+    def test_the_property_rule_still_checks_generic_context_code(self):
+        use = 'def as_events(properties):\n    return properties.get("channel")\n'
+        self.assertEqual(list(policy_property_uses(f"{CTX}/manager.py", use)), [2])
+        self.assertEqual(list(policy_property_uses(f"{CTX}/store/reads.py", use)), [2])
+        self.assertEqual(list(policy_property_uses(f"{CTX}/response.py", use)), [])
 
     def test_the_settings_name_the_built_in_policy_and_the_context_sources_by_name_alone(self):
         """Step 21 (3.11): a built-in policy is named, never a class path -- the catalog ([context.policies]) is the

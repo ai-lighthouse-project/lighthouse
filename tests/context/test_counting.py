@@ -26,7 +26,7 @@ except ImportError:
 from galaxia.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Typed  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
+from galaxia.agents.context.response import as_events  # noqa: E402
 from galaxia.agents.context.store import operations as store_ops  # noqa: E402
 from galaxia.agents.context.store import paths  # noqa: E402
 from galaxia.agents.context.interface.policy import Context  # noqa: E402
@@ -457,7 +457,7 @@ class ServerTest(unittest.TestCase):
         rows = [r for (r,) in conn.execute("SELECT row_id FROM events WHERE p_channel = 'c' AND event_id NOT LIKE "
                                            "'group:%' ORDER BY row_id")]           # (its `group` record apart)
         ctx = Context(items=[{}] * len(rows), refs=[Ref(r) for r in rows], basis="5")
-        out = Manager.as_events(conn, ctx, opened=rows[2])
+        out = as_events(conn, ctx, opened=rows[2])
         conn.close()
         self.assertEqual([bool(e.get("before_basis")) for e in out], [True, True] + [False] * (len(rows) - 2))
         self.assertEqual([bool(e.get("opens_basis")) for e in out], [False, False, True] + [False] * (len(rows) - 3))
