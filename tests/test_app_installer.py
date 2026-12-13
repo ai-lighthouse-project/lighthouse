@@ -40,7 +40,7 @@ from galaxia.testing import HomeBase, Platform, write_app  # noqa: E402
 from galaxia_interface.manifest import load  # noqa: E402
 
 CLONES_ENV = "GALAXIA_FIRST_RUN_CLONES"
-SEVEN = ("browser", "docwriter", "files", "latex", "notes", "paper_news", "slack", "terminal")
+SEVEN = ("browser", "calendar", "docwriter", "files", "latex", "mail", "notes", "paper_news", "slack", "terminal")
 MARK = "first_run.json"
 INDEX_ENV = "GALAXIA_APPS_INDEX"        # Galaxia's index of apps read from this file instead ("": none)
 PATH_ENV = "GALAXIA_APPS_PATH"          # folders apps are found in, besides the home's own

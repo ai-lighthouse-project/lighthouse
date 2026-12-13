@@ -159,7 +159,7 @@ Galaxia's first start installs them the same way it installs any third-party app
 | [Mail](https://github.com/galaxia-hq/galaxia-mail#readme) | Your Gmail accounts, Superhuman-style: a split inbox, keyboard first. | Its agent sorts and summarises new mail and suggests replies. Agents read, search and draft; only you send. |
 | [Calendar](https://github.com/galaxia-hq/galaxia-calendar#readme) | Your Google calendars, every account in one grid. | Its agent writes your day's brief, finds times and prepares you for meetings. Agents propose events; you accept them. |
 
-Mail and Calendar aren't installed on first start: they need a Google sign-in client of your own. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of actors, the
+Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of actors, the
 new tab's page and Settings are Galaxia's own apps, in [`apps/`](apps/).
 
 ### Your own apps

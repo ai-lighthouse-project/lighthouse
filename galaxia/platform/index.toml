@@ -75,9 +75,11 @@ name = "mail"
 label = "Mail"
 description = "your Gmail, Superhuman-style, with AI by its own agent; agents draft, only you send"
 source = "https://github.com/galaxia-hq/galaxia-mail"
+default = true
 
 [[apps]]
 name = "calendar"
 label = "Calendar"
 description = "your Google Calendar, with AI that proposes events for you to accept"
 source = "https://github.com/galaxia-hq/galaxia-calendar"
+default = true
