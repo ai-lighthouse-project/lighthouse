@@ -275,7 +275,7 @@ describe("an app's instances, kept by apps/ for relationships/", () => {
 });
 
 describe("what the agent layer's changes of groups do to every part's rows", () => {
-  it("moves an actor's rows, replacing the other group's, its task with it; merges; discards", async () => {
+  it("moves an agent's rows, replacing the other group's, its task with it; merges; discards", async () => {
     const { places, reader, store, apps } = platform();
     reader.choose("g", "c1", true);
     reader.choose("h", "c1", true); // made there meanwhile: replaced, never twice

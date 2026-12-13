@@ -1,5 +1,5 @@
 """(37.3b, DESIGN.md "Step 37") What the galaxia app keeps of coordination, and its look: the watches agents asked
-(actors_when) and the subagents it closes once each has answered -- each with its grant, the platform's record that
+(agents_when) and the subagents it closes once each has answered -- each with its grant, the platform's record that
 lets the app act for the agent once the asking call is over (galaxia/platform/src/agents/grants.ts). When a watch or a
 subagent is due, and what a watcher is told, are the agent layer's to say (coordinate's watches.look, watches.tell,
 subagents.look, subagents.close: the agent service's own look and telling): this keeps them and asks.
@@ -9,7 +9,7 @@ subagents.look, subagents.close: the agent service's own look and telling): this
     .read()                    what it keeps, as the store has it, at its start
     .handover()                the agent layer's waiting watches and open subagents taken over, each with its grant
                                (grants.handover), then said kept (grants.handed): once each
-    .add_watch(...)/.watches_of(watcher)/.drop(watcher, n)   actors_when, actors_watches, actors_unwatch
+    .add_watch(...)/.watches_of(watcher)/.drop(watcher, n)   agents_when, agents_watches, agents_unwatch
     .add_subagent(id, by, grant)    a new subagent of its starter's, or one its starter's follow-up opened again
     .look()                    one look (every LOOK seconds, `run`): each open watch looked at (its group and whether
                                its target was seen at work kept), one due told -- its outcome kept as the agent

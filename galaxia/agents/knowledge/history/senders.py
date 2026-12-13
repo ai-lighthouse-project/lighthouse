@@ -47,9 +47,9 @@ from galaxia.agents.model.sender import Sender
 # agent", answered to `coordinator`); a watch's news. (Chat's panel and the list read them by the same patterns:
 # frontend/packages/ui/src/envelope.ts, which tests/test_platform_coordination.py holds to these.)
 ENVELOPE = re.compile(r'^Message from (the (?:gatherer|coordinator) agent(?: over (?:the folder )?(everything|"(?:[^"\\]|\\.)*"))?|'
-                      r'actor ([\w-]+)(?:, ("(?:[^"\\]|\\.)*"))?)'
-                      r'(?: \(answer it with: (?:(?:galaxia|ag) actors send ([\w-]+) )?[^\n]*?\))?:\s+([\s\S]*)$')
-UPDATE = re.compile(r'^Update \(you asked with `(?:galaxia|ag) actors when`, watch (\d+)\): actor ([\w-]+)(?: \(("(?:[^"\\]|\\.)*")\))?'
+                      r'(?:actor|agent) ([\w-]+)(?:, ("(?:[^"\\]|\\.)*"))?)'
+                      r'(?: \(answer it with: (?:(?:galaxia|ag) (?:actors|agents) send ([\w-]+) )?[^\n]*?\))?:\s+([\s\S]*)$')
+UPDATE = re.compile(r'^Update \(you asked with `(?:galaxia|ag) (?:actors|agents) when`, watch (\d+)\): (?:actor|agent) ([\w-]+)(?: \(("(?:[^"\\]|\\.)*")\))?'
                     r' is done: ([^\n]*?)\.(?:\s+([\s\S]*))?$')
 #: What a coordinator agent's envelope of before named to answer to, for none of its own (organization's reach.py
 #: ALIASES, as the envelopes said them)

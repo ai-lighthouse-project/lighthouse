@@ -13,12 +13,12 @@ import { AGENT_CALLS } from "../src/connections/services/agent_service.ts";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "apps", "galaxia");
 
-describe("(37.3b) the galaxia app's actors_* tools", () => {
+describe("(37.3b) the galaxia app's agents_* tools", () => {
   it("are, as agents are given them, the agent calls' tools of before: names, words and parameters", () => {
     const m = loadManifest(APP);
     const before = toolsOf(AGENT_CALLS);
     const now = m.tools
-      .filter((t) => t.name.startsWith("actors_") && before.some((b) => b.name === t.name))
+      .filter((t) => t.name.startsWith("agents_") && before.some((b) => b.name === t.name))
       .map((t) => toolMcp(t, m.name, m.label, m.exact_tool_names, m.access === "all"));
     assert.deepEqual(now.map((t) => t.name).sort(), before.map((t) => t.name).sort());
     for (const b of before)
@@ -28,6 +28,6 @@ describe("(37.3b) the galaxia app's actors_* tools", () => {
         { ...b, description: `${m.label}: ${b.description}` },
         b.name,
       );
-    assert.equal(m.tools.find((t) => t.name === "actors_wait")?.waits, "seconds");
+    assert.equal(m.tools.find((t) => t.name === "agents_wait")?.waits, "seconds");
   });
 });

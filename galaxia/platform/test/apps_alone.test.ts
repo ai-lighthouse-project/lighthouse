@@ -133,7 +133,7 @@ describe("starting an app with an agent of its own", () => {
     const got = await startWithAgent(p.o, "scribe", "g", dir, "claude", null, null, { alone: true });
     const start = p.asked.find(([op]) => op === "start")![1].spec as Row;
     assert.equal(start.group, "g", "run under the group named");
-    assert.equal(start.alone, true, "an actor on its own");
+    assert.equal(start.alone, true, "an agent on its own");
     assert.deepEqual(p.placed, [
       ["open", "scribe", "self:c9", dir], // after the agent: in its group of one, no group of the home's
       ["link", "self:c9", "1".repeat(16), "c9", false, true], // (their task filed in App agents: 44.8)

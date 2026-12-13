@@ -182,7 +182,7 @@ def start_alone(started: Started, group: GroupId, cwd: str, harness: HarnessName
     then. -> the session. GroupError: not on the home's one database, no such group, or ag did not take the record (the
     session forgotten)."""
     if not home.merged():
-        raise GroupError("run `ag home merge` first to have an actor on its own")
+        raise GroupError("run `ag home merge` first to have an agent on its own")
     if store_groups.is_alone(group) or group not in store_groups.group_names():
         raise GroupError(f"no group {group!r} to run it under")
     made = started.create(group, cwd, permission_mode, harness=harness, model=model, alone=True)
@@ -379,7 +379,7 @@ class Groups:
         merge (`merge`)."""
         _check(group, to)
         if store_groups.is_alone(group) or store_groups.is_alone(to):
-            raise GroupError("an actor on its own can only join a group by moving into it")
+            raise GroupError("an agent on its own can only join a group by moving into it")
         channels = _members(group) | {r.agent.id for r in self.runtime.stored() if r.agent.group == group}
         return sorted(channels), self.application.app_instances(group)
 
@@ -454,12 +454,12 @@ class Groups:
         working in a task with other actors (a task moves whole: out of it first), or an app of its task that can't
         move (`apps`)."""
         if not home.merged():
-            raise GroupError("run `ag home merge` first to have an actor on its own")
+            raise GroupError("run `ag home merge` first to have an agent on its own")
         channel = str(channel or "").strip()
         if store_groups.is_alone(group):
             raise GroupError("it is on its own already")
         if channel not in _members(group):
-            raise GroupError(f"{group} has no actor {channel}")
+            raise GroupError(f"{group} has no agent {channel}")
         if any(r.agent.id == channel and r.agent.role == COORDINATOR for r in self.runtime.stored()):
             raise GroupError("the coordinator agent stays with its group")
         items = self.actors(group, [channel])

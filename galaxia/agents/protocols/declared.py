@@ -116,7 +116,10 @@ CALLS: Dict[str, Call] = {name: _call(agent_api.Handlers, op) for name, op in _i
 AGENT_CALLS: Tuple[str, ...] = tuple(name for name, op in _interface.ops.items() if op.for_agents)
 APP_OWN_CALLS: Tuple[str, ...] = ("actors_when", "actors_watches", "actors_unwatch")
 #: (37.3c) every tool agents always called by these names, in the order they always had: the app's own where they were
-AGENT_TOOLS: Tuple[str, ...] = tuple(x for name in AGENT_CALLS
+#: -- each by its tool's name, agents_* for the call actors_* (DESIGN.md, "Agent, not actor": the platform's
+#: actor_tools.ts's agentToolName)
+AGENT_TOOLS: Tuple[str, ...] = tuple("agents_" + x[len("actors_"):] if x.startswith("actors_") else x
+                                     for name in AGENT_CALLS
                                      for x in ((name, *APP_OWN_CALLS) if name == "actors_apps" else (name,)))
 OWN: Dict[str, Call] = {name: _call(agent_api.Handlers, _interface.ops[name]) for name in SERVICE}
 

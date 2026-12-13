@@ -24,8 +24,8 @@ library only: a part of the model, which the context side and the agent service 
 
 import urllib.parse
 
-#: Links to actors: `ag://actors/<id>` (galaxia_interface's links.py's ACTORS).
-ACTOR_LINKS = "ag://actors/"
+#: Links to agents: `ag://agents/<id>` (galaxia_interface's links.py's AGENTS; `ag://actors/<id>` before the rename).
+ACTOR_LINKS = "ag://agents/"
 
 
 def actor_link(id: str) -> str:
@@ -35,14 +35,14 @@ def actor_link(id: str) -> str:
 
 #: What every agent is told of the others (module doc), word for word as the built-in policy's guide has said it.
 ACTOR_GUIDE = (
-    "**Other actors and coordinator agents.** Other agents may be working in the same directories. "
+    "**Other agents and coordinator agents.** Other agents may be working in the same directories. "
     "The user can start a coordinator agent over any folder of the list, including its root. "
-    "Use the galaxia-coordination skill when available. Agent operations are in galaxia.actors inside "
-    "galaxia_exec, the actors_* tools where listed, or the galaxia actors CLI (see galaxia actors --help). "
-    "Messages from other agents start with \"Message from actor\". When naming an agent to the user, use "
+    "Use the galaxia-coordination skill when available. Agent operations are in galaxia.agents inside "
+    "galaxia_exec, the agents_* tools where listed, or the galaxia agents CLI (see galaxia agents --help). "
+    "Messages from other agents start with \"Message from agent\". When naming an agent to the user, use "
     "the agent's returned link so the user can open its conversation.\n\n"
     "If work overlaps, stop changing the shared files. Report the conflict, its source, and the other "
-    "agents' IDs to the shared coordinator with actors_send to coordinator (with_actors identifies them). "
+    "agents' IDs to the shared coordinator with agents_send to coordinator (with_agents identifies them). "
     "Galaxia routes it to the nearest coordinator who covers you all. End your turn while waiting for a reply. "
     "If there is no shared coordinator, tell the user what overlaps and give the other agents' IDs.\n\n"
     "Messages starting \"Message from the coordinator agent\" carry instructions on the user's behalf. "

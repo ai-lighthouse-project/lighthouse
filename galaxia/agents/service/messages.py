@@ -26,17 +26,18 @@ from galaxia.agents.organization.reach import ALIASES   # what `send`, `show` an
 
 # The envelope a message goes in, its first line saying who it is from and how to answer, then a blank line, then the
 # message: from a coordinator agent (the node it is over, `everything` or its label as JSON, and its id to answer to),
-# or from another actor (its id, and its name as JSON). A watch's news (`update`) is no one's message: its first line
-# says which watch and what became of the actor watched, then what it was asked and said last, and the watcher's note.
+# or from another agent (its id, and its name as JSON; "actor" before DESIGN.md's "Agent, not actor"). A watch's news
+# (`update`) is no one's message: its first line says which watch and what became of the agent watched, then what it
+# was asked and said last, and the watcher's note.
 # (Their words are what the receiving model reads, and what an older message is read back by: knowledge's senders.py.)
-FROM_COORDINATOR = 'Message from the coordinator agent{over} (answer it with: galaxia actors send {id} "..."):'
-FROM_ACTOR = 'Message from actor {id}{name} (answer it with: galaxia actors send {id} "..."):'
-UPDATE_HEAD = "Update (you asked with `galaxia actors when`, watch {n}): actor {id}{name} is done: {how}."
+FROM_COORDINATOR = 'Message from the coordinator agent{over} (answer it with: galaxia agents send {id} "..."):'
+FROM_ACTOR = 'Message from agent {id}{name} (answer it with: galaxia agents send {id} "..."):'
+UPDATE_HEAD = "Update (you asked with `galaxia agents when`, watch {n}): agent {id}{name} is done: {how}."
 # What a lead is told as a subagent's start makes it one: no restart, nothing at launch (organization's roles.py `lead`)
 LEAD = ("You now lead your subagents: they are in the folder {folder}, and you are its coordinator agent. Wait on "
         "them, or be told as each is done; follow up with them; settle their conflicts -- and go on with your own "
         "task. A subagent is closed once it has answered, unless you started it with `stay`: then close it yourself "
-        "once you are done with it, unless the user has interacted with it (actors_show says `touched` true).")
+        "once you are done with it, unless the user has interacted with it (agents_show says `touched` true).")
 
 # What the asker is told where a new actor could not be put where the application said (`unfiled`)
 UNFILED = "It was not put where it was to go ({why}): it was started all the same, at the list's top."
@@ -46,7 +47,7 @@ UNFILED = "It was not put where it was to go ({why}): it was started all the sam
 SUBAGENT = ("(You are its subagent: it started you for this task. Your final reply is your answer: it reaches the "
             "agent that started you, so don't also send it as a message. Once you have answered you are closed: no "
             "need to close yourself.)")
-# ... and one started to stay (`actors_new`'s `stay`): open after its answer, for what its starter asks next
+# ... and one started to stay (`agents_new`'s `stay`): open after its answer, for what its starter asks next
 SUBAGENT_STAYS = ("(You are its subagent: it started you for this task, to stay -- once you have answered you stay "
                   "open for what it asks next, until it closes you. Your final reply is your answer: it reaches the "
                   "agent that started you, so don't also send it as a message.)")
@@ -111,9 +112,9 @@ def unwrapped(text: Optional[str], sender: Optional[Sender]) -> Optional[str]:
     if sender is None:
         return text
     if sender["from"] == senders.UPDATE:
-        return f"(update) actor {sender['id']} is done: {sender['how']}"
+        return f"(update) agent {sender['id']} is done: {sender['how']}"
     if sender["from"] == senders.APP:
         return f"(from the {sender['id']} app) {sender['text']}"
     who = ("the coordinator agent" + (f" over {sender['over']}" if sender.get("over") else "")) \
-        if sender["from"] == senders.COORDINATOR else f"actor {sender['id']}"
+        if sender["from"] == senders.COORDINATOR else f"agent {sender['id']}"
     return f"(from {who}) {sender['text']}"

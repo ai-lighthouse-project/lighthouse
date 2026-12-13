@@ -104,14 +104,25 @@ describe("a link to an agent", () => {
   });
 });
 
+describe("a link to an agent as written before the rename", () => {
+  it("is the same agent's, ag://actors/<id> as ag://agents/<id>", () => {
+    be([{ channel: PARSER, name: "Parser fixes", avatar: "hamster", group: "making_ag", status: "Running" }]);
+    const [then, now] = [
+      ...markdown(`[it](ag://actors/${PARSER}) and [it](ag://agents/${PARSER})`).querySelectorAll("a"),
+    ];
+    expect([then.dataset.actor, now.dataset.actor]).toEqual([PARSER, PARSER]);
+    expect([then.title, then.classList.contains("ag-actor")]).toEqual([now.title, true]);
+  });
+});
+
 describe("an agent's id named bare", () => {
   it("is a link to it showing its name, where it names one agent known", () => {
     be([{ channel: PARSER, name: "Parser fixes", avatar: "hamster" }]);
     const box = markdown(`Tell agent 8a8c9673 and \`${PARSER}\`; not 2b8bba82, nor x8a8c9673, nor 8a8c9673x.`);
     const links = [...box.querySelectorAll("a")];
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Parser fixes", "ag://actors/8a8c9673"],
-      ["Parser fixes", `ag://actors/${PARSER}`],
+      ["Parser fixes", "ag://agents/8a8c9673"],
+      ["Parser fixes", `ag://agents/${PARSER}`],
     ]);
     expect(links[0].title).toBe("Parser fixes · 8a8c9673");
     expect(links[1].parentElement?.tagName).toBe("P"); // inline code that was only the id: the link in its place

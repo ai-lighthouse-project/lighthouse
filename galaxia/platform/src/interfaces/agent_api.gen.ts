@@ -1,4 +1,4 @@
-// agent_api 11.10's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
+// agent_api 11.11's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
 // by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
@@ -1688,8 +1688,8 @@ export interface ActorShown {
   folder?: unknown;
   id: AgentId;
   channel: AgentId;
-  /** the link to it, `ag://actors/<id>`, which an agent writes in a reply -- `[its name](ag://actors/<id>)` -- for the
-   * user to open its Chat with a click
+  /** the link to it, `ag://agents/<id>` (`ag://actors/<id>` before the rename, still opened), which an agent writes in a
+   * reply -- `[its name](ag://agents/<id>)` -- for the user to open its Chat with a click
    */
   link?: string;
   name?: string | null;

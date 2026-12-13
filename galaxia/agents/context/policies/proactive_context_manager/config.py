@@ -144,6 +144,7 @@ class ProactiveContextManagerConfig:
     # one that opens a line, in its first characters, with one of these (the envelopes the platform wraps them in).
     # () = every one shown. (The words of before step 21 are kept: old conversations have them.)
     unshared_openings: Tuple[str, ...] = ("Message from the coordinator agent", "Message from the gatherer agent", "Message from actor ",
+                                          "Message from agent ", "Update (you asked with `galaxia agents when`",
                                           "Update (you asked with `galaxia actors when`",
                                           "Update (you asked with `ag actors when`")   # (an update from before step 21)
 

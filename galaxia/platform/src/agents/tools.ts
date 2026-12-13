@@ -79,7 +79,7 @@ import { AppError } from "../interfaces/dispatch.ts";
 import { textOf } from "../shared/text.ts";
 import { AG_TOOL_NAMES, AG_TOOLS, execDescription, gone, GROUP, instructions, paneOf, restarting } from "./told.ts";
 import { APP_DISCOVERY, appSkill, CLI_SKILL, COORDINATION_DISCOVERY, COORDINATION_SKILL } from "./skills.ts";
-import { APP_OWN, argumentsOf, inOrder, LONG, ownedBy, said, toolsOf } from "./actor_tools.ts";
+import { agentOpOf, agentToolNow, APP_OWN, argumentsOf, inOrder, LONG, ownedBy, said, toolsOf } from "./actor_tools.ts";
 import { Drain } from "./drain.ts";
 import { Flights } from "./flights.ts";
 import { identified } from "./identity.ts";
@@ -176,7 +176,8 @@ export class AgentTools implements AgentToolsOffered {
 
   /** The agent call named `name`, if one is. */
   agentCall(name: string): AgentCall | undefined {
-    return this.agentCalls().find((c) => c.name === name);
+    const op = agentOpOf(name); // (its tool's name, agents_* or actors_*: the call's)
+    return this.agentCalls().find((c) => c.name === op);
   }
 
   /** What agents ask of one another, as tools (actor_tools.ts): each agent call, as MCP lists it, where agents always
@@ -197,7 +198,7 @@ export class AgentTools implements AgentToolsOffered {
     native = false,
   ): Promise<ListedTool[]> {
     const agents = this.actorTools();
-    const taken = new Set([...AG_TOOLS.map((t) => t.name), ...agents.map((t) => t.name)]);
+    const taken = new Set([...AG_TOOLS.map((t) => t.name), ...agents.flatMap((t) => [t.name, agentOpOf(t.name)])]);
     const offered = (await this.offered(gatherer, channels, head))
       .filter((m) => !skillNames.includes(appSkill(m.name)))
       .flatMap((m) =>
@@ -244,7 +245,7 @@ export class AgentTools implements AgentToolsOffered {
     const gatherer = textOf(row.gatherer);
     const platform = AG_TOOLS.filter((t) => t.name !== EXEC).map((t) => ({ ...t, kind: "platform" as const }));
     const agents = this.actorTools().map((t) => ({ ...t, kind: "agent" as const }));
-    const taken = new Set([...AG_TOOL_NAMES, ...agents.map((t) => t.name)]);
+    const taken = new Set([...AG_TOOL_NAMES, ...agents.flatMap((t) => [t.name, agentOpOf(t.name)])]);
     const apps = (await this.offered(gatherer, channelsOf(row), coordinatesGroup(row))).flatMap((m) =>
       m.tools
         .map((t) => ({
@@ -298,7 +299,7 @@ export class AgentTools implements AgentToolsOffered {
    * (`marked`: a lead, the actor it was), else AppError 404. */
   rowOf(rows: readonly Row[], actor: string): Row {
     const row = rows.find((r) => actor && (actor === r.session_id || actor === r.started_as));
-    if (row === undefined) throw new AppError(`${actor || "(none)"}: not an actor this platform runs`, 404);
+    if (row === undefined) throw new AppError(`${actor || "(none)"}: not an agent this platform runs`, 404);
     return this.p.marked(row);
   }
 
@@ -365,6 +366,10 @@ export class AgentTools implements AgentToolsOffered {
     let resolved: [string, string, Instance, Record<string, unknown>];
     try {
       row = this.rowOf(rows, actor);
+      // (a tool called by its name before the rename, actors_*: the agents_* one, where there is one -- any other
+      // name, as it was called, for what is said of it)
+      const now = agentToolNow(name);
+      if (now !== name && (this.agentCall(now) !== undefined || this.isAppTool(now))) name = now;
       if (name === EXEC) {
         // a program: each call it makes comes back here as this actor's, routed and checked as its own; what it did
         // recorded in this actor's channel (exec.ts's EXEC_TYPES), as an app_call is, where it can be

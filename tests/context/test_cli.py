@@ -607,8 +607,10 @@ class Reference(unittest.TestCase):
     def test_every_command_is_listed(self):
         from galaxia.cli import usage
         text = " ".join(c for c, _ in usage.COMMANDS) + " " + " ".join(o for o, _ in usage.OPTIONS)
-        for command in config.RESERVED:         # (`galaxia config groups` the home's `gatherers`; `tasks`, `ls`'s old name)
-            self.assertIn({"help": "--help", "gatherers": "groups", "tasks": "ls"}.get(command, command), text, command)
+        for command in config.RESERVED:         # (`galaxia config groups` the home's `gatherers`; `tasks`, `ls`'s old name;
+            # `actors`, `agents`'s name before "Agent, not actor")
+            self.assertIn({"help": "--help", "gatherers": "groups", "tasks": "ls", "actors": "agents"}.get(command, command),
+                          text, command)
 
     def test_every_environment_variable_read_is_listed(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(main.__file__)))

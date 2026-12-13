@@ -43,7 +43,7 @@ class HelpTest(unittest.TestCase):
         got = galaxia("--help")
         self.assertEqual(got.returncode, 0, got.stderr)
         for command in ("galaxia [start]", "galaxia stop", "galaxia restart", "galaxia status", "galaxia apps",
-                        "galaxia actors | ls | groups", "galaxia home"):
+                        "galaxia agents | ls | groups", "galaxia home"):
             self.assertIn(command, got.stdout)
         self.assertIn("platform", got.stdout)
         self.assertNotIn("dashboard", got.stdout.lower())                 # its name before, never

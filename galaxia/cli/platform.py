@@ -31,10 +31,10 @@ command (or among start's, stop's, restart's, status's and home's own options) -
                         the apps: every one installed, those that couldn't load and those to install; installing,
                         uninstalling and updating one, each said and asked first (--yes: not) -- through the running
                         platform, as its Apps page does (`galaxia apps`: a client of the Apps page's routes)
-    galaxia actors | ls | groups ...
-                        the platform's client commands (`galaxia actors`, `galaxia ls`, `galaxia groups`: each its --help) on this home
+    galaxia agents | ls | groups ...
+                        the platform's client commands (`galaxia agents`, `galaxia ls`, `galaxia groups`: each its --help) on this home
                         -- GALAXIA_HOME the home, GALAXIA_PLATFORM the platform's address -- so that they work from a terminal
-                        outside an agent (`--as <actor>`: asking as that actor)
+                        outside an agent (`--as <agent>`: asking as that agent)
     galaxia home        Galaxia's home
 
 What runs ag's commands is this Python's ag (`python -P -m galaxia.cli`: its working directory not on its path, which

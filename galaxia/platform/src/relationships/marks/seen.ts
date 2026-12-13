@@ -57,10 +57,10 @@ export class Seen {
     for (const item of Array.isArray(looked) ? looked : []) {
       const [g, c, last] = Array.isArray(item) && item.length === 3 ? item : [null, null, null];
       if (!(g && c && typeof g === "string" && typeof c === "string") || typeof last !== "number")
-        throw new MarkError("each actor looked at is [gatherer, channel, last]");
+        throw new MarkError("each agent looked at is [gatherer, channel, last]");
       rows.push([g, c, last, at]);
     }
-    if (!rows.length) throw new MarkError("which actors?");
+    if (!rows.length) throw new MarkError("which agents?");
     this.store.transaction(OWNER, ["seen"], (db) => {
       const put = db.prepare(
         "INSERT INTO seen (group_name, channel, last, at) VALUES (?, ?, ?, ?) " +

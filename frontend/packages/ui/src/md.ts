@@ -198,7 +198,7 @@ function setUp(): boolean {
         }
         if (n.tagName !== "A") return;
         const app = APP_LINK.exec(n.getAttribute("href") || "");
-        if (app && app[1] === "actors") {
+        if (app && (app[1] === "agents" || app[1] === "actors")) {
           // a link to an actor: opened by the page, never by the browser; its avatar before it (linkActors)
           n.classList.add("ag-link", "ag-actor");
           n.setAttribute("data-actor", ACTOR_LINK.exec(decoded(n.getAttribute("href") || ""))?.[1] || "");

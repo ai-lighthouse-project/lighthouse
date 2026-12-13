@@ -118,7 +118,7 @@ export class Coordinate {
     const me = actorOf(this.p.forCall(textOf(a.call), c.who.name));
     const found = (await this.p.askService("actors_find", { ref: textOf(a.ref), actor: me, shown: true })) as Dict;
     const target = textOf(found.channel) || textOf(found.id);
-    if (!target) throw new AppError(`${textOf(a.ref)}: no such actor`, 404);
+    if (!target) throw new AppError(`${textOf(a.ref)}: no such agent`, 404);
     if (target === me) throw new AppError("that is you: your turn is over when you end it");
     this.p.began(textOf(a.call), c.who.name, { effect: true });
     return {

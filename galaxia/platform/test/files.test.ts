@@ -322,7 +322,7 @@ describe("who changed each listed file", () => {
       ),
     );
 
-  it("lists both actors that changed a file, the latest first", async () => {
+  it("lists both agents that changed a file, the latest first", async () => {
     const got = await writers(path.join(work, "src"));
     assert.deepEqual(
       got["a.py"].map((w) => w.channel),
@@ -422,7 +422,7 @@ describe("the calls, as the gate hands them", () => {
     );
   });
 
-  it("asks Chat's backend what an actor changed of a file, its failure 502", async () => {
+  it("asks Chat's backend what an agent changed of a file, its failure 502", async () => {
     const asked: unknown[] = [];
     const calls = answers(
       {

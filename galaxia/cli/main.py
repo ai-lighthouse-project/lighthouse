@@ -174,7 +174,7 @@ def status(settings) -> int:
 def stop(settings, args: List[str]) -> int:
     """`ag stop [--force]`: the hook servers each harness's launch started, stopped. A session that calls its model
     through one has its calls refused until a harness is started again (which starts the server again), so the server
-    the shell this runs in calls through -- an actor's own -- is not stopped without --force: it would cut that
+    the shell this runs in calls through -- an agent's own -- is not stopped without --force: it would cut that
     session off mid-turn, with nothing to tell ag its turn ended."""
     if any(a != "--force" for a in args):
         raise AgError(f"stop takes only --force, not {' '.join(a for a in args if a != '--force')}")
@@ -243,7 +243,7 @@ def run_here(argv: Optional[List[str]] = None) -> int:
             return status(settings)
         if cmd == "stop":
             return stop(settings, rest)
-        if cmd == "actors":
+        if cmd in ("agents", "actors"):              # (`actors`: the command's name before the rename)
             from . import actors
             return actors.main(rest)
         if cmd == "apps":
@@ -265,7 +265,7 @@ def run_here(argv: Optional[List[str]] = None) -> int:
 # ---------------------------------------------------------------- `galaxia`, the one command
 
 PLATFORM_COMMANDS = ("start", "stop", "restart", "status", "home")
-CLIENT_COMMANDS = ("actors", "apps", "ls", "tasks", "groups")
+CLIENT_COMMANDS = ("agents", "actors", "apps", "ls", "tasks", "groups")
 
 
 def _platform_env() -> None:
@@ -280,7 +280,7 @@ def _platform_env() -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """`galaxia` (galaxia/cli/__init__.py's doc): the platform's commands (platform.py), its clients' (actors, apps,
+    """`galaxia` (galaxia/cli/__init__.py's doc): the platform's commands (platform.py), its clients' (agents, apps,
     tasks, groups), the settings (config), the other machines (machines.py), a split home's server (server.py), and a
     harness's agent started and attached to this terminal (attach.py)."""
     from . import platform
@@ -322,7 +322,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         if cmd in CLIENT_COMMANDS:
             _platform_env()
-            if cmd == "actors":
+            if cmd in ("agents", "actors"):          # (`actors`: the command's name before the rename)
                 from . import actors
                 return actors.main(args)
             if cmd == "groups":

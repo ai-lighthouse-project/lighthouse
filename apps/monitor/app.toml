@@ -17,7 +17,7 @@
 name = "monitor"
 label = "Monitor"
 version = "1"
-description = "every actor's latest turn, full screen"
+description = "every agent's latest turn, full screen"
 galaxia = "1.4"
 
 [panel]

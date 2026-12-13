@@ -87,16 +87,28 @@ function paramSchema(p: AgentCallParam, types: Types): Schema {
   return p.default !== undefined && p.default !== null ? { ...own, default: p.default } : own;
 }
 
+/** The tools agents call say "agent" (DESIGN.md, "Agent, not actor"): an agent call's tool is agents_<its op> for
+ * the call actors_<op> (the agent layer's name, kept), and a tool called by its name of before, actors_*, is the same
+ * tool -- an agent started before the rename knows those. */
+export const agentToolName = (op: string): string => op.replace(/^actors_/, "agents_");
+/** The agent call a tool's name names: agents_<op> and actors_<op> both actors_<op>. */
+export const agentOpOf = (tool: string): string => tool.replace(/^agents_/, "actors_");
+/** A tool's name as it is now: one of before (actors_*) its agents_* name, any other as it is. */
+export const agentToolNow = (tool: string): string => tool.replace(/^actors_/, "agents_");
+/** The tools' parameters named for agents where their agent calls' say "actor": the tool's -> the call's. */
+export const AGENT_PARAMS: Readonly<Record<string, string>> = { with_agents: "with_actors" };
+const paramName = (call: string): string => Object.keys(AGENT_PARAMS).find((t) => AGENT_PARAMS[t] === call) ?? call;
+
 /** An agent call as the tool a model calls (module doc). */
 export function toolOf(call: AgentCall, types: Types): ListedTool {
   const params = call.params.filter((p) => p.name !== ACTOR);
-  const required = params.filter((p) => !("default" in p)).map((p) => p.name);
+  const required = params.filter((p) => !("default" in p)).map((p) => paramName(p.name));
   return {
-    name: call.name,
+    name: agentToolName(call.name),
     description: call.about,
     inputSchema: {
       type: "object",
-      properties: Object.fromEntries(params.map((p) => [p.name, paramSchema(p, types)])),
+      properties: Object.fromEntries(params.map((p) => [paramName(p.name), paramSchema(p, types)])),
       ...(required.length ? { required } : {}),
     },
   };
@@ -104,7 +116,7 @@ export function toolOf(call: AgentCall, types: Types): ListedTool {
 
 /** (37.3c) The tools agents always called by these names that the galaxia app answers alone (no agent call behind
  * them since AgentAPI 11.0: its watches) -- listed where they always were, after actors_apps (`inOrder`). */
-export const APP_OWN = ["actors_when", "actors_watches", "actors_unwatch"];
+export const APP_OWN = ["agents_when", "agents_watches", "agents_unwatch"];
 
 /** (37.3c) The agent calls' tools `agents` and the app's own of APP_OWN among `own`, in the order agents always had
  * them -> [those, `own` less the ones placed]. */
@@ -113,7 +125,7 @@ export function inOrder(agents: ListedTool[], own: ListedTool[]): [ListedTool[],
   const out: ListedTool[] = [];
   for (const t of agents) {
     out.push(t);
-    if (t.name === "actors_apps")
+    if (t.name === "agents_apps")
       for (const name of APP_OWN) if (mine.has(name)) out.push(mine.get(name) as ListedTool);
   }
   const placed = new Set(out.map((t) => t.name));
@@ -145,6 +157,11 @@ export function argumentsOf(
   asker: string,
 ): [Record<string, unknown>, boolean] {
   const args: Record<string, unknown> = { ...given, [ACTOR]: asker };
+  for (const [tool, own] of Object.entries(AGENT_PARAMS))
+    if (tool in args) {
+      args[own] = args[tool];
+      delete args[tool];
+    }
   const bound = LONG[call.name];
   const param = bound === undefined ? undefined : call.params.find((p) => p.name === bound);
   if (bound === undefined || param === undefined) return [args, false];

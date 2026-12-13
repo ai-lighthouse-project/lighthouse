@@ -254,7 +254,7 @@ describe("the pane's streams", () => {
     return (await it.next()).value as Row;
   }
 
-  it("agents.view: a cold pane reads the avatar only after the scoped actor read succeeds", async () => {
+  it("agents.view: a cold pane reads the avatar only after the scoped agent read succeeds", async () => {
     const { p } = parts({
       calls: {
         home_records: ({ group, agents }) => {
@@ -262,7 +262,7 @@ describe("the pane's streams", () => {
           return group === "g" ? [{ channel: "a", status: "idle" }] : [];
         },
       },
-      home: () => assert.fail("opening an actor must not build Home"),
+      home: () => assert.fail("opening an agent must not build Home"),
     });
     const avatar = { avatar: "animal/cat", avatar_hue: "red", avatar_motion: "wave", avatar_hello: "meow" };
     const looked: string[][] = [];

@@ -164,13 +164,13 @@ describe("Chat's backend's first read as a session starts", () => {
     assert.match(JSON.stringify((await compare())[0].stopped), /Historical stop/);
   });
 
-  it("checks membership before serving an open or saved view after the actor moves", async () => {
+  it("checks membership before serving an open or saved view after the agent moves", async () => {
     let fake = await start("same-log");
     assert.equal((await view(fake)).turns_count, 2);
     const refuseScope = () => {
       const read = fake.platform.answers["agents.events"] as (a: PageAsk) => unknown;
       fake.platform.answers["agents.events"] = (a: PageAsk & { group: string }) => {
-        if (a.group === "g") throw new NotFound("The actor moved");
+        if (a.group === "g") throw new NotFound("The agent moved");
         return read(a);
       };
     };
@@ -271,7 +271,7 @@ describe("Chat's backend's first read as a session starts", () => {
     assert.equal(log.asked[0].types, undefined);
   });
 
-  it("draws the turns of a session its first read came before any message of (a new actor's Chat opened at once)", async () => {
+  it("draws the turns of a session its first read came before any message of (a new agent's Chat opened at once)", async () => {
     // a new actor: its Chat opened as its harness starts, the session's events records alone, no message stored yet
     log = new Log();
     log.add("session_made", [], { payload: { harness: "claude" } });

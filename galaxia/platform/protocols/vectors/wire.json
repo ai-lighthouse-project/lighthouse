@@ -179,6 +179,10 @@
       {"app": "slack", "path": "m/C1/17.5", "part": "", "instance": "", "href": "ag://slack/m/C1/17.5"}
     ],
     "actors": [
+      {"href": "ag://agents/8a8c9673-3755-42ff-97b1-2a00e2882cfe", "id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
+      {"href": "ag://agents/8a8c9673", "id": "8a8c9673"},
+      {"href": "ag://agents/8a8c967", "id": null},
+      {"href": "ag://agents/8a8c9673?instance=i1", "id": null},
       {"href": "ag://actors/8a8c9673-3755-42ff-97b1-2a00e2882cfe", "id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
       {"href": "ag://actors/8a8c9673", "id": "8a8c9673"},
       {"href": " ag://actors/8a8c9673#its-reply ", "id": "8a8c9673"},
@@ -193,8 +197,8 @@
       {"href": "https://example.com/actors/8a8c9673", "id": null}
     ],
     "actor_href": [
-      {"id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe", "href": "ag://actors/8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
-      {"id": "8a8c9673", "href": "ag://actors/8a8c9673"}
+      {"id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe", "href": "ag://agents/8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
+      {"id": "8a8c9673", "href": "ag://agents/8a8c9673"}
     ],
     "panes": [
       {"app": "browser", "instance": "0f7374441a717701", "href": "ag://browser?instance=0f7374441a717701"},

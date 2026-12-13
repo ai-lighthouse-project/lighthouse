@@ -12,15 +12,15 @@ into the agent layer and core ("Steps 16-21: one repo, the plan").
 ## Glossary
 
 One name for each concept of the agent layer (step 20c: the inventory's glossary, the user's decisions of 2026-11-30).
-Code, internal docs and AgentAPI use these words; what the user and agents see keeps its own ("actor" in the Sidebar,
-Chat and `galaxia actors`; "gatherer" in the settings, folders, columns, variables and flags step 21's home move
-renames). A term's type, where it has one, is the model's (galaxia/agents/model/agent.py): `AgentId`, `GroupId` (plain
+Code, internal docs and AgentAPI use these words, and what the user and agents see does too ("agent" in the Sidebar,
+Chat and `galaxia agents` since "Agent, not actor"; "gatherer" in the settings, folders, columns, variables and flags
+step 21's home move renames). A term's type, where it has one, is the model's (galaxia/agents/model/agent.py): `AgentId`, `GroupId` (plain
 `str`), `HarnessName` (a NewType of `str`), `Role` and `RunPhase` (str enums, their words what the store, the log and
 AgentAPI's wire say: step 21's harness type cleanup).
 
 | Term | What it is | Not called |
 |---|---|---|
-| **agent** | A harness session the agent layer runs, or has seen in the log. | actor (but in what users see), session (as an agent), channel (as an agent), crew |
+| **agent** | A harness session the agent layer runs, or has seen in the log. | actor (its name before "Agent, not actor": still the context side's and, until its stage 4, names in the code), session (as an agent), channel (as an agent), crew |
 | **agent id** (`AgentId`) | The id an agent is kept under in the log: its `channel` property. | session_id, channel_key (outside the store's columns) |
 | **harness session** | The harness's own id for the session (Claude Code's session, codex's thread, agy's conversation). | harness_id, started_as (outside the store) |
 | **group** (`GroupId`, its name) | The agents that share context. An agent alone is a group of one, `self:<its id>`. | gatherer (but in the policy interface's public names: `gatherer_id`, `GathererStore`, `Gatherers`) |
@@ -15884,6 +15884,43 @@ loaded again -- and then moves them.
 Not kept: ag reading AG_DASHBOARD -- an agent started before finds its platform by the home's `platform.json`, as
 ag's commands do outside an agent -- and GALAXIA_DAEMON_STOPS_WITH_DASHBOARD, now GALAXIA_DAEMON_STOPS_WITH_PLATFORM,
 which only the tests' daemons are started with.
+
+## Agent, not actor
+
+On 2026-12-13 Galaxia stopped calling its agents actors: the words people read and the names agents and their users
+call say "agent". In stages (the plan: galaxia-plans/actor-to-agent.md), each landing on its own:
+
+- *The words people read* (stage 1): the page, Chat, the Sidebar, Groups, the Launcher, the Monitor, Settings, the
+  notifications and the desktop app; what an app adds to the screen as Settings and the installer say it (the
+  protocol's manifest.ts and galaxia_interface's manifest.py, alike). Values of the code's stay: the contribution
+  points `actor.row` and `actor.pane`, the stream's `event: actor`, keys and ids.
+- *What agents read and call* (stages 2a and 3, AgentAPI 11.11 -- its agent calls' `for_agents` words): the tools
+  `agents_*` (the galaxia app's, and the platform's own where no app names them: actor_tools.ts's `agentToolName`;
+  the agent layer's calls behind them keep their names, `actors_*`), their parameter `with_agents`; `galaxia.agents`
+  in a program; `galaxia agents` and `galaxia groups agent`; links `ag://agents/<id>`, and the app names `agents`
+  and `actors` both the platform's own (manifest.schema.json); a message from another agent, "Message from agent
+  <id>", and a watch's news, "... agent <id> is done"; the guide (model/actor_guide.py's ACTOR_GUIDE), the
+  coordinator agents' instructions (coordinator.md), the skills', the MCP server's and the agent layer's and the
+  platform's refusals.
+
+Kept, for what was made or started before, with no end set (to drop a release later, stage 6, but for what is stored):
+a run launched before is listed the tools by their names then, `actors_*` -- its harness was let call those unasked
+(Claude Code's `--allowedTools`, Codex's `approval_mode`), and a launch since says it takes the new ones, its ag-apps
+URL's `tool_names=agents` (launch.py's NAMES_QUERY; agent_routes.ts's `namedAsBefore`), so no run is asked of a tool it
+called unasked before; a tool called by either name is the same one, asked the same way (tools.ts's `call`,
+agent_routes.ts's `unlisted`), `with_actors` is `with_agents` (actor_tools.ts's AGENT_PARAMS, the galaxia app's
+coordination.py) -- both given, `with_agents` taken; `galaxia.actors` is `galaxia.agents`; `galaxia actors` and
+`galaxia groups actor` are the commands; a link `ag://actors/<id>` opens its agent (links.ts's `isAgentsLink`,
+galaxia_interface's `actor_id`, @galaxia/ui's ACTOR_LINK, md.ts); "Message from actor <id>" and "Update (you asked with
+`galaxia actors when`, ...): actor <id>" are read as before (knowledge's senders.py, @galaxia/ui's envelope.ts), as are
+a subagent's "Started actor" and "Actor <id> is done" lines in a stored command's output (knowledge's subagents.py).
+The command still calls the galaxia app's tools by their names of before (`actors_<op>`), which every platform takes:
+an update's new command reaching a platform not restarted yet.
+
+Not renamed: the context side (galaxia/agents/context/: its policies and their interface -- ACTOR_GUIDE's name too,
+though not its words) and ag; what is stored -- the event type `actor_message`, the log's and the stores' `channel`
+columns, old messages' words and links; Slack's channels; and, until stage 4, names in the code (identifiers, files
+such as actor_tools.ts and cli/actors.py, the agent layer's calls `actors_*`).
 
 ## Decisions
 

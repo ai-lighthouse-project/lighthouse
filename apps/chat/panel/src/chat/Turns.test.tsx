@@ -181,7 +181,7 @@ describe("Turns", () => {
     const node = page.draw();
     const [card, gone] = [...node.querySelectorAll(".fl-sub")];
     const link = card.querySelector("a.fl-sub-card")!;
-    expect(link.getAttribute("href")).toBe("ag://actors/a1b2c3d4-0000"); // (the page opens it: links.ts)
+    expect(link.getAttribute("href")).toBe("ag://agents/a1b2c3d4-0000"); // (the page opens it: links.ts)
     expect(link.querySelector(".crew-face")!.getAttribute("src")).toBe("/avatars/animal/owl.svg");
     expect([link.querySelector(".crew-from")!.textContent, link.querySelector(".fl-sub-name")!.textContent]).toEqual([
       "Subagent",

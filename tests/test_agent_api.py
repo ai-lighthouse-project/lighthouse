@@ -251,8 +251,9 @@ class DataTest(unittest.TestCase):
                 self.assertTrue(op.for_agents.strip())
                 self.assertNotEqual(op.for_agents, op.doc)
                 for p in op.params:
-                    if p.name != "actor":
-                        self.assertIn(f"`{p.name}`", op.for_agents)
+                    if p.name != "actor":            # (by the tool's name for it: with_agents for with_actors)
+                        said = {"with_actors": "with_agents"}.get(p.name, p.name)
+                        self.assertIn(f"`{said}`", op.for_agents)
 
     def test_each_call_s_group_is_one_the_data_names(self):
         for name, call in DATA["calls"].items():

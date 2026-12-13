@@ -116,7 +116,7 @@ export class Views {
     try {
       [found] = (await this.parts.agents.call("home_records", { group, agents: [channel] })) as Row[];
     } catch (err) {
-      this.parts.say(`platform: agents.view's actor not read now (${messageOf(err)})`);
+      this.parts.say(`platform: agents.view's agent not read now (${messageOf(err)})`);
       return;
     }
     const agents = this.cachedAgents(cached, group);

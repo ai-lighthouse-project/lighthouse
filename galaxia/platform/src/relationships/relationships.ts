@@ -519,7 +519,7 @@ export class Relationships implements Offered {
     const doing = textOf(body.do);
     const items = "items" in body ? body.items : body.channels;
     if ((doing === "add" || doing === "out") && !Array.isArray(items))
-      throw new Mistake("which actors or apps? `items`, a list");
+      throw new Mistake("which agents or apps? `items`, a list");
     let got: Row = {};
     const { links, tasksKept } = this;
     if (doing === "add" || doing === "out")

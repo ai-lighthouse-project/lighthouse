@@ -174,7 +174,7 @@ export function withAgents(rows: Row[], o: { apps?: Manifest[]; home?: string; s
       }
       if (op === "actors_find") {
         const r = byId(String(a.ref));
-        if (!r) throw notFound(`no actor ${String(a.ref)}`);
+        if (!r) throw notFound(`no agent ${String(a.ref)}`);
         return { channel: r.session_id, id: r.session_id, group: r.gatherer };
       }
       if (op === "session") return byId(String(a.agent)) ?? null;

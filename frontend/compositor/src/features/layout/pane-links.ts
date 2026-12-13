@@ -20,7 +20,7 @@
 // holding it, that window in front, handed the link there; else "window", in a window of its own (only in the desktop
 // app: in a browser, as "here"), handed the link there; "tab", as a click on its row shows it -- its task's tab, else a
 // tab of its own; "here", above what is shown (or, of another task, that task shown).
-import { ACTORS, actorId, folderPath, PLATFORM } from "@galaxia/protocol";
+import { actorId, folderPath, isAgentsLink, PLATFORM } from "@galaxia/protocol";
 import { listViews, type TreeFolder } from "@galaxia/ui/home/list";
 import { galaxia } from "../../core/features";
 import { key } from "../../core/model/keys";
@@ -214,7 +214,7 @@ export async function openAppLink(
   const h = appLinks.parseHref(href);
   if (!h) throw new Error(`Not a link to anything in an app: ${href}`);
   const query = new URL(h.href).searchParams;
-  if (h.app === ACTORS) {
+  if (isAgentsLink(h.app)) {
     if (h.path === "new" && !h.instance && !h.part) return openAgentDraft(query.get("prompt") ?? "");
     return openActorLink(href);
   }

@@ -79,13 +79,13 @@ def none_over(sc: Reach, named: List[str], alone: bool = False) -> str:
     """Why no coordinator agent got a message (Coordination's `send`), and what to do then."""
     tell = "Tell the user about it here." if sc.coordinator else (
         "Stop changing what the conflict touches, and end your turn telling the user about it -- what it touches, the "
-        "other actor's id, and how you found it: they can settle it, or start a coordinator agent over a folder that "
+        "other agent's id, and how you found it: they can settle it, or start a coordinator agent over a folder that "
         "holds you both.")
     you = f"your scope {_said(sc.label or '')}" if sc.coordinator else "you"
     if not named:
         return f"No coordinator agent is over {you}: nothing was sent. " + (tell if sc.coordinator else (
-            "If your work conflicts with another actor's, give its id (`--with <id>`) all the same, then: " + tell[0].lower() + tell[1:]))
-    who = ("actor " + named[0]) if len(named) == 1 else "actors " + scopes._and(named)  # pyright: ignore[reportPrivateUsage]
+            "If your work conflicts with another agent's, give its id (`--with <id>`) all the same, then: " + tell[0].lower() + tell[1:]))
+    who = ("agent " + named[0]) if len(named) == 1 else "agents " + scopes._and(named)  # pyright: ignore[reportPrivateUsage]
     where = "one of you works on its own" if alone else "no coordinator agent's scope holds you all"
     return f"No coordinator agent is over {you} and {who}: {where}. Nothing was sent. {tell}"
 
@@ -137,7 +137,7 @@ class Reacher:
         its group), and only then an id's start (`galaxia actors --as <start>`) -- as `find` and `locate` take them."""
         actor = (actor or "").strip()
         if not actor:
-            raise CoordinationError("which actor asks? Run `galaxia actors` from an actor's shell: its harness says which "
+            raise CoordinationError("which agent asks? Run `galaxia agents` from an agent's shell: its harness says which "
                                     f"session it is (or set {ACTOR_VAR})")
         rows = self.started.list()
         now_in = store_groups.now()              # an agent's whole id first (one not run here: in its group), then
@@ -152,7 +152,7 @@ class Reacher:
             mine = [a for a in agents if a.id == channel] or [a for a in agents if a.id.startswith(channel)]
             if len(mine) == 1:
                 return g, mine[0], agents
-        raise CoordinationError(f"no actor {actor} in this platform's home ({galaxia_home.GALAXIA})")
+        raise CoordinationError(f"no agent {actor} in this platform's home ({galaxia_home.GALAXIA})")
 
     @staticmethod
     def is_coordinator(a: Optional[HomeAgent]) -> bool:
@@ -163,7 +163,7 @@ class Reacher:
         an id or its start, the id it was started under, or a name."""
         ref = (ref or "").strip()
         if not ref:
-            raise CoordinationError("which actor? Give its id (`galaxia actors` lists them), or `coordinator` for the "
+            raise CoordinationError("which agent? Give its id (`galaxia agents` lists them), or `coordinator` for the "
                                     "coordinator agent over you")
         if ref.lower() in ALIASES:
             return next((a for a in agents if a.coordinator), None)
@@ -174,11 +174,11 @@ class Reacher:
         if len(starts) == 1:
             return starts[0]
         if len(starts) > 1:
-            raise CoordinationError(f"{ref} starts {len(starts)} actors' ids: give more of it")
+            raise CoordinationError(f"{ref} starts {len(starts)} agents' ids: give more of it")
         named = [a for a in agents if a.name and a.name.lower() == ref.lower()]
         if len(named) == 1:
             return named[0]
-        raise CoordinationError(f"no actor {ref} " + ("in your scope" if any(a.coordinator and a.you
+        raise CoordinationError(f"no agent {ref} " + ("in your scope" if any(a.coordinator and a.you
                                                                               for a in agents) else "in the group")
                                 + (f" ({len(named)} have that name)" if named else ""))
 
@@ -279,7 +279,7 @@ class Reacher:
         for ref in with_:
             ch, g, started_as = self.locate(sc, ref)
             if ch == sc.me.id:
-                raise CoordinationError("--with names you: give the other actor's id")
+                raise CoordinationError("--with names you: give the other agent's id")
             named.append(ch)
             others.append((ch, g, started_as))
         me = sc.me.id
@@ -321,10 +321,10 @@ class Reacher:
         if ch is None:
             some = sorted({c for c in where if c.startswith(ref)} | {as_of[k] for k in as_of if k.startswith(ref)})
             if len(some) > 1:
-                raise CoordinationError(f"{ref} starts {len(some)} actors' ids: give more of it")
+                raise CoordinationError(f"{ref} starts {len(some)} agents' ids: give more of it")
             ch = some[0] if some else None
         if ch is None:
-            raise CoordinationError(f"no actor {ref} in this home: give the other actor's id, as a file-change notice "
-                                    "or `galaxia actors who <file>` names it")
+            raise CoordinationError(f"no agent {ref} in this home: give the other agent's id, as a file-change notice "
+                                    "or `galaxia agents who <file>` names it")
         group = where.get(ch)
         return ch, None if str(group or "").startswith(ALONE) else group, started[ch].started_as if ch in started else None

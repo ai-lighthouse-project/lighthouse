@@ -145,7 +145,7 @@ export class Coordinators {
   ): Promise<Row> {
     const ref = String(node || "").trim();
     if (ref.startsWith(ALONE) || ref.startsWith(GROUP + ALONE))
-      throw new Refused("an actor on its own has no coordinator agent");
+      throw new Refused("an agent on its own has no coordinator agent");
     return this.starting.run(async () => {
       const [t, rows, start] = await Promise.all([this.tree(), this.agents.sessions(), this.startGroup()]);
       const migrated = this.migratedFolders();

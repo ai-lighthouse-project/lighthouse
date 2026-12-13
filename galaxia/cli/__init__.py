@@ -33,8 +33,8 @@ harness's agent attached to your terminal. Every command is on one home: GALAXIA
                                            places here runs here, its page shown here (galaxia/cli/client.py)
     galaxia attach --link [--home DIR]     a link's far end on this machine, on standard input and output (what
                                            another machine's home reaches this one by: galaxia/core/link)
-    galaxia actors ...                     from an agent's shell or yours: the other agents, and how to message them
-                                           and the coordinators over you (galaxia actors --help)
+    galaxia agents ...                     from an agent's shell or yours: the other agents, and how to message them
+                                           and the coordinators over you (galaxia agents --help)
     galaxia apps | tasks | groups ...      the apps and their tools, the tasks, the groups (each its --help)
     galaxia config                         the settings: config.toml's [start] and [harnesses]
     galaxia config list | groups | show <group> | new <group> [--policy P] | model [NAME]

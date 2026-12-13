@@ -41,9 +41,9 @@ it("lists only the program tools for a launch with skills, without hiding capabi
   assert.match(kit.skills?.["galaxia-app-paper-news"] ?? "", /apps_help.*paper_news/);
   assert.doesNotMatch(kit.skills?.["galaxia-app-paper-news"] ?? "", /Read the feed|Manifest.*marker|command/);
   const coordination = kit.skills?.["galaxia-coordination"] ?? "";
-  assert.match(coordination, /galaxia\.actors\.send\(ref="coordinator".*with_actors=/);
-  assert.match(coordination, /authorized delegation.*galaxia\.actors\.new/);
-  assert.match(coordination, /galaxia\.actors\.when.*galaxia\.actors\.wait.*stay=True/);
+  assert.match(coordination, /galaxia\.agents\.send\(ref="coordinator".*with_agents=/);
+  assert.match(coordination, /authorized delegation.*galaxia\.agents\.new/);
+  assert.match(coordination, /galaxia\.agents\.when.*galaxia\.agents\.wait.*stay=True/);
   assert.match(coordination, /Close a subagent.*unless the user interacted with it/);
   assert.equal(kit.instructions, "Use book.");
   assert.equal(kit.skill_instructions, "");
@@ -59,7 +59,7 @@ it("lists only the program tools for a launch with skills, without hiding capabi
   assert.match(plain.body.toString(), /Read the notebook with notes_read/);
   assert.match(native.body.toString(), /Use the galaxia-notes skill/);
   assert.match(native.body.toString(), /Use the galaxia-coordination skill/);
-  assert.match(native.body.toString(), /apps_help.*galaxia.actors.send/);
+  assert.match(native.body.toString(), /apps_help.*galaxia.agents.send/);
   assert.doesNotMatch(native.body.toString(), /Read the notebook with notes_read/);
   const list = req("/mcp/c1", { jsonrpc: "2.0", id: 2, method: "tools/list" }, "c1");
   const tools = JSON.parse((await routes.mcp({ ...list, query: skillsQuery })).body.toString()).result.tools;
@@ -67,10 +67,10 @@ it("lists only the program tools for a launch with skills, without hiding capabi
     tools.map((tool: { name: string }) => tool.name),
     ["galaxia_exec", "galaxia_running", "galaxia_output", "galaxia_kill"],
   );
-  assert.match(tools[0].description, /apps_help.*galaxia.actors.send/);
+  assert.match(tools[0].description, /apps_help.*galaxia.agents.send/);
   assert.ok((await g.tools("g")).some((tool) => tool.name === "notes_add"));
   const available = (await g.programTools(ROWS[0])).map((tool) => tool.name);
-  assert.ok(available.includes("notes_add") && available.includes("actors_send"));
+  assert.ok(available.includes("notes_add") && available.includes("agents_send"));
   programs.available = async () => false;
   const fallback = await g.launchKit(ROWS[0]);
   assert.equal(fallback.skills, undefined);
@@ -151,13 +151,15 @@ it("offers app tools directly to Codex and keeps the Python program out of that 
   const routes = new AgentRoutes({ tools: g, sessions: async () => rows, now: Date.now, runs: OPEN_RUNS });
   const request = (method: string, params: Record<string, unknown> = {}, mode = "machine") => {
     const base = req("/mcp/c1", { jsonrpc: "2.0", id: 1, method, params }, "c1");
-    const query: Record<string, string> = mode ? { app_tools: mode, app_skills: "cli,notes" } : {};
+    const query: Record<string, string> = mode
+      ? { app_tools: mode, app_skills: "cli,notes", tool_names: "agents" } // (a launch since "Agent, not actor")
+      : {};
     return routes.mcp({ ...base, query });
   };
   const listed = JSON.parse((await request("tools/list")).body.toString()).result.tools.map(
     (t: { name: string }) => t.name,
   );
-  for (const tool of ["notes_add", "chat_say", "actors_send", "executor_run", "executor_read", "executor_edit"])
+  for (const tool of ["notes_add", "chat_say", "agents_send", "executor_run", "executor_read", "executor_edit"])
     assert.ok(listed.includes(tool), tool);
   for (const tool of ["galaxia_exec", "galaxia_running", "galaxia_output", "galaxia_kill", "executor_stop_agent"]) {
     assert.ok(!listed.includes(tool), tool);

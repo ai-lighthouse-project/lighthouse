@@ -108,7 +108,7 @@ describe("Chat's backend's views of agents", () => {
     assert.equal(bad, 400); // (whose group?)
   });
 
-  it("shows a subagent started as an actor as a card in its turn, the reply a later wait gave under it", async () => {
+  it("shows a subagent started as an agent as a card in its turn, the reply a later wait gave under it", async () => {
     const call = (id: string, name: string, input: Record<string, unknown>) =>
       log.add("tool_call", [{ kind: "call", id, name, input, view: {}, label: name, doing: "run" }]);
     log.user("Count the words, with a subagent.");

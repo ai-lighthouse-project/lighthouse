@@ -314,7 +314,7 @@
    "approved",
    {
     "error": "not_found",
-    "message": "no actor works on a branch of its own: agent branches were removed"
+    "message": "no agent works on a branch of its own: agent branches were removed"
    }
   ],
   [

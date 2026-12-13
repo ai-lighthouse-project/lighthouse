@@ -243,8 +243,11 @@ class Session:
             actor = dict(urllib.parse.parse_qsl(path.split("?", 1)[1])).get("channel")
         return {"Authorization": f"Bearer {self.token(actor)}"} if isinstance(actor, str) and actor else {}
 
-    def mcp(self, actor: str, message: dict, headers: Optional[dict] = None, label: Optional[str] = None) -> Any:
-        return self.http("POST", f"/mcp/{actor}", message, {"Accept": "application/json, text/event-stream",
+    def mcp(self, actor: str, message: dict, headers: Optional[dict] = None, label: Optional[str] = None,
+            query: str = "?tool_names=agents") -> Any:
+        """A message to the actor's MCP server, as a run launched now reaches it (`query`: the agent layer's launch.py
+        NAMES_QUERY; "" as a run launched before "Agent, not actor")."""
+        return self.http("POST", f"/mcp/{actor}{query}", message, {"Accept": "application/json, text/event-stream",
                                                             **(headers or {})}, label=label or f"mcp {message.get('method')}")[1]
 
     # -- the agent layer, as an actor asks it
@@ -330,7 +333,7 @@ class Session:
         self.close()
 
 
-_STATUS = re.compile(r"^(\s*actor [^\n]*? -- )[a-z_]+( · )", re.M)
+_STATUS = re.compile(r"^(\s*(?:agent|actor) [^\n]*? -- )[a-z_]+( · )", re.M)
 
 
 def listed(text: str) -> str:

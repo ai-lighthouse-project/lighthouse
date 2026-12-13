@@ -152,10 +152,10 @@ export const text = (r: ToolResult) => (r.content[0] as { text: string }).text;
  * the routes' tests that are not about tokens (run_tokens.test.ts is). */
 export const OPEN_RUNS: RunCheck = { check: async () => undefined, forget: () => undefined };
 
-export const req = (path: string, body: unknown, actor = ""): Req => ({
+export const req = (path: string, body: unknown, actor = "", query: Record<string, string> = {}): Req => ({
   method: "POST",
   path,
-  query: {},
+  query,
   headers: {},
   params: { actor },
   body: Buffer.isBuffer(body) ? body : json(body),

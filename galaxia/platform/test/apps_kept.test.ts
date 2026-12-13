@@ -443,7 +443,7 @@ version = "1"
       err instanceof AppError && err.kind === "refused" && err.message === message;
     await assert.rejects(
       start({ app: "notepad", group: "g", cwd: TMP, harness: "codex" }),
-      refused("Notepad has no agent of its own. Open it and put an actor in its task."),
+      refused("Notepad has no agent of its own. Open it and put an agent in its task."),
     );
     await assert.rejects(start({ app: "nope", group: "g", cwd: TMP, harness: "codex" }), refused("nope: no such app"));
     const none = path.join(TMP, "gx-not-there-at-all");

@@ -95,7 +95,7 @@ describe("drain.ts: the agents' calls as the platform stops", () => {
     await d.drain(10);
     const got = await long;
     assert.equal(said(got), cutShort("actors_wait"));
-    assert.match(cutShort("actors_wait"), /wait a few seconds, not calling at once, then call actors_wait again/);
+    assert.match(cutShort("actors_wait"), /wait a few seconds, not calling at once, then call agents_wait again/);
     assert.ok(Date.now() - t0 >= WHERE_WAIT - 100);
   });
 
@@ -144,9 +144,9 @@ describe("drain.ts: the agents' calls as the platform stops", () => {
     gone.abort();
     assert.equal((await long).isError, true); // (the agent layer's word for it, as before: none reads it)
     assert.equal(f.asked.length, 1); // (nothing asked again)
-    const refused: Ask = () => Promise.reject(Object.assign(new Error("c9: no such actor"), { kind: "not_found" }));
+    const refused: Ask = () => Promise.reject(Object.assign(new Error("c9: no such agent"), { kind: "not_found" }));
     const got = await d.long(refused, "actors_wait", { refs: ["c9"], seconds: 5 }, false, "seconds");
-    assert.deepEqual([got.isError, said(got)], [true, "c9: no such actor"]);
+    assert.deepEqual([got.isError, said(got)], [true, "c9: no such agent"]);
   });
 });
 

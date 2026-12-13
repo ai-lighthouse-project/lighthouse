@@ -12,7 +12,7 @@
 name = "notifications"
 label = "Notifications"
 version = "1"
-description = "what wants you -- apps' notifications, actors waiting for you or stopped on an error -- popped up in the screen's corner and on your computer"
+description = "what wants you -- apps' notifications, agents waiting for you or stopped on an error -- popped up in the screen's corner and on your computer"
 galaxia = "1.4"
 on_task = "no"
 
@@ -23,10 +23,10 @@ slot = "corner"
 # The reader's choices (the page's own menu sets them: its "Notifications", as the Apps page would).
 [[settings]]
 name = "actors"
-label = "Actors too"
+label = "Agents too"
 type = "boolean"
 default = true
-description = "Also pop up when an actor is waiting for you or stops on an error, not only an app's notifications."
+description = "Also pop up when an agent is waiting for you or stops on an error, not only an app's notifications."
 
 [[settings]]
 name = "system"

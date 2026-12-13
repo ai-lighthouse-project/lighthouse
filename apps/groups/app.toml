@@ -11,7 +11,7 @@
 name = "groups"
 label = "Groups"
 version = "1"
-description = "who shares context with whom: each group's folders and actors, merging, splitting and moving groups"
+description = "who shares context with whom: each group's folders and agents, merging, splitting and moving groups"
 galaxia = "1.4"
 
 [panel]

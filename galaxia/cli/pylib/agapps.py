@@ -7,7 +7,7 @@ and `galaxia apps call` runs, called from a script, so it can loop over them and
     agapps.about("<app>")                    # an app's instructions and its tools, with what each takes
     app = agapps.app("<app>")                # an app, by its name
     got = app.read(page="To dos")            # its tool `read`: <app>_read, with these arguments as keywords
-    agapps.ls()                              # the platform's folders, actors and apps (`galaxia ls`)
+    agapps.ls()                              # the platform's folders, agents and apps (`galaxia ls`)
     agapps.call("<app>_read", {"page": "To dos"})   # any tool, by its full name
 
 Every call goes to the platform that runs you, which checks it as it checks a tool call: you may use an app's instance
@@ -156,7 +156,7 @@ def about(name: str) -> str:
 
 
 def ls(path: str = "") -> str:
-    """The platform's folders, actors and apps at `path` (none: the top), walked like a directory."""
+    """The platform's folders, agents and apps at `path` (none: the top), walked like a directory."""
     args = {"path": path} if path else {}
     return call("platform_ls", args)
 

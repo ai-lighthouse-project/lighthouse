@@ -446,7 +446,7 @@ class ActorsCallsTest(AgentsBase):
         self.api.actors_new("go", app="browser", actor="a1")
         self.assertEqual(self.coordination.new.call_args.args, ("a1", "go", None, None, None, None, None))
         self.assertEqual(self.coordination.new.call_args.kwargs, {"group": None, "browser": True})
-        with self.assertRaisesRegex(Invalid, "which actor asks"):                 # the platform names one
+        with self.assertRaisesRegex(Invalid, "which agent asks"):                 # the platform names one
             self.api.actors_list()
 
     def test_the_platform_names_whom_it_asks_as(self):
@@ -454,7 +454,7 @@ class ActorsCallsTest(AgentsBase):
         with unittest.mock.patch.object(view_actors, "show", return_value={"actor": "b"}) as show, \
                 callers.answering(_Request(callers.PLATFORM)):
             self.api.actors_show("b", actor="a7")
-            with self.assertRaisesRegex(Invalid, "which actor asks"):
+            with self.assertRaisesRegex(Invalid, "which agent asks"):
                 self.api.actors_show("b")
         self.assertEqual([c.args for c in show.call_args_list], [(self.coordination, "a7", "b")])
         with callers.answering(_Request(callers.PLATFORM)):

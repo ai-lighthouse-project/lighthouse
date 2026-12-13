@@ -3,9 +3,9 @@ fake); run as its manifest says (`python -m agent_tools.backend`), it serves the
 connection.
 
     apps_list, apps_help, apps_mine, apps_call, platform_ls     the apps themselves, and the list (tools.py)
-    actors_folders, actors_save, actors_unsave, actors_move,    `galaxia actors`' list operations, as the command asks
-    actors_folder, actors_alone                                 them (tools.py's LIST_OPS)
-    actors_send, _new, _close, _wait, _list, _show, _who,       (37.3b) what agents ask of one another (coordination.py),
+    agents_folders, agents_save, agents_unsave, agents_move,    `galaxia agents`' list operations, as the command asks
+    agents_folder, agents_alone                                 them (tools.py's LIST_OPS)
+    agents_send, _new, _close, _wait, _list, _show, _who,       (37.3b) what agents ask of one another (coordination.py),
     _coordinators, _apps, _when, _watches, _unwatch             its watches and subagents kept and looked at (keeper.py)
 
 Each asks the platform for the agent whose call it answers, by the call's id (caller.call): what it may use, reach and

@@ -187,7 +187,7 @@ class Watches:
         if watcher is None:
             row, _ = kept_agents.named([r.agent for r in rows], w.watcher, start=False)
             if row is None:
-                raise reaching.CoordinationError(f"no actor {w.watcher} to tell")
+                raise reaching.CoordinationError(f"no agent {w.watcher} to tell")
             watcher = HomeAgent(id=row.id, agent=row, harness=row.harness)
         return watcher
 

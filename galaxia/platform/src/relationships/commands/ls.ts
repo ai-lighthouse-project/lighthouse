@@ -186,7 +186,7 @@ export async function treeText(d: Deps, actor: string, at = ""): Promise<string>
     if (several) bits.push(`group ${String(v.group)}`);
     if (v.asked) bits.push(`asked: ${json(v.asked)}`);
     const name = v.name ? ` ${json(v.name)}` : "";
-    return `actor ${String(v.id)}${name}${v.you ? " (you)" : ""} -- ${bits.join(" · ")}`;
+    return `agent ${String(v.id)}${name}${v.you ? " (you)" : ""} -- ${bits.join(" · ")}`;
   };
   const paneOf = (i: AppInstance): string => {
     const link = d.paneLink?.(i);

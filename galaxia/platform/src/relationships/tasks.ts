@@ -209,7 +209,7 @@ export class Tasks {
     const lead = textOf(to).trim();
     const items = channelsOf(channels).filter((c) => c !== lead);
     if (!lead || !items.length)
-      throw new TaskError("which actors or apps? `to`, one, and `items`, those to put in its task");
+      throw new TaskError("which agents or apps? `to`, one, and `items`, those to put in its task");
     return this.change(gatherer, (w) => {
       let task = this.taskOfIn(w, gatherer, lead);
       if (!task) {
@@ -225,7 +225,7 @@ export class Tasks {
    * task's last one too). */
   takeOut(gatherer: string, channels: Iterable<unknown>): void {
     const items = channelsOf(channels);
-    if (!items.length) throw new TaskError("which actors or apps?");
+    if (!items.length) throw new TaskError("which agents or apps?");
     this.takeOutNoting(gatherer, items, []);
   }
 

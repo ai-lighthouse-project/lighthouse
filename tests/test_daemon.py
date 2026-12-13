@@ -717,7 +717,7 @@ class CallersTest(_Served):
     def test_the_platform_names_whom_it_asks_as(self):
         link = self.connect()
         self.assertEqual(link.call("actors_list", {"actor": "a2"})["you"], "a2")
-        with self.assertRaisesRegex(AgentAPIError, "which actor asks"):
+        with self.assertRaisesRegex(AgentAPIError, "which agent asks"):
             self.call(link, "actors_list", {})
 
     def test_a_hello_that_names_another_caller_is_refused_and_one_that_names_none_may_only_ask_if_it_answers(self):

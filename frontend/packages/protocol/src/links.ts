@@ -132,22 +132,27 @@ export function href(app: string, path: string, part = "", instance = ""): strin
   return `${SCHEME}://${app}/${segs}${q}${part ? `#${quote(part)}` : ""}`;
 }
 
-/** Links to actors: `ag://actors/<id>` (no app's: the platform's own). */
+/** Links to agents: `ag://agents/<id>` (no app's: the platform's own) -- and `ag://actors/<id>`, as links were
+ * written before the rename (DESIGN.md, "Agent, not actor"), the same. */
+export const AGENTS = "agents";
 export const ACTORS = "actors";
+/** Whether a link's app is the platform's links to agents: `agents`, or `actors` as before. */
+export const isAgentsLink = (app: string): boolean => app === AGENTS || app === ACTORS;
 /** An actor's id, or its first characters: 8 at least. */
 export const ACTOR_ID = /^[A-Za-z0-9._~-]{8,128}$/;
 
-/** The id (or first characters of one) an `ag://actors/<id>` link names; null if `text` isn't such a link. */
+/** The id (or first characters of one) an `ag://agents/<id>` link (or `ag://actors/<id>`) names; null if `text`
+ * isn't such a link. */
 export function actorId(text: string | null | undefined): string | null {
   const h = parseHref(text);
-  if (!h || h.app !== ACTORS || h.instance) return null;
+  if (!h || !isAgentsLink(h.app) || h.instance) return null;
   const v = unquote(h.path);
   return ACTOR_ID.test(v) ? v : null;
 }
 
-/** The link to the actor `id` names (its id, or its first characters). */
+/** The link to the agent `id` names (its id, or its first characters). */
 export function actorHref(id: string): string {
-  return href(ACTORS, id);
+  return href(AGENTS, id);
 }
 
 /** The link to the pane of `app`'s instance `instance`: shown as it is, asked nothing. */

@@ -116,7 +116,7 @@ describe("the home's patches", () => {
 });
 
 describe("the hub", () => {
-  it("wakes every stream's home, and the streams watching the group and actor a change names", async () => {
+  it("wakes every stream's home, and the streams watching the group and agent a change names", async () => {
     const hub = new Hub();
     const a = hub.watch("g", "c1", [
       ["g", "c2"],
@@ -463,7 +463,7 @@ describe("the patches' order", () => {
     s.cancel?.();
   });
 
-  it("/api/stream: the agent first, each other actor, the home last; then a home-patch; a keep-alive when quiet", async () => {
+  it("/api/stream: the agent first, each other agent, the home last; then a home-patch; a keep-alive when quiet", async () => {
     let titles: Record<string, string> = {};
     const p = parts({ homeOwn: false });
     p.places.join = (h: Row) => ({ ...h, nodes: titled(titles), items: {} });

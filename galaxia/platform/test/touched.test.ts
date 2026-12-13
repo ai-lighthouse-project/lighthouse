@@ -58,7 +58,7 @@ function ctx(caps: Row = { chat: true }, firstParty = true, name = "chat"): Call
 }
 
 describe("what the reader touched (step 26)", () => {
-  it("marks a folder renamed or moved, actors moved and the folder they went in, an actor saved", async () => {
+  it("marks a folder renamed or moved, agents moved and the folder they went in, an agent saved", async () => {
     const p = home([
       { session_id: "a1", gatherer: "g", cwd: "" },
       { session_id: "a2", gatherer: "g", cwd: "" },
@@ -102,7 +102,7 @@ describe("what the reader touched (step 26)", () => {
     assert.deepEqual(p.reader.touched(), new Set());
   });
 
-  it("answers the agent service which of a group's actors were touched (application.touched): not folders", async () => {
+  it("answers the agent service which of a group's agents were touched (application.touched): not folders", async () => {
     const p = home([
       { session_id: "a1", gatherer: "g", cwd: "" },
       { session_id: "a2", gatherer: "g", cwd: "" },

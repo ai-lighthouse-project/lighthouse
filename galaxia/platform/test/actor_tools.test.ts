@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { AgentRoutes } from "../src/connections/mcp/agent_routes.ts";
 import { AgentTools } from "../src/agents/tools.ts";
 import { ABOUT, waitedMost } from "../src/agents/told.ts";
-import { ACTOR, answerText, schemaOf, toolsOf, WAIT_MOST } from "../src/agents/actor_tools.ts";
+import { ACTOR, agentToolName, answerText, schemaOf, toolsOf, WAIT_MOST } from "../src/agents/actor_tools.ts";
 import { AGENT_CALLS, agentCalls } from "../src/connections/services/agent_service.ts";
 import CONTRACT from "../../agents/protocols/agent_api.json" with { type: "json" };
 import { RpcError } from "../../utils/rpc/client.ts";
@@ -39,18 +39,21 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
     const g = new AgentTools(parts().p);
     for (const head of [false, true]) {
       const names = (await g.tools("g", ["c1"], head)).map((t) => t.name);
-      for (const n of open) assert.equal(names.filter((x) => x === n).length, 1, n);
-      for (const n of alone) assert.ok(!names.includes(n), n);
+      // (each by its tool's name, agents_* for the call actors_*: DESIGN.md, "Agent, not actor")
+      for (const n of open) assert.equal(names.filter((x) => x === agentToolName(n)).length, 1, n);
+      for (const n of open) assert.ok(!names.includes(n) || n === agentToolName(n), n);
+      for (const n of alone) assert.ok(!names.includes(n) && !names.includes(agentToolName(n)), n);
     }
+    const toolParam = (n: string) => (n === "with_actors" ? "with_agents" : n);
     for (const t of g.actorTools()) {
-      const op = OPS[t.name];
+      const op = OPS[t.name.replace(/^agents_/, "actors_")];
       assert.equal(t.description, op.for_agents); // what a model is told of it
-      const params = op.params.map((x) => x.name).filter((n) => n !== ACTOR);
+      const params = op.params.map((x) => toolParam(x.name)).filter((n) => n !== ACTOR);
       assert.deepEqual(Object.keys(asked(t).properties), params, t.name); // `actor` the gateway's to fill
-      const required = op.params.filter((x) => !("default" in x)).map((x) => x.name);
+      const required = op.params.filter((x) => !("default" in x)).map((x) => toolParam(x.name));
       assert.deepEqual(asked(t).required ?? [], required, t.name);
     }
-    assert.deepEqual(g.actorTools().find((t) => t.name === "actors_wait")?.inputSchema, {
+    assert.deepEqual(g.actorTools().find((t) => t.name === "agents_wait")?.inputSchema, {
       type: "object",
       properties: { refs: { type: "array", items: { type: "string" } }, seconds: { type: "number", default: 600 } },
       required: ["refs"],
@@ -77,7 +80,7 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
     });
     assert.deepEqual(toolsOf(defined), [
       {
-        name: "actors_later",
+        name: "agents_later",
         description: "Something agents may ask later.",
         inputSchema: {
           type: "object",
@@ -107,6 +110,13 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
       isError: false,
     });
     assert.deepEqual(seen, [["actors_list", { all: true, actor: "c2" }]]); // its session's id, not the one it gave
+    // the tool by its name now, agents_list, and by its name before, actors_list: the same call, asked the same way
+    const now = await g.call(ROWS, "tmp-2", "agents_list", { all: true, actor: "c1" });
+    assert.deepEqual(now, got);
+    assert.deepEqual(seen, [
+      ["actors_list", { all: true, actor: "c2" }],
+      ["actors_list", { all: true, actor: "c2" }],
+    ]);
     assert.equal(answerText(null), "null");
   });
 
@@ -157,8 +167,10 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
     );
     assert.equal(
       waitedMost("actors_wait", 600),
-      "(One call of actors_wait waits 600 s at most. To wait longer for those not done, call actors_wait again.)",
+      "(One call of agents_wait waits 600 s at most. To wait longer for those not done, call agents_wait again.)",
     );
+    const asNow = await g.call(ROWS, "c1", "agents_wait", { refs: ["c2"], seconds: 3600 }); // (its name now: the same)
+    assert.equal(text(asNow), text(cut));
     const all = parts({ answers: answers(true) });
     const whole = await new AgentTools(all.p).call(ROWS, "c1", "actors_wait", { refs: ["c2"], seconds: 3600 });
     assert.equal(text(whole), '{"actors":[{"id":"c2","status":"idle","done":true,"reply":"Done."}],"seconds":600}');
@@ -198,14 +210,16 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
       asked: seen,
     } = parts({ apps: [app("actors", { access: "group", tools: [tool("list"), tool("other")] })] });
     const names = (await new AgentTools(p).tools("g")).map((t) => t.name);
-    assert.equal(names.filter((n) => n === "actors_list").length, 1);
+    assert.equal(names.filter((n) => n === "agents_list").length, 1);
+    assert.ok(!names.includes("actors_list")); // (the agent call's name before the rename: taken too)
     assert.ok(names.includes("actors_other"));
     await new AgentTools(p).call(ROWS, "c1", "actors_list", {});
-    assert.deepEqual([calls.length, seen.length], [0, 1]); // the agent layer's
+    await new AgentTools(p).call(ROWS, "c1", "agents_list", {});
+    assert.deepEqual([calls.length, seen.length], [0, 2]); // the agent layer's, by either name
   });
 });
 
-describe("agent_routes.ts: what agents ask of one another, on an actor's MCP server", () => {
+describe("agent_routes.ts: what agents ask of one another, on an agent's MCP server", () => {
   const body = (r: { body: Buffer }) => JSON.parse(r.body.toString());
   function made() {
     const { p } = parts({ rows: ROWS });
@@ -269,11 +283,100 @@ describe("agent_routes.ts: what agents ask of one another, on an actor's MCP ser
   it("lists them and calls one", async () => {
     const { routes } = made();
     const mcp = routes.get("/mcp/{actor}") as (r: Req) => Promise<{ status: number; body: Buffer }>;
-    const listed = body(await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 1, method: "tools/list" }, "c1"))).result
+    const now = { tool_names: "agents" }; // (a launch since "Agent, not actor": the agent layer's NAMES_QUERY)
+    const listed = body(await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 1, method: "tools/list" }, "c1", now))).result
       .tools as Row[];
-    assert.ok(listed.some((t) => t.name === "actors_wait") && !listed.some((t) => t.name === "actors_reach"));
-    const call = { name: "actors_who", arguments: { path: "a.txt" } };
-    const got = await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 2, method: "tools/call", params: call }, "c1"));
-    assert.deepEqual(body(got).result, { content: [{ type: "text", text: '{"asked":"actors_who"}' }], isError: false });
+    assert.ok(listed.some((t) => t.name === "agents_wait") && !listed.some((t) => t.name === "actors_wait"));
+    assert.ok(!listed.some((t) => t.name === "actors_reach" || t.name === "agents_reach"));
+    // a run launched before: the same tools, by their names then -- those its harness was let call unasked
+    const before = body(await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 1, method: "tools/list" }, "c1"))).result
+      .tools as Row[];
+    assert.deepEqual(
+      before.map((t) => t.name),
+      listed.map((t) => String(t.name).replace(/^agents_/, "actors_")),
+    );
+    assert.deepEqual(
+      before.map((t) => [t.description, t.inputSchema]),
+      listed.map((t) => [t.description, t.inputSchema]),
+    );
+    // by either name, from either launch: the same call, asked of the agent layer as the same agent
+    for (const query of [now, {}])
+      for (const name of ["agents_who", "actors_who"]) {
+        const call = { name, arguments: { path: "a.txt" } };
+        const got = await mcp(
+          req("/mcp/c1", { jsonrpc: "2.0", id: 2, method: "tools/call", params: call }, "c1", query),
+        );
+        assert.deepEqual(body(got).result, {
+          content: [{ type: "text", text: '{"asked":"actors_who"}' }],
+          isError: false,
+        });
+      }
+  });
+  it("takes a run's call by its names before -- actors_send, with_actors -- as the same call by its names now", async () => {
+    // (DESIGN.md, "Agent, not actor") a run launched before (no tool_names query) is listed actors_* and may give
+    // with_actors; one launched now, agents_* and with_agents: each the agent layer's actors_send with with_actors,
+    // asked as the run's own agent -- answered alike, and refused alike. Both spellings given: with_agents is taken.
+    const words = "zzz: no agent of your group has that id or name (`galaxia agents` lists them)";
+    const { p, asked } = parts({
+      rows: ROWS,
+      answers: (_op, a) => {
+        if (a.ref === "zzz") throw new RpcError("refused", words);
+        return { sent: true, to: a.ref, with: a.with_actors };
+      },
+    });
+    const gw = new AgentRoutes({
+      tools: new AgentTools(p),
+      sessions: () => p.sessions(),
+      now: () => 77,
+      runs: OPEN_RUNS,
+    });
+    const routes = new Map<string, (r: Req) => unknown>();
+    gw.register(
+      { add: (m, path, handler) => void (posted(m, path, routes) && routes.set(path, handler)) },
+      { answer: () => undefined },
+      () => undefined,
+    );
+    const mcp = routes.get("/mcp/{actor}") as (r: Req) => Promise<{ status: number; body: Buffer }>;
+    const send = async (query: Record<string, string>, name: string, args: Record<string, unknown>) =>
+      body(
+        await mcp(
+          req(
+            "/mcp/c1",
+            { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: args } },
+            "c1",
+            query,
+          ),
+        ),
+      ).result;
+    const before = await send({}, "actors_send", { ref: "c2", text: "hi", with_actors: ["c3"] });
+    const now = await send({ tool_names: "agents" }, "agents_send", { ref: "c2", text: "hi", with_agents: ["c3"] });
+    assert.deepEqual(before, now);
+    assert.deepEqual(before, {
+      content: [{ type: "text", text: '{"sent":true,"to":"c2","with":["c3"]}' }],
+      isError: false,
+    });
+    const both = await send({ tool_names: "agents" }, "agents_send", {
+      ref: "c2",
+      text: "hi",
+      with_agents: ["c3"],
+      with_actors: ["c9"],
+    });
+    assert.deepEqual(both, now); // (with_agents taken)
+    assert.deepEqual(
+      asked.map(([op, a]) => [op, a.actor, a.with_actors]),
+      [
+        ["actors_send", "c1", ["c3"]],
+        ["actors_send", "c1", ["c3"]],
+        ["actors_send", "c1", ["c3"]],
+      ],
+    );
+    const refused = [
+      await send({}, "actors_send", { ref: "zzz", text: "hi", with_actors: ["c3"] }),
+      await send({ tool_names: "agents" }, "agents_send", { ref: "zzz", text: "hi", with_agents: ["c3"] }),
+    ];
+    assert.deepEqual(refused, [
+      { content: [{ type: "text", text: words }], isError: true },
+      { content: [{ type: "text", text: words }], isError: true },
+    ]);
   });
 });

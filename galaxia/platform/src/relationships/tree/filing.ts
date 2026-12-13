@@ -134,7 +134,7 @@ export class Filing {
    * folder. */
   file(items: Iterable<unknown>, to: string | null, touched?: { group: string; actors: string[] }): void {
     const named = [...new Set([...items].map((c) => textOf(c).trim()))].filter((c) => c);
-    if (!named.length) throw new FolderError("which actors?");
+    if (!named.length) throw new FolderError("which agents?");
     this.kept.change(
       (w: Writer) => {
         const into = to === null || to === "all" ? null : folderId(to);

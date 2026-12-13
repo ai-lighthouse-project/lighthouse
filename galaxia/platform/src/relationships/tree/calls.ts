@@ -339,7 +339,7 @@ export class TreeCalls {
    * its own on either side, the same group. */
   private async mergeGroup(from: string, to: string, plan: boolean): Promise<Row> {
     if (from.startsWith(ALONE) || to.startsWith(ALONE))
-      throw new Mistake("an actor on its own is no group to merge: regroup it by its channel (`items`)");
+      throw new Mistake("an agent on its own is no group to merge: regroup it by its channel (`items`)");
     if (from === to) throw new Mistake("a group merges into another group, not into itself");
     if (plan) return { merge: await this.d.groups.mergePlan(from, to) };
     const merged = await this.d.changing.made(() => this.d.groups.merge(from, to));

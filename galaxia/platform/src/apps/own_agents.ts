@@ -519,7 +519,7 @@ export async function startWithAgent(
   opening: AppStarting = {},
 ): Promise<{ instance: Instance; session: Record<string, unknown> }> {
   const m = o.manifest(app);
-  if (!m.agent.offered) throw new AppError(`${m.label} has no agent of its own. Open it and put an actor in its task.`);
+  if (!m.agent.offered) throw new AppError(`${m.label} has no agent of its own. Open it and put an agent in its task.`);
   const workspace = app === "browser" && !cwd.trim() ? o.agentWorkspace(app) : null; // (Browser's: no folder asked)
   if (workspace) fs.mkdirSync(workspace, { recursive: true });
   const given = cwd.trim() || workspace || ".";

@@ -230,7 +230,7 @@ export class Asker {
     const named = String(given || "").trim();
     if (this.node === null || !isAlone(this.g)) {
       if (named && named !== this.g && this.groupNamed(named) !== this.g)
-        throw new FolderError(`${named} is not your group: an actor you start joins yours, ${this.g}`);
+        throw new FolderError(`${named} is not your group: an agent you start joins yours, ${this.g}`);
       return this.g;
     }
     let g = named ? this.groupNamed(named) : this.read().startGroup(at, "");
@@ -301,7 +301,7 @@ export class ActorCalls {
     folder: string | null,
     group: string | null = null,
   ): Promise<Row> {
-    if (!refs.length) throw new FolderError("which actors? Name one or more");
+    if (!refs.length) throw new FolderError("which agents? Name one or more");
     const byChannel = new Map<string, Row>();
     for (const ref of refs) {
       const a = await this.find(actor, ref);
@@ -450,8 +450,8 @@ export class ActorCalls {
       if (sc.node === null || gone) {
         if (isAlone(sc.g))
           throw new FolderError(
-            "you are an actor on its own, in no group: a subagent shares its starter's group -- ask the user " +
-              "to put you in one, or start an actor without --subagent",
+            "you are an agent on its own, in no group: a subagent shares its starter's group -- ask the user " +
+              "to put you in one, or start an agent without --subagent",
           );
         const filedAs = [me, ...(sc.me.started_as ? [String(sc.me.started_as)] : [])];
         const made = await this.d.leads.make(me, sc.g, filedAs, sc.me.name);

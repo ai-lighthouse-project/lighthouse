@@ -112,7 +112,7 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
     fileIn(p, ["b1"], lab);
     const got = await p.places.actors.answer("a2", "folders", {});
     assert.equal(got.gatherer, "g");
-    assert.equal(got.node, undefined, "an actor's root is the list's top");
+    assert.equal(got.node, undefined, "an agent's root is the list's top");
     assert.deepEqual(walked(got), [
       ["(top)", ["a2"]],
       ["Paper", []],
@@ -142,7 +142,7 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
     assert.match(listed, /Paper\/ -- folder/);
   });
 
-  it("moves actors of several groups into a folder made on the way, and --group regroups them where they are", async () => {
+  it("moves agents of several groups into a folder made on the way, and --group regroups them where they are", async () => {
     const p = home([...rows(), { session_id: "c", gatherer: "self:c", cwd: "", role: "coordinator" }], {
       reach: (asker) =>
         asker === "c"
@@ -186,7 +186,7 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
     assert.equal(view(p).filed.a1, drafts, "it stays where it is filed");
   });
 
-  it("puts an actor on its own where it is filed", async () => {
+  it("puts an agent on its own where it is filed", async () => {
     const p = home(rows());
     const f = mk(p, "F");
     fileIn(p, ["a2"], f);
@@ -246,7 +246,7 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
     assert.match(text, /Figures\/ -- folder · 1 item\(s\) directly in it/);
   });
 
-  it("places a new actor in the asker's group: in its folder, the one it names, and a coordinator's over everything by the folder's setting", async () => {
+  it("places a new agent in the asker's group: in its folder, the one it names, and a coordinator's over everything by the folder's setting", async () => {
     const p = home(
       [
         ...rows(),
@@ -313,12 +313,12 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
     fileIn(p, ["a1"], work);
     const own = await p.places.treeText("a1", "");
     assert.match(own.split("\n")[0], /^\/Work$/);
-    assert.match(own, /actor a1 "Fix the editor" -- /);
+    assert.match(own, /agent a1 "Fix the editor" -- /);
     const top = await p.places.treeText("a1", "/");
     assert.match(top, /Lab\/ -- folder/, "an empty folder: no one's");
     assert.match(top, /Work\/ -- folder · 1 item\(s\) directly in it · link ag:\/\/platform\/folder\/Work$/m);
     assert.match(top, /Lab\/ -- folder · link ag:\/\/platform\/folder\/Lab$/m);
-    assert.match(top, /actor a2 /);
+    assert.match(top, /agent a2 /);
     await assert.rejects(p.places.treeText("a1", "Nowhere"), /no folder "Nowhere"/);
   });
 });
@@ -326,12 +326,12 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
 describe("galaxia groups, groups no places in the list (step 35's untie)", () => {
   const manage = (p: ReturnType<typeof home>, body: Row) => p.places.manage.answer(body);
 
-  it("lists the groups with their actors, and shows where each is filed", async () => {
+  it("lists the groups with their agents, and shows where each is filed", async () => {
     const p = home(rows());
     const f = mk(p, "Paper");
     fileIn(p, ["a1"], f);
     const got = await manage(p, { op: "list" });
-    assert.deepEqual((got.said as string[]).slice(1), ["- g: 2 actors", "- h: 1 actor"]);
+    assert.deepEqual((got.said as string[]).slice(1), ["- g: 2 agents", "- h: 1 agent"]);
     const shown = (await manage(p, { op: "show", group: "g" })).said as string[];
     assert.ok(shown.includes("- a1 -- idle, in Paper"), shown.join("\n"));
     assert.ok(shown.includes("- a2 -- idle, at the list's top"), shown.join("\n"));
@@ -345,7 +345,7 @@ describe("galaxia groups, groups no places in the list (step 35's untie)", () =>
     assert.equal(dry.done, false);
     assert.equal(
       (dry.said as string[])[0],
-      "h will be removed. Its 1 actor joins g and shares context with its 2 actors from its next call.",
+      "h will be removed. Its 1 agent joins g and shares context with its 2 agents from its next call.",
     );
     assert.ok((dry.said as string[]).includes("Nothing moves in the list: each stays where it is filed."));
     assert.equal(p.groupOf("b1"), "h", "a dry run changes nothing");
@@ -384,12 +384,12 @@ describe("galaxia groups, groups no places in the list (step 35's untie)", () =>
   it("merges the home's start group: says the list's top starts in the other from now on", async () => {
     const p = home(rows(), { start: "h" });
     const said = (await manage(p, { op: "merge", group: "h", into: "g", dry_run: true })).said as string[];
-    assert.ok(said.includes("New actors from the list's top start in g from now on."), said.join("\n"));
+    assert.ok(said.includes("New agents from the list's top start in g from now on."), said.join("\n"));
     const other = (await manage(home(rows()), { op: "merge", group: "h", into: "g", dry_run: true })).said as string[];
     assert.ok(!other.join("\n").includes("list's top"), "not the start group: nothing said of the top");
   });
 
-  it("gives a folder a group of its own, everything in it put there; puts an actor in its folder's group", async () => {
+  it("gives a folder a group of its own, everything in it put there; puts an agent in its folder's group", async () => {
     const p = home(rows());
     const paper = mk(p, "Paper");
     fileIn(p, ["a1"], mk(p, "Figures", paper));
@@ -398,7 +398,7 @@ describe("galaxia groups, groups no places in the list (step 35's untie)", () =>
     assert.deepEqual(dry.said, [
       "Paper gets a group of its own, named Paper: it becomes the folder's group setting, so what starts in it from " +
         "now on joins it.",
-      "Its 2 actors leave g, h and join it, staying where they are filed, and share context with each other only. " +
+      "Its 2 agents leave g, h and join it, staying where they are filed, and share context with each other only. " +
         "They rebuild their context at the next call.",
     ]);
     assert.deepEqual(p.made, [], "said only");
@@ -425,7 +425,7 @@ describe("galaxia groups, groups no places in the list (step 35's untie)", () =>
     const got = await manage(p, { op: "group", path: "Paper", group: "h", move: true, dry_run: true });
     assert.deepEqual(got.said, [
       "What starts in Paper from now on joins h.",
-      "Its actor leaves g and joins h, staying where it is filed. It rebuilds its context at the next call.",
+      "Its agent leaves g and joins h, staying where it is filed. It rebuilds its context at the next call.",
     ]);
     await manage(p, { op: "group", path: "Paper", group: "h", move: true });
     assert.equal(p.groupOf("a1"), "h");

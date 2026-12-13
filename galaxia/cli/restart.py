@@ -9,17 +9,17 @@ Which platform: the one this home's address file names (core's home.py's `addres
 only once its process runs and its page says it serves this home -- never a process only the file names, whose pid may
 since be another program's. With none running, one is started.
 
-The stop is the one Ctrl-C makes (SIGTERM), which closes every terminal the platform runs: its actors' harnesses, and
+The stop is the one Ctrl-C makes (SIGTERM), which closes every terminal the platform runs: its agents' harnesses, and
 this command's own when it runs in one of them. So the stop and the start are done by a process of their own (`python
 -m galaxia.cli.restart --worker ...`, in a session of its own, writing to LOG), which outlives that
 terminal; the command waits for it and says what it did, if it is still there to say it.
 
 The new platform -- the TypeScript one (supervised.py's `ts_command`), on Node -- listens where the old one did (--host
-/ --port: elsewhere) and starts in its working directory, where new actors start. It reaches its agents through the
+/ --port: elsewhere) and starts in its working directory, where new agents start. It reaches its agents through the
 home's agent service, which it never starts itself: with none running (outside a supervisor), nothing is stopped or
-started -- `galaxia start` runs both (galaxia/cli/platform.py's `restart` sends a home where nothing runs there). Its environment is the caller's less what ties it to an actor (galaxia.agents.service.environment's
-`without_agent`): an actor's shell is a usual place to run this from. It is started detached, its output added to LOG.
-Its actors are listed as they were, each to open again; an open page or the desktop app reconnects by itself, but a page
+started -- `galaxia start` runs both (galaxia/cli/platform.py's `restart` sends a home where nothing runs there). Its environment is the caller's less what ties it to an agent (galaxia.agents.service.environment's
+`without_agent`): an agent's shell is a usual place to run this from. It is started detached, its output added to LOG.
+Its agents are listed as they were, each to open again; an open page or the desktop app reconnects by itself, but a page
 keeps the script it loaded until it is reloaded."""
 
 import argparse
@@ -174,9 +174,9 @@ def cwd_of(pid: int) -> Optional[str]:
 
 
 def environ() -> Dict[str, str]:
-    """The new platform's environment: the caller's, less what ties it to an actor -- its harness's session variables
+    """The new platform's environment: the caller's, less what ties it to an agent -- its harness's session variables
     and an API pointed at ag's hook server (the agent layer's `without_agent`, which also names the homes), and ag's
-    GALAXIA_AGENT and GALAXIA_PLATFORM, which the platform gives each actor it runs."""
+    GALAXIA_AGENT and GALAXIA_PLATFORM, which the platform gives each agent it runs."""
     return environment.without_agent()
 
 

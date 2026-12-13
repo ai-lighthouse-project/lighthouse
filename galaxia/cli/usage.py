@@ -26,12 +26,12 @@ COMMANDS = (
     ("galaxia config model [NAME] [--api-base URL] [--key-env VAR]", "Show or set the context model: the LLM the "
                                                                      "policies call."),
     ("galaxia status / galaxia stop [--all]", "Show what runs / stop the platform (--all: everything, every agent)."),
-    ("galaxia actors [show|who|send|new|when ...]", "From an actor's shell: the other actors of its group, a message to one "
-                                               "or to the coordinator agent (`galaxia actors --help`)."),
+    ("galaxia agents [show|who|send|new|when ...]", "From an agent's shell: the other agents of its group, a message to one "
+                                               "or to the coordinator agent (`galaxia agents --help`)."),
     ("galaxia apps [list|help|mine|call ...]", "The apps: every one installed, an app's instructions and tools, the instances "
-                                          "this actor may use, and a call of one (`galaxia apps --help`)."),
-    ("galaxia ls [path]", "From an actor's shell: the platform's folders, actors and apps, walked like a directory."),
-    ("galaxia groups [show|folder|actor|merge|rename ...]", "The home's groups, who shares context with whom, and changes "
+                                          "this agent may use, and a call of one (`galaxia apps --help`)."),
+    ("galaxia ls [path]", "From an agent's shell: the platform's folders, agents and apps, walked like a directory."),
+    ("galaxia groups [show|folder|agent|merge|rename ...]", "The home's groups, who shares context with whom, and changes "
                                                         "to them, each said first (`galaxia groups --help`)."),
     ("galaxia config groups", "List every group: its policy, context sources, events and last activity."),
     ("galaxia config show <group>", "Show a group's resolved settings."),

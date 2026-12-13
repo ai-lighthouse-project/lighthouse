@@ -87,37 +87,36 @@ A new local setup runs the client in `~/.galaxia` and the data server in `~/.gal
 supervisor. An existing combined setup can adopt this layout with `galaxia server split`.
 
 The first start also installs Galaxia's [apps](#apps) in the background. Then start an agent: a new tab shows a box
-that says **Message a new actor**. Type what you want done and press Enter. Each agent Galaxia runs is called an
-*actor*, and under the box you choose:
+that says **Message a new agent**. Type what you want done and press Enter. Under the box you choose:
 
-- **In:** the group the actor joins. Actors in the same group share context, so each one knows what the others
-  have done, whichever coding agent runs them. Actors in different groups don't share context.
-- **Directory:** the folder the actor works in.
+- **In:** the group the agent joins. Agents in the same group share context, so each one knows what the others
+  have done, whichever coding agent runs them. Agents in different groups don't share context.
+- **Directory:** the folder the agent works in.
 - **On:** the coding agent that runs it, such as Claude Code or Codex.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/new-actor-dark.png"><img src="assets/new-actor.png" alt="A new tab: the box Message a new actor, holding a request to plan a release on a Notes page and do its first to-do, with In catalogue, Directory /tmp/catalogue and On Claude Code under it; below, buttons to open Browser, DocWriter, Files, LaTeX Editor, Notes, Paper news, Slack and Terminal." width="600"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/new-actor-dark.png"><img src="assets/new-actor.png" alt="A new tab: the box Message a new agent, holding a request to plan a release on a Notes page and do its first to-do, with In catalogue, Directory /tmp/catalogue and On Claude Code under it; below, buttons to open Browser, DocWriter, Files, LaTeX Editor, Notes, Paper news, Slack and Terminal." width="600"></picture>
 </p>
 
-The actor appears in the list on the left, where you can follow it and keep talking to it in its Chat.
+The agent appears in the list on the left, where you can follow it and keep talking to it in its Chat.
 
 ### Working across apps
 
-Apps open beside an actor's Chat, in the same tab: ⌘-click an app in the list, or click a link the actor gives you.
-Actors use the same apps you do. Below, the actor was asked to plan a release in Notes, make the first change, and
+Apps open beside an agent's Chat, in the same tab: ⌘-click an app in the list, or click a link the agent gives you.
+Agents use the same apps you do. Below, the agent was asked to plan a release in Notes, make the first change, and
 show it in Files. It made the Notes page, ticked the to-do it finished, and opened `catalogue.py` in Files at the line
 where its new function starts. Files marks the lines it changed with its avatar, and the links in its replies open
 the page and the file.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-across-apps-dark.png"><img src="assets/work-across-apps.png" alt="Galaxia with one task open: on the left, the list with the group catalogue, its actor and the apps Notes and Files; top middle, Notes showing the page Release 0.2 with three to-dos, the first ticked; top right, Files showing catalogue.py at line 33, where the actor's new function by_author starts, its changes marked with its avatar; below, the actor's Chat: the request and its reply linking to the Notes page and catalogue.py, then a request to show by_author in Files and its answer." width="900"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-across-apps-dark.png"><img src="assets/work-across-apps.png" alt="Galaxia with one task open: on the left, the list with the group catalogue, its agent and the apps Notes and Files; top middle, Notes showing the page Release 0.2 with three to-dos, the first ticked; top right, Files showing catalogue.py at line 33, where the agent's new function by_author starts, its changes marked with its avatar; below, the agent's Chat: the request and its reply linking to the Notes page and catalogue.py, then a request to show by_author in Files and its answer." width="900"></picture>
 </p>
 
-It works the other way too: you can point an actor at something in an app without copying it into a message, such
-as a line in Notes, text selected in Files, or an element of a page in the Browser. And because actors in the same
-group share context, another actor asked to "do the next to-do" knows about the page and what the first one changed.
+It works the other way too: you can point an agent at something in an app without copying it into a message, such
+as a line in Notes, text selected in Files, or an element of a page in the Browser. And because agents in the same
+group share context, another agent asked to "do the next to-do" knows about the page and what the first one changed.
 
-You can also start an actor from a terminal. It works in the current folder, and your terminal is attached to it:
+You can also start an agent from a terminal. It works in the current folder, and your terminal is attached to it:
 
 ```bash
 galaxia claude "Add a README to this project"            # Claude Code
@@ -125,7 +124,7 @@ galaxia --group backend codex "Fix the failing tests"    # Codex, in the group b
 ```
 
 `galaxia antigravity`, `galaxia opencode` and `galaxia pi` start the other coding agents. Closing the terminal
-doesn't stop the actor: it keeps working, and it's in the list like any other.
+doesn't stop the agent: it keeps working, and it's in the list like any other.
 
 To stop or update Galaxia:
 
@@ -148,18 +147,18 @@ Galaxia's first start installs them the same way it installs any third-party app
 
 | App | What it is | With agents |
 |---|---|---|
-| [Files](https://github.com/galaxia-hq/galaxia-files#readme) | A folder's files, to read and edit: text, images, PDFs, sound and video. | Marks which actor changed which files and lines, with its avatar. Select text and **Send to an actor**; an actor opens a file at a line for you. |
-| [Notes](https://github.com/galaxia-hq/galaxia-notes#readme) | Pages of to-dos, lists, tables and pictures: a notebook for each group. | Send a line, or several, to an actor (or type @), and follow it on the Work page. Actors read and change pages, and link to them in their replies. |
+| [Files](https://github.com/galaxia-hq/galaxia-files#readme) | A folder's files, to read and edit: text, images, PDFs, sound and video. | Marks which agent changed which files and lines, with its avatar. Select text and **Send to an agent**; an agent opens a file at a line for you. |
+| [Notes](https://github.com/galaxia-hq/galaxia-notes#readme) | Pages of to-dos, lists, tables and pictures: a notebook for each group. | Send a line, or several, to an agent (or type @), and follow it on the Work page. Agents read and change pages, and link to them in their replies. |
 | [Browser](https://github.com/galaxia-hq/galaxia-browser#readme) | A Chrome tab you and an agent share. | You see each of the agent's actions on the page as it makes it, and it's told what you do there. **Pick** an element or an area of the page to show it to the agent. |
-| [LaTeX Editor](https://github.com/galaxia-hq/galaxia-latex#readme) | A paper's LaTeX, built as you edit, with its PDF beside it and SyncTeX between them. | It has an agent of its own, and your actors can edit the same files with you at once. Select text and send it to an actor. |
+| [LaTeX Editor](https://github.com/galaxia-hq/galaxia-latex#readme) | A paper's LaTeX, built as you edit, with its PDF beside it and SyncTeX between them. | It has an agent of its own, and your agents can edit the same files with you at once. Select text and send it to an agent. |
 | [DocWriter](https://github.com/galaxia-hq/galaxia-docwriter#readme) | A draft you write with an agent. Built on [DocWriter](https://github.com/docwriter-org/docwriter) (MIT). | The agent's edits are proposed beside your text until you accept them, and you discuss them with it in comment threads. |
 | [Paper news](https://github.com/galaxia-hq/galaxia-paper-news#readme) | Each weekday's new arXiv papers in your categories. | Its agent picks the papers related to your research and tells you about them. |
 | [Slack](https://github.com/galaxia-hq/galaxia-slack#readme) | Your Slack conversations, as messages arrive. | **Reply with agent** or **Draft with agent** on a message. Agents are told of new messages while they work with it, and only you send what they draft. |
-| [Terminal](https://github.com/galaxia-hq/galaxia-terminal#readme) | Your own shell in a folder, beside your actors. | None: it's yours alone, and gives agents no tools. |
+| [Terminal](https://github.com/galaxia-hq/galaxia-terminal#readme) | Your own shell in a folder, beside your agents. | None: it's yours alone, and gives agents no tools. |
 | [Mail](https://github.com/galaxia-hq/galaxia-mail#readme) | Your Gmail accounts, Superhuman-style: a split inbox, keyboard first. | Its agent sorts and summarises new mail and suggests replies. Agents read, search and draft; only you send. |
 | [Calendar](https://github.com/galaxia-hq/galaxia-calendar#readme) | Your Google calendars, every account in one grid. | Its agent writes your day's brief, finds times and prepares you for meetings. Agents propose events; you accept them. |
 
-Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of actors, the
+Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of agents, the
 new tab's page and Settings are Galaxia's own apps, in [`apps/`](apps/).
 
 ### Your own apps
@@ -173,7 +172,7 @@ You can build apps of your own, in two ways:
   galaxia apps install ./my-app                          # or a git URL
   ```
 
-  Galaxia shows what the app may do and asks before installing it. Its panel then opens beside your actors, and
+  Galaxia shows what the app may do and asks before installing it. Its panel then opens beside your agents, and
   they can use its tools.
 - **Use Galaxia's agents from an app you build outside Galaxia.** A program, script or desktop app you run yourself
   can connect to a running Galaxia. Agents then get its tools, and it and the agents can message each other, with the
@@ -205,19 +204,19 @@ do, the app starts it, which needs `galaxia` on your login shell's `PATH`.
 
 ## Agents working together
 
-Every actor is told about the others in its group and about `galaxia actors`, which it can run in its shell:
+Every agent is told about the others in its group and about `galaxia agents`, which it can run in its shell:
 
 ```bash
-galaxia actors                                           # the other actors of this group, and what each is doing
-galaxia actors who src/app.py                            # which actors changed a file
-galaxia actors send 1a2b3c4d "I'm editing app.py"        # a message to one, typed into its conversation
-galaxia actors new --subagent "Check the tests"          # a new actor, for a part of its task
-galaxia actors send coordinator "..."                    # a message to the coordinator agent over it
+galaxia agents                                           # the other actors of this group, and what each is doing
+galaxia agents who src/app.py                            # which actors changed a file
+galaxia agents send 1a2b3c4d "I'm editing app.py"        # a message to one, typed into its conversation
+galaxia agents new --subagent "Check the tests"          # a new actor, for a part of its task
+galaxia agents send coordinator "..."                    # a message to the coordinator agent over it
 ```
 
-A **coordinator agent** coordinates the actors in a folder of the list. Start one from a group's or folder's **+**
-menu, and talk to it like any actor: "after actor A is done, tell actor B to do X", or "when A is done, start another
-actor on what it left". When an actor finds another one working on its files or its task, it stops and tells the
+A **coordinator agent** coordinates the agents in a folder of the list. Start one from a group's or folder's **+**
+menu, and talk to it like any agent: "after agent A is done, tell agent B to do X", or "when A is done, start another
+agent on what it left". When an agent finds another one working on its files or its task, it stops and tells the
 coordinator agent, which decides who does what.
 
 ## How it works

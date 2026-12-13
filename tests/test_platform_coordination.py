@@ -108,14 +108,18 @@ class EnvelopeTest(unittest.TestCase):
         openings = ProactiveContextManagerConfig().unshared_openings
         for text in (crew_messages.envelope({"kind": "coordinator", "id": "c", "over": "g/F"}, "x"),
                      crew_messages.envelope({"kind": "actor", "id": "a", "name": None}, "x"),
-                     crew_messages.update(1, "a", None, "its turn is over", "")):
+                     crew_messages.update(1, "a", None, "its turn is over", ""),
+                     # (as they were written before "Agent, not actor": stored, read again)
+                     'Message from actor a (answer it with: galaxia actors send a "..."):\n\nx',
+                     "Update (you asked with `galaxia actors when`, watch 1): actor a is done: its turn is over."):
             self.assertTrue(text.startswith(openings), text)
 
     def test_the_answer_it_names_is_a_command_the_receiver_can_run(self):
         text = crew_messages.envelope({"kind": "actor", "id": "1a2b3c4d-0000", "name": "x"}, "hi")
-        self.assertIn('galaxia actors send 1a2b3c4d-0000 "..."', text.split("\n")[0])
+        self.assertIn('galaxia agents send 1a2b3c4d-0000 "..."', text.split("\n")[0])
+        self.assertTrue(text.startswith('Message from agent 1a2b3c4d-0000, "x" ('))
         head = crew_messages.envelope({"kind": "coordinator", "id": "c0ffee00-1", "over": "g/Editor"}, "hi").split("\n")[0]
-        self.assertEqual(head, 'Message from the coordinator agent over the folder "g/Editor" (answer it with: galaxia actors send '
+        self.assertEqual(head, 'Message from the coordinator agent over the folder "g/Editor" (answer it with: galaxia agents send '
                                'c0ffee00-1 "..."):')                                 # its own id: not the nearest's
 
 
@@ -137,23 +141,23 @@ class InstructionsTest(unittest.TestCase):
             text = guide.instructions("sample_project", "c0ffee00-1")
         self.assertIn('# You are a coordinator agent, over the folder "sample_project"', text)
         self.assertIn("The user started you over the folder sample_project", text)
-        self.assertIn("requests the user made to the actors of the group sample_project", text)
-        self.assertIn("answers you with `galaxia actors send c0ffee00-1`", text)
+        self.assertIn("requests the user made to the agents of the group sample_project", text)
+        self.assertIn("answers you with `galaxia agents send c0ffee00-1`", text)
         self.assertNotIn("{", text.replace("{gatherer}", ""))                      # every place filled
-        for command in ("galaxia actors send", "galaxia actors new", "galaxia actors when", "galaxia actors who", "galaxia actors show",
-                        "galaxia actors coordinators"):
+        for command in ("galaxia agents send", "galaxia agents new", "galaxia agents when", "galaxia agents who", "galaxia agents show",
+                        "galaxia agents coordinators"):
             self.assertIn(command, text)
         # the tools first (the gateway's, step 26.3), the shell's commands for a harness given none; folders, saves,
         # moves and groups the shell's alone
-        for tool in ("actors_list", "actors_coordinators", "actors_show", "actors_who", "actors_send", "actors_new",
-                     "actors_apps", "actors_when", "actors_watches", "actors_unwatch", "mcp__ag-apps__actors_list"):
+        for tool in ("agents_list", "agents_coordinators", "agents_show", "agents_who", "agents_send", "agents_new",
+                     "agents_apps", "agents_when", "agents_watches", "agents_unwatch", "mcp__ag-apps__agents_list"):
             self.assertIn(tool, text)
-        self.assertLess(text.index("actors_show ref"), text.index("`galaxia actors show <id>`"))
+        self.assertLess(text.index("agents_show ref"), text.index("`galaxia agents show <id>`"))
         self.assertIn("Without those tools (a harness given no MCP server), run the same in your shell", text)
         self.assertIn("Saving, folders, moves and groups have no tool: run these in your shell.", text)
-        for command in ("galaxia actors save", "galaxia actors move", "galaxia actors folder new", "galaxia groups"):
+        for command in ("galaxia agents save", "galaxia agents move", "galaxia agents folder new", "galaxia groups"):
             self.assertIn(command, text)
-        self.assertIn('Update (you asked with `galaxia actors when`, watch <n>)', text)     # the envelopes' words kept
+        self.assertIn('Update (you asked with `galaxia agents when`, watch <n>)', text)     # the envelopes' words kept
 
     def test_its_instructions_are_a_file_the_homes_own_copy_first(self):
         import tempfile
@@ -175,12 +179,12 @@ class InstructionsTest(unittest.TestCase):
         from galaxia.agents.model.actor_guide import ACTOR_GUIDE as guide
         self.assertTrue(built_in_guide(ProactiveContextManagerConfig(), None).endswith("\n\n" + guide))
         self.assertIn("galaxia-coordination skill", guide)
-        for route in ("galaxia.actors inside galaxia_exec", "actors_* tools", "galaxia actors --help"):
+        for route in ("galaxia.agents inside galaxia_exec", "agents_* tools", "galaxia agents --help"):
             self.assertIn(route, guide)
-        for instruction in ("stop changing the shared files", "actors_send to coordinator (with_actors",
+        for instruction in ("stop changing the shared files", "agents_send to coordinator (with_agents",
                             "nearest coordinator who covers you all", "End your turn while waiting",
                             "tell the user what overlaps and give the other agents' IDs",
-                            '"Message from the coordinator agent"', '"Message from actor"',
+                            '"Message from the coordinator agent"', '"Message from agent"',
                             "Follow them unless the user directs otherwise", "use the agent's returned link"):
             self.assertIn(instruction, guide)
 
@@ -269,7 +273,7 @@ class CoordinationTest(CoordinationBase):
         agents = [HomeAgent(id=c, harness="codex", cwd="/w", status=status_words.IDLE) for c in (x, y)]
         self.assertEqual([view_actors.as_shown(a)["id"] for a in agents], [x, y])
         self.assertEqual(crew_senders.opened(crew_messages.envelope({"kind": "actor", "id": x, "name": None}, "pong"))["id"], x)
-        with self.assertRaisesRegex(crew_reach.CoordinationError, "starts 2 actors' ids"):
+        with self.assertRaisesRegex(crew_reach.CoordinationError, "starts 2 agents' ids"):
             self.coordination.reacher.find("g", x[:8], agents)
         self.assertEqual(self.coordination.reacher.find("g", x[:13], agents).id,
                          x)     # any start that names one is taken
@@ -282,7 +286,7 @@ class CoordinationTest(CoordinationBase):
                          {self.a: (True, status_words.IDLE, "Fix the editor"), self.b: (False, status_words.RUNNING, "Write the docs")})
         # each with the link an agent writes to it, ready (actor_guide.py's actor_link)
         self.assertEqual({x["channel"]: x["link"] for x in got["actors"]},
-                         {c: f"ag://actors/{c}" for c in (self.a, self.b)})
+                         {c: f"ag://agents/{c}" for c in (self.a, self.b)})
         self.status[self.b] = status_words.CLOSED
         self.assertEqual([x["channel"] for x in view_actors.listed(self.coordination, self.a)["actors"]],
                          [self.a])     # closed: left out
@@ -311,12 +315,12 @@ class CoordinationTest(CoordinationBase):
     def test_an_actor_is_found_by_its_name_too_and_a_wrong_one_is_refused(self):
         self.coordination.send(self.a, "write the docs", "hi")
         self.until(lambda: self.messages(self.b))
-        for ref, why in ((self.a, "that is you"), ("nobody", "no actor nobody"), ("", "which actor")):
+        for ref, why in ((self.a, "that is you"), ("nobody", "no agent nobody"), ("", "which agent")):
             with self.assertRaisesRegex(crew_reach.CoordinationError, why):
                 self.coordination.send(self.a, ref, "hi")
         with self.assertRaisesRegex(crew_reach.CoordinationError, "an empty message"):
             self.coordination.send(self.a, self.b, "  ")
-        with self.assertRaisesRegex(crew_reach.CoordinationError, "no actor nobody-at-all"):
+        with self.assertRaisesRegex(crew_reach.CoordinationError, "no agent nobody-at-all"):
             view_actors.listed(self.coordination, "nobody-at-all")
 
     def test_none_is_started_by_a_message_and_one_the_user_started_gets_it(self):
@@ -992,7 +996,7 @@ class WaitTest(CoordinationBase):
     def test_an_actor_the_asker_does_not_reach_is_refused(self):
         from galaxia.agents.model.errors import Refused
         other = self.s.create("h", self.work, harness="claude").id         # of another group
-        for refs, why in (([other], f"no actor {other}"), ([self.a], "that is you"), ([], "wait on which actors")):
+        for refs, why in (([other], f"no agent {other}"), ([self.a], "that is you"), ([], "wait on which agents")):
             with self.assertRaisesRegex(Refused, why):
                 self.api.actors_wait(refs, seconds=1, actor=self.a)
 
@@ -1033,9 +1037,9 @@ class CloseTest(CoordinationBase):
         got = self.api.actors_close(sub[:8], actor=self.a)                # now, at work or not
         self.assertEqual((got["closed"], got["actor"]["id"]), (True, sub))
         self.assertEqual(self.stopped, [sub])
-        with self.assertRaisesRegex(Refused, f"actor {self.b} is not yours to close"):
+        with self.assertRaisesRegex(Refused, f"agent {self.b} is not yours to close"):
             self.api.actors_close(self.b, actor=self.a)                    # the user's
-        with self.assertRaisesRegex(Refused, f"actor {sub} is not yours to close"):
+        with self.assertRaisesRegex(Refused, f"agent {sub} is not yours to close"):
             self.api.actors_close(sub, actor=self.b)                       # another's subagent
         self.assertEqual(self.stopped, [sub])
 
@@ -1045,7 +1049,7 @@ class CloseTest(CoordinationBase):
         crew = self.start_crew("g")["session_id"]
         self.coordination.set_scope(crew, Scope(agents=[self.b], label="Docs"))
         self.assertTrue(self.api.actors_close(self.b, actor=crew)["closed"])
-        with self.assertRaisesRegex(Refused, f"no actor {self.a}"):
+        with self.assertRaisesRegex(Refused, f"no agent {self.a}"):
             self.api.actors_close(self.a, actor=crew)                      # not in its scope: not reached
         self.assertEqual(self.stopped, [self.b])
 
@@ -1327,7 +1331,7 @@ class CommandTest(CoordinationBase):
         self.assertIn("No coordinator agent is over you: the user can start one over any folder of the list.", out)
         code, out, _ = self.run_cli("send", self.b[:8], "hello", "there")
         self.assertEqual(code, 0)
-        self.assertIn(f'Sent to actor {self.b} ("Write the docs")', out)
+        self.assertIn(f'Sent to agent {self.b} ("Write the docs")', out)
         self.assertEqual(crew_senders.opened(self.until(lambda: self.messages(self.b))[0])["text"], "hello there")
         code, out, _ = self.run_cli("--json", "list")
         self.assertEqual(json.loads(out)["you"], self.a)
@@ -1335,7 +1339,7 @@ class CommandTest(CoordinationBase):
     def test_a_conflict_goes_to_the_coordinator_over_both_from_the_shell(self):
         code, _, err = self.run_cli("send", "coordinator", "--with", self.b[:8], "We both edit x.py")
         self.assertEqual(code, 1)
-        self.assertIn(f"galaxia actors: No coordinator agent is over you and actor {self.b}: no coordinator agent's scope "
+        self.assertIn(f"galaxia agents: No coordinator agent is over you and agent {self.b}: no coordinator agent's scope "
                       "holds you all", err)
         crew = self.s.create("g", self.work, role=sessions.COORDINATOR, harness="claude").id     # the user's, over the group
         code, out, err = self.run_cli("send", "coordinator", "--with", self.b[:8], "We both edit x.py")
@@ -1354,26 +1358,26 @@ class CommandTest(CoordinationBase):
         and `close`, the asker's own once its turn is over."""
         code, out, err = self.run_cli("new", "--subagent", "--stay", "Review", "the", "parser.")
         self.assertEqual((code, err), (0, ""))
-        kept = re.search(r"Started actor (\S+) ", out).group(1)
+        kept = re.search(r"Started agent (\S+) ", out).group(1)
         self.assertEqual(self.starts[-1], ("g", kept, {"by": self.a, "subagent": True, "stay": True}))
         code, out, err = self.run_cli("new", "--subagent", "Port", "the", "parser.")
         self.assertEqual((code, err), (0, ""))
-        new = re.search(r"Started actor (\S+) ", out).group(1)
+        new = re.search(r"Started agent (\S+) ", out).group(1)
         self.assertEqual(self.starts[-1], ("g", new, {"by": self.a, "subagent": True, "stay": False}))
         self.status[new] = status_words.RUNNING
         code, out, err = self.run_cli("wait", self.b[:8], new[:8], "--timeout", "0.3")
         self.assertEqual((code, err), (0, ""))
         done, waiting = out.split("\n\n")
-        self.assertEqual(done, f'Actor {self.b} ("Write the docs") is done (idle). Its final reply:\n'
+        self.assertEqual(done, f'Agent {self.b} ("Write the docs") is done (idle). Its final reply:\n'
                                "The docs are written.")
-        self.assertEqual(waiting.strip(), f"Actor {new} is not done yet (running): wait again, or be told with "
-                                          f"`galaxia actors when {new}`.")
+        self.assertEqual(waiting.strip(), f"Agent {new} is not done yet (running): wait again, or be told with "
+                                          f"`galaxia agents when {new}`.")
         stopped = []
         with unittest.mock.patch.object(self.s, "stop", side_effect=stopped.append):
             code, out, err = self.run_cli("close", new[:8])
-            self.assertEqual((code, out.strip(), err), (0, f"Closed actor {new}.", ""))
+            self.assertEqual((code, out.strip(), err), (0, f"Closed agent {new}.", ""))
             code, _, err = self.run_cli("close", self.b)
-            self.assertIn(f"actor {self.b} is not yours to close", err)
+            self.assertIn(f"agent {self.b} is not yours to close", err)
             self.status[self.a] = status_words.RUNNING                   # asked from its own turn
             code, out, _ = self.run_cli("close")
             self.assertEqual(out.strip(), "You will be closed once your turn is over: end it with your answer.")
@@ -1393,9 +1397,9 @@ class CommandTest(CoordinationBase):
     def test_its_errors_are_said_plainly(self):
         code, _, err = self.run_cli("send", "nobody", "hi")
         self.assertEqual(code, 1)
-        self.assertEqual(err.strip(), "galaxia actors: no actor nobody in the group")
+        self.assertEqual(err.strip(), "galaxia agents: no agent nobody in the group")
         code, _, err = self.run_cli("list", env={"CLAUDE_CODE_SESSION_ID": ""})
-        self.assertIn("which actor asks?", err)
+        self.assertIn("which agent asks?", err)
         for op in ("folders", "list"):                                      # (37.3c: every op the platform's)
             code, _, err = self.run_cli(op, env={"GALAXIA_PLATFORM": "http://127.0.0.1:1"})
             self.assertEqual(code, 1)
@@ -1465,10 +1469,10 @@ class CommandTest(CoordinationBase):
                 self.assertEqual(json.loads(out)["you"], codex)
                 code, out, err = self.run_cli("send", self.b[:8], "from", "codex", env=env)
                 self.assertEqual((code, err), (0, ""))
-                self.assertIn(f'Sent to actor {self.b} ("Write the docs")', out)
+                self.assertIn(f'Sent to agent {self.b} ("Write the docs")', out)
         code, _, err = self.run_cli("list", env={**shell, "GALAXIA_AGENT": ""})    # its thread's id: no agent's
         self.assertEqual(code, 1)
-        self.assertIn(f"no actor {thread}", err)
+        self.assertIn(f"no agent {thread}", err)
 
 
 class RealGathererTest(unittest.TestCase):

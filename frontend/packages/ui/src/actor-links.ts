@@ -11,10 +11,11 @@
 // (actorsChanged; onActors and actorsVersion for a view to follow): linkActors, on a box drawn, after its HTML is set.
 import { avatarSrc } from "./stage/model";
 
-/** What a link to an actor starts with (the protocol's links.ts: `ag://actors/<id>`). */
-export const ACTORS_SCHEME = "ag://actors/";
-/** A link to an actor: its id, as written (an id, or its first characters: 8 at least, one segment). */
-export const ACTOR_LINK = /^ag:\/\/actors\/([A-Za-z0-9._~-]{8,128})(?:[#]|$)/;
+/** What a link to an agent starts with (the protocol's links.ts: `ag://agents/<id>`). */
+export const ACTORS_SCHEME = "ag://agents/";
+/** A link to an agent: its id, as written (an id, or its first characters: 8 at least, one segment) -- `ag://agents/`,
+ * or `ag://actors/` as written before the rename. */
+export const ACTOR_LINK = /^ag:\/\/(?:agents|actors)\/([A-Za-z0-9._~-]{8,128})(?:[#]|$)/;
 
 /** An actor as a link to it is drawn: its id (channel), name, avatar, group and status, as the panel is told them. */
 export interface KnownActor {

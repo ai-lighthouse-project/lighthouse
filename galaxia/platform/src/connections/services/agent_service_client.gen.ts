@@ -1,11 +1,11 @@
-// agent_api 11.10's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.11's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.10";
+export const VERSION = "11.11";
 
 /** an agent's stable Galaxia channel id */
 export type AgentId = string;
@@ -1691,8 +1691,8 @@ export interface ActorShown {
 	folder?: unknown;
 	id: AgentId;
 	channel: AgentId;
-	/** the link to it, `ag://actors/<id>`, which an agent writes in a reply -- `[its name](ag://actors/<id>)` -- for the
-	 * user to open its Chat with a click
+	/** the link to it, `ag://agents/<id>` (`ag://actors/<id>` before the rename, still opened), which an agent writes in a
+	 * reply -- `[its name](ag://agents/<id>)` -- for the user to open its Chat with a click
 	 */
 	link?: string;
 	name?: string | null;

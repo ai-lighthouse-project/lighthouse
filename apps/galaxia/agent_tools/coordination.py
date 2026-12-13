@@ -1,6 +1,6 @@
 """(37.3b) The galaxia app's coordination tools (backend.py registers them): what agents ask of one another, by the
 names they always called them. send, new, close, wait and the reads are made as the calling agent (coordinate's
-actors.call_as: the agent layer's rules -- whom it reaches, the envelope, a new actor's harness and folder -- and its
+actors.call_as: the agent layer's rules -- whom it reaches, the envelope, a new agent's harness and folder -- and its
 answer, as the tool always answered); when, watches and unwatch are the app's, its watches told by its look
 (keeper.py). A new subagent not started to stay, or a follow-up its starter sends one closed once it answered, comes
 with its grant to close it once it has answered: kept.
@@ -37,11 +37,14 @@ def _text(v: Any) -> ToolResult:
 
 def _passed(op: str, keeper: Keeper) -> Callable:
     def answer(ask, args: dict, caller) -> ToolResult:
-        got = ask.actors.call_as(_call(caller), op, dict(args))
+        given = dict(args)
+        if "with_agents" in given:                  # (the tool's word; the agent layer's call takes with_actors)
+            given["with_actors"] = given.pop("with_agents")
+        got = ask.actors.call_as(_call(caller), op, given)
         if got.get("grant") and got.get("subagent") and getattr(caller, "channel", None):
             keeper.add_subagent(str(got["subagent"]), str(caller.channel), str(got["grant"]))
         return ToolResult(list(got.get("content") or []), bool(got.get("isError")))
-    answer.__name__ = f"actors_{op}"
+    answer.__name__ = f"agents_{op}"
     return answer
 
 
@@ -64,15 +67,15 @@ def handlers(keeper: Keeper) -> Dict[str, Callable]:
         try:
             n = int(str(args.get("watch")).strip())
         except ValueError:
-            return ToolResult.error("which watch? Its number, as `galaxia actors watches` lists it")
+            return ToolResult.error("which watch? Its number, as `galaxia agents watches` lists it")
         w = keeper.watch_of(str(caller.channel), n)
         if w is None or not ask.grants.revoke(_call(caller), w["grant"]).get("revoked"):
             return ToolResult.error(f"you have no watch {n} waiting")    # (being told now: the telling won)
         keeper.end_watch(w, "dropped")
         return _text({"dropped": n})
 
-    out: Dict[str, Callable] = {f"actors_{op}": _passed(op, keeper) for op in PASSED}
-    out.update({"actors_when": when, "actors_watches": watches, "actors_unwatch": unwatch})
+    out: Dict[str, Callable] = {f"agents_{op}": _passed(op, keeper) for op in PASSED}
+    out.update({"agents_when": when, "agents_watches": watches, "agents_unwatch": unwatch})
     return {name: _refusals(fn) for name, fn in out.items()}
 
 

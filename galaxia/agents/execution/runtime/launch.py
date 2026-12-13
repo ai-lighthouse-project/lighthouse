@@ -368,6 +368,10 @@ NATIVE_TOLD = ("Your own tools for commands and files act on your machine direct
                "galaxia.machine, so run commands and read, write and edit files with your own tools.")
 #: The ag-apps server's query that says so to the platform, which then gives its programs no galaxia.machine.
 NATIVE_QUERY = ("machine_tools", "native")
+#: The ag-apps server's query of every launch since "Agent, not actor" (DESIGN.md): its tools named agents_*, as its
+#: harness is let call them unasked (UNASKED). A run launched before has no such query and is listed them by their names
+#: then, actors_*, as its harness was let call those -- the platform's agent_routes.ts, till the run ends.
+NAMES_QUERY = ("tool_names", "agents")
 
 
 def machine_tools_mode(s: Agent) -> str:
@@ -507,6 +511,8 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
                 url = app_tool_url(url, "app_skills", ",".join(name.removeprefix("galaxia-") for name in given.skills))
         if server.name == "ag-apps" and native_machine(given, s):
             url = app_tool_url(url, *NATIVE_QUERY)
+        if server.name == "ag-apps":
+            url = app_tool_url(url, *NAMES_QUERY)
         served = mcp_args(h, server.name, url, token)
         if served is None:
             told.append(server.instead)

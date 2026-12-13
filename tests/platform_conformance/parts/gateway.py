@@ -54,12 +54,15 @@ def _text(got) -> str:
     return ("(an error) " if result.get("isError") else "") + said
 
 
+#: The query a run launched now gives its MCP server (the agent layer's launch.py NAMES_QUERY): its tools' names now.
+NOW = "?tool_names=agents"
+
 def _replay(s, actor: str, harness: str) -> None:
     """Each request `harness` sent an actor's server, sent again as it came, to `actor`'s: what each was answered."""
     for r in REQUESTS[harness]["requests"]:
         body = json.loads(r["body"]) if r["body"] else None
         what = body.get("method") if isinstance(body, dict) else r["method"]
-        s.http(r["method"], f"/mcp/{actor}", r["body"].encode("utf-8") if r["method"] != "GET" else None,
+        s.http(r["method"], f"/mcp/{actor}{NOW}", r["body"].encode("utf-8") if r["method"] != "GET" else None,
                r["headers"], label=f"{harness}: {what}", keep=KEEP)
 
 
@@ -68,9 +71,9 @@ def _call(s, actor: str, name: str, args: dict) -> str:
     one placeholder: session.py's `listed`)."""
     message = {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": args}}
     if name == "platform_ls":
-        status, got = _quietly(s, "POST", f"/mcp/{actor}", json.dumps(message).encode())
+        status, got = _quietly(s, "POST", f"/mcp/{actor}{NOW}", json.dumps(message).encode())
         return listed(f"{status} " + _text(got))
-    got = s.http("POST", f"/mcp/{actor}", message, {"Accept": "application/json, text/event-stream"},
+    got = s.http("POST", f"/mcp/{actor}{NOW}", message, {"Accept": "application/json, text/event-stream"},
                  label=f"tools/call {name}")[1]
     return _text(got)
 
@@ -388,7 +391,7 @@ def scenario_its_first_message_waits_for_its_tools(s):
     actor = _actor(s, "claude")
     s.saw("launched", s.launched(actor) is not None)
     listing = next(r for r in REQUESTS["claude"]["requests"] if '"tools/list"' in r["body"])
-    s.http("POST", f"/mcp/{actor}", listing["body"].encode("utf-8"), listing["headers"], label="tools/list")
+    s.http("POST", f"/mcp/{actor}{NOW}", listing["body"].encode("utf-8"), listing["headers"], label="tools/list")
     log = os.path.join(homes.agent_folder(s.home), homes.AGENT_LOGS, f"{actor}.log")
     end = time.time() + 30
     said = ""
@@ -422,3 +425,21 @@ def scenario_a_group_s_app_with_any_number(s):
     s.saw("another agent there", _call(s, c4, "apps_call", {"app": "shelf", "tool": "show",
                                                              "arguments": {"path": "d.txt"}}))
     s.saw("shelves, at the end", shelves())
+
+
+def scenario_a_run_launched_before_the_rename(s):
+    """(DESIGN.md, "Agent, not actor") A run launched before -- its server's URL with no `tool_names=agents` -- is
+    listed the agents' tools by their names then, actors_*, as its harness was let call them unasked; one launched now,
+    agents_*. Either name, from either, the same call made as the same actor: the same answer."""
+    c1 = _actor(s)
+    listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    s.saw("launched before: their names", _tools(s.mcp(c1, listing, label="tools/list, launched before", query="")))
+    s.saw("launched now: their names", _tools(s.mcp(c1, listing, label="tools/list, launched now")))
+    said = []
+    for query in ("", NOW):
+        for name in ("actors_show", "agents_show"):
+            message = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                       "params": {"name": name, "arguments": {"ref": c1}}}
+            said.append(json.dumps(_quietly(s, "POST", f"/mcp/{c1}{query}", json.dumps(message).encode())[1],
+                                   sort_keys=True))
+    s.saw("by either name, launched before or now: one answer", len(set(said)) == 1 and '"isError": false' in said[0])

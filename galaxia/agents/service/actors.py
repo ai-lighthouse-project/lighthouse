@@ -229,7 +229,7 @@ class Coordination:
         none, it covers no one. -> it, as the store keeps it."""
         group = str(group or "").strip()
         if group.startswith(reaching.ALONE):
-            raise reaching.CoordinationError("an actor on its own has no coordinator agent")
+            raise reaching.CoordinationError("an agent on its own has no coordinator agent")
         if alone and not home.merged():
             raise reaching.CoordinationError("a coordinator agent over several groups needs the home's one database: run "
                                     "`ag home merge` first")
@@ -283,7 +283,7 @@ class Coordination:
         if (ref or "").strip().lower() in messaging.ALIASES:
             to = self.reacher.nearest(sc, with_)
         elif with_:
-            raise reaching.CoordinationError("--with goes with `coordinator`: the actors in the conflict, for the coordinator agent "
+            raise reaching.CoordinationError("--with goes with `coordinator`: the agents in the conflict, for the coordinator agent "
                                     "over you all")
         else:
             to = self.reacher.find(sc.g, ref, sc.agents)
@@ -316,9 +316,9 @@ class Coordination:
         asked = [n for n in sorted(app) if app[n]]          # the apps asked for, found here or not
         found = starters
         if len(asked) > 1:
-            raise reaching.CoordinationError("an actor is one app's at most: " + " or ".join(f"--{n} alone" for n in asked))
+            raise reaching.CoordinationError("an agent is one app's at most: " + " or ".join(f"--{n} alone" for n in asked))
         if asked and asked[0] not in found:               # an app this platform's host has none of (or no host)
-            raise reaching.CoordinationError(f"no app named {asked[0]} here starts an agent of its own: `galaxia actors apps` lists "
+            raise reaching.CoordinationError(f"no app named {asked[0]} here starts an agent of its own: `galaxia agents apps` lists "
                                     f"those that do")
         chosen = [found[n] for n in asked]
         g = self._group_for(sc, group)
@@ -432,7 +432,7 @@ class Coordination:
                                                                    to.started_as)
         if not (mine or covered):
             raise reaching.CoordinationError(
-                f"actor {to.id} is not yours to close: you close an actor you started"
+                f"agent {to.id} is not yours to close: you close an agent you started"
                 + (", or one in your scope" if sc.coordinator else "")
                 + ". Ask the user, or the coordinator agent over it.")
         self._close(to)
@@ -603,7 +603,7 @@ class Coordination:
         """The agent `a` closed now, as the platform closes one (execution's `stop`: its process ended, kept to open
         again). CoordinationError for one this agent service does not run."""
         if a.agent is None:
-            raise reaching.CoordinationError(f"actor {a.id} is not run here: the user closes it")
+            raise reaching.CoordinationError(f"agent {a.id} is not run here: the user closes it")
         with self.lock:
             self.closing.pop(a.agent.id, None)
         self.started.stop(a.agent.id)

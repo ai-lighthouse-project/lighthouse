@@ -138,7 +138,7 @@ function Subagent({ r, id, latest }: { r: ReplyData; id: string; latest: boolean
     a?.name?.text || firstLine(a?.last_user_message || "", 120) || r.name || `Agent ${String(r.id).slice(0, 8)}`;
   return (
     <div className="fl-sub" id={id}>
-      <a className="fl-sub-card" href={`ag://actors/${r.id}`} title={`Open ${name}`}>
+      <a className="fl-sub-card" href={`ag://agents/${r.id}`} title={`Open ${name}`}>
         <Html node={host.crewFace(a)} />
         <span className="crew-body">
           <span className="crew-from">Subagent</span>

@@ -140,8 +140,8 @@ describe("agents.watch_events, woken by the hub", () => {
       ["a read logged for another agent", () => hub.ring("g", "b", "llm"), false, false],
       // what others wrote to `a`, as the agent layer stores and rings it: a's channel
       [
-        "a message another actor sent it",
-        () => (s.add("a", "user_message", "Message from actor b"), hub.ring("g", "a", "events")),
+        "a message another agent sent it",
+        () => (s.add("a", "user_message", "Message from agent b"), hub.ring("g", "a", "events")),
         true,
         true,
       ],

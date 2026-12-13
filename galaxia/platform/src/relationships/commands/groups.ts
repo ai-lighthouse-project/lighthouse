@@ -99,9 +99,9 @@ function movesSaid(h: Home, plans: Row[], to: string, whom: string | null = null
   if (!n)
     return whom ? `${whom} is ${to === SELF ? "on its own" : `in ${h.title(to)}`} already.` : "Nothing in it moves.";
   const from = sortedStrings(new Set(plans.map((p) => h.title(String(p.from))))).join(", ");
-  const joins = to === SELF ? "works on its own: it shares context with no other actor" : `joins ${h.title(to)}`;
+  const joins = to === SELF ? "works on its own: it shares context with no other agent" : `joins ${h.title(to)}`;
   return (
-    `${whom ?? (n === 1 ? "Its actor" : `Its ${n} actors and app windows`)} ${n === 1 || whom ? "leaves" : "leave"} ` +
+    `${whom ?? (n === 1 ? "Its agent" : `Its ${n} agents and app windows`)} ${n === 1 || whom ? "leaves" : "leave"} ` +
     `${from} and ${joins}, staying where ${n === 1 || whom ? "it is" : "they are"} filed. ` +
     `${n === 1 || whom ? "It rebuilds its" : "They rebuild their"} context at the next call.`
   );
@@ -197,10 +197,10 @@ class Home {
     if (!found.length && r.length >= 4) found = every.filter(([, a]) => String(a.channel).startsWith(r));
     if (!found.length) found = every.filter(([, a]) => r && actorTitle(a).toLowerCase() === r.toLowerCase());
     if (!found.length)
-      throw new GroupError(`no actor ${quoted(r)}: give its id (four characters at least) or its name`);
+      throw new GroupError(`no agent ${quoted(r)}: give its id (four characters at least) or its name`);
     if (found.length > 1)
       throw new GroupError(
-        `${quoted(r)} names several actors: ` +
+        `${quoted(r)} names several agents: ` +
           found
             .slice(0, 6)
             .map(([, a]) => who(a))
@@ -231,7 +231,7 @@ class Home {
 
 function listing(h: Home): Row {
   const lines = [
-    "Groups: each shares context within itself only. A group is no place in the list: its actors are filed " +
+    "Groups: each shares context within itself only. A group is no place in the list: its agents are filed " +
       "wherever the user put them (`galaxia groups show <group>` says where).",
   ];
   const apps = new Map<string, number>();
@@ -246,7 +246,7 @@ function listing(h: Home): Row {
     lines.push(
       `- ${h.title(g)}` +
         (h.title(g) !== g ? ` (${g})` : "") +
-        `: ${plural(n, "actor")}` +
+        `: ${plural(n, "agent")}` +
         (k ? `, ${plural(k, "app window")}` : ""),
     );
     rows.push({ name: g, title: h.title(g), actors: n, apps: k });
@@ -262,7 +262,7 @@ function listing(h: Home): Row {
 function show(h: Home, ref: string): Row {
   const g = h.group(ref);
   const lines = [
-    `${h.title(g)} (${g}): ${plural(h.actors(g).length, "actor")}, sharing context with each other only. Each is ` +
+    `${h.title(g)} (${g}): ${plural(h.actors(g).length, "agent")}, sharing context with each other only. Each is ` +
       "filed where the user put it:",
   ];
   for (const a of h.actors(g)) lines.push(`- ${who(a)} -- ${a.status || "idle"}, ${h.where(Home.keys(a))}`);
@@ -288,7 +288,7 @@ export class Manage {
     if (isAlone(group)) throw new GroupError(`${whom} is on its own already`);
     const said = [
       `${whom} leaves ${h.title(group)} (${plural(h.actors(group).length - 1, "other")}) and works on its own, ` +
-        `staying ${h.where(Home.keys(a))}: it shares context with no other actor, and none with it. It rebuilds its ` +
+        `staying ${h.where(Home.keys(a))}: it shares context with no other agent, and none with it. It rebuilds its ` +
         "context at its next call.",
     ];
     if (dryRun) return { said, done: false };
@@ -310,7 +310,7 @@ export class Manage {
       throw new GroupError(
         "a merge moves nothing in the list: a group is no place in it, so there is no folder to merge into " +
           "(--folder) and no group to keep inside one (--keep). `galaxia groups merge <group> <into>` puts its " +
-          "actors in <into>, each staying where it is filed",
+          "agents in <into>, each staying where it is filed",
       );
     const g = h.group(ref);
     const to = h.group(into);
@@ -319,7 +319,7 @@ export class Manage {
     const n = Number(plan.actors) || 0;
     const apps = ((plan.apps ?? []) as unknown[]).length;
     const one = n + apps === 1;
-    const joining = [...(n ? [plural(n, "actor")] : []), ...(apps ? [plural(apps, "app window")] : [])].join(" and ");
+    const joining = [...(n ? [plural(n, "agent")] : []), ...(apps ? [plural(apps, "app window")] : [])].join(" and ");
     const fromTop = (await this.d.startGroup().catch(() => "")) === g; // (the home's start group: the top's, `to`'s then)
     const settings = sortedBy(
       [...h.s.nodes.values()].filter((n) => n.kind === "folder" && n.grp === g).map((n) => h.path(n.id)),
@@ -329,8 +329,8 @@ export class Manage {
       `${h.title(g)} will be removed.` +
         (joining
           ? ` Its ${joining} ${one ? "joins" : "join"} ${h.title(to)} and ${one ? "shares" : "share"} context with ` +
-            `its ${plural(h.actors(to).length, "actor")} from ${one ? "its" : "their"} next call.`
-          : ` It has no actors to join ${h.title(to)}.`),
+            `its ${plural(h.actors(to).length, "agent")} from ${one ? "its" : "their"} next call.`
+          : ` It has no agents to join ${h.title(to)}.`),
       "Nothing moves in the list: each stays where it is filed.",
       ...(settings.length
         ? [
@@ -338,12 +338,12 @@ export class Manage {
               `joins ${h.title(to)} from now on (${settings.length === 1 ? "its" : "their"} group setting).`,
           ]
         : []),
-      ...(fromTop ? [`New actors from the list's top start in ${h.title(to)} from now on.`] : []),
+      ...(fromTop ? [`New agents from the list's top start in ${h.title(to)} from now on.`] : []),
       "Their history stays in the log as it is.",
     ];
     if (dryRun) return { said, done: false };
     const merged = await this.d.groups.merge(g, to);
-    return { said: [...said, `Done: ${h.title(g)}'s actors are in ${h.title(to)}.`], done: true, merged };
+    return { said: [...said, `Done: ${h.title(g)}'s agents are in ${h.title(to)}.`], done: true, merged };
   }
 
   private rename(h: Home, ref: string, title: string, dryRun: boolean): Row {
@@ -365,7 +365,7 @@ export class Manage {
     if (to === PARENT)
       throw new GroupError(
         "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put " +
-          "one group's actors in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one " +
+          "one group's agents in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one " +
           "group: `galaxia groups set <path> <group> --move`",
       );
     if (to !== OWN) throw new GroupError("to what? own: a group of its own, named after it");
@@ -378,7 +378,7 @@ export class Manage {
     const actors = [...under.values()].reduce((k, x) => k + x.actors.length, 0);
     const apps = [...under.values()].reduce((k, x) => k + x.apps.length, 0);
     const from = sortedStrings(new Set([...under.keys()].map((g) => h.title(g)))).join(", ");
-    const what = [...(actors ? [plural(actors, "actor")] : []), ...(apps ? [plural(apps, "app window")] : [])];
+    const what = [...(actors ? [plural(actors, "agent")] : []), ...(apps ? [plural(apps, "app window")] : [])];
     const said = [
       `${where} gets a group of its own, named ${name}: it becomes the folder's group setting, so what starts in it ` +
         "from now on joins it.",
@@ -484,7 +484,7 @@ export class Manage {
         dry,
       );
     if (op === "rename") return this.rename(h, textOf(body.group), textOf(body.title), dry);
-    throw new GroupError(`no command ${quoted(op)}: one of list, show, folder, group, actor, app, merge, rename`);
+    throw new GroupError(`no command ${quoted(op)}: one of list, show, folder, group, agent, app, merge, rename`);
   }
 
   /** The answer to one `galaxia groups` command (module doc), made whole: once something was done, the coordinator

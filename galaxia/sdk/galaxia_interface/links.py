@@ -131,22 +131,24 @@ def href(app: str, path: str, part: str = "", instance: str = "") -> str:
     return f"{SCHEME}://{app}/{segs}{q}" + (f"#{urllib.parse.quote(part, safe='')}" if part else "")
 
 
-ACTORS = "actors"   # links to actors: `ag://actors/<id>` (no app's: the platform's own)
+AGENTS = "agents"   # links to agents: `ag://agents/<id>` (no app's: the platform's own)
+ACTORS = "actors"   # ... and `ag://actors/<id>`, as links were written before the rename (DESIGN.md, "Agent, not actor")
 ACTOR_ID = re.compile(r"[A-Za-z0-9._~-]{8,128}")   # an actor's id, or its first characters: 8 at least
 
 
 def actor_id(text: str) -> Optional[str]:
-    """The id (or first characters of one) an `ag://actors/<id>` link names; None if `text` isn't such a link."""
+    """The id (or first characters of one) an `ag://agents/<id>` link (or `ag://actors/<id>`) names; None if `text`
+    isn't such a link."""
     h = parse(text)
-    if h is None or h.app != ACTORS or h.instance:
+    if h is None or h.app not in (AGENTS, ACTORS) or h.instance:
         return None
     v = urllib.parse.unquote(h.path)
     return v if ACTOR_ID.fullmatch(v) else None
 
 
 def actor_href(id: str) -> str:
-    """The link to the actor `id` names (its id, or its first characters)."""
-    return href(ACTORS, id)
+    """The link to the agent `id` names (its id, or its first characters)."""
+    return href(AGENTS, id)
 
 
 def pane_href(app: str, instance: str) -> str:

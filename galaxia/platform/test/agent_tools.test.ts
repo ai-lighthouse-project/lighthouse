@@ -49,7 +49,12 @@ describe("tools.ts: the apps' tools for an agent", () => {
     ); // (no Book open in group h)
     assert.deepEqual(
       (await g.tools("g", [], true)).map((t) => t.name),
-      [...AG_TOOL_NAMES, ...AGENT_CALLS.calls.map((c) => c.name), "book_add", "notes_add"],
+      [
+        ...AG_TOOL_NAMES,
+        ...AGENT_CALLS.calls.map((c) => c.name.replace(/^actors_/, "agents_")),
+        "book_add",
+        "notes_add",
+      ],
     );
     assert.equal((await g.tools("g")).find((t) => t.name === "notes_add")?.description, "Notes: Add.");
     const said = g.instructions(true, true);
@@ -131,7 +136,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
     // (2026-12-10) none it may use: one opened for it at its folder, a task's app's as a group app's
     assert.equal(text(await g.call(ROWS, "c2", "book_add", {})), "book_add on n9");
     assert.deepEqual(opened, ["notes /w c2", "book /w c2"]);
-    assert.equal(text(await g.call(ROWS, "zzz", "book_add", {})), "zzz: not an actor this platform runs");
+    assert.equal(text(await g.call(ROWS, "zzz", "book_add", {})), "zzz: not an agent this platform runs");
     assert.equal(
       text(await g.call(ROWS, "c1", "book_nope", {})),
       "book_nope: no such tool of the apps installed (book, notes)",
@@ -234,7 +239,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
     assert.equal(calls.at(-1)?.[5], true); // reaches all, attached to none
   });
 
-  it("takes a lead for the actor it was, where a coordinator agent the user started reaches every app (step 26)", async () => {
+  it("takes a lead for the agent it was, where a coordinator agent the user started reaches every app (step 26)", async () => {
     const p1 = { session_id: "p1", gatherer: "g", cwd: "/w", harness: "claude", role: "coordinator" };
     const rows = [...ROWS, p1];
     const { p, calls } = parts({
@@ -260,7 +265,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
     await g.call(rows, "lead", "book_add", { instance: "b2" });
     assert.equal(calls.at(-1)?.[5], true, "a coordinator agent the user started: every instance of its group");
     assert.equal((await g.usableOf(g.rowOf(rows, "p1"))).coordinator, false); // (apps_mine's: a lead as the actor it was)
-    assert.equal((await g.launchKit(p1)).instructions, "Use book.", "its task's apps' words, as any actor's");
+    assert.equal((await g.launchKit(p1)).instructions, "Use book.", "its task's apps' words, as any agent's");
     const gw = new AgentRoutes({ tools: g, sessions: async () => rows, now: () => 77, runs: OPEN_RUNS });
     const routes = new Map<string, (r: Req) => Promise<{ body: Buffer }>>();
     gw.register(
@@ -393,7 +398,7 @@ describe("agent_routes.ts: its routes and calls back", () => {
   }
   const body = (r: { body: Buffer }) => JSON.parse(r.body.toString());
 
-  it("answers a GET or a DELETE of an actor's MCP server 405, POST alone allowed (MCP's streamable HTTP: no stream)", async () => {
+  it("answers a GET or a DELETE of an agent's MCP server 405, POST alone allowed (MCP's streamable HTTP: no stream)", async () => {
     const { p } = parts({ rows: ROWS });
     const gw = new AgentRoutes({
       tools: new AgentTools(p),
@@ -414,7 +419,7 @@ describe("agent_routes.ts: its routes and calls back", () => {
     assert.equal(got.headers["Allow"], "POST");
   });
 
-  it("serves an actor's MCP server, refusing an actor it does not run", async () => {
+  it("serves an agent's MCP server, refusing an agent it does not run", async () => {
     const { routes, told, gw } = made();
     const mcp = routes.get("/mcp/{actor}") as (r: Req) => Promise<{ status: number; body: Buffer }>;
     let got = await mcp(req("/mcp/zzz", { jsonrpc: "2.0", id: 1, method: "ping" }, "zzz"));
@@ -422,7 +427,7 @@ describe("agent_routes.ts: its routes and calls back", () => {
     assert.deepEqual(body(got), {
       jsonrpc: "2.0",
       id: null,
-      error: { code: -32001, message: "zzz: not an actor this platform runs" },
+      error: { code: -32001, message: "zzz: not an agent this platform runs" },
     });
     got = await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 1, method: "tools/list" }, "c1"));
     assert.ok(body(got).result.tools.some((t: Row) => t.name === "book_add"));
@@ -469,7 +474,7 @@ describe("agent_routes.ts: its routes and calls back", () => {
     const call = routes.get("/api/apps/agent/call") as (r: Req) => Promise<{ status: number; body: Buffer }>;
     assert.equal(body(await agent(req("/api/apps/agent", { actor: "c1" }))).gatherer, "g");
     const nobody = await agent(req("/api/apps/agent", { actor: "nobody" }));
-    assert.deepEqual([nobody.status, body(nobody)], [404, { error: "nobody: not an actor this platform runs" }]);
+    assert.deepEqual([nobody.status, body(nobody)], [404, { error: "nobody: not an agent this platform runs" }]);
     const none = await agent(req("/api/apps/agent", {}));
     assert.deepEqual([none.status, body(none)], [400, { error: "actor: required" }]);
     const got = await call(req("/api/apps/agent/call", { actor: "c1", tool: "book_add", args: [1] }));

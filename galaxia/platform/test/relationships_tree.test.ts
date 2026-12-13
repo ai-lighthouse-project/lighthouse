@@ -10,7 +10,7 @@ import { whole } from "../src/shared/arguments.ts";
 import { platform } from "./relationships_home.ts";
 
 describe("the list's tree", () => {
-  it("scopes: a folder's actors, whatever their group, and the coordinators under it; a group's, its own", () => {
+  it("scopes: a folder's agents, whatever their group, and the coordinators under it; a group's, its own", () => {
     const { places } = platform();
     const paper = mk({ places }, "Paper");
     const figs = mk({ places }, "Figures", paper);
@@ -39,7 +39,7 @@ describe("the list's tree", () => {
     assert.deepEqual(t.path(`groups:${paper}`), ["all", `folder:${paper}`], "a folder of groups' name: its folder's");
   });
 
-  it("holds tasks as leaves: their actors and app windows, where they sit, their name", async () => {
+  it("holds tasks as leaves: their agents and app windows, where they sit, their name", async () => {
     const { places } = platform();
     const paper = mk({ places }, "Paper");
     fileIn({ places }, ["c1", "c2", "app:w1"], paper);

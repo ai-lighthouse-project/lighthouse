@@ -102,7 +102,7 @@ class RuleTest(HomeBase):
             run_tokens.check("a1", self.cx)
         self.assertIn("this command runs in cx's shell, and its run token is cx's, so it is refused as a1",
                       str(anothers.exception))
-        self.assertIn("`galaxia actors send a1 ...`", str(anothers.exception))
+        self.assertIn("`galaxia agents send a1 ...`", str(anothers.exception))
         with self.assertRaises(Refused) as stale:             # (a run that has ended)
             run_tokens.check("a1", "made-up")
         self.assertIn("belongs to no agent's current run", str(stale.exception))

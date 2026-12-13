@@ -57,7 +57,7 @@ export class Groups {
   private async merging(gatherer: string, to: string): Promise<void> {
     await this.check(gatherer, to);
     if (isAlone(gatherer) || isAlone(to))
-      throw new FolderError("an actor on its own can only join a group by moving into it");
+      throw new FolderError("an agent on its own can only join a group by moving into it");
   }
 
   /** What `merge` would do, for the page to ask first (AgentAPI's `merge_plan`). */

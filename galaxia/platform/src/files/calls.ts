@@ -95,7 +95,7 @@ export function changesOf(
 
 /** docs.approve, docs.decide: agent branches were removed, and stay in protocol 1.x (definition.py). */
 const noBranch: Answer = () => {
-  throw new AppError("no actor works on a branch of its own: agent branches were removed", 404);
+  throw new AppError("no agent works on a branch of its own: agent branches were removed", 404);
 };
 
 /** A file's live document's calls: the editor app's own now (module doc), in protocol 1.x until 2.0. */

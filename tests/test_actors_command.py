@@ -73,10 +73,10 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual((url, body), ("http://127.0.0.1:9/api/apps/agent/call",
                                        {"actor": "c1", "tool": "actors_when", "args": {"ref": "t1", "note": "then merge"}}))
         self.assertEqual(headers.get(tokens.HEADER.capitalize()), tokens.bearer("rt1"))
-        self.assertEqual(out, "Watch 12: an update comes in your conversation once actor t1 is done (it is running now).\n")
+        self.assertEqual(out, "Watch 12: an update comes in your conversation once agent t1 is done (it is running now).\n")
         code, out, _, asked = run(["watches"], AGENT_SHELL, ANSWERS)
         self.assertEqual((asked[0][1]["tool"], asked[0][1]["args"]), ("actors_watches", {}))
-        self.assertEqual(out, "- watch 12: actor t1's turn over -- then merge\n")
+        self.assertEqual(out, "- watch 12: agent t1's turn over -- then merge\n")
         code, out, _, asked = run(["unwatch", "12"], AGENT_SHELL, ANSWERS)
         self.assertEqual((asked[0][1]["args"], out), ({"watch": 12}, "Watch 12 dropped.\n"))
 
@@ -87,7 +87,7 @@ class RoutingTest(unittest.TestCase):
         self.assertNotIn(tokens.HEADER.capitalize(), asked[0][2])      # (the platform's run check: as the agent service's)
         code, out, err, asked = run(["when", "t1"], PLAIN_SHELL, ANSWERS)
         self.assertEqual((code, asked), (1, []))
-        self.assertIn("which actor asks?", err)
+        self.assertIn("which agent asks?", err)
 
     def test_every_op_is_the_app_s_and_a_wait_s_words_after_its_answer_are_printed_after_it(self):
         """(37.3c) send, and every other op, the app's tool: none asks the agent service (no socket opened)."""
@@ -98,7 +98,7 @@ class RoutingTest(unittest.TestCase):
         code, out, _, asked = run(["wait", "t1", "--timeout", "30"], AGENT_SHELL, ANSWERS)
         self.assertEqual((asked[0][1]["args"], asked[0][3]), ({"refs": ["t1"], "seconds": 30.0}, 90.0))
         self.assertTrue(out.rstrip().endswith("call actors_wait again to wait on those not done.)"), out)
-        self.assertIn("Actor t1 is not done yet (running)", out)
+        self.assertIn("Agent t1 is not done yet (running)", out)
         for op in ("list", "coordinators", "show", "who", "send", "new", "apps", "wait", "close"):
             self.assertIn(op, actors.PLATFORM_OPS)
 
@@ -110,9 +110,28 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(json.loads(out)["session"], {"status": "running", "terminal": False, "waits": waits})
         code, out, _, _ = run(["send", "t1", "hi"], AGENT_SHELL, {**ANSWERS, "actors_send": sent})
-        self.assertEqual(out, "Sent to actor t1: it gets your message now, as a new turn or during the one it is "
+        self.assertEqual(out, "Sent to agent t1: it gets your message now, as a new turn or during the one it is "
                               "running.\n")
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NamesTest(unittest.TestCase):
+    """(DESIGN.md, "Agent, not actor") `galaxia agents` is the command, `galaxia actors` its name before: the same
+    command, asked the same way of the same tool, as the same agent with the same token."""
+
+    def test_galaxia_agents_and_galaxia_actors_are_one_command(self):
+        from galaxia.cli import main as cli
+        got = {}
+        for name in ("agents", "actors"):
+            seen = []
+            with mock.patch.object(actors, "main", lambda argv: seen.append(list(argv)) or 0), \
+                    mock.patch.dict(os.environ, PLAIN_SHELL, clear=True):
+                self.assertEqual(cli.main([name, "send", "t1", "hi"]), 0)
+            got[name] = seen
+        self.assertEqual(got["agents"], [["send", "t1", "hi"]])
+        self.assertEqual(got["agents"], got["actors"])
+        asked = [run(["send", "t1", "hi"], AGENT_SHELL, ANSWERS)[3] for _ in range(2)]
+        self.assertEqual(asked[0], asked[1])

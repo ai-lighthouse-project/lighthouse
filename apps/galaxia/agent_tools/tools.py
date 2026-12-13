@@ -7,7 +7,7 @@ the id each of the platform's answers is asked by: the agent whose call it is, n
     apps_mine      the instances the agent may use now, why, each one's other agents and its pane's link
     apps_call      a tool of an app called as the agent's own (agents given it by name call it themselves)
     platform_ls    one place of the list as the agent sees it
-    actors_*       `galaxia actors`' list operations (LIST_OPS), their answers as JSON, as the command reads them"""
+    agents_*       `galaxia agents`' list operations (LIST_OPS), their answers as JSON, as the command reads them"""
 import json
 from typing import Any, Callable, Dict, List
 
@@ -15,7 +15,7 @@ from galaxia_app import Invalid, ToolResult
 
 #: Who may use an app's instances, in the words agents read (the platform's told.ts's WHO).
 WHO = {"task": "every agent of the group", "group": "every agent of the group", "all": "every agent"}
-#: `galaxia actors`' list operations, by their tools' names here.
+#: `galaxia agents`' list operations, by their tools' names here.
 LIST_OPS = ("folders", "save", "unsave", "move", "folder", "alone")
 #: The arguments each list operation passes on, as the command gives them (the platform's commands/actors.ts).
 LIST_ARGS = ("ref", "folder", "unfiled", "do", "name", "to", "group", "refs")
@@ -74,7 +74,7 @@ def apps_mine(ask, args: dict, caller) -> str:
         where = f" in {i['folder']}" if i.get("folder") else ""
         why = f": {i['why']}" if i.get("why") else ""
         others = i.get("others") or []
-        lines.append(f"- {i['shown']}{where}{why}" + (f" (with actors {', '.join(others)})" if others else "")
+        lines.append(f"- {i['shown']}{where}{why}" + (f" (with agents {', '.join(others)})" if others else "")
                      + (f" -- link: {i['link']}" if i.get("link") else ""))
     linked = any(i.get("link") for i in mine)
     return head + "\n" + "\n".join(lines) + (
@@ -119,10 +119,10 @@ def _list_op(op: str) -> Callable:
         given = {k: args[k] for k in LIST_ARGS if k in args and args[k] is not None}
         got = ask.actors.list_op(_call(caller), op, given)
         return json.dumps(got, separators=(",", ":"), ensure_ascii=False)
-    answer.__name__ = f"actors_{op}"
+    answer.__name__ = f"agents_{op}"
     return answer
 
 
 HANDLERS: Dict[str, Callable] = {"apps_list": apps_list, "apps_help": apps_help, "apps_mine": apps_mine,
                                  "apps_open": apps_open, "apps_call": apps_call, "platform_ls": platform_ls,
-                                 **{f"actors_{op}": _list_op(op) for op in LIST_OPS}}
+                                 **{f"agents_{op}": _list_op(op) for op in LIST_OPS}}

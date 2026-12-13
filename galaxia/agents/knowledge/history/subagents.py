@@ -32,8 +32,8 @@ NAME_CHARS = 80
 COMMAND = re.compile(r"(?:^|[\s;&|(])galaxia\s+actors\s+(new|wait)\b(.*)", re.S)
 VALUED = {"--like", "--cwd", "--harness", "--model", "--name", "--folder", "--group", "--app", "--as", "--seconds"}
 #: The command's words: an actor started; an actor waited on (and, done, the line its final reply follows).
-STARTED = re.compile(r"^Started actor (\S+) \(", re.M)
-WAITED = re.compile(r'^Actor (\S+)(?: \("(?:[^"\\\n]|\\.)*"\))? is (done|not done yet) \([^\n]*$', re.M)
+STARTED = re.compile(r"^Started (?:agent|actor) (\S+) \(", re.M)
+WAITED = re.compile(r'^(?:Agent|Actor) (\S+)(?: \("(?:[^"\\\n]|\\.)*"\))? is (done|not done yet) \([^\n]*$', re.M)
 REPLY = "Its final reply:"
 
 

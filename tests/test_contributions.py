@@ -74,6 +74,14 @@ class ArgsTest(unittest.TestCase):
                          ["-c", 'mcp_servers.ag-apps.tools.actors_new.approval_mode="approve"',
                           "-c", 'mcp_servers.ag-apps.tools.actors_wait.approval_mode="approve"'])
         self.assertEqual(claude.unasked_args("ag-apps", []), [])
+        # (DESIGN.md, "Agent, not actor") a launch lets its harness call the tools by their names now, agents_*, and
+        # tells the platform so (launch.NAMES_QUERY on the ag-apps URL), which lists them so; a run launched before was
+        # let call actors_* and is listed those (agent_routes.ts) -- either name reaching the same agent call
+        self.assertEqual([t for t in launch.UNASKED if t.startswith(("agents_", "actors_"))],
+                         ["agents_" + c[len("actors_"):] if c.startswith("actors_") else c
+                          for c in (*AGENT_CALLS[:AGENT_CALLS.index("actors_apps") + 1], "actors_when", "actors_watches",
+                                    "actors_unwatch", *AGENT_CALLS[AGENT_CALLS.index("actors_apps") + 1:])])
+        self.assertEqual(launch.NAMES_QUERY, ("tool_names", "agents"))
         for name, h in (("claude", claude), ("codex", codex)):
             with self.subTest(name):
                 agent = Agent.from_session({"session_id": "c1", "gatherer": "g", "harness": name})
@@ -99,9 +107,10 @@ class ArgsTest(unittest.TestCase):
                     self.assertEqual(agent.permission_mode, mode)
                     got = " ".join(sessions.contributed_args(GIVEN, agent))
                     self.assertNotIn("galaxia_exec", got)
-                    own_unasked = ("mcp__tools__actors_new" if name == "claude"
-                                   else 'mcp_servers.tools.tools.actors_new.approval_mode="approve"')
+                    own_unasked = ("mcp__tools__agents_new" if name == "claude"
+                                   else 'mcp_servers.tools.tools.agents_new.approval_mode="approve"')
                     self.assertIn(own_unasked, got)
+                    self.assertNotIn("actors_", got)        # (DESIGN.md, "Agent, not actor": the names listed now)
 
     def test_one_that_takes_none_is_told_what_to_do_instead(self):
         agy = harnesses.get("antigravity")
@@ -223,7 +232,7 @@ class LaunchTest(SessionsBase):
         with open(os.path.join(directory, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), skill)
         config = json.loads(argv[argv.index("--mcp-config") + 1])
-        self.assertEqual(config["mcpServers"]["ag-apps"]["url"], URL + "?app_skills=notes")
+        self.assertEqual(config["mcpServers"]["ag-apps"]["url"], URL + "?app_skills=notes&tool_names=agents")
 
     def test_its_own_subagent_tool_left_out_as_the_settings_say_at_each_launch(self):
         """The setting read at each launch: a headless Claude Code started with `--disallowedTools=Agent,Workflow` once it says

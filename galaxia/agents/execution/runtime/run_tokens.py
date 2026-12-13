@@ -52,7 +52,7 @@ NONE = ("{said}'s commands carry {said}'s own run token ({var}, which Galaxia gi
         "shell (its terminal, or `!` before the command in its Chat), or ask {said} to run it.")
 ANOTHERS = ("this command runs in {agent}'s shell, and its run token is {agent}'s, so it is refused as {said}: an "
             "agent's commands act only as that agent. To have {said} do something, message it "
-            "(`galaxia actors send {said} ...`).")
+            "(`galaxia agents send {said} ...`).")
 OLD = ("{said} has no run token: no run of it that Galaxia's agent service started since run tokens began is live, "
        "and it isn't one of the runs from before that keep the old rule, so a call made as {said} with none is refused. "
        "Its next message or terminal starts it again with one (start it from Galaxia: `galaxia <harness>` in a shell "

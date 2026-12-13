@@ -430,6 +430,12 @@ test("a link to an agent, or its id named bare, shows it as a click on its row d
   await expect(
     await says(page, "said-a3", `[${CLAUDE_CHANNEL.slice(0, 8)}](ag://actors/${CLAUDE_CHANNEL})`),
   ).toHaveText("Parser fixes");
+  // a link as agents write it now, ag://agents/<id>: the same as one written before the rename, ag://actors/<id>
+  const now = await says(page, "said-a6", `Ask [the other one](ag://agents/${CODEX_CHANNEL.slice(0, 8)}).`);
+  await expect(now).toHaveClass(/ag-actor/);
+  await expect(now).toHaveAttribute("title", new RegExp(`^${CODEX}.* · in ${GATHERER}`));
+  await now.click();
+  await expect(current(page, CODEX)).toHaveCount(1);
 });
 
 test("a link to no agent here opens nothing and says so; a panel's link to an agent shows it", async ({ page }) => {

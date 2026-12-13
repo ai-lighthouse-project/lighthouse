@@ -16,9 +16,9 @@ export const MANIFEST_SCHEMA = {
   properties: {
     name: {
       description:
-        "The app's name: what its tools and event types start with, its panel's origin and its folder. `apps`, `platform` and `actors` are the platform's own: the tools agents are given (apps_list, platform_ls, actors_send) and, `actors`, links to actors (ag://actors/<id>)",
+        "The app's name: what its tools and event types start with, its panel's origin and its folder. `apps`, `platform`, `agents` and `actors` are the platform's own: the tools agents are given (apps_list, platform_ls, agents_send) and, `agents` (`actors` before the rename), links to agents (ag://agents/<id>)",
       $ref: "#/$defs/app_name",
-      not: { enum: ["apps", "platform", "actors"] },
+      not: { enum: ["apps", "platform", "agents", "actors"] },
     },
     label: { type: "string", description: "What the user sees it called (default: its name)" },
     version: { type: "string", default: "0" },

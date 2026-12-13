@@ -426,8 +426,8 @@
     "type": "application/json",
     "body": {
      "said": [
-      "Groups: each shares context within itself only. A group is no place in the list: its actors are filed wherever the user put them (`galaxia groups show <group>` says where).",
-      "- Lab work (g): 2 actors"
+      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`galaxia groups show <group>` says where).",
+      "- Lab work (g): 2 agents"
      ],
      "done": false,
      "groups": [
@@ -448,7 +448,7 @@
     "type": "application/json",
     "body": {
      "said": [
-      "Lab work (g): 2 actors, sharing context with each other only. Each is filed where the user put it:",
+      "Lab work (g): 2 agents, sharing context with each other only. Each is filed where the user put it:",
       "- c2 \"/probe-greet Bob\" -- idle, in g",
       "- c1 \"Spawn one subagent with your agent tool to run `echo hi` and\" -- idle, in Plots",
       "- what starts in the folder g joins it (the folder's group setting)"
@@ -477,7 +477,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "no command \"nope\": one of list, show, folder, group, actor, app, merge, rename"
+     "error": "no command \"nope\": one of list, show, folder, group, agent, app, merge, rename"
     }
    }
   ]
@@ -676,7 +676,7 @@
          "folder": "g",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -722,7 +722,7 @@
          "folder": "Plots",
          "id": "c1",
          "channel": "c1",
-         "link": "ag://actors/c1",
+         "link": "ag://agents/c1",
          "name": null,
          "status": "idle",
          "harness": "codex",
@@ -755,7 +755,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -787,7 +787,7 @@
        "folder": "Drafts",
        "id": "c1",
        "channel": "c1",
-       "link": "ag://actors/c1",
+       "link": "ag://agents/c1",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -815,7 +815,7 @@
       "folder": "Drafts/Week 2",
       "id": "c1",
       "channel": "c1",
-      "link": "ag://actors/c1",
+      "link": "ag://agents/c1",
       "name": null,
       "status": "idle",
       "harness": "codex",
@@ -841,7 +841,7 @@
       "folder": "Drafts/Week 2",
       "id": "c1",
       "channel": "c1",
-      "link": "ag://actors/c1",
+      "link": "ag://agents/c1",
       "name": null,
       "status": "idle",
       "harness": "codex",
@@ -873,7 +873,7 @@
          "folder": "g",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -907,7 +907,7 @@
            "folder": "Drafts/Week 2",
            "id": "c1",
            "channel": "c1",
-           "link": "ag://actors/c1",
+           "link": "ag://agents/c1",
            "name": null,
            "status": "idle",
            "harness": "codex",
@@ -961,7 +961,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -999,7 +999,7 @@
          "folder": "g",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -1033,7 +1033,7 @@
            "folder": "Drafts/Week 2",
            "id": "c1",
            "channel": "c1",
-           "link": "ag://actors/c1",
+           "link": "ag://agents/c1",
            "name": null,
            "status": "idle",
            "harness": "codex",
@@ -1087,7 +1087,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -1125,7 +1125,7 @@
          "folder": "g",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -1159,7 +1159,7 @@
            "folder": "Drafts/Week 2",
            "id": "c1",
            "channel": "c1",
-           "link": "ag://actors/c1",
+           "link": "ag://agents/c1",
            "name": null,
            "status": "idle",
            "harness": "codex",
@@ -1204,7 +1204,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -1241,7 +1241,7 @@
          "folder": "g",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -1275,7 +1275,7 @@
            "folder": "Drafts/Week 2",
            "id": "c1",
            "channel": "c1",
-           "link": "ag://actors/c1",
+           "link": "ag://agents/c1",
            "name": null,
            "status": "idle",
            "harness": "codex",
@@ -1320,7 +1320,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -1366,7 +1366,7 @@
        "folder": "a/b",
        "id": "c1",
        "channel": "c1",
-       "link": "ag://actors/c1",
+       "link": "ag://agents/c1",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -2211,7 +2211,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put one group's actors in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one group: `galaxia groups set <path> <group> --move`"
+     "error": "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put one group's agents in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one group: `galaxia groups set <path> <group> --move`"
     }
    }
   ],
@@ -2320,10 +2320,10 @@
     "type": "application/json",
     "body": {
      "said": [
-      "Groups: each shares context within itself only. A group is no place in the list: its actors are filed wherever the user put them (`galaxia groups show <group>` says where).",
-      "- Lab work (g): 2 actors, 1 app window",
-      "- Other: 0 actors",
-      "- Own: 0 actors",
+      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`galaxia groups show <group>` says where).",
+      "- Lab work (g): 2 agents, 1 app window",
+      "- Other: 0 agents",
+      "- Own: 0 agents",
       "On their own, sharing context with no one:",
       "- c1 \"Spawn one subagent with your agent tool to run `echo hi` and\", in a/b"
      ],
@@ -2598,7 +2598,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": false,
-       "instructions": "Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://actors/<id>`, an app's, a folder's) opens it in Galaxia. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme=\"light\" or \"dark\". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.\n\nYour turn's last message, after your last tool call, is your reply: Chat always shows it. To tell the user anything before then, call chat_say with your words and their type, together with your next tool call, rather than writing between tool calls, where words may reach the user only as a short summary. Its type: persistent_message for information -- facts, data, decisions, likely any long message -- which Chat always shows; progress_update for what matters only while the user watches you work, which Chat folds once past.\n",
+       "instructions": "Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Galaxia. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme=\"light\" or \"dark\". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.\n\nYour turn's last message, after your last tool call, is your reply: Chat always shows it. To tell the user anything before then, call chat_say with your words and their type, together with your next tool call, rather than writing between tool calls, where words may reach the user only as a short summary. Its type: persistent_message for information -- facts, data, decisions, likely any long message -- which Chat always shows; progress_update for what matters only while the user watches you work, which Chat folds once past.\n",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -3505,12 +3505,12 @@
        "name": "galaxia",
        "label": "Galaxia",
        "version": "<version>",
-       "description": "Galaxia's own tools: the apps you may use, the list of folders, apps and actors, filing and saving actors",
+       "description": "Galaxia's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents",
        "instances": "one",
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "actors_folders, actors_save, actors_unsave, actors_move, actors_folder and actors_alone arrange the list as\n`galaxia actors` does: they file actors in folders and save them, which changes nothing of what anyone shares. A\n`group`, actors_folder's `split` and actors_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -3651,7 +3651,7 @@
         },
         {
          "name": "platform_ls",
-         "description": "The platform's folders, actors and app instances, walked like a directory: what is in a folder, or an app with its own agents, with each actor's status, each app instance's id, and each folder's and instance's link, to point the user to it. Read only.",
+         "description": "The platform's folders, agents and app instances, walked like a directory: what is in a folder, or an app with its own agents, with each agent's status, each app instance's id, and each folder's and instance's link, to point the user to it. Read only.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3666,8 +3666,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_folders",
-         "description": "The list's folders holding actors you reach, and what is in each: the folders under your root (a coordinator agent's over a folder: its folder's) as one tree, each with its link (ag://platform/folder/<path>, to point the user to it), the actors in it you reach -- open or saved, the latest first, the closed counted, each with its group -- and the folders in it. JSON.",
+         "name": "agents_folders",
+         "description": "The list's folders holding agents you reach, and what is in each: the folders under your root (a coordinator agent's over a folder: its folder's) as one tree, each with its link (ag://platform/folder/<path>, to point the user to it), the agents in it you reach -- open or saved, the latest first, the closed counted, each with its group -- and the folders in it. JSON.",
          "input_schema": {
           "type": "object"
          },
@@ -3676,8 +3676,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_save",
-         "description": "An actor saved for later, as the bookmark in the list saves one -- and put in a folder too, if you name one (a path, made if new), or at the top (`unfiled`). JSON: whether it is saved, and its folder.",
+         "name": "agents_save",
+         "description": "An agent saved for later, as the bookmark in the list saves one -- and put in a folder too, if you name one (a path, made if new), or at the top (`unfiled`). JSON: whether it is saved, and its folder.",
          "input_schema": {
           "type": "object",
           "required": [
@@ -3686,7 +3686,7 @@
           "properties": {
            "ref": {
             "type": "string",
-            "description": "The actor: its id or its name."
+            "description": "The agent: its id or its name."
            },
            "folder": {
             "type": "string",
@@ -3703,8 +3703,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_unsave",
-         "description": "An actor no longer saved for later. JSON.",
+         "name": "agents_unsave",
+         "description": "An agent no longer saved for later. JSON.",
          "input_schema": {
           "type": "object",
           "required": [
@@ -3713,7 +3713,7 @@
           "properties": {
            "ref": {
             "type": "string",
-            "description": "The actor: its id or its name."
+            "description": "The agent: its id or its name."
            }
           }
          },
@@ -3722,8 +3722,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_move",
-         "description": "Actors, of any groups, put in a folder (made if new), or at the top -- each staying in its group unless `group` is given, which also puts each in that group: it then shares context with that group's actors. `group` only when the user asks you to. JSON.",
+         "name": "agents_move",
+         "description": "Agents, of any groups, put in a folder (made if new), or at the top -- each staying in its group unless `group` is given, which also puts each in that group: it then shares context with that group's agents. `group` only when the user asks you to. JSON.",
          "input_schema": {
           "type": "object",
           "required": [
@@ -3736,7 +3736,7 @@
             "items": {
              "type": "string"
             },
-            "description": "The actors: their ids or names."
+            "description": "The agents: their ids or names."
            },
            "folder": {
             "type": "string",
@@ -3753,7 +3753,7 @@
          "reply": "Done."
         },
         {
-         "name": "actors_folder",
+         "name": "agents_folder",
          "description": "A folder made (`new`), renamed (`rename`: to `to`), put in another folder or at the top (`move`: to `to`; with `group`, everything in it then put in that group), given a group of its own named after it (`split`: everything in it put there), or deleted (`delete`: what was in it moves up). A folder by its path from your root. `group` and `split` change who shares context with whom: only when the user asks you to. JSON: the list's folders after it.",
          "input_schema": {
           "type": "object",
@@ -3792,8 +3792,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_alone",
-         "description": "An actor taken out of every group: it works on its own, sharing context with no one, staying where it is filed. Only when the user asks you to. JSON.",
+         "name": "agents_alone",
+         "description": "An agent taken out of every group: it works on its own, sharing context with no one, staying where it is filed. Only when the user asks you to. JSON.",
          "input_schema": {
           "type": "object",
           "required": [
@@ -3802,7 +3802,7 @@
           "properties": {
            "ref": {
             "type": "string",
-            "description": "The actor: its id or its name."
+            "description": "The agent: its id or its name."
            }
           }
          },
@@ -3811,8 +3811,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_list",
-         "description": "List the other actors of your group: each one's id, name, status, harness, directory, what it was last asked and its recap -- and the coordinator agents over you, the nearest first (a coordinator agent: the actors its scope covers). Use it to see who else works on what before you start something that may overlap theirs. `all`: closed actors too.",
+         "name": "agents_list",
+         "description": "List the other agents of your group: each one's id, name, status, harness, directory, what it was last asked and its recap -- and the coordinator agents over you, the nearest first (a coordinator agent: the agents its scope covers). Use it to see who else works on what before you start something that may overlap theirs. `all`: closed agents too.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3827,8 +3827,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_coordinators",
-         "description": "The coordinator agents over you, the nearest first (a coordinator agent: and those over folders inside yours). Use it to find who settles a conflict between you and another actor.",
+         "name": "agents_coordinators",
+         "description": "The coordinator agents over you, the nearest first (a coordinator agent: and those over folders inside yours). Use it to find who settles a conflict between you and another agent.",
          "input_schema": {
           "type": "object",
           "properties": {}
@@ -3838,8 +3838,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_show",
-         "description": "One actor in detail: what it was asked, what it said last, what it is doing now, and the files its latest turn changed; one another agent started says whether the user has interacted with it (`touched`). `ref`: its id (or the start of it), its name, or `coordinator` for the coordinator agent over you. Use it to check on an actor before you message it, or on one you started.",
+         "name": "agents_show",
+         "description": "One agent in detail: what it was asked, what it said last, what it is doing now, and the files its latest turn changed; one another agent started says whether the user has interacted with it (`touched`). `ref`: its id (or the start of it), its name, or `coordinator` for the coordinator agent over you. Use it to check on an agent before you message it, or on one you started.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3856,8 +3856,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_who",
-         "description": "Which actors changed a file in the last day, the latest first (one of another group by its id and group alone). `path`: the file. Use it when a file you work on changed under you, to find whom to talk to.",
+         "name": "agents_who",
+         "description": "Which agents changed a file in the last day, the latest first (one of another group by its id and group alone). `path`: the file. Use it when a file you work on changed under you, to find whom to talk to.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3874,8 +3874,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_send",
-         "description": "Send another actor a message: it gets it in its conversation now -- as a new turn, or in the one it is running -- saying it is from you. `ref`: its id, its name, or `coordinator` for the coordinator agent over you and the actors `with_actors` names. `text`: the message. `with_actors`: with `coordinator`, the ids of the other actors in a conflict with you. Use it to follow up with a subagent, to answer an actor, or to tell the coordinator agent of a conflict.",
+         "name": "agents_send",
+         "description": "Send another agent a message: it gets it in its conversation now -- as a new turn, or in the one it is running -- saying it is from you. `ref`: its id, its name, or `coordinator` for the coordinator agent over you and the agents `with_agents` names. `text`: the message. `with_agents`: with `coordinator`, the ids of the other agents in a conflict with you. Use it to follow up with a subagent, to answer an agent, or to tell the coordinator agent of a conflict.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3885,7 +3885,7 @@
            "text": {
             "type": "string"
            },
-           "with_actors": {
+           "with_agents": {
             "type": "array",
             "items": {
              "type": "string"
@@ -3903,8 +3903,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_new",
-         "description": "Start a new actor with a message. With `subagent` true it is your subagent: start one for an independent part of your task, several at once for parallel work; then wait on them (actors_wait) or go on and be told as each is done (actors_when). A subagent is closed once it has answered; with `stay` true it stays open, for your follow-ups (actors_send), until you close it (actors_close): close it yourself once you are done with it, unless the user has interacted with it (actors_show says `touched` true), which leaves it the user's to close. If the answer says you now lead your subagents' folder: wait on them, follow up, settle their conflicts, and go on with your own task. `text`: its first message -- the whole task as it needs it, since it does not see your conversation. `cwd`, `harness`, `model`: where and on what it runs (by default as the actor `like` names, else as you). `name`: its name in the list. `place`: a folder of the list (its path) to put it in. `group`: a coordinator agent over several groups, the group it starts in. `app`: the agent of a new instance of an app that starts an agent of its own (actors_apps lists them), working with the user in that app.",
+         "name": "agents_new",
+         "description": "Start a new agent with a message. With `subagent` true it is your subagent: start one for an independent part of your task, several at once for parallel work; then wait on them (agents_wait) or go on and be told as each is done (agents_when). A subagent is closed once it has answered; with `stay` true it stays open, for your follow-ups (agents_send), until you close it (agents_close): close it yourself once you are done with it, unless the user has interacted with it (agents_show says `touched` true), which leaves it the user's to close. If the answer says you now lead your subagents' folder: wait on them, follow up, settle their conflicts, and go on with your own task. `text`: its first message -- the whole task as it needs it, since it does not see your conversation. `cwd`, `harness`, `model`: where and on what it runs (by default as the agent `like` names, else as you). `name`: its name in the list. `place`: a folder of the list (its path) to put it in. `group`: a coordinator agent over several groups, the group it starts in. `app`: the agent of a new instance of an app that starts an agent of its own (agents_apps lists them), working with the user in that app.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3953,8 +3953,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_apps",
-         "description": "The apps that start an agent of their own, each one's name and what it is: actors_new with `app` starts one, working with the user in that app.",
+         "name": "agents_apps",
+         "description": "The apps that start an agent of their own, each one's name and what it is: agents_new with `app` starts one, working with the user in that app.",
          "input_schema": {
           "type": "object",
           "properties": {}
@@ -3964,8 +3964,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_when",
-         "description": "Be told in your conversation once an actor is done -- its turn over, closed, or stopped on an error -- with what it was asked and said last. `ref`: the actor. `note`: what to do then, said back to you. Use it to go on with your own work while a subagent or another actor works.",
+         "name": "agents_when",
+         "description": "Be told in your conversation once an agent is done -- its turn over, closed, or stopped on an error -- with what it was asked and said last. `ref`: the agent. `note`: what to do then, said back to you. Use it to go on with your own work while a subagent or another agent works.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -3986,8 +3986,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_watches",
-         "description": "What you asked to be told of (actors_when) and have not been yet, each watch by its number.",
+         "name": "agents_watches",
+         "description": "What you asked to be told of (agents_when) and have not been yet, each watch by its number.",
          "input_schema": {
           "type": "object",
           "properties": {}
@@ -3997,8 +3997,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_unwatch",
-         "description": "Drop one of your watches, so you are not told. `watch`: its number, as actors_watches lists it.",
+         "name": "agents_unwatch",
+         "description": "Drop one of your watches, so you are not told. `watch`: its number, as agents_watches lists it.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -4013,8 +4013,8 @@
          "reply": "Done."
         },
         {
-         "name": "actors_wait",
-         "description": "Wait until each actor named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use actors_when. If Galaxia restarts while it waits, it answers where each one is and says to call it again; an error about Galaxia's connection or socket means the same: call it again.",
+         "name": "agents_wait",
+         "description": "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Galaxia restarts while it waits, it answers where each one is and says to call it again; an error about Galaxia's connection or socket means the same: call it again.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -4039,8 +4039,8 @@
          "waits": "seconds"
         },
         {
-         "name": "actors_close",
-         "description": "Close an actor. No `ref`: yourself, once your turn is over (a subagent need not: it is closed once it has answered, unless it was started to stay). `ref`: an actor you started -- a subagent you started with `stay` once you are done with it, or one you stop early, but not one the user has interacted with (actors_show says `touched` true): that one is the user's to close -- or, as a coordinator agent, one in your scope: closed now.",
+         "name": "agents_close",
+         "description": "Close an agent. No `ref`: yourself, once your turn is over (a subagent need not: it is closed once it has answered, unless it was started to stay). `ref`: an agent you started -- a subagent you started with `stay` once you are done with it, or one you stop early, but not one the user has interacted with (agents_show says `touched` true): that one is the user's to close -- or, as a coordinator agent, one in your scope: closed now.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -4102,7 +4102,7 @@
        "name": "groups",
        "label": "Groups",
        "version": "<version>",
-       "description": "who shares context with whom: each group's folders and actors, merging, splitting and moving groups",
+       "description": "who shares context with whom: each group's folders and agents, merging, splitting and moving groups",
        "instances": "one",
        "access": "task",
        "on_task": "join",
@@ -4175,7 +4175,7 @@
        "name": "launcher",
        "label": "Launcher",
        "version": "<version>",
-       "description": "a new tab's page: start an actor with a message, or open an app in the tab",
+       "description": "a new tab's page: start an agent with a message, or open an app in the tab",
        "instances": "one",
        "access": "task",
        "on_task": "join",
@@ -4248,7 +4248,7 @@
        "name": "monitor",
        "label": "Monitor",
        "version": "<version>",
-       "description": "every actor's latest turn, full screen",
+       "description": "every agent's latest turn, full screen",
        "instances": "one",
        "access": "task",
        "on_task": "join",
@@ -4480,7 +4480,7 @@
        "name": "notifications",
        "label": "Notifications",
        "version": "<version>",
-       "description": "what wants you -- apps' notifications, actors waiting for you or stopped on an error -- popped up in the screen's corner and on your computer",
+       "description": "what wants you -- apps' notifications, agents waiting for you or stopped on an error -- popped up in the screen's corner and on your computer",
        "instances": "one",
        "access": "task",
        "on_task": "no",
@@ -4515,10 +4515,10 @@
        "settings": [
         {
          "name": "actors",
-         "label": "Actors too",
+         "label": "Agents too",
          "type": "boolean",
          "default": true,
-         "description": "Also pop up when an actor is waiting for you or stops on an error, not only an app's notifications.",
+         "description": "Also pop up when an agent is waiting for you or stops on an error, not only an app's notifications.",
          "choices": [],
          "from_config": ""
         },
@@ -4930,7 +4930,7 @@
        "name": "sidebar",
        "label": "Sidebar",
        "version": "<version>",
-       "description": "the list of actors: each group's folders, apps and actors, or the rail",
+       "description": "the list of agents: each group's folders, apps and agents, or the rail",
        "instances": "one",
        "access": "task",
        "on_task": "join",
@@ -5178,7 +5178,7 @@
          "folder": "Side",
          "id": "c2",
          "channel": "c2",
-         "link": "ag://actors/c2",
+         "link": "ag://agents/c2",
          "name": null,
          "status": "idle",
          "harness": "claude",
@@ -5202,7 +5202,7 @@
        "folder": null,
        "id": "<uuid:2>",
        "channel": "<uuid:2>",
-       "link": "ag://actors/<uuid:2>",
+       "link": "ag://agents/<uuid:2>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -5219,7 +5219,7 @@
        "folder": null,
        "id": "<uuid:1>",
        "channel": "<uuid:1>",
-       "link": "ag://actors/<uuid:1>",
+       "link": "ag://agents/<uuid:1>",
        "name": null,
        "status": "idle",
        "harness": "codex",
@@ -5250,7 +5250,7 @@
    "galaxia actors move",
    {
     "status": 200,
-    "answer": "which actors? Name one or more",
+    "answer": "which agents? Name one or more",
     "isError": true
    }
   ],
@@ -5258,7 +5258,7 @@
    "galaxia actors save",
    {
     "status": 200,
-    "answer": "which actor? Give its id (`galaxia actors` lists them), or `coordinator` for the coordinator agent over you",
+    "answer": "which agent? Give its id (`galaxia agents` lists them), or `coordinator` for the coordinator agent over you",
     "isError": true
    }
   ],
@@ -5274,7 +5274,7 @@
    "not started here",
    {
     "status": 200,
-    "answer": "c1: not an actor this platform runs",
+    "answer": "c1: not an agent this platform runs",
     "isError": true
    }
   ],
@@ -5287,7 +5287,7 @@
      "content": [
       {
        "type": "text",
-       "text": "/\n  g/ -- folder · link ag://platform/folder/g\n  Drafts/ -- folder · link ag://platform/folder/Drafts\n  Plots/ -- folder · link ag://platform/folder/Plots\n  Shelf/ -- folder · link ag://platform/folder/Shelf\n  Side/ -- folder · 1 item(s) directly in it · link ag://platform/folder/Side\n  actor <uuid:2> (you) -- idle · codex · <work>\n  actor <uuid:1> -- idle · codex · <work>\n  app Executor 'work' (id <id:2>) in <work> -- used by the agents in its task\n  app Executor 'work' (id <id:4>) in <work> -- used by the agents in its task\nA folder: platform_ls <its path>. An app and its agents: platform_ls app:<id>. The top: platform_ls /."
+       "text": "/\n  g/ -- folder · link ag://platform/folder/g\n  Drafts/ -- folder · link ag://platform/folder/Drafts\n  Plots/ -- folder · link ag://platform/folder/Plots\n  Shelf/ -- folder · link ag://platform/folder/Shelf\n  Side/ -- folder · 1 item(s) directly in it · link ag://platform/folder/Side\n  agent <uuid:2> (you) -- idle · codex · <work>\n  agent <uuid:1> -- idle · codex · <work>\n  app Executor 'work' (id <id:2>) in <work> -- used by the agents in its task\n  app Executor 'work' (id <id:4>) in <work> -- used by the agents in its task\nA folder: platform_ls <its path>. An app and its agents: platform_ls app:<id>. The top: platform_ls /."
       }
      ],
      "isError": false
@@ -5303,7 +5303,7 @@
      "content": [
       {
        "type": "text",
-       "text": "/\n  g/ -- folder · link ag://platform/folder/g\n  Drafts/ -- folder · link ag://platform/folder/Drafts\n  Plots/ -- folder · link ag://platform/folder/Plots\n  Shelf/ -- folder · link ag://platform/folder/Shelf\n  Side/ -- folder · 1 item(s) directly in it · link ag://platform/folder/Side\n  actor <uuid:2> (you) -- idle · codex · <work>\n  actor <uuid:1> -- idle · codex · <work>\n  app Executor 'work' (id <id:2>) in <work> -- used by the agents in its task\n  app Executor 'work' (id <id:4>) in <work> -- used by the agents in its task\nA folder: platform_ls <its path>. An app and its agents: platform_ls app:<id>. The top: platform_ls /."
+       "text": "/\n  g/ -- folder · link ag://platform/folder/g\n  Drafts/ -- folder · link ag://platform/folder/Drafts\n  Plots/ -- folder · link ag://platform/folder/Plots\n  Shelf/ -- folder · link ag://platform/folder/Shelf\n  Side/ -- folder · 1 item(s) directly in it · link ag://platform/folder/Side\n  agent <uuid:2> (you) -- idle · codex · <work>\n  agent <uuid:1> -- idle · codex · <work>\n  app Executor 'work' (id <id:2>) in <work> -- used by the agents in its task\n  app Executor 'work' (id <id:4>) in <work> -- used by the agents in its task\nA folder: platform_ls <its path>. An app and its agents: platform_ls app:<id>. The top: platform_ls /."
       }
      ],
      "isError": false

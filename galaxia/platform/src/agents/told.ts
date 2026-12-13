@@ -37,11 +37,11 @@ export const ABOUT =
   "it), apps_help (an app's instructions and tools), apps_mine (the instances you may use now, and why), " +
   "apps_open (open a separate app instance when its instance policy allows it), " +
   "apps_call (a tool of an app you were not given by name: one opened after you started) " +
-  "and platform_ls (the platform's folders, actors and apps, walked like a directory). Your harness " +
+  "and platform_ls (the platform's folders, agents and apps, walked like a directory). Your harness " +
   "may show these tools, and the apps', with a prefix for this server (mcp__ag-apps__apps_list). To point the user " +
   'to an app -- "sign in in this Browser" -- link it in your reply, `[its name](ag://<app>?instance=<its id>)`, ' +
   "the link apps_mine and platform_ls give each instance: a click shows it. A folder of the list likewise, " +
-  "`[its name](ag://platform/folder/<its path>)`, the link actors_folders and platform_ls give each folder.";
+  "`[its name](ag://platform/folder/<its path>)`, the link agents_folders and platform_ls give each folder.";
 export const CLI =
   "Run them in your shell, where they reach the platform on this machine: `galaxia apps list`, `galaxia apps help <app>`, " +
   "`galaxia apps mine`, `galaxia apps call <app>_<tool> '<JSON arguments>' [--instance ID]` and `galaxia ls [path]`.";
@@ -59,7 +59,7 @@ export const PROGRAMS =
   "To call several tools in one step -- a loop, a filter, results combined -- write a Python program for " +
   `${EXEC}. It runs in a sandbox that exists only for that run and reaches nothing but your tools: in it, ` +
   '`galaxia.app("<app>").<tool>(...)` calls an app\'s tool, `galaxia.machine.<tool>(...)` acts on your machine ' +
-  "(run, read, write, ...) through your executor, and `galaxia.actors` reaches the other agents; " +
+  "(run, read, write, ...) through your executor, and `galaxia.agents` reaches the other agents; " +
   "`galaxia.tools()` lists them, and `help()` of one says what it takes. Nothing is kept between runs: to keep " +
   "something, write it to your machine with `galaxia.machine.write`. Only what the program prints comes back to " +
   "you; the user sees its calls in Chat once it ends.";
@@ -90,7 +90,7 @@ export function execDescription(machine = true): string {
     '`galaxia` is already loaded (import galaxia works too). In it, galaxia.app("<app>").<tool>(...) calls an ' +
     "app's tool -- your tool <app>_<tool>, its arguments as a Python function's: by position (required ones " +
     "first, then the rest, as help() lists them) or by name -- " +
-    'galaxia.actors.<call>(...) one of your actors_<call> tools, galaxia.call("<tool name>", {...}) any tool by ' +
+    'galaxia.agents.<call>(...) one of your agents_<call> tools, galaxia.call("<tool name>", {...}) any tool by ' +
     (machine
       ? "its name, and " +
         `galaxia.machine.<tool>(...) acts on your machine through your executor: ${MACHINE_CALLS}. ` +
@@ -199,16 +199,21 @@ export const AG_TOOLS: readonly ListedTool[] = [
 ];
 export const AG_TOOL_NAMES: readonly string[] = AG_TOOLS.map((t) => t.name);
 
-/** What an agent is told after a long call's answer (`name`: actors_wait) where one tool call of it waited the most
- * one waits (`most` seconds) and an actor is not done yet. */
-export function waitedMost(name: string, most: number): string {
+/** A call's tool as agents call it: an agent call's (actors_*) agents_* (actor_tools.ts's agentToolName). */
+const asTool = (name: string): string => name.replace(/^actors_/, "agents_");
+
+/** What an agent is told after a long call's answer (`name`: actors_wait, its tool agents_wait) where one tool call of
+ * it waited the most one waits (`most` seconds) and an agent is not done yet. */
+export function waitedMost(call: string, most: number): string {
+  const name = asTool(call);
   return `(One call of ${name} waits ${most} s at most. To wait longer for those not done, call ${name} again.)`;
 }
 
 /** (37.3a) A long call ended before its time by Galaxia stopping or restarting under it (tools.ts's `drain`; the agent
  * service's graceful stop), each actor where it was then: what to do -- the same call again in a few seconds, not at
  * once: Galaxia is still restarting then, and refuses it as not done (`restarting`). */
-export function cutShort(name: string): string {
+export function cutShort(call: string): string {
+  const name = asTool(call);
   return (
     `(Cut short: Galaxia restarted while ${name} waited. Galaxia takes a few seconds to come back: wait a few ` +
     `seconds, not calling at once, then call ${name} again to wait on those not done.)`
@@ -224,7 +229,7 @@ export function appRestarted(name: string): string {
 export function appUnknown(name: string): string {
   return (
     `${name}: its app restarted while this call was under way, and whether it was done is not known. Check before ` +
-    "doing it again (a watch: actors_watches lists yours)."
+    "doing it again (a watch: agents_watches lists yours)."
   );
 }
 
@@ -235,10 +240,11 @@ export function paneOf(apps: readonly Manifest[], i: { app: string; id: string }
 }
 
 /** (37.3a) A call still under way when the platform's stop could wait no longer (drain.ts): it may have been done. */
-export function unknown(name: string): string {
+export function unknown(call: string): string {
+  const name = asTool(call);
   return (
     `${name}: Galaxia restarted while this call was under way, and whether it was done is not known. Check before ` +
-    "doing it again (a message: actors_show of whom you sent it to says what it was asked last)."
+    "doing it again (a message: agents_show of whom you sent it to says what it was asked last)."
   );
 }
 

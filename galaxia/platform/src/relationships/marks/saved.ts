@@ -49,7 +49,7 @@ export class Saved {
 
   /** The actor saved for later (`save`) or no longer: every one saved, after. Its folder is left as it is. */
   choose(gatherer: string, channel: string, save: boolean): SavedMarks {
-    if (!gatherer || !channel) throw new MarkError("which actor?");
+    if (!gatherer || !channel) throw new MarkError("which agent?");
     this.store.transaction(OWNER, ["saved"], (db) => {
       if (save)
         // saved again: kept from when it was first

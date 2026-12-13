@@ -41,7 +41,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "which actor?"
+     "error": "which agent?"
     }
    }
   ],
@@ -51,7 +51,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "which actor?"
+     "error": "which agent?"
     }
    }
   ],
@@ -100,7 +100,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "each actor looked at is [gatherer, channel, last]"
+     "error": "each agent looked at is [gatherer, channel, last]"
     }
    }
   ],
@@ -110,7 +110,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "each actor looked at is [gatherer, channel, last]"
+     "error": "each agent looked at is [gatherer, channel, last]"
     }
    }
   ],
@@ -120,7 +120,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "which actors?"
+     "error": "which agents?"
     }
    }
   ],
@@ -130,7 +130,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "each actor looked at is [gatherer, channel, last]"
+     "error": "each agent looked at is [gatherer, channel, last]"
     }
    }
   ],

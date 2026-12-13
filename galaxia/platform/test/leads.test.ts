@@ -17,7 +17,7 @@ const folders = (p: ReturnType<typeof home>) => view(p);
 const pathOf = (p: ReturnType<typeof home>, fid: number | null) => pathTo(p, fid);
 
 describe("where a subagent goes (step 26)", () => {
-  it("makes an ordinary actor the lead of a folder of its own, where it is filed, named for it", async () => {
+  it("makes an ordinary agent the lead of a folder of its own, where it is filed, named for it", async () => {
     const rows: Row[] = [
       { session_id: "p1", gatherer: "g", cwd: "", name: "Fix the editor" },
       { session_id: "s1", gatherer: "g", cwd: "" },
@@ -40,7 +40,7 @@ describe("where a subagent goes (step 26)", () => {
     assert.ok(scoped, "its scope set");
     assert.deepEqual(p.places.leads.leads(), new Set(["p1"]));
     assert.equal(folders(p).filed.p1, work, "it stays where it was filed");
-    assert.equal(await p.places.links.coordinator("p1"), false, "and keeps its task, as the actor it was");
+    assert.equal(await p.places.links.coordinator("p1"), false, "and keeps its task, as the agent it was");
     // started, its subagent filed there before its first message -- and kept as its subagent
     const shown = await p.places.application.placed("p1", "s1", "g", got.then);
     assert.deepEqual(shown, { saved: false, folder: null }, "(its own folder, as the lead names it)");
@@ -81,7 +81,7 @@ describe("where a subagent goes (step 26)", () => {
       ).gatherers[0].agents.map((a) => a.touched ?? false);
     assert.deepEqual(subs(), [false, false, false]);
     p.places.marks.touch("g", ["s1", "old", "o"]);
-    assert.deepEqual(subs(), [true, true, false], "(an actor not started as a subagent: never said)");
+    assert.deepEqual(subs(), [true, true, false], "(an agent not started as a subagent: never said)");
   });
 
   it("names an unnamed asker's folder short and clear, beside its namesakes, at its group's top", async () => {
@@ -91,7 +91,7 @@ describe("where a subagent goes (step 26)", () => {
     assert.equal(got.lead && (got.lead as Row).folder, "Subagents of 01234567 2");
   });
 
-  it("puts a coordinator agent's subagents where its actors go: its folder, where it is filed, the group it names", async () => {
+  it("puts a coordinator agent's subagents where its agents go: its folder, where it is filed, the group it names", async () => {
     const rows: Row[] = [
       { session_id: "cf", gatherer: "g", cwd: "", role: "coordinator" },
       { session_id: "cg", gatherer: "g", cwd: "", role: "coordinator" },
@@ -132,7 +132,7 @@ describe("where a subagent goes (step 26)", () => {
     assert.equal((await p.places.application.placed("cg", "x", "g", { folder: null, subagent: true })) !== null, true);
   });
 
-  it("leaves a lead the app access of the actor it was, where a coordinator agent the user started coordinates", async () => {
+  it("leaves a lead the app access of the agent it was, where a coordinator agent the user started coordinates", async () => {
     const rows: Row[] = [
       { session_id: "p1", gatherer: "g", cwd: "" },
       { session_id: "c", gatherer: "g", cwd: "", role: "coordinator" },
@@ -149,7 +149,7 @@ describe("where a subagent goes (step 26)", () => {
     assert.deepEqual(
       (await p.places.access.usable(await row("p1"))).map(([i, why]) => [i.id, why]),
       [[pad.id, "your group"]],
-      "every instance of its group, as any actor (2026-12-10: no task access)",
+      "every instance of its group, as any agent (2026-12-10: no task access)",
     );
     assert.equal(await p.places.access.mayUse(pad, { gatherer: "g", channel: "p1" }), true);
     assert.deepEqual(
@@ -161,7 +161,7 @@ describe("where a subagent goes (step 26)", () => {
     assert.equal(
       await p.places.access.mayUse(pad, { gatherer: "g", channel: "p1" }),
       true,
-      "its app's own agent: as any actor",
+      "its app's own agent: as any agent",
     );
   });
 
@@ -199,9 +199,9 @@ describe("where a subagent goes (step 26)", () => {
     ]);
   });
 
-  it("refuses a subagent to an actor on its own, saying why", async () => {
+  it("refuses a subagent to an agent on its own, saying why", async () => {
     const p = home([{ session_id: "solo", gatherer: "self:solo", cwd: "" }]);
-    await assert.rejects(p.places.application.place("solo", null, null, true), /an actor on its own/);
+    await assert.rejects(p.places.application.place("solo", null, null, true), /an agent on its own/);
     assert.deepEqual(p.asked("set_role"), []);
   });
 
@@ -301,7 +301,7 @@ describe("how long a lead's folder lasts (step 26)", () => {
     assert.deepEqual(await p.places.leads.settle(), [], "a repeat changes nothing");
   });
 
-  it("keeps a folder the reader touched, or one with an actor they touched, and its lead", async () => {
+  it("keeps a folder the reader touched, or one with an agent they touched, and its lead", async () => {
     const p = await led({ s1: "closed", s2: "closed" });
     await p.places.treeCalls.rename({ node: `folder:${p.fid}`, name: "Kept" });
     assert.deepEqual(await p.places.leads.settle(), []);

@@ -1,6 +1,6 @@
-"""`galaxia apps`: the apps of the platform an actor works in -- every one installed, an app's instructions and tools, the
-instances the actor may use, and a call of one -- asked of the platform (GALAXIA_PLATFORM's, as for `galaxia actors`), over its local
-API (POST /api/apps/agent...), as `galaxia actors` asks it. For an agent whose harness the platform gives no MCP server; one
+"""`galaxia apps`: the apps of the platform an agent works in -- every one installed, an app's instructions and tools, the
+instances the agent may use, and a call of one -- asked of the platform (GALAXIA_PLATFORM's, as for `galaxia agents`), over its local
+API (POST /api/apps/agent...), as `galaxia agents` asks it. For an agent whose harness the platform gives no MCP server; one
 it gives one (Claude Code, codex) has the same tools there (apps_list, apps_help, apps_mine, apps_call, platform_ls).
 
     galaxia apps [list]                              the apps you are given: what each says of itself, its tools (with what
@@ -10,7 +10,7 @@ it gives one (Claude Code, codex) has the same tools there (apps_list, apps_help
     galaxia apps mine                                the instances you may use now, and why (your app, your group)
     galaxia apps call <app>_<tool> [ARGS]            a tool called: ARGS its arguments, a JSON object (- reads it from
                                                 stdin; none: {}); --instance I, which one, when you may use several
-    galaxia ls [PATH]                                the platform's folders, actors and apps, walked like a
+    galaxia ls [PATH]                                the platform's folders, agents and apps, walked like a
                                                 directory (platform_ls): a folder's path, app:<id>, or / for the top
 
 Installing (the platform's Apps page does the same; an app installed is on in every group, its tools given to an
@@ -27,7 +27,7 @@ the platform shows what the app may do, and the command waits for their answer (
 is told in its conversation when they answer). `--yes` skips only the question asked here. Run in the user's own
 terminal, they go ahead once asked here, as the Apps page's do.
 
-Who asks is the session the command runs in, as for `galaxia actors` (--as names another), shown by its run's token
+Who asks is the session the command runs in, as for `galaxia agents` (--as names another), shown by its run's token
 (GALAXIA_RUN_TOKEN: `actors.ask` sends it as a bearer header; step 32.2b) -- the platform refuses a call made as an
 agent whose run is not the one the token is. `--json` prints the answer as JSON. Standard library only."""
 
@@ -47,9 +47,9 @@ POLL = 2.0
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="galaxia apps", description="The apps of this actor's group: their tools, and a "
+    ap = argparse.ArgumentParser(prog="galaxia apps", description="The apps of this agent's group: their tools, and a "
                                  "call of one.")
-    ap.add_argument("--as", dest="who", help="ask as this actor (its id), not the session the command runs in")
+    ap.add_argument("--as", dest="who", help="ask as this agent (its id), not the session the command runs in")
     ap.add_argument("--json", action="store_true", help="print the answer as JSON")
     sub = ap.add_subparsers(dest="op")
     ls = sub.add_parser("list", help="the group's apps and their tools")
@@ -86,7 +86,7 @@ def main(argv: List[str]) -> int:
             return installing(url, op, opts)
         actor = actors.actor_id(given=opts.who)
         if not actor:
-            raise actors.ActorsError("not run by an actor: say which with --as <id>")
+            raise actors.ActorsError("not run by an agent: say which with --as <id>")
         if op == "call":
             raw = sys.stdin.read() if opts.args == "-" else opts.args
             try:
@@ -116,13 +116,13 @@ def main(argv: List[str]) -> int:
 
 
 def ls_main(argv: List[str]) -> int:
-    """`galaxia ls [PATH]` (`galaxia tasks`, its older name, too): the platform's folders, actors and apps (platform_ls),
-    for the actor it runs in."""
-    ap = argparse.ArgumentParser(prog="galaxia ls", description="The platform's folders, actors and app instances, "
+    """`galaxia ls [PATH]` (`galaxia tasks`, its older name, too): the platform's folders, agents and apps (platform_ls),
+    for the agent it runs in."""
+    ap = argparse.ArgumentParser(prog="galaxia ls", description="The platform's folders, agents and app instances, "
                                  "walked like a directory: what is in a folder, or an app with its agents. Read only.")
     ap.add_argument("path", nargs="?", default="", help="a folder's path (Figures/Plots), app:<id>, or / for the top; "
                                                         "none: where you are")
-    ap.add_argument("--as", dest="who", help="ask as this actor (its id), not the session the command runs in")
+    ap.add_argument("--as", dest="who", help="ask as this agent (its id), not the session the command runs in")
     opts = ap.parse_args(argv)
     try:
         url = actors.platform_url()
@@ -130,7 +130,7 @@ def ls_main(argv: List[str]) -> int:
             raise actors.ActorsError(actors.NO_PLATFORM.format(home=config.home()))
         actor = actors.actor_id(given=opts.who)
         if not actor:
-            raise actors.ActorsError("not run by an actor: say which with --as <id>")
+            raise actors.ActorsError("not run by an agent: say which with --as <id>")
         got = actors.ask(url, "agent/call", {"actor": actor, "tool": "platform_ls", "args": {"path": opts.path}},
                          api="apps")
     except actors.ActorsError as exc:

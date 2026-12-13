@@ -162,7 +162,11 @@ export class AgentRoutes {
       // machine: the agent layer's launch.py NATIVE_QUERY): galaxia_exec told and run with no galaxia.machine
       const native = req.query.machine_tools === "native";
       this.tools.native.set(String(row.session_id), { native, at: Date.now() / 1000 });
-      const tools = await this.tools.tools(g, channels, head, skillNames, direct, native);
+      const listed = await this.tools.tools(g, channels, head, skillNames, direct, native);
+      // a run launched before "Agent, not actor" (DESIGN.md) -- its ag-apps URL with no `tool_names=agents`, the agent
+      // layer's launch.py NAMES_QUERY -- is listed the agents' tools by their names then, actors_*: those its harness
+      // was let call unasked (Claude Code's --allowedTools, Codex's approval_mode), till the run ends
+      const tools = req.query.tool_names === "agents" ? listed : listed.map(namedAsBefore);
       const instructions = this.tools.instructions(false, head, skillNames, direct);
       if (directMachine) {
         for (const { name, description, inputSchema } of await this.tools.machineTools(row, true)) {
@@ -197,7 +201,11 @@ export class AgentRoutes {
           at: endpoint(actor),
           instructions,
           unknown: (name) => this.tools.gone(name),
-          unlisted: (name) => (this.tools.isMachine(name) ? !directMachine : this.tools.isAppTool(name)),
+          unlisted: (name) =>
+            // (a tool listed by one of its names called by the other, agents_* or actors_*: DESIGN.md, "Agent, not
+            // actor" -- tools.ts's `call` takes either as the agents_* one)
+            tools.some((t) => t.name !== name && namedAsBefore(t).name === namedAsBefore({ name }).name) ||
+            (this.tools.isMachine(name) ? !directMachine : this.tools.isAppTool(name)),
           ...(req.gone ? { gone: req.gone } : {}),
         },
         this.listings,
@@ -263,4 +271,10 @@ function postOnly(): Res {
   const res = failure(405, "POST JSON-RPC messages");
   res.headers["Allow"] = "POST";
   return res;
+}
+
+/** A tool as a run launched before "Agent, not actor" (DESIGN.md) is listed it: an agents_* tool by its name then,
+ * actors_* (no app may be named `agents` or `actors`: manifest.schema.json); any other as it is. */
+export function namedAsBefore<T extends { name: string }>(t: T): T {
+  return t.name.startsWith("agents_") ? { ...t, name: "actors_" + t.name.slice("agents_".length) } : t;
 }

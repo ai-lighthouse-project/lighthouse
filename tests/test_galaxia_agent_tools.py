@@ -97,7 +97,7 @@ class WordsTest(unittest.TestCase):
     def test_apps_mine_says_the_instances_and_who_else_is_in_their_task(self):
         self.assertEqual(tools.apps_mine(Ask(), {}, CALLER),
                          "The instances you may use now: every one open in your group. An app with none open, one is "
-                         "opened for you on first use.\n- Book (id b1) in /w: your task (task:1) (with actors c2)")
+                         "opened for you on first use.\n- Book (id b1) in /w: your task (task:1) (with agents c2)")
         self.assertEqual(tools.apps_mine(Ask(coordinator=True), {}, CALLER),
                          "The instances you may use now: every one open in your group. An app with none open, one is "
                          "opened for you on first use.\nNone is open for you now.")
@@ -136,10 +136,10 @@ class WordsTest(unittest.TestCase):
     def test_platform_ls_and_the_list_operations_ask_by_the_calls_id_alone(self):
         ask = Ask()
         self.assertEqual(tools.platform_ls(ask, {"path": "Work"}, CALLER), "c1 at Work")
-        said = tools.HANDLERS["actors_save"](ask, {"ref": "c2", "folder": None, "unfiled": True, "nope": 1}, CALLER)
+        said = tools.HANDLERS["agents_save"](ask, {"ref": "c2", "folder": None, "unfiled": True, "nope": 1}, CALLER)
         self.assertEqual(ask.asked[-1], ("actors.list_op", "call-1", "save", {"ref": "c2", "unfiled": True}))
         self.assertEqual(json.loads(said), {"saved": True, "folder": None, "op": "save"})
-        tools.HANDLERS["actors_move"](ask, {"refs": ["c2"], "folder": "top"}, CALLER)
+        tools.HANDLERS["agents_move"](ask, {"refs": ["c2"], "folder": "top"}, CALLER)
         self.assertEqual(ask.asked[-1], ("actors.list_op", "call-1", "move", {"folder": "top", "refs": ["c2"]}))
         self.assertTrue(all("c1" not in a[1:2] for a in ask.asked), "never the agent's channel: its call's id")
 
@@ -152,7 +152,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(sorted(t.name for t in m.tools), sorted(every))
         self.assertEqual(m.agent_tool_name(m.tool("apps_list")), "apps_list")
         self.assertIn("instance", m.tool("apps_call").input_schema["properties"])   # (apps_call's own)
-        self.assertEqual([t.name for t in m.tools if t.waits], ["actors_wait"])       # (1.15: bounded, given its time)
+        self.assertEqual([t.name for t in m.tools if t.waits], ["agents_wait"])       # (1.15: bounded, given its time)
         registered = []
         backend.setup(SimpleNamespace(tools=SimpleNamespace(handle=lambda name, fn: registered.append(name))),
                       Keeper(None, lambda events: None))

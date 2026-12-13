@@ -127,7 +127,7 @@ describe("coordinate.ts: the galaxia app's coordination, its grants checked here
 
   it("(37.3b) shows each watched agent as `galaxia actors watches` shows it to the call's agent, {id} for one not reached", async () => {
     const { call } = setUp((_op, a) => {
-      if (a.ref === "t2") throw Object.assign(new Error("t2: no such actor"), { name: "AgentAPIError" });
+      if (a.ref === "t2") throw Object.assign(new Error("t2: no such agent"), { name: "AgentAPIError" });
       return { id: a.ref, shown: { id: a.ref, name: "T" } };
     });
     assert.deepEqual(await call("actors.shown", { call: "k1", refs: ["t1", "t2"] }), {

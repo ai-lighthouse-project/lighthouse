@@ -5,7 +5,7 @@
     galaxia.machine.<tool>(**args)        your machine's, through your executor: run, read, write, replace, edit,
                                           grep, ... -- and sh(command, description), a command whose output is
                                           printed for you, with its exit code where it failed
-    galaxia.actors.<call>(**args)         the other agents: list, send, new, wait, ...
+    galaxia.agents.<call>(**args)         the other agents: list, send, new, wait, ... (galaxia.actors: the same)
     galaxia.say(text, type)               chat_say: a message to the user, shown in Chat when the program ends
     galaxia.answer_now()                  your call answered now with what it printed so far; the program runs on as
                                           your background task, its end told you (galaxia_output reads it meanwhile)
@@ -56,7 +56,7 @@ import traceback
 import types
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-__all__ = ["ToolError", "NotHere", "Image", "app", "machine", "actors", "say", "show", "call", "tools", "answer_now", "notify"]
+__all__ = ["ToolError", "NotHere", "Image", "app", "machine", "agents", "actors", "say", "show", "call", "tools", "answer_now", "notify"]
 
 #: Where the platform's answers come (stdin), and where the run's messages go: its stdout as it started (the run's
 #: `_main` puts the program's own fds 1 and 2 on a pipe of its own).
@@ -67,7 +67,9 @@ MOST_IN_FLIGHT = 8
 #: The kinds of tool the start lists (tools.ts's `programTools`).
 APP, MACHINE, AGENT, PLATFORM = "app", "machine", "agent", "platform"
 #: chat_say's name, and the prefix of the agent calls' names.
-SAY, ACTORS = "chat_say", "actors_"
+#: the other agents' tools are agents_*; those listed as actors_* (before the rename: DESIGN.md, "Agent, not actor")
+#: are taken as well
+SAY, AGENTS, ACTORS = "chat_say", "agents_", "actors_"
 
 
 class ToolError(Exception):
@@ -129,7 +131,7 @@ def _answers(pipe: Any) -> None:
 
 
 def call(name: str, args: Optional[Dict[str, Any]] = None, **more: Any) -> Any:
-    """Call the tool `name` (its MCP name: notes_read, executor_run, actors_list, ...) with `args` (and `more`), as
+    """Call the tool `name` (its MCP name: notes_read, executor_run, agents_list, ...) with `args` (and `more`), as
     you: what it answers (module doc), or ToolError."""
     given = dict(args or {})
     given.update(more)
@@ -248,7 +250,8 @@ def _space(title: str, doc: str, fns: Dict[str, Callable[..., Any]], missing: st
 
 
 machine: types.ModuleType = _space("galaxia.machine", "Your machine's tools, through your executor.", {}, "no start yet")
-actors: types.ModuleType = _space("galaxia.actors", "The other agents.", {}, "no start yet")
+agents: types.ModuleType = _space("galaxia.agents", "The other agents.", {}, "no start yet")
+actors: types.ModuleType = agents                   # (its name before the rename)
 _apps: Dict[str, types.ModuleType] = {}
 
 
@@ -477,8 +480,8 @@ def tools() -> List[str]:
 
 
 def _given(listed_tools: List[Dict[str, Any]]) -> None:
-    """The tools the start lists, as galaxia.app(...), galaxia.machine and galaxia.actors."""
-    global machine, actors
+    """The tools the start lists, as galaxia.app(...), galaxia.machine and galaxia.agents (galaxia.actors)."""
+    global machine, agents, actors
     by_app: Dict[str, Dict[str, Callable[..., Any]]] = {}
     full_names: Dict[str, Dict[str, str]] = {}              # an app's tools' full names -> their short ones
     mine: Dict[str, Callable[..., Any]] = {}
@@ -497,14 +500,16 @@ def _given(listed_tools: List[Dict[str, Any]]) -> None:
             mine[str(listed["tool"])] = _function(listed, str(listed["tool"]))
             if listed.get("tool") == "run":
                 mine["sh"] = sh                                 # (the library's own, over run)
-        if kind in (AGENT, APP) and name.startswith(ACTORS):     # (step 37.2: the galaxia app's actors_* too)
-            theirs[name[len(ACTORS):]] = _function(listed, name[len(ACTORS):])
+        prefix = next((p for p in (AGENTS, ACTORS) if name.startswith(p)), None)
+        if kind in (AGENT, APP) and prefix:                    # (step 37.2: the galaxia app's agents_* too)
+            theirs.setdefault(name[len(prefix):], _function(listed, name[len(prefix):]))
     for name, fns in by_app.items():
         _apps[name] = _space("galaxia.app({!r})".format(name), "The tools of the app {}.".format(name), fns,
                              "not its tool", full_names.get(name))
     machine = _space("galaxia.machine", "Your machine's tools, through your executor.", mine,
                      "not your executor's tool" if mine else "you have no executor")
-    actors = _space("galaxia.actors", "The other agents (the actors_* tools).", theirs, "not an agent call")
+    agents = _space("galaxia.agents", "The other agents (the agents_* tools).", theirs, "not an agent call")
+    actors = agents
 
 
 # ------------------------------------------------------------------ the run

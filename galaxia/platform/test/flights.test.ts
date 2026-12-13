@@ -25,7 +25,7 @@ describe("flights.ts: an app's backend going mid-call", () => {
   it("cuts a tool that waits short, and says one it did something else for is not known, one it did nothing for not done", async () => {
     const f = new Flights();
     const cut = await f.run("k1", ROW, "galaxia", "actors_wait", true, gone);
-    assert.match(String(said(cut)[0]), /Cut short: Galaxia restarted while actors_wait waited/);
+    assert.match(String(said(cut)[0]), /Cut short: Galaxia restarted while agents_wait waited/);
     const unknown = await f.run("k2", ROW, "galaxia", "actors_when", false, async () => {
       f.began("k2", "galaxia", { effect: true });
       return gone();

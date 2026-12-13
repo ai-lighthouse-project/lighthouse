@@ -121,11 +121,25 @@ class ToolsTest(unittest.TestCase):
         k, _ = keeper(p)
         h = coordination.handlers(k)
         for op in coordination.PASSED:
-            got = h[f"actors_{op}"](p, {"ref": "t1"}, CALLER)
+            got = h[f"agents_{op}"](p, {"ref": "t1"}, CALLER)
             self.assertFalse(got.is_error)
         self.assertEqual([a[:3] for a in p.asked], [("actors.call_as", "k1", op) for op in coordination.PASSED])
-        h["actors_new"](p, {"text": "Port it.", "subagent": True}, CALLER)       # its grant kept: closed once answered
+        h["agents_new"](p, {"text": "Port it.", "subagent": True}, CALLER)       # its grant kept: closed once answered
         self.assertEqual(k.subagents["s1"], {"id": "s1", "by": "c1", "grant": "g1_sub", "done": False})
+
+    def test_send_s_with_agents_is_the_agent_layer_s_with_actors(self):
+        """(DESIGN.md, "Agent, not actor") agents_send's `with_agents` is asked as the agent layer's `with_actors`, the
+        same as one given `with_actors` as before -- one call, the same scope."""
+        p = Platform()
+        k, _ = keeper(p)
+        h = coordination.handlers(k)
+        h["agents_send"](p, {"ref": "coordinator", "text": "conflict", "with_agents": ["t2"]}, CALLER)
+        h["agents_send"](p, {"ref": "coordinator", "text": "conflict", "with_actors": ["t2"]}, CALLER)
+        self.assertEqual(p.asked[-1], p.asked[-2])
+        self.assertEqual(p.asked[-1][3], {"ref": "coordinator", "text": "conflict", "with_actors": ["t2"]})
+        h["agents_send"](p, {"ref": "coordinator", "text": "conflict", "with_agents": ["t2"], "with_actors": ["t9"]},
+                         CALLER)                                  # both spellings given: with_agents taken
+        self.assertEqual(p.asked[-1], p.asked[-2])
 
     def test_an_agent_call_s_answer_is_given_whole_a_send_s_waits_among_it(self):
         """(10.36 in 11.0) actors_send's SentTo `waits`, as the platform's call_as gave it: the tool's text unchanged."""
@@ -135,7 +149,7 @@ class ToolsTest(unittest.TestCase):
         p = Platform()
         p.answer = lambda call, *args: {"content": [{"type": "text", "text": sent}], "isError": False}
         k, _ = keeper(p)
-        got = coordination.handlers(k)["actors_send"](p, {"ref": "t1", "text": "hi"}, CALLER)
+        got = coordination.handlers(k)["agents_send"](p, {"ref": "t1", "text": "hi"}, CALLER)
         self.assertEqual((got.is_error, text(got)), (False, sent))
 
     def test_when_watches_and_unwatch_answer_in_today_s_words(self):
@@ -144,20 +158,20 @@ class ToolsTest(unittest.TestCase):
         k, _ = keeper(p)
         k.handover()
         h = coordination.handlers(k)
-        got = json.loads(text(h["actors_when"](p, {"ref": "t1", "note": "  then merge  "}, CALLER)))
+        got = json.loads(text(h["agents_when"](p, {"ref": "t1", "note": "  then merge  "}, CALLER)))
         self.assertEqual(got, {"watch": 8, "target": TARGET, "note": "then merge"})         # numbers on after 7
         self.assertEqual(k.watches[8]["seen_running"], True)                                # running as it was asked
-        listed = json.loads(text(h["actors_watches"](p, {}, CALLER)))["watches"]
+        listed = json.loads(text(h["agents_watches"](p, {}, CALLER)))["watches"]
         self.assertEqual(listed, [{"watch": 8, "note": "then merge", "created": 1000.0, "target": TARGET}])
         self.assertIn(("actors.shown", "k1", ["t1"]), p.asked)
-        self.assertEqual(text(h["actors_unwatch"](p, {"watch": "x"}, CALLER)),
-                         "which watch? Its number, as `galaxia actors watches` lists it")
+        self.assertEqual(text(h["agents_unwatch"](p, {"watch": "x"}, CALLER)),
+                         "which watch? Its number, as `galaxia agents watches` lists it")
         other = SimpleNamespace(channel="c2", gatherer="g", call="k2")
-        self.assertEqual(text(h["actors_unwatch"](p, {"watch": 8}, other)), "you have no watch 8 waiting")
-        self.assertEqual(json.loads(text(h["actors_unwatch"](p, {"watch": 8}, CALLER))), {"dropped": 8})
+        self.assertEqual(text(h["agents_unwatch"](p, {"watch": 8}, other)), "you have no watch 8 waiting")
+        self.assertEqual(json.loads(text(h["agents_unwatch"](p, {"watch": 8}, CALLER))), {"dropped": 8})
         self.assertIn(("grants.revoke", "k1", "g1_t1"), p.asked)
-        self.assertEqual(json.loads(text(h["actors_watches"](p, {}, CALLER))), {"watches": []})
-        refused = h["actors_when"](p, {"ref": "me"}, CALLER)
+        self.assertEqual(json.loads(text(h["agents_watches"](p, {}, CALLER))), {"watches": []})
+        refused = h["agents_when"](p, {"ref": "me"}, CALLER)
         self.assertEqual((refused.is_error, text(refused)), (True, "that is you: your turn is over when you end it"))
 
 
@@ -166,20 +180,20 @@ class UnwatchRaceTest(unittest.TestCase):
         p = Platform()
         k, _ = keeper(p)
         h = coordination.handlers(k)
-        h["actors_when"](p, {"ref": "t1"}, CALLER)
+        h["agents_when"](p, {"ref": "t1"}, CALLER)
         p.telling.add("g1_t1")                                              # (the look's claim under way at the core)
-        got = h["actors_unwatch"](p, {"watch": 1}, CALLER)
+        got = h["agents_unwatch"](p, {"watch": 1}, CALLER)
         self.assertEqual((got.is_error, text(got)), (True, "you have no watch 1 waiting"))
         self.assertEqual(k.watches[1]["done"], False)                       # (its telling ends it: told)
-        h["actors_when"](p, {"ref": "t9"}, CALLER)                          # (another grant: none under way)
-        self.assertEqual(json.loads(text(h["actors_unwatch"](p, {"watch": 2}, CALLER))), {"dropped": 2})
+        h["agents_when"](p, {"ref": "t9"}, CALLER)                          # (another grant: none under way)
+        self.assertEqual(json.loads(text(h["agents_unwatch"](p, {"watch": 2}, CALLER))), {"dropped": 2})
         k.end_watch(k.watches[2], "not told: grant refused")              # (a look that raced it: dropped kept)
         self.assertEqual(k.watches[2]["outcome"], "dropped")
 
 
 class LookTest(unittest.TestCase):
     def watched(self, p, k):
-        return coordination.handlers(k)["actors_when"](p, {"ref": "t1"}, CALLER)
+        return coordination.handlers(k)["agents_when"](p, {"ref": "t1"}, CALLER)
 
     def test_a_due_watch_is_told_once(self):
         p = Platform()
@@ -355,7 +369,7 @@ class StoreTest(unittest.TestCase):
     def test_each_is_kept_as_it_is_now_in_a_file_its_owner_alone_reads(self):
         p = Platform()
         k, store = keeper(p)
-        coordination.handlers(k)["actors_when"](p, {"ref": "t1", "note": "n"}, CALLER)
+        coordination.handlers(k)["agents_when"](p, {"ref": "t1", "note": "n"}, CALLER)
         k.add_subagent("s1", "c1", "g1_s1")
         k.end_watch(k.watches[1], "told")
         watches, subagents = store.load()
@@ -367,7 +381,7 @@ class StoreTest(unittest.TestCase):
         """One told and then the app gone: read back told, never told again."""
         p = Platform()
         k, store = keeper(p)
-        coordination.handlers(k)["actors_when"](p, {"ref": "t1"}, CALLER)
+        coordination.handlers(k)["agents_when"](p, {"ref": "t1"}, CALLER)
         p.due[1] = {"tell": "idle"}
         k.look()
         again, _ = keeper(p, store)

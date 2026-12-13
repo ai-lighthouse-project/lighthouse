@@ -30,7 +30,7 @@ TOKEN = "token"                               # an agent's hello's run token, be
 _CALLER: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("agent_service_caller", default=None)
 #: What an agent's hello of before 11.0 is told (a `galaxia actors` of an older Galaxia: a client machine's, over its
 #: link, or one run from an older checkout)
-AGENT_REFUSED = ("this agent service is AgentAPI 11.0, which agents' `galaxia actors` reach through the platform "
+AGENT_REFUSED = ("this agent service is AgentAPI 11.0, which agents' `galaxia agents` reach through the platform "
                  "(the galaxia app's tools), not here: update Galaxia where this command runs, then run it again")
 
 
@@ -55,7 +55,7 @@ def run_of(actor: str, token: Optional[str] = None) -> RunOf:
     32.2b). Refused: a token that is not `actor`'s run's, or none where its run was given one; Invalid: no actor."""
     actor = (actor or "").strip()
     if not actor:
-        raise Invalid("which actor? `actor`: its id")
+        raise Invalid("which agent? `actor`: its id")
     proven = run_tokens.check(actor, token or None) is not None
     return RunOf(agent=actor, proven=proven)
 
@@ -81,7 +81,7 @@ def calling() -> Tuple[str, Optional[str]]:
 def asker(actor: Optional[str]) -> str:
     """The agent a call asks as (module doc). Invalid: none named."""
     if not actor:
-        raise Invalid("which actor asks? `actor`: its id")
+        raise Invalid("which agent asks? `actor`: its id")
     return actor
 
 
