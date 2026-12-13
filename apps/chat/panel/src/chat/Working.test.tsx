@@ -1,11 +1,13 @@
 // How a turn stopped short, in its harness's own words (harness_kit's `stopped_says`, in @galaxia/ui's harness-info.json, which
 // test_platform_esc.py checks are harness_kit's): each harness's, and plain ones for a harness that says none its own.
 // The cases test_platform_esc.py ran on the old page's stoppedLine.
+import { act } from "@testing-library/react";
 import { HARNESS_INFO as INFO, loadVendored } from "@galaxia/ui/testing";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, homeOf } from "../core/api/testing";
 import type { HarnessInfo, Home } from "../core/api/types";
 import type { Actor, Stopped } from "./types";
+import { useChatData } from "./data";
 import { stoppedLine } from "./Working";
 import { ACTOR, AT, chatView, now, showEveryKind, testPage, turn } from "./testing";
 
@@ -70,6 +72,65 @@ describe("Working", () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.replaceChildren();
+  });
+
+  it("updates the interruption label when harness metadata arrives after the conversation", () => {
+    const { page } = testPage([turn(0, { stopped: { kind: "interrupted" } })], {
+      home: null,
+      info: { ...ACTOR, harness: "codex" },
+    });
+    const original = useChatData.getState();
+    const node = page.draw();
+    const label = () => node.querySelector(".fl-stopped")?.textContent;
+    try {
+      expect(label()).toBe("⎿Interrupted");
+      act(() => useChatData.setState({ harnesses: HOME, harnessesSeq: original.harnessesSeq + 1 }));
+      expect(label()).toBe("■Conversation interrupted");
+      act(() => useChatData.setState({ harnesses: null, harnessesSeq: original.harnessesSeq + 2 }));
+      expect(label()).toBe("⎿Interrupted");
+    } finally {
+      act(() => useChatData.setState({ harnesses: original.harnesses, harnessesSeq: original.harnessesSeq }));
+    }
+  });
+
+  it("clears the interruption label's harness wording even when the pane still has old facts", () => {
+    const { page } = testPage([turn(0, { stopped: { kind: "interrupted" } })], {
+      home: HOME,
+      info: { ...ACTOR, harness: "codex" },
+    });
+    const original = useChatData.getState();
+    const node = page.draw();
+    const label = () => node.querySelector(".fl-stopped")?.textContent;
+    try {
+      expect(label()).toBe("■Conversation interrupted");
+      act(() => useChatData.setState({ harnesses: null, harnessesSeq: original.harnessesSeq + 1 }));
+      expect(label()).toBe("⎿Interrupted");
+      expect(page.draw().querySelector(".fl-stopped")?.textContent).toBe("⎿Interrupted");
+    } finally {
+      act(() => useChatData.setState({ harnesses: original.harnesses, harnessesSeq: original.harnessesSeq }));
+    }
+  });
+
+  it("does not keep an interruption label after switching actors or clearing the current record", () => {
+    const turns = [turn(0, { stopped: { kind: "interrupted" } })];
+    const first = testPage(turns, { home: HOME, info: { ...ACTOR, harness: "codex" } }).page;
+    const second = testPage(turns, { home: HOME, info: { ...ACTOR, harness: "claude" } }).page;
+    const original = useChatData.getState().records;
+    const list = useChatData.getState().list;
+    const label = (node: HTMLElement) => node.querySelector(".fl-stopped")?.textContent;
+    try {
+      expect(label(first.draw())).toBe("■Conversation interrupted");
+      act(() => list(first.feed.key, first.feed.info));
+      const next = second.draw();
+      expect(label(next)).toBe("⎿Interrupted · What should Claude do instead?");
+      act(() => list(second.feed.key, { ...second.feed.info, harness: "codex" }));
+      expect(label(next)).toBe("■Conversation interrupted");
+      second.draw({ info: { ...second.feed.info, harness: "codex" } });
+      act(() => list(second.feed.key, null));
+      expect(label(next)).toBe("⎿Interrupted");
+    } finally {
+      act(() => useChatData.setState({ records: original }));
+    }
   });
 
   it("shows activity only after the running turn has an observed timestamp", () => {

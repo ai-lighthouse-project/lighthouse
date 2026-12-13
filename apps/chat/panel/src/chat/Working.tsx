@@ -6,6 +6,7 @@ import { ago, lasting, spell } from "@galaxia/ui/format";
 import { AtRest, AtWork } from "@galaxia/ui/stage/Stage";
 import { bareAvatar, type Work } from "@galaxia/ui/stage/model";
 import { inkStyle, useChat } from "./context";
+import { useChatData } from "./data";
 import type { Actor, Harnesses, Turn } from "./types";
 import { useChatStyle } from "./style";
 
@@ -134,7 +135,9 @@ export function stoppedLine(
 
 export function StoppedLine({ t, latest }: { t: Pick<Turn, "n" | "text" | "stopped">; latest: boolean }) {
   const { feed } = useChat();
-  const line = stoppedLine(feed.home, feed.info, t, latest);
+  // An explicit removal can arrive before the host replaces its copy of the actor.
+  const missing = useChatData((s) => s.records.get(feed.key)?.actor === null);
+  const line = stoppedLine(missing ? null : feed.home, feed.info, t, latest);
   if (!line) return null;
   return (
     <div className={line.cls} role="note">

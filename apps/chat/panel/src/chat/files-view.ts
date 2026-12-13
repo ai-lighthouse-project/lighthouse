@@ -10,7 +10,6 @@ import { infoOf, stampOf, turnsOf, useChatData, viewOf, viewOrNone, viewSeq } fr
 import { forgetEarlier, onEarlier, takeHistoryRevision, whole } from "./earlier";
 import { interrupt as interruptActor } from "./esc";
 import { filesClient, filesSeq, keptFiles, loadFiles as loadFilesOf, type FilesOf } from "./files";
-import { harnessFacts } from "./harnesses";
 import { CHAT_HOST } from "./host";
 import { P, paneActor, type Pane, type PaneFiles } from "./link";
 import { drawChat } from "./mount";
@@ -192,7 +191,7 @@ function talkFeed(p: Pane, ctx: ViewCtx, afresh: boolean): PageFeed {
     gatherer: parseKey(actor).group,
     files: f || {},
     data: (f && f.data) as PageFeed["data"], // none yet: Chat says "Loading…"
-    home: harnessFacts(),
+    home: page.pageHarnesses(),
     info,
     session: ctx.session,
     view: viewOf(actor),

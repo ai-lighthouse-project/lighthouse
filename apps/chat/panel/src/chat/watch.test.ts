@@ -51,7 +51,7 @@ beforeEach(() => {
   redrawn = 0;
   wanted = new Set(); // (the frame's: whose detail Details, or a view drawing from it, shows)
   detailWhen((actor) => wanted.has(actor));
-  useChatData.setState({ views: new Map(), records: new Map(), harnesses: null, harnessesSeq: 0 });
+  useChatData.setState({ views: new Map(), records: new Map(), harnesses: undefined, harnessesSeq: 0 });
   setChatHost({
     live: () => live,
     snapshot: false,
@@ -146,6 +146,34 @@ describe("Chat's own streams", () => {
     expect(runnableNames("and")).toBe("Claude Code");
     expect(hasChat(actorOf("x", { harness: "claude", cwd: "/w", session: undefined }) as Actor)).toBe(true);
     expect(hasChat(actorOf("x", { harness: "other", cwd: "/w", session: undefined }) as Actor)).toBe(false);
+  });
+
+  it("treats an explicit harness clear differently from a stream item without harness facts", async () => {
+    const stale = { harness_info: HARNESSES.info, harness_default: "claude" };
+    shown = [A];
+    follow(A);
+    fake.push("agents.view", { actor: actorOf("a") });
+    await settled();
+    expect(harnessesOf(stale)).toBe(stale);
+
+    fake.push("agents.view", { harnesses: null });
+    await settled();
+    expect(harnessesOf(stale)).toBeNull();
+    expect(useChatData.getState().harnessesSeq).toBe(1);
+
+    fake.push("agents.view", { harnesses: HARNESSES });
+    await settled();
+    expect(harnessesOf(stale)).toEqual(stale);
+    fake.push("agents.view", { harnesses: null });
+    await settled();
+    expect(harnessesOf(stale)).toBeNull();
+
+    const seq = useChatData.getState().harnessesSeq;
+    fake.push("agents.view", { actor: actorOf("a"), harnesses: null });
+    fake.push("agents.view", { actor: actorOf("a") });
+    await settled();
+    expect(harnessesOf(stale)).toBeNull();
+    expect(useChatData.getState().harnessesSeq).toBe(seq);
   });
 
   it("lets go of an actor no pane shows, and follows none while the page is not live", async () => {

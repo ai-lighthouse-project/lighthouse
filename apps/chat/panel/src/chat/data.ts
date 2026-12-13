@@ -28,8 +28,8 @@ export interface Listed {
 interface ChatData {
   views: ReadonlyMap<string, Taken>;
   records: ReadonlyMap<string, Listed>;
-  /** the harnesses' facts, as the home has them; null till a stream sent them */
-  harnesses: Harnesses | null;
+  /** The stream's facts. Undefined before they arrive, null when the stream clears them. */
+  harnesses: Harnesses | null | undefined;
   /** how many times a stream sent them: what changes when they do (a pane drawn again) */
   harnessesSeq: number;
   /** the actor's view, as the stream sent it: put last, as the actor shown latest */
@@ -55,7 +55,7 @@ function keptWith<V>(m: ReadonlyMap<string, V>, k: string, v: V): Map<string, V>
 export const useChatData = create<ChatData>()((set) => ({
   views: new Map(),
   records: new Map(),
-  harnesses: null,
+  harnesses: undefined,
   harnessesSeq: 0,
   take: (actor, view) => set((st) => ({ views: keptWith(st.views, actor, { view, seq: ++taken }) })),
   list: (actor, record) => set((st) => ({ records: keptWith(st.records, actor, { actor: record, seq: ++taken }) })),
@@ -98,8 +98,10 @@ export const infoOf = <A extends Actor | null | undefined>(actor: string | null 
 
 /** The harnesses' facts as a stream sent them last -- else as the page's home has them (`given`: a snapshot's, or before
  * any stream sent them). */
-export const harnessesOf = (given: Harnesses | null = null): Harnesses | null =>
-  useChatData.getState().harnesses ?? given;
+export function harnessesOf(given: Harnesses | null = null): Harnesses | null {
+  const streamed = useChatData.getState().harnesses;
+  return streamed === undefined ? given : streamed;
+}
 
 /** Settled once the actor's view has come (now, if it has), and the page has drawn it (a task on). */
 export function viewCame(actor: string): Promise<void> {

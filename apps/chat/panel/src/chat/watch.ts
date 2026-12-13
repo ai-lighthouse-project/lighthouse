@@ -35,7 +35,7 @@ export interface ViewItem {
     default?: Harnesses["harness_default"];
     available?: Harnesses["harnesses"];
     terminals?: boolean;
-  };
+  } | null;
   /** what ag recorded of the agent (agents.detail's): Details' and the views' drawing from it -- its own stream's */
   detail?: unknown;
 }
@@ -165,13 +165,17 @@ export function takeItem(actor: string, item: ViewItem): void {
     const a = item.actor ? { ...item.actor, key: actor } : null; // keyed, as the page's list keys its own
     data.list(actor, a as Actor | null);
   }
-  if (item.harnesses) {
-    const { info, default: fallback, available } = item.harnesses;
-    const facts = { harness_info: info ?? {}, harness_default: fallback ?? "", harnesses: available };
+  const { harnesses } = item;
+  if (harnesses !== undefined) {
+    const facts = harnesses && {
+      harness_info: harnesses.info ?? {},
+      harness_default: harnesses.default ?? "",
+      harnesses: harnesses.available,
+    };
     // (counted only as they change: every pane is drawn again when they do)
     if (JSON.stringify(facts) !== JSON.stringify(data.harnesses))
       useChatData.setState((st) => ({ harnesses: facts, harnessesSeq: st.harnessesSeq + 1 }));
-    harnessesTo(item.harnesses);
+    if (harnesses) harnessesTo(harnesses);
   }
   if (item.detail) detailTo(actor, item.detail);
   if ("chat" in item) {
