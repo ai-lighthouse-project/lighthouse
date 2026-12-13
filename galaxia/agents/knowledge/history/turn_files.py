@@ -418,11 +418,11 @@ class _Pass:
             props = _d(e.get("properties"))
             for p in e["parts"]:
                 if p.get("kind") == "call":
-                    q = {**p, "_at": e.get("at"), "_row": e.get("row")}
+                    q: Dict[str, Any] = {**p, "_at": e.get("at"), "_row": e.get("row")}
                     run = runs.get(p["id"]) if e["type"] in event_types.EXEC_RECORDS else None
                     if run is not None:
                         ran, views, _ = programs.split(run)
-                        ended = run["ended"]
+                        ended = cast(Optional[Dict[str, Any]], run["ended"])
                         if ended:
                             results[p["id"]] = programs.runtime_parts(event_types.EXEC_ENDED, {**ended, "chat": True})[0]
                         q.update(calls=views, ran=ran)
@@ -450,21 +450,20 @@ class _Pass:
                 continue
             result = results.get(str(x["id"])) if x.get("id") else None
             part = x
+            source = harness_history.harness_at(self.switches, x.get("_row") or 0, self.harness)
             if result is not None and programs.is_program(x.get("name")) and x.get("ran") is None:
-                harness = harness_history.harness_at(self.switches, x.get("_row") or 0, self.harness)
-                owner = self.programs.match((str(kept_agents.harness_of(harness)), x.get("id")))
+                owner = self.programs.match((str(kept_agents.harness_of(source)), x.get("id")))
                 run = self.programs.details(owner) if owner else None
                 if run is not None:
                     ran, views, _ = programs.split(run)
                     part = {**x, "calls": views, "ran": ran}
-            source = harness_history.harness_at(self.switches, part.get("_row") or 0, self.harness)
             rules = harnesses.get(kept_agents.harness_of(source))
             inner = readings.opened(rules, part, result) if (part.get("calls") or part.get("ran")) else [(part, result)]
             if len(inner) == 1 and inner[0][0] is part:
                 items.append(("call", mine, (x, result)))
                 continue
             for q, qr in inner:
-                call = {k: v for k, v in q.items() if k not in ("calls", "files", "ran", "programs")}
+                call: Dict[str, Any] = {k: v for k, v in q.items() if k not in ("calls", "files", "ran", "programs")}
                 if x.get("id") in runs and result is None:
                     call["program"] = {**call["program"], "running": True}
                 items.append(("call", mine, (call, qr if result is not None or x.get("ran") is not None else None)))

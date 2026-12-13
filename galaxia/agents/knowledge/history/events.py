@@ -262,7 +262,8 @@ class _Calls:
         binding = self.binding_at(row)
         key = (binding, cid)
         with _CALLS_LOCK:
-            got = (_CALLS.get(self.key) or NO_OBJECT).get(key)
+            kept = _CALLS.get(self.key)
+            got = kept.get(key) if kept is not None else None
         if got is not None:
             return got
         kind = "e.p_kind" if "p_kind" in self.cols.props else "NULL"
@@ -277,11 +278,13 @@ class _Calls:
                 if p.get("id") == cid and p.get("kind") in ("call", "text"):   # (a chat_say call: a text of its id)
                     self.take(p if p.get("kind") == "call" else {"id": cid, "name": message_types.SAY, "input": None}, found)
                     with _CALLS_LOCK:
-                        return (_CALLS.get(self.key) or NO_OBJECT).get(key)
+                        kept = _CALLS.get(self.key)
+                        return kept.get(key) if kept is not None else None
         return None
 
 
-_CALLS: "collections.OrderedDict[Tuple[Any, ...], collections.OrderedDict[Any, Dict[str, Any]]]" = collections.OrderedDict()
+_CALLS: "collections.OrderedDict[Tuple[str, str], collections.OrderedDict[Tuple[int, str], Dict[str, Any]]]" = (
+    collections.OrderedDict())
 _CALLS_LOCK = threading.Lock()
 #: Calls kept for each channel (`_Calls`), the latest read last; channels kept; and how many rows (of every channel)
 #: before a result its call is looked for, where it is kept nowhere.
