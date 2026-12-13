@@ -1,7 +1,7 @@
 // The Chat view (page.html: "the Files view", "the chat"): turns, the latest whole and the earlier folded; in the pane's
 // head, the switches of what each turn shows and "Collapse all" / "Expand all"; a turn's files under its message on a
 // click -- in Chat's panel (apps/chat), the pane's frame.
-import { chat, expect, test } from "./test";
+import { chat, chatAs, expect, test } from "./test";
 import { CLAUDE, CODEX, masks, openActor } from "./home";
 import { pointerOffList, popupPage } from "./sidebar";
 
@@ -99,6 +99,32 @@ test("folds the switches into one button's list where they don't fit on one line
   await expect(tools.locator(".fl-shown-btn .m")).toHaveCount(3);
   await page.keyboard.press("Escape");
   await expect(list).toHaveCount(0);
+});
+
+test("renders Codex's proposed plan as a card in Chat", async ({ page }) => {
+  await chatAs(page, (v) => {
+    const turns = v.turns as Record<string, unknown>[];
+    if (!turns.length) return v;
+    return {
+      ...v,
+      turns: [
+        ...turns.slice(0, -1),
+        {
+          ...turns.at(-1),
+          replies: [
+            { kind: "text", text: "<proposed_plan>\n## Update the README\n\n1. Fix the link.\n</proposed_plan>" },
+          ],
+        },
+      ],
+    };
+  });
+  await openActor(page, CODEX);
+  const main = chat(page).locator("#main");
+  const plan = main.locator(".proposed-plan");
+  await expect(plan.locator(".pp-head")).toHaveText("Proposed plan");
+  await expect(plan.getByRole("heading", { name: "Update the README" })).toBeVisible();
+  await expect(plan.locator("li")).toHaveText("Fix the link.");
+  await expect(main).not.toContainText("<proposed_plan>");
 });
 
 test("shows a Codex actor's chat", async ({ page }) => {

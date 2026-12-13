@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { createElement } from "react";
 import type { Root } from "react-dom/client";
 import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
+import { replyBlocksFrom, type HarnessBlocks } from "@galaxia/ui/md";
 import type { Command } from "../types";
 import { CardBody, type CardData } from "./CardBody";
 import type { CardAction, CardWire } from "./card";
@@ -16,6 +17,8 @@ export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElemen
   // and again as it grows: at its end, or at the user's last message -- till the reader scrolls it: a wheel, a press, a
   // key or a touch in the card, or any scroll of its body that leaves it neither where the card last put it nor where
   // it keeps it now (its scrollbar dragged, the browser's find, assistive tech)
+  let harnessBlocks: HarnessBlocks = {};
+  replyBlocksFrom(() => harnessBlocks);
   let keep: ((body: HTMLElement) => number) | null = null,
     put = NaN;
   const place = () => {
@@ -40,6 +43,7 @@ export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElemen
   );
   popup.onMessage((m) => {
     const w = m as CardWire;
+    harnessBlocks = w.harnessBlocks;
     const say = (m: CardAction) => popup.post({ ...m, scope: w.scope });
     const old = node.querySelector<HTMLElement>(".mh-body");
     const atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 8,

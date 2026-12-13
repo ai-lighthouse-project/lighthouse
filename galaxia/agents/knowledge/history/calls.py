@@ -90,14 +90,18 @@ def label(part: Dict[str, Any], cwd: str) -> str:
         return told
     if part.get("calls"):                            # a script, as the calls it makes
         return " · ".join(label(c, cwd) or c.get("name") or "" for c in part["calls"])[:200]
-    if shape == Shape.SCRIPT:                        # a script that calls no tool: its first line
-        first = next((x.strip() for x in str(v.get("code") or "").split("\n") if x.strip()), "")
-        return f"Script {first}".strip()[:200]
     said = v.get("description") or inp.get("description")
     if isinstance(said, str) and said.strip():
         return said.strip()[:200]
+    if shape in (Shape.SCRIPT, Shape.SHELL) and v.get("label"):
+        line = v["label"]
+        return line if len(line) <= 200 else line[:199] + "…"
+    if shape == Shape.SCRIPT:                        # a script that calls no tool: its first line
+        first = next((x.strip() for x in str(v.get("code") or "").split("\n") if x.strip()), "")
+        return f"Script {first}".strip()[:200]
     if shape == Shape.SHELL:
-        return re.sub(r"^cd \S+ && ", "", command(part)[0].strip().split("\n")[0])[:200]
+        line = re.sub(r"^cd \S+ && ", "", command(part)[0].strip().split("\n")[0])
+        return (line if len(line) <= 200 else line[:199] + "…") or str(v.get("title") or tool_name(name) or "Shell command")
     if shape == Shape.AGENT and v.get("name"):
         return f"Agent {v['name']}"[:200]
     if shape == Shape.ASK and v.get("arg"):

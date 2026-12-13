@@ -1227,43 +1227,38 @@ def _tools_at(s: str) -> List[Tuple[int, Any]]:
     return out
 
 
-def _program_input(s: str, i: int) -> Optional[Dict[str, str]]:
-    """Read a galaxia_exec object's literal fields even when another field is computed.
-    Leave spread and computed keys alone, as they can replace either field at runtime."""
+def _literal_fields(s: str, i: int, fields: Tuple[str, ...]) -> Dict[str, Optional[str]]:
+    """Read selected string fields of an object whose other values may be computed.
+    Keep unknown values as None so an override cannot expose an earlier literal."""
     i = _space(s, i)
     if s[i:i + 1] != "{":
-        return None
+        return {}
     args = s[i:]
-    out: Dict[str, str] = {}
+    out: Dict[str, Optional[str]] = {}
     start, depth = 1, 0
     for at in _code(args):
         c = args[at]
         if c == "/":
-            return None  # a regex literal may contain characters this scanner would treat as delimiters
+            return {}  # a regex literal may contain characters this scanner would treat as delimiters
         if depth == 1 and c in ",}":
-            field = _program_field(args[start:at])
+            field = _literal_field(args[start:at])
             if field is None:
-                return None
+                return {}  # spread, a computed key, or other syntax that could change a known field
             name, value = field
-            if name in ("code", "description"):
-                if value is None:
-                    out.pop(name, None)
-                else:
-                    out[name] = value
+            if name in fields:
+                out[name] = value
             start = at + 1
             if c == "}":
                 end = _space(args, start)
-                if args[end:end + 1] in (")", ","):
-                    return out or None
-                return None
+                return out if args[end:end + 1] in (")", ",") else {}
         if c in "([{":
             depth += 1
         elif c in ")]}":
             depth -= 1
-    return None
+    return {}
 
 
-def _program_field(field: str) -> Optional[Tuple[str, Optional[str]]]:
+def _literal_field(field: str) -> Optional[Tuple[str, Optional[str]]]:
     i = _space(field, 0)
     if i == len(field):
         return "", None
@@ -1290,17 +1285,28 @@ def _program_field(field: str) -> Optional[Tuple[str, Optional[str]]]:
 def script_calls(script: str) -> List[Tuple[str, Any]]:
     """The tools a codex code-mode script calls (`tools.<name>(...)`), in the order written: (name, its
     argument -- a string, or an object of literals), the argument None where the script does not write it
-    out (a variable, an expression, a template with ${...}). For galaxia_exec, keep literal fields even
-    if the program is assembled dynamically. A call in a loop is listed once."""
+    out (a variable, an expression, a template with ${...}). Keep literal program fields and shell command
+    previews even when other arguments are computed. A call in a loop is listed once."""
     s, out = script if isinstance(script, str) else "", []
-    for i, m in _tools_at(s):
+    for _, m in _tools_at(s):
+        name = m.group(1)
         try:
             arg, end = _literal(s, m.end())
-            if s[_space(s, end):_space(s, end) + 1] not in (")", ","):
+            end = _space(s, end)
+            if s[end:end + 1] not in (")", ","):
                 raise _NotLiteral                          # "cat " + name
-        except (_NotLiteral, ValueError, IndexError, OverflowError):
-            arg = _program_input(s, m.end()) if m.group(1).split("__")[-1] == "galaxia_exec" else None
-        out.append((m.group(1), arg))
+        except (_NotLiteral, ValueError, IndexError, OverflowError, RecursionError):
+            arg = None
+            if name.split("__")[-1] == "galaxia_exec":
+                fields = _literal_fields(s, m.end(), ("code", "description"))
+                arg = {k: v for k, v in fields.items() if v is not None} or None
+            elif name == EXEC_COMMAND:
+                fields = _literal_fields(s, m.end(), ("cmd", "command", "description"))
+                # The exact working directory may be unknown. Use this text for display only.
+                command = fields.get("command", fields.get("cmd"))
+                arg = {k: v for k, v in {"command_preview": command, "description": fields.get("description")}.items()
+                       if v is not None} or None
+        out.append((name, arg))
     return out
 
 

@@ -7,13 +7,14 @@
 // command or a reply opened, an earlier turn's commands asked for, the chat shown again at a turn -- comes back the
 // same way. Drawn again with its pane (`drawn`).
 import { create } from "zustand";
+import type { HarnessBlocks } from "@galaxia/ui/md";
 import { inkOf } from "@galaxia/ui/stage/model";
 import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
 import { galaxia } from "../../core/features";
 import { fetchEarlier, isBare, isStub, readTurn } from "../earlier";
 import { isOutlined } from "../view";
 import { filesClient, keptFiles, loadFiles, wantLine, wantWhole, type FilesOf } from "../files";
-import { harnessName } from "../harnesses";
+import { harnessFacts, harnessName } from "../harnesses";
 import { P, paneActor, type Pane } from "../link";
 import type { Command, FilesData, Turn } from "../types";
 import { MINI_STEPS } from "./model";
@@ -27,6 +28,7 @@ export const useHot = create<{ pane: Pane | null; kind: string | null }>()(() =>
  * it hands back. */
 export type CardWire = Omit<CardData, "opened" | "fetched" | "toggle" | "fetchTurn" | "loadEarlier" | "openAt"> & {
   opened: string[];
+  harnessBlocks: HarnessBlocks;
   /** each earlier turn's commands fetched: the list, or null while its fetch is under way */
   fetched: [string, readonly Command[] | null][];
   ink: string | null;
@@ -315,6 +317,7 @@ function fill(): void {
     info: a,
     mini,
     harnessName: harnessName(a.harness),
+    harnessBlocks: harnessFacts()?.harness_info || {},
     opened: [...opened],
     fetched: earlierCommands,
     paths: { cwd: paneActor(p)?.cwd || "", home: miniData(p)?.home || "" },

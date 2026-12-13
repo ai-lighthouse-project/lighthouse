@@ -189,6 +189,22 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual([c["text"] for c in got[:-1]], ["Count the TODOs", "notes_add"])
         self.assertIn(printed, got[-1]["output"])
 
+    def test_codex_script_commands_keep_readable_labels_with_computed_arguments(self):
+        source = ('const dir = "/another";\n'
+                  'const r = await Promise.all([tools.exec_command({cmd:"cat notes.txt", workdir:dir}),\n'
+                  '  tools.exec_command({cmd:"cat " + picked}),\n'
+                  '  tools.exec_command({cmd:"set -e\\ngit status --short\\ngit diff --stat"})]);\ntext(r);')
+        self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("check the workspace"),
+                 ("tool_call", {"type": "custom_tool_call", "call_id": "script", "name": "exec", "input": source}),
+                 ("tool_output", {"type": "custom_tool_call_output", "call_id": "script", "output": "Script completed\n"}),
+                 channel="shell-labels")
+        got = self.commands("shell-labels")
+        self.assertEqual([c["text"] for c in got], ["cat notes.txt", "Bash", "set -e · git status --short…"])
+        # A display preview with a computed working directory cannot attribute the read to the session's directory.
+        self.assertEqual(got[0]["call"]["view"]["code"], "cat notes.txt")
+        self.assertEqual(got[0]["files"], [])
+        self.assertEqual(got[2]["call"]["view"]["command"], "set -e\ngit status --short\ngit diff --stat")
+
     def test_an_edit_is_shown_as_its_files_edit_each_replacement_its_own_as_replace_s_one_is(self):
         # galaxia.machine.edit(path, [(old, new), {old, new, all}]): as its record keeps what the program gave (JSON:
         # a tuple a list), each pair an edit of the view; replace's its one

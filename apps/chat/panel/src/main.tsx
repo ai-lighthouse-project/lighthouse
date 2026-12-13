@@ -9,10 +9,11 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { GalaxiaGlobal } from "@galaxia/kit/galaxia";
 import { setAvatarOrigin } from "@galaxia/ui/stage/model";
-import { markdown, setMarkOrigin } from "@galaxia/ui/md";
+import { markdown, replyBlocksFrom, setMarkOrigin } from "@galaxia/ui/md";
 import { galaxia, provide, type PanelGalaxia } from "./core/features";
 import { Mounts } from "./core/ui/mounts";
 import { provideChat } from "./chat/provide";
+import { harnessFacts } from "./chat/harnesses";
 import { provideDetails } from "./details/provide";
 import { provideTranscript } from "./transcript/provide";
 import { provideTerminal } from "./terminal/provide";
@@ -78,6 +79,7 @@ async function boot(): Promise<void> {
   provideTranscript();
   provideTerminal();
   linkChat();
+  replyBlocksFrom(() => harnessFacts()?.harness_info || {});
   startFiles(); // (a message's pictures of files and its paths, read from its agent's machine)
   const p = startFrame();
   linkViews(() => chatView(forChat(p)).id === "history");

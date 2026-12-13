@@ -145,8 +145,19 @@ def view_of(name: str, inp, ask: Optional[dict] = None) -> dict:
     i = inp if isinstance(inp, dict) else {}
     s = lambda k: i[k] if isinstance(i.get(k), str) else None              # noqa: E731
     if name in ("exec_command", "shell", "shell_command", "local_shell"):
-        return {"shape": Shape.SHELL, "title": "Bash", "command": command_of(i.get("command", i.get("cmd"))),
-                "cwd": s("workdir") or s("working_directory")}
+        command = command_of(i.get("command", i.get("cmd")))
+        preview = s("command_preview") if not command else None
+        description = (s("description") or "").strip()
+        view = ({"shape": Shape.SCRIPT, "title": "Bash", "code": preview, "lang": "shell"} if preview else
+                {"shape": Shape.SHELL, "title": "Bash", "command": command, "cwd": s("workdir") or s("working_directory")})
+        lines = [line.strip() for line in (command or preview or "").splitlines() if line.strip()]
+        if len(lines) > 1:
+            view["label"] = " · ".join(lines[:2]) + ("…" if len(lines) > 2 else "")
+        elif preview:
+            view["label"] = preview.strip()
+        if description:
+            view["description"] = description
+        return view
     if name == CODE_MODE and isinstance(inp, str):
         return {"shape": Shape.SCRIPT, "title": "Script", "code": inp, "lang": "js"}
     if name == "apply_patch":
