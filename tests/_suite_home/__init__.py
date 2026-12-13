@@ -52,7 +52,10 @@ def temporary(path: str) -> bool:
     symbolic link of it followed): the user's home is never touched."""
     real = os.path.realpath(path)                   # (a link out of it is not in it)
     taken = {os.path.realpath(p) for p in os.environ.get(NOT_TEMPORARY, "").split(os.pathsep) if p}
-    for top in {tempfile.gettempdir(), os.environ.get("GALAXIA_TESTS_TMP_ROOT") or tempfile.gettempdir()}:
+    roots = {tempfile.gettempdir(), os.environ.get("GALAXIA_TESTS_TMP_ROOT") or tempfile.gettempdir()}
+    if real in {os.path.realpath(top) for top in roots}:
+        return False                                # (a temporary folder itself -- the run's, which is in the system's)
+    for top in roots:
         tops = tuple({os.path.abspath(top) + os.sep, os.path.realpath(top) + os.sep})
         if os.path.abspath(path).startswith(tops) and real.startswith(os.path.realpath(top) + os.sep):
             return real not in taken
