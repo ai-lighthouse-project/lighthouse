@@ -1,9 +1,9 @@
-// What the specs of apps' panels share: an app's panel opened from the test group's folder's
-// menu, its routes asked as the panel asks them, the kit's colours checked loaded, and the page's theme picked.
+// What the specs of apps' panels share: an app's panel opened in the test group and shown from the
+// App Dock, its routes asked as the panel asks them, the kit's colours checked loaded, and the page's theme picked.
 import type { FrameLocator, Page } from "./pw";
 import { expect } from "./test";
 import { GATHERER } from "./home";
-import { folderLine, sidebarMenu, sidebarPopupPage } from "./sidebar";
+import { sidebar, sidebarMenu, sidebarPopupPage } from "./sidebar";
 
 /** An app set to open with no agent of its own (the Apps page's "Opens" choice), as it opens where no harness can give
  * an agent its tools (CI's): its menu entry opens it at once, not a box starting an agent with it. Before the page
@@ -18,27 +18,52 @@ export async function alone(page: Page, name: string, on = true) {
   ).toBe(true);
 }
 
-/** An app's panel opened from the "+" menu of the test group's folder in the list (the Sidebar's: its menu a popup of
- * its own): the panel, and its instance's id. */
+/** An app's panel opened in the test group, and shown as the reader shows an app that is open: the app opened for
+ * the group (POST /api/apps/open, as an agent's `open` opens one), then its mark in the list's App Dock pressed -- one
+ * entry an app, which shows its window in view, else its first; another of its windows is picked from the entry's
+ * menu (a right click), which names each by the app's label ("Notes", or "Notes (2)" where several have one name), so
+ * each in turn until the one opened is shown -> the panel, and its instance's id. (Until the Dock, the "+" menu of the
+ * test group's folder listed the apps: a folder's "+" starts agents alone now, and the Apps heading's "New app" starts
+ * an app on its own -- a group of its own -- where the home has no start group, as the test home has none.) */
 export async function openApp(page: Page, label: string, name: string) {
-  const row = folderLine(page, GATHERER);
-  await row.hover(); // its buttons shown while hovered
-  await row.locator("button.new-actor").click();
-  await sidebarMenu(page)
+  const opened = await page.request.post("/api/apps/open", {
+    data: { app: name, gatherer: GATHERER, folder: null },
+  });
+  expect(opened.ok(), await opened.text()).toBe(true);
+  const instance = String(((await opened.json()) as { id: string }).id);
+  const frame = page.locator(
+    `#top-row > .app-pane[data-app=${name}] > iframe[src*="instance=${instance}"]`,
+  );
+  const dock = sidebar(page).locator(
+    `.app-dock .dock-entry[data-dock-app="${name}"] button.dock-app`,
+  );
+  await expect(dock).toBeVisible();
+  const shown = () =>
+    expect(frame)
+      .toHaveCount(1, { timeout: 2_000 })
+      .then(
+        () => true,
+        () => false,
+      );
+  if (!(await frame.count())) await dock.click();
+  const windows = sidebarMenu(page)
     .getByRole("menuitem")
     .filter({
       has: sidebarPopupPage(page).locator(".nm", {
-        hasText: new RegExp(`^${label}$`),
+        hasText: new RegExp(
+          `^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\(\\d+\\))?$`,
+        ),
       }),
-    })
-    .click();
-  const pane = page.locator(`#top-row > .app-pane[data-app=${name}]`);
-  await expect(pane).toHaveCount(1);
-  const src = (await pane.locator("iframe").getAttribute("src")) || "";
-  return {
-    panel: pane.frameLocator("iframe"),
-    instance: new URL(src).searchParams.get("instance") || "",
-  };
+    });
+  for (let i = 0; !(await shown()); i++) {
+    await dock.click({ button: "right" });
+    await expect(windows.first()).toBeVisible();
+    expect(i, `${label} ${instance} among the Dock's windows`).toBeLessThan(
+      await windows.count(),
+    );
+    await windows.nth(i).click();
+  }
+  return { panel: frame.contentFrame(), instance };
 }
 
 /** A route of the app's backend asked as its panel asks it (the panel kit's galaxia.request: on the app's own origin, with its
