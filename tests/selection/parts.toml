@@ -323,10 +323,12 @@ paths = ["galaxia/core/link/return_route.py"]
 # the machines, their links kept up, and the bundle a machine is sent -- the supervisor, its terminal library and the
 # link's far end, read as files (not imported): a change to them is the bundle's
 paths = ["galaxia/core/machines/"]
+# (service.py's server move reads the command's registered clients, galaxia/cli/server_clients.py; it and endpoints.py
+# read the write fence, galaxia/core/db/write_gate.py)
 deps = [
-  "contract.machines", "core", "core.link", "core.link.channels", "core.link.return_route", "core.machines.kept",
-  "core.machines.move_link_plan", "core.machines.move_roster", "core.machines.store", "core.move_id",
-  "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
+  "cli", "contract.machines", "core", "core.db", "core.link", "core.link.channels", "core.link.return_route",
+  "core.machines.kept", "core.machines.move_link_plan", "core.machines.move_roster", "core.machines.store",
+  "core.move_id", "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
 ]
 
 [parts."core.machines.kept"]
