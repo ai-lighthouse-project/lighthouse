@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { StrokeIcon } from "@galaxia/ui/Icon";
 import { attachImages, send, typed } from "./actions";
+import { Tip } from "./Chip";
+import { ICONS } from "./icons";
 import { useLauncher } from "./store";
 
 /** The page's message box, if it is drawn. */
@@ -85,15 +88,26 @@ export function MessageBox({ children }: { children: ReactNode }) {
           }}
         />
         <button
-          className="nt-chip"
+          className="nt-chip bare"
           type="button"
-          title="Choose an image, or paste or drop it into the message"
           disabled={!s.tab.tab || !!s.busy}
           onClick={() => picker.current?.click()}
         >
-          Attach image
+          <StrokeIcon d={ICONS.attach} size={16} />
+          <span className="lbl">Attach image</span>
+          <Tip text="Attach an image, or paste or drop one in" />
         </button>
         {children}
+        <button
+          className="nt-send"
+          type="button"
+          aria-label="Start a new actor"
+          disabled={!s.tab.tab || !!s.busy || !s.text.trim()}
+          onClick={() => void send()}
+        >
+          <StrokeIcon d={ICONS.send} size={16} />
+          <Tip text="Start a new actor · Enter" />
+        </button>
       </div>
     </div>
   );

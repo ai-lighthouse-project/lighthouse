@@ -1,11 +1,12 @@
-// A NEW TAB's page (the Launcher's panel, the screen's new_tab slot): the message box, as the tab's draft left it, in
-// focus; under it, its line -- In (the list's top, or a folder: where it is filed), Group (the group it starts in, or on
-// its own), Directory, On (a harness): a chip each, its
-// drop-down or box a click away -- why nothing started; the apps to open here instead, and "Apps…"; a hint. What it
-// does is actions.ts's; where things start, where.ts's.
+// A NEW TAB's page (the Launcher's panel, the screen's new_tab slot), drawn as chat apps draw a new chat: a question, the
+// message box under it, as the tab's draft left it, in focus; in the box, its line -- attach an image, In (the list's top,
+// or a folder: where it is filed), Group (the group it starts in, or on its own), Run on, each its mark alone, said on
+// hover; Directory and On (a harness), their marks and values; send -- each choice's drop-down or box a click away;
+// why nothing started; the apps to open here instead, a tile each, and "Apps…"; a hint. What it does is actions.ts's;
+// where things start, where.ts's.
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
 import { instancesOffered, peerLaunch, peerLaunches } from "@galaxia/ui/home/instances";
 import {
   byLabel,
@@ -31,25 +32,12 @@ import { FilesPicker } from "./FilesPicker";
 import { galaxia } from "./galaxia";
 import { readLaunchOptions } from "./home";
 import { manageApps, openApp } from "./actions";
+import { ICONS } from "./icons";
 import { focusBox, MessageBox } from "./MessageBox";
 import { useLauncher, type AppFound, type LauncherState } from "./store";
 import { aloneOk, cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, placeGroup, placeOf } from "./where";
 import { ALONE } from "@galaxia/ui/home/folder-groups";
 
-/** The marks of the page's own (its core/page/icons.ts's): the list's top, a group, a folder, an actor, an app. */
-const ICONS = {
-  top: "M8 2.25l6 3-6 3-6-3zM2 8l6 3 6-3M2 10.75l6 3 6-3",
-  group:
-    "M5.75 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM10.25 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM2.5 12.5c0-1.9 1.4-3.25 3.25-3.25S9 10.6 9 12.5M7 12.5c0-1.9 1.4-3.25 3.25-3.25s3.25 1.35 3.25 3.25",
-  folder: "M1.75 4a1 1 0 0 1 1-1h3.4l1.5 1.6h5.6a1 1 0 0 1 1 1v6.65a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1z",
-  agent:
-    "M4.75 5.25h6.5A1.75 1.75 0 0 1 13 7v4.5a1.75 1.75 0 0 1-1.75 1.75h-6.5A1.75 1.75 0 0 1 3 11.5V7a1.75 1.75 0 0 1 1.75-1.75z" +
-    "M8 2.5v2.75M6.25 8.25v1.5M9.75 8.25v1.5M1.25 8.5v2.5M14.75 8.5v2.5",
-  app:
-    "M3.5 2.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9.5 2.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3" +
-    "a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM3.5 8.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM9.5 8.5h3" +
-    "a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z",
-};
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 
 export function Launcher() {
@@ -57,6 +45,7 @@ export function Launcher() {
   const p = s.home ? placeOf(s) : null;
   return (
     <div className="nt-page">
+      <h1 className="nt-title">What should a new actor work on?</h1>
       <MessageBox>{s.home ? <Line s={s} p={p} /> : null}</MessageBox>
       <div className="nt-err" role="alert">
         {s.error}
@@ -106,7 +95,7 @@ function HarnessMark({ h }: { h: string | null }) {
   );
 }
 
-/** In, Directory, On: a chip each. */
+/** In, Group, Run on, Directory, On: a chip each -- the first three their marks alone. */
 function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   if (s.busy) return <span className="nt-busy">{s.busy}</span>;
   const home = s.home!,
@@ -131,7 +120,16 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   }));
   return (
     <>
-      <MenuChip onClose={focusBox} pop="nt:in" label="In" title={inTitle} head="Start in" items={places}>
+      <MenuChip
+        onClose={focusBox}
+        pop="nt:in"
+        label="In"
+        mark={<StrokeIcon d={p?.folder ? ICONS.folder : ICONS.top} size={16} />}
+        tip={inTitle}
+        bare
+        head="Start in"
+        items={places}
+      >
         <span className="val">{placeName(home, p)}</span>
       </MenuChip>
       <GroupChip s={s} p={p} />
@@ -140,7 +138,9 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
           onClose={focusBox}
           pop="nt:machine"
           label="Run on"
-          title="Choose where the new agent or app runs"
+          mark={<StrokeIcon d={ICONS.machine} size={16} />}
+          tip={`Runs on ${selected?.label ?? (s.machine ? "a Galaxia that is unavailable" : "this Galaxia")}`}
+          bare={!s.machine}
           head="Run on"
           items={[
             { mark: null, text: "This Galaxia", run: chooseMachine(null) },
@@ -162,7 +162,9 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
           onClose={focusBox}
           pop="nt:on"
           label="On"
-          title={`Harness: ${harnessLabel(home, h)}`}
+          mark={<HarnessMark h={h} />}
+          tip={`Harness: ${harnessLabel(home, h)}`}
+          end
           head="Run on"
           items={
             hs.length > 1
@@ -175,7 +177,6 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
               : []
           }
         >
-          <HarnessMark h={h} />
           <span className="val">{harnessLabel(home, h)}</span>
         </MenuChip>
       ) : (
@@ -207,7 +208,8 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
         <Chip
           pop="nt:dir"
           label="Directory"
-          title={cwd ? `Working directory: ${cwd}` : "Choose a working directory"}
+          mark={<StrokeIcon d={ICONS.dir} size={16} />}
+          tip={cwd ? `Working directory: ${cwd}` : "Choose a working directory"}
           on={!!p}
         >
           <span className="val dir">{shortDir(cwd) || "Choose one"}</span>
@@ -342,11 +344,11 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
         draggable={false}
       />
     ) : (
-      <StrokeIcon d={ICONS.app} size={16} />
+      <StrokeIcon d={ICONS.app} size={20} />
     );
   return (
     <>
-      <div className="nt-lbl">Or open</div>
+      <div className="nt-lbl">Or open an app</div>
       <div className="nt-row">
         {apps.map((a) =>
           a.name === "files" && fileMachines.length > 1 ? (
@@ -367,14 +369,16 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
               disabled={off}
               onClick={() => void openApp(a)}
             >
-              {markOf(a)}
-              <span>{a.label}</span>
+              <span className="nt-ico">{markOf(a)}</span>
+              <span className="nm">{a.label}</span>
             </button>
           ),
         )}
         <button type="button" className="nt-app manage" title="Manage apps" onClick={manageApps}>
-          <StrokeIcon d={ICONS.app} size={16} />
-          <span>Apps…</span>
+          <span className="nt-ico">
+            <GlyphIcon name="plus" size={20} />
+          </span>
+          <span className="nm">Apps…</span>
         </button>
       </div>
     </>
@@ -415,7 +419,13 @@ function GroupChip({ s, p }: { s: LauncherState; p: Place | null }) {
       onClose={focusBox}
       pop="nt:group"
       label="Group"
-      title={`Starts in ${named(now ?? def)}: it shares context with its actors`}
+      mark={<StrokeIcon d={now === ALONE ? ICONS.agent : ICONS.group} size={16} />}
+      tip={
+        now === ALONE
+          ? "On its own: shares context with no group"
+          : `Group ${named(now ?? def)}: shares context with its actors`
+      }
+      bare
       head="Starts in"
       items={items}
     >

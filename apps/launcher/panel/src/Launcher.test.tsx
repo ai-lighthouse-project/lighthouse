@@ -100,6 +100,27 @@ describe("a new tab's page", () => {
     expect([chip("group"), chip("on")]).toEqual(["side", "Codex"]);
   });
 
+  it("draws its choices as a chat app's composer: marks that keep their names, and a send button that starts as Enter", async () => {
+    homeIs(home());
+    tab();
+    const go = screen.getByRole("button", { name: "Start a new actor" }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true); // (nothing typed)
+    // each choice named for what it is and its value, though attach, In and Group are drawn as their marks alone; a
+    // tip's words, drawn on hover, no part of its name
+    expect(screen.getByRole("button", { name: "Attach image" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^In\s?Top of the list$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Group\s?demo$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Directory\s?~\/demo$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^On\s?Claude Code/ })).toBeTruthy();
+    fireEvent.change(box(), { target: { value: " Look at the parser " } });
+    expect(go.disabled).toBe(false);
+    await act(async () => void fireEvent.click(go));
+    expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo", harness: "claude" }]);
+    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: "Look at the parser", group: "demo" }]);
+    expect(box().value).toBe("");
+    expect(go.disabled).toBe(true);
+  });
+
   it("keeps a place picked from its chip as this browser's pick; one an earlier Launcher kept moved to the page once", async () => {
     homeIs(home());
     tab();

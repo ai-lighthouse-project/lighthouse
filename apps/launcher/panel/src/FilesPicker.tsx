@@ -36,8 +36,8 @@ export function FilesPicker({
     >
       <Popover.Trigger asChild>
         <button type="button" className="nt-app" disabled={disabled} title={title || "Choose a machine and folder"}>
-          {children}
-          <span>{app.label}</span>
+          <span className="nt-ico">{children}</span>
+          <span className="nm">{app.label}</span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>

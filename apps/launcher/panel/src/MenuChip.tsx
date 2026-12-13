@@ -15,7 +15,10 @@ export function MenuChip(props: {
   onClose: () => void;
   pop: string;
   label: string;
-  title: string;
+  mark?: ReactNode;
+  tip: string;
+  bare?: boolean;
+  end?: boolean;
   head: string;
   items: Item[];
   children: ReactNode;
@@ -25,7 +28,15 @@ export function MenuChip(props: {
   return (
     <Menu.Root modal={false} open={open} onOpenChange={setOpen}>
       <Menu.Trigger asChild disabled={!on}>
-        <Chip pop={props.pop} label={props.label} title={props.title} on={on}>
+        <Chip
+          pop={props.pop}
+          label={props.label}
+          mark={props.mark}
+          tip={props.tip}
+          bare={props.bare}
+          end={props.end}
+          on={on}
+        >
           {props.children}
         </Chip>
       </Menu.Trigger>
