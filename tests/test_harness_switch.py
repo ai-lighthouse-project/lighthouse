@@ -10,7 +10,7 @@ from galaxia.agents import db
 from galaxia.agents.context.interface import Ref
 from galaxia.agents.context.interface.policy import Context
 from galaxia.agents.context.manager import Manager
-from galaxia.agents.execution.harnesses import handoff
+from galaxia.agents.execution import handoff
 from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor, Continuity
 from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
 from galaxia.agents.execution.harnesses.claude.transcript import REQUEST_CLASS_HEADER, SESSION_HEADER

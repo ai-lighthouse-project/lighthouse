@@ -10,7 +10,7 @@ from test_db_copy_service import CopyBed, start_service, _wait
 from galaxia.agents.context import building, service
 from galaxia.agents.context.ops import Ops
 from galaxia.agents.context.store import connection, owner
-from galaxia.agents.execution.harnesses import handoff
+from galaxia.agents.execution import handoff
 from galaxia.core import home as homes
 from galaxia.utils import rpc
 

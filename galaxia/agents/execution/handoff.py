@@ -52,7 +52,6 @@ def _opened(group: str):
 def record_boundary(group: str, channel: str, event_id: str, previous: Optional[str],
                     source: str, target: str) -> None:
     """Append the switch after the outgoing history, in the log the replacement will read."""
-    from galaxia.agents.organization import members
     from galaxia.agents.protocols import context_client
     from galaxia.utils import rpc
 
@@ -78,7 +77,9 @@ def record_boundary(group: str, channel: str, event_id: str, previous: Optional[
             # The request can commit just before the connection goes away.
             pass
     else:
-        members.insert(group, [dict(event, properties=properties)])
+        from galaxia.agents.execution.runtime import actions
+
+        actions.insert(group, [dict(event, properties=properties)])
     try:
         with _opened(group) as conn:
             stored = conn is not None and harness_history.marker_row(conn, channel, event_id) is not None

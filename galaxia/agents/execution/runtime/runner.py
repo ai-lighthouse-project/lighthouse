@@ -34,7 +34,8 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Set, TextIO, Tuple, TypeVar, cast
 
 from galaxia.agents.execution import harnesses
-from galaxia.agents.execution.harnesses import driver as drive, handoff
+from galaxia.agents.execution import handoff
+from galaxia.agents.execution.harnesses import driver as drive
 from galaxia.agents.model import harness_history
 from galaxia.agents.model.agent import Agent, Answered, GroupId, HarnessName, Listed, RunPhase, SentMessage, \
     UnsentMessage
