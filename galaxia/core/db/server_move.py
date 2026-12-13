@@ -133,7 +133,7 @@ def promote(source: rpc.Client, standby: str, move: str, *, former: tuple[str, s
     The caller stops its standby service before taking the data lock. The
     staged state survives a crash until the last durable operation opens writes.
     """
-    from galaxia.core.machines.remote import replace_copies
+    from galaxia.core.machines.move_roster import replace_copies
 
     if not move:
         raise ValueError("a move ID is required")

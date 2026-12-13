@@ -18,6 +18,7 @@ from typing import Any, Generator, cast
 from galaxia.core import home as homes
 from galaxia.core import move_id
 from galaxia.core.db import changes
+from galaxia.core.directory_sync import sync_directory as sync_directory
 from galaxia.utils import rpc
 
 FILE = "server-move.json"
@@ -72,14 +73,6 @@ def read_state(home: str) -> tuple[str, str]:
 
 def destination(home: str) -> str:
     return _state(home)[2]
-
-
-def sync_directory(home: str) -> None:
-    fd = os.open(home, os.O_RDONLY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
 
 
 def save_json(home: str, name: str, value: dict[str, Any]) -> None:
@@ -201,9 +194,9 @@ class Gate:
 
     def prepare_client(self, plan: dict[str, Any]) -> None:
         """Atomically reserve one acknowledged plan for this writer epoch."""
-        from galaxia.core.machines import remote
+        from galaxia.core.machines import move_roster
 
-        with self.condition, remote.locked_move_roster(self.home) as roster:
+        with self.condition, move_roster.locked_move_roster(self.home) as roster:
             if self.phase != "open" or plan.get("prior") != self.move or plan.get("source") != self.home:
                 raise rpc.Refused("the current authority does not match the prepared move")
             destination = plan.get("destination_copy")
@@ -227,9 +220,9 @@ class Gate:
             sync_directory(self.home)
 
     def _check_client_roster(self, plan: dict[str, Any], roster: dict[str, Any] | None = None) -> None:
-        from galaxia.core.machines import remote
+        from galaxia.core.machines import move_roster
 
-        if plan.get("roster") != (roster if roster is not None else remote.move_roster(self.home)):
+        if plan.get("roster") != (roster if roster is not None else move_roster.move_roster(self.home)):
             raise rpc.Refused("the registered replicas changed after preparation")
         target = plan["roster"]["instances"].get(plan.get("target"))
         source = plan.get("former", {})
@@ -237,7 +230,7 @@ class Gate:
                 or plan.get("former", {}).get("copy") in plan["roster"]["copies"]
                 or not source.get("authority")):
             raise rpc.Refused("the prepared plan does not match the source and destination registrations")
-        if plan.get("acknowledged") != remote.move_replicas(plan):
+        if plan.get("acknowledged") != move_roster.move_replicas(plan):
             raise rpc.Refused("the destination has not acknowledged every replica route")
         if source.get("move_link"):
             from galaxia.core.machines import move_link_plan
@@ -290,9 +283,9 @@ class Gate:
             if self.phase != "paused" or self.move != move or self.active:
                 raise rpc.Refused("the matching move must be paused and drained before fencing")
             from galaxia.core.link.return_route import return_route
-            from galaxia.core.machines import remote
+            from galaxia.core.machines import move_roster
 
-            with remote.locked_move_roster(self.home) as roster:
+            with move_roster.locked_move_roster(self.home) as roster:
                 self.require_copy(destination, os.path.realpath(self.home))
                 prepared = client_plan(self.home)
                 if prepared.get("move") == move:

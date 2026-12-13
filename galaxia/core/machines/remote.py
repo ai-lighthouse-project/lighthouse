@@ -68,7 +68,6 @@ there, `made` what add made of the home (the folder, or what it put in an empty 
 folder.
 """
 
-import fcntl
 import json
 import os
 import posixpath
@@ -76,22 +75,22 @@ import re
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, cast
 
 from galaxia.core import home as homes, move_id, restarts as R
 from galaxia.utils import rpc
 
 from . import client as clients, copying, kinds as K, runner as run, servers, store
+from .move_roster import COPIES_FILE, FILE, RemoteError, _locked, _read, _write, kept
+from .move_roster import locked_move_roster as locked_move_roster
+from .move_roster import move_replicas as move_replicas
+from .move_roster import move_roster as move_roster
+from .move_roster import replace_copies as replace_copies
 
-FILE = "instances.json"
 #: what marks a code folder `galaxia server add` made for a server's instances there: {"server": its folder, "made"}
 CODE_MARK = ".galaxia-instance.json"
 CODE_SUFFIX = "-code"
 DATA = "data"                       # the instance's data folder, in its home (data.json names it relative)
-#: the server's list of copies (R2's galaxia/core/db/changes.py COPIES_FILE, its shape: {"copies": {id: {...}}}) --
-#: written here apart, so that the machines service depends on no database code (tests/selection/parts.toml)
-COPIES_FILE = "copies.json"
 COPY_ROLE = "copy"                  # its role.json's role (R3's core/home.py COPY_ROLE, galaxia/core/db/copy.py `mark`)
 DEFAULT_PORT = servers.DEFAULT_PORT
 LINK_WAIT = 120.0                   # seconds a start there waits for the instance's link to be up
@@ -380,10 +379,6 @@ sys.exit(3 if left else 0)
 """
 
 
-class RemoteError(Exception):
-    """What a remote instance's command could not do, in plain words."""
-
-
 def mark(folder: str, server: str, copy: str) -> None:
     """`folder` marked as the data folder of an instance on another machine than its server's: its role.json {"role":
     "copy", "server": the server's folder (a path on the server's machine), "copy": its copy's id} -- the shape R3's
@@ -415,83 +410,6 @@ class Said:
 
 
 # ---------------------------------------------------------------------------------------------- what is kept
-
-
-@contextmanager
-def _locked(server: str) -> Iterator[None]:
-    """The server's instances.json and copies.json written one writer at a time."""
-    fd = os.open(os.path.join(server, FILE + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        yield
-    finally:
-        fcntl.flock(fd, fcntl.LOCK_UN)
-        os.close(fd)
-
-
-def _read(path: str) -> Dict[str, Any]:
-    try:
-        with open(path, encoding="utf-8") as fh:
-            got = json.load(fh)
-    except FileNotFoundError:
-        return {}
-    except (OSError, ValueError) as exc:
-        raise RemoteError(f"{path} can't be read ({exc}): nothing was changed") from None
-    return got if isinstance(got, dict) else {}
-
-
-def _write(path: str, value: Dict[str, Any], *, durable: bool = False) -> None:
-    tmp = f"{path}.{os.getpid()}.tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump(value, fh, indent=1, sort_keys=True)
-        fh.write("\n")
-        if durable:
-            fh.flush()
-            os.fsync(fh.fileno())
-    os.replace(tmp, path)
-    if durable:
-        from galaxia.core.db.write_gate import sync_directory
-        sync_directory(os.path.dirname(path))
-
-
-def kept(server: str) -> Dict[str, Dict[str, Any]]:
-    """The instances on other machines the server keeps (its instances.json), by name: {} where there is none."""
-    got = _read(os.path.join(server, FILE)).get("instances")
-    return {str(k): dict(v) for k, v in got.items() if isinstance(v, dict)} if isinstance(got, dict) else {}
-
-
-def move_roster(folder: str, *, links: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
-    """The registered copies and their transport addresses, without live-state fields."""
-    from galaxia.core.db import changes
-
-    copies = changes.copies(folder)
-    instances = {name: {key: entry[key] for key in ("name", "machine", "link", "copy", "home", "reach",
-                                                  "code", "scope", "authority", "move_link") if key in entry}
-                 for name, entry in kept(folder).items() if not entry.get("standby")}
-    for entry in instances.values():
-        # The copy registry is authoritative for scope. Expanding it needs only one atomic write.
-        copy_id = entry.get("copy")
-        copy = copies.get(copy_id, {}) if isinstance(copy_id, str) else {}
-        if "scope" in copy:
-            entry["scope"] = copy["scope"]
-    if links is None:
-        links = store.load(folder)
-    return {"instances": instances, "copies": copies,
-            "links": [entry for entry in links if store.instance(entry)]}
-
-
-@contextmanager
-def locked_move_roster(folder: str) -> Iterator[Dict[str, Any]]:
-    """Hold both registration files stable while the writer binds or fences a move."""
-    with _locked(folder), store.locked_instances(folder) as links:
-        yield move_roster(folder, links=links)
-
-
-def move_replicas(plan: Dict[str, Any]) -> List[Dict[str, Any]]:
-    return [entry for name, entry in sorted(plan["roster"]["instances"].items()) if name != plan["target"]] + [
-        plan["former"]
-    ]
 
 
 def _keep(server: str, record: Dict[str, Any], *, durable: bool = False) -> None:
@@ -690,12 +608,6 @@ def add_client_groups(server: str, copy_id: str, machine: str, groups: Sequence[
             copies[copy_id] = {**copies[copy_id], "scope": scope_of([*client["groups"], *added], False)}
             _write(path, {**registry, "copies": copies}, durable=True)
         return added
-
-
-def replace_copies(server: str, copies: Dict[str, Any]) -> None:
-    """Install the fenced source's replica registry before opening the replacement."""
-    with _locked(server):
-        _write(os.path.join(server, COPIES_FILE), {"copies": copies}, durable=True)
 
 
 def unlist_copy(server: str, copy: str) -> bool:

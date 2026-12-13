@@ -154,8 +154,8 @@ paths = ["galaxia/agents/execution/__init__.py", "galaxia/agents/execution/runti
 deps = [
   "agents.context", "agents.context.sources", "agents.context.store", "agents.db", "agents.handoff", "agents.harness.stub", "agents.harnesses",
   "agents.knowledge", "agents.model", "agents.organization", "agents.protocols", "agents.settings", "agents.shared",
-  "agents.context_client", "core", "core.db", "core.log", "core.machines.kept", "utils", "utils.processes", "utils.rpc",
-  "utils.terminal",
+  "agents.context_client", "core", "core.db", "core.log", "core.machines.kept", "core.machines.store", "utils",
+  "utils.processes", "utils.rpc", "utils.terminal",
 ]
 
 [parts."agents.handoff"]
@@ -250,8 +250,8 @@ paths = ["galaxia/agents/service/", "galaxia/agents/service/coordinator.md"]   #
 deps = [
   "agents.context", "agents.context.sources", "agents.db", "agents.harnesses", "agents.knowledge", "agents.model",
   "agents.organization", "agents.protocols", "agents.runtime", "agents.shared", "contract.agent_api", "core",
-  "core.db", "core.log", "core.log.reader", "core.machines.kept", "core.router", "core.services", "utils.processes", "utils.rpc",
-  "utils.terminal",
+  "core.db", "core.log", "core.log.reader", "core.machines.kept", "core.machines.store", "core.router", "core.services",
+  "utils.processes", "utils.rpc", "utils.terminal",
 ]
 
 # ---------------------------------------------------------------------------------------------------- core, utils, command
@@ -263,6 +263,9 @@ deps = ["utils.processes", "utils.rpc"]
 [parts."core.move_id"]
 # Writer reservations and replica route filenames use the same move ID rule.
 paths = ["galaxia/core/move_id.py"]
+
+[parts."core.directory_sync"]
+paths = ["galaxia/core/directory_sync.py"]
 
 [parts."core.services"]
 paths = ["galaxia/core/services/"]
@@ -280,8 +283,10 @@ paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.db.copy_config", "core.link.return_route", "core.log.reader",
-        "core.machines.move_link_plan", "core.move_id", "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.directory_sync", "core.link.return_route", "core.log.reader",
+        "core.machines.move_link_plan", "core.machines.move_roster", "core.move_id", "core.services", "utils.rpc"]
+# The copy and promotion tests run staged machines commands from the checkout.
+test_deps = ["core.machines"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
@@ -320,20 +325,27 @@ paths = ["galaxia/core/link/return_route.py"]
 paths = ["galaxia/core/machines/"]
 deps = [
   "contract.machines", "core", "core.link", "core.link.channels", "core.link.return_route", "core.machines.kept",
-  "core.machines.move_link_plan", "core.move_id", "core.router.bound_socket", "core.services", "core.supervisor",
-  "utils.rpc", "utils.terminal",
+  "core.machines.move_link_plan", "core.machines.move_roster", "core.machines.store", "core.move_id",
+  "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
 ]
 
 [parts."core.machines.kept"]
-# (32.3c2) what is kept on disk of the machines listed (machines.json) and of this machine's clients (their folders
-# and marks): read by the agent runtime too, to place a run on a client -- apart, so that a change to the machines
-# service restarts no agent service
-paths = ["galaxia/core/machines/store.py", "galaxia/core/machines/client.py"]
+# Client folders and marks used by the agent runtime to place a run.
+paths = ["galaxia/core/machines/client.py"]
 deps = ["core"]
 
 [parts."core.machines.move_link_plan"]
 # The write fence and link worker read the same saved client move plan.
 paths = ["galaxia/core/machines/move_link_plan.py"]
+deps = ["core"]
+
+[parts."core.machines.move_roster"]
+paths = ["galaxia/core/machines/move_roster.py"]
+deps = ["core.db.copy_config", "core.directory_sync", "core.machines.store"]
+
+[parts."core.machines.store"]
+# The machines registry is also read under lock during a server move.
+paths = ["galaxia/core/machines/store.py"]
 deps = ["core"]
 
 [parts."utils"]
@@ -355,8 +367,8 @@ paths = ["galaxia/utils/terminal/"]
 paths = ["galaxia/cli/"]
 deps = [
   "agents.context", "agents.harnesses", "agents.model", "agents.model_calls", "agents.protocols", "agents.service",
-  "agents.settings", "core", "core.db", "core.link", "core.log", "core.log.reader", "core.machines", "core.machines.kept", "core.router",
-  "core.services", "utils", "utils.processes", "utils.rpc",
+  "agents.settings", "core", "core.db", "core.link", "core.log", "core.log.reader", "core.machines", "core.machines.kept",
+  "core.machines.store", "core.router", "core.services", "utils", "utils.processes", "utils.rpc",
 ]
 
 # ---------------------------------------------------------------------------------------------------- the platform (TypeScript)
