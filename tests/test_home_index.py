@@ -145,6 +145,35 @@ class BigHomeTest(unittest.TestCase):
         self.assertNotIn("started_by", records[other])
         self.assertNotIn("subagent", records[other])
 
+    def test_a_discarded_channel_is_off_the_list_until_its_conversation_goes_on(self):
+        """A `session_discarded` record in a channel that has a conversation (one made by mistake: a session's calls
+        filed apart from their agent's) takes it off the list, in the index and the SQL read alike, its events kept;
+        an event of its conversation after it, or a session made for it, lists it again."""
+        gone, back, made = self.made["channels"][2:5]
+
+        def fact(kind, i):
+            return {"type": kind, "id": f"{kind}-{i}-{time.time()}", "payload": {"at": time.time()}}
+        before = {a.channel: a.events for a in self.read()[0]}
+        self.serve([{"op": "insert", "id": i, "gatherer": self.made["group"], "properties": {"channel": ch},
+                     "events": [fact("session_discarded", i)]} for i, ch in enumerate((gone, back, made))])
+        mine, theirs, _ = self.read()
+        self.assertEqual(mine, theirs)
+        self.assertFalse({gone, back, made} & {a.channel for a in mine})
+        self.assertEqual(len(mine), len(before) - 3)
+        self.serve([{"op": "insert", "id": 0, "gatherer": self.made["group"], "properties": {"channel": back},
+                     "events": [{"type": "user_message", "id": f"back-{time.time()}", "payload": {"text": "on"},
+                                 "text": "on"}]},
+                    {"op": "insert", "id": 1, "gatherer": self.made["group"], "properties": {"channel": made},
+                     "events": [fact("session_made", 9)]}])
+        mine, theirs, _ = self.read()
+        self.assertEqual(mine, theirs)
+        after = {a.channel: a.events for a in mine}
+        self.assertNotIn(gone, after)
+        self.assertEqual((after[back], after[made]), (before[back] + 1, before[made]))   # its events kept, and counted
+        self.serve([{"op": "insert", "id": 0, "gatherer": self.made["group"], "properties": {"channel": gone},
+                     "events": [fact("session_state", 10)]}])              # (the class's home, as the other tests find it)
+        self.assertEqual({a.channel: a.events for a in self.read()[0]}[gone], before[gone])
+
     def test_some_agents_alone(self):
         self.read()
         some = set(self.made["long"] + self.made["channels"][-3:])

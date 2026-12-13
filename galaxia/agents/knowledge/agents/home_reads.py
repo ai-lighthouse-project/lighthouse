@@ -147,6 +147,27 @@ def has_conversation(conn: sqlite3.Connection, channel: str) -> bool:
                         f"LIMIT 1", (channel,)).fetchone() is not None
 
 
+#: The runtime's facts after which a discarded channel is an agent again: a session made for it, or its row changed.
+REVIVED = (event_types.SESSION_MADE, event_types.SESSION_STATE)
+
+
+def discarded(conn: sqlite3.Connection, only: Optional[Set[str]] = None) -> Set[str]:
+    """The channels (of `only`) that are discarded: no agent of the list, as the state has it (state/step.py's
+    `listed`). One whose newest `session_discarded` record has after it no event of its conversation and no fact of a
+    session of it (REVIVED). The runtime writes that record of a session that never started; one written of a channel
+    that has a conversation takes it off the list, its events kept -- a channel made by mistake, a session's calls
+    filed apart from their agent's."""
+    newest = dict(conn.execute(
+        f"SELECT e.{agent_log.CHANNEL}, max(e.row_id) FROM events e JOIN event_types t ON t.event_type_id = e.event_type_id "
+        f"WHERE t.name = ? AND e.{agent_log.CHANNEL} IS NOT NULL" + _only(f"ifnull(e.{agent_log.CHANNEL}, '')", only) +
+        f" GROUP BY e.{agent_log.CHANNEL}", (event_types.SESSION_DISCARDED, *(only or ()))))
+    revived = ", ".join(f"'{t}'" for t in REVIVED)
+    return {ch for ch, row in newest.items() if conn.execute(
+        f"SELECT 1 FROM events e WHERE ifnull(e.{agent_log.CHANNEL}, '') = ? AND e.row_id > ? AND ({agent_log.NOT_RECORD} "
+        f"OR e.event_type_id IN (SELECT event_type_id FROM event_types WHERE name IN ({revived}))) LIMIT 1",
+        (ch, row)).fetchone() is None}
+
+
 def agents_of(conn: sqlite3.Connection, now: float, only: Optional[Set[str]] = None) -> List[AgentRead]:
     """The database's agents (`only`: those channels of them alone), newest created first."""
     if agent_log.CHANNEL not in agent_log.columns(conn, "events"):
@@ -160,6 +181,8 @@ def agents_of(conn: sqlite3.Connection, now: float, only: Optional[Set[str]] = N
                           f"WHERE {agent_log.CHANNEL} IS NOT NULL AND {agent_log.NOT_RECORD}{which('e.')} GROUP BY {agent_log.CHANNEL}", asked):
         out[r["ch"]] = AgentRead(channel=r["ch"], events=r["n"], created=agent_log.seconds(r["first"]),
                                  last_event=agent_log.seconds(r["last"]))
+    for ch in discarded(conn, only) & set(out):
+        del out[ch]
     if agent_log.CHANNEL in agent_log.columns(conn, "_reads"):
         cols = agent_log.columns(conn, "_reads")
         for r in conn.execute(f"SELECT {agent_log.CHANNEL} AS ch, count(*) AS n, max(read_at) AS last FROM _reads WHERE 1{which('')} "

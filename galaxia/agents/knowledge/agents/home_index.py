@@ -23,7 +23,7 @@ What is kept of each channel, folded in from each new row of `events` and `_read
 the conversation it has (not a record: log.py's NOT_RECORD) and when the first and the newest were stored; when its newest answer's
 part or end came (`reply_part`, `reply_end`); its newest user messages (not a background agent's report), of which the
 newest not withdrawn is its last; its newest recap, its harness (its newest `model_call` or `harness` record), its
-names (the reader's newest and another's), who started it (its newest `started_by` record's `by`, and whether as a subagent); its reads, the newest read's sizes, where it ran and what it sent (`_sent`),
+names (the reader's newest and another's), whether it is discarded (`gone`: home_reads.py's `discarded`), who started it (its newest `started_by` record's `by`, and whether as a subagent); its reads, the newest read's sizes, where it ran and what it sent (`_sent`),
 and the process of its newest read that named one, with when it first called (each process's first read kept). ag
 never deletes a row of either, so nothing is counted twice or missed; a database made again (its newest row below the
 last read, or another row there) is read from its start.
@@ -65,9 +65,10 @@ store.table(STATE, "CREATE TABLE IF NOT EXISTS home_index (file TEXT PRIMARY KEY
 store.table(CHANNELS, "CREATE TABLE IF NOT EXISTS home_index_channels (file TEXT NOT NULL, channel TEXT NOT NULL, "
                       "kept TEXT NOT NULL, PRIMARY KEY (file, channel))")
 
-VERSION = 5                  # what a snapshot was kept by: another's is read again from the start (3: who started each
+VERSION = 6                  # what a snapshot was kept by: another's is read again from the start (3: who started each
 #                              agent, its `started_by` record, kept too; 4: and whether as a subagent; 5: what it was
-#                              last asked, no notice -- a message kept as its newest's of before, read again)
+#                              last asked, no notice -- a message kept as its newest's of before, read again; 6: whether
+#                              it is discarded, `gone`)
 BATCH = 20000                # rows read at once
 USERS_KEPT = home_reads.USERS_KEPT   # a channel's newest user messages kept: one withdrawn, the one before is there; what it was last asked looked for among them
 NEWEST_COUNTED = 20          # "counts" naming nothing: the sizes of the channels of this many newest reads read again
@@ -80,6 +81,7 @@ CHECK = os.environ.get("GALAXIA_HOME_INDEX_CHECK") == "1"
 
 ANSWERED = (event_types.REPLY_PART, event_types.REPLY_END)
 HARNESS = (event_types.MODEL_CALL, event_types.HARNESS)
+REVIVED = home_reads.REVIVED         # the runtime's facts after which a discarded channel is an agent again
 HAND_BACK = "[subagent hand-back]"   # a background agent's report, which comes as a user message (LIKE: any case)
 
 _lock = threading.Lock()
@@ -218,7 +220,7 @@ def save_all() -> None:
 def _new() -> Dict[str, Any]:
     return {"row": 0, "n": 0, "first": None, "last": None, "ans": None, "users": [], "recap": None, "harness": None,
             "uname": None, "oname": None, "reads": 0, "read_at": None, "read": 0, "sizes": {}, "cwd": None,
-            "sent": None, "prow": 0, "pid": None, "pstart": None, "firsts": [], "msg": None, "by": None}
+            "sent": None, "prow": 0, "pid": None, "pstart": None, "firsts": [], "msg": None, "by": None, "gone": False}
 
 
 def _max(a: Optional[str], b: Optional[str]) -> Optional[str]:
@@ -285,7 +287,8 @@ class Index:
                 self.reads_by_channel = agent_log.CHANNEL in agent_log.columns(conn, "_reads")
                 self.caught_now = now
             wanted = None if only is None else set(only)
-            chans = sorted(ch for ch, c in self.channels.items() if c["n"] and (wanted is None or ch in wanted))
+            chans = sorted(ch for ch, c in self.channels.items()
+                           if c["n"] and not c.get("gone") and (wanted is None or ch in wanted))
             out = [self._agent(conn, ch, self.channels[ch]) for ch in chans]
             if KEEP and (self.dirty or self.reset) and time.time() - self.saved_at >= SAVE_SECONDS:
                 try:
@@ -351,6 +354,11 @@ class Index:
         if name not in agent_log.RECORDS and name not in agent_log.APP_RECORDS and "." not in name:
             c["n"] += 1
             c["first"], c["last"] = _min(c["first"], at), _max(c["last"], at)
+            c["gone"] = False                         # its conversation goes on: an agent of the list again
+        elif name == event_types.SESSION_DISCARDED:   # discarded (home_reads.py's `discarded`): no agent of the list
+            c["gone"] = True
+        elif name in REVIVED:
+            c["gone"] = False
         if name in ANSWERED:
             c["ans"] = _max(c["ans"], at)
         elif name == "user_message":
