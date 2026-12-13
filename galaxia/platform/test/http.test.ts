@@ -18,7 +18,7 @@ import { appToken } from "../src/connections/http/desktop_link.ts";
 import { Http } from "../src/connections/http/http.ts";
 import { Dispatch } from "../src/connections/dispatch/dispatch.ts";
 import { pageConnection, panelConnection } from "../src/connections/dispatch/protocol_connection.ts";
-import type { Manifest } from "@galaxia/protocol";
+import { PROTOCOL, type Manifest } from "@galaxia/protocol";
 import type { Found, InstalledApps } from "../src/interfaces/installer.ts";
 import { Home } from "../src/shared/home_folder.ts";
 import { answer } from "../src/shared/http_answers.ts";
@@ -238,7 +238,7 @@ describe("the sockets", () => {
     const got = await socket(ws, base);
     assert.ok(typeof got !== "string");
     const hello = got.first.hello as { calls: string[]; protocol: string };
-    assert.equal(hello.protocol, "1.19");
+    assert.equal(hello.protocol, PROTOCOL);
     assert.ok(hello.calls.includes("home.read"));
     got.ws.send(JSON.stringify({ id: 1, call: "agents.harnesses", args: {} }));
     assert.deepEqual(await new Promise((ok) => got.ws.once("message", (d) => ok(JSON.parse(String(d))))), {

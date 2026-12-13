@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
-import type { Manifest } from "@galaxia/protocol";
+import { PROTOCOL, type Manifest } from "@galaxia/protocol";
 import { Connected, type AppsHost } from "../src/apps/connected.ts";
 import type { AppPlaces, Instance } from "../src/interfaces/apps.ts";
 import type { Transport } from "../src/interfaces/dispatch.ts";
@@ -267,7 +267,7 @@ describe("a connected app's connection", () => {
     const side = c.socket(t);
     side.receive(hello());
     const ours = (await t.next((m) => "hello" in m)).hello as Record<string, unknown>;
-    assert.equal(ours.protocol, "1.19");
+    assert.equal(ours.protocol, PROTOCOL);
     assert.deepEqual(ours.calls, ["agents.send", "data.folder"]);
     assert.equal(ours.refused, undefined);
     assert.equal(finds, 1);
