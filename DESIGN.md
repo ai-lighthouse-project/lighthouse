@@ -13766,6 +13766,13 @@ is said the same way: its alias, then its machine's name as a description ("mac-
 instance too, by what its server lists it as (the home read's `this_instance`: {id, name, machine}, the platform's
 shared/peer_launch.ts `own`, said only where its server lists another instance besides it). A server's only instance --
 a whole home's own -- is still said "This Galaxia" there.
+The machine's name there is the one Settings' Machines lists it by (2026-12-13): an instance registers with its
+host's name (`instances.machine`: "laptop-1.local", "instance-1"), and the platform says it as the
+page names that machine -- "This Mac" for its own host, the name a listed machine was added under where its host said
+that name (when added: the service's details; or over its link now) -- machines/machines.ts `named`, read by
+peer_launch.ts's `choices` and `own`. A host no machine listed here says stays as registered, as does one that two
+listed machines say, and every host while the service's details can't be read: the pick offers its rows all the same. And an instance's name,
+where its folder is hidden, leaves the dot out (`~/.galaxia`: "galaxia"; runtime/instances.py `_name`).
 
 **An instance** is a server (a home: all of Galaxia's data) or a client of one -- full (a Galaxia of its own that
 connected itself, step 32) or backend-only (a supervisor its server runs on a machine it reaches: agents' commands and

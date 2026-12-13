@@ -53,7 +53,7 @@ function service() {
         throw Object.assign(new Error("a machine's kind"), { kind: "invalid" });
       if (op === "create" || op === "delete" || op === "answer") return { id: "j1", what: op, state: "running" };
       if (op === "jobs") return [{ id: "j1", what: "add", state: "running" }];
-      if (op === "details") return [{ name: "vm", listed: true, made: true, kind: "gcloud" }];
+      if (op === "details") return [{ name: "vm", listed: true, made: true, kind: "gcloud", hostname: "instance-1" }];
       throw new Error(op);
     },
     feed: async () => {
@@ -79,6 +79,10 @@ function service() {
   };
   return { s, push, calls };
 }
+
+/** `name` added to the machines `m` lists. */
+const answers0 = (m: Machines, name: string) =>
+  m.answers()["machines.add"]({} as CallContext, { name, reach: ["ssh", name, "python3"] });
 
 const until = async (ok: () => boolean) => {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -120,6 +124,22 @@ describe("machines/: the machines as the platform sees them", () => {
     );
     assert.match(String(m.unreachable("vm")), /machine vm is unreachable/);
     assert.equal(m.unreachable(LOCAL), null);
+    // a host's name -> the machine as the page names it: the home's own, one listed (as it said when added, not
+    // reached yet), none that says so
+    await until(() => m.named("instance-1") === "vm");
+    assert.equal(m.named("mac.local", "mac.local"), m.list()[0].label);
+    assert.equal(m.named("instance-1", "mac.local"), "vm");
+    assert.equal(m.named("elsewhere", "mac.local"), null);
+    assert.equal(m.named("", "mac.local"), null);
+    // one that says its host only over its link (none kept from its add); then two machines saying one host: neither
+    await answers0(m, "box");
+    push({ name: "box", state: "reachable", since: 1, there: home, machine: "box-host" });
+    await until(() => m.named("box-host", "mac.local") === "box");
+    push({ name: "box", state: "reachable", since: 2, there: home, machine: "instance-1" });
+    await until(() => m.named("box-host", "mac.local") === null);
+    assert.equal(m.named("instance-1", "mac.local"), null);
+    await m.answers()["machines.remove"]({} as CallContext, { name: "box" });
+    await until(() => m.named("instance-1", "mac.local") === "vm");
     push({ name: "vm", state: "reachable", since: 1, there: home });
     await until(() => changed.includes("vm"));
     assert.equal(m.unreachable("vm"), null);
@@ -140,6 +160,34 @@ describe("machines/: the machines as the platform sees them", () => {
     await answers["machines.remove"](c, { name: "box" });
     assert.ok(calls.includes('remove {"name":"box"}'));
     assert.deepEqual(await m.port(LOCAL, 8000), { machine: LOCAL, port: 8000, address: "127.0.0.1:8000" });
+    m.close();
+  });
+
+  it("lists its machines all the same where the service's details can't be read: a host's name then names none", async () => {
+    const { s, calls } = service();
+    const call = s.call;
+    s.call = async (op, args) => {
+      if (op === "details") throw new Error("no details");
+      return call(op, args);
+    };
+    const m = new Machines({
+      service: s,
+      home: null,
+      supervisorAt: () => new Supervisor(at),
+      forwards: new PortForwards(),
+      folder: "/h",
+      machineOf: () => LOCAL,
+      changed: () => undefined,
+      say: () => undefined,
+    });
+    m.start();
+    await until(() => calls.includes("list {}") && m.list().length === 2);
+    assert.deepEqual(
+      m.list().map((x) => x.name),
+      [LOCAL, "vm"],
+    );
+    assert.equal(m.named("instance-1", "mac.local"), null);
+    assert.equal(m.named("mac.local", "mac.local"), m.list()[0].label);
     m.close();
   });
 
@@ -214,7 +262,7 @@ describe("machines/: the machines as the platform sees them", () => {
     await answers["machines.answer"](c, { job: "j1", choice: "other", folder: "/srv/p" });
     assert.ok(calls.includes('answer {"job":"j1","choice":"other","folder":"/srv/p"}'));
     assert.deepEqual(await answers["machines.details"](c, {}), [
-      { name: "vm", listed: true, made: true, kind: "gcloud" },
+      { name: "vm", listed: true, made: true, kind: "gcloud", hostname: "instance-1" },
     ]);
     // the service's refusals as their kinds: refused, invalid
     await assert.rejects(Promise.resolve(answers["machines.delete"](c, { name: "theirs" })), (e: unknown) => {

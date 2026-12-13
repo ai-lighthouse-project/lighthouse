@@ -191,7 +191,7 @@ export async function build(o: {
   });
   // (step 43, I5b) the Galaxia instances of the server, and whose each app instance is: what another asks answered
   const galaxias = galaxiasFor(agents, apps, () => void changes.ring(null, "list"), o.say ?? say);
-  const launch = new PeerLaunch(galaxias, agents);
+  const launch = new PeerLaunch(galaxias, agents, (host) => machines.named(host));
   const refreshApps = (): Promise<void> | undefined => places.instances.follow?.();
   const places: Relationships = new Relationships({
     store,

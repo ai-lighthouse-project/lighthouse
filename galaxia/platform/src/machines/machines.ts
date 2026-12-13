@@ -103,6 +103,8 @@ export class Machines implements MachinesOffered {
   private p: MachinesParts;
   private listed = new Map<string, Row>();
   private states = new Map<string, Row>();
+  /** each listed machine's host name as it said it when added (the service's details), by its name */
+  private hosts = new Map<string, string>();
   private clients = new Map<string, SupervisorCalls>();
   private told: ((name: string) => void)[] = [];
   private closed = false;
@@ -162,6 +164,28 @@ export class Machines implements MachinesOffered {
     );
     for (const name of new Set([...this.states.keys(), ...this.clients.keys()]))
       if (!this.listed.has(name)) this.forget(name);
+    try {
+      const known = (await this.p.service.call("details", {})) as Row[];
+      this.hosts = new Map(
+        (Array.isArray(known) ? known : [])
+          .filter((d) => this.listed.has(String(d.name)) && typeof d.hostname === "string" && d.hostname)
+          .map((d) => [String(d.name), String(d.hostname)] as [string, string]),
+      );
+    } catch {
+      // (not told: the host names known before stand)
+    }
+  }
+
+  /** The machine whose host says its name is `host`, as the page names machines (list's `label`): the home's own
+   * ("This Mac"), else the one listed whose host said that name -- when it was added, or over its link now. Null: no
+   * machine listed here says so, or more than one does (one host added under two names: neither is said for it). */
+  named(host: string, own: string = os.hostname()): string | null {
+    if (!host) return null;
+    if (host === own) return this.label;
+    const said = [...this.listed.keys()].filter(
+      (name) => this.hosts.get(name) === host || this.states.get(name)?.machine === host,
+    );
+    return said.length === 1 ? said[0] : null;
   }
 
   /** Machine `name`, listed no more: its state, its supervisor's client and its forwards gone. */

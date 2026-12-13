@@ -29,16 +29,25 @@ export const PEER_PREFIX = "galaxia:";
 export class PeerLaunch {
   private readonly router: Router;
   private readonly agents: AgentCalls;
+  private readonly named: (host: string) => string | null;
 
-  constructor(router: Router, agents: AgentCalls) {
+  /** `named`: the machine a host name is, as the page names machines (machines/machines.ts's `named`: "This Mac", or
+   * the name it was added under); none known, the host name stands. */
+  constructor(router: Router, agents: AgentCalls, named: (host: string) => string | null = () => null) {
     this.router = router;
     this.agents = agents;
+    this.named = named;
+  }
+
+  /** A client's machine as said: the name the page's Machines lists it by, else the host name it registered with. */
+  private on(host: string): string {
+    return this.named(host) ?? host;
   }
 
   choices(): readonly Peer[] {
     return this.router.list
       .filter((peer) => peer.id !== this.router.own)
-      .map(({ id, name, machine, up }) => ({ id, name, machine, up }));
+      .map(({ id, name, machine, up }) => ({ id, name, machine: this.on(machine), up }));
   }
 
   /** This Galaxia instance as its server lists it -- its alias and its machine -- where it is one of several, a
@@ -47,7 +56,7 @@ export class PeerLaunch {
   own(): { id: string; name: string; machine: string } | null {
     if (this.router.list.length < 2) return null;
     const me = this.router.list.find((peer) => peer.id === this.router.own);
-    return me ? { id: me.id, name: me.name, machine: me.machine } : null;
+    return me ? { id: me.id, name: me.name, machine: this.on(me.machine) } : null;
   }
 
   async ask(operation: Operation, input: Row, refresh?: () => Promise<void> | undefined): Promise<Row | null> {

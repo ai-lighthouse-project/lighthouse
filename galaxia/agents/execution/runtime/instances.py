@@ -68,7 +68,9 @@ REMOVED = ("{agent} was started by a Galaxia instance that has been removed from
 
 
 def _name(home: str) -> str:
-    return os.path.basename(home.rstrip(os.sep)) or home
+    """An instance's name where none is given: its folder's, without the dot that hides it (`~/.galaxia`: galaxia)."""
+    last = os.path.basename(home.rstrip(os.sep))
+    return last.lstrip(".") or last or home
 
 
 def register(home: str, now: Optional[float] = None) -> str:

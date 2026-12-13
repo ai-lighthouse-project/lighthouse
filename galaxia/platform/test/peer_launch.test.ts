@@ -23,6 +23,15 @@ describe("this instance, as its server lists it", () => {
     assert.deepEqual(launch.choices(), [{ id: "peer", name: "vm-full", machine: "instance-1", up: false }]);
   });
 
+  it("says each client's machine by the name the page's Machines lists it by; a host it does not know, as it is", () => {
+    const named = (host: string) => ({ "laptop-1": "This Mac" })[host] ?? null;
+    const launch = new PeerLaunch(router("me") as never, {} as never, named);
+    assert.deepEqual(launch.own(), { id: "me", name: "mac-full", machine: "This Mac" });
+    assert.deepEqual(launch.choices(), [{ id: "peer", name: "vm-full", machine: "instance-1", up: false }]);
+    const there = new PeerLaunch(router("peer") as never, {} as never, named);
+    assert.deepEqual(there.choices(), [{ id: "me", name: "mac-full", machine: "This Mac", up: true }]);
+  });
+
   it("says none where it is listed by no server: a whole home's own", () => {
     assert.equal(new PeerLaunch(router(null) as never, {} as never).own(), null);
     assert.equal(new PeerLaunch({ ...router("gone"), list: [] } as never, {} as never).own(), null);

@@ -121,7 +121,7 @@ describe("machines/: clients of this home (step 34)", () => {
     });
     await answers["machines.start"](c, { what: "server", machine: LOCAL, folder: "/n", port: 4977 });
     assert.deepEqual(
-      calls.filter((x) => !x.startsWith("list")),
+      calls.filter((x) => !x.startsWith("list") && !x.startsWith("details")), // (each re-read: its list, its hosts)
       [
         "instances {}",
         'use {"name":"box"}',

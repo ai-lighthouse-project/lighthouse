@@ -63,6 +63,9 @@ class RegisterTest(Split):
         self.assertEqual([r["id"] for r in instances.every()], [ia, ib])          # the first first
         self.assertEqual(instances.get(ia)["home"], self.a)
         self.assertEqual(instances.get(ib)["name"], "b")
+        # a hidden folder's name without its dot (~/.galaxia: galaxia); one that is only dots, as it is
+        self.assertEqual([instances._name(h) for h in ("/u/.galaxia", "/u/.galaxia/", "/u/clients/vm-full", "/u/..")],
+                         ["galaxia", "galaxia", "vm-full", ".."])
         self.assertTrue(os.path.exists(os.path.join(self.server, "agents", "agents.db")))
         self.assertFalse(os.path.exists(os.path.join(self.a, "agents", "agents.db")))
         again = self.at(self.a)                                                    # a restart: the same row
