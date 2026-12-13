@@ -224,7 +224,10 @@ function ShownMenu({ actor }: { actor: string }) {
     const fit = () => {
       const width = document.documentElement.clientWidth;
       const left = anchor.getBoundingClientRect().left;
-      popup.style.left = `${Math.max(0, Math.min(left, width - popup.offsetWidth)) - left}px`;
+      // (its width as drawn, a fraction of a pixel and all, rounded up: offsetWidth rounds to the nearest, and a menu
+      // 190.4px wide placed for 190 ends past the frame's right edge)
+      const wide = Math.ceil(popup.getBoundingClientRect().width);
+      popup.style.left = `${Math.max(0, Math.min(left, width - wide)) - left}px`;
     };
     fit();
     window.addEventListener("resize", fit);
