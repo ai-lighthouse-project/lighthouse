@@ -44,9 +44,10 @@ const turns = (count: number) => Array.from({ length: count }, (_, n) => turn(n)
 /** The page's streams as the server sends them, the Claude Code actor's conversation `count()` turns long, the actor
  * writable from here (its session the platform's, idle); `again()` sends the conversation again, as long as it is now. */
 async function longChat(page: Page, count: () => number) {
+  const history = () => ({ turns: turns(count()), turns_from: 0, turns_count: count() });
   const long = (v: Record<string, unknown>) => ({
     ...v,
-    turns: turns(count()),
+    ...history(),
     opening: null,
     waiting: [],
     current: { state: "done", turn: count() - 1 },
@@ -68,7 +69,7 @@ async function longChat(page: Page, count: () => number) {
     call === "agents.files" && args.channel === CLAUDE_CHANNEL
       ? {
           ...(value as object),
-          turns: turns(count()),
+          ...history(),
           turn: args.turn === undefined || args.turn === null ? count() - 1 : Number(args.turn),
         }
       : value,
@@ -149,6 +150,9 @@ test("a conversation of thousands of turns: part of it on the page, the end foll
   // the first turn picked, from the minimized pane's card: every turn from it on in the list, only part on the page
   const row = side(page).locator("#agents .agent:not([data-of-app])", { hasText: CLAUDE });
   await addNotepad(page, row);
+  const notepad = side(page).locator('.dock-entry[data-dock-app="notepad"]');
+  await expect(notepad).toHaveAttribute("data-instance", /\S+/);
+  const notepadInstance = (await notepad.getAttribute("data-instance"))!;
   await chat(page).locator("button[aria-label='Collapse chat']:visible").first().click();
   const line = chat(page).locator("#main > .chat.mini .mini-hist .mh-row").first();
   await page.mouse.move(700, 300);
@@ -169,9 +173,12 @@ test("a conversation of thousands of turns: part of it on the page, the end foll
   expect(drawn).toBeGreaterThan(20);
   expect(drawn).toBeLessThan(400);
 
-  // the latest again (the Notepad's panel closed, the pane's head shown: its "Latest"): brought to the end, though it
-  // was not on the page
-  await page.getByRole("button", { name: "Close Notepad panel (app stays open)" }).click();
+  // Remove Notepad's pane from the tab while keeping the same app instance open.
+  const notepadPane = page.locator('.app-pane[data-app="notepad"]:visible');
+  await notepadPane.getByRole("button", { name: "Minimize Notepad", exact: true }).click();
+  await expect(notepadPane).toHaveCount(0);
+  await expect(notepad).toHaveAttribute("data-instance", notepadInstance);
+  // Its "Latest" brings the turn at the end into view again, though it was not on the page.
   await chat(page).locator("#controls").getByRole("button", { name: "Latest" }).click();
   await expect(chat(page).locator(`#main #fl-turn-${TURNS}`)).toBeInViewport();
   await expect.poll(() => fromEnd(page)).toBeLessThan(1);
