@@ -30,7 +30,7 @@ import {
 } from "./windows";
 import * as dom from "../../core/page/dom";
 
-const MOVE_FROM = "#panes > .pane > .pane-top, .pane .fl-grip, .lay-strip";
+const MOVE_FROM = "#panes > .pane > .pane-top, .pane .fl-grip, .app-pane > .app-grip, .lay-strip";
 let movePress: EventTarget | null = null; // what the last press was on: a drag starting from a button is none
 export function moveStart(node: HTMLElement | null): boolean {
   return !!workPlacer && !!node && workPlacer.startMove(node);
@@ -301,7 +301,12 @@ export function startMoves(): void {
   const head = document.querySelector<HTMLElement>("#pane-here > .pane-top");
   if (head) head.draggable = true;
   const from = (ev: Event) => (ev.target instanceof Element ? ev.target.closest<HTMLElement>(MOVE_FROM) : null);
-  const panel = (f: HTMLElement) => (f.matches(".lay-strip") ? f : f.closest<HTMLElement>("#panes > .pane")); // a strip: its task
+  const panel = (f: HTMLElement) =>
+    f.matches(".lay-strip") // a strip: its task
+      ? f
+      : f.matches(".app-grip") // an app's handle: its panel
+        ? f.closest<HTMLElement>(".app-pane")
+        : f.closest<HTMLElement>("#panes > .pane");
   const busy = () =>
     movePress instanceof Element && !!movePress.closest("button, input, textarea, select, a, [contenteditable]");
   document.addEventListener(
@@ -329,6 +334,12 @@ export function startMoves(): void {
     const f = from(ev);
     if (!f || (ev.target instanceof Element && ev.target.closest("input, textarea, [contenteditable]"))) return;
     const p = panel(f);
+    const app = f.matches(".app-grip") ? frames.apps.find((q) => q.node === p) : undefined;
+    if (app) {
+      // an app's handle: its panel's menu, as its row's in the list (where it moves, "Close panel")
+      if (panelMenuAt(app.g, appItem(app.instance.id), ev.clientX, ev.clientY)) ev.preventDefault();
+      return;
+    }
     if (p && moveMenu(p, ev.clientX, ev.clientY)) ev.preventDefault();
   });
 }

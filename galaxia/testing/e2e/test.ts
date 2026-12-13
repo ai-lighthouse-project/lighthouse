@@ -274,12 +274,12 @@ export async function panelMenu(page: Page, pane: Locator): Promise<Locator> {
     const dock = sidebar(page).locator(
       `#agents .dock-entry[data-instance="${id}"] .dock-app`,
     );
-    if (await dock.count()) {
-      await dock.click({ button: "right", timeout: 2000 });
-      const options = sidebarPopupPage(page)
-        .getByRole("menuitem", { name: /^Panel options for / })
-        .first();
-      await options.click({ timeout: 2000 });
+    const grip = pane.locator(".app-grip");
+    if (await grip.count()) {
+      // its handle over its corner: right-clicked (dragged, it moves the panel)
+      await grip.click({ button: "right", timeout: 2000 });
+    } else if (await dock.count()) {
+      throw new Error("the panel has no handle yet");
     } else {
       const row = await appRow(page, id);
       await row.click({ button: "right", timeout: 2000 });

@@ -36,6 +36,11 @@
 .br-menu .sep { height: 1px; background: var(--grid); margin: 3px 2px; }
 .row-menu button { grid-template-columns: 16px minmax(0, 1fr); align-items: center; }
 .row-menu button > :is(svg, .badge, img) { width: 16px; height: 16px; display: block; color: var(--muted); }
+/* an item with small buttons at its right end (an open instance in the dock's menu: rename, minimize, close) */
+.row-menu .menu-line { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: max-content; align-items: center; gap: 1px; }
+.row-menu .menu-line > button.act { grid-template-columns: 14px; padding: 5px; color: var(--muted); }
+.row-menu .menu-line > button.act > svg { width: 14px; height: 14px; }
+.row-menu .menu-line > button.act:is(:hover, :focus-visible) { color: var(--ink); }
 /* a new agent's line: the avatar it is given, the picked harness's badge at its corner */
 .row-menu button > .nx { position: relative; width: 16px; height: 16px; display: block; }
 .row-menu button > .nx img { width: 16px; height: 16px; display: block; }

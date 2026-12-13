@@ -32,6 +32,8 @@ export interface PanelActs {
   moreIcon: Element | null;
   more(button: HTMLElement): void;
   collapse(): void;
+  /** the panel taken off its tab: with it, a handle left of its buttons, dragged or right-clicked to move the panel
+   * (features/layout/moves.ts) -- a panel among the work area's others */
   minimize?: () => void;
   close(): void;
   whole(): void;
@@ -60,6 +62,18 @@ export function PanelParts({ parts, acts }: { parts: PanelStore; acts: PanelActs
           {`${acts.label} runs on ${down}, another Galaxia of this server, which isn't running now. ` +
             `It comes back here when ${down} runs again.`}
         </div>
+      ) : null}
+      {acts.minimize && !mini ? (
+        <span
+          className="app-grip"
+          draggable="true"
+          role="img"
+          title={`Drag or right-click to move ${acts.label}`}
+          aria-label={`Move ${acts.label}`}
+          style={{ right: `${6 + 32 * (2 + Number(min) + Number(more))}px` }}
+        >
+          <StrokeIcon d="M6 4.25h.01M10 4.25h.01M6 8h.01M10 8h.01M6 11.75h.01M10 11.75h.01" size={16} />
+        </span>
       ) : null}
       <button
         type="button"

@@ -36,7 +36,15 @@ export interface MenuItem {
   /** a small line under the item before it: the same, another way */
   small?: boolean;
   picks?: AgentPicks;
+  /** small buttons at the item's right end (an open instance's: rename, minimize, close), each its own press */
+  acts?: MenuAct[];
   run: (button: HTMLElement, picked?: AgentPicked) => void;
+}
+/** A small button at a menu item's right end: its icon, what it says, what it does. */
+export interface MenuAct {
+  icon: string;
+  label: string;
+  run: (button: HTMLElement) => void;
 }
 /** A menu of the page's: its heading (a second line under it, muted: `sub`) and its items. */
 export interface MenuInfo {

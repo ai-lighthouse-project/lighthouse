@@ -64,28 +64,50 @@ export function startMenu(popup: GalaxiaPopupSelf): void {
                 button: { tabIndex: -1, onPointerMove: (ev) => ev.currentTarget.focus() },
                 go: (picked) => popup.post({ chose: i, picked } satisfies MenuSaid),
               })
-            : h(
-                "button",
-                {
-                  key: `${i}:${it.text}`,
-                  type: "button",
-                  role: "menuitem",
-                  tabIndex: -1,
-                  className: it.small ? "small" : undefined,
-                  style: it.depth ? { paddingLeft: `${10 + it.depth * 14}px` } : undefined,
-                  onClick: () => chose(i),
-                  onPointerMove: (ev: { currentTarget: HTMLElement }) => ev.currentTarget.focus(), // (as a menu's: the pointer's item in focus)
-                  ...(it.data || {}),
-                },
-                // (its mark as the panel drew it: in the button's grid as it is)
-                h("span", {
-                  className: "mk",
-                  style: { display: "contents" },
-                  dangerouslySetInnerHTML: { __html: it.html || "" },
-                }),
-                h("span", { className: "nm" }, it.text),
-                it.note ? h("span", { className: "at" }, it.note) : null,
-              ),
+            : (() => {
+                const main = h(
+                  "button",
+                  {
+                    key: `${i}:${it.text}`,
+                    type: "button",
+                    role: "menuitem",
+                    tabIndex: -1,
+                    className: it.small ? "small" : undefined,
+                    style: it.depth ? { paddingLeft: `${10 + it.depth * 14}px` } : undefined,
+                    onClick: () => chose(i),
+                    onPointerMove: (ev: { currentTarget: HTMLElement }) => ev.currentTarget.focus(), // (as a menu's: the pointer's item in focus)
+                    ...(it.data || {}),
+                  },
+                  // (its mark as the panel drew it: in the button's grid as it is)
+                  h("span", {
+                    className: "mk",
+                    style: { display: "contents" },
+                    dangerouslySetInnerHTML: { __html: it.html || "" },
+                  }),
+                  h("span", { className: "nm" }, it.text),
+                  it.note ? h("span", { className: "at" }, it.note) : null,
+                );
+                if (!it.acts?.length) return main;
+                return h(
+                  "div",
+                  { key: `line${i}`, className: "menu-line" },
+                  main,
+                  ...it.acts.map((a, n) =>
+                    h("button", {
+                      key: a.label,
+                      type: "button",
+                      role: "menuitem",
+                      tabIndex: -1,
+                      className: "act",
+                      title: a.label,
+                      "aria-label": a.label,
+                      onClick: () => popup.post({ chose: i, act: n } satisfies MenuSaid),
+                      onPointerMove: (ev: { currentTarget: HTMLElement }) => ev.currentTarget.focus(),
+                      dangerouslySetInnerHTML: { __html: a.html },
+                    }),
+                  ),
+                );
+              })(),
       ),
     ];
     flushSync(() => root.render(h(Fragment, null, ...kids)));

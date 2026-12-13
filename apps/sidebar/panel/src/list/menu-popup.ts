@@ -37,6 +37,9 @@ export function menuWire(m: MenuInfo, icon: (name: string, size: number) => Node
             depth: it.depth || 0,
             ...(it.small ? { small: true } : {}),
             ...(it.picks ? { picks: it.picks } : {}),
+            ...(it.acts?.length
+              ? { acts: it.acts.map((a) => ({ html: htmlOf(icon(a.icon, 14)), label: a.label })) }
+              : {}),
           },
     ),
   };
@@ -71,7 +74,7 @@ export const menuShown = (): boolean => !!shown;
 export function openMenu(
   at: HungFrom,
   wire: MenuWire,
-  run: (i: number, picked?: AgentPicked) => void,
+  run: (i: number, picked?: AgentPicked, act?: number) => void,
   done: (why: string) => void,
 ): () => void {
   shown?.close();
@@ -99,7 +102,7 @@ export function openMenu(
           const said = m as MenuSaid;
           if (typeof said.chose !== "number") return;
           finish("chose");
-          run(said.chose, said.picked);
+          run(said.chose, said.picked, said.act);
         });
         got.post(wire);
       },

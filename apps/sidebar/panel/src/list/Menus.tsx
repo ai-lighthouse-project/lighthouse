@@ -76,9 +76,11 @@ function MenuPopup({ host, trigger, children, menu, opening, closed, activate, b
     shut.current = openMenu(
       b,
       menuWire(m, host.icon),
-      (i, picked) => {
+      (i, picked, act) => {
         const it = m.items[i];
-        if (it && !it.sep) it.run(b, picked);
+        if (!it || it.sep) return;
+        if (act === undefined) it.run(b, picked);
+        else it.acts?.[act]?.run(b);
       },
       (why) => {
         shut.current = null;
@@ -203,6 +205,37 @@ function MenuHere({ host, trigger, children, menu, opening, closed }: MenuProps)
                   if (button.current) it.run(button.current, picked);
                 }}
               />
+            ) : it.acts?.length ? (
+              <div key={`${i}:${it.text}`} className="menu-line">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    shut(false);
+                    if (button.current) it.run(button.current);
+                  }}
+                >
+                  <Html node={it.mark || host.icon(it.icon || "app", 16)} />
+                  <span className="nm">{it.text}</span>
+                  {it.note ? <span className="at">{it.note}</span> : null}
+                </button>
+                {it.acts.map((a) => (
+                  <button
+                    key={a.label}
+                    type="button"
+                    role="menuitem"
+                    className="act"
+                    title={a.label}
+                    aria-label={a.label}
+                    onClick={() => {
+                      shut(false);
+                      if (button.current) a.run(button.current);
+                    }}
+                  >
+                    <Html node={host.icon(a.icon, 14)} />
+                  </button>
+                ))}
+              </div>
             ) : (
               <button
                 key={`${i}:${it.text}`}

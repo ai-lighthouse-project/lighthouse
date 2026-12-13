@@ -1,6 +1,6 @@
 // A task's panels moved (features/layout/): a pane dragged by its head (a pane's head put in its Chat bar: its grip)
 // onto a side of another panel of its task -- the two then side by side, or one over the other -- or onto its middle,
-// the two swapped; or moved from its head's menu (an app's panel, which has no head: from its row's, in the list). Each task's arrangement kept in this browser: as it was when
+// the two swapped; or moved from its head's menu (an app's panel, which has no head: by the handle over its corner). Each task's arrangement kept in this browser: as it was when
 // the task is opened again, or the page loaded again. Each task shown a block of its own, its panels together.
 import type { Locator, Page } from "@playwright/test";
 import { listViews } from "@galaxia/ui/home/list";
@@ -62,6 +62,12 @@ test("a pane dragged by its grip onto the left of its task's app: the two side b
   await claude.click();
   await expect(notes).toHaveCount(1);
   await expect.poll(sideBySide).toBe(true);
+});
+
+test("an app's panel dragged by its handle onto the chat's middle: the two swapped", async ({ page }) => {
+  const { notes, here } = await claudeAndNotepad(page);
+  await drag(page, middle(await box(notes.locator(".app-grip"))), middle(await box(here))); // Notepad's handle
+  await expect.poll(async () => (await box(here)).y < (await box(notes)).y).toBe(true); // the chat above, Notepad under it
 });
 
 test("a panel dropped on another's middle takes its place, and the other its own", async ({ page }) => {

@@ -373,7 +373,7 @@ test("an app with an agent of its own started from Apps: its box in the menu's p
     .toBe(false);
 });
 
-test("an app's row right-clicked in the Sidebar: the page's menu of its panel there, Close panel closing it, its row kept", async ({
+test("an app's panel's handle right-clicked: the page's menu of its panel there, Close panel closing it, its dock entry kept", async ({
   page,
   request,
 }) => {
@@ -386,16 +386,18 @@ test("an app's row right-clicked in the Sidebar: the page's menu of its panel th
   const src = new URL((await pane.locator("iframe").getAttribute("src")) || "");
   const row = side(page).locator(`#agents .dock-entry[data-instance="${src.searchParams.get("instance")}"]`);
   await expect(row).toHaveCount(1);
+  await row.locator(".dock-app").click({ button: "right" });
+  await expect(popupPage(page).getByRole("menuitem", { name: "Minimize Notepad", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   const menu = await panelMenu(page, pane);
-  // hung where the row was pressed, over the Sidebar's column
-  const [r, m] = [(await row.boundingBox())!, (await menu.boundingBox())!];
-  expect(m.x).toBeGreaterThan(r.x);
-  expect(m.x).toBeLessThan(r.x + r.width);
+  await expect(menu).toBeVisible();
   await menu.getByRole("menuitem", { name: /Close panel/ }).click();
   await expect(page.locator("#top-row > .app-pane")).toHaveCount(0);
   await expect(row).toHaveCount(1); // the app open still
   await row.locator(".dock-app").click({ button: "right" });
   await expect(popupPage(page).getByRole("menuitem", { name: /^Panel options for / })).toHaveCount(0);
+  await expect(popupPage(page).getByRole("menuitem", { name: "Rename Notepad", exact: true })).toBeVisible();
+  await expect(popupPage(page).getByRole("menuitem", { name: "Minimize Notepad", exact: true })).toHaveCount(0); // (no panel shown)
   await expect(menuItem(page, "Remove from Dock")).toBeVisible();
   await menuItem(page, "Remove from Dock").press("Escape");
 

@@ -72,6 +72,8 @@ export interface ItemWire {
   small?: boolean;
   data?: Record<string, string>;
   picks?: AgentPicks;
+  /** small buttons at its right end: each one's icon as the panel drew it, and what it says */
+  acts?: { html: string; label: string }[];
 }
 /** A menu, drawn: its heading (`title`, said over it; `sub`, a second line under it) and its items. */
 export interface MenuWire {
@@ -109,7 +111,7 @@ export interface CardWire {
  * the pointer on it or off it, the focus in it or out, a menu of it open or shut. */
 export type CardSaid = { act: string; args: unknown[] } | { hover: boolean } | { focus: boolean } | { menu: boolean };
 /** What the reader did in a menu: an item chosen (its index) -- a new agent's line, with what its drop-downs say. */
-export type MenuSaid = { chose: number; picked?: AgentPicked };
+export type MenuSaid = { chose: number; picked?: AgentPicked; act?: number };
 
 /** A start box, drawn (popup/start.tsx): what it is (`title`; `alone`, the list head's box for an actor on its own, its
  * note under its title), its directory box (what it is called and holds to start with, `dir`), the folders a click away

@@ -92,6 +92,28 @@
 .app-pane:has(> .app-min:not([hidden])):has(> .app-hide) > .app-more {
   right: 102px;
 }
+/* its handle, left of them all: dragged, or right-clicked, to move the panel -- no button (a drag from one is none) */
+.app-pane > .app-grip {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  width: var(--ib);
+  height: var(--ib);
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--muted);
+  cursor: grab;
+}
+.app-pane > .app-grip svg {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.app-pane > .app-grip:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
 .app-pane > .app-more:hover {
   background: var(--wash);
   color: var(--ink);
@@ -220,7 +242,9 @@
   background: var(--wash);
   color: var(--ink);
 }
-.app-mini > .app-mini-x:is(:hover, :focus-visible) { color: var(--critical); }
+.app-mini > .app-mini-x:is(:hover, :focus-visible) {
+  color: var(--critical);
+}
 /* a POPUP of an app's (popups.ts): its own page in a frame over the page, at the hover cards' level, over a native page
    too (class floats: native.ts) -- kept loaded and waiting out of sight first; placed, not shown till its page has said
    its height and the native pages under it are out of sight; then grown in from its anchor's side */

@@ -155,30 +155,29 @@ export function dockMenu(entry: DockApp): MenuInfo {
     ]
       .filter(Boolean)
       .join(" · ");
-    items.push({ text: names[i], note, icon: "app", run: () => void selectApp(g.name, item) });
-  }
-  if (instances.length) {
-    items.push({ sep: true, text: "", run: () => {} });
-    for (const [i, { g, item }] of instances.entries()) {
-      if (visible.has(item.id))
-        items.push({
-          text: "Panel options for " + names[i],
-          icon: "app",
-          run: (button) => {
-            const rect = button.getBoundingClientRect();
-            L.panes.appPanelMenu(
-              g.name,
-              item,
-              new MouseEvent("contextmenu", {
-                clientX: rect.left + rect.width / 2,
-                clientY: rect.bottom,
-              }),
-            );
-          },
-        });
-      items.push({ text: `Rename ${names[i]}`, icon: "pencil", run: () => startItemRename(g, appItem(item.id)) });
-      items.push({ text: `Close ${names[i]}`, icon: "x", run: () => void closeApp(g.name, item) });
-    }
+    const shown = visible.has(item.id);
+    items.push({
+      text: names[i],
+      note,
+      icon: "app",
+      run: () => void selectApp(g.name, item),
+      acts: [
+        { icon: "pencil", label: `Rename ${names[i]}`, run: () => startItemRename(g, appItem(item.id)) },
+        ...(shown
+          ? [
+              {
+                icon: "M4 8h8",
+                label: `Minimize ${names[i]}`,
+                run: () =>
+                  void galaxia.system.layout
+                    .close(g.name, appItem(item.id))
+                    .catch((err: Error) => L.panes.paneNote(err.message)),
+              },
+            ]
+          : []),
+        { icon: "x", label: `Close ${names[i]}`, run: () => void closeApp(g.name, item) },
+      ],
+    });
   }
   if (app.dock_actions?.length) {
     if (items.length) items.push({ sep: true, text: "", run: () => {} });

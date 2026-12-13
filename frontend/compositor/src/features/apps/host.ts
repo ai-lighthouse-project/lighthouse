@@ -306,7 +306,7 @@ export class AppPane {
   }
   private cornerButtons(): number {
     const { min, more } = this.parts.getState();
-    return Number(min) + Number(more) + Number(!!this.hooks.minimize);
+    return Number(min) + Number(more) + 2 * Number(!!this.hooks.minimize); // (its minimize button and its handle)
   }
   private tellCorner(): void {
     const corner =
