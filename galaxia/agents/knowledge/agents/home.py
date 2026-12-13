@@ -313,7 +313,7 @@ def agent_record(group: GroupId, channel: str, started: List[Listed], given: Giv
 def _selected(registry: Optional["Started"], channels: Sequence[AgentId]) -> List[Listed]:
     if not registry:
         return []
-    selected = []
+    selected: List[Listed] = []
     for channel in channels:
         try:
             selected.append(who.session(registry, channel))
