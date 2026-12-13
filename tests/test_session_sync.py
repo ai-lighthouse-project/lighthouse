@@ -4,6 +4,7 @@ import threading
 from types import SimpleNamespace
 from unittest import mock
 
+import _suite_home  # noqa: F401
 from test_db_copy_service import CopyBed, _wait, homes
 from test_db_service import start_service
 from galaxia.agents.execution.runtime import agents, registry, session_sync

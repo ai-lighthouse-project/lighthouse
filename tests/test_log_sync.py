@@ -6,6 +6,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
+import _suite_home  # noqa: F401
 from test_log_core import ServiceBase
 from galaxia.core.log import log_client, sync
 from galaxia.utils import rpc

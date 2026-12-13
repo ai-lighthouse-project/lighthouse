@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import _suite_home  # noqa: F401
 from test_local_api_agents import AgentsBase
 from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
 from galaxia.agents.execution.harnesses.codex.hook import CodexHook

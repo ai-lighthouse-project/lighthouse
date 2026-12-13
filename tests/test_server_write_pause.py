@@ -8,6 +8,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
+import _suite_home  # noqa: F401
 from test_db_copy_service import StandbyBed, _wait, db, log_client
 from test_db_service import start_service
 

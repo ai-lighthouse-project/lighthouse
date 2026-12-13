@@ -129,7 +129,7 @@ deps = ["agents.model"]
 
 [parts."agents.shared"]
 paths = ["galaxia/agents/__init__.py", "galaxia/agents/db.py", "galaxia/agents/log.py"]
-deps = ["agents.model", "core", "core.db", "core.log"]          # (agents.db through the database service: step 38.2)
+deps = ["agents.context_client", "agents.model", "core", "core.db", "core.log", "utils.rpc"]
 
 [parts."agents.organization"]
 paths = ["galaxia/agents/organization/"]
@@ -139,22 +139,27 @@ deps = ["agents.model", "agents.protocols", "agents.settings", "agents.shared", 
 paths = ["galaxia/agents/knowledge/"]
 deps = [
   "agents.context", "agents.harnesses", "agents.model", "agents.organization", "agents.protocols", "agents.settings",
-  "agents.shared", "agents.context_client", "core", "core.log", "utils.files", "utils.processes", "utils.rpc",
+  "agents.shared", "agents.context_client", "core", "core.db", "core.log", "utils.files", "utils.processes", "utils.rpc",
 ]
 
 [parts."agents.runtime"]
 paths = ["galaxia/agents/execution/__init__.py", "galaxia/agents/execution/runtime/"]
 deps = [
-  "agents.context", "agents.context.sources", "agents.context.store", "agents.harness.stub", "agents.harnesses",
+  "agents.context", "agents.context.sources", "agents.context.store", "agents.handoff", "agents.harness.stub", "agents.harnesses",
   "agents.knowledge", "agents.model", "agents.organization", "agents.protocols", "agents.settings", "agents.shared",
-  "agents.context_client", "core", "core.log", "core.machines.kept", "utils", "utils.processes", "utils.rpc",
+  "agents.context_client", "core", "core.db", "core.log", "core.machines.kept", "utils", "utils.processes", "utils.rpc",
   "utils.terminal",
 ]
+
+[parts."agents.handoff"]
+# The execution runtime records a switch; model-call hooks stop the outgoing request at that boundary.
+paths = ["galaxia/agents/execution/handoff.py"]
+deps = ["agents.context_client", "agents.model", "agents.model_calls", "agents.runtime", "agents.shared", "core", "utils.rpc"]
 
 [parts."agents.model_calls"]
 paths = ["galaxia/agents/execution/model_calls/"]
 deps = [
-  "agents.harnesses", "agents.model", "agents.context_client", "core", "core.services", "utils", "utils.processes",
+  "agents.handoff", "agents.harnesses", "agents.model", "agents.context_client", "core", "core.services", "utils", "utils.processes",
   "utils.rpc",
 ]
 
@@ -195,13 +200,13 @@ deps = ["agents.harnesses", "core"]
 paths = ["galaxia/agents/context/"]
 deps = [
   "agents.context.interface", "agents.context.models", "agents.context.sources", "agents.context.store",
-  "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.services", "utils",
+  "agents.model", "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.services", "utils",
   "utils.rpc",
 ]
 
 [parts."agents.context.store"]
 paths = ["galaxia/agents/context/store/"]
-deps = ["agents.context", "agents.context.interface", "core", "core.db", "core.log"]    # (core.db: step 38.4)
+deps = ["agents.context", "agents.context.interface", "core", "core.db", "core.log", "utils.rpc"]
 
 [parts."agents.context.policies"]
 paths = ["galaxia/agents/context/policies/"]

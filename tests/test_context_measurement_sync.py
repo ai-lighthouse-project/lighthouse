@@ -6,6 +6,7 @@ from threading import Barrier
 from contextlib import closing
 from unittest import mock
 
+import _suite_home  # noqa: F401
 from test_db_copy_service import CopyBed, _wait, start_service
 from context_lines import Service
 from galaxia.agents.context import service
