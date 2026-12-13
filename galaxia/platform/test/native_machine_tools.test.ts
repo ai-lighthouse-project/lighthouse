@@ -83,25 +83,29 @@ describe("native machine tools: galaxia_exec with no galaxia.machine", () => {
     };
     assert.equal(g.native.get("c1"), undefined); // (not heard from yet)
     assert.match(await listed({}), /galaxia\.machine/);
-    assert.equal(g.native.get("c1"), false);
+    assert.equal(g.native.get("c1")?.native, false);
     assert.doesNotMatch(await listed({ machine_tools: "native" }), /galaxia\.machine/);
-    assert.equal(g.native.get("c1"), true);
+    assert.equal(g.native.get("c1")?.native, true);
+    assert.ok(Math.abs((g.native.get("c1")?.at ?? 0) - Date.now() / 1000) < 5); // (when: seconds)
     await listed({});
-    assert.equal(g.native.get("c1"), false);
+    assert.equal(g.native.get("c1")?.native, false);
   });
 });
 
 describe("native machine tools: an executor moved to another machine", () => {
-  /** An agent c1 that runs (its row `row`), whose MCP requests said `native` (undefined: none known), its executor
-   * where the last move put it. */
-  function moving(o: { native?: boolean; unknown?: boolean; machine?: string; busy?: number; row?: Row } = {}) {
+  const START = 1797190000; // (its process's start, seconds: well before any move here)
+  type Said = { native: boolean; at: number } | undefined;
+  /** An agent c1 whose row is `row` (a process pid 41 started at START, idle), whose MCP requests said `said` (none:
+   * nothing known), its executor where the last move put it. Its `put_away` answers as runner.py's does: false
+   * mid-turn (`busy` askings), and for a process started, or typed into, at or after `unused_since`. */
+  function moving(o: { said?: Said; machine?: string; busy?: number; row?: Row } = {}) {
     const asked: [string, Row][] = [];
     const said: string[] = [];
-    let busy = o.busy ?? 0;
     const state = {
-      native: o.unknown ? undefined : (o.native ?? true),
-      row: { status: "idle", ended: 0, ...(o.row ?? {}) } as Row,
+      said: ("said" in o ? o.said : { native: true, at: START + 1 }) as Said,
+      row: { status: "idle", ended: 0, pid: 41, since: START, typed: START, ...(o.row ?? {}) } as Row,
       at: undefined as string | undefined,
+      busy: o.busy ?? 0,
     };
     const p = {
       agents: {
@@ -115,65 +119,68 @@ describe("native machine tools: an executor moved to another machine", () => {
               ...(o.machine ? { machine: o.machine } : {}),
               ...state.row,
             };
-          if (op === "put_away") return busy-- <= 0;
+          if (op === "put_away") {
+            const before = Number(args.unused_since);
+            if (state.busy-- > 0) return false;
+            return Number(state.row.since) < before && Number(state.row.typed) < before;
+          }
           throw new Error(`no ${op} here`);
         },
       },
       say: (line: string) => void said.push(line),
-      keepsOwnTools: () => state.native,
+      keepsOwnTools: () => state.said,
       executorFor: async () => ({ id: "x2", app: "executor", ...(state.at ? { machine: state.at } : {}) }),
       moveExecutor: async (_row: Row, where: { machine: string | null; folder: string }) => {
         state.at = where.machine ?? undefined;
-        return {
-          id: "x2",
-          app: "executor",
-          gatherer: "g",
-          folder: where.folder,
-          agent: "c1",
-          ...(where.machine ? { machine: where.machine } : {}),
-        };
+        const window = { id: "x2", app: "executor", gatherer: "g", folder: where.folder, agent: "c1" };
+        return where.machine ? { ...window, machine: where.machine } : window;
       },
     } as unknown as AgentsParts;
     const move = async (machine: string) => {
-      await executorAnswers(p)["agents.executor"]({} as CallContext, {
-        group: "g",
-        channel: "c1",
-        machine,
-        folder: "/w",
-      });
+      const a = { group: "g", channel: "c1", machine, folder: "/w" };
+      await executorAnswers(p)["agents.executor"]({} as CallContext, a);
       await new Promise((done) => setImmediate(done));
     };
     const putAway = () => asked.filter(([op]) => op === "put_away");
-    return { p, move, putAway, said, state };
+    const row = async () => (await p.agents.call("session", { agent: "c1" })) as Row;
+    return { p, move, putAway, said, state, row };
   }
-  const SESSION = { session_id: "c1", gatherer: "g" };
+  const now = () => Date.now() / 1000;
 
   it("ends an agent that keeps its own tools, kept, once its executor is on another machine than its run", async () => {
     const { move, putAway, said } = moving();
     await move("local");
     assert.deepEqual(putAway(), []); // (still on its own machine)
+    const before = now();
     await move("vm");
     assert.equal(putAway().length, 1);
     assert.equal(putAway()[0][1].agent, "c1");
-    assert.ok(Number(putAway()[0][1].unused_since) > Date.now() / 1000); // (only a turn in flight keeps it)
+    const cutoff = Number(putAway()[0][1].unused_since);
+    assert.ok(cutoff >= before && cutoff <= now(), "a moment before the move was asked, never the future");
     assert.match(said[0], /c1: its executor moved to another machine/);
   });
 
-  it("ends one too whose mode is not known: no MCP request of it yet, or none since the platform restarted", async () => {
-    const unknown = moving({ unknown: true });
+  it("ends one too whose mode is not known: no request yet, none since a restart, or a run before's stale word", async () => {
+    const unknown = moving({ said: undefined });
     await unknown.move("vm");
     assert.equal(unknown.putAway().length, 1, "taken as one that keeps its own tools");
+    const stale = moving({ said: { native: false, at: START - 5 } }); // (said before this process started)
+    await stale.move("vm");
+    assert.equal(stale.putAway().length, 1, "a run before's word never speaks for this run");
+    const noStart = moving({ said: { native: false, at: START + 1 }, row: { since: null, pid: null } });
+    await noStart.move("vm");
+    assert.equal(noStart.putAway().length, 1, "no start said: its word cannot be placed");
     // the Map the routes keep says nothing of an agent not heard from: undefined, never false
     const { p } = parts({ rows: ROWS, apps: [EXECUTOR] });
     assert.equal(new AgentTools(p).native.get("c1"), undefined);
   });
 
   it("leaves alone one that reaches its machine through its executor, one that does not run, and a client's own", async () => {
-    const plain = moving({ native: false });
+    const plain = moving({ said: { native: false, at: START + 1 } }); // (this run's own word)
     await plain.move("vm");
     assert.deepEqual(plain.putAway(), []);
-    for (const row of [{ status: "stopped" }, { status: "failed" }, { status: "idle", ended: 1797190000 }]) {
-      const off = moving({ unknown: true, row });
+    for (const row of [{ status: "stopped" }, { status: "failed" }, { status: "idle", ended: START + 9 }]) {
+      const off = moving({ said: undefined, row });
       await off.move("vm");
       assert.deepEqual(off.putAway(), [], JSON.stringify(row)); // (its next launch is given its executor where it is)
     }
@@ -184,33 +191,66 @@ describe("native machine tools: an executor moved to another machine", () => {
     assert.equal(client.putAway().length, 1);
   });
 
-  it("asks again while its turn is in flight, until it is ended", async () => {
+  it("asks again while its turn is in flight, each time with the one cutoff taken at the move", async () => {
     const waits: number[] = [];
     const busy = moving({ busy: 2 });
     busy.state.at = "vm";
-    assert.equal(await putAwayOnceIdle(busy.p, SESSION, async (ms) => void waits.push(ms)), true);
-    assert.equal(busy.putAway().length, 3);
+    const cutoff = now();
+    assert.equal(await putAwayOnceIdle(busy.p, await busy.row(), cutoff, async (ms) => void waits.push(ms)), true);
+    assert.deepEqual(
+      busy.putAway().map(([, a]) => a.unused_since),
+      [cutoff, cutoff, cutoff],
+    );
     assert.deepEqual(waits, [NATIVE_RETRY.ms, NATIVE_RETRY.ms]);
   });
 
-  it("stops asking, nothing ended: launched again without its own tools, its run over, or its executor moved back", async () => {
+  it("never ends a process started after the move, nor one its user typed into since", async () => {
+    // typed into after the move, mid-turn: the agent layer's own check refuses every asking (no forced close)
+    const typed = moving({ busy: 1 });
+    typed.state.at = "vm";
+    const cutoff = now();
+    let n = 0;
+    const typing = async () =>
+      void (++n === 1
+        ? (typed.state.row.typed = cutoff + 2)
+        : n === 4 && (typed.state.said = { native: false, at: cutoff + 9 }));
+    assert.equal(await putAwayOnceIdle(typed.p, await typed.row(), cutoff, typing), false);
+    assert.ok(typed.putAway().length >= 3 && typed.said.length === 0, "asked, never ended");
+    // replaced: its run over and another launched (another pid and start) between two askings -- not asked of again
+    const replaced = moving({ said: undefined, busy: 99 });
+    replaced.state.at = "vm";
+    const old = await replaced.row();
+    let k = 0;
+    const relaunch = async () => void (++k === 2 && Object.assign(replaced.state.row, { pid: 77, since: cutoff + 3 }));
+    assert.equal(await putAwayOnceIdle(replaced.p, old, cutoff, relaunch), false);
+    assert.equal(replaced.putAway().length, 2);
+    // and were it asked all the same (the same pid said), the fixed cutoff holds: started after it, not ended
+    const late = moving({ said: undefined, row: { since: cutoff + 3 } });
+    late.state.at = "vm";
+    let j = 0;
+    const stop = async () => void (++j === 2 && (late.state.said = { native: false, at: cutoff + 9 }));
+    assert.equal(await putAwayOnceIdle(late.p, await late.row(), cutoff, stop), false);
+    assert.equal(late.said.length, 0);
+  });
+
+  it("stops asking, nothing ended: this run's requests say its executor's tools, its run over, or moved back", async () => {
     const after = async (change: (s: ReturnType<typeof moving>["state"]) => void) => {
-      const a = moving({ unknown: true, busy: 99 });
+      const a = moving({ said: undefined, busy: 99 });
       a.state.at = "vm";
       let n = 0;
-      const ended = await putAwayOnceIdle(a.p, SESSION, async () => void (++n === 2 && change(a.state)));
+      const ended = await putAwayOnceIdle(a.p, await a.row(), now(), async () => void (++n === 2 && change(a.state)));
       return [ended, a.putAway().length];
     };
-    assert.deepEqual(await after((s) => (s.native = false)), [false, 2]); // (its new run's requests say so)
-    assert.deepEqual(await after((s) => (s.row = { status: "stopped", ended: 1797190000 })), [false, 2]); // (run over)
-    assert.deepEqual(await after((s) => (s.row = { status: "failed" })), [false, 2]);
+    assert.deepEqual(await after((s) => (s.said = { native: false, at: START + 50 })), [false, 2]);
+    assert.deepEqual(await after((s) => Object.assign(s.row, { status: "stopped", ended: START + 60 })), [false, 2]);
+    assert.deepEqual(await after((s) => Object.assign(s.row, { status: "failed" })), [false, 2]);
     assert.deepEqual(await after((s) => (s.at = undefined)), [false, 2]); // (moved back to its own machine)
     // moved away and straight back, before it was ever idle: never ended
     const back = moving({ busy: 99 });
     await back.move("vm");
     await back.move("local");
     const before = back.putAway().length;
-    assert.equal(await putAwayOnceIdle(back.p, SESSION, async () => undefined), false);
+    assert.equal(await putAwayOnceIdle(back.p, await back.row(), now(), async () => undefined), false);
     assert.equal(back.putAway().length, before);
   });
 });

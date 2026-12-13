@@ -78,9 +78,10 @@ export interface AgentsParts {
   launchAgentThere?(body: Row): Promise<Row | null>;
   stageImagesThere?(body: Row): Promise<Row | null>;
   /** (33.6) whether the agent `channel` was launched with its harness's own machine tools (`[agents] machine_tools =
-   * "native"`), as its MCP server's last request said (connections/mcp/agent_routes.ts); undefined: none known --
-   * no request of it yet, or none since this platform started */
-  keepsOwnTools?(channel: string): boolean | undefined;
+   * "native"`), as its MCP server's last request said (connections/mcp/agent_routes.ts) and when (`at`, seconds: a
+   * word from before its process started is a run before's); undefined: none known -- no request of it yet, or none
+   * since this platform started */
+  keepsOwnTools?(channel: string): { native: boolean; at: number } | undefined;
   /** The selected executor is hosted on another machine or by another Galaxia instance. */
   executorElsewhere?(id: string): boolean;
   /** The Galaxia instance running an agent with no executor window. */
@@ -298,8 +299,8 @@ export interface AgentToolsOffered {
   /** where the platform serves (http://127.0.0.1:<port>), set once it listens: "" until then */
   origin: string;
   /** (33.6) whether each agent was launched with its harness's own machine tools, by channel (its last MCP request's
-   * word); none of one not heard from since this platform started */
-  readonly native: Map<string, boolean>;
+   * word, and when: seconds); none of one not heard from since this platform started */
+  readonly native: Map<string, { native: boolean; at: number }>;
   /** the session an actor's id names, of `rows`, else AppError 404 */
   rowOf(rows: readonly Row[], actor: string): Row;
   /** the tools an agent of `gatherer` (any of `channels`; `head`, its coordinator) is given, as MCP lists them */

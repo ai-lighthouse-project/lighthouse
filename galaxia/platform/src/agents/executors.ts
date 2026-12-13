@@ -39,6 +39,7 @@ export async function moveExecutor(parts: AgentsParts, a: Row): Promise<Row> {
   if (!session || typeof session !== "object" || textOf(session.gatherer) !== group)
     throw new AppError(`${channel}: no such agent in ${group || "the home"}`, 404);
   const where = { machine: machine === LOCAL ? null : machine, folder };
+  const cutoff = Date.now() / 1000; // (before the move is asked: what its run did until now alone is "unused")
   let moved: Row;
   try {
     moved = await parts.moveExecutor(session, where);
@@ -49,7 +50,7 @@ export async function moveExecutor(parts: AgentsParts, a: Row): Promise<Row> {
     moved = await parts.moveExecutor(session, where);
   }
   if (mayKeepOwnTools(parts, session) && runs(session) && onAnother(session, moved))
-    void putAwayOnceIdle(parts, session);
+    void putAwayOnceIdle(parts, session, cutoff);
   return moved;
 }
 
@@ -79,12 +80,20 @@ export async function executorGiven(
 }
 
 /** Whether the agent of `session` may run with its harness's own machine tools (`[agents] machine_tools = "native"`,
- * the default): its MCP server's last request said so (agent_routes.ts) -- or none is known: before its first
- * request, or since this platform restarted, it is taken as one that does (its tools must not go on acting on the
- * machine its executor left). False only where its last request said it reaches its machine through its executor. */
+ * the default): what its MCP server's last request said (agent_routes.ts), where that request was made by the process
+ * its row shows now (heard since it started: `since`) -- else none is known, and it is taken as one that does (its
+ * tools must not go on acting on the machine its executor left): no request of it yet, none since this platform
+ * restarted, one of a run before (a stale word, never this run's), or a row that says no start. False only where this
+ * run's own request said it reaches its machine through its executor. */
 function mayKeepOwnTools(parts: AgentsParts, session: Row): boolean {
-  return parts.keepsOwnTools?.(textOf(session.session_id)) !== false;
+  const said = parts.keepsOwnTools?.(textOf(session.session_id));
+  const since = Number(session.since ?? 0);
+  return said === undefined || !since || said.at < since || said.native;
 }
+
+/** The process a session's row shows (AgentAPI's SessionRow `pid`, `since`): "" where it says none. */
+const processOf = (session: Row): string =>
+  session.pid || session.since ? `${String(session.pid ?? "")}:${String(session.since ?? "")}` : "";
 
 /** Whether a process of the agent of `session` runs now, as its row says (AgentAPI's SessionRow): one that does not
  * is launched with what its launch kit says then -- nothing to end. */
@@ -100,25 +109,29 @@ function onAnother(session: Row, window: Row | { machine?: string }): boolean {
 /** (DESIGN.md, "Step 33", 33.6) An agent that may keep its harness's own machine tools, its executor moved to another
  * machine while it runs: its own tools would go on acting on the machine it left, so its process is ended, kept
  * (AgentAPI's `put_away`: shown Idle), and its next message or terminal launches it without them -- its machine
- * reached through its executor from then on. Mid-turn it is not ended (`put_away` answers false): asked again every
- * NATIVE_RETRY.ms, NATIVE_RETRY.times at most. Before each asking it is looked at anew, and left alone for good where
- * the run that was live at the move is no more (its row: ended, stopped or failed -- whatever runs after was launched
- * with its executor where it is), where its requests now say it reaches its machine through its executor (launched
- * again), or where its executor is back on its machine (moved back). */
+ * reached through its executor from then on. `session`: its row as read before the move; `cutoff`: a moment before the
+ * move was asked (seconds), the one `unused_since` of every asking -- so the agent layer, under its own lock, ends
+ * only a process started before the move that nothing was typed into since (runner.py's `put_away`), never one
+ * launched after it or one its user has taken up again. Mid-turn it is not ended either (`put_away` answers false):
+ * asked again every NATIVE_RETRY.ms, NATIVE_RETRY.times at most. Before each asking it is looked at anew, and left
+ * alone for good where its row shows another process than at the move or none (ended, stopped, failed: whatever runs
+ * after was launched with its executor where it is), where this run's own requests say it reaches its machine through
+ * its executor, or where its executor is back on its machine (moved back). */
 export async function putAwayOnceIdle(
   parts: AgentsParts,
   session: Row,
+  cutoff: number,
   wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms).unref()),
 ): Promise<boolean> {
   const agent = textOf(session.session_id);
+  const process = processOf(session);
   for (let tries = 0; tries < NATIVE_RETRY.times; tries++) {
     try {
       const now = (await parts.agents.call("session", { agent })) as Row | null;
-      if (!runs(now) || !mayKeepOwnTools(parts, now)) return false;
+      if (!runs(now) || processOf(now) !== process || !mayKeepOwnTools(parts, now)) return false;
       const window = await parts.executorFor?.(now);
       if (window && !onAnother(now, window)) return false; // (moved back since)
-      // (unused "since" a moment from now: whatever was last done with it, only a turn in flight keeps it)
-      if (await parts.agents.call("put_away", { agent, unused_since: Date.now() / 1000 + 60 })) {
+      if (await parts.agents.call("put_away", { agent, unused_since: cutoff })) {
         parts.say(`agent ${agent}: its executor moved to another machine -- ended, to start without its own tools`);
         return true;
       }

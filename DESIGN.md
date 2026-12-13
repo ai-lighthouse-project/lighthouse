@@ -13576,13 +13576,18 @@ machine keeps its harness's tools. `machine_tools = "galaxia_exec"` (Codex: `"mc
 - **Its executor moved to another machine** (`agents.executor`) while it runs: its own tools would go on acting on
   the machine it left, so the platform ends it, kept (AgentAPI's `put_away`: Idle; its next message or terminal
   launches it -- then without its own tools, its executor elsewhere). Whom: one whose MCP server's last request said
-  `machine_tools=native` (AgentTools' `native`, a Map by channel) -- and one of whom nothing is known, no request of
-  it yet or none since the platform restarted: taken as one that keeps its own tools, the conservative way. Left
-  alone: one whose last request said it reaches its machine through its executor, and one that does not run (its
-  row: ended, stopped, failed), launched right the next time. Mid-turn it is not ended: asked again every 5 s for an
-  hour (executors.ts's `putAwayOnceIdle`), and looked at anew each time -- left for good where the run live at the
-  move is over, where its requests now say it was launched again without its own tools, or where its executor is
-  back on its machine. A run over and another started between two lookings is told apart only by its first request.
+  `machine_tools=native` (AgentTools' `native`, by channel: the word and when) -- and one of whom nothing is known:
+  no request of it yet, none since the platform restarted, or a word from before its process started (a run
+  before's, never this run's). That is taken as one that keeps its own tools, the conservative way. Left alone: one
+  whose own run's request said it reaches its machine through its executor, and one that does not run (its row:
+  ended, stopped, failed), launched right the next time.
+  **What is ended is the run live at the move, untouched since:** a cutoff is taken before the move is asked and is
+  every asking's `unused_since`, so the agent layer, under its own lock, ends only a process started before it that
+  nothing was typed into since (runner.py's `put_away`) -- never one launched after the move, nor one its user took
+  up again (no forced close: that one keeps its own tools until its next launch). Mid-turn it is not ended: asked
+  again every 5 s for an hour (executors.ts's `putAwayOnceIdle`), looked at anew each time -- left for good where its
+  row shows another process than at the move (`pid`, `since`) or none, where this run's requests say it reaches its
+  machine through its executor, or where its executor is back on its machine.
   The other way -- an executor moved onto its machine -- takes at its next launch. Not followed: an executor closed
   with its machine removed (`closeOwnOn`), whose agent's tools fall back to this machine.
 - **What changes for the user:** Chat's commands and files come from the harness's own tool calls, as before step 33;

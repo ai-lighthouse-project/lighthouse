@@ -107,7 +107,7 @@ export class AgentTools implements AgentToolsOffered {
   /** (33.6) whether each agent was launched with its harness's own machine tools (`[agents] machine_tools =
    * "native"`), by channel: as its MCP server's last request said (agent_routes.ts); none of one not heard from since
    * this platform started -- agents/executors.ts reads it */
-  readonly native = new Map<string, boolean>();
+  readonly native = new Map<string, { native: boolean; at: number }>();
   /** the programs galaxia_exec runs (exec.ts) */
   readonly programs: Programs;
   /** (2026-12-10) the agents' status timers (galaxia_timer: timers.ts), kept beside the answered programs */
