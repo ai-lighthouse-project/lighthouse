@@ -40,6 +40,11 @@ it("lists only the program tools for a launch with skills, without hiding capabi
   assert.doesNotMatch(kit.skills?.["galaxia-notes"] ?? "", /Read the notebook/);
   assert.match(kit.skills?.["galaxia-app-paper-news"] ?? "", /apps_help.*paper_news/);
   assert.doesNotMatch(kit.skills?.["galaxia-app-paper-news"] ?? "", /Read the feed|Manifest.*marker|command/);
+  const coordination = kit.skills?.["galaxia-coordination"] ?? "";
+  assert.match(coordination, /galaxia\.actors\.send\(ref="coordinator".*with_actors=/);
+  assert.match(coordination, /authorized delegation.*galaxia\.actors\.new/);
+  assert.match(coordination, /galaxia\.actors\.when.*galaxia\.actors\.wait.*stay=True/);
+  assert.match(coordination, /Close a subagent.*unless the user interacted with it/);
   assert.equal(kit.instructions, "Use book.");
   assert.equal(kit.skill_instructions, "");
   const routes = new AgentRoutes({ tools: g, sessions: async () => ROWS, now: Date.now, runs: OPEN_RUNS });

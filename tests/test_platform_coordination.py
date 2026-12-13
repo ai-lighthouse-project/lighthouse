@@ -174,31 +174,15 @@ class InstructionsTest(unittest.TestCase):
         from galaxia.agents.context.policies.proactive_context_manager.read.sections import guide as built_in_guide
         from galaxia.agents.model.actor_guide import ACTOR_GUIDE as guide
         self.assertTrue(built_in_guide(ProactiveContextManagerConfig(), None).endswith("\n\n" + guide))
-        # the tools first (the gateway's, step 26.3), the shell's command for a harness given none (Antigravity)
-        self.assertIn("Reach them with the actors_* tools", guide)
-        self.assertLess(guide.index("actors_list"), guide.index("`galaxia actors`"))
-        for tool in ("actors_list", "actors_show", "actors_who", "actors_send", "actors_new", "actors_wait",
-                     "actors_when", "actors_close", "mcp__ag-apps__actors_list"):
-            self.assertIn(tool, guide)
-        self.assertIn("Without those tools, run the same in your shell: `galaxia actors`", guide)
-        self.assertIn("actors_send to `coordinator`, the other actors' ids as `with_actors`", guide)
-        self.assertIn('galaxia actors send coordinator --with <the other actor\'s id>', guide)
-        self.assertIn("nothing is sent and the answer says so: end your turn telling the user about the conflict", guide)
-        self.assertIn('"Message from the coordinator agent"', guide)            # how its messages start
-        self.assertIn('"Message from actor <id>"', guide)
-        self.assertIn('sandbox_permissions "require_escalated" from the first try', guide)     # Codex's sandbox
-        self.assertIn("which talks to the agent service on this machine", guide)
-        self.assertNotIn("talks to the platform", guide)
-        for said in ("actors_new with `subagent` true", "several at once for parallel work", "(actors_wait",
-                     "(actors_when)", "A subagent is closed once it has answered (a follow-up opens it again)",
-                     "start it with `stay` true to keep it open for your follow-ups", "A subagent need not close itself",
-                     "One you started to stay, or one you stop early, is yours to close: once you are done with it, "
-                     "close it with actors_close -- unless the user has interacted with it (actors_show and "
-                     "actors_list say `touched` true), which leaves it the user's to close",
-                     "`galaxia actors new --subagent [--stay]`",
-                     "settle their conflicts -- and go on with your own task"):
-            self.assertIn(said, guide)                                          # subagents (step 26)
-        self.assertIn("When you name an actor to the user, link it -- `[its name](ag://actors/<id>)`", guide)
+        self.assertIn("galaxia-coordination skill", guide)
+        for route in ("galaxia.actors inside galaxia_exec", "actors_* tools", "galaxia actors --help"):
+            self.assertIn(route, guide)
+        for instruction in ("stop changing the shared files", "actors_send to coordinator (with_actors",
+                            "nearest coordinator who covers you all", "End your turn while waiting",
+                            "tell the user what overlaps and give the other agents' IDs",
+                            '"Message from the coordinator agent"', '"Message from actor"',
+                            "Follow them unless the user directs otherwise", "use the agent's returned link"):
+            self.assertIn(instruction, guide)
 
 
 #: coordination's latest turn of an actor, as it reads it (the tests' own fake stands for it)
