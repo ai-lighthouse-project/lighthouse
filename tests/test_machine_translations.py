@@ -1120,22 +1120,23 @@ class LaunchTest(unittest.TestCase):
         there = Contributions(tools=[server], executor=Given(server="ag-apps", prefix="executor_"))
         claude, codex = self.agent("claude"), self.agent("codex")
         self.assertFalse(there.executor.same_machine)                    # (a platform before 11.10 says nothing)
-        self.configured("")                                              # not asked for: the same machine changes nothing
+        self.configured('[agents]\nmachine_tools = "galaxia_exec"\n')       # said otherwise: the same machine changes nothing
         self.assertFalse(launch.native_machine(here, claude))
         self.assertFalse(launch.machine_of(here, claude).own_tools)
-        self.configured('[agents]\nmachine_tools = "native"\n')
-        for s in (claude, codex):
-            with self.subTest(harness=s.harness):
-                self.assertTrue(launch.native_machine(here, s))
-                self.assertIsNone(launch.machine_of(here, s))
-                self.assertTrue(launch.own_machine_tools(here, s))
-                args = " ".join(launch.contributed_args(here, s))
-                self.assertIn("machine_tools=native", args)
-                self.assertNotIn("turned off here", args)
-                self.assertNotIn("app_tools=machine", args)
-                self.assertFalse(launch.native_machine(there, s))        # elsewhere: as where nothing is set
-                self.assertFalse(launch.machine_of(there, s).own_tools)
-                self.assertNotIn("machine_tools=native", " ".join(launch.contributed_args(there, s)))
+        for setting in ("", '[agents]\nmachine_tools = "native"\n', '[agents]\nmachine_tools = "something else"\n'):
+            self.configured(setting)                                     # nothing said (the default), or said so
+            for s in (claude, codex):
+                with self.subTest(setting=setting, harness=s.harness):
+                    self.assertTrue(launch.native_machine(here, s))
+                    self.assertIsNone(launch.machine_of(here, s))
+                    self.assertTrue(launch.own_machine_tools(here, s))
+                    args = " ".join(launch.contributed_args(here, s))
+                    self.assertIn("machine_tools=native", args)
+                    self.assertNotIn("turned off here", args)
+                    self.assertNotIn("app_tools=machine", args)
+                    self.assertFalse(launch.native_machine(there, s))    # elsewhere: reached through its executor
+                    self.assertFalse(launch.machine_of(there, s).own_tools)
+                    self.assertNotIn("machine_tools=native", " ".join(launch.contributed_args(there, s)))
         self.assertIn(launch.NATIVE_TOLD.format(exec="galaxia_exec"), " ".join(launch.contributed_args(here, claude)))
         self.assertIn("app_tools=direct", " ".join(launch.contributed_args(here, codex)))   # its apps' tools by name
         self.assertTrue(launch.machine_of(there, codex).mcp_tools)       # Codex's own default

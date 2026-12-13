@@ -12,7 +12,8 @@
 // A refusal by its kind: no such agent of `group` not_found (404), a folder that is not a full path invalid (400), the
 // machine unreachable or not listed gone (503: hosted.ts's), the agent layer's by its kind.
 import { AppError, type Answer } from "../interfaces/dispatch.ts";
-import type { AgentsParts, Row } from "../interfaces/agents.ts";
+import { toolName, type Manifest } from "@galaxia/protocol";
+import { APPS_SERVER, type AgentsParts, type AgentToolsParts, type LaunchKit, type Row } from "../interfaces/agents.ts";
 import { instanceDict, type Instance } from "../interfaces/apps.ts";
 import { LOCAL, type MachinesOffered } from "../interfaces/machines.ts";
 import { textOf } from "../shared/text.ts";
@@ -57,6 +58,24 @@ export const NATIVE_RETRY = { ms: 5000, times: 720 };
 
 const machineOf = (machine: unknown): string =>
   typeof machine === "string" && machine && machine !== LOCAL ? machine : LOCAL;
+
+/** Where the machine tools of the session `s` go (its launch kit's `executor`, agents/tools.ts's): the apps' server,
+ * the tools' prefix of its assigned executor's app (relationships/access/serving.ts), and (AgentAPI 11.10)
+ * `same_machine` where that executor's window is on the machine its run is on: the home's own for both, or the one
+ * client for both (its row's `machine`, step 32.3c2) -- never one another Galaxia instance runs. Its harness's own
+ * tools would then act on the same files and processes (`[agents] machine_tools = "native"`, the agent layer's to
+ * read: DESIGN.md, "Step 33", 33.6). Parts that name no window say nothing of its machine. */
+export async function executorGiven(
+  p: Pick<AgentToolsParts, "executorApp" | "executorWindow" | "elsewhere">,
+  executors: readonly Manifest[],
+  s: Row,
+): Promise<LaunchKit["executor"] | null> {
+  const window = await p.executorWindow?.(executors, s);
+  const app = window === undefined ? await p.executorApp(executors, s) : (window?.app ?? null);
+  if (app === null) return null;
+  const same = !!window && machineOf(window.machine) === machineOf(s.machine) && !p.elsewhere?.(window.id);
+  return { server: APPS_SERVER, prefix: toolName(app, ""), ...(same ? { same_machine: true } : {}) };
+}
 
 /** Whether the agent of `session` was launched with its harness's own machine tools (`[agents] machine_tools =
  * "native"`: its MCP server's requests say so, agent_routes.ts). */

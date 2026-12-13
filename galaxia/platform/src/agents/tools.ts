@@ -65,7 +65,6 @@ import {
 } from "@galaxia/protocol";
 import {
   actorOf,
-  APPS_SERVER,
   channelsOf,
   coordinatesGroup,
   type AgentCall,
@@ -78,7 +77,6 @@ import {
 import type { Instance, ToolResult } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { textOf } from "../shared/text.ts";
-import { LOCAL } from "../interfaces/machines.ts";
 import { AG_TOOL_NAMES, AG_TOOLS, execDescription, gone, GROUP, instructions, paneOf, restarting } from "./told.ts";
 import { APP_DISCOVERY, appSkill, CLI_SKILL, COORDINATION_DISCOVERY, COORDINATION_SKILL } from "./skills.ts";
 import { APP_OWN, argumentsOf, inOrder, LONG, ownedBy, said, toolsOf } from "./actor_tools.ts";
@@ -89,7 +87,7 @@ import { HIDDEN_MACHINE_TOOLS, afterAnswer, outputOf, resultText, sweepAnswered,
 import { TIMER, timerCall, timersOf, type Timers } from "./timer_host.ts";
 import { described, EXEC, KILL, OUTPUT, Programs, RUNNING, type Caller, type ProgramTool } from "./exec.ts";
 import { programRecorder } from "./exec_records.ts";
-import { EXECUTOR } from "./executors.ts";
+import { EXECUTOR, executorGiven } from "./executors.ts";
 import { executorOpening } from "./starts.ts";
 import { launchKit } from "./launch_kit.ts";
 export { programRecords } from "./exec.ts"; // (main.ts's: a program's records, through the host's writer)
@@ -154,24 +152,8 @@ export class AgentTools implements AgentToolsOffered {
 
   /** Where the machine tools of the session `s` go (its launch kit's `executor`): this server, and the tools' prefix
    * of its assigned executor's app (relationships/access/serving.ts). */
-  async executor(s: Row): Promise<{ server: string; prefix: string; same_machine?: boolean } | null> {
-    const window = await this.p.executorWindow?.(this.executors(), s);
-    const app = window === undefined ? await this.p.executorApp(this.executors(), s) : (window?.app ?? null);
-    if (app === null) return null;
-    return {
-      server: APPS_SERVER,
-      prefix: toolName(app, ""),
-      ...(window && this.sameMachine(s, window) ? { same_machine: true } : {}),
-    };
-  }
-
-  /** (AgentAPI 11.10) Whether the executor window `window` is on the machine the run of the session `s` is on: the
-   * home's own for both, or the one client for both (its row's `machine`, step 32.3c2) -- never one another Galaxia
-   * instance runs. Its harness's own tools would then act on the same files and processes (`[agents] machine_tools =
-   * "native"`, the agent layer's to read: DESIGN.md, "Step 33", 33.6). */
-  sameMachine(s: Row, window: Instance): boolean {
-    const of = (machine: unknown) => (typeof machine === "string" && machine && machine !== LOCAL ? machine : LOCAL);
-    return of(window.machine) === of(s.machine) && !this.p.elsewhere?.(window.id);
+  executor(s: Row): Promise<LaunchKit["executor"] | null> {
+    return executorGiven(this.p, this.executors(), s);
   }
 
   /** What an agent is told of a call of a tool it isn't given now (told.ts). */

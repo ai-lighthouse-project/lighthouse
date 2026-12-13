@@ -188,6 +188,21 @@ export interface LaunchKit {
 /** What agents/' tools (agents/tools.ts) ask of the other parts, handed in by main.ts: the apps agents are given and
  * the executors (apps/), who may use which instance and the instances themselves (relationships/' access, instances,
  * tasks, the list as an agent walks it, serving.ts's rules), and an app's tool called (apps/'). */
+/** What relationships/ hands the agents' tools (relationships.ts's `toolParts`): access, serving, tasks, platform_ls. */
+export type ServedToolParts = Pick<
+  AgentToolsParts,
+  | "usable"
+  | "shown"
+  | "tasks"
+  | "treeText"
+  | "offered"
+  | "resolve"
+  | "executorApp"
+  | "executorWindow"
+  | "machine"
+  | "marked"
+>;
+
 export interface AgentToolsParts {
   timerChanged?(channel: string): void;
   /** the apps an agent may be told of (apps/' `forAgents`): every app found but the page's own, Galaxia's that give

@@ -45,7 +45,7 @@ import { Manage } from "./commands/groups.ts";
 import { untieAtStart, untieInputs } from "./tree/untie_inputs.ts";
 import type { OwnAgents } from "./apps_seen.ts";
 import type { AppInstances, Instance } from "../interfaces/apps.ts";
-import { type AgentToolsParts, COORDINATOR, LEAD } from "../interfaces/agents.ts";
+import { type ServedToolParts, COORDINATOR, LEAD } from "../interfaces/agents.ts";
 import { LOCAL, type MachinesOffered } from "../interfaces/machines.ts";
 import type { InstanceHooks } from "../interfaces/relationships.ts";
 import { Lock } from "./lock.ts";
@@ -349,19 +349,7 @@ export class Relationships implements Offered {
   /** What agents/' tools read of relationships/ (main.ts hands it on whole): who may use what (access.ts), which
    * window serves a call and an agent's executor (serving.ts), a group's tasks, platform_ls -- and every row they
    * decide by `marked` first. */
-  toolParts(): Pick<
-    AgentToolsParts,
-    | "usable"
-    | "shown"
-    | "tasks"
-    | "treeText"
-    | "offered"
-    | "resolve"
-    | "executorApp"
-    | "executorWindow"
-    | "machine"
-    | "marked"
-  > {
+  toolParts(): ServedToolParts {
     return {
       usable: (row, app = null) => this.access.usable(row, app),
       shown: (instance) => this.access.shown(instance),

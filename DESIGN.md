@@ -13544,15 +13544,18 @@ remove `galaxia.machine`.
 
 ```toml
 [agents]
-machine_tools = "native"        # or, a harness each: [agents.machine_tools] claude = "native"
+machine_tools = "native"        # the default; or, a harness each: [agents.machine_tools] claude = "native"
 ```
+
+The default since the day it was built (the user's word): where nothing is set, an agent whose executor is on its own
+machine keeps its harness's tools. `machine_tools = "galaxia_exec"` (Codex: `"mcp"`) is what main shipped before.
 
 - **The rule:** an agent whose settings say `native` for its harness, and whose executor is on the machine its run is
   on, is launched as one given no executor: its harness's own tools for commands and files, run by its harness -- no
   stand-ins, no relay route, no exec-server, nothing refused, no machine registered (launch.py's `native_machine`:
   `machine_of` None, `own_machine_tools` true). One whose executor is on another machine reaches it as its harness
-  does where nothing is set (Codex `"mcp"`, the others `"galaxia_exec"`: settings.py's `machine_tools_for` never
-  answers `native`). Not the default: `galaxia_exec` alone stays what main ships.
+  did where nothing was set before (Codex `"mcp"`, the others `"galaxia_exec"`: settings.py's `machine_tools_for`
+  never answers `native`).
 - **Who says "the same machine":** the platform, which knows where both are. Its launch kit's `executor` carries
   `same_machine` (AgentAPI 11.10; agents/tools.ts's `sameMachine`): the executor window's machine is the run's --
   the home's own for both, or the one client for both (the session's `machine`, 32.3c2) -- and the window is not
@@ -13565,8 +13568,9 @@ machine_tools = "native"        # or, a harness each: [agents.machine_tools] cla
   have no `galaxia.machine` -- the galaxia-cli skill's words still name it, and are the kit's, made before the agent
   layer decides. Codex, whose apps' tools are listed by name with no `galaxia_exec`, is told nothing.
 - **The edit guard holds** for Claude Code: its PreToolUse hook on its own edit tools is given at every launch
-  (`edit_guard_args`), whatever its machine tools. Codex runs no such hook: its own writes are not held to an app's
-  Review or Hands off in this mode (open).
+  (`edit_guard_args`), whatever its machine tools. Codex runs no such hook: an edit it makes with its own tools to a
+  file an editor holds (the LaTeX editor's `edit_guard`; its agents are told to use latex_edit and latex_write, which
+  hold whatever the mode) is not held in this mode. Open: a hook of Codex's own.
 - **Its executor window stays:** opened as it starts, as ever -- what Chat reads its files and images through
   (agent_files.ts), and what makes `same_machine` true.
 - **Its executor moved to another machine** (`agents.executor`): its own tools would go on acting on the machine it
