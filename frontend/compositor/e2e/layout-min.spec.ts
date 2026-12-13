@@ -82,7 +82,7 @@ test("a minimized pane is drawn minimized after a reload whose apps come after i
     .locator("#agents .agent:not([data-of-app])", { hasText: CODEX })
     .click({ modifiers: [beside] }); // a task of its own
   await expect(other(page)).toHaveCount(1);
-  await chat(page).locator("#pane-here > .pane-top").click({ button: "right" }); // Claude's task under Codex's
+  await chat(page).locator("#pane-who").click({ button: "right" }); // Claude's task under Codex's
   await page
     .locator(".row-menu[role=menu][aria-label='Move this task']")
     .getByRole("menuitem", { name: "To the bottom" })
@@ -212,7 +212,7 @@ test("a task of one pane under another task in the tab: minimized by the line be
     .locator("#agents .agent:not([data-of-app])", { hasText: CODEX })
     .click({ modifiers: [beside] }); // a task of its own
   await expect(other(page)).toHaveCount(1);
-  await chat(page).locator("#pane-here > .pane-top").click({ button: "right" }); // Claude's task under Codex's
+  await chat(page).locator("#pane-who").click({ button: "right" }); // Claude's task under Codex's
   await page
     .locator(".row-menu[role=menu][aria-label='Move this task']")
     .getByRole("menuitem", { name: "To the bottom" })
@@ -258,7 +258,7 @@ test("two panes of a task one above the other: either minimized, the other then 
   await open(page);
   await taskRow(page).click();
   await expect(other(page)).toHaveCount(1);
-  await chat(page).locator("#pane-here > .pane-top").click({ button: "right" }); // Claude's pane under Codex's
+  await chat(page).locator("#pane-here > .pane-top").click({ button: "right", position: { x: 4, y: 10 } });
   await page.locator(".row-menu[role=menu]").getByRole("menuitem", { name: "To the bottom" }).click();
   const pane = page.locator("#pane-here"),
     mini = chat(page).locator("#main > .chat.mini"),

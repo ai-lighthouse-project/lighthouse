@@ -96,7 +96,7 @@ const tabs = (page: Page) => page.locator(".lay-tabs:visible .lay-tab");
 const shownPanes = (page: Page) => page.locator("#panes > .pane:not(.lay-held)");
 const besidePane = (page: Page) => page.locator("#panes > .pane:not(#pane-here):not(.lay-held)").first();
 
-test("no frame's element is moved as a pane is opened beside, held for its tab, shown again and closed", async ({
+test("no frame's element is moved as a pane is opened beside, held for its tab, shown again and minimized", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1500, height: 800 });
@@ -107,6 +107,7 @@ test("no frame's element is moved as a pane is opened beside, held for its tab, 
     await row(page, CLAUDE).click({ modifiers: [BESIDE] }); // Claude beside it
     await expect(shownPanes(page)).toHaveCount(2);
     await expect(paneChat(besidePane(page)).locator("#main")).toBeVisible();
+    await expect(paneChat(besidePane(page)).locator("#pane-who")).toContainText(CLAUDE);
     await row(page, CODEX).click(); // (Codex's pane in focus as the tab is left: the tab's first shown again)
     await expect(page.locator("#pane-here")).toHaveClass(/\bfocused\b/);
     await page.locator(".lay-tab-add").click(); // a new tab: the pane beside held, the page's own laid away
@@ -114,8 +115,9 @@ test("no frame's element is moved as a pane is opened beside, held for its tab, 
     await tabs(page).nth(0).click(); // both shown again
     await expect(shownPanes(page)).toHaveCount(2);
     await expect(tabs(page)).toHaveCount(1);
-    await paneChat(besidePane(page)).locator("#pane-close").click(); // closed by its ×
+    await paneChat(besidePane(page)).getByRole("button", { name: "Minimize pane", exact: true }).click();
     await expect(shownPanes(page)).toHaveCount(1);
+    await expect(row(page, CLAUDE)).toBeVisible(); // the same actor can be opened again on the next pass
   }
   expect(await wrongs(page)).toEqual([]);
 });
