@@ -3,7 +3,7 @@ import { loadVendored } from "@galaxia/ui/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 import { openingOf, replyOf } from "../core/api/testing";
 import { takeLiveReply } from "./LiveReply";
-import { setChatStyle } from "./style";
+import { setChatStyle, useChatStyle } from "./style";
 import { AT, chatView, now, showEveryKind, testPage, turn } from "./testing";
 
 beforeAll(() => loadVendored());
@@ -31,7 +31,8 @@ describe("live replies", () => {
     }
   });
 
-  it("grows across a theme switch, then displays only the saved copy", () => {
+  const savedTerminalPresets = ["Claude Code–inspired", "Codex-inspired"];
+  it.each(savedTerminalPresets)("keeps the live reply when %s selects Terminal view", (preset) => {
     showEveryKind();
     const turns = [turn(0, { end: null, replies: [] })];
     const current = now(turns, "working");
@@ -41,8 +42,9 @@ describe("live replies", () => {
     try {
       act(() => takeLiveReply(page.feed.key, { part, text: "First" }));
       expect(node.querySelector(".fl-live-reply .md")?.textContent?.trim()).toBe("First");
-      act(() => setChatStyle("Codex-inspired"));
+      act(() => setChatStyle(preset));
       expect(page.draw()).toBe(node);
+      expect(useChatStyle.getState().style.name).toBe("Terminal view");
       expect(node.querySelector(".fl-live-reply .md")?.textContent?.trim()).toBe("First");
       act(() => takeLiveReply(page.feed.key, { part, text: "First **second**" }));
       expect(node.querySelector(".fl-live-reply strong")?.textContent).toBe("second");
@@ -53,6 +55,8 @@ describe("live replies", () => {
       page.draw({ view: chatView(complete, { current }) });
       expect(node.querySelector(".fl-live-reply")).toBeNull();
       expect(node.querySelectorAll(".fl-reply strong")).toHaveLength(1);
+      page.draw({ running: false, view: chatView(complete.map((t) => ({ ...t, end: AT + 5 }))) });
+      expect(node.querySelector(".fl-finished .fl-times")?.textContent).toBe("Worked for 5s");
     } finally {
       act(() => {
         takeLiveReply(page.feed.key, null);

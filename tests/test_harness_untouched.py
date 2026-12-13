@@ -99,6 +99,34 @@ def page_names(path: str, whole: bool = False) -> list:
     return out
 
 
+_CHAT_STYLE = "frontend/packages/ui/src/chat-style.ts"
+_TERMINAL_ALIASES = ('"Claude Code–inspired"', '"Codex-inspired"')
+_CHAT_PRESET_READER = (
+    "export function chatStylePreset(value: unknown): (typeof chatStylePresets)[number] | undefined {",
+    "  switch (value) {",
+    '    case "Chat view":',
+    '    case "Galaxia":',
+    '      return "Chat view";',
+    '    case "Terminal view":',
+    *(f"    case {alias}:" for alias in _TERMINAL_ALIASES),
+    '      return "Terminal view";',
+    "  }",
+    "}",
+)
+
+
+def _terminal_preset_cases(path: str) -> set[tuple[int, str]]:
+    """The two saved preset labels in the exact compatibility switch; changes to the switch fail closed."""
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    count = len(_CHAT_PRESET_READER)
+    starts = [i for i, line in enumerate(lines) if line == _CHAT_PRESET_READER[0]
+              and tuple(lines[i:i + count]) == _CHAT_PRESET_READER]
+    if len(starts) != 1:
+        return set()
+    return {(starts[0] + _CHAT_PRESET_READER.index(f"    case {alias}:") + 1, alias) for alias in _TERMINAL_ALIASES}
+
+
 class PlatformNamesNoHarnessTest(unittest.TestCase):
     def test_the_platform_s_code_names_no_harness(self):
         found = []
@@ -123,8 +151,10 @@ class PlatformNamesNoHarnessTest(unittest.TestCase):
             for name in sorted(n for n in names if n.endswith(kinds) and ".test." not in n):
                 path = os.path.join(folder, name)
                 rel = os.path.relpath(path, ROOT)
+                preset_cases = _terminal_preset_cases(path) if rel == _CHAT_STYLE else set()
                 found += [f"{rel}:{line}: {what}" for line, what in page_names(path, whole=True)
-                          if not any(f == rel and what.startswith(words) for f, words in ALLOWED)]
+                          if (line, what) not in preset_cases
+                          and not any(f == rel and what.startswith(words) for f, words in ALLOWED)]
         self.assertEqual(found, [], "a harness's rule in the platform: put it in its harness's class, and read it "
                                     "through a generic field (galaxia/agents/execution/harnesses/DESIGN.md)")
 
@@ -143,6 +173,32 @@ class PlatformNamesNoHarnessTest(unittest.TestCase):
                          'const u = "http://x" + (h === "codex");\nconst v = `Or tell ${who} what`;  // not Claude\n'
                          'const w = `Or tell Claude what`;\n</script>\n')
             self.assertEqual([line for line, _ in page_names(page)], [3, 4, 5, 7])
+
+    def test_only_the_two_persisted_terminal_preset_cases_are_classified(self):
+        path = os.path.join(ROOT, _CHAT_STYLE)
+        with open(path, encoding="utf-8") as fh:
+            source = fh.read()
+
+        def unexpected(path):
+            cases = _terminal_preset_cases(path)
+            return [token for line, token in page_names(path, whole=True) if (line, token) not in cases]
+
+        self.assertEqual([token for _, token in page_names(path, whole=True)], list(_TERMINAL_ALIASES))
+        self.assertEqual(len(_terminal_preset_cases(path)), 2)
+        self.assertEqual(unexpected(path), [])
+        alias = _TERMINAL_ALIASES[1]
+        mutations = [
+            (source + f"\nconst duplicate = {alias};\n", [alias]),
+            (source.replace('return "Terminal view";', 'return "Chat view";'), list(_TERMINAL_ALIASES)),
+            (source.replace(f"case {alias}:", f'case {alias}: use("codex");'),
+             [*_TERMINAL_ALIASES, '"codex"']),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "chat-style.ts")
+            for changed, expected in mutations:
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(changed)
+                self.assertEqual(unexpected(path), expected)
 
 
 TOY_HARNESS = textwrap.dedent(r'''
