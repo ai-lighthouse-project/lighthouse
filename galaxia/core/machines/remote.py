@@ -79,7 +79,7 @@ import time
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, cast
 
-from galaxia.core import home as homes, restarts as R
+from galaxia.core import home as homes, move_id, restarts as R
 from galaxia.utils import rpc
 
 from . import client as clients, copying, kinds as K, runner as run, servers, store
@@ -515,7 +515,7 @@ def _drop(server: str, name: str) -> bool:
 
 
 def replica_routes_file(folder: str, move: str) -> str:
-    if not store.NAME.fullmatch(move):
+    if not move_id.valid(move):
         raise ValueError("invalid server move ID")
     return os.path.join(folder, f"server-replicas-{move}.json")
 

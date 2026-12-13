@@ -247,6 +247,10 @@ deps = [
 paths = ["galaxia/core/"]
 deps = ["utils.processes", "utils.rpc"]
 
+[parts."core.move_id"]
+# Writer reservations and replica route filenames use the same move ID rule.
+paths = ["galaxia/core/move_id.py"]
+
 [parts."core.services"]
 paths = ["galaxia/core/services/"]
 deps = ["core", "utils.rpc"]
@@ -259,7 +263,7 @@ deps = ["contract.log", "core", "core.db", "core.services", "utils.rpc"]
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.db.copy_config", "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.move_id", "core.services", "utils.rpc"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
@@ -293,8 +297,8 @@ paths = ["galaxia/core/link/channels.py"]
 # link's far end, read as files (not imported): a change to them is the bundle's
 paths = ["galaxia/core/machines/"]
 deps = [
-  "contract.machines", "core", "core.link", "core.link.channels", "core.machines.kept", "core.router.bound_socket",
-  "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
+  "contract.machines", "core", "core.link", "core.link.channels", "core.machines.kept", "core.move_id",
+  "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
 ]
 
 [parts."core.machines.kept"]

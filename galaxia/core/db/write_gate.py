@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Generator, cast
 
 from galaxia.core import home as homes
+from galaxia.core import move_id
 from galaxia.core.db import changes
 from galaxia.utils import rpc
 
@@ -200,14 +201,14 @@ class Gate:
 
     def prepare_client(self, plan: dict[str, Any]) -> None:
         """Atomically reserve one acknowledged plan for this writer epoch."""
-        from galaxia.core.machines import remote, store
+        from galaxia.core.machines import remote
 
         with self.condition, remote.locked_move_roster(self.home) as roster:
             if self.phase != "open" or plan.get("prior") != self.move or plan.get("source") != self.home:
                 raise rpc.Refused("the current authority does not match the prepared move")
             destination = plan.get("destination_copy")
             move = plan.get("move")
-            if not isinstance(destination, str) or not isinstance(move, str) or not store.NAME.fullmatch(move):
+            if not isinstance(destination, str) or not isinstance(move, str) or not move_id.valid(move):
                 raise rpc.Invalid("the destination copy and move ID are required")
             self.require_copy(destination, self.home)
             self._check_client_roster(plan, roster)
