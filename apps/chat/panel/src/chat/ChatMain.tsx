@@ -24,6 +24,7 @@ import { useChatData } from "./data";
 import { escOver, INTERRUPTING_MS, interruptOver, isInterrupting } from "./esc";
 import { feedOf } from "./feed";
 import { filesClient, filesKey, knownHome, type FilesOf } from "./files";
+import { Pending } from "./Pending";
 import { drawn as pulled } from "./pull";
 import { Paths } from "./side/CallView";
 import { FileView } from "./side/FileView";
@@ -142,8 +143,9 @@ function FrameView({ chat, side, d, interrupting, onPage }: FrameProps) {
   // not waited for (what is drawn of them fills in as they come: Turn.tsx's commands, the home its paths are shown from,
   // knownHome). The page paused, its files: the turns theirs then.
   const waits = feed.streaming ? !feed.view : !d;
+  const pending = feed.streaming && waits && feed.mine.length > 0;
   const hello = !waits && !turns.length && !feed.view?.opening && !feed.mine.length;
-  const ready = onPage && !waits && (!hello || !!feed.view?.waiting.length);
+  const ready = onPage && (pending || (!waits && (!hello || !!feed.view?.waiting.length)));
   useLayoutEffect(() => {
     if (!ready) return;
     const { group, id } = parseKey(feed.key);
@@ -177,6 +179,11 @@ function FrameView({ chat, side, d, interrupting, onPage }: FrameProps) {
         <div className="desc" style={{ padding: "10px 16px" }}>
           {feed.snapshot ? "A snapshot has no files. Run `galaxia` live to see them." : "Loading…"}
         </div>
+        {pending && (
+          <div className="fl-talk">
+            <Pending w={{ texts: feed.mine.map((message) => message.text), senders: [] }} />
+          </div>
+        )}
         {cards}
       </>
     );
