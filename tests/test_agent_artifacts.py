@@ -140,7 +140,7 @@ class _Kept:
     def __init__(self):
         self.kept = {}
 
-    def take(self, part):
+    def take(self, part, _row):
         self.kept[part["id"]] = {"id": part["id"], "name": part.get("name") or "", "input": part.get("input"),
                                  "view": {}}
 
