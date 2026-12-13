@@ -339,15 +339,20 @@ class RoutingTest(unittest.TestCase):
                 self.assertNotIn(f'"{name}"', source, f"{rel(path)} names {name}")
 
     def test_the_relay_builds_on_no_other_tool(self):
-        """The relay (relay.py, trace.py, message_markers.py) knows HTTP alone: of the tools it imports nothing but its
-        own trace.py and message_markers.py (a message type's marker kept out of the harness's answer: the stream's)."""
-        for name in ("relay.py", "trace.py", "message_markers.py"):
+        """The relay and its stream helpers may only use these relative imports within the model-call tools."""
+        relative_imports = {
+            "relay.py": {"live_text", "message_markers", "trace"},
+            "live_text.py": {"message_markers"},
+            "message_markers.py": set(),
+            "trace.py": set(),
+        }
+        for name, allowed in relative_imports.items():
             path = os.path.join(REPO, M_DIR, name)
             for level, module in imports_of(path):
                 self.assertFalse(level == 0 and module.startswith("integrations"), f"{rel(path)} imports {module}")
                 if level:
-                    self.assertIn((level, module), ((1, "trace"), (1, "message_markers")),
-                                  f"{rel(path)} imports {'.' * level}{module}")
+                    self.assertEqual(level, 1, f"{rel(path)} imports {'.' * level}{module}")
+                    self.assertIn(module, allowed, f"{rel(path)} imports .{module}")
 
     def test_an_orchestrator_reaches_its_adaptor_only_through_its_adaptor_class(self):
         for harness in ("pi", "opencode"):
