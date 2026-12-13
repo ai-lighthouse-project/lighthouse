@@ -64,7 +64,7 @@ class AgentSettings:
     chat: Optional[str] = None
     subagents: str = DEFAULT_SUBAGENTS
     machine_tools: Optional[str] = None
-    machine_tools_by_harness: Mapping[str, str] = field(default_factory=dict)
+    machine_tools_by_harness: Mapping[str, str] = field(default_factory=dict[str, str])
 
     def machine_tools_for(self, harness: str) -> str:
         fallback = MACHINE_MCP if harness == "codex" else DEFAULT_MACHINE_TOOLS
@@ -80,8 +80,10 @@ class AgentSettings:
         chat = section.get("chat")
         subagents = section.get("subagents")
         machine = section.get("machine_tools")
-        modes = {name: mode for name, mode in machine.items() if mode in MACHINE_TOOLS} \
-            if isinstance(machine, dict) else {}
+        modes: Dict[str, str] = {}
+        if isinstance(machine, dict):
+            configured = cast(Dict[str, Any], machine)
+            modes = {name: mode for name, mode in configured.items() if mode in MACHINE_TOOLS}
         default = modes.pop("default", None)
         if machine in MACHINE_TOOLS:
             default = machine
