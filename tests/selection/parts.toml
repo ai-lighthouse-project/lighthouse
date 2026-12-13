@@ -280,8 +280,8 @@ paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
 paths = ["galaxia/core/db/"]
-deps = ["contract.db", "core", "core.db.copy_config", "core.link.return_route", "core.log.reader", "core.move_id",
-        "core.services", "utils.rpc"]
+deps = ["contract.db", "core", "core.db.copy_config", "core.link.return_route", "core.log.reader",
+        "core.machines.move_link_plan", "core.move_id", "core.services", "utils.rpc"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
@@ -319,8 +319,9 @@ paths = ["galaxia/core/link/return_route.py"]
 # link's far end, read as files (not imported): a change to them is the bundle's
 paths = ["galaxia/core/machines/"]
 deps = [
-  "contract.machines", "core", "core.link", "core.link.channels", "core.link.return_route", "core.machines.kept", "core.move_id",
-  "core.router.bound_socket", "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
+  "contract.machines", "core", "core.link", "core.link.channels", "core.link.return_route", "core.machines.kept",
+  "core.machines.move_link_plan", "core.move_id", "core.router.bound_socket", "core.services", "core.supervisor",
+  "utils.rpc", "utils.terminal",
 ]
 
 [parts."core.machines.kept"]
@@ -328,6 +329,11 @@ deps = [
 # and marks): read by the agent runtime too, to place a run on a client -- apart, so that a change to the machines
 # service restarts no agent service
 paths = ["galaxia/core/machines/store.py", "galaxia/core/machines/client.py"]
+deps = ["core"]
+
+[parts."core.machines.move_link_plan"]
+# The write fence and link worker read the same saved client move plan.
+paths = ["galaxia/core/machines/move_link_plan.py"]
 deps = ["core"]
 
 [parts."utils"]

@@ -240,10 +240,10 @@ class Gate:
         if plan.get("acknowledged") != remote.move_replicas(plan):
             raise rpc.Refused("the destination has not acknowledged every replica route")
         if source.get("move_link"):
-            from galaxia.core.machines import move_link
+            from galaxia.core.machines import move_link_plan
 
             try:
-                move_link.check_plan(self.home, source["move_link"], plan)
+                move_link_plan.check_plan(self.home, source["move_link"], plan)
             except (ValueError, OSError) as exc:
                 raise rpc.Refused(str(exc)) from None
 
