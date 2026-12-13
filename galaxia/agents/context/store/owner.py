@@ -156,6 +156,19 @@ def owns_read(home: str, read_id: int) -> bool:
         return bool(conn.execute("SELECT 1 FROM _owner_reads WHERE local=?", (read_id,)).fetchone())
 
 
+def apply_measurements(home: str, counts: list[tuple[int, int, str]]) -> None:
+    """Copy acknowledged counts into the local working history before retiring their overlay."""
+    if not counts or not active_log(home):
+        return
+    from . import owner_scope
+
+    owner_scope.check(home)
+    path = (folder(home) / "current" / "context.db").as_uri() + "?mode=rw"
+    with closing(sqlite3.connect(path, uri=True, timeout=8)) as conn, conn:
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name='_reads'").fetchone():
+            conn.executemany("UPDATE _reads SET real_tokens=? WHERE read_id=? AND read_at=?", counts)
+
+
 def declarations(conn):
     from .properties import _type, event_types
     return [_type(t) for t in event_types(conn)]

@@ -12,10 +12,13 @@ Galaxia's own code (galaxia/, but the SDK apps are written with: an app's data i
 only asks whether a database file exists (the desktop app's servers.ts, the machines' probe, `galaxia client`), which
 opens nothing."""
 
+import ast
 import os
 import re
 import sys
 import unittest
+from collections import Counter
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -33,6 +36,39 @@ ALLOWED = {
     "galaxia/core/db/copy.py": "an instance's copies of a server's databases (step 45, R3): their one writer, and the "
                                "database service of that folder",
     "galaxia/agents/execution/harnesses/agy/record.py": "Antigravity's own database, not Galaxia's",
+}
+
+# Each additional exception records the exact operation and its owning function. For a URI assigned just before
+# the open, include the assignment so a change from read-only or existing-file mode needs review as well.
+EXACT_OPENS = {
+    "galaxia/agents/context/store/measurements.py": [  # The context worker's durable journal, outside the replica.
+        ("Measurements._local", "conn = sqlite3.connect(self.path, timeout=8)"),
+    ],
+    "galaxia/agents/context/store/owner.py": [  # The context worker's own log, reads and atomic unpublished seed.
+        ("readonly", 'return sqlite3.connect(Path(path).absolute().as_uri() + "?mode=ro", uri=True, timeout=8)'),
+        ("_seed_pair", "with closing(readonly(source)) as replica, closing(sqlite3.connect(pair / name)) as dest:"),
+        ("connect", 'conn = sqlite3.connect(path / "context.db", factory=Connection, timeout=8)'),
+        ("connect", 'conn.execute("ATTACH DATABASE ? AS log", (str(path / "log.db"),))'),
+        ("ReadOverlay.__init__", 'self.conn.execute("ATTACH DATABASE ? AS log", ((path / "log.db").as_uri() + "?mode=ro",))'),
+        ("apply_measurements", 'path = (folder(home) / "current" / "context.db").as_uri() + "?mode=rw"\n'
+         'with closing(sqlite3.connect(path, uri=True, timeout=8)) as conn, conn:'),
+    ],
+    "galaxia/agents/context/store/owner_scope.py": [  # Scope changes write the owner pair and read the mirror in one transaction.
+        ("check", 'with closing(sqlite3.connect(path, timeout=8)) as conn, conn:'),
+        ("_restrict", 'with closing(sqlite3.connect(path, uri=True, timeout=8)) as conn, conn:'),
+        ("_restrict", 'conn.execute("ATTACH DATABASE ? AS replica", (Path(source).as_uri() + "?mode=ro",))'),
+    ],
+    "galaxia/core/db/server_move.py": [  # Existing standby or former server files while ordinary writers are fenced.
+        ("_prepare_database", 'with closing(sqlite3.connect(Path(path).as_uri() + "?mode=rw", uri=True, isolation_level=None)) as conn:'),
+        ("reuse_as_copy", 'path = Path(data, rel).as_uri() + "?mode=rw"\n'
+         'with closing(sqlite3.connect(path, uri=True, isolation_level=None)) as conn:'),
+    ],
+    "galaxia/core/db/write_gate.py": [  # In the database service process, under the pause or fence.
+        ("Gate._positions", 'path = Path(self.home, rel).resolve().as_uri() + "?mode=ro"\n'
+         'with closing(sqlite3.connect(path, uri=True, timeout=2.0)) as conn:'),
+        ("Gate.handoff_database", 'path = Path(self.home, db).resolve().as_uri() + "?mode=ro"\n'
+         'with closing(sqlite3.connect(path, uri=True, timeout=2.0)) as conn:'),
+    ],
 }
 
 #: The direct opens still to switch to the clients: file -> (its opens, the phase that switches it).
@@ -72,12 +108,38 @@ def opens_by_file():
     return found
 
 
+def operations(source):
+    """Count opens by enclosing function and the statement that determines the operation."""
+    found = Counter()
+    functions = {}
+    for node in ast.parse(source).body:
+        prefix = f"{node.name}." if isinstance(node, ast.ClassDef) else ""
+        for fn in node.body if prefix else [node]:
+            if isinstance(fn, ast.FunctionDef):
+                functions.update((line, prefix + fn.name) for line in range(fn.lineno, fn.end_lineno + 1))
+    previous = ""
+    for line_no, line in enumerate(source.splitlines(), 1):
+        line = line.strip()
+        matches = len(OPENS.findall(line))
+        if matches:
+            opener = previous + "\n" + line if previous.startswith("path = ") and "?mode=" in previous else line
+            found[functions.get(line_no, "<module>"), opener] += matches
+        previous = line
+    return found
+
+
+def exact_differences(source, allowed):
+    found = operations(source)
+    expected = Counter(allowed)
+    return found - expected, expected - found
+
+
 class GuardTest(unittest.TestCase):
     def test_nothing_new_opens_a_database_behind_the_service(self):
         found = opens_by_file()
         problems = []
         for path, n in sorted(found.items()):
-            if path in ALLOWED:
+            if path in ALLOWED or path in EXACT_OPENS:
                 continue
             listed = TO_SWITCH.get(path)
             if listed is None:
@@ -87,6 +149,25 @@ class GuardTest(unittest.TestCase):
                 problems.append(f"{path} opens a database itself {n}x, {n - listed[0]} more than before step 38's "
                                 f"phase {listed[1]} switches it: open it through the service's client")
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_each_special_database_open_is_accounted_for(self):
+        for path, allowed in EXACT_OPENS.items():
+            with self.subTest(path=path):
+                source = (Path(ROOT) / path).read_text(encoding="utf-8")
+                unexpected, stale = exact_differences(source, allowed)
+                self.assertEqual((unexpected, stale), (Counter(), Counter()))
+
+    def test_exact_sites_require_the_right_mode_count_and_function(self):
+        lines = ['    path = destination.as_uri() + "?mode=ro"',
+                 '    conn = sqlite3.connect(path, uri=True)']
+        site = ("read", "\n".join(line.strip() for line in lines))
+        source = "def read(destination):\n" + "\n".join(lines)
+        self.assertEqual(exact_differences(source, [site]), (Counter(), Counter()))
+        for changed in (source.replace("?mode=ro", "?mode=rw"), source.replace("def read", "def write")):
+            unexpected, stale = exact_differences(changed, [site])
+            self.assertEqual((sum(unexpected.values()), stale), (1, Counter([site])))
+        unexpected, stale = exact_differences(source + "\n" + "\n".join(lines), [site])
+        self.assertEqual((unexpected, stale), (Counter([site]), Counter()))
 
     def test_the_list_says_what_is_left(self):
         found = opens_by_file()

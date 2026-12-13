@@ -98,13 +98,9 @@ class Measurements:
                             # Move the overlay into the writable local snapshot before retiring it.
                             # Counts for legacy reads can arrive before that snapshot is initialized.
                             conn.execute("BEGIN IMMEDIATE")
-                            if owner.active_log(self.home):
-                                path = owner.folder(self.home) / "current" / "context.db"
-                                with closing(sqlite3.connect(path, timeout=8)) as working, working:
-                                    if working.execute("SELECT 1 FROM sqlite_master WHERE name='_reads'").fetchone():
-                                        working.executemany("UPDATE _reads SET real_tokens=? WHERE read_id=? AND read_at=?",
-                                                            conn.execute("SELECT tokens,read_id,read_at FROM counts WHERE through<=?",
-                                                                         (applied["seq"],)))
+                            acknowledged = conn.execute("SELECT tokens,read_id,read_at FROM counts WHERE through<=?",
+                                                        (applied["seq"],)).fetchall()
+                            owner.apply_measurements(self.home, acknowledged)
                             conn.execute("DELETE FROM counts WHERE through <= ?", (applied["seq"],))
                 else:
                     with conn:
