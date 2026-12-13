@@ -48,7 +48,8 @@ export async function moveExecutor(parts: AgentsParts, a: Row): Promise<Row> {
     await parts.place(EXECUTOR, where.machine);
     moved = await parts.moveExecutor(session, where);
   }
-  if (keepsOwnTools(parts, session) && onAnother(session, moved)) void putAwayOnceIdle(parts, session);
+  if (mayKeepOwnTools(parts, session) && runs(session) && onAnother(session, moved))
+    void putAwayOnceIdle(parts, session);
   return moved;
 }
 
@@ -77,23 +78,33 @@ export async function executorGiven(
   return { server: APPS_SERVER, prefix: toolName(app, ""), ...(same ? { same_machine: true } : {}) };
 }
 
-/** Whether the agent of `session` was launched with its harness's own machine tools (`[agents] machine_tools =
- * "native"`: its MCP server's requests say so, agent_routes.ts). */
-function keepsOwnTools(parts: AgentsParts, session: Row): boolean {
-  return !!parts.keepsOwnTools?.(textOf(session.session_id));
+/** Whether the agent of `session` may run with its harness's own machine tools (`[agents] machine_tools = "native"`,
+ * the default): its MCP server's last request said so (agent_routes.ts) -- or none is known: before its first
+ * request, or since this platform restarted, it is taken as one that does (its tools must not go on acting on the
+ * machine its executor left). False only where its last request said it reaches its machine through its executor. */
+function mayKeepOwnTools(parts: AgentsParts, session: Row): boolean {
+  return parts.keepsOwnTools?.(textOf(session.session_id)) !== false;
 }
+
+/** Whether a process of the agent of `session` runs now, as its row says (AgentAPI's SessionRow): one that does not
+ * is launched with what its launch kit says then -- nothing to end. */
+const runs = (session: Row | null): session is Row =>
+  !!session && !Number(session.ended ?? 0) && !["stopped", "failed"].includes(textOf(session.status));
 
 /** Whether the executor window `window` is on another machine than the run of `session` (its row's `machine`: a
  * client's; none, the home's). */
-function onAnother(session: Row, window: Row): boolean {
+function onAnother(session: Row, window: Row | { machine?: string }): boolean {
   return machineOf(window.machine) !== machineOf(session.machine);
 }
 
-/** (DESIGN.md, "Step 33", 33.6) An agent that keeps its harness's own machine tools, its executor moved to another
- * machine: its own tools would go on acting on the machine it left, so its process is ended, kept (AgentAPI's
- * `put_away`: shown Idle), and its next message or terminal launches it without them -- its machine reached through
- * its executor from then on. Mid-turn it is not ended (`put_away` answers false): asked again every NATIVE_RETRY.ms
- * until it is, or it runs without its own tools (launched again meanwhile), or NATIVE_RETRY.times have passed. */
+/** (DESIGN.md, "Step 33", 33.6) An agent that may keep its harness's own machine tools, its executor moved to another
+ * machine while it runs: its own tools would go on acting on the machine it left, so its process is ended, kept
+ * (AgentAPI's `put_away`: shown Idle), and its next message or terminal launches it without them -- its machine
+ * reached through its executor from then on. Mid-turn it is not ended (`put_away` answers false): asked again every
+ * NATIVE_RETRY.ms, NATIVE_RETRY.times at most. Before each asking it is looked at anew, and left alone for good where
+ * the run that was live at the move is no more (its row: ended, stopped or failed -- whatever runs after was launched
+ * with its executor where it is), where its requests now say it reaches its machine through its executor (launched
+ * again), or where its executor is back on its machine (moved back). */
 export async function putAwayOnceIdle(
   parts: AgentsParts,
   session: Row,
@@ -101,8 +112,11 @@ export async function putAwayOnceIdle(
 ): Promise<boolean> {
   const agent = textOf(session.session_id);
   for (let tries = 0; tries < NATIVE_RETRY.times; tries++) {
-    if (!keepsOwnTools(parts, session)) return false; // (launched again since: its executor's tools now)
     try {
+      const now = (await parts.agents.call("session", { agent })) as Row | null;
+      if (!runs(now) || !mayKeepOwnTools(parts, now)) return false;
+      const window = await parts.executorFor?.(now);
+      if (window && !onAnother(now, window)) return false; // (moved back since)
       // (unused "since" a moment from now: whatever was last done with it, only a turn in flight keeps it)
       if (await parts.agents.call("put_away", { agent, unused_since: Date.now() / 1000 + 60 })) {
         parts.say(`agent ${agent}: its executor moved to another machine -- ended, to start without its own tools`);

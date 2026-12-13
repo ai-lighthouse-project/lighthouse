@@ -81,89 +81,136 @@ describe("native machine tools: galaxia_exec with no galaxia.machine", () => {
         .result.tools;
       return tools.find((t) => t.name === EXEC)?.description ?? "";
     };
+    assert.equal(g.native.get("c1"), undefined); // (not heard from yet)
     assert.match(await listed({}), /galaxia\.machine/);
-    assert.equal(g.native.has("c1"), false);
+    assert.equal(g.native.get("c1"), false);
     assert.doesNotMatch(await listed({ machine_tools: "native" }), /galaxia\.machine/);
-    assert.equal(g.native.has("c1"), true);
+    assert.equal(g.native.get("c1"), true);
     await listed({});
-    assert.equal(g.native.has("c1"), false);
+    assert.equal(g.native.get("c1"), false);
   });
 });
 
 describe("native machine tools: an executor moved to another machine", () => {
-  function moving(o: { native?: boolean; machine?: string; busy?: number } = {}) {
+  /** An agent c1 that runs (its row `row`), whose MCP requests said `native` (undefined: none known), its executor
+   * where the last move put it. */
+  function moving(o: { native?: boolean; unknown?: boolean; machine?: string; busy?: number; row?: Row } = {}) {
     const asked: [string, Row][] = [];
     const said: string[] = [];
     let busy = o.busy ?? 0;
-    let native = o.native ?? true;
+    const state = {
+      native: o.unknown ? undefined : (o.native ?? true),
+      row: { status: "idle", ended: 0, ...(o.row ?? {}) } as Row,
+      at: undefined as string | undefined,
+    };
     const p = {
       agents: {
         call: async (op: string, args: Row = {}) => {
           asked.push([op, args]);
           if (op === "session")
-            return { session_id: "c1", gatherer: "g", cwd: "/w", ...(o.machine ? { machine: o.machine } : {}) };
+            return {
+              session_id: "c1",
+              gatherer: "g",
+              cwd: "/w",
+              ...(o.machine ? { machine: o.machine } : {}),
+              ...state.row,
+            };
           if (op === "put_away") return busy-- <= 0;
           throw new Error(`no ${op} here`);
         },
       },
       say: (line: string) => void said.push(line),
-      keepsOwnTools: () => native,
-      moveExecutor: async (_row: Row, where: { machine: string | null; folder: string }) => ({
-        id: "x2",
-        app: "executor",
-        gatherer: "g",
-        folder: where.folder,
-        agent: "c1",
-        ...(where.machine ? { machine: where.machine } : {}),
-      }),
+      keepsOwnTools: () => state.native,
+      executorFor: async () => ({ id: "x2", app: "executor", ...(state.at ? { machine: state.at } : {}) }),
+      moveExecutor: async (_row: Row, where: { machine: string | null; folder: string }) => {
+        state.at = where.machine ?? undefined;
+        return {
+          id: "x2",
+          app: "executor",
+          gatherer: "g",
+          folder: where.folder,
+          agent: "c1",
+          ...(where.machine ? { machine: where.machine } : {}),
+        };
+      },
     } as unknown as AgentsParts;
-    const move = (machine: string) =>
-      Promise.resolve(
-        executorAnswers(p)["agents.executor"]({} as CallContext, { group: "g", channel: "c1", machine, folder: "/w" }),
-      );
+    const move = async (machine: string) => {
+      await executorAnswers(p)["agents.executor"]({} as CallContext, {
+        group: "g",
+        channel: "c1",
+        machine,
+        folder: "/w",
+      });
+      await new Promise((done) => setImmediate(done));
+    };
     const putAway = () => asked.filter(([op]) => op === "put_away");
-    return { p, move, putAway, said, launchedAgain: () => (native = false) };
+    return { p, move, putAway, said, state };
   }
-  const settled = () => new Promise((done) => setImmediate(done));
+  const SESSION = { session_id: "c1", gatherer: "g" };
 
   it("ends an agent that keeps its own tools, kept, once its executor is on another machine than its run", async () => {
     const { move, putAway, said } = moving();
     await move("local");
-    await settled();
     assert.deepEqual(putAway(), []); // (still on its own machine)
     await move("vm");
-    await settled();
     assert.equal(putAway().length, 1);
     assert.equal(putAway()[0][1].agent, "c1");
     assert.ok(Number(putAway()[0][1].unused_since) > Date.now() / 1000); // (only a turn in flight keeps it)
     assert.match(said[0], /c1: its executor moved to another machine/);
   });
 
-  it("leaves alone one that reaches its machine through its executor, and a client's run whose executor joins it", async () => {
+  it("ends one too whose mode is not known: no MCP request of it yet, or none since the platform restarted", async () => {
+    const unknown = moving({ unknown: true });
+    await unknown.move("vm");
+    assert.equal(unknown.putAway().length, 1, "taken as one that keeps its own tools");
+    // the Map the routes keep says nothing of an agent not heard from: undefined, never false
+    const { p } = parts({ rows: ROWS, apps: [EXECUTOR] });
+    assert.equal(new AgentTools(p).native.get("c1"), undefined);
+  });
+
+  it("leaves alone one that reaches its machine through its executor, one that does not run, and a client's own", async () => {
     const plain = moving({ native: false });
     await plain.move("vm");
-    await settled();
     assert.deepEqual(plain.putAway(), []);
+    for (const row of [{ status: "stopped" }, { status: "failed" }, { status: "idle", ended: 1797190000 }]) {
+      const off = moving({ unknown: true, row });
+      await off.move("vm");
+      assert.deepEqual(off.putAway(), [], JSON.stringify(row)); // (its next launch is given its executor where it is)
+    }
     const client = moving({ machine: "laptop" });
     await client.move("laptop");
-    await settled();
     assert.deepEqual(client.putAway(), []);
     await client.move("local"); // (the home's: another than its client)
-    await settled();
     assert.equal(client.putAway().length, 1);
   });
 
-  it("asks again while its turn is in flight, until it is ended or launched again without its own tools", async () => {
+  it("asks again while its turn is in flight, until it is ended", async () => {
     const waits: number[] = [];
-    const wait = async (ms: number) => void waits.push(ms);
-    const session = { session_id: "c1", gatherer: "g" };
     const busy = moving({ busy: 2 });
-    assert.equal(await putAwayOnceIdle(busy.p, session, wait), true);
+    busy.state.at = "vm";
+    assert.equal(await putAwayOnceIdle(busy.p, SESSION, async (ms) => void waits.push(ms)), true);
     assert.equal(busy.putAway().length, 3);
     assert.deepEqual(waits, [NATIVE_RETRY.ms, NATIVE_RETRY.ms]);
-    const again = moving({ busy: 5 });
-    let n = 0;
-    assert.equal(await putAwayOnceIdle(again.p, session, async () => void (++n === 2 && again.launchedAgain())), false);
-    assert.equal(again.putAway().length, 2);
+  });
+
+  it("stops asking, nothing ended: launched again without its own tools, its run over, or its executor moved back", async () => {
+    const after = async (change: (s: ReturnType<typeof moving>["state"]) => void) => {
+      const a = moving({ unknown: true, busy: 99 });
+      a.state.at = "vm";
+      let n = 0;
+      const ended = await putAwayOnceIdle(a.p, SESSION, async () => void (++n === 2 && change(a.state)));
+      return [ended, a.putAway().length];
+    };
+    assert.deepEqual(await after((s) => (s.native = false)), [false, 2]); // (its new run's requests say so)
+    assert.deepEqual(await after((s) => (s.row = { status: "stopped", ended: 1797190000 })), [false, 2]); // (run over)
+    assert.deepEqual(await after((s) => (s.row = { status: "failed" })), [false, 2]);
+    assert.deepEqual(await after((s) => (s.at = undefined)), [false, 2]); // (moved back to its own machine)
+    // moved away and straight back, before it was ever idle: never ended
+    const back = moving({ busy: 99 });
+    await back.move("vm");
+    await back.move("local");
+    const before = back.putAway().length;
+    assert.equal(await putAwayOnceIdle(back.p, SESSION, async () => undefined), false);
+    assert.equal(back.putAway().length, before);
   });
 });

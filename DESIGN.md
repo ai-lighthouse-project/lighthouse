@@ -13573,13 +13573,18 @@ machine keeps its harness's tools. `machine_tools = "galaxia_exec"` (Codex: `"mc
   hold whatever the mode) is not held in this mode. Open: a hook of Codex's own.
 - **Its executor window stays:** opened as it starts, as ever -- what Chat reads its files and images through
   (agent_files.ts), and what makes `same_machine` true.
-- **Its executor moved to another machine** (`agents.executor`): its own tools would go on acting on the machine it
-  left. The platform knows who was launched so (each MCP request's query: AgentTools' `native`), and ends such an
-  agent, kept (AgentAPI's `put_away`: Idle, its next message or terminal launches it -- then without its own tools,
-  its executor elsewhere). Mid-turn it is not ended: asked again every 5 s for an hour (executors.ts's
-  `putAwayOnceIdle`), until it is, or it was launched again. The other way -- an executor moved onto its machine --
-  takes at its next launch. Not followed: an executor closed with its machine removed (`closeOwnOn`), whose agent's
-  tools fall back to this machine.
+- **Its executor moved to another machine** (`agents.executor`) while it runs: its own tools would go on acting on
+  the machine it left, so the platform ends it, kept (AgentAPI's `put_away`: Idle; its next message or terminal
+  launches it -- then without its own tools, its executor elsewhere). Whom: one whose MCP server's last request said
+  `machine_tools=native` (AgentTools' `native`, a Map by channel) -- and one of whom nothing is known, no request of
+  it yet or none since the platform restarted: taken as one that keeps its own tools, the conservative way. Left
+  alone: one whose last request said it reaches its machine through its executor, and one that does not run (its
+  row: ended, stopped, failed), launched right the next time. Mid-turn it is not ended: asked again every 5 s for an
+  hour (executors.ts's `putAwayOnceIdle`), and looked at anew each time -- left for good where the run live at the
+  move is over, where its requests now say it was launched again without its own tools, or where its executor is
+  back on its machine. A run over and another started between two lookings is told apart only by its first request.
+  The other way -- an executor moved onto its machine -- takes at its next launch. Not followed: an executor closed
+  with its machine removed (`closeOwnOn`), whose agent's tools fall back to this machine.
 - **What changes for the user:** Chat's commands and files come from the harness's own tool calls, as before step 33;
   a background command's end is told by the harness, not the executor; a command typed with ! runs in the harness's
   own shell.

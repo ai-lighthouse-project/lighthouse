@@ -161,8 +161,7 @@ export class AgentRoutes {
       // its launch kept its harness's own machine tools (`[agents] machine_tools = "native"`, its executor on its own
       // machine: the agent layer's launch.py NATIVE_QUERY): galaxia_exec told and run with no galaxia.machine
       const native = req.query.machine_tools === "native";
-      if (native) this.tools.native.add(String(row.session_id));
-      else this.tools.native.delete(String(row.session_id));
+      this.tools.native.set(String(row.session_id), native);
       const tools = await this.tools.tools(g, channels, head, skillNames, direct, native);
       const instructions = this.tools.instructions(false, head, skillNames, direct);
       if (directMachine) {

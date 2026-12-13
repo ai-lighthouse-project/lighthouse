@@ -340,7 +340,7 @@ export async function build(o: {
     launchAgentThere: (body) => launch.ask("agents.create", body),
     stageImagesThere: (body) => launch.ask("agents.stageImages", body),
     executorElsewhere: (id) => !!galaxias.elsewhere(id),
-    keepsOwnTools: (channel) => agentTools.native.has(channel), // (33.6: its MCP server's requests say so)
+    keepsOwnTools: (channel) => agentTools.native.get(channel), // (33.6: its MCP server's requests say so)
     agentPeer: async (session) => {
       await galaxias.waitReady();
       if (!galaxias.several()) return null;
