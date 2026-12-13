@@ -334,7 +334,8 @@ export function pass(
     e.parts.forEach((p, k) => {
       ending.next(p);
       if (p.kind === "call") {
-        if (e.type !== "exec_started" || !programsWithCommands.has(p.id || "")) order.push([cur, { part: p, at: e.at }]);
+        if (e.type !== "exec_started" || !programsWithCommands.has(p.id || ""))
+          order.push([cur, { part: p, at: e.at }]);
         if (e.type === "exec_call") return;
         if (p.id && view(p).shape === Shape.SKILL) skills[p.id] = p.input ?? null;
         const label = p.label || "";
@@ -347,7 +348,8 @@ export function pass(
           error: false,
           output: "",
         };
-        if (e.type === "exec_started" && p.id) runningPrograms.set(p.id, { now: head.now as Obj, last: head.last as Obj });
+        if (e.type === "exec_started" && p.id)
+          runningPrograms.set(p.id, { now: head.now as Obj, last: head.last as Obj });
         acts.set(p.id || `#${acts.size}`, { id: p.id ?? null, kind: p.doing || "run", ended: null, ok: true });
       } else if (p.kind === "result" && p.id) {
         if (e.type === "exec_call") return;

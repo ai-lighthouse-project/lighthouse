@@ -82,13 +82,15 @@ describe("exec.ts: records for live Chat", () => {
     await new Programs({ jobs }).run(
       "c1",
       { code, description: "Read the directory" },
-      [{
-        name: "executor_run",
-        description: "Run a command",
-        inputSchema: { type: "object", required: ["command"], properties: { command: { type: "string" } } },
-        kind: "machine",
-        tool: "run",
-      }],
+      [
+        {
+          name: "executor_run",
+          description: "Run a command",
+          inputSchema: { type: "object", required: ["command"], properties: { command: { type: "string" } } },
+          kind: "machine",
+          tool: "run",
+        },
+      ],
       async (name, args) => {
         assert.equal(published, 1);
         assert.equal(name, "executor_run");
