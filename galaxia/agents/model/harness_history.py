@@ -14,7 +14,7 @@ class Boundary(NamedTuple):
     final_reply: tuple[str, ...]
 
 
-def marker_row(conn, channel: str, event_id: Optional[str]) -> Optional[int]:
+def marker_row(conn: sqlite3.Connection, channel: str, event_id: Optional[str]) -> Optional[int]:
     if event_id is None:
         return 0
     row = conn.execute("SELECT row_id FROM events WHERE ifnull(p_channel, '') = ? AND event_id = ?",
@@ -22,7 +22,7 @@ def marker_row(conn, channel: str, event_id: Optional[str]) -> Optional[int]:
     return row[0] if row else None
 
 
-def boundaries(conn, channel: str) -> list[Boundary]:
+def boundaries(conn: sqlite3.Connection, channel: str) -> list[Boundary]:
     """The harness changes recorded for this channel, oldest first."""
     try:
         return [Boundary(row, data["switched_from"], data["harness"], tuple(text for text in data.get("final_reply", ()) if isinstance(text, str)))
