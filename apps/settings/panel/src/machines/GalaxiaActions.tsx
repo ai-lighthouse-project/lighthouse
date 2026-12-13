@@ -29,10 +29,14 @@ function Confirm({
 }) {
   return (
     <div className="mc-ask mc-confirm" role="group" aria-label="Start it?">
-      <span>
-        On {onWords(p.machine, all)}, in <code>{p.folder}</code>
-        {p.port ? `, port ${p.port}` : ""}, this runs <code>{p.command}</code>
-      </span>
+      {p.what === "client-add-groups" ? (
+        <span>{p.command}</span>
+      ) : (
+        <span>
+          On {onWords(p.machine, all)}, in <code>{p.folder}</code>
+          {p.port ? `, port ${p.port}` : ""}, this runs <code>{p.command}</code>
+        </span>
+      )}
       <button
         type="button"
         className="mc-btn primary"

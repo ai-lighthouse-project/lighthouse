@@ -9,7 +9,7 @@
 import { actorTitle } from "@galaxia/ui/home/tasks";
 import type { Actor } from "@galaxia/ui/home/types";
 import { homeMachine, nameOf, stateOf } from "./model";
-import { LOCAL, type Found, type FoundOne, type Machine } from "./types";
+import { LOCAL, type Found, type FoundOne, type Machine, type RegisteredClient } from "./types";
 
 /** An instance as a row: its name, its kind, where it is, and what runs on it, in lines -- and what its buttons act on:
  * what it is (this one; a client of this one's; a server, a client or a node found), the machine it was found on, its
@@ -32,6 +32,7 @@ export interface InstanceRow {
   noWindow?: boolean;
   canCopyGroups?: boolean;
   registration?: string;
+  replica?: RegisteredClient;
   /** (a server's) found only by following a client's join: shown only once a client of it is found */
   followed?: boolean;
   /** (a client's) its server's state as found: running, stopped, or not found in the folders searched -- Open only
@@ -134,6 +135,8 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
   const myId = me?.id ?? null;
   const replica = me?.replica_of ? { machine: me.replica_machine, path: me.replica_of } : undefined;
   const clients = all.filter((m) => !m.local && m.listed && (m.used !== false || m.dialed));
+  const registered = me?.registered_clients ?? [];
+  const seen = new Set<string>();
   const mine: ServerCard = {
     key: "this",
     mine: true,
@@ -193,10 +196,14 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
           (replica?.machine === f.machine && (s.replica_of || s.data) === replica.path) ||
           (mine.head.canCopyGroups && s.replica_of === me?.data)
         ) {
+          const key = `${f.machine}:${s.path}`;
+          const replica = registered.find((c) => c.machine === f.machine && (c.path === s.path || c.data === s.data));
+          if (replica) seen.add(replica.id);
           mine.clients.push({
-            key: `${f.machine}:${s.path}`,
+            key,
             name: s.path.split("/").pop() || f.machine,
             kind: "Full client",
+            replica,
             where: line(machineOf(f, all), s.path, s.running ? "running" : "stopped"),
             running: s.running,
             lines: [],
@@ -231,6 +238,22 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
           "",
         );
       }
+  for (const client of registered) {
+    if (seen.has(client.id) || client.standby) continue;
+    mine.clients.push({
+      key: `${client.machine}:${client.path}`,
+      name: client.name,
+      kind: "Full client",
+      replica: client,
+      where: line(client.machine, client.path, "status unknown"),
+      running: false,
+      lines: [],
+      what: "none",
+      machine: client.machine,
+      path: client.path,
+      here: false,
+    });
+  }
   const clientRow = (f: Found, c: FoundOne, kind: string, server: InstanceRow["server"]): InstanceRow => ({
     key: `${f.machine}:${c.path}`,
     name: c.as || c.mark?.as || c.path.split("/").pop() || c.path,

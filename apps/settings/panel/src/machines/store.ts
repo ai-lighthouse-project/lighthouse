@@ -378,6 +378,7 @@ export interface StartAsk {
     | "client-direct"
     | "client-copy"
     | "client-copy-direct"
+    | "client-add-groups"
     | "client-upgrade"
     | "client-disconnect"
     | "client-unlist";

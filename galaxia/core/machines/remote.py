@@ -465,12 +465,19 @@ def move_roster(folder: str, *, links: Optional[List[Dict[str, Any]]] = None) ->
     """The registered copies and their transport addresses, without live-state fields."""
     from galaxia.core.db import changes
 
+    copies = changes.copies(folder)
     instances = {name: {key: entry[key] for key in ("name", "machine", "link", "copy", "home", "reach",
                                                   "code", "scope", "authority", "move_link") if key in entry}
                  for name, entry in kept(folder).items() if not entry.get("standby")}
+    for entry in instances.values():
+        # The copy registry is authoritative for scope. Expanding it needs only one atomic write.
+        copy_id = entry.get("copy")
+        copy = copies.get(copy_id, {}) if isinstance(copy_id, str) else {}
+        if "scope" in copy:
+            entry["scope"] = copy["scope"]
     if links is None:
         links = store.load(folder)
-    return {"instances": instances, "copies": changes.copies(folder),
+    return {"instances": instances, "copies": copies,
             "links": [entry for entry in links if store.instance(entry)]}
 
 
@@ -639,6 +646,50 @@ def list_copy(server: str, copy: str, entry: Dict[str, Any]) -> None:
         copies = dict(whole.get("copies") or {})
         copies[copy] = dict(entry)
         _write(path, {**whole, "copies": copies})
+
+
+def _registered_clients(server: str, copies: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
+    for name, instance in kept(server).items():
+        copy_id = instance.get("copy")
+        copy = copies.get(copy_id) if isinstance(copy_id, str) else None
+        if not isinstance(copy, dict):
+            continue
+        machine, home = instance.get("machine"), instance.get("home")
+        if not isinstance(machine, str) or not isinstance(home, str):
+            continue
+        scope = copy.get("scope")
+        groups = scope.get("groups") if isinstance(scope, dict) else None
+        if scope != "whole" and (not isinstance(groups, list)
+                                 or any(not isinstance(g, str) or not g or g != g.strip() for g in groups)):
+            continue
+        yield {"id": copy_id, "name": name, "machine": machine, "path": home, "data": posixpath.join(home, DATA),
+               "standby": bool(instance.get("standby")),
+               "groups": None if scope == "whole" else groups}
+
+
+def registered_clients(server: str) -> List[Dict[str, Any]]:
+    """Local replicas known to the data server, including a standby a full client can use."""
+    path = os.path.join(server, COPIES_FILE)
+    return list(_registered_clients(server, _read(path).get("copies") or {}))
+
+
+def add_client_groups(server: str, copy_id: str, machine: str, groups: Sequence[str]) -> List[str]:
+    """Widen a registered replica's scope. Its normal replication pull refreshes the databases."""
+    with _locked(server):
+        path = os.path.join(server, COPIES_FILE)
+        registry = _read(path)
+        copies = registry.get("copies") or {}
+        client = next((c for c in _registered_clients(server, copies) if c["id"] == copy_id
+                       and c["machine"] == machine and not c["standby"]), None)
+        if client is None:
+            raise RemoteError("the selected client registration has changed")
+        if client["groups"] is None:
+            return []
+        added = sorted(set(groups) - set(client["groups"]))
+        if added:
+            copies[copy_id] = {**copies[copy_id], "scope": scope_of([*client["groups"], *added], False)}
+            _write(path, {**registry, "copies": copies}, durable=True)
+        return added
 
 
 def replace_copies(server: str, copies: Dict[str, Any]) -> None:

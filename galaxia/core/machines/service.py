@@ -82,7 +82,7 @@ from galaxia.core.services import Service as Declared
 from galaxia.core.services import process
 from galaxia.utils import rpc
 
-from . import bundle, causes, found, starts, store
+from . import bundle, causes, found, remote, starts, store
 from . import servers
 from .jobs import Jobs
 from .made import Made
@@ -679,6 +679,14 @@ class Machines:
         too (found.followed): a found client's server is found wherever it is."""
         entries = [e for e in store.load(self.home) if not store.instance(e)]     # (1.9: no supervisor there)
         first = self._look(entries, None)
+        data = homes.data(self.home)
+        if homes.is_server(data):
+            current = next((item for item in first[0]["found"] if item.get("this")), None)
+            if current is not None:
+                try:
+                    current["registered_clients"] = remote.registered_clients(data)
+                except remote.RemoteError as exc:
+                    say(f"couldn't read the full clients' group sharing: {exc}")
         wanted = found.followed(first, found.home_id(self.home))
         if not wanted:
             return first
@@ -755,6 +763,8 @@ class Machines:
     def _plan(self, what: str, machine: str, path: Optional[str], folder: Optional[str],
               port: Optional[int], client: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         try:
+            if what == "client-add-groups":
+                return self._client_group_plan(machine, path, client or {})
             if machine != store.LOCAL and not any(e["name"] == machine for e in store.load(self.home)):
                 raise rpc.NotFound(f"no machine {machine} is listed")
             if machine != store.LOCAL:
@@ -813,6 +823,26 @@ class Machines:
         except ValueError as exc:
             raise rpc.Invalid(str(exc)) from None
 
+    def _client_group_plan(self, machine: str, copy_id: Optional[str], client: Dict[str, Any]) -> Dict[str, Any]:
+        from galaxia.core.db import write_gate
+
+        data = homes.data(self.home)
+        if not homes.is_server(data) or write_gate.read_state(data)[0] != "open":
+            raise ValueError("Open Settings on the active data server to add groups to this client.")
+        try:
+            row = next((c for c in remote.registered_clients(data) if c["id"] == copy_id
+                        and c["machine"] == machine and not c["standby"]), None)
+        except remote.RemoteError as exc:
+            raise ValueError(str(exc)) from None
+        if row is None:
+            raise ValueError("the selected client registration has changed")
+        if row["groups"] is None:
+            raise ValueError("this client already has access to all groups")
+        groups = starts.client_groups(client)
+        return {"what": "client-add-groups", "machine": machine, "folder": row["path"], "port": None,
+                "command": f"Share {', '.join(groups)} with {row['name']}. The client will refresh its local data.",
+                "copy": row["id"], "data": data, "groups": groups}
+
     def _client_plan(self, what: str, machine: str, path: Optional[str], folder: Optional[str],
                      client: Dict[str, Any]) -> Dict[str, Any]:
         entries = {entry["name"]: entry for entry in store.load(self.home)}
@@ -862,6 +892,7 @@ class Machines:
                        path: Optional[str]) -> Dict[str, Any]:
         what, machine = plan["what"], plan["machine"]
         action = {"client-connect": "Connecting the full client", "client-direct": "Starting a full client on the data server",
+                  "client-add-groups": "Adding groups to the full client",
                   "client-copy": "Creating a client with selected groups",
                   "client-copy-direct": "Creating a client with selected groups on the data server",
                   "client-upgrade": "Enabling the client's window",
@@ -872,6 +903,21 @@ class Machines:
             if what == "client-unlist":
                 self._plan(what, machine, path, None, None)
                 self.remove(machine)
+                return
+            if what == "client-add-groups":
+                from galaxia.cli.server import ServerError, _switch_lock
+                from galaxia.core.db import write_gate
+
+                data = plan["data"]
+                try:
+                    with _switch_lock(data):
+                        if not homes.is_server(data) or write_gate.read_state(data)[0] != "open":
+                            raise ServerError("the data server is held by a server move")
+                        groups = remote.add_client_groups(data, plan["copy"], machine, plan["groups"])
+                except (ServerError, remote.RemoteError, OSError, ValueError) as exc:
+                    raise rpc.Refused(str(exc)) from None
+                job.said(f"Shared {', '.join(groups)}. The client will refresh when it syncs."
+                         if groups else "The selected groups are already shared with this client.")
                 return
             argv = plan["argv"]
             copy_wait = servers.INSTALL_WAIT + servers.BUILD_WAIT + servers.START_WAIT + starts.WAIT

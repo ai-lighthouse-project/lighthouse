@@ -4,9 +4,39 @@ import { Asking, field } from "./GalaxiaActions";
 import type { InstanceRow } from "./galaxias";
 import { homeMachine, nameOf, reachable } from "./model";
 import type { StartAsk } from "./store";
-import { LOCAL, type Machine } from "./types";
+import { LOCAL, type Machine, type RegisteredClient } from "./types";
 
 const direct = (m: Machine) => !m.local && m.listed && !m.dialed && reachable(m);
+
+export function AddClientGroups({ client, all }: { client: RegisteredClient & { groups: string[] }; all: Machine[] }) {
+  const [open, setOpen] = useState(false);
+  const sharing = useClientGroups(true, client.groups);
+  if (!sharing.available) return null;
+  if (!open)
+    return (
+      <button type="button" className="mc-btn" onClick={() => setOpen(true)}>
+        Add groups…
+      </button>
+    );
+  return (
+    <Asking
+      label="Add groups"
+      confirm="Add groups"
+      all={all}
+      close={() => setOpen(false)}
+      ready={sharing.ready}
+      ask={() => ({
+        what: "client-add-groups",
+        machine: client.machine,
+        path: client.id,
+        client: {
+          groups: sharing.selected ?? [],
+        },
+      })}
+      fields={sharing.field}
+    />
+  );
+}
 
 export function DirectClientUpgrade({ machine, data, all }: { machine: string; data: string; all: Machine[] }) {
   const [open, setOpen] = useState(false);

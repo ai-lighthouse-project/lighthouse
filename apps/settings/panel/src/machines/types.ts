@@ -92,6 +92,7 @@ export interface Job {
     | "client-direct"
     | "client-copy"
     | "client-copy-direct"
+    | "client-add-groups"
     | "client-upgrade"
     | "client-disconnect"
     | "client-unlist";
@@ -142,6 +143,17 @@ export interface Server {
 /** (step 34) The folders looked through on a machine for instances where none are said (the machines service's). */
 export const FOLDERS = ["~/.galaxia", "~/.galaxia-clients", "~/.galaxia-node*"];
 
+export interface RegisteredClient {
+  id: string;
+  name: string;
+  machine: string;
+  path: string;
+  data: string;
+  standby: boolean;
+  /** null means this copy holds every group. */
+  groups: string[] | null;
+}
+
 /** (step 34) An instance found in a machine's Galaxia folders (machines.instances; probe.py's, reading only). */
 export interface FoundOne {
   kind: "server" | "client" | "node";
@@ -178,6 +190,7 @@ export interface FoundOne {
   /** this home itself (a server found here at its folder); this home's own folder on a machine (a node) */
   this?: boolean;
   mine?: boolean;
+  registered_clients?: RegisteredClient[];
 }
 
 /** (step 34) A machine's Galaxia folders looked through: what was found, what couldn't be read or held nothing, or why it

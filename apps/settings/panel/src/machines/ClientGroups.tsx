@@ -1,35 +1,40 @@
 import { useId, useState } from "react";
 import { useMachines } from "./store";
 
-export function useClientGroups(canSelect: boolean) {
+export function useClientGroups(canSelect: boolean, existing?: string[]) {
   const groups = useMachines((s) => s.groups);
   const radioName = useId();
   const [mode, setMode] = useState<"all" | "selected" | null>(null);
   const [checked, setChecked] = useState<string[]>([]);
-  const selected = groups.filter((group) => checked.includes(group.name)).map((group) => group.name);
-  const ready = mode === "all" || (mode === "selected" && canSelect && selected.length > 0);
+  const choices = groups.filter((group) => !existing?.includes(group.name));
+  const selected = choices.filter((group) => checked.includes(group.name)).map((group) => group.name);
+  const selecting = !!existing || mode === "selected";
+  const ready = (!existing && mode === "all") || (selecting && canSelect && selected.length > 0);
 
   return {
     ready,
-    selected: mode === "selected" ? selected : null,
+    selected: selecting ? selected : null,
+    available: choices.length > 0,
     field: (
       <fieldset className="mc-client-groups">
-        <legend>Groups to share</legend>
-        <div className="mc-client-group-modes">
-          <label>
-            <input type="radio" name={radioName} checked={mode === "all"} onChange={() => setMode("all")} />
-            All groups
-          </label>
-          <label>
-            <input type="radio" name={radioName} checked={mode === "selected"} onChange={() => setMode("selected")} />
-            Selected groups
-          </label>
-        </div>
-        {mode === "selected" &&
+        <legend>{existing ? "Additional groups to share" : "Groups to share"}</legend>
+        {!existing && (
+          <div className="mc-client-group-modes">
+            <label>
+              <input type="radio" name={radioName} checked={mode === "all"} onChange={() => setMode("all")} />
+              All groups
+            </label>
+            <label>
+              <input type="radio" name={radioName} checked={mode === "selected"} onChange={() => setMode("selected")} />
+              Selected groups
+            </label>
+          </div>
+        )}
+        {selecting &&
           (canSelect ? (
-            groups.length ? (
+            choices.length ? (
               <div className="mc-client-group-list" role="group" aria-label="Choose groups to share">
-                {groups.map(({ name, title }) => (
+                {choices.map(({ name, title }) => (
                   <label key={name}>
                     <input
                       type="checkbox"

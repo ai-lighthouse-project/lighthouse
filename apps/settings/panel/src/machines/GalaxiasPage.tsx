@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AddClientHere, AddClientOfThis, NewServer, OpenIt, RemoveClient, StartIt } from "./GalaxiaActions";
-import { ClientLifecycle, DirectClientUpgrade, FullClientForm } from "./ClientLifecycle";
+import { AddClientGroups, ClientLifecycle, DirectClientUpgrade, FullClientForm } from "./ClientLifecycle";
 import { cards, unread, type InstanceRow, type ServerCard } from "./galaxias";
 import { Jobs } from "./Jobs";
 import { nameOf } from "./model";
@@ -17,6 +17,7 @@ const STARTS = new Set([
   "client-direct",
   "client-copy",
   "client-copy-direct",
+  "client-add-groups",
   "client-upgrade",
   "client-disconnect",
   "client-unlist",
@@ -151,6 +152,8 @@ function Actions({
   directData?: string;
   data?: ServerCard["replica"];
 }) {
+  if (r.replica?.groups && !r.replica.standby)
+    return <AddClientGroups client={{ ...r.replica, groups: r.replica.groups }} all={all} />;
   if (r.what === "this")
     return (
       <>
@@ -228,6 +231,11 @@ function Row({
             {tag ? <span className="mc-tag">{tag}</span> : null}
           </div>
           {location || r.where ? <div className="mc-facts mc-where">{location || r.where}</div> : null}
+          {r.replica && (
+            <div className="mc-facts">
+              Shared groups: {r.replica.groups === null ? "All groups" : r.replica.groups.join(", ") || "None"}
+            </div>
+          )}
         </div>
         <div className="mc-actions">
           <Actions r={r} all={all} server={server} directData={directData} data={data} />

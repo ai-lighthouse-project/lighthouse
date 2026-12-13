@@ -289,6 +289,78 @@ describe("what can be done", () => {
     ]);
   });
 
+  it("adds only new groups to the existing full client after confirmation", async () => {
+    const path = "/home/u/.galaxia-clients/vm-full";
+    const data = "/server/data";
+    const found = FOUND.map((f) => ({
+      ...f,
+      found: f.found.map((x) =>
+        x.this
+          ? {
+              ...x,
+              data,
+              registered_clients: [
+                {
+                  id: "existing",
+                  name: "vm-full",
+                  machine: "vm",
+                  path,
+                  data: path + "/data",
+                  standby: false,
+                  groups: ["papers"],
+                },
+                {
+                  id: "whole",
+                  name: "standby",
+                  machine: "vm",
+                  path: "/home/u/.galaxia-standby",
+                  data: "/home/u/.galaxia-standby/data",
+                  standby: true,
+                  groups: null,
+                },
+              ],
+            }
+          : x,
+      ),
+    }));
+    const wholePath = "/home/u/.galaxia-clients/from-standby";
+    found[1].found.push(
+      { kind: "server", path, running: true, replica_of: data },
+      { kind: "server", path: wholePath, running: true, data: "/home/u/.galaxia-standby/data", replica_of: data },
+    );
+    const fake = page({
+      "machines.instances": found,
+      "machines.starting": {
+        what: "client-add-groups",
+        machine: "vm",
+        folder: path,
+        port: null,
+        command: "Share default with vm-full. The client will refresh its local data.",
+      },
+    });
+    await settle();
+    const whole = within(row(`vm:${wholePath}`));
+    expect(whole.getByText("Shared groups: All groups")).toBeTruthy();
+    expect(whole.queryByRole("button", { name: "Add groups…" })).toBeNull();
+    const client = within(row(`vm:${path}`));
+    expect(client.getByText("Shared groups: papers")).toBeTruthy();
+    fireEvent.click(client.getByRole("button", { name: "Add groups…" }));
+    const form = within(client.getByRole("form", { name: "Add groups" }));
+    const review = form.getByRole("button", { name: "Review" }) as HTMLButtonElement;
+    expect(review.disabled).toBe(true);
+    expect(form.queryByRole("checkbox", { name: "Research" })).toBeNull();
+    expect(form.queryByRole("checkbox", { name: ".private" })).toBeNull();
+    fireEvent.click(form.getByRole("checkbox", { name: "default" }));
+    fireEvent.click(review);
+    await settle();
+    expect(fake.made("machines.start")).toEqual([]);
+    fireEvent.click(client.getByRole("button", { name: "Add groups" }));
+    await settle();
+    const expected = [{ what: "client-add-groups", machine: "vm", path: "existing", client: { groups: ["default"] } }];
+    expect(fake.made("machines.starting")).toEqual(expected);
+    expect(fake.made("machines.start")).toEqual(expected);
+  });
+
   it("adds a full client with the chosen groups from a split server", async () => {
     const found = FOUND.map((machine) => ({
       ...machine,

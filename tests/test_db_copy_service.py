@@ -22,11 +22,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
+from galaxia.cli import server, server_clients  # noqa: E402
 from galaxia.core import home as homes  # noqa: E402
 from galaxia.core.clients import log as log_client  # noqa: E402
 from galaxia.core.db import changes as C  # noqa: E402
 from galaxia.core.db import client as db  # noqa: E402
 from galaxia.core.db import copy  # noqa: E402
+from galaxia.core.machines import remote, service  # noqa: E402
+from galaxia.utils import rpc  # noqa: E402
 
 from test_db_service import own_service, start_service  # noqa: E402
 
@@ -235,6 +238,73 @@ class FilteredStandby(StandbyBed):
                 self.assertFalse(c.ready.is_set())
                 self.assertFalse(os.path.exists(c.path))
         self.assertEqual(copy.standby_positions(self.home), dict.fromkeys(copy.FILES))
+
+
+class ClientGroupRegistry(unittest.TestCase):
+    def test_move_roster_preserves_registrations_without_a_valid_copy_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            instances = {"old": {"scope": "whole"}, "broken": {"copy": [], "scope": "whole"}}
+            with open(os.path.join(folder, remote.FILE), "w", encoding="utf-8") as f:
+                json.dump({"instances": instances}, f)
+            self.assertEqual(remote.move_roster(folder)["instances"], instances)
+            for name in instances:
+                with self.subTest(name=name):
+                    with self.assertRaisesRegex(server.ServerError, "registered client with a full copy"):
+                        server_clients.draft(folder, folder, name, "")
+
+    def test_rejects_unknown_or_malformed_scope_without_changing_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            instance = {"copy": "vm1", "machine": "vm", "home": "/vm", "scope": {"groups": ["g"]}}
+            with open(os.path.join(folder, remote.FILE), "w", encoding="utf-8") as f:
+                json.dump({"instances": {"vm": instance}}, f)
+            for scope in (None, "unknown", {"groups": "g"}, {"groups": ["g", 5]}, {"groups": ["g", " other "]}):
+                with self.subTest(scope=scope):
+                    saved = {"scope": scope} if scope is not None else {}
+                    remote.list_copy(folder, "vm1", saved)
+                    self.assertEqual(remote.registered_clients(folder), [])
+                    with self.assertRaisesRegex(remote.RemoteError, "registration has changed"):
+                        remote.add_client_groups(folder, "vm1", "vm", ["default"])
+                    self.assertEqual(C.copies(folder)["vm1"], saved)
+
+
+class AddClientGroups(CopyBed):
+    SCOPE = {"groups": ["g"]}
+
+    def test_extends_the_same_client_and_refreshes_the_database(self):
+        instance = {"name": "vm", "machine": "vm", "home": self.home, "copy": "vm1", "scope": self.SCOPE}
+        with open(os.path.join(self.server, remote.FILE), "w", encoding="utf-8") as f:
+            json.dump({"instances": {"vm": instance}}, f)
+        self.there().execute("INSERT INTO folders(group_name, name) VALUES ('default', 'now shared'), ('other', 'private')")
+        self.assertEqual(self.names(self.here(read_only=True)), ["first"])
+
+        machines = service.Machines(self.server)
+        self.addCleanup(machines.close)
+        args = ("client-add-groups", "vm")
+        options = {"path": "vm1", "client": {"groups": ["default"]}}
+        self.assertEqual(machines.starting(*args, **options)["folder"], self.home)
+        with self.assertRaisesRegex(rpc.Invalid, "registration has changed"):
+            machines.starting(args[0], "different-vm", **options)
+        self.assertEqual(C.copies(self.server)["vm1"]["scope"], self.SCOPE)
+
+        job = mock.Mock()
+        with mock.patch.object(machines.work, "_job", side_effect=lambda _what, _machine, _title, work: work(job)):
+            with server._switch_lock(self.server):
+                with self.assertRaisesRegex(rpc.Refused, "server switch or remote instance operation"):
+                    machines.start(*args, **options)
+                self.assertEqual(C.copies(self.server)["vm1"]["scope"], self.SCOPE)
+            machines.start(*args, **options)
+            machines.start(*args, **options)
+        self.assertIn("already shared", job.said.call_args.args[0])
+        expanded = {"groups": ["default", "g"]}
+        self.assertEqual(C.copies(self.server)["vm1"]["scope"], expanded)
+        self.assertEqual(remote.move_roster(self.server)["instances"]["vm"]["scope"], expanded)
+        self.assertEqual(copy.role(self.data)["copy"], "vm1")
+
+        def copied_names():
+            with sqlite3.connect(os.path.join(self.data, "galaxia.db")) as conn:
+                return self.names(conn)
+
+        self.assertTrue(_wait(lambda: copied_names() == ["first", "now shared"], 15), copied_names())
 
 
 class CopyService(CopyBed):

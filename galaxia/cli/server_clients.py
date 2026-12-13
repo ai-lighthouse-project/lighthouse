@@ -179,14 +179,16 @@ def _plan_for(folder: str, name: str) -> dict[str, Any]:
 
 def draft(home: str, folder: str, name: str, prior: str) -> dict[str, Any]:
     roster = remote.move_roster(folder)
-    target = roster["instances"].get(name)
-    if not target or roster["copies"].get(target["copy"], {}).get("scope") != "whole":
+    target = roster["instances"].get(name) or {}
+    target_copy = target.get("copy")
+    if not isinstance(target_copy, str) or roster["copies"].get(target_copy, {}).get("scope") != "whole":
         raise server.ServerError("the destination must be a registered client with a full copy")
     registrations = list(roster["instances"].values())
     direct = [entry for entry in registrations if not entry.get("move_link")]
     copies = roster["copies"]
     links = {entry["name"]: entry for entry in roster["links"]}
     if (len(registrations) != len(copies) or len(direct) != len(links)
+            or any(not isinstance(entry.get("copy"), str) for entry in registrations)
             or {entry["copy"] for entry in registrations} != set(copies)
             or {entry["link"] for entry in direct} != set(links)
             or any(entry["scope"] != copies[entry["copy"]]["scope"] for entry in registrations)
