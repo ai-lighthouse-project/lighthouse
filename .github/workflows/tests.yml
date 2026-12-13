@@ -128,7 +128,11 @@ jobs:
         with:
           node-version: "22"
       - name: Galaxia installed, with the checks' dependencies (pyright, tests/test_types.py)
-        run: pip install -e ".[dev]"
+        # The remote-move tests stage peers using the deployed checkout's .venv/bin/python.
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Build the platform, its page and the shipped apps (the platform the tests start, and what it serves)
         run: |
           node build.mjs
