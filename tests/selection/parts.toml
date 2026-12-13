@@ -265,7 +265,11 @@ deps = ["contract.db", "core", "core.services", "utils.rpc"]
 # (step 43) the server's router: how the Galaxia instances of one server reach one another (its service, a service of
 # core.services', and an instance's link to it)
 paths = ["galaxia/core/router/"]
-deps = ["core", "core.link.channels", "core.services", "utils.rpc"]
+deps = ["core", "core.router.bound_socket", "core.services", "utils.rpc"]
+
+[parts."core.router.bound_socket"]
+paths = ["galaxia/core/router/bound_socket.py"]
+deps = ["core.link.channels"]
 
 [parts."core.supervisor"]
 paths = ["galaxia/core/supervisor/"]
@@ -277,7 +281,7 @@ paths = ["galaxia/core/link/"]
 deps = ["core.link.channels"]
 
 [parts."core.link.channels"]
-# The channel transport also supplies the router's socket connector. The router does not run the SSH link.
+# The channel transport also supplies the router's socket connector.
 paths = ["galaxia/core/link/channels.py"]
 
 [parts."core.machines"]
@@ -285,8 +289,8 @@ paths = ["galaxia/core/link/channels.py"]
 # link's far end, read as files (not imported): a change to them is the bundle's
 paths = ["galaxia/core/machines/"]
 deps = [
-  "contract.machines", "core", "core.link", "core.link.channels", "core.machines.kept", "core.services",
-  "core.supervisor", "utils.rpc", "utils.terminal",
+  "contract.machines", "core", "core.link", "core.link.channels", "core.machines.kept", "core.router.bound_socket",
+  "core.services", "core.supervisor", "utils.rpc", "utils.terminal",
 ]
 
 [parts."core.machines.kept"]

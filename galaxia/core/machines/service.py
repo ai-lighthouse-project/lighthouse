@@ -414,10 +414,10 @@ class Machine:
         path = where(self.owner.home)
         try:
             if name == "router":
-                from galaxia.core.router import launch
+                from galaxia.core.router import bound_socket
                 copy = self.router_copy()
                 if copy:
-                    return launch.connect(path, copy)
+                    return bound_socket.connect(path, copy)
             return channels.connect({"path": path})
         except OSError as exc:
             raise OSError(exc.errno or errno.ECONNREFUSED,

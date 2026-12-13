@@ -32,7 +32,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
-from galaxia.core.router import launch
+from galaxia.core.router import bound_socket, launch
 from galaxia.core.services import process
 from galaxia.core.services.declared import Service as Declared
 from galaxia.utils import rpc
@@ -95,7 +95,7 @@ class Router:
         if not instance:
             raise rpc.Invalid("join: which instance")
         link = request.link
-        bound = launch.binding(link.sock, instance)
+        bound = bound_socket.binding(link.sock, instance)
         with self.lock:
             was = self.joined.get(instance)
             if was is not None and was.link.data.get("launch_binding") and not bound:

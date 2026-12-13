@@ -24,7 +24,7 @@ import time
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from galaxia.core import home as homes
-from galaxia.core.router import launch, server as router
+from galaxia.core.router import bound_socket, launch, server as router
 from galaxia.utils.rpc.client import open_socket
 from galaxia.utils import rpc
 
@@ -91,7 +91,7 @@ class RouterLink:
         if homes.copied(self.home):
             return open_socket(path, wait)
         try:
-            sock, connecting = launch.connect(path, self.instance, local=True)
+            sock, connecting = bound_socket.connect(path, self.instance, local=True)
             if connecting:
                 _, ready, _ = select.select([], [sock], [], wait)
                 if not ready or sock.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR):
