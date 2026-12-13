@@ -456,7 +456,8 @@ class _Pass:
         one with no such call is another's, counting for no call after it. A call is over where a record leaves no
         call of its kind without one: fewer records than calls, which ended is not known, none is marked. Calls at
         work together whose records differ and cannot be told apart: commands end with no code; of other calls, one
-        failed and which is not known, none is marked. A command that does not say where it runs is left as it is.
+        failed and which is not known, none is marked. A command that does not say where it runs is left as it is, and so is every
+        command of the same line in the turn: a record of that line may be its.
         Only the call is ended: no other call of its script, nor the
         script. A call that is no script's, and a program's (ended by its run's own records), are left as they are;
         a result that comes later (a wait at last) is the call's, the mark not read. The records read are the
@@ -477,6 +478,7 @@ class _Pass:
 
         kinds: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
         named: Dict[str, List[Dict[str, Any]]] = {}
+        unplaced: Set[str] = set()
         for c in calls:
             tool, given = _tool(c), agent_log.obj(c.get("input"))
             name = given.get("call")
@@ -487,7 +489,8 @@ class _Pass:
                 shown, where = given.get("shown"), given.get("cwd")
                 line = shown if isinstance(shown, str) and shown.strip() else str(given.get("command") or "")
                 if not isinstance(where, str) or not where.startswith("/"):
-                    continue                             # where it ran not said: no record is its for sure
+                    unplaced.add(line[:RAN_COMMAND])     # where it ran not said: no record is its for sure, and
+                    continue                             # one of that line anywhere may be its
                 key: Tuple[Any, ...] = (tool, line[:RAN_COMMAND], os.path.normpath(where))
             else:
                 key = (tool,)
@@ -501,7 +504,7 @@ class _Pass:
                 c["_ended"] = {"error": False, "exit": theirs[0]["code"]} if tool == EXECUTOR_RUN else \
                     {"error": not theirs[0]["ok"]}
         for key, same in kinds.items():
-            if not any(mine(c) for c in same):
+            if not any(mine(c) for c in same) or (key[0] == EXECUTOR_RUN and key[1] in unplaced):
                 continue
             if key[0] == EXECUTOR_RUN:
                 records = [r for r in ran if r["command"] == key[1] and isinstance(r["cwd"], str)

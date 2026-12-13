@@ -629,6 +629,14 @@ class ProgramsTest(unittest.TestCase):
                  channel=channel)
         self.assertEqual(self.state(channel)[2], (False, False, 3))
 
+    def test_a_command_that_names_no_folder_leaves_the_same_line_in_a_named_folder_unended(self):
+        channel = "codex-unwaited-unplaced"
+        nowhere = 'const r=await tools.mcp__ag_apps__executor_run({command:`make test`});text(r.content[0].text);'
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", nowhere), self.running("1")),
+                 *self.called(self.script("s2", self.app_run("make test")), self.running("2")),
+                 self.ran("make test"), channel=channel)                   # (s1's, run in /w, or s2's)
+        self.assertEqual([c["running"] for c in self.commands(channel)], [True, True])
+
     def test_a_record_of_a_call_with_a_result_ends_no_other_call(self):
         channel = "codex-unwaited-answered"
         self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", self.app_run("make test")), self.running("1")),
