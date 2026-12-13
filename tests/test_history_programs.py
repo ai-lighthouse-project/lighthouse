@@ -568,6 +568,104 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual(self.drawn(other), [("call", "s1"), ("result", "s1", self.completed("Script running with cell ID 21\n")),
                                              ("call", "w1"), ("result", "w1", "Script running with cell ID 21")])
 
+    # ---- a script that yielded and is never waited on again: its transcript never says it ended, so each of its
+    # calls of an app's tool is ended by that app's own record of it (turn_files.py's `ended`)
+
+    @staticmethod
+    def app_run(command, cwd="/w"):
+        return f'const r=await tools.mcp__ag_apps__executor_run({{cwd:"{cwd}",command:`{command}`}});text(r.content[0].text);'
+
+    EDIT = 'const e=await tools.mcp__ag_apps__executor_edit({path:"/w/a.py",edits:[{old:"1",new:"2"}]});text(e.content[0].text);'
+
+    @staticmethod
+    def ran(command, code=0, cwd="/w"):
+        return ("executor.ran", {"id": "executor-1", "command": command, "cwd": cwd, "code": code, "seconds": 0.1,
+                                 "background": False})
+
+    def app_called(self, channel, tool, ok=True, app="executor"):
+        """The platform's record of an app's tool called by the channel's agent: its app the record's property."""
+        self.add(("app_call", {"tool": tool, "ok": ok, "at": 0}), channel=channel)
+        with sqlite3.connect(self.db) as conn:
+            if "p_app" not in [r[1] for r in conn.execute("PRAGMA table_info(events)")]:
+                conn.execute("ALTER TABLE events ADD COLUMN p_app")
+            conn.execute("UPDATE events SET p_app = ? WHERE row_id = (SELECT max(row_id) FROM events)", (app,))
+
+    def state(self, channel):
+        return [(c["running"], c["error"], c["exit"]) for c in self.commands(channel)]
+
+    def test_a_yielded_script_never_waited_on_is_ended_by_its_executor_s_record_of_its_command(self):
+        channel = "codex-unwaited"
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", self.app_run("make test")), self.running()),
+                 *self.called(self.script("s2", self.app_run("ls")), self.completed("a.py\n")), channel=channel)
+        self.assertEqual(self.state(channel), [(True, False, None), (False, False, None)])
+        self.add(self.ran("make test", 2, cwd="/elsewhere"), channel=channel)         # (another folder's: not its)
+        self.add(self.ran("make test", 0), channel="another-session")                 # (another session's: not its)
+        self.assertEqual(self.state(channel)[0], (True, False, None))
+        self.add(self.ran("make test", 2), channel=channel)
+        self.assertEqual(self.state(channel), [(False, False, 2), (False, False, None)])
+        # a wait on it at last: the script's own result is the call's, as before
+        self.add(*self.called(self.wait("w1"), self.completed("2 failed\n", "failed")), channel=channel)
+        got = self.commands(channel)
+        self.assertEqual([(c["running"], c["error"], c["output"]) for c in got][0], (False, True, "2 failed\n"))
+        self.assertEqual(self.drawn(channel)[:2], [("call", "s1"), ("call", "s2")])   # (the page's events as they were)
+
+    def test_only_the_command_its_record_ends_is_over_not_the_script_s_other_calls(self):
+        channel = "codex-unwaited-siblings"
+        both = self.app_run("make test") + self.EDIT
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", both), self.running()),
+                 self.ran("make test"), channel=channel)
+        self.assertEqual([(c["running"], c["exit"]) for c in self.commands(channel)], [(False, 0), (True, None)])
+
+    def test_the_same_command_run_by_two_scripts_is_over_only_once_each_has_a_record(self):
+        channel = "codex-unwaited-same"
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", self.app_run("make test")), self.running("1")),
+                 *self.called(self.script("s2", self.app_run("make test")), self.running("2")),
+                 self.ran("make test", 1), channel=channel)                # one ended: which is not known
+        self.assertEqual([c["running"] for c in self.commands(channel)], [True, True])
+        self.add(self.ran("make test", 0), channel=channel)                # both: over, whose code is whose not known
+        self.assertEqual(self.state(channel), [(False, False, None)] * 2)
+        # run again after both ended: that record is the new call's own
+        self.add(*self.called(self.script("s3", self.app_run("make test")), self.running("3")), self.ran("make test", 3),
+                 channel=channel)
+        self.assertEqual(self.state(channel)[2], (False, False, 3))
+
+    def test_a_record_of_a_call_with_a_result_ends_no_other_call(self):
+        channel = "codex-unwaited-answered"
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", self.app_run("make test")), self.running("1")),
+                 *self.called(self.script("s2", self.app_run("make test")), self.completed("ok\n")),
+                 self.ran("make test"), channel=channel)                   # (s2's, or s1's: one record, two calls)
+        self.assertEqual([c["running"] for c in self.commands(channel)], [True, False])
+
+    def test_another_tool_of_an_app_is_ended_by_the_platform_s_record_of_its_call_failed_where_it_says(self):
+        for ok in (True, False):
+            channel = f"codex-unwaited-edit-{ok}"
+            self.add(self.TURN, files_test.asked("edit"), *self.called(self.script("s1", self.EDIT), self.running()),
+                     channel=channel)
+            self.app_called(channel, "run")                                # (another tool's: not its)
+            self.app_called(channel, "edit", app="docwriter")              # (another app's: not its)
+            self.assertEqual([(c["running"], c["error"]) for c in self.commands(channel)], [(True, False)])
+            self.app_called(channel, "edit", ok)
+            self.assertEqual([(c["running"], c["error"]) for c in self.commands(channel)], [(False, not ok)])
+
+    def test_edits_at_work_together_one_failed_are_not_ended_which_failed_not_known(self):
+        channel = "codex-unwaited-edits"
+        self.add(self.TURN, files_test.asked("edit"), *self.called(self.script("s1", self.EDIT), self.running("1")),
+                 *self.called(self.script("s2", self.EDIT), self.running("2")), channel=channel)
+        self.app_called(channel, "edit", True)
+        self.app_called(channel, "edit", False)
+        self.assertEqual([c["running"] for c in self.commands(channel)], [True, True])
+
+    def test_a_record_of_the_next_turn_ends_no_call_of_this_one(self):
+        channel = "codex-unwaited-next"
+        self.add(self.TURN, files_test.asked("test"), *self.called(self.script("s1", self.app_run("make test")), self.running()),
+                 channel=channel)
+        self.add(files_test.said("Left."), files_test.asked("again"), self.ran("make test"), channel=channel)
+        with sqlite3.connect(self.db) as conn:
+            rows = [r[0] for r in conn.execute("SELECT e.row_id FROM events e JOIN event_types t USING (event_type_id) "
+                                               "WHERE t.name = 'user_message' AND e.p_channel = ? ORDER BY 1", (channel,))]
+            got = turn_files.files(conn, channel, turn_files.Span(rows[0], rows[1]), "/w", "all")["commands"]
+        self.assertEqual([c["running"] for c in got], [True])
+
     def test_waits_on_interleaved_scripts_each_end_their_own(self):
         channel = "codex-interleaved"
         self.add(self.TURN, files_test.asked("two"), *self.called(self.script("s1"), self.running("1")),

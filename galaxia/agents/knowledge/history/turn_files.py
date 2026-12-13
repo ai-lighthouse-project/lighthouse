@@ -26,6 +26,7 @@ step 11b phase 3) made them of the calls' readings until step 36.
 
 import difflib
 import json
+import os
 import re
 import sqlite3
 import threading
@@ -36,7 +37,7 @@ from galaxia.agents import db as store
 from galaxia.agents import log as agent_log
 from galaxia.agents.execution import harnesses
 from galaxia.agents.knowledge.history import call_files, calls as readings, events, parts as view_parts, program_index, programs
-from galaxia.agents.model import agent as kept_agents, event_types, harness_history
+from galaxia.agents.model import agent as kept_agents, event_types, harness_history, message_types
 from galaxia.agents.model.agent import GroupId
 
 COMMAND_OUTPUT = 4000       # the most of a command's output, and of a call's input or view, sent (parts.ts's)
@@ -239,6 +240,49 @@ def _plus(a: Optional[List[int]], b: Optional[List[int]]) -> Optional[List[int]]
 
 # ---------------------------------------------------------------- the turn's record
 
+#: The executor's tool that runs a command, as an agent's harness names it after its MCP prefix; and the most of a
+#: command line its `executor.ran` record keeps (the executor's commands.py: its label).
+EXECUTOR_RUN, RAN_COMMAND = "executor_run", 2000
+
+
+def _tool(call: Dict[str, Any]) -> str:
+    """An app's tool a call is of, as "<app>_<tool>" (its name after the platform's MCP prefix); "": a harness's own
+    tool, or another server's."""
+    name = str(call.get("name") or "")
+    return message_types.bare(name) if re.match(r"mcp__ag[-_]apps__\w", name) else ""
+
+
+def _ended_records(conn: sqlite3.Connection, channel: str, after: int,
+                   before: Optional[int]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """What the channel's apps recorded of their calls after row `after` and before row `before` (None: to the
+    newest), oldest first: the executor's commands ended
+    ([{row, command, cwd, code, call}]: `executor.ran`) and each app's tool called ([{row, tool: "<app>_<tool>", ok,
+    call}]: the platform's `app_call`, its app the record's property -- none read from a store that keeps none);
+    `call`, the agent's own call a record says it is of (None: none said)."""
+    ran: List[Dict[str, Any]] = []
+    called: List[Dict[str, Any]] = []
+    cols = agent_log.columns(conn, "events")
+    app, of_call = ("e.p_app" if "p_app" in cols else "NULL"), ("e.p_call" if "p_call" in cols else "NULL")
+    try:
+        rows = conn.execute(
+            f"SELECT e.row_id, t.name, e.payload_json, {app}, {of_call} FROM events e JOIN event_types t ON t.event_type_id = "
+            f"e.event_type_id WHERE ifnull(e.{agent_log.CHANNEL}, '') = ? AND e.row_id > ? AND e.row_id < ? AND t.name IN (?, ?) "
+            "ORDER BY e.row_id", (channel, after, before if before is not None else 1 << 62, event_types.EXECUTOR_RAN, event_types.APP_CALL)).fetchall()
+    except sqlite3.Error:
+        return ran, called
+    for row, name, raw, of, call in rows:
+        try:
+            p = _d(json.loads(raw))
+        except ValueError:
+            continue
+        if name == event_types.EXECUTOR_RAN:
+            ran.append({"row": row, "command": str(p.get("command") or ""), "cwd": p.get("cwd"),
+                        "code": p.get("code") if isinstance(p.get("code"), int) else None, "call": call})
+        elif of and isinstance(p.get("tool"), str):
+            called.append({"row": row, "tool": f"{of}_{p['tool']}", "ok": bool(p.get("ok")), "call": call})
+    return ran, called
+
+
 class _Rec:
     """The turn's files and commands as they are made (file-record.ts's Rec): each file's sources, every call."""
 
@@ -298,15 +342,16 @@ class _Pass:
         """One call (files.ts's `apply`): its command, and what it did to files (call_files.py) -- read of a call not
         the turn's too (`rec` None), for the lines it knows of a file."""
         v = _view(part)
-        error = bool(result and result.get("error"))
+        ended = cast(Optional[Dict[str, Any]], part.get("_ended")) if result is None else None
+        error = bool(result and result.get("error")) or bool(ended and ended.get("error"))
         view = _call_view(part) if rec is not None else {}
         if rec is not None:
             rec.current = None if v.get("shape") == "todo" else {
                 **({"id": part["id"]} if part.get("id") else {}),
-                "text": readings.label(part, self.cwd), "error": error, "running": result is None, "call": view,
+                "text": readings.label(part, self.cwd), "error": error, "running": result is None and ended is None, "call": view,
                 "output": _cut(str(result.get("printed") if result and "printed" in result else
                                    _shown(result) if result else part.get("_so_far") or ""), COMMAND_OUTPUT),
-                "exit": (result or {}).get("exit"), "took": (result or {}).get("took"), "files": [],
+                "exit": (result or ended or {}).get("exit"), "took": (result or {}).get("took"), "files": [],
                 **({"program": _program(part["program"])} if part.get("program") else {})}
             if rec.current is not None:
                 rec.commands.append(rec.current)
@@ -396,6 +441,91 @@ class _Pass:
             before, size = after + 1, size * 4
         return out
 
+    def ended(self, items: List[Tuple[str, bool, Any]], before: Optional[int]) -> None:
+        """A script's calls of an app's tools that no result ends, though they are over: each marked (`_ended`:
+        {error, exit}) by the record its app's own call left. A script that yielded (codex's code mode) ends, for its
+        transcript, only at a `wait` on it that says so; the agent that never waits on it again leaves its calls with
+        no result -- running, for every reader, as long as its turn is. What says such a call is over is not the
+        harness's: a command (`executor_run`), its executor's `executor.ran` in this channel, of the same command line
+        where it ran (its code the call's `exit`); any other tool of an app, the platform's `app_call` of that app's
+        tool in this channel (not ok: failed). A record that names its call (the call's own `call`, given to its
+        tool) ends that call alone. No other record says which call it is of, so one ends a call only where no other
+        call can be the one it is of: of the turn's calls of the same kind (the same command and folder; the same
+        tool), every one made before some record has a record by then -- those with a result counted too, a record
+        of theirs no other call's. Fewer records than calls: which ended is not known, none is marked. Calls at work
+        together whose records differ and cannot be told apart: commands end with no code; of other calls, one
+        failed and which is not known, none is marked. Only the call is ended: no other call of its script, nor the
+        script. A call that is no script's, and a program's (ended by its run's own records), are left as they are;
+        a result that comes later (a wait at last) is the call's, the mark not read. The records read are the
+        turn's: those before the next turn's message (`before`; None: the latest turn, to the newest)."""
+        calls = [x[0] for kind, _mine, x in items if kind == "call" and _tool(x[0])]
+        answered = {id(x[0]) for kind, _mine, x in items if kind == "call" and x[1] is not None}
+        open_ = [c for c in calls if id(c) not in answered and c.get("_scripted")]
+        if not open_:
+            return
+        ran, called = _ended_records(self.conn, self.channel, min(int(c.get("_row") or 0) for c in calls), before)
+        if not ran and not called:
+            return
+        kinds: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
+        names = {n for n in (agent_log.obj(c.get("input")).get("call") for c in calls) if isinstance(n, str) and n}
+        for c in calls:
+            tool, given = _tool(c), agent_log.obj(c.get("input"))
+            named = given.get("call")
+            if isinstance(named, str) and named:         # its records name it: no other's, and no other record its
+                if id(c) not in answered and c.get("_scripted"):
+                    for r in ran if tool == EXECUTOR_RUN else called:
+                        if r["call"] == named and r["row"] > int(c.get("_row") or 0):
+                            c["_ended"] = {"error": False, "exit": r["code"]} if tool == EXECUTOR_RUN else \
+                                {"error": not r["ok"]}
+                            break
+                continue
+            if tool == EXECUTOR_RUN:
+                shown = given.get("shown")
+                line = shown if isinstance(shown, str) and shown.strip() else str(given.get("command") or "")
+                where = given.get("cwd")
+                key: Tuple[Any, ...] = (tool, line[:RAN_COMMAND],
+                                        os.path.normpath(where) if isinstance(where, str) and where else None)
+            else:
+                key = (tool,)
+            kinds.setdefault(key, []).append(c)
+        for key, same in kinds.items():
+            if not any(id(c) not in answered and c.get("_scripted") for c in same):
+                continue
+            if key[0] == EXECUTOR_RUN:
+                records = [r for r in ran if r["command"] == key[1] and (key[2] is None or r["cwd"] is None
+                                                                         or os.path.normpath(r["cwd"]) == key[2])]
+            else:
+                records = [r for r in called if r["tool"] == key[0]]
+            records = [r for r in records if r["call"] not in names]
+            same.sort(key=lambda c: int(c.get("_row") or 0))
+            rows = [int(c.get("_row") or 0) for c in same]
+            # its calls and its records, oldest first, in the groups that are each other's for sure: every call made
+            # before a record has one by then -- one call and one record, that call's own; more (calls at work
+            # together), theirs in some order. More records than calls (another's among them): one group, all
+            groups: List[Tuple[int, int, int, int]] = []
+            done = seen = 0
+            loose = False
+            for n, r in enumerate(records, 1):
+                made = sum(1 for row in rows if row < r["row"])
+                if made and n >= made:
+                    loose = loose or n > made
+                    groups.append((done, made, seen, n))
+                    done, seen = made, n
+            if loose and groups:
+                groups = [(0, groups[-1][1], 0, groups[-1][3])]
+            for c0, c1, r0, r1 in groups:
+                theirs = records[r0:r1]
+                if key[0] == EXECUTOR_RUN:
+                    codes = {r["code"] for r in theirs}
+                    mark: Dict[str, Any] = {"error": False, "exit": next(iter(codes)) if len(codes) == 1 else None}
+                elif len({r["ok"] for r in theirs}) == 1:
+                    mark = {"error": not theirs[0]["ok"]}
+                else:                                    # one failed, which is not known: none marked
+                    continue
+                for c in same[c0:c1]:
+                    if id(c) not in answered and c.get("_scripted"):
+                        c["_ended"] = dict(mark)
+
     def made(self, evs: List[Dict[str, Any]], first: int, nxt: Optional[int], path: Optional[str],
              runs: Dict[str, Dict[str, Any]]) -> _Rec:
         def want(i: int) -> bool:
@@ -472,7 +602,10 @@ class _Pass:
                     call["_so_far"] = printing
                 if x.get("id") in runs and result is None:
                     call["program"] = {**call["program"], "running": True}
+                elif x.get("ran") is None:               # a script's call: ended by its app's record, where no result
+                    call["_scripted"], call["_row"] = True, x.get("_row")
                 items.append(("call", mine, (call, qr if result is not None or x.get("ran") is not None else None)))
+        self.ended(items, evs[nxt]["row"] if nxt is not None else None)
         ids = [str(c["id"]) for _k, _m, (c, _r) in ((k, m, v) for k, m, v in items if k == "call")
                if c.get("id") and call_files.executor_own(c.get("name"))]
         touches = {} if self.counting or not ids else _touches(self.conn, self.channel, ids, path)
