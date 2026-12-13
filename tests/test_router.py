@@ -166,14 +166,18 @@ class RouterTest(unittest.TestCase):
         th = threading.Thread(target=slow)
         th.start()
         self.assertTrue(until(lambda: any(s[2] == "slow" for s in self.seen)))
+        previous = {name: link.client for name, link in self.links.items()}
         self.server.stop(0.2)                                                # the router restarts
         th.join(10)
         self.assertIsInstance(result.get("error"), rpc.Unavailable, result)
         self.assertLess(result["took"], 2.5)                                 # not left hanging for the 3 s
         self.assertIn("whether it was done is not known", str(result["error"]))
         self.serve()
-        self.assertTrue(until(lambda: all(l.connected for l in self.links.values())), "not joined again")
+        # An old client can still report connected until its reader handles EOF.
+        self.assertTrue(until(lambda: all(link.client is not previous[name] and link.connected
+                                         for name, link in self.links.items())), "not joined again")
         self.assertEqual(self.links["a"].call("id-b", "send", {"n": 2})["by"], "b")
+        self.assertEqual([s for s in self.seen if s[2] == "slow"], [("b", "id-a", "slow", {"s": 3})])
 
     def test_a_call_while_the_router_is_away_waits_for_it_then_refused_plainly(self):
         self.server.stop(0.2)
