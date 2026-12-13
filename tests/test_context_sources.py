@@ -363,6 +363,7 @@ class HostingTest(unittest.TestCase):
         self.addCleanup(setattr, found, "SHIPPED", shipped)
         self.sup = sv.start(self.home, watch_stdin=True)
         self.client = sv.connect(self.home)
+        self.addCleanup(self.client.close)
         sv.use(self.client)
         self.inserted = []
         self.said = []
@@ -576,6 +577,7 @@ class ClientCopiesTest(HostingTest):
         self.node = os.path.join(self.tmp.name, "node")
         os.makedirs(self.node)
         self.clients = FakeClients(self.node)
+        self.addCleanup(self.clients.client.close)
         for module, name, value in ((hosting, "PLACED_READ", 0.0), (clients, "FOLLOW", 0.2), (clients, "RETRY", 0.3)):
             patcher = unittest.mock.patch.object(module, name, value)
             patcher.start()
