@@ -58,7 +58,7 @@ async function newTab(page: Page, size: { width: number; height: number }) {
   await open(page);
   await page.locator(".lay-tab-add").click();
   await expect(launcher(page).locator(".nt-chip").first()).toBeVisible();
-  await expect(launcher(page).locator(".nt-hint")).toBeVisible();
+  await expect(launcher(page).locator(".nt-app.manage")).toBeVisible();
 }
 
 /** The Launcher's frame fills the box of the tab showing nothing (inside its 1px border). */
@@ -83,7 +83,7 @@ async function outside(page: Page): Promise<string[]> {
       const hidden = (e: Element) => /hidden|clip/.test(getComputedStyle(e).overflowY);
       if (doc.scrollHeight > doc.clientHeight + 1 && (hidden(document.documentElement) || hidden(document.body)))
         out.push(`the page ${doc.scrollHeight}px tall in ${doc.clientHeight}px, and not scrolling`);
-      for (const sel of [".nt-ask", ".nt-line", ".nt-chip", ".nt-apps", ".nt-app", ".nt-hint"])
+      for (const sel of [".nt-ask", ".nt-line", ".nt-chip", ".nt-apps", ".nt-app"])
         document.querySelectorAll(sel).forEach((e, i) => {
           e.scrollIntoView({ block: "nearest", inline: "nearest" });
           const r = e.getBoundingClientRect();
@@ -210,14 +210,14 @@ test("a long draft and many apps in a short window: the page scrolls to its end"
   await expect(launcher(page).locator(".nt-app")).toHaveCount(41); // (and "Apps…")
   await frameFills(page);
   expect(await outside(page)).toEqual([]);
-  // the wheel over the frame scrolls it to its end: the hint, last, in sight (turned again till then)
+  // the wheel over the frame scrolls it to its end: "Apps…", last, in sight (turned again till then)
   const frame = (await newTabBox(page).boundingBox())!;
   await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height - 20);
   await expect(async () => {
     await page.mouse.wheel(0, 1000);
     expect(
       await launcher(page)
-        .locator(".nt-hint")
+        .locator(".nt-app.manage")
         .evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight && scrollY > 0),
     ).toBe(true);
   }).toPass();

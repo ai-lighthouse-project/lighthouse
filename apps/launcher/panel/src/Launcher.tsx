@@ -2,7 +2,7 @@
 // message box under it, as the tab's draft left it, in focus; in the box, its line -- attach an image, In (the list's top,
 // or a folder: where it is filed), Group (the group it starts in, or on its own), Run on, each its mark alone, said on
 // hover; Directory and On (a harness), their marks and values; send -- each choice's drop-down or box a click away;
-// why nothing started; the apps to open here instead, a tile each, and "Apps…"; a hint. What it does is actions.ts's;
+// why nothing started; the apps to open here instead, a tile each, and "Apps…". What it does is actions.ts's;
 // where things start, where.ts's.
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -38,8 +38,6 @@ import { useLauncher, type AppFound, type LauncherState } from "./store";
 import { aloneOk, cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, placeGroup, placeOf } from "./where";
 import { ALONE } from "@galaxia/ui/home/folder-groups";
 
-const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
-
 export function Launcher() {
   const s = useLauncher();
   const p = s.home ? placeOf(s) : null;
@@ -51,17 +49,8 @@ export function Launcher() {
         {s.error}
       </div>
       <div className="nt-apps">{s.home ? <Apps s={s} p={p} /> : null}</div>
-      <div className="nt-hint">{`Or click a task in the list to open it here.${keysSaid(s.tab.desktop)}`}</div>
     </div>
   );
-}
-
-function keysSaid(desktop: boolean): string {
-  if (desktop)
-    return IS_MAC
-      ? " ⌘T opens a new tab, ⌘W closes the current one."
-      : " Ctrl+T opens a new tab, Ctrl+W closes the current one.";
-  return IS_MAC ? " ⌃T opens a new tab, ⌃W closes the current one." : "";
 }
 
 /** A harness's mark (harness_kit/marks/<name>.svg, as the home has it: its `mark`): a badge; a grey "?" for none. */
