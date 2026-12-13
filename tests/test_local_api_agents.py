@@ -23,7 +23,7 @@ from galaxia.agents.model.errors import Invalid, NotFound, Refused  # noqa: E402
 from galaxia.agents.model.ports import NoApplication  # noqa: E402
 from galaxia.agents.service import callers  # noqa: E402
 from galaxia.utils import rpc  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI, build  # noqa: E402
 from galaxia.agents.model.agent import Agent, HarnessName  # noqa: E402
 from galaxia.agents.organization import groups, members
 from galaxia.agents.organization import reach as crew_reach  # noqa: E402
@@ -31,7 +31,7 @@ from galaxia.agents.service import listing as view_actors
 from galaxia.agents.knowledge.agents import agents as view_agents
 from galaxia.agents.knowledge.agents import home as view_home
 from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import actions, launch, sessions  # noqa: E402
+from galaxia.agents.execution.runtime import actions, agents as runtime_agents, launch, sessions  # noqa: E402
 from galaxia.agents.knowledge import feed  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
@@ -61,6 +61,110 @@ class StartTest(AgentsBase):
         self.assertEqual([row[k] for k in ("gatherer", "cwd", "harness", "permission_mode", "model", "role")],
                          ["g", self.work, harnesses.DEFAULT, "plan", "sonnet", None])
         self.assertEqual(got.v, self.hub.version)
+
+    def test_fresh_history_scope_excludes_unproved_and_moved_sessions(self):
+        from dataclasses import replace
+
+        created = self.made()
+        row = self.s.listed(created).agent
+        self.assertNotIn(created, self.s.runners)
+        self.api.events(created, group="g", scoped=True)
+        with self.assertRaises(NotFound):
+            self.api.events(created, group="other", scoped=True)
+        for actor, owner in (("stale", runtime_agents.own_instance), ("foreign", "other-instance")):
+            with unittest.mock.patch.object(runtime_agents, "own_instance", owner):
+                runtime_agents.add(replace(row, id=actor))
+            self.assertNotIn(actor, self.s.runners)
+            with self.assertRaises(NotFound, msg=actor):
+                self.api.events(actor, group="g", scoped=True)
+        members.insert("g", [{"type": "group", "properties": {"channel": created},
+                              "payload": {"group": "other", "was": "g"}}])
+        with self.assertRaises(NotFound):
+            self.api.events(created, group="g", scoped=True)
+        self.assertIsNotNone(self.api.events(created, group="other", scoped=True).source)
+
+    def test_fresh_startup_proof_cannot_override_revoked_replica_scope(self):
+        agent = self.made()
+        self.assertIsNone(self.api.events(agent, group="g", scoped=True).source)
+        from galaxia.core.db import changes
+        with unittest.mock.patch.object(changes, "held", return_value={"scope": "filtered", "channels": []}):
+            with self.assertRaises(NotFound):
+                self.api.events(agent, group="g", scoped=True)
+
+    def test_scoped_history_resumes_after_fresh_session_has_a_placement(self):
+        agent = self.made()
+        self.assertIsNone(self.api.events(agent, group="g", scoped=True).source)
+        members.insert("g", [{"type": "group", "properties": {"channel": agent}, "payload": {"group": "g"}}])
+        page = self.api.events(agent, group="g", scoped=True)
+        self.assertIsNotNone(page.source)
+        self.assertGreater(page.next, 0)
+        self.assertFalse(self.api.parts.created_here(agent, "g"))
+
+    def test_creation_proof_is_retired_at_close_discard_or_eviction(self):
+        with unittest.mock.patch.object(runtime_agents, "own_instance", None):
+            self.api = build(live_updates=False)
+            try:
+                discarded, closed, unqueried = (self.made() for _ in range(3))
+                for agent in (discarded, closed, unqueried):
+                    self.assertTrue(self.api.parts.created_here(agent, "g"))
+                self.api.parts.execution.discard(discarded)
+                self.assertFalse(self.api.parts.created_here(discarded, "g"))
+                runtime_agents.change(closed, kept=1)
+                self.api.parts.execution.stop(closed)
+                self.assertFalse(self.api.parts.created_here(closed, "g"))
+                for index in range(256):
+                    self.api.parts.remember_creation(f"new-{index}", "g")
+                self.assertFalse(self.api.parts.created_here(unqueried, "g"))
+                with self.assertRaises(NotFound):
+                    self.api.events(unqueried, group="g", scoped=True)
+            finally:
+                self.api.parts.sessions.close()
+
+    def test_service_restart_requires_placement_and_then_recovers_its_history(self):
+        with unittest.mock.patch.object(runtime_agents, "own_instance", None):
+            self.api = build(live_updates=False)
+            try:
+                agent = self.made()
+                members.insert("g", [
+                    {"type": "group", "properties": {"channel": "other-agent"}, "payload": {"group": "other"}},
+                    {"type": "user_message", "properties": {"channel": "other-agent"}, "payload": "other group's turn"},
+                ])
+                foreign = self.api.events("other-agent", group="other", scoped=True, stored=True)
+                self.assertIn("other group's turn", [event.payload for event in foreign.events])
+                first_page = self.api.events(agent, group="g", scoped=True, stored=True, tail=10, openings=True)
+                self.assertEqual((first_page.events, first_page.source, first_page.next), ([], None, 0))
+            finally:
+                self.api.parts.sessions.close()
+            self.api = build(live_updates=False)
+            try:
+                self.assertEqual(self.api.session(agent)["gatherer"], "g")
+                for group in ("g", "other"):
+                    with self.assertRaises(NotFound):
+                        self.api.events(agent, group=group, scoped=True)
+                members.insert("g", [
+                    {"type": "group", "properties": {"channel": agent}, "payload": {"group": "g"}},
+                    {"type": "user_message", "properties": {"channel": agent}, "payload": "first stored turn"},
+                ])
+                recovered = self.api.events(agent, group="g", scoped=True, stored=True)
+                self.assertIsNotNone(recovered.source)
+                self.assertEqual([event.payload for event in recovered.events if event.type == "user_message"],
+                                 ["first stored turn"])
+                with self.assertRaises(NotFound):
+                    self.api.events(agent, group="other", scoped=True)
+            finally:
+                self.api.parts.sessions.close()
+
+    def test_context_write_outage_does_not_block_an_ordinary_creation(self):
+        with unittest.mock.patch.object(actions, "start_record", side_effect=RuntimeError("context unavailable")) as write:
+            agent = self.made()
+        write.assert_not_called()
+        self.assertEqual(self.api.events(agent, group="g", scoped=True).events, [])
+        self.assertIsNone(self.api.events(agent, group="g", scoped=True).source)
+        with self.assertRaises(NotFound):
+            self.api.events(agent, group="g", after=1, scoped=True)
+        self.api.discard(agent)
+        with self.assertRaises(NotFound):
+            self.api.events(agent, group="g", scoped=True)
 
     def test_one_naming_none_runs_on_the_home_s_harness_and_says_whether_an_executor_can_run_its_tools(self):
         """Step 25: "" is the home's harness (the runtime's `start_harness`: [start] harness where it runs); `machine`,

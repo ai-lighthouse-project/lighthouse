@@ -137,6 +137,8 @@ class AgentsCalls:
                 there: Dict[str, Any] = {"machine": spec.machine} if spec.machine else {}   # (10.21) none: the home
                 made = started.create(spec.group, spec.cwd, spec.permission_mode, harness=harness, model=spec.model,
                                       role=spec.role, **there)
+                if spec.machine is None:
+                    self.parts.remember_creation(made.id, made.group)
         rules = harnesses.get(made.harness)
         return Started(agent=made.id, v=self._version(), machine=rules is not None and bool(rules.machine_route))
 

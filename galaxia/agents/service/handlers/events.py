@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, Optional, Sequence
 from galaxia.agents.protocols.agent_api import AgentId, AgentNow, EventPage
 from galaxia.agents.knowledge.history import events as view_events
 from galaxia.agents.model.agent import GroupId
+from galaxia.agents.model.errors import NotFound
 
 from galaxia.agents.service.handlers.parts import AgentParts
 
@@ -31,10 +32,27 @@ class EventsCalls:
                uncut: Optional[Sequence[str]] = None, tail: Optional[int] = None, openings: bool = False,
                digests: bool = False, scoped: bool = False) -> EventPage:
         """An agent's events, a page from a cursor (the view's events.events)."""
-        return self.parts.knowledge.events(group, agent, after=after, before=before, types=types, skip=skip,
+        fresh = scoped and after == 0 and self._starting_here(agent, group)
+        page = self.parts.knowledge.events(group, agent, after=after, before=before, types=types, skip=skip,
                                            limit=limit, preview=preview, stored=stored, reads_after=reads_after,
                                            newest=newest, spans=spans, uncut=uncut, tail=tail, openings=openings,
-                                           digests=digests, scoped=scoped)
+                                           digests=digests, scoped=scoped, fresh=fresh)
+        if scoped and page.source is not None:
+            self.parts.forget_creation(agent)
+        return page
+
+    def _starting_here(self, agent: AgentId, group: GroupId) -> bool:
+        if not self.parts.created_here(agent, group):
+            return False
+        try:
+            session = self.parts.knowledge.session(self.parts.sessions, agent).agent
+        except NotFound:
+            self.parts.forget_creation(agent)
+            return False
+        if session.group == group and session.ended == 0 and session.turns == 0 and session.harness_id is None:
+            return True
+        self.parts.forget_creation(agent)
+        return False
 
     def event_body(self, agent: AgentId, row: int, path: Sequence[Any], *, group: GroupId) -> Any:
         """One value of an event, whole (the view's events.event_body)."""

@@ -76,6 +76,7 @@ from galaxia.agents import db as store
 from galaxia.agents import log as agent_log
 from galaxia.agents.knowledge.history import artifacts, parts as view_parts, programs, reads as view_reads, senders, \
     subagents
+from galaxia.core import home as homes
 from galaxia.core.log import query  # the log's read schema: direct reads (step 19)
 
 from galaxia.agents.knowledge.history.program_identity import ProgramRows
@@ -761,17 +762,17 @@ def events(group: GroupId, agent: str, after: int = 0, before: Optional[int] = N
            preview: Optional[int] = PREVIEW, stored: bool = False, reads_after: Optional[int] = None,
            newest: Optional[Dict[str, int]] = None, spans: bool = False, uncut: Optional[Sequence[str]] = None,
            tail: Optional[int] = None, openings: bool = False, digests: bool = False,
-           scoped: bool = False) -> EventPage:
+           scoped: bool = False, fresh: bool = False) -> EventPage:
     """`page` of the group's database (store.py's: in the home's one database, every group's); a group with no
     database yet, an empty page."""
     try:
         log, context = store.history_files(group)
     except FileNotFoundError:
-        if scoped:
+        if scoped and (not fresh or homes.copied(homes.HOME)):
             raise NotFound(f"no agent {agent} in {group}") from None
         return EventPage.from_dict(empty(after, reads_after))
     if not os.path.exists(log):
-        if scoped:
+        if scoped and (not fresh or homes.copied(homes.HOME)):
             raise NotFound(f"no agent {agent} in {group}")
         return EventPage.from_dict(empty(after, reads_after))
 
@@ -788,7 +789,17 @@ def events(group: GroupId, agent: str, after: int = 0, before: Optional[int] = N
         conn.execute("BEGIN")
         pos = changes.held(conn) or {}
         scope = (pos.get("scope"), pos.get("channels"))
-        if scoped and placement.group_of(conn, agent) != group:
+        if scoped and fresh:
+            # A creation observed by this service can return an empty page before placement is recorded.
+            # If the snapshot already names a placement, that record (including removal) takes precedence.
+            authorized = (scope[0] == "whole" or agent in (scope[1] or ()) or
+                          (scope[0] is None and not homes.copied(homes.HOME)))
+            recorded, placed_group = placement.recorded_group(conn, agent)
+            if authorized and not recorded:
+                return EventPage.from_dict(empty(after, reads_after))
+            if not authorized or placed_group != group:
+                raise NotFound(f"no agent {agent} in {group}")
+        elif scoped and placement.group_of(conn, agent) != group:
             raise NotFound(f"no agent {agent} in {group}")
         got = page(conn, agent, after=after, before=before, types=types, skip=skip, limit=limit, preview=preview,
                    stored=stored, reads_after=reads_after, newest=newest, spans=spans, uncut=uncut, tail=tail,

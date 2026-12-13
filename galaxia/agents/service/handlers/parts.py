@@ -50,6 +50,23 @@ class AgentParts:
     application: Application = field(default_factory=NoApplication)
     #: the parts' interfaces: what execution knows of no one agent (runtime/part.py), organization's operations
     #: (organization/part.py) and knowledge's reads (knowledge/part.py)
+    # Recent sessions this service created before scoped history could read their placement.
+    _new_sessions: dict[str, str] = field(default_factory=lambda: {}, init=False, repr=False)
+    _new_sessions_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
+
+    def remember_creation(self, agent: str, group: str) -> None:
+        with self._new_sessions_lock:
+            self._new_sessions[agent] = group
+            if len(self._new_sessions) > 256:
+                self._new_sessions.pop(next(iter(self._new_sessions)))
+
+    def created_here(self, agent: str, group: str) -> bool:
+        with self._new_sessions_lock:
+            return self._new_sessions.get(agent) == group
+
+    def forget_creation(self, agent: str) -> None:
+        with self._new_sessions_lock:
+            self._new_sessions.pop(agent, None)
     runtime: Runtime = RUNTIME
     organization: Organization = ORGANIZED
     knowledge: Knowledge = KNOWN

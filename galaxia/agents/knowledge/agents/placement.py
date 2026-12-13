@@ -141,6 +141,12 @@ def _read(conn: sqlite3.Connection) -> Placement:
     return p
 
 
+def recorded_group(conn: sqlite3.Connection, channel: str) -> Tuple[bool, Optional[str]]:
+    """The channel's explicit placement in this snapshot. A recorded removal has a group of None."""
+    groups = group_records.of(conn, records=True)
+    return channel in groups, groups.get(channel)
+
+
 def group_of(conn: sqlite3.Connection, channel: str) -> Optional[str]:
     """The agent's recorded group in the caller's log snapshot."""
     return group_records.of(conn).get(channel)
