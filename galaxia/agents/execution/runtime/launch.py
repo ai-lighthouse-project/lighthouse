@@ -57,7 +57,7 @@ from galaxia.agents.model.plain import as_object
 from galaxia.agents.model.agent import ACTOR_VAR, COORDINATOR, PLATFORM_VAR, RUN_TOKEN_VAR
 from galaxia.agents.model import message_types
 from galaxia.agents.model.ports import Contributions, ToolServer
-from galaxia.agents.model.settings import MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP, SUBAGENTS_ACTORS
+from galaxia.agents.model.settings import MACHINE_GALAXIA_EXEC, MACHINE_MCP, SUBAGENTS_ACTORS
 from galaxia.agents.protocols import declared
 from galaxia.agents.execution.runtime import edit_guard
 from galaxia.agents.execution.runtime.errors import SessionError
@@ -367,12 +367,13 @@ def machine_tools_mode(s: Agent) -> str:
 
 
 def direct_app_tools(s: Agent, mode: str) -> bool:
-    return s.harness == "codex" and mode in (MACHINE_HARNESS, MACHINE_MCP)
+    harness = harnesses.HARNESSES.get(s.harness)
+    return harness is not None and mode in harness.direct_app_tool_modes
 
 
 def machine_mcp(given: Contributions, s: Agent, mode: str) -> bool:
-    """Whether this Codex launch reaches its assigned executor through the apps MCP endpoint."""
-    return (s.harness == "codex" and mode == MACHINE_MCP and given.executor is not None
+    """Whether this launch reaches its assigned executor through the apps MCP endpoint."""
+    return (mode == MACHINE_MCP and direct_app_tools(s, mode) and given.executor is not None
             and given.executor.server == "ag-apps" and any(t.name == "ag-apps" for t in given.tools))
 
 
@@ -406,9 +407,7 @@ def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) 
     """Point the model at the executor MCP tools or galaxia_exec when its native tools are blocked."""
     mode = mode or machine_tools_mode(s)
     if machine_mcp(given, s, mode):
-        return ("Use the executor tools on the ag-apps MCP server to run commands and work with files. "
-                "Use the executor's run, read, edit and write tools. Codex's exec_command and apply_patch "
-                "are disabled for this session.")
+        return harnesses.HARNESSES[s.harness].machine_mcp_instructions
     if given.executor is None or own_machine_tools(given, s, mode):
         return ""
     return MACHINE_TOLD.format(exec=exec_name(given, s))

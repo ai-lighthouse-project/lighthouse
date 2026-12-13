@@ -861,6 +861,9 @@ class MachineBase:
     #: descriptions, an MCP server it is given (Claude Code's) -- or "exec", a protocol of its own for running commands
     #: and files elsewhere (Codex's exec-server); None: they cannot, it runs its own.
     machine_route: Optional[str] = None
+    #: Modes in which the built-in launch exposes app tools directly, and what it tells the model in machine MCP mode.
+    direct_app_tool_modes: Tuple[str, ...] = ()
+    machine_mcp_instructions: str = ""
 
     def machine_launch(self, run: "Run", relay: str) -> Tuple[List[str], Dict[str, str], List[str]]:
         """(its own options, the environment set, notes for its log) for a run whose machine tools go to an executor

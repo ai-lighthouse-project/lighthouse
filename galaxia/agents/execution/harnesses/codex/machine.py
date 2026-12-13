@@ -72,6 +72,8 @@ import uuid
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote, unquote, urlsplit
 
+from galaxia.agents.model.settings import MACHINE_HARNESS, MACHINE_MCP
+
 from ..base import MachineBase
 from ..executor import ExecutorError, Machine, Moved, Where, again, route
 
@@ -107,6 +109,12 @@ class CodexMachine(MachineBase):
     """Codex's machine part (its harness class's members of it)."""
 
     machine_route = "exec"
+    direct_app_tool_modes = (MACHINE_HARNESS, MACHINE_MCP)
+    machine_mcp_instructions = (
+        "Use the executor tools on the ag-apps MCP server to run commands and work with files. "
+        "Use the executor's run, read, edit and write tools. Codex's exec_command and apply_patch "
+        "are disabled for this session."
+    )
 
     def machine_launch(self, run, relay: str) -> Tuple[List[str], Dict[str, str], List[str]]:
         """CODEX_EXEC_SERVER_URL at the relay's route for its agent -- with its run's token in its query, where it has
