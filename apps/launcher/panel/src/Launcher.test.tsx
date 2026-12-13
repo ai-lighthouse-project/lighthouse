@@ -296,6 +296,7 @@ describe("a new tab's page", () => {
     const machine = "galaxia:peer";
     homeIs(
       home({
+        this_instance: { id: "me", name: "First Galaxia", machine: "mac" },
         launch_instances: [
           { id: "peer", name: "Second Galaxia", machine: "vm", up: true },
           { id: "down", name: "Offline client", machine: "elsewhere", up: false },
@@ -304,7 +305,9 @@ describe("a new tab's page", () => {
     );
     tab();
     await act(async () => {});
+    expect(chip("machine")).toBe("First Galaxia · mac"); // (this client, by its alias and machine as any other)
     fireEvent.keyDown(document.querySelector('.nt-chip[data-pop="nt:machine"]')!, { key: "Enter" });
+    expect(screen.getByRole("menuitem", { name: "First Galaxia · mac" })).toBeTruthy();
     const offline = screen.getByRole("menuitem", { name: /Offline client/ });
     expect(offline.hasAttribute("data-disabled")).toBe(true);
     fireEvent.click(screen.getByRole("menuitem", { name: /Second Galaxia/ }));

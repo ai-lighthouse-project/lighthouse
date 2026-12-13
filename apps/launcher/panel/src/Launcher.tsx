@@ -7,7 +7,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
-import { instancesOffered, peerLaunch, peerLaunches } from "@galaxia/ui/home/instances";
+import { instancesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
 import {
   byLabel,
   everyActor,
@@ -128,11 +128,11 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
           pop="nt:machine"
           label="Run on"
           mark={<StrokeIcon d={ICONS.machine} size={16} />}
-          tip={`Runs on ${selected?.label ?? (s.machine ? "a Galaxia that is unavailable" : "this Galaxia")}`}
+          tip={`Runs on ${selected?.label ?? (s.machine ? "a Galaxia that is unavailable" : thisInstanceLabel(home))}`}
           bare={!s.machine}
           head="Run on"
           items={[
-            { mark: null, text: "This Galaxia", run: chooseMachine(null) },
+            { mark: null, text: thisInstanceLabel(home), run: chooseMachine(null) },
             ...machines.map(({ name, label, trouble }) => ({
               mark: null,
               text: label,
@@ -142,7 +142,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
             })),
           ]}
         >
-          <span className="val">{selected?.label ?? (s.machine ? "Unavailable" : "This Galaxia")}</span>
+          <span className="val">{selected?.label ?? (s.machine ? "Unavailable" : thisInstanceLabel(home))}</span>
         </MenuChip>
       ) : null}
       <DirChip s={s} p={p} cwd={cwd} />

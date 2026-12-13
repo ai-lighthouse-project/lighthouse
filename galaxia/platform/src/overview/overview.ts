@@ -138,7 +138,8 @@ export class Overview implements HomeView {
       cwd: process.cwd(),
       home_dir: os.homedir(),
       machines: this.parts.machines?.() ?? [],
-      launch_instances: this.parts.launchInstances?.() ?? [],
+      launch_instances: this.parts.launch?.choices() ?? [],
+      ...(this.parts.launch?.own() ? { this_instance: this.parts.launch.own() } : {}),
     };
   }
 
@@ -223,8 +224,10 @@ export class Overview implements HomeView {
       const machines = this.parts.machines?.() ?? [];
       // (step 23: the home, and each other machine -- the home's alone too, which says what it is called: step 27)
       if (machines.length) got.machines = machines;
-      const peers = this.parts.launchInstances?.() ?? [];
+      const peers = this.parts.launch?.choices() ?? [];
       if (peers.length) got.launch_instances = peers;
+      const own = this.parts.launch?.own() ?? null;
+      if (own) got.this_instance = own;
       if (places.changesTold() === told[0] && places.changes() === told[1]) break;
     }
     const cwd = process.cwd();

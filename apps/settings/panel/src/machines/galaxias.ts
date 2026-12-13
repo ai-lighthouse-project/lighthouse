@@ -1,5 +1,8 @@
-// SETTINGS' GALAXIAS, as plain rules (DESIGN.md, step 34; GalaxiasPage.tsx draws them): the servers, each with its
-// clients below it -- this one first, the page's own, with the clients it uses (machines.list: each one `used`, or one
+// SETTINGS' GALAXIAS, as plain rules (DESIGN.md, step 34; GalaxiasPage.tsx draws them): the Galaxias, each a frame
+// around one server and its clients (the user's: which Galaxia a frame is -- the one this window shows, or another --
+// is said by the frame alone, never by a machine's, a server's or a client's name). In a frame the server first -- its
+// alias (what its clients call it; none known: its machine's name), its machine and its home path -- then its clients,
+// each its alias, machine and home path. This window's Galaxia first, with the clients it uses (machines.list: each one `used`, or one
 // that connected itself, or lent); then each server found in a machine's Galaxia folders (machines.instances, read
 // only), with the clients found whose server it is (a full client's join, a node's node.json naming it); then those
 // found whose server wasn't. A node from before node.json is a backend-only client whose server isn't known: never
@@ -40,13 +43,15 @@ export interface InstanceRow {
   server?: "running" | "stopped" | "unknown";
 }
 
-/** A server's card: its row, its clients' rows, and (`note`) what is said below them. */
+/** A Galaxia's frame: its server's row, its clients' rows, and (`note`) what is said below them; `mine`: the Galaxia
+ * this window shows; `here`: the row of it this window is served by (its server's, or a client's). */
 export interface ServerCard {
   key: string;
   head: InstanceRow;
   clients: InstanceRow[];
   note: string;
   mine: boolean;
+  here?: string;
   replica?: { machine?: string | null; path: string };
 }
 
@@ -128,8 +133,14 @@ export function clientKind(m: Machine): string {
   return "a backend-only client";
 }
 
-/** The servers, each with its clients (module doc). `found` null: not looked yet -- this one alone. */
-export function cards(all: Machine[], found: Found[] | null, here: Record<string, Here>): ServerCard[] {
+/** The Galaxias, each its server with its clients (module doc). `found` null: not looked yet -- this one alone. `own`:
+ * this window's instance as its server lists it, where it is a client -- its row said by that alias and machine. */
+export function cards(
+  all: Machine[],
+  found: Found[] | null,
+  here: Record<string, Here>,
+  own: { name: string; machine: string } | null = null,
+): ServerCard[] {
   const local = all.find((m) => m.local);
   const me = found?.flatMap((f) => f.found).find((x) => x.kind === "server" && x.this);
   const myId = me?.id ?? null;
@@ -145,9 +156,12 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
       key: LOCAL,
       id: me?.id,
       canCopyGroups: !!me?.data && me.data !== me.path && !replica,
-      name: "This Galaxia",
+      // (its alias: what a client found calls it, set below; till then its machine's name)
+      name: replica ? replica.machine || "Data server" : nameOf(local ?? { name: LOCAL }),
       kind: me ? "the data server" : "",
-      where: line(homeMachine(all), local?.there ?? local?.home, "running"),
+      where: replica
+        ? line(replica.machine || "another machine", replica.path, "")
+        : line(homeMachine(all), local?.there ?? local?.home, "running"),
       running: true,
       lines: replica ? [] : hereSaid(here[LOCAL]),
       what: "this",
@@ -170,16 +184,26 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
     })),
     note: "",
   };
+  mine.here = mine.head.key;
   if (replica) {
     mine.clients.unshift({
       ...mine.head,
       key: "local-replica",
-      name: nameOf(local ?? { name: LOCAL }),
+      name: own?.name || nameOf(local ?? { name: LOCAL }),
       kind: "Local replica",
+      where: line(own?.machine || homeMachine(all), local?.there ?? local?.home, "running"),
       lines: hereSaid(here[LOCAL]),
       what: "none",
     });
+    mine.here = "local-replica";
   }
+  // a server's alias: what the first client found of it calls it (its join's `server`)
+  const aliased = new Set<ServerCard>();
+  const alias = (card: ServerCard, name: string | null | undefined): void => {
+    if (!name || aliased.has(card)) return;
+    aliased.add(card);
+    card.head = { ...card.head, name };
+  };
   const out: ServerCard[] = [mine];
   if (!found) return out;
   const servers = new Map<string, ServerCard>(); // by id (else its machine and path)
@@ -220,9 +244,7 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
           {
             key: `${f.machine}:${s.path}`,
             id: s.id,
-            name:
-              (s.replica_of ? "Galaxia on " : "Server on ") +
-              (f.machine === LOCAL ? nameOf(local ?? { name: LOCAL }) : f.machine),
+            name: f.machine === LOCAL ? nameOf(local ?? { name: LOCAL }) : f.machine,
             kind: s.replica_of ? "uses a local replica" : "a server",
             where: line(machineOf(f, all), s.path, s.running ? "running" : "stopped", s.data),
             running: s.running,
@@ -290,6 +312,7 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
         if (myId && c.server_id === myId) {
           const existing = mine.clients.findIndex((r) => r.registration && r.name === c.as);
           const row = clientRow(f, c, c.window === false ? "a full client, no window" : "a full client", "running");
+          if (!replica) alias(mine, c.server);
           if (existing === -1) mine.clients.push(row);
           else if (f.machine === LOCAL || all.some((m) => m.name === f.machine && m.listed && !m.dialed)) {
             mine.clients[existing] = { ...row, lines: mine.clients[existing].lines };
@@ -313,12 +336,14 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
           c.window === false ? "a full client, no window" : "a full client",
           at ? (at.head.running ? "running" : "stopped") : "unknown",
         );
-        if (at) at.clients.push(row);
-        else
+        if (at) {
+          alias(at, c.server);
+          at.clients.push(row);
+        } else
           card(
             unfound,
             `client:${c.server}`,
-            unfoundHead(`unfound:${c.server}`, `Server ${c.server ?? "unnamed"}`, f, c.server_home),
+            unfoundHead(`unfound:${c.server}`, c.server ?? "Unnamed", f, c.server_home),
             unfoundNote,
           ).clients.push(row);
       } else if (c.kind === "node") {
@@ -337,7 +362,7 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
           card(
             unfound,
             `node:${id}`,
-            unfoundHead(`unfound:${id}`, "A server", f, c.mark?.server?.home),
+            unfoundHead(`unfound:${id}`, "Unnamed", f, c.mark?.server?.home),
             unfoundNote,
           ).clients.push(row);
         else
@@ -346,7 +371,7 @@ export function cards(all: Machine[], found: Found[] | null, here: Record<string
             "unknown",
             {
               key: "unknown",
-              name: "Server not known",
+              name: "Not known",
               kind: "from before Galaxia marked its folders",
               where: "",
               running: false,

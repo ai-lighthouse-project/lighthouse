@@ -53,9 +53,9 @@ const FOUND: Found[] = [
       },
       {
         kind: "client",
-        path: "/Users/u/.galaxia-clients/gcpvm",
+        path: "/Users/u/.galaxia-clients/srv-a",
         running: true,
-        server: "gcpvm",
+        server: "srv-a",
         as: "mac-client",
         page: "http://127.0.0.1:58698",
         server_id: "vmhome",
@@ -111,17 +111,17 @@ describe("the rules", () => {
     );
     const got = cards(all, FOUND, here);
     expect(got.map((c) => [c.head.name, c.mine, c.clients.map((r) => [r.name, r.kind])])).toEqual([
-      ["This Galaxia", true, [["vm", "a backend-only client"]]], // (box: added, not used)
+      ["This Mac", true, [["vm", "a backend-only client"]]], // (box: added, not used; no alias known: its machine)
       [
-        "Server on vm",
+        "srv-a", // (its alias: what its client found calls it)
         false,
         [
           ["mac-client", "a full client"],
           ["x", "a backend-only client"],
         ],
       ],
-      ["Server old", false, [["old", "a full client"]]],
-      ["Server not known", false, [[".galaxia-node-old", "a backend-only client whose server isn't known"]]],
+      ["old", false, [["old", "a full client"]]],
+      ["Not known", false, [[".galaxia-node-old", "a backend-only client whose server isn't known"]]],
     ]);
     const [mine, vm] = got;
     expect(mine.head.where).toBe("on this Mac · home path: /Users/u/.galaxia · running");
@@ -129,7 +129,7 @@ describe("the rules", () => {
     expect(mine.clients[0].where).toMatch(/^on instance-1 · home path: \/home\/u\/.galaxia-node · connected since /);
     expect(mine.clients[0].lines).toEqual(["Apps open here: Notes"]);
     expect(vm.head.where).toBe("on instance-1 · home path: /home/u/.galaxia · running");
-    expect(vm.clients[0].where).toBe("on this Mac · home path: /Users/u/.galaxia-clients/gcpvm · running");
+    expect(vm.clients[0].where).toBe("on this Mac · home path: /Users/u/.galaxia-clients/srv-a · running");
     expect(vm.clients[0].page).toBe("http://127.0.0.1:58698"); // (its window, here)
     expect(vm.head.page).toBeNull(); // (its address is the VM's own: no link from here)
     expect(unread(FOUND, all)).toEqual([
@@ -156,7 +156,7 @@ describe("the rules", () => {
       },
     ];
     const got = cards(machinesOf(LISTED, DETAILS), found, {});
-    const vm = got.find((c) => c.head.name === "Server on vm");
+    const vm = got.find((c) => c.head.key === "vm:/home/u/.galaxia");
     expect(vm?.head.where).toBe(
       "on instance-1 · home path: /home/u/.galaxia · its data: /home/u/.galaxia-server · running",
     );
@@ -188,9 +188,9 @@ describe("the rules", () => {
     ];
     const got = cards(machinesOf(LISTED, DETAILS), found, {});
     expect(got.map((c) => [c.head.name, c.clients.map((r) => r.key)])).toEqual([
-      ["This Galaxia", ["vm"]],
-      ["Server on vm", ["local:/c/vm"]],
-      ["Server vm", ["local:/c/vm2"]], // (its join names another folder there: not this one)
+      ["This Mac", ["vm"]],
+      ["vm", ["local:/c/vm"]],
+      ["vm", ["local:/c/vm2"]], // (its join names another folder there: not this one)
     ]);
   });
 
@@ -219,7 +219,7 @@ describe("the rules", () => {
     expect([vm.head.running, vm.clients[0].server]).toEqual([false, "stopped"]);
     // (its home in no folder searched: what its client's join says of it, and how to see it)
     expect([srv.head.name, srv.head.kind, srv.head.where, srv.note]).toEqual([
-      "Server srv32",
+      "srv32",
       "not found in the folders searched",
       "home path: /s/s32, as its client joined it",
       "Add its folder to the folders searched to see its state and its other clients",
@@ -250,14 +250,14 @@ describe("the rules", () => {
     ];
     const got = cards(machinesOf(LISTED, DETAILS), found, {});
     expect(got.map((c) => [c.head.name, c.head.where, c.clients.map((r) => [r.name, r.server])])).toEqual([
-      ["This Galaxia", "on this Mac · home path: /Users/u/.galaxia · running", [["vm", undefined]]],
-      ["Server on This Mac", "on this Mac · home path: /s/s32 · running", [["mac32", "running"]]],
+      ["This Mac", "on this Mac · home path: /Users/u/.galaxia · running", [["vm", undefined]]],
+      ["srv32", "on this Mac · home path: /s/s32 · running", [["mac32", "running"]]],
     ]); // (/s/other: a server followed to that no client found is of -- not shown)
     // found in a folder searched (not followed), on a machine named otherwise ("local", not "srv32"): its port tells
     const searched = [{ ...found[0], found: found[0].found.map((o) => ({ ...o, followed: undefined })) }];
     const again = cards(machinesOf(LISTED, DETAILS), searched, {});
     expect(again.find((c) => c.head.path === "/s/s32")?.clients.map((r) => r.name)).toEqual(["mac32"]);
-    expect(again.map((c) => c.head.name)).not.toContain("Server srv32");
+    expect(again.map((c) => c.head.kind)).not.toContain("not found in the folders searched");
   });
 
   it("(34c) a full client with no window said so", () => {
@@ -268,7 +268,7 @@ describe("the rules", () => {
 
   it("not looked yet: this one alone, its clients as listed", () => {
     const got = cards(machinesOf(LISTED, DETAILS), null, {});
-    expect(got.map((c) => c.head.name)).toEqual(["This Galaxia"]);
+    expect(got.map((c) => c.head.name)).toEqual(["This Mac"]); // (no client found to say its alias: its machine's name)
   });
 });
 
@@ -304,15 +304,15 @@ describe("the page", () => {
   it("names the current data server even when the VM's discovered Galaxia is a different installation", async () => {
     page({ "machines.instances": moved });
     await settle();
-    const own = within(screen.getByRole("region", { name: "Data server on vm" }));
-    const header = own.getByRole("heading", { name: "Data server on vm" }).closest(".mc-row") as HTMLElement;
-    expect(within(header).getByText("/vm/galaxia-standby/data")).toBeTruthy();
+    const own = within(screen.getByRole("region", { name: "This Galaxia" }));
+    const header = own.getByRole("group", { name: "Server" }).querySelector(".mc-row") as HTMLElement;
+    expect(within(header).getByText("on vm · home path: /vm/galaxia-standby/data")).toBeTruthy();
     expect(within(header).getByRole("button", { name: "Move server…" })).toBeTruthy();
     const clients = within(own.getByRole("group", { name: "Clients" }));
     expect(clients.getByText("Local replica")).toBeTruthy();
-    expect(clients.getByText("this page")).toBeTruthy();
+    expect(clients.getByText("you are here")).toBeTruthy();
     expect(clients.getByRole("button", { name: "Upgrade to full client…" })).toBeTruthy();
-    const other = within(screen.getByRole("region", { name: "Server on vm" }));
+    const other = within(screen.getByRole("region", { name: "Another Galaxia, its server srv-a" }));
     expect(other.getByText("on instance-1 · home path: /home/u/.galaxia · running")).toBeTruthy();
   });
 
@@ -329,7 +329,7 @@ describe("the page", () => {
 
     await act(async () => begin({ what: "switch-move", machine: "local", path: "standby" }));
     await act(async () => finish(FOUND));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Data server on vm" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("on vm · home path: /vm/galaxia-standby/data")).toBeTruthy());
     expect(searches).toBe(2);
   });
 
@@ -497,7 +497,7 @@ describe("the page", () => {
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Search again" }));
     await settle();
-    const client = document.querySelector<HTMLElement>('[data-instance="local:/Users/u/.galaxia-clients/gcpvm"]')!;
+    const client = document.querySelector<HTMLElement>('[data-instance="local:/Users/u/.galaxia-clients/srv-a"]')!;
     expect(within(client).queryByRole("button", { name: "Open…" })).toBeNull();
     expect(client.textContent).toContain("Its server isn't running");
   });
@@ -509,12 +509,13 @@ describe("the page", () => {
     const servers = [...screen.getByLabelText("Servers").querySelectorAll<HTMLElement>(":scope > .mc-server")];
     expect(servers.map((s) => s.getAttribute("aria-label"))).toEqual([
       "This Galaxia",
-      "Server on vm",
-      "Server old",
-      "Server not known",
+      "Another Galaxia, its server srv-a",
+      "Another Galaxia, its server old",
+      "Another Galaxia, its server Not known",
     ]);
+    expect(servers.map((s) => s.querySelector("h2")!.textContent![0]).join("")).toBe("TAAA"); // (This, Another ×3)
     expect(servers[0].classList.contains("mc-this")).toBe(true);
-    expect(servers[0].querySelector(".mc-tag")!.textContent).toBe("this page");
+    expect(servers[0].textContent).toMatch(/^This Galaxiashown in this windowServer.*you are here.*Clients/);
     expect(servers[1].querySelector(".mc-tag")).toBeNull();
     // (a client on this machine: Open; the server on the VM: a client of it here, no Open -- not this machine's)
     expect(within(servers[1]).getAllByRole("button", { name: "Open…" }).length).toBe(1);

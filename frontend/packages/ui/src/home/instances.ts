@@ -4,19 +4,32 @@
 // -- named by its name, its kind the detail after it. And what a new agent's "+" offers (step 34b): where it runs (this
 // home, or a full client) and where its commands run (any instance this home uses), each by instance.
 import { machinesOffered, type MachineSeen } from "./executors";
-import { instanceLabel, kindOf, windowed, type InstanceKind } from "./instance-names";
+import { aliasOn, instanceLabel, kindOf, windowed, type InstanceKind } from "./instance-names";
 import type { Home as HomeView } from "./types";
 
-export { instanceLabel, instanceName, kindOf, THIS_GALAXIA, windowed, type InstanceKind } from "./instance-names";
+export {
+  aliasOn,
+  instanceLabel,
+  instanceName,
+  kindOf,
+  THIS_GALAXIA,
+  thisInstanceLabel,
+  windowed,
+  type InstanceKind,
+} from "./instance-names";
 
-type Home = { machines?: readonly MachineSeen[] | null; launch_instances?: HomeView["launch_instances"] };
+type Home = {
+  machines?: readonly MachineSeen[] | null;
+  launch_instances?: HomeView["launch_instances"];
+  this_instance?: HomeView["this_instance"];
+};
 
 export const peerLaunch = (machine: string | undefined): boolean => !!machine?.startsWith("galaxia:");
 
 export function peerLaunches(home: Home): InstanceOffered[] {
   return (home.launch_instances ?? []).map((peer) => ({
     name: `galaxia:${peer.id}`,
-    label: peer.machine && peer.machine !== peer.name ? `${peer.name} · ${peer.machine}` : peer.name,
+    label: aliasOn(peer.name, peer.machine),
     trouble: peer.up === true ? "" : peer.up === false ? "not running" : "connecting",
     kind: "same-server client",
   }));

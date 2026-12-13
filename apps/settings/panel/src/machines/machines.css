@@ -57,9 +57,26 @@
 .mc-server > .mc-row {
   padding: 14px 16px;
 }
-.mc-server.mc-this > .mc-row {
+/* a Galaxia's frame: its own word of which Galaxia it is (this window's, or another), then its server, then its
+   clients -- this window's in the accent colour */
+.mc-server.mc-this {
+  border-color: var(--s1);
   box-shadow: inset 3px 0 var(--s1);
-  border-radius: 9px 9px 0 0;
+}
+.mc-galaxia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+}
+.mc-galaxia h2 {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.mc-server.mc-this .mc-galaxia .mc-tag {
+  border-color: var(--s1);
+  color: var(--s1);
 }
 .mc-server .mc-line {
   flex-wrap: wrap;

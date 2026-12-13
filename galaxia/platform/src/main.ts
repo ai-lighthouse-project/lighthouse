@@ -315,7 +315,7 @@ export async function build(o: {
       now: () => clock.now(),
       say: o.say ?? say,
       machines: () => machines.list(),
-      launchInstances: () => launch.choices(),
+      launch,
     },
     changes,
   );

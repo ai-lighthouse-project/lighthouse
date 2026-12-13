@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { LOCAL, type MachineSeen } from "./executors";
-import { instanceLabel, instanceName, instancesOffered, kindOf, runsOnOffered, THIS_GALAXIA } from "./instances";
+import {
+  instanceLabel,
+  instanceName,
+  instancesOffered,
+  kindOf,
+  runsOnOffered,
+  THIS_GALAXIA,
+  thisInstanceLabel,
+} from "./instances";
 
 const seen = (name: string, more: Partial<MachineSeen> = {}): MachineSeen => ({
   name,
@@ -63,5 +71,21 @@ describe("instances (step 34)", () => {
     );
     // (a home listing none: itself alone)
     expect(runsOnOffered({ machines: [] }).map((i) => i.label)).toEqual([THIS_GALAXIA]);
+  });
+
+  it("(the user's) says this instance as any other client where its server lists it: its alias, then its machine", () => {
+    const home = {
+      machines: [seen(LOCAL, { label: "This Mac" })],
+      this_instance: { id: "me", name: "mac-full", machine: "laptop-1" },
+      launch_instances: [{ id: "peer", name: "vm-full", machine: "instance-1", up: true }],
+    };
+    expect(thisInstanceLabel(home)).toBe("mac-full · laptop-1");
+    expect(runsOnOffered(home).map((i) => [i.name, i.label])).toEqual([
+      [LOCAL, "mac-full · laptop-1"],
+      ["galaxia:peer", "vm-full · instance-1"],
+    ]);
+    // (its machine not said twice where it is its alias; a whole home's own, listed by no server: This Galaxia)
+    expect(thisInstanceLabel({ this_instance: { id: "me", name: "mac", machine: "mac" } })).toBe("mac");
+    expect(thisInstanceLabel({ machines })).toBe(THIS_GALAXIA);
   });
 });

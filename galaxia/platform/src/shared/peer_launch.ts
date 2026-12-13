@@ -41,6 +41,13 @@ export class PeerLaunch {
       .map(({ id, name, machine, up }) => ({ id, name, machine, up }));
   }
 
+  /** This Galaxia instance as its server lists it -- its alias and its machine; null: not listed (a whole home, or
+   * before the instances are read). */
+  own(): { id: string; name: string; machine: string } | null {
+    const me = this.router.list.find((peer) => peer.id === this.router.own);
+    return me ? { id: me.id, name: me.name, machine: me.machine } : null;
+  }
+
   async ask(operation: Operation, input: Row, refresh?: () => Promise<void> | undefined): Promise<Row | null> {
     if (typeof input.machine !== "string" || !input.machine.startsWith(PEER_PREFIX)) return null;
     await this.router.waitReady();

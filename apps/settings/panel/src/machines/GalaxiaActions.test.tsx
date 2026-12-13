@@ -398,7 +398,7 @@ describe("what can be done", () => {
     }));
     const fake = page({ "machines.instances": found });
     await settle();
-    fireEvent.click(within(card("Data server on vm")).getByRole("button", { name: "Add a full client…" }));
+    fireEvent.click(within(card("This Galaxia")).getByRole("button", { name: "Add a full client…" }));
     const form = within(screen.getByRole("form", { name: "Add a full client…" }));
     fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "box" } });
     expect(form.getByText("/Users/u/.galaxia")).toBeTruthy();
@@ -469,7 +469,7 @@ describe("what can be done", () => {
     }));
     page({ "machines.instances": found });
     await settle();
-    const active = within(card("Data server on vm"));
+    const active = within(card("This Galaxia"));
     const client = within(active.getByRole("group", { name: "Clients" }));
     expect(client.getByText("vm-full")).toBeTruthy();
     expect(client.getByText("Full client")).toBeTruthy();

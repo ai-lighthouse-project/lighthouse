@@ -95,7 +95,12 @@ export interface HomeParts {
   listed(group: string | null): Promise<Row>;
   /** (step 23) machines/: every machine the home reaches, the home first, each reachable or not (none: no machines/) */
   machines?(): MachineSeen[];
-  launchInstances?(): readonly { id: string; name: string; machine: string; up: boolean | null }[];
+  /** shared/peer_launch.ts: the other clients of this instance's server a launch may be sent to (`choices`), and this
+   * instance as its server lists it -- its alias and its machine (`own`; null: a whole home's, none listed) */
+  launch?: {
+    choices(): readonly { id: string; name: string; machine: string; up: boolean | null }[];
+    own(): { id: string; name: string; machine: string } | null;
+  };
   /** the one "now", seconds */
   now(): number;
   /** a line on stderr */

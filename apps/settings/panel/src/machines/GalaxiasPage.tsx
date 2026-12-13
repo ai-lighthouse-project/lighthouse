@@ -59,7 +59,7 @@ export function GalaxiasPage() {
         )
       ) : (
         <div className="mc-servers" aria-label="Servers">
-          {cards(all, s.found, s.here).map((c) => (
+          {cards(all, s.found, s.here, s.own).map((c) => (
             <Card key={c.key} c={c} all={all} />
           ))}
         </div>
@@ -101,30 +101,35 @@ export function GalaxiasPage() {
   );
 }
 
+/** A Galaxia: a frame around its server and its clients. Which Galaxia it is -- the one this window shows, or another
+ * -- is the frame's own word, apart from any machine's, server's or client's name; the row this window is served by is
+ * marked in it. */
 function Card({ c, all }: { c: ServerCard; all: Machine[] }) {
-  const title = c.replica
-    ? c.replica.machine
-      ? `Data server on ${c.replica.machine}`
-      : "Remote data server"
-    : c.head.name;
-
   return (
-    <section className={`mc-server${c.mine ? " mc-this" : ""}`} aria-label={title}>
-      <Row
-        r={c.head}
-        heading={title}
-        location={c.replica?.path}
-        tag={c.mine ? (c.replica ? "Current Galaxia" : "this page") : null}
-        all={all}
-        data={c.mine ? c.replica : undefined}
-      />
+    <section
+      className={`mc-server${c.mine ? " mc-this" : ""}`}
+      aria-label={c.mine ? "This Galaxia" : `Another Galaxia, its server ${c.head.name}`}
+    >
+      <header className="mc-galaxia">
+        <h2>{c.mine ? "This Galaxia" : "Another Galaxia"}</h2>
+        {c.mine ? <span className="mc-tag">shown in this window</span> : null}
+      </header>
+      <div className="mc-clients mc-the-server" role="group" aria-label="Server">
+        <h3>Server</h3>
+        <Row
+          r={c.head}
+          tag={c.here === c.head.key ? "you are here" : null}
+          all={all}
+          data={c.mine ? c.replica : undefined}
+        />
+      </div>
       <div className="mc-clients" role="group" aria-label="Clients">
         <h3>Clients</h3>
         {c.clients.map((r) => (
           <Row
             key={r.key}
             r={r}
-            tag={r.key === "local-replica" ? "this page" : null}
+            tag={c.here === r.key ? "you are here" : null}
             all={all}
             server={c.head}
             directData={r.machine === c.replica?.machine ? c.replica?.path : undefined}
@@ -196,10 +201,9 @@ function Actions({
   );
 }
 
+/** An instance's row: its alias, then its machine and home path (`where`), and what can be done to it. */
 function Row({
   r,
-  heading,
-  location,
   tag,
   all,
   server,
@@ -207,8 +211,6 @@ function Row({
   data,
 }: {
   r: InstanceRow;
-  heading?: string;
-  location?: string;
   tag: string | null;
   all: Machine[];
   server?: InstanceRow;
@@ -224,13 +226,13 @@ function Row({
               className={`mc-dot ${r.what === "none" && !r.path ? "" : r.running ? "on" : "off"}`}
               aria-hidden="true"
             />
-            {heading ? <h2 className="mc-name">{heading}</h2> : <span className="mc-name">{r.name}</span>}
-            {r.kind && !location && r.what !== "this" && r.what !== "server" ? (
+            <span className="mc-name">{r.name}</span>
+            {r.kind && r.what !== "this" && r.what !== "server" ? (
               <span className="mc-kind">{r.kind.replace(/^a /, "")}</span>
             ) : null}
             {tag ? <span className="mc-tag">{tag}</span> : null}
           </div>
-          {location || r.where ? <div className="mc-facts mc-where">{location || r.where}</div> : null}
+          {r.where ? <div className="mc-facts mc-where">{r.where}</div> : null}
           {r.replica && (
             <div className="mc-facts">
               Shared groups: {r.replica.groups === null ? "All groups" : r.replica.groups.join(", ") || "None"}

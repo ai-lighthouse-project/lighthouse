@@ -28,6 +28,7 @@ export type Tasks = Schemas["Tasks"];
 export type Home<G extends Group = Group> = Partial<Omit<Schemas["Home"], "gatherers">> & {
   gatherers: G[];
   launch_instances?: import("./list").ListHome["launch_instances"];
+  this_instance?: import("./list").ListHome["this_instance"];
 };
 /** An app as its manifest says (apps.list's), as far as a caller has it. */
 export type AppManifest = Pick<Schemas["AppListed"], "name" | "label"> & Partial<Schemas["AppListed"]>;

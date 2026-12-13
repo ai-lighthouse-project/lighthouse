@@ -26,6 +26,8 @@ interface MachinesState {
   localFolders: string[] | null;
   /** (step 34) what runs on each of this Galaxia's instances (galaxias.ts's hereOf), as last read */
   here: Record<string, Here>;
+  /** this Galaxia instance as its server lists it (the home read's `this_instance`): its alias and its machine */
+  own: { name: string; machine: string } | null;
   groups: { name: string; title?: string }[];
   /** why they couldn't be read, or what was just refused */
   error: string;
@@ -46,6 +48,7 @@ export const useMachines = create<MachinesState>()(() => ({
   looking: false,
   localFolders: null,
   here: {},
+  own: null,
   groups: [],
   error: "",
   adding: false,
@@ -72,14 +75,14 @@ export async function load(): Promise<void> {
   void loadServers();
   void loadLocalFolders();
   try {
-    const [listed, details, jobs, { running, here, groups }] = await Promise.all([
+    const [listed, details, jobs, { running, here, own, groups }] = await Promise.all([
       g.machines.list() as Promise<unknown> as Promise<Listed[]>,
       g.system.machines.details() as Promise<unknown> as Promise<Details[]>,
       g.system.machines.jobs() as Promise<unknown> as Promise<Job[]>,
       agentsRunning(),
     ]);
     const machines = machinesOf(listed || [], details || [], running);
-    set({ machines, jobs: jobs || [], here, groups });
+    set({ machines, jobs: jobs || [], here, own, groups });
     startsDone(jobs || []);
     if ((jobs || []).some((j) => j.state === "running")) watch();
     else if (machines.some(troubled)) watch(TROUBLE_WATCH);
@@ -93,13 +96,16 @@ export async function load(): Promise<void> {
 async function agentsRunning(): Promise<{
   running: Record<string, string[]>;
   here: Record<string, Here>;
+  own: { name: string; machine: string } | null;
   groups: MachinesState["groups"];
 }> {
   const g = galaxia();
   try {
     const [home, found] = await Promise.all([
-      g.system.home.read({ topics: ["instances", "gatherers"] }) as Promise<unknown> as Promise<
-        Parameters<typeof runningOn>[0] & Parameters<typeof hereOf>[0] & HomeRead
+      g.system.home.read({ topics: ["instances", "gatherers", "this_instance"] }) as Promise<unknown> as Promise<
+        Parameters<typeof runningOn>[0] &
+          Parameters<typeof hereOf>[0] &
+          HomeRead & { this_instance?: { name: string; machine: string } | null }
       >,
       g.system.apps.list() as Promise<unknown> as Promise<{ apps?: Parameters<typeof hereOf>[1] }>,
     ]);
@@ -108,10 +114,11 @@ async function agentsRunning(): Promise<{
     return {
       running: runningOn(home || {}, found?.apps || []),
       here: hereOf(home || {}, found?.apps || []),
+      own: home?.this_instance?.name ? { name: home.this_instance.name, machine: home.this_instance.machine } : null,
       groups: shareableGroups,
     };
   } catch {
-    return { running: {}, here: {}, groups: [] };
+    return { running: {}, here: {}, own: null, groups: [] };
   }
 }
 

@@ -25,6 +25,7 @@ export const TOPICS = [
   "instances",
   "machines",
   "launch_instances",
+  "this_instance",
   "apps_version",
   "cwd",
   "home_dir",

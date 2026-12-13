@@ -13692,6 +13692,18 @@ On a server that exists, "Add a client here" makes the machine the page is viewe
 This Galaxia's own card: a client on another machine). A server or client on this machine opens in the desktop app or
 the browser. A server that isn't running is started first.
 
+**The user's decision (2026-12-13): a Galaxia's frame, and no "This Galaxia" for an instance.** A Galaxia is one server
+and its clients; Settings -> Galaxias draws each as a frame around them. Which Galaxia a frame is -- "This Galaxia",
+tagged "shown in this window", or "Another Galaxia" -- is the frame's own word, and has nothing to do with a machine's,
+a server's or a client's name. In the frame the server first: its alias (what a client found calls it -- its join's
+`server` --; none known: its machine's name), the machine it runs on and its home path; then its clients, each its
+alias, machine and home path. The row this window is served by, the server's or a client's, is tagged "you are here".
+Where an instance is picked (a "+"'s Runs on and Its commands on, the Launcher's Run on, the executor picker) every row
+is said the same way: its alias, then its machine's name as a description ("mac-full · laptop-1") -- this window's own
+instance too, by what its server lists it as (the home read's `this_instance`: {id, name, machine}, the platform's
+shared/peer_launch.ts `own`, said only where the server's router lists it). A whole home's own instance, listed by no
+server, is still said "This Galaxia" there.
+
 **An instance** is a server (a home: all of Galaxia's data) or a client of one -- full (a Galaxia of its own that
 connected itself, step 32) or backend-only (a supervisor its server runs on a machine it reaches: agents' commands and
 apps without a panel).

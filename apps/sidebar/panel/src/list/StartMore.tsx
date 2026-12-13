@@ -93,7 +93,7 @@ export function StartMore({
           <select
             className="pick runs-pick"
             aria-label="Runs on"
-            title="The Galaxia it runs on: this one, or a full client of it"
+            title="The Galaxia client it runs on: each by its alias, then its machine"
             value={machine}
             onChange={(ev) => setMachine(ev.target.value)}
           >
