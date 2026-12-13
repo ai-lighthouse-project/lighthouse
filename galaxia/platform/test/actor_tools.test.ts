@@ -83,10 +83,7 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
           type: "object",
           properties: {
             how: { type: "string", enum: ["terminal", "headless"], description: "What holds an agent's process." },
-            who: {
-              type: "string",
-              description: "an agent's id: the session id its harness keeps it under (ag's channel)",
-            },
+            who: { type: "string", description: "an agent's stable Galaxia channel id" },
             counts: { type: "object", additionalProperties: { type: "integer" }, default: {} },
             app: { type: "array", items: schemaOf("AppShown", TYPES), default: [] },
           },
