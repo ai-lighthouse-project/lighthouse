@@ -8,9 +8,15 @@
 .chat[data-chat-custom] {
   --chat-bg: light-dark(var(--chat-light-surface, var(--term-bg)), var(--chat-dark-surface, var(--term-bg)));
   --chat-ink: light-dark(var(--chat-light-text, var(--term-ink)), var(--chat-dark-text, var(--term-ink)));
-  --chat-dim: light-dark(var(--chat-light-muted, var(--ansi-bright-black)), var(--chat-dark-muted, var(--ansi-bright-black)));
+  --chat-dim: light-dark(
+    var(--chat-light-muted, var(--ansi-bright-black)),
+    var(--chat-dark-muted, var(--ansi-bright-black))
+  );
   --chat-line: light-dark(var(--chat-light-rule, var(--term-rule)), var(--chat-dark-rule, var(--term-rule)));
-  --chat-prompt-fill: light-dark(var(--chat-light-prompt, var(--chat-prompt-default, var(--term-user))), var(--chat-dark-prompt, var(--chat-prompt-default, var(--term-user))));
+  --chat-prompt-fill: light-dark(
+    var(--chat-light-prompt, var(--chat-prompt-default, var(--term-user))),
+    var(--chat-dark-prompt, var(--chat-prompt-default, var(--term-user)))
+  );
   --chat-accent: light-dark(var(--chat-light-accent, var(--ansi-blue)), var(--chat-dark-accent, var(--ansi-blue)));
   --chat-ok: light-dark(var(--chat-light-success, var(--ansi-green)), var(--chat-dark-success, var(--ansi-green)));
   --chat-error: light-dark(var(--chat-light-error, var(--ansi-red)), var(--chat-dark-error, var(--ansi-red)));
@@ -18,12 +24,26 @@
   background: var(--chat-bg);
   color: var(--chat-ink);
 }
-.chat[data-chat-custom] .fl-talk { background: var(--chat-bg); color: var(--chat-ink); }
-.chat[data-chat-custom] .files .fl-user:not(.crew, .bash) { background: var(--chat-prompt-fill); color: var(--chat-ink); }
-.chat[data-chat-custom] .files .fl-reply .dot.ok { color: var(--chat-ok); }
-.chat[data-chat-custom] .files .fl-reply .dot.err { color: var(--chat-error); }
-.chat[data-chat-custom] .files .fl-reply .dot.run { color: var(--chat-run); }
-.chat[data-chat-custom] .fl-talk .md a { color: var(--chat-accent); }
+.chat[data-chat-custom] .fl-talk {
+  background: var(--chat-bg);
+  color: var(--chat-ink);
+}
+.chat[data-chat-custom] .files .fl-user:not(.crew, .bash) {
+  background: var(--chat-prompt-fill);
+  color: var(--chat-ink);
+}
+.chat[data-chat-custom] .files .fl-reply .dot.ok {
+  color: var(--chat-ok);
+}
+.chat[data-chat-custom] .files .fl-reply .dot.err {
+  color: var(--chat-error);
+}
+.chat[data-chat-custom] .files .fl-reply .dot.run {
+  color: var(--chat-run);
+}
+.chat[data-chat-custom] .fl-talk .md a {
+  color: var(--chat-accent);
+}
 .chat[data-chat-font="mono"] .chat-frame.files {
   --mono: var(--chat-terminal-font);
 }
@@ -43,12 +63,19 @@
 .chat[data-chat-font="mono"][data-chat-transcript] .files .fl-minor {
   --lh: var(--chat-terminal-row-height);
 }
-.chat[data-chat-font="mono"][data-chat-transcript] .files :is(.fl-minor, .fl-user .tx.bang, .fl-bash-out, .md code, .md kbd) {
+.chat[data-chat-font="mono"][data-chat-transcript]
+  .files
+  :is(.fl-minor, .fl-user .tx.bang, .fl-bash-out, .md code, .md kbd) {
   font-size: inherit;
   line-height: inherit;
 }
-.chat[data-chat-font="system"] .fl-talk, .chat[data-chat-font="system"] .composer textarea { font-family: system-ui, sans-serif; }
-.chat[data-chat-density="compact"] .files .fl-turn { padding-block: 3px 6px; }
+.chat[data-chat-font="system"] .fl-talk,
+.chat[data-chat-font="system"] .composer textarea {
+  font-family: system-ui, sans-serif;
+}
+.chat[data-chat-density="compact"] .files .fl-turn {
+  padding-block: 3px 6px;
+}
 .chat[data-chat-transcript] {
   --chat-prompt-default: color-mix(in srgb, var(--term-ink) 13%, var(--term-bg));
 }
@@ -81,23 +108,52 @@
 .chat[data-chat-transcript] .files .fl-reply.call > summary .first {
   color: var(--chat-ink);
 }
-.chat[data-chat-layout="transcript"] .files .fl-turn[data-files] { box-shadow: inset 2px 0 var(--chat-line); }
+.chat[data-chat-layout="transcript"] .files .fl-turn[data-files] {
+  box-shadow: inset 2px 0 var(--chat-line);
+}
 .chat[data-chat-layout="transcript"] .files .fl-reply.call > summary,
-.chat[data-chat-layout="transcript"] .files .fl-explored > summary { font-family: var(--chat-terminal-font); }
+.chat[data-chat-layout="transcript"] .files .fl-explored > summary {
+  font-family: var(--chat-terminal-font);
+}
 .chat[data-chat-prompt]:not([data-chat-prompt=""]) .files .fl-user:not(.crew, .bash, .joined)::before,
 .chat[data-chat-prompt]:not([data-chat-prompt=""]) .composer::before {
   content: var(--chat-prompt-mark);
   color: var(--chat-accent);
   font: 600 1em var(--chat-terminal-font, ui-monospace, monospace);
 }
-.chat[data-chat-prompt]:not([data-chat-prompt=""]) .composer { display: flex; align-items: start; gap: 8px; }
-.chat[data-chat-prompt]:not([data-chat-prompt=""]) .composer::before { margin-top: 6px; }
-.chat[data-chat-custom] .composer { border-color: var(--chat-line); }
-.chat[data-chat-custom] .composer textarea { color: var(--chat-ink); background: var(--chat-bg); border-color: var(--chat-line); }
-.chat[data-chat-transcript] .fl-status, .chat[data-chat-transcript] .fl-done { display: none; }
-.chat[data-chat-transcript] .asking-note { border-color: var(--chat-line); border-left: 2px solid var(--chat-accent); border-radius: 4px; box-shadow: none; }
-.chat[data-chat-transcript] .bg-tasks { background: var(--term-code); border-color: var(--chat-line); }
-.chat[data-chat-transcript] .files .fl-working .now { color: var(--chat-accent); }
+.chat[data-chat-prompt]:not([data-chat-prompt=""]) .composer {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+.chat[data-chat-prompt]:not([data-chat-prompt=""]) .composer::before {
+  margin-top: 6px;
+}
+.chat[data-chat-custom] .composer {
+  border-color: var(--chat-line);
+}
+.chat[data-chat-custom] .composer textarea {
+  color: var(--chat-ink);
+  background: var(--chat-bg);
+  border-color: var(--chat-line);
+}
+.chat[data-chat-transcript] .fl-status,
+.chat[data-chat-transcript] .fl-done {
+  display: none;
+}
+.chat[data-chat-transcript] .asking-note {
+  border-color: var(--chat-line);
+  border-left: 2px solid var(--chat-accent);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.chat[data-chat-transcript] .bg-tasks {
+  background: var(--term-code);
+  border-color: var(--chat-line);
+}
+.chat[data-chat-transcript] .files .fl-working .now {
+  color: var(--chat-accent);
+}
 .chat[data-chat-transcript] .files .fl-working {
   display: flex;
   align-items: baseline;
@@ -122,7 +178,9 @@
   animation: chat-working-spin 900ms linear infinite;
 }
 @keyframes chat-working-spin {
-  to { transform: rotate(1turn); }
+  to {
+    transform: rotate(1turn);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .chat[data-chat-transcript] .files .fl-working:not(.fl-finished) > .now::before {
@@ -130,22 +188,66 @@
     animation: none;
   }
 }
-.chat[data-chat-transcript] .files .fl-working > .now { position: static; width: auto; height: auto; clip-path: none; }
-.chat[data-chat-transcript] .files .fl-working > .fl-times { color: var(--chat-dim); }
-.chat[data-chat-transcript] .files .fl-working > .fl-times::before { content: none; }
+.chat[data-chat-transcript] .files .fl-working > .now {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.chat[data-chat-transcript] .files .fl-working > .fl-times {
+  color: var(--chat-dim);
+}
+.chat[data-chat-transcript] .files .fl-working > .fl-times::before {
+  content: none;
+}
 .chat[data-chat-transcript] .fl-working .fl-mini,
 .chat[data-chat-transcript] .fl-finished .fl-mini,
-.chat[data-chat-transcript] .files .fl-finished .now { display: none; }
-.chat[data-chat-transcript] .fl-finished .fl-times { order: 0; }
-.chat[data-chat-transcript] .fl-finished::after { content: ""; flex: 1; height: 1px; background: var(--chat-line); align-self: center; }
-.chat[data-chat-transcript]:not([data-chat-divider]) .fl-finished::after { display: none; }
-.chat .chat-style-footer {
-  display: flex; flex-wrap: wrap; gap: 3px 16px; padding: 3px 12px 7px;
-  color: var(--chat-dim); font: var(--fs-meta)/1.4 var(--chat-terminal-font, ui-monospace, monospace); overflow-wrap: anywhere;
+.chat[data-chat-transcript] .files .fl-finished .now {
+  display: none;
 }
-.chat .fl-tool-preview { flex: 0 0 100%; margin: 2px 0 4px 22px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--chat-dim); }
-.chat .files .fl-step > summary:has(.fl-tool-preview) { flex-wrap: wrap; }
-.chat details[open] > summary .fl-tool-preview { display: none; }
-.chat .files .fl-explored { margin: 4px 0; }
-.chat .files .fl-explored > summary { color: var(--chat-dim); cursor: pointer; }
-.chat .files .fl-explored > div { padding-left: 12px; border-left: 1px solid var(--chat-line); }
+.chat[data-chat-transcript] .fl-finished .fl-times {
+  order: 0;
+}
+.chat[data-chat-transcript] .fl-finished::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--chat-line);
+  align-self: center;
+}
+.chat[data-chat-transcript]:not([data-chat-divider]) .fl-finished::after {
+  display: none;
+}
+.chat .chat-style-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  padding: 3px 12px 7px;
+  color: var(--chat-dim);
+  font: var(--fs-meta)/1.4 var(--chat-terminal-font, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+.chat .fl-tool-preview {
+  flex: 0 0 100%;
+  margin: 2px 0 4px 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--chat-dim);
+}
+.chat .files .fl-step > summary:has(.fl-tool-preview) {
+  flex-wrap: wrap;
+}
+.chat details[open] > summary .fl-tool-preview {
+  display: none;
+}
+.chat .files .fl-explored {
+  margin: 4px 0;
+}
+.chat .files .fl-explored > summary {
+  color: var(--chat-dim);
+  cursor: pointer;
+}
+.chat .files .fl-explored > div {
+  padding-left: 12px;
+  border-left: 1px solid var(--chat-line);
+}
