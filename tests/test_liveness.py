@@ -134,7 +134,9 @@ class AgentsTest(HomeBase):
             alone = view_home.actors("g", {"c1"}, listed_all(started))
             self.assertEqual([a["channel"] for a in alone], ["c1"])          # c2 not read
             self.assertEqual(alone[0], whole, stop)
-        self.assertEqual([a["channel"] for a in view_home.actors("none", {"c1"}, [])], ["c1"])   # one log: its channel
+        # A stored actor can be read without a running session, through its own group's scope.
+        self.assertEqual([a["channel"] for a in view_home.actors("g", {"c1"}, [])], ["c1"])
+        self.assertEqual(view_home.actors("none", {"c1"}, []), [])
 
     def test_a_session_taken_up_again_after_long_runs_from_its_message_on(self):
         """Its process not known, its turn unfinished and its last call long ago: over. A new message stored -- as its
