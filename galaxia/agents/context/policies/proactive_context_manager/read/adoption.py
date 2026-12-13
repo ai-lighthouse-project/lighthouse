@@ -70,7 +70,7 @@ class Adoption:
         if not tasks:
             tables.settle_build(conn, build["build_id"], "nothing", error="no tasks at adoption")
             return None
-        foreign, turns_by_channel = self.get_other_sessions_tasks(conn, types, channel_id, read.stopped)
+        foreign, turns_by_channel = self.get_other_sessions_tasks(conn, types, channel_id, read.stopped, messages_only=True)
         if read.stopped():                           # the harness hung up meanwhile (Esc): laid out at the next read
             return None
         turns_by_channel[channel_id] = turns

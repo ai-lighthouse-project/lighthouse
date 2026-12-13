@@ -24,6 +24,7 @@ in a busy group and has not taken up its join -- they are one block, the newest 
 it neither moves nor changes. Those made since the channel's first row are messages, as
 after a build's mark."""
 
+from dataclasses import replace
 from typing import Callable, Dict, List, Optional, Tuple
 
 from galaxia.agents.context.interface import event_text, property_column
@@ -101,10 +102,12 @@ class ParallelSessions(AppMessages):
         return out
 
     def get_other_sessions_tasks(self, conn, types: TypeIds, channel_id,
-                    stopped: Callable[[], bool] = lambda: False) -> Tuple[List, Dict]:
-        """(the other channels' tasks, located in their turns; those turns, by channel): each channel's whole history
-        read, so seconds in a big group -- cut short, with what was found so far, once `stopped` (the harness hung
-        up on the call: `Read.stopped`)."""
+                    stopped: Callable[[], bool] = lambda: False, *, messages_only: bool = False) -> Tuple[List, Dict]:
+        """The visible channels' tasks and their turns. Adoption renders the related tasks as messages only.
+        Keep all turn openings: `history.locate` compares their row IDs with each stored task's span and
+        counts its message tokens. Stop between channels when the harness has given up (`Read.stopped`)."""
+        groups = self.type_groups
+        read_groups = replace(groups, tools=(), pinned=(), verbatim=()) if messages_only else groups
         tasks_found, turns_by_channel, hidden = [], {}, self.get_hidden_sessions(conn, types, channel_id)
         delivered = self.get_delivered(conn, types)
         for other in tables.get_channels_with_tasks(conn):
@@ -112,8 +115,8 @@ class ParallelSessions(AppMessages):
                 break
             if other == channel_id or other is None or other in hidden:
                 continue
-            rows = history.rows(conn, types, self.type_groups, other)
-            _, turns = history.split(rows, types, self.type_groups, self.tokenizer)
+            rows = history.rows(conn, types, read_groups, other)
+            _, turns = history.split(rows, types, groups, self.tokenizer)
             tables.apply_cleaned_texts(conn, [turn.entries[0] for turn in turns])
             turns = self.share_turns(turns, self.app_classes(rows, types, delivered))   # (1.16) an app's: as shared
             turns_by_channel[other] = turns

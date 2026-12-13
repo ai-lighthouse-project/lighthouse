@@ -1173,6 +1173,67 @@ class AppMessageTest(Base):
         for secret in ("EMAIL-BODY-SECRET", "LATER-EMAIL-BODY", "Sort these threads", "Sorted thread t3"):
             self.assertNotIn(secret, mine)
 
+    def test_adoption_reads_only_messages_from_other_channels_with_the_same_context(self):
+        from galaxia.agents.context.interface.policy import Read, TypeIds
+        from replies import insert
+
+        for channel, group in (("c1", "visible"), ("c2", "visible"), ("c3", "hidden")):
+            insert(self.m, "s", ch(channel), [{"type": "group", "id": f"group:{channel}",
+                                               "payload": {"group": group}}])
+        self.put([user("ordinary opening", "foreign"), call("between"), output("between"),
+                  agent("visible answer", "foreign"), call("trail"), output("trail")], "c2")
+        self.triage("c2", 2, "PRIVATE-APP-WORK", shared="none", line="Private app work")
+        self.put([{"type": "reasoning", "id": "rs_between", "summary": [], "encrypted_content": "test-reasoning"},
+                  call("task-boundary"), output("task-boundary")], "c2")
+        self.triage("c2", 3, "PRIVATE-APP-DATA", shared="line", line="Visible app request")
+        self.put(conversation(4, prefix="foreign ", start=4), "c2")
+        self.put(conversation(6, prefix="other-group "), "c3")
+        foreign_build = self.run_build("s", "c2")
+        self.run_build("s", "c3")
+        self.put([user("first request", "own"), call("own"), output("own"), user("joining request", "join")])
+        side = self.m.store("s")
+        mark = side.high_water()
+        types = TypeIds.load(side)
+        foreign_tasks = tables.get_own_tasks(side, "c2")
+        hidden_tasks = tables.get_own_tasks(side, "c3")
+        self.assertEqual(foreign_tasks[0].last_row, self.m.locate("s", "fcotask-boundary", properties=ch("c2")))
+        tables.save_cleaned(side, foreign_build["build_id"], {foreign_tasks[0].first_row: "cleaned opening"})
+        build_id = tables.create_build(side, "c1", reason=tables.JOIN)
+        tables.settle_build(side, build_id, "ready", through_row=mark, parallel_mark=mark,
+                            ranking=[("c3", hidden_tasks[0].task_index)] +
+                                    [("c2", task.task_index) for task in foreign_tasks])
+        read = Read("s", ch("c1"), mark)
+        stopped = Read("s", ch("c1"), mark, stopped=lambda: True)
+        lookup = self.policy.get_other_sessions_tasks
+        self.assertEqual(lookup(side, types, "c1")[0], lookup(side, types, "c1", messages_only=True)[0])
+
+        def full_history(conn, types, channel, stopped, **_):
+            return lookup(conn, types, channel, stopped)
+
+        with mock.patch.object(self.policy, "get_other_sessions_tasks", side_effect=full_history):
+            cancelled = self.policy.read(side, stopped)
+        self.assertEqual(self.policy.read(side, stopped), cancelled)
+        self.assertIsNone(cancelled.basis)
+        self.assertEqual(tables.get_build(side, build_id)["status"], "ready")
+
+        with mock.patch.object(self.policy, "get_other_sessions_tasks", side_effect=full_history):
+            full = self.policy.read(side, read)
+        self.assertEqual(full.basis, str(build_id))
+        cut = tables.get_build(side, build_id)["open_from_row"]
+        tables.set_cut(side, build_id, 0)
+        with mock.patch.object(side, "rows", wraps=side.rows) as queried:
+            projected = self.policy.read(side, read)
+        foreign_reads = [c.args[1] for c in queried.call_args_list if c.kwargs.get("match") == ch("c2")]
+        groups = self.policy.type_groups
+        self.assertEqual(foreign_reads, [types.of(*groups.user, *groups.messages)])
+        self.assertEqual(projected, full)  # same section text, verbatim payloads, reference IDs and counts
+        self.assertEqual(tables.get_build(side, build_id)["open_from_row"], cut)
+        related = next(t for t in self.texts(projected.items) if t.startswith("# Related earlier tasks"))
+        for phrase in ("cleaned opening", "visible answer", "Visible app request"):
+            self.assertIn(phrase, related)
+        for phrase in ("PRIVATE-APP", "Sorted thread t2", "other-group", "out trail", "out between", "test-reasoning"):
+            self.assertNotIn(phrase, related)
+
     def test_an_app_message_of_neither_class_is_shown_as_before(self):
         """A kind that declares neither: its record keeps it out of the requests, its turn in the related tasks, as
         before 1.16 -- what an app that says nothing new gets."""
