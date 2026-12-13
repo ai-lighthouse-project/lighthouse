@@ -67,6 +67,35 @@ describe("a long conversation's earlier turns", () => {
     expect(whole("g\0b", all.slice(80), 80).slice(0, 80).every(isStub)).toBe(true); // another actor's: its own
   });
 
+  it("keeps a late page in its own actor and group even when revisions and row numbers match", async () => {
+    const previous = "original\0actor-a";
+    const otherActor = "original\0actor-b";
+    const otherGroup = "destination\0actor-a";
+    for (const key of [previous, otherActor, otherGroup]) takeHistoryRevision(key, "same-revision");
+    let release!: () => void;
+    const held = new Promise<void>((done) => (release = done));
+    backendAnswers(fake, {
+      view: async (channel, { group, from, to }) => {
+        const source = group + "/" + channel;
+        if (source === "original/actor-a") await held;
+        const turns = all.slice(Number(from), Number(to)).map((t) => ({ ...t, text: source }));
+        return { turns, turns_from: from, turns_count: all.length, history_revision: "same-revision" };
+      },
+    });
+    const old = fetchEarlier(previous, 79, 80);
+    try {
+      await Promise.all([fetchEarlier(otherActor, 79, 80), fetchEarlier(otherGroup, 79, 80)]);
+      expect(came).toEqual([otherActor, otherGroup]);
+    } finally {
+      release();
+      await old;
+    }
+    expect(came).toEqual([otherActor, otherGroup, previous]);
+    expect(whole(otherActor, all.slice(80), 80)[79].text).toBe("original/actor-b");
+    expect(whole(otherGroup, all.slice(80), 80)[79].text).toBe("destination/actor-a");
+    expect(whole(previous, all.slice(80), 80)[79].text).toBe("original/actor-a");
+  });
+
   it("stay stubs when the fetch fails, and are asked for again", async () => {
     backendAnswers(fake, {
       view: () => {

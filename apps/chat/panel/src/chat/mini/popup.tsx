@@ -8,11 +8,10 @@ import type { Root } from "react-dom/client";
 import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
 import type { Command } from "../types";
 import { CardBody, type CardData } from "./CardBody";
-import type { CardSaid, CardWire } from "./card";
+import type { CardAction, CardWire } from "./card";
 
 /** The card drawn in `node` from what the panel handed it, each time it does; what the reader does handed back. */
 export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElement): void {
-  const say = (m: CardSaid) => popup.post(m);
   // where its body is kept scrolled as the card is sized -- the page sizes its frame to the card after it is drawn,
   // and again as it grows: at its end, or at the user's last message -- till the reader scrolls it: a wheel, a press, a
   // key or a touch in the card, or any scroll of its body that leaves it neither where the card last put it nor where
@@ -41,15 +40,19 @@ export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElemen
   );
   popup.onMessage((m) => {
     const w = m as CardWire;
+    const say = (m: CardAction) => popup.post({ ...m, scope: w.scope });
     const old = node.querySelector<HTMLElement>(".mh-body");
     const atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 8,
       top = old ? old.scrollTop : 0;
+    const first = old?.querySelector<HTMLElement>(".mh-sep");
+    const firstTop = first?.offsetTop ?? 0;
     const d: CardData = {
       ...w,
       opened: new Set(w.opened),
       fetched: new Map<string, readonly Command[] | Promise<unknown>>(
         w.fetched.map(([k, v]) => [k, v === null ? new Promise(() => {}) : v]),
       ),
+      loadEarlier: () => say({ loadEarlier: true }),
       toggle: (key, on) => say({ toggle: key, on }),
       fetchTurn: (t) => say({ fetchTurn: t }),
       openAt: (n, side) => say({ openAt: n, side }),
@@ -70,7 +73,10 @@ export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElemen
       const you = w.kind === "you" ? [...body.querySelectorAll<HTMLElement>(".mh-you")].pop() : undefined;
       keep = you ? () => you.offsetTop - 8 : toEnd;
     } else if (atEnd) keep ??= toEnd;
-    else if (!keep) body.scrollTop = top;
+    else if (!keep) {
+      const same = first && body.querySelector<HTMLElement>(`.mh-sep[data-turn="${first.dataset.turn}"]`);
+      body.scrollTop = top + (same ? same.offsetTop - firstTop : 0);
+    }
     place();
     sized.disconnect();
     sized.observe(body);

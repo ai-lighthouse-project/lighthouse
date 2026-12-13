@@ -60,7 +60,7 @@ function take(actor: string, at: number, turns: Turn[], keep: (n: number, t: Tur
   cameTo(actor);
 }
 
-/** The fetches under way, by the actor and the turn they end before. */
+/** The fetches under way, by actor and requested range. */
 const flying = new Map<string, Promise<void>>();
 /** What to do once an actor's earlier turns came: its view and files made whole again, and drawn (files-view.ts). */
 let cameTo: (actor: string) => void = () => {};
@@ -125,7 +125,7 @@ export function fetchEarlier(actor: string, from: number, to: number): Promise<v
   from = Math.max(0, Math.min(from, to - PAGE));
   while (from < to && mine?.has(from)) from++;
   if (from >= to) return Promise.resolve();
-  const id = `${actor}\u0000${to}`,
+  const id = `${actor}\u0000${from}\u0000${to}`,
     now = flying.get(id);
   if (now) return now;
   const { group, id: channel } = parse(actor);

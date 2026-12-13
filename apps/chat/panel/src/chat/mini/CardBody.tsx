@@ -35,6 +35,9 @@ export interface CardData {
   /** an earlier turn's commands, by "<actor> <n>": the list, or their fetch under way */
   fetched: ReadonlyMap<string, readonly Command[] | Promise<unknown>>;
   paths: { cwd: string; home: string };
+  before: number;
+  loadingEarlier: boolean;
+  loadEarlier(): void;
   toggle(key: string, on: boolean): void;
   fetchTurn(t: Turn): void;
   openAt(n: number | null, side: boolean): void;
@@ -157,7 +160,7 @@ function TurnView({ t, i, latest, live, d }: { t: Turn; i: number; latest: boole
   );
   return (
     <>
-      <div className="mh-sep">
+      <div className="mh-sep" data-turn={t.n}>
         <b>{`Turn ${i + 1}`}</b>
         <span data-ago={t.at ?? undefined}>{ago(t.at)}</span>
       </div>
@@ -242,8 +245,13 @@ export function CardBody({ d }: { d: CardData }) {
         </span>
       </div>
       <div className="mh-body">
-        {turns.map((tt, i) => (
-          <TurnView key={tt.n} t={tt} i={i} latest={i === last} live={live && i === last} d={d} />
+        {d.before > 0 ? (
+          <button type="button" className="mh-more" disabled={d.loadingEarlier} onClick={d.loadEarlier}>
+            {d.loadingEarlier ? "Loading earlier turns…" : "Show earlier turns"}
+          </button>
+        ) : null}
+        {turns.slice(d.before).map((tt) => (
+          <TurnView key={tt.n} t={tt} i={tt.n} latest={tt.n === last} live={live && tt.n === last} d={d} />
         ))}
         {cur && cur.state === "asking" ? (
           <div className="mh-now ask">

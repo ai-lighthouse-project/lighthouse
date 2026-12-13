@@ -10,7 +10,7 @@ import { create } from "zustand";
 import { inkOf } from "@galaxia/ui/stage/model";
 import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
 import { galaxia } from "../../core/features";
-import { isBare, readTurn } from "../earlier";
+import { fetchEarlier, isBare, isStub, readTurn } from "../earlier";
 import { isOutlined } from "../view";
 import { filesClient, keptFiles, loadFiles, wantLine, wantWhole, type FilesOf } from "../files";
 import { harnessName } from "../harnesses";
@@ -25,7 +25,7 @@ export const useHot = create<{ pane: Pane | null; kind: string | null }>()(() =>
 
 /** What the card's page is handed (CardData, its functions left out: what they do comes back as a message), and what
  * it hands back. */
-export type CardWire = Omit<CardData, "opened" | "fetched" | "toggle" | "fetchTurn" | "openAt"> & {
+export type CardWire = Omit<CardData, "opened" | "fetched" | "toggle" | "fetchTurn" | "loadEarlier" | "openAt"> & {
   opened: string[];
   /** each earlier turn's commands fetched: the list, or null while its fetch is under way */
   fetched: [string, readonly Command[] | null][];
@@ -33,8 +33,14 @@ export type CardWire = Omit<CardData, "opened" | "fetched" | "toggle" | "fetchTu
   /** opened just now: grown in, at its end (from the user's line, at their last message) */
   fresh: boolean;
   kind: string;
+  scope: number;
 };
-export type CardSaid = { toggle: string; on: boolean } | { fetchTurn: Turn } | { openAt: number | null; side: boolean };
+export type CardAction =
+  | { toggle: string; on: boolean }
+  | { fetchTurn: Turn }
+  | { loadEarlier: true }
+  | { openAt: number | null; side: boolean };
+export type CardSaid = CardAction & { scope: number };
 
 let popup: GalaxiaPopup | null = null,
   opening: Promise<GalaxiaPopup | null> | null = null;
@@ -51,6 +57,43 @@ const opened = new Set<string>();
  * "<actor> <n>" -> whose they are once fetched (their lines and the commands opened fetched into what files.ts keeps),
  * or its fetch under way. */
 const fetched = new Map<string, FilesOf | Promise<unknown>>();
+let history = "";
+let scope = 0;
+let requestedPage = false;
+let earlier: Promise<void> | null = null;
+
+function resetPage(): void {
+  scope++;
+  requestedPage = false;
+  earlier = null;
+}
+
+function setHistory(next: string): void {
+  if (history === next) return;
+  history = next;
+  opened.clear();
+  fetched.clear();
+  resetPage();
+}
+
+/** The stubs before the contiguous set of turns the popup can show. */
+function firstShown(turns: readonly Turn[]): number {
+  let first = turns.length;
+  while (first > 0 && !isStub(turns[first - 1])) first--;
+  return first;
+}
+
+function loadEarlier(actor: string, before: number): void {
+  if (earlier || before <= 0) return;
+  requestedPage = true;
+  const got = fetchEarlier(actor, before - 1, before);
+  earlier = got;
+  void got.finally(() => {
+    if (earlier !== got) return;
+    earlier = null;
+    if (isOpen()) fill();
+  });
+}
 
 /** The session's directory, as the files of its turns are read from it. */
 const cwdOf = (a: KeyedActor | null) => (a && (a.cwd || (a.session as { cwd?: string } | null)?.cwd)) || "";
@@ -87,6 +130,7 @@ function shut(): void {
   popup?.close();
   popup = null;
   anchor = null;
+  resetPage();
   useHot.setState({ pane: null, kind: null });
 }
 
@@ -154,6 +198,7 @@ function open(r: HTMLElement, grow: boolean, from: Pane | null = null): void {
           if (popup === got) {
             popup = null;
             anchor = null;
+            resetPage();
             useHot.setState({ pane: null, kind: null });
           }
         });
@@ -173,8 +218,13 @@ function open(r: HTMLElement, grow: boolean, from: Pane | null = null): void {
 function said(m: CardSaid): void {
   const p = pane,
     a = info || (p && paneActor(p));
-  if (!p || !a) return;
-  if ("toggle" in m) {
+  if (!p || !a || m.scope !== scope) return;
+  if ("loadEarlier" in m) {
+    const mini = miniOf(p, a, !!a.running);
+    const actor = P().paneKey(p);
+    if (actor && mini.view) loadEarlier(actor, firstShown(mini.turns));
+    fill();
+  } else if ("toggle" in m) {
     if (m.on) opened.add(m.toggle);
     else opened.delete(m.toggle);
     fill();
@@ -214,16 +264,17 @@ function fetchTurn(p: Pane, a: KeyedActor, t: Turn, k: string): void {
   if (isBare(t)) void readTurn(P().paneKey(p) || "", t.n);
   if (fetched.has(k)) return;
   const which: FilesOf = { gatherer: p.g!, channel: p.c!, turn: t.n, row: t.row_id ?? null, cwd: cwdOf(a) };
-  fetched.set(
-    k,
-    loadFiles(which).then(
-      () => {
-        fetched.set(k, which);
-        if (isOpen()) fill();
-      },
-      () => fetched.delete(k),
-    ),
+  const got = loadFiles(which, { fresh: true }).then(
+    () => {
+      if (fetched.get(k) !== got) return;
+      fetched.set(k, which);
+      if (isOpen()) fill();
+    },
+    () => {
+      if (fetched.get(k) === got) fetched.delete(k);
+    },
   );
+  fetched.set(k, got);
   if (isOpen()) fill();
 }
 
@@ -231,9 +282,13 @@ function fetchTurn(p: Pane, a: KeyedActor, t: Turn, k: string): void {
 function fill(): void {
   const p = pane;
   const a: KeyedActor | null = info || (p && paneActor(p));
-  if (!popup || !p || !a) return;
+  const actor = p && P().paneKey(p);
+  if (!popup || !p || !actor || !a || (a.key && a.key !== actor)) return;
   watchKept();
   const mini = miniOf(p, a, !!a.running);
+  setHistory(JSON.stringify([actor, mini.view?.source, mini.view?.history_revision]));
+  const before = firstShown(mini.turns);
+  if (!requestedPage && mini.view && before) loadEarlier(actor, before);
   // the latest turn's commands as files.ts keeps them -- their lines, and those opened, fetched since -- where it has
   // that turn's; what of them the card draws filled in
   const latest: FilesOf = { gatherer: p.g!, channel: p.c!, turn: null, cwd: cwdOf(a) };
@@ -246,19 +301,22 @@ function fill(): void {
     // its steps opened past the latest, some sent outlined (step 36's (B)): the turn read whole
     if (opened.has(`t${n}`) && isOutlined(mini.turns[n])) void readTurn(P().paneKey(p) || "", n);
   }
-  const earlier: [string, readonly Command[] | null][] = [...fetched].map(([k, v]) => {
+  const earlierCommands: [string, readonly Command[] | null][] = [...fetched].map(([k, v]) => {
     if (v instanceof Promise) return [k, null];
     const cmds = keptFiles(v)?.commands ?? null;
     if (cmds) wanted(v, v.turn!, cmds, 0);
     return [k, cmds];
   });
   const wire: CardWire = {
-    actor: P().paneKey(p) || "",
+    actor,
+    scope,
+    before,
+    loadingEarlier: earlier !== null,
     info: a,
     mini,
     harnessName: harnessName(a.harness),
     opened: [...opened],
-    fetched: earlier,
+    fetched: earlierCommands,
     paths: { cwd: paneActor(p)?.cwd || "", home: miniData(p)?.home || "" },
     ink: inkOf(a) || null,
     fresh,

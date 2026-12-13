@@ -224,6 +224,94 @@ test("a pane beside the page's own, minimized: its card over the page; an earlie
   await expect(card).toHaveCount(0);
 });
 
+test("mini-history loads one earlier page at a time and discards a late old revision", async ({ page }) => {
+  let revision = "";
+  const sent = await chatAs(page, (v) => {
+    if (!revision) return v;
+    const turns = (v.turns as Record<string, unknown>[]).slice(-5);
+    return {
+      ...v,
+      history_revision: revision,
+      turns_from: 45,
+      turns_count: 50,
+      turns: turns.map((t, i) => ({ ...t, n: 45 + i, text: "Recent " + revision + " turn " + (45 + i) })),
+    };
+  });
+  const pages: { revision: string; from: number; to: number }[] = [];
+  let release!: () => void;
+  let oldReturned = false;
+  let readingPopup = false;
+  let readingFurther = false;
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/\/api\/chat\/[^/?]+\?/, async (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    if (!revision || !q.has("summaries")) return route.fallback();
+    const r = revision,
+      from = Number(q.get("from")),
+      to = Number(q.get("to"));
+    // Full Chat can also probe history as the pane minimizes. Supply only the popup ranges during this test.
+    const popupRange = (from === 25 && to === 45) || (readingFurther && from === 5 && to === 25);
+    if (!readingPopup || !popupRange) {
+      return route.fulfill({ json: { history_revision: r, turns: [], turns_from: from, turns_count: 50 } });
+    }
+    pages.push({ revision: r, from, to });
+    if (r === "old") await held;
+    const turns = Array.from({ length: to - from }, (_, i) => ({
+      n: from + i,
+      row_id: 1000 + from + i,
+      at: NOW,
+      text: r + " turn " + (from + i),
+      calls: 0,
+      bare: true,
+      replies: [],
+    }));
+    await route.fulfill({ json: { history_revision: r, turns, turns_from: from, turns_count: 50 } });
+    if (r === "old") oldReturned = true;
+  });
+  try {
+    await open(page);
+    const codex = side(page).locator("#agents .agent:not([data-of-app])", { hasText: CODEX });
+    await codex.click();
+    await addNotepad(page, codex);
+    await minimize(here(page)).click();
+    const lines = chat(page).locator("#main > .chat.mini .mh-row");
+    await expect(lines).toHaveCount(2);
+    await page.mouse.move(700, 300);
+    await expect(chatCard(page)).toHaveCount(0);
+    revision = "old";
+    sent.again();
+    await expect(lines.first()).toContainText("Recent old turn 49");
+    readingPopup = true;
+    await lines.nth(1).hover();
+    const card = chatCard(page);
+    await expect(card.locator(".mh-sep")).toHaveCount(5);
+    await expect(card.getByRole("button", { name: "Loading earlier turns…" })).toBeDisabled();
+    await expect.poll(() => pages).toEqual([{ revision: "old", from: 25, to: 45 }]);
+
+    revision = "current";
+    sent.again();
+    await expect(lines.first()).toContainText("Recent current turn 49");
+    await expect.poll(() => pages).toContainEqual({ revision: "current", from: 25, to: 45 });
+    await expect(card.locator(".mh-sep")).toHaveCount(25);
+    await expect(card.getByText("current turn 25", { exact: true })).toBeAttached();
+    release();
+    await expect.poll(() => oldReturned).toBe(true);
+    readingFurther = true;
+    const more = card.getByRole("button", { name: "Show earlier turns" });
+    await more.click();
+    await expect(card.locator(".mh-sep")).toHaveCount(45);
+    await expect(card.getByText("current turn 5", { exact: true })).toBeAttached();
+    await expect(card.getByText(/^old turn /)).toHaveCount(0);
+    expect(pages).toEqual([
+      { revision: "old", from: 25, to: 45 },
+      { revision: "current", from: 25, to: 45 },
+      { revision: "current", from: 5, to: 25 },
+    ]);
+  } finally {
+    release();
+  }
+});
+
 // The line between a minimized pane's message box and its last lines, dragged: the box's share of the room the two take,
 // kept in this browser for every minimized pane -- the pane beside too -- and double-clicked, as it was.
 test("a minimized pane's line between its box and its last lines, dragged: the room shared so, kept; double-clicked, as it was", async ({
