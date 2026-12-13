@@ -370,7 +370,17 @@ test("draws the actor's first turn once stored, where the actor waved hello", as
     "agents.files": () => (stored ? PASS : { turns: [], turn: null, files: [], commands: [], home: "" }),
   });
   const sent = await chatAs(page, (v) =>
-    stored ? v : { ...v, turns: [], opening: null, current: { state: "idle", turn: null }, waiting: [] },
+    stored
+      ? v
+      : {
+          ...v,
+          turns: [],
+          turns_from: 0,
+          turns_count: 0,
+          opening: null,
+          current: { state: "idle", turn: null },
+          waiting: [],
+        },
   );
   // what the page says of its updates, each time it says it: a draw that failed says "Not updated", until the next
   const said: string[] = [];
