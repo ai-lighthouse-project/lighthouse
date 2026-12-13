@@ -129,6 +129,11 @@ def identity_key(home: str) -> str:
     return hashlib.sha256(json.dumps([data, identity]).encode()).hexdigest()
 
 
+def context_owner_folder(home: str) -> Path:
+    """The copy's writable context history, outside the replaceable replica."""
+    return Path(home, homes.AGENT_FOLDER, "context-owner", identity_key(home))
+
+
 class Upstream:
     """The server's database and log services, over the link (module doc, WHERE)."""
 

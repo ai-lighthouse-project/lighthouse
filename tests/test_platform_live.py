@@ -86,6 +86,36 @@ class FallbackTest(HomeBase):
         fallback.check()
         self.assertIn((None, None, "file"), hub.take())        # every group: which, a database does not say
 
+    def test_copy_owner_wal_writes_are_found_without_a_notification(self):
+        from galaxia.core.db import copy
+
+        local = os.path.join(self.tmp.name, "client")
+        replica = os.path.join(self.tmp.name, "replica")
+        os.mkdir(local)
+        copy.mark(replica, "/server", "copy-one")
+        platform_home.point_data(local, replica)
+        # Use the on-disk layout an already initialized copy has.
+        pair = os.path.join(local, "agents", "context-owner", copy.identity_key(local), "current")
+        os.makedirs(pair)
+
+        with unittest.mock.patch.object(platform_home, "HOME", local), contextlib.ExitStack() as stack:
+            writers = []
+            for name in ("log.db", "context.db"):
+                db = stack.enter_context(contextlib.closing(sqlite3.connect(os.path.join(pair, name))))
+                self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone(), ("wal",))
+                db.execute("CREATE TABLE messages (text)")
+                writers.append(db)
+            hub = Rung()
+            fallback = feed.Fallback(hub, seconds=3600)
+            stack.callback(fallback.close)
+            fallback.check()
+            self.assertEqual(hub.take(), [])
+            for db in writers:
+                with db:
+                    db.execute("INSERT INTO messages VALUES ('kept locally')")
+                fallback.check()
+                self.assertEqual(hub.take(), [(None, None, "file")])
+
     def test_a_call_logged_with_no_notification_is_found_by_its_folder(self):
         hub, reset = Rung(), []
         hub.on_llm = lambda: reset.append(1)                   # the call log's cache

@@ -251,8 +251,8 @@ def files() -> Dict[Optional[str], Any]:
     seen: Dict[Optional[str], Any] = {None: _stat(home.llm_log_dir())}
     databases = [home.home_db(), home.context_db(home.HOME)]
     if home.copied(home.HOME):
-        from galaxia.agents.context.store import owner
-        pair = owner.folder(home.HOME) / "current"
+        from galaxia.core.db.copy import context_owner_folder
+        pair = context_owner_folder(home.HOME) / "current"
         databases.extend(str(pair / name) for name in ("log.db", "context.db"))
     for db in databases:
         seen[db] = (_stat(db), _stat(db + "-wal"))

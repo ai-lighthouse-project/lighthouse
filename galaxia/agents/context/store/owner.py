@@ -21,8 +21,8 @@ from galaxia.core.log.sync import Outbox
 
 
 def folder(home: str) -> Path:
-    from galaxia.core.db.copy import identity_key
-    return Path(home, "agents", "context-owner", identity_key(home))
+    from galaxia.core.db.copy import context_owner_folder
+    return context_owner_folder(home)
 
 
 def active_log(home: str) -> bool:
