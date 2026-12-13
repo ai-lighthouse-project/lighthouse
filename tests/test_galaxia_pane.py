@@ -598,7 +598,12 @@ class PlatformTest(HomeBase):
             return record_now("g", record) if record is not None else None
         sid = self.stream("agents.now", {"channel": "c2"})
         now = self.item(sid, lambda i: "now" in i)["now"]
-        self.assertEqual(now, listed("c2"))
+        self.assertEqual(now, {
+            **listed("c2"),
+            "v": 0,
+            "context": {"tokens": 0, "limit": None},
+            "recap": None,
+        })
         self.assertEqual((now["agent"], now["group"], now["code"]), ("c2", "g", now["status"]))
         self.cancel(sid)
         agent = self.started("codex")
@@ -609,8 +614,12 @@ class PlatformTest(HomeBase):
         self.assertEqual(opened["agent"], agent)
         self.assertTrue(until(lambda: listed(agent)["terminal"]["open"]))
         settled = listed(agent)                                                      # as the home lists it, settled
-        if opened != settled:
-            self.assertEqual(self.item(sid, lambda i: i.get("now") == settled)["now"], settled)
+
+        def as_listed(now):
+            return {k: v for k, v in now.items() if k not in {"v", "context", "recap"}}
+
+        if as_listed(opened) != settled:
+            self.item(sid, lambda i: i.get("now") is not None and as_listed(i["now"]) == settled)
         self.cancel(sid)
         none = self.stream("agents.now", {"channel": "nope", "group": "g"})
         self.assertIsNone(self.item(none, lambda i: "now" in i)["now"])              # the home lists no such agent
