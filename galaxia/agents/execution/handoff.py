@@ -8,7 +8,7 @@ import time
 import uuid
 from contextlib import nullcontext, closing
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional, cast
 
 from galaxia.agents import db
 from galaxia.agents.execution.model_calls.relay import Answer
@@ -23,7 +23,7 @@ def request_path(channel: str, run: str) -> Optional[Path]:
     return Path(home.agent_folder(), "harness-switch", f"{channel}.{run}.json")
 
 
-def write(path: Path, data: dict) -> None:
+def write(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     temporary = path.with_name(f"{path.name}.{uuid.uuid4().hex}")
     try:
@@ -33,10 +33,11 @@ def write(path: Path, data: dict) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def read(path: Path) -> Optional[dict]:
+def read(path: Path) -> Optional[dict[str, Any]]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else None
+        # JSON object keys are strings. Callers still decide which fields to accept.
+        return cast(dict[str, Any], data) if isinstance(data, dict) else None
     except (OSError, ValueError):
         return None
 

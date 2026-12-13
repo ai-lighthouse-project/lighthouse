@@ -31,6 +31,7 @@ import sys
 import threading
 import uuid
 import time
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, TextIO, Tuple, TypeVar, cast
 
 from galaxia.agents.execution import harnesses
@@ -429,7 +430,7 @@ class Runner:
             with self.lock:
                 self.switching = False
 
-    def _idle_for_handoff(self, process, idle: Callable[[], bool]) -> bool:
+    def _idle_for_handoff(self, process: Terminal | HeadlessAgent | None, idle: Callable[[], bool]) -> bool:
         # The log may still say the last turn ended while a new prompt is reaching the harness.
         if isinstance(process, Terminal):
             if process.first or process.held or process.shown or self.keys_ahead():
@@ -438,7 +439,7 @@ class Runner:
             return False
         return idle()
 
-    def _arm_handoff(self, target: HarnessName):
+    def _arm_handoff(self, target: HarnessName) -> tuple[Agent, Terminal | HeadlessAgent | None, Path | None, str]:
         self._check_discard()
         with self.lock:
             s = self._agent_now()
@@ -468,7 +469,8 @@ class Runner:
             self.switching = True
             return s, process, path, switch_id
 
-    def _finish_handoff(self, s: Agent, target: HarnessName, process, continuing: bool) -> None:
+    def _finish_handoff(self, s: Agent, target: HarnessName, process: Terminal | HeadlessAgent | None,
+                        continuing: bool) -> None:
         with self.lock:
             t, a = self.terminal, self.agent
             if (t is not None and t is not process) or (a is not None and a is not process):
