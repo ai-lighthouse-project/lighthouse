@@ -31,6 +31,7 @@ import os
 from contextlib import contextmanager
 from typing import Callable, Iterator, List, Optional, Protocol, Tuple
 
+from galaxia.agents.settings import CONFIG
 from galaxia.core import home as homes
 
 #: The databases a split moves, relative to the home and to the server's folder alike (core's home.py layout).
@@ -69,7 +70,7 @@ def initialize_fresh(home: str) -> None:
         # The CLI can configure the model and the desktop can open its log
         # before the first start. A used home has other files or runtime state.
         contents = set(os.listdir(home))
-        if contents - {"config.toml", "plugins", homes.RUN, "logs"}:
+        if contents - {CONFIG, "plugins", homes.RUN, "logs"}:
             return
         for name, allowed in ((homes.RUN, set()), ("logs", {"desktop.log"})):
             if name in contents:

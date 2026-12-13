@@ -155,7 +155,7 @@ def pane_href(app: str, instance: str) -> str:
 
 
 PLATFORM = "platform"   # links to the platform's own places: `ag://platform/folder/<path>` (no app's)
-FOLDER = "folder"
+FOLDER_PATH = "folder"
 
 
 def folder_path(text: str) -> Optional[List[str]]:
@@ -165,7 +165,7 @@ def folder_path(text: str) -> Optional[List[str]]:
     if h is None or h.app != PLATFORM or h.instance:
         return None
     segs = h.path.split("/")
-    if len(segs) < 2 or segs[0] != FOLDER:
+    if len(segs) < 2 or segs[0] != FOLDER_PATH:
         return None
     names = [urllib.parse.unquote(s) for s in segs[1:]]
     return None if any(not n or "/" in n or "\x00" in n for n in names) else names
@@ -173,7 +173,7 @@ def folder_path(text: str) -> Optional[List[str]]:
 
 def folder_href(path: str) -> str:
     """The link to the folder at `path`: its names from the list's top, by "/" ("Work/Plots")."""
-    return href(PLATFORM, f"{FOLDER}/{str(path).strip('/')}")
+    return href(PLATFORM, f"{FOLDER_PATH}/{str(path).strip('/')}")
 
 
 def told(m) -> str:
