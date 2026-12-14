@@ -2,13 +2,15 @@
 
     stand_in.py --group <group> [--channel <channel>] <harness> <its arguments>
 
-It starts nothing and reaches nothing: it says what it was given -- a JSON line {argv, cwd, harness, at} on
+It starts nothing: it says what it was given -- a JSON line {argv, cwd, harness, at} on
 $GALAXIA_STUB_LOG, if set, then each message or what is typed -- and behaves as its harness enough for the platform:
 
     in a terminal   it says it stands in, then draws its harness's message box, empty, the cursor in it (Claude Code's
                     rules above and below, codex's and agy's prompt), so a message is typed into it as into the
                     harness's; what is typed is echoed under it ("[got ...]"), the box drawn again; resized, it clears
-                    its screen and says its size. Ctrl-D, or its terminal closed, ends it
+                    its screen and says its size. Ctrl-D, or its terminal closed, ends it. As it starts it asks the
+                    MCP servers it was given for their tools (`list_tools`: the one thing it reaches, and only what
+                    its arguments name), as its harness does
     headless        Claude Code's stream-json control protocol, as its driver speaks it (`claude_driven`); codex's app
                     server's JSON-RPC (`codex_app_server`); codex exec's text, a turn: its thread.started, its answer,
                     turn.completed. A message is answered after $GALAXIA_STUB_DELAY seconds (none by default). It ends
@@ -46,6 +48,7 @@ def main(argv):
     delay = float(os.environ.get("GALAXIA_STUB_DELAY") or 0)
     headless = "-p" in args or (harness == "codex" and ("exec" in args or "app-server" in args))
     if not headless and os.isatty(0):
+        threading.Thread(target=list_tools, args=(args, say), daemon=True).start()
         return terminal(harness, say)
     if harness == "codex" and "app-server" in args:
         codex_app_server(sys.stdin, sys.stdout, say, delay)
@@ -234,6 +237,60 @@ def codex_app_server(stdin, stdout, say, delay=0.0, thread=None, fail=None):
             out({"id": rid, "error": {"code": -32601, "message": "%s is not answered here" % method}})
     work.put(None)
     worker.join()
+
+
+def tool_servers(args):
+    """The MCP servers its arguments give it, as its harness is given them: Claude Code's `--mcp-config` (a JSON of
+    `mcpServers`, a header's `${VAR}` read from its environment, as Claude Code reads it) and codex's
+    `-c mcp_servers.<name>.url="..."` (its token's variable in `bearer_token_env_var`) -> {name: (url, headers)}."""
+    import re
+    found = {}
+    for i, a in enumerate(args):
+        if a == "--mcp-config" and i + 1 < len(args):
+            try:
+                servers = json.loads(args[i + 1]).get("mcpServers") or {}
+            except ValueError:
+                continue
+            for name, server in servers.items():
+                headers = {k: re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), str(v))
+                           for k, v in (server.get("headers") or {}).items()}
+                if server.get("url"):
+                    found[name] = (server["url"], headers)
+        m = re.match(r'mcp_servers\.([^.=]+)\.(url|bearer_token_env_var)="?(.*?)"?$', a)
+        if m:
+            url, headers = found.get(m.group(1), ("", {}))
+            if m.group(2) == "url":
+                url = m.group(3)
+            else:
+                headers = dict(headers, Authorization="Bearer " + os.environ.get(m.group(3), ""))
+            found[m.group(1)] = (url, headers)
+    return {name: got for name, got in found.items() if got[0]}
+
+
+def list_tools(args, say):
+    """Its tool servers asked for their tools (MCP's `tools/list`), as a harness asks once it starts -- so the
+    platform knows this run has them, and types its first message. $GALAXIA_STUB_TOOLS, for a test of a run whose
+    tools are late or missing: "none" (asks none), "delay:<seconds>" (asks after that long), "only:<name>,..."
+    (asks those alone). What it asked, and what came of it, said on its log."""
+    import urllib.request
+    how = os.environ.get("GALAXIA_STUB_TOOLS") or ""
+    if how == "none":
+        return
+    if how.startswith("delay:"):
+        time.sleep(float(how[6:] or 0))
+    only = set(how[5:].split(",")) if how.startswith("only:") else None
+    for name, (url, headers) in sorted(tool_servers(args).items()):
+        if only is not None and name not in only:
+            continue
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode()
+        request = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json",
+                                                                 "Accept": "application/json, text/event-stream",
+                                                                 **headers})
+        try:
+            with urllib.request.urlopen(request, timeout=10) as answer:
+                say(tools_listed=name, status=answer.status)
+        except Exception as exc:  # noqa: BLE001 - said, never raised: it stands in for a harness
+            say(tools_listed=name, error=str(exc)[:200])
 
 
 def terminal(harness, say):

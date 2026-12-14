@@ -3,6 +3,7 @@ for each through ag -- here a fake ag that answers each message with a result li
 platform's own routes and calls for them: its TypeScript tests, and the black-box ones on the harness.)"""
 import base64
 import io
+import contextlib
 import json
 import os
 import sqlite3
@@ -65,6 +66,12 @@ FAKE_AG = textwrap.dedent("""
         signal.signal(signal.SIGWINCH, lambda *_: os.write(1, ("\\x1b[2J[resized %s]\\r\\n" % size()).encode() + box))
         os.write(1, ("fake terminal %s tty=%s term=%s alt=%s\\r\\n" % (size(), os.isatty(0), os.environ.get("TERM"),
                                                                      os.environ.get("CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"))).encode() + box)
+        try:                                            # as a harness: its MCP servers asked for their tools as it
+            import threading                            # starts (the stand-in's `list_tools`: the platform types a
+            from galaxia.agents.execution.harnesses.stub import stand_in   # first message once this run has them)
+            threading.Thread(target=stand_in.list_tools, args=(sys.argv[1:], lambda **said: None), daemon=True).start()
+        except Exception:
+            pass
         asking = False
         while True:
             try:
@@ -1091,12 +1098,123 @@ class ChatToolsTest(SessionsBase):
         self.list_tools()
         self.until(lambda: self.typed() == "\x1b[200~hi\x1b[201~\r")
 
-    def test_without_its_tools_it_goes_after_a_while(self):
-        with unittest.mock.patch.object(runner, "TOOLS_WAIT", 0.5):
-            sid = self.s.create("g", self.work, harness="claude").id
-            self.s.send(sid, "hi", 90, 25)
-            self.until(lambda: self.typed() == "\x1b[200~hi\x1b[201~\r")
-        self.noted(sid, f"its tools not listed 0.5s after its message box showed ({self.AT})")
+    def short(self, wait=0.3, give_up=1.2):
+        """The waits made short: its log says what it waits for after `wait`, it is told not sent after `give_up`."""
+        stack = contextlib.ExitStack()
+        stack.enter_context(unittest.mock.patch.object(runner, "TOOLS_WAIT", wait))
+        stack.enter_context(unittest.mock.patch.object(runner, "TOOLS_GIVE_UP", give_up))
+        self.addCleanup(stack.close)
+
+    def unsent(self, sid):
+        return [(u.text, u.cid, u.why) for u in self.s.listed(sid).now.unsent]
+
+    def test_without_its_tools_it_is_never_typed_and_is_told_not_sent_with_what_is_behind_it(self):
+        self.short()
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.until(self.argvs)
+        self.s.send(sid, "second")                                       # held behind it: not typed past it
+        self.noted(sid, f"its first message waits for its tools to be listed ({self.AT})")
+        self.assertEqual((self.typed(), self.unsent(sid)), ("", []))     # waiting, said in its log; still its to give
+        self.assertEqual(self.s.listed(sid).now.holding, 2)
+        self.until(lambda: len(self.unsent(sid)) == 2)
+        got = self.unsent(sid)
+        self.assertEqual([u[0] for u in got], ["hi", "second"])          # each its own send, in the order sent
+        self.assertEqual(len({u[1] for u in got}), 2)
+        for _text, cid, why in got:
+            self.assertTrue(cid)
+            self.assertIn("not sent: its tools were not ready", why)
+            self.assertIn("fake-tools", why)
+            self.assertIn("one sent again waits for them too", why)
+        self.noted(sid, "2 messages not sent")
+        self.assertEqual((self.typed(), self.s.listed(sid).now.holding), ("", 0))
+        time.sleep(0.5)
+        self.assertEqual(self.typed(), "")                               # nothing typed after either
+
+    def test_one_sent_again_without_them_waits_again_and_is_not_typed(self):
+        self.short()
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.until(lambda: len(self.unsent(sid)) == 1)
+        self.s.send(sid, "hi again")                                     # (the user's next message: the first unsaid)
+        time.sleep(0.6)
+        self.assertEqual(self.typed(), "")                               # held behind the same wait: no way round it
+        self.until(lambda: [u[0] for u in self.unsent(sid)] == ["hi again"])
+        self.assertEqual(self.typed(), "")
+
+    def test_a_list_that_comes_late_types_nothing_given_up_and_lets_the_next_one_in(self):
+        self.short()
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.s.send(sid, "second")
+        self.until(lambda: len(self.unsent(sid)) == 2)
+        self.list_tools()                                                # its tools, at last
+        time.sleep(0.8)
+        self.assertEqual(self.typed(), "")                               # what was told not sent is not typed after all
+        self.s.send(sid, "third")
+        self.until(lambda: self.typed() == "\x1b[200~third\x1b[201~\r")
+        time.sleep(0.4)
+        self.assertEqual(self.typed(), "\x1b[200~third\x1b[201~\r")       # once, and nothing else
+
+    def test_a_list_that_comes_within_the_wait_types_each_once_in_order(self):
+        self.short(wait=0.2, give_up=5.0)
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.until(self.argvs)
+        self.s.send(sid, "second")
+        self.noted(sid, "its first message waits for its tools to be listed")
+        self.assertEqual(self.typed(), "")
+        self.list_tools()
+        both = "\x1b[200~hi\x1b[201~\r\x1b[200~second\x1b[201~\r"
+        self.until(lambda: self.typed() == both)
+        time.sleep(0.5)
+        self.assertEqual((self.typed(), self.unsent(sid)), (both, []))
+
+    def test_every_server_it_was_given_must_have_listed(self):
+        other = "http://127.0.0.1:9/mcp/fedcba9876543210"
+        self.given.given = Contributions(tools=[ToolServer("fake-tools", self.AT), ToolServer("more-tools", other)])
+        self.short()
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.until(self.argvs)
+        self.list_tools()                                                # one of the two
+        self.noted(sid, f"its first message waits for its tools to be listed ({other})")
+        self.until(lambda: len(self.unsent(sid)) == 1)
+        why = self.unsent(sid)[0][2]
+        self.assertIn("more-tools", why)
+        self.assertNotIn("fake-tools", why)                              # the one that listed is not blamed
+        self.assertEqual(self.typed(), "")
+
+    def test_taken_back_or_closed_while_it_waits_it_is_not_typed_when_the_list_comes(self):
+        self.short(wait=0.2, give_up=5.0)
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        self.until(self.argvs)
+        self.s.send(sid, "second")
+        self.noted(sid, "its first message waits")
+        self.s.type(sid, "\x1b")                                         # Esc from the page: both taken back
+        self.until(lambda: len(self.unsent(sid)) == 2)
+        self.assertTrue(all("a key that stops a turn" in u[2] for u in self.unsent(sid)))
+        self.list_tools()
+        time.sleep(0.8)
+        self.assertNotIn("hi", self.typed())                             # the list coming types neither
+        self.assertNotIn("second", self.typed())
+
+    def test_a_run_given_no_server_and_one_started_without_its_server_do_not_wait(self):
+        from galaxia.agents.execution.runtime import run_tokens
+        self.short(wait=5.0, give_up=30.0)
+        self.given.given = Contributions(tools=[])                       # nothing to list: on its command line, as ever
+        sid = self.s.create("g", self.work, harness="claude").id
+        self.s.send(sid, "hi", 90, 25)
+        [argv] = self.until(self.argvs)
+        self.assertIn("hi", argv)
+        self.given.given = Contributions(tools=[ToolServer("fake-tools", self.AT)])
+        with unittest.mock.patch.object(run_tokens, "mint_for_runner", return_value=run_tokens.LOCAL_ONLY + "x"):
+            other = self.s.create("g", self.work, harness="claude").id
+            self.s.send(other, "offline hello", 90, 25)
+            self.until(lambda: "offline hello" in self.typed())          # typed at its box, no list waited for
+        self.noted(other, "started without Galaxia's tools")
+        self.assertEqual(self.unsent(other), [])
 
     def at_box_after(self, away):
         """The terminal driver's `at_box`, with a dialog over the box (NotAtBox) while `away[0]`."""
