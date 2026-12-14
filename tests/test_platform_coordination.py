@@ -970,7 +970,7 @@ class WaitTest(CoordinationBase):
                 return self.stopped()
         with unittest.mock.patch.object(rpc, "current", return_value=Request()):
             (got,), took = self.wait(self.b, seconds=5)
-        self.assertGreaterEqual(took, 0.2)
+        self.assertGreaterEqual(took, 0.19)             # (0.2 s from when `until` was set, a moment before the wait began)
         self.assertLess(took, 1.0)
         self.assertEqual((got["done"], got["status"]), (False, status_words.RUNNING))
 
