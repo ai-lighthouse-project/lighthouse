@@ -410,6 +410,7 @@ class NoticeTest(OutsideBase):
         import time
         for edit, expected in ((True, []), (False, ["Notice: File proj/a.py was changed on disk (at {})."])):
             with self.subTest(edit=edit):
+                self.tearDown()                    # the last setUp undone first: setUp saves paths.TRACE_DIR as it finds it
                 self.setUp()
                 self.put(PREAMBLE + [user("fix /w/proj/a.py", 1)] + opened("/w/proj/a.py", 1))
                 self.read()

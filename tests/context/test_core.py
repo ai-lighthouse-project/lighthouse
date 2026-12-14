@@ -1567,6 +1567,7 @@ class BoundaryTest(Base):
     def test_the_first_message_after_an_asked_build_is_checked_within_the_cooldown(self):
         for reason, asked in ((tables.ASKED, True), (tables.DIRECT, False)):
             with self.subTest(reason=reason):
+                self.tearDown()                    # the last setUp undone first: setUp saves paths.TRACE_DIR as it finds it
                 self.setUp()
                 self.put(PREAMBLE + conversation(5))               # tasks 1-2, 3-4, and 5 running
                 conn = self.m._conn("s")

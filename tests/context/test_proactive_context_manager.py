@@ -407,6 +407,7 @@ class OwnChangeTest(ParallelBase):
         for cmd in ("sed -i 's/Japan,42180/Japan,47152/' salaries.csv", "echo x >> salaries.csv",
                     "python3 -c \"open('salaries.csv', 'w').write(data)\"", "mv tmp.csv salaries.csv"):
             with self.subTest(cmd=cmd):
+                self.tearDown()                    # the last setUp undone first: setUp saves paths.TRACE_DIR as it finds it
                 self.setUp()
                 self.assertEqual(self.notice_after(cmd), [])
 
@@ -472,6 +473,7 @@ class OwnChangeTest(ParallelBase):
                            ("write_file", {"Path": "salaries.csv", "Content": "x"}),
                            ("edit_file", {"Path": "salaries.csv", "Old": "a", "New": "b"})):
             with self.subTest(name=name):
+                self.tearDown()                    # the last setUp undone first: setUp saves paths.TRACE_DIR as it finds it
                 self.setUp()
                 self.put(PREAMBLE + [user("fix salaries.csv", 1)])
                 self.read()
