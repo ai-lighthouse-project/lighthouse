@@ -447,9 +447,19 @@ export const MANIFEST_SCHEMA = {
         files: { type: "boolean", default: false },
         commands: { type: "boolean", default: false },
         docs: { type: "boolean", default: false },
-        actors: { type: "boolean", default: false },
+        actors: {
+          type: "boolean",
+          default: false,
+          description: "The name before of `group_agents` (1.24), read too",
+          deprecated: true,
+        },
         notify: { type: "boolean", default: false },
-        message_actors: { type: "boolean", default: false },
+        message_actors: {
+          type: "boolean",
+          default: false,
+          description: "The name before of `message_group_agents` (1.24), read too",
+          deprecated: true,
+        },
         context: { type: "boolean", default: false },
         processes: { type: "boolean", default: false },
         machines: { type: "boolean", default: false },
@@ -464,6 +474,16 @@ export const MANIFEST_SCHEMA = {
         notifications: { type: "boolean", default: false },
         coordinate: { type: "boolean", default: false },
         contributions: { type: "boolean", default: false },
+        group_agents: {
+          type: "boolean",
+          default: false,
+          description: "(1.24) Its group's agents seen as the list shows them (`actors`, its name before)",
+        },
+        message_group_agents: {
+          type: "boolean",
+          default: false,
+          description: "(1.24) Messages to any agent of its group, as the user (`message_actors`, its name before)",
+        },
       },
     },
     setting: {
@@ -670,13 +690,13 @@ export const CAPABILITIES_DATA = {
       value: "boolean",
       tier: "public",
       since: "1.0",
-      says: "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an actor's changes to a file",
+      says: "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an agent's changes to a file",
     },
     actors: {
       value: "boolean",
       tier: "public",
       since: "1.0",
-      says: "seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing",
+      says: "seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing",
     },
     notify: {
       value: "boolean",
@@ -688,7 +708,7 @@ export const CAPABILITIES_DATA = {
       value: "boolean",
       tier: "public",
       since: "1.0",
-      says: "sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does",
+      says: "sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does",
     },
     context: {
       value: "boolean",
@@ -722,22 +742,22 @@ export const CAPABILITIES_DATA = {
     home: {
       value: "boolean",
       tier: "system",
-      says: "seeing the whole home as the platform's list shows it -- every group, its actors and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
+      says: "seeing the whole home as the platform's list shows it -- every group, its agents and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
     },
     organize: {
       value: "boolean",
       tier: "system",
-      says: "arranging the home as you do in the platform's list -- starting actors and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
+      says: "arranging the home as you do in the platform's list -- starting agents and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
     },
     regroup: {
       value: "boolean",
       tier: "system",
-      says: "moving actors and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
+      says: "moving agents and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
     },
     layout: {
       value: "boolean",
       tier: "system",
-      says: "seeing what the platform's screen shows -- its tabs, the actors' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
+      says: "seeing what the platform's screen shows -- its tabs, the agents' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
     },
     config: {
       value: "boolean",
@@ -757,13 +777,19 @@ export const CAPABILITIES_DATA = {
     coordinate: {
       value: "boolean",
       tier: "system",
-      says: "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving actors, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)",
+      says: "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving agents, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)",
     },
     contributions: {
       value: "boolean",
       tier: "system",
       says: "drawing what other apps add to the screen at its own places -- their commands, menu items, badges and top bar items -- and running a command where you pick it (only an app that comes with Galaxia may ask it)",
     },
+  },
+  names: {
+    $comment:
+      '(1.24) A capability\'s name now, for the key it has had since its `since` (its name before, still read): a manifest gives either -- both, only with the same value -- and it is the same capability, asked, granted and refused alike (DESIGN.md, "Agent, not actor").',
+    group_agents: "actors",
+    message_group_agents: "message_actors",
   },
 } as const;
 

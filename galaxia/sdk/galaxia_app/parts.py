@@ -13,6 +13,7 @@ unbound object (`galaxia.tools.handle(...)`) and the library's own calls over th
 
 Standard library only."""
 
+import functools
 import inspect
 import re
 import sys
@@ -43,6 +44,38 @@ JOB_SETTLE = 60.0
 #: its background tasks running, asking the user, its model calls failing and tried again -- and those that end it.
 JOB_AT_WORK = ("starting", "running", "background", "asking", "error")
 JOB_DONE = ("idle", "stopped")
+
+
+#: A call's parameters as the SDK names them where the interface's definition (and the wire) names them otherwise: the
+#: agent a call is of, `agent` -- its `channel` (DESIGN.md, "Agent, not actor").
+SDK_NAMES: Dict[str, str] = {"channel": "agent"}
+
+
+def renamed(fn: F) -> F:
+    """A generated call (or a helper) taking `agent` that takes `channel=` too, its name before -- the same argument,
+    whichever way the agent is given (by position or by name). `agent=` given (not None) must be an agent's id, a
+    non-empty string; `channel=` with it (not None) must be the same; `channel=` alone is what it was before. Anything
+    else: TypeError, saying which, before anything is sent."""
+    sig = inspect.signature(fn)
+
+    @functools.wraps(fn)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        channel = kwargs.pop("channel", None)
+        named = kwargs.get("agent")                      # by its name now: checked
+        if named is not None and (not isinstance(named, str) or not named):
+            raise TypeError(f"{fn.__name__}(): agent: an agent's id (a non-empty string)")
+        try:
+            given = sig.bind_partial(*args, **kwargs)
+            agent = given.arguments.get("agent")         # by name or by position
+            if channel is not None:
+                if agent is not None and agent != channel:
+                    raise TypeError("agent and channel name different agents")
+                given.arguments["agent"] = channel if agent is None else agent
+            bound = sig.bind(*given.args, **given.kwargs)  # (what it requires, given)
+        except TypeError as e:
+            raise TypeError(f"{fn.__name__}(): {e}") from None
+        return fn(*bound.args, **bound.kwargs)
+    return call  # type: ignore[return-value]
 
 
 class Part:
@@ -106,7 +139,7 @@ class GalaxiaToolsOwn(Part):
 
     def handle(self, name: str, fn: Any = None) -> Any:
         """fn(here, args, caller) answers the app's tool `name` (its own name, as its manifest says): a ToolResult,
-        text, or JSON. caller.channel: the agent's (None: the user's, from its panel -- caller.panel says which). With
+        text, or JSON. caller.agent: the agent's (None: the user's, from its panel -- caller.panel says which). With
         no `fn`, a decorator: `@galaxia.tools.handle("add")`."""
         return self._on("tool", fn, name)
 
@@ -245,17 +278,18 @@ class GalaxiaSettingsOwn(Part):
 
 
 class GalaxiaEventsOwn(Part):
+    @renamed
     def on(self, types: Sequence[str], fn: Optional[Callable[["Here", dict], None]] = None,
-           channel: Optional[str] = None, after: int = 0) -> Any:
-        """fn(here, event) for each event of `types` (channel: in that agent's channel alone) in each open instance
+           agent: Optional[str] = None, after: int = 0) -> Any:
+        """fn(here, event) for each event of `types` (agent: that agent's alone) in each open instance
         of the app: those stored after row `after` first (0: every one so far), then each as it is stored -- an
         instance followed from when the app learns of it (open already, opened, or used) until it closes. Each
         instance's follower keeps its own place, and subscribes again after its stream ends. -> what `close()`
         stops it. With no `fn`, a decorator (which gives back the function): `@galaxia.events.on(["notepad.added"])`.
-        Protocol 1.2 (its `channel`)."""
+        Protocol 1.2 (its `agent`, `channel=` before)."""
         if fn is None:
-            return lambda f: (self.on(types, f, channel, after), f)[1]
-        each = Each(self._session, list(types), fn, channel, after)
+            return lambda f: (self.on(types, f, agent, after), f)[1]
+        each = Each(self._session, list(types), fn, agent, after)
         self._session.each.append(each)
         threading.Thread(target=each.start, name="galaxia-events-on", daemon=True).start()
         return each
@@ -265,17 +299,18 @@ class GalaxiaEventsOwn(Part):
 
 
 class HereAgentsOwn(Part):
-    def tell(self, text: str, channel: Optional[str] = None, source: Optional[str] = None,
+    @renamed
+    def tell(self, text: str, agent: Optional[str] = None, source: Optional[str] = None,
              author: Optional[str] = None, timestamp: Optional[float] = None, id: Optional[str] = None) -> None:
-        """`text` put in the context of the agent `channel` -- one attached to the instance -- or (None) of every one
+        """`text` put in the context of the agent `agent` -- one attached to the instance -- or (None) of every one
         attached: a context_stream event from the stream `source` (the app's label, by default), said by `author`
         (the stream's name, by default), at `timestamp` (now, by default: a message's own time puts it at its place).
-        `id`: the event's, so one told again (a message fetched twice) is stored once in each agent's channel. What
-        events.insert does with context_stream, in one line."""
+        `id`: the event's, so one told again (a message fetched twice) is stored once for each agent. What
+        events.insert does with context_stream, in one line. (`channel=`: the agent, as it was named before.)"""
         from galaxia_interface.events import context_stream
         stream = source or self._session.label
         event = context_stream(stream, author or stream, str(text), timestamp=timestamp, id=id)
-        channels = [channel] if channel is not None else self._call("agents.attached", {})
+        channels = [agent] if agent is not None else self._call("agents.attached", {})
         for ch in channels:
             self._call("events.insert", {"events": [event], "channel": ch})
 
@@ -283,7 +318,8 @@ class HereAgentsOwn(Part):
             folder: Optional[str] = None, kind: Optional[str] = None, fields: Optional[Dict[str, Any]] = None,
             timeout: Optional[float] = None) -> Dict[str, Any]:
         """(1.19) A job on a new agent of the instance's own: started with `text` (agents.start, attached), waited for
-        until its turn is over, then closed (agents.close) -> {channel, ended, status}. `ended`:
+        until its turn is over, then closed (agents.close) -> {agent, ended, status} (and `channel`, the agent too, as
+        it was named before). `ended`:
             "done"     its turn over (idle), or cut off (stopped)
             "timeout"  still at work after `timeout` seconds (None: no limit) -- closed all the same, its turn cut off
             "failed"   it could not start, or its process went, or it was never heard from in JOB_SETTLE -- closed
@@ -325,19 +361,20 @@ class HereAgentsOwn(Part):
                     self._call("agents.close", {"channel": channel})
                 except NotFound:
                     pass
-        return {"channel": channel, "ended": ended, "status": status}
+        return {"agent": channel, "channel": channel, "ended": ended, "status": status}
 
 
 class HereEventsOwn(Part):
+    @renamed
     def on(self, types: Sequence[str], fn: Optional[Callable[["Here", dict], None]] = None,
-           channel: Optional[str] = None, after: int = 0) -> Any:
-        """fn(here, event) for each event of the instance's `types` (channel: in that agent's channel alone): those
+           agent: Optional[str] = None, after: int = 0) -> Any:
+        """fn(here, event) for each event of the instance's `types` (agent: that agent's alone): those
         stored after row `after` first (0: every one so far), then each as it is stored, in order, in a thread of its
         own -- its place kept (`position`), subscribed again after its stream ends, until `close()` or the instance
         closes. -> the Follower; with no `fn`, a decorator (which gives back the function). Protocol 1.2."""
         if fn is None:
-            return lambda f: (self.on(types, f, channel, after), f)[1]
-        return Follower(self._session, self._instance, list(types), fn, channel, after).start()
+            return lambda f: (self.on(types, f, agent, after), f)[1]
+        return Follower(self._session, self._instance, list(types), fn, agent, after).start()
 
 
 # ---------------------------------------------------------------- following events

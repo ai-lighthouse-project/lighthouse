@@ -98,7 +98,7 @@ More keys, as other apps use them (`tests/apps/scribe/` and `tests/apps/shelf/` 
   -- and starts it once something messages it (the app, the user); closing the instance closes them (one never
   messaged is forgotten). No one else adds an agent to an app or takes one from it ("An app's own agents", below).
 - `[agent] offered = true`: an agent the user may open the app with, at their choice. The menu lists it as
-  "Notepad…", and `galaxia actors new --notepad` starts one.
+  "Notepad…", and `galaxia agents new --notepad` starts one.
 - `mark = "mark.svg"`: its icon, shown on that agent's avatar.
 - `[[schedules]]`: work its backend does on its own, at set times.
 - `replaces = ["old"]`: it takes over the instances of an app gone.
@@ -124,13 +124,13 @@ def setup(galaxia):                                 # a test calls it with FakeG
     @galaxia.tools.handle("add")                    # here = galaxia.at(the instance the call is on)
     def add(here, args, caller):
         here.events.insert([{"type": "notepad.added", "payload": {"text": args["text"]},
-                             "properties": {"by": caller.channel or "user"}}])
+                             "properties": {"by": caller.agent or "user"}}])
         here.panels.tell({"said": "kept"})          # to every open panel of the instance
         return "kept"                               # text, JSON, a ToolResult, or ToolResult.error(...)
 
     @galaxia.agents.on_attached
-    def attached(here, channel):
-        here.agents.tell("The notepad holds: ...", channel=channel)    # into that agent's context
+    def attached(here, agent):
+        here.agents.tell("The notepad holds: ...", agent=agent)        # into that agent's context
 
     @galaxia.requests.get("count")                  # its panel's galaxia.request("count")
     def count(here, query):
@@ -192,13 +192,22 @@ definition, so an editor shows each call's parameters, types and doc:
 | Part | Calls |
 |---|---|
 | `agents` | `attached`, `list`, `attach`, `detach` (step 44: answered, nothing recorded), `state`, `states` (a stream), `send`, `answer`, `interrupt`, `transcript`, `start`, `harnesses`; and `tell` (below) |
-| `events` | `read`, `subscribe` (a stream; `channel=`: one agent's), `insert`; and `on` (below) |
+| `events` | `read`, `subscribe` (a stream; `agent=`: one agent's), `insert`; and `on` (below) |
 | `tools` | `call` |
 | `notices` | `send`, `clear` |
 | `docs` | the files shared live, edited by the user, the agents and the app together (capability `docs`) |
 | `panels` | `tell`, `count` |
 | `instances` | `close` (1.3): the app ends the instance itself, as the user closes one (a shell that exited) |
 | `settings` | `get` |
+
+**An agent, by `agent`.** A call of one agent takes it as `agent` (`here.agents.send(agent, text)`, `events.read(types,
+agent=...)`), and a tool's `caller.agent` says which called. `channel`, its name before, is still taken -- `channel=`
+in Python, `{ channel }` in an options object -- as the same argument, as it was. `agent` given by name must be an
+agent's id, a non-empty string, and `channel` given with it the same: anything else is refused (`TypeError`) before
+anything is sent -- an empty `agent` is never "every attached agent". An answer still names an agent by its `channel`
+(`agents.list`'s rows, an event's), the wire's name, and `job` says both. The manifest's capabilities `group_agents`
+and `message_group_agents` (1.24) are `actors` and `message_actors`, still read: the same capability, asked, granted
+and refused alike.
 
 The unbound `galaxia` has what belongs to the app as a whole: `instances.list()`, `data.folder()` (its own folder,
 `<home>/apps/<name>/data`), `data.home()` (the home's folder: a home copied elsewhere is another), `settings.get()`,
@@ -210,17 +219,17 @@ that may pass later: a message to an agent whose terminal is busy or has a dialo
 
 ```python
 try:
-    here.agents.send(channel, text)
+    here.agents.send(agent, text)
 except Busy:
-    later(channel, text)
+    later(agent, text)
 ```
 
 **Handlers.** Each registration is a decorator, and also a plain call (`galaxia.tools.handle("add", fn)`):
 
 | Registration | Called as |
 |---|---|
-| `@galaxia.tools.handle(name)` | `fn(here, args, caller)` -> a ToolResult, text or JSON. `caller.channel` is the agent's; None for the user, from the panel, `caller.panel` its id. `caller.cancelled` (a `threading.Event`) is set once the platform cancels the call -- its agent's harness stopped waiting for it -- so a tool that waits looks at it and ends early |
-| `@galaxia.agents.on_attached`, `on_detached` | `fn(here, channel)` |
+| `@galaxia.tools.handle(name)` | `fn(here, args, caller)` -> a ToolResult, text or JSON. `caller.agent` is the agent's; None for the user, from the panel, `caller.panel` its id. `caller.cancelled` (a `threading.Event`) is set once the platform cancels the call -- its agent's harness stopped waiting for it -- so a tool that waits looks at it and ends early |
+| `@galaxia.agents.on_attached`, `on_detached` | `fn(here, agent)` |
 | `@galaxia.instances.on_open` | `fn(here, args)` -> `{title?, data?}` |
 | `@galaxia.instances.on_close`, `on_sleep` | `fn(here)` |
 | `@galaxia.instances.on_folded` | `fn(here, was, title)` |
@@ -239,7 +248,7 @@ except Busy:
 it serves -- so an app never needs an agent attached to reach it, and the user adds none to it. The agents attached to
 an instance are its own: those its `[[agents]]` made as it opened (1.17), or one `agents.start` started attached --
 and (1.18) `agents.list` says so of each, its `own`. An app that keeps "its agent" finds it the first time it needs it,
-then keeps its channel:
+then keeps its id (an answer's `channel`):
 
 ```python
 def own_agent(here):
@@ -265,7 +274,7 @@ written before step 44, which attaches an agent before it messages it, still wor
 agent the user talks to: run each on a new agent of the instance's own, which closes once its turn is over.
 `here.agents.job(text, name=, model=, kind=, fields=, timeout=)` starts one with `text` (`agents.start`), waits until
 its turn is over -- through its background tasks, a question to the user, model calls tried again -- then closes it
-(`agents.close`), and says how it ended: `{"channel", "ended", "status"}`, `ended` one of "done", "timeout" (still at
+(`agents.close`), and says how it ended: `{"agent", "ended", "status"}`, `ended` one of "done", "timeout" (still at
 work after `timeout` seconds: closed all the same), "failed" (it could not start, or was never heard from in a minute:
 closed) and "gone" (the user closed it meanwhile). It blocks until then: call it from a thread of the app's own -- a
 schedule's handler starting one, say -- never from a handler the platform waits on. What the job did comes back as the
@@ -282,16 +291,16 @@ def sort(due):
                          kwargs={"name": "Sorting", "kind": "triage", "timeout": 600}).start()
 ```
 
-`here.agents.close(channel)` closes one of the instance's own agents (one `agents.start` started, or of its
+`here.agents.close(agent)` closes one of the instance's own agents (one `agents.start` started, or of its
 `[[agents]]`) as the list's × closes one; any other is refused. In tests the fake says a started agent is "starting"
 until the test ends its turn -- `fake.platform.set_state(channel, status="idle", turn_over=True)` -- and lists what
 `agents.close` closed in `fake.platform.agents_closed`.
 
 **Telling agents.** `here.agents.tell(text)` puts `text` in the context of every agent attached to the instance (its
 own: step 44), or
-(`channel=`) of one, as a `context_stream` message from the stream `source` (the app's label by default), at
+(`agent=`) of one, as a `context_stream` message from the stream `source` (the app's label by default), at
 `timestamp` (now by default: a message's own time puts it at its place), with `id` if given (so one told again, a
-message fetched twice, is stored once in an agent's channel). Anything an
+message fetched twice, is stored once for an agent). Anything an
 app puts in agents' context needs capability `context`: `tell`, and `events.insert` of a `context_stream` or an
 `environment_update`, from the backend or the panel.
 
@@ -302,7 +311,7 @@ app puts in agents' context needs capability `context`: `tell`, and `events.inse
 def added(here, event):                    # each one so far, then each as it is stored, in each open instance
     ...
 
-follower = here.events.on(["user_message"], seen, channel=channel, after=last_row)   # one instance's
+follower = here.events.on(["user_message"], seen, agent=agent, after=last_row)       # one instance's
 follower.close()
 ```
 
@@ -354,7 +363,7 @@ command = "tidy"
 on = "actor.row"                  # actor.row | actor.pane | task | tab | panel | notice
 when = "status == 'idle' && !coordinator"
 
-[[badges]]                        # a mark on actors' rows: badges.set
+[[badges]]                        # a mark on agents' rows: badges.set
 name = "notes"
 title = "Notes about it"
 
@@ -369,7 +378,7 @@ command = "tidy"
 def tidy(target):                       # {"point": "actor.row", "channel": ..., "group": ...}: what it was picked on
     galaxia.status.set("kept", text="4 notes", tip="kept today")                 # the app's own: no instance
     galaxia.at(instance).badges.set("notes", target["channel"], value="4")     # on an agent attached (or, asking
-                                                                                # `actors`, any of the group's)
+                                                                                # `group_agents`, any of the group's)
 ```
 
 A command runs in the app's own process, given only what the user picked it on (the click is their consent); it is
@@ -479,17 +488,17 @@ The panel's object has the backend's calls under the same names (camelCase: `doc
 - `galaxia.request(path, body?, { method, query, keepalive })`, `galaxia.stream(path, query?)` and
   `galaxia.url(path, query?)`: its backend, above. `keepalive` lets a last request outlive the page (a save as the panel
   closes).
-- `galaxia.events.on(types, fn, { channel, after })`: follows events, keeping its place, and subscribes again whenever
+- `galaxia.events.on(types, fn, { agent, after })`: follows events, keeping its place, and subscribes again whenever
   the panel's connection opens again (the platform restarted, say). Returns `{ close(), position }`.
-- `galaxia.agents.tell(text, { channel, source, author, timestamp, id })`: as the backend's.
+- `galaxia.agents.tell(text, { agent, source, author, timestamp, id })`: as the backend's.
 - `galaxia.has(name)`: whether this platform serves a call here, named as the object has it (`"ui.nativePlace"`).
   The page says which `ui` calls it serves: the native views only in the desktop app, for an app asking `native_view`,
   and spelling only where the desktop app has it.
 - `galaxia.settings.get()` and `galaxia.settings.onChange(fn)`.
 - The page's own, under `galaxia.ui`: `selection`, `theme` and `actors` (each a stream that starts with the current
-  value; `actors`, the group's actors as the platform's list shows them, needs capability `actors`), `focus`, `show`,
-  `intent`, `link`, `close`, and `requestFocus` (ask the page to focus the panel's frame, since Firefox won't let a
-  frame's own script take focus); and (1.3) `mode`, `compactHeight`, `setMode` and `popup` (below).
+  value; `actors`, the group's agents as the platform's list shows them, needs capability `group_agents`), `focus`,
+  `show`, `intent`, `link`, `close`, and `requestFocus` (ask the page to focus the panel's frame, since Firefox won't
+  let a frame's own script take focus); and (1.3) `mode`, `compactHeight`, `setMode` and `popup` (below).
 
 A call returns a promise, rejected with an Error carrying the refusal's `kind`. A stream supports `for await`,
 `.on(fn)` and `.close()`.
@@ -598,8 +607,8 @@ shows them to the user before installing:
 |---|---|
 | `context` | put what it says in the context of the agents that may use it: `agents.tell`, `events.insert` of `context_stream` / `environment_update` |
 | `message_agents` | message, answer and stop the agents attached to it -- its own -- and (step 44) any agent of its instance's group; start one attached |
-| `message_actors` | message any actor of the group (`"gatherer"`: its coordinator agent, started if it has none); start one not attached; `ui.show` |
-| `actors` | `agents.list(all=True)`, `agents.states(all=True)`, the state of an agent not attached; `ui.actors` |
+| `message_group_agents` | message any agent of the group (`"gatherer"`: its coordinator agent, started if it has none); start one not attached; `ui.show`. Before 1.24 `message_actors`, still read |
+| `group_agents` | `agents.list(all=True)`, `agents.states(all=True)`, the state of an agent not attached; `ui.actors`. Before 1.24 `actors`, still read |
 | `transcript` | read its attached agents' transcripts |
 | `reads = [...]` | read event types besides its own and the context types |
 | `notify` | `notices.*` |
@@ -613,7 +622,7 @@ shows them to the user before installing:
 Besides this contract, Galaxia has a system tier: calls only its own apps may make -- first party, shipped with
 Galaxia in its repository's `apps/` (Chat, the Sidebar, Settings, ...) -- with capabilities of their own (`chat`, `home`,
 `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`; `contributions`: drawing other apps'
-contributions at its places, and running a command picked there). `regroup` is `tree.regroup` alone -- actors and app
+contributions at its places, and running a command picked there). `regroup` is `tree.regroup` alone -- agents and app
 windows moved between groups, a group merged into another -- split from `organize` (every other change of the list)
 so an app that needs only that, Chat's Details, is given nothing more. A first party app may also draw in one of the screen's own places,
 `[panel] slot`: `side`, `overlay`, `corner`, `new_tab` (the interface's README, "Slots and dragging"). It is

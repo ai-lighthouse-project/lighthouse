@@ -144,25 +144,29 @@ class HereAgents(parts.HereAgentsOwn):
         label}]. 1.2"""
         return self._call("agents.harnesses", {})
 
-    def attach(self, channel: str) -> None:
+    @parts.renamed
+    def attach(self, agent: str) -> None:
         """an agent attached to the instance"""
-        return self._call("agents.attach", {"channel": channel})
+        return self._call("agents.attach", {"channel": agent})
 
-    def detach(self, channel: str) -> None:
+    @parts.renamed
+    def detach(self, agent: str) -> None:
         """agents.detach"""
-        return self._call("agents.detach", {"channel": channel})
+        return self._call("agents.detach", {"channel": agent})
 
-    def state(self, channel: str) -> Dict[str, Any]:
+    @parts.renamed
+    def state(self, agent: str) -> Dict[str, Any]:
         """{status, turn_over, asking, failing, stopped, name}: what it is doing"""
-        return self._call("agents.state", {"channel": channel})
+        return self._call("agents.state", {"channel": agent})
 
     def states(self, all: Optional[bool] = None) -> Stream:
         """each agent's state as it changes: items {channel, state}"""
         return self._call("agents.states", {"all": all})
 
+    @parts.renamed
     def send(
         self,
-        channel: str,
+        agent: str,
         text: str,
         kind: Optional[str] = None,
         fields: Optional[Dict[str, Any]] = None,
@@ -172,19 +176,22 @@ class HereAgents(parts.HereAgentsOwn):
         one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's
         (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused
         (capability `message_agents`)"""
-        return self._call("agents.send", {"channel": channel, "text": text, "kind": kind, "fields": fields})
+        return self._call("agents.send", {"channel": agent, "text": text, "kind": kind, "fields": fields})
 
-    def answer(self, channel: str, call: str, choice: Dict[str, Any]) -> None:
+    @parts.renamed
+    def answer(self, agent: str, call: str, choice: Dict[str, Any]) -> None:
         """what it asks answered, as the user (capability `message_agents`)"""
-        return self._call("agents.answer", {"channel": channel, "call": call, "choice": choice})
+        return self._call("agents.answer", {"channel": agent, "call": call, "choice": choice})
 
-    def interrupt(self, channel: str) -> None:
+    @parts.renamed
+    def interrupt(self, agent: str) -> None:
         """its turn stopped (Esc) (capability `message_agents`)"""
-        return self._call("agents.interrupt", {"channel": channel})
+        return self._call("agents.interrupt", {"channel": agent})
 
-    def transcript(self, channel: str, after: Optional[int] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def transcript(self, agent: str, after: Optional[int] = None) -> Dict[str, Any]:
         """what it said and did after a row: {items: [{row_id, type, parts}]} (capability `transcript`)"""
-        return self._call("agents.transcript", {"channel": channel, "after": after})
+        return self._call("agents.transcript", {"channel": agent, "after": after})
 
     def start(
         self,
@@ -211,22 +218,24 @@ class HereAgents(parts.HereAgentsOwn):
             "fields": fields,
         })
 
-    def close(self, channel: str) -> None:
+    @parts.renamed
+    def close(self, agent: str) -> None:
         """one of the instance's own agents (agents.list's `own`: one of its [[agents]], or one agents.start started
         attached) closed, as the list's × closes one: its process ended, a turn it is in cut off, its conversation
         kept -- one never messaged forgotten; any other agent refused. 1.19 (capability `message_agents`)"""
-        return self._call("agents.close", {"channel": channel})
+        return self._call("agents.close", {"channel": agent})
 
 
 class HereBadges(parts.Part):
     _part = "badges"
 
-    def set(self, badge: str, channel: str, value: Optional[str] = None, tip: Optional[str] = None) -> None:
-        """one of the manifest's [[badges]] set on an actor -- on an agent attached to the instance, or, the app
+    @parts.renamed
+    def set(self, badge: str, agent: str, value: Optional[str] = None, tip: Optional[str] = None) -> None:
+        """one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app
         asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none,
-        or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the actor's row is; kept until
+        or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until
         set again or taken off, or the instance closes. 1.4"""
-        return self._call("badges.set", {"badge": badge, "channel": channel, "value": value, "tip": tip})
+        return self._call("badges.set", {"badge": badge, "channel": agent, "value": value, "tip": tip})
 
 
 class HereData(parts.Part):
@@ -281,9 +290,10 @@ class HereDocs(parts.Part):
         """docs.state (capability `docs`)"""
         return self._call("docs.state", {"path": path, "root": root})
 
-    def view(self, path: str, root: str, channel: Optional[str] = None) -> str:
+    @parts.renamed
+    def view(self, path: str, root: str, agent: Optional[str] = None) -> str:
         """docs.view (capability `docs`)"""
-        return self._call("docs.view", {"path": path, "root": root, "channel": channel})
+        return self._call("docs.view", {"path": path, "root": root, "channel": agent})
 
     def put(self, path: str, root: str, seen: str, wanted: str, by: Dict[str, Any], how: str) -> Dict[str, Any]:
         """docs.put (capability `docs`)"""
@@ -337,9 +347,10 @@ class HereDocs(parts.Part):
         """docs.decide (capability `docs`)"""
         return self._call("docs.decide", {"session": session, "path": path, "take": take})
 
-    def changes(self, channel: str, path: str, since: float, cwd: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def changes(self, agent: str, path: str, since: float, cwd: Optional[str] = None) -> Dict[str, Any]:
         """docs.changes (capability `docs`)"""
-        return self._call("docs.changes", {"channel": channel, "path": path, "since": since, "cwd": cwd})
+        return self._call("docs.changes", {"channel": agent, "path": path, "since": since, "cwd": cwd})
 
     def writers(self, dirs: List[Any], since: float) -> Dict[str, Any]:
         """docs.writers (capability `docs`)"""
@@ -360,24 +371,27 @@ class HereEdits(parts.Part):
 class HereEvents(parts.HereEventsOwn):
     _part = "events"
 
+    @parts.renamed
     def read(
         self,
         types: List[Any],
         after: Optional[int] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> List[Any]:
         """its own types, the context types, and those its capability `reads` names; oldest first"""
-        return self._call("events.read", {"types": types, "after": after, "channel": channel, "limit": limit})
+        return self._call("events.read", {"types": types, "after": after, "channel": agent, "limit": limit})
 
-    def subscribe(self, types: List[Any], after: Optional[int] = None, channel: Optional[str] = None) -> Stream:
+    @parts.renamed
+    def subscribe(self, types: List[Any], after: Optional[int] = None, agent: Optional[str] = None) -> Stream:
         """each as it is stored; channel (1.2): those in that agent's channel alone"""
-        return self._call("events.subscribe", {"types": types, "after": after, "channel": channel})
+        return self._call("events.subscribe", {"types": types, "after": after, "channel": agent})
 
-    def insert(self, events: List[Any], channel: Optional[str] = None) -> None:
+    @parts.renamed
+    def insert(self, events: List[Any], agent: Optional[str] = None) -> None:
         """its own types, or context_stream / environment_update for an agent to see (channel: that agent) -- the
         context types need capability `context` (1.2)"""
-        return self._call("events.insert", {"events": events, "channel": channel})
+        return self._call("events.insert", {"events": events, "channel": agent})
 
 
 class HereInstances(parts.Part):

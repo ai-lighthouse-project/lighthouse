@@ -58,12 +58,12 @@ readonly popup: GalaxiaPopupSelf | null;`,
 ];
 const OWN_PART = {
   agents: [
-    `/** \`text\` in the context of the agent \`channel\`, or of each attached one: a context_stream from \`source\` (the app's label), at \`timestamp\` (now), its \`id\` one told again is stored once by. 1.2 */
-tell(text: string, options?: { channel?: string; source?: string; author?: string; timestamp?: number; id?: string }): Promise<void>;`,
+    `/** \`text\` in the context of the agent \`agent\`, or of each attached one: a context_stream from \`source\` (the app's label), at \`timestamp\` (now), its \`id\` one told again is stored once by. 1.2 */
+tell(text: string, options?: { agent?: string; /** @deprecated the agent, as it was named before: use \`agent\` */ channel?: string; source?: string; author?: string; timestamp?: number; id?: string }): Promise<void>;`,
   ],
   events: [
     `/** fn(event) for each event of \`types\`, those after \`after\` first (0: every one), then each as it is stored -- subscribed again as the panel's connection opens again. 1.2 */
-on(types: string[], fn: (event: GalaxiaEvent) => void, options?: { channel?: string; after?: number }): GalaxiaFollower;`,
+on(types: string[], fn: (event: GalaxiaEvent) => void, options?: { agent?: string; /** @deprecated the agent, as it was named before: use \`agent\` */ channel?: string; after?: number }): GalaxiaFollower;`,
   ],
   ui: [
     `/** A press the panel's own handlers drag (a bar, a row picked up), followed from \`ev\` -- its pointerdown, or a pointermove while it is held: its pointer kept on \`el\`, each move with the button held told to \`move\`, and \`end\` told once, however the press ends -- its release (\`up\`, the pointerup) or not (null: cancelled, the capture lost, the frame's window losing the keys, a move with no button held, or let go where the frame never hears it, over a native page of the desktop app). -> a way to end it now (end told null). 1.4 */
@@ -134,11 +134,21 @@ const ts = (type) =>
     null: "void",
   })[type] || "unknown";
 
+/** A parameter's name in the SDKs where the definition (and the wire) names it otherwise: `agent` for `channel`
+ * (@galaxia/protocol's args.ts SDK_NAMES, which takes `channel` too). */
+const SDK_NAMES = { channel: "agent" };
+const sdk = (p) => SDK_NAMES[p] ?? p;
+/** An option renamed: its name before too, marked deprecated (taken until the release that drops it). */
+const was = (p) =>
+  SDK_NAMES[p] ? `; /** @deprecated the agent, as it was named before: use \`${SDK_NAMES[p]}\` */ ${p}?: string` : "";
+
 function signature(name, c) {
   const required = requiredOf(c.params);
   const optional = optionalOf(c.params);
-  const args = required.map((p) => `${p}: ${ts(typeOf(c.params, p))}`);
-  const opts = optional.length ? `{ ${optional.map((p) => `${p}?: ${ts(typeOf(c.params, p))}`).join("; ")} }` : null;
+  const args = required.map((p) => `${sdk(p)}: ${ts(typeOf(c.params, p))}`);
+  const opts = optional.length
+    ? `{ ${optional.map((p) => `${sdk(p)}?: ${ts(typeOf(c.params, p))}${was(p)}`).join("; ")} }`
+    : null;
   const item = ts(c.returns) === "void" ? "unknown" : ts(c.returns);
   const what = camel(name.split(".")[1]);
   const doc = c.doc
@@ -159,7 +169,7 @@ function signature(name, c) {
 function registration(name, h, defined) {
   const given = h.params.map((p) => p.replace(/\?$/, "")).filter((p) => p !== h.key);
   const fnArgs = given
-    .map((p) => `${p}${h.params.includes(`${p}?`) ? "?" : ""}: ${ts(typeOf(defined.params, p))}`)
+    .map((p) => `${sdk(p)}${h.params.includes(`${p}?`) ? "?" : ""}: ${ts(typeOf(defined.params, p))}`)
     .join(", ");
   const result = h.answers ? `${ts(defined.returns)} | string | Promise<${ts(defined.returns)} | string>` : "unknown";
   const what = camel(h.as.split(".")[1]);

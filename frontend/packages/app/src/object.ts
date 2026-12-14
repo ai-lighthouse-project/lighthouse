@@ -7,6 +7,7 @@ import {
   bindParts,
   camel,
   makeStream,
+  pickAgent,
   tell,
   TYPED,
   type CallDef,
@@ -82,10 +83,11 @@ export function makeHere(session: Session, instance: Instance): Here {
   parts.events.on = (
     types: string[],
     fn: (h: Here, e: GalaxiaEvent) => unknown,
-    options?: { channel?: string; after?: number },
+    options?: { agent?: string; channel?: string; after?: number },
   ) => {
     if (typeof fn !== "function") throw new Invalid("events.on: a function, please");
-    return new Follower(follows(session), instance, [...types], fn, options?.channel, options?.after).start();
+    const agent = pickAgent("here.events.on", options) as string | undefined; // (`channel` alone: as before)
+    return new Follower(follows(session), instance, [...types], fn, agent, options?.after).start();
   };
   Object.assign(here, { instance, galaxia: session.galaxia });
   for (const p of Object.values(parts)) Object.freeze(p);
@@ -150,10 +152,11 @@ export function makeGalaxia(session: Session): Galaxia {
   part("events").on = (
     types: string[],
     fn: (h: Here, e: GalaxiaEvent) => unknown,
-    options?: { channel?: string; after?: number },
+    options?: { agent?: string; channel?: string; after?: number },
   ) => {
     if (typeof fn !== "function") throw new Invalid("events.on: a function, please");
-    const each = new Each(follows(session), [...types], fn, options?.channel, options?.after || 0);
+    const agent = pickAgent("galaxia.events.on", options) as string | undefined; // (`channel` alone: as before)
+    const each = new Each(follows(session), [...types], fn, agent, options?.after || 0);
     session.each.add(each);
     void each.start(instanceOf);
     return {

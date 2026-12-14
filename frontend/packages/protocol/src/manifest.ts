@@ -37,6 +37,7 @@
 // Fields are named as the Python's dataclasses name them (and the JSON its to_dict writes): `on_task`, `input_schema`,
 // `handled_by`. A method of the Python's is a function here, its object first: m.panel_path() is panelPath(m).
 import { LIMITS, type CheckedManifest } from "./capabilities.ts";
+export { CAPABILITY_NAMES, NAME_NOW } from "./capabilities.ts";
 import { PROTOCOL } from "./definition.ts";
 import { CAPABILITIES_DATA, MANIFEST_SCHEMA } from "./interface.gen.ts";
 import { linksTold, matchLink, type Link } from "./links.ts";
@@ -130,6 +131,7 @@ export const INTENTS: Readonly<Record<string, string>> = /* @__PURE__ */ Object.
 export const CAPABILITIES: Readonly<Record<string, string>> = /* @__PURE__ */ Object.fromEntries(
   Object.entries(CAPABILITIES_DATA.capabilities).map(([k, c]) => [k, c.says]),
 );
+
 /** The system tier's capabilities after `chat` (step 5: the shell's apps'; `regroup`, step 35: tree.regroup alone, split
  * from `organize` for Chat's Details), each a flag of Capabilities, in its JSON whether asked or not. */
 export const SYSTEM_TIER_LATER = [

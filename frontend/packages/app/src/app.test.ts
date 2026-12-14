@@ -60,7 +60,7 @@ describe("an app's backend on the fake Galaxia", () => {
     galaxia.instances.onClose((here) => void seen.closed.push(here.instance.id));
     galaxia.tools.handle("keep", async (here, args, caller) => {
       await here.events.insert([
-        { type: "probe.kept", payload: { text: args.text }, properties: { by: caller.channel || "user" } },
+        { type: "probe.kept", payload: { text: args.text }, properties: { by: caller.agent || "user" } },
       ]);
       await here.panels.tell({ said: `kept: ${String(args.text)}` });
       return `kept: ${String(args.text)}`;
@@ -70,8 +70,8 @@ describe("an app's backend on the fake Galaxia", () => {
       if (args.how === "error") return ToolResult.error("no such note");
       return here.agents.send("someone", "hi"); // not attached, no message_actors: refused
     });
-    galaxia.agents.onAttached(async (here, channel) => {
-      await here.agents.tell(`hello ${channel}`, { channel, author: "the probe" });
+    galaxia.agents.onAttached(async (here, agent) => {
+      await here.agents.tell(`hello ${agent}`, { agent, author: "the probe" });
     });
     galaxia.panels.onOpen((_, panel) => void seen.panels.push(panel));
     galaxia.settings.onChange((s) => void seen.settings.push(s));
@@ -148,6 +148,32 @@ describe("an app's backend on the fake Galaxia", () => {
     const told = fake.rows.filter((r) => r.type === "context_stream");
     assert.deepEqual(told.at(-1)?.payload, { stream: "Probe", author: "the probe", text: "hello c1" });
     assert.equal(told.at(-1)?.properties.channel, "c1");
+  });
+
+  it("takes the agent as `agent` or `channel`, and refuses one that is no agent's id before anything is asked", async () => {
+    // (DESIGN.md, "Agent, not actor": SDK_NAMES, pickAgent)
+    const inst = await fake.open();
+    await fake.attach(inst, "c1");
+    await fake.attach(inst, "c2");
+    const here = fake.galaxia.at(inst);
+    const told = () => fake.rows.filter((r) => r.type === "context_stream").map((r) => r.properties.channel);
+    const before = told().length;
+    await here.agents.tell("a", { agent: "c2" });
+    await here.agents.tell("b", { channel: "c2" });
+    assert.deepEqual(told().slice(before), ["c2", "c2"]);
+    for (const o of [{ agent: "" }, { agent: "c1", channel: "c2" }])
+      await assert.rejects(here.agents.tell("no", o as never), /agent/);
+    assert.equal(told().length, before + 2); // (nothing told: never every attached one)
+    for (const o of [{ agent: "" }, { agent: "c1", channel: "c2" }]) {
+      assert.throws(() => here.events.on(["probe.kept"], () => {}, o as never), /agent/);
+      assert.throws(() => fake.galaxia.events.on(["probe.kept"], () => {}, o as never), /agent/);
+    }
+    here.events.on(["probe.kept"], () => {}, { agent: "c1" }).close();
+    await assert.rejects(here.events.read(["probe.kept"], { agent: "" } as never), /agent: an agent's id/);
+    assert.deepEqual(
+      await here.events.read(["probe.kept"], { agent: "c1" }),
+      await here.events.read(["probe.kept"], { channel: "c1" }),
+    );
   });
 
   it("(1.18) lists which agents are the instance's own, as the platform says it", async () => {

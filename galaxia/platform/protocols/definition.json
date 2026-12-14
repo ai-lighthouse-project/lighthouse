@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.23",
+  "protocol": "1.24",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -24,7 +24,8 @@
     "1.20": "apps.open_as lets the platform's agent tools open an app instance in the calling agent's group and folder",
     "1.21": "Settings can plan and run client lifecycle jobs with machines.starting and machines.start",
     "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]",
-    "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)"
+    "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)",
+    "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -499,7 +500,7 @@
       "capability": "actors",
       "stream": true,
       "since": "1.2",
-      "doc": "the group's actors as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new actor can start on), start_cwd (where one starts), home_dir, cwd}. 1.2"
+      "doc": "the group's agents as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2"
     },
     "ui.theme": {
       "where": "panel",
@@ -526,7 +527,7 @@
       "capability": "message_actors",
       "stream": false,
       "since": "1.0",
-      "doc": "an actor's Chat shown"
+      "doc": "an agent's Chat shown"
     },
     "ui.on_message": {
       "where": "panel",
@@ -705,7 +706,7 @@
       "capability": null,
       "stream": false,
       "since": "1.4",
-      "doc": "one of the manifest's [[badges]] set on an actor -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or \"\": the badge taken off), `tip` what a pointer on it reads. Drawn where the actor's row is; kept until set again or taken off, or the instance closes. 1.4"
+      "doc": "one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or \"\": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until set again or taken off, or the instance closes. 1.4"
     },
     "status.set": {
       "where": "both",
@@ -950,7 +951,7 @@
       "returns": "boolean",
       "stream": false,
       "since": "1.4",
-      "doc": "something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an actor dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4"
+      "doc": "something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an agent dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4"
     },
     "show": {
       "where": "backend",
@@ -1052,7 +1053,7 @@
       "returns": "object",
       "capability": "chat",
       "stream": true,
-      "doc": "the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and, `actor`, {actor} -- the agent as the home lists it (its session, its state, what it asks, what Esc took back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows of its conversation is Chat's backend's, of agents.events and agents.now"
+      "doc": "the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and, `actor`, {agent} -- the agent as the home lists it (its session, its state, what it asks, what Esc took back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows of its conversation is Chat's backend's, of agents.events and agents.now"
     },
     "agents.live_reply": {
       "where": "both",
@@ -1358,7 +1359,7 @@
       "returns": "object",
       "capability": "chat",
       "stream": true,
-      "doc": "the agent pane the panel draws (its app's manifest's [panel] slot \"agent\": a panel for each agent pane, bound to no instance), as the page has it, as it changes, what is now first: {group, channel, view, minimizable, alone, focused, top, apps, narrow, own} -- the agent it shows (group and channel null: none yet, the page's home not come), the view picked for it (kept with the pane by the layout), whether ui.set_mode(\"compact\") would take now (something whole left above or below it), whether it is the page's own pane with no other beside it (its head then names no one: the list's selection does), whether it is the pane in focus, whether an app's panel is open above the panes (its head then goes in Chat's files bar), the apps of the task its actor is in (an app's contribution at actor.pane, `attached`), whether the page is at a phone's width (its narrow layout, the pane's too), and (step 25.4) what its agent is made of and given, for Details' agent section, as the list reads it off the home: {executor: {id, machine, folder, via}, machines, apps: [{id, app, title, label, mark, panel}]} -- its executor by the executor rule (via `own`, `task` or `local`: its own window, its task's, else the Local one at its folder, id null), the machines it can be moved to (machines.list's, This Mac's `local` first), and the other apps given to it (its own, attached to it, in its task, its group's; one with no panel too, `panel` false) -- null where there is none to tell"
+      "doc": "the agent pane the panel draws (its app's manifest's [panel] slot \"agent\": a panel for each agent pane, bound to no instance), as the page has it, as it changes, what is now first: {group, channel, view, minimizable, alone, focused, top, apps, narrow, own} -- the agent it shows (group and channel null: none yet, the page's home not come), the view picked for it (kept with the pane by the layout), whether ui.set_mode(\"compact\") would take now (something whole left above or below it), whether it is the page's own pane with no other beside it (its head then names no one: the list's selection does), whether it is the pane in focus, whether an app's panel is open above the panes (its head then goes in Chat's files bar), the apps of the task its agent is in (an app's contribution at actor.pane, `attached`), whether the page is at a phone's width (its narrow layout, the pane's too), and (step 25.4) what its agent is made of and given, for Details' agent section, as the list reads it off the home: {executor: {id, machine, folder, via}, machines, apps: [{id, app, title, label, mark, panel}]} -- its executor by the executor rule (via `own`, `task` or `local`: its own window, its task's, else the Local one at its folder, id null), the machines it can be moved to (machines.list's, This Mac's `local` first), and the other apps given to it (its own, attached to it, in its task, its group's; one with no panel too, `panel` false) -- null where there is none to tell"
     },
     "ui.set_view": {
       "where": "panel",
@@ -1398,7 +1399,7 @@
       "returns": "object",
       "capability": "chat",
       "stream": true,
-      "doc": "the public ui.theme as an agent pane has it: {mode, vars, avatar}, as it changes -- `avatar`, how the page draws an actor at work, \"acting\" (its stage) or \"simple\" (the user's choice of the look)"
+      "doc": "the public ui.theme as an agent pane has it: {mode, vars, avatar}, as it changes -- `avatar`, how the page draws an agent at work, \"acting\" (its stage) or \"simple\" (the user's choice of the look)"
     },
     "ui.all_actors": {
       "where": "panel",
@@ -1406,7 +1407,7 @@
       "returns": "object",
       "capability": "chat",
       "stream": true,
-      "doc": "every group's actors as the platform's list shows them, as they change, what is now first: {gatherers: [{name, agents}], harnesses, home_dir, cwd} -- the agent pane's: a message between actors names one of any group (a coordinator agent's)"
+      "doc": "every group's agents as the platform's list shows them, as they change, what is now first: {gatherers: [{name, agents}], harnesses, home_dir, cwd} -- the agent pane's: a message between agents names one of any group (a coordinator agent's)"
     },
     "home.read": {
       "where": "both",
@@ -1414,7 +1415,7 @@
       "returns": "object",
       "capability": "home",
       "stream": false,
-      "doc": "the home as the platform's list has it, read now (as /api/home): every group and its actors -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new actor starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now`"
+      "doc": "the home as the platform's list has it, read now (as /api/home): every group and its agents -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new agent starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now`"
     },
     "home.launch_options": {
       "where": "both",
@@ -1446,7 +1447,7 @@
       "returns": "object",
       "capability": "home",
       "stream": false,
-      "doc": "items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an actor's channel or \"app:<instance id>\", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an actor's Finished and an app's Notified are counted from"
+      "doc": "items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an agent's channel or \"app:<instance id>\", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an agent's Finished and an app's Notified are counted from"
     },
     "agents.create": {
       "where": "both",
@@ -1464,7 +1465,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "a new actor of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new actor forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid)"
+      "doc": "a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid)"
     },
     "agents.told": {
       "where": "backend",
@@ -1504,7 +1505,7 @@
       "returns": "string",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, actors and app instances (`galaxia ls`)"
+      "doc": "(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`galaxia ls`)"
     },
     "actors.list_op": {
       "where": "backend",
@@ -1512,7 +1513,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.14) one of `galaxia actors`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer"
+      "doc": "(1.14) one of `galaxia agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer"
     },
     "actors.call_as": {
       "where": "backend",
@@ -1528,7 +1529,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia actors watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}"
+      "doc": "(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}"
     },
     "grants.mint": {
       "where": "backend",
@@ -1536,7 +1537,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (actors_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `galaxia actors when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach"
+      "doc": "(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `galaxia agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach"
     },
     "grants.revoke": {
       "where": "backend",
@@ -1544,7 +1545,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.15) a grant of the agent of `call` withdrawn (actors_unwatch) -> {revoked}; refused for another agent's"
+      "doc": "(1.15) a grant of the agent of `call` withdrawn (agents_unwatch) -> {revoked}; refused for another agent's"
     },
     "grants.handover": {
       "where": "backend",
@@ -1624,7 +1625,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "an actor saved for later, or no longer -> every one saved ({group: {channel: when}})"
+      "doc": "an agent saved for later, or no longer -> every one saved ({group: {channel: when}})"
     },
     "tree.make": {
       "where": "both",
@@ -1648,7 +1649,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "(step 35: refiles only, no one's group changed) `items` of group `group` -- actors by their channels, app windows as \"app:<id>\" -- put under node `to` (a folder, \"all\" the top), each keeping its group (a task's every item: the task with them; some of them: out of it); in a task of their group (\"task:<n>\"), joining it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the change answered, with the list's tree after it: {nodes, items, now}. `plan` and `keep` are taken and change nothing: there is never anything to ask"
+      "doc": "(step 35: refiles only, no one's group changed) `items` of group `group` -- agents by their channels, app windows as \"app:<id>\" -- put under node `to` (a folder, \"all\" the top), each keeping its group (a task's every item: the task with them; some of them: out of it); in a task of their group (\"task:<n>\"), joining it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the change answered, with the list's tree after it: {nodes, items, now}. `plan` and `keep` are taken and change nothing: there is never anything to ask"
     },
     "tree.task": {
       "where": "both",
@@ -1672,7 +1673,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "a folder closed: every actor in it closed, whatever its group, its bookmark off, its terminals ended, then it marked closed, with the folders in it -> what the change answered, with the list's tree after it: {nodes, items, now}, left (the actors left open)"
+      "doc": "a folder closed: every agent in it closed, whatever its group, its bookmark off, its terminals ended, then it marked closed, with the folders in it -> what the change answered, with the list's tree after it: {nodes, items, now}, left (the agents left open)"
     },
     "tree.reopen": {
       "where": "both",
@@ -1704,7 +1705,7 @@
       "returns": "object",
       "capability": "regroup",
       "stream": false,
-      "doc": "(step 35) actors (channels) and app windows (\"app:<id>\") put in group `to` -- the agent layer's move from the group each is in, each kept where it is filed -- or, `to` \"self:\", each actor on its own where it is -> {regrouped: {to, actors, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it would do, to ask first: {plans: [{from, actors, ...}]}. Or `from_group` in place of `items` (capability `organize` too, besides `regroup`): every actor and app window of that group put in `to` -- the merge: it gone (its actors' history kept), nothing in the list moved; its coordinator agent over the group `to`'s where `to` has none, else closed -> {merged: {group, actors, apps, joined, from, crew?}} and the tree; `plan`: {merge: {from, to, actors, before, apps, crew?}}"
+      "doc": "(step 35) agents (channels) and app windows (\"app:<id>\") put in group `to` -- the agent layer's move from the group each is in, each kept where it is filed -- or, `to` \"self:\", each agent on its own where it is -> {regrouped: {to, agents, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it would do, to ask first: {plans: [{from, agents, ...}]}. Or `from_group` in place of `items` (capability `organize` too, besides `regroup`): every agent and app window of that group put in `to` -- the merge: it gone (its agents' history kept), nothing in the list moved; its coordinator agent over the group `to`'s where `to` has none, else closed -> {merged: {group, agents, apps, joined, from, crew?}} and the tree; `plan`: {merge: {from, to, agents, before, apps, crew?}}"
     },
     "apps.open": {
       "where": "both",
@@ -1719,7 +1720,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an actor doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` \"\", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread"
+      "doc": "app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` \"\", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread"
     },
     "apps.start": {
       "where": "both",
@@ -1727,7 +1728,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "a new instance of an app that opens with an agent of its own ([agent] offered), and a new actor in `cwd` attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the actor on its own run under `group`, the instance in its group of one"
+      "doc": "a new instance of an app that opens with an agent of its own ([agent] offered), and a new agent in `cwd` attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the agent on its own run under `group`, the instance in its group of one"
     },
     "apps.close": {
       "where": "both",
@@ -1759,7 +1760,7 @@
       "returns": "object",
       "capability": "layout",
       "stream": true,
-      "doc": "what the page shows, as it changes, what is now first: {tabs: [{id, title, here, items: [{group, item}]}] -- the screen's tabs, the one shown `here`, each with the tasks laid out in it -- shown: [{group, item, focus}] -- the actors' panes and apps' panels in sight, the one in focus -- front: the page in sight and in focus; quiet: one of the desktop app's windows that leaves what wants the reader to another (another of them in front, or none and this not the main window: nothing popped up or put on the computer from it; false in a browser); own: this page's own pane's actor ({group, item}; null: none), away: it out of sight; task: the task of what is selected, apps_only: a task of apps only shown (each {group, item}, or null); opened: the actors whose turn a pane saw opened before ag stored it; open_folders: the folders of a group the last change of groups the page followed (layout.follow's `open`) said to show open in the list -- {group, folders, n}, `n` counting such changes -- or null}; an item as the page keys it: an actor's channel, \"app:<instance id>\", a task of several \"t<n>\""
+      "doc": "what the page shows, as it changes, what is now first: {tabs: [{id, title, here, items: [{group, item}]}] -- the screen's tabs, the one shown `here`, each with the tasks laid out in it -- shown: [{group, item, focus}] -- the agents' panes and apps' panels in sight, the one in focus -- front: the page in sight and in focus; quiet: one of the desktop app's windows that leaves what wants the reader to another (another of them in front, or none and this not the main window: nothing popped up or put on the computer from it; false in a browser); own: this page's own pane's agent ({group, item}; null: none), away: it out of sight; task: the task of what is selected, apps_only: a task of apps only shown (each {group, item}, or null); opened: the agents whose turn a pane saw opened before ag stored it; open_folders: the folders of a group the last change of groups the page followed (layout.follow's `open`) said to show open in the list -- {group, folders, n}, `n` counting such changes -- or null}; an item as the page keys it: an agent's channel, \"app:<instance id>\", a task of several \"t<n>\""
     },
     "layout.show": {
       "where": "panel",
@@ -1767,7 +1768,7 @@
       "returns": "null",
       "capability": "layout",
       "stream": false,
-      "doc": "an item of the home shown as a click on its row shows it -- an actor's channel, \"app:<instance id>\", a task of several \"t<n>\" -- by the page's tab rules: where its task is open, else in a tab of its own; `keys`, those held as it was clicked ({alt, shift, ctrl, meta}: \u2325 into the tab shown, \u2318 or Ctrl beside it, \u21e7 in the pane in focus); `view`, the view its pane opens on; `focus`, the message box of the pane then in focus given the keyboard (an actor just started, to write to); the Launcher may give `tab`, the originating New Tab id for a started actor, to fill that tab and consume its draft without switching tabs, and the `session` returned by agents.create to show it before the workspace arrives. Not found: no such item"
+      "doc": "an item of the home shown as a click on its row shows it -- an agent's channel, \"app:<instance id>\", a task of several \"t<n>\" -- by the page's tab rules: where its task is open, else in a tab of its own; `keys`, those held as it was clicked ({alt, shift, ctrl, meta}: ⌥ into the tab shown, ⌘ or Ctrl beside it, ⇧ in the pane in focus); `view`, the view its pane opens on; `focus`, the message box of the pane then in focus given the keyboard (an agent just started, to write to); the Launcher may give `tab`, the originating New Tab id for a started agent, to fill that tab and consume its draft without switching tabs, and the `session` returned by agents.create to show it before the workspace arrives. Not found: no such item"
     },
     "layout.close": {
       "where": "panel",
@@ -1806,7 +1807,7 @@
       "returns": "null",
       "capability": "layout",
       "stream": false,
-      "doc": "what a change of groups took (groups.move, merge, own, split, alone, place; folders.create, move, file: Groups', the Sidebar's list's), followed by the page: the home read again; the panes and panels showing an actor (`actors`, channels) or an app's instance (`apps`, ids) that went from group `group` to `to` shown in `to` -- one closed for `to`'s own of its app (`joined`, {its id: that one's}) showing that one -- and the actor selected selected there; `open`, folders of `to` shown open in the list, with those they are in, and `to` itself. None given: the home read again alone"
+      "doc": "what a change of groups took (groups.move, merge, own, split, alone, place; folders.create, move, file: Groups', the Sidebar's list's), followed by the page: the home read again; the panes and panels showing an agent (`actors`, channels) or an app's instance (`apps`, ids) that went from group `group` to `to` shown in `to` -- one closed for `to`'s own of its app (`joined`, {its id: that one's}) showing that one -- and the agent selected selected there; `open`, folders of `to` shown open in the list, with those they are in, and `to` itself. None given: the home read again alone"
     },
     "layout.new_tab": {
       "where": "panel",
@@ -1814,7 +1815,7 @@
       "returns": "object",
       "capability": "layout",
       "stream": true,
-      "doc": "the new tab the panel draws (its app's manifest's [panel] slot \"new_tab\": a tab showing nothing), as the page has it, as it changes, what is now first: {tab, draft, focus, selected, desktop, start} -- the tab's id (null: no new tab in sight), what is typed in it as the tab keeps it (its draft: layout.set_draft), a number that grows each time the page gives the panel the keyboard for it (the tab shown, the new-tab key pressed on it: the panel's box focused), the actor the list has selected ({group, channel}; null: none), whether the keys of the screen's tabs are the desktop app's (\u2318T, \u2318W) rather than the page's, and where this browser starts things: {place, harness}, the place last picked or started in from this browser -- a new tab's page, the list's or the rail's start ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, \"self:\" on its own -- an old {g, folder} read as its folder, {alone: true} as on its own; null: none kept) -- and the harness last started on (null: none kept), as kept, whether still there or not (layout.set_start)"
+      "doc": "the new tab the panel draws (its app's manifest's [panel] slot \"new_tab\": a tab showing nothing), as the page has it, as it changes, what is now first: {tab, draft, focus, selected, desktop, start} -- the tab's id (null: no new tab in sight), what is typed in it as the tab keeps it (its draft: layout.set_draft), a number that grows each time the page gives the panel the keyboard for it (the tab shown, the new-tab key pressed on it: the panel's box focused), the agent the list has selected ({group, channel}; null: none), whether the keys of the screen's tabs are the desktop app's (⌘T, ⌘W) rather than the page's, and where this browser starts things: {place, harness}, the place last picked or started in from this browser -- a new tab's page, the list's or the rail's start ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, \"self:\" on its own -- an old {g, folder} read as its folder, {alone: true} as on its own; null: none kept) -- and the harness last started on (null: none kept), as kept, whether still there or not (layout.set_start)"
     },
     "layout.set_draft": {
       "where": "panel",
@@ -1902,7 +1903,7 @@
       "returns": "object",
       "capability": "config",
       "stream": false,
-      "doc": "the page's look, as picked (kept in this browser) -- `theme` \"light\", \"dark\" or \"system\"; `avatars` \"acting\" or \"simple\" (an actor at work drawn acting what it does, or small) -- each given set -> {theme, avatars}, as they are now"
+      "doc": "the page's look, as picked (kept in this browser) -- `theme` \"light\", \"dark\" or \"system\"; `avatars` \"acting\" or \"simple\" (an agent at work drawn acting what it does, or small) -- each given set -> {theme, avatars}, as they are now"
     },
     "apps.catalog": {
       "where": "both",
@@ -1974,7 +1975,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an actor or a task does (\"join\", \"folder\", \"no\": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page (\"window\", a new window of the desktop app's; \"tab\", a screen tab; \"here\", above what is shown) -> {agent?, on_task?, settings?, links?}"
+      "doc": "the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does (\"join\", \"folder\", \"no\": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page (\"window\", a new window of the desktop app's; \"tab\", a screen tab; \"here\", above what is shown) -> {agent?, on_task?, settings?, links?}"
     },
     "apps.decide": {
       "where": "both",

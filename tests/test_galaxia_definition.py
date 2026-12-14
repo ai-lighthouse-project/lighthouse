@@ -13,6 +13,7 @@ sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from galaxia_app import calls, generate  # noqa: E402
+from galaxia_app.parts import SDK_NAMES  # noqa: E402
 from galaxia_interface import definition, manifest  # noqa: E402
 
 
@@ -50,11 +51,13 @@ class GeneratedTest(unittest.TestCase):
             cls = getattr(calls, "Here" + part.capitalize())
             fn = getattr(cls, what)
             with self.subTest(call=c.name):
-                self.assertEqual(list(inspect.signature(fn).parameters)[1:], [p.rstrip("?") for p in c.params])
+                # (a parameter by the SDK's name: `agent` for the wire's `channel` -- parts.SDK_NAMES)
+                names = [SDK_NAMES.get(p.rstrip("?"), p.rstrip("?")) for p in c.params]
+                self.assertEqual(list(inspect.signature(fn).parameters)[1:], names)
                 hints = typing.get_type_hints(fn)
                 self.assertIn("return", hints)
-                for raw in c.params:
-                    self.assertIn(raw.rstrip("?"), hints)
+                for name in names:
+                    self.assertIn(name, hints)
                 self.assertIn((c.doc or c.name).split()[0], fn.__doc__)
         for name in generate.UNBOUND:                       # the app's own: on the unbound object too
             part, what = name.split(".")

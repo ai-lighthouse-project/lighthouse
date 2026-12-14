@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.23: within a major version only additions. */
-export type GalaxiaProtocol = "1.23";
+/** Protocol 1.24: within a major version only additions. */
+export type GalaxiaProtocol = "1.24";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
@@ -144,21 +144,21 @@ export interface Galaxia {
     /** the harnesses an agent can be started on here (agents.start's `harness`), the default first: [{name, label}]. 1.2 */
     harnesses(): Promise<unknown[]>;
     /** an agent attached to the instance */
-    attach(channel: string): Promise<void>;
-    detach(channel: string): Promise<void>;
+    attach(agent: string): Promise<void>;
+    detach(agent: string): Promise<void>;
     /** {status, turn_over, asking, failing, stopped, name}: what it is doing */
-    state(channel: string): Promise<JSONObject>;
+    state(agent: string): Promise<JSONObject>;
     /** each agent's state as it changes: items {channel, state} */
     states(options?: { all?: boolean }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     states(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** a message to it, as the user, as Chat sends one -> {channel}; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
-    send(channel: string, text: string, options?: { kind?: string; fields?: JSONObject }): Promise<JSONObject>;
+    send(agent: string, text: string, options?: { kind?: string; fields?: JSONObject }): Promise<JSONObject>;
     /** what it asks answered, as the user (capability `message_agents`) */
-    answer(channel: string, call: string, choice: JSONObject): Promise<void>;
+    answer(agent: string, call: string, choice: JSONObject): Promise<void>;
     /** its turn stopped (Esc) (capability `message_agents`) */
-    interrupt(channel: string): Promise<void>;
+    interrupt(agent: string): Promise<void>;
     /** what it said and did after a row: {items: [{row_id, type, parts}]} (capability `transcript`) */
-    transcript(channel: string, options?: { after?: number }): Promise<JSONObject>;
+    transcript(agent: string, options?: { after?: number }): Promise<JSONObject>;
     /** a new agent of the group, its first message `text` as the user -> its channel; attached unless attach=False (capability message_actors); `kind` (1.16): one of the app's [[messages]] kinds, `fields` its data -- its first message kept as the app's, as agents.send's are (capability `message_agents`) */
     start(
       text: string,
@@ -173,30 +173,56 @@ export interface Galaxia {
       },
     ): Promise<string>;
     /** one of the instance's own agents (agents.list's `own`: one of its [[agents]], or one agents.start started attached) closed, as the list's × closes one: its process ended, a turn it is in cut off, its conversation kept -- one never messaged forgotten; any other agent refused. 1.19 (capability `message_agents`) */
-    close(channel: string): Promise<void>;
-    /** `text` in the context of the agent `channel`, or of each attached one: a context_stream from `source` (the app's label), at `timestamp` (now), its `id` one told again is stored once by. 1.2 */
+    close(agent: string): Promise<void>;
+    /** `text` in the context of the agent `agent`, or of each attached one: a context_stream from `source` (the app's label), at `timestamp` (now), its `id` one told again is stored once by. 1.2 */
     tell(
       text: string,
-      options?: { channel?: string; source?: string; author?: string; timestamp?: number; id?: string },
+      options?: {
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        source?: string;
+        author?: string;
+        timestamp?: number;
+        id?: string;
+      },
     ): Promise<void>;
   };
   readonly events: {
     /** its own types, the context types, and those its capability `reads` names; oldest first */
-    read(types: unknown[], options?: { after?: number; channel?: string; limit?: number }): Promise<unknown[]>;
+    read(
+      types: unknown[],
+      options?: {
+        after?: number;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        limit?: number;
+      },
+    ): Promise<unknown[]>;
     /** each as it is stored; channel (1.2): those in that agent's channel alone */
     subscribe(
       types: unknown[],
-      options?: { after?: number; channel?: string },
+      options?: {
+        after?: number;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+      },
       each?: (item: JSONObject) => void,
     ): GalaxiaStream<JSONObject>;
     subscribe(types: unknown[], each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** its own types, or context_stream / environment_update for an agent to see (channel: that agent) -- the context types need capability `context` (1.2) */
-    insert(events: unknown[], options?: { channel?: string }): Promise<void>;
+    insert(
+      events: unknown[],
+      options?: { agent?: string; /** @deprecated the agent, as it was named before: use `agent` */ channel?: string },
+    ): Promise<void>;
     /** fn(event) for each event of `types`, those after `after` first (0: every one), then each as it is stored -- subscribed again as the panel's connection opens again. 1.2 */
     on(
       types: string[],
       fn: (event: GalaxiaEvent) => void,
-      options?: { channel?: string; after?: number },
+      options?: {
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        after?: number;
+      },
     ): GalaxiaFollower;
   };
   readonly tools: {
@@ -245,7 +271,11 @@ export interface Galaxia {
     /** (capability `docs`) */
     state(path: string, root: string): Promise<JSONObject>;
     /** (capability `docs`) */
-    view(path: string, root: string, options?: { channel?: string }): Promise<string>;
+    view(
+      path: string,
+      root: string,
+      options?: { agent?: string; /** @deprecated the agent, as it was named before: use `agent` */ channel?: string },
+    ): Promise<string>;
     /** (capability `docs`) */
     put(path: string, root: string, seen: string, wanted: string, by: JSONObject, how: string): Promise<JSONObject>;
     /** (capability `docs`) */
@@ -267,7 +297,7 @@ export interface Galaxia {
     /** (capability `docs`) */
     decide(session: string, path: string, take: string): Promise<void>;
     /** (capability `docs`) */
-    changes(channel: string, path: string, since: number, options?: { cwd?: string }): Promise<JSONObject>;
+    changes(agent: string, path: string, since: number, options?: { cwd?: string }): Promise<JSONObject>;
     /** (capability `docs`) */
     writers(dirs: unknown[], since: number): Promise<JSONObject>;
   };
@@ -280,14 +310,14 @@ export interface Galaxia {
   readonly ui: {
     /** the agent in focus, as it changes */
     selection(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** the group's actors as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new actor can start on), start_cwd (where one starts), home_dir, cwd}. 1.2 (capability `actors`) */
+    /** the group's agents as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2 (capability `actors`) */
     actors(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** {mode, vars}, as it changes */
     theme(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** an attached agent's message box focused */
-    focus(channel: string): Promise<void>;
-    /** an actor's Chat shown (capability `message_actors`) */
-    show(channel: string): Promise<void>;
+    focus(agent: string): Promise<void>;
+    /** an agent's Chat shown (capability `message_actors`) */
+    show(agent: string): Promise<void>;
     /** what the backend's panels.tell sends */
     onMessage(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** something asked of whichever app handles it */
@@ -305,7 +335,10 @@ export interface Galaxia {
     spellingCheck(word: string): Promise<JSONObject>;
     spellingLearn(word: string): Promise<void>;
     /** the panel removed from view. An agent pane can pass the channel it shows to close that agent's session. */
-    close(options?: { channel?: string }): Promise<void>;
+    close(options?: {
+      agent?: string;
+      /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+    }): Promise<void>;
     /** the keyboard asked for: the page focuses the panel's frame (a frame's script can't take focus from the page in every browser: Firefox's). 1.1 */
     requestFocus(): Promise<void>;
     /** the panel's mode as it changes, what is now first: "whole", or "compact" -- minimized: its own small form shown, as tall as ui.compact_height asked (an app whose manifest's [panel] says compact), else its frame kept as it is but out of sight, the page's one-line bar in its place. 1.3 */
@@ -318,7 +351,7 @@ export interface Galaxia {
     popup(name: string, options?: GalaxiaPopupOptions): Promise<GalaxiaPopup>;
     /** a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- "actor" {channel, group?}, "file" {path}, "link" {href}, "text" {text}, or one of the app's own, "<app>.<what>" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: "page" or the app's name it was dropped on}, or {dropped: false}. 1.4 */
     drag(item: JSONObject, x: number, y: number): Promise<JSONObject>;
-    /** The panel's handler `drop`: something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an actor dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4 */
+    /** The panel's handler `drop`: something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an agent dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4 */
     onDrop(fn: (item: JSONObject, x: number, y: number) => boolean | string | Promise<boolean | string>): void;
     /** A press the panel's own handlers drag (a bar, a row picked up), followed from `ev` -- its pointerdown, or a pointermove while it is held: its pointer kept on `el`, each move with the button held told to `move`, and `end` told once, however the press ends -- its release (`up`, the pointerup) or not (null: cancelled, the capture lost, the frame's window losing the keys, a move with no button held, or let go where the frame never hears it, over a native page of the desktop app). -> a way to end it now (end told null). 1.4 */
     followPress(
@@ -336,8 +369,8 @@ export interface Galaxia {
     move(machine: string, options?: { folder?: string; view?: string }): Promise<JSONObject>;
   };
   readonly badges: {
-    /** one of the manifest's [[badges]] set on an actor -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the actor's row is; kept until set again or taken off, or the instance closes. 1.4 */
-    set(badge: string, channel: string, options?: { value?: string; tip?: string }): Promise<void>;
+    /** one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until set again or taken off, or the instance closes. 1.4 */
+    set(badge: string, agent: string, options?: { value?: string; tip?: string }): Promise<void>;
   };
   readonly status: {
     /** one of the manifest's [[status]] items set in the top bar: `text` what it shows (40 characters at most; none, or "": hidden), `tip` what a pointer on it reads. The app's own, not an instance's; kept until set again, or the app is uninstalled. 1.4 */

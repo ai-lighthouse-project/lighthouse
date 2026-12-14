@@ -419,9 +419,9 @@
         "files": {"type": "boolean", "default": false},
         "commands": {"type": "boolean", "default": false},
         "docs": {"type": "boolean", "default": false},
-        "actors": {"type": "boolean", "default": false},
+        "actors": {"type": "boolean", "default": false, "description": "The name before of `group_agents` (1.24), read too", "deprecated": true},
         "notify": {"type": "boolean", "default": false},
-        "message_actors": {"type": "boolean", "default": false},
+        "message_actors": {"type": "boolean", "default": false, "description": "The name before of `message_group_agents` (1.24), read too", "deprecated": true},
         "context": {"type": "boolean", "default": false},
         "processes": {"type": "boolean", "default": false},
         "machines": {"type": "boolean", "default": false},
@@ -435,7 +435,9 @@
         "manage_apps": {"type": "boolean", "default": false},
         "notifications": {"type": "boolean", "default": false},
         "coordinate": {"type": "boolean", "default": false},
-        "contributions": {"type": "boolean", "default": false}
+        "contributions": {"type": "boolean", "default": false},
+        "group_agents": {"type": "boolean", "default": false, "description": "(1.24) Its group's agents seen as the list shows them (`actors`, its name before)"},
+        "message_group_agents": {"type": "boolean", "default": false, "description": "(1.24) Messages to any agent of its group, as the user (`message_actors`, its name before)"}
       }
     },
     "setting": {

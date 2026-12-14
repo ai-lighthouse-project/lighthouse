@@ -22,7 +22,7 @@ export interface GalaxiaSystem {
   readonly agents: {
     /** the user's own message to any agent of the home, as Chat sends it -> {channel, queued, terminal}: `cid` the send's id, which agents.view's turns tell the message it became by; a terminal it opens cols x rows, `fullscreen`; `group`, an agent's not started here. Refused while its message box can't take it (busy); `said` ({kind, fields, by_user}): the calling app's own message, kept as from it (its sender the app, set here), `note`: not typed, never waking it, kept as a note its next model call carries, once per `cid` (needs `said`) (capability `chat`) */
     send(
-      channel: string,
+      agent: string,
       text: string,
       options?: {
         kind?: string;
@@ -37,35 +37,41 @@ export interface GalaxiaSystem {
       },
     ): Promise<JSONObject>;
     /** what any agent of the home asks answered, as the user (capability `chat`) */
-    answer(channel: string, call: string, choice: JSONObject): Promise<void>;
+    answer(agent: string, call: string, choice: JSONObject): Promise<void>;
     /** any agent's turn stopped as Chat's Esc stops it: Esc typed into the terminal the platform runs for it, only while it works or asks, or a message opens its turn -- refused while it starts or is idle, where Esc would answer its harness's menu, or rewind (capability `chat`) */
-    interrupt(channel: string): Promise<void>;
+    interrupt(agent: string): Promise<void>;
     /** Dismiss a specific model error or question shown in Chat. (capability `chat`) */
-    dismissNotice(channel: string, notice: JSONObject, options?: { group?: string }): Promise<void>;
+    dismissNotice(agent: string, notice: JSONObject, options?: { group?: string }): Promise<void>;
     /** {status, turn_over, asking, failing, stopped, name} of any agent of the home (capability `chat`) */
-    state(channel: string): Promise<JSONObject>;
+    state(agent: string): Promise<JSONObject>;
     /** what any agent of the home said and did after a row, or before one: {items: [{row_id, type, parts}]} (capability `chat`) */
-    transcript(channel: string, options?: { after?: number; before?: number; group?: string }): Promise<JSONObject>;
-    /** the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and, `actor`, {actor} -- the agent as the home lists it (its session, its state, what it asks, what Esc took back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows of its conversation is Chat's backend's, of agents.events and agents.now (capability `chat`) */
+    transcript(agent: string, options?: { after?: number; before?: number; group?: string }): Promise<JSONObject>;
+    /** the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and, `actor`, {agent} -- the agent as the home lists it (its session, its state, what it asks, what Esc took back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows of its conversation is Chat's backend's, of agents.events and agents.now (capability `chat`) */
     view(
-      channel: string,
+      agent: string,
       options?: { group?: string; detail?: boolean; actor?: boolean },
       each?: (item: JSONObject) => void,
     ): GalaxiaStream<JSONObject>;
-    view(channel: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    view(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** the latest visible text of an agent's streaming reply, at once and as it changes: {live_reply}, null when there is none (capability `chat`) */
     liveReply(
-      channel: string,
+      agent: string,
       options?: { group?: string },
       each?: (item: JSONObject) => void,
     ): GalaxiaStream<JSONObject>;
-    liveReply(channel: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    liveReply(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** what ag recorded of the agent: its calls and reads, what is pending, its tasks and builds (the Details view's) (capability `chat`) */
-    detail(channel: string, options?: { group?: string }): Promise<JSONObject>;
+    detail(agent: string, options?: { group?: string }): Promise<JSONObject>;
     /** a file pasted into a message (an image), kept in the home for its agent to read -> {path}, which the message names ([Image: <path>], as Chat writes it); its media type `type`, else guessed from `name` (Launcher uploads are scoped by `draft`; Chat uploads by `channel`) (capability `chat`) */
     upload(
       data: Uint8Array,
-      options?: { type?: string; name?: string; draft?: string; channel?: string },
+      options?: {
+        type?: string;
+        name?: string;
+        draft?: string;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+      },
     ): Promise<JSONObject>;
     /** store the managed images from this Launcher draft on its selected Galaxia before starting the agent, then return {text} with the destination image references (capability `chat`) */
     stageImages(
@@ -77,20 +83,20 @@ export interface GalaxiaSystem {
     ): Promise<JSONObject>;
     /** the agent's terminal, cols x rows -- `open`: opened, started if it has none (`fullscreen`: the screen its settings choose); else the one open now, resized (0 x 0: left as it is) -- and what it prints, from all that is kept: items {data (bytes), at (where they end), reset (they start over: a full screen drawn again)}, then {exit: its code} once its process ends ({exit: null, none: true}: it had none) (capability `chat`) */
     terminal(
-      channel: string,
+      agent: string,
       cols: number,
       rows: number,
       options?: { open?: boolean; fullscreen?: boolean; group?: string },
       each?: (item: JSONObject) => void,
     ): GalaxiaStream<JSONObject>;
-    terminal(channel: string, cols: number, rows: number, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    terminal(agent: string, cols: number, rows: number, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** what was typed in the agent's terminal, as typed (UTF-8) (capability `chat`) */
-    type(channel: string, data: Uint8Array): Promise<void>;
+    type(agent: string, data: Uint8Array): Promise<void>;
     /** the agent's terminal's new size (capability `chat`) */
-    resize(channel: string, cols: number, rows: number): Promise<void>;
+    resize(agent: string, cols: number, rows: number): Promise<void>;
     /** a page of the agent's events (AgentAPI's events: its EventPage) -- after row `after` (its cursor), before row `before`, of `types` alone and none of `skip`, `limit` at most (2000): {events, first, next, more, newest, remade, withdrawn, reads, reads_next, reads_more}; each event {row, type, at, agent, text, payload, properties, parts, cut}, a conversation's as its harness's rules read it (`parts`, an answer's piece as it came too: `reply_part`'s; a call's `label`, a shell command's `writes` (the files it says it changes), a result's `spawned`; its text and payload as stored too with `stored`), every body longer than `preview` characters (4000; 0: none cut) cut to it -- the user's and the model's words and its thinking never -- where, its `cut`; `next` the cursor to read on from; `withdrawn`, the agent's events withdrawn now; `reads`, its model calls after read `reads_after` (-1: from the one before the page's first row); `newest` ({type: n}): of each type it names, its newest n alone; `spans`: each text sent once, the page's `spans` saying where the others were, for its reader to put back (AgentAPI's Span); `uncut`: of these types, no body cut; `tail` (n): the latest turn before `before` as Chat draws it -- its start, its n newest conversation events and what of the rest it draws, whole, the rest outlined (`outline`: {types, names, ids, senders, events}; `tail_from`, `turn_count`); `openings`: each turn's start beside the page (`openings`: [{row, at, text, kind, sender}]) -- with `tail`, the user messages before the turn that open none too (`others`: [[row, at, kind, words]]); `digests`: of its records, each whose message is stored with its words' digest (capability `chat`) */
     events(
-      channel: string,
+      agent: string,
       options?: {
         group?: string;
         after?: number;
@@ -111,7 +117,7 @@ export interface GalaxiaSystem {
     ): Promise<JSONObject>;
     /** the agent's events as they are stored: items {page} -- agents.events' pages from the cursor `after` to the newest, at once (the first even when empty), then a page each time more are stored or its withdrawn events change, read on from the page before's `next` (and `reads_next`, its reads asked); after a page `remade` (its database made again) read again from the start; `uncut`, as agents.events' (capability `chat`) */
     watchEvents(
-      channel: string,
+      agent: string,
       options?: {
         group?: string;
         after?: number;
@@ -125,12 +131,12 @@ export interface GalaxiaSystem {
       },
       each?: (item: JSONObject) => void,
     ): GalaxiaStream<JSONObject>;
-    watchEvents(channel: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    watchEvents(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** one body of the agent's event of row `row`, whole -- the value at `path` in it, a cut's (agents.events'): {value} (capability `chat`) */
-    eventBody(channel: string, row: number, path: unknown[], options?: { group?: string }): Promise<JSONObject>;
+    eventBody(agent: string, row: number, path: unknown[], options?: { group?: string }): Promise<JSONObject>;
     /** a turn's files and commands as Chat's files panel shows them, of what ag's hook recorded: every file its calls touched, without its lines, and every call -- {files, commands, count}; the turn by its message's row `start`, the next turn's `next` (none: the latest), the turn before's `floor`, `late` where its calls' late results are looked for up to, `left_out` the rows the context leaves out (events the harness took back); paths read from `cwd`. `part` the part of them Chat draws or opens: "head" (the latest 2 commands by their lines, each before them by its kind alone), "lines" (commands `first` to `last` by their lines), "one" (command `index` whole), "files" (the files alone); none: all (AgentAPI's turn_files) (capability `chat`) */
     turnFiles(
-      channel: string,
+      agent: string,
       start: number,
       options?: {
         next?: number;
@@ -147,59 +153,70 @@ export interface GalaxiaSystem {
     ): Promise<JSONObject>;
     /** one file of a turn's files (agents.turn_files'), its sources each with its lines: {path, sources} -- sources null where the turn touched no such file (AgentAPI's turn_file) (capability `chat`) */
     turnFile(
-      channel: string,
+      agent: string,
       start: number,
       path: string,
       options?: { next?: number; floor?: number; late?: number; cwd?: string; left_out?: unknown[]; group?: string },
     ): Promise<JSONObject>;
     /** what each of a run of turns did, for Chat to show of a turn it holds by its message alone: the turns from each row of `starts` to the next, the last to `end` (none: the newest) -- {counts: [{row, calls, replied}]}, how many commands each one's calls made, and whether the agent said or thought anything in it (AgentAPI's turn_counts) (capability `chat`) */
     turnCounts(
-      channel: string,
+      agent: string,
       starts: unknown[],
       options?: { end?: number; left_out?: unknown[]; group?: string },
     ): Promise<JSONObject>;
     /** what is the agent's now and not an event, as the home lists it -- the record home.watch carries to the Sidebar, as AgentAPI's AgentNow: items {now} at once and each time it changes -- {agent, group, status (the page's word), code (the state's own), turn_over, running, stopped, cut_off, cut, stop, failing, asking, background, taken_back, queued (the runtime's queue for its terminal), sent (the messages sent from Chat, as each came), ended, terminal: {open, shown, box, stopped_at, typed}, harness, esc_takes_back, queue_ends_with_process} -- null: the home lists no such agent (capability `chat`) */
-    now(channel: string, options?: { group?: string }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    now(channel: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    now(agent: string, options?: { group?: string }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+    now(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** the image a call's result holds, as stored in event `row`: {type, data (bytes)} (capability `chat`) */
     image(row: number, call: string, options?: { group?: string }): Promise<JSONObject>;
     /** what is at each of `paths` (64 at most) on the agent's machine, as its executor sees it (its own, else its task's, else its Local one; none: this machine's), asked for no agent: nothing recorded -> {machine, paths: [{path (as there: a relative one from its executor's folder, `~` expanded), type: "file", "folder", "other", or null -- nothing there, or not one the executor may reach}]} (capability `chat`) */
-    paths(channel: string, paths: unknown[], options?: { group?: string }): Promise<JSONObject>;
+    paths(agent: string, paths: unknown[], options?: { group?: string }): Promise<JSONObject>;
     /** a picture file on the agent's machine, read as agents.paths looks (its executor's `read`, for no agent; none: this machine's) -> {type (its media type, by its name), data (bytes), path (as there, as agents.paths says it)}. Refused: not a picture a browser draws (invalid), bigger than 8 MB, not there or not reached (not_found) (capability `chat`) */
-    imageFile(channel: string, path: string, options?: { group?: string }): Promise<JSONObject>;
+    imageFile(agent: string, path: string, options?: { group?: string }): Promise<JSONObject>;
     /** the agent's own events from row `first` (to `last`), each clipped -- to its newest, what its model answered that no call has stored yet (the Messages view's) (capability `chat`) */
-    history(channel: string, first: number, options?: { last?: number; group?: string }): Promise<JSONObject>;
+    history(agent: string, first: number, options?: { last?: number; group?: string }): Promise<JSONObject>;
     /** the context one model call (`read`) was given: each item, in order (Details) (capability `chat`) */
     context(read: number, options?: { group?: string }): Promise<JSONObject>;
     /** the user's name for the agent ("": none), given to its harness too -> {name, store, error, terminal} (capability `chat`) */
     rename(
-      channel: string,
+      agent: string,
       name: string,
       options?: { group?: string; harness?: string; cwd?: string },
     ): Promise<JSONObject>;
     /** the agent closed, as the list's × closes it: its process ended (its turn cut off) (capability `chat`) */
-    close(channel: string): Promise<void>;
+    close(agent: string): Promise<void>;
     /** a closed agent started again with no message: its terminal opened, cols x rows (the Terminal view's Open again) (capability `chat`) */
     reopen(
-      channel: string,
+      agent: string,
       options?: { cols?: number; rows?: number; fullscreen?: boolean; group?: string },
     ): Promise<void>;
     /** an agent that never started -- no process, no conversation -- forgotten (capability `chat`) */
-    discard(channel: string): Promise<void>;
+    discard(agent: string): Promise<void>;
     /** the group's events after row `after` (the agent's alone, with `channel`), light, oldest first, `limit` at most (5000): {events: [{row_id, channel, type, tokens, at, text}], more} -- each one's `text` the first `preview` characters (300) of its words, its spaces made one: a user message's as ag cleaned it, a tool call's line; {error}: no database, nothing stored yet (capability `chat`) */
     groupEvents(options?: {
       group?: string;
-      channel?: string;
+      agent?: string;
+      /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
       after?: number;
       limit?: number;
       preview?: number;
     }): Promise<JSONObject>;
     /** what ag's context made of the group's history (the agent's alone, with `channel`): {tasks: [{channel, index, name, description, first_row, last_row, tokens}], builds: {channel: {since, build_id, status, reason, started, finished, error}}} -- each agent's tasks, and its latest build with the user messages it has since (capability `chat`) */
-    tasks(options?: { group?: string; channel?: string }): Promise<JSONObject>;
+    tasks(options?: {
+      group?: string;
+      agent?: string;
+      /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+    }): Promise<JSONObject>;
     /** the group's events (the agent's alone, with `channel`) whose words hold `q`, any case, oldest first, `limit` at most (2000): {hits: [{row_id, text, before, after}], more} -- `text` the words around the first match, `around` characters (90) either side, `before` and `after` whether its words go on past it (capability `chat`) */
     find(
       q: string,
-      options?: { group?: string; channel?: string; around?: number; limit?: number },
+      options?: {
+        group?: string;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        around?: number;
+        limit?: number;
+      },
     ): Promise<JSONObject>;
     /** picked events (each a row, or a [first, last] run), whole, oldest first, each in parts: {rows (as runs), events: [{row_id, channel, type, tokens, at, parts}], agents: {channel: {cwd, user_messages}}} -- of each agent among them its working directory and the rows of all its user messages; refused: none picked, too many, none of the group's (capability `chat`) */
     pickedEvents(rows: unknown[], options?: { group?: string }): Promise<JSONObject>;
@@ -207,7 +224,7 @@ export interface GalaxiaSystem {
     storedEvents(rows: unknown[], options?: { group?: string }): Promise<JSONObject>;
     /** one event, as the transcript shows it, in parts: {row_id, type, parts} (capability `chat`) */
     eventParts(row: number, options?: { group?: string }): Promise<JSONObject>;
-    /** a new actor of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new actor forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid) (capability `organize`) */
+    /** a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid) (capability `organize`) */
     create(
       group: string,
       options?: {
@@ -224,20 +241,25 @@ export interface GalaxiaSystem {
     /** the coordinator agent over `over` ("folder:<id>" or "all" for the list root), started if it has none. A legacy group name is accepted when it resolves to one folder -> its session (capability `organize`) */
     coordinator(over: string, options?: { cwd?: string; harness?: string }): Promise<JSONObject>;
     /** Switch an existing agent's harness at its next model-call boundary. (capability `chat`) */
-    switchHarness(group: string, channel: string, harness: string): Promise<JSONObject>;
+    switchHarness(group: string, agent: string, harness: string): Promise<JSONObject>;
     /** (step 25) agent `channel` of `group` given its own executor on `machine` (`local`: the home's own, This Mac; else one machines.list names) at `folder` (a full path there, `~/...` from its user's home there): the executor placed on that machine first where it is not yet (as apps.place places it), its window opened there for the agent alone, in its task, and the agent's own executor before closed -- the agent goes on, its machine tools run there from its next call -> the new executor's instance ({id, app, gatherer, folder, machine?, agent}). Refused: the machine unreachable or not listed (gone), a folder that is not a full path (invalid), no such agent in `group` (not_found) (capability `chat`) */
-    executor(group: string, channel: string, machine: string, folder: string): Promise<JSONObject>;
-    /** an actor saved for later, or no longer -> every one saved ({group: {channel: when}}) (capability `organize`) */
-    save(group: string, channel: string, saved: boolean): Promise<JSONObject>;
+    executor(group: string, agent: string, machine: string, folder: string): Promise<JSONObject>;
+    /** an agent saved for later, or no longer -> every one saved ({group: {channel: when}}) (capability `organize`) */
+    save(group: string, agent: string, saved: boolean): Promise<JSONObject>;
   };
   readonly history: {
     /** ag asked to build the agent's history now: what its group's policy says came of it (capability `chat`) */
-    build(channel: string, options?: { group?: string }): Promise<JSONObject>;
+    build(agent: string, options?: { group?: string }): Promise<JSONObject>;
     /** the group's model run, in the background, over `prompt`, `instruction` its system message, logged as `purpose` and put to the agent `channel` too, where one is named: the job as it is given -- {id, group, purpose, agent, prompt_tokens, running} (capability `chat`) */
     complete(
       prompt: string,
       instruction: string,
-      options?: { purpose?: string; channel?: string; group?: string },
+      options?: {
+        purpose?: string;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        group?: string;
+      },
     ): Promise<JSONObject>;
     /** a history.complete job as it is once it is over, or `wait` seconds (60 at most) have passed: as it was given, and running, model, output, error, finished (capability `chat`) */
     job(job: string, options?: { wait?: number }): Promise<JSONObject>;
@@ -252,49 +274,50 @@ export interface GalaxiaSystem {
     ): Promise<JSONObject>;
   };
   readonly ui: {
-    /** the agent pane the panel draws (its app's manifest's [panel] slot "agent": a panel for each agent pane, bound to no instance), as the page has it, as it changes, what is now first: {group, channel, view, minimizable, alone, focused, top, apps, narrow, own} -- the agent it shows (group and channel null: none yet, the page's home not come), the view picked for it (kept with the pane by the layout), whether ui.set_mode("compact") would take now (something whole left above or below it), whether it is the page's own pane with no other beside it (its head then names no one: the list's selection does), whether it is the pane in focus, whether an app's panel is open above the panes (its head then goes in Chat's files bar), the apps of the task its actor is in (an app's contribution at actor.pane, `attached`), whether the page is at a phone's width (its narrow layout, the pane's too), and (step 25.4) what its agent is made of and given, for Details' agent section, as the list reads it off the home: {executor: {id, machine, folder, via}, machines, apps: [{id, app, title, label, mark, panel}]} -- its executor by the executor rule (via `own`, `task` or `local`: its own window, its task's, else the Local one at its folder, id null), the machines it can be moved to (machines.list's, This Mac's `local` first), and the other apps given to it (its own, attached to it, in its task, its group's; one with no panel too, `panel` false) -- null where there is none to tell (capability `chat`) */
+    /** the agent pane the panel draws (its app's manifest's [panel] slot "agent": a panel for each agent pane, bound to no instance), as the page has it, as it changes, what is now first: {group, channel, view, minimizable, alone, focused, top, apps, narrow, own} -- the agent it shows (group and channel null: none yet, the page's home not come), the view picked for it (kept with the pane by the layout), whether ui.set_mode("compact") would take now (something whole left above or below it), whether it is the page's own pane with no other beside it (its head then names no one: the list's selection does), whether it is the pane in focus, whether an app's panel is open above the panes (its head then goes in Chat's files bar), the apps of the task its agent is in (an app's contribution at actor.pane, `attached`), whether the page is at a phone's width (its narrow layout, the pane's too), and (step 25.4) what its agent is made of and given, for Details' agent section, as the list reads it off the home: {executor: {id, machine, folder, via}, machines, apps: [{id, app, title, label, mark, panel}]} -- its executor by the executor rule (via `own`, `task` or `local`: its own window, its task's, else the Local one at its folder, id null), the machines it can be moved to (machines.list's, This Mac's `local` first), and the other apps given to it (its own, attached to it, in its task, its group's; one with no panel too, `panel` false) -- null where there is none to tell (capability `chat`) */
     pane(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** the view picked in the agent pane ("files", "terminal", "history", ...): kept with the pane by the layout, in its task's arrangement, and given back in ui.pane's items (capability `chat`) */
     setView(view: string): Promise<void>;
     /** the agent pane has drawn this agent's conversation; the layout can reveal it after a launch (capability `chat`) */
-    paneReady(group: string, channel: string): Promise<void>;
+    paneReady(group: string, agent: string): Promise<void>;
     /** its agent's turn opened before ag stored it, or no longer: the harness has its message (Chat's view of the conversation, its `opening` seen) -- what the page's list shows of the agent meanwhile (running), as long as the pane shows it (capability `chat`) */
     setOpened(opened: boolean): Promise<void>;
     /** the agent pane moved by its head (or its files bar's grip), as the page moves a panel by its head, the drag the panel's own (its pointer, kept while pressed): `what` "start" (its head pressed and dragged: the page picks the pane up -> whether it can go anywhere), "over" (the pointer at x, y, in the panel's coordinates: the page shows where it would go), "drop" (let go at x, y, `alt` held: the page's drops place it -> whether one took it), "end" (the drag given up), "menu" (its head right-clicked at x, y: the page's menu of where it can go -> whether it has one) -- until a drag of any panel's is the page's to offer (ui.drag) (capability `chat`) */
     move(what: string, options?: { x?: number; y?: number; alt?: boolean }): Promise<boolean>;
-    /** the public ui.theme as an agent pane has it: {mode, vars, avatar}, as it changes -- `avatar`, how the page draws an actor at work, "acting" (its stage) or "simple" (the user's choice of the look) (capability `chat`) */
+    /** the public ui.theme as an agent pane has it: {mode, vars, avatar}, as it changes -- `avatar`, how the page draws an agent at work, "acting" (its stage) or "simple" (the user's choice of the look) (capability `chat`) */
     theme(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** every group's actors as the platform's list shows them, as they change, what is now first: {gatherers: [{name, agents}], harnesses, home_dir, cwd} -- the agent pane's: a message between actors names one of any group (a coordinator agent's) (capability `chat`) */
+    /** every group's agents as the platform's list shows them, as they change, what is now first: {gatherers: [{name, agents}], harnesses, home_dir, cwd} -- the agent pane's: a message between agents names one of any group (a coordinator agent's) (capability `chat`) */
     allActors(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
   };
   readonly home: {
-    /** the home as the platform's list has it, read now (as /api/home): every group and its actors -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new actor starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now` (capability `home`) */
+    /** the home as the platform's list has it, read now (as /api/home): every group and its agents -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new agent starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now` (capability `home`) */
     read(options?: { topics?: unknown[] }): Promise<JSONObject>;
     /** the launcher's groups, filing folders, recent working directories, available harnesses and machines (capability `home`) */
     launchOptions(options?: { recent?: boolean }): Promise<JSONObject>;
     /** the home as it changes (the page's stream's): items {home, v} -- the home whole, home.read's, first and again whenever its changes would not do -- then {v, base, changes}: the changes that make the item before's home (`base`, its `v`) this one, each {kind, id, set?, unset?, put?, delete?}: a record of the home by its kind (home, group, agent, app, notice, folders, folder, tasks, task, saved, seen, harness, app_group, app_request) and the keys on the way to it (sync/patch.py); `topics`, the home's fields followed (none: all) -- their records and changes alone, and `now`. A watcher whose home the changes don't fit closes the stream and opens it again: the home whole (capability `home`) */
     watch(options?: { topics?: unknown[] }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     watch(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an actor's channel or "app:<instance id>", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an actor's Finished and an app's Notified are counted from (capability `home`) */
+    /** items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an agent's channel or "app:<instance id>", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an agent's Finished and an app's Notified are counted from (capability `home`) */
     seen(seen: unknown[]): Promise<JSONObject>;
   };
   readonly apps: {
     /** the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps) (capability `home`) */
     list(options?: { group?: string }): Promise<JSONObject>;
-    /** app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an actor doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`) */
+    /** app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`) */
     open(
       app: string,
       group: string,
       options?: {
         folder?: string;
         args?: JSONObject;
-        channel?: string;
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
         reuse?: boolean;
         machine?: string;
         alone?: boolean;
       },
     ): Promise<JSONObject>;
-    /** a new instance of an app that opens with an agent of its own ([agent] offered), and a new actor in `cwd` attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the actor on its own run under `group`, the instance in its group of one (capability `organize`) */
+    /** a new instance of an app that opens with an agent of its own ([agent] offered), and a new agent in `cwd` attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the agent on its own run under `group`, the instance in its group of one (capability `organize`) */
     start(
       app: string,
       group: string,
@@ -334,7 +357,7 @@ export interface GalaxiaSystem {
     uninstall(name: string, options?: { data?: boolean }): Promise<JSONObject>;
     /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Galaxia folder there>/apps/<app>, Galaxia's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
     place(app: string, machine: string): Promise<JSONObject>;
-    /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an actor or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown) -> {agent?, on_task?, settings?, links?} (capability `manage_apps`) */
+    /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown) -> {agent?, on_task?, settings?, links?} (capability `manage_apps`) */
     choose(
       app: string,
       options?: { agent?: boolean; on_task?: string; settings?: JSONObject; links?: string },
@@ -347,7 +370,7 @@ export interface GalaxiaSystem {
     make(name: string, options?: { parent?: string; kind?: string }): Promise<JSONObject>;
     /** a folder's or task's name; `node` "group:<name>": that group's title ("": its own again) -> what the change answered, with the list's tree after it: {nodes, items, now} (capability `organize`) */
     rename(node: string, name: string): Promise<JSONObject>;
-    /** (step 35: refiles only, no one's group changed) `items` of group `group` -- actors by their channels, app windows as "app:<id>" -- put under node `to` (a folder, "all" the top), each keeping its group (a task's every item: the task with them; some of them: out of it); in a task of their group ("task:<n>"), joining it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the change answered, with the list's tree after it: {nodes, items, now}. `plan` and `keep` are taken and change nothing: there is never anything to ask (capability `organize`) */
+    /** (step 35: refiles only, no one's group changed) `items` of group `group` -- agents by their channels, app windows as "app:<id>" -- put under node `to` (a folder, "all" the top), each keeping its group (a task's every item: the task with them; some of them: out of it); in a task of their group ("task:<n>"), joining it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the change answered, with the list's tree after it: {nodes, items, now}. `plan` and `keep` are taken and change nothing: there is never anything to ask (capability `organize`) */
     move(
       to: string,
       options?: { items?: unknown[]; group?: string; nodes?: unknown[]; plan?: boolean; keep?: boolean },
@@ -356,7 +379,7 @@ export interface GalaxiaSystem {
     task(group: string, items: unknown[], options?: { name?: string }): Promise<JSONObject>;
     /** the folder `node` gone, what was in it moved up -> what the change answered, with the list's tree after it: {nodes, items, now} (capability `organize`) */
     remove(node: string): Promise<JSONObject>;
-    /** a folder closed: every actor in it closed, whatever its group, its bookmark off, its terminals ended, then it marked closed, with the folders in it -> what the change answered, with the list's tree after it: {nodes, items, now}, left (the actors left open) (capability `organize`) */
+    /** a folder closed: every agent in it closed, whatever its group, its bookmark off, its terminals ended, then it marked closed, with the folders in it -> what the change answered, with the list's tree after it: {nodes, items, now}, left (the agents left open) (capability `organize`) */
     close(node: string): Promise<JSONObject>;
     /** a closed folder open again -> what the change answered, with the list's tree after it: {nodes, items, now} (capability `organize`) */
     reopen(node: string): Promise<JSONObject>;
@@ -364,13 +387,13 @@ export interface GalaxiaSystem {
     hide(node: string, choice: string): Promise<JSONObject>;
     /** (step 35) folder `node`'s group setting: the group what starts in it from now on gets -- a group's name, "self:" (on its own), or none (unset: its parent's; at the top, [start] group) -- kept -> {set: {node, group}}, with the list's tree after it: {nodes, items, now}. `move`: everything under it now, whatever its group, put in the group it gives now (the user's "put everything in this folder in one group"), each kept where it is filed (`moved`: those items); with `plan`, what that would move, nothing set: {plans} (capability `organize`) */
     setGroup(node: string, options?: { group?: string; move?: boolean; plan?: boolean }): Promise<JSONObject>;
-    /** (step 35) actors (channels) and app windows ("app:<id>") put in group `to` -- the agent layer's move from the group each is in, each kept where it is filed -- or, `to` "self:", each actor on its own where it is -> {regrouped: {to, actors, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it would do, to ask first: {plans: [{from, actors, ...}]}. Or `from_group` in place of `items` (capability `organize` too, besides `regroup`): every actor and app window of that group put in `to` -- the merge: it gone (its actors' history kept), nothing in the list moved; its coordinator agent over the group `to`'s where `to` has none, else closed -> {merged: {group, actors, apps, joined, from, crew?}} and the tree; `plan`: {merge: {from, to, actors, before, apps, crew?}} (capability `regroup`) */
+    /** (step 35) agents (channels) and app windows ("app:<id>") put in group `to` -- the agent layer's move from the group each is in, each kept where it is filed -- or, `to` "self:", each agent on its own where it is -> {regrouped: {to, agents, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it would do, to ask first: {plans: [{from, agents, ...}]}. Or `from_group` in place of `items` (capability `organize` too, besides `regroup`): every agent and app window of that group put in `to` -- the merge: it gone (its agents' history kept), nothing in the list moved; its coordinator agent over the group `to`'s where `to` has none, else closed -> {merged: {group, agents, apps, joined, from, crew?}} and the tree; `plan`: {merge: {from, to, agents, before, apps, crew?}} (capability `regroup`) */
     regroup(to: string, options?: { items?: unknown[]; plan?: boolean; from_group?: string }): Promise<JSONObject>;
   };
   readonly layout: {
-    /** what the page shows, as it changes, what is now first: {tabs: [{id, title, here, items: [{group, item}]}] -- the screen's tabs, the one shown `here`, each with the tasks laid out in it -- shown: [{group, item, focus}] -- the actors' panes and apps' panels in sight, the one in focus -- front: the page in sight and in focus; quiet: one of the desktop app's windows that leaves what wants the reader to another (another of them in front, or none and this not the main window: nothing popped up or put on the computer from it; false in a browser); own: this page's own pane's actor ({group, item}; null: none), away: it out of sight; task: the task of what is selected, apps_only: a task of apps only shown (each {group, item}, or null); opened: the actors whose turn a pane saw opened before ag stored it; open_folders: the folders of a group the last change of groups the page followed (layout.follow's `open`) said to show open in the list -- {group, folders, n}, `n` counting such changes -- or null}; an item as the page keys it: an actor's channel, "app:<instance id>", a task of several "t<n>" (capability `layout`) */
+    /** what the page shows, as it changes, what is now first: {tabs: [{id, title, here, items: [{group, item}]}] -- the screen's tabs, the one shown `here`, each with the tasks laid out in it -- shown: [{group, item, focus}] -- the agents' panes and apps' panels in sight, the one in focus -- front: the page in sight and in focus; quiet: one of the desktop app's windows that leaves what wants the reader to another (another of them in front, or none and this not the main window: nothing popped up or put on the computer from it; false in a browser); own: this page's own pane's agent ({group, item}; null: none), away: it out of sight; task: the task of what is selected, apps_only: a task of apps only shown (each {group, item}, or null); opened: the agents whose turn a pane saw opened before ag stored it; open_folders: the folders of a group the last change of groups the page followed (layout.follow's `open`) said to show open in the list -- {group, folders, n}, `n` counting such changes -- or null}; an item as the page keys it: an agent's channel, "app:<instance id>", a task of several "t<n>" (capability `layout`) */
     watch(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** an item of the home shown as a click on its row shows it -- an actor's channel, "app:<instance id>", a task of several "t<n>" -- by the page's tab rules: where its task is open, else in a tab of its own; `keys`, those held as it was clicked ({alt, shift, ctrl, meta}: ⌥ into the tab shown, ⌘ or Ctrl beside it, ⇧ in the pane in focus); `view`, the view its pane opens on; `focus`, the message box of the pane then in focus given the keyboard (an actor just started, to write to); the Launcher may give `tab`, the originating New Tab id for a started actor, to fill that tab and consume its draft without switching tabs, and the `session` returned by agents.create to show it before the workspace arrives. Not found: no such item (capability `layout`) */
+    /** an item of the home shown as a click on its row shows it -- an agent's channel, "app:<instance id>", a task of several "t<n>" -- by the page's tab rules: where its task is open, else in a tab of its own; `keys`, those held as it was clicked ({alt, shift, ctrl, meta}: ⌥ into the tab shown, ⌘ or Ctrl beside it, ⇧ in the pane in focus); `view`, the view its pane opens on; `focus`, the message box of the pane then in focus given the keyboard (an agent just started, to write to); the Launcher may give `tab`, the originating New Tab id for a started agent, to fill that tab and consume its draft without switching tabs, and the `session` returned by agents.create to show it before the workspace arrives. Not found: no such item (capability `layout`) */
     show(
       group: string,
       item: string,
@@ -382,7 +405,7 @@ export interface GalaxiaSystem {
     dockAction(group: string, app: string, label: string): Promise<void>;
     /** the page's menu of an item's panel in sight -- an app's instance, "app:<instance id>" (an app's panel has no head of its own): where it can be moved, and the panel closed, its app left open -- opened at (x, y) in the asking panel's own coordinates, as a right click on its row opens it -> whether it opened (false: no panel of it in sight) (capability `layout`) */
     panelMenu(group: string, item: string, x: number, y: number): Promise<boolean>;
-    /** what a change of groups took (groups.move, merge, own, split, alone, place; folders.create, move, file: Groups', the Sidebar's list's), followed by the page: the home read again; the panes and panels showing an actor (`actors`, channels) or an app's instance (`apps`, ids) that went from group `group` to `to` shown in `to` -- one closed for `to`'s own of its app (`joined`, {its id: that one's}) showing that one -- and the actor selected selected there; `open`, folders of `to` shown open in the list, with those they are in, and `to` itself. None given: the home read again alone (capability `layout`) */
+    /** what a change of groups took (groups.move, merge, own, split, alone, place; folders.create, move, file: Groups', the Sidebar's list's), followed by the page: the home read again; the panes and panels showing an agent (`actors`, channels) or an app's instance (`apps`, ids) that went from group `group` to `to` shown in `to` -- one closed for `to`'s own of its app (`joined`, {its id: that one's}) showing that one -- and the agent selected selected there; `open`, folders of `to` shown open in the list, with those they are in, and `to` itself. None given: the home read again alone (capability `layout`) */
     follow(options?: {
       group?: string;
       to?: string;
@@ -391,7 +414,7 @@ export interface GalaxiaSystem {
       joined?: JSONObject;
       open?: unknown[];
     }): Promise<void>;
-    /** the new tab the panel draws (its app's manifest's [panel] slot "new_tab": a tab showing nothing), as the page has it, as it changes, what is now first: {tab, draft, focus, selected, desktop, start} -- the tab's id (null: no new tab in sight), what is typed in it as the tab keeps it (its draft: layout.set_draft), a number that grows each time the page gives the panel the keyboard for it (the tab shown, the new-tab key pressed on it: the panel's box focused), the actor the list has selected ({group, channel}; null: none), whether the keys of the screen's tabs are the desktop app's (⌘T, ⌘W) rather than the page's, and where this browser starts things: {place, harness}, the place last picked or started in from this browser -- a new tab's page, the list's or the rail's start ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, "self:" on its own -- an old {g, folder} read as its folder, {alone: true} as on its own; null: none kept) -- and the harness last started on (null: none kept), as kept, whether still there or not (layout.set_start) (capability `layout`) */
+    /** the new tab the panel draws (its app's manifest's [panel] slot "new_tab": a tab showing nothing), as the page has it, as it changes, what is now first: {tab, draft, focus, selected, desktop, start} -- the tab's id (null: no new tab in sight), what is typed in it as the tab keeps it (its draft: layout.set_draft), a number that grows each time the page gives the panel the keyboard for it (the tab shown, the new-tab key pressed on it: the panel's box focused), the agent the list has selected ({group, channel}; null: none), whether the keys of the screen's tabs are the desktop app's (⌘T, ⌘W) rather than the page's, and where this browser starts things: {place, harness}, the place last picked or started in from this browser -- a new tab's page, the list's or the rail's start ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, "self:" on its own -- an old {g, folder} read as its folder, {alone: true} as on its own; null: none kept) -- and the harness last started on (null: none kept), as kept, whether still there or not (layout.set_start) (capability `layout`) */
     newTab(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** what is typed on the new tab's page, kept with the tab it draws (layout.new_tab's `tab`), as its draft: a tab with one is kept when left, and a task clicked in the list goes in a tab of its own; given back in layout.new_tab's items. With tab and previous, replace that new tab's draft only if it still holds previous, even when another tab is shown. For an empty draft, set pending first to keep its tab during an upload, then replace the draft or clear pending (capability `layout`) */
     setDraft(text: string, options?: { tab?: string; previous?: string; pending?: boolean }): Promise<void>;
@@ -412,7 +435,7 @@ export interface GalaxiaSystem {
     ): Promise<JSONObject>;
     /** config.toml replaced by `text`, as the user edited the one read (`version`) -> the settings. Invalid: it does not parse; refused: the file changed since (capability `config`) */
     save(text: string, version: string): Promise<JSONObject>;
-    /** the page's look, as picked (kept in this browser) -- `theme` "light", "dark" or "system"; `avatars` "acting" or "simple" (an actor at work drawn acting what it does, or small) -- each given set -> {theme, avatars}, as they are now (capability `config`) */
+    /** the page's look, as picked (kept in this browser) -- `theme` "light", "dark" or "system"; `avatars` "acting" or "simple" (an agent at work drawn acting what it does, or small) -- each given set -> {theme, avatars}, as they are now (capability `config`) */
     look(options?: { theme?: string; avatars?: string }): Promise<JSONObject>;
   };
   readonly machines: {

@@ -15902,6 +15902,17 @@ call say "agent". In stages (the plan: galaxia-plans/actor-to-agent.md), each la
   <id>", and a watch's news, "... agent <id> is done"; the guide (model/actor_guide.py's ACTOR_GUIDE), the
   coordinator agents' instructions (coordinator.md), the skills', the MCP server's and the agent layer's and the
   platform's refusals.
+- *What apps write* (stage 2b, app protocol 1.24): the SDKs name a call's agent `agent` -- the wire's `channel`, still
+  taken as `channel=` (galaxia_app's parts.renamed, @galaxia/protocol's SDK_NAMES and pickAgent, by position or by
+  name): `agent` given by name must be an agent's id, a non-empty string, and `channel` with it the same, else a
+  TypeError before anything is sent or subscribed; `channel` alone does what it did; a tool's `caller.agent`;
+  `agents.tell`'s and `events.on`'s `agent`; a job's `agent` (and `channel`). The capabilities `group_agents` and
+  `message_group_agents` are `actors` and `message_actors` (capabilities.json's `names`): a manifest gives either, both
+  only alike, and it is one capability -- the key it has had, inside and in the definition's `capability` -- asked,
+  granted and refused alike, so an update that renames one asks nothing new; refusals name the name now; the install
+  texts say agent. Mixed: an SDK of either side speaks the same wire to a platform of either side; a manifest giving a
+  name now is refused by a platform before 1.24 at that key (and by its `galaxia` 1.24 at install). Answers still name
+  an agent by its `channel` (agents.list's rows, an event's), as what is stored does.
 
 Kept, for what was made or started before, with no end set (to drop a release later, stage 6, but for what is stored):
 a run launched before is listed the tools by their names then, `actors_*` -- its harness was let call those unasked

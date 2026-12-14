@@ -63,11 +63,39 @@ describe("a call's arguments", () => {
     assert.deepEqual(bindArgs("e.read", params, [["a"]]), { types: ["a"] });
     assert.deepEqual(bindArgs("e.read", params, [["a"], { after: 4, channel: undefined }]), { types: ["a"], after: 4 });
   });
+  it("the agent as `agent`, or `channel` as it was named before: the wire's `channel` either way", () => {
+    // (DESIGN.md, "Agent, not actor"; SDK_NAMES, pickAgent)
+    const read = (o: object) => bindArgs("e.read", params, [["a"], o]);
+    assert.deepEqual(read({ agent: "c1" }), { types: ["a"], channel: "c1" });
+    assert.deepEqual(read({ channel: "c1" }), { types: ["a"], channel: "c1" });
+    assert.deepEqual(read({ agent: "c1", channel: "c1" }), { types: ["a"], channel: "c1" });
+    assert.deepEqual(read({ channel: "c1", agent: "c1", after: 2 }), { types: ["a"], channel: "c1", after: 2 });
+    assert.deepEqual(read({ agent: null, channel: "c1" }), { types: ["a"], channel: "c1" }); // (null: not given)
+    assert.deepEqual(read({ agent: "c1", channel: null }), { types: ["a"], channel: "c1" });
+    assert.deepEqual(read({ channel: "" }), { types: ["a"], channel: "" }); // (`channel` alone: as before)
+    // two agents, either order; an `agent` that is no agent's id: refused, nothing bound
+    for (const o of [
+      { agent: "c1", channel: "c2" },
+      { channel: "c2", agent: "c1" },
+      { agent: "c1", channel: "" },
+    ])
+      assert.throws(() => read(o), /e\.read: agent and channel name different agents/);
+    for (const agent of ["", 5, {}, ["c1"]])
+      assert.throws(() => read({ agent }), /e\.read: agent: an agent's id \(a non-empty string\)/);
+    assert.throws(() => read({ agent: "", channel: "" }), /agent: an agent's id/);
+  });
+  it("takes an option by its own name alone: none inherited", () => {
+    for (const k of ["toString", "constructor", "hasOwnProperty", "valueOf"])
+      assert.throws(
+        () => bindArgs("e.read", params, [["a"], { [k]: 1 }]),
+        new RegExp(`no option ${k} \\(after, agent\\)`),
+      );
+  });
   it("refused, saying why, when they are not so", () => {
     assert.throws(() => bindArgs("e.read", params, []), /e\.read: types required/);
     assert.throws(() => bindArgs("e.read", params, [["a"], {}, 3]), /3 arguments, it takes 1 and its options/);
-    assert.throws(() => bindArgs("e.read", params, [["a"], [1]]), /its options as an object \{after, channel\}/);
-    assert.throws(() => bindArgs("e.read", params, [["a"], { limit: 1 }]), /no option limit \(after, channel\)/);
+    assert.throws(() => bindArgs("e.read", params, [["a"], [1]]), /its options as an object \{after, agent\}/);
+    assert.throws(() => bindArgs("e.read", params, [["a"], { limit: 1 }]), /no option limit \(after, agent\)/);
     assert.throws(() => bindArgs("a.attached", [], [{}]), /1 arguments, it takes 0$/);
   });
   it("a handler's: what it is for, and the rest in order", () => {

@@ -5203,7 +5203,7 @@
    "agents.list, all",
    {
     "error": "refused",
-    "message": "Scribe does not ask for seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing (capabilities.actors)"
+    "message": "Scribe does not ask for seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing (capabilities.group_agents)"
    }
   ],
   [
@@ -5222,42 +5222,42 @@
    "panel agents.state",
    {
     "error": "refused",
-    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing (capabilities.actors)"
+    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing (capabilities.group_agents)"
    }
   ],
   [
    "agents.state, nobody",
    {
     "error": "refused",
-    "message": "nobody: not an agent attached to this Scribe, and Scribe does not ask for seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing (capabilities.actors)"
+    "message": "nobody: not an agent attached to this Scribe, and Scribe does not ask for seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing (capabilities.group_agents)"
    }
   ],
   [
    "to one not attached",
    {
     "error": "refused",
-    "message": "c1: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_actors)"
+    "message": "c1: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_group_agents)"
    }
   ],
   [
    "nothing to say",
    {
     "error": "refused",
-    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_actors)"
+    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_group_agents)"
    }
   ],
   [
    "to one attached",
    {
     "error": "refused",
-    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_actors)"
+    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_group_agents)"
    }
   ],
   [
    "no such folder",
    {
     "error": "refused",
-    "message": "Scribe does not ask for sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_actors)"
+    "message": "Scribe does not ask for sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_group_agents)"
    }
   ],
   [
@@ -5338,7 +5338,7 @@
    "Esc, not started here",
    {
     "error": "refused",
-    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any actor of its gatherer, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_actors)"
+    "message": "c2: not an agent attached to this Scribe, and Scribe does not ask for sending messages to any agent of its group, answering what one asks, starting a new one with a message, and showing one -- as the user, from its panel, as Chat does (capabilities.message_group_agents)"
    }
   ],
   [

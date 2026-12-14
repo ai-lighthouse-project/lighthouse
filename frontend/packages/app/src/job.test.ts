@@ -29,7 +29,7 @@ describe("(1.19) a job's rules", () => {
   it("waits while it starts, works, runs background tasks, asks, retries; done once idle -- then closed", async () => {
     const { agents, asked } = scripted(["starting", "running", "background", "asking", "error", "running", "idle"]);
     const got = await job(agents, "sort the mail", { model: "haiku", kind: "triage" }, instant);
-    assert.deepEqual(got, { channel: "j1", ended: "done", status: "idle" });
+    assert.deepEqual(got, { agent: "j1", channel: "j1", ended: "done", status: "idle" });
     assert.equal(asked[0], 'start sort the mail {"model":"haiku","kind":"triage"}'); // (no timeout passed on)
     assert.equal(asked.filter((a) => a.startsWith("state")).length, 7);
     assert.equal(asked.at(-1), "close j1");
@@ -69,7 +69,7 @@ describe("(1.19) a job's rules", () => {
       { timeout: 0.05 },
       (ms) => new Promise((ok) => setTimeout(ok, Math.min(ms, 10))),
     );
-    assert.deepEqual(got, { channel: "j1", ended: "timeout", status: "running" });
+    assert.deepEqual(got, { agent: "j1", channel: "j1", ended: "timeout", status: "running" });
     assert.ok(Date.now() - t0 >= 50);
     assert.equal(asked.at(-1), "close j1");
   });
@@ -123,7 +123,7 @@ describe("(1.19) agents.close and agents.job on the fake Galaxia", () => {
     fake.setState(channel, { status: "running", turn_over: false });
     await new Promise((ok) => setTimeout(ok, JOB_EVERY / 2));
     fake.setState(channel, { status: "idle", turn_over: true });
-    assert.deepEqual(await running, { channel, ended: "done", status: "idle" });
+    assert.deepEqual(await running, { agent: channel, channel, ended: "done", status: "idle" });
     assert.ok(fake.agentsClosed.includes(channel));
   });
 });

@@ -141,6 +141,11 @@ INTENTS: Dict[str, str] = {o["const"]: o["description"] for o in _DEFS["handles"
 #: What an app may ask of the host beyond its own events, tools and panel; each shown to the user before it is granted
 #: (data/capabilities.json: its words for each; `chat`, the system tier's, a first party app's alone).
 CAPABILITIES: Dict[str, str] = {k: c["says"] for k, c in read_data("capabilities.json")["capabilities"].items()}
+#: (1.24) A capability's name now -> the key it has had (its name before, still read): the same capability, asked,
+#: granted and refused alike (capabilities.json's `names`; DESIGN.md, "Agent, not actor").
+CAPABILITY_NAMES: Dict[str, str] = {k: v for k, v in read_data("capabilities.json")["names"].items() if k != "$comment"}
+#: ... and the other way: the name an app gives it now, for a key that has one.
+NAME_NOW: Dict[str, str] = {v: k for k, v in CAPABILITY_NAMES.items()}
 #: The system tier's capabilities after `chat` (step 5: the shell's apps'; `regroup`, step 35: tree.regroup alone, split
 #: from `organize` for Chat's Details), each a flag of Capabilities, in its JSON whether asked or not.
 SYSTEM_TIER_LATER = ("home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate")
@@ -1325,7 +1330,14 @@ def _dock_action(r: _Reader, i: int, d: dict, links: Tuple["_links.Link", ...], 
 
 
 def _capabilities(r: _Reader, d: Any) -> Capabilities:
-    _known(r, d, "capabilities.", tuple(CAPABILITIES))
+    _known(r, d, "capabilities.", (*CAPABILITIES, *CAPABILITY_NAMES))
+    if any(k in d for k in CAPABILITY_NAMES):                 # (1.24) its name now: read as the key it has had
+        d = dict(d)
+        for now, before in CAPABILITY_NAMES.items():
+            if now in d:
+                if before in d and d[before] != d[now]:
+                    r.fail(f"capabilities.{now}", f"the name now of `{before}`, given too and otherwise: give one")
+                d[before] = d.pop(now)
     reads = r.strings(d, "reads", at="capabilities.")
     return Capabilities(native_view=r.flag(d, "native_view", "capabilities."), reads=reads,
                         files=r.flag(d, "files", "capabilities."), commands=r.flag(d, "commands", "capabilities."),
@@ -1345,7 +1357,7 @@ def _capabilities(r: _Reader, d: Any) -> Capabilities:
 __all__ = ["FILE", "NAME", "PART", "PROPERTY_NAME", "GALAXIA_VERSION", "TOOL_NAME_MAX", "INSTANCE_ARG", "INSTANCES",
            "ACCESS", "ALL", "NO_TASK", "OFFERS", "ON_TASK", "RESERVED", "HANDLED_BY", "DEFAULT_REPLY", "HOST_PROPERTIES", "HOST_PROPERTY_NAMES",
            "CONTEXT_TYPES", "EXECUTOR_TYPES", "NEWER_FLAGS", "HOST_RECORDS", "NOTICE_TYPES", "SHOWS", "NOTICE_TITLE_CHARS", "NOTICE_TEXT_CHARS",
-           "NOTICE_KEY_CHARS", "NOTICE_WHERE_BYTES", "INTENTS", "CAPABILITIES", "ManifestError", "PropertyDef",
+           "NOTICE_KEY_CHARS", "NOTICE_WHERE_BYTES", "INTENTS", "CAPABILITIES", "CAPABILITY_NAMES", "NAME_NOW", "ManifestError", "PropertyDef",
            "EventDef", "Tool", "Handles", "PollerDef", "Backend", "Capabilities", "Asked", "Message", "Agent", "Manifest",
            "Setting", "SETTING_TYPES", "setting_value", "on_task_default", "too_new", "TooNew", "tool_name", "split_tool_name",
            "load", "parse", "SCHEMA", "SLOTS", "SYSTEM_SLOTS", "ICON", "BADGE_CHARS", "STATUS_CHARS", "TIP_CHARS",

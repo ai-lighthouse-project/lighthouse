@@ -159,10 +159,10 @@ describe("the kit's own: requests, frames, url, has, tell, events.on", () => {
     expect([g.has("ui.spellingCheck"), g.has("ui.onMessage"), g.has("agents.send")]).toEqual([true, true, true]);
   });
 
-  it("tells an agent, or each attached one, from the app's own stream", async () => {
+  it("tells an agent (`agent`, or `channel` as it was named before), or each attached one, from the app's own stream", async () => {
     f.served["agents.attached"] = () => ["c1", "c2"];
     await (g.agents.tell as Fn)("added a note", { author: "the user" });
-    await (g.agents.tell as Fn)("only you", { channel: "c2", source: "Notes · todo" });
+    await (g.agents.tell as Fn)("only you", { agent: "c2", source: "Notes · todo" });
     expect(sent(f, "events.insert").map((m) => m.args)).toEqual([
       {
         events: [{ type: "context_stream", payload: { stream: "Notes", author: "the user", text: "added a note" } }],
@@ -190,6 +190,33 @@ describe("the kit's own: requests, frames, url, has, tell, events.on", () => {
       ],
       channel: "c1",
     });
+    // refused before anything is sent: two agents, or an `agent` that is no agent's id (never "each attached one")
+    const told = sent(f, "events.insert").length;
+    await expect((g.agents.tell as Fn)("whose?", { agent: "c1", channel: "c2" })).rejects.toThrow(
+      "agent and channel name different agents",
+    );
+    await expect((g.agents.tell as Fn)("nobody", { agent: "" })).rejects.toThrow("agent: an agent's id");
+    await expect((g.agents.tell as Fn)("nobody", { agent: "", channel: "c1" })).rejects.toThrow("agent: an agent's id");
+    expect(sent(f, "events.insert").length).toBe(told);
+    await (g.agents.tell as Fn)("as before", { channel: "" }); // (`channel` alone, empty: each attached one, as before)
+    expect(
+      sent(f, "events.insert")
+        .slice(told)
+        .map((m) => m.args?.channel),
+    ).toEqual(["c1", "c2"]);
+  });
+
+  it("follows one agent's events by `agent`, or `channel`; refuses before subscribing an agent that is none", async () => {
+    for (const o of [{ agent: "" }, { agent: "c1", channel: "c2" }, { agent: 7 }])
+      expect(() => (g.events.on as Fn)(["notes.x"], () => {}, o)).toThrow(/agent/);
+    await tick();
+    expect(sent(f, "events.subscribe")).toEqual([]);
+    for (const o of [{ agent: "c1" }, { channel: "c1" }, { agent: "c1", channel: "c1" }])
+      ((g.events.on as Fn)(["notes.x"], () => {}, o) as { close(): void }).close();
+    await tick();
+    expect(sent(f, "events.subscribe").map((m) => m.args)).toEqual(
+      Array(3).fill({ types: ["notes.x"], after: 0, channel: "c1" }),
+    );
   });
 
   it("follows events, its place kept, subscribed again once its connection opens again", async () => {

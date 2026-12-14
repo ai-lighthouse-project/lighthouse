@@ -39,14 +39,24 @@ const ts = (type) =>
     null: "void",
   })[type] || "unknown";
 
+/** A parameter's name in the SDK where the definition (and the wire) names it otherwise: `agent` for `channel`
+ * (@galaxia/protocol's args.ts SDK_NAMES, which takes `channel` too). */
+const SDK_NAMES = { channel: "agent" };
+const sdk = (p) => SDK_NAMES[p] ?? p;
+/** An option renamed: its name before too, marked deprecated (taken until the release that drops it). */
+const was = (p) =>
+  SDK_NAMES[p] ? `; /** @deprecated the agent, as it was named before: use \`${SDK_NAMES[p]}\` */ ${p}?: string` : "";
+
 /** One call's member: its doc, then its signature (a stream's twice: with its options, and with its function alone). */
 function signature(name, c) {
   const params = Object.keys(c.params);
   const typeOf = (p) => c.params[p] ?? c.params[`${p}?`];
   const required = params.filter((p) => !p.endsWith("?"));
   const optional = params.filter((p) => p.endsWith("?")).map((p) => p.slice(0, -1));
-  const args = required.map((p) => `${p}: ${ts(typeOf(p))}`);
-  const opts = optional.length ? `{ ${optional.map((p) => `${p}?: ${ts(typeOf(p))}`).join("; ")} }` : null;
+  const args = required.map((p) => `${sdk(p)}: ${ts(typeOf(p))}`);
+  const opts = optional.length
+    ? `{ ${optional.map((p) => `${sdk(p)}?: ${ts(typeOf(p))}${was(p)}`).join("; ")} }`
+    : null;
   const what = camel(name.split(".")[1]);
   const said = [c.doc, c.capability ? `(capability \`${c.capability}\`)` : ""].filter(Boolean).join(" ");
   const doc = said ? `/** ${said.replace(/\*\//g, "*\\/")} */\n` : "";

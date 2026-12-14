@@ -5,6 +5,7 @@ import { MENU_POINTS, whenRefusal } from "./contributions.ts";
 import { linkForm, matchLink, type Link } from "./links.ts";
 import {
   CAPABILITIES,
+  CAPABILITY_NAMES,
   ALL,
   CONFIG_KEY,
   DEFAULT_REPLY,
@@ -423,8 +424,17 @@ export function readLink(r: Reader, i: number, d: Dict): Link {
   }
 }
 
-export function readCapabilities(r: Reader, d: unknown): Capabilities {
-  known(r, d, "capabilities.", Object.keys(CAPABILITIES));
+export function readCapabilities(r: Reader, given: unknown): Capabilities {
+  known(r, given, "capabilities.", [...Object.keys(CAPABILITIES), ...Object.keys(CAPABILITY_NAMES)]);
+  const d: Dict = { ...given };
+  for (const [now, before] of Object.entries(CAPABILITY_NAMES)) {
+    // (1.24) its name now: read as the key it has had
+    if (!(now in d)) continue;
+    if (before in d && d[before] !== d[now])
+      r.fail(`capabilities.${now}`, `the name now of \`${before}\`, given too and otherwise: give one`);
+    d[before] = d[now];
+    delete d[now];
+  }
   const reads = r.strings(d, "reads", "capabilities.");
   const flag = (k: string): boolean => r.flag(d, k, "capabilities.");
   const caps: Capabilities = {

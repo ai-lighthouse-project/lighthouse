@@ -97,25 +97,32 @@ def _wrap(text: str, indent: str, width: int = 120) -> List[str]:
     return [indent + ln for ln in lines]
 
 
+def _sdk(raw: str) -> str:
+    """A parameter's name in the SDK (parts.SDK_NAMES: `agent` for the wire's `channel`)."""
+    name = raw.rstrip("?")
+    return parts.SDK_NAMES.get(name, name)
+
+
 def _method(c: definition.Call) -> List[str]:
     what = c.name.split(".", 1)[1]
     params: List[str] = []
     for raw, kind in c.params.items():
-        name = raw.rstrip("?")
+        name = _sdk(raw)
         params.append(f"{name}: Optional[{_type(kind)}] = None" if raw.endswith("?") else f"{name}: {_type(kind)}")
     answer = "Stream" if c.stream else _type(c.returns)
     sig = f"    def {what}(self{''.join(', ' + p for p in params)}) -> {answer}:"
     if len(sig) > 120:
         sig = f"    def {what}(\n" + "".join(f"        {p},\n" for p in ["self", *params]) + f"    ) -> {answer}:"
-    given = ", ".join(f'"{r.rstrip("?")}": {r.rstrip("?")}' for r in c.params)
+    given = ", ".join(f'"{r.rstrip("?")}": {_sdk(r)}' for r in c.params)
     doc = _wrap(_doc(c), "        ")
     doc[0] = '        """' + doc[0].lstrip()
     doc[-1] += '"""'
     body = f'        return self._call("{c.name}", {{{given}}})'
     if len(body) > 120:
         body = f'        return self._call("{c.name}", {{\n' + "".join(
-            f'            "{r.rstrip("?")}": {r.rstrip("?")},\n' for r in c.params) + "        })"
-    return [sig, *doc, body]
+            f'            "{r.rstrip("?")}": {_sdk(r)},\n' for r in c.params) + "        })"
+    named = any(_sdk(r) != r.rstrip("?") for r in c.params)   # (its `channel` too: parts.renamed)
+    return [*(["    @parts.renamed"] if named else []), sig, *doc, body]
 
 
 def _parts() -> Tuple[List[str], List[str]]:

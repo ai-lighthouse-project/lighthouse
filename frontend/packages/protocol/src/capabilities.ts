@@ -65,8 +65,20 @@ export const HOST_RECORDS = [
 /** The arguments the way a call came adds, not the call's own: the instance it is bound to. */
 export const CARRIED = ["instance"] as const;
 
+/** (1.24) A capability's name now -> the key it has had (its name before, still read): the same capability, asked,
+ * granted and refused alike (capabilities.json's `names`; DESIGN.md, "Agent, not actor"). */
+export const CAPABILITY_NAMES: Readonly<Record<string, string>> = /* @__PURE__ */ Object.fromEntries(
+  Object.entries(CAPABILITIES_DATA.names).filter(([k]) => k !== "$comment"),
+);
+/** ... and the other way: the name an app gives it now, for a key that has one. */
+export const NAME_NOW: Readonly<Record<string, string>> = /* @__PURE__ */ Object.fromEntries(
+  Object.entries(CAPABILITY_NAMES).map(([now, before]) => [before, now]),
+);
+
 const has = (m: CheckedManifest, capability: string): boolean => {
-  const v = m.capabilities ? m.capabilities[capability] : undefined;
+  // (1.24) by the key it has had, or its name now (capabilities.json's `names`): the same capability
+  const now = NAME_NOW[capability];
+  const v = m.capabilities ? (m.capabilities[capability] ?? (now ? m.capabilities[now] : undefined)) : undefined;
   return Array.isArray(v) ? v.length > 0 : !!v;
 };
 const labelOf = (m: CheckedManifest): string => m.label || m.name;
@@ -74,7 +86,7 @@ const labelOf = (m: CheckedManifest): string => m.label || m.name;
  * and its name (capabilities.py's `_asks`). */
 const asks = (m: CheckedManifest, capability: string): string => {
   const known = (CAPABILITIES_DATA.capabilities as Readonly<Record<string, { says?: string }>>)[capability];
-  return `${labelOf(m)} does not ask for ${known?.says ?? capability} (capabilities.${capability})`;
+  return `${labelOf(m)} does not ask for ${known?.says ?? capability} (capabilities.${NAME_NOW[capability] ?? capability})`;
 };
 const reads = (m: CheckedManifest): readonly unknown[] => {
   const v = m.capabilities ? m.capabilities.reads : undefined;

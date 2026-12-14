@@ -8,7 +8,7 @@ version = "1"
 description = "a simple messaging app in a window of its own: channels and direct messages, with your agents in them"
 instances = "one"
 access = "group"
-galaxia = "1.7"
+galaxia = "1.24"
 instructions = """Messenger is the user's messaging app: a program of its own, outside Galaxia, in a window of its own.
 It has channels (#general, and those the user makes) and a direct conversation between the user and each agent. When
 the user writes to you there, the message reaches you starting "(Messenger · direct)" or "(Messenger · #<channel>)".
@@ -17,8 +17,8 @@ the user reads Messenger, not this conversation. messenger_read gives a channel'
 the channels. Post in Messenger only what the user asked for there."""
 
 [capabilities]
-message_actors = true             # the user's message to an agent of the group, sent to it
-actors = true                     # the group's agents, for its list of direct conversations
+message_group_agents = true       # the user's message to an agent of the group, sent to it
+group_agents = true               # the group's agents, for its list of direct conversations
 
 [[tools]]
 name = "channels"

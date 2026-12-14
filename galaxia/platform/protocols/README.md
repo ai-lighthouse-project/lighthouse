@@ -511,10 +511,11 @@ it is first party, the side the call came from, and the agents attached to the i
    as a system one, given the system one's own arguments by an app that may not make it: `refused`, not `invalid`.
 5. **The system tier's**: allowed -- any agent of the home.
 6. **The rules**, by the call, of the public tier:
-   - `agents.send`, `answer`, `interrupt`: to an agent attached to the instance, `message_agents` or `message_actors`; to
-     any other (`"gatherer"`, its group's coordinator, among them), `message_actors`.
-   - `agents.start`: `message_agents`; with `attach = false`, `message_actors`.
-   - `agents.list`, `agents.states` with `all`: `actors`. `agents.state` of an agent not attached: `actors`.
+   - `agents.send`, `answer`, `interrupt`: to an agent attached to the instance, `message_agents` or
+     `message_group_agents`; to any other (`"gatherer"`, its group's coordinator, among them), `message_group_agents`.
+   - `agents.start`: `message_agents`; with `attach = false`, `message_group_agents`.
+   - `agents.list`, `agents.states` with `all`: `group_agents`. `agents.state` of an agent not attached:
+     `group_agents`.
    - `agents.transcript`: of an agent attached, and `transcript`.
    - (1.19) `agents.close`: of an agent attached, and `message_agents`; the platform then closes only the instance's
      own (agents.list's `own`), refusing any other.
@@ -523,6 +524,11 @@ it is first party, the side the call came from, and the agents attached to the i
    - `events.insert`: each event an object whose type is one of its declared `[[events]]` or a context type -- or, an
      executor's (1.6), `file_touched`; a context type, or `file_touched`, needs `context`.
 7. **The call's own capability** (the definition's `capability`): the manifest asks it, or `refused`.
+
+**(1.24) Names now.** `group_agents` and `message_group_agents` are the capabilities `actors` and `message_actors`
+(capabilities.json's `names`): a manifest gives either name -- both only with the same value, else it is refused at the
+name now -- and it is one capability, asked, granted and refused alike, so an update that only renames one asks
+nothing new. Inside, and in the definition's `capability`, each keeps the key it has had.
 
 **(1.14) Acting for an agent: `coordinate`.** A tool call reaches its app with the caller's `call`: an id the
 platform keeps only while the call is answered. The system capability `coordinate`'s calls -- `agents.told`,

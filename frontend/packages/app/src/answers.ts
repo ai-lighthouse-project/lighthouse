@@ -36,9 +36,11 @@ export function instanceOf(d: unknown): Instance {
   });
 }
 
-/** Who made a tool call: an agent, by its channel (its group, harness, the folder it works in); or the user, from the
- * app's panel (`channel` null) -- `panel` that panel's id, where it says. */
+/** Who made a tool call: an agent, `agent` (its group, harness, the folder it works in); or the user, from the app's
+ * panel (`agent` null) -- `panel` that panel's id, where it says. `channel`: the agent too, as it was named before
+ * (DESIGN.md, "Agent, not actor"), and as the wire names it. */
 export interface Caller {
+  readonly agent: string | null;
   readonly channel: string | null;
   readonly gatherer: string | null;
   readonly harness: string | null;
@@ -50,6 +52,7 @@ export function callerOf(d: unknown): Caller {
   const o = (d && typeof d === "object" ? d : {}) as Record<string, unknown>;
   const s = (k: string) => (typeof o[k] === "string" ? (o[k] as string) : null);
   return Object.freeze({
+    agent: s("channel"),
     channel: s("channel"),
     gatherer: s("gatherer"),
     harness: s("harness"),

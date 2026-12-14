@@ -1516,6 +1516,66 @@
       "call": "tree.regroup",
       "args": {"to": 3, "items": ["c1"]},
       "result": "invalid"
+    },
+    {
+      "about": "(1.24) agents.send to an agent not attached, with message_group_agents (message_actors's name now)",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"message_group_agents": true}},
+      "first_party": false,
+      "side": "backend",
+      "attached": ["c1"],
+      "call": "agents.send",
+      "args": {"channel": "c9", "text": "hi"},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.24) agents.send to an agent not attached, with message_group_agents false",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"message_group_agents": false}},
+      "first_party": false,
+      "side": "backend",
+      "attached": ["c1"],
+      "call": "agents.send",
+      "args": {"channel": "c9", "text": "hi"},
+      "result": "refused"
+    },
+    {
+      "about": "(1.24) agents.start, not attached, with message_group_agents",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"message_group_agents": true}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "agents.start",
+      "args": {"text": "go", "attach": false},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.24) agents.list of all, with group_agents (actors's name now)",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"group_agents": true}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "agents.list",
+      "args": {"all": true},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.24) agents.state of another, with group_agents",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"group_agents": true}},
+      "first_party": false,
+      "side": "backend",
+      "attached": ["c1"],
+      "call": "agents.state",
+      "args": {"channel": "c9"},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.24) ui.show with message_group_agents",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"message_group_agents": true}},
+      "first_party": false,
+      "side": "panel",
+      "attached": [],
+      "call": "ui.show",
+      "args": {"channel": "c9"},
+      "result": "allowed"
     }
   ],
   "install": [

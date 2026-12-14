@@ -10,6 +10,7 @@ import {
   ALL,
   CAPABILITIES,
   CAPABILITIES_DATA,
+  CAPABILITY_NAMES,
   CONTRIBUTIONS_DATA,
   HOST_PROPERTY_NAMES,
   MANIFEST_SCHEMA,
@@ -36,7 +37,11 @@ describe("the interface's data", () => {
     const every = Object.fromEntries(NEWER_FLAGS.map((k) => [k, true]));
     const asked = Object.keys(toDict(parseManifest({ name: "p", capabilities: every })).capabilities as object);
     assert.deepEqual(new Set(Object.keys(CAPABILITIES)), new Set(asked));
-    assert.deepEqual(new Set(Object.keys(MANIFEST_SCHEMA.$defs.capabilities.properties)), new Set(asked));
+    // (1.24) the schema has each capability's name now (capabilities.json's `names`) too
+    assert.deepEqual(
+      new Set(Object.keys(MANIFEST_SCHEMA.$defs.capabilities.properties)),
+      new Set([...asked, ...Object.keys(CAPABILITY_NAMES)]),
+    );
   });
 
   it("has the manifest's tables as the Python's", () => {

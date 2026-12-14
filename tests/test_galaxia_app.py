@@ -20,6 +20,7 @@ import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/s
 from galaxia_app import (Caller, GalaxiaError, Gone, Instance, Invalid, NotFound, Refused, Response, Stream,  # noqa: E402
                          ToolResult, definition)
 from galaxia_app.app import ANSWERED, REGISTERED, UNBOUND  # noqa: E402
+from galaxia_app.parts import SDK_NAMES  # noqa: E402
 from galaxia_interface.protocol import VERSION, encode, read_message  # noqa: E402
 from galaxia_app.testing import FakeGalaxia  # noqa: E402
 
@@ -140,7 +141,8 @@ class ObjectTest(unittest.TestCase):
                 self.assertFalse(hasattr(getattr(here, part, None), what), call.name)   # the panel's alone
                 continue
             fn = getattr(getattr(here, part), what)
-            self.assertEqual(list(inspect.signature(fn).parameters), [p.rstrip("?") for p in call.params], call.name)
+            self.assertEqual(list(inspect.signature(fn).parameters),
+                             [SDK_NAMES.get(p.rstrip("?"), p.rstrip("?")) for p in call.params], call.name)
             self.assertTrue(fn.__doc__, call.name)                # its doc, the definition's
         for name in UNBOUND:                                      # the app's own, unbound
             part, what = name.split(".")
@@ -232,7 +234,7 @@ class ObjectTest(unittest.TestCase):
                 self.assertTrue(t.is_alive(), status)                         # goes on through each
             fake.platform.set_state(channel, status="idle", turn_over=True)
             t.join(5)
-        self.assertEqual(got, {"channel": channel, "ended": "done", "status": "idle"})
+        self.assertEqual(got, {"agent": channel, "channel": channel, "ended": "done", "status": "idle"})
         self.assertEqual(fake.platform.agents_closed, [channel])
 
     def test_agents_job_timeout_failed_and_gone(self):
@@ -260,7 +262,7 @@ class ObjectTest(unittest.TestCase):
                 time.sleep(0.15)
                 self.assertTrue(t.is_alive(), "not known yet: it waits")
                 t.join(5)
-            self.assertEqual(got, {"channel": channel, "ended": "failed", "status": ""})
+            self.assertEqual(got, {"agent": channel, "channel": channel, "ended": "failed", "status": ""})
             self.assertIn(channel, fake.platform.agents_closed)
 
     def test_a_tool_answers_and_what_it_did_is_recorded(self):

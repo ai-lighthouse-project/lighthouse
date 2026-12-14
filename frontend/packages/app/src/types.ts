@@ -27,6 +27,8 @@ export interface Following {
 /** `agents.tell`'s options: the agent (none: each attached one), the stream it is from (the app's label), who said it,
  * when (now), and its id (one told again is stored once). */
 export interface TellOptions {
+  agent?: string;
+  /** @deprecated the agent, as it was named before: use `agent` */
   channel?: string;
   source?: string;
   author?: string;
@@ -45,10 +47,11 @@ export interface JobOptions {
   timeout?: number;
 }
 
-/** (1.19) How a job ended (`here.agents.job`): its agent's channel; "done" (its turn over, or cut off), "timeout" (at
+/** (1.19) How a job ended (`here.agents.job`): its agent (`channel` too, as it was named before); "done" (its turn over, or cut off), "timeout" (at
  * work after `timeout` seconds: closed all the same), "failed" (it could not start, or its process went: closed),
  * "gone" (closed meanwhile, by the user or with its instance: not closed again); its last status (agents.state's). */
 export interface JobEnded {
+  agent: string;
   channel: string;
   ended: "done" | "timeout" | "failed" | "gone";
   status: string;
@@ -74,7 +77,11 @@ export interface Here extends Omit<HereCalls, "agents" | "events"> {
     on(
       types: string[],
       fn: (here: Here, event: GalaxiaEvent) => Maybe<unknown>,
-      options?: { channel?: string; after?: number },
+      options?: {
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        after?: number;
+      },
     ): Following;
   };
 }
@@ -98,7 +105,7 @@ export type Route<P extends string, D> = (
 /** The handlers an app registers, and the calls of its own, on the unbound object. */
 export interface GalaxiaOwn {
   readonly tools: {
-    /** fn(here, args, caller) answers the app's tool `name`: a ToolResult, text, JSON (nothing: "done"). caller.channel:
+    /** fn(here, args, caller) answers the app's tool `name`: a ToolResult, text, JSON (nothing: "done"). caller.agent:
      * the agent's (null: the user's, from its panel -- caller.panel says which). */
     handle<F extends (here: Here, args: JSONObject, caller: Caller) => Maybe<ToolAnswer>>(name: string, fn: F): F;
   };
@@ -152,7 +159,11 @@ export interface GalaxiaOwn {
     on(
       types: string[],
       fn: (here: Here, event: GalaxiaEvent) => Maybe<unknown>,
-      options?: { channel?: string; after?: number },
+      options?: {
+        agent?: string;
+        /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
+        after?: number;
+      },
     ): Following;
   };
   readonly schedules: {

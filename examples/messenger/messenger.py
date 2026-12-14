@@ -186,9 +186,9 @@ class Link:
         def channel_of(args: Dict[str, Any], caller: Any) -> str:
             name = str(args.get("channel") or "").strip().lstrip("#").lower()
             if not name or name in ("direct", "dm", "me"):
-                if not caller.channel:
+                if not caller.agent:
                     raise Invalid("no channel named, and no agent calling: name a channel")
-                return DM + caller.channel
+                return DM + caller.agent
             if name not in store.channels():
                 raise Invalid(f"#{name}: no such channel (these are: {', '.join('#' + c for c in store.channels())})")
             return name
@@ -200,7 +200,7 @@ class Link:
         def channels(here: Any, args: Dict[str, Any], caller: Any) -> str:
             latest = store.latest()
             lines = []
-            for c in store.channels() + ([DM + caller.channel] if caller.channel else []):
+            for c in store.channels() + ([DM + caller.agent] if caller.agent else []):
                 m = latest.get(c)
                 last = f"{m['author']}: {m['text'][:80]}" if m else "(no messages yet)"
                 lines.append(f"{shown(c, caller)} -- {last}")
@@ -222,10 +222,10 @@ class Link:
             if not text:
                 raise Invalid("no text")
             channel = channel_of(args, caller)
-            if not any(a["channel"] == caller.channel for a in self.agents) and here is not None:
+            if not any(a["channel"] == caller.agent for a in self.agents) and here is not None:
                 self.agents = [{"channel": a.get("channel"), "name": a.get("name") or "an agent",
                                 "status": a.get("status")} for a in here.agents.list(all=True)]
-            store.post(channel, self.name_of(caller.channel), "agent", text, agent=caller.channel)
+            store.post(channel, self.name_of(caller.agent), "agent", text, agent=caller.agent)
             return f"Posted in {shown(channel, caller)}."
 
 

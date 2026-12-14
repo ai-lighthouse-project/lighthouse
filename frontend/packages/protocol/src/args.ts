@@ -4,6 +4,26 @@ import type { HandlerDef } from "./definition.ts";
 
 /** A call's arguments by name, from those it was given in order: its required parameters, then its optional ones in one
  * object, by name. A TypeError's message, if they are not so (`js`: the call as its caller names it). */
+/** A call's parameters as the SDKs name them where the definition (and the wire) names them otherwise: the agent a
+ * call is of, `agent` -- its `channel` (DESIGN.md, "Agent, not actor"), an option taken by either name. */
+export const SDK_NAMES: Readonly<Record<string, string>> = { channel: "agent" };
+
+const given = (v: unknown): boolean => v !== undefined && v !== null; // (null: not given, as the call leaves it out)
+
+/** The agent `options` name, by `agent` or by `channel`, its name before: `agent` given must be an agent's id (a
+ * non-empty string); both given must be the same; `channel` alone is what it was before -- returned as given, each
+ * caller doing with it what it did. TypeError, saying which, for anything else: nothing is sent. */
+export function pickAgent(
+  js: string,
+  options: { readonly agent?: unknown; readonly channel?: unknown } | null | undefined,
+): unknown {
+  const { agent, channel } = options || {};
+  if (!given(agent)) return channel;
+  if (typeof agent !== "string" || !agent) throw new TypeError(`${js}: agent: an agent's id (a non-empty string)`);
+  if (given(channel) && channel !== agent) throw new TypeError(`${js}: agent and channel name different agents`);
+  return agent;
+}
+
 export function bindArgs(js: string, params: readonly string[], got: readonly unknown[]): Record<string, unknown> {
   const required = params.filter((p) => !p.endsWith("?"));
   const optional = params.filter((p) => p.endsWith("?")).map((p) => p.slice(0, -1));
@@ -17,13 +37,25 @@ export function bindArgs(js: string, params: readonly string[], got: readonly un
     args[p] = got[i];
   });
   const opts = got[required.length];
+  const named = optional.map((p) => SDK_NAMES[p] ?? p).join(", "); // (its options as the SDKs name them)
   if (opts !== undefined && opts !== null) {
     if (typeof opts !== "object" || Array.isArray(opts))
-      throw new TypeError(`${js}: its options as an object {${optional.join(", ")}}`);
+      throw new TypeError(`${js}: its options as an object {${named}}`);
     let wrong: string | null = null;
-    for (const [k, v] of Object.entries(opts as Record<string, unknown>)) {
-      if (!optional.includes(k)) wrong = `${js}: no option ${k}${optional.length ? ` (${optional.join(", ")})` : ""}`;
-      else if (v !== undefined) args[k] = v;
+    // each option by its name: its SDK name (`agent`), or the definition's (`channel`, its name before) -- own keys
+    // alone, so "toString" is no option
+    const byName = new Map<string, string>(optional.map((p) => [SDK_NAMES[p] ?? p, p]));
+    for (const p of optional) if (SDK_NAMES[p]) byName.set(p, p);
+    const o = opts as Record<string, unknown>;
+    for (const [k, v] of Object.entries(o)) {
+      const p = byName.get(k);
+      if (p === undefined) wrong = `${js}: no option ${k}${optional.length ? ` (${named})` : ""}`;
+      else if (SDK_NAMES[p] && k === p && given(o[SDK_NAMES[p]]))
+        continue; // (both: the SDK name's, checked below)
+      else if (SDK_NAMES[p]) {
+        const v2 = pickAgent(js, { agent: o[SDK_NAMES[p]], channel: o[p] });
+        if (v2 !== undefined) args[p] = v2;
+      } else if (v !== undefined) args[p] = v;
     }
     if (wrong) throw new TypeError(wrong);
   }

@@ -136,7 +136,7 @@
        "tools": [],
        "tokens": "<tokens>",
        "can": [
-        "seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing"
+        "seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing"
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
@@ -187,7 +187,7 @@
        "tokens": "<tokens>",
        "can": [
         "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Galaxia may ask it)",
-        "moving actors and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
+        "moving agents and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
         "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Galaxia may ask it)",
         "drawing what other apps add to the screen at its own places -- their commands, menu items, badges and top bar items -- and running a command where you pick it (only an app that comes with Galaxia may ask it)"
        ],
@@ -355,7 +355,7 @@
        ],
        "tokens": "<tokens>",
        "can": [
-        "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving actors, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)"
+        "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving agents, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)"
        ],
        "adds": [],
        "own_process": true,
@@ -510,9 +510,9 @@
        "can": [
         "adding and removing the machines Galaxia reaches (each by a command it runs here, as ssh does), and reaching their ports from here",
         "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Galaxia may ask it)",
-        "seeing the whole home as the platform's list shows it -- every group, its actors and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
-        "arranging the home as you do in the platform's list -- starting actors and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
-        "seeing what the platform's screen shows -- its tabs, the actors' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
+        "seeing the whole home as the platform's list shows it -- every group, its agents and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
+        "arranging the home as you do in the platform's list -- starting agents and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
+        "seeing what the platform's screen shows -- its tabs, the agents' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
         "reading and changing Galaxia's settings -- its config.toml: the Gatherer's model, what a new group gets, the file itself -- and the platform's look (only an app that comes with Galaxia may ask it)",
         "installing, updating and uninstalling apps, changing each app's settings, and answering agents' requests to install or uninstall one, as you (only an app that comes with Galaxia may ask it)",
         "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Galaxia may ask it)"
@@ -557,7 +557,7 @@
        ],
        "tokens": "<tokens>",
        "can": [
-        "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an actor's changes to a file"
+        "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an agent's changes to a file"
        ],
        "adds": [],
        "own_process": true,
@@ -616,7 +616,7 @@
        "tools": [],
        "tokens": "<tokens>",
        "can": [
-        "seeing the gatherer's actors as its list shows them: their names, avatars, folders and what they are doing"
+        "seeing its group's agents as the list shows them: their names, avatars, folders and what they are doing"
        ],
        "adds": [
         "the command “Tidy the beacon”, in the command palette and its item in the top bar",
@@ -667,7 +667,7 @@
        "tokens": "<tokens>",
        "can": [
         "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Galaxia may ask it)",
-        "moving actors and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
+        "moving agents and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
         "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Galaxia may ask it)",
         "drawing what other apps add to the screen at its own places -- their commands, menu items, badges and top bar items -- and running a command where you pick it (only an app that comes with Galaxia may ask it)"
        ],
@@ -835,7 +835,7 @@
        ],
        "tokens": "<tokens>",
        "can": [
-        "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving actors, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)"
+        "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving agents, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)"
        ],
        "adds": [],
        "own_process": true,
@@ -990,9 +990,9 @@
        "can": [
         "adding and removing the machines Galaxia reaches (each by a command it runs here, as ssh does), and reaching their ports from here",
         "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Galaxia may ask it)",
-        "seeing the whole home as the platform's list shows it -- every group, its actors and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
-        "arranging the home as you do in the platform's list -- starting actors and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
-        "seeing what the platform's screen shows -- its tabs, the actors' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
+        "seeing the whole home as the platform's list shows it -- every group, its agents and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
+        "arranging the home as you do in the platform's list -- starting agents and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
+        "seeing what the platform's screen shows -- its tabs, the agents' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
         "reading and changing Galaxia's settings -- its config.toml: the Gatherer's model, what a new group gets, the file itself -- and the platform's look (only an app that comes with Galaxia may ask it)",
         "installing, updating and uninstalling apps, changing each app's settings, and answering agents' requests to install or uninstall one, as you (only an app that comes with Galaxia may ask it)",
         "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Galaxia may ask it)"
@@ -1037,7 +1037,7 @@
        ],
        "tokens": "<tokens>",
        "can": [
-        "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an actor's changes to a file"
+        "the host's files shared live as they are edited (every page, and the file on disk, one more editor of each), and an agent's changes to a file"
        ],
        "adds": [],
        "own_process": true,
@@ -6406,7 +6406,7 @@
   [
    "the page's hello",
    {
-    "protocol": "1.23",
+    "protocol": "1.24",
     "calls": [
      "access.usable",
      "actors.call_as",

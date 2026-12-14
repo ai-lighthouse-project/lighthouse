@@ -84,9 +84,9 @@ def _has(manifest: Any, capability: str) -> bool:
 
 
 def _asks(manifest: Any, capability: str) -> str:
-    from .manifest import CAPABILITIES                     # (a name's words for the user)
+    from .manifest import CAPABILITIES, NAME_NOW           # (a name's words for the user; the name an app gives now)
     what = CAPABILITIES.get(capability, capability)
-    return f"{manifest.label} does not ask for {what} (capabilities.{capability})"
+    return f"{manifest.label} does not ask for {what} (capabilities.{NAME_NOW.get(capability, capability)})"
 
 
 def first_party(manifest: Any, shipped: Iterable[str] = ()) -> bool:

@@ -157,8 +157,9 @@ class Instance:
 
 @dataclass(frozen=True)
 class Caller:
-    """Who made a tool call: an agent, by its channel (its group, harness, the folder it works in); or the user, from
-    the app's panel (`channel` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says."""
+    """Who made a tool call: an agent, `agent` (its group, harness, the folder it works in); or the user, from the
+    app's panel (`agent` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says. On the wire,
+    and as a field, the agent is `channel`, its name before (DESIGN.md, "Agent, not actor")."""
     channel: Optional[str] = None
     gatherer: Optional[str] = None
     harness: Optional[str] = None
@@ -169,6 +170,11 @@ class Caller:
     #: had moved to the background stopped): a handler that waits looks at it and ends early. The app's own, never sent
     #: (to_dict leaves it out); None where no platform's request gives one (a Caller made by hand).
     cancelled: Optional[threading.Event] = field(default=None, compare=False, repr=False)
+
+    @property
+    def agent(self) -> Optional[str]:
+        """The agent that made the call (None: the user, from the app's panel)."""
+        return self.channel
 
     def to_dict(self) -> dict:
         d = {f.name: getattr(self, f.name) for f in fields(self) if f.name != "cancelled"}

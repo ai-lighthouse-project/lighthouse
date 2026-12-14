@@ -3,7 +3,7 @@
 // galaxia_interface has them: an app's manifest (manifest.ts, manifest-parse.ts; from its folder on the disk:
 // `@galaxia/protocol/node`), its links (links.ts), its schedules (schedules.ts), the contribution points
 // (contributions.ts, when.ts) and the context events' shapes (events.ts).
-export { bindArgs, apiPath, handlerArgs, handlerKey, toolResult } from "./args.ts";
+export { bindArgs, apiPath, handlerArgs, handlerKey, pickAgent, SDK_NAMES, toolResult } from "./args.ts";
 export { BYTES, namesBytes, pack, unpack } from "./bytes.ts";
 export {
   CARRIED,
@@ -100,6 +100,8 @@ export {
   added,
   BADGE_CHARS,
   CAPABILITIES,
+  CAPABILITY_NAMES,
+  NAME_NOW,
   capabilitiesAsked,
   checkedOf,
   commandOf,

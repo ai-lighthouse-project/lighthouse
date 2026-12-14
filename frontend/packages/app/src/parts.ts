@@ -29,7 +29,8 @@ export interface JobAgents {
 }
 
 /** (1.19) A job on a new agent of the instance's own: started with `text` (agents.start, attached), waited for until
- * its turn is over, then closed (agents.close) -> {channel, ended, status} -- `ended` "done" (its turn over, or cut
+ * its turn is over, then closed (agents.close) -> {agent, ended, status} (`channel`: the agent too, as it was named
+ * before) -- `ended` "done" (its turn over, or cut
  * off), "timeout" (at work after `options.timeout` seconds: closed all the same), "failed" (it could not start, or its
  * process went, or it was never heard from in JOB_SETTLE: closed), "gone" (closed meanwhile: not closed again). It waits through a turn's background tasks, a
  * question to the user, model calls tried again; anything thrown while it waits closes it first. `sleep`: a test's. */
@@ -77,7 +78,7 @@ export async function job(
         if (!(e instanceof NotFound)) throw e;
       });
   }
-  return { channel, ended, status };
+  return { agent: channel, channel, ended, status };
 }
 
 const SEGMENT = /<([A-Za-z_][A-Za-z0-9_]*)(\.\.\.)?>/g;

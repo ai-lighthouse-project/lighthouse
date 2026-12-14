@@ -33,7 +33,7 @@ class SystemActors(parts.Part):
     _part = "actors"
 
     def list_op(self, call: str, op: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """(1.14) one of `galaxia actors`' list operations for the agent of `call` -- folders, folder, move, save,
+        """(1.14) one of `galaxia agents`' list operations for the agent of `call` -- folders, folder, move, save,
         unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group,
         refs) -- what it may file, reach and name decided as for that agent -> its answer (capability
         `coordinate`)"""
@@ -48,7 +48,7 @@ class SystemActors(parts.Part):
         return self._call("actors.call_as", {"call": call, "op": op, "args": args})
 
     def shown(self, call: str, refs: List[Any]) -> Dict[str, Any]:
-        """(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia actors watches` shows it to the agent
+        """(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia agents watches` shows it to the agent
         whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}
         (capability `coordinate`)"""
         return self._call("actors.shown", {"call": call, "refs": refs})
@@ -57,9 +57,10 @@ class SystemActors(parts.Part):
 class SystemAgents(parts.Part):
     _part = "agents"
 
+    @parts.renamed
     def send(
         self,
-        channel: str,
+        agent: str,
         text: str,
         kind: Optional[str] = None,
         fields: Optional[Dict[str, Any]] = None,
@@ -78,7 +79,7 @@ class SystemAgents(parts.Part):
         here), `note`: not typed, never waking it, kept as a note its next model call carries, once per `cid`
         (needs `said`) (capability `chat`)"""
         return self._call("agents.send", {
-            "channel": channel,
+            "channel": agent,
             "text": text,
             "kind": kind,
             "fields": fields,
@@ -91,77 +92,80 @@ class SystemAgents(parts.Part):
             "group": group,
         })
 
-    def answer(self, channel: str, call: str, choice: Dict[str, Any]) -> None:
+    @parts.renamed
+    def answer(self, agent: str, call: str, choice: Dict[str, Any]) -> None:
         """what any agent of the home asks answered, as the user (capability `chat`)"""
-        return self._call("agents.answer", {"channel": channel, "call": call, "choice": choice})
+        return self._call("agents.answer", {"channel": agent, "call": call, "choice": choice})
 
-    def interrupt(self, channel: str) -> None:
+    @parts.renamed
+    def interrupt(self, agent: str) -> None:
         """any agent's turn stopped as Chat's Esc stops it: Esc typed into the terminal the platform runs for it,
         only while it works or asks, or a message opens its turn -- refused while it starts or is idle, where Esc
         would answer its harness's menu, or rewind (capability `chat`)"""
-        return self._call("agents.interrupt", {"channel": channel})
+        return self._call("agents.interrupt", {"channel": agent})
 
-    def dismiss_notice(self, channel: str, notice: Dict[str, Any], group: Optional[str] = None) -> None:
+    @parts.renamed
+    def dismiss_notice(self, agent: str, notice: Dict[str, Any], group: Optional[str] = None) -> None:
         """Dismiss a specific model error or question shown in Chat. (capability `chat`)"""
-        return self._call("agents.dismiss_notice", {"channel": channel, "notice": notice, "group": group})
+        return self._call("agents.dismiss_notice", {"channel": agent, "notice": notice, "group": group})
 
-    def state(self, channel: str) -> Dict[str, Any]:
+    @parts.renamed
+    def state(self, agent: str) -> Dict[str, Any]:
         """{status, turn_over, asking, failing, stopped, name} of any agent of the home (capability `chat`)"""
-        return self._call("agents.state", {"channel": channel})
+        return self._call("agents.state", {"channel": agent})
 
+    @parts.renamed
     def transcript(
         self,
-        channel: str,
+        agent: str,
         after: Optional[int] = None,
         before: Optional[int] = None,
         group: Optional[str] = None,
     ) -> Dict[str, Any]:
         """what any agent of the home said and did after a row, or before one: {items: [{row_id, type, parts}]}
         (capability `chat`)"""
-        return self._call("agents.transcript", {"channel": channel, "after": after, "before": before, "group": group})
+        return self._call("agents.transcript", {"channel": agent, "after": after, "before": before, "group": group})
 
+    @parts.renamed
     def view(
         self,
-        channel: str,
+        agent: str,
         group: Optional[str] = None,
         detail: Optional[bool] = None,
         actor: Optional[bool] = None,
     ) -> Stream:
         """the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and,
-        `actor`, {actor} -- the agent as the home lists it (its session, its state, what it asks, what Esc took
+        `actor`, {agent} -- the agent as the home lists it (its session, its state, what it asks, what Esc took
         back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has
         them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows
         of its conversation is Chat's backend's, of agents.events and agents.now (capability `chat`)"""
-        return self._call("agents.view", {"channel": channel, "group": group, "detail": detail, "actor": actor})
+        return self._call("agents.view", {"channel": agent, "group": group, "detail": detail, "actor": actor})
 
-    def live_reply(self, channel: str, group: Optional[str] = None) -> Stream:
+    @parts.renamed
+    def live_reply(self, agent: str, group: Optional[str] = None) -> Stream:
         """the latest visible text of an agent's streaming reply, at once and as it changes: {live_reply}, null when
         there is none (capability `chat`)"""
-        return self._call("agents.live_reply", {"channel": channel, "group": group})
+        return self._call("agents.live_reply", {"channel": agent, "group": group})
 
-    def detail(self, channel: str, group: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def detail(self, agent: str, group: Optional[str] = None) -> Dict[str, Any]:
         """what ag recorded of the agent: its calls and reads, what is pending, its tasks and builds (the Details
         view's) (capability `chat`)"""
-        return self._call("agents.detail", {"channel": channel, "group": group})
+        return self._call("agents.detail", {"channel": agent, "group": group})
 
+    @parts.renamed
     def upload(
         self,
         data: bytes,
         type: Optional[str] = None,
         name: Optional[str] = None,
         draft: Optional[str] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
     ) -> Dict[str, Any]:
         """a file pasted into a message (an image), kept in the home for its agent to read -> {path}, which the
         message names ([Image: <path>], as Chat writes it); its media type `type`, else guessed from `name`
         (Launcher uploads are scoped by `draft`; Chat uploads by `channel`) (capability `chat`)"""
-        return self._call("agents.upload", {
-            "data": data,
-            "type": type,
-            "name": name,
-            "draft": draft,
-            "channel": channel,
-        })
+        return self._call("agents.upload", {"data": data, "type": type, "name": name, "draft": draft, "channel": agent})
 
     def stage_images(
         self,
@@ -181,9 +185,10 @@ class SystemAgents(parts.Part):
             "alone": alone,
         })
 
+    @parts.renamed
     def terminal(
         self,
-        channel: str,
+        agent: str,
         cols: int,
         rows: int,
         open: Optional[bool] = None,
@@ -196,7 +201,7 @@ class SystemAgents(parts.Part):
         again)}, then {exit: its code} once its process ends ({exit: null, none: true}: it had none) (capability
         `chat`)"""
         return self._call("agents.terminal", {
-            "channel": channel,
+            "channel": agent,
             "cols": cols,
             "rows": rows,
             "open": open,
@@ -204,17 +209,20 @@ class SystemAgents(parts.Part):
             "group": group,
         })
 
-    def type(self, channel: str, data: bytes) -> None:
+    @parts.renamed
+    def type(self, agent: str, data: bytes) -> None:
         """what was typed in the agent's terminal, as typed (UTF-8) (capability `chat`)"""
-        return self._call("agents.type", {"channel": channel, "data": data})
+        return self._call("agents.type", {"channel": agent, "data": data})
 
-    def resize(self, channel: str, cols: int, rows: int) -> None:
+    @parts.renamed
+    def resize(self, agent: str, cols: int, rows: int) -> None:
         """the agent's terminal's new size (capability `chat`)"""
-        return self._call("agents.resize", {"channel": channel, "cols": cols, "rows": rows})
+        return self._call("agents.resize", {"channel": agent, "cols": cols, "rows": rows})
 
+    @parts.renamed
     def events(
         self,
-        channel: str,
+        agent: str,
         group: Optional[str] = None,
         after: Optional[int] = None,
         before: Optional[int] = None,
@@ -249,7 +257,7 @@ class SystemAgents(parts.Part):
         none too (`others`: [[row, at, kind, words]]); `digests`: of its records, each whose message is stored
         with its words' digest (capability `chat`)"""
         return self._call("agents.events", {
-            "channel": channel,
+            "channel": agent,
             "group": group,
             "after": after,
             "before": before,
@@ -267,9 +275,10 @@ class SystemAgents(parts.Part):
             "digests": digests,
         })
 
+    @parts.renamed
     def watch_events(
         self,
-        channel: str,
+        agent: str,
         group: Optional[str] = None,
         after: Optional[int] = None,
         types: Optional[List[Any]] = None,
@@ -285,7 +294,7 @@ class SystemAgents(parts.Part):
         change, read on from the page before's `next` (and `reads_next`, its reads asked); after a page `remade`
         (its database made again) read again from the start; `uncut`, as agents.events' (capability `chat`)"""
         return self._call("agents.watch_events", {
-            "channel": channel,
+            "channel": agent,
             "group": group,
             "after": after,
             "types": types,
@@ -297,14 +306,16 @@ class SystemAgents(parts.Part):
             "uncut": uncut,
         })
 
-    def event_body(self, channel: str, row: int, path: List[Any], group: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def event_body(self, agent: str, row: int, path: List[Any], group: Optional[str] = None) -> Dict[str, Any]:
         """one body of the agent's event of row `row`, whole -- the value at `path` in it, a cut's (agents.events'):
         {value} (capability `chat`)"""
-        return self._call("agents.event_body", {"channel": channel, "row": row, "path": path, "group": group})
+        return self._call("agents.event_body", {"channel": agent, "row": row, "path": path, "group": group})
 
+    @parts.renamed
     def turn_files(
         self,
-        channel: str,
+        agent: str,
         start: int,
         next: Optional[int] = None,
         floor: Optional[int] = None,
@@ -326,7 +337,7 @@ class SystemAgents(parts.Part):
         "one" (command `index` whole), "files" (the files alone); none: all (AgentAPI's turn_files) (capability
         `chat`)"""
         return self._call("agents.turn_files", {
-            "channel": channel,
+            "channel": agent,
             "start": start,
             "next": next,
             "floor": floor,
@@ -340,9 +351,10 @@ class SystemAgents(parts.Part):
             "group": group,
         })
 
+    @parts.renamed
     def turn_file(
         self,
-        channel: str,
+        agent: str,
         start: int,
         path: str,
         next: Optional[int] = None,
@@ -355,7 +367,7 @@ class SystemAgents(parts.Part):
         """one file of a turn's files (agents.turn_files'), its sources each with its lines: {path, sources} --
         sources null where the turn touched no such file (AgentAPI's turn_file) (capability `chat`)"""
         return self._call("agents.turn_file", {
-            "channel": channel,
+            "channel": agent,
             "start": start,
             "path": path,
             "next": next,
@@ -366,9 +378,10 @@ class SystemAgents(parts.Part):
             "group": group,
         })
 
+    @parts.renamed
     def turn_counts(
         self,
-        channel: str,
+        agent: str,
         starts: List[Any],
         end: Optional[int] = None,
         left_out: Optional[List[Any]] = None,
@@ -379,58 +392,63 @@ class SystemAgents(parts.Part):
         replied}]}, how many commands each one's calls made, and whether the agent said or thought anything in it
         (AgentAPI's turn_counts) (capability `chat`)"""
         return self._call("agents.turn_counts", {
-            "channel": channel,
+            "channel": agent,
             "starts": starts,
             "end": end,
             "left_out": left_out,
             "group": group,
         })
 
-    def now(self, channel: str, group: Optional[str] = None) -> Stream:
+    @parts.renamed
+    def now(self, agent: str, group: Optional[str] = None) -> Stream:
         """what is the agent's now and not an event, as the home lists it -- the record home.watch carries to the
         Sidebar, as AgentAPI's AgentNow: items {now} at once and each time it changes -- {agent, group, status
         (the page's word), code (the state's own), turn_over, running, stopped, cut_off, cut, stop, failing,
         asking, background, taken_back, queued (the runtime's queue for its terminal), sent (the messages sent
         from Chat, as each came), ended, terminal: {open, shown, box, stopped_at, typed}, harness, esc_takes_back,
         queue_ends_with_process} -- null: the home lists no such agent (capability `chat`)"""
-        return self._call("agents.now", {"channel": channel, "group": group})
+        return self._call("agents.now", {"channel": agent, "group": group})
 
     def image(self, row: int, call: str, group: Optional[str] = None) -> Dict[str, Any]:
         """the image a call's result holds, as stored in event `row`: {type, data (bytes)} (capability `chat`)"""
         return self._call("agents.image", {"row": row, "call": call, "group": group})
 
-    def paths(self, channel: str, paths: List[Any], group: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def paths(self, agent: str, paths: List[Any], group: Optional[str] = None) -> Dict[str, Any]:
         """what is at each of `paths` (64 at most) on the agent's machine, as its executor sees it (its own, else its
         task's, else its Local one; none: this machine's), asked for no agent: nothing recorded -> {machine,
         paths: [{path (as there: a relative one from its executor's folder, `~` expanded), type: "file", "folder",
         "other", or null -- nothing there, or not one the executor may reach}]} (capability `chat`)"""
-        return self._call("agents.paths", {"channel": channel, "paths": paths, "group": group})
+        return self._call("agents.paths", {"channel": agent, "paths": paths, "group": group})
 
-    def image_file(self, channel: str, path: str, group: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def image_file(self, agent: str, path: str, group: Optional[str] = None) -> Dict[str, Any]:
         """a picture file on the agent's machine, read as agents.paths looks (its executor's `read`, for no agent;
         none: this machine's) -> {type (its media type, by its name), data (bytes), path (as there, as
         agents.paths says it)}. Refused: not a picture a browser draws (invalid), bigger than 8 MB, not there or
         not reached (not_found) (capability `chat`)"""
-        return self._call("agents.image_file", {"channel": channel, "path": path, "group": group})
+        return self._call("agents.image_file", {"channel": agent, "path": path, "group": group})
 
+    @parts.renamed
     def history(
         self,
-        channel: str,
+        agent: str,
         first: int,
         last: Optional[int] = None,
         group: Optional[str] = None,
     ) -> Dict[str, Any]:
         """the agent's own events from row `first` (to `last`), each clipped -- to its newest, what its model
         answered that no call has stored yet (the Messages view's) (capability `chat`)"""
-        return self._call("agents.history", {"channel": channel, "first": first, "last": last, "group": group})
+        return self._call("agents.history", {"channel": agent, "first": first, "last": last, "group": group})
 
     def context(self, read: int, group: Optional[str] = None) -> Dict[str, Any]:
         """the context one model call (`read`) was given: each item, in order (Details) (capability `chat`)"""
         return self._call("agents.context", {"read": read, "group": group})
 
+    @parts.renamed
     def rename(
         self,
-        channel: str,
+        agent: str,
         name: str,
         group: Optional[str] = None,
         harness: Optional[str] = None,
@@ -439,20 +457,22 @@ class SystemAgents(parts.Part):
         """the user's name for the agent ("": none), given to its harness too -> {name, store, error, terminal}
         (capability `chat`)"""
         return self._call("agents.rename", {
-            "channel": channel,
+            "channel": agent,
             "name": name,
             "group": group,
             "harness": harness,
             "cwd": cwd,
         })
 
-    def close(self, channel: str) -> None:
+    @parts.renamed
+    def close(self, agent: str) -> None:
         """the agent closed, as the list's × closes it: its process ended (its turn cut off) (capability `chat`)"""
-        return self._call("agents.close", {"channel": channel})
+        return self._call("agents.close", {"channel": agent})
 
+    @parts.renamed
     def reopen(
         self,
-        channel: str,
+        agent: str,
         cols: Optional[int] = None,
         rows: Optional[int] = None,
         fullscreen: Optional[bool] = None,
@@ -461,21 +481,23 @@ class SystemAgents(parts.Part):
         """a closed agent started again with no message: its terminal opened, cols x rows (the Terminal view's Open
         again) (capability `chat`)"""
         return self._call("agents.reopen", {
-            "channel": channel,
+            "channel": agent,
             "cols": cols,
             "rows": rows,
             "fullscreen": fullscreen,
             "group": group,
         })
 
-    def discard(self, channel: str) -> None:
+    @parts.renamed
+    def discard(self, agent: str) -> None:
         """an agent that never started -- no process, no conversation -- forgotten (capability `chat`)"""
-        return self._call("agents.discard", {"channel": channel})
+        return self._call("agents.discard", {"channel": agent})
 
+    @parts.renamed
     def group_events(
         self,
         group: Optional[str] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
         after: Optional[int] = None,
         limit: Optional[int] = None,
         preview: Optional[int] = None,
@@ -486,24 +508,26 @@ class SystemAgents(parts.Part):
         call's line; {error}: no database, nothing stored yet (capability `chat`)"""
         return self._call("agents.group_events", {
             "group": group,
-            "channel": channel,
+            "channel": agent,
             "after": after,
             "limit": limit,
             "preview": preview,
         })
 
-    def tasks(self, group: Optional[str] = None, channel: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def tasks(self, group: Optional[str] = None, agent: Optional[str] = None) -> Dict[str, Any]:
         """what ag's context made of the group's history (the agent's alone, with `channel`): {tasks: [{channel,
         index, name, description, first_row, last_row, tokens}], builds: {channel: {since, build_id, status,
         reason, started, finished, error}}} -- each agent's tasks, and its latest build with the user messages it
         has since (capability `chat`)"""
-        return self._call("agents.tasks", {"group": group, "channel": channel})
+        return self._call("agents.tasks", {"group": group, "channel": agent})
 
+    @parts.renamed
     def find(
         self,
         q: str,
         group: Optional[str] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
         around: Optional[int] = None,
         limit: Optional[int] = None,
     ) -> Dict[str, Any]:
@@ -511,7 +535,7 @@ class SystemAgents(parts.Part):
         `limit` at most (2000): {hits: [{row_id, text, before, after}], more} -- `text` the words around the first
         match, `around` characters (90) either side, `before` and `after` whether its words go on past it
         (capability `chat`)"""
-        return self._call("agents.find", {"q": q, "group": group, "channel": channel, "around": around, "limit": limit})
+        return self._call("agents.find", {"q": q, "group": group, "channel": agent, "around": around, "limit": limit})
 
     def picked_events(self, rows: List[Any], group: Optional[str] = None) -> Dict[str, Any]:
         """picked events (each a row, or a [first, last] run), whole, oldest first, each in parts: {rows (as runs),
@@ -541,7 +565,7 @@ class SystemAgents(parts.Part):
         folder: Optional[str] = None,
         commands_on: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """a new actor of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its
+        """a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its
         own from its start, run under `group`; its own executor (where its harness has a machine part) on
         `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a
         full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`),
@@ -553,7 +577,7 @@ class SystemAgents(parts.Part):
         `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}),
         which agents.send messages. Refused, nothing started there instead: a client that can't take it (another
         harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on`
-        beside a `machine` that is no full client (invalid). Refused, the new actor forgotten: a machine named for
+        beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for
         a harness with no machine part, or its executor not opened there (the machine unreachable or not listed:
         gone), a folder that is not a full path (invalid) (capability `organize`)"""
         return self._call("agents.create", {
@@ -579,11 +603,13 @@ class SystemAgents(parts.Part):
         legacy group name is accepted when it resolves to one folder -> its session (capability `organize`)"""
         return self._call("agents.coordinator", {"over": over, "cwd": cwd, "harness": harness})
 
-    def switch_harness(self, group: str, channel: str, harness: str) -> Dict[str, Any]:
+    @parts.renamed
+    def switch_harness(self, group: str, agent: str, harness: str) -> Dict[str, Any]:
         """Switch an existing agent's harness at its next model-call boundary. (capability `chat`)"""
-        return self._call("agents.switch_harness", {"group": group, "channel": channel, "harness": harness})
+        return self._call("agents.switch_harness", {"group": group, "channel": agent, "harness": harness})
 
-    def executor(self, group: str, channel: str, machine: str, folder: str) -> Dict[str, Any]:
+    @parts.renamed
+    def executor(self, group: str, agent: str, machine: str, folder: str) -> Dict[str, Any]:
         """(step 25) agent `channel` of `group` given its own executor on `machine` (`local`: the home's own, This
         Mac; else one machines.list names) at `folder` (a full path there, `~/...` from its user's home there):
         the executor placed on that machine first where it is not yet (as apps.place places it), its window opened
@@ -591,12 +617,13 @@ class SystemAgents(parts.Part):
         its machine tools run there from its next call -> the new executor's instance ({id, app, gatherer, folder,
         machine?, agent}). Refused: the machine unreachable or not listed (gone), a folder that is not a full path
         (invalid), no such agent in `group` (not_found) (capability `chat`)"""
-        return self._call("agents.executor", {"group": group, "channel": channel, "machine": machine, "folder": folder})
+        return self._call("agents.executor", {"group": group, "channel": agent, "machine": machine, "folder": folder})
 
-    def save(self, group: str, channel: str, saved: bool) -> Dict[str, Any]:
-        """an actor saved for later, or no longer -> every one saved ({group: {channel: when}}) (capability
+    @parts.renamed
+    def save(self, group: str, agent: str, saved: bool) -> Dict[str, Any]:
+        """an agent saved for later, or no longer -> every one saved ({group: {channel: when}}) (capability
         `organize`)"""
-        return self._call("agents.save", {"group": group, "channel": channel, "saved": saved})
+        return self._call("agents.save", {"group": group, "channel": agent, "saved": saved})
 
 
 class SystemApps(parts.Part):
@@ -614,20 +641,21 @@ class SystemApps(parts.Part):
         instance policy -> {id, app, folder, link} (capability `coordinate`)"""
         return self._call("apps.open_as", {"call": call, "app": app})
 
+    @parts.renamed
     def open(
         self,
         app: str,
         group: str,
         folder: Optional[str] = None,
         args: Optional[Dict[str, Any]] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
         reuse: Optional[bool] = None,
         machine: Optional[str] = None,
         alone: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one,
         or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent
-        attached to it as they come to be in one task (unless adding the app to an actor doesn't put it in a task)
+        attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task)
         -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's,
         kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app),
         which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the
@@ -638,7 +666,7 @@ class SystemApps(parts.Part):
             "group": group,
             "folder": folder,
             "args": args,
-            "channel": channel,
+            "channel": agent,
             "reuse": reuse,
             "machine": machine,
             "alone": alone,
@@ -654,10 +682,10 @@ class SystemApps(parts.Part):
         machine: Optional[str] = None,
         alone: Optional[bool] = None,
     ) -> Dict[str, Any]:
-        """a new instance of an app that opens with an agent of its own ([agent] offered), and a new actor in `cwd`
+        """a new instance of an app that opens with an agent of its own ([agent] offered), and a new agent in `cwd`
         attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this
         one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the
-        actor on its own run under `group`, the instance in its group of one (capability `organize`)"""
+        agent on its own run under `group`, the instance in its group of one (capability `organize`)"""
         return self._call("apps.start", {
             "app": app,
             "group": group,
@@ -765,7 +793,7 @@ class SystemApps(parts.Part):
         links: Optional[str] = None,
     ) -> Dict[str, Any]:
         """the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an
-        app that can have one); `on_task`, what adding it to an actor or a task does ("join", "folder", "no": one
+        app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one
         it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is
         kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked
         in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is
@@ -851,14 +879,14 @@ class SystemGrants(parts.Part):
     _part = "grants"
 
     def mint(self, call: str, ref: str) -> Dict[str, Any]:
-        """(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (actors_when)
+        """(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when)
         -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b)
-        `target` as `galaxia actors when` shows it to the agent, `group` and `status` its; refused for the agent
+        `target` as `galaxia agents when` shows it to the agent, `group` and `status` its; refused for the agent
         itself, and for one it does not reach (capability `coordinate`)"""
         return self._call("grants.mint", {"call": call, "ref": ref})
 
     def revoke(self, call: str, grant: str) -> Dict[str, Any]:
-        """(1.15) a grant of the agent of `call` withdrawn (actors_unwatch) -> {revoked}; refused for another agent's
+        """(1.15) a grant of the agent of `call` withdrawn (agents_unwatch) -> {revoked}; refused for another agent's
         (capability `coordinate`)"""
         return self._call("grants.revoke", {"call": call, "grant": grant})
 
@@ -881,16 +909,18 @@ class SystemGrants(parts.Part):
 class SystemHistory(parts.Part):
     _part = "history"
 
-    def build(self, channel: str, group: Optional[str] = None) -> Dict[str, Any]:
+    @parts.renamed
+    def build(self, agent: str, group: Optional[str] = None) -> Dict[str, Any]:
         """ag asked to build the agent's history now: what its group's policy says came of it (capability `chat`)"""
-        return self._call("history.build", {"channel": channel, "group": group})
+        return self._call("history.build", {"channel": agent, "group": group})
 
+    @parts.renamed
     def complete(
         self,
         prompt: str,
         instruction: str,
         purpose: Optional[str] = None,
-        channel: Optional[str] = None,
+        agent: Optional[str] = None,
         group: Optional[str] = None,
     ) -> Dict[str, Any]:
         """the group's model run, in the background, over `prompt`, `instruction` its system message, logged as
@@ -900,7 +930,7 @@ class SystemHistory(parts.Part):
             "prompt": prompt,
             "instruction": instruction,
             "purpose": purpose,
-            "channel": channel,
+            "channel": agent,
             "group": group,
         })
 
@@ -940,10 +970,10 @@ class SystemHome(parts.Part):
     _part = "home"
 
     def read(self, topics: Optional[List[Any]] = None) -> Dict[str, Any]:
-        """the home as the platform's list has it, read now (as /api/home): every group and its actors -- each its
+        """the home as the platform's list has it, read now (as /api/home): every group and its agents -- each its
         state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's
         tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses),
-        where a new actor starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups),
+        where a new agent starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups),
         the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) --
         those alone, and `now` (capability `home`)"""
         return self._call("home.read", {"topics": topics})
@@ -964,9 +994,9 @@ class SystemHome(parts.Part):
         return self._call("home.watch", {"topics": topics})
 
     def seen(self, seen: List[Any]) -> Dict[str, Any]:
-        """items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an actor's channel or
+        """items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an agent's channel or
         "app:<instance id>", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an
-        actor's Finished and an app's Notified are counted from (capability `home`)"""
+        agent's Finished and an app's Notified are counted from (capability `home`)"""
         return self._call("home.seen", {"seen": seen})
 
 
@@ -1187,7 +1217,7 @@ class SystemTree(parts.Part):
 
     def ls(self, call: str, path: Optional[str] = None) -> str:
         """(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root,
-        app:<id> (an app and its own agents), / the top; none, where it is: its folders, actors and app instances
+        app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances
         (`galaxia ls`) (capability `coordinate`)"""
         return self._call("tree.ls", {"call": call, "path": path})
 
@@ -1212,7 +1242,7 @@ class SystemTree(parts.Part):
         plan: Optional[bool] = None,
         keep: Optional[bool] = None,
     ) -> Dict[str, Any]:
-        """(step 35: refiles only, no one's group changed) `items` of group `group` -- actors by their channels, app
+        """(step 35: refiles only, no one's group changed) `items` of group `group` -- agents by their channels, app
         windows as "app:<id>" -- put under node `to` (a folder, "all" the top), each keeping its group (a task's
         every item: the task with them; some of them: out of it); in a task of their group ("task:<n>"), joining
         it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the
@@ -1240,9 +1270,9 @@ class SystemTree(parts.Part):
         return self._call("tree.remove", {"node": node})
 
     def close(self, node: str) -> Dict[str, Any]:
-        """a folder closed: every actor in it closed, whatever its group, its bookmark off, its terminals ended, then
+        """a folder closed: every agent in it closed, whatever its group, its bookmark off, its terminals ended, then
         it marked closed, with the folders in it -> what the change answered, with the list's tree after it:
-        {nodes, items, now}, left (the actors left open) (capability `organize`)"""
+        {nodes, items, now}, left (the agents left open) (capability `organize`)"""
         return self._call("tree.close", {"node": node})
 
     def reopen(self, node: str) -> Dict[str, Any]:
@@ -1277,14 +1307,14 @@ class SystemTree(parts.Part):
         plan: Optional[bool] = None,
         from_group: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """(step 35) actors (channels) and app windows ("app:<id>") put in group `to` -- the agent layer's move from
-        the group each is in, each kept where it is filed -- or, `to` "self:", each actor on its own where it is
-        -> {regrouped: {to, actors, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it
-        would do, to ask first: {plans: [{from, actors, ...}]}. Or `from_group` in place of `items` (capability
-        `organize` too, besides `regroup`): every actor and app window of that group put in `to` -- the merge: it
-        gone (its actors' history kept), nothing in the list moved; its coordinator agent over the group `to`'s
-        where `to` has none, else closed -> {merged: {group, actors, apps, joined, from, crew?}} and the tree;
-        `plan`: {merge: {from, to, actors, before, apps, crew?}} (capability `regroup`)"""
+        """(step 35) agents (channels) and app windows ("app:<id>") put in group `to` -- the agent layer's move from
+        the group each is in, each kept where it is filed -- or, `to` "self:", each agent on its own where it is
+        -> {regrouped: {to, agents, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it
+        would do, to ask first: {plans: [{from, agents, ...}]}. Or `from_group` in place of `items` (capability
+        `organize` too, besides `regroup`): every agent and app window of that group put in `to` -- the merge: it
+        gone (its agents' history kept), nothing in the list moved; its coordinator agent over the group `to`'s
+        where `to` has none, else closed -> {merged: {group, agents, apps, joined, from, crew?}} and the tree;
+        `plan`: {merge: {from, to, agents, before, apps, crew?}} (capability `regroup`)"""
         return self._call("tree.regroup", {"to": to, "items": items, "plan": plan, "from_group": from_group})
 
 

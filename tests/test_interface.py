@@ -84,7 +84,13 @@ class DataTest(unittest.TestCase):
         capabilities, of the same kinds, the system tier's the same."""
         table = read_data("capabilities.json")["capabilities"]
         in_schema = manifest.SCHEMA["$defs"]["capabilities"]["properties"]
-        self.assertEqual(list(table), list(in_schema))
+        self.assertEqual(list(table), [k for k in in_schema if k not in manifest.CAPABILITY_NAMES])
+        # (1.24) a name now: in the schema, naming a capability that has its name before (deprecated there)
+        self.assertEqual(list(manifest.CAPABILITY_NAMES), [k for k in in_schema if k not in table])
+        for now, before in manifest.CAPABILITY_NAMES.items():
+            self.assertIn(before, table)
+            self.assertTrue(in_schema[before].get("deprecated"), before)
+            self.assertEqual(in_schema[now]["type"], in_schema[before]["type"], now)
         self.assertEqual(set(table), {f.name for f in dataclasses.fields(manifest.Capabilities)})
         for name, c in table.items():
             self.assertEqual(c["value"], in_schema[name]["type"], name)

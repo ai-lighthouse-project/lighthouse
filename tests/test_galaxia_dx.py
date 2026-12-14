@@ -4,6 +4,7 @@ for each event as it comes, subscribing again after its stream ends; agents.tell
 change; its panels opening and closing, and the panel a request or a tool call came from; data.home; Busy; and the
 capability `context` that putting text in agents' context needs."""
 
+import json
 import os
 import sys
 import tempfile
@@ -99,7 +100,8 @@ class Pad:
         galaxia.requests.get("panel", lambda here, query, request: {"panel": request.panel, "path": request.path})
         galaxia.requests.get("frames", lambda here, query: Response.stream(self.frames(int(query.get("n", 2)))))
         galaxia.requests.handle(lambda here, req: {"fallback": req.path, "method": req.method})
-        galaxia.tools.handle("who", lambda here, args, caller: {"channel": caller.channel, "panel": caller.panel})
+        galaxia.tools.handle("who", lambda here, args, caller: {"channel": caller.channel, "agent": caller.agent,
+                                                                "panel": caller.panel})
         galaxia.panels.on_open(lambda here, panel: self.panels.append(("open", here.instance.id, panel)))
         galaxia.panels.on_close(lambda here, panel: self.panels.append(("close", here.instance.id, panel)))
         galaxia.settings.on_change(self.settings.append)
@@ -222,6 +224,9 @@ class PanelsTest(unittest.TestCase):
         self.assertIn(panel, said)
         self.assertEqual(Caller.from_dict({"channel": "c1"}).to_dict(),
                          {"channel": "c1", "gatherer": None, "harness": None, "folder": None})   # none: said nothing
+        self.assertEqual(Caller.from_dict({"channel": "c1"}).agent, "c1")          # (the wire's `channel`, by its name now)
+        agent_said = json.loads(self.fake.text(self.inst, "who", {}, {"channel": "c3", "gatherer": "group"}))
+        self.assertEqual((agent_said["agent"], agent_said["channel"]), ("c3", "c3"))
         self.fake.panel_close(self.inst, panel)
         self.assertEqual(self.pad.panels[-1], ("close", self.inst.id, panel))
         self.assertEqual(self.fake.galaxia.at(self.inst).panels.count(), 0)
@@ -314,12 +319,52 @@ class TellTest(unittest.TestCase):
         fake.attach(inst, "c2")
         here = fake.galaxia.at(inst)
         here.agents.tell("both of you")
-        here.agents.tell("you", channel="c2", source="Pad · notes", author="the user")
+        here.agents.tell("you", agent="c2", source="Pad · notes", author="the user")
         rows = [(r["properties"]["channel"], r["payload"]) for r in fake.rows if r["type"] == "context_stream"]
         self.assertEqual([(c, p["text"]) for c, p in rows], [("c1", "both of you"), ("c2", "both of you"),
                                                              ("c2", "you")])
         self.assertEqual((rows[0][1]["stream"], rows[0][1]["author"]), ("Pad", "Pad"))        # its label
         self.assertEqual((rows[2][1]["stream"], rows[2][1]["author"]), ("Pad · notes", "the user"))
+
+    def test_the_agent_by_its_name_before_too(self):
+        """`agent`, or `channel` as it was named before (DESIGN.md, "Agent, not actor"): the same agent, the wire's
+        `channel` either way -- tell's, a generated call's, positional or not; both, naming two agents: TypeError."""
+        fake = FakeGalaxia(Pad().setup, folder=folder())
+        self.addCleanup(fake.close)
+        inst = fake.open()
+        fake.attach(inst, "c1")
+        fake.attach(inst, "c2")
+        here = fake.galaxia.at(inst)
+        here.agents.tell("a", agent="c2")
+        here.agents.tell("b", channel="c2")
+        here.agents.tell("c", "c2")
+        here.agents.tell("d", agent="c2", channel="c2")
+        rows = [(r["properties"]["channel"], r["payload"]["text"]) for r in fake.rows if r["type"] == "context_stream"]
+        self.assertEqual(rows, [("c2", "a"), ("c2", "b"), ("c2", "c"), ("c2", "d")])
+        with self.assertRaisesRegex(TypeError, "agent and channel name different agents"):
+            here.agents.tell("e", agent="c1", channel="c2")
+        self.assertEqual(here.agents.state(agent="c1"), here.agents.state(channel="c1"))
+        self.assertEqual(here.agents.state("c1"), here.agents.state(channel="c1"))
+        self.assertEqual(here.agents.state("c1", channel="c1"), here.agents.state("c1"))   # by position, and by name
+        for bad in ({"agent": "c1", "channel": "c2"}, {"channel": "c2"}):                   # (the second: "c1" by position)
+            with self.assertRaisesRegex(TypeError, "state\\(\\): agent and channel name different agents"):
+                here.agents.state(*(() if "agent" in bad else ("c1",)), **bad)
+        # an `agent` that is no agent's id: refused before anything is sent -- never told to every attached one
+        before = len(fake.rows)
+        for bad in ("", 5):
+            with self.assertRaisesRegex(TypeError, "agent: an agent's id"):
+                here.agents.tell("f", agent=bad)
+            with self.assertRaisesRegex(TypeError, "agent: an agent's id"):
+                here.agents.state(agent=bad)
+            with self.assertRaisesRegex(TypeError, "agent: an agent's id"):
+                here.events.on(["pad.added"], lambda h, e: None, agent=bad)
+        with self.assertRaisesRegex(TypeError, "agent and channel name different agents"):
+            here.agents.tell("g", "c1", channel="c2")
+        with self.assertRaisesRegex(TypeError, "agent and channel name different agents"):
+            fake.galaxia.events.on(["pad.added"], lambda h, e: None, agent="c1", channel="c2")
+        self.assertEqual(len(fake.rows), before)
+        here.agents.tell("h", None, channel="c1")                                  # by position None, then by name
+        self.assertEqual(fake.rows[-1]["properties"]["channel"], "c1")
 
     def test_tell_at_a_time_of_its_own_and_once_by_its_id(self):
         fake = FakeGalaxia(Pad().setup, folder=folder())

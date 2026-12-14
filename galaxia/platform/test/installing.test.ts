@@ -351,6 +351,16 @@ describe("the installer's writing", () => {
     );
   });
 
+  it("asks nothing new of an update that only gives a capability its name now (1.24)", () => {
+    // (capabilities.json's `names`: message_group_agents is message_actors, group_agents is actors)
+    const before = parseManifest({ name: "pad", capabilities: { message_actors: true, actors: false } });
+    const now = parseManifest({ name: "pad", capabilities: { message_group_agents: true, group_agents: false } });
+    assert.deepEqual(changes(before, now).can_added, []);
+    assert.deepEqual(changes(now, before).can_added, []);
+    const more = parseManifest({ name: "pad", capabilities: { message_group_agents: true, group_agents: true } });
+    assert.equal((changes(before, more).can_added as string[]).length, 1); // (asking more: asked, as any update)
+  });
+
   it("says what an app costs agents and when it works on its own", () => {
     const m = parseManifest({
       name: "pad",
