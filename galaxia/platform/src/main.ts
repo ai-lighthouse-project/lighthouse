@@ -38,7 +38,6 @@
 //   --open                not done here: said and let be
 import fs from "node:fs";
 import path from "node:path";
-import { parseArgs } from "node:util";
 import { checkedOf } from "@galaxia/protocol";
 import { Agents, executorParts } from "./agents/agents.ts";
 import { Avatars } from "./agents/avatars.ts";
@@ -92,6 +91,7 @@ import { lifeline } from "./shared/lifeline.ts";
 import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
+import { startArgs } from "./shared/start_args.ts";
 
 const say = (line: string): void => void process.stderr.write(`${line}\n`);
 
@@ -449,27 +449,7 @@ const windowDocs = (own = supervisorFrom(process.env)) => docsHere(jobsOf(own &&
 export async function main(argv = process.argv.slice(2)): Promise<number> {
   if (argv[0] === "--window") return windowMain(argv.slice(1), (at) => new Supervisor(at), undefined, windowDocs());
 
-  const { values: a } = parseArgs({
-    args: argv,
-    options: {
-      home: { type: "string" },
-      host: { type: "string", default: "127.0.0.1" },
-      port: { type: "string", default: "4200" },
-      open: { type: "boolean", default: false },
-      out: { type: "string" },
-      routes: { type: "boolean" },
-      build: { type: "boolean", default: true },
-      "first-run": { type: "boolean", default: true },
-      "live-updates": { type: "boolean", default: true },
-      agents: { type: "string", default: "socket" },
-      "clock-behind": { type: "string", default: "0" },
-      "ready-file": { type: "string" },
-      "watch-stdin": { type: "boolean" },
-      "test-control": { type: "boolean" },
-    },
-    strict: true,
-    allowNegative: true,
-  });
+  const a = startArgs(argv);
   const live = a["live-updates"] !== false;
   if (!["socket", "supervised", "in-process", "loopback"].includes(a.agents as string)) {
     say(`galaxia start: --agents: one of socket, in-process, loopback, supervised`);
