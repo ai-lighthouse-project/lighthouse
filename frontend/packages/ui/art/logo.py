@@ -1,7 +1,8 @@
-"""logo.py: draws Galaxia's mark -- a night sky, a rounded square, with a spiral galaxy in it: one bright core, the
-gatherer, its three arms running out to the antennas of three robot actors (sky, pink, teal) floating round it, turned so
-each antenna meets its arm -- with the avatars' own kit (avatars/kit.py: its palette, its kawaii face), and writes it
-where it is used:
+"""logo.py: draws Galaxia's mark -- a city at night on a rounded square of sky: three app towers (mail, chat, calendar),
+each with its sign and an antenna on its roof, and three robot agents (sky, pink, teal), each inside a building of its
+own, looking out of a big lit window, its antenna up through the roof; every agent's antenna wired straight to every
+app's, the apps' joined to each other -- with the avatars' own kit (avatars/kit.py: its palette, its kawaii face), and
+writes it where it is used:
 
 - frontend/compositor/src/app/logo.ts, between /*LOGO*/ and /*/LOGO*/: the mark in the page's top bar (the App draws it:
   src/app/Chrome.tsx); it brings its own sky, so it is the same on the light and dark themes, and a frame in the robots'
@@ -17,7 +18,6 @@ where it is used:
     python3 frontend/packages/ui/art/logo.py
 """
 
-import math
 import os
 import random
 import re
@@ -48,15 +48,17 @@ APP_ICONS = [("galaxia-192.png", "tile", 192), ("galaxia-512.png", "tile", 512),
 
 f = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")  # noqa: E731
 
-NIGHT = "#1c1f48"  # the cut round each robot, so it stands apart from the sky behind it
+NIGHT = "#1c1f48"  # the cut round each building, so it stands apart from the sky and the building behind it
 YELLOW, PURPLE, BLUE = P("yellow"), P("purple"), P("blue")
+LINE = "#dcd6ff"  # the faint line joining the apps' antennas
+GROUND = 57  # the street's top: the buildings stand on it
 ROUNDED = '<rect x=".5" y=".5" width="63" height="63" rx="14"/>'  # the sky's shape, as an app's icon is
 SQUARE = '<rect width="64" height="64"/>'  # the sky to the edges, for a mask to cut
 
 
 def robot(hue, kind):
     """A robot on the avatars' 64x64 canvas, no circle: its antenna, head, ear bolts, a cream screen, the face on it; and
-    where its antenna's bulb is (the galaxy's arm ends there)."""
+    where its antenna's bulb is."""
     p, s = P(hue), []
     if kind == "box":  # a square head
         s.append(f'<path d="M32 13.5 V7.5" stroke="{p.dark}" stroke-width="2.4" stroke-linecap="round"/>')
@@ -91,125 +93,162 @@ def robot(hue, kind):
     return "".join(s), bulb
 
 
-def cut(body):
-    """`body` as a silhouette in the night's colour, a little fatter: drawn under a robot, it parts it from the sky."""
-    plain = re.sub(r' (?:fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|opacity)="[^"]*"', "", body)
-    return re.sub(r"<(path|circle|ellipse|rect)\b",
-                  rf'<\1 fill="{NIGHT}" stroke="{NIGHT}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"',
-                  plain)
+def glyph(name, x, y, s, color):
+    """An app's glyph, about `s` across, centred on (x, y), in `color`: a chat bubble, an envelope, a calendar page."""
+    k, w = s / 2, s * .14
+    st = f'fill="none" stroke="{color}" stroke-width="{f(w)}" stroke-linecap="round" stroke-linejoin="round"'
+    X = lambda u: f(x + u * k)  # noqa: E731
+    Y = lambda v: f(y + v * k)  # noqa: E731
+    if name == "chat":
+        return (f'<path d="M{X(-.8)} {Y(-.55)} Q{X(-.8)} {Y(-.8)} {X(-.55)} {Y(-.8)} L{X(.55)} {Y(-.8)} Q{X(.8)} {Y(-.8)} '
+                f'{X(.8)} {Y(-.55)} L{X(.8)} {Y(.2)} Q{X(.8)} {Y(.45)} {X(.55)} {Y(.45)} L{X(-.1)} {Y(.45)} L{X(-.5)} '
+                f'{Y(.8)} L{X(-.45)} {Y(.45)} Q{X(-.8)} {Y(.45)} {X(-.8)} {Y(.2)}Z" fill="{color}"/>'
+                + "".join(f'<circle cx="{X(u)}" cy="{Y(-.18)}" r="{f(k * .12)}" fill="{CREAM}"/>' for u in (-.38, 0, .38)))
+    if name == "mail":
+        return (f'<rect x="{X(-.85)}" y="{Y(-.6)}" width="{f(1.7 * k)}" height="{f(1.2 * k)}" rx="{f(.18 * k)}" {st}/>'
+                f'<path d="M{X(-.8)} {Y(-.5)} L{X(0)} {Y(.12)} L{X(.8)} {Y(-.5)}" {st}/>')
+    # "calendar"
+    return (f'<rect x="{X(-.8)}" y="{Y(-.65)}" width="{f(1.6 * k)}" height="{f(1.45 * k)}" rx="{f(.25 * k)}" {st}/>'
+            f'<path d="M{X(-.8)} {Y(-.22)} L{X(.8)} {Y(-.22)}" {st}/>'
+            f'<path d="M{X(-.4)} {Y(-.85)} L{X(-.4)} {Y(-.5)} M{X(.4)} {Y(-.85)} L{X(.4)} {Y(-.5)}" {st}/>'
+            + "".join(f'<circle cx="{X(u)}" cy="{Y(v)}" r="{f(k * .1)}" fill="{color}"/>' for u in (-.4, 0, .4)
+                      for v in (.12, .45)))
 
 
-def placed(body, cx, cy, scale, turn):
-    """A robot at (cx, cy), scaled and turned (degrees, clockwise): first its cut, then it."""
-    at = f"translate({f(cx)} {f(cy)}) rotate({f(turn)}) scale({scale}) translate(-32 -32)"
-    return f'<g transform="{at}">{cut(body)}</g><g transform="{at}">{body}</g>'
+def outline(x0, x1, top, roof):
+    """A building's outline, down past the canvas's foot: a flat roof with rounded corners, a round one or a gable."""
+    w = x1 - x0
+    if roof == "round":
+        return f'M{f(x0)} 64 L{f(x0)} {f(top + w / 2)} A{f(w / 2)} {f(w / 2)} 0 0 1 {f(x1)} {f(top + w / 2)} L{f(x1)} 64Z'
+    if roof == "gable":
+        return f'M{f(x0)} 64 L{f(x0)} {f(top + 3)} L{f((x0 + x1) / 2)} {f(top)} L{f(x1)} {f(top + 3)} L{f(x1)} 64Z'
+    return (f'M{f(x0)} 64 L{f(x0)} {f(top + 2)} Q{f(x0)} {f(top)} {f(x0 + 2)} {f(top)} L{f(x1 - 2)} {f(top)} '
+            f'Q{f(x1)} {f(top)} {f(x1)} {f(top + 2)} L{f(x1)} 64Z')
 
 
-def on(point, cx, cy, scale, turn):
-    """Where `point` of a robot's own canvas is, placed at (cx, cy), scaled and turned."""
-    x, y, a = (point[0] - 32) * scale, (point[1] - 32) * scale, math.radians(turn)
-    return cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)
+def windows(x0, x1, y0, hue, seed):
+    """Rows of small windows down a building's front from `y0`, some lit; the same each time (`seed`)."""
+    p, w, s = P(hue), x1 - x0, []
+    y = y0
+    while y < GROUND - 2:
+        for u in (x0 + w * .2, x0 + w * .5 - .6, x0 + w * .8 - 1.2):
+            lit = random.Random(int(u * seed + y * 7)).random() < .55
+            s.append(f'<rect x="{f(u)}" y="{f(y)}" width="1.2" height="1.6" rx=".4" '
+                     f'fill="{YELLOW.light if lit else p.deep}" opacity="{".95" if lit else ".5"}"/>')
+        y += 3.2
+    return "".join(s)
 
 
-def pt(r, deg):
-    """The point `r` from the middle at `deg` (counterclockwise from the right, as on a clock face turned)."""
-    a = math.radians(deg)
-    return 32 + r * math.cos(a), 32 - r * math.sin(a)
+def building(x0, x1, top, roof, hue, fill, defs, key):
+    """A building's antenna (its bulb in the hue's colours), the night cut round it, its body in `fill` and a shade down its
+    right side; returns them and where its bulb is."""
+    p, w, cx = P(hue), x1 - x0, (x0 + x1) / 2
+    path, ant = outline(x0, x1, top, roof), top - 4.4
+    defs.append(f'<clipPath id="logo-{key}"><path d="{path}"/></clipPath>')
+    return (f'<path d="M{f(cx)} {f(top + .5)} V{f(ant)}" stroke="{NIGHT}" stroke-width="2.6" stroke-linecap="round"/>'
+            f'<path d="{path}" fill="{NIGHT}" stroke="{NIGHT}" stroke-width="2.2" stroke-linejoin="round"/>'
+            f'<path d="M{f(cx)} {f(top + .5)} V{f(ant)}" stroke="{p.dark}" stroke-width="1" stroke-linecap="round"/>'
+            f'<circle cx="{f(cx)}" cy="{f(ant - .3)}" r="1.45" fill="{p.light}" stroke="{p.dark}" stroke-width=".7"/>'
+            f'<path d="{path}" fill="{fill}"/>'
+            f'<rect x="{f(x1 - w * .27)}" y="{f(top - 1)}" width="{f(w * .27 + 1)}" height="{f(66 - top)}" '
+            f'fill="{p.dark if fill == p.main else "#000"}" opacity="{".22" if fill == p.main else ".15"}" '
+            f'clip-path="url(#logo-{key})"/>'), (cx, ant - .3)
 
 
-def arm(r0, r1, a0, a1, w0, w1, n=48):
-    """A spiral arm, tapering, as one filled shape: from radius r0 at a0 degrees (w0 wide) to r1 at a1 (w1 wide)."""
-    left, right = [], []
-    for i in range(n + 1):
-        t = i / n
-        x, y = pt(r0 + (r1 - r0) * t, a0 + (a1 - a0) * t)
-        u = min(1, t + 1e-3) if t < 1 else t - 1e-3  # a point beside it along the curve, for its normal
-        xb, yb = pt(r0 + (r1 - r0) * u, a0 + (a1 - a0) * u)
-        if u < t:
-            xb, yb = 2 * x - xb, 2 * y - yb
-        ln = math.hypot(xb - x, yb - y) or 1
-        nx, ny, w = -(yb - y) / ln, (xb - x) / ln, w0 + (w1 - w0) * t
-        left.append((x + nx * w / 2, y + ny * w / 2))
-        right.append((x - nx * w / 2, y - ny * w / 2))
-    return "M" + " L".join(f"{f(x)} {f(y)}" for x, y in left + right[::-1]) + "Z"
+def app_tower(x0, x1, top, roof, hue, name, defs):
+    """An app: a tower in its hue, its glyph on a cream sign near the top, lit windows under it, an antenna."""
+    p, w, cx = P(hue), x1 - x0, (x0 + x1) / 2
+    s, bulb = building(x0, x1, top, roof, hue, p.main, defs, name)
+    sign = min(w - 2.4, 7.5)
+    sy = top + (w / 2 if roof == "round" else 3.2) + .6
+    s += (f'<rect x="{f(cx - sign / 2)}" y="{f(sy)}" width="{f(sign)}" height="{f(sign)}" rx="{f(sign * .28)}" '
+          f'fill="{CREAM}"/>' + glyph(name, cx, sy + sign / 2, sign * .68, p.dark) + windows(x0, x1, sy + sign + 2, hue, 10))
+    return s, bulb
 
 
-def sparkle(cx, cy, r, fill):
-    """A four-pointed twinkle, `r` from its middle to a point."""
-    k = r * .28
-    return (f'<path d="M{f(cx)} {f(cy - r)} Q{f(cx + k)} {f(cy - k)} {f(cx + r)} {f(cy)} Q{f(cx + k)} {f(cy + k)} '
-            f'{f(cx)} {f(cy + r)} Q{f(cx - k)} {f(cy + k)} {f(cx - r)} {f(cy)} Q{f(cx - k)} {f(cy - k)} {f(cx)} '
-            f'{f(cy - r)}Z" fill="{fill}"/>')
+def agent_house(x0, x1, top, roof, hue, kind, defs):
+    """An agent: a building in its hue's dark, a big lit window near the top with the robot inside at the sill, looking
+    out, the warm light of its room round its head; the antenna on the roof its; lit windows under it."""
+    p, w, cx = P(hue), x1 - x0, (x0 + x1) / 2
+    s, bulb = building(x0, x1, top, roof, hue, p.dark, defs, hue)
+    ww = w - 2.6
+    wy, wh = top + (w / 2 - 1 if roof == "round" else 3.4), ww * 1.08
+    rx = ww * .3
+    defs.append(f'<radialGradient id="logo-room-{hue}" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#fff7da"/>'
+                f'<stop offset="1" stop-color="#ffd98a"/></radialGradient>'
+                f'<clipPath id="logo-window-{hue}"><rect x="{f(cx - ww / 2)}" y="{f(wy)}" width="{f(ww)}" height="{f(wh)}" '
+                f'rx="{f(rx)}"/></clipPath>')
+    head, _ = robot(hue, kind)
+    scale = ww / 54
+    cy = wy + wh + .6 - ({"dome": 55, "box": 53, "tv": 54}[kind] - 32) * scale
+    s += (f'<rect x="{f(cx - ww / 2 - .7)}" y="{f(wy - .7)}" width="{f(ww + 1.4)}" height="{f(wh + 1.4)}" '
+          f'rx="{f(rx + .5)}" fill="{p.main}"/>'
+          f'<rect x="{f(cx - ww / 2)}" y="{f(wy)}" width="{f(ww)}" height="{f(wh)}" rx="{f(rx)}" fill="url(#logo-room-{hue})"/>'
+          f'<g clip-path="url(#logo-window-{hue})"><g transform="translate({f(cx)} {f(cy)}) scale({f(scale)}) '
+          f'translate(-32 -32)">{head}</g></g>'
+          f'<rect x="{f(cx - ww / 2 - .7)}" y="{f(wy + wh - .4)}" width="{f(ww + 1.4)}" height="1.3" rx=".6" fill="{p.light}"/>'
+          + windows(x0, x1, wy + wh + 2.2, hue, 17))
+    return s, bulb
 
 
-# the robots, round the core: (hue, kind, where, degrees round from the right); each turned so its antenna points in
-ROBOTS = (("teal", "tv", 270), ("pink", "box", 30), ("sky", "dome", 150))
-R, SCALE, SWEEP = 21, .35, 150  # how far out they float, their size, how far round each arm winds
+# the skyline, left to right: (app or agent, its left and right, its roof's top, the roof, its hue, the app or robot kind)
+CITY = (("app", 3, 11.5, 32, "flat", "orange", "mail"), ("agent", 11, 22, 26, "round", "sky", "dome"),
+        ("app", 21.5, 30, 14, "flat", "purple", "chat"), ("agent", 30, 41, 30, "flat", "teal", "tv"),
+        ("app", 40.5, 49, 21, "round", "yellow", "calendar"), ("agent", 49, 60, 24, "gable", "pink", "box"))
+STARS = ((6, 8, .5), (14, 4.5, .45), (26, 6, .4), (38, 3.5, .5), (47, 7, .4), (58, 5, .55), (4, 18, .4), (60, 16, .45),
+         (20, 13, .35), (52, 12, .35))
 FRAME = 1.6  # the frame's width, inside the sky's edge
 
 
 def mark(ground=ROUNDED, inset=1, frame=False):
-    """The mark on a 64x64 canvas: the sky (`ground`'s shape), a tilted haze, the galaxy's arms, strands and stars, the
-    core, and the three robots, each arm ending at a robot's antenna bulb. `inset`: everything but the sky that much
-    smaller, about the middle (a mask's safe zone). `frame`: the sky's edge drawn in the robots' colours, pink at the top
-    to sky to teal at the bottom, so the square stands apart from a page as dark as it (the page's mark, its icon)."""
-    rnd = random.Random(7)  # the stars along the arms: scattered, the same each time
-    defs = ('<radialGradient id="galaxia-night" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2d2a6e"/>'
+    """The mark on a 64x64 canvas: the sky (`ground`'s shape) with a tilted haze and stars, the city's buildings, the
+    wires between their antennas, the street. `inset`: the city that much smaller, about the middle (a mask's safe zone),
+    the street still to the canvas's foot. `frame`: the sky's edge drawn in the robots' colours, pink at the top to sky to
+    teal at the bottom, so the square stands apart from a page as dark as it (the page's mark, its icon)."""
+    defs = ['<radialGradient id="logo-night" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2d2a6e"/>'
             '<stop offset="1" stop-color="#141634"/></radialGradient>'
-            f'<radialGradient id="galaxia-haze"><stop offset="0" stop-color="{PURPLE.light}" stop-opacity=".75"/>'
-            f'<stop offset=".55" stop-color="{BLUE.light}" stop-opacity=".3"/>'
+            f'<radialGradient id="logo-haze"><stop offset="0" stop-color="{PURPLE.light}" stop-opacity=".6"/>'
+            f'<stop offset=".55" stop-color="{BLUE.light}" stop-opacity=".22"/>'
             f'<stop offset="1" stop-color="{BLUE.light}" stop-opacity="0"/></radialGradient>'
-            f'<radialGradient id="galaxia-core"><stop offset="0" stop-color="#fff"/><stop offset=".35" '
-            f'stop-color="{YELLOW.light}"/><stop offset="1" stop-color="{YELLOW.light}" stop-opacity="0"/></radialGradient>'
-            f'<clipPath id="galaxia-ground">{ground}</clipPath>')
-    sky = [ground.replace("/>", ' fill="url(#galaxia-night)"/>'),
-           '<ellipse cx="32" cy="32" rx="35" ry="25" fill="url(#galaxia-haze)" transform="rotate(-28 32 32)"/>']
-    arms, stars, bots = [], [], []
-    for hue, kind, deg in ROBOTS:
+            f'<clipPath id="logo-ground">{ground}</clipPath>']
+    sky = (ground.replace("/>", ' fill="url(#logo-night)"/>')
+           + '<ellipse cx="32" cy="32" rx="33" ry="24" fill="url(#logo-haze)" transform="rotate(-28 32 32)"/>'
+           + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fffdf4" opacity=".8"/>' for x, y, r in STARS))
+    city, bulbs = [], {}
+    for kind, x0, x1, top, roof, hue, name in CITY:
+        if kind == "app":
+            s, bulbs[name] = app_tower(x0, x1, top, roof, hue, name, defs)
+        else:
+            s, bulbs[hue] = agent_house(x0, x1, top, roof, hue, name, defs)
+        city.append(s)
+    wires = []
+    for hue in ("sky", "teal", "pink"):  # each agent wired straight to every app, in its colour fading to light
         p = P(hue)
-        turn = math.degrees(math.atan2(-math.cos(math.radians(deg)), -math.sin(math.radians(deg))))
-        body, bulb = robot(hue, kind)
-        cx, cy = pt(R, deg)
-        bx, by = on(bulb, cx, cy, SCALE, turn)
-        rb, ab = math.hypot(bx - 32, 32 - by), math.degrees(math.atan2(32 - by, bx - 32))
-        x0, y0 = pt(3, ab - SWEEP)
-        defs += (f'<linearGradient id="galaxia-{hue}" gradientUnits="userSpaceOnUse" x1="{f(x0)}" y1="{f(y0)}" '
-                 f'x2="{f(bx)}" y2="{f(by)}"><stop offset="0" stop-color="{p.light}" stop-opacity=".35"/><stop '
-                 f'offset=".6" stop-color="{p.main}" stop-opacity=".85"/><stop offset="1" stop-color="{p.main}"/>'
-                 '</linearGradient>')
-        # a faint strand beside the arm, as a galaxy's arms fray; the arm, the core out to the bulb
-        sky.append(f'<path d="{arm(5, rb - 6, ab - SWEEP + 60, ab - 12, .4, 2.6)}" fill="{p.light}" opacity=".5"/>')
-        arms.append(f'<path d="{arm(2.5, rb, ab - SWEEP, ab, 1.2, 6.4)}" fill="url(#galaxia-{hue})"/>')
-        # stars along it, in clusters, as along a galaxy's arms
-        for i in range(1, 10):
-            t = i / 9
-            x, y = pt(5 + (rb - 7) * t, ab - SWEEP + 18 + (SWEEP - 24) * t)
-            jx, jy = rnd.uniform(-1.6, 1.6), rnd.uniform(-1.6, 1.6)
-            stars.append(f'<circle cx="{f(x + jx)}" cy="{f(y + jy)}" r="{f(rnd.uniform(.35, .7))}" fill="#fff" '
-                         f'opacity="{f(rnd.uniform(.6, .95))}"/>')
-        bots.append(placed(body, cx, cy, SCALE, turn))
-    # the sky's stars, out to its corners
-    for x, y, r, o in ((6, 30, .6, .8), (58, 38, .55, .8), (20, 58, .5, .8), (45, 6, .55, .8), (12, 8, .5, .8),
-                       (57, 22, .45, .8), (40, 59, .5, .8), (4, 44, .45, .8), (26, 3.5, .45, .8), (5, 5, .6, .9),
-                       (10, 14, .4, .7), (58, 5, .5, .8), (59, 58, .6, .9), (5, 59, .5, .8), (51, 60, .4, .7),
-                       (13, 61, .45, .7), (60, 46, .4, .6), (3, 20, .4, .7), (38, 2.5, .4, .7), (18, 2.5, .35, .6),
-                       (61, 29, .4, .6)):
-        stars.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" opacity="{o}"/>')
-    twinkles = (sparkle(52.5, 51, 2.5, YELLOW.main) + sparkle(10, 50, 1.9, "#fff") + sparkle(32, 6.5, 2, YELLOW.main)
-                + sparkle(7.5, 33, 1.2, "#fff"))
-    core = '<circle cx="32" cy="32" r="10.5" fill="url(#galaxia-core)"/>'
-    inner = ("".join(sky[1:]) + core + "".join(arms) + "".join(stars) + '<circle cx="32" cy="32" r="2.7" fill="#fff"/>'
-             + twinkles)
+        for app in ("mail", "chat", "calendar"):
+            (ax, ay), (bx, by) = bulbs[hue], bulbs[app]
+            defs.append(f'<linearGradient id="logo-{hue}-{app}" gradientUnits="userSpaceOnUse" x1="{f(ax)}" y1="{f(ay)}" '
+                        f'x2="{f(bx)}" y2="{f(by)}"><stop offset="0" stop-color="{p.main}"/><stop offset="1" '
+                        f'stop-color="{p.light}"/></linearGradient>')
+            wires.append(f'<path d="M{f(ax)} {f(ay)} L{f(bx)} {f(by)}" stroke="url(#logo-{hue}-{app})" stroke-width=".75" '
+                         'opacity=".8" stroke-linecap="round"/>')
+    for a, b in (("mail", "chat"), ("chat", "calendar")):  # the apps joined to each other, faint
+        (ax, ay), (bx, by) = bulbs[a], bulbs[b]
+        wires.append(f'<path d="M{f(ax)} {f(ay)} L{f(bx)} {f(by)}" stroke="{LINE}" stroke-width=".6" opacity=".5" '
+                     'stroke-linecap="round"/>')
+    caps = "".join(f'<circle cx="{f(x)}" cy="{f(y)}" r=".75" fill="#fff" opacity=".9"/>' for x, y in bulbs.values())
+    street_top = 32 + (GROUND - 32) * inset
+    street = f'<rect x="0" y="{f(street_top)}" width="64" height="{f(64 - street_top)}" fill="#141634"/>'
+    scene = "".join(wires) + "".join(city)
     if inset != 1:
-        inner = f'<g transform="translate(32 32) scale({inset}) translate(-32 -32)">{inner}</g>'
-        bots = [f'<g transform="translate(32 32) scale({inset}) translate(-32 -32)">{"".join(bots)}</g>']
+        at = f'translate(32 32) scale({inset}) translate(-32 -32)'
+        scene, caps = f'<g transform="{at}">{scene}</g>', f'<g transform="{at}">{caps}</g>'
     rim = ""
     if frame:
-        defs += (f'<linearGradient id="galaxia-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{P("pink").main}"/>'
-                 f'<stop offset=".5" stop-color="{P("sky").main}"/><stop offset="1" stop-color="{P("teal").main}"/></linearGradient>')
+        defs.append(f'<linearGradient id="logo-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{P("pink").main}"/>'
+                    f'<stop offset=".5" stop-color="{P("sky").main}"/><stop offset="1" stop-color="{P("teal").main}"/></linearGradient>')
         rim = (f'<rect x="{f(.5 + FRAME / 2)}" y="{f(.5 + FRAME / 2)}" width="{f(63 - FRAME)}" height="{f(63 - FRAME)}" '
-               f'rx="{f(14 - FRAME / 2)}" fill="none" stroke="url(#galaxia-frame)" stroke-width="{f(FRAME)}"/>')
-    return f'<defs>{defs}</defs><g clip-path="url(#galaxia-ground)">{sky[0]}{inner}</g>{rim}{"".join(bots)}'
+               f'rx="{f(14 - FRAME / 2)}" fill="none" stroke="url(#logo-frame)" stroke-width="{f(FRAME)}"/>')
+    return f'<defs>{"".join(defs)}</defs><g clip-path="url(#logo-ground)">{sky}{scene}{street}{caps}</g>{rim}'
 
 
 def page_mark():
