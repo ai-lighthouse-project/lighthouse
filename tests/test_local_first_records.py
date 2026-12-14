@@ -982,6 +982,43 @@ class Scoped(Bed):
         self.assertEqual(self.texts("new"), ["new here"])
 
 
+    def test_a_channel_the_copy_lists_before_this_history_has_noted_it_is_taken(self):
+        """The server's word that the copy lists a channel reaches this machine's copy of the log first and the
+        history's own note of it at its next sync. A caller that read the copy then expects it listed; the history
+        brings its note up to its copy before it answers, so a new session's first record is taken -- and where the
+        copy does not list it either, it is refused as ever, with leave to read and ask again."""
+        import sqlite3
+        from galaxia.agents.context.store import owner
+        from galaxia.agents.protocols import context_client
+        self.no_server()
+        scope = self.membership()["scope"]
+        client = context_client.connect(homes.context_socket(self.home), name="test")
+        self.addCleanup(client.rpc.close)
+        expect = {"conversation": {"channel": "new"}, "history": self.now(), "scope": scope, "listed": True,
+                  "group": "g"}
+        with self.assertRaises(rpc.Refused) as no:                       # the copy does not list it: refused, retriable
+            client.insert_expected("g", sent("x", 1), expect, properties={"channel": "new"})
+        self.assertEqual((no.exception.details.get("expectation"), no.exception.details.get("before_expected_insert")),
+                         ("listed", True))
+        self.assertEqual(self.kinds("new"), [])
+        for path in (homes.log_db(self.home), homes.context_db(self.home)):      # the copy lists it now (the server's
+            with closing(sqlite3.connect(path)) as replica, replica:              #  grant, as replication applies it)
+                held = json.loads(replica.execute("SELECT channels FROM _db_copy").fetchone()[0] or "[]")
+                replica.execute("UPDATE _db_copy SET channels=?", (json.dumps(sorted({*held, "new"})),))
+        with closing(owner.connect(self.home, check=False)) as db:               # ...and this history has not noted it
+            self.assertNotIn("new", json.loads(db.execute("SELECT channels FROM log._db_copy").fetchone()[0] or "[]"))
+        got = client.insert_expected("g", sent("first record", 2), expect, properties={"channel": "new"})
+        self.assertIsInstance(got["rows"][0], int)
+        self.assertEqual(self.texts("new"), ["first record"])
+        with closing(owner.connect(self.home, check=False)) as db:
+            self.assertIn("new", json.loads(db.execute("SELECT channels FROM log._db_copy").fetchone()[0]))
+        unlisted = dict(expect, listed=False)                            # a caller still behind is told to read again
+        with self.assertRaises(rpc.Refused) as no:
+            client.insert_expected("g", sent("y", 3), unlisted, properties={"channel": "new"})
+        self.assertEqual((no.exception.details.get("expectation"), no.exception.details.get("before_expected_insert")),
+                         ("listed", True))
+        self.assertEqual(self.texts("new"), ["first record"])
+
     def test_a_scoped_unlisted_channel_is_rechecked_at_the_write(self):
         from galaxia.agents.context.store import owner
         from galaxia.agents.protocols import context_client

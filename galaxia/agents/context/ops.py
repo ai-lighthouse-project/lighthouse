@@ -613,7 +613,29 @@ class Ops:
                 raise rpc.Refused(f"what this insert expects no longer holds here: its conversation is in the group "
                                   f"{now} now", {"expectation": "group"})
             return last
-        held()                                      # before anything is declared or written
+        try:
+            held()                                  # before anything is declared or written
+        except rpc.Refused as exc:
+            if exc.details.get("expectation") != "listed":
+                raise
+            # Whether the copy lists the conversation is the server's word, which reaches this machine's copy of
+            # the log first and this history's own note of it only at its next sync (store/owner.py's pull, a
+            # second apart): a caller that read the copy is ahead of this history for that long -- every new
+            # session's first record was refused in it. So the note is brought up to the copy now (the sync's own
+            # step: owner_scope.py's `check`), and what is expected asked once more. Where they still differ -- the
+            # copies mid-change, or the caller the one behind -- nothing is written, and the caller is told it may
+            # read again and ask again (`before_expected_insert`): what it expects is checked afresh each time,
+            # here and in the transaction that stores.
+            try:
+                owner_scope.check(paths.home(), refresh=True)
+                held()
+            except rpc.Refused as again:
+                if again.details.get("expectation") != "listed":
+                    raise
+                raise rpc.Refused(again.message, {**again.details, "before_expected_insert": True}) from None
+            except sqlite3.OperationalError as lag:       # (MembershipChanging too: the copies not settled yet)
+                raise rpc.Refused(f"this history's membership is being brought up to its copy's: {lag}",
+                                  {"expectation": "listed", "before_expected_insert": True}) from None
         if sealing:
             with conn:
                 if not conn.in_transaction:
