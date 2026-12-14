@@ -104,7 +104,7 @@ test("a minimized app in a task stays hidden when the task is opened again and c
   await expect(notes).toHaveCount(1);
   await dock.click({ button: "right" });
   await popupPage(page)
-    .getByRole("menuitem", { name: /^Close / })
+    .getByRole("menuitem", { name: /^Close (?!All)/ })
     .click();
   await expect(notes).toHaveCount(0);
 });

@@ -99,14 +99,25 @@ const showIt = (gname: string, item: string, ev: Ev) =>
     .catch((e: unknown) => L.panes.paneNote(`Not shown: ${String((e as Error).message || e)}`));
 // Close through the compositor so the panel can return in place if the request fails.
 export async function closeApp(gname: string, o: AppItem): Promise<void> {
-  try {
-    await sys().layout.close(gname, appItem(o.id), { end_app: true });
-  } catch (e) {
-    L.panes.paneNote(`Close ${o.app.label}: ${(e as Error).message}`);
-    return;
+  await closeApps([{ g: gname, item: o }]);
+}
+// Each instance closed in turn, as closeApp closes one (one that fails says so and stays), the home read once after.
+// `keep`: one whose panels alone are closed, last, the instance left open -- an app kept running when closed, in the
+// background (the page's lifecycle.ts would keep it too, but reads which are open from a home not yet told of the rest).
+export async function closeApps(instances: { g: string; item: AppItem }[], keep?: AppItem): Promise<void> {
+  const closed = new Set<string>();
+  const order = [...instances.filter(({ item }) => item !== keep), ...instances.filter(({ item }) => item === keep)];
+  for (const { g, item } of order) {
+    try {
+      await sys().layout.close(g, appItem(item.id), item === keep ? undefined : { end_app: true });
+      closed.add(g);
+    } catch (e) {
+      L.panes.paneNote(`Close ${item.app.label}: ${(e as Error).message}`);
+    }
   }
+  if (!closed.size) return;
   await L.data.loadHome();
-  void readApps(gname, true);
+  for (const g of closed) void readApps(g, true);
   renderAgents();
 }
 // A task opened, as a click on its row opens it: shown as it was left, by the page's tab rules (layout.show of "t<n>":

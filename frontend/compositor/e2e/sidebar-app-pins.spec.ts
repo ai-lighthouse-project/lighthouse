@@ -2,7 +2,7 @@ import { appPane } from "./app-home";
 import { GATHERER, open } from "./home";
 import { menuItem, startable } from "./sidebar-starts-kit";
 import { panelRouted } from "./panel-as";
-import { side, sidebarAs, sideBox } from "./sidebar";
+import { side, sidebarAs, sideBox, sideMenu } from "./sidebar";
 import { expect, galaxiaRouted, homeStill, oneProcess, PASS, test } from "./test";
 
 oneProcess();
@@ -139,6 +139,64 @@ test("one dock icon lists and opens either app instance", async ({ page, request
     "src",
     new RegExp("instance=" + opened[0]),
   );
+});
+
+test("Close All in an app's Dock menu closes every instance of it", async ({ page, request }) => {
+  for (const name of ["first", "second"]) {
+    const response = await request.post("/api/apps/open", {
+      data: { app: "notepad", gatherer: GATHERER, folder: "/w/" + name },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await open(page);
+  const notepad = side(page).getByRole("button", { name: "Open Notepad", exact: true });
+  await expect(notepad).toHaveAttribute("data-open", "true");
+  await notepad.click({ button: "right" });
+  await expect(menuItem(page, "Close All")).toContainText("2 open");
+  await menuItem(page, "Close All").click();
+  await expect(notepad).not.toHaveAttribute("data-open", "true"); // kept in the Dock, as an app closed is
+  await expect(appPane(page, "notepad")).toHaveCount(0);
+  await notepad.click({ button: "right" });
+  await expect(menuItem(page, "Remove from Dock")).toBeVisible();
+  await expect(menuItem(page, "Close All")).toHaveCount(0);
+  await expect(sideMenu(page).locator(".menu-line")).toHaveCount(0); // no instance's row left
+});
+
+test("Close All on an app kept running when closed leaves one instance in the background", async ({
+  page,
+  request,
+}) => {
+  for (const name of ["first", "second"]) {
+    const response = await request.post("/api/apps/open", {
+      data: { app: "notepad", gatherer: GATHERER, folder: "/w/" + name },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  // (Notepad listed as one the reader keeps running, as in the background test below)
+  const kept = (value: unknown) => {
+    const got = value as { apps?: { name: string }[] };
+    return { ...got, apps: (got.apps || []).map((a) => (a.name === "notepad" ? { ...a, background: "running" } : a)) };
+  };
+  (await galaxiaRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
+  (await panelRouted(page, "sidebar")).replies.push((call, _args, value) =>
+    call === "apps.list" ? kept(value) : value,
+  );
+  const notepads = async () =>
+    (
+      (await (await request.get("/api/apps?gatherer=" + GATHERER)).json()) as { instances: { app: string }[] }
+    ).instances.filter((i) => i.app === "notepad").length;
+  await open(page);
+  const notepad = side(page).getByRole("button", { name: "Open Notepad", exact: true });
+  await notepad.click();
+  await expect(appPane(page, "notepad")).toBeVisible();
+  await notepad.click({ button: "right" });
+  await menuItem(page, "Close All").click();
+  await expect(appPane(page, "notepad")).toHaveCount(0);
+  await expect.poll(notepads).toBe(1); // the other ended, this one's panel alone closed
+  await expect(notepad).toHaveAttribute("data-background", "true");
+  await notepad.click({ button: "right" });
+  await expect(menuItem(page, "Stop Background")).toBeVisible();
+  await expect(menuItem(page, "Close All")).toHaveCount(0); // nothing left that it would close
 });
 
 test("an app pinned from its Dock menu stays after close and reopens its usual setup", async ({ page, request }) => {

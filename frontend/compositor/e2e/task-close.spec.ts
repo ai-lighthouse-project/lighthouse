@@ -100,7 +100,7 @@ test("the folded dock can close an app linked to a task", async ({ page }) => {
   await expect(tile.locator(".app-face")).toHaveCount(0);
   await side(page).locator('#rail [data-dock-app="notepad"] .dock-app').click({ button: "right" });
   await popupPage(page)
-    .getByRole("menuitem", { name: /^Close / })
+    .getByRole("menuitem", { name: /^Close (?!All)/ })
     .click();
   await expect(notepad(page)).toHaveCount(0);
   await expect.poll(() => instances(page)).toBe(1); // the Pair app stays open
@@ -149,7 +149,7 @@ test("an app on its own is closed from its card or the dock menu in the folded r
   await expect(row).toHaveAttribute("data-open", "true");
   await row.click({ button: "right" });
   await popupPage(page)
-    .getByRole("menuitem", { name: /^Close / })
+    .getByRole("menuitem", { name: /^Close (?!All)/ })
     .click();
   await expect(row).not.toHaveAttribute("data-open", "true");
   await expect(notepad(page)).toHaveCount(0);

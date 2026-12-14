@@ -14,7 +14,7 @@ import type { MenuInfo, MenuItem } from "./host";
 import { L, S } from "./link";
 import { CTX, renderAgents } from "./list";
 import { appStatusOf } from "./status";
-import { closeApp, selectApp } from "./task-acts";
+import { closeApp, closeApps, selectApp } from "./task-acts";
 import { appShown, hasPanel, inAgentsOwn } from "./tasks";
 import { dockStatus, iconStatus, instanceWork, ownAgents, strayWork } from "./dock-status";
 import { startItemRename } from "./naming";
@@ -217,6 +217,22 @@ export function dockMenu(entry: DockApp): MenuInfo {
   }
   const kept = retained.names.includes(app.name);
   items.push({ text: kept ? "Remove from Dock" : "Pin to Dock", icon: "pin", run: () => keepApp(app.name, !kept) });
+  // last, as Quit is in a Dock's menu: every open instance of the app closed at once -- but for one kept running when
+  // closed, whose panels alone are closed (its primary's), as closing its last window leaves it: Stop Background ends it
+  const keep = app.background === "running" ? (entry.primary ?? instances[0]?.item) : undefined;
+  if (instances.some(({ item }) => item !== keep || visible.has(item.id))) {
+    items.push({ sep: true, text: "", run: () => {} });
+    items.push({
+      text: "Close All",
+      note: `${instances.length} open`,
+      icon: "x",
+      run: () =>
+        void closeApps(
+          instances.map(({ g, item }) => ({ g: g.name, item })),
+          keep,
+        ),
+    });
+  }
   return { head: app.label, items };
 }
 
