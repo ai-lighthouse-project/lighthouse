@@ -164,6 +164,10 @@ class Database:
         self.queue: Deque["Session"] = collections.deque()
         self.version = 0                                # this service's sightings of its changes
         self.watch: Optional[sqlite3.Connection] = None
+        # The watch connection is the watch thread's, and closed by `stop` from another: held around each use of it
+        # and around its close, so it is never closed under a statement (SQLite's connection, closed while another
+        # thread runs a statement on it, ends the process: a segmentation fault).
+        self.watching = threading.Lock()
         self.seen: Optional[int] = None                 # its data_version, as last read
         self.recorded = 0
         self.commits_ready = False                      # its writes' records' table known to be there
@@ -727,19 +731,22 @@ class Service:
         with self.lock:
             dbs = list(self.databases.values())
         for d in dbs:
-            try:
-                if d.watch is None:
-                    # (not before the file holds a database: a connection made on an empty file never sees a
-                    # change made after -- what changed meanwhile is told as it is first read, below)
-                    if not os.path.exists(d.path) or os.path.getsize(d.path) == 0:
-                        continue
-                    d.watch = sqlite3.connect(_uri(d.path, True), uri=True, timeout=1.0, check_same_thread=False)
-                version = d.watch.execute("PRAGMA data_version").fetchone()[0]
-            except (sqlite3.Error, OSError):
-                if d.watch is not None:
-                    d.watch.close()
-                d.watch = None
-                continue
+            with d.watching:
+                if self.stopping.is_set():          # (stopped meanwhile: its connections are closed, none made again)
+                    return
+                try:
+                    if d.watch is None:
+                        # (not before the file holds a database: a connection made on an empty file never sees a
+                        # change made after -- what changed meanwhile is told as it is first read, below)
+                        if not os.path.exists(d.path) or os.path.getsize(d.path) == 0:
+                            continue
+                        d.watch = sqlite3.connect(_uri(d.path, True), uri=True, timeout=1.0, check_same_thread=False)
+                    version = d.watch.execute("PRAGMA data_version").fetchone()[0]
+                except (sqlite3.Error, OSError):
+                    if d.watch is not None:
+                        d.watch.close()
+                    d.watch = None
+                    continue
             if d.seen is None:                      # (first read: what may have changed since it was known, told)
                 d.seen = version
                 d.version += 1
@@ -749,10 +756,11 @@ class Service:
                 d.version += 1
                 self._publish({"db": d.path, "version": d.version})
                 if self.recording:                  # (step 45: a table made since is recorded as soon as seen)
-                    try:
-                        sv = d.watch.execute("PRAGMA schema_version").fetchone()[0]
-                    except sqlite3.Error:
-                        sv = None
+                    with d.watching:
+                        try:
+                            sv = d.watch.execute("PRAGMA schema_version").fetchone()[0] if d.watch is not None else None
+                        except sqlite3.Error:
+                            sv = None
                     if sv is not None and self.schema_seen.get(d.path) != sv:
                         self.schema_seen[d.path] = sv
                         self.copies_rung.set()
@@ -1060,9 +1068,10 @@ class Service:
             except Exception:  # noqa: BLE001 - each closed as it can be
                 pass
         for d in dbs:
-            if d.watch is not None:
-                d.watch.close()
-                d.watch = None
+            with d.watching:                        # (never under the watch thread's statement)
+                if d.watch is not None:
+                    d.watch.close()
+                    d.watch = None
         with self.lock:
             sent, self.sent = list(self.sent.values()), {}
         for p in sent:
