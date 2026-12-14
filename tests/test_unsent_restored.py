@@ -77,9 +77,26 @@ class StoredUnsentTest(unittest.TestCase):
         self.assertEqual(len(got), runner.UNSENT_KEPT)
         self.assertEqual(got[-1][0], f"c{runner.UNSENT_KEPT + 3}")
         import sqlite3
+        self.assertEqual(self.read([]), [])                                 # read, and none: an empty list
+
+    def test_what_could_not_be_read_is_not_an_empty_reading(self):
+        import sqlite3
         with unittest.mock.patch.object(runner.store, "group_db", side_effect=sqlite3.OperationalError("locked")):
-            self.assertEqual(runner.stored_unsent("g", "s1"), [])
-        self.assertEqual(runner.stored_unsent(None, "s1"), [])
+            self.assertIsNone(runner.stored_unsent("g", "s1"))
+        with unittest.mock.patch.object(runner.store, "group_db", return_value=None):
+            self.assertIsNone(runner.stored_unsent("g", "s1"))              # no database to read yet
+        conn = unittest.mock.MagicMock()
+        with unittest.mock.patch.object(runner.store, "group_db", return_value=conn), \
+                unittest.mock.patch("galaxia.agents.knowledge.agents.agent_records.facts_of",
+                                    side_effect=sqlite3.OperationalError("disk I/O error")):
+            self.assertIsNone(runner.stored_unsent("g", "s1"))
+        conn.close.assert_called_once()
+        self.assertIsNone(runner.stored_unsent(None, "s1"))                 # its group not known
+
+    def test_they_are_said_in_the_order_sent_whatever_order_they_failed_in(self):
+        facts = [sending("c1", "first", 10.0, PEER), sending("c2", "second", 11.0, PEER),
+                 sending("c3", "third", 12.0, PEER), failed("c3", "z"), failed("c1", "x"), failed("c2", "y")]
+        self.assertEqual([u[0] for u in self.read(facts)], ["c1", "c2", "c3"])
 
 
 class RecallTest(unittest.TestCase):
@@ -89,6 +106,7 @@ class RecallTest(unittest.TestCase):
                   UnsentMessage(cid="c3", text="three", at=3.0, why="not sent: c", sender=None)]
         me = unittest.mock.MagicMock()
         me.unsent_read = False
+        me.dismissals = 0
         me.lock = __import__("threading").RLock()
         me.unsent = [UnsentMessage(cid="c2", text="two", at=2.0, why="not sent: live", sender=None)]   # it has this one
         me.later = [SentMessage(cid="c3", text="three", at=3.0, sender=None)]      # and is still to give this one
@@ -103,6 +121,68 @@ class RecallTest(unittest.TestCase):
         self.assertEqual(me.later, [SentMessage(cid="c3", text="three", at=3.0, sender=None)])
         for called in (me._exec, me._start, me._next, me._not_given, me._given, me._changed):
             called.assert_not_called()
+
+    def runner_like(self, unsent=()):
+        me = unittest.mock.MagicMock()
+        me.unsent_read, me.dismissals = False, 0
+        me.lock = __import__("threading").RLock()
+        me.unsent, me.later, me.sent = list(unsent), [], []
+        return me
+
+    def test_a_reading_that_failed_is_asked_again_and_nothing_is_concluded_from_it(self):
+        one = UnsentMessage(cid="c1", text="one", at=1.0, why="not sent: a", sender=None)
+        me = self.runner_like()
+        with unittest.mock.patch.object(runner, "stored_unsent", side_effect=[None, None, [one], AssertionError]) as read:
+            runner.Runner.recall(me)                                        # the records could not be read
+            self.assertEqual((me.unsent, me.unsent_read), ([], False))
+            runner.Runner.recall(me)                                        # still not
+            self.assertEqual((me.unsent, me.unsent_read), ([], False))
+            runner.Runner.recall(me)                                        # read now: said
+            self.assertEqual(([u.cid for u in me.unsent], me.unsent_read), (["c1"], True))
+            runner.Runner.recall(me)                                        # and not read a fourth time
+        self.assertEqual(read.call_count, 3)
+        for called in (me._exec, me._start, me._next, me._not_given, me._given):
+            called.assert_not_called()
+
+    def test_a_read_that_was_empty_is_a_reading(self):
+        me = self.runner_like()
+        with unittest.mock.patch.object(runner, "stored_unsent", return_value=[]) as read:
+            runner.Runner.recall(me)
+            runner.Runner.recall(me)
+        self.assertEqual((read.call_count, me.unsent_read, me.unsent), (1, True, []))
+
+    def test_what_the_user_s_newer_message_dismissed_meanwhile_is_not_put_back(self):
+        """The records are read, then the user sends (the registry: `unsent` cleared, `dismissals` counted) before
+        what was read is merged: it is from before that message, and is dropped."""
+        old = UnsentMessage(cid="c1", text="one", at=1.0, why="not sent: a", sender=None)
+        me = self.runner_like()
+
+        def read_then_the_user_sends(*_):
+            me.unsent.clear()
+            me.dismissals += 1
+            return [old]
+
+        with unittest.mock.patch.object(runner, "stored_unsent", side_effect=read_then_the_user_sends) as read:
+            runner.Runner.recall(me)
+            self.assertEqual((me.unsent, me.unsent_read), ([], True))
+            runner.Runner.recall(me)                                        # (not read again: the user has had them)
+        read.assert_called_once()
+
+    def test_the_registry_counts_each_message_of_the_user_s_as_a_dismissal(self):
+        import inspect
+        from galaxia.agents.execution.runtime import registry
+        body = inspect.getsource(registry)
+        at = body.index("kept.unsent.clear()")
+        self.assertIn("kept.dismissals += 1", body[at:at + 200])            # beside the clearing, under the same lock
+
+    def test_merged_with_what_it_has_they_are_in_the_order_sent(self):
+        live = UnsentMessage(cid="c2", text="two", at=2.0, why="not sent: live", sender=None)
+        stored = [UnsentMessage(cid="c1", text="one", at=1.0, why="not sent: a", sender=None),
+                  UnsentMessage(cid="c3", text="three", at=3.0, why="not sent: c", sender=None)]
+        me = self.runner_like([live])
+        with unittest.mock.patch.object(runner, "stored_unsent", return_value=stored):
+            runner.Runner.recall(me)
+        self.assertEqual([u.cid for u in me.unsent], ["c1", "c2", "c3"])
 
     def test_the_reason_is_kept_with_its_record_from_now_on(self):
         with unittest.mock.patch.object(actions, "record") as recorded:
