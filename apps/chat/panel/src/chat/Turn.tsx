@@ -139,7 +139,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   // The live call already in the stream has a place among the commands before the files request returns it.
   const behind = call && cmdShown(call) && cmds && cmds.length < calls ? commandOf(call) : null;
   // its steps in order, laid out (laid.ts): its persistent messages whole where they came (it gave none: its last
-  // message), the steps before each folded behind the turn's one + -- but, at the turn's end, the latest few
+  // message), the steps before each folded behind a + of their own -- but, at the turn's end, the latest few
   const steps = !behind
     ? stepsOf(said, cmds, cmdShown)
     : cmds!.length === calls - 1
@@ -205,31 +205,29 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
     ) : (
       <Reply key={`r${x.i}`} r={x.r} i={x.i} n={t.n} />
     );
-  // a message shown whole; the steps before it, each folded to a line -- behind the turn's one +, at its end (before
-  // its latest few, the latest `shown` of its last run), whatever message they came before: not a + before each of its
-  // messages shown whole, a turn going back and forth with another agent a + between each of its replies. Opened (a −
-  // folds them again, the button where the + was), each run's steps drawn where they came -- not a + for one step alone
-  // where some are shown
+  // a message shown whole; the steps before it, each folded to a line -- behind a + of their own, drawn where they came:
+  // before the message they led to, counting those steps alone, so a turn with several messages shown whole reads
+  // "+X other messages, m1, +Y other messages, m2, ..."; at the turn's end the latest few stay shown outside its +
+  // (the latest `shown` of its last run). One click opens every + of the turn (a − folds them again, each button
+  // where its + was)
   const whole1 = (x: Step) => ("r" in x ? <Reply key={`m${x.i}`} r={x.r} i={x.i} n={t.n} main /> : step(x));
   const runs = [
     ...lay.runs.map((run) => ({ steps: run.minor, shown: run.shown })),
     { steps: lay.after, shown: LATEST_SHOWN },
   ];
-  const end = lay.after.length ? runs.length - 1 : lay.runs.length - 1; // the turn's end: the run its + is drawn in
-  // every step the turn folds, wherever it came (a program's row counted as its calls: the commands it ran)
-  const folded = runs.flatMap((run) => run.steps.slice(0, hiddenOf(run.steps.length, run.shown))),
-    extraCmds = folded.reduce((k, x) => k + ("c" in x ? 1 : "g" in x ? x.cs.length : 0), 0),
-    extraSaid = folded.filter((x) => "r" in x).length;
-  const extraWords =
-    extraCmds && extraSaid
-      ? `${plural(extraSaid, "other message")} and ${plural(extraCmds, "command")}`
-      : extraCmds
-        ? plural(extraCmds, "other command")
-        : plural(extraSaid, "other message");
   const minor = (k: number) => {
     const { steps: run, shown } = runs[k];
-    if (k !== end) return run.length && allShown ? <div className="fl-minor">{drawnSteps(run)}</div> : null;
-    if (!run.length && !folded.length) return null;
+    if (!run.length) return null;
+    // the steps this run folds (a program's row counted as its calls: the commands it ran)
+    const folded = run.slice(0, hiddenOf(run.length, shown)),
+      extraCmds = folded.reduce((n, x) => n + ("c" in x ? 1 : "g" in x ? x.cs.length : 0), 0),
+      extraSaid = folded.filter((x) => "r" in x).length;
+    const extraWords =
+      extraCmds && extraSaid
+        ? `${plural(extraSaid, "other message")} and ${plural(extraCmds, "command")}`
+        : extraCmds
+          ? plural(extraCmds, "other command")
+          : plural(extraSaid, "other message");
     return (
       <div className="fl-minor">
         {folded.length ? (
@@ -246,7 +244,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
             {extraWords}
           </button>
         ) : null}
-        {drawnSteps(run.slice(allShown ? 0 : hiddenOf(run.length, shown)))}
+        {drawnSteps(allShown ? run : run.slice(folded.length))}
       </div>
     );
   };

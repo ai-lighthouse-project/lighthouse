@@ -124,8 +124,8 @@ describe("Turns, by their messages' types", () => {
     expect(
       [...node.querySelectorAll<HTMLDetailsElement>("#fl-turn-0 > details.fl-reply.main")].map((d) => d.open),
     ).toEqual([true, true]);
-    // the four updates before the first all behind the turn's +, at its end; the one before the last shown
-    expect(laidIn(node, 0)).toEqual(["Found it.", "+4 other messages", "fl-r-0-5", "Fixed."]);
+    // the four updates before the first behind a +, drawn where they came: before it; the one before the last shown
+    expect(laidIn(node, 0)).toEqual(["+4 other messages", "Found it.", "fl-r-0-5", "Fixed."]);
     expect(minorIn(node, 0)).toEqual(["fl-r-0-5"]);
     act(() => node.querySelector<HTMLButtonElement>("#fl-turn-0 .fl-more")!.click());
     expect(minorIn(node, 0)).toEqual(["fl-r-0-0", "fl-r-0-1", "fl-r-0-2", "fl-r-0-3", "fl-r-0-5"]);
@@ -143,14 +143,22 @@ describe("Turns, by their messages' types", () => {
     ];
     let node = testPage([turn(0, { replies: done })]).page.draw();
     expect(wholeIn(node, 0)).toEqual(["Found it.", "Done."]);
-    // one + alone, at the turn's end: the update before "Found it." behind it too, not a + of its own
-    expect(laidIn(node, 0)).toEqual(["Found it.", "+3 other messages", "fl-r-0-4", "fl-r-0-5", "Done."]);
-    // opened: each step where it came, the − where the + was
+    // a + where each group of folded steps came, counting its own: the update before "Found it." before it
+    expect(laidIn(node, 0)).toEqual([
+      "+1 other message",
+      "Found it.",
+      "+2 other messages",
+      "fl-r-0-4",
+      "fl-r-0-5",
+      "Done.",
+    ]);
+    // opened (one click, every + of the turn): each step where it came, a − where each + was
     act(() => node.querySelector<HTMLButtonElement>("#fl-turn-0 .fl-more")!.click());
     expect(laidIn(node, 0)).toEqual([
+      "−1 other message",
       "fl-r-0-0",
       "Found it.",
-      "−3 other messages",
+      "−2 other messages",
       "fl-r-0-2",
       "fl-r-0-3",
       "fl-r-0-4",
@@ -162,11 +170,11 @@ describe("Turns, by their messages' types", () => {
     const working = [update("u0"), update("u1"), kept("Found it."), ...[3, 4, 5, 6].map((k) => update(`u${k}`))];
     node = testPage([turn(0, { replies: working })]).page.draw();
     expect(wholeIn(node, 0)).toEqual(["Found it."]);
-    expect(laidIn(node, 0)).toEqual(["Found it.", "+4 other messages", "fl-r-0-5", "fl-r-0-6"]);
+    expect(laidIn(node, 0)).toEqual(["+2 other messages", "Found it.", "+2 other messages", "fl-r-0-5", "fl-r-0-6"]);
     act(() => node.querySelector<HTMLButtonElement>("#fl-turn-0 .fl-more")!.click());
     expect(minorIn(node, 0)).toEqual(["fl-r-0-0", "fl-r-0-1", "fl-r-0-3", "fl-r-0-4", "fl-r-0-5", "fl-r-0-6"]);
   });
-  it("draws one + alone, at the turn's end, in a turn going back and forth with another agent: its replies whole in a row", () => {
+  it("draws a + before each reply, where its steps came, in a turn going back and forth with another agent", () => {
     const ended = (text: string) => replyOf({ kind: "text", text, ends_turn: true });
     const coordinator = (text: string) =>
       replyOf({ kind: "received", sender: { from: "coordinator", id: null, name: null, text } });
@@ -181,29 +189,31 @@ describe("Turns, by their messages' types", () => {
       plain("Done."),
     ];
     const node = testPage([turn(0, { replies })]).page.draw();
-    // the steps before each reply but the last behind the turn's one +: not a + between each two of its replies
+    // the steps before each reply behind a + of their own, before it; the latest two, before the last, shown
     expect(laidIn(node, 0)).toEqual([
+      "+1 other message",
       "Asked the coordinator.",
+      "+2 other messages",
       "Pushed.",
-      "+3 other messages",
       "fl-r-0-5",
       "fl-r-0-6",
       "Done.",
     ]);
     act(() => node.querySelector<HTMLButtonElement>("#fl-turn-0 .fl-more")!.click());
     expect(laidIn(node, 0)).toEqual([
+      "−1 other message",
       "fl-r-0-0",
       "Asked the coordinator.",
+      "−2 other messages",
       "fl-r-0-2",
       "fl-r-0-3",
       "Pushed.",
-      "−3 other messages",
       "fl-r-0-5",
       "fl-r-0-6",
       "Done.",
     ]);
     act(() => node.querySelector<HTMLButtonElement>("#fl-turn-0 .fl-more")!.click());
-    expect(node.querySelectorAll("#fl-turn-0 .fl-more")).toHaveLength(1);
+    expect(node.querySelectorAll("#fl-turn-0 .fl-more")).toHaveLength(2);
     expect(minorIn(node, 0)).toEqual(["fl-r-0-5", "fl-r-0-6"]);
   });
   it("folds them with their turn: an earlier turn folded, and every turn under Collapse all, shows its message alone", () => {

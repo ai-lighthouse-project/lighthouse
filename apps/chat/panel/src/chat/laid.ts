@@ -9,9 +9,9 @@
 // commands fold between them; a turn
 // whose last message is a progress update (a chat_say call with no reply after it) folds that too. Only the turn's end
 // keeps its latest few steps shown outside the + -- those before its last message shown whole, or those after it (still
-// at work, or a progress update last); the steps before any earlier message shown whole all fold, behind the turn's one
-// +, drawn at its end (Turn.tsx): no + before each of them, a turn that went back and forth with another agent a +
-// between each of its replies. A turn folded (by itself, a click, "Collapse all") is folded whole, these with it.
+// at work, or a progress update last); the steps before any earlier message shown whole all fold, behind a + of their
+// own drawn where they came, before that message (Turn.tsx): "+X other messages, m1, +Y other messages, m2, ...". A
+// turn folded (by itself, a click, "Collapse all") is folded whole, these with it.
 import { PERSISTENT_MESSAGE } from "@galaxia/ui/message-types";
 import type { Step } from "./TurnFiles";
 
@@ -24,7 +24,7 @@ export interface Run {
   minor: Step[];
   main: Step | null;
   /** of `minor`, the latest kept shown outside the turn's +: LATEST_SHOWN at the turn's end (nothing after it), else
-   * none -- all of them behind the +, drawn at the turn's end, not before this run's message */
+   * none -- all of them behind this run's +, drawn before its message */
   shown: number;
 }
 
