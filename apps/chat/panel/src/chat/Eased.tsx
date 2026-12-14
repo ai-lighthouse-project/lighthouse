@@ -7,6 +7,8 @@
 // (the pane resized: what it holds laid out anew), where it was out of sight, and under reduced motion. Other turns: as
 // they are.
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { holdAgain } from "@galaxia/ui/lists";
+import { keepEnd } from "./follow";
 
 export const EASE_MS = 220;
 const EASING = "cubic-bezier(.4, 0, .2, 1)";
@@ -56,9 +58,24 @@ export function Eased({ on, children }: { on: boolean; children: ReactNode }) {
       const at = run ? parseFloat(getComputedStyle(box).marginBottom) || 0 : 0;
       run?.cancel();
       const r = (run = ease(box, at - by));
+      // and its turn clipped at its bottom meanwhile: what came, hidden under the margin, reaching past the turn by more
+      // than the lines under it are tall, is not counted as the conversation's height -- it would be kept at its end
+      // by all of it at once, the easing not seen
+      const turn = box.parentElement;
+      if (turn) turn.style.overflowY = "clip";
       r.onfinish = () => {
-        if (run === r) run = null;
+        if (run !== r) return;
+        run = null;
+        if (turn) turn.style.overflowY = "";
       };
+      // its margin put on within this frame's observers, after the conversation's own: its box's hold, and its end if
+      // the reader is there, taken again from the eased height -- else they keep the height before the margin for a
+      // frame, the conversation drawn a row up (or down) and then back
+      const talk = box.closest<HTMLElement>(".fl-talk");
+      if (talk) {
+        holdAgain(talk);
+        keepEnd(talk);
+      }
     };
     const sizes = new ResizeObserver(sized);
     sizes.observe(box);
@@ -67,6 +84,7 @@ export function Eased({ on, children }: { on: boolean; children: ReactNode }) {
       run?.cancel();
       box.style.marginBottom = "";
       box.style.clipPath = "";
+      if (box.parentElement) box.parentElement.style.overflowY = "";
     };
   }, [on]);
   return (

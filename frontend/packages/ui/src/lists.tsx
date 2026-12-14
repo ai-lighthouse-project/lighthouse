@@ -38,10 +38,19 @@ export function holdHeight(scroller: HTMLElement): void {
   const hold = scroller.appendChild(document.createElement("div"));
   hold.className = "list-hold";
   hold.setAttribute("aria-hidden", "true");
-  const sizes = new ResizeObserver(() => {
+  const again = () => {
     hold.style.height = `${content.scrollHeight}px`;
-  });
+  };
+  const sizes = new ResizeObserver(again);
   for (const part of content.children) sizes.observe(part); // its header, its items' list, its footer
-  held.add(scroller);
+  held.set(scroller, again);
 }
-const held = new WeakSet<HTMLElement>();
+const held = new WeakMap<HTMLElement, () => void>();
+
+/** `scroller`'s hold (holdHeight) set to what it holds now. For a change made within a frame's ResizeObserver
+ * callbacks (Chat's Eased.tsx easing a turn's rows): the browser tells the hold's observer of no list or item whose size
+ * changed again in that frame, so the hold, and the box's scroll height with it, would stay at what they held before
+ * for a frame. */
+export function holdAgain(scroller: HTMLElement): void {
+  held.get(scroller)?.();
+}

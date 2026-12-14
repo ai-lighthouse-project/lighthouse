@@ -511,8 +511,9 @@
 .files .fl-mini img { display: block; width: 1.3em; height: 1.3em; }
 .files :is(.fl-talk, .fl-foot) > .fl-status { margin: 4px 6px 0 8px; }
 /* the latest turn's rows eased as they change (Eased.tsx): laid out as they are, the room they take eased by a margin
-   under them, what came clipped meanwhile; nothing to draw at rest */
-.files .fl-eased { min-width: 0; }
+   under them, what came clipped meanwhile; nothing to draw at rest. Its rows' margins inside it (flow-root): a first
+   row's top margin is part of the room it eases, not let through its top, where it came or changed at once */
+.files .fl-eased { min-width: 0; display: flow-root; }
 /* short of height: the actor at work on one line -- its avatar small, as tall as the words, what it does, then the times --
    in place of the two lines and the avatar under them (or the avatar done). Those put away, not display: none: laying the
    Chat out again -- the message box growing as it is typed in, say -- Chrome tries the frame at no height and at its

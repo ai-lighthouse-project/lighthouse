@@ -220,6 +220,100 @@ test("at its end: scrolled up a little, the conversation stays where the reader 
   await expect.poll(async () => (await placeOf(page)).fromEnd).toBeLessThanOrEqual(1);
 });
 
+/** Where turn `n`'s top was in each frame painted while `change` came and what it brought eased in (Eased.tsx): read by a
+ * ResizeObserver made now -- after the page's own, so after the conversation's end kept and the rows' margin put on --
+ * the last read of each frame kept. */
+async function framesOf(page: Page, n: number, change: () => unknown): Promise<number[]> {
+  await talk(page).evaluate((box, n) => {
+    const at: number[][] = [[]];
+    const read = () => at[at.length - 1].push(box.querySelector(`#fl-turn-${n}`)!.getBoundingClientRect().top);
+    const frame = () => {
+      at.push([]);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    const sizes = new ResizeObserver(read);
+    const content = box.querySelector(":scope > [data-viewport-type]")!;
+    for (const part of [box, ...content.children, ...box.querySelectorAll(".fl-item, .fl-eased")]) sizes.observe(part);
+    Object.assign(window, { framesRead: at, framesStop: () => sizes.disconnect() });
+  }, n);
+  // (its first read, where the turn is before the change, taken first)
+  await expect
+    .poll(() => talk(page).evaluate(() => (window as unknown as { framesRead: number[][] }).framesRead.flat().length))
+    .toBeGreaterThan(0);
+  await change();
+  const turn = chat(page).locator(`#main #fl-turn-${n}`);
+  await expect.poll(() => turn.locator(".fl-eased").evaluate((e) => e.getAnimations().length)).toBe(0);
+  await page.waitForTimeout(100);
+  return talk(page).evaluate(() => {
+    const w = window as unknown as { framesRead: number[][]; framesStop: () => void };
+    w.framesStop();
+    return w.framesRead.filter((f) => f.length).map((f) => Math.round(f[f.length - 1] * 10) / 10);
+  });
+}
+
+test("at its end: what comes into a new turn at work, or folds in it, eases the conversation one way, never back", async ({
+  page,
+}) => {
+  // Claude given a message (long enough that the conversation is longer than its box), its turn stored and at work --
+  // made after the conversation's box, so its rows' observer (Eased.tsx) runs after the box's own (follow.ts's end
+  // kept, lists.tsx's hold) -- and what it does coming in: `did`, its messages, each with a command run after it
+  const asked = Array.from({ length: 12 }, (_, i) => `Next, please: part ${i}.`).join("\n");
+  let did: string[] | null = null;
+  const sent = await chatAs(page, (v, of) => {
+    if (of.channel !== CLAUDE_CHANNEL || !did) return v;
+    const at = AT + 7200,
+      k = did.length;
+    const view = { shape: "shell", title: "Bash", command: `echo ${k}`, description: `Step ${k}`, background: false };
+    const call = { id: `c${k}`, text: `Step ${k}`, call: { name: "Bash", input: {}, view }, running: false };
+    const turn = {
+      ...{ n: 16, row_id: 100_000, text: asked, began: at, at, more: [], kind: "user", now: null, calls: k },
+      replies: did.map((text) => ({ kind: "text", text, after: 0 })),
+      last: k ? { ...call, error: false, output: `${k}`, exit: null, took: null } : null,
+    };
+    return {
+      ...v,
+      turns: [...(v.turns as unknown[]), turn],
+      turns_count: 17,
+      current: { ...(v.current as object), state: "working", turn: 16, doing: null },
+    };
+  });
+  await atItsEnd(page);
+  await page.setViewportSize({ width: 1700, height: 640 }); // (the lines under the turn not cut short of height)
+  await page.mouse.wheel(0, 2000);
+  expect((await settled(page)).fromEnd).toBeLessThanOrEqual(1);
+  const turn = chat(page).locator("#main #fl-turn-16");
+  did = [];
+  sent.again();
+  await expect(turn.locator(".fl-working .now")).toHaveText("Working…");
+  await expect.poll(async () => (await placeOf(page)).fromEnd).toBeLessThanOrEqual(1);
+  expect(await talk(page).evaluate((n) => n.scrollTop)).toBeGreaterThan(0);
+  const long = Array.from({ length: 6 }, (_, i) => `A long message, line ${i}.`).join("\n\n");
+  const twice = async (a: string[], b: string[]) => {
+    did = a;
+    sent.again();
+    await page.waitForTimeout(60); // (the next while the first eases in: from where its margin is then)
+    did = b;
+    sent.again();
+  };
+  // rows more: the conversation glides up, never a row up and back down -- a message come, two in quick succession;
+  // rows fewer, the long message folded to a line behind the next: it glides down, never down and back up
+  const steps: [() => unknown, "up" | "down"][] = [
+    [() => ((did = ["Looking at it."]), sent.again()), "up"],
+    [() => twice(["Looking at it.", "Then this."], ["Looking at it.", "Then this.", long]), "up"],
+    [() => ((did = ["Looking at it.", "Then this.", long, "Short."]), sent.again()), "down"],
+  ];
+  for (const [change, way] of steps) {
+    const ys = await framesOf(page, 16, change);
+    const moved = ys[ys.length - 1] - ys[0];
+    expect(way === "up" ? moved < -10 : moved > 10, `turn 16's top, frame by frame: ${ys.join(" ")}`).toBe(true);
+    const oneWay = ys.slice(1).every((y, i) => (way === "up" ? y <= ys[i] + 0.5 : y >= ys[i] - 0.5));
+    expect(oneWay, `turn 16's top, frame by frame (${way}): ${ys.join(" ")}`).toBe(true);
+    expect((await placeOf(page)).fromEnd).toBeLessThanOrEqual(1);
+  }
+  await expect(turn.getByText("A long message, line 5.")).toBeHidden(); // (folded behind the short one)
+});
+
 test("at its end: the call the agent runs said on the lines under its turn as it works, the conversation not moved at each call", async ({
   page,
 }) => {
