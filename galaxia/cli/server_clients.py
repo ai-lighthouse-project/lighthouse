@@ -10,9 +10,13 @@ from typing import Any
 from galaxia.core import home as homes, services
 from galaxia.core.clients import supervisor as sv
 from galaxia.core.db import client, copy, server_move, write_gate
-from galaxia.utils import rpc
-from galaxia.core.machines import endpoints, kinds, move_link, remote, runner, servers, service, store
+from galaxia.core.machines import endpoints, move_link, remote, servers, service, store
 from . import server, supervised
+
+# A move's state as the machines service reads it too (galaxia/core/machines/server_moves.py): named here as before.
+from galaxia.core.machines.server_moves import (  # noqa: E402,F401
+    call_client as _call, client_status as status, plan_for as _plan_for,
+)
 
 FROZEN = "server-client-frozen.json"
 
@@ -141,42 +145,6 @@ def on_client(home: str, action: str, plan: dict[str, Any]) -> dict[str, Any]:
     return {"destination": folder}
 
 
-def _call(target: dict[str, Any], action: str, plan: dict[str, Any]) -> dict[str, Any]:
-    operation = remote.Remote(plan["source"])
-    transport = kinds.transport_of(target["reach"])
-    command = (
-        "import json,sys\n"
-        "from galaxia.cli import server, server_clients\n"
-        "from galaxia.core.machines import remote\n"
-        "from galaxia.utils import rpc\n"
-        "try:\n"
-        "    answer = server_clients.on_client(sys.argv[1],sys.argv[2],json.loads(sys.argv[3]))\n"
-        "except (OSError, ValueError, server.ServerError, remote.RemoteError, rpc.Error) as exc:\n"
-        "    answer = {'error': str(exc)}\n"
-        "print(json.dumps(answer))"
-    )
-    result = operation._script(transport, 'set -eu\ncd "$1"\n.venv/bin/python -c "$2" "$3" "$4" "$5"\n',
-                               [target["code"], command, target["home"], action, json.dumps(plan)],
-                               min(5.0, runner.PROBE_WAIT) if action == "positions" else servers.START_WAIT)
-    answer = remote._json_line(result) if result.ok else None
-    if answer is None:
-        raise server.ServerError(f"the destination could not {action}: {servers._said(result)}")
-    if "error" in answer:
-        raise server.ServerError(f"the destination could not {action}: {answer['error']}")
-    return answer
-
-
-def _plan_for(folder: str, name: str) -> dict[str, Any]:
-    plan = write_gate.client_plan(folder)
-    if not plan or plan["target"] != name:
-        raise server.ServerError("prepare this client's move first")
-    phase, move = write_gate.read_state(folder)
-    if (phase, move) != ("open", plan["prior"]) and not (
-            phase in ("paused", "fenced") and move == plan["move"]):
-        raise server.ServerError("the move belongs to a previous authority")
-    return plan
-
-
 def draft(home: str, folder: str, name: str, prior: str) -> dict[str, Any]:
     roster = remote.move_roster(folder)
     target = roster["instances"].get(name) or {}
@@ -242,18 +210,6 @@ def prepare(home: str, folder: str, name: str) -> None:
                 raise
         else:
             reserve(folder, plan)
-
-
-def status(folder: str, name: str) -> dict[str, Any]:
-    plan = _plan_for(folder, name)
-    phase, move = write_gate.read_state(folder)
-    if (phase, move) == ("fenced", plan["move"]):
-        return {"ready": not plan.get("complete"), "can_resume": False}
-    if plan["roster"] != remote.move_roster(folder):
-        raise server.ServerError("the registered replicas changed. Prepare this move again.")
-    positions = _call(plan["roster"]["instances"][name], "positions", plan)
-    return {"ready": positions.keys() == set(copy.FILES) and all(positions.values()),
-            "copy_progress": server_move.copy_progress(positions), "can_resume": (phase, move) == ("paused", plan["move"]), "can_cancel": phase == "open"}
 
 
 def switch(folder: str, name: str) -> None:

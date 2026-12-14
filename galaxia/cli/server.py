@@ -68,8 +68,11 @@ STOP_WAIT = 60.0            # how long its supervisor's end is waited for (`stop
 WORDS = {"log_service": "log service", "machines": "machines"}
 
 
-class ServerError(Exception):
-    pass
+# A move's state as the machines service reads it too (galaxia/core/machines/server_moves.py): named here as before.
+from galaxia.core.machines.server_moves import (  # noqa: E402,F401
+    RETURN_DESTINATION, ServerError, _switch_lock, incoming_source, local_return_plan, moved_source, return_status,
+    returned_source,
+)
 
 
 def say(text: str) -> None:
@@ -565,39 +568,6 @@ def stage_source_route(folder: str, machine: str, sockets: Dict[str, str]) -> No
         _ensure_source_route(folder, client, env)
 
 
-def returned_source(folder: str) -> bool:
-    """This fenced replica receives its authority's connection from the other machine."""
-    from galaxia.core.db import copy, write_gate
-    from galaxia.core.machines import endpoints
-
-    role = copy.role(folder)
-    if role is None:
-        return False
-    route = endpoints.return_route(folder)
-    return bool(route and route["source"] == folder
-                and (role["server"], role["copy"]) == (route["destination"], route["copy"])
-                and write_gate.read_state(folder) == ("fenced", route["move"]))
-
-
-def incoming_source(folder: str) -> bool:
-    """The former authority keeps its data supervisor when its replica is re-routed again."""
-    from galaxia.core.db import copy, write_gate
-
-    role = copy.role(folder)
-    plan = write_gate.client_plan(folder)
-    return bool(role and plan and plan.get("source") == folder and role["copy"] == plan.get("former_copy")
-                and write_gate.read_state(folder) == ("fenced", plan["move"]))
-
-
-def moved_source(folder: str) -> bool:
-    """This local replica's log and database run in its own data supervisor."""
-    from galaxia.core.db import copy
-    from galaxia.core.machines import endpoints
-
-    return incoming_source(folder) or returned_source(folder) or (os.path.isfile(os.path.join(folder, endpoints.DATA_ROUTE))
-                                       and copy.role(folder) is not None)
-
-
 def moved_status(folder: str) -> Tuple[bool, List[str]]:
     """Identify the current server and report the former source's replication progress."""
     from galaxia.core.db import copy, server_move, write_gate
@@ -750,73 +720,6 @@ def reconnect_source(folder: str, destination: str, copy_id: str, move: str, pos
                 raise ServerError(ready.said)
 
 
-RETURN_DESTINATION = "this-client"
-
-
-def local_return_plan(folder: str) -> Optional[Dict[str, Any]]:
-    """The saved plan for the local authority or its current forward-move replica."""
-    from galaxia.core.db import copy, write_gate
-    from galaxia.core.machines import endpoints
-
-    plan = endpoints.return_route(folder)
-    if plan is None or plan["destination"] != folder:
-        return None
-    phase, move = write_gate.read_state(folder)
-    if (phase, move) == ("staged", plan["move"]):
-        return plan
-    if (phase, move) == ("open", plan["move"]) and homes.is_server(folder):
-        return plan
-    if (phase, move) != ("fenced", plan["prior"]) or plan.get("complete"):
-        return None
-    role = copy.role(folder)
-    outgoing = endpoints.data_route(folder)
-    if (role and outgoing and (role["server"], role["copy"]) == (plan["source"], f"former-{move}")
-            and outgoing["machine"] == plan["link"]):
-        return plan
-    return None
-
-
-def return_status(folder: str) -> Dict[str, Any]:
-    """Whether a former source has a full replica and a live route for returning authority."""
-    from . import server_link_return
-    from galaxia.core.db import changes, copy, server_move, write_gate
-    from galaxia.core.machines import endpoints
-    from galaxia.utils import rpc
-
-    ready: Dict[str, Any] = {"ready": False, "can_resume": False, "why": ""}
-    try:
-        if forward := server_link_return.forward_plan(folder):
-            return dict(ready, **server_link_return.status(folder, forward))
-        plan = local_return_plan(folder)
-        if plan is not None:
-            phase, move = write_gate.read_state(folder)
-            if (phase, move) in (("open", plan["move"]), ("staged", plan["move"])):
-                return dict(ready, ready=not plan.get("complete"),
-                            why="This client already hosts the data server." if plan.get("complete") else "")
-        if not moved_source(folder) or returned_source(folder):
-            return dict(ready, why="This client has no prepared route for a server move.")
-        role = copy.role(folder)
-        assert role is not None
-        with write_gate.connect(folder, socket=endpoints.data_socket_paths(folder)["control"]) as source:
-            state = source.call("status")
-            if state["phase"] in ("paused", "fenced"):
-                matching = plan is not None and state["move"] == plan["move"]
-                return dict(ready, ready=matching, can_resume=matching and state["phase"] == "paused",
-                            why="" if matching else "The data server is held by another move.")
-            if (state["phase"], state["move"]) != ("open", write_gate.read_state(folder)[1]):
-                return dict(ready, why="The server does not match the current forward move.")
-            copies = source.call("return_copies", {"copy": role["copy"], "move": state["move"]})
-            if copies:
-                return dict(ready, why="Replicas still need a route to this client: " + ", ".join(sorted(copies)))
-            positions = source.call("replica_positions", {"copy": role["copy"]})
-        progress = server_move.copy_progress(copy.standby_positions(folder))
-        if positions.keys() != set(changes.FILES) or progress["ready"] != progress["total"]:
-            return dict(ready, why="The local replica is still copying.", copy_progress=progress)
-        return dict(ready, ready=True)
-    except (OSError, ValueError, rpc.Error) as exc:
-        return dict(ready, why=str(exc))
-
-
 def switch_to_local(folder: str) -> None:
     """Promote the existing local whole copy, then reconnect the former authority."""
     import uuid
@@ -958,18 +861,6 @@ def finish_return_source(folder: str, route: Dict[str, str]) -> None:
         result = services.ensure(copy.declared(), folder, client, env, folder, wait=write_gate.HOLD)
         if not result.answers:
             raise ServerError(result.said)
-
-
-@contextlib.contextmanager
-def _switch_lock(folder: str) -> Iterator[None]:
-    import fcntl
-
-    with open(os.path.join(folder, "server-switch.lock"), "a", encoding="utf-8") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise ServerError("a server switch or remote instance operation is already running") from None
-        yield
 
 
 def switch_standby(folder: str, name: str) -> None:
