@@ -19,6 +19,7 @@ import { quoted, textOf } from "../../shared/text.ts";
 import { agentError, FolderError } from "../errors.ts";
 import { sortedBy } from "../../shared/order.ts";
 import { folderNode, kindOf, numberOf, type Snapshot, type Writer } from "./nodes.ts";
+import { claimPlacement } from "./placements.ts";
 import type { Kept } from "./storage.ts";
 import { markTouched } from "../marks/touched.ts";
 import { FOLDER_CHARS, Folders, folderName, opened } from "./folders.ts";
@@ -145,15 +146,19 @@ export class Filing {
     return this.place([actor], to, { group, actors: [actor] }, actor);
   }
 
-  private place(named: string[], to: string | null, touched?: { group: string; actors: string[] },
-                initial?: string): boolean {
+  private place(
+    named: string[],
+    to: string | null,
+    touched?: { group: string; actors: string[] },
+    initial?: string,
+  ): boolean {
     return this.kept.change(
       (w: Writer) => {
         const into = to === null || to === "all" ? null : folderId(to);
-        if (initial && (w.item(initial) || !w.claimPlacement(initial))) return false;
+        if (initial && (w.item(initial) || !claimPlacement(w.db, initial))) return false;
         if (into !== null && w.row(into)?.kind !== "folder") throw new FolderError(`no folder ${quoted(to)}`);
         // An explicit move to the top takes precedence even if there was no item to delete.
-        if (!initial) for (const item of named) if (!item.startsWith(APP)) w.claimPlacement(item);
+        if (!initial) for (const item of named) if (!item.startsWith(APP)) claimPlacement(w.db, item);
         for (const item of sortedBy(named, (x) => [x])) {
           const node = w.item(item)?.node;
           if (node && kindOf(node) === "task") {

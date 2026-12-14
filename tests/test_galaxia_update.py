@@ -174,8 +174,9 @@ class PlanTest(unittest.TestCase):
         p = self.plan()
         self.assertTrue(p["can"], p["why_not"])
         self.assertEqual([(r["name"], r.get("server")) for r in p["restarts"]],
-                         [("router", folder), ("server-machines", folder), ("machines", None),
-                          ("agents", None), ("web", None)])
+                         [("log", folder), ("db-watch", folder), ("router", folder), ("server-machines", folder),
+                          ("machines", None), ("agents", None), ("context", None), ("web", None), ("hooks", None)])
+        # (the database service reads who its caller is from the accepted socket: it uses the transport too)
 
     def test_the_servers_machines_service_restarts_on_it_where_it_lists_an_instance(self):
         """(step 45, R1) A change to the link (core.link, which the machines service runs): on an instance whose server

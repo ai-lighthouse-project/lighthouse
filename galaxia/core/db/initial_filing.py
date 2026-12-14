@@ -3,7 +3,7 @@
 import json
 import sqlite3
 from datetime import datetime, timezone
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from galaxia.core.db import scope
 
@@ -65,7 +65,7 @@ def place(conn: sqlite3.Connection, roster: Dict[str, Any], copy: str, actor: st
                         (folder,)).fetchone() is None:
             return "declined"
 
-    chain = []
+    chain: List[Any] = []
     at = folder
     while at is not None and at not in chain:
         parent = conn.execute("SELECT parent,grp FROM main.nodes WHERE id=? AND kind='folder'", (at,)).fetchone()

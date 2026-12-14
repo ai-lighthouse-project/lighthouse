@@ -192,14 +192,17 @@ describe("the routes made as an agent: its run's token", () => {
   it("rechecks MCP and Files bearer and legacy requests on the same connection after close", async () => {
     let closed = false;
     const router = new Router();
-    made(new RunTokens({
-      now: () => 1_000,
-      reuse: () => false,
-      ask: async (actor, token) => {
-        if (closed) throw new RpcError("refused", "The run has ended.");
-        return { agent: actor, proven: token !== null };
-      },
-    }), router);
+    made(
+      new RunTokens({
+        now: () => 1_000,
+        reuse: () => false,
+        ask: async (actor, token) => {
+          if (closed) throw new RpcError("refused", "The run has ended.");
+          return { agent: actor, proven: token !== null };
+        },
+      }),
+      router,
+    );
     const connections = new Set<number>();
     const server = http.createServer(async (incoming, out) => {
       const chunks: Buffer[] = [];
@@ -207,12 +210,14 @@ describe("the routes made as an agent: its run's token", () => {
       connections.add(incoming.socket.remotePort!);
       const url = new URL(incoming.url!, "http://localhost");
       const asked = req(url.pathname, {});
-      const status = await statusOf(() => router.handle({
-        ...asked,
-        body: Buffer.concat(chunks),
-        query: firstValues(url.search.slice(1)),
-        headers: { authorization: incoming.headers.authorization ?? "" },
-      }));
+      const status = await statusOf(() =>
+        router.handle({
+          ...asked,
+          body: Buffer.concat(chunks),
+          query: firstValues(url.search.slice(1)),
+          headers: { authorization: incoming.headers.authorization ?? "" },
+        }),
+      );
       out.writeHead(status);
       out.end();
     });
@@ -222,21 +227,25 @@ describe("the routes made as an agent: its run's token", () => {
       await once(server, "listening");
       const address = server.address();
       assert.ok(address && typeof address !== "string");
-      const ask = (path: string, data: object, token?: string) => new Promise<number | undefined>((resolve, reject) => {
-        const request = http.request({
-          hostname: "127.0.0.1",
-          port: address.port,
-          method: "POST",
-          path,
-          agent: client,
-          headers: token ? { authorization: "Bearer " + token } : {},
-        }, (response) => {
-          response.resume();
-          response.once("end", () => resolve(response.statusCode));
+      const ask = (path: string, data: object, token?: string) =>
+        new Promise<number | undefined>((resolve, reject) => {
+          const request = http.request(
+            {
+              hostname: "127.0.0.1",
+              port: address.port,
+              method: "POST",
+              path,
+              agent: client,
+              headers: token ? { authorization: "Bearer " + token } : {},
+            },
+            (response) => {
+              response.resume();
+              response.once("end", () => resolve(response.statusCode));
+            },
+          );
+          request.once("error", reject);
+          request.end(JSON.stringify(data));
         });
-        request.once("error", reject);
-        request.end(JSON.stringify(data));
-      });
       const list = { jsonrpc: "2.0", id: 1, method: "tools/list" };
       const guard = { path: "/w/a.tex" };
       const checks = [

@@ -93,6 +93,7 @@ import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
 import { InitialFiling } from "./relationships/tree/initial_filing.ts";
+import { filingClient } from "./connections/services/filing_client.ts";
 
 const say = (line: string): void => void process.stderr.write(`${line}\n`);
 
@@ -324,11 +325,16 @@ export async function build(o: {
   // files/: a folder's files read for an app's panel, the edit guard -- a service no part imports, what it needs of
   // apps/ handed in
   const docs = new Files({
-    apps, agents, now: () => clock.now(), jobs, there: front.docsThere,
+    apps,
+    agents,
+    now: () => clock.now(),
+    jobs,
+    there: front.docsThere,
     reuseRunChecks: () => !isInstance(home.folder),
   });
   // agents/: what apps ask of agents -- an agent's pane, the public agents.* calls, starts, ag's settings
-  const initialFiling = new InitialFiling(home, () => void changes.ring(null, "list"), o.say ?? say);
+  const filed = () => void changes.ring(null, "list");
+  const initialFiling = new InitialFiling(home, filed, o.say ?? say, () => filingClient(home));
   const agentsPart = new Agents({
     agents,
     initialFiling: (session, folder) => initialFiling.queue(session, folder),

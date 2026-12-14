@@ -269,7 +269,12 @@ test("+ opens a new tab: Enter starts an actor where its line says, what was typ
   await box(page).fill("Look at the parser");
   await box(page).press("Enter");
   await expect.poll(() => asked.map((x) => x.path)).toEqual(["sessions", "folders", "send"]);
-  expect(asked[0].body).toEqual({ group: GATHERER, cwd: "/work/demo", harness: "codex" });
+  expect(asked[0].body).toEqual({
+    group: GATHERER,
+    cwd: "/work/demo",
+    harness: "codex",
+    initial_folder: `folder:${FOLDER.id}`,
+  });
   expect(asked[1].body).toEqual({ to: `folder:${FOLDER.id}`, items: [STARTED], group: GATHERER });
   expect(asked[2].body).toEqual({ channel: STARTED, text: "Look at the parser", group: GATHERER });
   await expect(page_(page)).toHaveCount(0); // the tab shows the actor now

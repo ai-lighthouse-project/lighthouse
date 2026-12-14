@@ -36,7 +36,7 @@ import os
 import socket
 import tempfile
 import time
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple, cast
 
 from galaxia.agents import db
 from galaxia.core import home as homes
@@ -109,12 +109,12 @@ def _file(home: str) -> str:
 def _read_proof(home: str) -> Optional[Dict[str, Any]]:
     try:
         with open(_file(home), encoding="utf-8") as stream:
-            proof = json.load(stream)
+            proof: Any = json.load(stream)
     except FileNotFoundError:
         return None
     if not isinstance(proof, dict) or not {"copy", "instance", "first_seen", "home", "machine"} <= proof.keys():
         raise RegistrationChanged("This Galaxia's saved registration cannot be verified.")
-    return proof
+    return cast(Dict[str, Any], proof)
 
 
 def _save_proof(home: str, proof: Dict[str, Any]) -> None:

@@ -44,7 +44,7 @@ import threading
 import time
 from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Protocol, Set, Tuple
+from typing import Any, Callable, Dict, Generator, Iterable, List, Optional, Protocol, Set, Tuple
 
 from galaxia.agents.model.event import Event
 from galaxia.agents.model.state import Memory, StateChanged, says
@@ -113,7 +113,7 @@ class Follower:
         # Include the owner's pair too, whose row numbers the snapshot uses.
         current = self._cache().parent / "current"
         paths = (home.log_db(self.home), home.context_db(self.home), current / "log.db", current / "context.db")
-        files = []
+        files: List[Optional[Tuple[int, int, float]]] = []
         for path in paths:
             try:
                 stat = os.stat(path)
@@ -124,7 +124,7 @@ class Follower:
         return json.dumps(files) if files[0] is not None else None
 
     @contextmanager
-    def _snapshot(self, *, writing: bool = False) -> Iterator[Optional[sqlite3.Connection]]:
+    def _snapshot(self, *, writing: bool = False) -> Generator[Optional[sqlite3.Connection], None, None]:
         if not self.copy:
             use = store.transaction(STATES, ROWS) if writing else store.reading()
             with use as conn:
