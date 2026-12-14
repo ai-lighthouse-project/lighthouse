@@ -351,7 +351,8 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     """Process `pid` -- the harness, once exec'd -- opens `session`, unless another process that still runs has it
     open (another terminal, the platform's agent mid-turn): then LaunchError. The platform's agent between its turns
     yields: it is stopped, and the session taken over (what is said of it, returned). Where a process cannot be told
-    (neither Linux nor macOS), or on a client's node (claims.py's `kept`), nothing is recorded."""
+    (neither Linux nor macOS), or on a client's node (claims.py's `kept`), nothing is recorded -- nor on a copy whose
+    server is not reached, which is said."""
     import galaxia.agents.execution.runtime.claims as claims
     from galaxia.utils.processes.recorded import identity
     if not claims.kept(home):
@@ -359,7 +360,14 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     process = identity(pid)
     if process is None:
         return None
-    got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
+    from galaxia.core.db.client import UpstreamDown
+    try:
+        got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
+    except UpstreamDown:
+        # The home's data a copy, its server not reached: the claim is the server's to keep, and cannot be made or
+        # checked now. The launch goes on without it, as a model call does (the hook's `refused`: a claim that
+        # cannot be made never blocks the call) -- said, never taken for a claim made.
+        return f"session {session}: not claimed while this machine's server is not reached"
     if got["claimed"]:
         claims.told(group, home)
     if got.get("claimed") is False:
