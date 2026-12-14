@@ -99,6 +99,8 @@ class HeadlessAgent:
         self.busy = False               # a turn was sent and its result has not come back
         self.yielding = False           # between turns: gives way to another process opening the session
         self.taken = False              # another process took the session over: it is being stopped
+        self.unsure = False             # whether it still has the session could not be established: asked again, and
+        #                                 answered that it has, before anything more is written to it
         self.ended = False              # the page ended it (`stop`), whatever it was doing
         self.kept = False               # put away: its end is kept, and a message meanwhile waits for the next
         self.queue: List[str] = []      # messages waiting for the turn to end (or, a driver that steers, to be given)

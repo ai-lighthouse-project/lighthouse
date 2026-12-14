@@ -247,6 +247,7 @@ class CallersTest(Base):
 
     def setUp(self):
         super().setUp()
+        real = {"alive": lc._alive, "kill": lc._sigterm}                    # (the store's own, put back after)
         for name, fn in (("_alive", self.ps.alive), ("_sigterm", self.ps.kill)):
             p = unittest.mock.patch.object(lc, name, fn)
             p.start()
@@ -254,8 +255,8 @@ class CallersTest(Base):
         for fn in (lc.claim, lc.holder):                                    # (their defaults, bound at definition)
             fn.__kwdefaults__["alive"] = self.ps.alive
         lc.claim.__kwdefaults__["kill"] = self.ps.kill
-        self.addCleanup(lc.claim.__kwdefaults__.update, {"alive": lc._alive, "kill": lc._sigterm})
-        self.addCleanup(lc.holder.__kwdefaults__.update, {"alive": lc._alive})
+        self.addCleanup(lc.claim.__kwdefaults__.update, real)
+        self.addCleanup(lc.holder.__kwdefaults__.update, {"alive": real["alive"]})
 
     def test_claims_py_asks_this_store_for_a_session_handed_to_it_and_no_server(self):
         self.cut_over("s1")
@@ -323,6 +324,52 @@ class CallersTest(Base):
         self.assertEqual(me._set.call_args.kwargs["last_error"], why)
         self.assertEqual((a.queue, a.taken), ([], False))
         a.write.assert_not_called()                                         # nothing reached the harness
+
+    def test_after_an_idle_hold_that_could_not_be_established_nothing_is_written_until_one_answers(self):
+        """The agent's turn ends and its giving way cannot be recorded (the store unusable): it is not yielding, and
+        its next message is still asked for -- refused while that stays so, taken as another's where the store says
+        so, and written to the harness only after a hold that answers it has the session."""
+        from types import SimpleNamespace
+        from galaxia.agents.execution.runtime import runner
+        from galaxia.agents.execution.runtime.errors import SessionError
+        from galaxia.agents.execution.runtime.drivers import headless
+        self.assertIs(headless.HeadlessAgent.__init__.__code__.co_names.__contains__("unsure"), True)
+        why = "which process has the session open cannot be established on this machine: the store is missing"
+        me = unittest.mock.MagicMock()
+        written = []
+        a = SimpleNamespace(queue=[], yielding=False, unsure=True, taken=False, log=None, keys=0, given=[],
+                            driver=SimpleNamespace(message=lambda text, key: text.encode(), steers=False),
+                            write=written.append, busy=False)
+        # (as the reader leaves it when the idle hold raised: not yielding, unsure)
+        a.queue = ["one"]
+        me._hold.side_effect = SessionError(why)
+        runner.Runner._next(me, a)
+        me._not_given.assert_called_once_with(["one"], why, None)
+        self.assertEqual((written, a.unsure, a.queue), ([], True, []))
+        me._hold.assert_called_once_with(a, False)
+        # the store answers again, and says another took it
+        me.reset_mock()
+        me._hold.side_effect = None
+        me._hold.return_value = False
+        a.queue = ["two"]
+        runner.Runner._next(me, a)
+        me._not_given.assert_called_once_with(["two"], "another process took over the session", None)
+        self.assertEqual((written, a.taken), ([], True))
+        # it cannot be told (None): still nothing written
+        me.reset_mock()
+        a.taken, a.unsure = False, True
+        me._hold.return_value = None
+        a.queue = ["three"]
+        runner.Runner._next(me, a)
+        self.assertEqual(me._not_given.call_args.args[0], ["three"])
+        self.assertEqual((written, a.unsure), ([], True))
+        # recovered: it has the session -- the message is written, once
+        me.reset_mock()
+        me._hold.return_value = True
+        a.queue = ["four"]
+        runner.Runner._next(me, a)
+        me._not_given.assert_not_called()
+        self.assertEqual((written, a.unsure, a.yielding), ([b"four"], False, False))
 
     def test_an_unidentified_process_is_refused_at_the_entry_points_of_a_home_that_decides(self):
         from galaxia.agents.execution.harnesses import launching
@@ -419,24 +466,107 @@ class LivenessTest(unittest.TestCase):
         if gone is not None:
             self.assertIs(lc._alive(gone["pid"], gone["started"]), False)
 
-    def test_a_start_that_cannot_be_read_is_unknown_not_gone(self):
+    def linux(self):
+        """recorded.py reading a /proc of the test's own."""
         from galaxia.utils.processes import recorded
-        with unittest.mock.patch.object(recorded, "alive", wraps=recorded.alive) as asked:
-            lc._alive(os.getpid(), "b:1")
-        self.assertEqual(asked.call_args.kwargs, {})                        # never told to take "unreadable" for dead
-        with unittest.mock.patch.object(recorded, "SYSTEM", "linux"), \
-                unittest.mock.patch.object(recorded.os.path, "isdir", return_value=True), \
-                unittest.mock.patch.object(recorded, "_stat", return_value=["x"] * 30), \
-                unittest.mock.patch.object(recorded, "_boot_id", return_value=None):
-            self.assertIsNone(lc._alive(4242, "boot:7"))                    # there, its start unreadable: not known
-        with unittest.mock.patch.object(recorded, "SYSTEM", "linux"), \
-                unittest.mock.patch.object(recorded.os.path, "isdir", return_value=True), \
-                unittest.mock.patch.object(recorded, "_stat", return_value=None):
-            self.assertIs(lc._alive(4242, "boot:7"), False)                 # no such process: gone
+        proc = tempfile.mkdtemp(prefix="gx-proc-")
+        self.addCleanup(shutil.rmtree, proc, True)
+        os.makedirs(os.path.join(proc, "sys", "kernel", "random"))
+        with open(os.path.join(proc, "sys", "kernel", "random", "boot_id"), "w") as fh:
+            fh.write("boot-1\n")
+        for patch in (unittest.mock.patch.object(recorded, "SYSTEM", "linux"),
+                      unittest.mock.patch.object(recorded, "PROC", proc)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return proc
+
+    def process(self, proc, pid, start="777", fields=40):
+        os.makedirs(os.path.join(proc, str(pid)), exist_ok=True)
+        rest = ["S"] + ["0"] * 18 + [start] + ["0"] * (fields - 20)        # after "(comm)": state, ..., starttime 20th
+        with open(os.path.join(proc, str(pid), "stat"), "w") as fh:
+            fh.write(f"{pid} (a name) with) spaces) " + " ".join(rest[:fields]) + "\n")
+
+    def test_on_linux_only_a_process_surely_gone_or_another_is_not_alive(self):
+        from galaxia.utils.processes import recorded
+        proc = self.linux()
+        self.process(proc, 500)
+        self.assertEqual(recorded.identity(500), {"pid": 500, "started": "boot-1:777"})
+        self.assertIs(lc._alive(500, "boot-1:777"), True)
+        self.assertIs(lc._alive(500, "boot-1:778"), False)                  # the pid again, another start
+        self.assertIs(lc._alive(500, "boot-0:777"), False)                  # another boot
+        self.assertIs(lc._alive(501, "boot-1:777"), False)                  # no process has that pid
+        self.assertIsNone(lc._alive("500", "boot-1:777"))                   # nothing recorded
+        # its stat there and not readable: recorded.py says "no such process", a claim must not
+        stat = os.path.join(proc, "500", "stat")
+        real_open = open
+
+        def denied(path, *a, **k):
+            if str(path) == stat:
+                raise PermissionError(13, "Permission denied", stat)
+            return real_open(path, *a, **k)
+
+        with unittest.mock.patch("builtins.open", denied):
+            self.assertIs(recorded.alive(500, "boot-1:777", start_unreadable=False), False)   # (its other callers')
+            self.assertIsNone(lc._alive(500, "boot-1:777"))
+
+        def flaky(path, *a, **k):
+            if str(path) == stat:
+                raise OSError(5, "Input/output error", stat)
+            return real_open(path, *a, **k)
+
+        with unittest.mock.patch("builtins.open", flaky):
+            self.assertIsNone(lc._alive(500, "boot-1:777"))                 # a read that failed: not known
+
+        def vanished(path, *a, **k):
+            if str(path) == stat:
+                raise ProcessLookupError(3, "No such process", stat)
+            return real_open(path, *a, **k)
+
+        with unittest.mock.patch("builtins.open", vanished):
+            self.assertIs(lc._alive(500, "boot-1:777"), False)              # gone as it was read
+        self.process(proc, 502, fields=10)                                  # a stat too short: its start not read
+        self.assertIsNone(lc._alive(502, "boot-1:777"))
+        os.unlink(os.path.join(proc, "sys", "kernel", "random", "boot_id"))
+        self.assertIsNone(lc._alive(500, "boot-1:777"))                     # the boot's id unreadable
+
+    def test_a_holder_that_cannot_be_read_keeps_its_claim_in_the_store(self):
+        """The production reading, through a claim: a holder whose /proc entry cannot be read is neither freed nor
+        taken over, even one that yields."""
+        proc = self.linux()
+        self.process(proc, 500)
+        self.process(proc, 600, start="888")
+        home = tempfile.mkdtemp(prefix="gx-lc-")
+        self.addCleanup(shutil.rmtree, home, True)
+        holder, taker = {"pid": 500, "started": "boot-1:777"}, {"pid": 600, "started": "boot-1:888"}
+        signalled = []
+        with unittest.mock.patch.object(lc, "_binding", return_value=("inst-1", "gen-1")):
+            lc.establish(home, "inst-1", "gen-1", enabled=True)
+            lc.convert(home, "s1")
+            self.assertTrue(lc.claim(home, "s1", holder, "test")["claimed"])
+            self.assertTrue(lc.hold(home, "s1", holder, True))
+            stat = os.path.join(proc, "500", "stat")
+            real_open = open
+
+            def denied(path, *a, **k):
+                if str(path) == stat:
+                    raise PermissionError(13, "Permission denied", stat)
+                return real_open(path, *a, **k)
+
+            with unittest.mock.patch("builtins.open", denied):
+                got = lc.claim(home, "s1", taker, "test", kill=lambda pid, sig: signalled.append(pid))
+                self.assertEqual((got["claimed"], got["holder"]["pid"]), (False, 500))
+                self.assertEqual(lc.holder(home, "s1")["known"], False)
+            self.assertEqual(signalled, [])
+            self.assertEqual(lc.holder(home, "s1")["pid"], 500)
+
+    def test_on_macos_what_the_kernel_would_not_say_is_unknown(self):
+        from galaxia.utils.processes import recorded
         with unittest.mock.patch.object(recorded, "SYSTEM", "darwin"), \
-                unittest.mock.patch.object(recorded, "_darwin_started", side_effect=OSError("not permitted"),
-                                           create=True):
-            self.assertIsNone(lc._alive(4242, "boot:7"))                    # could not be asked: not known
+                unittest.mock.patch.object(recorded, "_darwin_started", side_effect=OSError("not permitted")):
+            self.assertIsNone(lc._alive(4242, "boot:7"))
+        with unittest.mock.patch.object(recorded, "SYSTEM", "darwin"), \
+                unittest.mock.patch.object(recorded, "_darwin_started", return_value=None):
+            self.assertIs(lc._alive(4242, "boot:7"), False)                 # the kernel says: no such process
 
 
 if __name__ == "__main__":

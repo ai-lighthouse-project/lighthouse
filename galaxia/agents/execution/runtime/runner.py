@@ -1474,15 +1474,26 @@ class Runner:
         another process took the session meanwhile, the message is refused."""
         if not a.queue:
             return
-        if a.yielding:
+        if a.yielding or a.unsure:
             try:
                 kept = self._hold(a, False)
             except SessionError as exc:               # (it cannot be told whose the session is: nothing is given)
+                a.unsure = True                       # (asked again at the next message: given only once it holds)
                 dropped = list(a.queue)
                 a.queue.clear()
                 self._not_given(dropped, str(exc), a.log)
                 self._set(status=RunPhase.FAILED, last_error=str(exc))
                 return
+            if a.unsure and kept is not True:         # (not established before: only a plain "it has it" gives)
+                dropped = list(a.queue)
+                a.queue.clear()
+                why = ("another process took over the session" if kept is False else
+                       "which process has the session open cannot be established on this machine")
+                a.taken = kept is False
+                self._not_given(dropped, why, a.log)
+                self._set(status=RunPhase.FAILED, last_error=self._taken_words() if kept is False else why)
+                return
+            a.unsure = False
             if kept is False:
                 a.taken = True
                 dropped = list(a.queue)
@@ -1595,8 +1606,9 @@ class Runner:
                 elif not a.given:                    # nothing waits: idle, it gives way
                     try:
                         a.yielding = self._hold(a, True) is True
-                    except SessionError:              # (not known to have it: it does not give way, nor take a turn
-                        a.yielding = False            #  unasked -- its next message asks again, and says why)
+                    except SessionError:              # (not known to have it: it does not give way, and its next
+                        a.yielding = False            #  message is given only after a hold that answers it has:
+                        a.unsure = True               #  `_next`)
             elif drive.ASK in f:
                 ask: drive.Ask = f[drive.ASK]
                 a.asks[ask.id] = ask

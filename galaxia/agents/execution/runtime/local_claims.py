@@ -52,6 +52,7 @@ treated as not cut over or its store as current. None exists yet.
     pending(home), mirrored(home, session, seq)   the mirror's queue
 """
 
+import errno
 import json
 import os
 import signal
@@ -85,10 +86,30 @@ def _now() -> str:
 
 
 def _alive(pid: Any, started: Any) -> Optional[bool]:
-    from galaxia.utils.processes import recorded        # (the supervisor's library: typed here, as read)
-    # (a process there whose start cannot be read is NOT taken for another one: None, and it holds)
-    alive: Optional[bool] = cast(Any, recorded).alive(pid, started)
-    return alive
+    """Whether the process `pid`, started at `started`, still runs: True; False ONLY where it is surely not that
+    process -- no process has the pid, or one with another start has; None for everything that could not be read (its
+    start, the boot's id, a /proc entry there and not readable, a read that failed for any other reason than the
+    process being gone). recorded.py's own `alive` reads a /proc/<pid>/stat it could not open as "no such process":
+    right for its callers, not for a claim, which None must never free."""
+    from galaxia.utils.processes import recorded as typed_recorded     # (the supervisor's library: typed here, as read)
+    recorded: Any = typed_recorded
+    if not isinstance(pid, int) or not isinstance(started, str):
+        return None
+    if recorded.SYSTEM == "darwin" or not os.path.isdir(recorded.PROC):
+        alive: Optional[bool] = recorded.alive(pid, started)           # (macOS: asked of the kernel; no /proc: None)
+        return alive
+    try:
+        with open(os.path.join(recorded.PROC, str(pid), "stat"), "rb") as fh:
+            raw = fh.read()
+    except (FileNotFoundError, ProcessLookupError):
+        return False                                                    # no process has that pid
+    except OSError as exc:
+        return False if exc.errno == errno.ESRCH else None              # (gone as it was read; else: not readable)
+    fields = raw.decode("ascii", "replace").rsplit(")", 1)[-1].split()
+    boot: Optional[str] = recorded._boot_id()
+    if boot is None or len(fields) < 20:
+        return None
+    return started == f"{boot}:{fields[19]}"
 
 
 def _marker(home: str) -> Optional[Dict[str, Any]]:
