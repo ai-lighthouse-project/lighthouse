@@ -206,7 +206,7 @@ def activate_data(home: str, staged: Optional[Dict[str, str]] = None) -> None:
     Call after the former router is stopped. Only install absent links, so a
     retry finishes a partial switch without replacing any live service.
     """
-    from galaxia.core.db.write_gate import sync_directory
+    from galaxia.core.directory_sync import sync_directory
 
     staged = data_socket_paths(home) if staged is None else staged
     active = {"db": homes.upstream_db_socket(home), "log": homes.upstream_log_socket(home),
@@ -222,7 +222,7 @@ def activate_data(home: str, staged: Optional[Dict[str, str]] = None) -> None:
 
 def release_copy_router(data: str, staged: Optional[Dict[str, str]] = None) -> None:
     """Free the path where a former replica's newly promoted router must bind."""
-    from galaxia.core.db.write_gate import sync_directory
+    from galaxia.core.directory_sync import sync_directory
 
     router = homes.router_socket(data)
     targets = data_socket_paths(data) if staged is None else staged
@@ -233,7 +233,7 @@ def release_copy_router(data: str, staged: Optional[Dict[str, str]] = None) -> N
 
 def release_outgoing_data(data: str, staged: Optional[Dict[str, str]] = None) -> None:
     """Free copy paths after its data service has stopped."""
-    from galaxia.core.db.write_gate import sync_directory
+    from galaxia.core.directory_sync import sync_directory
 
     staged = data_socket_paths(data) if staged is None else staged
     release_copy_router(data, staged)
@@ -271,7 +271,7 @@ def data_route(home: str) -> Optional[Dict[str, Any]]:
 
 def save_data_route(home: str, machine: str, sockets: Dict[str, str]) -> None:
     """Save the old server's outgoing link before switching its addresses."""
-    from galaxia.core.db.write_gate import sync_directory
+    from galaxia.core.directory_sync import sync_directory
 
     _check_data_route(home, machine, sockets)
     current = data_route(home)
@@ -295,7 +295,7 @@ def save_data_route(home: str, machine: str, sockets: Dict[str, str]) -> None:
 
 def clear_data_route(home: str) -> None:
     """Retire the previous move's route after its outgoing endpoints stop."""
-    from galaxia.core.db.write_gate import sync_directory
+    from galaxia.core.directory_sync import sync_directory
 
     os.unlink(os.path.join(home, DATA_ROUTE))
     sync_directory(home)
