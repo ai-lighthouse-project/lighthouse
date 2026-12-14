@@ -627,8 +627,7 @@ class ClaudeHook(ProxyHook):
             return None
         if not process:                                  # (not told: nothing claimed -- unless this home decides its
             try:                                         #  own claims, which never lets an unknown process write)
-                from galaxia.core import home as homes
-                decided = local_claims.active(homes.galaxia())
+                decided = claims.decided_here()
                 why = "the process making this call cannot be identified on this machine"
             except local_claims.Unavailable as exc:
                 decided, why = True, str(exc)

@@ -62,6 +62,14 @@ def server_not_reached(exc: BaseException) -> bool:
     return isinstance(exc, UpstreamDown)
 
 
+def decided_here(home: Optional[str] = None) -> bool:
+    """Whether the home (this process's, by default) decides its own claims (local_claims.py's `active`).
+    local_claims.Unavailable where that cannot be said."""
+    from galaxia.agents.execution.runtime import local_claims
+    from galaxia.core import home as homes
+    return local_claims.active(home or homes.galaxia())
+
+
 def _here(session: str, home: Optional[str]) -> Optional[str]:
     """The home whose own store decides `session`'s claims (local_claims.py: a home cut over, the session handed to
     it), or None: this table decides, as ever. local_claims.Unavailable where a cut-over home cannot decide it:
