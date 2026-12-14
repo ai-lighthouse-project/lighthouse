@@ -173,7 +173,7 @@ class RecallTest(unittest.TestCase):
         from galaxia.agents.execution.runtime import registry
         body = inspect.getsource(registry)
         at = body.index("kept.unsent.clear()")
-        self.assertIn("kept.dismissals += 1", body[at:at + 200])            # beside the clearing, under the same lock
+        self.assertIn("kept.dismissals = getattr(kept, \"dismissals\", 0) + 1", body[at:at + 200])            # beside the clearing, under the same lock
 
     def test_merged_with_what_it_has_they_are_in_the_order_sent(self):
         live = UnsentMessage(cid="c2", text="two", at=2.0, why="not sent: live", sender=None)
