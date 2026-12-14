@@ -360,16 +360,21 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     process = identity(pid)
     if process is None:
         return None
-    from galaxia.core.db.client import UpstreamDown
+    from galaxia.agents.execution.runtime.local_claims import Unavailable
+    import sqlite3
     try:
         got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
-    except UpstreamDown as exc:
+    except sqlite3.OperationalError as exc:
+        if not claims.server_not_reached(exc):
+            raise
         # The home's data a copy, its server not reached: the claim is the server's to keep, and can be neither made
         # nor checked now. Nothing is launched without one -- two processes must never write one session -- and the
         # launch says so plainly (its message, where one was given, is told not sent: the runner's `_not_given`).
         raise LaunchError(f"session {session} cannot be opened while this machine's server is not reached: which "
                           f"process has it open is kept there. An agent already running goes on; start or resume "
                           f"this one once the server is back") from exc
+    except Unavailable as exc:                         # (a home that decides its own claims, and cannot decide this one)
+        raise LaunchError(f"session {session} cannot be opened: {exc}") from exc
     if got["claimed"]:
         claims.told(group, home)
     if got.get("claimed") is False:

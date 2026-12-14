@@ -1,0 +1,308 @@
+"""This machine's own claims store (galaxia/agents/execution/runtime/local_claims.py), not in use by default: made
+once and bound to its instance and copy, never taken for empty when missing, replaced or another's; one decision at a
+time whoever asks; a holder that may still run never taken for gone; the mirror's order; and the callers' refusals
+(the launcher, a model call's hook, the runtime's hold and holder) where it cannot decide. Deterministic: who runs
+is said by the test."""
+
+import asyncio
+import json
+import os
+import shutil
+import signal
+import sqlite3
+import sys
+import tempfile
+import threading
+import unittest
+import unittest.mock
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(TESTS))
+sys.path.insert(0, TESTS)
+
+import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
+from galaxia.agents.execution.runtime import claims, local_claims as lc  # noqa: E402
+
+A, B, C = ({"pid": n, "started": f"boot:{n}"} for n in (101, 202, 303))
+
+
+class Processes:
+    """Which processes run, as the test says; what was signalled."""
+
+    def __init__(self, *running):
+        self.running = {(p["pid"], p["started"]) for p in running}
+        self.unknown = set()
+        self.signalled = []
+        self.dies_on_signal = True
+        self.signal_fails = False
+
+    def alive(self, pid, started):
+        if (pid, started) in self.unknown:
+            return None
+        return (pid, started) in self.running
+
+    def kill(self, pid, sig):
+        self.signalled.append((pid, sig))
+        if self.signal_fails:
+            raise PermissionError("not permitted")
+        if self.dies_on_signal:
+            self.running = {p for p in self.running if p[0] != pid}
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp(prefix="gx-lc-")
+        self.addCleanup(shutil.rmtree, self.home, True)
+        self.bound = unittest.mock.patch.object(lc, "_binding", return_value=("inst-1", "gen-1"))
+        self.bound.start()
+        self.addCleanup(self.bound.stop)
+        self.ps = Processes(A, B, C)
+
+    def cut_over(self, *sessions):
+        lc.establish(self.home, "inst-1", "gen-1", enabled=True)
+        for s in sessions:
+            lc.convert(self.home, s)
+
+    def claim(self, session, process, **more):
+        return lc.claim(self.home, session, process, "test", alive=self.ps.alive, kill=self.ps.kill,
+                        sleep=lambda _s: None, **more)
+
+
+class BindingTest(Base):
+    def test_no_cutover_decides_nothing_and_the_server_table_goes_on(self):
+        self.assertFalse(lc.decides(self.home, "s1"))                       # no marker at all
+        lc.establish(self.home, "inst-1", "gen-1")                          # made, not enabled: still nothing
+        self.assertFalse(lc.decides(self.home, "s1"))
+        self.assertEqual(lc.pending(self.home), [])
+        with self.assertRaises(lc.Unavailable):
+            self.claim("s1", A)
+
+    def test_a_store_is_made_once_and_never_over_another(self):
+        lc.establish(self.home, "inst-1", "gen-1", enabled=True)
+        with self.assertRaises(FileExistsError):
+            lc.establish(self.home, "inst-1", "gen-1", enabled=True)
+        os.unlink(lc.folder(self.home) / lc.MARKER)                         # (either file there refuses)
+        with self.assertRaises(FileExistsError):
+            lc.establish(self.home, "inst-1", "gen-1", enabled=True)
+
+    def test_a_missing_replaced_or_foreign_store_is_never_an_empty_one(self):
+        self.cut_over("s1")
+        self.assertTrue(self.claim("s1", A)["claimed"])
+        db = lc.folder(self.home) / lc.DB
+        kept = db.read_bytes()
+        os.unlink(db)                                                       # lost
+        for ask in (lambda: lc.decides(self.home, "s1"), lambda: self.claim("s1", B),
+                    lambda: lc.holder(self.home, "s1"), lambda: lc.hold(self.home, "s1", A, True)):
+            with self.assertRaises(lc.Unavailable):
+                ask()
+        other = tempfile.mkdtemp(prefix="gx-lc-other-")                     # made anew: another store's id
+        self.addCleanup(shutil.rmtree, other, True)
+        lc.establish(other, "inst-1", "gen-1", enabled=True)
+        shutil.copyfile(lc.folder(other) / lc.DB, db)
+        with self.assertRaisesRegex(lc.Unavailable, "not the one its marker names"):
+            self.claim("s1", B)
+        db.write_bytes(kept)                                                # its own again: the claim was kept
+        self.assertEqual(self.claim("s1", B), {"claimed": False, "holder": unittest.mock.ANY})
+        for now in (("inst-2", "gen-1"), ("inst-1", "gen-2")):              # another instance; another copy
+            with unittest.mock.patch.object(lc, "_binding", return_value=now):
+                with self.assertRaisesRegex(lc.Unavailable, "another instance or another copy"):
+                    self.claim("s1", B)
+        with unittest.mock.patch.object(lc, "_binding", side_effect=lc.Unavailable("no confirmed instance")):
+            with self.assertRaises(lc.Unavailable):
+                lc.decides(self.home, "s1")
+        (lc.folder(self.home) / lc.MARKER).write_text("{not json")
+        with self.assertRaises(lc.Unavailable):
+            lc.decides(self.home, "s1")
+
+    def test_on_a_cut_over_home_a_session_not_handed_over_cannot_be_opened(self):
+        self.cut_over("s1")
+        self.assertTrue(lc.decides(self.home, "s1"))
+        with self.assertRaisesRegex(lc.Unavailable, "has not been handed"):
+            lc.decides(self.home, "legacy")
+        with self.assertRaises(lc.Unavailable):
+            self.claim("legacy", A)
+
+
+class DecisionTest(Base):
+    def test_one_running_process_a_session_in_either_order(self):
+        for first, second in ((A, B), (B, A)):
+            with self.subTest(first=first["pid"]):
+                self.setUp()
+                self.cut_over("s1")
+                self.assertEqual(self.claim("s1", first), {"claimed": True})
+                got = self.claim("s1", second)
+                self.assertFalse(got["claimed"])
+                self.assertEqual(got["holder"]["pid"], first["pid"])
+                self.assertEqual(lc.holder(self.home, "s1", alive=self.ps.alive)["pid"], first["pid"])
+                self.assertEqual(self.claim("s1", first), {"claimed": True})    # its own again: no change
+                self.assertEqual(self.ps.signalled, [])
+
+    def test_two_claims_at_once_one_wins(self):
+        self.cut_over("s1")
+        for _round in range(5):
+            start = threading.Barrier(8)
+            got = []
+
+            def ask(n):
+                start.wait()
+                got.append(self.claim("s1", {"pid": 1000 + n, "started": f"boot:{_round}:{n}"})["claimed"])
+
+            self.ps.running |= {(1000 + n, f"boot:{_round}:{n}") for n in range(8)}
+            threads = [threading.Thread(target=ask, args=(n,)) for n in range(8)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(20)
+            self.assertEqual(sorted(got), [False] * 7 + [True])
+            self.ps.running = {p for p in self.ps.running if p[0] < 1000}       # (that round's all ended)
+
+    def test_a_holder_that_ended_or_whose_pid_is_another_process_now_is_gone(self):
+        self.cut_over("s1")
+        self.claim("s1", A)
+        self.ps.running.discard((A["pid"], A["started"]))                   # ended
+        self.assertIsNone(lc.holder(self.home, "s1", alive=self.ps.alive))
+        self.assertEqual(self.claim("s1", B), {"claimed": True})
+        self.ps.running.discard((B["pid"], B["started"]))
+        self.ps.running.add((B["pid"], "another-boot:7"))                   # the pid again, another start: not it
+        self.assertEqual(self.claim("s1", C), {"claimed": True})
+        self.assertEqual(self.ps.signalled, [])                             # never signalled: not the claimer
+
+    def test_a_holder_whose_running_cannot_be_told_holds(self):
+        self.cut_over("s1")
+        self.claim("s1", A)
+        lc.hold(self.home, "s1", A, True)                                   # even one that yields
+        self.ps.unknown.add((A["pid"], A["started"]))
+        self.assertFalse(self.claim("s1", B)["claimed"])
+        self.assertEqual(self.ps.signalled, [])
+        self.assertEqual(lc.holder(self.home, "s1", alive=self.ps.alive)["known"], False)
+
+    def test_a_yielding_holder_is_taken_only_once_it_is_gone(self):
+        self.cut_over("s1")
+        self.claim("s1", A)
+        self.assertTrue(lc.hold(self.home, "s1", A, True))
+        got = self.claim("s1", B)
+        self.assertTrue(got["claimed"])
+        self.assertEqual(got["took_over"]["pid"], A["pid"])
+        self.assertEqual(self.ps.signalled, [(A["pid"], signal.SIGTERM)])
+        self.assertFalse(lc.hold(self.home, "s1", A, False))                # the one stopped no longer has it
+        # one that does not end in time: refused, nothing changed
+        self.assertTrue(lc.hold(self.home, "s1", B, True))
+        self.ps.dies_on_signal = False
+        got = self.claim("s1", C, wait=0.05)
+        self.assertEqual((got["claimed"], got["holder"]["pid"]), (False, B["pid"]))
+        self.assertEqual(lc.holder(self.home, "s1", alive=self.ps.alive)["pid"], B["pid"])
+        # a signal that fails: refused, nothing changed
+        self.ps.signal_fails = True
+        self.assertFalse(self.claim("s1", C, wait=0.05)["claimed"])
+        self.assertEqual(lc.holder(self.home, "s1", alive=self.ps.alive)["pid"], B["pid"])
+
+    def test_a_claimant_that_cannot_be_identified_is_refused(self):
+        self.cut_over("s1")
+        for process in (None, {}, {"pid": 5, "started": ""}, {"pid": None, "started": "b"}):
+            with self.assertRaises(lc.Unavailable):
+                self.claim("s1", process)
+            with self.assertRaises(lc.Unavailable):
+                lc.hold(self.home, "s1", process, True)
+
+    def test_a_process_holds_one_session(self):
+        self.cut_over("s1", "s2")
+        self.claim("s1", A)
+        self.claim("s2", A)
+        self.assertIsNone(lc.holder(self.home, "s1", alive=self.ps.alive))
+        self.assertEqual(lc.holder(self.home, "s2", alive=self.ps.alive)["pid"], A["pid"])
+
+    def test_a_store_locked_past_its_wait_refuses(self):
+        self.cut_over("s1")
+        other = sqlite3.connect(lc.folder(self.home) / lc.DB, isolation_level=None)
+        self.addCleanup(other.close)
+        other.execute("BEGIN IMMEDIATE")
+        with unittest.mock.patch.object(lc, "LOCK_WAIT", 0.1):
+            with self.assertRaisesRegex(lc.Unavailable, "could not be locked"):
+                self.claim("s1", A)
+
+
+class MirrorTest(Base):
+    def test_a_delayed_write_never_stands_for_a_newer_claim(self):
+        self.cut_over("s1", "s2")
+        self.claim("s1", A)
+        first = lc.pending(self.home)
+        self.assertEqual([(p["session"], p["claim"]["pid"]) for p in first], [("s1", A["pid"])])
+        self.ps.running.discard((A["pid"], A["started"]))
+        self.claim("s1", B)                                                 # a newer decision, before the first was told
+        newer = lc.pending(self.home)
+        self.assertEqual([(p["session"], p["claim"]["pid"]) for p in newer], [("s1", B["pid"])])
+        self.assertGreater(newer[0]["seq"], first[0]["seq"])
+        self.assertFalse(lc.mirrored(self.home, "s1", first[0]["seq"]))     # the delayed one's answer clears nothing
+        self.assertEqual(len(lc.pending(self.home)), 1)
+        self.assertTrue(lc.mirrored(self.home, "s1", newer[0]["seq"]))
+        self.assertEqual(lc.pending(self.home), [])
+        self.claim("s2", B)                                                 # s1 let go: told too, as no claim
+        told = {p["session"]: p["claim"] for p in lc.pending(self.home)}
+        self.assertIsNone(told["s1"])
+        self.assertEqual(told["s2"]["pid"], B["pid"])
+
+
+class CallersTest(Base):
+    """claims.py's own calls, and those who ask them, on a home that decides its claims."""
+
+    def setUp(self):
+        super().setUp()
+        for name, fn in (("_alive", self.ps.alive), ("_sigterm", self.ps.kill)):
+            p = unittest.mock.patch.object(lc, name, fn)
+            p.start()
+            self.addCleanup(p.stop)
+        for fn in (lc.claim, lc.holder):                                    # (their defaults, bound at definition)
+            fn.__kwdefaults__["alive"] = self.ps.alive
+        lc.claim.__kwdefaults__["kill"] = self.ps.kill
+        self.addCleanup(lc.claim.__kwdefaults__.update, {"alive": lc._alive, "kill": lc._sigterm})
+        self.addCleanup(lc.holder.__kwdefaults__.update, {"alive": lc._alive})
+
+    def test_claims_py_asks_this_store_for_a_session_handed_to_it_and_no_server(self):
+        self.cut_over("s1")
+        with unittest.mock.patch.object(claims.db, "transaction", side_effect=AssertionError("the server's table")), \
+                unittest.mock.patch.object(claims.db, "reading", side_effect=AssertionError("the server's table")):
+            self.assertEqual(claims.claim("s1", A, "launcher", home=self.home), {"claimed": True})
+            self.assertFalse(claims.claim("s1", B, "call", home=self.home)["claimed"])
+            self.assertTrue(claims.hold("s1", A, True, home=self.home))
+            self.assertEqual(claims.holder("s1", home=self.home)["pid"], A["pid"])
+            with self.assertRaises(lc.Unavailable):                         # not handed over: never the old path
+                claims.claim("legacy", A, "launcher", home=self.home)
+
+    def test_the_launcher_refuses_what_cannot_be_decided(self):
+        from galaxia.agents.execution.harnesses import launching
+        self.cut_over("s1")
+        os.unlink(lc.folder(self.home) / lc.DB)
+        with unittest.mock.patch.object(launching, "claim", wraps=launching.claim), \
+                unittest.mock.patch("galaxia.utils.processes.recorded.identity", return_value=A), \
+                unittest.mock.patch.object(claims, "kept", return_value=True):
+            with self.assertRaisesRegex(launching.LaunchError, "cannot be opened: .*missing"):
+                launching.claim(self.home, "g", "s1", A["pid"])
+
+    def test_a_model_call_is_refused_not_let_through(self):
+        from galaxia.agents.execution.harnesses.claude import hook as claude_ag
+        from galaxia.agents.execution.model_calls.relay import Answer
+        logged = []
+        hook = claude_ag.ClaudeHook(cwd="/w", context=None, log=lambda g, line: logged.append(line))
+        with unittest.mock.patch.object(claude_ag, "_claimed", side_effect=lc.Unavailable("the store is missing")), \
+                unittest.mock.patch.object(claims, "kept", return_value=True):
+            out = asyncio.run(hook.refused(None, "g", "s1", A))
+        self.assertIsInstance(out, Answer)
+        self.assertEqual(out.status, 400)
+        self.assertIn("cannot be used now: the store is missing", out.body["error"]["message"])
+        with unittest.mock.patch.object(claude_ag, "_claimed", side_effect=sqlite3.OperationalError("locked")), \
+                unittest.mock.patch.object(claims, "kept", return_value=True):
+            self.assertIsNone(asyncio.run(hook.refused(None, "g", "s1", A)))    # the server's table: as before
+
+    def test_the_runtime_s_hold_and_holder_never_say_free(self):
+        from galaxia.agents.execution.runtime import sessions
+        from galaxia.agents.execution.runtime.errors import SessionError
+        with unittest.mock.patch.object(claims, "hold", side_effect=lc.Unavailable("x")), \
+                unittest.mock.patch("galaxia.utils.processes.recorded.identity", return_value=A):
+            self.assertIs(sessions.hold("g", "s1", A["pid"], False), False)     # it cannot be said to have it
+        with unittest.mock.patch.object(claims, "holder", side_effect=lc.Unavailable("the store is missing")):
+            with self.assertRaisesRegex(SessionError, "cannot be opened now: the store is missing"):
+                sessions.holder("g", "s1")
+
+
+if __name__ == "__main__":
+    unittest.main()

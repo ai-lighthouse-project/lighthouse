@@ -30,6 +30,8 @@ OPENS = re.compile(r"sqlite3\.connect\(|new DatabaseSync\(|ATTACH\s+DATABASE", r
 #: Not Galaxia's databases opened behind the service's back: the service itself, and another program's own database.
 ALLOWED = {
     "galaxia/agents/execution/runtime/session_sync.py": "the instance-owned pending session queue outside the replica",
+    "galaxia/agents/execution/runtime/local_claims.py": "this machine's own claims store, outside the replica (not in use "
+                                                        "until a home is cut over)",
     "galaxia/core/db/server.py": "the database service: the one process that opens the home's databases",
     "galaxia/core/log/service.py": "the log's writer, in the database service's own process",
     "galaxia/core/db/changes.py": "the service's copies (step 45): a snapshot made on the service's own connection",

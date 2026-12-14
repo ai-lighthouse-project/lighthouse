@@ -143,7 +143,7 @@ from galaxia.agents.execution.harnesses.claude.transcript import (AGENT_HEADER, 
                                                         is_subagent, is_web_search, recap_at, request_class, session_of,
                                                         suggestion_at)
 from galaxia.agents.execution.harnesses import registry
-from galaxia.agents.execution.runtime import claims
+from galaxia.agents.execution.runtime import claims, local_claims
 from galaxia.agents.execution.model_calls import counting
 from galaxia.agents.execution.model_calls.adaptor import CHANNEL, Adaptor, load_adaptor
 from galaxia.agents.execution.model_calls.call import call_ag, preamble_of
@@ -628,6 +628,10 @@ class ClaudeHook(ProxyHook):
         begun = time.monotonic()
         try:
             answer = await asyncio.to_thread(_claimed, group, channel, process)
+        except local_claims.Unavailable as exc:          # (this machine decides its claims, and cannot decide this one:
+            why = f"ag: session {channel} cannot be used now: {exc}"      # two must never write one session -- refused)
+            self.log(group, f"[{channel}] refused: {why}")
+            return Answer(400, {"type": "error", "error": {"type": "invalid_request_error", "message": why}})
         except Exception as exc:  # noqa: BLE001 - a claim that cannot be made never blocks the call
             self.log(group, f"[{channel}] could not claim the session after {time.monotonic() - begun:.1f} s: {exc!r}")
             return None

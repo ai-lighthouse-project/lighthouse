@@ -55,6 +55,23 @@ def _alive(pid: Any, started: Any) -> Optional[bool]:
     return alive
 
 
+def server_not_reached(exc: BaseException) -> bool:
+    """Whether `exc` is this table not written because the home's data is a copy and its server is not reached (the
+    database client's UpstreamDown): nothing was claimed, and nothing could be checked."""
+    from galaxia.core.db.client import UpstreamDown
+    return isinstance(exc, UpstreamDown)
+
+
+def _here(session: str, home: Optional[str]) -> Optional[str]:
+    """The home whose own store decides `session`'s claims (local_claims.py: a home cut over, the session handed to
+    it), or None: this table decides, as ever. local_claims.Unavailable where a cut-over home cannot decide it:
+    every caller refuses then -- none falls back to this table."""
+    from galaxia.agents.execution.runtime import local_claims
+    from galaxia.core import home as homes
+    root = home or homes.galaxia()
+    return root if local_claims.decides(root, session) else None
+
+
 def claim(session: str, process: Dict[str, Any], by: str, home: Optional[str] = None) -> Dict[str, Any]:
     """`process` ({"pid", "started"}) opens `session`: {"claimed": True}, and "took_over", the holder it stopped, when
     that one yielded (idle, `hold`). Refused while another process that still runs has it and does not yield:
@@ -62,6 +79,10 @@ def claim(session: str, process: Dict[str, Any], by: str, home: Optional[str] = 
     holder that yields is stopped only when it surely runs (its pid and start match); one whose running can't be told
     is never signalled, and refuses as one that does not yield. A process holds one session: one it held before is
     let go."""
+    here = _here(session, home)
+    if here is not None:
+        from galaxia.agents.execution.runtime import local_claims
+        return local_claims.claim(here, session, process, by)
     pid, started = process["pid"], process["started"]
     out: Dict[str, Any] = {"claimed": True}
     with db.transaction(TABLE, root=home) as conn:     # read and write as one: two claims never both win
@@ -87,6 +108,10 @@ def claim(session: str, process: Dict[str, Any], by: str, home: Optional[str] = 
 def hold(session: str, process: Dict[str, Any], yields: bool, home: Optional[str] = None) -> bool:
     """`process`, which has `session` open, says whether it yields to another's claim (idle: it may be stopped) or not
     (a turn begins). Whether it still has the session: False when another took it (or it never had it)."""
+    here = _here(session, home)
+    if here is not None:
+        from galaxia.agents.execution.runtime import local_claims
+        return local_claims.hold(here, session, process, yields)
     with db.transaction(TABLE, root=home) as conn:
         cur = conn.execute("UPDATE claims SET yields = ? WHERE session = ? AND pid = ? AND pid_started = ?",
                            (1 if yields else 0, session, process["pid"], process["started"]))
@@ -125,6 +150,10 @@ def named(pid: Any, since: Optional[str] = None) -> str:
 
 def holder(session: str, home: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """The process that has `session` open and still runs (`claim`'s), or None."""
+    here = _here(session, home)
+    if here is not None:
+        from galaxia.agents.execution.runtime import local_claims
+        return local_claims.holder(here, session)        # (one whose running can't be told holds: `known` False)
     with db.reading(root=home) as conn:
         if conn is None or not db.has(conn, TABLE):
             return None

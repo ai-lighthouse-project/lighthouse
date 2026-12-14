@@ -26,6 +26,7 @@ PACKAGES = (os.path.join("galaxia", "agents"),)
 LOCAL_TABLES = {
     "galaxia.agents.execution.runtime.session_sync": {"pending", "revisions", "active_runs", "retired_runs"},
     "galaxia.agents.execution.runtime.local_records": {"journal", "refused", "discard_intents"},
+    "galaxia.agents.execution.runtime.local_claims": {"meta", "decided", "claims", "mirror"},
     "galaxia.agents.knowledge.state.follow": {"snapshot_scope"},        # (its own cache file's, beside its snapshot)
 }
 #: The tables agent branches kept (removed since), as a home from before has them: left as they are -- another

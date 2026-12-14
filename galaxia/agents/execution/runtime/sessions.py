@@ -130,7 +130,7 @@ from galaxia.agents.execution.runtime.launch import (ACTOR_VAR as ACTOR_VAR, PLA
                                            home_command as home_command, instructions as instructions, picks_id,
                                            taken_tools as taken_tools, trusts_folders as trusts_folders)
 from galaxia.agents import db as store
-from galaxia.agents.execution.runtime import claims
+from galaxia.agents.execution.runtime import claims, local_claims
 from galaxia.agents.model.home_agent import HolderRead
 from galaxia.core import home
 from galaxia.core import home as own
@@ -204,6 +204,8 @@ def holder(group: GroupId, session_id: str) -> Optional[HolderRead]:
     none that can be told."""
     try:
         held = claims.holder(session_id)
+    except local_claims.Unavailable as exc:              # (not "none has it": who has it cannot be established)
+        raise SessionError(f"the session cannot be opened now: {exc}") from exc
     except sqlite3.Error:
         held = None
     if held is not None:
@@ -337,6 +339,8 @@ def hold(group: GroupId, session_id: str, pid: int, yields: bool) -> Optional[bo
         return False
     try:
         kept = claims.hold(session_id, process, yields)
+    except local_claims.Unavailable:                     # (it cannot be said to have it: it has not)
+        return False
     except sqlite3.Error:
         return None
     if kept:
