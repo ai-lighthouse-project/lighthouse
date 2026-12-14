@@ -26,7 +26,7 @@ test("keeps pending and declined placement across restart for the exact session 
   let outcome: unknown;
   let acknowledge: (result: unknown) => void = () => {};
   const pendingReply = new Promise((resolve) => { acknowledge = resolve; });
-  const attempts = t.mock.method(RpcClient.prototype, "call", async (_op, args: { actor: string }) => {
+  const attempts = t.mock.method(RpcClient.prototype, "call", async (_op: string, args: { actor: string }) => {
     if (args.actor === actor.session_id && !outcome) return pendingReply;
     return args.actor === second.session_id ? { state: "declined" } : outcome;
   });
