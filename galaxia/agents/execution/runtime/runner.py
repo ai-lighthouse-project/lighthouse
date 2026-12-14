@@ -1475,7 +1475,15 @@ class Runner:
         if not a.queue:
             return
         if a.yielding:
-            if self._hold(a, False) is False:
+            try:
+                kept = self._hold(a, False)
+            except SessionError as exc:               # (it cannot be told whose the session is: nothing is given)
+                dropped = list(a.queue)
+                a.queue.clear()
+                self._not_given(dropped, str(exc), a.log)
+                self._set(status=RunPhase.FAILED, last_error=str(exc))
+                return
+            if kept is False:
                 a.taken = True
                 dropped = list(a.queue)
                 a.queue.clear()
@@ -1585,7 +1593,10 @@ class Runner:
                 if a.queue:
                     self._next(a)
                 elif not a.given:                    # nothing waits: idle, it gives way
-                    a.yielding = self._hold(a, True) is True
+                    try:
+                        a.yielding = self._hold(a, True) is True
+                    except SessionError:              # (not known to have it: it does not give way, nor take a turn
+                        a.yielding = False            #  unasked -- its next message asks again, and says why)
             elif drive.ASK in f:
                 ask: drive.Ask = f[drive.ASK]
                 a.asks[ask.id] = ask

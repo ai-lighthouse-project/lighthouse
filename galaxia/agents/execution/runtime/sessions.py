@@ -339,8 +339,8 @@ def hold(group: GroupId, session_id: str, pid: int, yields: bool) -> Optional[bo
         return False
     try:
         kept = claims.hold(session_id, process, yields)
-    except local_claims.Unavailable:                     # (it cannot be said to have it: it has not)
-        return False
+    except local_claims.Unavailable as exc:              # (it cannot be said to have it: said why, never "taken")
+        raise SessionError(f"which process has the session open cannot be established on this machine: {exc}") from exc
     except sqlite3.Error:
         return None
     if kept:

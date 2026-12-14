@@ -623,8 +623,20 @@ class ClaudeHook(ProxyHook):
         agents.db, on a thread of its own -- a database's lock never holds up the relay), or it cannot be told. Else
         the hook server's Answer refusing it: another process that still runs has the session open -- after a /resume
         to it, say -- and two must never write one session. A client's node keeps none (claims.py's `kept`)."""
-        if not process or not claims.kept():
+        if not claims.kept():
             return None
+        if not process:                                  # (not told: nothing claimed -- unless this home decides its
+            try:                                         #  own claims, which never lets an unknown process write)
+                from galaxia.core import home as homes
+                decided = local_claims.active(homes.galaxia())
+                why = "the process making this call cannot be identified on this machine"
+            except local_claims.Unavailable as exc:
+                decided, why = True, str(exc)
+            if not decided:
+                return None
+            why = f"ag: session {channel} cannot be used now: {why}"
+            self.log(group, f"[{channel}] refused: {why}")
+            return Answer(400, {"type": "error", "error": {"type": "invalid_request_error", "message": why}})
         begun = time.monotonic()
         try:
             answer = await asyncio.to_thread(_claimed, group, channel, process)

@@ -37,6 +37,10 @@ write never stands for a newer claim. Nothing uploads yet.
 WHAT THIS DOES NOT ESTABLISH (so it stays off): that no other home presents the same identity. A home folder copied
 byte for byte carries the marker, the database and the generation, and reads as the same store. Telling the two
 apart needs something outside the folder; until that exists, cutover is not offered.
+Nor that the store is the one that was cut over: where the marker and the database were BOTH lost, or both restored
+from an older copy, nothing in the folder can tell -- an absent pair reads as "never cut over", an old pair as current.
+Activation therefore needs evidence of the cutover kept somewhere else (the server's), checked before a home is
+treated as not cut over or its store as current. None exists yet.
 
     Unavailable                              what cannot be established: its caller refuses
     establish(home, instance, generation, enabled)   the store and its marker made, once (FileExistsError after)
@@ -82,7 +86,8 @@ def _now() -> str:
 
 def _alive(pid: Any, started: Any) -> Optional[bool]:
     from galaxia.utils.processes import recorded        # (the supervisor's library: typed here, as read)
-    alive: Optional[bool] = cast(Any, recorded).alive(pid, started, start_unreadable=False)
+    # (a process there whose start cannot be read is NOT taken for another one: None, and it holds)
+    alive: Optional[bool] = cast(Any, recorded).alive(pid, started)
     return alive
 
 
@@ -131,7 +136,8 @@ def establish(home: str, instance: str, generation: str, enabled: bool = False) 
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         conn.executemany("INSERT INTO meta VALUES (?, ?)",
-                         [("store", store), ("instance", instance), ("generation", generation), ("seq", "0")])
+                         [("store", store), ("instance", instance), ("generation", generation), ("seq", "0"),
+                          ("enabled", "1" if enabled else "0")])
         conn.execute("CREATE TABLE decided (session TEXT PRIMARY KEY, since TEXT NOT NULL)")
         conn.execute("CREATE TABLE claims (session TEXT PRIMARY KEY, pid INTEGER NOT NULL, pid_started TEXT NOT NULL, "
                      "opened_at TEXT NOT NULL, opened_by TEXT, yields INTEGER NOT NULL DEFAULT 0, seq INTEGER NOT NULL)")
@@ -149,15 +155,20 @@ def establish(home: str, instance: str, generation: str, enabled: bool = False) 
 
 
 def _open(home: str) -> Optional[sqlite3.Connection]:
-    """The home's store, checked against its marker and against the home as it is now; None where the home is not cut
-    over (no marker, or one not enabled). Unavailable where a marker says it is and the store is not that one."""
-    marker = _marker(home)
-    if marker is None or marker.get("enabled") is not True:
-        return None
-    instance, generation = _binding(home)
-    if (marker["instance"], marker["generation"]) != (instance, generation):
-        raise Unavailable("this machine's claims were kept for another instance or another copy of the home's data")
+    """The home's store, checked against its marker and against the home as it is now; None only where the home was
+    never cut over: neither file there, or a store made and never enabled (its marker AND its database both say so).
+    Anything else that is not a whole, matching, enabled store is Unavailable -- a marker with no database, a database
+    with no marker, a marker that does not say plainly whether it is enabled, the two disagreeing: local proof that
+    went missing never sends a session back to the server's table."""
     path = folder(home) / DB
+    marker = _marker(home)
+    if marker is None:
+        if path.exists():
+            raise Unavailable(f"this machine's claims store {path} has lost its marker: it decides nothing until that "
+                              f"is put right")
+        return None
+    if not isinstance(marker.get("enabled"), bool):
+        raise Unavailable("this machine's claims marker does not say whether it is in use")
     if not path.exists():
         raise Unavailable(f"this machine's claims store {path} is missing: it is not made again by itself")
     try:
@@ -170,10 +181,30 @@ def _open(home: str) -> Optional[sqlite3.Connection]:
             raise
     except sqlite3.Error as exc:
         raise Unavailable(f"this machine's claims store cannot be read ({exc})") from None
-    if (meta.get("store"), meta.get("instance"), meta.get("generation")) != (marker["store"], instance, generation):
+    try:
+        if meta.get("store") != marker["store"] or meta.get("enabled") != ("1" if marker["enabled"] else "0"):
+            raise Unavailable("this machine's claims store is not the one its marker names: it was replaced, restored "
+                              "or changed")
+        if not marker["enabled"]:
+            conn.close()
+            return None
+        instance, generation = _binding(home)
+        if (marker["instance"], marker["generation"], meta.get("instance"), meta.get("generation")) != \
+                (instance, generation, instance, generation):
+            raise Unavailable("this machine's claims were kept for another instance or another copy of the home's data")
+    except BaseException:
         conn.close()
-        raise Unavailable("this machine's claims store is not the one its marker names: it was replaced or restored")
+        raise
     return conn
+
+
+def active(home: str) -> bool:
+    """Whether the home decides claims of its own (cut over). Unavailable where that cannot be said."""
+    conn = _open(home)
+    if conn is None:
+        return False
+    conn.close()
+    return True
 
 
 def decides(home: str, session: str) -> bool:

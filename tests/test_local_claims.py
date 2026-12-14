@@ -296,12 +296,147 @@ class CallersTest(Base):
     def test_the_runtime_s_hold_and_holder_never_say_free(self):
         from galaxia.agents.execution.runtime import sessions
         from galaxia.agents.execution.runtime.errors import SessionError
-        with unittest.mock.patch.object(claims, "hold", side_effect=lc.Unavailable("x")), \
+        with unittest.mock.patch.object(claims, "hold", side_effect=lc.Unavailable("the store is missing")), \
                 unittest.mock.patch("galaxia.utils.processes.recorded.identity", return_value=A):
-            self.assertIs(sessions.hold("g", "s1", A["pid"], False), False)     # it cannot be said to have it
+            with self.assertRaisesRegex(SessionError, "cannot be established on this machine: the store is missing"):
+                sessions.hold("g", "s1", A["pid"], False)                       # said why: never "taken", never kept
         with unittest.mock.patch.object(claims, "holder", side_effect=lc.Unavailable("the store is missing")):
             with self.assertRaisesRegex(SessionError, "cannot be opened now: the store is missing"):
                 sessions.holder("g", "s1")
+
+
+    def test_the_runner_says_why_and_the_accepted_message_is_told_not_sent(self):
+        """A message taken for an agent that was giving way, when whose the session is cannot be established: none of
+        it is given its harness, each is told not sent with the real reason (the runner's `_not_given`: Chat's
+        "not sent: <why>", kept in the session's `unsent`), and the session says the same -- never that another
+        process took over."""
+        from types import SimpleNamespace
+        from galaxia.agents.execution.runtime import runner
+        from galaxia.agents.execution.runtime.errors import SessionError
+        why = "which process has the session open cannot be established on this machine: the store is missing"
+        me = unittest.mock.MagicMock()
+        me._hold.side_effect = SessionError(why)
+        a = SimpleNamespace(queue=["first", "second"], yielding=True, taken=False, log=None, driver=None, keys=0,
+                            write=unittest.mock.MagicMock())
+        runner.Runner._next(me, a)
+        me._not_given.assert_called_once_with(["first", "second"], why, None)
+        self.assertEqual(me._set.call_args.kwargs["last_error"], why)
+        self.assertEqual((a.queue, a.taken), ([], False))
+        a.write.assert_not_called()                                         # nothing reached the harness
+
+    def test_an_unidentified_process_is_refused_at_the_entry_points_of_a_home_that_decides(self):
+        from galaxia.agents.execution.harnesses import launching
+        from galaxia.agents.execution.harnesses.claude import hook as claude_ag
+        from galaxia.agents.execution.model_calls.relay import Answer
+        hook = claude_ag.ClaudeHook(cwd="/w", context=None, log=lambda g, line: None)
+        galaxia_home = unittest.mock.patch("galaxia.core.home.galaxia", return_value=self.home)
+        with unittest.mock.patch("galaxia.utils.processes.recorded.identity", return_value=None), \
+                unittest.mock.patch.object(claims, "kept", return_value=True), galaxia_home, \
+                unittest.mock.patch.object(claims, "claim", side_effect=AssertionError("not asked")):
+            # a home never cut over: as before -- nothing claimed, the launch and the call go on
+            self.assertIsNone(launching.claim(self.home, "g", "s1", 4242))
+            self.assertIsNone(asyncio.run(hook.refused(None, "g", "s1", None)))
+            lc.establish(self.home, "inst-1", "gen-1", enabled=True)
+            lc.convert(self.home, "s1")
+            with self.assertRaisesRegex(launching.LaunchError, "cannot be identified on this machine"):
+                launching.claim(self.home, "g", "s1", 4242)
+            out = asyncio.run(hook.refused(None, "g", "s1", None))
+            self.assertIsInstance(out, Answer)
+            self.assertIn("cannot be identified on this machine", out.body["error"]["message"])
+            os.unlink(lc.folder(self.home) / lc.MARKER)                     # local proof gone: refused, not the old way
+            with self.assertRaisesRegex(launching.LaunchError, "lost its marker"):
+                launching.claim(self.home, "g", "s1", 4242)
+            self.assertIn("lost its marker", asyncio.run(hook.refused(None, "g", "s1", None)).body["error"]["message"])
+
+
+class StateTest(Base):
+    """A store that is not whole, matching and plainly enabled or plainly never enabled decides nothing -- and is
+    never read as "not cut over"."""
+
+    def marker(self, **change):
+        path = lc.folder(self.home) / lc.MARKER
+        got = json.loads(path.read_text())
+        for key, value in change.items():
+            if value is None:
+                got.pop(key, None)
+            else:
+                got[key] = value
+        path.write_text(json.dumps(got))
+
+    def refused(self, words):
+        for ask in (lambda: lc.active(self.home), lambda: lc.decides(self.home, "s1"),
+                    lambda: claims.claim("s1", A, "launcher", home=self.home),
+                    lambda: claims.holder("s1", home=self.home)):
+            with self.assertRaisesRegex(lc.Unavailable, words):
+                ask()
+
+    def test_never_cut_over_or_made_and_never_enabled_is_the_server_s(self):
+        self.assertFalse(lc.active(self.home))
+        lc.establish(self.home, "inst-1", "gen-1")
+        self.assertFalse(lc.active(self.home))
+        self.assertFalse(lc.decides(self.home, "s1"))
+
+    def test_a_marker_lost_while_its_database_stays_is_not_no_cutover(self):
+        self.cut_over("s1")
+        os.unlink(lc.folder(self.home) / lc.MARKER)
+        self.refused("lost its marker")
+
+    def test_a_marker_that_does_not_say_plainly_is_not_disabled(self):
+        self.cut_over("s1")
+        for value in (None, "yes", 1, 0, "false"):
+            self.marker(enabled=value)
+            self.refused("does not say whether it is in use")
+
+    def test_a_marker_turned_off_over_a_store_that_was_in_use_is_refused(self):
+        self.cut_over("s1")
+        self.marker(enabled=False)                                          # the database still says it was enabled
+        self.refused("replaced, restored or changed")
+        self.marker(enabled=True)
+        self.assertTrue(lc.active(self.home))
+        lc_disabled = tempfile.mkdtemp(prefix="gx-lc-off-")                 # and the reverse: enabled by its marker alone
+        self.addCleanup(shutil.rmtree, lc_disabled, True)
+        lc.establish(lc_disabled, "inst-1", "gen-1")
+        path = lc.folder(lc_disabled) / lc.MARKER
+        path.write_text(json.dumps(dict(json.loads(path.read_text()), enabled=True)))
+        with self.assertRaisesRegex(lc.Unavailable, "replaced, restored or changed"):
+            lc.active(lc_disabled)
+
+
+class LivenessTest(unittest.TestCase):
+    """The store's own reading of whether a process runs (not the tests' stand-in): what cannot be read is not
+    known, never "gone"."""
+
+    def test_this_process_another_start_and_no_such_process(self):
+        from galaxia.utils.processes import recorded
+        me = recorded.identity(os.getpid())
+        if me is None:
+            self.skipTest("a process cannot be identified on this system")
+        self.assertIs(lc._alive(me["pid"], me["started"]), True)
+        self.assertIs(lc._alive(me["pid"], me["started"] + "x"), False)     # the pid, another start: not it
+        child = __import__("subprocess").Popen([sys.executable, "-c", "pass"])
+        gone = recorded.identity(child.pid)
+        child.wait()
+        if gone is not None:
+            self.assertIs(lc._alive(gone["pid"], gone["started"]), False)
+
+    def test_a_start_that_cannot_be_read_is_unknown_not_gone(self):
+        from galaxia.utils.processes import recorded
+        with unittest.mock.patch.object(recorded, "alive", wraps=recorded.alive) as asked:
+            lc._alive(os.getpid(), "b:1")
+        self.assertEqual(asked.call_args.kwargs, {})                        # never told to take "unreadable" for dead
+        with unittest.mock.patch.object(recorded, "SYSTEM", "linux"), \
+                unittest.mock.patch.object(recorded.os.path, "isdir", return_value=True), \
+                unittest.mock.patch.object(recorded, "_stat", return_value=["x"] * 30), \
+                unittest.mock.patch.object(recorded, "_boot_id", return_value=None):
+            self.assertIsNone(lc._alive(4242, "boot:7"))                    # there, its start unreadable: not known
+        with unittest.mock.patch.object(recorded, "SYSTEM", "linux"), \
+                unittest.mock.patch.object(recorded.os.path, "isdir", return_value=True), \
+                unittest.mock.patch.object(recorded, "_stat", return_value=None):
+            self.assertIs(lc._alive(4242, "boot:7"), False)                 # no such process: gone
+        with unittest.mock.patch.object(recorded, "SYSTEM", "darwin"), \
+                unittest.mock.patch.object(recorded, "_darwin_started", side_effect=OSError("not permitted"),
+                                           create=True):
+            self.assertIsNone(lc._alive(4242, "boot:7"))                    # could not be asked: not known
 
 
 if __name__ == "__main__":

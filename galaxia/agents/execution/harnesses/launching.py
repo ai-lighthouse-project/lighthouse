@@ -357,10 +357,17 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     from galaxia.utils.processes.recorded import identity
     if not claims.kept(home):
         return None
+    from galaxia.agents.execution.runtime import local_claims
     process = identity(pid)
     if process is None:
+        try:                                             # (a home that decides its own claims never opens a session
+            decided = local_claims.active(home)          #  for a process it cannot tell: as before on every other)
+        except local_claims.Unavailable as exc:
+            raise LaunchError(f"session {session} cannot be opened: {exc}") from exc
+        if decided:
+            raise LaunchError(f"session {session} cannot be opened: the process opening it cannot be identified on "
+                              f"this machine, which decides which process has it")
         return None
-    from galaxia.agents.execution.runtime.local_claims import Unavailable
     import sqlite3
     try:
         got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
@@ -373,7 +380,7 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
         raise LaunchError(f"session {session} cannot be opened while this machine's server is not reached: which "
                           f"process has it open is kept there. An agent already running goes on; start or resume "
                           f"this one once the server is back") from exc
-    except Unavailable as exc:                         # (a home that decides its own claims, and cannot decide this one)
+    except local_claims.Unavailable as exc:            # (a home that decides its own claims, and cannot decide this one)
         raise LaunchError(f"session {session} cannot be opened: {exc}") from exc
     if got["claimed"]:
         claims.told(group, home)
