@@ -116,8 +116,11 @@ function choice<T extends string>(value: unknown, options: readonly T[], field: 
   return value as T;
 }
 
+/** Whether `c` is a control character (U+0000 to U+001F, U+007F). */
+const control = (c: string) => c < " " || c === "\u007f";
+
 function shortText(value: unknown, max: number, field: string): string {
-  if (typeof value !== "string" || !value.trim() || [...value].length > max || /[\u0000-\u001f\u007f]/u.test(value))
+  if (typeof value !== "string" || !value.trim() || [...value].length > max || [...value].some(control))
     throw new Error(`${field} must be text from 1 to ${max} characters.`);
   return value.trim();
 }
