@@ -118,9 +118,16 @@ class Client:
                  handlers: Optional[Handlers] = None, callbacks: Optional[Interface] = None,
                  errors: Optional[Mapping[str, Type[Error]]] = None, reconnect: bool = True, lazy: bool = False,
                  name: str = "rpc-client", open_connection: Callable[[str, float], socket.socket] = open_socket,
-                 connect_timeout: Optional[float] = None):
+                 connect_timeout: Optional[float] = None, fail_fast: bool = False):
         self.path, self.timeout, self.connect_wait, self.reconnect, self.name = \
             path, timeout, connect_wait, reconnect, name
+        # fail_fast: once nothing was found listening at `path`, each later connect asks it once and does not wait
+        # `connect_wait` for it; and callers that waited behind such a try are told what it found, not made to try
+        # one after another. Only "nothing listens" is ever shared, and only from a try made during the caller's own
+        # wait: a server that answers -- its hello's refusal included -- is always asked by the caller itself.
+        self.fail_fast = fail_fast
+        self._down: Optional[str] = None                    # why the last try found nothing listening
+        self._tries = 0                                     # tries that found nothing listening
         self._open_connection = open_connection
         self.connect_timeout = connect_timeout
         self.said = hello_of(interface, version, caller, hello)
@@ -141,40 +148,54 @@ class Client:
         link = self._link
         if link is not None and not link.closed.is_set():
             return link
+        tries = self._tries
         with self._connecting:
-            link = self._link
-            if link is not None and not link.closed.is_set():
-                return link
-            if self._closed or (link is not None and not self.reconnect):
-                raise Lost(link.why if link is not None else "closed")
-            end = None if self.connect_timeout is None else time.monotonic() + self.connect_timeout
-            dial_wait = self.connect_wait if end is None else min(self.connect_wait, end - time.monotonic())
+            return self._connect(tries)
+
+    def _connect(self, tries: int) -> Link:
+        """`connect`, under `_connecting`; `tries`: those that had found nothing listening when its caller asked."""
+        link = self._link
+        if link is not None and not link.closed.is_set():
+            return link
+        if self._closed or (link is not None and not self.reconnect):
+            raise Lost(link.why if link is not None else "closed")
+        if self.fail_fast and self._tries != tries and self._down is not None:
+            raise Lost(self._down)                      # (a try made while this caller waited for it)
+        end = None if self.connect_timeout is None else time.monotonic() + self.connect_timeout
+        dial_wait = self.connect_wait if end is None else min(self.connect_wait, end - time.monotonic())
+        if self.fail_fast and self._down is not None:
+            dial_wait = 0.0                                 # (found away before: asked once now, not waited for)
+        try:
             sock = (open_socket(self.path, dial_wait, bounded=True)
                     if end is not None and self._open_connection is open_socket
                     else self._open_connection(self.path, dial_wait))
-            link = Link(sock, requests=self._incoming if self._answerer is not None else None, name=self.name)
-            link.data["pending"] = {}
-            try:
-                if end is not None and time.monotonic() >= end:
-                    raise TimeoutError("the connection wait has ended")
-                link.start()
-                waiting = link.ask("hello", frames.dumps(self.said))
-                hello_wait = max(self.connect_wait, 5.0) if end is None else max(0.0, end - time.monotonic())
-                header, body = link.wait(waiting, hello_wait)
-            except Exception:
-                link.close("no answer to its hello")
-                raise Lost(f"no answer to the hello at {self.path}") from None
-            if "error" in header:
-                link.close("refused")
-                raise self.raised(header)
-            self.server = cast(Dict[str, Any], frames.loads(body) or {})
-            why = self.refusal(self.server)
-            if why:
-                link.close("refused")
-                raise Mismatch(why, {"server": self.server})
-            link.data["server"] = self.server
-            self._link = link
-            return link
+        except Lost as exc:
+            self._down, self._tries = exc.message or str(exc), self._tries + 1
+            raise
+        self._down = None
+        link = Link(sock, requests=self._incoming if self._answerer is not None else None, name=self.name)
+        link.data["pending"] = {}
+        try:
+            if end is not None and time.monotonic() >= end:
+                raise TimeoutError("the connection wait has ended")
+            link.start()
+            waiting = link.ask("hello", frames.dumps(self.said))
+            hello_wait = max(self.connect_wait, 5.0) if end is None else max(0.0, end - time.monotonic())
+            header, body = link.wait(waiting, hello_wait)
+        except Exception:
+            link.close("no answer to its hello")
+            raise Lost(f"no answer to the hello at {self.path}") from None
+        if "error" in header:
+            link.close("refused")
+            raise self.raised(header)
+        self.server = cast(Dict[str, Any], frames.loads(body) or {})
+        why = self.refusal(self.server)
+        if why:
+            link.close("refused")
+            raise Mismatch(why, {"server": self.server})
+        link.data["server"] = self.server
+        self._link = link
+        return link
 
     def refusal(self, server: Dict[str, Any]) -> Optional[str]:
         """Why this client refuses a server that did not refuse it (its hello's words, as a server's `refusal` says

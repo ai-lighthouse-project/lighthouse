@@ -139,9 +139,9 @@ class Upstream:
     def __init__(self, home: str, data: str, server: str, copy: str):
         self.data, self.initial_server, self.copy = os.path.realpath(data), server.rstrip("/"), copy
         self.db = rpc.Client(homes.upstream_db_socket(home), interface="db", version="1.2", lazy=True,
-                             timeout=UPSTREAM_WAIT, name="copy-upstream-db")
+                             timeout=UPSTREAM_WAIT, name="copy-upstream-db", fail_fast=True)
         self.log = rpc.Client(homes.upstream_log_socket(home), interface="log", version=LOG_VERSION, lazy=True,
-                              timeout=UPSTREAM_WAIT, name="copy-upstream-log")
+                              timeout=UPSTREAM_WAIT, name="copy-upstream-log", fail_fast=True)
 
     @property
     def server(self) -> str:
