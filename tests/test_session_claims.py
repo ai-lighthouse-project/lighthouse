@@ -136,16 +136,17 @@ class ClaimTest(HomeBase):
         self.assertLess(time.monotonic() - begun, 1.0)
         self.assertIsNone(claims.holder("s1"))
 
-    def test_a_copy_whose_server_is_not_reached_launches_without_a_claim_and_says_so(self):
-        """The claim is the server's to keep: a copy that cannot reach it neither makes nor checks one, and the launch
-        goes on (as a model call does) -- said in the launch's notes. Any other failure, and a refusal, stay as they
-        are."""
+    def test_a_copy_whose_server_is_not_reached_launches_nothing_and_says_why(self):
+        """The claim is the server's to keep: a copy that cannot reach it can neither make nor check one, so nothing
+        is launched (two processes must never write one session) and the refusal says what to do. Any other failure
+        stays as it is."""
         import sqlite3
         from galaxia.agents.execution.harnesses import launching
         from galaxia.core.db.client import UpstreamDown
         with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("the server is not reached")):
-            said = launching.claim(self.tmp.name, "g", "s1", os.getpid())
-        self.assertIn("not claimed while this machine's server is not reached", said or "")
+            with self.assertRaises(LaunchError) as refused:
+                launching.claim(self.tmp.name, "g", "s1", os.getpid())
+        self.assertIn("cannot be opened while this machine's server is not reached", str(refused.exception))
         self.assertIsNone(claims.holder("s1", home=self.tmp.name))               # nothing was recorded
         with unittest.mock.patch.object(claims, "claim", side_effect=sqlite3.OperationalError("database is locked")):
             with self.assertRaises(sqlite3.OperationalError):
