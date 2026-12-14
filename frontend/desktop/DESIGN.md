@@ -273,6 +273,11 @@ A native view is drawn above the page's HTML, so anything the platform draws ove
   on the link, no answer); a transparent view over the page for that moment takes clicks, and its keys are held with
   `before-input-event`. Neither touches the agent's input, which goes to the page another way: Electron's keyboard hook
   never sees it, and a view over the page doesn't stop it (both checked).
+- **Design mode inside a page's frames of other sites:** each such iframe is a child session of the page's debugger
+  (the Browser asks for them: `Target.setAutoAttach`). By default the app hands their messages to ag as the page's own,
+  as before. Once the Browser turns design mode on in a page it tells the app (`App.frames`, no answer), and from then
+  on, for that page only, its frames' sessions pass through as sessions of their own, both ways: their events under
+  their own session id, ag's commands to them sent with it (`webContents.debugger.sendCommand`'s `sessionId`).
 - **Esc stops the agent, or ends a Pick or Area:** ag tells the app when the user's Esc on a page is ag's
   (`App.esc`); the app's keyboard hook takes it then and tells ag (`App.escape`).
 - **A page has the keys only when you give them** (a press on it): Chromium also gives a page the keys when a

@@ -38,6 +38,12 @@ const DIALOGS = `<!doctype html><title>Dialogs</title><h1>Dialogs</h1>
 <a id="d" href="notes.txt" download>Download the notes</a><p id="out"></p>`;
 const POPUP = `<!doctype html><title>Popup</title><p>Signing you in…</p>
 <script>setTimeout(() => { window.opener.postMessage('signed in', '*'); setTimeout(() => window.close(), 300); }, 300);</script>`;
+// a frame of another site (localhost, the page 127.0.0.1): Chrome runs it in a process of its own, a child session
+const FRAMED = `<!doctype html><title>Framed</title><body style="margin:0">
+<iframe id="f" style="border:0;width:600px;height:400px"></iframe>
+<script>document.getElementById('f').src = 'http://localhost:' + location.port + '/inner.html';</script>`;
+const INNER = `<!doctype html><title>Inner</title><body style="margin:0">
+<div id="row" style="padding:20px;font:20px sans-serif" onclick="document.title = 'clicked'">Framed row</div>`;
 // red from edge to edge: drawn whole, a picture of it is red at its far corner too
 const RED = `<!doctype html><title>Red</title><body style="margin:0;background:#fff">
 <div style="position:fixed;inset:0;background:rgb(255,0,0)"></div><p style="position:relative">Red</p>`;
@@ -212,7 +218,8 @@ test.beforeAll(async () => {
   // the Browser tells its agent is kept there (a gatherer with none holds it until it has one).
   configureHome(PYTHON, REPO, env(), home, true);
   for (const [name, text] of [["index.html", SHOP], ["login.html", LOGIN], ["popup.html", POPUP], ["dialogs.html", DIALOGS],
-    ["red.html", RED], ["notes.txt", "the notes\n"]])
+    ["red.html", RED], ["framed.html", FRAMED], ["inner.html", INNER],
+    ["notes.txt", "the notes\n"]])
     writeFileSync(path.join(root, name), text);
   siteServer = http.createServer((req, res) => {
     const name = (req.url || "/").split("?")[0].replace(/^\/$/, "/index.html").slice(1);
@@ -408,6 +415,33 @@ const click = (x: number, y: number): Electron.InputEvent[] => [
   { type: "mouseDown", x, y, button: "left", clickCount: 1 } as Electron.MouseInputEvent,
   { type: "mouseUp", x, y, button: "left", clickCount: 1 } as Electron.MouseInputEvent,
 ];
+
+test("design mode inside a frame of another site: the app passes its frames' sessions through once it is on", async () => {
+  const { app, page } = await launch();
+  try {
+    const framed = `${site}framed.html`;
+    expect((await browserAsk("nav", { url: framed })).done).toBe(framed);
+    await new Promise((r) => setTimeout(r, 1500));                   // (its frame loaded, attached as a child session)
+    await panel(page).getByRole("button", { name: /^Design mode/ }).click();
+    const design = async () => (await stateOf()).design as { on: boolean; selected: string };
+    await until(async () => (await design()).on);
+    await new Promise((r) => setTimeout(r, 1500));                   // (the mode's script in the frame)
+    const [fx, fy] = await middleOf(app, framed, "#f");
+    // a click as the Mac's reaches the page: through Chrome's input routing, which takes it to the frame under it
+    // (webContents.sendInputEvent hands it to the page's own frame, never to a frame in a process of its own)
+    await app.evaluate(async ({ BrowserWindow }, [u, x, y]) => {
+      const v = BrowserWindow.getAllWindows()[0].contentView.children.find((c) => (c as Electron.WebContentsView).webContents.getURL() === u);
+      const d = (v as Electron.WebContentsView).webContents.debugger;
+      for (const type of ["mouseMoved", "mousePressed", "mouseReleased"])
+        await d.sendCommand("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+    }, [framed, fx - 250, fy - 170] as const);
+    await until(async () => (await design()).selected.includes("Framed row"), 20_000);   // selected inside the frame
+    await panel(page).getByRole("button", { name: /^Design mode/ }).click();
+    await until(async () => !(await design()).on);
+  } finally {
+    await app.close();
+  }
+});
 
 test("over the page: the agent's cues, Pick and Area, the user's click told, Esc, a menu over the pane", async () => {
   const { app, page } = await launch();

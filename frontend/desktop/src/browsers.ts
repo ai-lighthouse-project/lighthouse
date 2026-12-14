@@ -975,6 +975,12 @@ export class Link {
     // session id -> the page it is of, and the app it is the session of
     const sessions = new Map<string, { wc: WebContents; app: string }>();
     const wired = new WeakSet<WebContents>();
+    // A page's frames of other sites -- Chrome's child sessions of its debugger, attached as the Browser asks
+    // (Target.setAutoAttach) -- by their session ids; and the pages whose frames' sessions are passed through as
+    // sessions of their own, both ways (`App.frames`: the Browser's design mode, which works inside them). Any other
+    // page's frames' messages go to the app as its page's, as before.
+    const children = new Map<string, WebContents>();
+    const framesOpen = new WeakSet<WebContents>();
     // the apps told of their pages as they come and go, as Chrome does once asked (the Browser asks only some Chromes)
     const quiet = new Set<string>();
     const discover = (app: string) => !quiet.has(app);
@@ -1009,11 +1015,16 @@ export class Link {
     const wire = (wc: WebContents) => {
       if (wired.has(wc)) return;
       wired.add(wc);
-      wc.debugger.on("message", (_e, method, params) => {
-        for (const [sid, x] of sessions) if (x.wc === wc) send({ method, params, sessionId: sid }, x.app);
+      wc.debugger.on("message", (_e, method, params, child?: string) => {
+        const frame = params && typeof params.sessionId === "string" ? params.sessionId : "";
+        if (method === "Target.attachedToTarget" && frame) children.set(frame, wc);
+        if (method === "Target.detachedFromTarget" && frame) children.delete(frame);
+        const own = !!child && framesOpen.has(wc) && children.get(child) === wc; // a frame's, as its own session
+        for (const [sid, x] of sessions) if (x.wc === wc) send({ method, params, sessionId: own ? child : sid }, x.app);
       });
       wc.debugger.on("detach", () => {
         for (const [sid, x] of sessions) if (x.wc === wc) sessions.delete(sid);
+        for (const [sid, w] of children) if (w === wc) children.delete(sid);
       });
     };
 
@@ -1027,15 +1038,23 @@ export class Link {
         // the app's own word, not the protocol's (the Browser's AppCdp.notify)
         if ((m.method === "App.hold" || m.method === "App.esc") && mine(String(p.targetId)))
           this.pages.mark(String(p.targetId), m.method === "App.hold" ? "held" : "esc", !!p.on);
+        if (m.method === "App.frames" && mine(String(p.targetId))) {
+          const wc = this.pages.contents(String(p.targetId));
+          if (wc) (p.on ? framesOpen.add(wc) : framesOpen.delete(wc));
+        }
         return;
       }
       const answer = (r: object) => send({ id: m.id, ...(m.sessionId ? { sessionId: m.sessionId } : {}), ...r }, app);
       const fail = (e: unknown) => answer({ error: { code: -32000, message: e instanceof Error ? e.message : String(e) } });
       try {
         if (m.sessionId) {
-          const x = sessions.get(m.sessionId);
+          // a page's own session, or one of its frames' of other sites once the page's are passed through (`children`)
+          const framed = children.get(m.sessionId);
+          const child = !sessions.has(m.sessionId) && framed && framesOpen.has(framed) ? m.sessionId : undefined;
+          const x = child ? [...sessions.values()].find((s) => s.wc === framed && s.app === app) : sessions.get(m.sessionId);
           const wc = x && x.app === app ? x.wc : undefined;
           if (!wc || wc.isDestroyed()) return fail("No session with given id");
+          if (child) return answer({ result: await wc.debugger.sendCommand(m.method || "", p, child) });
           const id = this.pages.idOf(wc);
           // A page waiting on its dialog is held still by it, its own scripts and Chrome's look into it alike (a
           // browser's own dialog would let the look in): anything but the answer refused at once, not left waiting.
