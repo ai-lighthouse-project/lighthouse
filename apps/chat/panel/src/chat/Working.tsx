@@ -39,10 +39,19 @@ export function Working({
   now: string;
   retrying?: boolean;
 }) {
-  const { feed } = useChat();
+  const { feed, host } = useChat();
+  // the look's "Simple": the actor itself on this line, small and moving as it does, before the words -- none under the
+  // turn then (files-view.css puts .fl-status away); "Acting", its stage under the turn, and here its avatar when short
+  const me = host.avatarMode() === "simple" && !!bareAvatar(feed.info);
   return (
-    <div className="fl-working">
-      <MiniAvatar none={<span className="spin" />} />
+    <div className={"fl-working" + (me ? " with-me" : "")}>
+      {me ? (
+        <span className="fl-me" aria-hidden="true">
+          <AtWork info={feed.info} work={null} mode="simple" />
+        </span>
+      ) : (
+        <MiniAvatar none={<span className="spin" />} />
+      )}
       <div className="fl-times" aria-hidden="true">
         {last != null ? (
           <>

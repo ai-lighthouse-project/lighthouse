@@ -479,6 +479,10 @@
 .files .fl-working > .fl-times { order: 2; flex: 0 1 auto; }
 .files .fl-working > .fl-times:not(:empty)::before { content: "· "; }
 .files .fl-talk:has(.fl-working:not(.fl-finished)) .fl-foot > .fl-status > .now { display: none; }
+/* the look's "Simple": the actor on the line itself, before "Working…" -- and none under the turn */
+.files .fl-working.with-me { align-items: center; }
+.files .fl-working > .fl-me { order: 0; flex: none; display: inline-flex; overflow: visible; }
+.files .fl-talk:has(.fl-working.with-me) .fl-foot > .fl-status { display: none; }
 /* when it last did something, and how long the turn has run: counting, dim */
 .files .fl-working .fl-times { color: var(--muted); font-size: var(--fs-meta); opacity: .8; font-variant-numeric: tabular-nums; }
 .files .fl-working > .fl-mini { display: none; }
