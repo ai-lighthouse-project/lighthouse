@@ -23,7 +23,9 @@ platform's end: `begin_close`, `finish_close`), it refuses what comes after, and
 import collections
 import dataclasses
 import contextlib
+import hashlib
 import os
+import re
 import shlex
 import sqlite3
 import subprocess
@@ -165,34 +167,56 @@ def tools_named(servers: Sequence[ToolServer]) -> str:
     return ", ".join(dict.fromkeys(TOOL_NAMES.get(server.name, server.name) for server in servers)) or "its tools"
 
 
+GATE_STATES = ("none", "local", "listed", "waiting", "unknown")
+
+
+def server_id(server: ToolServer) -> str:
+    """A tool server's address as an id safe to keep: nothing of the address is read back from it."""
+    return hashlib.sha256(str(server.url).encode()).hexdigest()[:32]
+
+
 def kept_gate(t: Terminal) -> Dict[str, Any]:
-    """What is kept of the terminal `t`'s tools for the agent service that takes it back (`_keep`): bound to this
-    run (its process and when it started); its servers by name and address alone -- no token is in either."""
-    return {"pid": t.pid, "since": t.since, "tools": t.tools, "wait": t.gate_wait, "waiting": t.waiting,
-            "servers": [{"name": server.name, "url": str(server.url).split("?", 1)[0]} for server in (t.gate or [])]}
+    """What is kept of the terminal `t`'s tools for the agent service that takes it back (`_keep`): this run's own
+    (`run`, its id from its launch), its state, since when a message has waited, what Chat is told, and the servers
+    it still waits for -- each by name and an id of its address (`server_id`): no address, no token."""
+    return {"run": t.run, "tools": t.tools, "wait": t.gate_wait, "waiting": t.waiting,
+            "servers": [{"name": server.name, "id": server_id(server) if server.url else (t.gate_ids or [""] * (i + 1))[i]}
+                        for i, server in enumerate(t.gate or [])]}
 
 
 def take_gate(t: Terminal, kept: Any) -> None:
-    """The terminal `t`, taken back, given what was kept of its tools (`kept_gate`) -- where it is this very run's
-    (its process, its start) and says a state this code knows; else not known ("unknown": nothing typed on it)."""
+    """The terminal `t`, taken back, given what was kept of its tools (`kept_gate`) -- only where all of it holds:
+    it is this very run's (its id, as the supervisor that holds its process kept it: never its process id, which
+    another run may have, nor a time near its start), its state is one known, and every part of it is what
+    `kept_gate` writes -- each server named and identified, none dropped. Anything else, and none kept: not known
+    ("unknown"), nothing typed on it. A run not known already, taken back again, keeps the wait it had. The servers
+    come back without their addresses (`_resolved` finds them by id)."""
+    def unknown() -> None:
+        t.tools, t.gate, t.gate_ids, t.gate_wait, t.waiting = "unknown", None, None, None, None
     got: Dict[str, Any] = cast(Dict[str, Any], kept) if isinstance(kept, dict) else {}
-    servers: List[ToolServer] = []
-    for x in cast(List[Any], got.get("servers") or []):
-        named: Dict[str, Any] = cast(Dict[str, Any], x) if isinstance(x, dict) else {}
-        if named.get("name") and named.get("url"):
-            servers.append(ToolServer(str(named["name"]), str(named["url"])))
-    since: Any = got.get("since")
-    same = got.get("pid") == t.pid and isinstance(since, (int, float)) and abs(since - t.since) < 10.0
     state: Any = got.get("tools")
-    if not same or state not in ("none", "local", "listed", "waiting") or (state == "waiting" and not servers):
-        t.tools, t.gate, t.gate_wait, t.waiting = "unknown", None, None, None
-        return
-    t.tools, t.since = str(state), float(since)     # (when it started, as the runner that started it had it)
-    t.gate = servers if state == "waiting" else None
     wait: Any = got.get("wait")
     said: Any = got.get("waiting")
-    t.gate_wait = float(wait) if state == "waiting" and isinstance(wait, (int, float)) else None
-    t.waiting = said if state == "waiting" and isinstance(said, str) else None
+    listed: Any = got.get("servers")
+    if not t.run or got.get("run") != t.run or state not in GATE_STATES or not isinstance(listed, list):
+        return unknown()
+    if not (wait is None or (isinstance(wait, (int, float)) and not isinstance(wait, bool) and wait > 0)):
+        return unknown()
+    if not (said is None or isinstance(said, str)):
+        return unknown()
+    servers: List[ToolServer] = []
+    ids: List[str] = []
+    for x in cast(List[Any], listed):
+        named: Dict[str, Any] = cast(Dict[str, Any], x) if isinstance(x, dict) else {}
+        name, ident = named.get("name"), named.get("id")
+        if not (isinstance(name, str) and name and isinstance(ident, str) and re.fullmatch(r"[0-9a-f]{32}", ident)):
+            return unknown()                         # (one entry not understood: the whole of it is not)
+        servers.append(ToolServer(name, ""))         # (no address kept: found again by its id, `_resolved`)
+        ids.append(ident)
+    if (state == "waiting") != bool(servers) or (state not in ("waiting", "unknown") and (wait is not None or said)):
+        return unknown()
+    t.tools, t.gate, t.gate_ids = str(state), (servers if state == "waiting" else None), (ids if state == "waiting" else None)
+    t.gate_wait, t.waiting = (float(wait) if wait is not None else None), said
 
 
 def _write(log: Any, text: str) -> None:
@@ -250,6 +274,7 @@ class Runner:
         self._typing = 0                         # the commands that type into its terminal handed to it, not done yet:
         #                                          a message, an answer, keys, a rename (`keys_ahead`)
         self.run_retired = False
+        self.launching = ""                      # the id of the run it last launched (`_labels`; its terminal's `run`)
         self.run_token: Optional[str] = None     # its run's token (`_token`), kept for the turns of a process a turn
 
     # -- its commands, in order on its own thread
@@ -1017,8 +1042,10 @@ class Runner:
         later.started()
         if supervised:
             t = held.HeldTerminal(pid, fd, log, fullscreen, cols, rows).bind(got["name"], got.get("seq") or 0)
+            t.run = self.launching
         else:
             t = Terminal(pid, fd, log, fullscreen, cols, rows)
+            t.run = uuid.uuid4().hex
         self._wire(t, s)
         t.prompt = prompt
         if prompt:
@@ -1057,6 +1084,7 @@ class Runner:
             raise SessionError(str(exc)) from None
         t = held.HeldTerminal(got["pid"], -1, log, fullscreen, cols, rows).bind(got["name"], got.get("seq") or 0,
                                                                               s.machine)
+        t.run = self.launching
         self._wire(t, s)
         t.prompt = prompt
         if prompt:
@@ -1106,8 +1134,9 @@ class Runner:
     def _labels(self, kind: str, s: Agent, fullscreen: bool = False) -> Dict[str, Any]:
         """What the supervisor keeps of a process it holds for this session (drivers/held.py), to take it back by
         after a restart: its kind, the session, its harness and group, its screen, when it started."""
+        self.launching = uuid.uuid4().hex            # (this run's own id: its terminal's `run`, `kept_gate`)
         return {"kind": kind, "session": self.session_id, "gatherer": s.group, "harness": s.harness,
-                "fullscreen": bool(fullscreen), "since": time.time(),
+                "fullscreen": bool(fullscreen), "since": time.time(), "run": self.launching,
                 **({"headless": sessions.headless_of(s.harness)} if kind == held.HEADLESS else {})}
 
     def _wire(self, t: Terminal, s: Agent) -> None:
@@ -1194,36 +1223,50 @@ class Runner:
         (`tools` "none", "local"), or every server it was given (`gate`) has listed its tools to it since it started
         (the application's `listed`; TOOLS_TAKEN ago at least, the harness given time to take the list in -- or, with
         `upto`, by then); ("waiting", those that have not); ("unknown", []) -- which servers it was launched with was
-        not kept (taken back from an agent service that left no word), and this run is not seen to have listed the
-        ones an agent like it is given now. Only "ready" lets anything be typed. Found ready with no `upto`, it stays
-        so for the rest of the run (a harness keeps the tools a run has)."""
+        not kept for it (taken back from an agent service that left no word of this run): nothing now tells them, and
+        what an agent like it would be given today is not what this run was (one launched with two servers, one
+        listed, the other since withdrawn, would pass). Only "ready" lets anything be typed. Found ready with no
+        `upto`, it stays so for the rest of the run (a harness keeps the tools a run has)."""
         if t.tools in ("none", "local", "listed"):
             return "ready", []
+        if t.tools != "waiting":
+            return "unknown", []
         latest = time.time() - TOOLS_TAKEN if upto is None else upto
-
-        def listed(server: ToolServer) -> float:
+        missing: List[ToolServer] = []
+        for server in self._resolved(t, s):
             try:
-                return self.registry.contributions.listed(s.session(), server) or 0
+                at = (self.registry.contributions.listed(s.session(), server) or 0) if server.url else 0
             except Exception:  # noqa: BLE001 - the application away (an update's restart): not listed, as far as known
-                return 0
-        if t.tools == "unknown":
-            try:                                     # what an agent like it is given now: evidence only where this
-                now = launch.taken_tools(self.registry.contributions.launch(s.session()), s)   # run listed them all
-            except Exception:  # noqa: BLE001 - the application away: still not known
-                now = []
-            if not now or any(not t.since <= listed(server) <= latest for server in now):
-                return "unknown", []
-            missing: List[ToolServer] = []
-        else:
-            missing = [server for server in (t.gate or []) if not t.since <= listed(server) <= latest]
+                at = 0
+            if not t.since <= at <= latest:
+                missing.append(server)
         if missing:
             return "waiting", missing
         if upto is None:
-            t.tools, t.gate, t.gate_wait = "listed", None, None
+            t.tools, t.gate, t.gate_ids, t.gate_wait = "listed", None, None, None
             if t.waiting is not None:
                 t.waiting = None
                 self._changed(s.group)
         return "ready", []
+
+    def _resolved(self, t: Terminal, s: Agent) -> List[ToolServer]:
+        """The servers the terminal `t` waits for, each with its address: as launched; or, taken back (kept by name
+        and its address's id alone: `take_gate`), the address of the server the application gives now under that name
+        and with that very id -- found, it is kept for the run; not found (withdrawn, changed, the application
+        away), it has no address and counts as not listed. Which servers it waits for is never read from what is
+        given now."""
+        gate = t.gate or []
+        ids = t.gate_ids
+        if ids is None or len(ids) != len(gate) or all(server.url for server in gate):
+            return gate
+        try:
+            now = launch.taken_tools(self.registry.contributions.launch(s.session()), s)
+        except Exception:  # noqa: BLE001 - the application away: none found this time
+            now = []
+        found: Dict[Tuple[str, str], ToolServer] = {(server.name, server_id(server)): server for server in now}
+        gate = [server if server.url else found.get((server.name, ids[i])) or server for i, server in enumerate(gate)]
+        t.gate = gate
+        return gate
 
     def _gated(self, t: Terminal, s: Agent, at: bool, what: str) -> Optional[bool]:
         """One look at whether a message the platform holds for the terminal `t` (`what`) may be typed for its tools:
@@ -1918,6 +1961,7 @@ class Runner:
                 except Exception:  # noqa: BLE001 - its terminal gone: its end read below
                     cols, rows = 120, 32
                 t = held.HeldTerminal(listing.pid, -1, log, listing.fullscreen, cols, rows)
+                t.run = listing.run
                 t.bind(listing.name, 0, listing.machine)
                 self._wire(t, self._agent_now())
                 t.since, t.ready = listing.since or time.time(), True

@@ -127,6 +127,9 @@ class Terminal(ptys.Pty):
         #                                 given none (its harness's own alone, for the whole run); "waiting": `gate`
         #                                 not all listed yet; "listed": all have; "unknown": not established (taken
         #                                 back from an agent service that kept no word of it)
+        self.run = ""                   # this run's own id, made as it was launched and kept by the supervisor that
+        #                                 holds it (its labels): what is kept of its tools is told apart by it
+        self.gate_ids: Optional[List[str]] = None    # taken back: each of `gate`'s address's id, as kept (no address is)
         self.gate_wait: Optional[float] = None   # since when a message has waited for them, its composer ready
         self.waiting: Optional[str] = None       # what Chat says a message waits for, once it has waited a while
         self.restart = False            # started again once it ends, as its harness ends to update itself (a pick's)

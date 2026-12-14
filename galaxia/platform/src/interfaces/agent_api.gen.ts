@@ -1,4 +1,4 @@
-// agent_api 11.10's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
+// agent_api 11.11's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
 // by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
@@ -107,12 +107,12 @@ export interface AgentNow {
    * {cid, text, at, why}
    */
   unsent: UnsentShown[];
-  /** what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its run was
-   * started with, by name (None: nothing held, or not for long)
+  /** (11.11) what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its
+   * run was started with, by name (None: nothing held, or not for long)
    */
   waiting_for: string | null;
-  /** its run was started while this machine's server was not reached, and given none of the application's tools: its
-   * harness's own alone, until it is started again
+  /** (11.11) its run was started while this machine's server was not reached, and given none of the application's tools:
+   * its harness's own alone, until it is started again
    */
   native_only: boolean;
   /** when the runtime's process for it last ended (0: never) */

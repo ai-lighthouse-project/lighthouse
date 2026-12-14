@@ -1,4 +1,4 @@
-"""agent_api 11.10's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
+"""agent_api 11.11's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -22,7 +22,7 @@ from galaxia.utils import rpc
 from galaxia.agents.model.plain import Base, new_dict, new_list, plain, typed
 
 INTERFACE = "agent_api"
-VERSION = "11.10"
+VERSION = "11.11"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -323,11 +323,11 @@ class AgentNow(Base):
     """(10.36) the messages the runtime took and never gave its harness, the newest ten, until the user's next message:
     {cid, text, at, why}"""
     waiting_for: Optional[str] = None
-    """what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its run
-    was started with, by name (None: nothing held, or not for long)"""
+    """(11.11) what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools
+    its run was started with, by name (None: nothing held, or not for long)"""
     native_only: bool = False
-    """its run was started while this machine's server was not reached, and given none of the application's tools: its
-    harness's own alone, until it is started again"""
+    """(11.11) its run was started while this machine's server was not reached, and given none of the application's
+    tools: its harness's own alone, until it is started again"""
     ended: float = 0.0
     """when the runtime's process for it last ended (0: never)"""
     terminal: AgentTerminal = field(default_factory=AgentTerminal)
