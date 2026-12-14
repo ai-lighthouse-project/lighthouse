@@ -2,12 +2,14 @@
 // next step, at the latest turn's end, faded and marked pending; and the turn a message opened that is not stored yet,
 // drawn in the turn list the moment it is sent. If the session has not received it for a while, show the way to its
 // terminal.
+import { givenAsRow } from "@galaxia/turns/heads";
 import { useChat } from "./context";
 import { Bubble } from "./Bubble";
-import { currentOf, waitsOf } from "./view";
+import { RECEIVED, Reply } from "./Reply";
+import { currentOf, turnsOf, waitsOf } from "./view";
 import { activitySince, StoppedLine, Working } from "./Working";
 import { LiveReply } from "./LiveReply";
-import type { ChatFeed, Opening, Sender } from "./types";
+import type { ChatFeed, Opening, Reply as ReplyData, Sender } from "./types";
 
 export interface Waiting {
   texts: string[];
@@ -60,23 +62,30 @@ export function Unsent() {
  * way to its terminal, which may be asking something first; or how it stopped, Esc stopping it before the harness
  * recorded anything of it (`stopped`); or, its terminal showing a menu as it starts (an update, a folder to trust: the
  * state "asking"), that it goes once that is answered, in the card below; what waits after it. Replaced by the stored
- * turn, which counts from the same moment. */
+ * turn, which counts from the same moment. One a message not the user's opens after a turn (another actor's, a
+ * coordinator agent's, an app's notice, a watch's news) is stored as a row of that turn, not a turn of its own
+ * (@galaxia/turns' givenAsRow): drawn as that row from the start -- not in a bubble first, a line once stored. */
 export function OpenedTurn({ o, n, interrupting }: { o: Opening; n: number; interrupting: boolean }) {
   const { feed, host } = useChat();
   const now = interrupting ? "Interrupting…" : "Working…";
   const w = waiting(feed);
   const asks = !!o.unseen && !!feed.info.session?.terminal && feed.terminalView;
   const held = currentOf(feed)?.state === "asking";
+  const row = givenAsRow(o.sender ?? undefined, turnsOf(feed).length > 0);
   return (
-    <div className="fl-turn opened" id={`fl-turn-${n}`}>
-      <div className="fl-head">
-        <Bubble
-          text={o.text}
-          sender={o.sender}
-          head
-          title={o.stopped ? "Stopped in the terminal before the agent received it" : "Sent to the agent"}
-        />
-      </div>
+    <div className={"fl-turn opened" + (row ? " as-row" : "")} id={`fl-turn-${n}`}>
+      {row ? (
+        <Reply r={{ kind: RECEIVED, sender: o.sender, anew: true } as ReplyData} i={0} n={n} />
+      ) : (
+        <div className="fl-head">
+          <Bubble
+            text={o.text}
+            sender={o.sender}
+            head
+            title={o.stopped ? "Stopped in the terminal before the agent received it" : "Sent to the agent"}
+          />
+        </div>
+      )}
       {o.stopped ? (
         <StoppedLine t={{ n, text: o.text, stopped: o.stopped }} latest />
       ) : held ? (

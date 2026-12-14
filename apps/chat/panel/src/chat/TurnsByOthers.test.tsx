@@ -5,9 +5,9 @@
 // (Turn.tsx, Bubble.tsx's OtherWords).
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { actorOf, gathererOf, homeOf, replyOf } from "../core/api/testing";
+import { actorOf, currentOf, gathererOf, homeOf, openingOf, replyOf } from "../core/api/testing";
 import { loadVendored } from "@galaxia/ui/testing";
-import { ACTOR, AT, showEveryKind, testPage, turn } from "./testing";
+import { ACTOR, AT, chatView, showEveryKind, testPage, turn } from "./testing";
 import type { Actor } from "./types";
 
 const NOW = AT + 3600;
@@ -204,5 +204,24 @@ describe("a message given as a turn ran", () => {
       "fl-r-0-3",
       "fl-r-0-4",
     ]);
+  });
+});
+
+describe("a message not the user's that opens a turn not stored yet", () => {
+  it("is drawn from the start as the row it is stored as, after a turn: no bubble first; the session's first, in a bubble", () => {
+    const coordinator = { from: "coordinator" as const, id: null, name: null, text: "Also fix its tests." };
+    const opening = openingOf("Also fix its tests.", { began: NOW - 5, seen: true, sender: coordinator });
+    const current = currentOf({ state: "opening", turn: "opening" });
+    const ts = [turn(0, { text: "Fix the parser.", replies: [replyOf({ kind: "text", text: "Fixed." })] })];
+    const { page } = testPage(ts, { home: home(), view: chatView(ts, { opening, current }) });
+    const opened = page.draw().querySelector(".fl-turn.opened")!;
+    expect(opened.className).toBe("fl-turn opened as-row");
+    expect(opened.querySelector(".fl-head, .fl-user")).toBeNull(); // no bubble
+    expect(opened.querySelector("summary .first")!.textContent).toBe("Also fix its tests."); // its row's line
+    expect(opened.querySelector(".fl-working .now")!.textContent).toBe("Working…");
+    // with no turn before it, it starts one: in a bubble, as it is stored
+    const first = testPage([], { home: home(), view: chatView([], { opening, current }) }).page.draw();
+    expect(first.querySelector(".fl-turn.opened")!.className).toBe("fl-turn opened");
+    expect(first.querySelector(".fl-turn.opened .fl-head .fl-user.other")).not.toBeNull();
   });
 });

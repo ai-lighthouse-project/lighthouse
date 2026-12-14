@@ -25,6 +25,8 @@
 .files .fl-top > .fl-earlier { margin-bottom: 4px; }   /* and the turn's 2px: the 6px they had, met */
 .files .fl-item { display: flow-root; padding-top: 2px; }
 .files .fl-item > .fl-turn { margin-top: 0; margin-bottom: 0; }
+/* a turn a message not the user's opened after a turn: the row it will be at that turn's end, close under it */
+.files .fl-item > .fl-turn.opened.as-row { padding-top: 0; }
 /* over the conversation's top, taking no room: the message of the turn the reader is in, its own scrolled out above
    (Turns.tsx's Pinned) -- two lines of it, on the surface, a soft edge under it */
 .files .fl-pin-at { flex: none; height: 0; position: relative; z-index: 4; }
