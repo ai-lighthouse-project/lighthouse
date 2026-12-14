@@ -55,6 +55,15 @@ export const DB_DOWN = "ERR_DB_DOWN";
  * as DB_DOWN is (http_answers.ts's `unavailable`). */
 export const DB_TRANSACTION_LOST = "ERR_DB_TRANSACTION_LOST";
 
+/** Whether `err` is a write refused because this home's data is a copy of a server's on another machine and that
+ * server is not reached now (the copy service's refusal, its details {unavailable: "database"}): nothing was written,
+ * reads go on, and the write works again once the server is back. A reader's own bookkeeping (a mark, a picture given)
+ * is left for later then: it never fails what the reader asked for. */
+export function serverNotReached(err: unknown): boolean {
+  const details = (err as { details?: { unavailable?: unknown } | null } | null)?.details;
+  return details?.unavailable === "database";
+}
+
 /** the version a file has with no step declared: the tables as they were first kept */
 export const SCHEMA_VERSION = 1;
 export const MOVE = "move";
@@ -119,15 +128,26 @@ export class Store {
   }
 
   /** A file of an older version brought to `version` now (its steps run, in one transaction); nothing while the file
-   * does not exist (a new home's is made at its first write, at the version). At the platform's start. */
-  upgrade(): void {
-    if (!fs.existsSync(this.file)) return;
-    const db = this.open(this.file, { timeout: TIMEOUT, long: "galaxia.db's schema steps, at the platform's start" });
+   * does not exist (a new home's is made at its first write, at the version). At the platform's start. -> null, or
+   * why its steps were not run now (said by its caller). */
+  upgrade(): string | null {
+    if (!fs.existsSync(this.file)) return null;
+    let db: SqlDb;
+    try {
+      db = this.open(this.file, { timeout: TIMEOUT, long: "galaxia.db's schema steps, at the platform's start" });
+    } catch (err) {
+      // The home's data a copy, its server away: the platform starts all the same, on the copy as it is. Its schema
+      // steps are the server's to run (a copy is never written here, and does not carry the file's version: it cannot
+      // be checked either); they run at the first write once the server is back (`write`'s `prepare`).
+      if (!serverNotReached(err)) throw err;
+      return `${path.basename(this.file)}'s schema steps not checked at the start: ${(err as Error).message}`;
+    }
     try {
       this.prepare(db, []);
     } finally {
       db.close();
     }
+    return null;
   }
 
   /** The database, read-only; null while the file does not exist. */

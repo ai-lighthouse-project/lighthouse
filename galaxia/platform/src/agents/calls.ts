@@ -399,7 +399,15 @@ export class Calls {
           choice: objectOf(a.choice),
         });
         // (Chat's: the reader's own)
-        if (isChat(c)) this.parts.touched?.(asText(a.channel), truthy(a.group) ? asText(a.group) : null);
+        if (isChat(c))
+          try {
+            this.parts.touched?.(asText(a.channel), truthy(a.group) ? asText(a.group) : null);
+          } catch (err) {
+            // The agent has its answer already. A reader mark failure must not turn that into a failed answer.
+            this.parts.say(
+              `Could not record the reader's touch of ${asText(a.channel)} after agents.answer: ${String(err)}`,
+            );
+          }
         return null;
       },
       "agents.interrupt": (c, a) => this.interrupt(c, a),

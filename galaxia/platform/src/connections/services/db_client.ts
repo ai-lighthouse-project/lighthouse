@@ -87,10 +87,14 @@ export class SqliteError extends Error {
   readonly code = "ERR_SQLITE_ERROR";
   readonly errcode: number;
   readonly errstr: string;
-  constructor(message: string, errcode: number, errstr: string) {
+  /** What the service said of its refusal beyond SQLite's words ({unavailable: "database"}: store.ts's
+   * `serverNotReached`). */
+  readonly details: { unavailable?: string };
+  constructor(message: string, errcode: number, errstr: string, details: { unavailable?: string } = {}) {
     super(message);
     this.errcode = errcode;
     this.errstr = errstr;
+    this.details = details;
   }
 }
 
@@ -475,6 +479,7 @@ export class SyncDb {
           a.message || "",
           typeof d.errorcode === "number" ? d.errorcode : 1,
           typeof d.errorname === "string" ? d.errorname : String(d.sqlite),
+          typeof d.unavailable === "string" ? { unavailable: d.unavailable } : {},
         );
       if (d.lost) throw new Gone(a.message || "its session ended");
       if (d.rolled_back) {

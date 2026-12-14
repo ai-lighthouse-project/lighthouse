@@ -523,7 +523,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   await parts.galaxias.start(() => parts.places.instances.follow?.()).waitReady(); // (I5b: whose each app is, first)
   // galaxia.db brought to the version the parts declared (the tree as one table of nodes: relationships/tree/nodes.ts)
   // before anything reads it -- not for `--out`, which writes nothing there
-  parts.store.upgrade();
+  const unchecked = parts.store.upgrade();
+  if (unchecked) say(`platform: ${unchecked}`);
   parts.homeView.start(); // the agent layer's changes followed: what wakes the home's streams
   parts.agentsPart.putAway.start(); // saved actors' processes put away when left unused
   parts.places.atStart(say); // the untie where it is to be done (S2 of step 35), then every coordinator agent's scope
