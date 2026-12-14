@@ -274,6 +274,64 @@ test("the rail's card starts a new agent: its harness picked from a drop-down wh
   await expect(sidePopup(page)).toHaveCount(0);
 });
 
+test("a start box's Browse…: this machine's folders, a click going into one and putting it in the box, started there", async ({
+  page,
+}) => {
+  const asked: Record<string, unknown>[] = [];
+  const disk: Record<string, string[]> = {
+    "/work/demo": ["api", "web", ".git"],
+    "/work/demo/web": [],
+    "/work": ["demo", "notes"],
+  };
+  const listed: string[] = [];
+  await sidebarAs(page, {
+    home: startable("/work/demo"),
+    answers: {
+      "agents.create": (a) => {
+        asked.push(a);
+        if (asked.length === 1) throw new Refusal("invalid", "no directory /gone");
+        return { session_id: CLAUDE_CHANNEL, gatherer: GATHERER };
+      },
+      "docs.listing": (a) => {
+        const dir = String(a.dir);
+        listed.push(`${dir} under ${String(a.root)}`);
+        if (!disk[dir]) throw new Refusal("invalid", `${dir} is not a directory`);
+        return { dir, entries: [...disk[dir].map((name) => ({ name, dir: true })), { name: "README.md", dir: false }] };
+      },
+    },
+  });
+  await openSidebar(page);
+  await side(page).locator("#agents .lb-fold").click(); // (the rail: its card's + asks in a box where starting fails)
+  await side(page).locator("#rail").locator(":is(.r-fname, .r-fhead)", { hasText: GATHERER }).first().hover();
+  await sideCard(page).locator("button.new-actor").click();
+  await menuItem(page, "Agent").click();
+  const box = sideBox(page); // (starting in /work/demo failed: the box asks)
+  await expect(box.locator(".err")).toHaveText("no directory /gone");
+  const input = box.getByRole("textbox", { name: "Working directory" });
+  await expect(input).toHaveValue("/work/demo");
+  await box.getByRole("button", { name: "Browse…" }).click();
+  const browse = box.getByRole("group", { name: "Browse folders" });
+  // the folder the box says, its folders alone -- no file, no hidden one -- the box as it was
+  await expect(browse.locator(".b-at")).toHaveText("/work/demo");
+  await expect(browse.locator(".b-dir")).toHaveText(["api", "web"]);
+  await expect(input).toHaveValue("/work/demo");
+  expect(listed).toEqual(["/work/demo under /"]);
+  await page.screenshot({ path: test.info().outputPath("browse.png") });
+  await browse.getByRole("listitem").filter({ hasText: "web" }).click();
+  await expect(input).toHaveValue("/work/demo/web");
+  await expect(browse.locator(".b-none")).toHaveText("No folders in it");
+  await browse.getByRole("button", { name: "Up a folder" }).click();
+  await browse.getByRole("button", { name: "Up a folder" }).click();
+  await expect(input).toHaveValue("/work");
+  await expect(browse.locator(".b-dir")).toHaveText(["demo", "notes"]);
+  await browse.getByRole("listitem").filter({ hasText: "demo" }).click();
+  await browse.getByRole("listitem").filter({ hasText: "web" }).click();
+  await expect(input).toHaveValue("/work/demo/web");
+  await box.getByRole("button", { name: "Claude Code" }).click();
+  await expect.poll(() => asked.at(-1)).toEqual({ group: GATHERER, cwd: "/work/demo/web", harness: "claude" });
+  await expect(sidePopup(page)).toHaveCount(0); // started: closed
+});
+
 test("with no directory known, the + menu's Agent opens the list's form for a new agent -- its harnesses' buttons, no app's: Enter starts the one chosen", async ({
   page,
 }) => {
@@ -297,9 +355,9 @@ test("with no directory known, the + menu's Agent opens the list's form for a ne
   await expect(form).toBeVisible();
   await expect(form.locator(".desc")).toHaveText(`New agent in ${GATHERER}`);
   await expect(form.locator("button.primary")).toContainText("Claude Code"); // the one chosen: Enter's
-  // an actor's start alone: Cancel and a button for each harness -- not Scribe, which starts with an agent of its own (the
-  // menu's own line, opening its box); each fits in the form
-  await expect(form.locator("button")).toHaveText(["Cancel", /Claude Code/]);
+  // an actor's start alone: Browse… beside its directory, Cancel and a button for each harness -- not Scribe, which
+  // starts with an agent of its own (the menu's own line, opening its box); each fits in the form
+  await expect(form.locator("button")).toHaveText(["Browse…", "Cancel", /Claude Code/]);
   await expect(form.locator(".app-mark")).toHaveCount(0);
   expect(await form.evaluate((f) => f.scrollWidth <= f.clientWidth && f.scrollHeight <= f.clientHeight)).toBe(true);
   const input = form.locator("input[name=cwd]");

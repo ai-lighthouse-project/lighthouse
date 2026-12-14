@@ -51,6 +51,7 @@ import { crewLines, inGroupLine, placeKept } from "./start-in-group";
 import { peerLaunch } from "@galaxia/ui/home/instances";
 import { folderOn, machinePicks, onMachine, onWords, type AppOpening } from "./app-machines";
 import { appMarkImg, appNamed, appsFound } from "./apps";
+import { browseFor, browseFrom } from "./browse";
 import { galaxia } from "./features";
 import { appsOnlyKey } from "./shown";
 
@@ -472,6 +473,7 @@ export function railNewBox(
         dir,
         picks: peerLaunch(where.machine) ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
+        browse: browseFrom(where.machine),
         runOn: "Run on",
         hs: harnessButtons(hs),
         enter: harness,
@@ -503,6 +505,7 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         dir,
         picks: folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
+        browse: browseFrom(opening.machine),
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
@@ -529,6 +532,7 @@ export function newForm(): HTMLFormElement {
     spellcheck: "false",
   }) as HTMLInputElement;
   const err = el("div", { class: "err", role: "alert", text: adding.error || (hs.length ? "" : noHarness()) });
+  const browse = browseFor(cwd, adding.machine, () => (err.textContent = ""));
   const starts = hs.map((h) =>
     el(
       "button",
@@ -544,7 +548,8 @@ export function newForm(): HTMLFormElement {
       class: "desc",
       text: `New agent in ${fixed}` + whereWords(adding),
     }),
-    el("label", {}, "Working directory", cwd),
+    el("div", { class: "dir-field" }, el("label", {}, "Working directory", cwd), browse.button),
+    browse.at,
     err,
     el(
       "div",

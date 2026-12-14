@@ -202,3 +202,122 @@ body.carrying {
 .start-box .err:empty {
   display: none;
 }
+/* A START BOX'S BROWSE… (and the list's form's): beside its directory, the folders of this machine under it
+   (@galaxia/ui's FolderBrowser) -- ↑ and the folder shown, its folders a click away each */
+.dir-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+}
+.browse-btn {
+  border: 1px solid var(--grid);
+  background: none;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: var(--fs-meta);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.browse-btn:hover,
+.browse-btn:focus-visible,
+.browse-btn[aria-expanded="true"] {
+  background: var(--wash);
+}
+.browse {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  background: var(--page);
+}
+.browse .b-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.browse .b-up {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.browse .b-up:hover:not([disabled]),
+.browse .b-up:focus-visible {
+  background: var(--wash);
+  outline: none;
+}
+.browse .b-up[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.browse .b-at {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+  font:
+    var(--fs-label) ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.browse .b-list {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.browse .b-dir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.browse .b-dir svg {
+  flex: none;
+  color: var(--muted);
+}
+.browse .b-dir .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browse .b-dir:hover,
+.browse .b-dir:focus-visible {
+  background: var(--wash);
+  outline: none;
+}
+.browse .b-none {
+  padding: 3px 6px;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+.browse .err {
+  padding: 0 6px 2px;
+  color: var(--critical);
+  font-size: var(--fs-label);
+  overflow-wrap: anywhere;
+}

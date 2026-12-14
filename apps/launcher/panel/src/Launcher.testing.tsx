@@ -13,6 +13,7 @@ const CAPABILITIES = {
   chat: true,
   layout: true,
   notifications: true,
+  docs: true,
 };
 export const NEW = "a1012e00-0000-4000-8000-0000000000e1";
 

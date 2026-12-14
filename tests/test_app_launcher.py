@@ -27,7 +27,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual((m.name, m.slot, m.panel), ("launcher", "new_tab", "panel/dist/index.html"))
         self.assertTrue(first_party(m, (SHIPPED,)))
         caps = {c for c, on in m.to_dict()["capabilities"].items() if on}
-        self.assertEqual(caps, {"home", "organize", "chat", "layout", "notifications"})
+        self.assertEqual(caps, {"home", "organize", "chat", "layout", "notifications", "docs"})  # (docs: Browse…)
 
 
 class InAPlatformTest(HomeBase):
@@ -58,6 +58,9 @@ class InAPlatformTest(HomeBase):
         self.assertEqual(set(home), {"gatherers", "harnesses", "now"})
         self.assertIn("g", [g["name"] for g in home["gatherers"]])
         self.assertEqual(p.call("config.read").get("error"), "refused")                   # (a capability it lacks)
+        # the Directory box's Browse…: a folder's entries here, its folders among them
+        listed = p.call("docs.listing", {"dir": ROOT, "root": "/"})["value"]
+        self.assertIn({"name": "apps", "dir": True}, [{"name": e["name"], "dir": e["dir"]} for e in listed["entries"]])
 
 
 if __name__ == "__main__":

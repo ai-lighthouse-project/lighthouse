@@ -2,6 +2,7 @@
 // reader's doing there hands back -- over the port the two frames share, their messages structured clones: no function,
 // no node, a group by its name, an actor by its channel. Types alone: imported by both sides, drawing nothing.
 import type { ExecutorPicked } from "@galaxia/ui/ExecutorPicker";
+import type { Listed } from "@galaxia/ui/FolderBrowser";
 import type { ExecutorChoices } from "@galaxia/ui/home/executors";
 import type { CardEdit, StartInfo } from "./CardParts";
 import type { TabAt } from "./rows";
@@ -115,8 +116,10 @@ export type MenuSaid = { chose: number; picked?: AgentPicked; act?: number };
 
 /** A start box, drawn (popup/start.tsx): what it is (`title`; `alone`, the list head's box for an actor on its own, its
  * note under its title), its directory box (what it is called and holds to start with, `dir`), the folders a click away
- * under it (`picks`, and what they are called), a button for each harness (its value, its name, its badge as the panel
- * drew it) and the one Enter starts, what it asks when no directory is typed, and why the last try failed. */
+ * under it (`picks`, and what they are called), its Browse… (`browse`: the home folder of the machine it starts on, its
+ * folders listed by the panel -- StartBoxList; "": none, a start on another machine), a button for each harness (its
+ * value, its name, its badge as the panel drew it) and the one Enter starts, what it asks when no directory is typed,
+ * and why the last try failed. */
 export interface StartBoxWire {
   title: string;
   alone: boolean;
@@ -125,6 +128,7 @@ export interface StartBoxWire {
   dir: string;
   picks: string[];
   picksLabel: string;
+  browse: string;
   runOn: string;
   hs: { value: string; name: string; html: string }[];
   enter: string;
@@ -138,6 +142,10 @@ export interface StartBoxTold {
 }
 /** What the reader did in a start box: a harness chosen (Enter: the box's own), the directory typed. */
 export type StartBoxSaid = { go: { harness: string; dir: string } };
+/** A start box's Browse… asking the panel for a folder's folders (a popup has no connection of its own): its ask's
+ * number, the folder (a full path); and the panel's answer, by that number -- the folders, or why not. */
+export type StartBoxList = { list: { n: number; dir: string } };
+export type StartBoxListed = { listed: { n: number; got?: Listed; error?: string } };
 /** (step 25.3) The picker of where an agent's executor runs, in the start box's popup (@galaxia/ui's ExecutorPicker):
  * what it offers (its machines, This Mac first -- each its name as said, what is wrong with reaching it ("" none), the
  * folder offered there, whether its executor is there now -- the one picked first: @galaxia/ui's executorChoices), and

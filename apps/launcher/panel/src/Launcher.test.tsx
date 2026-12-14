@@ -220,6 +220,31 @@ describe("a new tab's page", () => {
     expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo/sub", harness: "claude" }]);
   });
 
+  it("browses this machine's folders from its Directory box: a click goes into one, putting it in the box", async () => {
+    const disk: Record<string, string[]> = { "/h/demo": ["api", "web"], "/h/demo/web": [] };
+    fake.answers["docs.listing"] = (a: Record<string, unknown>) => ({
+      dir: a.dir,
+      entries: (disk[String(a.dir)] ?? []).map((name) => ({ name, dir: true })),
+    });
+    homeIs(home());
+    tab();
+    await act(() => new Promise((r) => setTimeout(r, 5)));
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:dir"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Working directory" });
+    const input = screen.getByRole("textbox", { name: "Working directory" }) as HTMLInputElement;
+    fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
+    const browse = await screen.findByRole("group", { name: "Browse folders" });
+    await screen.findByText("web");
+    expect(browse.querySelector(".b-at")!.textContent).toBe("~/demo");
+    expect(fake.made("docs.listing")).toEqual([{ dir: "/h/demo", root: "/" }]);
+    fireEvent.click(screen.getByText("web"));
+    await screen.findByText("No folders in it");
+    expect(input.value).toBe("~/demo/web");
+    fireEvent.click(screen.getByRole("button", { name: "Use" }));
+    expect(chip("dir")).toBe("~/demo/web");
+    expect(dialog.isConnected).toBe(false);
+  });
+
   it("keeps the directory it suggests while its place stays -- its group's agents working on move it not -- anew for another place, a new tab", async () => {
     const demo = (latest: string) => ({
       name: "demo",

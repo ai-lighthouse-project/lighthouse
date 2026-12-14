@@ -44,10 +44,14 @@ describe("the list's form for a new agent", () => {
     state.adding = { gatherer: "test", harness: "claude", machine: "gcpt" } as typeof state.adding;
     const form = newForm();
     const buttons = [...form.querySelectorAll("button")].map((b) => b.value || b.textContent);
-    expect(buttons).toEqual(["Cancel", "claude", "codex"]); // (each harness's button by what it starts)
+    // (Browse… beside its directory: this home's folders; each harness's button by what it starts)
+    expect(buttons).toEqual(["Browse…", "Cancel", "claude", "codex"]);
     expect(form.querySelector(".app-mark")).toBeNull();
     expect(form.querySelector<HTMLButtonElement>("button.primary")?.value).toBe("claude");
     expect(form.querySelector(".desc")?.textContent).toBe("New agent in test · on gcpt");
+    // a start on another Galaxia of this server: its folders are not this one's, none to browse
+    state.adding = { gatherer: "test", harness: "claude", machine: "galaxia:c2" } as typeof state.adding;
+    expect(newForm().querySelector(".browse-btn")).toBeNull();
   });
 
   it("(34b) offers where it runs (this server, its full clients) apart from where its commands run (any), by instance", () => {

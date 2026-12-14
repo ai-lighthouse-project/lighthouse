@@ -7,6 +7,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
+import { FolderBrowser, listVia } from "@galaxia/ui/FolderBrowser";
 import { instancesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
 import {
   byLabel,
@@ -177,8 +178,11 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   );
 }
 
+/** A folder's folders, as the Directory box's Browse… shows them (docs.listing). */
+const listFolders = listVia((dir, root) => galaxia().docs.listing(dir, root));
+
 /** "Directory": its chip, and its box a click away -- the directory typed, the ones the place's actors work in a click
- * away; Use, or Enter, takes it. */
+ * away, Browse…: this machine's folders walked (none for a start on another machine); Use, or Enter, takes it. */
 function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string }) {
   const [open, setOpen] = useState(false);
   const home = s.home!;
@@ -229,6 +233,7 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
             g={g}
             alone={alone}
             home={home.home_dir}
+            browse={peerLaunch(s.machine ?? undefined) ? "" : home.home_dir || ""}
             onUse={(v) => {
               useLauncher.setState({ cwd: v });
               setOpen(false);
@@ -245,11 +250,14 @@ function DirBox(props: {
   g: { agents: StartActor[] } | null;
   alone: boolean;
   home: string | undefined;
+  /** Browse…'s home folder ("": none) */
+  browse: string;
   onUse: (dir: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(props.dir);
   const [err, setErr] = useState("");
+  const [browsing, setBrowsing] = useState(false);
   const use = () => {
     const v = value.trim();
     if (!v) {
@@ -263,26 +271,50 @@ function DirBox(props: {
   return (
     <div className="start-box" role="dialog" aria-label="Working directory">
       <div className="head">Where the new agent works</div>
-      <label>
-        Working directory
-        <input
-          ref={input}
-          type="text"
-          value={value}
-          spellCheck={false}
-          aria-label="Working directory"
-          placeholder="~/projects/my-project"
-          onChange={(ev) => {
-            setValue(ev.target.value);
+      <div className="dir-field">
+        <label>
+          Working directory
+          <input
+            ref={input}
+            type="text"
+            value={value}
+            spellCheck={false}
+            aria-label="Working directory"
+            placeholder="~/projects/my-project"
+            onChange={(ev) => {
+              setValue(ev.target.value);
+              setErr("");
+            }}
+            onKeyDown={(ev) => {
+              if (ev.key !== "Enter") return;
+              ev.preventDefault();
+              use();
+            }}
+          />
+        </label>
+        {props.browse ? (
+          <button
+            type="button"
+            className="browse-btn"
+            aria-expanded={browsing}
+            title="Pick a folder on this machine"
+            onClick={() => setBrowsing(!browsing)}
+          >
+            Browse…
+          </button>
+        ) : null}
+      </div>
+      {browsing && props.browse ? (
+        <FolderBrowser
+          from={value}
+          home={props.browse}
+          list={listFolders}
+          onPick={(d) => {
+            setValue(d);
             setErr("");
           }}
-          onKeyDown={(ev) => {
-            if (ev.key !== "Enter") return;
-            ev.preventDefault();
-            use();
-          }}
         />
-      </label>
+      ) : null}
       {folders.length ? (
         <div className="folders">
           <div className="lbl">{props.alone ? "Where agents work" : "Where its agents work"}</div>

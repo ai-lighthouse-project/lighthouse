@@ -9,7 +9,8 @@
 # found (apps.list) and what apps add to its rows (contributions.watch); a row pressed shows its item as the page's tab
 # rules say (layout.show), its × closes it there (layout.close) and here (agents.close, apps.close); groups, folders and
 # tasks changed (organize), actors and apps started (agents.create, apps.start, apps.open) and where kept as this
-# browser's start pick (layout.set_start), what the reader has seen kept (home.seen), what was done said (notify.say).
+# browser's start pick (layout.set_start), what the reader has seen kept (home.seen), what was done said (notify.say);
+# a start box's folders browsed (docs.listing).
 # Its hover cards, menus and start boxes are popups of its own, beside the list.
 name = "sidebar"
 label = "Sidebar"
@@ -31,3 +32,4 @@ notifications = true   # notify.say, open, settle: what was done; an app's notif
 chat = true            # agents.rename, close, discard: an actor named, closed, forgotten; agents.executor: where an
                        # agent runs its commands, moved (its card's executor, step 25.3)
 contributions = true   # contributions.watch, commands.run: what apps add to an actor's row, its badges
+docs = true            # docs.listing: a start box's Browse… -- the folders of a folder here, for a new agent's directory

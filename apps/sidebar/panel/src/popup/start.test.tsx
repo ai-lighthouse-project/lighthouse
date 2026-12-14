@@ -1,6 +1,7 @@
 // The start box's popup page drawing the executor picker (step 25.3): its machines, This Mac first, the folder offered
-// on each and kept as typed, Move handing back the machine and folder, a refusal said.
-import { fireEvent } from "@testing-library/react";
+// on each and kept as typed, Move handing back the machine and folder, a refusal said. And a start box's Browse…: its
+// folders asked of the panel, the one gone into the box's.
+import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
 import type { ExecutorBoxWire, StartBoxWire } from "../list/card-wire";
@@ -47,6 +48,7 @@ it("passes an empty directory through when the app supplies a default", () => {
     dir: "",
     picks: [],
     picksLabel: "Where its agents work",
+    browse: "",
     runOn: "Run its agent on",
     hs: [{ value: "codex", name: "Codex", html: "" }],
     enter: "codex",
@@ -56,10 +58,77 @@ it("passes an empty directory through when the app supplies a default", () => {
   p.say(app);
   const input = document.querySelector<HTMLInputElement>("input")!;
   expect(document.activeElement).toBe(input);
+  expect(document.querySelector(".browse-btn")).toBeNull(); // (none to browse: a start on another machine)
   fireEvent.keyDown(input, { key: "Enter" });
   fireEvent.change(input, { target: { value: " ~/work " } });
   fireEvent.click(document.querySelector("button.go")!);
   expect(p.posted).toEqual([{ go: { harness: "codex", dir: "" } }, { go: { harness: "codex", dir: "~/work" } }]);
+});
+
+it("browses this machine's folders: asked of the panel, the one gone into the box's, started there", async () => {
+  const p = popupOf();
+  startBox(p.self);
+  p.say({
+    title: "New agent in Ideas",
+    alone: false,
+    label: "Working directory",
+    placeholder: "~/projects/my-project",
+    dir: "~/work/gone",
+    picks: [],
+    picksLabel: "Where its agents work",
+    browse: "/Users/me",
+    runOn: "Run on",
+    hs: [{ value: "claude", name: "Claude Code", html: "" }],
+    enter: "claude",
+    ask: "Which directory?",
+    error: "",
+  } satisfies StartBoxWire);
+  const input = document.querySelector<HTMLInputElement>("input")!;
+  const folders: Record<string, string[]> = {
+    "/Users/me": ["papers", "work"],
+    "/Users/me/work": ["csv", "parser"],
+    "/Users/me/work/parser": [],
+  };
+  /** The panel's answer to each ask posted since `from`: the folders, or why not. */
+  const answer = async (from: number) => {
+    await act(async () => {
+      for (const m of p.posted.slice(from) as { list?: { n: number; dir: string } }[]) {
+        if (!m.list) continue;
+        const got = folders[m.list.dir];
+        p.say({
+          listed: got
+            ? { n: m.list.n, got: { dir: m.list.dir, folders: got, more: false } }
+            : { n: m.list.n, error: `${m.list.dir} is not a directory` },
+        });
+        await Promise.resolve();
+      }
+    });
+  };
+  fireEvent.click(document.querySelector(".browse-btn")!);
+  // the folder the box says is gone: the one above it shown, the box left as it was
+  for (let i = 0; i < 2; i++) await answer(p.posted.length - 1);
+  expect(p.posted).toEqual([{ list: { n: 1, dir: "/Users/me/work/gone" } }, { list: { n: 2, dir: "/Users/me/work" } }]);
+  expect(document.querySelector(".browse .b-at")?.textContent).toBe("~/work");
+  expect([...document.querySelectorAll(".browse .b-dir")].map((b) => b.textContent)).toEqual(["csv", "parser"]);
+  expect(input.value).toBe("~/work/gone");
+  // into one: listed, and the box's; up: the one above
+  fireEvent.click([...document.querySelectorAll<HTMLButtonElement>(".browse .b-dir")][1]);
+  await answer(2);
+  expect(input.value).toBe("~/work/parser");
+  expect(document.querySelector(".browse .b-none")?.textContent).toBe("No folders in it");
+  fireEvent.click(document.querySelector(".browse .b-up")!);
+  await answer(3);
+  expect(input.value).toBe("~/work");
+  fireEvent.click(document.querySelector(".browse .b-up")!);
+  await answer(4);
+  expect(input.value).toBe("~");
+  expect([...document.querySelectorAll(".browse .b-dir")].map((b) => b.textContent)).toEqual(["papers", "work"]);
+  fireEvent.click([...document.querySelectorAll<HTMLButtonElement>(".browse .b-dir")][0]);
+  await answer(5); // (no folder there: why, said in it, the box as it was)
+  expect(document.querySelector(".browse .err")?.textContent).toBe("/Users/me/papers is not a directory");
+  expect(input.value).toBe("~");
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "~" } });
 });
 
 describe("the executor picker", () => {

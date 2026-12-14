@@ -1,6 +1,7 @@
 // WHAT THE LIST'S MODULES TAKE OF WHAT IS AROUND THEM (the page's core/features was theirs), in the Sidebar's frame:
 //
-//   galaxia        the panel's own (the panel kit's, first party: its system tier as `galaxia.system`), set as it boots
+//   galaxia        the panel's own (the panel kit's, first party: its system tier as `galaxia.system`; its docs: a start
+//                  box's folders browsed), set as it boots
 //   contributions  what apps add to an actor's row -- its menu's commands (the point actor.row) and its badges -- and to
 //                  a task's (task), followed (contributions.watch), a command picked run (commands.run), the place in
 //                  its app its answer names opened (ui.link), a refusal said (notify.say)
@@ -22,6 +23,9 @@ export const galaxia = {
   },
   get ui() {
     return g!.ui;
+  },
+  get docs() {
+    return g!.docs;
   },
   get origin() {
     return (g as unknown as { origin?: string }).origin || "";

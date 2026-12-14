@@ -14,6 +14,7 @@
     "./Code": "./src/Code.tsx",
     "./Icon": "./src/Icon.tsx",
     "./ExecutorPicker": "./src/ExecutorPicker.tsx",
+    "./FolderBrowser": "./src/FolderBrowser.tsx",
     "./glyphs": "./src/glyphs.ts",
     "./contribution-icons": "./src/contribution-icons.ts",
     "./stage/Stage": "./src/stage/Stage.tsx",
