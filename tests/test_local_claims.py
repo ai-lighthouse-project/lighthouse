@@ -317,9 +317,10 @@ class CallersTest(Base):
         why = "which process has the session open cannot be established on this machine: the store is missing"
         me = unittest.mock.MagicMock()
         me._hold.side_effect = SessionError(why)
-        a = SimpleNamespace(queue=["first", "second"], yielding=True, taken=False, log=None, driver=None, keys=0,
-                            write=unittest.mock.MagicMock())
-        runner.Runner._next(me, a)
+        a = SimpleNamespace(queue=["first", "second"], yielding=True, unsure=False, taken=False, log=None, driver=None,
+                            keys=0, write=unittest.mock.MagicMock())
+        with unittest.mock.patch.object(runner.sessions, "decided_here", return_value=False):
+            runner.Runner._next(me, a)
         me._not_given.assert_called_once_with(["first", "second"], why, None)
         self.assertEqual(me._set.call_args.kwargs["last_error"], why)
         self.assertEqual((a.queue, a.taken), ([], False))
@@ -343,7 +344,9 @@ class CallersTest(Base):
         # (as the reader leaves it when the idle hold raised: not yielding, unsure)
         a.queue = ["one"]
         me._hold.side_effect = SessionError(why)
-        runner.Runner._next(me, a)
+        with unittest.mock.patch.object(runner.sessions, "decided_here", return_value=False), \
+                unittest.mock.patch.object(runner.sessions, "holder", return_value=object()):
+            runner.Runner._next(me, a)
         me._not_given.assert_called_once_with(["one"], why, None)
         self.assertEqual((written, a.unsure, a.queue), ([], True, []))
         me._hold.assert_called_once_with(a, False)
@@ -352,7 +355,9 @@ class CallersTest(Base):
         me._hold.side_effect = None
         me._hold.return_value = False
         a.queue = ["two"]
-        runner.Runner._next(me, a)
+        with unittest.mock.patch.object(runner.sessions, "decided_here", return_value=False), \
+                unittest.mock.patch.object(runner.sessions, "holder", return_value=object()):
+            runner.Runner._next(me, a)
         me._not_given.assert_called_once_with(["two"], "another process took over the session", None)
         self.assertEqual((written, a.taken), ([], True))
         # it cannot be told (None): still nothing written
@@ -360,16 +365,78 @@ class CallersTest(Base):
         a.taken, a.unsure = False, True
         me._hold.return_value = None
         a.queue = ["three"]
-        runner.Runner._next(me, a)
+        with unittest.mock.patch.object(runner.sessions, "decided_here", return_value=False), \
+                unittest.mock.patch.object(runner.sessions, "holder", return_value=object()):
+            runner.Runner._next(me, a)
         self.assertEqual(me._not_given.call_args.args[0], ["three"])
         self.assertEqual((written, a.unsure), ([], True))
         # recovered: it has the session -- the message is written, once
         me.reset_mock()
         me._hold.return_value = True
         a.queue = ["four"]
-        runner.Runner._next(me, a)
+        with unittest.mock.patch.object(runner.sessions, "decided_here", return_value=False), \
+                unittest.mock.patch.object(runner.sessions, "holder", return_value=object()):
+            runner.Runner._next(me, a)
         me._not_given.assert_not_called()
         self.assertEqual((written, a.unsure, a.yielding), ([b"four"], False, False))
+
+    def test_on_a_home_that_keeps_its_claims_every_message_asks_first_even_of_an_agent_that_never_claimed(self):
+        """The cutover's regression: an idle agent started before the home kept its own claims never claimed, so it
+        is neither yielding nor unsure -- and its next message was simply written. On a home that decides, each
+        message is written only after a hold that answers this process has the session; whatever else is answered,
+        or not answered, it is told not sent, with what is the case."""
+        from types import SimpleNamespace
+        from galaxia.agents.execution.runtime import runner
+        from galaxia.agents.execution.runtime.errors import SessionError
+        written = []
+
+        def agent():
+            return SimpleNamespace(queue=["m"], yielding=False, unsure=False, taken=False, log=None, keys=0, given=[],
+                                   driver=SimpleNamespace(message=lambda text, key: text.encode(), steers=False),
+                                   write=written.append, busy=False)
+
+        def run(a, decided, hold, holder=None):
+            me = unittest.mock.MagicMock()
+            if isinstance(hold, Exception):
+                me._hold.side_effect = hold
+            else:
+                me._hold.return_value = hold
+            decide = {"side_effect": decided} if isinstance(decided, Exception) else {"return_value": decided}
+            with unittest.mock.patch.object(runner.sessions, "decided_here", **decide), \
+                    unittest.mock.patch.object(runner.sessions, "holder", return_value=holder):
+                runner.Runner._next(me, a)
+            return me
+
+        a = agent()                                                         # never claimed: the store has no row of it
+        me = run(a, True, False)
+        self.assertIn("does not have the session open as this machine keeps it", me._not_given.call_args.args[1])
+        self.assertEqual((written, a.taken, a.unsure), ([], False, True))
+        a = agent()                                                         # another process has it
+        me = run(a, True, False, holder=object())
+        self.assertEqual(me._not_given.call_args.args[1], "another process took over the session")
+        self.assertEqual((written, a.taken), ([], True))
+        a = agent()                                                         # not answered
+        me = run(a, True, None)
+        self.assertIn("cannot be established", me._not_given.call_args.args[1])
+        self.assertEqual(written, [])
+        a = agent()                                                         # the hold itself cannot be made
+        me = run(a, True, SessionError("the store is locked"))
+        self.assertEqual(me._not_given.call_args.args[1], "the store is locked")
+        self.assertEqual(written, [])
+        a = agent()                                                         # whether it decides cannot be said
+        me = run(a, SessionError("lost its marker"), True)
+        self.assertEqual(me._not_given.call_args.args[1], "lost its marker")
+        me._hold.assert_not_called()
+        self.assertEqual(written, [])
+        a = agent()                                                         # it has it: written, once
+        me = run(a, True, True)
+        me._not_given.assert_not_called()
+        self.assertEqual(written, [b"m"])
+        written.clear()
+        a = agent()                                                         # a home never cut over: as before, unasked
+        me = run(a, False, AssertionError("not asked"))
+        me._hold.assert_not_called()
+        self.assertEqual(written, [b"m"])
 
     def test_an_unidentified_process_is_refused_at_the_entry_points_of_a_home_that_decides(self):
         from galaxia.agents.execution.harnesses import launching

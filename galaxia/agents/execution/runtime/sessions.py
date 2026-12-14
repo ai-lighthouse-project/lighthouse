@@ -329,6 +329,15 @@ def new_group(name: str) -> Dict[str, str]:
     return {"name": name}
 
 
+def decided_here(session_id: str) -> bool:
+    """Whether which process has the session open is decided on this machine (claims.py's `_here`: a home cut over to
+    its own claims store, the session handed to it). SessionError where that cannot be established."""
+    try:
+        return claims._here(session_id, None) is not None   # pyright: ignore[reportPrivateUsage]
+    except local_claims.Unavailable as exc:
+        raise SessionError(f"which process has the session open cannot be established on this machine: {exc}") from exc
+
+
 def hold(group: GroupId, session_id: str, pid: int, yields: bool) -> Optional[bool]:
     """The process `pid`, which has the session open, gives way to another's claim (`yields`: idle, it may be stopped)
     or stops giving way (a turn begins) -- execution's claims (claims.py's `hold`): whether it still has the session --

@@ -1474,24 +1474,45 @@ class Runner:
         another process took the session meanwhile, the message is refused."""
         if not a.queue:
             return
-        if a.yielding or a.unsure:
-            try:
-                kept = self._hold(a, False)
-            except SessionError as exc:               # (it cannot be told whose the session is: nothing is given)
+        try:                                          # (a home that keeps its own claims: every message is given
+            strict = sessions.decided_here(self.session_id)   # only to the process that holds the session there --
+        except SessionError as exc:                   #  also one started before the home kept them, which never claimed)
+            strict, refused = True, str(exc)
+        else:
+            refused = None
+        if a.yielding or a.unsure or strict:
+            kept: Optional[bool] = None
+            if refused is None:
+                try:
+                    kept = self._hold(a, False)
+                except SessionError as exc:           # (it cannot be told whose the session is: nothing is given)
+                    refused = str(exc)
+            if refused is not None:
                 a.unsure = True                       # (asked again at the next message: given only once it holds)
                 dropped = list(a.queue)
                 a.queue.clear()
-                self._not_given(dropped, str(exc), a.log)
-                self._set(status=RunPhase.FAILED, last_error=str(exc))
+                self._not_given(dropped, refused, a.log)
+                self._set(status=RunPhase.FAILED, last_error=refused)
                 return
-            if a.unsure and kept is not True:         # (not established before: only a plain "it has it" gives)
+            if (a.unsure or strict) and kept is not True:     # (only a plain "it has it" gives)
                 dropped = list(a.queue)
                 a.queue.clear()
-                why = ("another process took over the session" if kept is False else
-                       "which process has the session open cannot be established on this machine")
-                a.taken = kept is False
+                try:
+                    other = sessions.holder(self._now("group"), self.session_id) if kept is False else None
+                except SessionError:
+                    other = None
+                if kept is False and other is not None:
+                    a.taken = True
+                    why, error = "another process took over the session", self._taken_words()
+                elif kept is False:
+                    a.unsure = True
+                    why = error = ("this agent's process does not have the session open as this machine keeps it: "
+                                   "close the agent and open it again")
+                else:
+                    a.unsure = True
+                    why = error = "which process has the session open cannot be established on this machine"
                 self._not_given(dropped, why, a.log)
-                self._set(status=RunPhase.FAILED, last_error=self._taken_words() if kept is False else why)
+                self._set(status=RunPhase.FAILED, last_error=error)
                 return
             a.unsure = False
             if kept is False:
