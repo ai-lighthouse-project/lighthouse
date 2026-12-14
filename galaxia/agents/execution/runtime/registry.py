@@ -12,6 +12,7 @@ A runner is made for a session the table has, as a command first comes for it (`
 it reads the runner's drivers as they are.
 """
 
+import dataclasses
 import os
 import sys
 import threading
@@ -33,7 +34,7 @@ from galaxia.agents.execution.runtime.on_machine import LOCAL
 from galaxia.agents.execution.runtime.drivers import held
 from galaxia.agents.execution.runtime.drivers.terminal import STOP_KEYS
 from galaxia.agents.execution.runtime.errors import SessionError
-from galaxia.agents.execution.runtime.runner import Runner
+from galaxia.agents.execution.runtime.runner import Runner, stored_unsent
 from galaxia.agents.execution.runtime.sessions import ALONE, GROUP_NAME, PERMISSION_MODES, SESSION_ID, SENT_KEPT
 from galaxia.agents.execution.runtime import agents
 
@@ -241,7 +242,14 @@ class Sessions:
             raise StopIteration(session_id)
         with self.lock:
             runner = self.runners.get(session_id)
-        return self._listed(row, runner)
+        if runner is not None:
+            runner.recall()                          # (what its records say was not sent, said again after a restart)
+            return self._listed(row, runner)
+        listed = self._listed(row, None)
+        unsent = stored_unsent(row.group, session_id)    # (no runner yet: read each time it is asked, never kept)
+        if not unsent or listed.now is None:
+            return listed
+        return Listed(listed.agent, dataclasses.replace(listed.now, unsent=unsent))
 
     def live(self) -> List[str]:
         """(32.3a) The sessions whose process this registry holds, alive now: a terminal, or a headless agent's
@@ -415,7 +423,8 @@ class Sessions:
                         actions.chat_not_sent(row.group, row.id, sent.cid)
                         raise SessionError(f"Galaxia confirms {exc}. Nothing was sent.") from None
                     if exc.uncertain:                # (its record may be stored all the same: a record that it
-                        actions.chat_not_sent(row.group, row.id, sent.cid)   # was not sent asked for -- no more
+                        actions.chat_not_sent(row.group, row.id, sent.cid,   # was not sent asked for -- no more
+                                              "its record could not be confirmed saved on this machine")
                         raise SessionError(f"Galaxia could not confirm the message's record was saved on this "  # is
                                            f"machine ({exc}). Nothing was sent.") from None            # known of it
                     raise SessionError(f"Galaxia couldn't save the message on this machine ({exc}). "
