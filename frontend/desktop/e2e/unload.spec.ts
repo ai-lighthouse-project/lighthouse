@@ -234,3 +234,37 @@ test("six unshown pages holding a request open stall a seventh of their site, un
     await app.close();
   }
 });
+
+// A tab a page opened (a doc Drive opens, window.open) outlives its opener's page, as in Chrome: the opener unloaded,
+// unshown, its page closed -- and the tab it opened, shown, stays. (Electron's default closed it with its opener.)
+test("a tab a page opened stays when its opener is unloaded", async () => {
+  test.setTimeout(120_000);
+  await unloadAfter("0");
+  const { app } = await launch();
+  const opener = `${elsewhere}opener`;
+  const opened = `${elsewhere}opened`;
+  try {
+    await browserAsk("tab", { action: "new", url: opener });
+    await until(async () => (await pagesOf(app)).some((p) => p.url === opener && p.visible && !p.loading));
+    await app.evaluate(
+      ({ webContents }, [from, to]) =>
+        webContents
+          .getAllWebContents()
+          .find((wc) => wc.getURL() === from)!
+          .executeJavaScript(`window.open(${JSON.stringify(to)}); 1`, true), // (as a click: a user's gesture)
+      [opener, opened],
+    );
+    // the page opened: a tab of the Browser's, shown in front -- its opener now unshown
+    await until(async () => (await pagesOf(app)).some((p) => p.url === opened && p.visible && !p.loading));
+
+    await unloadAfter("0.05"); // (3 s unshown)
+    await until(async () => !(await pagesOf(app)).some((p) => p.url === opener), 45_000);
+    await new Promise((r) => setTimeout(r, 1_000)); // (whatever closes with it, closed by now)
+    expect((await pagesOf(app)).filter((p) => p.url === opened)).toEqual([
+      { url: opened, visible: true, loading: false },
+    ]);
+  } finally {
+    await unloadAfter("10").catch(() => {});
+    await app.close();
+  }
+});

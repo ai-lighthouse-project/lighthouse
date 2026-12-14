@@ -456,8 +456,10 @@ export class Pages {
 
   /** A page in the window, ag told of it: one ag asked for, or a popup a page opened (`opener`: that page's id). A popup
    * opens as a real one -- its opener keeps its hold on it (window.opener), as a sign-in popup ("Continue with Google")
-   * needs, to hand its result back -- and ag shows it as a tab of the Browser's. Hidden until a pane shows it, laid out
-   * at `size`, else its opener's, else the last pane's, else the window's. */
+   * needs, to hand its result back -- and ag shows it as a tab of the Browser's. It outlives its opener, as a tab does
+   * in Chrome: Electron's default closes it with its opener's page, so a doc Drive opened went with Drive's tab, closed
+   * or only unloaded (the Browser's `_unload`). Hidden until a pane shows it, laid out at `size`, else its opener's,
+   * else the last pane's, else the window's. */
   private async setUp(view: WebContentsView, opener?: string, size?: Size, app?: string): Promise<string> {
     const at: Size = size ?? (opener ? this.pages.get(opener)?.size : undefined) ?? this.lastSize ?? this.windowSize();
     const of = app ?? (opener ? this.pages.get(opener)?.app : undefined) ?? ""; // a popup: its opener's app's
@@ -468,6 +470,7 @@ export class Pages {
     let id = "";
     wc.setWindowOpenHandler(() => ({
       action: "allow",
+      outlivesOpener: true,
       createWindow: (options) => {
         // (Electron hands the new window's WebContents in `options`, though its types don't say so)
         const opened = (options as { webContents?: WebContents }).webContents;

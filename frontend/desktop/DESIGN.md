@@ -65,7 +65,9 @@ not Electron as such, and not ag's agent being connected.
 1. **No debugging port, ever.** No `--remote-debugging-port`, no `--inspect`. ag reaches each page through Electron's
    in-app connection to it (`webContents.debugger`), as it reaches its own Chrome through a private pipe today.
 2. **No faked name.** The app tells sites what it is.
-3. **Popups open as real popups,** `window.opener` kept, and are shown in the pane as tabs of the Browser's.
+3. **Popups open as real popups,** `window.opener` kept, and are shown in the pane as tabs of the Browser's. Each
+   outlives its opener, as a tab does in Chrome (`outlivesOpener`): Electron's default closed it with its opener's
+   page, so a doc Drive opened went when Drive's tab was closed or unloaded.
 4. **A web page asked for away from the platform's page opens in Lighthouse's Browser** (29.6: main.ts's `away`), never
    the system's browser: a popup or a navigation to another origin's http(s) page is handed to the page
    (ag:open-url, the preload's `onOpenUrl`), which opens it as a click on it would be; only one no app of its takes
