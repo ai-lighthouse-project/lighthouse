@@ -71,6 +71,10 @@ class DbDown(sqlite3.OperationalError):
     rpc_details = {"unavailable": "database"}
 
 
+class UpstreamDown(DbDown):
+    """The local copy refused a database connection because its upstream is unavailable."""
+
+
 class TransactionLost(sqlite3.OperationalError):
     """The transaction was rolled back, not by its client (module doc)."""
 
@@ -156,6 +160,8 @@ def _call(c: rpc.Client, sock: str, op: str, args: Dict[str, Any], wait: float =
                 if left > 0:
                     time.sleep(min(left, 0.1))
                     continue
+            if d.get("unavailable") == "database" and op == "open":
+                raise UpstreamDown(exc.message) from None
             if d.get("sqlite"):
                 raise _SQLITE.get(str(d["sqlite"]), sqlite3.OperationalError)(exc.message) from None
             if d.get("lost"):

@@ -63,7 +63,7 @@ import sys
 import threading
 import time
 import io
-from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Set, Tuple, cast
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Optional, Set, Tuple, cast
 
 from galaxia.core.services import Service
 from galaxia.utils import processes, rpc
@@ -462,7 +462,8 @@ class Daemon:
             self._log_service()                     # (under one: as it took its client)
         self.local = build(self.live_updates,      # (the application's services, called back: proxies of their Protocols)
                            contributions=cast("ContributionsProvider", RemoteContributions(self, "contributions")),
-                           application=cast("Application", Remote(self, "application")))
+                           application=cast("Application", Remote(self, "application")),
+                           registration_lost=self.stopping.set)
         if self.supervisor is not None:
             taken = self.local.parts.execution.reattach()
             if taken:
@@ -527,6 +528,8 @@ class Daemon:
         def keep() -> None:
             last = ""
             while not self.stopping.wait(shared.WATCH):
+                if self._registration_pending():
+                    continue
                 try:
                     for line in shared.sync(self.home):
                         say(f"settings: {line}")
@@ -573,10 +576,16 @@ class Daemon:
                 except Exception as exc:  # noqa: BLE001 - its next start reads them all the same
                     say(f"which instances are up changed; the platform not told: {exc}")
 
+    def _registration_pending(self) -> bool:
+        pending = self.local.parts.registration_pending if self.local is not None else None
+        return pending is not None and pending.is_set()
+
     def _routed(self, frm: str, op: str, args: Dict[str, Any]) -> Any:
         """(step 43, I2) What the instance `frm` asks of one of this instance's agents, through the router: answered as
         it would be here (`_answer`), never passed on again -- an agent this instance does not hold is refused. (I5b)
         What its platform asks of this one's (PLATFORM): asked of this instance's platform, its call back `routed`."""
+        if self._registration_pending():
+            raise rpc.Refused("This Galaxia is operating locally while its server registration is unconfirmed.")
         if op == PLATFORM:
             try:
                 return self.call_back("application", "routed", frm, str(args.get("op") or ""), args.get("args") or {})
@@ -590,6 +599,8 @@ class Daemon:
         """(I5b) AgentAPI's `route`: `op` of the instance `to`'s platform, through the router -- refused plainly where
         it is not reachable (never this service's own unavailability, which the platform would ask again)."""
         from galaxia.agents.model.errors import Refused
+        if self._registration_pending():
+            raise Refused("This Galaxia is operating locally while its server registration is unconfirmed.")
         if self.router is None:
             raise Refused("this Galaxia is not joined to its server's router: there is no other instance to ask")
         try:
@@ -923,7 +934,8 @@ class Daemon:
 # ---------------------------------------------------------------- the agent side: its parts made and wired
 
 def build(live_updates: bool, contributions: Optional["ContributionsProvider"] = None,
-          application: Optional["Application"] = None) -> "LocalAgentAPI":
+          application: Optional["Application"] = None,
+          registration_lost: Optional[Callable[[], None]] = None) -> "LocalAgentAPI":
     """The agent side, made and wired (DESIGN.md, "Step 22: the agent layer by its parts": the agent service builds the
     parts and wires them), a LocalAgentAPI over it -- here, the one place a part is handed another: the parts'
     interfaces (handlers/parts.py's AgentParts: execution's Runtime, organization, knowledge), the hub every change is
@@ -957,13 +969,16 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
     from galaxia.agents.execution.runtime import instances
     from galaxia.core import home as homes
     began = time.monotonic()
-    me = instances.register(homes.HOME)     # (step 43) this Galaxia instance kept, before what it holds is read
+    me, registration = instances.start(homes.HOME)
     say(f"this Galaxia instance: {me} ({homes.HOME})"
         + (f"; {instances.taken} agent(s) from before kept as the first instance's" if instances.taken else "")
         + f" ({(time.monotonic() - began) * 1000:.0f} ms)")
     from galaxia.agents.execution.runtime import shared_settings
-    for line in shared_settings.switch(homes.HOME):   # (step 43, I4) a split home's settings: the server's, shared
-        say(f"settings: {line}")
+    if registration is None:
+        for line in shared_settings.switch(homes.HOME):
+            say(f"settings: {line}")
+    else:
+        say("The data server is unavailable. Running locally with the confirmed registration.")
 
     def discarded(group: str, agent: str) -> None:
         parts.forget_creation(agent)
@@ -986,9 +1001,31 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
                                                    organization=parts.organization)
     if homes.copied(homes.HOME):
         from galaxia.agents.execution.runtime import session_sync
-        parts.session_sync_stop = threading.Event()
-        threading.Thread(target=session_sync.run, args=(homes.HOME, parts.session_sync_stop, say),
-                         name="session-sync", daemon=True).start()
+        stop_sync = parts.session_sync_stop = threading.Event()
+        pending_registration = parts.registration_pending = threading.Event()
+        if registration is not None:
+            pending_registration.set()
+
+        def sync_sessions() -> None:
+            if registration is not None:
+                from galaxia.core.db.client import UpstreamDown
+                while not stop_sync.wait(1.0):
+                    try:
+                        instances.refresh(homes.HOME, registration)
+                    except UpstreamDown:
+                        continue
+                    except Exception as exc:
+                        say(f"Galaxia registration could not be restored: {exc}")
+                        if registration_lost is not None:
+                            registration_lost()
+                        return
+                    pending_registration.clear()
+                    say("Galaxia registration confirmed by the data server.")
+                    break
+            if not stop_sync.is_set():
+                session_sync.run(homes.HOME, stop_sync, say)
+
+        threading.Thread(target=sync_sessions, name="session-sync", daemon=True).start()
     # A copy's own local sessions' records kept on this machine first (local_records.py) -- and, whatever the home's
     # data is now, what its journal holds from before committed or set aside: none left there unseen.
     from galaxia.agents.execution.runtime import agents as kept_agents, local_records

@@ -145,6 +145,13 @@ class Sessions:
         ran is told none, and takes the application's as an actor does); its harness's own subagent tool left out
         where the settings say so (`own_subagents`); where its machine tools go kept for its launch (`machine`). `token`:
         its run's (run_tokens.py's `mint`), which its MCP servers' calls and its executor's commands carry."""
+        from . import run_tokens
+        if token and token.startswith(run_tokens.LOCAL_ONLY):
+            self.machines.pop(s.id, None)
+            self.skill_roots.pop(s.id, None)
+            # Galaxia cannot authorize shared tools for this run. Keep the
+            # harness's configured restrictions, including its subagent policy.
+            return launch.own_subagents(s)
         if given is None:
             given = self.contributions.launch(s.session())
         mode = launch.machine_tools_mode(s)

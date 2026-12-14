@@ -31,12 +31,17 @@ An instance is a Galaxia of the server (step 42's split: a home whose data.json 
 is its own server's only instance. The first instance -- the one registered first, `first_seen` -- is the one whose
 agents were there before instances were kept: the user's own home, where it was split."""
 
+import json
 import os
 import socket
+import tempfile
 import time
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from galaxia.agents import db
+from galaxia.core import home as homes
+from galaxia.core.db import changes
+from galaxia.core.db.client import UpstreamDown
 
 TABLE = "instances"
 
@@ -91,6 +96,106 @@ def register(home: str, now: Optional[float] = None) -> str:
         taken = agents.own_unowned(conn, first)
     agents.own(me)
     return me
+
+
+class RegistrationChanged(RuntimeError):
+    """The confirmed registration or its local copy has changed."""
+
+
+def _file(home: str) -> str:
+    return os.path.join(home, "agents", "instance-registration.json")
+
+
+def _read_proof(home: str) -> Optional[Dict[str, Any]]:
+    try:
+        with open(_file(home), encoding="utf-8") as stream:
+            proof = json.load(stream)
+    except FileNotFoundError:
+        return None
+    if not isinstance(proof, dict) or not {"copy", "instance", "first_seen", "home", "machine"} <= proof.keys():
+        raise RegistrationChanged("This Galaxia's saved registration cannot be verified.")
+    return proof
+
+
+def _save_proof(home: str, proof: Dict[str, Any]) -> None:
+    file = _file(home)
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(file), delete=False) as stream:
+        temporary = stream.name
+        try:
+            json.dump(proof, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.replace(temporary, file)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+
+def _copy_key(home: str) -> str:
+    from galaxia.core.db.copy import identity_key
+    return identity_key(home)
+
+
+def _witness(home: str, instance: str) -> Optional[Dict[str, Any]]:
+    with db.reading(root=home) as replica:
+        position = changes.held(replica) if replica is not None else None
+        if replica is None or not position or not position.get("scope"):
+            raise RegistrationChanged("This Galaxia's current replica cannot be verified.")
+        found = replica.execute("SELECT first_seen, home, machine FROM instances WHERE id=?", (instance,)).fetchone() \
+            if db.has(replica, TABLE) else None
+    if not found:
+        return None
+    return dict(copy=_copy_key(home), instance=instance, first_seen=found[0], home=found[1], machine=found[2])
+
+
+def refresh(home: str, proof: Dict[str, Any], now: Optional[float] = None) -> None:
+    """Refresh exactly the prior registration. A concurrent removal cannot recreate it."""
+    if proof["copy"] != _copy_key(home) or proof["instance"] != homes.home_id(home):
+        raise RegistrationChanged("This Galaxia's copy identity changed.")
+    with db.transaction(root=home) as conn:
+        if not db.has(conn, TABLE) or not conn.execute(
+            "UPDATE instances SET started_at=? WHERE id=? AND first_seen=? AND home=? AND machine=?",
+            (time.time() if now is None else now, proof["instance"], proof["first_seen"], proof["home"], proof["machine"]),
+        ).rowcount:
+            raise RegistrationChanged("This Galaxia's confirmed registration was removed or replaced.")
+
+
+def start(home: str) -> Tuple[str, Optional[Dict[str, Any]]]:
+    """Start an existing copy offline only with locally corroborated prior registration."""
+    if not homes.copied(home):
+        return register(home), None
+    from galaxia.agents.execution.runtime import agents
+    me = homes.home_id(home)
+    witness = _witness(home, me)
+    proof = _read_proof(home)
+    if proof is not None and witness != proof:
+        raise RegistrationChanged("This Galaxia's confirmed registration or replica has changed.")
+    if proof is None and witness is None:
+        me = register(home)
+        # Read the server's committed row. Replica application may lag the
+        # registration acknowledgement during initial provisioning.
+        with db.transaction(root=home) as conn:
+            found = conn.execute("SELECT first_seen, home, machine FROM instances WHERE id=?", (me,)).fetchone()
+        if not found:
+            raise RegistrationChanged("This Galaxia's initial registration could not be confirmed.")
+        proof = dict(copy=_copy_key(home), instance=me, first_seen=found[0], home=found[1], machine=found[2])
+        _save_proof(home, proof)
+        return me, None
+    proof = proof or witness
+    assert proof is not None
+    if proof["home"] != os.path.abspath(home) or proof["machine"] != socket.gethostname():
+        raise RegistrationChanged("This Galaxia's existing registration is for a different home or machine.")
+    try:
+        refresh(home, proof)
+    except UpstreamDown:
+        if _read_proof(home) != proof or _witness(home, me) != proof:
+            raise RegistrationChanged("This Galaxia has no confirmed registration for offline startup.") from None
+        agents.own(me)
+        return me, proof
+    _save_proof(home, proof)
+    agents.own(me)
+    return me, None
 
 
 def listed(instance: str) -> Optional[bool]:

@@ -4,13 +4,16 @@
 // holder of the right token is answered, and an agent whose run has none (one from before the update) as before.
 // The agent service is a fake here, holding the rule as service/callers.py reads it.
 import assert from "node:assert/strict";
+import http from "node:http";
+import { once } from "node:events";
 import { describe, it } from "node:test";
 import { RpcError } from "../../utils/rpc/client.ts";
 import { AgentRoutes } from "../src/connections/mcp/agent_routes.ts";
+import { firstValues, Router } from "../src/connections/http/router.ts";
 import { NO_JOBS } from "../src/connections/services/jobs.ts";
 import { AgentTools } from "../src/agents/tools.ts";
 import { addRoutes } from "../src/files/routes.ts";
-import type { Req } from "../src/interfaces/http.ts";
+import type { Handler, Req } from "../src/interfaces/http.ts";
 import { PROVEN_MS, RunTokens, SAID_MS, tokenOf, type RunOf } from "../src/shared/run_tokens.ts";
 import { inst, parts, req, ROWS } from "./agent_tools_parts.ts";
 
@@ -82,6 +85,25 @@ describe("run_tokens.ts: whose run a call is", () => {
 });
 
 describe("run_tokens.ts: a run that ended, its token retired (exec identity)", () => {
+  it("rechecks both bearer and legacy callers on the same platform after local retirement", async () => {
+    let retired = false;
+    const runs = new RunTokens({
+      now: () => 1_000,
+      reuse: () => false,
+      ask: async (actor, token) => {
+        if (retired) throw new RpcError("refused", "The run has ended.");
+        return { agent: actor, proven: token !== null };
+      },
+    });
+    const bearer = { headers: { authorization: "Bearer t1" }, query: {} };
+    const legacy = { headers: {}, query: {} };
+    await runs.check("c1", bearer);
+    await runs.check("lead", legacy);
+    retired = true;
+    await assert.rejects(runs.check("c1", bearer), { status: 403 });
+    await assert.rejects(runs.check("lead", legacy), { status: 403 });
+  });
+
   it("asks again, and refuses at once, a token kept from before its run's end, or once told the agent closed", async () => {
     const asked: string[] = [];
     const retired = new Set<string>();
@@ -114,13 +136,13 @@ describe("run_tokens.ts: a run that ended, its token retired (exec identity)", (
 });
 
 describe("the routes made as an agent: its run's token", () => {
-  function made() {
+  function made(runs = new RunTokens({ ask: agentService([]) }), router?: Router) {
     const { p } = parts({ rows: ROWS, usable: { c1: [[inst("b1", "book"), "your task (task:1)"]] } });
-    const runs = new RunTokens({ ask: agentService([]) });
     const gw = new AgentRoutes({ tools: new AgentTools(p), sessions: () => p.sessions(), now: () => 77, runs });
     const routes = new Map<string, Route>();
     const add = (m: string | readonly string[], path: string, handler: (r: Req) => unknown) => {
       if (m === "POST" || (Array.isArray(m) && m.includes("POST"))) routes.set(path, handler as Route);
+      router?.add(m, path, handler as Handler);
     };
     gw.register({ add }, { answer: () => undefined }, () => undefined);
     addRoutes(
@@ -165,6 +187,72 @@ describe("the routes made as an agent: its run's token", () => {
     assert.equal(await statusOf(() => call(bearer(called, "t2"))), 403);
     assert.deepEqual(body(await call(bearer(called, "t1"))).content, [{ type: "text", text: "book_add on b1" }]);
     assert.equal(body(await agent(req("/api/apps/agent", { actor: "lead" }))).gatherer, "g");
+  });
+
+  it("rechecks MCP and Files bearer and legacy requests on the same connection after close", async () => {
+    let closed = false;
+    const router = new Router();
+    made(new RunTokens({
+      now: () => 1_000,
+      reuse: () => false,
+      ask: async (actor, token) => {
+        if (closed) throw new RpcError("refused", "The run has ended.");
+        return { agent: actor, proven: token !== null };
+      },
+    }), router);
+    const connections = new Set<number>();
+    const server = http.createServer(async (incoming, out) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of incoming) chunks.push(Buffer.from(chunk));
+      connections.add(incoming.socket.remotePort!);
+      const url = new URL(incoming.url!, "http://localhost");
+      const asked = req(url.pathname, {});
+      const status = await statusOf(() => router.handle({
+        ...asked,
+        body: Buffer.concat(chunks),
+        query: firstValues(url.search.slice(1)),
+        headers: { authorization: incoming.headers.authorization ?? "" },
+      }));
+      out.writeHead(status);
+      out.end();
+    });
+    const client = new http.Agent({ keepAlive: true, maxSockets: 1 });
+    try {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      const address = server.address();
+      assert.ok(address && typeof address !== "string");
+      const ask = (path: string, data: object, token?: string) => new Promise<number | undefined>((resolve, reject) => {
+        const request = http.request({
+          hostname: "127.0.0.1",
+          port: address.port,
+          method: "POST",
+          path,
+          agent: client,
+          headers: token ? { authorization: "Bearer " + token } : {},
+        }, (response) => {
+          response.resume();
+          response.once("end", () => resolve(response.statusCode));
+        });
+        request.once("error", reject);
+        request.end(JSON.stringify(data));
+      });
+      const list = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+      const guard = { path: "/w/a.tex" };
+      const checks = [
+        () => ask("/mcp/c1", list, "t1"),
+        () => ask("/mcp/lead", list),
+        () => ask("/api/apps/guard?gatherer=g&channel=c1", guard, "t1"),
+        () => ask("/api/apps/guard?gatherer=g&channel=lead", guard),
+      ];
+      for (const check of checks) assert.equal(await check(), 200);
+      closed = true;
+      for (const check of checks) assert.equal(await check(), 403);
+      assert.equal(connections.size, 1);
+    } finally {
+      client.destroy();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 
   it("the edit guard: another run's token or none refused 403, its own answered", async () => {
