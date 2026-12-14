@@ -262,6 +262,21 @@ describe("followContent", () => {
     expect(n.scrollTop).toBe(900);
   });
 
+  it("keeps a turn where Chat holds it through Chat's own scroll, told after: put back as far as it goes, not at the end", () => {
+    const [, grew] = part();
+    n.grows(-40);
+    n.sized(1990); // what it holds all in sight (1960)
+    const hold = { end: false, turn: 5, y: 1000 } as const;
+    placeAt(n, hold); // a message held where it is as its turn opens (keepTurn), read meanwhile
+    n.sized(1990, 780); // narrower, its files opened beside it: the turn 25 lower, and 20 to scroll
+    expect(n.scrollTop).toBe(20); // put back as far as it goes: 5 below where it was, within END_PX of the end
+    n.dispatchEvent(new Event("scroll")); // that scroll, told the frame after
+    expect(placeOf(`g\0a${made}`)).toEqual(hold);
+    grew(300); // the turn read and drawn whole: not the end followed
+    expect(n.scrollTop).toBe(20);
+    expect(n.yOf(5)).toBe(1005);
+  });
+
   it("watches a part no more once let go of, the box itself still", () => {
     const [p, grew] = part();
     n.scrolled(1500);

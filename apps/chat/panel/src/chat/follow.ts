@@ -16,6 +16,10 @@
 // may have changed. Put back as the box is sized: shown, put back on the page, resized. Only a scroll of a box laid out
 // at the size it was last told moves it -- not those the browser and react-virtuoso make as the box is hidden, shown at
 // a passing size or put back on the page, before its size is told: the place would be taken from where they left it.
+// Nor Chat's own, told where Chat put the box (`seen`): no reader moved it, and the place Chat had stays. Measured as it
+// is told, a place the box could not quite be put at would be taken for another -- a turn held where it was as it is
+// opened (pull.ts's keepTurn), its files making the box narrower, put back as far as the box scrolls, a few pixels: its
+// end, within END_PX of it -- and what Chat held let go of, the turn going up from under the reader as it grows.
 // And at its end, only a scroll up takes it from there: a scroll is told on the frame after it is made, and what the
 // box holds may have grown below by then (a turn drawn, a reply streaming in) -- followed as its size is told, after
 // the scroll -- so measured as it is told, a scroll Chat made to the end, or the browser's, would be off it by what came.
@@ -84,7 +88,7 @@ function seen(n: HTMLElement) {
 
 function scrolled(n: HTMLElement) {
   const b = boxes.get(n);
-  if (!b) return;
+  if (!b || n.scrollTop === b.top) return; // (where Chat put it: its own scroll, told now)
   const up = n.scrollTop < b.top;
   b.top = n.scrollTop;
   // in a box laid out at the size it was last told (one shown, put back or resized just now is put back as its size's
