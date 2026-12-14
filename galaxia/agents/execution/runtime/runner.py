@@ -727,6 +727,14 @@ class Runner:
                 t = self._start_terminal(row, cols, rows, fullscreen, prompt, typed_later=bool(tools), given=given)
                 if tools:                            # typed in once its tools are there, not on its command line
                     t.draining, t.first = True, prompt   # (what is sent meanwhile held, typed after it: `_hold_message`)
+                    if (self.run_token or "").startswith(run_tokens.LOCAL_ONLY):
+                        # A run started while this machine's server is not reached is given none of the
+                        # application's tool servers (the registry's `extra_args`): there is no list to wait for.
+                        # Said, so its log does not read as tools that were late.
+                        tools = []
+                        t.note("started without Galaxia's tools: this machine's server is not reached, and a run "
+                               "started then is given none -- its harness's own alone, until it is started again "
+                               "once the server is back")
                     threading.Thread(target=self._first_message, args=(t, prompt, tools), daemon=True).start()
             else:                                    # open already (opened meanwhile): the prompt held, typed once its
                 self.resize(cols, rows)              # message box has the keys, after any before it (`_hold_message`)
