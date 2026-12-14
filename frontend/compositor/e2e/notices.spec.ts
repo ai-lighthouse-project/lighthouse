@@ -303,9 +303,11 @@ test("the dock tracks work and unread notifications for an app's attached agent"
   await expect(dock).toHaveAttribute("data-status", "running");
   await notify(page, instance, { title: "Work has an update" });
   await expect(dock.locator(".dock-status.notified")).toBeVisible();
+  await expect(dock).toHaveAttribute("data-status", "running"); // the notice beside the work, not in its place
+  await expect(dock.locator(".dock-status.running")).toBeVisible();
   running = false;
   homes.again();
-  await expect(dock).not.toHaveAttribute("data-status", "running");
+  await expect(dock).toHaveAttribute("data-status", "notified");
 });
 
 test("an agent that comes to wait for you, or stops on an error, pops up -- unless in front of you, or turned off", async ({

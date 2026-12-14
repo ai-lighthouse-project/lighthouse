@@ -8,7 +8,6 @@ import { galaxia } from "../frame/features";
 import { appPanels, appSelected } from "../frame/shown";
 import { launchPinnedApp, openableApps } from "../frame/starts";
 import * as prefs from "../page/prefs";
-import { pressing } from "./apps-part";
 import { startOf } from "./folder-groups";
 import { aloneUnder } from "./group-moves";
 import type { MenuInfo, MenuItem } from "./host";
@@ -16,7 +15,8 @@ import { L, S } from "./link";
 import { CTX, renderAgents } from "./list";
 import { appStatusOf } from "./status";
 import { closeApp, selectApp } from "./task-acts";
-import { appShown, appTaskOf, hasPanel, inAgentsOwn, taskStatus } from "./tasks";
+import { appShown, hasPanel, inAgentsOwn } from "./tasks";
+import { dockStatus, iconStatus, instanceWork, ownAgents, strayWork } from "./dock-status";
 import { startItemRename } from "./naming";
 import { appPeerOf, peerSaid } from "./peer";
 import type { AppItem, AppManifest, Gatherer, Status } from "./types";
@@ -62,15 +62,14 @@ function editDock(change: (next: Retained) => void): void {
   if (JSON.stringify(next) !== before) prefs.keep(DOCK_KEY, next);
 }
 
-function openInstances(): Map<string, DockApp["instances"]> {
+/** Each app's open instances, with what each's agents do (dock-status.ts): a notification unread said apart from that. */
+function openInstances(own = ownAgents(CTX)): Map<string, DockApp["instances"]> {
   const by = new Map<string, DockApp["instances"]>();
   for (const g of CTX.home.gatherers) {
     for (const item of CTX.apps(g.name)) {
       if (item.app.first_party || !hasPanel(item.app)) continue;
-      const task = appTaskOf(CTX, item.id);
-      const notice = appStatusOf(CTX, g.name, item.id);
-      const status = pressing([notice, task === null ? null : taskStatus(CTX, g, task)]);
-      const notified = !!notice;
+      const notified = !!appStatusOf(CTX, g.name, item.id);
+      const status = iconStatus(instanceWork(CTX, g, item, own), notified);
       const list = by.get(item.app.name) ?? [];
       list.push({ g, item, status, notified });
       by.set(item.app.name, list);
@@ -111,7 +110,8 @@ function keepApp(name: string, keep: boolean): void {
 }
 
 export function dockApps(): (DockApp & { card?: string; editing: boolean })[] {
-  const open = openInstances();
+  const own = ownAgents(CTX);
+  const open = openInstances(own);
   const available = new Map(choices().map((app) => [app.name, app]));
   const focused = appSelected(),
     visible = appPanels();
@@ -133,7 +133,7 @@ export function dockApps(): (DockApp & { card?: string; editing: boolean })[] {
           !!renaming && instances.some(({ g, item }) => renaming.g === g.name && renaming.c === appItem(item.id)),
         instances,
         primary: primary?.item,
-        status: pressing(instances.map(({ status }) => status)),
+        status: dockStatus(instances, strayWork(CTX, own, name, new Set(instances.map(({ item }) => item.id)))),
         notified: instances.some(({ notified }) => notified),
         focused: !!primary && primary.item.id === focused,
         background: app.background === "running" && !instances.some(({ item }) => visible.has(item.id)),
