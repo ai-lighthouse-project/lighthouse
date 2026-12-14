@@ -960,7 +960,8 @@ class WaitTest(CoordinationBase):
         ends at its next look, saying where each one is."""
         from galaxia.utils import rpc
         self.status[self.b] = status_words.RUNNING
-        until = time.time() + 0.2
+        set_at = time.time()
+        until = set_at + 0.2
 
         class Request:                                  # the call as utils/rpc's server answers it
             def stopped(self):
@@ -970,7 +971,7 @@ class WaitTest(CoordinationBase):
                 return self.stopped()
         with unittest.mock.patch.object(rpc, "current", return_value=Request()):
             (got,), took = self.wait(self.b, seconds=5)
-        self.assertGreaterEqual(took, 0.2)
+        self.assertGreaterEqual(time.time() - set_at, 0.2)   # not before its request stopped, by the clock that stopped it
         self.assertLess(took, 1.0)
         self.assertEqual((got["done"], got["status"]), (False, status_words.RUNNING))
 
