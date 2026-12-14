@@ -1183,14 +1183,16 @@ class ChatBoxTest(SessionsBase):
         for harness in ("claude", "codex"):
             sid = self.opened(harness)
             self.shows(sid, b"\x1b[?25l")                 # a dialog has the keys: the cursor hidden, as both hide it
-            with self.assertRaises(sessions.NotAtBox) as got:
-                self.s.send(sid, f"hello {harness}")
+            with self.assertRaises(sessions.NotAtBox) as got:     # another's message (an agent's, a watch's): refused
+                self.s.send(sid, f"news {harness}", sender={"kind": "actor", "id": "a2"})
             self.assertEqual(got.exception.box, Box.AWAY)
             self.assertIn("dialog", str(got.exception))
+            self.s.send(sid, f"hello {harness}")          # the user's own, no rule reading what has the keys: held (and
+            self.assertEqual(self.term(sid).held, [f"hello {harness}"])   # a panel made for it: test_terminal_panels.py)
             time.sleep(0.3)
             self.assertNotIn(f"hello {harness}", self.typed())
+            self.assertNotIn(f"news {harness}", self.typed())
             self.shows(sid, b"\x1b[?25h")                 # closed: the box has the keys again
-            self.s.send(sid, f"hello {harness}")
             self.until(lambda: f"\x1b[200~hello {harness}\x1b[201~\r" in self.typed())
 
     def test_not_onto_what_is_typed_there_and_not_sent(self):

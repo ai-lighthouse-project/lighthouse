@@ -37,11 +37,13 @@ _asking: Dict[str, Any] = {}                   # each running job's client of th
 _stopped: Set[str] = set()                        # the running jobs `stop_job` hung up on
 
 
-def complete(group: GroupId, prompt: str, system: str, purpose: str = "complete", agent: Optional[str] = None) -> Job:
+def complete(group: GroupId, prompt: str, system: str, purpose: str = "complete", agent: Optional[str] = None,
+             effort: str = "") -> Job:
+    """(module doc) `effort`: how hard the model thinks, where its client takes one ("low" ... "max"; "": its own)."""
     job = Job(id=uuid.uuid4().hex[:12], group=group, purpose=purpose, agent=agent, prompt_tokens=len(prompt) // 4)
     with _lock:
         _jobs[job.id], _over[job.id] = job, threading.Event()
-    threading.Thread(target=_run, args=(dataclasses.replace(job), system, prompt), daemon=True).start()
+    threading.Thread(target=_run, args=(dataclasses.replace(job), system, prompt, effort), daemon=True).start()
     return dataclasses.replace(job)
 
 
@@ -52,7 +54,7 @@ def _socket() -> Optional[str]:
     return path if path and path == home.context_socket(home.GALAXIA) else None
 
 
-def _run(job: Job, system: str, prompt: str) -> None:
+def _run(job: Job, system: str, prompt: str, effort: str = "") -> None:
     """The job: the context service's `complete` asked, its answer put in the job."""
     from galaxia.agents.protocols import context_client
     from galaxia.utils import rpc
@@ -69,7 +71,8 @@ def _run(job: Job, system: str, prompt: str) -> None:
                 raise rpc.Lost("stopped before it was asked")
             answer: Dict[str, Any] = dict(client.complete(
                 group=job.group, prompt=prompt, system=system, purpose=job.purpose, seconds=TIMEOUT,
-                properties={"channel": job.agent} if job.agent else {}, job=job.id))
+                properties={"channel": job.agent} if job.agent else {}, job=job.id,
+                **({"effort": effort} if effort else {})))     # (asked only where one is named: the service's own else)
         finally:
             client.rpc.close()
         job.model = str(answer.get("model") or "")

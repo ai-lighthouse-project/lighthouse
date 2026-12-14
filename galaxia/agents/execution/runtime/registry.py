@@ -61,6 +61,9 @@ class Sessions:
         self.on_discarded = on_discarded
         self.on_closed = on_closed
         self.contributions = contributions or NO_CONTRIBUTIONS
+        #: Whether its group's records say the agent asks the user something now (a question, a plan, a permission a
+        #: hook reported): the agent service's (process.py's `build`). A panel is not made for what they already say.
+        self.asks_known: Callable[[str, str], bool] = lambda group, session_id: False
         self.lock = threading.Lock()                # `runners`, the table of them, alone
         self.runners: Dict[str, Runner] = {}       # each session's runner, by its id, once a command came for it
         self.machines: Dict[str, Optional[Machine]] = {}   # where each one's machine tools go, as it last started
@@ -257,7 +260,7 @@ class Sessions:
             queued=[text for _, text, steered in a.given if steered] + list(a.queue) if a else [],
             terminal=t is not None,
             answer=runner.answered, typed=t.typed if t else None,
-            stopped_at=(t.stopped or None) if t else a.stopped_at if a else None, shown=t.shown if t else None,
+            stopped_at=(t.stopped or None) if t else a.stopped_at if a else None, shown=t.asks() if t else None,
             box=t.box() if t is not None and t.stopped else None,
             fullscreen=bool(t and t.fullscreen), pid=t.pid if t else a.pid if a else None,
             since=t.since if t else a.since if a else None,

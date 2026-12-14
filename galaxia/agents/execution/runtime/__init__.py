@@ -12,6 +12,7 @@ The platform's modules, moved here as they were (stage 3):
     errors       what the runtime refuses: SessionError, NotAtBox
     merges       the groups merged into another, kept in agent.db
     answers      the keys that answer what a harness asks in its terminal
+    panels       a panel made on the fly, by one model call, for a terminal's screen no rule of its harness reads
     actions      the platform's own actions on an agent, kept in its group as events
     config       ag's settings, its config.toml: read, written, and its model set by `ag model` (from the platform's
                  settings.py, stage 3's untangling)

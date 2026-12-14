@@ -980,6 +980,8 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
                                 on_closed=closed)                            # the commands its executor runs for it
     parts = AgentParts(sessions=started, hub=hub, known=known, calls=calls, live_updates=live_updates,
                        application=application)
+    # what its records say an agent asks: no panel is made on the fly for that (the runner's `_panel_fits`)
+    started.asks_known = lambda group, agent: parts.knowledge.asking_of(group, agent, None, parts.follower) is not None
     records = view_actors.Records(parts.given)       # what organization's reacher reads of knowledge
     parts.coordination = coordination.Coordination(started, hub.ring, watch=live_updates, application=application,
                                                    records=records, runtime=parts.runtime,

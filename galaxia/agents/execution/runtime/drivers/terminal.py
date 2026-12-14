@@ -42,7 +42,9 @@ STOP_KEYS = ("\x1b", "\x03")       # keys that stop a turn: Esc, Ctrl+C
 ESC = STOP_KEYS[0]
 KEYS_GAP = 0.1                     # around the platform's own keys (a paste, an answer): a stop key typed is kept this far off
 HOLD_MAX = 10.0                    # a stop key held while the platform's own keys go in, at most this long
-ANSWER_GAP = 0.3                   # between the keys of an answer typed into a dialog: several at once are one input to it
+ANSWER_GAP = 0.1                   # between the keys of an answer typed into a dialog: several at once are one input to it
+#                                    (Claude Code 2.1.346's question dialog, 2026-12-13: four questions answered right with
+#                                    its keys 0.05 s apart, not at all with none between them; 0.3 until then, 1.6 s for them)
 CLOSE_SECONDS = 3.0                # a permission's keys typed in: how long its terminal is watched for its dialog to close
 DENY_SECONDS = 1.5                 # a permission's No: how long its dialog is watched for the cursor to reach it (AT_DENY)
 READY_SECONDS = 1.0                # a terminal's message box with the keys this long: its harness has started, its menus
@@ -92,6 +94,11 @@ class Terminal(ptys.Pty):
         self.log, self.fullscreen = log, fullscreen
         self.since = time.time()        # when it started
         self.typed = 0.0                # when anything was last typed into it (epoch seconds): keys, a message
+        self.keyed = 0.0                # when the reader last typed into it themselves: keys from the page (`_typed`), or a
+        #                                 command of its harness's sent from a view ("/model": runner.py's `_take`)
+        self.messaged = 0.0             # when a message for its model was last pasted into it (`paste`)
+        self.freed = 0.0                # when its message box was last seen empty, with the keys (`at_box`)
+        self.stop_asked = 0.0           # when a key that stops a turn last came from the page (`type`), typed yet or not
         self.stopped = 0.0              # when the last thing typed was a key that stops a turn alone (STOP_KEYS); 0: it was not
         self.input_lock = threading.Lock()  # direct keys and a question cancellation, one at a time
         self.answering = False          # an answer's keys being typed into it (`type_keys`)
@@ -110,6 +117,11 @@ class Terminal(ptys.Pty):
         self.boxed: Optional[str] = None     # its message box as last seen after a stop key (`follow`)
         self.shown: Optional[Dict[str, Any]] = None    # the permission dialog its screen shows (`watch_shown`), and `since` --
         #                                      or, as it starts, a menu of its harness's (`menu`)
+        self.panel: Optional[Dict[str, Any]] = None    # a panel made on the fly for a screen no rule knows (panels.py;
+        #                                 runner.py's `_want_panel`): as `shown`, with `panel`, its options' `keys` and its screen's `sig`
+        self.paneling = False           # the model is being asked for one
+        self.paneled: Dict[str, Optional[Dict[str, Any]]] = {}   # what each screen asked about came to, by its signature
+        self.panel_seen: Tuple[str, float] = ("", 0.0)   # the screen a waiting message last met, and since when
         self.ready = False              # its message box seen with the keys READY_SECONDS on end: started (`watch_ready`)
         self.ready_lock = threading.Lock()
         self.box_seen = 0.0             # since when its message box has had the keys, until then; 0: it has not now
@@ -341,6 +353,40 @@ class Terminal(ptys.Pty):
             except Exception:  # noqa: BLE001 - a rule that fails on a screen says nothing of it
                 return None
 
+    def screen_lines(self) -> List[str]:
+        """Its screen's rows now, as drawn; none where it has no screen."""
+        with self.screen_lock:
+            return list(self.screen.lines()) if self.screen is not None else []
+
+    def asks(self) -> Optional[Dict[str, Any]]:
+        """What its screen shows asking: the dialog or menu its harness's rules read (`shown`), else the panel made for
+        a screen they do not know (`panel`, without its screen's signature and its options' keys: the driver's own)."""
+        panel = self.panel
+        return self.shown or ({k: v for k, v in panel.items() if k not in ("sig", "keys", "field_keys")}
+                              if panel is not None else None)
+
+    def reader_opened(self) -> bool:
+        """Whether what has the keys in place of its message box is likely the reader's own doing: they typed into it
+        themselves (`keyed`: keys from the page, a command of its harness's sent from a view) after the last message
+        for its model went in and after its box was last seen free. A menu they opened ("/model", "/mcp") is theirs
+        to finish in the terminal: no question of its harness's, so no ask and no panel. Nothing typed by them since
+        (as it starts; a turn at work on their message): what shows is its harness's own."""
+        return self.keyed > max(self.messaged, self.freed, self.prompted)
+
+    def watch_panel(self) -> None:
+        """Its panel (`panel`) let go of once its screen is no longer the one it was made for: something was typed in
+        the terminal since, a rule of its harness reads the screen now, its message box has the keys, or the screen
+        says something else (panels.py's `signature`). The page told."""
+        panel = self.panel
+        if panel is None:
+            return
+        from galaxia.agents.execution.runtime import panels
+        gone = self.typed > panel["since"] or self.shown is not None or self.box() in (Box.EMPTY, Box.HOLDS) \
+            or (not self.drawing() and panels.signature(self.screen_lines()) != panel["sig"])
+        if gone and self.panel is panel:
+            self.panel = None
+            self.tell()
+
     def watch_shown(self) -> None:
         """After it drew: whether a permission dialog came or went on its screen (`shown`, with `since`) -- or, as it
         starts, a menu of its harness's (`watch_ready`) -- read only while something else than its message box has the
@@ -348,6 +394,7 @@ class Terminal(ptys.Pty):
         (status.py's `shown_ask`)."""
         if not self.ready:
             self.watch_ready()
+        self.watch_panel()
         with self.screen_lock:
             look = self.screen is not None and (self.shown is not None or not self.screen.cursor_shown)
         if not look:
@@ -406,6 +453,7 @@ class Terminal(ptys.Pty):
             drawing = self.drawing()
             box = None if drawing else self.box()
             if box == Box.EMPTY:
+                self.freed = time.time()
                 return False
             if box == Box.HOLDS and sessions.takes_back(s.harness) \
                     and sessions.took_back(s.group, s.id, self.stopped):
@@ -487,6 +535,8 @@ class Terminal(ptys.Pty):
         the harness's message box still (`unsent`), after the harness has taken it: before, the harness has no turn to
         stop and lets the key go by, and the message goes on to be answered. Such a key comes here at once (the
         registry's `type`), not behind its runner's commands: held here, it is answered at once."""
+        if data in STOP_KEYS:
+            self.stop_asked = time.time()
         if data in STOP_KEYS and (self.answering or self.keying > time.time() or self.ahead() or self.unsent()):
             threading.Thread(target=self._type_after, args=(data,), name="ag-stop-key", daemon=True).start()
             return
@@ -568,7 +618,7 @@ class Terminal(ptys.Pty):
     def _typed(self, data: str, at: float) -> None:
         keys = REPORTS.sub("", data)
         if keys:
-            self.typed = at
+            self.typed = self.keyed = at
             self.stopped = at if data in STOP_KEYS else 0.0
             self.drafted = drafted(self.drafted, keys)
             s = self.row()
@@ -609,6 +659,8 @@ class Terminal(ptys.Pty):
         wait = max(0.0, KEYS_GAP - (now - self.stopped)) if self.stopped else 0.0
         drawn = self.redrawn.is_set()                # (a terminal taken back: once drawn whole, `redraw_whole`)
         self.typed, self.stopped, self.drafted, self.pasted = now, 0.0, 0, now
+        if not text.lstrip().startswith("/"):
+            self.messaged = now
         self.keying = now + wait + (CLEAR_GAP if clear else 0.0) + PASTE_ENTER + KEYS_GAP + (0 if drawn else REDRAWN_WAIT)
         paste = b"\x1b[200~" + text.replace("\x1b", "").encode("utf-8") + b"\x1b[201~"
         if not clear and not wait and drawn:

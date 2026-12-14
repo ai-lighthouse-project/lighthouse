@@ -7,7 +7,9 @@
 // whether to implement it. A permission it asks before a tool runs (`kind` "permission", as its hook reported it): the
 // call as its harness shows it, allowed or denied ({allow, text}). A dialog only its terminal's screen shows (`kind`
 // "dialog": a menu its harness shows as it starts -- an update, a folder to trust -- or a permission no hook reported):
-// an option picked ({pick}), as if picked there (sessions.py's `_pick`).
+// an option picked ({pick}), as if picked there (sessions.py's `_pick`). One no rule of its harness reads, met by a
+// message that waits on it, has a panel made for it on the fly (`panel`: the runtime's panels.py): its options as a
+// model read them off the screen, picked the same way ({pick}), and a field for words it asks for ({text}).
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "../../core/api/types";
 import { ago, plural } from "@galaxia/ui/format";
@@ -39,6 +41,7 @@ export function askingWhat({ info, home, host }: CardProps): string {
   const ask = askOf(info)!;
   const who = whoAsks(home, info),
     qs = ask.questions || [];
+  if (ask.kind === "dialog" && ask.panel) return `${who}'s terminal asks something before your message goes in`;
   if (ask.kind === "dialog")
     return ask.menu ? `${who} asks something before it starts` : `${who} is asking you in its terminal`;
   if (ask.kind === "permission")
@@ -282,6 +285,20 @@ export function AskingCard(props: CardProps) {
             ask={ask}
             who={ask.harness ? harnessName(home, ask.harness) : "It"}
             onPick={here ? (j) => send({ pick: j }) : null}
+            own={
+              here && ask.panel && ask.field
+                ? {
+                    value: d.change,
+                    onType: (t) => typeChange(ask, t),
+                    // a secret is not kept on the page once it is sent
+                    onSend: () => {
+                      const text = d.change;
+                      if (ask.secret) typeChange(ask, "");
+                      return send({ text });
+                    },
+                  }
+                : null
+            }
             busy={busy}
           />
         ) : perm ? (

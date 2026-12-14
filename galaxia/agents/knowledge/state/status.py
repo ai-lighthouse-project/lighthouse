@@ -36,7 +36,7 @@ import threading
 import time
 import weakref
 import zlib
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Tuple, cast
 
 from galaxia.agents.model.plain import NO_OBJECT, is_object
 from galaxia.agents.execution import harnesses
@@ -312,7 +312,10 @@ def shown_ask(shown: Optional[Dict[str, Any]], harness: Optional[str], now: Opti
     shows as it starts, before its message box (`menu`: an update it offers, a folder to trust, a project's MCP
     server). What it asks, as its screen has it -- {id, kind "dialog", harness, at, title, said (its question), lines
     (what it shows), options, cursor (the option its cursor is on), menu, restarts (options its harness ends after, to
-    update itself, and is started again)}. Answered by picking an option (sessions.py's `_pick`). None for none."""
+    update itself, and is started again)}. Answered by picking an option (sessions.py's `_pick`). A screen no
+    rule of its harness reads, met by a waiting message, has a panel made for it on the fly (the runtime's panels.py):
+    `panel`, its options as the model read them (`details` a line about each) and `field`, the label of words it asks
+    for (`secret`) -- answered by an option's place, or the words; neither: too much for a panel. None for none."""
     now = time.time() if now is None else now
     if not shown or now - (shown.get("since") or now) < SHOWN_SECONDS:
         return None
@@ -320,7 +323,9 @@ def shown_ask(shown: Optional[Dict[str, Any]], harness: Optional[str], now: Opti
     return {"id": f"dialog:{key:08x}", "kind": "dialog", "harness": harness, "async": False, "at": shown.get("since"),
             "call": None, "title": shown.get("title") or "", "said": shown.get("question") or "",
             "lines": list(shown.get("lines") or [])[:40], "options": list(shown.get("options") or []),
-            "cursor": shown.get("cursor"), "menu": bool(shown.get("menu")), "restarts": list(shown.get("restarts") or [])}
+            "cursor": shown.get("cursor"), "menu": bool(shown.get("menu")), "restarts": list(shown.get("restarts") or []),
+            **({"panel": True, "details": [str(d) for d in cast(List[Any], shown.get("details") or [])], "field": shown.get("field"),
+                "secret": bool(shown.get("secret"))} if shown.get("panel") else {})}
 
 
 def asking_of(group: GroupId, channel: str, cwd: Optional[str] = None,

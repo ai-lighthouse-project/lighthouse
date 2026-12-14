@@ -236,6 +236,53 @@ describe("a permission, a plan, a dialog", () => {
   });
 });
 
+describe("a panel made on the fly for what a terminal asks", () => {
+  const panel = (more: Partial<Ask> = {}, over: Partial<Actor> = {}) =>
+    asking(
+      {
+        kind: "dialog",
+        id: "dialog:1",
+        menu: true,
+        panel: true,
+        title: "Select model",
+        said: "Select model",
+        lines: ["Select model", " > 1. Opus", "   2. Haiku"],
+        options: ["Opus", "Haiku", "Cancel"],
+        details: ["For complex work", "", ""],
+        ...more,
+      },
+      over,
+    );
+
+  it("offers the options a model read, picked by their place, with the screen they came from", async () => {
+    const { container } = show(panel());
+    expect(screen.getByText("Harness One's terminal asks something before your message goes in")).toBeTruthy();
+    expect(screen.getByText("For complex work")).toBeTruthy();
+    expect(container.querySelector(".panel-screen pre")!.textContent).toContain("2. Haiku");
+    expect(container.querySelector(".menu-line")).toBeNull();
+    fireEvent.click(screen.getByTitle("Pick “Haiku” in its terminal"));
+    await settle();
+    expect(posted[0][1]).toMatchObject({ call: "dialog:1", choice: { pick: 1 } });
+  });
+
+  it("sends the words typed into its field, a secret not shown", async () => {
+    show(panel({ options: ["Back"], details: [""], field: "API key", secret: true }));
+    const box = screen.getByLabelText("API key") as HTMLInputElement;
+    expect(box.type).toBe("password");
+    expect((screen.getByRole("button", { name: "Type it in" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(box, { target: { value: "sk-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Type it in" }));
+    await settle();
+    expect(posted[0][1]).toMatchObject({ choice: { text: "sk-1" } });
+    expect((screen.getByLabelText("API key") as HTMLInputElement).value).toBe(""); // not kept on the page
+  });
+
+  it("says to answer in the terminal what does not fit a panel", () => {
+    show(panel({ options: [], details: [] }));
+    expect(screen.getByText("This is more than a quick panel can answer. Answer it in the terminal.")).toBeTruthy();
+  });
+});
+
 describe("the call the turn stopped on, and an answer recorded otherwise", () => {
   it("says why the model call failed, what it likely means, and what comes next", () => {
     const { container, rerender } = show(

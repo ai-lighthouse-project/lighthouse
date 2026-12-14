@@ -236,7 +236,7 @@ class Runtime(Protocol):
         ...
 
     def complete(self, group: GroupId, prompt: str, system: str, purpose: str = "complete",
-                 agent: Optional[str] = None) -> Job:
+                 agent: Optional[str] = None, effort: str = "") -> Job:
         """The group's context model asked of `prompt`, as a job."""
         ...
 

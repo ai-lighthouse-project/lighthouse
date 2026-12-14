@@ -3,6 +3,7 @@
 // screen shows, as it shows it.
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { AskText } from "./AskText";
 import type { Ask, AskOption } from "./ask";
 import { pick, type, type Draft } from "./answers";
 
@@ -43,7 +44,11 @@ export function Own({
 const optionBody = (o: AskOption) => (
   <>
     <span className="lbl">{o.label || ""}</span>
-    {o.description && o.description !== o.label ? <span className="odesc">{o.description}</span> : null}
+    {o.description && o.description !== o.label ? (
+      <span className="odesc">
+        <AskText text={o.description} />
+      </span>
+    ) : null}
   </>
 );
 
@@ -132,10 +137,16 @@ export function Question({ ask, i, d, here, busy, own, onEnter }: QuestionProps)
     );
   return (
     <div className="q" data-q={String(i)}>
-      {q.header && (!here || qs.length < 2) ? <div className="eyebrow">{q.header}</div> : null}
-      <div className="qline">
-        <span className="text">{q.question || ""}</span>
-        {multi ? <span className="hint">Pick any</span> : null}
+      {/* its header and its words: kept in sight as its options scroll under them */}
+      <div className="qhead">
+        {q.header && (!here || qs.length < 2) ? <div className="eyebrow">{q.header}</div> : null}
+        <div className="qline">
+          {/* its words as the agent wrote them: a list, a table, code, its line breaks */}
+          <div className="text">
+            <AskText text={q.question || ""} />
+          </div>
+          {multi ? <span className="hint">Pick any</span> : null}
+        </div>
       </div>
       {list}
       {here && !multi ? (
@@ -159,16 +170,21 @@ export function DialogView({
   ask,
   who,
   onPick,
+  own,
   busy,
 }: {
   ask: Ask;
   who: string;
   onPick: ((j: number) => unknown) | null;
+  /** a panel's field (its words typed, and what sends them): shown where it has one and is answered here */
+  own?: { value: string; onType: (text: string) => void; onSend: () => unknown } | null;
   busy: boolean;
 }) {
   const opts = ask.options || [],
     restarts = ask.restarts || [],
     lines = ask.lines || [];
+  const details = ask.details || [];
+  const panel = !!ask.panel; // made on the fly for a screen no rule reads: its options as the model read them
   return (
     <div className={"perm" + (ask.menu ? " menu" : "")}>
       {ask.title && ask.title !== ask.said ? (
@@ -176,7 +192,7 @@ export function DialogView({
           <b>{ask.title}</b>
         </div>
       ) : null}
-      {lines.length ? (
+      {panel ? null : lines.length ? (
         ask.menu ? (
           lines.map((x, i) => (
             <p key={i} className="menu-line">
@@ -211,6 +227,8 @@ export function DialogView({
                 <span className="odesc">{`${who} closes to update, then starts again with your message`}</span>
               ) : j === ask.cursor ? (
                 <span className="odesc">Selected in its terminal</span>
+              ) : details[j] ? (
+                <span className="odesc">{details[j]}</span>
               ) : null}
             </button>
           ))}
@@ -222,6 +240,35 @@ export function DialogView({
           ))}
         </ol>
       )}
+      {panel && ask.field && own ? (
+        <div className="change">
+          <input
+            className="own"
+            type={ask.secret ? "password" : "text"}
+            value={own.value}
+            placeholder={ask.field}
+            aria-label={ask.field}
+            disabled={busy}
+            autoComplete="off"
+            onChange={(e) => own.onType(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing && own.value.trim()) own.onSend();
+            }}
+          />
+          <button type="button" disabled={busy || !own.value.trim()} onClick={() => own.onSend()}>
+            Type it in
+          </button>
+        </div>
+      ) : null}
+      {panel && !opts.length && !ask.field ? (
+        <p className="menu-line">This is more than a quick panel can answer. Answer it in the terminal.</p>
+      ) : null}
+      {panel && lines.length ? (
+        <details className="panel-screen">
+          <summary>{`What ${who}'s terminal shows. These options were read from it by a model`}</summary>
+          <pre className="perm-input">{lines.join("\n")}</pre>
+        </details>
+      ) : null}
     </div>
   );
 }

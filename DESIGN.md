@@ -53,7 +53,7 @@ AgentAPI's wire say: step 21's harness type cleanup).
 | **home** | Galaxia's home folder: core's. | AG_HOME, ag home (outside step 21's move) |
 | **status** | What the reducer says an agent is doing (`StatusCode`). | code, the runtime's status |
 | **run phase** (`RunPhase`, `Agent.status`) | The runtime's phase of an agent's process: starting, running, idle, terminal, stopped, failed. | status (the runtime's) |
-| **ask** | What an agent waits on the user for: a question, a plan, a permission, a menu. | asking, dialog, shown |
+| **ask** | What an agent waits on the user for: a question, a plan, a permission, a menu -- or a **panel** made on the fly, by one model call, for a terminal's screen no rule of its harness reads, as a message of the user's waits on it (the runtime's `panels.py`; Chat's `PanelFrame.tsx`). | asking, dialog, shown |
 | **agent state** | The reducer's state of one agent. | Tracked, memory |
 | **terminal** | The pty an agent runs in, and its screen. | — |
 | **runtime queue** / **harness queue** / **sent message** | Sends kept for the turn's end (the runtime's) / the harness's own queue (`message_queued`) / a message sent from Chat (`chat_sent`). | queue, queued (alone) |

@@ -117,6 +117,10 @@ class Shown(TypedDict):
     menu: NotRequired[bool]
     since: NotRequired[Optional[Number]]
     restarts: NotRequired[List[int]]
+    panel: NotRequired[bool]
+    details: NotRequired[List[str]]
+    field: NotRequired[Optional[str]]
+    secret: NotRequired[bool]
 
 
 @dataclass
@@ -195,7 +199,9 @@ AskView = TypedDict("AskView", {"id": Optional[str], "kind": str, "harness": Opt
                                 "input": NotRequired[Dict[str, Any]], "view": NotRequired[Dict[str, Any]],
                                 "agent": NotRequired[Any], "title": NotRequired[str], "lines": NotRequired[List[str]],
                                 "options": NotRequired[List[str]], "cursor": NotRequired[Optional[int]],
-                                "menu": NotRequired[bool], "restarts": NotRequired[List[int]]})
+                                "menu": NotRequired[bool], "restarts": NotRequired[List[int]],
+                                "panel": NotRequired[bool], "details": NotRequired[List[str]],
+                                "field": NotRequired[Optional[str]], "secret": NotRequired[bool]})
 AskView.__doc__ = (
     "What an agent waits on the user for, for the page (knowledge's status.py `ask_view`, `shown_ask`): a question or "
     "questions, a plan to approve, a permission before a tool runs (the call as its harness shows it), or a dialog only"
@@ -205,7 +211,10 @@ AskView.__doc__ = (
     "turn does not wait on the answer; `at`: when it asked; `questions`: a question's; `plan`: a plan's; `tool`: a "
     "permission's call: its tool, what it is for, its input and how its harness shows the call; `agent`: the subagent "
     "asking; None: the session; `title`: a dialog's: its title, lines and options, the one its cursor is on; a menu "
-    "shown as it starts; the options its harness ends after to update itself."
+    "shown as it starts; the options its harness ends after to update itself; `panel`: a panel made on the fly for a "
+    "screen no rule of its harness knows (the runtime's panels.py): its `options` as the model read them, `details` a "
+    "line about each, `field` the label of words it asks for (`secret`: not shown as typed); neither options nor field:"
+    " asked, but too much for a panel."
 )
 
 

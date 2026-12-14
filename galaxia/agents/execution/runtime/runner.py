@@ -42,13 +42,14 @@ from galaxia.agents.model.agent import Agent, Answered, GroupId, HarnessName, Li
     UnsentMessage
 from galaxia.agents.model.ask import QUESTION, Asked, Choice
 from galaxia.agents.model.ports import Contributions, ToolServer
-from galaxia.agents.execution.runtime import actions, answers, claims, facts, launch, on_machine, pending, run_tokens, \
+from galaxia.agents.execution.runtime import actions, answers, claims, facts, launch, on_machine, panels, pending, run_tokens, \
     sessions
 from galaxia.core import home
 from galaxia.agents.execution.runtime.drivers import held
 from galaxia.agents.execution.runtime.drivers.headless import HeadlessAgent
 from galaxia.agents.execution.runtime.drivers.later import Later
 from galaxia.agents.execution.runtime.drivers.terminal import STOP_KEYS, Terminal
+from galaxia.agents.execution.harnesses.base import Box
 from galaxia.agents.execution.runtime.errors import NotAtBox, SessionError
 from galaxia.utils.terminal import ptys
 from galaxia.agents.execution.runtime import agents
@@ -65,6 +66,13 @@ BOX_POLL = 0.25                    # how often a first message looks again for i
 UNSEEN_NOTE = 15.0                 # a message waiting on a screen with neither a menu nor a box its harness's rules know,
                                    # its harness not started: noted in its log once after this long (`_at_started_box`)
 SHOWN_ROWS, SHOWN_WIDTH = 4, 120   # what that note says of its screen: its last rows that are not blank, each cut to this
+PANEL_SETTLE = 1.0                 # a screen no rule knows, met by a waiting message: unchanged this long before a panel is
+#                                    made for it (panels.py) -- its harness started; PANEL_SETTLE_STARTING as it starts,
+PANEL_SETTLE_STARTING = 5.0        # where a screen stands a while between two it draws
+OPENED_THERE = "the reader opened it themselves (keys or a command typed into its terminal)"   # no panel: `_no_panel`
+UNREAD = "its terminal shows something Galaxia can't read: answer it in the terminal, then send again"   # why a message
+#                                    held for a panel is not sent, where none could be made (`_no_panel_made`)
+PANEL_MOST = 8                     # the screens of one terminal the model is asked about, at most
 UNSENT_KEPT = 10                   # the messages it never gave its harness that Chat says (`unsent`), the newest kept
 #: What came of a message the agent service before took and never said it gave, that service having ended without
 #: letting go of its process (`_lost_since`): Chat's words. Whether it was typed just before is not known, so a resend
@@ -271,7 +279,7 @@ class Runner:
             if not t.ready:
                 t.watch_ready()
             size = (t.screen.cols, t.screen.rows) if t.screen is not None else (120, 32)
-            shown = t.shown or {}
+            shown = t.asks() or {}
             asks = str(shown.get("title") or shown.get("question") or ("a menu" if shown else ""))
             if shown.get("options"):
                 asks += f" (its choices: {', '.join(str(o) for o in shown['options'])})"
@@ -334,7 +342,7 @@ class Runner:
             with self.lock:
                 self.later.append(sent)
         try:
-            return self._take(text, cols, rows, fullscreen)
+            return self._take(text, cols, rows, fullscreen, own=sent is None or sent.sender is None)
         except BaseException:
             if sent is not None:
                 with self.lock:
@@ -342,9 +350,12 @@ class Runner:
                         self.later.remove(sent)
             raise
 
-    def _take(self, text: str, cols: int, rows: int, fullscreen: bool) -> Listed:
-        """`send`'s message given its harness, or held, or queued for its agent's turn."""
+    def _take(self, text: str, cols: int, rows: int, fullscreen: bool, own: bool = True) -> Listed:
+        """`send`'s message given its harness, or held, or queued for its agent's turn. `own`: the user's own, from
+        Chat -- held, and a panel made (`_want_panel`), where its terminal shows something no rule reads; another's
+        (an agent's message, a watch's news) is refused there as before, its sender told."""
         sid = self.session_id
+        began = time.time()
         t = self.terminal
         if t is not None and t.kept:                 # its terminal being put away: once it has ended, a process of its own
             t.gone()
@@ -362,8 +373,31 @@ class Runner:
                 if self.terminal is t and t.exited is None:
                     self._hold_message(t, text)
                     return self.listed()
-        clear = t.at_box(s) if t is not None and t.exited is None and s is not None else None   # (outside the lock:
-        #                                                                                       it may wait on its screen)
+        try:
+            clear = t.at_box(s) if t is not None and t.exited is None and s is not None else None   # (outside the
+            #                                                                    lock: it may wait on its screen)
+        except NotAtBox as exc:
+            # something its harness's rules do not know has the keys: held, and a panel made for it (`_want_panel`),
+            # the message typed once its box has them again -- not refused, as where a rule or a record says what asks
+            # (a key that stops a turn typed from the page as it waited on its screen: stopped, so refused as before)
+            if not own or t is None or s is None or exc.box != Box.AWAY or t.stop_asked >= began:
+                raise
+            why = self._no_panel(t, s)
+            if not why and t.ready and self._panel_spent(t):
+                why = "none could be made for this screen"
+            if why:
+                t.note(f"a message refused, something other than its message box with the keys; no panel for it: {why}")
+                if why == OPENED_THERE:              # a menu the reader opened: theirs to finish, in its terminal
+                    h = harnesses.get(s.harness)
+                    raise NotAtBox(f"{h.label if h is not None and h.label else s.harness}'s terminal has something "
+                                   f"open that was opened from the keyboard. Look at its terminal: finish it or "
+                                   f"press Esc there, then send again.", Box.AWAY) from None
+                raise
+            with self.lock:
+                if self.terminal is not t or t.exited is not None:
+                    raise
+                self._hold_message(t, text)
+            return self.listed()
         with self.lock:
             s = self.row()
             if s is None:
@@ -372,6 +406,8 @@ class Runner:
                 t = self.terminal
                 if clear is None:
                     clear = sessions.takes_back(s.harness) and sessions.took_back(s.group, sid, t.stopped)
+                if text.lstrip().startswith("/"):    # a command of its harness's: what it opens is the reader's own
+                    t.keyed = time.time()
                 t.paste(text, clear=clear)
                 self._given(text)
                 return self.listed()
@@ -433,7 +469,7 @@ class Runner:
     def _idle_for_handoff(self, process: Terminal | HeadlessAgent | None, idle: Callable[[], bool]) -> bool:
         # The log may still say the last turn ended while a new prompt is reaching the harness.
         if isinstance(process, Terminal):
-            if process.first or process.held or process.shown or self.keys_ahead():
+            if process.first or process.held or process.asks() or self.keys_ahead():
                 return False
         elif isinstance(process, HeadlessAgent) and process.busy:
             return False
@@ -837,7 +873,10 @@ class Runner:
         return got[0] if len(got) == 1 else None
 
     def _pick(self, ask: Asked, choice: Choice) -> Answered:
-        """A dialog only its terminal's screen shows answered by picking one of its options (the registry's `answer`)."""
+        """A dialog only its terminal's screen shows answered by picking one of its options (the registry's `answer`);
+        a panel made for it on the fly, by the keys its control named (`_panel_answer`)."""
+        if ask.described.get("panel"):
+            return self._panel_answer(ask, choice)
         with self.lock:
             t = self.terminal
             if t is None:
@@ -1114,7 +1153,8 @@ class Runner:
                 return True, t.at_box(s)
             except NotAtBox:
                 pass
-        on = (t.shown or {}).get("title")
+        on = (t.asks() or {}).get("title")
+        self._want_panel(t, s)
         if on:
             del noted[1:]                            # (its wait unseen counted again once the menu is gone)
             if on != noted[0]:
@@ -1132,6 +1172,173 @@ class Runner:
                        f"{UNSEEN_NOTE:g}s on -- " + (f"its last rows: {' | '.join(rows)}" if rows else
                                                      "its screen is blank"))
         return False, None
+
+    # -- a panel for a screen no rule knows (panels.py)
+
+    def _panel_fits(self, t: Terminal, s: Agent) -> bool:
+        """Whether a panel made on the fly is the way to answer what the terminal `t` shows now (`_no_panel`: no reason
+        against it)."""
+        return not self._no_panel(t, s)
+
+    def _no_panel(self, t: Terminal, s: Agent) -> str:
+        """Why a panel made on the fly is not the way to answer what the terminal `t` shows now; "" where it is: its
+        screen read and drawn, something other than its message box with the keys (as it starts: or no box its
+        harness's rules know), not the reader's own doing (its terminal's `reader_opened`: a menu they opened is theirs to finish there), no
+        dialog its rules read and Chat shows a card for (`watch_shown`: a permission; a menu
+        only as it starts -- one its rules could read later has no card, so a panel is made for it), and nothing its
+        group's records say it asks (a question, a plan, a permission its hook reported: Chat has a card for each)."""
+        if not t.reads_box():
+            return "its harness has no rule for its message box"
+        if t.exited is not None:
+            return "its terminal has ended"
+        if t.shown is not None:
+            return "a rule of its harness reads what it shows"
+        if t.reader_opened():
+            return OPENED_THERE
+        if t.undrawn() or t.drawing():
+            return "its screen is blank or being drawn"
+        box = t.box()
+        if box in (Box.EMPTY, Box.HOLDS):
+            return "its message box has the keys"
+        if box is None and t.ready:
+            return "its screen says nothing of its message box"
+        if t.dialog(menus=not t.ready) is not None:
+            return "a rule of its harness reads what it shows"
+        try:
+            if self.registry.asks_known(s.group, s.id):
+                return "its records say what it asks"
+        except Exception:  # noqa: BLE001 - its records not read: not known to ask
+            pass
+        return ""
+
+    def _want_panel(self, t: Terminal, s: Agent) -> None:
+        """A message waits on the terminal `t`, whose message box does not have the keys (`_at_started_box`, each
+        look): where nothing else says what it asks (`_panel_fits`) and its screen has said the same PANEL_SETTLE on
+        end, the model is asked for a panel for it, once per screen (its `paneled`: one made before shown again),
+        PANEL_MOST screens at most -- on a thread of its own (`_make_panel`)."""
+        now = time.time()
+        if t.panel is not None or t.paneling or t.answering or t.keying > now or not self._panel_fits(t, s):
+            return
+        lines = t.screen_lines()
+        sig = panels.signature(lines)
+        if not sig:
+            return
+        if t.panel_seen[0] != sig:
+            t.panel_seen = (sig, now)
+            return
+        if now - t.panel_seen[1] < (PANEL_SETTLE if t.ready else PANEL_SETTLE_STARTING):
+            return
+        if sig in t.paneled:
+            if t.paneled[sig] is not None:
+                self._show_panel(t, cast(Dict[str, Any], t.paneled[sig]), sig, lines)
+            else:                                    # asked about before, and none made: not asked again
+                self._no_panel_made(t, "none could be made for this screen before")
+            return
+        if len(t.paneled) >= PANEL_MOST:
+            self._no_panel_made(t, f"the model was asked about {PANEL_MOST} of its screens already")
+            return
+        t.paneling = True
+        t.paneled[sig] = None
+        threading.Thread(target=self._make_panel, args=(t, s, lines, sig), name="ag-panel", daemon=True).start()
+
+    def _make_panel(self, t: Terminal, s: Agent, lines: List[str], sig: str) -> None:
+        """The model asked for a panel for the screen `lines` (panels.py's `make`: one call), and the panel shown where
+        its terminal still shows that screen."""
+        h = harnesses.get(s.harness)
+        t.note("its terminal shows something no rule of its harness reads, as a message waits: the model asked for a panel")
+        try:
+            panel, why = panels.make(s.group, s.id, h.label if h is not None and h.label else str(s.harness), lines)
+        except Exception as exc:  # noqa: BLE001 - whatever it was, no panel: the terminal answers it
+            panel, why = None, repr(exc)
+        finally:
+            t.paneling = False
+        if panel is None:
+            self._no_panel_made(t, why)
+            return
+        t.paneled[sig] = panel
+        self._show_panel(t, panel, sig, lines)
+
+    def _panel_spent(self, t: Terminal) -> bool:
+        """Whether no panel will be made for what the terminal `t` shows now: the model was asked about this screen and
+        made none, or about PANEL_MOST screens already -- so a message is not held for one (`_take`: refused, as before)."""
+        sig = panels.signature(t.screen_lines())
+        if sig in t.paneled:
+            return t.paneled[sig] is None and not t.paneling
+        return len(t.paneled) >= PANEL_MOST
+
+    def _no_panel_made(self, t: Terminal, why: str) -> None:
+        """No panel for what the terminal `t` shows (`why`: the model failed, saw nothing asked, or was asked enough):
+        said in its log -- and, its harness started and its message box still without the keys, what is held for it
+        is not sent, said so in Chat (UNREAD: `_unsent`), in order, each send its own -- as a message was refused there
+        before, never left waiting on a screen nothing will answer. As it starts, what is held goes on waiting for its
+        message box, as any message sent then does (`_hold_message`)."""
+        t.note(f"no panel made: {why}")
+        if not t.ready or t.exited is not None or self.terminal is not t or t.box() in (Box.EMPTY, Box.HOLDS):
+            return
+        self._unsent(t, t.take_held(), UNREAD)
+
+    def _show_panel(self, t: Terminal, panel: Dict[str, Any], sig: str, lines: List[str]) -> None:
+        """`panel` shown as what the terminal `t` asks (its `panel`: an ask of the kind a menu is, status.py's
+        `shown_ask`), where its screen is still the one it was made for; the page told, and once more when it counts
+        (SHOWN_SECONDS on)."""
+        if t.exited is not None or self.terminal is not t or t.shown is not None \
+                or panels.signature(t.screen_lines()) != sig or t.box() in (Box.EMPTY, Box.HOLDS):
+            return
+        rows = [line.rstrip() for line in lines if line.strip()]
+        shown: Dict[str, Any] = {"title": panel.get("title") or "", "question": panel.get("question") or "", "lines": rows[-40:],
+                 "options": list(panel["options"]), "details": list(panel["details"]), "cursor": None, "menu": True,
+                 "panel": True, "field": panel["field"], "secret": bool(panel["secret"]), "since": time.time(),
+                 "sig": sig, "keys": list(panel["keys"]), "field_keys": list(panel["field_keys"])}   # (the last three
+        #                                                                         its driver's own: `asks`)
+        t.panel = shown
+        t.note(f"a panel shown for what its terminal asks: {shown['title'] or shown['question']!r}"
+               + (f" (no options: {panel['unfit']})" if panel["unfit"] else f", {len(shown['options'])} options"))
+        t.tell()
+
+        def again() -> None:
+            if t.panel is shown:
+                t.tell()
+        timer = threading.Timer(sessions.SHOWN_SECONDS + 0.1, again)
+        timer.daemon = True
+        timer.start()
+
+    def _panel_answer(self, ask: Asked, choice: Choice) -> Answered:
+        """A panel's answer (`_pick`): the keys of the option picked ({"pick": its place}), or its field's with the
+        words typed ({"text": ...}) (panels.py's `typed`), typed into its terminal, where its screen is still the one
+        the panel was made for and nothing was typed there since. The panel is let go of: what its screen shows next
+        is read anew."""
+        with self.lock:
+            t = self.terminal
+            if t is None:
+                raise SessionError("the platform doesn't run this session's terminal. Answer it in the terminal that does.")
+            if t.answering:
+                raise SessionError("an answer is already being typed")
+            panel = t.panel
+            if panel is None or (panel["title"], panel["question"], panel["options"]) != (
+                    ask.described.get("title"), ask.described.get("said"), ask.described.get("options")):
+                raise SessionError("the terminal no longer shows this. Answer it there.")
+            if t.typed > panel["since"]:
+                raise SessionError("something was typed in the terminal since this appeared. Answer it there.")
+            if panels.signature(t.screen_lines()) != panel["sig"]:
+                t.panel = None
+                raise SessionError("the terminal no longer shows this. Answer it there.")
+            place, words = choice.pick, choice.given.get("text")
+            if place is not None and 0 <= place < len(panel["keys"]):
+                keys, label = panels.typed(panel["keys"][place]), panel["options"][place]
+            elif place is None and panel["field"] is not None and isinstance(words, str):
+                keys = panels.typed(panel["field_keys"], words)      # AnswerError: nothing typed
+                label = panel["field"] if panel["secret"] else " ".join(words.split())[:80]
+            else:
+                raise answers.AnswerError("pick one of its options")
+            sent = Answered(call=ask.id, summary=label, expect=[], at=time.time())
+            self.answered = sent
+            t.answering = True
+            t.panel, t.panel_seen = None, ("", 0.0)
+            group = self._now("group")
+        t.note(f"answered {panel['title'] or 'its panel'!r} from the page: {label!r} ({len(keys)} keys typed)")
+        threading.Thread(target=t.type_keys, args=(keys, None), daemon=True).start()
+        self._changed(group)
+        return sent
 
     def _holds_messages(self, t: Terminal) -> bool:
         """Whether a message sent now to the terminal `t` is held (`_hold_message`), not typed or refused: its harness has not

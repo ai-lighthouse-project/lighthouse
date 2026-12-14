@@ -422,10 +422,14 @@ class HeldTest(SessionsBase):
         self.shows(sid, b"\x1b[?25h")                       # answered: its box
         self.until(lambda: "\x1b[200~early\x1b[201~\r" in self.typed())
         self.until(lambda: not self.term(sid).draining)
-        self.shows(sid, b"\x1b[?25l")                       # a dialog, once started: refused, as before
-        with self.assertRaises(sessions.NotAtBox):
-            self.s.send(sid, "later")
+        self.shows(sid, b"\x1b[?25l")                       # a dialog, once started: another's message refused, as
+        with self.assertRaises(sessions.NotAtBox):          # before
+            self.s.send(sid, "later", sender={"kind": "actor", "id": "a2"})
         self.assertEqual(self.term(sid).held, [])
+        self.s.send(sid, "mine")                            # the user's own held, where no rule reads what has the keys
+        self.assertEqual(self.term(sid).held, ["mine"])     # (a panel made for it: test_terminal_panels.py)
+        self.shows(sid, b"\x1b[?25h")
+        self.until(lambda: "\x1b[200~mine\x1b[201~\r" in self.typed())
 
     def test_in_order_after_its_first_message(self):
         given = FakeContributions(Contributions(tools=[ToolServer("fake-tools", self.AT)]))

@@ -1658,6 +1658,31 @@
       "list": "integer"
      },
      "optional": true
+    },
+    {
+     "name": "panel",
+     "type": "boolean",
+     "optional": true,
+     "doc": "a panel made on the fly for a screen no rule of its harness knows (the runtime's panels.py): its `options` as the model read them, `details` a line about each, `field` the label of words it asks for (`secret`: not shown as typed); neither options nor field: asked, but too much for a panel"
+    },
+    {
+     "name": "details",
+     "type": {
+      "list": "string"
+     },
+     "optional": true
+    },
+    {
+     "name": "field",
+     "type": {
+      "optional": "string"
+     },
+     "optional": true
+    },
+    {
+     "name": "secret",
+     "type": "boolean",
+     "optional": true
     }
    ]
   },
@@ -2009,6 +2034,30 @@
      "type": {
       "list": "integer"
      },
+     "optional": true
+    },
+    {
+     "name": "panel",
+     "type": "boolean",
+     "optional": true
+    },
+    {
+     "name": "details",
+     "type": {
+      "list": "string"
+     },
+     "optional": true
+    },
+    {
+     "name": "field",
+     "type": {
+      "optional": "string"
+     },
+     "optional": true
+    },
+    {
+     "name": "secret",
+     "type": "boolean",
      "optional": true
     }
    ]

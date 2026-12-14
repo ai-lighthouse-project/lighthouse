@@ -1168,6 +1168,11 @@ export interface components {
       cursor?: number | null;
       menu?: boolean;
       restarts?: number[];
+      /** @description a panel made on the fly for a screen no rule of its harness knows (the runtime's panels.py): its `options` as the model read them, `details` a line about each, `field` the label of words it asks for (`secret`: not shown as typed); neither options nor field: asked, but too much for a panel */
+      panel?: boolean;
+      details?: string[];
+      field?: string | null;
+      secret?: boolean;
     };
     /**
      * BadgeListed
@@ -2297,6 +2302,11 @@ export interface components {
       menu?: boolean;
       since?: number | null;
       restarts?: number[];
+      /** @description a panel made on the fly for a screen no rule of its harness knows (the runtime's panels.py): its `options` as the model read them, `details` a line about each, `field` the label of words it asks for (`secret`: not shown as typed); neither options nor field: asked, but too much for a panel */
+      panel?: boolean;
+      details?: string[];
+      field?: string | null;
+      secret?: boolean;
     };
     /**
      * Source

@@ -624,6 +624,14 @@ export interface AskView {
 	cursor?: number | null;
 	menu?: boolean;
 	restarts?: number[];
+	/** a panel made on the fly for a screen no rule of its harness knows (the runtime's panels.py): its `options` as the
+	 * model read them, `details` a line about each, `field` the label of words it asks for (`secret`: not shown as typed);
+	 * neither options nor field: asked, but too much for a panel
+	 */
+	panel?: boolean;
+	details?: string[];
+	field?: string | null;
+	secret?: boolean;
 }
 
 /** The last answer typed from the page to what an agent asked, as the runtime says it (the model's Answered's `said`):
@@ -744,6 +752,10 @@ export interface Shown {
 	menu?: boolean;
 	since?: number | null;
 	restarts?: number[];
+	panel?: boolean;
+	details?: string[];
+	field?: string | null;
+	secret?: boolean;
 }
 
 /** A message sent from Chat, as the runtime keeps it until its harness has it: its send's id, words, when -- and, one
