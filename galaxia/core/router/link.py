@@ -46,6 +46,7 @@ class RouterLink:
         self.client: Optional[rpc.Client] = None
         self.joined = threading.Condition()
         self._joined = False
+        self._since = time.monotonic()      # when it was last joined (or made): the grace runs from then
         self.longest = max(BACKOFF, grace / 3)
         self.stopping = threading.Event()
         self.thread: Optional[threading.Thread] = None
@@ -129,14 +130,17 @@ class RouterLink:
                 self.stopping.wait(0.05)
             with self.joined:
                 self._joined = False
+                self._since = time.monotonic()
                 self.joined.notify_all()
             client.close()
             if not self.stopping.is_set():
                 self._say_once("the server's router went: joining again")
 
     def _client(self) -> rpc.Client:
-        """The joined connection: waited for up to GRACE (a router's restart); Unavailable, plainly, after."""
-        end = time.monotonic() + self.grace
+        """The joined connection: waited for until GRACE after it went (a router's restart); Unavailable, plainly,
+        after -- at once, for every call, while the router stays away longer than that (its server not reached: each
+        read of the home asked here would wait the grace again otherwise)."""
+        end = self._since + self.grace
         with self.joined:
             while not self.connected:
                 left = min(end - time.monotonic(), 0.05)        # (a connection seen ended at once, by `connected`)
