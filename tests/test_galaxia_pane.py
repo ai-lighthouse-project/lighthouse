@@ -321,7 +321,8 @@ def record_now(group, record):
             "queued": [str(q) for q in s.get("queued") or []], "sent": list(s.get("sent") or []),
             "unsent": list(s.get("unsent") or []), "ended": float(s.get("ended") or 0.0),
             "terminal": {"open": bool(s.get("terminal")), "shown": s.get("shown"), "box": s.get("box"),
-                         "stopped_at": s.get("stopped_at"), "typed": s.get("typed")},
+                         "stopped_at": s.get("stopped_at"), "typed": s.get("typed"),
+                         "answered": (record.get("answer") or s.get("answer") or {}).get("at")},
             "harness": record.get("harness") or None, "esc_takes_back": bool(state.get("takes_back")),
             "queue_ends_with_process": bool(state.get("queue_ends")), "as_of": int(state.get("as_of") or 0),
             "todos": list(record.get("todos") or []), "todos_at": record.get("todos_at")}

@@ -3492,7 +3492,8 @@
         "shown": null,
         "box": null,
         "stopped_at": null,
-        "typed": null
+        "typed": null,
+        "answered": null
        },
        "harness": "claude",
        "esc_takes_back": true,
@@ -3573,7 +3574,8 @@
      "shown": null,
      "box": null,
      "stopped_at": null,
-     "typed": null
+     "typed": null,
+     "answered": null
     }
    }
   ],

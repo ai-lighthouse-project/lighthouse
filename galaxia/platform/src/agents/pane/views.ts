@@ -305,6 +305,13 @@ const CODES: Readonly<Record<string, string>> = {
 
 const get = (o: Row, k: string): unknown => o[k] ?? null;
 
+/** When the last answer from the page was typed into its terminal (the home's `answer`, else its session's): null for
+ * none (records.py's `_answered`). */
+function answeredAt(record: Row, s: Row): number | null {
+  const given = (truthy(record.answer) ? record.answer : truthy(s.answer) ? s.answer : {}) as Row;
+  return typeof given.at === "number" ? given.at : null;
+}
+
 /** An agent's record as the home lists it (AgentAPI's AgentRecord: its `status` and the rest, its `state` -- the
  * state's own messageOf -- and its `session`, the runtime's row) as agents.now answers it: AgentAPI's AgentNow's fields. */
 export function recordNow(group: string, record: Row): Row {
@@ -336,6 +343,7 @@ export function recordNow(group: string, record: Row): Row {
       box: get(s, "box"),
       stopped_at: get(s, "stopped_at"),
       typed: get(s, "typed"),
+      answered: answeredAt(record, s),
     },
     harness: truthy(record.harness) ? record.harness : null,
     esc_takes_back: truthy(state.takes_back),

@@ -13,7 +13,7 @@ AgentRecord), made once, at the end (`wire`), its keys in the order they always 
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from galaxia.agents.protocols.agent_api import AgentNow, AgentTerminal, ContextSize, StatusCode
 from galaxia.agents.model.plain import new_list
@@ -153,13 +153,23 @@ def now_of(group: GroupId, record: Dict[str, Any], said: Optional[AgentState] = 
                     queued=[str(q) for q in queued], sent=list(s.get("sent") or []),
                     unsent=list(s.get("unsent") or []), ended=float(s.get("ended") or 0.0),
                     terminal=AgentTerminal(open=bool(s.get("terminal")), shown=s.get("shown"), box=s.get("box"),
-                                           stopped_at=s.get("stopped_at"), typed=s.get("typed")),
+                                           stopped_at=s.get("stopped_at"), typed=s.get("typed"),
+                                           answered=_answered(record)),
                     harness=record.get("harness") or None, esc_takes_back=bool(state.get("takes_back")),
                     queue_ends_with_process=bool(state.get("queue_ends")),
                     v=said.v if said is not None else 0, as_of=int(state.get("as_of") or 0),
                     context=ContextSize(tokens=said.context.tokens, limit=said.context.limit) if said is not None
                     else ContextSize(),
                     recap=said.recap if said is not None else None)
+
+
+def _answered(record: Dict[str, Any]) -> Optional[float]:
+    """When the last answer from the page was typed into its terminal (the home's `answer`, else its session's): None for
+    none."""
+    session: Dict[str, Any] = record.get("session") or {}
+    given: Any = record.get("answer") or session.get("answer")
+    at: Any = cast(Dict[str, Any], given).get("at") if isinstance(given, dict) else None
+    return float(at) if isinstance(at, (int, float)) and not isinstance(at, bool) else None
 
 
 def now_of_entry(group: GroupId, e: Entry) -> AgentNow:

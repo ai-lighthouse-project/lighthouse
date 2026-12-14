@@ -238,6 +238,27 @@ function asked(s: Store, asking: Obj | null): Obj | null {
 export const behindOf = (now: AgentNow | null, conv: number | null | undefined): boolean =>
   !!now && (now.as_of ?? 0) > 0 && (conv ?? 0) > (now.as_of ?? 0);
 
+/** What its terminal asks that a message sent waits on (the runtime holds it until that is answered): a menu its harness
+ * shows as it starts (an update, a folder to trust), or a panel made on the fly for a screen no rule of its harness
+ * reads -- one made only for a waiting message (the runtime's `_want_panel`). Null for none. */
+function holding(now: AgentNow | null): AgentNow["asking"] {
+  const asking = now?.asking || null;
+  return asking && asking.kind === "dialog" && (asking.menu || asking.panel) ? asking : null;
+}
+
+/** Whether the session has not had a message sent at `sent` for long (`unseen`: its terminal may ask something first),
+ * at `at`: never while what its terminal asks holds it (`holding`: Chat's card says so); else UNSEEN_SECONDS on from
+ * when it was sent, or from when its terminal was last typed into or answered from the page since -- the message
+ * typed in once its harness had started, or an answer that let it go in (step.py's `_sent_pending`, from the answer)
+ * -- not from the send, so the time the user took to answer does not count. With when that will be (`wakeAt`), null
+ * for never by the time alone. */
+export function unseenOf(sent: number, now: AgentNow | null, at: number): { unseen: boolean; wakeAt: number | null } {
+  if (holding(now)) return { unseen: false, wakeAt: null };
+  const t = now?.terminal;
+  const from = Math.max(sent, t?.typed ?? 0, t?.answered ?? 0) + UNSEEN_SECONDS;
+  return at > from ? { unseen: true, wakeAt: null } : { unseen: false, wakeAt: from };
+}
+
 /** The latest turn's state (chat_view's `_state`), from the agent's own now (`now`: the home's). `behind`: the view has
  * conversation events its state has not stepped (`behindOf`) -- a stored message, a call, an answer: the agent at
  * work until its state says otherwise of them (no Done between a message stored and its status catching up). */
@@ -246,7 +267,7 @@ function state(s: Store, turns: Head[], opening: Obj | null, backs: Back[], now:
   if (opening !== null && opening.stopped) return { ...out, state: STOPPED, turn: "opening", stopped: opening.stopped };
   const code = now?.code || "idle",
     asking = now?.asking || null;
-  if (code === "asking" && asking && asking.kind === "dialog" && asking.menu)
+  if (code === "asking" && holding(now))
     return {
       ...out,
       state: ASKING,
@@ -425,7 +446,7 @@ export function view(s: Store, allTurns: Head[], ask: ViewAsk): Obj {
     if ([...held, ...dropped].some((q) => sameSaid(q.text, x.text))) continue;
     if (opening === null && !atWork) {
       const seen = fresh.some((p) => sameSaid(p.text, x.text));
-      const unseen = !seen && at - x.at > UNSEEN_SECONDS;
+      const unseen = !seen && unseenOf(x.at, now, at).unseen;
       opening = { text: x.text, cid: x.cid, began: x.at, seen, unseen, ...whose(from, x.cid, x.text) };
     } else waiting.push({ text: x.text, cid: x.cid, how: "chat", ...whose(from, x.cid, x.text) });
   }
@@ -457,7 +478,8 @@ export function view(s: Store, allTurns: Head[], ask: ViewAsk): Obj {
   const current = state(s, turns, opening, backs, now, behind);
   // when the time alone changes it: a take-back once its record has said nothing for long enough, an opening its
   // harness has not had once long enough
-  const unseenAt = opening && !opening.seen && !opening.unseen ? (opening.began as number) + UNSEEN_SECONDS : null;
+  const unseenAt =
+    opening && !opening.seen && !opening.unseen ? unseenOf(opening.began as number, now, at).wakeAt : null;
   const wakes = [lookAgain, unseenAt].filter((w): w is number => typeof w === "number" && w >= at);
   return windowed(
     {
@@ -497,7 +519,7 @@ export function unstored(now: AgentNow | null, at: number): Obj {
       cid: x.cid ?? null,
       began: x.at,
       seen: false,
-      unseen: at - (x.at as number) > UNSEEN_SECONDS,
+      unseen: unseenOf(x.at as number, now, at).unseen,
       ...ownSender(x),
     };
   }
@@ -506,8 +528,7 @@ export function unstored(now: AgentNow | null, at: number): Obj {
   const waiting: Obj[] = sent.slice(1).map((x) => ({ text: x.text, cid: x.cid ?? null, how: "chat", ...ownSender(x) }));
   for (const t of now?.queued || []) waiting.push({ text: t, cid: null, how: "platform" });
   const stopped = (opening?.stopped as Obj | undefined) || null;
-  const asking = now?.asking || null;
-  const menu = stopped || !(asking && asking.kind === "dialog" && asking.menu) ? null : asking;
+  const menu = stopped ? null : holding(now);
   const current = {
     state: stopped ? STOPPED : menu ? ASKING : opening ? OPENING : IDLE,
     turn: opening ? "opening" : null,
@@ -528,7 +549,7 @@ export function unstored(now: AgentNow | null, at: number): Obj {
     unsent,
     version: [0, 0, now?.ended || null, waiting.length, sent.length, !!(opening && opening.unseen), unsent.length],
   };
-  const unseenAt = opening && !opening.unseen ? (opening.began as number) + UNSEEN_SECONDS : null;
+  const unseenAt = opening && !opening.unseen ? unseenOf(opening.began as number, now, at).wakeAt : null;
   Object.defineProperty(got, "wake", {
     value: unseenAt !== null && unseenAt >= at ? unseenAt : null,
     enumerable: false,

@@ -470,6 +470,16 @@ class AgentNowTest(HomeBase):
             "queued": ["next"], "terminal": True, "box": "holds", "stopped_at": 5.0, "ended": 0}})
         self.assertEqual((got.code, got.queued, got.terminal.open, got.terminal.box, got.terminal.stopped_at),
                          (StatusCode.ASKING, ["next"], True, "holds", 5.0))
+        self.assertIsNone(got.terminal.answered)
+
+    def test_when_an_answer_from_the_page_was_typed_into_its_terminal(self):
+        """`terminal.answered`: the home's answer's time, else its session's -- Chat's view counts a message its
+        session has not had from it, not from the send (chat.ts's `unseenOf`)."""
+        session = {"terminal": True, "answer": {"call": "dialog:1", "summary": "Yes", "expect": [], "at": 30.0}}
+        answer = {"call": "dialog:1", "summary": "Yes", "at": 40.5, "result": None, "recorded": False}
+        self.assertEqual(view_records.now_of("g", {"channel": "c9", "answer": answer, "session": session})
+                         .terminal.answered, 40.5)
+        self.assertEqual(view_records.now_of("g", {"channel": "c9", "session": session}).terminal.answered, 30.0)
 
     def test_its_events_through_json(self):
         starts = self.api.events("c2", group="g", limit=1, openings=True).openings

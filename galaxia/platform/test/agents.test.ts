@@ -155,7 +155,14 @@ describe("an agent's own now", () => {
     ]);
     assert.equal(now.turn_over, true);
     assert.deepEqual([now.queued, now.unsent], [["1", "x"], [{ cid: "c" }]]); // (step 41: `unsent`, what Chat says)
-    assert.deepEqual(now.terminal, { open: true, shown: null, box: "hi", stopped_at: null, typed: null });
+    assert.deepEqual(now.terminal, {
+      open: true,
+      shown: null,
+      box: "hi",
+      stopped_at: null,
+      typed: null,
+      answered: null,
+    });
     assert.equal(now.esc_takes_back, true);
     assert.equal(now.as_of, 12); // the events its status came of: through row 12
     const bare = recordNow("g", { channel: "b", status: "background", turn_over: false });
@@ -164,6 +171,12 @@ describe("an agent's own now", () => {
     assert.equal(bare.harness, null);
     assert.equal(bare.as_of, 0); // (a record of before it said)
     assert.deepEqual([bare.ended, bare.todos, bare.todos_at, bare.unsent], [0, [], null, []]); // (steps 30, 41: the same)
+    // when an answer from the page was last typed into its terminal: the home's, else its session's
+    const answered = (record: Record<string, unknown>) =>
+      (recordNow("g", record).terminal as { answered: unknown }).answered;
+    assert.equal(answered({ channel: "a", answer: { call: "x", at: 40.5 }, session: { answer: { at: 30 } } }), 40.5);
+    assert.equal(answered({ channel: "a", session: { terminal: true, answer: { call: "x", at: 30 } } }), 30);
+    assert.equal(answered({ channel: "a", answer: { call: "x", at: null } }), null);
     const listed = recordNow("g", {
       channel: "c",
       todos: [{ id: "1", text: "Read", active_form: null, status: "pending" }],

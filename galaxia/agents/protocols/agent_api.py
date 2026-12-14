@@ -1,4 +1,4 @@
-"""agent_api 11.11's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
+"""agent_api 11.12's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -22,7 +22,7 @@ from galaxia.utils import rpc
 from galaxia.agents.model.plain import Base, new_dict, new_list, plain, typed
 
 INTERFACE = "agent_api"
-VERSION = "11.11"
+VERSION = "11.12"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -128,12 +128,16 @@ class AgentTerminal(Base):
     """What the terminal the platform runs for an agent shows (`AgentNow`'s): whether it has one open, the dialog its
     screen shows that no hook reported (its driver's, as seen: title, question, lines, options, cursor, menu, since),
     what its message box shows since a key that stops a turn was typed (harness_kit's Box: "empty", "holds"; None: not
-    known, or no such key the last typed), and when that key, and any key, were last typed there."""
+    known, or no such key the last typed), when that key, and any key, were last typed there, and when an answer from
+    the page was last typed into it (a question's, a permission's, a plan's, a dialog's or a panel's: the home's
+    `answer`)."""
     open: bool = False
     shown: Optional[Shown] = None
     box: Optional[str] = None
     stopped_at: Optional[float] = None
     typed: Optional[float] = None
+    answered: Optional[float] = None
+    """(11.12) when an answer from the page was last typed into it (the home's `answer`)"""
 
 
 class TodoItem(TypedDict):

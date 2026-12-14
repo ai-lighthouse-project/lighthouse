@@ -1,11 +1,11 @@
-// agent_api 11.11's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.12's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.11";
+export const VERSION = "11.12";
 
 /** an agent's stable Galaxia channel id */
 export type AgentId = string;
@@ -50,7 +50,8 @@ export interface AgentSummary {
 /** What the terminal the platform runs for an agent shows (`AgentNow`'s): whether it has one open, the dialog its screen
  * shows that no hook reported (its driver's, as seen: title, question, lines, options, cursor, menu, since), what its
  * message box shows since a key that stops a turn was typed (harness_kit's Box: "empty", "holds"; None: not known, or
- * no such key the last typed), and when that key, and any key, were last typed there.
+ * no such key the last typed), when that key, and any key, were last typed there, and when an answer from the page was
+ * last typed into it (a question's, a permission's, a plan's, a dialog's or a panel's: the home's `answer`).
  */
 export interface AgentTerminal {
 	open: boolean;
@@ -58,6 +59,8 @@ export interface AgentTerminal {
 	box: string | null;
 	stopped_at: number | null;
 	typed: number | null;
+	/** (11.12) when an answer from the page was last typed into it (the home's `answer`) */
+	answered: number | null;
 }
 
 /** (step 30) One item of an agent's own list of what it plans to do, as its task tools left it (Claude Code's
