@@ -2,6 +2,7 @@
 // it works -- not a row of its own above them, taken away and drawn again at every call, the conversation moved by a
 // line as it follows its end; among the commands where they show, its row comes in once it has run. Once the turn no
 // longer works, its latest call under its messages: waiting on the user, or stopped on it (Reply.tsx's LastCall).
+import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { callRunOf, commandOf, replyOf } from "../core/api/testing";
 import { loadVendored } from "@galaxia/ui/testing";
@@ -72,6 +73,45 @@ describe("the latest call", () => {
     expect(words("asking", true)).toBe("Waiting for you:");
     expect(words("done", true)).toBe("Stopped:");
     expect(words("done", false)).toBe("Ran:");
+  });
+
+  it("opens the call it runs from the lines under the turn, kept open once run and as the next comes, until folded", () => {
+    const thought = (...texts: string[]) => replyOf({ kind: "thinking", texts });
+    const shell = (command: string) => ({ name: "Bash", input: { command }, view: { shape: "shell", command } });
+    const make = (output: string, running: boolean) =>
+      callRunOf("make test", { id: "m", call: shell("make test"), running, output });
+    const at = (over: Parameters<typeof turn>[1]) => {
+      const ts = [turn(0), turn(1, { replies: [thought("Testing.")], calls: 1, ...over })];
+      return { view: chatView(ts, { current: now(ts, "working") }) };
+    };
+    const { page } = testPage([turn(0)]);
+    const node = page.draw(at({ last: make("3 passed", true) }));
+    const line = () => node.querySelector("#fl-turn-1 .fl-working")!;
+    const opened = () => line().querySelector(".fl-call-open");
+    const button = line().querySelector<HTMLButtonElement>(".now > button.doing")!;
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(opened()).toBeNull();
+    act(() => fireEvent.click(button));
+    // its call and what it has printed so far, under the lines, no "Ran:" over it while it runs
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(opened()!.querySelector(".cv-src")!.textContent).toContain("make test");
+    expect(opened()!.querySelector("pre.out")!.textContent).toBe("3 passed");
+    expect(opened()!.querySelector(".ran")).toBeNull();
+    page.draw(at({ last: make("3 passed\n5 passed", true) }));
+    expect(opened()!.querySelector("pre.out")!.textContent).toBe("3 passed\n5 passed");
+    // run, the agent thinking after it: still open, "Ran:" and its words over it
+    page.draw(at({ replies: [thought("Testing.", "All pass.")] }));
+    expect(line().querySelector(".now")!.textContent).not.toMatch(/^Running:/);
+    expect(opened()!.querySelector(".ran")!.textContent).toBe("●Ran:make test");
+    // its next call: that one said on the line, this one still open under it
+    page.draw(
+      at({ replies: [thought("Testing.", "All pass.")], calls: 2, last: callRunOf("ls", { id: "l", running: true }) }),
+    );
+    expect(line().querySelector(".now")!.textContent).toBe("Running:ls");
+    expect(opened()!.querySelector(".ran")!.textContent).toBe("●Ran:make test");
+    // folded by a click on it
+    act(() => fireEvent.click(opened()!.querySelector(".ran")!));
+    expect(opened()).toBeNull();
   });
 
   it("holds the call it runs out of the commands shown while it runs, said under the turn; its row comes in once run", () => {

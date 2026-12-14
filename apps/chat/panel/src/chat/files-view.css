@@ -480,7 +480,23 @@
 .files .fl-working > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .files .fl-working .now { color: var(--term-accent); }
 .files .fl-working > .now { grid-row: 1; }
-.files .fl-working > .now > .doing { margin-left: 6px; color: var(--ink-2); }   /* the call it runs, as its row said it */
+/* the call it runs, as its row said it: a click opening it under the lines (.fl-call-open) */
+.files .fl-working > .now { display: flex; align-items: baseline; gap: 6px; }
+.files .fl-working > .now > span { flex: none; }
+.files .fl-working > .now > .doing { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0;
+  border: 0; background: none; font: inherit; color: var(--ink-2); text-align: left; cursor: pointer; }
+.files .fl-working > .now > .doing:hover, .files .fl-working > .now > .doing[aria-expanded="true"] { color: var(--ink); }
+.files .fl-working > .now > .doing:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+/* the call opened: its call and what it printed, as a command's row opened shows them; once run, "Ran:" and its words
+   over it (a click folding it) */
+.files .fl-working > .fl-call-open { grid-row: 3; white-space: normal; overflow: visible; min-width: 0; }
+.files .fl-working.with-me > .fl-call-open { grid-column: 2; }
+.files .fl-call-open > .ran { display: flex; gap: 6px; align-items: baseline; width: 100%; min-width: 0; margin: 4px 0 0; padding: 0; border: 0;
+  background: none; font: inherit; color: var(--ink-2); text-align: left; cursor: pointer; }
+.files .fl-call-open > .ran .dot { flex: none; font-size: 9px; } .files .fl-call-open > .ran .dot.ok { color: var(--good); }
+.files .fl-call-open > .ran .dot.err, .files .fl-call-open > .ran .lbl.err { color: var(--critical); }
+.files .fl-call-open > .ran .lbl { flex: none; color: var(--muted); }
+.files .fl-call-open > .ran .first { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .files .fl-working > .fl-times { grid-row: 2; }
 .files .fl-talk:has(.fl-working:not(.fl-finished)) .fl-foot > .fl-status > .now { display: none; }
 /* the look's "Simple": the actor at the left of both lines, moving as it does -- and none under the turn */
@@ -506,7 +522,8 @@
    whole Chat out anew (a redraw of 40 turns 4-5 times as long), and with some replies it never settled, the Chat laid out
    again and again while nothing happened */
 @container talk (max-height: 420px) {
-  .files .fl-working { display: flex; align-items: center; gap: 6px; }
+  .files .fl-working { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+  .files .fl-working > .fl-call-open { order: 3; flex: 1 0 100%; }   /* (opened: under the line) */
   .files .fl-working > .fl-me { order: 0; flex: none; }
   .files .fl-working > .now { order: 1; flex: 0 1 auto; }
   .files .fl-working > .fl-times { order: 2; flex: 0 3 auto; }   /* (the first to give way) */

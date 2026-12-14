@@ -398,6 +398,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
               at={from}
               now={place.now}
               doing={doing}
+              call={call}
               retrying={!!place.failing}
             />
           ) : (

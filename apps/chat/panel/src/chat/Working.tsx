@@ -1,13 +1,13 @@
 // The actor under its turn: at work (the line under a running turn, and its stage below the turn), done (its avatar
 // still, a check at its corner), and how a turn stopped short.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { StoppedSays } from "../core/api/types";
 import { ago, lasting, spell } from "@galaxia/ui/format";
 import { AtRest, AtWork } from "@galaxia/ui/stage/Stage";
 import { bareAvatar, type Work } from "@galaxia/ui/stage/model";
 import { inkStyle, useChat } from "./context";
 import { useChatData } from "./data";
-import { CallLabel } from "./side/CallView";
+import { CallLabel, CallView } from "./side/CallView";
 import type { Actor, CallRun, Harnesses, Turn } from "./types";
 
 /** The actor's avatar small, out of its circle (`none`: what stands for it without one); a line short of height shows it. */
@@ -26,27 +26,45 @@ export function activitySince(last: number | null | undefined, began: number | n
   return last != null && began != null && last > began ? last : null;
 }
 
+/** A call by what names it: its id, or its words where it has none. */
+const callKey = (c: CallRun): string => c.id || c.text;
+/** Whether two copies of one call say something different of how it runs. */
+const moved = (a: CallRun, b: CallRun): boolean =>
+  a.running !== b.running || a.error !== b.error || a.output !== b.output || a.exit !== b.exit || a.took !== b.took;
+
 /** The lines under a running turn, in one place while it runs, whatever comes above them: what it does now (`now`; the
  * call it runs, `doing`: "Running:" and the call), and under it when the actor last did something (`last`; its last try,
  * `retrying`) and how long the turn has run (since `at`). The look's "Simple": the actor at their left, beside both.
- * Short of height (the `talk` container), all on one line, behind the actor's avatar small. */
+ * Short of height (the `talk` container), all on one line, behind the actor's avatar small. A click on the call it runs
+ * opens it under them: its call and what it has printed so far, as the commands at the left show it -- kept open as it
+ * runs and once it has run (`call`: its latest call, run), not taken away as it ends under the reader's eyes, until they
+ * fold it or open the next; "Ran:" or "Failed:" and its words over it then, a click there folding it. */
 export function Working({
   last,
   at,
   now,
   doing = null,
+  call = null,
   retrying = false,
 }: {
   last: number | null;
   at: number | null;
   now: string;
   doing?: CallRun | null;
+  call?: CallRun | null;
   retrying?: boolean;
 }) {
   const { feed, host } = useChat();
   // the look's "Simple": the actor itself beside these lines, small and moving as it does -- none under the turn then
   // (files-view.css puts .fl-status away); "Acting", its stage under the turn, and here its avatar when short
   const me = host.avatarMode() === "simple" && !!bareAvatar(feed.info);
+  // the call opened, as last seen -- its latest copy while the turn still has it (running, or run with only thinking
+  // after it), else as it was then
+  const [kept, keep] = useState<CallRun | null>(null);
+  const latest = kept ? ([doing, call].find((c) => c && callKey(c) === callKey(kept)) ?? null) : null;
+  if (latest && kept && moved(latest, kept)) keep(latest); // (kept as it goes: shown as it was once the turn has it no more)
+  const opened = latest ?? kept;
+  const openRunning = !!(opened && doing && callKey(opened) === callKey(doing));
   return (
     <div className={"fl-working" + (me ? " with-me" : "")}>
       {me ? (
@@ -62,9 +80,15 @@ export function Working({
           {doing ? "Running:" : now}
         </span>
         {doing ? (
-          <span className="doing">
+          <button
+            type="button"
+            className="doing"
+            aria-expanded={openRunning}
+            title={openRunning ? "Fold the command" : "Show the command and what it has printed so far"}
+            onClick={() => keep(openRunning ? null : doing)}
+          >
             <CallLabel c={doing} n={200} />
-          </span>
+          </button>
         ) : null}
       </div>
       <div className="fl-times" aria-hidden="true">
@@ -82,6 +106,20 @@ export function Working({
         ) : null}
         {feed.canInterrupt ? `${last != null || at != null ? " · " : ""}esc to interrupt` : null}
       </div>
+      {opened ? (
+        <div className="fl-call-open">
+          {openRunning ? null : (
+            <button type="button" className="ran" title="Fold the command" onClick={() => keep(null)}>
+              <span className={"dot " + (opened.error ? "err" : "ok")}>●</span>
+              <span className={"lbl" + (opened.error ? " err" : "")}>{opened.error ? "Failed:" : "Ran:"}</span>
+              <span className="first">
+                <CallLabel c={opened} n={200} />
+              </span>
+            </button>
+          )}
+          <CallView call={opened.call} ran={openRunning ? opened : { ...opened, running: false }} />
+        </div>
+      ) : null}
     </div>
   );
 }
