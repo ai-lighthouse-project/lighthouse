@@ -159,12 +159,11 @@ function Subagent({ r, id, latest }: { r: ReplyData; id: string; latest: boolean
   );
 }
 
-/** The call drawn under a turn's messages: its latest, while nothing readable followed it (the view's `last`) -- and,
- * while the turn works, the one drawn there last once only its thinking has followed it, until its next call or anything
- * else it gives (a message, a note, a card). Its row stays, the next call's words put in it: not taken away as the agent
- * thinks and drawn again at its next call -- the turn a line shorter, then taller, at every call, the conversation
- * moved down and up by it as it follows its end. Kept by the turn it was drawn under, run: a call its thinking followed
- * is over. */
+/** A turn's latest call: while nothing readable followed it (the view's `last`) -- and, while the turn works, the one it
+ * made last once only its thinking has followed it, until its next call or anything else it gives (a message, a note, a
+ * card): among its commands where they show, drawn in its place before they are fetched with it. Running, said on the
+ * lines under the turn as it works (Turn.tsx's `doing`); once it no longer works, under its messages (LastCall). Kept
+ * by the turn it was made in, run: a call its thinking followed is over. */
 export function useLastCall(t: Turn, live: boolean): CallRun | null {
   const said = (t.replies || []).filter((r) => r.kind !== "thinking").length;
   const [kept, keep] = useState<{ n: number; call: CallRun; said: number } | null>(null);
@@ -179,10 +178,10 @@ export function useLastCall(t: Turn, live: boolean): CallRun | null {
   return kept.call.running ? { ...kept.call, running: false } : kept.call;
 }
 
-/** The turn's latest call (`c`: useLastCall's), under its messages, above the line saying it works: running, or how it
- * went, and what it was; opened, its call and its output, as the commands at the left show it. A call with no result
- * once the actor no longer runs: waiting on the user (a question, a plan), or stopped -- interrupted, its process gone
- * -- not run. */
+/** The turn's latest call (`c`: useLastCall's), under its messages once it no longer works: how it went, and what it
+ * was; opened, its call and its output, as the commands at the left show it. A call with no result: waiting on the user
+ * (a question, a plan), or stopped -- interrupted, its process gone -- not run. (While it works, the lines under the
+ * turn say the call it runs.) */
 export function LastCall({ t, c, live }: { t: Turn; c: CallRun; live: boolean }) {
   const { feed } = useChat();
   const [cls, word] = c.error

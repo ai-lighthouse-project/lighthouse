@@ -7,7 +7,8 @@ import { AtRest, AtWork } from "@galaxia/ui/stage/Stage";
 import { bareAvatar, type Work } from "@galaxia/ui/stage/model";
 import { inkStyle, useChat } from "./context";
 import { useChatData } from "./data";
-import type { Actor, Harnesses, Turn } from "./types";
+import { CallLabel } from "./side/CallView";
+import type { Actor, CallRun, Harnesses, Turn } from "./types";
 
 /** The actor's avatar small, out of its circle (`none`: what stands for it without one); a line short of height shows it. */
 function MiniAvatar({ none }: { none: ReactNode }) {
@@ -25,23 +26,26 @@ export function activitySince(last: number | null | undefined, began: number | n
   return last != null && began != null && last > began ? last : null;
 }
 
-/** The line under a running turn: when the actor last did something (`last`; its last try, `retrying`), how long the
- * turn has run (since `at`), and what it does now (`now`). Short of height (the `talk` container), all on one line,
- * behind the actor's avatar small; tall, the words are its stage's, below (Status), and these only read out. */
+/** The lines under a running turn, in one place while it runs, whatever comes above them: what it does now (`now`; the
+ * call it runs, `doing`: "Running:" and the call), and under it when the actor last did something (`last`; its last try,
+ * `retrying`) and how long the turn has run (since `at`). The look's "Simple": the actor at their left, beside both.
+ * Short of height (the `talk` container), all on one line, behind the actor's avatar small. */
 export function Working({
   last,
   at,
   now,
+  doing = null,
   retrying = false,
 }: {
   last: number | null;
   at: number | null;
   now: string;
+  doing?: CallRun | null;
   retrying?: boolean;
 }) {
   const { feed, host } = useChat();
-  // the look's "Simple": the actor itself on this line, small and moving as it does, before the words -- none under the
-  // turn then (files-view.css puts .fl-status away); "Acting", its stage under the turn, and here its avatar when short
+  // the look's "Simple": the actor itself beside these lines, small and moving as it does -- none under the turn then
+  // (files-view.css puts .fl-status away); "Acting", its stage under the turn, and here its avatar when short
   const me = host.avatarMode() === "simple" && !!bareAvatar(feed.info);
   return (
     <div className={"fl-working" + (me ? " with-me" : "")}>
@@ -52,6 +56,17 @@ export function Working({
       ) : (
         <MiniAvatar none={<span className="spin" />} />
       )}
+      <div className="now">
+        {/* (read out: what it does, not each call's words as they come) */}
+        <span role="status" style={inkStyle(feed.info)}>
+          {doing ? "Running:" : now}
+        </span>
+        {doing ? (
+          <span className="doing">
+            <CallLabel c={doing} n={200} />
+          </span>
+        ) : null}
+      </div>
       <div className="fl-times" aria-hidden="true">
         {last != null ? (
           <>
@@ -66,9 +81,6 @@ export function Working({
           </>
         ) : null}
         {feed.canInterrupt ? `${last != null || at != null ? " · " : ""}esc to interrupt` : null}
-      </div>
-      <div className="now" role="status" style={inkStyle(feed.info)}>
-        {now}
       </div>
     </div>
   );
@@ -123,11 +135,13 @@ export function Status({ work, now }: { work: unknown; now: string }) {
 }
 
 /** Under the latest turn, over: the actor done -- its check grown in, if the page saw the turn end -- and beside it how
- * long the turn took and when it ended (workedFor). */
+ * long the turn took and when it ended (workedFor). The look's "Simple": as tall as the lines under the turn at work
+ * were, the actor where it was beside them (`me`), so nothing moves as the turn ends. */
 export function Done({ t }: { t: Turn }) {
-  const { feed } = useChat();
+  const { feed, host } = useChat();
+  const me = host.avatarMode() === "simple";
   return (
-    <div className="fl-done" title={`Done · ${ago(feed.info.last)}`}>
+    <div className={"fl-done" + (me ? " me" : "")} title={`Done · ${ago(feed.info.last)}`}>
       <AtRest info={feed.info} turn={t.row_id} />
       <span className="fl-times">{workedFor(t, feed.info.last)}</span>
     </div>

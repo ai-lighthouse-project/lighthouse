@@ -5,7 +5,6 @@ import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   actorOf,
-  callRunOf,
   currentOf,
   gathererOf,
   failingOf,
@@ -230,18 +229,6 @@ describe("Turns", () => {
     expect(call.querySelector("summary")!.textContent).toBe("●Failed:ls -la");
     expect(call.querySelector(".dot")!.className).toBe("dot err");
     expect(call.querySelector(".cv.err pre.out")!.textContent).toBe("denied");
-  });
-
-  it("says how the latest call is: running, waiting for the user, stopped, or ran", () => {
-    const words = (state: "working" | "asking" | "done", running: boolean) => {
-      const ts = [turn(0, { replies: [], last: callRunOf("sleep 9", { id: "x", running }) })];
-      const { page } = testPage(ts, { view: chatView(ts, { current: now(ts, state) }) });
-      return page.draw().querySelector("#fl-c-0-x summary .lbl")!.textContent;
-    };
-    expect(words("working", true)).toBe("Running:");
-    expect(words("asking", true)).toBe("Waiting for you:");
-    expect(words("done", true)).toBe("Stopped:");
-    expect(words("done", false)).toBe("Ran:");
   });
 
   it("draws the agent at work under a running turn, from the view: the line under it, its stage below", () => {

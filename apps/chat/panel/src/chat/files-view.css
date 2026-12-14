@@ -472,18 +472,21 @@
    Its loops run on the page's clock (--t; its action's, --a, slowing to a stop as a call ends), a reaction from when it
    began (--r), so a redraw restarts neither. */
 /* at the end of the latest turn, its times; the actor at work under them, what it is doing in words beside it */
-/* the line under a turn at work: "Working…", then when it last did something and how long the turn has run, on one
-   line -- the words said here, not beside the avatar under the turn (.fl-status's, put away while this line shows) */
-.files .fl-working { margin: 6px 0 0 2px; font-size: var(--fs-ui); min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+/* the lines under a turn at work, in one place while it works whatever comes above them: what it does ("Working…",
+   "Thinking…", "Running:" and the call it runs), and under it when it last did something and how long the turn has run
+   -- the words said here, not beside the avatar under the turn (.fl-status's, put away while these show) */
+.files .fl-working { margin: 6px 0 0 2px; font-size: var(--fs-ui); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: center; }
 .files .fl-working > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .files .fl-working .now { color: var(--term-accent); }
-.files .fl-working > .now { order: 1; flex: none; }
-.files .fl-working > .fl-times { order: 2; flex: 0 1 auto; }
-.files .fl-working > .fl-times:not(:empty)::before { content: "· "; }
+.files .fl-working > .now { grid-row: 1; }
+.files .fl-working > .now > .doing { margin-left: 6px; color: var(--ink-2); }   /* the call it runs, as its row said it */
+.files .fl-working > .fl-times { grid-row: 2; }
 .files .fl-talk:has(.fl-working:not(.fl-finished)) .fl-foot > .fl-status > .now { display: none; }
-/* the look's "Simple": the actor on the line itself, before "Working…" -- and none under the turn */
-.files .fl-working.with-me { align-items: center; }
-.files .fl-working > .fl-me { order: 0; flex: none; display: inline-flex; overflow: visible; }
+/* the look's "Simple": the actor at the left of both lines, moving as it does -- and none under the turn */
+.files .fl-working.with-me { grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; }
+.files .fl-working > .fl-me { grid-row: 1 / span 2; grid-column: 1; display: inline-flex; overflow: visible; }
+.files .fl-working.with-me > :is(.now, .fl-times) { grid-column: 2; }
 .files .fl-talk:has(.fl-working.with-me) .fl-foot > .fl-status { display: none; }
 /* when it last did something, and how long the turn has run: counting, dim */
 .files .fl-working .fl-times { color: var(--muted); font-size: var(--fs-meta); opacity: .8; font-variant-numeric: tabular-nums; }
@@ -491,7 +494,10 @@
 .files .fl-working.fl-finished { display: none; }   /* short of height only */
 .files .fl-mini img { display: block; width: 1.3em; height: 1.3em; }
 .files :is(.fl-talk, .fl-foot) > .fl-status { margin: 4px 6px 0 8px; }
-/* short of height: the actor at work on one line -- its avatar small, as tall as the words, "Working…", then the times --
+/* the latest turn's rows eased as they change (Eased.tsx): laid out as they are, the room they take eased by a margin
+   under them, what came clipped meanwhile; nothing to draw at rest */
+.files .fl-eased { min-width: 0; }
+/* short of height: the actor at work on one line -- its avatar small, as tall as the words, what it does, then the times --
    in place of the two lines and the avatar under them (or the avatar done). Those put away, not display: none: laying the
    Chat out again -- the message box growing as it is typed in, say -- Chrome tries the frame at no height and at its
    least on the way, the query true there for that moment; display: none would restart their animations at every key,
@@ -500,7 +506,11 @@
    whole Chat out anew (a redraw of 40 turns 4-5 times as long), and with some replies it never settled, the Chat laid out
    again and again while nothing happened */
 @container talk (max-height: 420px) {
-  .files .fl-working { align-items: center; }
+  .files .fl-working { display: flex; align-items: center; gap: 6px; }
+  .files .fl-working > .fl-me { order: 0; flex: none; }
+  .files .fl-working > .now { order: 1; flex: 0 1 auto; }
+  .files .fl-working > .fl-times { order: 2; flex: 0 3 auto; }   /* (the first to give way) */
+  .files .fl-working > .fl-times:not(:empty)::before { content: "· "; }
   .files .fl-working > .fl-mini { display: inline-flex; flex: none; order: 0; color: var(--term-accent); }
   .files .fl-working.fl-finished { display: flex; }
   .files :is(.fl-talk, .fl-foot) > :is(.fl-status, .fl-done) { visibility: hidden; overflow: hidden; height: 0; margin: 0; }
@@ -512,6 +522,8 @@
 .files .fl-status > .stage-box + .now { margin-top: 6px; }   /* the stage keeps room above the character: words at its middle */
 /* the turn over: the actor small, done -- a check at its corner, still; grown in if the page saw it end (--r) */
 .files .fl-done { display: flex; align-items: center; margin: 6px 6px 0 17px; }
+/* the look's "Simple": as tall as the two lines under the turn at work were, the actor beside them where it was */
+.files .fl-done.me { min-height: calc(2 * var(--lh)); }
 .files .fl-done .done { position: relative; display: inline-flex; flex: none; transform-origin: 30% 90%;
   animation: w-arrive .5s cubic-bezier(.3, 1.3, .5, 1) var(--r, -60s) 1 both; }
 .files .fl-done .done img { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 .6px var(--buddy-edge, rgba(0, 0, 0, .45))); }

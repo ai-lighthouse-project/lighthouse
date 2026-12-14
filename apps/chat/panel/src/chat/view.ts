@@ -95,6 +95,10 @@ export function cidsOf(view: ChatFeed["view"]): Set<string> {
   return out;
 }
 
+/** What the line under the turn at work says while it is at work, neither thinking, retrying nor stopping: where it
+ * runs a call, that call (Working's `doing`). */
+export const WORKING = "Working…";
+
 /** What the line under the turn at work says it does: the Esc sent for it, its calls retried, thinking, at work. */
 export const nowWords = (cur: Current | null, t: Turn | null, interrupting: boolean): string =>
   interrupting
@@ -103,7 +107,7 @@ export const nowWords = (cur: Current | null, t: Turn | null, interrupting: bool
       ? "Retrying…"
       : (cur?.doing ?? t?.now)?.kind === "thinking"
         ? "Thinking…"
-        : "Working…";
+        : WORKING;
 
 /** The turn picked, its files and commands shown at the left -- the latest, unless one is. */
 export const pickedOf = (feed: ChatFeed, turns: Turn[]): number | null =>

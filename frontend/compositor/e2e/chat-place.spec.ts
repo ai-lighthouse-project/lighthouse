@@ -220,12 +220,12 @@ test("at its end: scrolled up a little, the conversation stays where the reader 
   await expect.poll(async () => (await placeOf(page)).fromEnd).toBeLessThanOrEqual(1);
 });
 
-test("at its end: the agent's latest call kept under its thinking as it works, the conversation not moved at each call", async ({
+test("at its end: the call the agent runs said on the lines under its turn as it works, the conversation not moved at each call", async ({
   page,
 }) => {
   let step = 0;
   // Claude's latest turn at work, the commands not shown: a call (odd steps), then its thinking after it (even), and so
-  // on -- its latest call drawn under its thoughts
+  // on -- the call it runs said on the lines under the turn, where they say it works: no row of its own above them
   const sent = await chatAs(page, (v, of) => {
     if (of.channel !== CLAUDE_CHANNEL || !step) return v;
     const turns = v.turns as { replies?: unknown[]; calls?: number }[];
@@ -263,10 +263,11 @@ test("at its end: the agent's latest call kept under its thinking as it works, t
   for (step = 1; step <= 6; step++) {
     const i = Math.ceil(step / 2);
     sent.again();
-    await expect(turn.locator(".fl-working .now")).toHaveText(step % 2 ? "Working…" : "Thinking…");
-    // its thinking after it: the call kept, run
-    await expect(turn.locator(".fl-reply.call > summary")).toHaveText(`●${step % 2 ? "Running:" : "Ran:"}Call ${i}`);
+    await expect(turn.locator(".fl-working .now")).toHaveText(step % 2 ? `Running:Call ${i}` : "Thinking…");
+    await expect(turn.locator(".fl-reply.call")).toHaveCount(0);
     await expect.poll(async () => (await placeOf(page)).fromEnd).toBeLessThanOrEqual(1);
+    // (what came eased in -- the first thought's row: Eased.tsx -- before the turn is measured)
+    await expect.poll(() => turn.locator(".fl-eased").evaluate((n) => n.getAnimations().length)).toBe(0);
     heights.push(await talk(page).evaluate((n) => n.scrollHeight));
   }
   expect(new Set(heights).size).toBe(1); // the turn no taller or shorter at any call

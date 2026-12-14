@@ -84,8 +84,8 @@ describe("the conversation drawn before its files come", () => {
     expect(page.frame!.textContent).not.toContain("Loading…");
     const drawn = turnsDrawn(before);
     expect(drawn).toHaveLength(4);
-    // (its running call's command, its paths from the home known before)
-    expect(before!.querySelector("#fl-turn-3 #fl-c-3-c2 .cv-src")!.textContent).toContain("~/notes.txt");
+    // (its running call: said on the lines under it as it works)
+    expect(before!.querySelector("#fl-turn-3 .fl-working .now")!.textContent).toBe("Running:cat /home/u/notes.txt");
     expect(filesSay(before)).toBe("This turn's files. Show them at the left"); // (not yet known: never "none")
     // its files come: the turns as they were, its files button saying what they are
     const after = page.draw({ data: head(ts) });
@@ -114,10 +114,12 @@ describe("the conversation drawn before its files come", () => {
     const earlier = turnsDrawn(before).slice(0, 3);
     page.draw({ data: head(ts) });
     expect(latest().querySelector(".fl-loading")).toBeNull();
-    // its steps with its commands among them, as they came: the latest two shown, the rest behind its +
+    // its steps with its commands among them, as they came -- but the call it runs, said under the turn as it works
+    // (its row among them once it has run): three, all shown (none folded behind a + for one step alone)
     const steps = [...latest().querySelectorAll("[id^=fl-r-3-], [id^=fl-cmd-3-]")].map((n) => n.id);
-    expect(steps).toEqual(["fl-r-3-1", "fl-cmd-3-1"]);
-    expect(latest().querySelector(".fl-more")!.textContent).toBe("+1 other message and 1 command");
+    expect(steps).toEqual(["fl-r-3-0", "fl-cmd-3-0", "fl-r-3-1"]);
+    expect(latest().querySelector(".fl-more")).toBeNull();
+    expect(latest().querySelector(".fl-working .now")!.textContent).toBe("Running:cat /home/u/notes.txt");
     expect(latest().textContent).toContain("the notes are read.");
     expect(turnsDrawn(page.frame!.querySelector(".fl-talk")).slice(0, 3)).toEqual(earlier);
   });

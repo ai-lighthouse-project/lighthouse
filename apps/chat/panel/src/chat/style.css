@@ -162,7 +162,8 @@
 }
 .chat[data-chat-transcript] .files .fl-working:not(.fl-finished) > .now {
   order: -1;
-  flex: none;
+  flex: 0 1 auto; /* (the call it runs given way to as the times are) */
+  min-width: 0;
 }
 .chat[data-chat-transcript] .files .fl-working:not(.fl-finished) > .now::before {
   content: "";

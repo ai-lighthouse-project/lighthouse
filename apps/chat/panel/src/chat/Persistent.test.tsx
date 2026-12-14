@@ -18,7 +18,7 @@ const update = (text: string) => replyOf({ kind: "text", text, message_type: "pr
 const plain = (text: string) => replyOf({ kind: "text", text });
 /** Each message shown whole in a turn, by its words; and those folded to a line among its steps. */
 const wholeIn = (node: HTMLElement, n: number) =>
-  [...node.querySelectorAll(`#fl-turn-${n} > details.fl-reply.main`)].map((d) =>
+  [...node.querySelectorAll(`#fl-turn-${n} > .fl-eased > details.fl-reply.main`)].map((d) =>
     d.querySelector(".md")!.textContent!.trim(),
   );
 const minorIn = (node: HTMLElement, n: number) =>
@@ -122,7 +122,9 @@ describe("Turns, by their messages' types", () => {
     const node = testPage([turn(0, { replies })]).page.draw();
     expect(wholeIn(node, 0)).toEqual(["Found it.", "Fixed."]);
     expect(
-      [...node.querySelectorAll<HTMLDetailsElement>("#fl-turn-0 > details.fl-reply.main")].map((d) => d.open),
+      [...node.querySelectorAll<HTMLDetailsElement>("#fl-turn-0 > .fl-eased > details.fl-reply.main")].map(
+        (d) => d.open,
+      ),
     ).toEqual([true, true]);
     // the four updates before the first behind a +, drawn where they came: before it; the one before the last shown
     expect(laidIn(node, 0)).toEqual(["+4 other messages", "Found it.", "fl-r-0-5", "Fixed."]);

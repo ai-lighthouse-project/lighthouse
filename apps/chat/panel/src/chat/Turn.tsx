@@ -1,10 +1,11 @@
 // A turn: the user's message, at the right, and under it the agent's -- as the switches on top of the conversation have
 // them (shown.ts): its messages, its thinking, its commands among them in the order they came (TurnFiles.tsx) -- its last
 // message and persistent messages whole (a click folds one to its first line), the steps between them folded to a line
-// each behind the turn's one +, at its end (a − folds them again), but the turn's latest few shown (laid.ts); its
-// latest call while nothing but its thinking followed it (Reply.tsx's useLastCall), its row kept as it calls again --
-// among its commands where they show;
-// the line under it while it runs, or how it stopped; what waits to reach the agent. At its message's right, while
+// each behind the turn's one +, at its end (a − folds them again), but the turn's latest few shown (laid.ts) -- the
+// latest turn's eased as they change (Eased.tsx); once it no longer works, its latest call where nothing readable
+// followed it (Reply.tsx's useLastCall: waiting on the user, or stopped on it);
+// the lines under it while it runs (what it does, the call it runs, and its times), or how it stopped; what waits to
+// reach the agent. At its message's right, while
 // the pointer is on it, its files button: what its files hold, a click showing them in the panel at the left (a turn
 // folded opened with them), again closing the panel alone. Before the latest, its replies are shown or folded as
 // "Collapse all" or "Expand all" last said, else as the setting "Chat's earlier turns" has them -- a click on its message
@@ -23,6 +24,7 @@ import { isBare, readTurn, reservedHeight } from "./earlier";
 import { keepTurn } from "./pull";
 import { drawn, fromOther, LastCall, Reply, useLastCall } from "./Reply";
 import { LiveReply } from "./LiveReply";
+import { Eased } from "./Eased";
 import { cmdKind, msgKind, senderShown, useShown } from "./shown";
 import { foldsOf } from "./store";
 import {
@@ -39,7 +41,7 @@ import {
   type Step,
 } from "./TurnFiles";
 import type { Command, Reply as ReplyData, Stopped, Turn as TurnData } from "./types";
-import { isOutline, pickedOf, turnsOf } from "./view";
+import { isOutline, pickedOf, turnsOf, WORKING } from "./view";
 import { Todos } from "./Todos";
 import { useChatStyle } from "./style";
 import { activitySince, Finished, StoppedLine, Working } from "./Working";
@@ -181,15 +183,23 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   const call = useLastCall(t, live);
   const cmdShown = (c: Pick<Command, "call" | "loaded">) => !hiddenCmds.has(cmdKind(c));
   const calls = t.calls || 0;
+  // the call it runs while it works, said on the lines under it ("Running:" and the call, where they say it is at work)
+  // -- not a row of its own above them, taken away and drawn again as it thinks and calls again, the conversation moved
+  // by it each time; nor among its commands as well where they show: its row comes in there once it has run
+  const doing = live && call?.running && place.now === WORKING ? call : null;
+  const notDoing = (x: Step) => !(doing && "c" in x && x.ci === calls - 1 && x.c.running);
   // The live call already in the stream has a place among the commands before the files request returns it.
   const behind = call && cmdShown(call) && cmds && cmds.length < calls ? commandOf(call) : null;
   // its steps in order, laid out (laid.ts): its persistent messages whole where they came (it gave none: its last
   // message), the steps before each folded behind a + of their own -- but, at the turn's end, the latest few
-  const steps = !behind
-    ? stepsOf(said, cmds, cmdShown)
-    : cmds!.length === calls - 1
-      ? stepsOf(said, [...cmds!, behind], cmdShown) // (its messages each where it came)
-      : [...stepsOf(said, cmds, cmdShown), { c: behind, ci: calls - 1 }]; // (calls made at once: the latest after them)
+  const steps = (
+    !behind
+      ? stepsOf(said, cmds, cmdShown)
+      : cmds!.length === calls - 1
+        ? stepsOf(said, [...cmds!, behind], cmdShown) // (its messages each where it came)
+        : [...stepsOf(said, cmds, cmdShown), { c: behind, ci: calls - 1 }]
+  ) // (calls made at once: the latest after them)
+    .filter(notDoing);
   const lay = laid(steps);
   const allShown = folds.opened.has(t.n) !== (folds.all === "expanded");
   // (step 36's (B)) a step the view sent outlined (its words not read: view.ts's `unfold`) that is to be drawn -- its
@@ -205,7 +215,9 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   useEffect(() => {
     if (outlineShown) void readTurn(feed.key, t.n);
   }, [outlineShown, feed.key, t.n, feed.view?.history_revision]);
-  const lastCall = call && cmdShown(call) && (!shown.commands || !calls || holdSteps) ? call : null;
+  // its latest call under its messages once it no longer works: waiting on the user (a question, a plan) or stopped on it
+  // (while it works, the lines under it say the call it runs: `doing`)
+  const lastCall = !live && call && cmdShown(call) && (!shown.commands || !calls || holdSteps) ? call : null;
   // its message -- the user's, another agent's, a notice -- always drawn, whatever the switches: the message the turn
   // began with (the switches leave out messages not the user's among its rows alone)
   const more = (t.more || []).filter((m) => given(m.sender));
@@ -359,30 +371,33 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
         </>
       ) : (
         <>
-          {holdSteps ? (
-            <div className="fl-minor fl-loading">Loading commands…</div>
-          ) : (
-            <>
-              {lay.runs.map((run, k) => (
-                <Fragment key={`run${k}`}>
-                  {minor(k)}
-                  {run.main ? whole1(run.main) : null}
-                </Fragment>
-              ))}
-              {minor(runs.length - 1)}
-            </>
-          )}
-          {lastCall ? (
-            <div className="fl-minor">
-              <LastCall t={t} c={lastCall} live={live} />
-            </div>
-          ) : null}
-          {live ? <LiveReply turn={t} /> : null}
+          <Eased on={latest}>
+            {holdSteps ? (
+              <div className="fl-minor fl-loading">Loading commands…</div>
+            ) : (
+              <>
+                {lay.runs.map((run, k) => (
+                  <Fragment key={`run${k}`}>
+                    {minor(k)}
+                    {run.main ? whole1(run.main) : null}
+                  </Fragment>
+                ))}
+                {minor(runs.length - 1)}
+              </>
+            )}
+            {lastCall ? (
+              <div className="fl-minor">
+                <LastCall t={t} c={lastCall} live={live} />
+              </div>
+            ) : null}
+            {live ? <LiveReply turn={t} /> : null}
+          </Eased>
           {live ? (
             <Working
               last={place.failing ? place.failing.at : activitySince(info.last, from)}
               at={from}
               now={place.now}
+              doing={doing}
               retrying={!!place.failing}
             />
           ) : (

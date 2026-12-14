@@ -61,7 +61,7 @@ describe("Bubble", () => {
     ]);
     const node = t.page.draw();
     expect(node.querySelector(".fl-crew")).toBeNull(); // (no band)
-    const msg = node.querySelector<HTMLDetailsElement>("#fl-turn-0 > .fl-minor > #fl-r-0-0")!;
+    const msg = node.querySelector<HTMLDetailsElement>("#fl-turn-0 > .fl-eased > .fl-minor > #fl-r-0-0")!;
     expect(msg.className).toBe("fl-reply actor-msg");
     expect(msg.open).toBe(false);
     expect(msg.querySelector("summary .lbl")!.textContent).toBe("Agent message:");
