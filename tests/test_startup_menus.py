@@ -105,6 +105,10 @@ class ReadTest(unittest.TestCase):
         got = self.shown("claude", "claude-mcp")
         self.assertEqual((got["title"], got["cursor"], len(got["options"])), ("New MCP server found in this project: demo", 2, 3))
         self.assertEqual(got["options"][2], "Continue without using this MCP server")
+        got = self.shown("claude", "claude-trust-347")           # 2.1.347: its keys in lower case
+        self.assertEqual((got["title"], got["options"], got["cursor"]),
+                         ("Accessing workspace:", ["No, exit", "Yes, I trust this folder"], 0))
+        self.assertIsNone(harnesses.get("claude").permission_shown(screen_of("claude-trust-347")))
 
     def test_antigravity_s_folder_trust_and_sign_in(self):
         got = self.shown("antigravity", "agy-trust")

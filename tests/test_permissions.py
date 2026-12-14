@@ -121,6 +121,37 @@ class HarnessTest(unittest.TestCase):
         yes_no = ["─" * 60, " Go on?", " ❯ 1. Yes", "   2. No", "", " Enter to select · ↑/↓ to navigate · Esc to cancel"]
         self.assertIsNone(permission_shown(yes_no))                     # a question's foot, not a permission's
 
+    def test_its_keys_row_in_lower_case(self):
+        """2.1.347 writes its keys in lower case, "esc to cancel" last; a question's and a menu's are still not a
+        permission's."""
+        rows = ["─" * 60, " Bash command", " List the scratch folder", "", "╌" * 60, " │ ls -la /tmp/w", "╌" * 60, "",
+                " This shell -c script runs rm and could not be checked",
+                " ⚠ Claude Code will automatically block this request in 1:30, to avoid holding up an unattended session",
+                "", "", " Do you want to proceed?", " ❯ 1. Yes", "   2. No", "",
+                " tab to amend · ctrl+x r to report unwanted prompt · esc to cancel"]
+        got = permission_shown(rows)
+        self.assertEqual((got["title"], got["question"], got["options"], got["cursor"], got["deny"]),
+                         ("Bash command", "Do you want to proceed?", ["Yes", "No"], 0, 1))
+        self.assertEqual(got["lines"][:2], ["List the scratch folder", "│ ls -la /tmp/w"])
+        for foot in (" enter to select · ↑/↓ to navigate · esc to cancel", " enter to confirm · esc to cancel"):
+            self.assertIsNone(permission_shown(["─" * 60, " Go on?", " ❯ 1. Yes", "   2. No", "", foot]), foot)
+        self.assertIsNone(permission_shown(rows[:-1] + [" esc to cancel the rest"]))   # not one of its keys
+        clipped = permission_shown(rows[:-2] + [" ↑ 2 more lines", rows[-1]])   # a screen too short for all of it
+        self.assertEqual((clipped["options"], clipped["deny"]), (["Yes", "No"], 1))
+
+    def test_its_question_and_plan_dialogs_in_2_1_347_are_no_permission(self):
+        """As 2.1.347 drew them live: a question's keys row names "enter to select"; a plan's names "esc to cancel" alone
+        of those, its options no "No"."""
+        question = ["─" * 60, "  Ask · Color", "  Which color?", "  ❯ 1. Red", "       Choose red", "    2. Blue",
+                    "       Choose blue", "    3. Type something else", "", "  ↑/↓ to navigate · enter to select · esc to cancel"]
+        self.assertIsNone(permission_shown(question))
+        plan = ["▔" * 60, "   Ready to code?", "   Here is Claude's plan:", "  " + "╌" * 58, "   Plan",
+                "   Create hello.txt in the working directory containing the text hi.", "  " + "╌" * 58, "  " + "─" * 58,
+                "   Would you like to proceed?", "   ❯ 1. Yes, and use auto mode", "     2. Yes, manually approve edits",
+                "     3. Tell Claude what to change", "        shift+tab to approve with this feedback", "",
+                "   ctrl+g to edit in Vim · …-plan.md · esc to cancel"]
+        self.assertIsNone(permission_shown(plan))
+
     def test_its_keys_from_where_its_cursor_is(self):
         shown = permission_shown(["─" * 60, " Bash command", " Do you want to proceed?", " ❯ 1. Yes", "   2. Yes, always",
                                   "   3. No", "", " Esc to cancel"])

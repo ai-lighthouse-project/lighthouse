@@ -39,7 +39,7 @@ def _rule(line: str) -> bool:
 
 #: Its permission dialog (2.1.319): a head ("Bash command"), what the call is and why it asks, "Do you want to
 #: proceed?" (or its like: "Do you want to make this edit to a.py?"), then its options -- "1. Yes" first, perhaps
-#: "always allow ..." and "switch to auto mode" (not in auto mode), "No" last -- and "Esc to cancel" under them. "1"
+#: "always allow ..." and "switch to auto mode" (not in auto mode), "No" last -- and its keys under them (DIALOG_FOOT). "1"
 #: picks Yes at once. Up and Down move one option; Enter on No denies, and interrupts the turn (its record says so);
 #: Tab on No opens a line for why not ("No, <why>"), which Enter sends the model, the turn going on. An ask that wants
 #: a person's no (`defaultToNo`) opens on No, not on Yes.
@@ -52,20 +52,37 @@ TO_NO = UP_KEY                           # from Yes, as it first shows: Up wraps
 OPTION_ROW = re.compile(r"^\s*(❯\s*)?(\d+)\.\s+(.*?)\s*$")
 
 
-DIALOG_FOOT = "Esc to cancel"
+#: The key a permission dialog's keys row names under its options, which it writes in lower case from 2.1.347: "Esc to
+#: cancel · Tab to amend" (2.1.319), "tab to amend · ctrl+x r to report unwanted prompt · esc to cancel" (2.1.347). A
+#: question's row names it too, after "Enter to select" ("Enter to select · ↑/↓ to navigate · Esc to cancel"), as a
+#: menu's does after "Enter to confirm" (MENU_FOOT): no permission's (`dialog_foot`).
+DIALOG_FOOT = "esc to cancel"
+
+
+def dialog_foot(line: str) -> bool:
+    """Whether a screen's row is a permission dialog's keys row (DIALOG_FOOT's notes), in either case: one of the keys
+    it names, between its "·", is "esc to cancel", and none "enter to ..." (a question's, a menu's)."""
+    keys = [k.strip().lower() for k in line.split("·")]
+    return DIALOG_FOOT in keys and not any(k.startswith("enter to") for k in keys)
 
 
 #: A menu it shows as it starts (2.1.326), before its message box: "Accessing workspace:" (a folder it does not trust
 #: yet), "New MCP server found in this project", a settings file it can't read ("Settings Error"), "Make auto mode your
 #: default?": its options unnumbered, "❯" before the one the cursor is on, "Enter to confirm · Esc to cancel" under
-#: them. Esc there quits it, at its folder's trust (and Enter on "No, exit" too).
+#: them ("enter to confirm · esc to cancel" from 2.1.347). Esc there quits it, at its folder's trust (and Enter on "No,
+#: exit" too).
 MENU_MARK = "❯"
 
 
-MENU_FOOT = re.compile(r"^Enter to \w+ · Esc to \w+")
+MENU_FOOT = re.compile(r"^Enter to \w+ · Esc to \w+", re.IGNORECASE)
 
 
 DASHED = re.compile(r"^\s*╌{8,}\s*$")
+
+
+#: The row it puts under a dialog's options where its screen is too short for all it shows ("↑ 2 more lines"): no
+#: option's.
+MORE_ROWS = re.compile(r"^\s*[↑↓] \d+ more lines?\s*$")
 
 
 def permission_dialog_keys(choice: dict, shown: Optional[dict] = None) -> List[str]:
@@ -91,10 +108,10 @@ def permission_dialog_keys(choice: dict, shown: Optional[dict] = None) -> List[s
 def permission_shown(lines: List[str]) -> Optional[dict]:
     """Its permission dialog as a screen's rows show it (the last one in them): its options, numbered from 1 in rows
     one under the other -- an option's label that wraps goes on in the rows under it -- the first "Yes", one "No",
-    a row starting "Esc to cancel" under them; the question in the row above them; its head the first row after the rule ("───")
+    its keys row under them (`dialog_foot`); the question in the row above them; its head the first row after the rule ("───")
     above that, and what it shows between them, its dashed rules left out. None where the rows show none."""
     for end in range(len(lines) - 1, -1, -1):
-        if not lines[end].strip().startswith(DIALOG_FOOT):     # a question's: "Enter to select · ... · Esc to cancel"
+        if not dialog_foot(lines[end]):
             continue
         r = end - 1
         while r >= 0 and not lines[r].strip():
@@ -111,7 +128,7 @@ def permission_shown(lines: List[str]) -> Optional[dict]:
         options: List[str] = []
         cursor = 0
         for row in lines[first:end]:
-            if not row.strip():
+            if not row.strip() or MORE_ROWS.match(row):
                 continue
             m = OPTION_ROW.match(row)
             if m is not None and int(m.group(2)) == len(options) + 1:
