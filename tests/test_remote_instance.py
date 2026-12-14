@@ -125,8 +125,12 @@ class RemoteInstanceTest(unittest.TestCase):
             sent = self.bed.call(name, "agents.send", {"channel": self.made[name], "group": "g",
                                                     "text": f"hello from {name}'s own page"})
             self.assertNotIn("error", sent, sent)
-        instances = dict(self.bed.db("agents").execute("SELECT id, name FROM instances").fetchall())
-        owner = {sid: instances.get(i) for sid, i in self.bed.db("agents").execute("SELECT session_id, instance FROM sessions")}
+        def owners():                           # (vm's own session's row is saved on vm first, and reaches the server's
+            names = dict(self.bed.db("agents").execute("SELECT id, name FROM instances").fetchall())    # table after)
+            got = {sid: names.get(i) for sid, i in
+                   self.bed.db("agents").execute("SELECT session_id, instance FROM sessions")}
+            return got if all(sid in got for sid in self.made.values()) else None
+        owner = until(owners) or {}
         self.assertEqual(owner[self.made["vm"]], "vm")
         self.assertEqual(owner[self.made["a"]], "a")
 
