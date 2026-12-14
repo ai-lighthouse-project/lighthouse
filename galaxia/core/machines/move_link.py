@@ -16,6 +16,7 @@ from typing import Any
 from galaxia.core import home as homes
 from galaxia.core.clients import supervisor as sv
 from galaxia.core.db import copy, write_gate
+from galaxia.core.directory_sync import sync_directory
 from galaxia.core.link import channels, link
 
 from . import kinds
@@ -225,7 +226,7 @@ def discard(folder: str, pair: dict[str, Any]) -> None:
                 supervisor.wait(name, 10)
     Path(folder, pair_file(pair)).unlink(missing_ok=True)
     Path(folder, _route_name(pair, pair["id"])).unlink(missing_ok=True)
-    write_gate.sync_directory(folder)
+    sync_directory(folder)
 
 
 def main() -> None:
