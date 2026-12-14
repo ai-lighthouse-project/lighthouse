@@ -1,7 +1,11 @@
 """A session can be created, read and changed while its data server is offline."""
 from contextlib import closing, ExitStack, nullcontext
+from pathlib import Path
+import shutil
+import tempfile
 import threading
 from types import SimpleNamespace
+import unittest
 from unittest import mock
 
 import _suite_home  # noqa: F401
@@ -93,3 +97,47 @@ class LocalSession(CopyBed):
             server = self.there("agents/agents.db")
             self.assertEqual(server.execute("SELECT session_id,model,instance FROM sessions").fetchall(),
                              [(sid, "local-choice", "vm1")])
+
+
+class DataMadeACopyLater(unittest.TestCase):
+    def test_pending_rows_are_uploaded_once_the_data_becomes_a_copy(self):
+        """The worker started on an instance whose data was no copy yet (a standby's data made a moved server's copy
+        afterwards): a session made there once it is one is uploaded, not left until the agent service restarts."""
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        file = Path(folder, "pending.db")
+        session_sync.add(file, {"session_id": "made-later", "group_name": "g"})
+        copied, looked, uploaded, stop = threading.Event(), threading.Event(), threading.Event(), threading.Event()
+        uncopied_looks = []
+
+        def where(root):
+            if copied.is_set():
+                return file
+            uncopied_looks.append(root)
+            if len(uncopied_looks) >= 2:
+                looked.set()
+            return None
+
+        def publish(root, at, sid):
+            self.assertEqual((at, sid), (file, "made-later"))
+            uploaded.set()
+            stop.set()
+
+        with mock.patch.object(session_sync, "path", side_effect=where), \
+                mock.patch.object(session_sync, "publish", side_effect=publish), \
+                mock.patch.object(session_sync, "UNCOPIED_WAIT", 0.01):
+            worker = threading.Thread(target=session_sync.run, args=("/instance", stop, lambda line: None))
+            worker.start()
+            try:
+                self.assertTrue(looked.wait(5))     # still running while the data is no copy
+                self.assertFalse(uploaded.is_set())
+                copied.set()
+                self.assertTrue(uploaded.wait(5))
+            finally:
+                stop.set()
+                worker.join(5)
+        self.assertFalse(worker.is_alive())
+
+
+if __name__ == "__main__":
+    unittest.main()

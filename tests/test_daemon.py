@@ -742,5 +742,37 @@ class InterfacesTest(unittest.TestCase):
         self.assertEqual(callbacks.SERVICES["contributions"].away["listed"], callbacks.DAEMON)   # of what it was told
 
 
+class LaunchOwnerTest(unittest.TestCase):
+    """A launch on another Galaxia waits for the new session's owner before its first message is sent; where it is
+    not seen, the refusal says which of the two it was."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.daemon = agent_daemon.Daemon(self.tmp.name)
+
+    def refused(self, owner):
+        from galaxia.agents.execution.runtime import agents, instances
+        with mock.patch.object(agents, "instance_of", return_value=owner), \
+                mock.patch.object(instances, "get", return_value={"name": "vm-full"}), \
+                mock.patch.object(agent_daemon, "LAUNCH_READY", 0.05):
+            with self.assertRaises(rpc.Error) as caught:
+                self.daemon._wait_for_launch_owner("c1", "target-id")
+        self.assertEqual(caught.exception.kind, "launch_pending")
+        return caught.exception.message
+
+    def test_the_owner_seen_lets_the_first_message_go(self):
+        from galaxia.agents.execution.runtime import agents
+        with mock.patch.object(agents, "instance_of", return_value="target-id"):
+            self.daemon._wait_for_launch_owner("c1", "target-id")
+
+    def test_a_record_not_uploaded_yet_is_said_so(self):
+        said = self.refused(None)
+        self.assertIn("vm-full created agent c1, but its record has not reached the server yet", said)
+
+    def test_a_record_of_another_galaxia_is_said_so(self):
+        self.assertIn("the server records it as another Galaxia's", self.refused("someone-else"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -606,9 +606,10 @@ class Daemon:
 
     def _wait_for_launch_owner(self, channel: str, target: str) -> None:
         """The next send must see the same owner that created the session before it can route."""
-        from galaxia.agents.execution.runtime import agents
+        from galaxia.agents.execution.runtime import agents, instances
 
         end = time.monotonic() + LAUNCH_READY
+        owner: Optional[str] = None
         while not self.stopping.is_set():
             owner = agents.instance_of(channel)
             if owner == target:
@@ -617,9 +618,15 @@ class Daemon:
             if owner is not None or remaining <= 0:
                 break
             self.stopping.wait(min(remaining, LAUNCH_RETRY))
-        raise rpc.Error(f"Agent {channel} was created, but its owner could not be confirmed here. "
-                        "Open the existing agent on the selected Galaxia to send its first message.",
-                        {"channel": channel}, kind="launch_pending")
+        name = str((instances.get(target) or {}).get("name") or target[:8])
+        if owner is None:   # (made there, its record not uploaded to the server yet: session_sync.py)
+            said = (f"{name} created agent {channel}, but its record has not reached the server yet, so its first "
+                    f"message was not sent. The agent appears in the list once {name} uploads it; send the message "
+                    "from there.")
+        else:
+            said = (f"{name} created agent {channel}, but the server records it as another Galaxia's, so its first "
+                    "message was not sent.")
+        raise rpc.Error(said, {"channel": channel}, kind="launch_pending")
 
     def _stop(self) -> None:
         if self.router is not None:
@@ -986,7 +993,8 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
     parts.coordination = coordination.Coordination(started, hub.ring, watch=live_updates, application=application,
                                                    records=records, runtime=parts.runtime,
                                                    organization=parts.organization)
-    if homes.copied(homes.HOME):
+    # Every instance's, not only one whose data is a copy now: its data can become one later (session_sync.run).
+    if homes.is_instance(homes.HOME):
         from galaxia.agents.execution.runtime import session_sync
         parts.session_sync_stop = threading.Event()
         threading.Thread(target=session_sync.run, args=(homes.HOME, parts.session_sync_stop, say),

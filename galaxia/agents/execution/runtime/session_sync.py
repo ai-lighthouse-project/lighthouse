@@ -18,6 +18,10 @@ from galaxia.core.db import changes
 
 Row = Dict[str, Any]
 
+# How often `run` looks again at a home whose data is no copy: it can become one while the agent service runs (a
+# standby's data made a copy of a moved server's), and its pending rows are then uploaded without a restart.
+UNCOPIED_WAIT = 2.0
+
 
 def path(root: str) -> Optional[Path]:
     if not home.copied(root):
@@ -115,23 +119,29 @@ def flush_group(group: str) -> None:
 
 
 def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
-    file = path(root)
-    if file is None:
-        return
+    """Upload the instance's pending session rows until `stop`. Whether its data is a copy, and so where its pending
+    rows are (`path`), is read again each round, not once as it starts: a home whose data became a copy after its
+    agent service started (UNCOPIED_WAIT) has its new sessions uploaded all the same -- else none reached the server
+    until that service was restarted, and another Galaxia launching there never saw the session's owner."""
     previous = ""
     while not stop.is_set():
         error = ""
+        wait = 0.5
         try:
-            for sid in rows(file):
-                if stop.is_set():
-                    return
-                try:
-                    publish(root, file, sid)
-                except (OSError, sqlite3.Error) as exc:
-                    error = str(exc)
+            file = path(root)
+            if file is None:
+                wait = UNCOPIED_WAIT
+            else:
+                for sid in rows(file):
+                    if stop.is_set():
+                        return
+                    try:
+                        publish(root, file, sid)
+                    except (OSError, sqlite3.Error) as exc:
+                        error = str(exc)
         except (OSError, sqlite3.Error) as exc:
             error = str(exc)
         if error and error != previous:
             warn(f"Session sync pending: {error}")
         previous = error
-        stop.wait(4 if error else 0.5)
+        stop.wait(4 if error else wait)
