@@ -180,3 +180,71 @@ class WatchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WatchStopTest(unittest.TestCase):
+    """The service's watch connection is never closed under a statement of its watch thread's: a stop that comes while
+    the watch reads waits for the read, then closes -- SQLite's connection closed from one thread while another runs
+    a statement on it ends the process (the suite's own runner, which starts and stops many services, died so)."""
+
+    class Held:
+        """A watch connection whose read is held until let go; whether it was closed while it read."""
+
+        def __init__(self):
+            self.reading, self.go_on = threading.Event(), threading.Event()
+            self.in_read = False
+            self.closed = self.closed_while_reading = False
+
+        def execute(self, sql):
+            self.in_read = True
+            self.reading.set()
+            try:
+                assert self.go_on.wait(20)
+                return self
+            finally:
+                self.in_read = False
+
+        def fetchone(self):
+            return (1,)
+
+        def close(self):
+            self.closed = True
+            self.closed_while_reading = self.closed_while_reading or self.in_read
+
+    def setUp(self):
+        self.dir = os.path.realpath(tempfile.mkdtemp(prefix="dbw-"))
+        self.path = os.path.join(self.dir, "galaxia.db")
+        made = sqlite3.connect(self.path)
+        made.execute("CREATE TABLE t (x)")
+        made.commit()
+        made.close()
+        self.service = db_server.Service(self.dir, threading.Event(), None)
+        self.addCleanup(self.service.stop)
+        self.db = self.service.database(self.path)
+
+    def test_a_stop_while_the_watch_reads_waits_for_the_read_before_closing_its_connection(self):
+        held = self.db.watch = self.Held()
+        watching = threading.Thread(target=self.service._watch_once, daemon=True)
+        watching.start()
+        self.assertTrue(held.reading.wait(10), "the watch is in its read")
+        self.service.stopping.set()
+        stopping = threading.Thread(target=self.service.stop, daemon=True)
+        stopping.start()
+        stopping.join(0.5)
+        self.assertTrue(stopping.is_alive(), "the stop waits for the read")
+        self.assertFalse(held.closed)
+        held.go_on.set()
+        watching.join(10)
+        stopping.join(10)
+        self.assertFalse(watching.is_alive() or stopping.is_alive())
+        self.assertTrue(held.closed)
+        self.assertFalse(held.closed_while_reading)
+        self.assertIsNone(self.db.watch)
+
+    def test_once_stopping_the_watch_opens_no_connection_again(self):
+        self.service.stopping.set()
+        self.service._watch_once()
+        self.assertIsNone(self.db.watch)
+        self.service.stopping.clear()                # (and, not stopping, it does: the file holds a database)
+        self.service._watch_once()
+        self.assertIsNotNone(self.db.watch)
