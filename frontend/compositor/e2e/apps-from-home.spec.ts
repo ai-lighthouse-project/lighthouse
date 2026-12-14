@@ -53,7 +53,13 @@ test("an app opened, renamed, given an agent and closed elsewhere is in the list
     try {
       await expect(menu.getByRole("menuitem", { name: /^Named elsewhere/ })).toBeVisible({ timeout: 500 });
     } finally {
-      await menu.getByRole("menuitem").first().press("Escape");
+      // (closed if it is open: a menu that never opened has no item to press, and waiting for one would hold this
+      // look to the test's end -- the next look opens it again)
+      await menu
+        .getByRole("menuitem")
+        .first()
+        .press("Escape", { timeout: 500 })
+        .catch(() => undefined);
     }
   }).toPass();
   await request.post("/_test/attach", { data: { gatherer: GATHERER, instance: id, channel: claude } }); // (as an app puts its own)
