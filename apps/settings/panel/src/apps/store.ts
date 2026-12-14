@@ -92,9 +92,11 @@ export function select(name: string | null, keep = false): void {
 
 /** The app opened, the way chosen (`withAgent`: started with an agent of its own), where things start -- the group at
  * work last (the home read: Settings itself is the home's own, in no group), at the folder a new actor starts in --
- * then shown as a click on its row shows it (in the tab showing its agents, else one of its own). */
-export function openApp(a: CatalogApp, withAgent = false): void {
-  set({ note: withAgent ? `Opening ${a.label} with an agent…` : `Opening ${a.label}…` });
+ * then shown as a click on its row shows it (in the tab showing its agents, else one of its own). `show` false: left
+ * open with no panel shown -- an app kept running when closed, started in the background. */
+export function openApp(a: CatalogApp, withAgent = false, show = true): void {
+  const how = withAgent ? " with an agent" : "";
+  set({ note: show ? `Opening ${a.label}${how}…` : `Starting ${a.label} in the background${how}…` });
   void (async () => {
     const g = galaxia();
     type Group = { name: string; last?: number | null };
@@ -107,10 +109,10 @@ export function openApp(a: CatalogApp, withAgent = false): void {
         ? (await g.system.apps.start(a.name, group.name, cwd && !usesAppAgentDefaults(a.name) ? { cwd } : {})).instance
         : await g.system.apps.open(a.name, group.name, a.instances !== "one" && cwd ? { folder: cwd } : {})
     ) as { id: string; gatherer?: string };
-    await g.system.layout.show(String(inst.gatherer || group.name), `app:${inst.id}`);
+    if (show) await g.system.layout.show(String(inst.gatherer || group.name), `app:${inst.id}`);
   })()
     .then(() => set({ note: "" }))
-    .catch((e: Error) => set({ note: `${a.label} couldn't be opened: ${e.message}` }));
+    .catch((e: Error) => set({ note: `${a.label} couldn't be ${show ? "opened" : "started"}: ${e.message}` }));
 }
 
 // one of an installed app's choices kept (app_settings.py): `change` made of the server's answer, the page around told
@@ -138,6 +140,17 @@ export const chooseOpens = (a: CatalogApp, agent: boolean): Promise<void> =>
 /** (step 29.4) Where a link to something in it opens, clicked in the page. */
 export const chooseLinks = (a: CatalogApp, v: LinksOpen): Promise<void> =>
   v === a.links_open ? Promise.resolve() : setting(a, { links: v }, (got) => ({ links_open: got.links || v }));
+/** Whether it keeps running when closed. Kept with none of its windows open, it is started in the background now, the
+ * way it opens -- an app's notifications reach the reader through an open instance, so one that runs has one. */
+export async function chooseBackground(a: CatalogApp, keep: boolean): Promise<void> {
+  if ((a.background !== "off") === keep) return;
+  await setting(a, { background: keep }, (got) => ({
+    background: (got as { background?: CatalogApp["background"] }).background || (keep ? "running" : "off"),
+  }));
+  const now = useCatalog.getState().got?.installed.find((x) => x.name === a.name);
+  const open = Object.values(a.open || {}).reduce((n, k) => n + k, 0);
+  if (keep && now?.background === "running" && !open) openApp(a, !!a.opens_with_agent, false);
+}
 /** One of its own settings (its manifest's [[settings]]): the app and its open panels told by the server. */
 export function chooseSetting(a: CatalogApp, name: string, value: unknown): Promise<void> {
   const now = (a.settings || []).find((x) => x.name === name);

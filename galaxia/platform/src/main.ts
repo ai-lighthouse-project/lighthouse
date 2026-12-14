@@ -45,6 +45,8 @@ import { stopCommandsOf } from "./agents/closed_commands.ts";
 import { answers as appAnswers, startApp, callbacks as appCallbacks, full } from "./apps/calls.ts";
 import { addControlRoutes } from "./apps/test_control.ts";
 import { Apps, Connected } from "./apps/apps.ts";
+import { opensOf } from "./apps/background.ts";
+import { closeAllOf } from "./apps/instances_there.ts";
 import { Panels } from "./apps/panels.ts";
 import { Kept, logsRead } from "./apps/notices.ts";
 import { addRoutes as addAppRoutes, appApi, listedApps } from "./apps/routes.ts";
@@ -133,7 +135,7 @@ export async function build(o: {
       onTaskAllowed: (m, value): boolean => places.policy.allowed(m, value),
       open: (): Promise<Record<string, Record<string, number>>> => places.windows(),
       failed: (name) => apps?.hosted(name)?.failed ?? null, // apps/': its backend's failure, the reader's choices
-      opens: (m) => apps?.settings.opens(m) ?? { agent: false, links: linksDefault(m) },
+      opens: (m) => (apps ? opensOf(apps, m) : { agent: false, links: linksDefault(m) }),
       settingsOf: async (m) => shownSettings(m, apps ? await apps.settings.valuesOf(m, config) : {}),
       connected: () => listed.connected.listing(), // (step 28) the apps that connected, and forgetting one
       forget: async (name, data) => (await places.windows(), listed.connected.forget(name, data)),
@@ -235,6 +237,7 @@ export async function build(o: {
   agents.answer("application", appCallbacks(apps, agents)); // (start_app_agent: an app's own agent, apps/')
   apps.told = (group) => void changes.ring(group, "list"); // the home read again: an app's notifications, its word
   apps.appsChanged = () => void changes.ring(null, "list");
+  apps.background = { listed: () => installer.listedChanged(), closeAll: (n) => closeAllOf(places.instances, n) };
   changes.listen((c) => apps.rung(c.group)); // its subscriptions read again, on every change rung (the hub's listener)
   const local = (app: string, instance: Bound | null, t: Transport, origin: string, here?: boolean) => {
     const who = principal(app, instance !== null);

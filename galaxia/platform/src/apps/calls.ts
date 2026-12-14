@@ -24,6 +24,8 @@
 //   apps.show                                        (system tier, step 28) a connected app's instance shown: started by
 //                                                    its launch first if it isn't running, its `show` handler asked
 //                                                    (connected.ts's `show`) -> {shown, started, window, why?}
+//   apps.background                                  (system tier) an app kept running in the background stopped until
+//                                                    it is next opened, or started again (apps.ts's setBackground)
 //   apps.choose                                      (system tier) the user's choices of an app -- agent, on_task,
 //                                                    settings -- each checked before any is kept (routes.ts's
 //                                                    `choose`, as POST /api/apps/settings)
@@ -56,6 +58,7 @@ import type { Panels } from "./panels.ts";
 import { truthy } from "../shared/arguments.ts";
 import { startWithAgent } from "./own_agents.ts";
 import { EMPTY } from "./backends/queue.ts";
+import { setBackground } from "./background.ts";
 import { choose } from "./routes.ts";
 
 export const TELL_WAIT = 1; // seconds a wait on the instance's word lasts, its cancel looked at between
@@ -251,6 +254,10 @@ export function answers(
     },
     "apps.choose": (_c, a) =>
       choose(host, panels, config, str(a.app), Object.fromEntries(Object.entries(a).filter(([k]) => k !== "app"))),
+    "apps.background": (_c, a) => {
+      if (typeof a.run !== "boolean") throw new AppError("run: true or false");
+      return setBackground(host, str(a.app), a.run);
+    },
     "notify.settle": async (_c, a) => {
       await host.settleNotice(str(a.group), str(a.id), a.which, "user");
       return null;

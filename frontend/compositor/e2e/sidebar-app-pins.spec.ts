@@ -1,8 +1,9 @@
 import { appPane } from "./app-home";
 import { GATHERER, open } from "./home";
 import { menuItem, startable } from "./sidebar-starts-kit";
+import { panelRouted } from "./panel-as";
 import { side, sidebarAs, sideBox } from "./sidebar";
-import { expect, homeStill, oneProcess, PASS, test } from "./test";
+import { expect, galaxiaRouted, homeStill, oneProcess, PASS, test } from "./test";
 
 oneProcess();
 
@@ -168,4 +169,59 @@ test("an app pinned from its Dock menu stays after close and reopens its usual s
   await scribe.click();
   await expect(sideBox(page).locator(".head")).toContainText("New Scribe");
   expect(routed.calls.filter((call) => call.call === "apps.open" || call.call === "apps.start")).toEqual([]);
+});
+
+test("an app kept running when closed goes to the background as its last window closes, and its Dock menu stops it", async ({
+  page,
+  request,
+}) => {
+  const opened = await request.post("/api/apps/open", {
+    data: { app: "notepad", gatherer: GATHERER, folder: "/w/kept-notepad" },
+  });
+  expect(opened.ok()).toBe(true);
+  const { id } = (await opened.json()) as { id: string };
+  // (no test app has schedules: Notepad listed as one the reader keeps running, to the page and to the Sidebar)
+  const state = { background: "running" };
+  const kept = (value: unknown) => {
+    const got = value as { apps?: { name: string }[] };
+    return { ...got, apps: (got.apps || []).map((a) => (a.name === "notepad" ? { ...a, ...state } : a)) };
+  };
+  (await galaxiaRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
+  const routed = await panelRouted(page, "sidebar");
+  routed.replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
+  routed.answers["apps.background"] = (args) => {
+    state.background = args.run ? "running" : "stopped";
+    return { background: state.background };
+  };
+  await open(page);
+
+  const dock = side(page).getByRole("group", { name: "App Dock", exact: true });
+  const notepad = dock.getByRole("button", { name: "Open Notepad", exact: true });
+  const pane = appPane(page, "notepad");
+  await notepad.click();
+  await expect(pane).toBeVisible();
+  await expect(notepad).toHaveAttribute("data-open", "true");
+  await expect(notepad).not.toHaveAttribute("data-background", "true");
+
+  // its last window closed: its panel goes, its instance stays open -- in the background
+  await pane.locator(".app-x").click();
+  await expect(pane).toHaveCount(0);
+  await expect(notepad).toHaveAttribute("data-background", "true");
+  await expect(notepad).not.toHaveAttribute("data-open", "true");
+  await expect(notepad).toHaveAttribute("title", /^Notepad · Running in the background/);
+  const still = await request.get("/api/apps?gatherer=" + GATHERER);
+  expect(((await still.json()) as { instances: { id: string }[] }).instances.map((i) => i.id)).toContain(id);
+
+  // clicked again, the same instance is shown
+  await notepad.click();
+  await expect(pane.locator("iframe")).toHaveAttribute("src", new RegExp("instance=" + id));
+  await pane.locator(".app-x").click();
+  await expect(notepad).toHaveAttribute("data-background", "true");
+
+  await notepad.click({ button: "right" });
+  await expect(menuItem(page, "Start Background")).toHaveCount(0);
+  await menuItem(page, "Stop Background").click();
+  await expect
+    .poll(() => routed.calls.filter((c) => c.call === "apps.background").map((c) => c.args))
+    .toEqual([{ app: "notepad", run: false }]);
 });

@@ -55,6 +55,9 @@ export interface Installed extends InstalledApps {
   follow(fn: (changed: FoundChanges) => void): () => void;
   /** one more each time the apps found change (the home's `apps_version`) */
   version(): number;
+  /** what is listed of an app changed, the apps found the same (the reader's choice of its background work): the
+   * version one more */
+  listedChanged(): void;
   /** app `name`'s data folder, <home>/apps/<name>/data -- made, unless `make` is false */
   dataFolder(name: string, make?: boolean): string;
   /** the Python of the app in `folder`'s own environment (<folder>/.venv's, made as it was installed), if it has one */
@@ -70,7 +73,7 @@ export interface CatalogParts {
   failed(name: string): string | null;
   /** apps/: how it opens, as the reader chose (app_settings.json) -- with an agent of its own, and where a link to
    * something in it opens, clicked in the page (step 29.4: else its default) */
-  opens(m: Manifest): { agent: boolean; links: string };
+  opens(m: Manifest): { agent: boolean; links: string; background?: string | null };
   /** apps/: its [[settings]] as the Apps page shows them, each as declared with its value now */
   settingsOf(m: Manifest): Promise<Record<string, unknown>[]>;
   /** relationships/: what adding it to an actor or a task does now (app_policy's `of`) */

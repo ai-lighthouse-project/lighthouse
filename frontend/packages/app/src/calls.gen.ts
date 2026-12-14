@@ -540,7 +540,7 @@ export interface SystemAgents {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `apps.*`. */
 export interface SystemApps {
-  /** the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps) (capability `home`) */
+  /** the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4), and, an app with [[schedules]], its work while none of its instances is open (`background`: "off", "running", or "stopped" by the user until it is next opened) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps) (capability `home`) */
   list(options?: { group?: string }): Promise<JSONObject>;
   /** open an app panel for the agent whose tool call is being answered, in its group and folder under the app's instance policy -> {id, app, folder, link} (capability `coordinate`) */
   openAs(call: string, app: string): Promise<JSONObject>;
@@ -568,6 +568,8 @@ export interface SystemApps {
   close(group: string, id: string): Promise<void>;
   /** the user's name for an instance ("": its own title again) -> the instance (capability `organize`) */
   rename(group: string, id: string, name: string): Promise<JSONObject>;
+  /** an app the user keeps running in the background (apps.choose's `background`) stopped until it is next opened -- every instance of its closed, none of its schedules run, its backend's process ended -- or, with `run`, started again -> {background} (capability `organize`) */
+  background(app: string, run: boolean): Promise<JSONObject>;
   /** an instance put to sleep as its task closes: what runs for it let go of, the instance kept open, in its task (capability `organize`) */
   sleep(group: string, id: string): Promise<void>;
   /** an open instance's word as it changes, what is now first: items {name, attached} -- the user's name for it, the agents attached -- and {closed: by} last as it is closed ("user", "app", "group": its group merged into another) -- the page's frame host's (capability `layout`) */
@@ -598,10 +600,10 @@ export interface SystemApps {
   uninstall(name: string, options?: { data?: boolean }): Promise<JSONObject>;
   /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Galaxia folder there>/apps/<app>, Galaxia's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
   place(app: string, machine: string): Promise<JSONObject>;
-  /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown) -> {agent?, on_task?, settings?, links?} (capability `manage_apps`) */
+  /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances is open -> {agent?, on_task?, settings?, links?, background?} (capability `manage_apps`) */
   choose(
     app: string,
-    options?: { agent?: boolean; on_task?: string; settings?: JSONObject; links?: string },
+    options?: { agent?: boolean; on_task?: string; settings?: JSONObject; links?: string; background?: boolean },
   ): Promise<JSONObject>;
   /** the user's answer to an agent's request to install, update or uninstall an app (the home's app_requests): done as asked, or declined; the agent told -> the request, settled (capability `manage_apps`) */
   decide(id: string, approve: boolean): Promise<JSONObject>;

@@ -28,6 +28,7 @@ interface MenuProps {
   activate?: (ev: React.MouseEvent<HTMLButtonElement>) => void;
   buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement> & {
     "data-open"?: boolean;
+    "data-background"?: boolean;
     "data-status"?: string;
   };
 }

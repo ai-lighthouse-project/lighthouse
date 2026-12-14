@@ -1,4 +1,7 @@
-// The dock keeps apps by name, while its status and instance actions come from the current home.
+// The dock keeps apps by name, while its status and instance actions come from the current home. An app the reader
+// keeps running when closed (Settings' Apps page) is in it for as long as that runs, pinned or not: closed, its last
+// instance stays open with no panel shown (the page's lifecycle.ts), and the Dock marks it running in the background
+// -- its menu's "Stop Background" ends it there, until it is next opened.
 import type { MouseEvent } from "react";
 import { appItem, key } from "@galaxia/ui/home/keys";
 import { galaxia } from "../frame/features";
@@ -38,6 +41,8 @@ export interface DockApp {
   status: Status | null;
   notified: boolean;
   focused: boolean;
+  /** it runs in the background now: kept running when closed, no panel of its shown */
+  background: boolean;
 }
 
 export function followAppPins(): void {
@@ -110,7 +115,8 @@ export function dockApps(): (DockApp & { card?: string; editing: boolean })[] {
   const available = new Map(choices().map((app) => [app.name, app]));
   const focused = appSelected(),
     visible = appPanels();
-  return [...new Set([...retained.names, ...open.keys()])].flatMap((name) => {
+  const running = [...available.values()].filter((app) => app.background === "running").map((app) => app.name);
+  return [...new Set([...retained.names, ...open.keys(), ...running])].flatMap((name) => {
     const instances = open.get(name) ?? [];
     const app = instances[0]?.item.app ?? available.get(name);
     if (!app) return [];
@@ -130,6 +136,7 @@ export function dockApps(): (DockApp & { card?: string; editing: boolean })[] {
         status: pressing(instances.map(({ status }) => status)),
         notified: instances.some(({ notified }) => notified),
         focused: !!primary && primary.item.id === focused,
+        background: app.background === "running" && !instances.some(({ item }) => visible.has(item.id)),
       },
     ];
   });
@@ -195,6 +202,17 @@ export function dockMenu(entry: DockApp): MenuInfo {
         },
       });
     }
+    items.push({ sep: true, text: "", run: () => {} });
+  }
+  if (entry.background) {
+    items.push({
+      text: "Stop Background",
+      note: "Until it is next opened",
+      run: () =>
+        void galaxia.system.apps
+          .background(app.name, false)
+          .catch((err: Error) => L.panes.paneNote(app.label + ": " + err.message)),
+    });
     items.push({ sep: true, text: "", run: () => {} });
   }
   const kept = retained.names.includes(app.name);

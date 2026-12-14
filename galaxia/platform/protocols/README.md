@@ -263,6 +263,12 @@ first three letters of a day's name, any case; none: every day); `timezone` (an 
 change skips is the one after it; one it repeats, the first. The backend's `scheduled` handler gets the time the run was
 due and answers when to try again (seconds), or nothing: done.
 
+The platform runs an app's schedules while one of its instances is open, and ends its backend's process shortly after
+the last one closes. The user may keep an app running when closed instead (Settings' Apps page, "When closed":
+`apps.choose`'s `background`): closing its last window then leaves that instance open with no panel shown -- its
+backend, its notifications and its schedules go on -- and it stays in the Dock, whose menu stops it (every instance
+closed, its process ended) until it is next opened (`apps.background`).
+
 ## What agents are told: the context types
 
 The event types any app may insert besides its own -- those ag's policies show agents already -- in ag's insert shape

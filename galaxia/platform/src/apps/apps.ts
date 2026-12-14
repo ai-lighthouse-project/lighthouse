@@ -61,6 +61,7 @@ import { LOCAL } from "../interfaces/machines.ts";
 import { servedAs, servedFile, servedThere } from "./backends/served_files.ts";
 import { RemoteFilesRouting } from "./remote_files.ts";
 import { filesMachines, type MachineChoice } from "../shared/files_machines.ts";
+import { lastClosed, reopened } from "./background.ts";
 import { Settings } from "./settings.ts";
 import { servedCall } from "./backends/streamed.ts";
 import { Tools } from "./tools.ts";
@@ -115,6 +116,9 @@ export class Apps implements Host {
   told: ((group: string) => void) | null = null;
   /** told the apps found changed */
   appsChanged: (() => void) | null = null;
+  /** (background.ts) `listed`: told what is listed of an app changed, the apps found the same (the installer's version
+   * moved on); `closeAll`: every instance of app `name` this Galaxia instance owns, closed as the user closes one */
+  background: { listed(): void; closeAll(name: string): Promise<void> } | null = null;
   private backendsTold = new Map<string, Promise<void>>();
   private over = false;
   /** the desktop app's link, while it is open: handed to each backend that comes up (native_pages.ts) */
@@ -324,6 +328,7 @@ export class Apps implements Host {
   // -- what relationships/ asks (Host)
 
   async opened(instance: Instance, args: Record<string, unknown>) {
+    reopened(this, instance.app); // (background.ts: stopped from the Dock, its background work runs again)
     const remote = this.remoteFiles.opened(instance);
     if (remote) return remote;
     if (!this.hasBackend(instance.app)) return { title: instance.title, data: instance.data };
@@ -332,6 +337,7 @@ export class Apps implements Host {
   }
 
   async closed(instance: Instance, by: string): Promise<void> {
+    lastClosed(this, instance); // (background.ts: an app that stops when closed, its process ended once none is open)
     await this.movedFrom(instance);
     this.tell(instance, { ag: "instance", attached: [], name: instance.name, closed: by }); // its panels: by whom
     this.contributions.closed(instance.id); // its badges taken off

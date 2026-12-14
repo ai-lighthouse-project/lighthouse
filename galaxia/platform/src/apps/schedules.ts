@@ -16,7 +16,9 @@
 //   - Only for an app with an open instance in some gatherer (every gatherer's records read once, first): an app nobody
 //     has open does nothing. Its run waits, and runs once one is opened. (Step 43, I5b) With several Galaxia instances
 //     of one server, an instance this one owns: each runs an app's schedules for its own instances alone, never for one
-//     it only lists (timed work runs where it belongs; the server runs none).
+//     it only lists (timed work runs where it belongs; the server runs none). Unless the reader keeps the app running
+//     in the background (settings.ts's `background`, Settings' Apps page): then its runs go on with none open, until
+//     the reader stops it (the Dock's menu) -- stopped, it runs again once an instance is opened.
 //   - Never for an app that connected (step 28): it runs its own schedules on its own clock (galaxia_app's clock.py),
 //     connected or not.
 //   - One run of a schedule at a time. Its backend's answer, a number of seconds, tries the same run again that much
@@ -47,6 +49,8 @@ export interface ScheduleHost {
   apps(): Map<string, Manifest>;
   /** the apps with an open instance somewhere */
   openApps(): Set<string>;
+  /** the apps kept running with none open (the reader's choice, and not stopped) */
+  backgroundApps(): Set<string>;
   /** the app's backend's `scheduled(schedule, due)` -> seconds to try again in, or null: done */
   scheduled(app: string, schedule: string, due: number): Promise<number | null>;
   /** every group's records read, once (`groups` named, or every group's) */
@@ -116,6 +120,7 @@ export class Schedules {
       .filter(([, m]) => m.schedules.length)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     const open = this.host.openApps();
+    const kept = this.host.backgroundApps();
     let changed = false;
     const waits: Promise<void>[] = [];
     for (const [name, m] of apps) {
@@ -139,7 +144,7 @@ export class Schedules {
           pending !== null &&
           pending !== undefined &&
           !this.running.has(key) &&
-          open.has(name) &&
+          (open.has(name) || kept.has(name)) &&
           Number(st.retry_at || 0) <= at;
         if (!go) continue;
         this.running.add(key);
@@ -239,7 +244,17 @@ export function scheduleHostOf(host: Apps): ScheduleHost {
           .filter(([n]) => !host.o.installed.connected?.holds(n)) // (step 28: a connected app keeps its own time)
           .map(([n, h]) => [n, h.manifest]),
       ),
-    openApps: () => new Set(host.places.all().filter((i) => !host.galaxias?.elsewhere(i.id)).map((i) => i.app)), // (I5b: own)
+    openApps: () =>
+      new Set(
+        host.places
+          .all()
+          .filter((i) => !host.galaxias?.elsewhere(i.id))
+          .map((i) => i.app),
+      ), // (I5b: own)
+    backgroundApps: () =>
+      new Set(
+        [...host.hostedApps].filter(([, h]) => host.settings.background(h.manifest) === "running").map(([n]) => n),
+      ),
     scheduled: async (app, schedule, due) => (await host.backend(app)).scheduled(schedule, due),
     load: async (groups) => {
       const names = groups ?? ((await host.o.agents.call("group_names", {})) as string[]);

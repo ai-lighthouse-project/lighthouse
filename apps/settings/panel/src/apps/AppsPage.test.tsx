@@ -1,6 +1,6 @@
 // The app manager (AppsPage.tsx, Dialogs.tsx, store.ts): its sections and search, a row's ⋯ menu, and a dialog that
 // asks before it does anything, then says what it did; an app opened from its details; an agent's request answered.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeGalaxia } from "../testing";
 import { AppsPage } from "./AppsPage";
@@ -192,6 +192,34 @@ describe("the Apps page", () => {
     expect(useCatalog.getState().got!.installed[0].links_open).toBe("window");
     expect(links.getByText("New window").getAttribute("aria-pressed")).toBe("true");
     expect(links.getByText("This tab").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("keeps an app with scheduled work running in the background, or not: kept by the server", async () => {
+    const fake = answering({
+      "apps.catalog": {
+        ...CATALOG,
+        installed: [{ ...CATALOG.installed[0], background: "off", open: {} }, ...CATALOG.installed.slice(1)],
+      },
+      "apps.choose": (b: { background: boolean }) => ({ background: b.background ? "running" : "off" }),
+      "home.read": { gatherers: [{ name: "g", last: 2 }], cwd: "/w" },
+      "apps.open": { id: "i1", gatherer: "g" },
+      "apps.start": { instance: { id: "i1", gatherer: "g" } },
+    });
+    await shown();
+    const name = CATALOG.installed[0].name;
+    await act(async () => useCatalog.setState({ sel: name }));
+    const side = screen.getByRole("complementary");
+    const when = within(within(side).getByRole("group", { name: /does when none of its windows is open/ }));
+    expect(when.getByText("Stops").getAttribute("aria-pressed")).toBe("true");
+    await act(async () => fireEvent.click(when.getByText("Keeps running")));
+    expect(fake.made("apps.choose")).toEqual([{ app: name, background: true }]);
+    expect(useCatalog.getState().got!.installed[0].background).toBe("running");
+    expect(when.getByText("Keeps running").getAttribute("aria-pressed")).toBe("true");
+    expect(within(side).getByText(/leaves it running/)).toBeTruthy();
+    // none of its windows open: started in the background now, so its notifications have an instance to come through
+    await waitFor(() => expect(useCatalog.getState().note).toBe(""));
+    expect(fake.made("apps.open").length + fake.made("apps.start").length).toBe(1);
+    expect(fake.made("layout.show")).toEqual([]);
   });
 
   it("sets an app's own settings in its details: on or off, a choice, a path -- each kept by the server", async () => {

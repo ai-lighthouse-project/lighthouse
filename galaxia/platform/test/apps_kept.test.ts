@@ -261,6 +261,7 @@ describe("notices, contributions, settings, schedules, a file served", () => {
       host: {
         apps: () => new Map([["p", m]]),
         openApps: () => new Set(open ? ["p"] : []),
+        backgroundApps: () => new Set(),
         scheduled: async (_a, _s, due) => (ran.push(due), ran.length === 1 ? 60 : null),
         load: async () => {},
       },

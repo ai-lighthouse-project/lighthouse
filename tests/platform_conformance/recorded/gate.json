@@ -467,6 +467,10 @@
      "invalid",
      "agents.watch_events: channel is required"
     ],
+    "apps.background": [
+     "invalid",
+     "apps.background: app is required"
+    ],
     "apps.catalog": "answers",
     "apps.choose": [
      "invalid",

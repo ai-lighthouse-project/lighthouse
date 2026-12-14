@@ -1036,6 +1036,12 @@ export interface components {
       handles: components["schemas"]["Handles"][];
       links: components["schemas"]["LinkForm"][];
       dock_actions?: import("@galaxia/protocol").DockAction[];
+      /**
+       * @description (an app with schedules) its work while none of its instances is open: not kept, kept and running, or kept and
+       *     stopped by the reader until it is next opened
+       * @enum {string}
+       */
+      background?: "off" | "running" | "stopped";
       capabilities: components["schemas"]["Capabilities"];
       folded?: string;
       /** @description (1.6) it has the [executor] role: its tools run agents' machine tools */

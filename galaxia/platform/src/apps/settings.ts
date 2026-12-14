@@ -12,6 +12,10 @@
 //               desktop app's; "tab", a screen tab -- its task's, else one of its own; "here", above what the tab
 //               shown shows. Unless chosen: "window" for an app every agent of the group uses (access "group": no
 //               agent is ever attached to one), else "here"
+//   "background"  for an app that has work of its own to do ([[schedules]]), whether that work goes on while none of its
+//               instances is open: true, kept running; else (the default) it runs only while one is open.
+//               "background_stopped": the reader stopped it (the Dock's menu) -- nothing run until the app is next
+//               opened, or it is started again
 //
 // (A line's "every_agent", step 23's setting of a Local executor for every agent, is no choice since step 25 -- every
 // agent is started with its own -- and is read by no one.)
@@ -50,6 +54,12 @@ const isLinksOpen = (v: unknown): v is LinksOpen => LINKS_OPEN.includes(v as Lin
 /** Where an app's links open unless the reader chose: a new window for an app every agent of the group uses (no agent
  * is ever attached to one), else here. */
 export const linksDefault = (m: Manifest): LinksOpen => (m.access === "group" ? "window" : "here");
+
+/** (An app that has [[schedules]]) its work while none of its instances is open: not kept ("off": run only while one
+ * is open), kept and running, or kept and stopped by the reader until the app is next opened. */
+export const BACKGROUND_KEY = "background";
+export const STOPPED_KEY = "background_stopped";
+export type Background = "off" | "running" | "stopped";
 
 /** The home's config.toml as the agent layer has it (AgentAPI's `config`): {text}. */
 export type Config = () => Promise<Record<string, unknown>>;
@@ -104,6 +114,32 @@ export class Settings {
     if (!isLinksOpen(value)) throw new Error(`links: one of ${LINKS_OPEN.join(", ")}`);
     this.keep(m.name, LINKS_KEY, value === linksDefault(m) ? null : value);
     return this.linksOpen(m);
+  }
+
+  /** What app manifest `m`'s background work is (module doc's `background`); null: it has none to keep. */
+  background(m: Manifest): Background | null {
+    if (!m.schedules.length) return null;
+    const mine = this.read()[m.name] ?? {};
+    if (mine[BACKGROUND_KEY] !== true) return "off";
+    return mine[STOPPED_KEY] === true ? "stopped" : "running";
+  }
+
+  /** Whether `m`'s work goes on with none of its instances open, kept as `keep` (started again, if it was stopped)
+   * -> what it is now. */
+  chooseBackground(m: Manifest, keep: unknown): Background {
+    if (typeof keep !== "boolean") throw new Error("background: true or false");
+    if (!m.schedules.length) throw new Error(`${m.label} has no work of its own to keep running`);
+    this.keep(m.name, BACKGROUND_KEY, keep ? true : null);
+    this.keep(m.name, STOPPED_KEY, null);
+    return this.background(m)!;
+  }
+
+  /** `m`'s background work stopped until the app is next opened (`stopped`), or started again -> what it is now. */
+  stopBackground(m: Manifest, stopped: boolean): Background | null {
+    const now = this.background(m);
+    if (now === null || now === "off" || (now === "stopped") === stopped) return now;
+    this.keep(m.name, STOPPED_KEY, stopped ? true : null);
+    return this.background(m);
   }
 
   chosen(key: string): Record<string, unknown> {

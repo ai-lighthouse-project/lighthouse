@@ -177,6 +177,12 @@ export class Finding implements InstalledApps {
     return () => this.followers.delete(fn);
   }
 
+  /** What the home lists of an app found changed with no change of the apps themselves (the reader's choice of one,
+   * read with the list: its background work): those that read the list by its version read it again. */
+  listedChanged(): void {
+    this.changes += 1;
+  }
+
   /** One more each time the apps found change. */
   version(): number {
     return this.changes;

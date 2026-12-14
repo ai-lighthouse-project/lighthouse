@@ -13,6 +13,7 @@ import { Choice, Setting } from "./Choice";
 import { connected, kb, said, shipped, who, whoGets, windows } from "./said";
 import {
   busy,
+  chooseBackground,
   chooseLinks,
   chooseOpens,
   confirmUninstall,
@@ -381,6 +382,25 @@ function Details({ app: a }: { app: CatalogApp }) {
           options={LINKS}
           pick={(v) => void chooseLinks(a, v)}
           note={LINKS.find(([v]) => v === a.links_open)?.[2]}
+        />
+      ) : null}
+      {a.background ? (
+        <Choice
+          label="When closed"
+          group={`What ${a.label} does when none of its windows is open`}
+          value={a.background !== "off"}
+          options={[
+            [false, "Stops"],
+            [true, "Keeps running"],
+          ]}
+          pick={(keep) => void chooseBackground(a, keep)}
+          note={
+            a.background === "off"
+              ? "It runs only while a window of it is open."
+              : a.background === "stopped"
+                ? "Stopped from the Dock: it runs again once you open it."
+                : "Closing its window leaves it running, with its notifications, in the Dock. Stop it from its Dock menu."
+          }
         />
       ) : null}
       {(a.settings || []).length ? (

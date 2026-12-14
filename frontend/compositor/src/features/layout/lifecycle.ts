@@ -1,10 +1,11 @@
 import { closeHow } from "@galaxia/ui/home/status";
 import { galaxia } from "../../core/features/galaxia";
 import { parse as parseKey } from "../../core/model/keys";
+import * as appHost from "../apps/host";
 import { drawAppClosing, instanceClosed } from "./app-panels";
 import { appActor } from "./app-hooks";
 import type { PageHome } from "../../core/page/types";
-import { snap } from "./common";
+import { snap, state } from "./common";
 import { paneNote } from "./heads";
 import * as H from "./home";
 import { closeItem } from "./items";
@@ -89,7 +90,18 @@ const stillOpen = (group: string, channel: string): boolean => {
 const closingApps = new Map<string, Promise<void>>();
 export const appClosing = (id: string): boolean => closingApps.has(id);
 
+/** Whether closing `instance` leaves its app running in the background: the last instance open of an app the reader
+ * keeps running when closed (Settings' Apps page; the platform's background.ts). Its Dock menu's "Stop Background"
+ * is what ends it. */
+export function keptRunning(instance: string): boolean {
+  const all = Object.entries(state.home?.instances || {});
+  const app = all.find(([id]) => id === instance)?.[1].app;
+  if (!app || appHost.named(app)?.background !== "running") return false;
+  return !all.some(([id, other]) => id !== instance && other.app === app);
+}
+
 export function endApp(group: string, instance: string): Promise<void> {
+  if (keptRunning(instance)) return closeItem(group, H.appItem(instance)); // (its panels closed, the instance kept)
   const pending = closingApps.get(instance);
   if (pending) return pending;
   const request = Promise.resolve()

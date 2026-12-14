@@ -1439,7 +1439,7 @@
       "returns": "object",
       "capability": "home",
       "stream": false,
-      "doc": "the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps)"
+      "doc": "the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4), and, an app with [[schedules]], its work while none of its instances is open (`background`: \"off\", \"running\", or \"stopped\" by the user until it is next opened) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps)"
     },
     "home.seen": {
       "where": "both",
@@ -1746,6 +1746,14 @@
       "stream": false,
       "doc": "the user's name for an instance (\"\": its own title again) -> the instance"
     },
+    "apps.background": {
+      "where": "both",
+      "params": {"app": "string", "run": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "an app the user keeps running in the background (apps.choose's `background`) stopped until it is next opened -- every instance of its closed, none of its schedules run, its backend's process ended -- or, with `run`, started again -> {background}"
+    },
     "apps.sleep": {
       "where": "both",
       "params": {"group": "string", "id": "string"},
@@ -1971,11 +1979,11 @@
     },
     "apps.choose": {
       "where": "both",
-      "params": {"app": "string", "agent?": "boolean", "on_task?": "string", "settings?": "object", "links?": "string"},
+      "params": {"app": "string", "agent?": "boolean", "on_task?": "string", "settings?": "object", "links?": "string", "background?": "boolean"},
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does (\"join\", \"folder\", \"no\": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page (\"window\", a new window of the desktop app's; \"tab\", a screen tab; \"here\", above what is shown) -> {agent?, on_task?, settings?, links?}"
+      "doc": "the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does (\"join\", \"folder\", \"no\": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page (\"window\", a new window of the desktop app's; \"tab\", a screen tab; \"here\", above what is shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances is open -> {agent?, on_task?, settings?, links?, background?}"
     },
     "apps.decide": {
       "where": "both",

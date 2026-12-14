@@ -261,3 +261,19 @@ export function homeInstances(ins: AppInstances) {
     loadGroups: (groups: readonly string[]) => ins.loadGroups(groups),
   };
 }
+
+/** Every instance of app `name` this Galaxia instance owns closed, as the user closes one (background.ts's "Stop
+ * Background"): one whose close fails is said, the rest closed all the same. */
+export async function closeAllOf(
+  instances: {
+    all(): { id: string; app: string; gatherer: string }[];
+    elsewhere?(id: string): unknown;
+    closeInstance(group: string, id: string, by?: string): Promise<void>;
+  },
+  name: string,
+): Promise<void> {
+  for (const i of instances.all().filter((x) => x.app === name && !instances.elsewhere?.(x.id)))
+    await instances
+      .closeInstance(i.gatherer, i.id, "user")
+      .catch((err: Error) => void process.stderr.write(`platform: ${name}'s ${i.id} not closed: ${err.message}\n`));
+}

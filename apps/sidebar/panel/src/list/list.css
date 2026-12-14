@@ -355,6 +355,9 @@ button.list-part:focus-visible { outline: 2px solid var(--axis); outline-offset:
 .apps-part .dock-app svg { width: 24px; height: 24px; }
 .dock-app[data-open]::after { content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px;
   border-radius: 50%; background: var(--muted); }
+/* kept running in the background, none of its windows open: a hollow dot where an open app's is */
+.dock-app[data-background]::after { content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px;
+  border-radius: 50%; box-shadow: inset 0 0 0 1px var(--muted); }
 .dock-status { position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%;
   border: 1px solid var(--surface); background: var(--muted); }
 .dock-status.notified { background: var(--notice); }

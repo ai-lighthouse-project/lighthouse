@@ -6455,6 +6455,7 @@
      "agents.upload",
      "agents.view",
      "agents.watch_events",
+     "apps.background",
      "apps.catalog",
      "apps.choose",
      "apps.close",

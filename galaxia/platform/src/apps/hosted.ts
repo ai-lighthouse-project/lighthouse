@@ -34,6 +34,8 @@ export class Hosted implements HostedApp {
   app: Backend | null = null;
   starting: Promise<Backend> | null = null;
   failed: string | null = null;
+  /** its home backend being stopped with none started in its place yet (`stopHome`): a start waits for it */
+  stopping: Promise<void> | null = null;
   /** (step 23) its backends on other machines, by machine */
   readonly on = new Map<string, Backend>();
   /** (step 27.3) it being placed on a machine now, by machine: one placing that every open there waits on */
@@ -63,6 +65,22 @@ export function stopsOf(h: Hosted, gone: boolean, code: string | null, sup: Supe
     out.push(h.starting.then((b) => b.stop()).catch(() => {})); // (stopped once it is up)
   else if (!h.app && sup !== null && (gone || code !== h.code)) out.push(stopLeft(sup, h.manifest.name));
   return out;
+}
+
+/** App `h`'s home backend stopped, the app kept: started afresh the next time it is needed, once this one has ended
+ * (its process has the app's one name: backends/supervised.ts's `processOf`). */
+export function stopHome(h: Hosted): Promise<void> {
+  const b = h.app;
+  if (!b) return h.stopping ?? Promise.resolve();
+  h.app = null;
+  const done = b
+    .stop()
+    .catch(() => {})
+    .finally(() => {
+      if (h.stopping === done) h.stopping = null;
+    });
+  h.stopping = done;
+  return done;
 }
 
 /** What starting an app's backend needs of the host. */
@@ -108,6 +126,7 @@ export function backendOf(h: Hosted, s: Starts, on: Pick<Instance, "machine"> | 
   if (on?.machine && on.machine !== LOCAL) return backendOn(h, s, on.machine);
   const m = h.manifest;
   const name = m.name;
+  if (h.stopping) return h.stopping.then(() => backendOf(h, s, on));
   if (h.app) return Promise.resolve(h.app);
   if (h.failed) return Promise.reject(new AppError(`${name}'s backend failed to start: ${h.failed}`, 502));
   if (h.starting) return h.starting;

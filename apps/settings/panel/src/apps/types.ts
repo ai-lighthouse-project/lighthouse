@@ -39,6 +39,9 @@ export interface CatalogApp {
   opens_with_agent?: boolean;
   /** (step 29.4) where a link to something in it opens: the reader's choice, else its default */
   links_open?: LinksOpen;
+  /** (an app with schedules) its work while none of its windows is open: not kept, kept and running, or kept and
+   * stopped from the Dock until it is next opened */
+  background?: "off" | "running" | "stopped";
   instances?: string;
   on_task?: OnTask;
   on_task_own?: OnTask;

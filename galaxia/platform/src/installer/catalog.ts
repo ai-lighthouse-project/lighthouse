@@ -135,6 +135,7 @@ export class Catalog {
       with_agent: m.agent.offered,
       opens_with_agent: opens.agent,
       links_open: opens.links,
+      ...(opens.background ? { background: opens.background } : {}),
       instances: m.instances,
       on_task: this.parts.onTask(m),
       on_task_own: m.on_task,

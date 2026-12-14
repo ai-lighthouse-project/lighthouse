@@ -402,6 +402,7 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
   },
   "apps.close": { where: "both", params: ["group", "id"], capability: "organize", stream: false },
   "apps.rename": { where: "both", params: ["group", "id", "name"], capability: "organize", stream: false },
+  "apps.background": { where: "both", params: ["app", "run"], capability: "organize", stream: false },
   "apps.sleep": { where: "both", params: ["group", "id"], capability: "organize", stream: false },
   "layout.watch": { where: "panel", params: [], capability: "layout", stream: true },
   "layout.show": {
@@ -461,7 +462,7 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
   "apps.place": { where: "both", params: ["app", "machine"], capability: "manage_apps", stream: false },
   "apps.choose": {
     where: "both",
-    params: ["app", "agent?", "on_task?", "settings?", "links?"],
+    params: ["app", "agent?", "on_task?", "settings?", "links?", "background?"],
     capability: "manage_apps",
     stream: false,
   },
@@ -1628,6 +1629,13 @@ export const TYPED: Readonly<{
       capability: "organize",
       stream: false,
     },
+    "apps.background": {
+      where: "both",
+      params: { app: "string", run: "boolean" },
+      returns: "object",
+      capability: "organize",
+      stream: false,
+    },
     "apps.sleep": {
       where: "both",
       params: { group: "string", id: "string" },
@@ -1804,7 +1812,14 @@ export const TYPED: Readonly<{
     },
     "apps.choose": {
       where: "both",
-      params: { app: "string", "agent?": "boolean", "on_task?": "string", "settings?": "object", "links?": "string" },
+      params: {
+        app: "string",
+        "agent?": "boolean",
+        "on_task?": "string",
+        "settings?": "object",
+        "links?": "string",
+        "background?": "boolean",
+      },
       returns: "object",
       capability: "manage_apps",
       stream: false,

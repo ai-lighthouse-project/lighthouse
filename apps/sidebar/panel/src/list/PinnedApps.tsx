@@ -36,9 +36,9 @@ export function AppDock({ host, rail = false, children }: { host: DockHost; rail
   return (
     <div className="app-dock" role="group" aria-label="App Dock">
       {apps.map(({ card, editing, ...entry }) => {
-        const { app, instances, focused, status, primary, notified } = entry;
+        const { app, instances, focused, status, primary, notified, background } = entry;
         const single = instances.length === 1 ? instances[0] : null;
-        const label = status?.[1] ?? (primary ? "Open" : null);
+        const label = status?.[1] ?? (background ? "Running in the background" : primary ? "Open" : null);
         const unread = notified && status?.[0] !== "notified";
         return (
           <div
@@ -68,7 +68,8 @@ export function AppDock({ host, rail = false, children }: { host: DockHost; rail
               }}
               buttonProps={{
                 "aria-current": focused || undefined,
-                "data-open": !!primary || undefined,
+                "data-open": (!!primary && !background) || undefined,
+                "data-background": background || undefined,
                 "data-status": status?.[0],
                 onKeyDown: (ev) => {
                   if (ev.key !== "F2" || !single) return;

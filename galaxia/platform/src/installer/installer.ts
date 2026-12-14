@@ -169,6 +169,9 @@ export class Installer implements Installed {
   version(): number {
     return this.finding.version();
   }
+  listedChanged(): void {
+    this.finding.listedChanged();
+  }
   dataFolder(name: string, make = true): string {
     return make ? this.installing.dataFolder(name) : this.installing.dataPath(name);
   }

@@ -631,9 +631,11 @@ class SystemApps(parts.Part):
 
     def list(self, group: Optional[str] = None) -> Dict[str, Any]:
         """the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where
-        a link to something in it opens (`links_open`, step 29.4) -- and those whose manifest can't be read
-        (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they
-        were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps) (capability `home`)"""
+        a link to something in it opens (`links_open`, step 29.4), and, an app with [[schedules]], its work while
+        none of its instances is open (`background`: "off", "running", or "stopped" by the user until it is next
+        opened) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the
+        agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances,
+        attached, tasks?, now?} (as /api/apps) (capability `home`)"""
         return self._call("apps.list", {"group": group})
 
     def open_as(self, call: str, app: str) -> Dict[str, Any]:
@@ -704,6 +706,12 @@ class SystemApps(parts.Part):
     def rename(self, group: str, id: str, name: str) -> Dict[str, Any]:
         """the user's name for an instance ("": its own title again) -> the instance (capability `organize`)"""
         return self._call("apps.rename", {"group": group, "id": id, "name": name})
+
+    def background(self, app: str, run: bool) -> Dict[str, Any]:
+        """an app the user keeps running in the background (apps.choose's `background`) stopped until it is next
+        opened -- every instance of its closed, none of its schedules run, its backend's process ended -- or, with
+        `run`, started again -> {background} (capability `organize`)"""
+        return self._call("apps.background", {"app": app, "run": run})
 
     def sleep(self, group: str, id: str) -> None:
         """an instance put to sleep as its task closes: what runs for it let go of, the instance kept open, in its
@@ -791,19 +799,22 @@ class SystemApps(parts.Part):
         on_task: Optional[str] = None,
         settings: Optional[Dict[str, Any]] = None,
         links: Optional[str] = None,
+        background: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an
         app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one
         it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is
         kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked
         in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is
-        shown) -> {agent?, on_task?, settings?, links?} (capability `manage_apps`)"""
+        shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances
+        is open -> {agent?, on_task?, settings?, links?, background?} (capability `manage_apps`)"""
         return self._call("apps.choose", {
             "app": app,
             "agent": agent,
             "on_task": on_task,
             "settings": settings,
             "links": links,
+            "background": background,
         })
 
     def decide(self, id: str, approve: bool) -> Dict[str, Any]:
