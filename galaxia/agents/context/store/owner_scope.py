@@ -41,7 +41,7 @@ def check(home: str, *, draining: bool = False, refresh: bool = False) -> bool:
                 with closing(owner.readonly(src)) as new, closing(owner.readonly(dst)) as old:
                     now, was = changes.held(new), changes.held(old)
                 if not now or not was:
-                    raise sqlite3.OperationalError("waiting for local replica membership")
+                    raise MembershipChanging("waiting for local replica membership")
                 states.append((now, was))
             log, ctx = (s[0] for s in states)
             if log["scope"] != ctx["scope"] or set(log.get("channels", ())) != set(ctx.get("channels", ())):

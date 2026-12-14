@@ -633,7 +633,9 @@ class Ops:
                 if again.details.get("expectation") != "listed":
                     raise
                 raise rpc.Refused(again.message, {**again.details, "before_expected_insert": True}) from None
-            except sqlite3.OperationalError as lag:       # (MembershipChanging too: the copies not settled yet)
+            except owner_scope.MembershipChanging as lag:     # (the copies not settled on one membership yet, or
+                #                                                not there to read: its two known passing states --
+                #                                                any other database fault is raised as it is)
                 raise rpc.Refused(f"this history's membership is being brought up to its copy's: {lag}",
                                   {"expectation": "listed", "before_expected_insert": True}) from None
         if sealing:
