@@ -164,6 +164,35 @@ test("shows whole each reply the agent gave before a notice woke it again in its
   await expect(t.locator("button.fl-more")).toHaveCount(0);
 });
 
+test("pins a turn's message over the conversation's top while the reader is in the turn, its own scrolled out", async ({
+  page,
+}) => {
+  await openActor(page, CLAUDE);
+  await pull(page);
+  const t = turn(page, 7);
+  await t.locator(".fl-head > .fl-user").click(); // shown whole: its replies under its message
+  await expect(t.locator("details.fl-reply.main > .md")).toHaveCount(5);
+  const pin = chat(page).locator("#main .fl-pin");
+  await expect(pin).toHaveCount(0); // its message in sight: nothing pinned
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: 360 });
+  await expect.poll(async () => (await talk(page).boundingBox())!.height).toBeLessThan(340); // the pane laid out so
+  // scrolled until its message is just out above the top: pinned there, two lines of it, the turn's own
+  const said = await t.locator(".fl-head > .fl-user .tx").innerText();
+  await talk(page).evaluate((n) => {
+    const head = n.querySelector("#fl-turn-7 > .fl-head")!;
+    n.scrollTop += head.getBoundingClientRect().bottom - n.getBoundingClientRect().top + 6;
+  });
+  await expect(pin).toHaveAttribute("data-turn", "7");
+  await expect(pin.locator(".fl-user .tx")).toHaveText(said);
+  const top = (await talk(page).boundingBox())!.y;
+  expect((await pin.boundingBox())!.y).toBeCloseTo(top, 0); // at the conversation's top, over it
+  // a click on it: the turn's start brought back, its own message in sight, nothing pinned
+  await pin.locator(".fl-user").click();
+  await expect(pin).toHaveCount(0);
+  await expect(t.locator(".fl-head > .fl-user")).toBeInViewport();
+});
+
 test("folds the latest reply to its first line, and keeps it so across views; another actor's pick starts over", async ({
   page,
 }) => {

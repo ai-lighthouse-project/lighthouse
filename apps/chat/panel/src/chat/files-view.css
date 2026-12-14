@@ -25,6 +25,13 @@
 .files .fl-top > .fl-earlier { margin-bottom: 4px; }   /* and the turn's 2px: the 6px they had, met */
 .files .fl-item { display: flow-root; padding-top: 2px; }
 .files .fl-item > .fl-turn { margin-top: 0; margin-bottom: 0; }
+/* over the conversation's top, taking no room: the message of the turn the reader is in, its own scrolled out above
+   (Turns.tsx's Pinned) -- two lines of it, on the surface, a soft edge under it */
+.files .fl-pin-at { flex: none; height: 0; position: relative; z-index: 4; }
+.files .fl-pin { position: absolute; top: 0; left: 0; right: 0; padding: 4px 14px 5px 16px; background: var(--surface);
+  box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .35); font-size: var(--fs-ui); --lh: 20px; line-height: var(--lh); }
+.files .fl-grid:not(.open) .fl-pin { font-size: var(--fs-body); --lh: 21px; }
+.files .fl-pin .fl-user :is(.tx, .app-words, .other-words) { -webkit-line-clamp: 2; }
 .files .fl-foot { display: flow-root; padding-bottom: 24px; }
 .files .fl-foot:empty { padding-top: 2px; }   /* the last turn's bottom margin */
 /* the user's message: a band across the turn, at its head, in the colour the page gives the user (--s7) -- at the left,

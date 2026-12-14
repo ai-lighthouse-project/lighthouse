@@ -19,6 +19,7 @@ import {
   memo,
   use,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -29,6 +30,7 @@ import { Virtuoso, type ItemProps, type VirtuosoHandle } from "react-virtuoso";
 import { plural } from "@galaxia/ui/format";
 import { Measured, OVERSCAN_PX, holdHeight } from "@galaxia/ui/lists";
 import { TurnBoundary } from "./Boundary";
+import { Bubble } from "./Bubble";
 import { PAGE, fetchEarlier, isStub, loadedAfter, reservedHeight } from "./earlier";
 import { useChat } from "./context";
 import { followContent, followEnd, placeAt, placed, unfollow } from "./follow";
@@ -109,16 +111,19 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
   // the same from draw to draw: Virtuoso takes another as its scroller made again. Kept where the reader has it (follow.ts):
   // a turn not drawn brought where it was, as a turn picked is (toTurn)
   const key = feed.key;
+  const [talk, setTalk] = useState<HTMLDivElement | null>(null);
   const scroller = useCallback(
     (n: HTMLElement | Window | null) => {
       if (!(n instanceof HTMLDivElement)) return;
       followEnd((talkRef.current = n), key, (turn, y) => bringTurn(n, list.current, turn, y, at.current.first));
       holdHeight(n); // (Safari's: @galaxia/ui's lists.tsx)
+      setTalk(n); // (what is pinned over its top reads it: Pinned)
     },
     [talkRef, key],
   );
   return (
     <DrawingContext value={{ placeOf, first, firstDrawn, setFirstDrawn, opening, interrupting }}>
+      <Pinned talk={talk} go={(n) => talk && toTurn(talk, list.current, n, at.current.first)} />
       <Measured>
         <Virtuoso
           ref={list}
@@ -136,6 +141,69 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
         />
       </Measured>
     </DrawingContext>
+  );
+}
+
+/** How much of a turn is left under the conversation's top for its message to be pinned there still. */
+const PIN_LEFT_PX = 56;
+
+/** The turn the reader is in with its own message scrolled out above the conversation's top (`talk`): the first drawn
+ * whole that crosses the top, enough of it left below; none while its message, or a turn's start, is in sight there. */
+export function pinnedTurn(talk: HTMLElement): number | null {
+  const top = talk.getBoundingClientRect().top;
+  for (const t of talk.querySelectorAll<HTMLElement>(".fl-item > .fl-turn:not(.folded)")) {
+    const r = t.getBoundingClientRect();
+    if (r.bottom <= top + PIN_LEFT_PX) continue;
+    const head = t.querySelector<HTMLElement>(":scope > .fl-head");
+    if (r.top >= top || !head || head.getBoundingClientRect().bottom > top) return null;
+    return Number(t.id.slice("fl-turn-".length));
+  }
+  return null;
+}
+
+/** Over the conversation's top, taking no room of it: the message of the turn the reader is in, once its own is scrolled
+ * out above (pinnedTurn) -- cut to two lines; a click brings the turn's start (`go`). Read as the reader scrolls and as
+ * the box changes size, once a frame. */
+function Pinned({ talk, go }: { talk: HTMLDivElement | null; go: (n: number) => void }) {
+  const { feed } = useChat();
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    if (!talk) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setN(pinnedTurn(talk));
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    talk.addEventListener("scroll", ask, { passive: true });
+    const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(ask);
+    sized?.observe(talk);
+    ask();
+    return () => {
+      talk.removeEventListener("scroll", ask);
+      sized?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [talk]);
+  const t = n === null ? undefined : turnsOf(feed)[n];
+  return (
+    <div className="fl-pin-at">
+      {t && !isStub(t) ? (
+        <div className="fl-pin" data-turn={t.n}>
+          <Bubble
+            text={t.text}
+            kind={t.kind}
+            sender={t.sender}
+            head
+            button
+            title="Go to this turn's start"
+            onClick={() => go(t.n)}
+          />
+        </div>
+      ) : null}
+    </div>
   );
 }
 
