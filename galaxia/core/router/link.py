@@ -136,12 +136,13 @@ class RouterLink:
             if not self.stopping.is_set():
                 self._say_once("the server's router went: joining again")
 
-    def _client(self) -> rpc.Client:
-        """The joined connection: waited for until GRACE after it went (a router's restart); Unavailable, plainly,
-        after -- at once, for every call, while the router stays away longer than that (its server not reached: each
-        read of the home asked here would wait the grace again otherwise)."""
-        end = self._since + self.grace
+    def _client(self, status: bool = False) -> rpc.Client:
+        """The joined connection: waited for up to GRACE (a router's restart); Unavailable, plainly, after. `status`
+        (a read of which instances are up, asked at every read of the home): waited for only until GRACE after the
+        connection went -- at once after that, while the router stays away (its server not reached)."""
         with self.joined:
+            # (a connection just ended, not yet seen ended by `_keep`: it went now)
+            end = (self._since if status and not self._joined else time.monotonic()) + self.grace
             while not self.connected:
                 left = min(end - time.monotonic(), 0.05)        # (a connection seen ended at once, by `connected`)
                 if end - time.monotonic() <= 0 or self.stopping.is_set():
@@ -162,7 +163,7 @@ class RouterLink:
 
     def up(self) -> Dict[str, bool]:
         try:
-            got = self._client().call("instances", {}, timeout=10)
+            got = self._client(status=True).call("instances", {}, timeout=10)
         except rpc.Error:
             return {}
         return {i["id"]: bool(i["up"]) for i in got.get("instances", [])}
@@ -171,7 +172,7 @@ class RouterLink:
         """(I3) Which instances the router says are up, and whether it has run past its grace (`settled`: one it lists
         not is down) -- None where it did not answer (not known)."""
         try:
-            got = self._client().call("instances", {}, timeout=10)
+            got = self._client(status=True).call("instances", {}, timeout=10)
         except rpc.Error:
             return None
         return {i["id"]: bool(i["up"]) for i in got.get("instances", [])}, bool(got.get("settled"))
