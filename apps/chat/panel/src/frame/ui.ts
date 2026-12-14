@@ -57,7 +57,7 @@ export const frameState = {
   mode: "whole",
   actors: null as AllActors | null,
   /** the look: how an actor at work is drawn */
-  avatar: "acting",
+  avatar: "simple",
   /** Chat's earlier turns: "messages" or "whole" (its setting) */
   earlier: "messages",
   /** what the terminals' view reads of the home: whether the platform runs terminals here */
@@ -131,7 +131,7 @@ export function follow(told: Told): void {
     const t = item as unknown as ThemeSaid;
     if (!t) return;
     document.documentElement.dataset.theme = t.mode;
-    frameState.avatar = t.avatar === "simple" ? "simple" : "acting";
+    frameState.avatar = t.avatar === "acting" ? "acting" : "simple";
     told.theme(t);
   });
   galaxia.ui.mode((mode) => {

@@ -45,7 +45,7 @@ export class MonitorApp {
   private home: Home | null = null;
   private seen: { home: Home | null; at: Record<string, number> } = { home: null, at: {} };
   private shown: MonShown = { focused: null, open: [] };
-  private avatar = "acting";
+  private avatar = "simple";
   private readonly folded = foldsKept();
   private readonly got = new Map<string, { sig: string; data: MonData | null }>();
   private readonly inSight = new Set<string>();
@@ -122,7 +122,7 @@ export class MonitorApp {
       const t = item as { mode?: string; avatar?: string } | null;
       if (!t) return;
       document.documentElement.dataset.theme = t.mode === "light" ? "light" : "dark";
-      const avatar = t.avatar === "simple" ? "simple" : "acting";
+      const avatar = t.avatar === "acting" ? "acting" : "simple";
       if (avatar === this.avatar) return;
       this.avatar = avatar;
       this.draw();

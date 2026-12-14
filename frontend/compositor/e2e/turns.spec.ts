@@ -258,6 +258,9 @@ test("draws what was written mid-turn as a message of its own, where it came, st
 test("shows the latest turn over: the actor done under it", async ({ page }) => {
   await openActor(page, CLAUDE);
   await expect(talk(page).locator(".fl-foot > .fl-done .done img")).toHaveCount(1);
+  // beside it, how long the turn took and when it ended, as its harness's terminal ends a turn
+  await expect(talk(page).locator(".fl-foot > .fl-done .fl-times")).toBeVisible();
+  await expect(talk(page).locator(".fl-foot > .fl-done .fl-times")).toHaveText(/^Worked for \d.* · .*\d+:\d\d/);
   await expect(talk(page).locator(".fl-turn.on .fl-finished .now")).toHaveText("Done");
   await expect(talk(page).locator(".fl-turn.on .fl-stopped")).toHaveCount(0);
 });
@@ -361,6 +364,11 @@ test("shows the actor at work once the stream says so, while its conversation's 
   sent.again();
   await expect(talk(page).locator(".fl-working:not(.fl-finished) .now")).toHaveText("Working…", { timeout: 10_000 });
   await expect(talk(page).locator(".fl-foot > .fl-done")).toHaveCount(0);
+  // its time so far counts on where it is, every second, with nothing else drawn (the panel's clocks)
+  const sofar = talk(page).locator(".fl-working:not(.fl-finished) [data-lasting]");
+  const was = await sofar.textContent();
+  await page.clock.setFixedTime(new Date((await page.evaluate(() => Date.now())) + 3000)); // (open() fixes the clock)
+  await expect(sofar).not.toHaveText(was!, { timeout: 5_000 });
 });
 
 test("draws the actor's first turn once stored, where the actor waved hello", async ({ page }) => {
@@ -391,6 +399,7 @@ test("draws the actor's first turn once stored, where the actor waved hello", as
       if (live?.textContent) (window as unknown as { agSaid: (t: string) => void }).agSaid(live.textContent);
     }).observe(document, { subtree: true, childList: true, characterData: true }),
   );
+  await page.addInitScript(() => localStorage.setItem("ag-platform-avatar", "acting")); // (the look: its stage)
   await openActor(page, CLAUDE);
   await expect(talk(page)).toHaveClass("fl-talk hi");
   const hello = chat(page).locator("#main .fl-hello");

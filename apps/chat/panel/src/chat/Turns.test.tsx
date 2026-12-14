@@ -86,7 +86,9 @@ describe("Turns", () => {
     expect(main.open).toBe(true);
     expect(main.querySelector(".md")!.textContent!.trim()).toBe("Answer 7");
     // over: the actor done under it, and short of height, how long it took
-    expect(node.querySelector("#fl-turn-7 .fl-finished .fl-times")!.textContent).toBe("took 5s");
+    const worked = node.querySelector("#fl-turn-7 .fl-finished .fl-times")!.textContent!;
+    expect(worked).toMatch(/^Worked for 5s · (\w{3} \d+, )?\d+:\d\d/); // and when it ended: the day too, not today
+    expect(node.querySelector(".fl-foot > .fl-done > .fl-times")!.textContent).toBe(worked); // tall, by the actor done
     expect(node.querySelector(".fl-foot > .fl-done > .done")!.getAttribute("data-sig")).toBe(
       '["/avatars/animal/fox.svg?bare=1",107]', // @galaxia/ui's stage's: its picture, its turn
     );

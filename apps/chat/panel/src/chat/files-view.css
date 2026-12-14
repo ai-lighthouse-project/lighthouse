@@ -505,6 +505,9 @@
 .files .fl-done .done .ok { position: absolute; right: -4px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; background: #22a55a;
   box-shadow: 0 0 0 1.5px var(--surface); display: grid; place-items: center; }
 .files .fl-done .done .ok svg { width: 8px; height: 8px; }
+/* beside it, how long the turn took and when it ended ("Worked for 2m 05s · 3:42 PM"), dim as the working line's times */
+.files .fl-done .fl-times { margin-left: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-size: var(--fs-meta); opacity: .8; font-variant-numeric: tabular-nums; }
 /* before its first message: the actor waving hello (greeting()), in the middle of the conversation's space -- under the
    message sent, while it waits to reach the agent */
 .files .fl-talk.hi { display: flex; flex-direction: column; }

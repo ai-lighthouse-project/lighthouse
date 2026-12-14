@@ -56,7 +56,7 @@ describe("live replies", () => {
       expect(node.querySelector(".fl-live-reply")).toBeNull();
       expect(node.querySelectorAll(".fl-reply strong")).toHaveLength(1);
       page.draw({ running: false, view: chatView(complete.map((t) => ({ ...t, end: AT + 5 }))) });
-      expect(node.querySelector(".fl-finished .fl-times")?.textContent).toBe("Worked for 5s");
+      expect(node.querySelector(".fl-finished .fl-times")?.textContent).toMatch(/^Worked for 5s · /);
     } finally {
       act(() => {
         takeLiveReply(page.feed.key, null);

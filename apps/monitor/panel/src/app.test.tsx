@@ -155,9 +155,11 @@ describe("the Monitor's panel", () => {
   it("draws an actor at work as the look says: acting, or simple", async () => {
     await vi.waitFor(() => expect(fake.streams("home.watch")).toHaveLength(1));
     fake.push("home.watch", { home: home(), v: 1 });
+    expect(cards()[0].querySelector(".c-pic.acting .buddy")).not.toBeNull(); // (simple, until the look says)
+    fake.push("ui.theme", { mode: "light", vars: {}, avatar: "acting" });
+    expect(document.documentElement.dataset.theme).toBe("light");
     expect(cards()[0].querySelector(".c-pic.acting svg.stage")).not.toBeNull();
     fake.push("ui.theme", { mode: "light", vars: {}, avatar: "simple" });
-    expect(document.documentElement.dataset.theme).toBe("light");
     expect(cards()[0].querySelector(".c-pic.acting .buddy")).not.toBeNull();
   });
 

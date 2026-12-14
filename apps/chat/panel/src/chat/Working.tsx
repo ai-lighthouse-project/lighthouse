@@ -8,7 +8,6 @@ import { bareAvatar, type Work } from "@galaxia/ui/stage/model";
 import { inkStyle, useChat } from "./context";
 import { useChatData } from "./data";
 import type { Actor, Harnesses, Turn } from "./types";
-import { useChatStyle } from "./style";
 
 /** The actor's avatar small, out of its circle (`none`: what stands for it without one); a line short of height shows it. */
 function MiniAvatar({ none }: { none: ReactNode }) {
@@ -66,18 +65,34 @@ export function Working({
   );
 }
 
-/** The latest turn over, short of height: on one line as the actor at work is -- its avatar small, "Done", and how long
- * the turn took, from its message to its last event (`end`; from a server without it, the actor's last activity) -- in
- * place of the actor done under it (Done). Otherwise not shown. */
+/** When a turn ended, on the clock: its hour and minute -- its day too, if that is not today. */
+export function endedAt(end: number): string {
+  const d = new Date(end * 1000);
+  const today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString(
+    [],
+    today
+      ? { hour: "numeric", minute: "2-digit" }
+      : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+  );
+}
+
+/** A turn over, as its harness's own terminal ends one: "Worked for 2m 05s", from its message to its last event (`end`;
+ * from a server without it, the actor's last activity), and when that was ("3:42 PM"). Nothing for a turn with no time. */
+export function workedFor(t: Pick<Turn, "at" | "end">, last: number | null | undefined): string {
+  if (!t.at) return "";
+  const end = t.end || last || t.at;
+  return `Worked for ${spell(end - t.at)} · ${endedAt(end)}`;
+}
+
+/** The latest turn over, short of height: on one line as the actor at work is -- its avatar small, "Done", how long the
+ * turn took and when it ended (workedFor) -- in place of the actor done under it (Done). Otherwise not shown. */
 export function Finished({ t }: { t: Turn }) {
   const { feed } = useChat();
-  const transcript = useChatStyle((state) => state.style.layout === "transcript");
   return (
     <div className="fl-working fl-finished">
       <MiniAvatar none={<span>✓</span>} />
-      <div className="fl-times">
-        {t.at ? `${transcript ? "Worked for" : "took"} ${spell((t.end || feed.info.last || t.at) - t.at)}` : ""}
-      </div>
+      <div className="fl-times">{workedFor(t, feed.info.last)}</div>
       <div className="now" style={inkStyle(feed.info)}>
         Done
       </div>
@@ -98,12 +113,14 @@ export function Status({ work, now }: { work: unknown; now: string }) {
   );
 }
 
-/** Under the latest turn, over: the actor done -- its check grown in, if the page saw the turn end. */
+/** Under the latest turn, over: the actor done -- its check grown in, if the page saw the turn end -- and beside it how
+ * long the turn took and when it ended (workedFor). */
 export function Done({ t }: { t: Turn }) {
   const { feed } = useChat();
   return (
     <div className="fl-done" title={`Done · ${ago(feed.info.last)}`}>
       <AtRest info={feed.info} turn={t.row_id} />
+      <span className="fl-times">{workedFor(t, feed.info.last)}</span>
     </div>
   );
 }

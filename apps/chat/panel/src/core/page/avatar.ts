@@ -4,7 +4,7 @@ export { HUE_MAIN, bareAvatar, restDelay } from "@galaxia/ui/stage/model";
 
 /** How an actor at work is drawn: "acting" (the stage) or "simple"; set by features/page/look.ts's setAvatarMode, kept
  * in this browser. */
-export let avatarMode = "acting";
+export let avatarMode = "simple";
 export const keepAvatarMode = (pick: string): void => {
   avatarMode = pick;
 };

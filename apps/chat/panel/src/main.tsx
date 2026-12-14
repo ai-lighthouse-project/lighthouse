@@ -8,6 +8,7 @@ import "./styles";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { GalaxiaGlobal } from "@galaxia/kit/galaxia";
+import { startClocks } from "@galaxia/ui/clocks";
 import { setAvatarOrigin } from "@galaxia/ui/stage/model";
 import { markdown, replyBlocksFrom, setMarkOrigin } from "@galaxia/ui/md";
 import { galaxia, provide, type PanelGalaxia } from "./core/features";
@@ -55,6 +56,7 @@ async function bootPopup(): Promise<void> {
     if (t) document.documentElement.dataset.theme = String((t as { mode?: string }).mode || "dark");
   });
   if (g.popup) startPopup(g.popup, createRoot(node), node);
+  startClocks(); // (its lines' "3m ago", counting)
 }
 
 /** What the browser tests, and a reader at the console, reach of the panel: its markdown (as the page's agPage). */
@@ -88,6 +90,7 @@ async function boot(): Promise<void> {
   startFilesView();
   startHistory();
   startOwnViews();
+  startClocks(); // (the times that count -- "last activity 3s ago · 2m 05s so far" -- set every second, nothing redrawn)
   void loadOwnViews();
 }
 

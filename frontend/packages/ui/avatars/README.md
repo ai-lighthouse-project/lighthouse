@@ -38,7 +38,7 @@ the tool away, then thinks until the next, with a thought bubble whose dots are 
 move as its own character, its move and its effect. It reacts the same way to how a call ended: a failure, failures
 in a row, tests passed or failed, a commit. Its turn over, it sits small under it, done. Before its first
 message, it waves hello (the page's `greeting`): a hand in its hue raised beside it, waving a few times, then resting.
-The platform's settings can switch this to "Simple" instead (kept in the browser): the character small,
+The platform shows "Simple" unless its settings pick "Acting" (kept in the browser): the character small,
 with only its own move and effect.
 
 Under it waving, it says something to start: one of its lines in `hello.toml`, here, under its name (one in

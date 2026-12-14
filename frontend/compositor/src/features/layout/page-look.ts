@@ -33,11 +33,11 @@ export function setTheme(pick: string | null | undefined, keep: boolean): void {
 }
 
 // The actor at work in the Chat view: acting out what it does (the stage), or small with its one motion ("simple");
-// kept in this browser, acting until one is picked -- a part of the look Chat's panels are told (ui.theme's `avatar`).
+// kept in this browser, simple until one is picked -- a part of the look Chat's panels are told (ui.theme's `avatar`).
 const AVATAR_KEY = "ag-platform-avatar";
 /** How an actor at work is drawn, picked (`keep`: kept in this browser; `tell`: the panels told). */
 export function setAvatarMode(pick: string | null | undefined, keep: boolean, tell = true): void {
-  keepAvatarMode(pick === "simple" ? "simple" : "acting");
+  keepAvatarMode(pick === "acting" ? "acting" : "simple");
   if (keep) prefs.setText(AVATAR_KEY, avatarMode);
   if (tell) window.dispatchEvent(new Event("ag-theme"));
 }
