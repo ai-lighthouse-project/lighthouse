@@ -779,7 +779,7 @@ class Machines:
                         "client-upgrade", "client-disconnect"):
                 return self._client_plan(what, machine, path, folder, client or {})
             if what in ("prepare-move", "prepare-client", "switch-move", "abort-move", "stage-replicas"):
-                from galaxia.cli.server import RETURN_DESTINATION, moved_source
+                from galaxia.core.machines.server_moves import RETURN_DESTINATION, moved_source
 
                 folder_here = homes.data(self.home)
                 local_server = homes.split_here(self.home) and homes.is_server(folder_here)
@@ -905,7 +905,7 @@ class Machines:
                 self.remove(machine)
                 return
             if what == "client-add-groups":
-                from galaxia.cli.server import ServerError, _switch_lock
+                from galaxia.core.machines.server_moves import ServerError, _switch_lock
                 from galaxia.core.db import write_gate
 
                 data = plan["data"]
@@ -959,8 +959,9 @@ class Machines:
         return self.work._job(what, machine, action, work)
 
     def _move_status(self, name: Optional[str]) -> Dict[str, Any]:
-        from galaxia.cli import server_clients, server_link_return
-        from galaxia.cli.server import RETURN_DESTINATION, ServerError, local_return_plan, moved_source, return_status
+        from galaxia.core.machines import server_moves
+        from galaxia.core.machines.server_moves import (RETURN_DESTINATION, ServerError, local_return_plan, moved_source,
+                                                        return_status)
         from galaxia.core.db import client as db, copy, server_move, write_gate
         from . import remote
 
@@ -971,7 +972,7 @@ class Machines:
                     "why": "Open Settings in a client on the current data server's machine to start a move."}
         plan = write_gate.client_plan(folder)
         if (moved and plan.get("target") and write_gate.read_state(folder) == ("fenced", plan["move"])
-                and not server_link_return.forward_plan(folder)):
+                and not server_moves.forward_plan(folder)):
             if not plan.get("complete"):
                 row = plan["roster"]["instances"][plan["target"]]
                 destination = {"name": row["name"], "machine": row["machine"], "folder": row["home"], "client": True}
@@ -1008,7 +1009,7 @@ class Machines:
         result: Dict[str, Any] = {"available": True, "standbys": standbys, "ready": False, "why": ""}
         if name is not None and name in clients:
             try:
-                return dict(result, **server_clients.status(folder, name))
+                return dict(result, **server_moves.client_status(folder, name))
             except (ServerError, ValueError, OSError, rpc.Error) as exc:
                 return dict(result, can_prepare=True,
                             can_cancel=(plan.get("target") == name and

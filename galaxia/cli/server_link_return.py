@@ -4,31 +4,17 @@ import time
 from typing import Any
 
 from galaxia.core import home as homes
-from galaxia.core.db import copy, server_move, write_gate
+from galaxia.core.db import server_move, write_gate
 from galaxia.core.machines import move_link, remote
 from galaxia.utils import rpc
 
 from . import server, server_clients
 
-RETURN_FILE = "server-client-return.json"
 
-
-def forward_plan(folder: str) -> dict[str, Any]:
-    plan = write_gate.client_plan(folder)
-    pair = plan.get("former", {}).get("move_link")
-    if plan.get("complete") and pair and pair["anchor"]["folder"] == folder:
-        move_link.check_plan(folder, pair, plan)
-        return plan
-    return {}
-
-
-def _peer(forward: dict[str, Any]) -> dict[str, Any]:
-    return forward["roster"]["instances"][forward["target"]]
-
-
-def _from_mac(forward: dict[str, Any], action: str, **args: Any) -> dict[str, Any]:
-    return server_clients._call(_peer(forward), "return-" + action, dict(
-        source=forward["source"], build=forward["build"], forward=forward, **args))
+# A move's state as the machines service reads it too (galaxia/core/machines/server_moves.py): named here as before.
+from galaxia.core.machines.server_moves import (  # noqa: E402,F401
+    RETURN_FILE, _peer, forward_plan, from_mac as _from_mac, link_status as status,
+)
 
 
 def _check_forward(home: str, folder: str, forward: dict[str, Any]) -> dict[str, Any]:
@@ -141,23 +127,6 @@ def on_authority(home: str, folder: str, action: str, args: dict[str, Any]) -> d
             server_clients.finish_source(folder, plan, _paused(folder, plan)["positions"])
             return {}
         raise ValueError(f"unknown configured return action {action}")
-
-
-def status(folder: str, forward: dict[str, Any]) -> dict[str, Any]:
-    returned = move_link._read(folder, RETURN_FILE)
-    if returned.get("prior") == forward["move"] and returned.get("complete"):
-        return {"ready": False, "why": "This client already hosts the data server."}
-    try:
-        status = _from_mac(forward, "status")
-        plan = status["plan"]
-        phase, move = write_gate.read_state(folder)
-        ready = (phase, move) in (("staged", plan["move"]), ("open", plan["move"])) or (
-            phase == "fenced" and move == forward["move"] and all(copy.standby_positions(folder).values()))
-        return {"ready": ready, "why": "" if ready else "The local replica is still copying.",
-                "can_resume": status["phase"] == "paused",
-                "can_cancel": status["phase"] == "open" and "acknowledged" in plan}
-    except (OSError, ValueError, rpc.Error, server.ServerError) as exc:
-        return {"ready": False, "why": str(exc)}
 
 
 def switch(folder: str, forward: dict[str, Any]) -> None:
