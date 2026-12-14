@@ -487,6 +487,30 @@ class DbHandlers(dbs.Handlers):
             self.svc.settle(db)
         return got
 
+    def file_initial(self, copy: str, actor: str, created: str, group: str, folder: str,
+                     server: Optional[str] = None, move: Optional[str] = None) -> Dict[str, Any]:
+        def matching_route() -> bool:
+            current = role(self.svc.data)
+            return bool(not self.svc.standby and current and copy == self.svc.copy == current.get("copy")
+                        and server == current.get("server") and move == current.get("server_move"))
+
+        if not matching_route():
+            return {"state": "waiting"}
+        up = self.svc.up
+        try:
+            connection = up.db.connect()
+        except (rpc.Unavailable, rpc.Lost, OSError) as exc:
+            raise _down("database service", exc) from None
+        if not matching_route():
+            return {"state": "waiting"}
+        got = cast(Dict[str, Any], up.call(up.db, "file_initial", {
+            "copy": self.svc.copy, "actor": actor, "created": created, "group": group, "folder": folder,
+            "server": None, "move": None,
+        }, connection=connection))
+        if got.get("state") in ("filed", "placed"):
+            self.svc.settle(os.path.join(self.svc.data, "galaxia.db"))
+        return got
+
     def backup(self, db: str, to: str) -> Dict[str, Any]:
         raise rpc.Refused("a backup is made on the server, not on an instance's copy of its databases",
                           {"sqlite": "OperationalError"})

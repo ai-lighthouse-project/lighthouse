@@ -25,7 +25,7 @@ export type HomeChange = Schemas["HomeChange"];
 /** A gatherer, or group, and its actors. */
 export type Gatherer = Schemas["Gatherer"];
 /** An actor, as the home has it (data.py's), with its session if the platform has one, and its avatar. */
-export type Actor = Schemas["Actor"];
+export type Actor = Schemas["Actor"] & { initial_filing?: "pending" | "declined" };
 /** A session the platform started or keeps (sessions.py's). */
 export type Session = Schemas["Session"];
 /** What an actor waits on the user for (data.py's `asking`). */

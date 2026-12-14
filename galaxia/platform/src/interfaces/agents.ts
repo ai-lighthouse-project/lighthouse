@@ -61,6 +61,9 @@ export interface AgentsParts {
   say(line: string): void;
   /** every actor saved for later (relationships/' marks): put_away.ts leaves the others alone */
   saved(): SavedMarks;
+  /** Launcher only: persist its choice of folder for an actor started on this copy. */
+  initialFiling?(session: Row, folder: string): "queued" | "failed" | "legacy";
+  filingStatus?(session: Row): "pending" | "declined" | undefined;
   /** relationships/: a new agent's own executor (step 25), for one whose harness has a machine part -- opened on
    * `where.machine` (none: this one) at `where.folder` (none: the agent's folder), in its task (serving.ts's
    * `openOwn`); agents/starts.ts's `openExecutor` asks it */

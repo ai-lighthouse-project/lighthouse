@@ -98,7 +98,8 @@ export function ChatMain({ frame }: { frame: HTMLElement }) {
   // The actor and harness metadata can arrive after the conversation. Read them from their streams
   // so a turn can update even while the pane still holds its previous feed.
   const home = useChatData((s) => (s.harnesses === undefined ? drawn.home : s.harnesses));
-  const info = useChatData((s) => s.records.get(drawn.key)?.actor) ?? drawn.info;
+  const record = useChatData((s) => s.records.get(drawn.key)?.actor);
+  const info = record ?? drawn.info;
   const own = useActorChat(drawn.key);
   const view = taken && taken.view !== drawn.view ? taken.view : drawn.view;
   const feed = feedOf({ ...drawn, view, home, info }, own, useInterrupting(drawn.key, own.interrupting));
@@ -118,7 +119,14 @@ export function ChatMain({ frame }: { frame: HTMLElement }) {
     if (onPage && feed.interrupting && !interrupting) interruptOver(feed.key);
   }, [onPage, feed.interrupting, interrupting, feed.key]);
   return (
-    <Frame onPage={onPage} frame={frame} chat={{ feed, host, folds }} side={side} d={d} interrupting={interrupting} />
+    <>
+      {onPage && record?.initial_filing && (
+        <div className="desc" role="status" style={{ padding: "4px 16px" }}>
+          {record.initial_filing === "pending" ? "Folder placement pending" : "Couldn’t confirm folder placement"}
+        </div>
+      )}
+      <Frame onPage={onPage} frame={frame} chat={{ feed, host, folds }} side={side} d={d} interrupting={interrupting} />
+    </>
   );
 }
 

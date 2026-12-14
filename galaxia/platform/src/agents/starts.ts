@@ -56,7 +56,8 @@ export function executorOpening(agent: string): Promise<void> | undefined {
  * first) -- its run where `machine` says (a full client), else here; beside a `machine` that is no full client,
  * refused before anything starts: that `machine` names where its commands run already. */
 export async function start(parts: AgentsParts, body: Row, fromLauncher = false): Promise<unknown> {
-  const peer = await parts.launchAgentThere?.(body);
+  const { initial_folder, ...launch } = body;
+  const peer = await parts.launchAgentThere?.(launch);
   if (peer) return peer;
   const named = truthy(body.machine) ? asText(body.machine).trim() : "";
   const machine = named && named !== LOCAL ? named : null;
@@ -102,7 +103,9 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
         void opening.finally(() => openingExecutors.delete(id));
       } else await opening;
     }
-    return session;
+    const initialFiling = fromLauncher && machine === null && typeof initial_folder === "string"
+      ? parts.initialFiling?.(row, initial_folder) : undefined;
+    return initialFiling ? { ...row, initial_filing: initialFiling } : session;
   }
   try {
     if (started.machine !== true)

@@ -413,7 +413,7 @@ class Machine:
             where, what = SERVER_SOCKETS[name]
         path = where(self.owner.home)
         try:
-            if name == "router":
+            if name in ("router", "db"):
                 from galaxia.core.router import bound_socket
                 copy = self.router_copy()
                 if copy:
