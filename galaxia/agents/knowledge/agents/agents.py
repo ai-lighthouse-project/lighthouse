@@ -54,7 +54,7 @@ def session_of(listed: Listed) -> Dict[str, Any]:
     now = listed.now
     if now is NOTHING_RUNNING:                  # (most: the runtime runs nothing for it)
         out.update(queued=[], terminal=False, answer=None, typed=None, stopped_at=None, shown=None, box=None,
-                   fullscreen=False, pid=None, since=None, sent=[], unsent=[])
+                   fullscreen=False, pid=None, since=None, sent=[], unsent=[], waiting_for=None, native_only=False)
     elif now is not None:
         out.update(queued=list(now.queued), terminal=now.terminal,
                    answer=now.answer.said() if now.answer is not None else None, typed=now.typed,
@@ -62,7 +62,8 @@ def session_of(listed: Listed) -> Dict[str, Any]:
                    since=now.since, sent=[{"cid": m.cid, "text": m.text, "at": m.at,
                                            **({"sender": m.sender} if m.sender is not None else {})} for m in now.sent],
                    unsent=[{"cid": m.cid, "text": m.text, "at": m.at, "why": m.why,
-                            **({"sender": m.sender} if m.sender is not None else {})} for m in now.unsent])
+                            **({"sender": m.sender} if m.sender is not None else {})} for m in now.unsent],
+                   waiting_for=now.waiting_for, native_only=now.native_only)
     return out
 
 

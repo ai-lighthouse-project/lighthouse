@@ -6,6 +6,7 @@ import { useChat } from "./context";
 import { Bubble } from "./Bubble";
 import { currentOf, waitsOf } from "./view";
 import { activitySince, StoppedLine, Working } from "./Working";
+import { NativeOnly, ToolsWaiting } from "./ToolsWait";
 import { LiveReply } from "./LiveReply";
 import type { ChatFeed, Opening, Sender } from "./types";
 
@@ -35,8 +36,18 @@ export function Pending({ w }: { w: Waiting }) {
 /** The messages the actor's runtime took and never gave it (the view's `unsent`: its terminal ended first, Esc, the agent
  * stopped -- or the agent service stopped while it was being sent, and it may not have reached the agent), each and what
  * came of it (its `why`, a statement: "not sent: ...") -- said, so the user can send it again; until the user's next
- * message. None: nothing drawn. */
+ * message. None: nothing drawn. After them, where its run has none of Galaxia's tools, that (ToolsWait.tsx's NativeOnly):
+ * at the conversation's end, as these are. */
 export function Unsent() {
+  return (
+    <>
+      <NotSent />
+      <NativeOnly />
+    </>
+  );
+}
+
+function NotSent() {
   const { feed } = useChat();
   const u = feed.view?.unsent ?? [];
   if (!u.length) return null;
@@ -83,6 +94,8 @@ export function OpenedTurn({ o, n, interrupting }: { o: Opening; n: number; inte
         <div className="fl-pending">
           <span className="lbl">Not sent yet. Answer the question below first.</span>
         </div>
+      ) : feed.view?.waiting_for ? (
+        <ToolsWaiting />
       ) : o.unseen ? (
         <div className="fl-pending">
           <span className="lbl">

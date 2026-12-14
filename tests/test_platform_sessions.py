@@ -1123,7 +1123,7 @@ class ChatToolsTest(SessionsBase):
         self.assertEqual(len({u[1] for u in got}), 2)
         for _text, cid, why in got:
             self.assertTrue(cid)
-            self.assertIn("not sent: its tools were not ready", why)
+            self.assertIn("not sent: its tools (fake-tools) were not listed after", why)
             self.assertIn("fake-tools", why)
             self.assertIn("one sent again waits for them too", why)
         self.noted(sid, "2 messages not sent")

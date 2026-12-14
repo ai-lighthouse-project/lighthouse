@@ -322,6 +322,12 @@ class AgentNow(Base):
     unsent: List[UnsentShown] = field(default_factory=new_list)
     """(10.36) the messages the runtime took and never gave its harness, the newest ten, until the user's next message:
     {cid, text, at, why}"""
+    waiting_for: Optional[str] = None
+    """what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its run
+    was started with, by name (None: nothing held, or not for long)"""
+    native_only: bool = False
+    """its run was started while this machine's server was not reached, and given none of the application's tools: its
+    harness's own alone, until it is started again"""
     ended: float = 0.0
     """when the runtime's process for it last ended (0: never)"""
     terminal: AgentTerminal = field(default_factory=AgentTerminal)

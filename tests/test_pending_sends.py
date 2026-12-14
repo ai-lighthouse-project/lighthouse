@@ -227,12 +227,13 @@ class CarryTest(Recording):
         sid = self.started("opening")
         self.ready(sid)
         old = self.s.runners[sid]
+        gate = runner.kept_gate(old.terminal)            # (its run's tools, as its `detach` keeps them)
         old.detach()
         new = self.taken_back(sid)
         new.later.append(SentMessage(cid="c1", text="PELICAN-dup", at=1.0))
         pending.write(sid, {"messages": [{"text": "PELICAN-dup", "cid": "c1", "at": 1.0, "first": False},
                                          {"text": "PELICAN-new", "cid": "c2", "at": 2.0, "first": False}],
-                            "unsent": [], "at": 3.0})
+                            "unsent": [], "at": 3.0, "gate": gate})
         new._carry(new.terminal.since)
         self.until(lambda: "PELICAN-new" in self.typed())
         time.sleep(0.4)

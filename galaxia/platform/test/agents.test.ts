@@ -197,6 +197,8 @@ describe("an agent's own now", () => {
       "queued",
       "sent",
       "unsent",
+      "waiting_for",
+      "native_only",
       "ended",
       "terminal",
       "harness",
@@ -217,6 +219,15 @@ describe("an agent's own now", () => {
     assert.equal(bare.harness, null);
     assert.equal(bare.as_of, 0); // (a record of before it said)
     assert.deepEqual([bare.ended, bare.todos, bare.todos_at, bare.unsent], [0, [], null, []]); // (steps 30, 41: the same)
+    assert.deepEqual(
+      [now.waiting_for, now.native_only, bare.waiting_for, bare.native_only],
+      [null, false, null, false],
+    );
+    const tools = recordNow("g", {
+      channel: "a1",
+      session: { waiting_for: "waiting for its tools: X", native_only: true },
+    });
+    assert.deepEqual([tools.waiting_for, tools.native_only], ["waiting for its tools: X", true]); // (what Chat says)
     const listed = recordNow("g", {
       channel: "c",
       todos: [{ id: "1", text: "Read", active_form: null, status: "pending" }],

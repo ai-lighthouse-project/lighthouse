@@ -120,9 +120,15 @@ class Terminal(ptys.Pty):
         #                                 before them -- to be typed in order (runner.py's `_hold_message`)
         self.held_lock = threading.Lock()
         self.draining = False           # a thread of its runner's types its first message or what is held (`_type_held`)
-        self.gate: Optional[List[Any]] = None    # the tool servers this run was launched with that have not all listed
-        #                                 their tools yet (runner.py's `_tools_missing`): while set, nothing the platform
-        #                                 holds for it is typed. None: none to wait for, or all listed (never set again)
+        # Whether this run has the tools it was launched with (runner.py's `_tools_state`): while it is not known to,
+        # nothing the platform holds for it is typed.
+        self.gate: Optional[List[Any]] = None    # the tool servers it was launched with that have not all listed yet
+        self.tools = "none"             # "none": launched with no tool server; "local": started without its server,
+        #                                 given none (its harness's own alone, for the whole run); "waiting": `gate`
+        #                                 not all listed yet; "listed": all have; "unknown": not established (taken
+        #                                 back from an agent service that kept no word of it)
+        self.gate_wait: Optional[float] = None   # since when a message has waited for them, its composer ready
+        self.waiting: Optional[str] = None       # what Chat says a message waits for, once it has waited a while
         self.restart = False            # started again once it ends, as its harness ends to update itself (a pick's)
         self.drafted = 0                # characters the reader typed into its input box and has not sent (`drafted`)
         self.kept = False               # put away: its end is kept

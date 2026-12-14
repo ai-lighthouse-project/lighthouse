@@ -332,6 +332,8 @@ export function recordNow(group: string, record: Row): Row {
     queued: truthy(s.queued) ? listOf(s.queued).map(asText) : [],
     sent: truthy(s.sent) ? listOf(s.sent) : [],
     unsent: truthy(s.unsent) ? listOf(s.unsent) : [], // (step 41) taken, never given its harness: Chat says each
+    waiting_for: truthy(s.waiting_for) ? asText(s.waiting_for) : null, // what its held messages wait for (its tools)
+    native_only: truthy(s.native_only), // its run started without the application's tools (its server away)
     ended: truthy(s.ended) ? decimal(s.ended) : 0.0,
     terminal: {
       open: truthy(s.terminal),

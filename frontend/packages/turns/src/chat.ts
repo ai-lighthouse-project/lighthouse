@@ -469,6 +469,8 @@ export function view(s: Store, allTurns: Head[], ask: ViewAsk): Obj {
       waiting,
       taken_back: back,
       unsent: now?.unsent || [],
+      waiting_for: now?.waiting_for || null,
+      native_only: !!now?.native_only,
       version: [
         ask.newest ?? 0,
         s.withdrawn.length,
@@ -477,6 +479,8 @@ export function view(s: Store, allTurns: Head[], ask: ViewAsk): Obj {
         sendList.length,
         !!(opening && opening.unseen),
         (now?.unsent || []).length,
+        now?.waiting_for || null,
+        !!now?.native_only,
       ],
     },
     ask.from,
@@ -526,7 +530,19 @@ export function unstored(now: AgentNow | null, at: number): Obj {
     waiting,
     taken_back: back,
     unsent,
-    version: [0, 0, now?.ended || null, waiting.length, sent.length, !!(opening && opening.unseen), unsent.length],
+    waiting_for: now?.waiting_for || null,
+    native_only: !!now?.native_only,
+    version: [
+      0,
+      0,
+      now?.ended || null,
+      waiting.length,
+      sent.length,
+      !!(opening && opening.unseen),
+      unsent.length,
+      now?.waiting_for || null,
+      !!now?.native_only,
+    ],
   };
   const unseenAt = opening && !opening.unseen ? (opening.began as number) + UNSEEN_SECONDS : null;
   Object.defineProperty(got, "wake", {
