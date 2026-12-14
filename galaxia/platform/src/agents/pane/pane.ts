@@ -178,7 +178,12 @@ export class Pane {
       throw err;
     }
     const row = (await this.session(channel)) ?? {};
-    this.parts.touched?.(channel, group ?? (truthy(row.gatherer) ? asText(row.gatherer) : null)); // (the reader's)
+    try {
+      this.parts.touched?.(channel, group ?? (truthy(row.gatherer) ? asText(row.gatherer) : null)); // (the reader's)
+    } catch (err) {
+      // The service already answered the send. A reader mark failure must not turn that answer into a failed send.
+      this.parts.say?.(`Could not record the reader's touch of ${channel} after agents.send: ${String(err)}`);
+    }
     return { channel, queued: truthy(sent?.queued), terminal: truthy(row.terminal) };
   }
 

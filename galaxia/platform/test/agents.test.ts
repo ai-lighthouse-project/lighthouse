@@ -271,6 +271,24 @@ describe("the pane's calls", () => {
     await assert.rejects(Promise.resolve(mapped(ctx(), {})), (err) => (err as AppError).status === 502);
   });
 
+  it("keeps the send acknowledgment and reports a reader mark failure separately", async () => {
+    const { p, asked, said } = parts({
+      calls: {
+        session: () => ({ session_id: "a", gatherer: "g", terminal: true }),
+        send: () => ({ queued: true }),
+      },
+    });
+    p.touched = (channel, group) => {
+      assert.deepEqual([channel, group], ["a", "g"]);
+      throw new Error("reader database unavailable");
+    };
+
+    const sent = await new Pane(p).send(ctx(), { channel: "a", text: "hi" });
+    assert.deepEqual(sent, { channel: "a", queued: true, terminal: true });
+    assert.equal(asked.filter(([op]) => op === "send").length, 1);
+    assert.match(said[0], /reader database unavailable/);
+  });
+
   it("say a detail it could not read in its error's words", async () => {
     const { p } = parts();
     assert.deepEqual(await detailOf(p.agents, "g", "a"), { error: "NotFound: no detail here" });
