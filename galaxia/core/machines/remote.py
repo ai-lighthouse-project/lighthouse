@@ -549,7 +549,7 @@ def install_replica_routes(folder: str, move: str, *, replace: bool = False) -> 
         if not entry.get("move_link") and entry["link"] not in installed:
             store.add(folder, entry["link"], entry["reach"], entry["home"], instance=True)
     if any(not entry.get("move_link") for entry in replicas):
-        from galaxia.core.db.write_gate import sync_directory
+        from galaxia.core.directory_sync import sync_directory
 
         with open(homes.machines_file(folder), "rb") as file:
             os.fsync(file.fileno())
