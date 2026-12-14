@@ -82,11 +82,22 @@ const onFrame = (p: AppPane, x: number, y: number): [number, number] => {
   return [r.left + x, r.top + y];
 };
 
+/** (1.25) An agent's item ("actor") naming it both ways, `agent` and `channel` (its name before), whichever it was
+ * given -- as the page's own say it (moves.ts). Error: the two name different agents. */
+export function agentNamed(item: DragItem): DragItem {
+  if (item.kind !== "actor") return item;
+  const channel = typeof item.channel === "string" ? item.channel : "";
+  const agent = typeof item.agent === "string" ? item.agent : "";
+  if (channel && agent && channel !== agent) throw new Error("ui.drag: an agent's item naming two agents");
+  return { ...item, channel: channel || agent, agent: channel || agent };
+}
+
 /** A panel's ui.drag: the drag started, from where the press is (`x`, `y`: the panel's own). */
 export function dragStart(from: AppPane, a: Record<string, unknown>): { started: true } {
-  const item = a.item as DragItem;
-  if (!item || typeof item !== "object" || typeof item.kind !== "string" || !item.kind)
+  const given = a.item as DragItem;
+  if (!given || typeof given !== "object" || typeof given.kind !== "string" || !given.kind)
     throw new Error("ui.drag: an item, {kind, ...}");
+  const item = agentNamed(given);
   if (dragging) dragDone(null);
   const ghost = madeNode(drawLabel(labelOf(item)), "the drag's label");
   dragging = { from, item, ghost, over: null, carried: false };

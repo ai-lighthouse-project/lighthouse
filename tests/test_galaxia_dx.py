@@ -223,7 +223,8 @@ class PanelsTest(unittest.TestCase):
         said = self.fake.text(self.inst, "who", {}, {"gatherer": "group", "panel": panel})
         self.assertIn(panel, said)
         self.assertEqual(Caller.from_dict({"channel": "c1"}).to_dict(),
-                         {"channel": "c1", "gatherer": None, "harness": None, "folder": None})   # none: said nothing
+                         {"channel": "c1", "agent": "c1", "gatherer": None, "harness": None,
+                          "folder": None})                       # none: said nothing; (1.25) its agent both ways
         self.assertEqual(Caller.from_dict({"channel": "c1"}).agent, "c1")          # (the wire's `channel`, by its name now)
         agent_said = json.loads(self.fake.text(self.inst, "who", {}, {"channel": "c3", "gatherer": "group"}))
         self.assertEqual((agent_said["agent"], agent_said["channel"]), ("c3", "c3"))

@@ -7,7 +7,7 @@
 //   serveTools(g, places, tools)        "app.tool", what another instance asks of one this instance owns, answered
 //   runsThere(label, there)             why its backend is not started here
 //   galaxiasFor(agents, apps, changed, say)   the Galaxia instances a platform reads, wired
-import { callerDict, toolError, type Caller, type Instance, type ToolResult } from "../interfaces/apps.ts";
+import { callerAgent, callerDict, toolError, type Caller, type Instance, type ToolResult } from "../interfaces/apps.ts";
 import type { AppPlaces } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { Galaxias, type Galaxia } from "./galaxias.ts";
@@ -57,7 +57,7 @@ export async function callThere(g: Galaxias, there: Galaxia, label: string, a: A
 /** A caller as its JSON said it (callerDict's). */
 function callerOf(c: Record<string, unknown>): Caller {
   return {
-    channel: (c.channel as string | null) ?? null,
+    channel: callerAgent(c),
     gatherer: (c.gatherer as string | null) ?? null,
     harness: (c.harness as string | null) ?? null,
     folder: (c.folder as string | null) ?? null,

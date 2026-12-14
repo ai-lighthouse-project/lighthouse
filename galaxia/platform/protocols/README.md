@@ -489,8 +489,9 @@ instance, the home's own (in no group: `apps.open` with `group` "", which only a
 group has it too), opened by the compositor.
 
 **Dragging** between apps and the page: a panel starts a drag with `ui.drag(item, x, y)` while a press is held (its
-pointerdown, or a move after it), `item` what is dragged (`{kind, label?, ...}`: `actor` {channel, group?}, `file`
-{path}, `link` {href}, `text` {text}, or the app's own `<app>.<what>`). The page draws its label under the pointer --
+pointerdown, or a move after it), `item` what is dragged (`{kind, label?, ...}`: `actor` {channel, group?} -- (1.25)
+`agent` for `channel`, or both alike, handed on both --, `file` {path}, `link` {href}, `text` {text}, or the app's own
+`<app>.<what>`). The page draws its label under the pointer --
 the panel's kit forwards the pointer while the press lasts -- and, where it is let go, gives it: to a panel that takes
 drops (its `drop` handler, `galaxia.ui.onDrop(fn)`: fn(item, x, y) -> whether it took it, x and y in its own
 coordinates), or to the page itself -- an actor shown, as a click on its row shows it, a link or a file opened as a click
@@ -535,6 +536,13 @@ it is first party, the side the call came from, and the agents attached to the i
 (capabilities.json's `names`): a manifest gives either name -- both only with the same value, else it is refused at the
 name now -- and it is one capability, asked, granted and refused alike, so an update that only renames one asks
 nothing new. Inside, and in the definition's `capability`, each keeps the key it has had.
+
+**(1.25) An answer names the agent `agent`.** What the platform hands an app that names an agent names it `agent`
+beside `channel`, the same id: agents.list's rows, agents.states' items, agents.send's answer, events.read's and
+events.subscribe's events (`agent`: the agent the event is of, its properties' `channel`, which stay as stored; null
+for none), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers, a tool's and a guard's `caller`,
+attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's `caller`, a ui.drag
+item of kind `actor` -- may name it either way, both only alike. The system tier's answers are as they were.
 
 **(1.14) Acting for an agent: `coordinate`.** A tool call reaches its app with the caller's `call`: an id the
 platform keeps only while the call is answered. The system capability `coordinate`'s calls -- `agents.told`,

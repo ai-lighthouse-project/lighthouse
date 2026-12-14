@@ -22,6 +22,8 @@
 //                                       asked by an app before it writes for an agent (an executor: step 23)
 import { AppError, type Answer, type CallContext } from "../interfaces/dispatch.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
+import { callerAgent } from "../interfaces/apps.ts";
+import { withAgent } from "../shared/agent_named.ts";
 import type { DocsNeeds } from "../interfaces/files.ts";
 import type { DocsOp } from "../interfaces/http.ts";
 import { about } from "./file_kinds.ts";
@@ -180,15 +182,24 @@ export function answers(needs: DocsNeeds, agents: AgentCalls | null, now: () => 
       if (onlyError(got)) throw new AppError(String(got.error), 502);
       return got;
     }),
-    "docs.writers": wrap((c, a) => {
+    "docs.writers": wrap(async (c, a) => {
       use(c);
       if (!agents) throw new AppError("this platform reaches no agents", 404);
-      return agents.call("writers", { directories: a.dirs, since: a.since });
+      const got = (await agents.call("writers", { directories: a.dirs, since: a.since })) as Record<string, unknown>;
+      const each = (ws: unknown) => (Array.isArray(ws) ? (ws as Row[]).map(withAgent) : ws);
+      return got && typeof got === "object"
+        ? Object.fromEntries(Object.entries(got).map(([rel, ws]) => [rel, each(ws)]))
+        : got;
     }),
     "edits.check": wrap(async (c, a) => {
       const caller = a.caller && typeof a.caller === "object" && !Array.isArray(a.caller) ? (a.caller as Row) : {};
       const group = c.instance ? c.instance.gatherer : "";
-      const channel = typeof caller.channel === "string" ? caller.channel : "";
+      let channel: string;
+      try {
+        channel = callerAgent(caller) ?? ""; // (1.25: `agent`, or `channel` as before)
+      } catch (err) {
+        throw new AppError(`edits.check: ${(err as Error).message}`, 400, "invalid");
+      }
       if (!channel || !group) return null; // (the user's own change, from a panel: no agent's guard holds it)
       if (typeof caller.gatherer === "string" && caller.gatherer && caller.gatherer !== group)
         throw new AppError(`${channel}: an agent of ${caller.gatherer}, not of this instance's group`, 403);

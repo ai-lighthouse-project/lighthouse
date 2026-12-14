@@ -120,12 +120,13 @@ export class Backend {
     await this.value("folded", { instance: instanceDict(instance), was, title });
   }
 
+  /** (1.25) the agent as `agent` and `channel`, its name before, alike (DESIGN.md, "Agent, not actor") */
   async attached(instance: Instance, channel: string): Promise<void> {
-    await this.value("attached", { instance: instanceDict(instance), channel });
+    await this.value("attached", { instance: instanceDict(instance), channel, agent: channel });
   }
 
   async detached(instance: Instance, channel: string): Promise<void> {
-    await this.value("detached", { instance: instanceDict(instance), channel });
+    await this.value("detached", { instance: instanceDict(instance), channel, agent: channel });
   }
 
   async call(

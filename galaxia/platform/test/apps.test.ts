@@ -431,7 +431,7 @@ describe("a panel's connection, as apps/ follows it", () => {
       assert.deepEqual(asked.args, {
         tool: "picked",
         args: {},
-        caller: { channel: null, gatherer: "g", harness: null, folder: null },
+        caller: { channel: null, agent: null, gatherer: "g", harness: null, folder: null }, // (agent: 1.25)
       });
       c.receive({ reply: asked.id, value: { content: [{ type: "text", text: "the third" }] } });
       assert.deepEqual(await answered, { content: [{ type: "text", text: "the third" }], isError: false });

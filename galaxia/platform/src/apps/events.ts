@@ -161,7 +161,8 @@ export async function checkedInsert(
 
 /** `read`'s events (AgentAPI's `app_events`), each as the app reads it (app_host.py's `_read`): its own types, the
  * host's records and the context types, those the instance's properties name; any other, those in its agents'
- * channels (`attached`) -- oldest first, at most `limit`. */
+ * channels (`attached`) -- oldest first, at most `limit`. (1.25) Each names its agent `agent` (AppEvent's: its
+ * properties' `channel`, as stored); null, one of no agent's. */
 export async function readEvents(
   appEvents: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>,
   instance: Pick<Instance, "id" | "app" | "gatherer">,
@@ -198,6 +199,7 @@ export async function readEvents(
     payload: e.payload,
     text: e.text ?? null,
     at: e.at ?? null,
+    agent: typeof e.agent === "string" && e.agent ? e.agent : null,
     properties: e.properties,
   }));
 }

@@ -224,7 +224,7 @@ describe("docs.* of an instance on a full client", () => {
       home: string;
     };
     assert.deepEqual(asked, [["mac", "listing", { dir: "/on/mac/proj", root: "/on/mac/proj" }, "/on/mac"]]);
-    assert.deepEqual(got.entries[0].writers, [{ gatherer: "g", channel: "c1", at: 5, how: "edited" }]);
+    assert.deepEqual(got.entries[0].writers, [{ gatherer: "g", channel: "c1", agent: "c1", at: 5, how: "edited" }]); // (agent: 1.25)
     assert.equal(got.home, "/on/mac"); // (its machine's)
     assert.deepEqual((writers[0] as [string, { directories: string[] }])[1].directories[0], "/on/mac/proj");
     await calls["docs.about"](ctx(inst), { path: "/on/mac/proj/a.txt", root: "/on/mac/proj" });

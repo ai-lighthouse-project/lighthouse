@@ -31,6 +31,13 @@ describe("edits.check (files/)", () => {
       Promise.resolve(check({ path: "/w/a.tex", caller: { channel: "c1", gatherer: "h" } })),
       /not of/,
     );
-    assert.deepEqual(asked, ["g c1 /w/a.tex", "g c1 /w/a.py"]);
+    // (1.25) a caller handed back naming its agent `agent`, or both alike; two agents refused
+    assert.equal(await check({ path: "/w/b.tex", caller: { agent: "c1", gatherer: "g" } }), "LaTeX has it open");
+    assert.equal(await check({ path: "/w/c.tex", caller: { channel: "c1", agent: "c1" } }), "LaTeX has it open");
+    await assert.rejects(
+      Promise.resolve(check({ path: "/w/a.tex", caller: { channel: "c1", agent: "c2" } })),
+      (err: Error & { status?: number }) => err.status === 400 && /two agents/.test(err.message),
+    );
+    assert.deepEqual(asked, ["g c1 /w/a.tex", "g c1 /w/a.py", "g c1 /w/b.tex", "g c1 /w/c.tex"]);
   });
 });

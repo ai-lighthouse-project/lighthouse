@@ -333,6 +333,42 @@ describe("who changed each listed file", () => {
     assert.deepEqual([got["b.py"], got["c.py"]], [[], []]);
   });
 
+  it("(1.25) names each writer's agent `agent` beside its `channel`, listed and in docs.writers", async () => {
+    const src = path.join(work, "src");
+    const got = await writers(src);
+    assert.deepEqual(
+      got["a.py"].map((w) => [w.channel, (w as Writer & { agent?: string }).agent]),
+      [
+        ["c2", "c2"],
+        ["c1", "c1"],
+      ],
+    );
+    const c = {
+      who: { name: "shelf", manifest: { name: "shelf", label: "Shelf", capabilities: { docs: true } } },
+      instance: { id: "0123456789abcdef", app: "shelf", gatherer: "g", folder: work },
+      seat: "panel:shelf:1",
+      panel: null,
+      signal: new AbortController().signal,
+    } as unknown as CallContext;
+    const needs = {
+      guard: async () => null,
+      request: async () => ({ status: 200, body: Buffer.alloc(0) }),
+      jobs: NO_JOBS,
+      runs: { check: async () => undefined, forget: () => undefined },
+    };
+    const by = (await answers(needs, agents, () => Date.now() / 1000)["docs.writers"](c, {
+      dirs: [src],
+      since: 0,
+    })) as Record<string, Record<string, unknown>[]>;
+    assert.deepEqual(
+      by["a.py"].map((w) => [w.channel, w.agent]),
+      [
+        ["c2", "c2"],
+        ["c1", "c1"],
+      ],
+    );
+  });
+
   it("lists the writers of the window asked", async () => {
     const got = await writers(path.join(work, "src"), Date.now() / 1000 - 45);
     assert.deepEqual(

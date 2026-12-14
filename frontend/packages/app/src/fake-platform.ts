@@ -37,6 +37,8 @@ type Row = {
   text?: unknown;
   at: number;
   id?: string;
+  /** (1.25) the agent it is of, as the platform names it in what it answers: its properties' `channel` */
+  agent?: unknown;
   properties: Args;
 };
 
@@ -236,13 +238,16 @@ export class FakePlatform {
     const mine = this.attached.get(inst.id) || [];
     const listed = mine.map((c) => ({
       channel: c,
+      agent: c, // (1.25) as the platform names it, beside `channel`
       name: this.state(c).name,
       avatar: null,
       folder: inst.folder,
       status: this.state(c).status,
       own: this.ownAgents.has(`${inst.id} ${c}`),
     }));
-    const others = this.actors.filter((a) => !mine.includes(String(a.channel))).map((a) => ({ own: false, ...a }));
+    const others = this.actors
+      .filter((a) => !mine.includes(String(a.channel)))
+      .map((a) => ({ own: false, ...a, agent: a.agent ?? a.channel }));
     return args.all ? [...listed, ...others] : listed;
   }
   _agents_harnesses() {
@@ -273,7 +278,7 @@ export class FakePlatform {
           const now = JSON.stringify(self.state(c));
           if (seen[c] !== now) {
             seen[c] = now;
-            yield { channel: c, state: self.state(c) };
+            yield { channel: c, agent: c, state: self.state(c) };
           }
         }
         await self.changed();
@@ -284,8 +289,8 @@ export class FakePlatform {
   _agents_send(_: Instance, args: Args) {
     this.sent.push([String(args.channel), String(args.text)]);
     if (this.manifest && this.manifest.capabilities?.chat && firstParty(this.manifest))
-      return { channel: args.channel, queued: false, terminal: String(args.channel) in this.pane.terminals };
-    return { channel: args.channel };
+      return { channel: args.channel, queued: false, terminal: String(args.channel) in this.pane.terminals }; // (the system tier's, as before)
+    return { channel: args.channel, agent: args.channel };
   }
   _agents_answer(_: Instance, args: Args) {
     this.answered.push([String(args.channel), String(args.call), { ...(args.choice as Args) }]);
@@ -313,7 +318,7 @@ export class FakePlatform {
       const own = r.type.startsWith(`${this.name}.`) || r.type.startsWith("app_") || CONTEXT_TYPES.includes(r.type);
       if (!types.includes(r.type) || r.row_id <= after || (own && p.instance !== inst.id)) continue;
       if (channel !== undefined && channel !== null && p.channel !== channel) continue;
-      out.push({ ...r });
+      out.push({ ...r, agent: p.channel ?? null }); // (1.25) its agent, as the platform names it
     }
     return out.slice(0, Math.max(1, limit));
   }
@@ -481,7 +486,7 @@ export class FakePlatform {
     if (mine.includes(channel)) return;
     this.attached.set(inst.id, [...mine, channel]);
     this.ring();
-    await this.ask("attached", { instance: { ...inst }, channel });
+    await this.ask("attached", { instance: { ...inst }, channel, agent: channel });
   }
   async detach(inst: Instance, channel: string): Promise<void> {
     const mine = this.attached.get(inst.id) || [];
@@ -492,7 +497,7 @@ export class FakePlatform {
       mine.filter((c) => c !== channel),
     );
     this.ring();
-    await this.ask("detached", { instance: { ...inst }, channel });
+    await this.ask("detached", { instance: { ...inst }, channel, agent: channel });
   }
   /** The user's change of the app's settings, as the Apps page makes one: each value checked, kept, and its
    * settings_changed handler told -> all of them now. */

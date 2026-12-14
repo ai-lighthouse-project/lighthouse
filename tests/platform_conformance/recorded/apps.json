@@ -5239,6 +5239,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "by": "user",
@@ -5253,6 +5254,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "by": "c1",
@@ -5272,6 +5274,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "by": "c1",
@@ -5298,6 +5301,7 @@
     },
     "text": null,
     "at": "<time>",
+    "agent": null,
     "properties": {
      "app": "notepad",
      "by": "user",
@@ -5793,6 +5797,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "instance": "<id:2>"
@@ -5812,6 +5817,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "instance": "<id:2>"
@@ -5828,6 +5834,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "instance": "<id:2>"
@@ -5844,6 +5851,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "instance": "<id:2>"

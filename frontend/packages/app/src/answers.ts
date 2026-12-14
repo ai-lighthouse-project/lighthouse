@@ -51,9 +51,10 @@ export interface Caller {
 export function callerOf(d: unknown): Caller {
   const o = (d && typeof d === "object" ? d : {}) as Record<string, unknown>;
   const s = (k: string) => (typeof o[k] === "string" ? (o[k] as string) : null);
+  const agent = s("agent") ?? s("channel"); // (1.25: the platform's `agent`; before it, `channel` alone)
   return Object.freeze({
-    agent: s("channel"),
-    channel: s("channel"),
+    agent,
+    channel: agent,
     gatherer: s("gatherer"),
     harness: s("harness"),
     folder: s("folder"),

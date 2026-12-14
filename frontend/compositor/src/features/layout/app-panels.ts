@@ -423,9 +423,9 @@ export function restoreAppPanes(): void {
   topLayout();
 }
 /** The agent in focus, as the apps' panels are told it: the actor of the pane in focus. */
-export function appsSelection(): { gatherer: string; channel: string } | null {
+export function appsSelection(): appHost.Selection | null {
   const sel = focusedActor();
-  return sel ? { gatherer: sel[0], channel: sel[1] } : null;
+  return sel ? { gatherer: sel[0], channel: sel[1], agent: sel[1] } : null;
 }
 export function appsSelected(): void {
   const sel = appsSelection();

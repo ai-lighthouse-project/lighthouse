@@ -87,7 +87,8 @@ test("dragged onto the page: an agent shown, as a click on its row shows it; a n
   await dragOut(page, panel.locator("#chip"), x, y);
   await expect(panel.locator("#went")).toHaveText("nowhere");
   const channel = (await panel.locator("#actor-chip").getAttribute("data-channel"))!;
-  await dragOut(page, panel.locator("#actor-chip"), x, y);
+  await expect(panel.locator("#actor-chip")).toHaveAttribute("data-agent", channel); // (1.25: ui.actors names it both ways)
+  await dragOut(page, panel.locator("#actor-chip"), x, y); // (named `agent` alone: taken as `channel` was)
   await expect(side(page).locator(`#agents .agent[data-current=true][data-card$="${channel}"]`)).toHaveCount(1); // shown
 });
 
@@ -106,6 +107,6 @@ test("an agent's row dragged from the list onto a panel that takes drops: the pa
   await expect(pane).toHaveClass(/drop-here/);
   await page.mouse.up();
   await expect(panel.locator("#log li").last()).toHaveText(
-    new RegExp(`^dropped actor: ${CLAUDE_CHANNEL} at \\d+,\\d+$`),
+    new RegExp(`^dropped actor: ${CLAUDE_CHANNEL} = ${CLAUDE_CHANNEL} at \\d+,\\d+$`), // (handed both ways, 1.25)
   );
 });

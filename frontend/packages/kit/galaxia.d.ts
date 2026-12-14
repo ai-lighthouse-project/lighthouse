@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.24: within a major version only additions. */
-export type GalaxiaProtocol = "1.24";
+/** Protocol 1.25: within a major version only additions. */
+export type GalaxiaProtocol = "1.25";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
@@ -139,7 +139,7 @@ export interface Galaxia {
   readonly agents: {
     /** the channels of the agents attached to the instance */
     attached(): Promise<unknown[]>;
-    /** the agents, as the platform lists them: {channel, name, avatar, folder, status} -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role ("coordinator" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's */
+    /** the agents, as the platform lists them: {channel, name, avatar, folder, status} -- (1.25) agent, the same id as channel -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role ("coordinator" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's */
     list(options?: { all?: boolean }): Promise<unknown[]>;
     /** the harnesses an agent can be started on here (agents.start's `harness`), the default first: [{name, label}]. 1.2 */
     harnesses(): Promise<unknown[]>;
@@ -148,10 +148,10 @@ export interface Galaxia {
     detach(agent: string): Promise<void>;
     /** {status, turn_over, asking, failing, stopped, name}: what it is doing */
     state(agent: string): Promise<JSONObject>;
-    /** each agent's state as it changes: items {channel, state} */
+    /** each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel */
     states(options?: { all?: boolean }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     states(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** a message to it, as the user, as Chat sends one -> {channel}; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
+    /** a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
     send(agent: string, text: string, options?: { kind?: string; fields?: JSONObject }): Promise<JSONObject>;
     /** what it asks answered, as the user (capability `message_agents`) */
     answer(agent: string, call: string, choice: JSONObject): Promise<void>;
@@ -188,7 +188,7 @@ export interface Galaxia {
     ): Promise<void>;
   };
   readonly events: {
-    /** its own types, the context types, and those its capability `reads` names; oldest first */
+    /** its own types, the context types, and those its capability `reads` names; oldest first: each {row_id, type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel), null for none */
     read(
       types: unknown[],
       options?: {
@@ -198,7 +198,7 @@ export interface Galaxia {
         limit?: number;
       },
     ): Promise<unknown[]>;
-    /** each as it is stored; channel (1.2): those in that agent's channel alone */
+    /** each as it is stored, as events.read has it (agent: 1.25); channel (1.2): those in that agent's channel alone */
     subscribe(
       types: unknown[],
       options?: {
@@ -245,7 +245,7 @@ export interface Galaxia {
     onOpen(fn: (where: JSONObject, id: string) => unknown): void;
   };
   readonly docs: {
-    /** (capability `docs`) */
+    /** a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how} -- (1.25) and agent, the same id as channel (capability `docs`) */
     listing(dir: string, root: string, options?: { since?: number }): Promise<JSONObject>;
     /** (capability `docs`) */
     about(path: string, root: string): Promise<JSONObject>;
@@ -298,7 +298,7 @@ export interface Galaxia {
     decide(session: string, path: string, take: string): Promise<void>;
     /** (capability `docs`) */
     changes(agent: string, path: string, since: number, options?: { cwd?: string }): Promise<JSONObject>;
-    /** (capability `docs`) */
+    /** who changed what in the folders since then: {path: [{gatherer, channel, at, how}]} -- (1.25) each with agent, the same id as channel (capability `docs`) */
     writers(dirs: unknown[], since: number): Promise<JSONObject>;
   };
   readonly settings: {
@@ -308,9 +308,9 @@ export interface Galaxia {
     onChange(fn: (settings: JSONObject) => unknown): void;
   };
   readonly ui: {
-    /** the agent in focus, as it changes */
+    /** the agent in focus, as it changes: {gatherer, channel} -- (1.25) and agent, the same id as channel -- or null */
     selection(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-    /** the group's agents as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2 (capability `actors`) */
+    /** the group's agents as the platform's list shows them, as they change: {agents: [{channel, agent (1.25: the same id), name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2 (capability `actors`) */
     actors(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
     /** {mode, vars}, as it changes */
     theme(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
@@ -349,7 +349,7 @@ export interface Galaxia {
     setMode(mode: string): Promise<string>;
     /** One of the manifest's [panel] popups opened: the app's own page in a second frame, placed outside the panel above or below `anchor` (the panel's own coordinates; the whole panel, none given) where there is room, its width and height within the ranges given -- closed on Esc, on a press away from it and its anchor, or (close "hover") once the pointer has left both a moment. Its handle talks to it over a port of their own. 1.3 */
     popup(name: string, options?: GalaxiaPopupOptions): Promise<GalaxiaPopup>;
-    /** a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- "actor" {channel, group?}, "file" {path}, "link" {href}, "text" {text}, or one of the app's own, "<app>.<what>" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: "page" or the app's name it was dropped on}, or {dropped: false}. 1.4 */
+    /** a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- "actor" {channel, group?} (1.25: agent for channel, or both, alike; handed on with both), "file" {path}, "link" {href}, "text" {text}, or one of the app's own, "<app>.<what>" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: "page" or the app's name it was dropped on}, or {dropped: false}. 1.4 */
     drag(item: JSONObject, x: number, y: number): Promise<JSONObject>;
     /** The panel's handler `drop`: something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an agent dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4 */
     onDrop(fn: (item: JSONObject, x: number, y: number) => boolean | string | Promise<boolean | string>): void;

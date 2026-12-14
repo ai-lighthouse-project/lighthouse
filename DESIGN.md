@@ -20,7 +20,7 @@ AgentAPI's wire say: step 21's harness type cleanup).
 
 | Term | What it is | Not called |
 |---|---|---|
-| **agent** | A harness session the agent layer runs, or has seen in the log. | actor (its name before "Agent, not actor": still the context side's and, until its stage 4, names in the code), session (as an agent), channel (as an agent), crew |
+| **agent** | A harness session the agent layer runs, or has seen in the log. | actor (its name before "Agent, not actor": still the context side's and the code's), session (as an agent), channel (as an agent), crew |
 | **agent id** (`AgentId`) | The id an agent is kept under in the log: its `channel` property. | session_id, channel_key (outside the store's columns) |
 | **harness session** | The harness's own id for the session (Claude Code's session, codex's thread, agy's conversation). | harness_id, started_as (outside the store) |
 | **group** (`GroupId`, its name) | The agents that share context. An agent alone is a group of one, `self:<its id>`. | gatherer (but in the policy interface's public names: `gatherer_id`, `GathererStore`, `Gatherers`) |
@@ -15911,8 +15911,17 @@ call say "agent". In stages (the plan: galaxia-plans/actor-to-agent.md), each la
   only alike, and it is one capability -- the key it has had, inside and in the definition's `capability` -- asked,
   granted and refused alike, so an update that renames one asks nothing new; refusals name the name now; the install
   texts say agent. Mixed: an SDK of either side speaks the same wire to a platform of either side; a manifest giving a
-  name now is refused by a platform before 1.24 at that key (and by its `galaxia` 1.24 at install). Answers still name
-  an agent by its `channel` (agents.list's rows, an event's), as what is stored does.
+  name now is refused by a platform before 1.24 at that key (and by its `galaxia` 1.24 at install).
+- *What apps are handed* (2026-12-14, app protocol 1.25): what names an agent names it `agent` beside `channel`, the
+  same id -- agents.list's rows, agents.states' items, agents.send's answer (agents/calls.ts), an event an app reads
+  (events.ts's readEvents: AppEvent's `agent`, its properties' `channel`; the properties as stored), ui.actors' agents
+  and ui.selection (the page's app-hooks.ts, app-panels.ts), docs.listing's and docs.writers' writers (files/), a
+  tool's and a guard's caller (interfaces/apps.ts's callerDict), attached and detached (their `agent`), an agent's
+  ui.drag and drop item (moves.ts; an app's given either way handed on both ways, drag.ts's agentNamed). What an app
+  hands back may name it either way, both only alike (callerAgent: edits.check's caller, another instance's call);
+  the SDKs read `agent` first, then `channel` (Caller.from_dict, callerOf, the attached handlers), and their fakes
+  answer as the platform does. The system tier's answers (the first-party panels': home.watch's records, agents.tasks'
+  rows, ...) are not changed: inward.
 
 Kept, for what was made or started before, with no end set (to drop a release later, stage 6, but for what is stored):
 a run launched before is listed the tools by their names then, `actors_*` -- its harness was let call those unasked
@@ -15930,8 +15939,10 @@ an update's new command reaching a platform not restarted yet.
 
 Not renamed: the context side (galaxia/agents/context/: its policies and their interface -- ACTOR_GUIDE's name too,
 though not its words) and ag; what is stored -- the event type `actor_message`, the log's and the stores' `channel`
-columns, old messages' words and links; Slack's channels; and, until stage 4, names in the code (identifiers, files
-such as actor_tools.ts and cli/actors.py, the agent layer's calls `actors_*`).
+columns, old messages' words and links; Slack's channels; and what faces inward: names in the code (identifiers,
+files such as actor_tools.ts and cli/actors.py, CSS classes, comments, the agent layer's calls `actors_*`), the
+system tier's names and answers, and the names apps already call (`ui.actors`, the drag kind "actor", the
+capabilities' keys) -- the user's, 2026-12-14: stage 4 is not to be done.
 
 ## Decisions
 

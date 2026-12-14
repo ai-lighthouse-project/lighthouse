@@ -17,6 +17,7 @@ import {
   type GalaxiaEvent,
 } from "./index.ts";
 import { system } from "./system.ts";
+import { callerOf } from "./answers.ts";
 import { FakeGalaxia, manifestOf } from "./testing.ts";
 
 const MANIFEST = manifestOf({
@@ -401,5 +402,15 @@ describe("one of Galaxia's own apps", () => {
     } finally {
       delete process.env.GALAXIA_FIRST_PARTY_APPS;
     }
+  });
+});
+
+describe("(1.25) a caller handed with its agent named either way", () => {
+  it("reads `agent`, else `channel` (a platform before 1.25), the same id both ways", () => {
+    for (const said of [{ agent: "c1", channel: "c1" }, { agent: "c1" }, { channel: "c1" }]) {
+      const c = callerOf({ ...said, gatherer: "g" });
+      assert.deepEqual([c.agent, c.channel, c.gatherer], ["c1", "c1", "g"], JSON.stringify(said));
+    }
+    assert.equal(callerOf({ gatherer: "g" }).agent, null); // (the user's, from a panel)
   });
 });

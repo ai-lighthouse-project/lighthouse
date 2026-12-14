@@ -158,8 +158,9 @@ class Instance:
 @dataclass(frozen=True)
 class Caller:
     """Who made a tool call: an agent, `agent` (its group, harness, the folder it works in); or the user, from the
-    app's panel (`agent` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says. On the wire,
-    and as a field, the agent is `channel`, its name before (DESIGN.md, "Agent, not actor")."""
+    app's panel (`agent` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says. As a field,
+    the agent is `channel`, its name before; on the wire (1.25) `agent` and `channel` alike (DESIGN.md, "Agent, not
+    actor")."""
     channel: Optional[str] = None
     gatherer: Optional[str] = None
     harness: Optional[str] = None
@@ -178,6 +179,7 @@ class Caller:
 
     def to_dict(self) -> dict:
         d = {f.name: getattr(self, f.name) for f in fields(self) if f.name != "cancelled"}
+        d = {"channel": d.pop("channel"), "agent": self.channel, **d}   # (1.25) the agent both ways, as the platform's
         if d.get("panel") is None:
             d.pop("panel", None)                  # (a caller from no panel says nothing of one, as before 1.2)
         if d.get("call") is None:
@@ -187,7 +189,7 @@ class Caller:
     @classmethod
     def from_dict(cls, d: Any) -> "Caller":
         d = d if isinstance(d, dict) else {}
-        return cls(channel=d.get("channel"), gatherer=d.get("gatherer"), harness=d.get("harness"),
+        return cls(channel=d.get("agent") or d.get("channel"), gatherer=d.get("gatherer"), harness=d.get("harness"),
                    folder=d.get("folder"), panel=d.get("panel"), call=d.get("call"))
 
 
@@ -616,7 +618,7 @@ class Session:
         if call in ("attached", "detached"):
             fn = h.get(call)
             if fn:
-                fn(self.at(args.get("instance")), str(args.get("channel") or ""))
+                fn(self.at(args.get("instance")), str(args.get("agent") or args.get("channel") or ""))  # (1.25: `agent`)
             return None
         if call in ("panel_opened", "panel_closed"):
             fn = h.get(call)

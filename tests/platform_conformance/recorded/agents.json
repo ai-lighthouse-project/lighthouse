@@ -5266,6 +5266,7 @@
     "the test's actors": [
      {
       "channel": "c1",
+      "agent": "c1",
       "name": null,
       "avatar": "animal/jellyfish-blue",
       "folder": "<work>",
@@ -5279,6 +5280,7 @@
      },
      {
       "channel": "c2",
+      "agent": "c2",
       "name": null,
       "avatar": "animal/jellyfish-orange",
       "folder": "<work>",

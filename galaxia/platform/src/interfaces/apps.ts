@@ -87,10 +87,21 @@ export interface Caller {
   call?: string | null;
 }
 
-/** A caller as its JSON says it (Caller.to_dict): `panel` and (1.14) `call` left out where it says none. */
+/** The agent a caller's JSON names: its `channel`, else (1.25) its `agent`; null, none (the user's). TypeError: the two
+ * name different agents. */
+export function callerAgent(c: Record<string, unknown>): string | null {
+  const channel = typeof c.channel === "string" && c.channel ? c.channel : null;
+  const agent = typeof c.agent === "string" && c.agent ? c.agent : null;
+  if (channel && agent && channel !== agent) throw new TypeError(`a caller naming two agents: ${agent} and ${channel}`);
+  return channel ?? agent;
+}
+
+/** A caller as its JSON says it (Caller.to_dict): `panel` and (1.14) `call` left out where it says none. The agent is
+ * `agent` (1.25) and `channel`, its name before, alike (DESIGN.md, "Agent, not actor"). */
 export function callerDict(c: Caller): Record<string, unknown> {
   return {
     channel: c.channel ?? null,
+    agent: c.channel ?? null,
     gatherer: c.gatherer ?? null,
     harness: c.harness ?? null,
     folder: c.folder ?? null,

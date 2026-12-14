@@ -133,10 +133,11 @@ class HereAgents(parts.HereAgentsOwn):
         return self._call("agents.attached", {})
 
     def list(self, all: Optional[bool] = None) -> List[Any]:
-        """the agents, as the platform lists them: {channel, name, avatar, folder, status} -- and (1.2) hue (its
-        avatar's), said (the first line of its latest message from the user), last (when it last did something),
-        harness, role ("coordinator" for a group's coordinator agent); (1.18) own (whether the app made it for the
-        instance: one of its [[agents]], or one agents.start started attached); all: the group's"""
+        """the agents, as the platform lists them: {channel, name, avatar, folder, status} -- (1.25) agent, the same
+        id as channel -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user),
+        last (when it last did something), harness, role ("coordinator" for a group's coordinator agent); (1.18)
+        own (whether the app made it for the instance: one of its [[agents]], or one agents.start started
+        attached); all: the group's"""
         return self._call("agents.list", {"all": all})
 
     def harnesses(self) -> List[Any]:
@@ -160,7 +161,7 @@ class HereAgents(parts.HereAgentsOwn):
         return self._call("agents.state", {"channel": agent})
 
     def states(self, all: Optional[bool] = None) -> Stream:
-        """each agent's state as it changes: items {channel, state}"""
+        """each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel"""
         return self._call("agents.states", {"all": all})
 
     @parts.renamed
@@ -171,11 +172,11 @@ class HereAgents(parts.HereAgentsOwn):
         kind: Optional[str] = None,
         fields: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """a message to it, as the user, as Chat sends one -> {channel}; an agent not attached: capability
-        message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11):
-        one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's
-        (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused
-        (capability `message_agents`)"""
+        """a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent
+        not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has
+        none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as
+        the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't
+        declare refused (capability `message_agents`)"""
         return self._call("agents.send", {"channel": agent, "text": text, "kind": kind, "fields": fields})
 
     @parts.renamed
@@ -254,7 +255,8 @@ class HereDocs(parts.Part):
     _part = "docs"
 
     def listing(self, dir: str, root: str, since: Optional[float] = None) -> Dict[str, Any]:
-        """docs.listing (capability `docs`)"""
+        """a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how}
+        -- (1.25) and agent, the same id as channel (capability `docs`)"""
         return self._call("docs.listing", {"dir": dir, "root": root, "since": since})
 
     def about(self, path: str, root: str) -> Dict[str, Any]:
@@ -353,7 +355,8 @@ class HereDocs(parts.Part):
         return self._call("docs.changes", {"channel": agent, "path": path, "since": since, "cwd": cwd})
 
     def writers(self, dirs: List[Any], since: float) -> Dict[str, Any]:
-        """docs.writers (capability `docs`)"""
+        """who changed what in the folders since then: {path: [{gatherer, channel, at, how}]} -- (1.25) each with
+        agent, the same id as channel (capability `docs`)"""
         return self._call("docs.writers", {"dirs": dirs, "since": since})
 
 
@@ -379,12 +382,15 @@ class HereEvents(parts.HereEventsOwn):
         agent: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> List[Any]:
-        """its own types, the context types, and those its capability `reads` names; oldest first"""
+        """its own types, the context types, and those its capability `reads` names; oldest first: each {row_id,
+        type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel),
+        null for none"""
         return self._call("events.read", {"types": types, "after": after, "channel": agent, "limit": limit})
 
     @parts.renamed
     def subscribe(self, types: List[Any], after: Optional[int] = None, agent: Optional[str] = None) -> Stream:
-        """each as it is stored; channel (1.2): those in that agent's channel alone"""
+        """each as it is stored, as events.read has it (agent: 1.25); channel (1.2): those in that agent's channel
+        alone"""
         return self._call("events.subscribe", {"types": types, "after": after, "channel": agent})
 
     @parts.renamed

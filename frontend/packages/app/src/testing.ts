@@ -60,8 +60,14 @@ export interface FakeStream {
   close(): void;
 }
 
-const who = (inst: Instance, caller: Caller): Args =>
-  typeof caller === "string" ? { channel: caller, gatherer: inst.gatherer } : { ...(caller || {}) };
+/** A tool call's caller as the platform hands it: the agent `caller` (its channel) of the instance's group, both ways
+ * (1.25: `agent` and `channel`); an object as given, its agent named both ways; none, the user's. */
+const who = (inst: Instance, caller: Caller): Args => {
+  if (typeof caller === "string") return { channel: caller, agent: caller, gatherer: inst.gatherer };
+  const given: Args = { ...(caller || {}) };
+  const agent = given.channel || given.agent;
+  return agent ? { ...given, channel: agent, agent } : given;
+};
 
 export class FakeGalaxia {
   readonly platform: FakePlatform;

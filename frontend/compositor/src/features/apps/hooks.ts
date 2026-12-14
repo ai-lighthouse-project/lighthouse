@@ -6,9 +6,11 @@ import type { Offered } from "../../core/features";
 import type { AppPane } from "./host";
 import type { DragItem } from "./drag";
 
+/** The agent in focus (ui.selection): `agent` (1.25) and `channel`, its name before, the same id. */
 export interface Selection {
   gatherer: string;
   channel: string;
+  agent: string;
 }
 /** What the page around a pane gives it. */
 export interface PaneHooks {

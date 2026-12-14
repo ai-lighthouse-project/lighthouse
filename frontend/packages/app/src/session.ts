@@ -283,7 +283,7 @@ export class Session {
         return null;
       case "attached":
       case "detached":
-        if (fn) await run(this.at(args.instance), String(args.channel || ""));
+        if (fn) await run(this.at(args.instance), String(args.agent || args.channel || "")); // (1.25: `agent`)
         return null;
       case "panel_opened":
       case "panel_closed": {

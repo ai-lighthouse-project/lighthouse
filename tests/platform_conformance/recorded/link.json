@@ -234,6 +234,7 @@
      },
      "text": null,
      "at": "<time>",
+     "agent": null,
      "properties": {
       "app": "notepad",
       "by": "user",

@@ -86,6 +86,22 @@ EMPTY_HOME: Dict[str, Any] = {
 }
 
 
+def _agent_named(row: dict) -> dict:
+    """An agent's row as the platform answers it (1.25): `agent` beside its `channel`, the same id."""
+    return {**row, "agent": row.get("agent") or row.get("channel")}
+
+
+def _caller_said(caller: Union[None, str, dict], inst: Instance) -> dict:
+    """A tool call's caller as the platform hands it: the agent `caller` (its channel) of the instance's group, both
+    ways (1.25: `agent` and `channel`); a dict as given, its agent named both ways; None, the user's."""
+    if isinstance(caller, str):
+        return {"channel": caller, "agent": caller, "gatherer": inst.gatherer}
+    who = dict(caller or {})
+    if who.get("channel") or who.get("agent"):
+        who["channel"] = who["agent"] = who.get("channel") or who.get("agent")
+    return who
+
+
 def hello(calls: Optional[List[str]] = None, label: str = "", system: Iterable[str] = ()) -> dict:
     """The platform's hello: its protocol, the calls it serves (every backend call of definition's, by default -- and
     the system tier's of the system capabilities `system`, those a first party app asks), and the app's label."""
@@ -222,7 +238,7 @@ class FakePlatform:
 
     def _agent(self, channel: str, inst: Optional[Instance]) -> dict:
         state = self._state(channel)
-        return {"channel": channel, "name": state.get("name") or channel, "avatar": None,
+        return {"channel": channel, "agent": channel, "name": state.get("name") or channel, "avatar": None,
                 "folder": inst.folder if inst else None, "status": state.get("status"),
                 "own": bool(inst) and channel in self.own.get(inst.id, ())}
 
@@ -235,7 +251,8 @@ class FakePlatform:
 
     def _agents_list(self, inst, args, _):
         mine = [self._agent(c, inst) for c in self.attached.get(inst.id, ())]
-        others = [{"own": False, **a} for a in self.actors if a.get("channel") not in self.attached.get(inst.id, ())]
+        others = [{"own": False, **_agent_named(a)} for a in self.actors
+                  if a.get("channel") not in self.attached.get(inst.id, ())]
         return mine + (others if args.get("all") else [])
 
     def _agents_harnesses(self, inst, args, _):
@@ -263,7 +280,7 @@ class FakePlatform:
                 for c, state in now.items():
                     if seen.get(c) != state:
                         seen[c] = state
-                        yield {"channel": c, "state": state}
+                        yield {"channel": c, "agent": c, "state": state}
                 with self.changed:
                     self.changed.wait(0.5)
         return Streamed(items(), cancel=self._ring)
@@ -273,7 +290,7 @@ class FakePlatform:
             self.sent.append((str(args["channel"]), str(args["text"])))
         if self.manifest is not None and self.manifest.capabilities.chat and capabilities.first_party(self.manifest):
             return {"channel": args["channel"], "queued": False, "terminal": args["channel"] in self.terminals}
-        return {"channel": args["channel"]}
+        return {"channel": args["channel"], "agent": args["channel"]}
 
     def _agents_answer(self, inst, args, _):
         with self.lock:
@@ -331,7 +348,7 @@ class FakePlatform:
                     continue
                 if channel is not None and p.get("channel") != channel:
                     continue
-                out.append(dict(r))
+                out.append({**r, "agent": p.get("channel")})   # (1.25) its agent, as the platform names it
             return out[:max(1, limit)]
 
     def _events_subscribe(self, inst, args, incoming):
@@ -714,7 +731,7 @@ class FakePlatform:
                 return
             mine.append(channel)
         self._ring()
-        self.ask("attached", {"instance": inst.to_dict(), "channel": channel})
+        self.ask("attached", {"instance": inst.to_dict(), "channel": channel, "agent": channel})
 
     def detach(self, inst: Instance, channel: str) -> None:
         with self.lock:
@@ -724,7 +741,7 @@ class FakePlatform:
             if channel in self.own.get(inst.id, []):
                 self.own[inst.id].remove(channel)
         self._ring()
-        self.ask("detached", {"instance": inst.to_dict(), "channel": channel})
+        self.ask("detached", {"instance": inst.to_dict(), "channel": channel, "agent": channel})
 
     def end_subscriptions(self) -> None:
         """Every events.subscribe stream open now ended from the platform's side, as a platform going ends them: what
@@ -838,7 +855,7 @@ class FakeGalaxia:
         doesn't have, or a refusal its handler raised: the error, raised. (2026-12-10) `cancelled`: set while it runs,
         the call cancelled as the platform cancels one whose agent stopped waiting -- the handler's `caller.cancelled`
         set -- and GalaxiaError "cancelled" raised here."""
-        who = {"channel": caller, "gatherer": inst.gatherer} if isinstance(caller, str) else dict(caller or {})
+        who = _caller_said(caller, inst)
         return self.platform.ask("tool", {"instance": inst.to_dict(), "tool": tool, "args": dict(args or {}),
                                            "caller": who}, self.timeout, cancelled)
 
@@ -877,7 +894,7 @@ class FakeGalaxia:
         return r.status, (json.loads(r.body) if r.body else None)
 
     def guard(self, inst: Instance, path: str, caller: Union[None, str, dict] = None) -> Optional[str]:
-        who = {"channel": caller, "gatherer": inst.gatherer} if isinstance(caller, str) else dict(caller or {})
+        who = _caller_said(caller, inst)
         return self.platform.ask("guard", {"instance": inst.to_dict(), "path": path, "caller": who}, self.timeout)
 
     def scheduled(self, schedule: str, due: Optional[float] = None) -> Optional[float]:

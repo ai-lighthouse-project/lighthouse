@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { AgentCalls } from "../interfaces/services.ts";
 import { compareKeys } from "../shared/order.ts";
+import { withAgent } from "../shared/agent_named.ts";
 import { FileRefused, fileError, homeFolder, mtimeOf, userName } from "./paths.ts";
 import { MAX_ENTRIES, resolve, SKIPPED, TEMP } from "./reads.ts";
 
@@ -123,7 +124,7 @@ export async function withWriters(
     byEntry.set(top, list);
   }
   for (const e of entries) {
-    e.writers = latest(byEntry.get(e.name as string) ?? []);
+    e.writers = latest(byEntry.get(e.name as string) ?? []).map((w) => withAgent({ ...w }));
     e.waiting = []; // (the editor app's: whose changes wait in its live documents)
   }
   const sorted = entries

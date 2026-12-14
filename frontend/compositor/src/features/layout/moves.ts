@@ -101,7 +101,7 @@ export function carried(node: HTMLElement, what: string, x: number, y: number, a
       const p = allPanes().find((q) => q.node === node);
       if (p && p.g && p.c) {
         const label = appActor(p.g, p.c)?.name?.text || p.c;
-        data.setData(ITEM_TYPE, JSON.stringify({ kind: "actor", channel: p.c, group: p.g, label }));
+        data.setData(ITEM_TYPE, JSON.stringify({ kind: "actor", channel: p.c, agent: p.c, group: p.g, label }));
         document.documentElement.setAttribute(ITEM_DRAG, "side");
       }
     } catch {
@@ -171,7 +171,10 @@ export function carriedRowDrag(what: string, item: Record<string, unknown>, x: n
       data.setData("text/plain", cs.join(","));
       const actor = cs.find((c) => !c.startsWith("app:"));
       if (actor) {
-        data.setData(ITEM_TYPE, JSON.stringify({ kind: "actor", channel: actor, group: row.g, label: item.label }));
+        data.setData(
+          ITEM_TYPE,
+          JSON.stringify({ kind: "actor", channel: actor, agent: actor, group: row.g, label: item.label }),
+        );
         document.documentElement.setAttribute(ITEM_DRAG, "");
       }
     } catch {

@@ -181,6 +181,7 @@ class ObjectTest(unittest.TestCase):
         fake.detach(inst, "c2")
         fake.attach(inst, "c2")
         self.assertEqual(own(), {"c1": False, "c2": False, started: True})
+        self.assertTrue(all(r["agent"] == r["channel"] for r in here.agents.list()))  # (1.25: both ways)
 
     def jobs(self):
         """A Jot that may message its agents, open on the fake, and its bound object."""
@@ -369,7 +370,7 @@ class ObjectTest(unittest.TestCase):
             self.assertEqual([sub.get(10)["payload"]["text"] for _ in range(2)], ["a", "b"])
         self.fake.attach(self.inst, "c2")
         with here.agents.states() as states:
-            self.assertEqual(states.get(10), {"channel": "c2", "state": self.fake.platform._state("c2")})
+            self.assertEqual(states.get(10), {"channel": "c2", "agent": "c2", "state": self.fake.platform._state("c2")})
             self.fake.set_state("c2", status="running")
             self.assertEqual(states.get(10)["state"]["status"], "running")
         self.assertTrue(self.fake.galaxia.has("agents.interrupt"))
@@ -404,6 +405,16 @@ class FakeTest(unittest.TestCase):
         self.assertEqual(Response.of(None).status, 404)
         self.assertEqual(Instance.from_dict({"id": "a"}).gatherer, "")
         self.assertEqual(Caller.from_dict(None), Caller())
+
+    def test_a_caller_names_its_agent_both_ways(self):
+        """(1.25) The platform hands a caller its agent as `agent` and `channel`; one with either alone is read alike
+        (a platform before 1.25 says `channel` alone), and it says both again as it is handed back (edits.check)."""
+        for said in ({"agent": "c1", "channel": "c1"}, {"agent": "c1"}, {"channel": "c1"}):
+            c = Caller.from_dict({**said, "gatherer": "g"})
+            self.assertEqual((c.agent, c.channel), ("c1", "c1"), said)
+            self.assertEqual(c.to_dict(), {"channel": "c1", "agent": "c1", "gatherer": "g", "harness": None,
+                                           "folder": None}, said)
+        self.assertEqual(Caller().to_dict()["agent"], None)            # (the user's, from a panel)
 
 
 class CancelledTest(unittest.TestCase):

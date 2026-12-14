@@ -22,6 +22,9 @@
 //                                where its harness has a machine part (step 25)
 //     agents.close               (1.19) apps/' Messenger's closeOf: one of the instance's own agents closed (an app's
 //                                job, its turn over); of an app asking `chat`, any agent (pane.ts's `close`: the list's ×)
+//
+// (1.25) An answer that names an agent names it `agent`, and `channel` as before, the same id (DESIGN.md, "Agent, not
+// actor").
 import fs from "node:fs";
 import { AppError, type Answer, type Bound, type CallContext, Streamed } from "../interfaces/dispatch.ts";
 import type { AgentsParts } from "../interfaces/agents.ts";
@@ -86,6 +89,7 @@ function said(channel: string, a: Row | null | undefined, inst: Bound, own: bool
   const words = cut(first, 200);
   return {
     channel,
+    agent: channel,
     name: nameOf(r),
     avatar: r.avatar ?? null,
     folder: truthy(r.cwd) ? r.cwd : (inst.folder ?? null),
@@ -266,7 +270,7 @@ export class Calls {
         const sig = JSON.stringify(now);
         if (seen.get(ch) !== sig) {
           seen.set(ch, sig);
-          yield { channel: ch, state: now };
+          yield { channel: ch, agent: ch, state: now };
         }
       }
       await sleep(STATES_EVERY * 1000, c.signal);
@@ -303,7 +307,7 @@ export class Calls {
         channel = asText((await this.parts.coordinator(inst.gatherer, null, null)).session_id);
       await this.parts.apps.messenger.send(inst.gatherer, channel, text as string, c.who.name, said);
     }
-    return { channel };
+    return { channel, agent: channel };
   }
 
   /** Its turn stopped as Chat's Esc stops it: Esc typed into the terminal the platform runs for it (AgentAPI's

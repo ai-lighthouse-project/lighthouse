@@ -358,8 +358,14 @@ describe("the public agents.* calls", () => {
     const calls = new Calls(p, new Pane(p)).answers();
     const inst = { id: "i", app: "scribe", gatherer: "g", folder: "/w" };
     const app = ctx(inst, { message_agents: true, message_actors: true }, false, "scribe");
-    assert.deepEqual(await calls["agents.send"](app, { channel: "c-attached", text: "hi" }), { channel: "c-attached" });
-    assert.deepEqual(await calls["agents.send"](app, { channel: "gatherer", text: "lead" }), { channel: "coord" });
+    assert.deepEqual(await calls["agents.send"](app, { channel: "c-attached", text: "hi" }), {
+      channel: "c-attached",
+      agent: "c-attached", // (1.25) the agent both ways
+    });
+    assert.deepEqual(await calls["agents.send"](app, { channel: "gatherer", text: "lead" }), {
+      channel: "coord",
+      agent: "coord",
+    });
     await assert.rejects(Promise.resolve(calls["agents.send"](app, { channel: "x", text: " " })), {
       message: "agents.send: what to say?",
     });

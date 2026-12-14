@@ -54,6 +54,7 @@ function appActorSaid(g: Gatherer, a: Actor): Record<string, unknown> {
   const { ask, said } = askingSaid(a);
   return {
     channel: a.channel,
+    agent: a.channel, // (1.25) the agent as an answer names it now: `channel` its name before, the same id
     started_as: a.session?.started_as || null,
     name: a.name || null,
     last_user_message: firstLine(appOwnActors.appAsked(a, a.last_user_message || ""), 200),
@@ -133,7 +134,7 @@ async function droppedOnPage(item: Record<string, unknown>, g: string): Promise<
   const text = (k: string) => (typeof item[k] === "string" ? (item[k] as string) : "");
   if (item.kind === "actor") {
     const group = text("group") || g;
-    const a = appActor(group, text("channel"));
+    const a = appActor(group, text("channel") || text("agent")); // (1.25: `agent`, or `channel` as before)
     if (!a) return false;
     await show(group, a.channel);
     return true;

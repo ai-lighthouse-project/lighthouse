@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.24",
+  "protocol": "1.25",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -25,7 +25,8 @@
     "1.21": "Settings can plan and run client lifecycle jobs with machines.starting and machines.start",
     "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]",
     "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)",
-    "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)"
+    "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)",
+    "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -73,7 +74,7 @@
       "capability": null,
       "stream": false,
       "since": "1.0",
-      "doc": "the agents, as the platform lists them: {channel, name, avatar, folder, status} -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role (\"coordinator\" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's"
+      "doc": "the agents, as the platform lists them: {channel, name, avatar, folder, status} -- (1.25) agent, the same id as channel -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role (\"coordinator\" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's"
     },
     "agents.harnesses": {
       "where": "both",
@@ -118,7 +119,7 @@
       "capability": null,
       "stream": true,
       "since": "1.0",
-      "doc": "each agent's state as it changes: items {channel, state}"
+      "doc": "each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel"
     },
     "agents.send": {
       "where": "both",
@@ -128,7 +129,7 @@
       "stream": false,
       "since": "1.0",
       "params_since": {"kind": "1.11", "fields": "1.11"},
-      "doc": "a message to it, as the user, as Chat sends one -> {channel}; an agent not attached: capability message_actors -- \"gatherer\" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused"
+      "doc": "a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent not attached: capability message_actors -- \"gatherer\" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused"
     },
     "agents.answer": {
       "where": "both",
@@ -192,7 +193,7 @@
       "capability": null,
       "stream": false,
       "since": "1.0",
-      "doc": "its own types, the context types, and those its capability `reads` names; oldest first"
+      "doc": "its own types, the context types, and those its capability `reads` names; oldest first: each {row_id, type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel), null for none"
     },
     "events.subscribe": {
       "where": "both",
@@ -202,7 +203,7 @@
       "stream": true,
       "since": "1.0",
       "params_since": {"channel": "1.2"},
-      "doc": "each as it is stored; channel (1.2): those in that agent's channel alone"
+      "doc": "each as it is stored, as events.read has it (agent: 1.25); channel (1.2): those in that agent's channel alone"
     },
     "events.insert": {
       "where": "both",
@@ -247,7 +248,7 @@
       "capability": "docs",
       "stream": false,
       "since": "1.0",
-      "doc": ""
+      "doc": "a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how} -- (1.25) and agent, the same id as channel"
     },
     "docs.about": {
       "where": "both",
@@ -424,7 +425,7 @@
       "capability": "docs",
       "stream": false,
       "since": "1.0",
-      "doc": ""
+      "doc": "who changed what in the folders since then: {path: [{gatherer, channel, at, how}]} -- (1.25) each with agent, the same id as channel"
     },
     "panels.tell": {
       "where": "backend",
@@ -491,7 +492,7 @@
       "capability": null,
       "stream": true,
       "since": "1.0",
-      "doc": "the agent in focus, as it changes"
+      "doc": "the agent in focus, as it changes: {gatherer, channel} -- (1.25) and agent, the same id as channel -- or null"
     },
     "ui.actors": {
       "where": "panel",
@@ -500,7 +501,7 @@
       "capability": "actors",
       "stream": true,
       "since": "1.2",
-      "doc": "the group's agents as the platform's list shows them, as they change: {agents: [{channel, name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2"
+      "doc": "the group's agents as the platform's list shows them, as they change: {agents: [{channel, agent (1.25: the same id), name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2"
     },
     "ui.theme": {
       "where": "panel",
@@ -725,7 +726,7 @@
       "capability": null,
       "stream": false,
       "since": "1.4",
-      "doc": "a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- \"actor\" {channel, group?}, \"file\" {path}, \"link\" {href}, \"text\" {text}, or one of the app's own, \"<app>.<what>\" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: \"page\" or the app's name it was dropped on}, or {dropped: false}. 1.4"
+      "doc": "a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- \"actor\" {channel, group?} (1.25: agent for channel, or both, alike; handed on with both), \"file\" {path}, \"link\" {href}, \"text\" {text}, or one of the app's own, \"<app>.<what>\" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: \"page\" or the app's name it was dropped on}, or {dropped: false}. 1.4"
     },
     "edits.check": {
       "where": "backend",
@@ -815,7 +816,7 @@
       "returns": "object",
       "stream": false,
       "since": "1.0",
-      "doc": "an agent's call of one of its tools: {content, isError}; where=panel for those its panel answers. caller: {channel, gatherer, harness, folder} -- and (1.2) panel, the panel the user called it from; (1.14) call, this call's id while it is answered, which the system capability coordinate's calls name: what they do, they do for its agent alone"
+      "doc": "an agent's call of one of its tools: {content, isError}; where=panel for those its panel answers. caller: {channel, gatherer, harness, folder} -- (1.25) and agent, the same id as channel; (1.2) panel, the panel the user called it from; (1.14) call, this call's id while it is answered, which the system capability coordinate's calls name: what they do, they do for its agent alone"
     },
     "panel_tool": {
       "where": "panel",
@@ -843,19 +844,21 @@
     },
     "attached": {
       "where": "backend",
-      "params": {"instance": "object", "channel": "string"},
+      "params": {"instance": "object", "channel": "string", "agent?": "string"},
       "returns": "null",
       "stream": false,
       "since": "1.0",
-      "doc": "an agent attached: tell it what it needs"
+      "params_since": {"agent": "1.25"},
+      "doc": "an agent attached: tell it what it needs. agent (1.25): the same id as channel"
     },
     "detached": {
       "where": "backend",
-      "params": {"instance": "object", "channel": "string"},
+      "params": {"instance": "object", "channel": "string", "agent?": "string"},
       "returns": "null",
       "stream": false,
       "since": "1.0",
-      "doc": ""
+      "params_since": {"agent": "1.25"},
+      "doc": "an agent detached. agent (1.25): the same id as channel"
     },
     "guard": {
       "where": "backend",
@@ -863,7 +866,7 @@
       "returns": "string",
       "stream": false,
       "since": "1.0",
-      "doc": "an agent about to edit `path` with its own tools: why not (capability edit_guard), or null"
+      "doc": "an agent about to edit `path` with its own tools: why not (capability edit_guard), or null; `caller` as tool's"
     },
     "scheduled": {
       "where": "backend",

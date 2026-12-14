@@ -29,7 +29,9 @@
   galaxia.ui.onMessage((m) => log(`${m.command} on ${m.target.point}: ${JSON.stringify(m.target)}`));
   // what is dropped on it: taken, said
   galaxia.ui.onDrop((item, x, y) => {
-    log(`dropped ${item.kind}: ${item.channel || item.text || item.href || item.path || ""} at ${Math.round(x)},${Math.round(y)}`);
+    // (an agent: by both its names, 1.25's `agent` and `channel` before it)
+    const what = item.kind === "actor" ? `${item.channel} = ${item.agent}` : item.text || item.href || item.path || "";
+    log(`dropped ${item.kind}: ${what} at ${Math.round(x)},${Math.round(y)}`);
     return true;
   });
   // its chip dragged out: a note, the label the page draws; where it went said
@@ -44,11 +46,13 @@
     // the last of them: the page opens on the first
     actor = (a && a.agents && a.agents[a.agents.length - 1]) || null;
     $("actor-chip").dataset.channel = actor ? actor.channel : "";
+    $("actor-chip").dataset.agent = actor ? actor.agent || "" : ""; // (1.25: the same id)
   });
   $("actor-chip").addEventListener("pointerdown", async (ev) => {
     ev.preventDefault();
     if (!actor) return;
-    const got = await galaxia.ui.drag({ kind: "actor", channel: actor.channel, group: galaxia.instance.group,
+    // (1.25) named `agent` alone: the page hands it on both ways
+    const got = await galaxia.ui.drag({ kind: "actor", agent: actor.agent, group: galaxia.instance.group,
                                         label: "An actor of Beacon's group" }, ev.clientX, ev.clientY);
     $("went").textContent = got.dropped ? `on ${got.on}` : "nowhere";
   });

@@ -204,8 +204,11 @@ definition, so an editor shows each call's parameters, types and doc:
 agent=...)`), and a tool's `caller.agent` says which called. `channel`, its name before, is still taken -- `channel=`
 in Python, `{ channel }` in an options object -- as the same argument, as it was. `agent` given by name must be an
 agent's id, a non-empty string, and `channel` given with it the same: anything else is refused (`TypeError`) before
-anything is sent -- an empty `agent` is never "every attached agent". An answer still names an agent by its `channel`
-(`agents.list`'s rows, an event's), the wire's name, and `job` says both. The manifest's capabilities `group_agents`
+anything is sent -- an empty `agent` is never "every attached agent". (1.25) An answer names an agent `agent` too,
+beside its `channel`, the same id: `agents.list`'s rows, `agents.states`' items, `agents.send`'s answer, an event's
+(the agent it is of), `ui.actors`' agents, `ui.selection`, the writers of `docs.listing` and `docs.writers`, a dragged
+agent's item, and what the handlers are given (a tool's or a guard's caller, `on_attached`); a platform before 1.25
+says `channel` alone, so an app that runs on one reads `r.get("agent") or r["channel"]`. `job` says both. The manifest's capabilities `group_agents`
 and `message_group_agents` (1.24) are `actors` and `message_actors`, still read: the same capability, asked, granted
 and refused alike.
 

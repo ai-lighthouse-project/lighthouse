@@ -9,8 +9,8 @@ import type { GalaxiaStream } from "@galaxia/protocol";
 
 export type JSONObject = Record<string, unknown>;
 
-/** Protocol 1.24: within a major version only additions. */
-export const PROTOCOL = "1.24";
+/** Protocol 1.25: within a major version only additions. */
+export const PROTOCOL = "1.25";
 /** The media type of a stream of frames (a request answered with Response.stream). */
 export const FRAMES = "application/vnd.galaxia.frames";
 /** The calls of the unbound object: the app's own, not one instance's. */
@@ -29,7 +29,7 @@ export const UNBOUND: readonly string[] = [
 export interface HereAgents {
   /** the channels of the agents attached to the instance */
   attached(): Promise<unknown[]>;
-  /** the agents, as the platform lists them: {channel, name, avatar, folder, status} -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role ("coordinator" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's */
+  /** the agents, as the platform lists them: {channel, name, avatar, folder, status} -- (1.25) agent, the same id as channel -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role ("coordinator" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's */
   list(options?: { all?: boolean }): Promise<unknown[]>;
   /** the harnesses an agent can be started on here (agents.start's `harness`), the default first: [{name, label}]. 1.2 */
   harnesses(): Promise<unknown[]>;
@@ -38,10 +38,10 @@ export interface HereAgents {
   detach(agent: string): Promise<void>;
   /** {status, turn_over, asking, failing, stopped, name}: what it is doing */
   state(agent: string): Promise<JSONObject>;
-  /** each agent's state as it changes: items {channel, state} */
+  /** each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel */
   states(options?: { all?: boolean }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
   states(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-  /** a message to it, as the user, as Chat sends one -> {channel}; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
+  /** a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
   send(agent: string, text: string, options?: { kind?: string; fields?: JSONObject }): Promise<JSONObject>;
   /** what it asks answered, as the user (capability `message_agents`) */
   answer(agent: string, call: string, choice: JSONObject): Promise<void>;
@@ -82,7 +82,7 @@ export interface HereData {
 
 /** The calls bound to one instance (`galaxia.at(instance)`): `docs.*`. */
 export interface HereDocs {
-  /** (capability `docs`) */
+  /** a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how} -- (1.25) and agent, the same id as channel (capability `docs`) */
   listing(dir: string, root: string, options?: { since?: number }): Promise<JSONObject>;
   /** (capability `docs`) */
   about(path: string, root: string): Promise<JSONObject>;
@@ -135,7 +135,7 @@ export interface HereDocs {
   decide(session: string, path: string, take: string): Promise<void>;
   /** (capability `docs`) */
   changes(agent: string, path: string, since: number, options?: { cwd?: string }): Promise<JSONObject>;
-  /** (capability `docs`) */
+  /** who changed what in the folders since then: {path: [{gatherer, channel, at, how}]} -- (1.25) each with agent, the same id as channel (capability `docs`) */
   writers(dirs: unknown[], since: number): Promise<JSONObject>;
 }
 
@@ -147,7 +147,7 @@ export interface HereEdits {
 
 /** The calls bound to one instance (`galaxia.at(instance)`): `events.*`. */
 export interface HereEvents {
-  /** its own types, the context types, and those its capability `reads` names; oldest first */
+  /** its own types, the context types, and those its capability `reads` names; oldest first: each {row_id, type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel), null for none */
   read(
     types: unknown[],
     options?: {
@@ -157,7 +157,7 @@ export interface HereEvents {
       limit?: number;
     },
   ): Promise<unknown[]>;
-  /** each as it is stored; channel (1.2): those in that agent's channel alone */
+  /** each as it is stored, as events.read has it (agent: 1.25); channel (1.2): those in that agent's channel alone */
   subscribe(
     types: unknown[],
     options?: {
