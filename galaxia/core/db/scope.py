@@ -119,6 +119,7 @@ RULES.update({
         "nodes": f"(grp {_IN_G} OR (grp IS NULL AND id IN {_UP}))", "groups": f"name {_IN_G}",
         # (an item: an agent, by its channel; an app instance, "<app>:<id>", by the node of its group's it is in)
         "items": f"(item {_IN_C} OR (instr(item, ':') > 0 AND node IN (SELECT id FROM main.nodes WHERE grp {_IN_G})))",
+        "actor_placements": NOTHING,                   # only the writer needs a prior placement to suppress an initial filing
         "grants": f"(asker {_IN_C} AND target {_IN_C})", "coordinator_over": f"agent {_IN_C}",
         "lead_folders": f"lead {_IN_C}", "lead_subagents": f"(agent {_IN_C} AND lead {_IN_C})",
         "own_agents": f"agent {_IN_C}",

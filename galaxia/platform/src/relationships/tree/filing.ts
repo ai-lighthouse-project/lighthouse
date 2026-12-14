@@ -135,10 +135,25 @@ export class Filing {
   file(items: Iterable<unknown>, to: string | null, touched?: { group: string; actors: string[] }): void {
     const named = [...new Set([...items].map((c) => textOf(c).trim()))].filter((c) => c);
     if (!named.length) throw new FolderError("which actors?");
-    this.kept.change(
+    this.place(named, to, touched);
+  }
+
+  /** File a new actor once, if it has never been placed or explicitly left at the top. */
+  fileInitial(actor: string, to: string, group: string): boolean {
+    if (!actor || actor.startsWith(APP) || kindOf(to) !== "folder")
+      throw new FolderError("Initial filing takes one actor and one folder.");
+    return this.place([actor], to, { group, actors: [actor] }, actor);
+  }
+
+  private place(named: string[], to: string | null, touched?: { group: string; actors: string[] },
+                initial?: string): boolean {
+    return this.kept.change(
       (w: Writer) => {
         const into = to === null || to === "all" ? null : folderId(to);
+        if (initial && (w.item(initial) || !w.claimPlacement(initial))) return false;
         if (into !== null && w.row(into)?.kind !== "folder") throw new FolderError(`no folder ${quoted(to)}`);
+        // An explicit move to the top takes precedence even if there was no item to delete.
+        if (!initial) for (const item of named) if (!item.startsWith(APP)) w.claimPlacement(item);
         for (const item of sortedBy(named, (x) => [x])) {
           const node = w.item(item)?.node;
           if (node && kindOf(node) === "task") {
@@ -150,6 +165,7 @@ export class Filing {
           for (const actor of touched.actors) markTouched(w.db, touched.group, actor, w.at);
           if (into !== null) markTouched(w.db, "", into, w.at);
         }
+        return true;
       },
       touched ? ["touched"] : [],
     );

@@ -50,7 +50,7 @@ import { type Members, overAfter, pauseForRehearsal, untie, type Untied } from "
 import { migrate, toUntie, withGroups } from "./migrations.ts";
 
 export const OWNER = "relationships";
-export const TABLES = ["nodes", "items", "node_numbers", "groups", "untie_pending"];
+export const TABLES = ["nodes", "items", "node_numbers", "groups", "untie_pending", "actor_placements"];
 /** galaxia.db's version with the tree as nodes */
 export const VERSION = 2;
 /** (step 35) galaxia.db's version with the nodes' group settings (`grp`) */
@@ -363,6 +363,12 @@ export class Writer {
       this.drop(id);
   }
 
+  /** Claim the initial filing once, in the same transaction as the placement. A user move can also
+   * claim it while leaving the actor at the top, where it has no item row. */
+  claimPlacement(actor: string): boolean {
+    return Number(this.db.prepare("INSERT OR IGNORE INTO actor_placements (actor) VALUES (?)").run(actor).changes) > 0;
+  }
+
   /** Item `item`'s row; null: at its group's top. */
   item(item: string): ItemRow | null {
     return (
@@ -492,6 +498,19 @@ export class Nodes {
       merged: (db, group) => void db.prepare("DELETE FROM groups WHERE name = ?").run(group), // (its title gone)
     });
     store.declare({ name: "untie_pending", owner: OWNER, statements: [SCHEMA[6]] });
+    store.declare({
+      name: "actor_placements",
+      owner: OWNER,
+      statements: [
+        "CREATE TABLE IF NOT EXISTS actor_placements (actor TEXT PRIMARY KEY)",
+        ...(["INSERT", "UPDATE", "DELETE"] as const).map((op) => {
+          const row = op === "DELETE" ? "OLD" : "NEW";
+          return `CREATE TRIGGER IF NOT EXISTS actor_placements_${op.toLowerCase()} AFTER ${op} ON items
+            WHEN ${row}.item NOT LIKE 'app:%'
+            BEGIN INSERT INTO actor_placements (actor) VALUES (${row}.item) ON CONFLICT (actor) DO NOTHING; END`;
+        }),
+      ],
+    });
     store.migration(VERSION, OWNER, migrate);
     store.migration(GROUPS_VERSION, OWNER, withGroups);
     store.migration(UNTIE_VERSION, OWNER, toUntie);
