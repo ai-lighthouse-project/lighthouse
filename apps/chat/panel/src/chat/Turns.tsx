@@ -39,7 +39,8 @@ import { drawn, drawnAt, holdTurn, keepHeld, reachedTop } from "./pull";
 import { TURNS_SHOWN, foldsOf, onPage, shownOf } from "./store";
 import { Turn, type TurnPlace } from "./Turn";
 import type { ChatFeed, Opening, Turn as TurnData } from "./types";
-import { AT_WORK, currentOf, nowWords, openingOf, turnsOf } from "./view";
+import { AT_WORK, currentOf, nowWords, openingOf, turnsOf, WORKING } from "./view";
+import { atOnce, sameSaid, useHeld, type Said } from "./hold";
 import { Done, Status } from "./Working";
 
 /** The most turns put on the page as the list is made, before it has measured its box: all of an ordinary one. */
@@ -88,18 +89,30 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
   const moved = foldedThrough.moved + (watched && foldsAt > foldedThrough.cutoff ? 1 : 0);
   if (!sameTurn || foldedThrough.cutoff !== foldsAt || foldedThrough.work !== latestAtWork)
     setFoldedThrough({ n: lastStored, row, cutoff: foldsAt, work: latestAtWork, moved });
+  // what the lines under the latest turn say -- at work (asking: what it asks shows, not the actor at work), what it
+  // does, the call it runs -- each kept a while once shown, the turn's end too (hold.ts)
+  const atWork = !opening && !!latestStored && cur?.state === "working";
+  const words = atWork ? nowWords(cur, latestStored, interrupting) : "";
+  const runs = atWork && words === WORKING && latestStored.last?.running ? latestStored.last : null;
+  const said = useHeld<Said>(
+    { turn: lastStored, live: atWork, now: words, call: runs, ci: runs ? (latestStored.calls || 0) - 1 : -1 },
+    sameSaid,
+    (shown, next) => atOnce(shown, next, cur?.state === "done", interrupting),
+  );
   const placeOf = (t: TurnData): TurnPlace => {
     const latest = t.n === lastStored && !opening;
-    const live = latest && cur?.state === "working"; // asking: what it asks shows, not the actor at work
+    const live = latest && said.live;
     return {
       live,
-      done: latest && (cur?.state === "done" || cur?.state === "stopped"),
+      done: latest && !live && (cur?.state === "done" || cur?.state === "stopped"),
       folds: foldsAt,
       moved,
       opened: !!opening,
       began: live ? (t.began ?? t.at ?? undefined) : undefined,
       // a call under way is drawn above, as the turn's latest call: the line under it only says the agent works
-      now: live ? nowWords(cur, t, interrupting) : "",
+      now: live ? said.now : "",
+      call: live ? said.call : null,
+      callAt: live ? said.ci : -1,
       failing: live ? (cur?.failing ?? null) : null,
       stopped: t.stopped || (latest && cur?.state === "stopped" ? (cur.stopped ?? null) : null),
     };

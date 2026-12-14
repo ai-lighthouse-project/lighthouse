@@ -40,8 +40,9 @@ import {
   useTurnFiles,
   type Step,
 } from "./TurnFiles";
-import type { Command, Reply as ReplyData, Stopped, Turn as TurnData } from "./types";
-import { isOutline, pickedOf, turnsOf, WORKING } from "./view";
+import type { CallRun, Command, Reply as ReplyData, Stopped, Turn as TurnData } from "./types";
+import { isOutline, pickedOf, turnsOf } from "./view";
+import { useCallNow } from "./hold";
 import { Todos } from "./Todos";
 import { useChatStyle } from "./style";
 import { activitySince, Finished, StoppedLine, Working } from "./Working";
@@ -63,6 +64,10 @@ export interface TurnPlace {
   began: number | undefined;
   /** what the line under it says the actor does now */
   now: string;
+  /** the call the line under it says it runs (hold.ts: kept a while once said, run since or not) */
+  call: CallRun | null;
+  /** its place among the turn's calls (-1: none) */
+  callAt: number;
   /** its calls failing, retried: since when (the view's) */
   failing: { at: number } | null;
   /** how it stopped short: its own, or -- the latest -- as the view has it before the harness's record says */
@@ -186,8 +191,11 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   // the call it runs while it works, said on the lines under it ("Running:" and the call, where they say it is at work)
   // -- not a row of its own above them, taken away and drawn again as it thinks and calls again, the conversation moved
   // by it each time; nor among its commands as well where they show: its row comes in there once it has run
-  const doing = live && call?.running && place.now === WORKING ? call : null;
-  const notDoing = (x: Step) => !(doing && "c" in x && x.ci === calls - 1 && x.c.running);
+  // -- kept said a while once said (hold.ts), "Ran:" or "Failed:" there if it has run meanwhile
+  const saying = useCallNow(place.call, t.last);
+  const doing = live ? saying : null;
+  // its row out of the commands while the lines say it
+  const notDoing = (x: Step) => !(doing && "c" in x && x.ci === place.callAt);
   // The live call already in the stream has a place among the commands before the files request returns it.
   const behind = call && cmdShown(call) && cmds && cmds.length < calls ? commandOf(call) : null;
   // its steps in order, laid out (laid.ts): its persistent messages whole where they came (it gave none: its last
@@ -397,7 +405,8 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
               last={place.failing ? place.failing.at : activitySince(info.last, from)}
               at={from}
               now={place.now}
-              doing={doing}
+              doing={doing?.c ?? null}
+              known={doing?.known ?? true}
               call={call}
               retrying={!!place.failing}
             />

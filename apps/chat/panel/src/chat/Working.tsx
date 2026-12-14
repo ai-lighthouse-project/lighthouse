@@ -8,6 +8,7 @@ import { bareAvatar, type Work } from "@galaxia/ui/stage/model";
 import { inkStyle, useChat } from "./context";
 import { useChatData } from "./data";
 import { CallLabel, CallView } from "./side/CallView";
+import { callKey } from "./hold";
 import type { Actor, CallRun, Harnesses, Turn } from "./types";
 
 /** The actor's avatar small, out of its circle (`none`: what stands for it without one); a line short of height shows it. */
@@ -26,15 +27,14 @@ export function activitySince(last: number | null | undefined, began: number | n
   return last != null && began != null && last > began ? last : null;
 }
 
-/** A call by what names it: its id, or its words where it has none. */
-const callKey = (c: CallRun): string => c.id || c.text;
 /** Whether two copies of one call say something different of how it runs. */
 const moved = (a: CallRun, b: CallRun): boolean =>
   a.running !== b.running || a.error !== b.error || a.output !== b.output || a.exit !== b.exit || a.took !== b.took;
 
 /** The lines under a running turn, in one place while it runs, whatever comes above them: what it does now (`now`; the
- * call it runs, `doing`: "Running:" and the call), and under it when the actor last did something (`last`; its last try,
- * `retrying`) and how long the turn has run (since `at`). The look's "Simple": the actor at their left, beside both.
+ * call it runs, `doing`: "Running:" and the call -- "Ran:" or "Failed:" once it has run, the lines keeping it said a
+ * while (hold.ts); `known` false: how it went not seen, no colour said), and under it when the actor last did
+ * something (`last`; its last try, `retrying`) and how long the turn has run (since `at`). The look's "Simple": the actor at their left, beside both.
  * Short of height (the `talk` container), all on one line, behind the actor's avatar small. A click on the call it runs
  * opens it under them: its call and what it has printed so far, as the commands at the left show it -- kept open as it
  * runs and once it has run (`call`: its latest call, run), not taken away as it ends under the reader's eyes, until they
@@ -44,6 +44,7 @@ export function Working({
   at,
   now,
   doing = null,
+  known = true,
   call = null,
   retrying = false,
 }: {
@@ -51,6 +52,7 @@ export function Working({
   at: number | null;
   now: string;
   doing?: CallRun | null;
+  known?: boolean;
   call?: CallRun | null;
   retrying?: boolean;
 }) {
@@ -76,15 +78,32 @@ export function Working({
       )}
       <div className="now">
         {/* (read out: what it does, not each call's words as they come) */}
-        <span role="status" style={inkStyle(feed.info)}>
-          {doing ? "Running:" : now}
-        </span>
+        {doing && !doing.running ? (
+          <>
+            <span className={"dot" + (doing.error ? " err" : known ? " ok" : "")} aria-hidden="true">
+              ●
+            </span>
+            <span role="status" className={"lbl" + (doing.error ? " err" : "")}>
+              {doing.error ? "Failed:" : "Ran:"}
+            </span>
+          </>
+        ) : (
+          <span role="status" style={inkStyle(feed.info)}>
+            {doing ? "Running:" : now}
+          </span>
+        )}
         {doing ? (
           <button
             type="button"
             className="doing"
             aria-expanded={openRunning}
-            title={openRunning ? "Fold the command" : "Show the command and what it has printed so far"}
+            title={
+              openRunning
+                ? "Fold the command"
+                : doing.running
+                  ? "Show the command and what it has printed so far"
+                  : "Show the command and what it printed"
+            }
             onClick={() => keep(openRunning ? null : doing)}
           >
             <CallLabel c={doing} n={200} />

@@ -487,6 +487,11 @@
   border: 0; background: none; font: inherit; color: var(--ink-2); text-align: left; cursor: pointer; }
 .files .fl-working > .now > .doing:hover, .files .fl-working > .now > .doing[aria-expanded="true"] { color: var(--ink); }
 .files .fl-working > .now > .doing:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+/* the call said a while once run (hold.ts): "Ran:" or "Failed:", as the call opened says it */
+.files .fl-working > .now > .dot { flex: none; font-size: 9px; color: var(--muted); align-self: center; }
+.files .fl-working > .now > .dot.ok { color: var(--good); }
+.files .fl-working > .now > :is(.dot, .lbl).err { color: var(--critical); }
+.files .fl-working > .now > .lbl { flex: none; color: var(--muted); }
 /* the call opened: its call and what it printed, as a command's row opened shows them; once run, "Ran:" and its words
    over it (a click folding it) */
 .files .fl-working > .fl-call-open { grid-row: 3; white-space: normal; overflow: visible; min-width: 0; }
