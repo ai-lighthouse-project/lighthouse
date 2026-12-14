@@ -3,6 +3,7 @@
 from typing import Any, Dict, Optional
 
 from galaxia.core.db import copy_config
+from galaxia.core.router import bound_socket
 from galaxia.utils import rpc
 from galaxia.utils.rpc.interface import compatible
 
@@ -28,10 +29,13 @@ def require_server(op: str, args: Any, version: str) -> None:
 
 
 def allows(copies: Dict[str, Dict[str, Any]], instance: str, bound: Optional[str], group: str, alone: bool) -> bool:
-    replica = copies.get(instance)
-    if bound == "local":
-        return replica is None
-    if bound != "copy" or replica is None:
+    """Whether a connection may take part in a launch in `group`: the server's own client (bound LOCAL, not itself
+    listed as a replica), or a client over a listed replica whose scope holds the group. The replica is the one the
+    connection came through, not one named by the instance's id (bound_socket's module doc)."""
+    if bound == bound_socket.LOCAL:
+        return instance not in copies
+    replica = copies.get(bound_socket.replica(bound, copies) or "")
+    if replica is None:
         return False
     groups = copy_config.scope_of(replica)
     return groups is None or (not alone and group in groups)

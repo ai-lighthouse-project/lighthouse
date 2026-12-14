@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
@@ -57,13 +58,16 @@ class RemoteInstanceTest(unittest.TestCase):
             vm = bed.homes["vm"]
             with open(os.path.join(vm, homes.DATA_FILE), "w", encoding="utf-8") as fh:
                 json.dump({"folder": "data"}, fh)                  # (its data a copy, in a folder of its own)
-            vm_id = homes.home_id(vm)
-            copy.mark(os.path.join(vm, "data"), bed.server, vm_id)
+            # vm's copy has an id of its own, not vm's: a full client can run over a replica made for another
+            # client, such as a standby's copy, and the router finds the replica from the connection, not the
+            # instance.
+            cls.copy_id = copy_id = uuid.uuid4().hex
+            copy.mark(os.path.join(vm, "data"), bed.server, copy_id)
             replica = {"name": "vm", "machine": "standin", "home": vm, "scope": "whole"}
             with open(os.path.join(bed.server, C.COPIES_FILE), "w", encoding="utf-8") as fh:
-                json.dump({"copies": {vm_id: replica}}, fh)
+                json.dump({"copies": {copy_id: replica}}, fh)
             with open(os.path.join(bed.server, remote.FILE), "w", encoding="utf-8") as fh:
-                json.dump({"instances": {"vm": {**replica, "copy": vm_id, "link": "standin"}}}, fh)
+                json.dump({"instances": {"vm": {**replica, "copy": copy_id, "link": "standin"}}}, fh)
             store.add(bed.server, "standin", [sys.executable, "-"], vm, instance=True)
             for home in bed.homes.values():                         # (headless: a turn the stub's, its end known)
                 with open(os.path.join(home, "config.toml"), "a", encoding="utf-8") as fh:
@@ -161,8 +165,7 @@ class RemoteInstanceTest(unittest.TestCase):
         a = self.bed.homes["a"]
         vm = self.bed.homes["vm"]
         copies = C.copies(self.bed.server)
-        vm_id = homes.home_id(vm)
-        scoped = {**copies, vm_id: {**copies[vm_id], "scope": {"groups": ["g"]}}}
+        scoped = {**copies, self.copy_id: {**copies[self.copy_id], "scope": {"groups": ["g"]}}}
         remote.replace_copies(self.bed.server, scoped)
         self.addCleanup(remote.replace_copies, self.bed.server, copies)
         a_id = homes.home_id(a)

@@ -16099,10 +16099,13 @@ shared server, adding an instance, a two-instance test harness.
   A local instance's agent service binds its end on that machine. For a replica, the server-side machines or
   server-move link opens and binds that end itself, from the configured link's replica record. The remote peer
   controls its request and join labels but cannot choose the source address on the server. The router reads that
-  address from the kernel with `getpeername` and compares it with the local or replica binding for the claimed
-  instance ID. It checks both bound endpoints against the server's current `copies.json` before it forwards
-  `agents.create`, `apps.open`, `apps.start`, or `agents.stageImages`. Missing identity, group or scope denies the
-  request. Older and unverified connections can continue ordinary routing. New clients require router 1.2 on
+  address from the kernel with `getpeername`: the local binding for the claimed instance ID, or a replica's binding.
+  A replica's binding names the copy the link carries, not the instance joining over it, since a full client runs
+  over a replica made for another client, such as a standby's copy; the router matches it against the copies
+  listed, and an instance that joined bound may join again only over the same binding. It checks both bound
+  endpoints against the server's current `copies.json` before it forwards `agents.create`, `apps.open`,
+  `apps.start`, or `agents.stageImages`: the local client must not be listed as a replica, and a replica client's
+  copy must be listed with a scope holding the group. Missing identity, group or scope denies the request. Older and unverified connections can continue ordinary routing. New clients require router 1.2 on
   both sides of a protected call.
 - **Its restarts, designed in** (the coordinator's): an instance joins again by itself, with backoff (a third of the
   grace at most, so a router back within it is joined within it); a call in flight when the router goes is answered

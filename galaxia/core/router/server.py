@@ -98,7 +98,8 @@ class Router:
         bound = bound_socket.binding(link.sock, instance)
         with self.lock:
             was = self.joined.get(instance)
-            if was is not None and was.link.data.get("launch_binding") and not bound:
+            before = was.link.data.get("launch_binding") if was is not None else None
+            if before and bound != before:          # (only over the same local link or replica it joined over)
                 raise rpc.Refused("This Galaxia already has an authenticated server connection.")
             self.joined[instance] = Joined(instance, name, home, link, time.time())   # (`left` no more: back)
             link.data["instance"] = instance

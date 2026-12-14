@@ -4,19 +4,22 @@ once; and its restarts (the coordinator's): the links join again by themselves, 
 answered `unavailable` -- never left hanging -- a call for an instance gone just now waiting for it, up to the grace,
 and `up` counting it up meanwhile. The router served in this process, on a folder of its own."""
 
+import json
 import os
+import socket
 import sys
 import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.router import link as router_link, server as router  # noqa: E402
+from galaxia.core.router import bound_socket, link as router_link, server as router  # noqa: E402
 from galaxia.utils import rpc  # noqa: E402
 
 GRACE = 1.5
@@ -189,6 +192,116 @@ class RouterTest(unittest.TestCase):
         threading.Timer(0.3, self.serve).start()
         got = self.links["a"].call("id-b", "send", {"n": 3})                 # the router back within the grace
         self.assertEqual(got["by"], "b")
+
+
+class ReplicaLaunchTest(unittest.TestCase):
+    """Launches between the server's own client and a full client running over a replica made for another client,
+    such as a standby's copy: the server-side link binds the connection for the copy it carries, whose id is not the
+    id of the instance that joins over it. The router checks the copy's scope in the server's copies.json."""
+
+    COPY = "c0" * 16                # the replica the server-side link carries
+    OTHER = "d1" * 16               # another configured replica
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="gx-rl-")
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = self.tmp.name
+        self.sock = os.path.join(self.folder, "router.sock")
+        self.list_copies({self.COPY: {"scope": "whole"}, self.OTHER: {"scope": "whole"}})
+        self.router = router.Router(grace=GRACE, folder=self.folder)
+        self.server = rpc.serve(self.sock, router.interface(), self.router, name="router-replica-test")
+        self.addCleanup(self.server.stop, 0.5)
+        connect = bound_socket.connect
+        over = {"id-vm": self.COPY}                     # instance -> the replica its connection comes through
+
+        def opened(path, instance, *, local=False):
+            copy = over.get(instance)
+            return connect(path, copy) if copy else connect(path, instance, local=local)
+        patcher = mock.patch.object(router_link.bound_socket, "connect", opened)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.seen = []
+        self.links = {name: self.link(name) for name in ("a", "vm")}
+        for link in self.links.values():
+            self.addCleanup(link.close)
+        self.assertTrue(until(lambda: all(l.connected for l in self.links.values())), "not joined")
+
+    def list_copies(self, copies):
+        with open(os.path.join(self.folder, "copies.json"), "w", encoding="utf-8") as fh:
+            json.dump({"copies": copies}, fh)
+
+    def link(self, name):
+        def serve(frm, op, args):
+            self.seen.append((name, frm, op))
+            return {"by": name}
+        return router_link.RouterLink(self.sock, f"id-{name}", name, f"/h/{name}", serve, grace=GRACE,
+                                      said=lambda text: None).start()
+
+    def launch(self, frm, to, group="g", alone=False, op="agents.create"):
+        key = "group" if op == "apps.start" else "gatherer"
+        return self.links[frm].call(f"id-{to}", "platform", {"op": op, "args": {key: group, "alone": alone}})
+
+    def assertForbidden(self, frm, to, **kw):
+        with self.assertRaises(rpc.Error) as denied:
+            self.launch(frm, to, **kw)
+        self.assertEqual(denied.exception.kind, "launch_forbidden", denied.exception)
+
+    def join_over(self, copy, instance):
+        """`join` as `instance` on a connection the server-side link bound for `copy` -> the router's answer."""
+        with rpc.Client(self.sock, interface=router.interface(), version="1.1", timeout=5, reconnect=False,
+                        name="router-replica-join", open_connection=lambda path, wait: self._bound(path, copy)) as c:
+            return c.call("join", {"instance": instance, "name": instance, "home": "/h/x"}, timeout=5)
+
+    def _bound(self, path, copy):
+        with tempfile.TemporaryDirectory(prefix=bound_socket.PREFIX, dir="/tmp") as folder:
+            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            sock.bind(os.path.join(folder, bound_socket._mark(copy, False)))
+            sock.connect(path)
+        return sock
+
+    def test_a_full_client_over_a_replica_launches_both_ways(self):
+        for op in ("agents.create", "agents.stageImages", "apps.open", "apps.start"):
+            with self.subTest(op=op):
+                self.assertEqual(self.launch("a", "vm", op=op), {"by": "vm"})
+                self.assertEqual(self.launch("vm", "a", op=op), {"by": "a"})
+        self.assertEqual(len(self.seen), 8)
+
+    def test_the_replicas_groups_bound_the_full_client_over_it(self):
+        self.list_copies({self.COPY: {"scope": {"groups": ["g"]}}})
+        self.assertEqual(self.launch("a", "vm", group="g"), {"by": "vm"})
+        self.assertEqual(self.launch("vm", "a", group="g"), {"by": "a"})
+        self.assertForbidden("a", "vm", group="h")
+        self.assertForbidden("vm", "a", group="h")
+        self.assertForbidden("a", "vm", group="g", alone=True)
+        self.list_copies({self.COPY: {"name": "no scope said"}})
+        self.assertForbidden("a", "vm", group="g")
+        self.assertEqual([s[0] for s in self.seen], ["vm", "a"])
+
+    def test_a_replica_no_longer_listed_cannot_launch(self):
+        self.list_copies({self.OTHER: {"scope": "whole"}})
+        self.assertForbidden("a", "vm")
+        self.assertForbidden("vm", "a")
+        self.assertEqual(self.seen, [])
+
+    def test_the_servers_own_client_listed_as_a_replica_cannot_launch(self):
+        self.list_copies({self.COPY: {"scope": "whole"}, "id-a": {"scope": "whole"}})
+        self.assertForbidden("a", "vm")
+        self.assertForbidden("vm", "a")
+
+    def test_a_replica_connection_cannot_take_another_instances_id(self):
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.COPY, "id-a")            # the server's own client's id
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.OTHER, "id-vm")          # the same full client's id, over another replica
+        self.assertTrue(self.links["a"].connected and self.links["vm"].connected)
+        self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
+
+    def test_the_full_client_joins_again_over_its_replica_and_launches(self):
+        before = self.links["vm"].client
+        before.close()
+        self.assertTrue(until(lambda: self.links["vm"].client is not before and self.links["vm"].connected),
+                        "not joined again")
+        self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
 
 
 if __name__ == "__main__":
