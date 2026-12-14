@@ -443,6 +443,31 @@ test("design mode inside a frame of another site: the app passes its frames' ses
   }
 });
 
+test("Pick inside a frame of another site: the element under the click, not the frame", async () => {
+  const { app, page } = await launch();
+  try {
+    const framed = `${site}framed.html`;
+    expect((await browserAsk("nav", { url: framed })).done).toBe(framed);
+    await new Promise((r) => setTimeout(r, 1500));                   // (its frame loaded, attached as a child session)
+    const picks = () => stateOf().then((s) => (s.picks as { label: string }[]).map((p) => p.label));
+    const before = (await picks()).length;
+    await panel(page).getByRole("button", { name: /Pick an element/ }).click();
+    await until(async () => (await stateOf()).picking === "pick");
+    await new Promise((r) => setTimeout(r, 800));                    // (the inspector on in the frame too)
+    const [fx, fy] = await middleOf(app, framed, "#f");
+    await app.evaluate(async ({ BrowserWindow }, [u, x, y]) => {     // (through Chrome's input routing: see above)
+      const v = BrowserWindow.getAllWindows()[0].contentView.children.find((c) => (c as Electron.WebContentsView).webContents.getURL() === u);
+      const d = (v as Electron.WebContentsView).webContents.debugger;
+      for (const type of ["mouseMoved", "mousePressed", "mouseReleased"])
+        await d.sendCommand("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+    }, [framed, fx - 250, fy - 170] as const);
+    await until(async () => (await picks()).length === before + 1, 20_000);
+    expect((await picks()).at(-1)).toContain("Framed row");
+  } finally {
+    await app.close();
+  }
+});
+
 test("over the page: the agent's cues, Pick and Area, the user's click told, Esc, a menu over the pane", async () => {
   const { app, page } = await launch();
   try {
