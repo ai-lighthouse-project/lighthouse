@@ -32,7 +32,7 @@ export class Agents {
   readonly parts: AgentsParts;
   readonly pane: Pane;
   readonly calls: Calls;
-  /** saved actors' processes put away when left unused (put_away.ts) */
+  /** agents' processes put away when left unused: a saved actor's after 2 min, any other's after 30 (put_away.ts) */
   readonly putAway: Rest;
 
   constructor(parts: AgentsParts) {

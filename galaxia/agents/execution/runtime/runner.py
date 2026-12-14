@@ -646,11 +646,13 @@ class Runner:
             return s
 
     def put_away(self, before: float) -> bool:
-        """The registry's `put_away`: its process ended, kept, if nothing was done with it since `before`."""
+        """The registry's `put_away`: its process ended, kept, if nothing was done with it since `before` -- and, a
+        terminal, if it shows nothing asked now (`asks`: a dialog, a menu, a panel), read under the lock as it is ended:
+        one come up since the platform read the agent's record is not ended with it."""
         with self.lock:
             t, a = self.terminal, self.agent
             if t is not None:
-                if t.answering or t.since >= before or t.typed >= before:
+                if t.answering or t.since >= before or t.typed >= before or t.asks() is not None:
                     return False
                 t.kept = True
                 t.log.write(f"--- {sessions.timestamp()} put away\n")

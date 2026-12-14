@@ -1347,6 +1347,20 @@ class RestTest(SessionsBase):
         self.assertFalse(self.s.put_away(busy, time.time() + 1))     # mid-turn
         self.s.stop(busy)
 
+    def test_a_terminal_showing_something_asked_is_not_put_away(self):
+        """A dialog, a menu or a panel its terminal shows as it is put away (the driver's `asks`, read under the
+        runner's lock): refused, its terminal left running -- one come up after the platform read the agent's record
+        idle and nothing shown -- and put away once it is gone."""
+        term = self.open_terminal()
+        dialog = {"title": "Question", "question": "Which one?", "options": ["A", "B"], "since": time.time()}
+        with unittest.mock.patch.object(self.term(term), "asks", return_value=dialog):
+            self.assertFalse(self.s.put_away(term, time.time() + 1))
+        row = self.session(term)
+        self.assertTrue(row["terminal"])
+        self.assertEqual(row["kept"], 0)
+        self.assertTrue(self.s.put_away(term, time.time() + 1))
+        self.assertGreater(self.session(term)["kept"], 0)
+
     def test_a_message_sent_as_it_is_put_away_goes_to_the_next_process(self):
         chat = self.idle_agent()
         self.assertTrue(self.s.put_away(chat, time.time() + 1))

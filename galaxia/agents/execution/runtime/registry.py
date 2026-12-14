@@ -499,9 +499,10 @@ class Sessions:
     def put_away(self, session_id: str, before: float) -> bool:
         """The session's process ended as the platform's own end ends it, its end KEPT (module doc) -- shown
         Idle, and resumed by its next message or terminal -- if nothing was done with it since `before`: not
-        started since, nothing typed into its terminal, no answer being typed into it, no turn of its agent's
-        running or waiting, no command of it running or waiting. Whether it was put away; a terminal's end is recorded
-        before this returns. Which processes, and when, is saved.py's (`Rest`)."""
+        started since, nothing typed into its terminal, no answer being typed into it, nothing its terminal shows asked
+        (a dialog, a menu, a panel: the driver's `asks`, as the list's `shown`), no turn of its agent's running or
+        waiting, no command of it running or waiting. Whether it was put away; a terminal's end is recorded before this
+        returns. Which processes, and when, is the platform's (put_away.ts's `Rest`)."""
         runner = self._runner(session_id, make=False)
         if runner is None:
             return False
