@@ -54,7 +54,7 @@ import { checkedInsert, hostType, readEvents } from "./events.ts";
 import { Live, type Sub } from "./live.ts";
 import { DesktopLinks } from "./backends/native_pages.ts";
 import { made, settled } from "./notices.ts";
-import { Messenger, OwnAgentsTable } from "./own_agents.ts";
+import { Messenger, OwnAgentsTable, worksInFolder } from "./own_agents.ts";
 import { NoteFollows, waking } from "./note_follow.ts";
 import { backendOf, closedElsewhere, Hosted, stopsOf, type Starts } from "./hosted.ts";
 import { LOCAL } from "../interfaces/machines.ts";
@@ -494,11 +494,13 @@ export class Apps implements Host {
     return this.messenger.declared(instance, manifest, this.agentWorkspace(instance.app));
   }
 
-  /** A new agent of app `name`'s own, attached to `instance`, started with `text` -> its channel. */
+  /** A new agent of app `name`'s own, attached to `instance`, started with `text` -> its channel: in the folder the
+   * app names, else the instance's (an app that works in its folder: `worksInFolder`), else the app's agent
+   * workspace. */
   async startAgent(name: string, instance: Instance, text: unknown, o: Record<string, unknown> = {}): Promise<string> {
     const m = this.mayMessage(name, instance);
     if (typeof text !== "string" || !text.trim()) throw new AppError("start_agent: its first message?");
-    const where = (o.folder as string) || instance.folder || this.agentWorkspace(name);
+    const where = (o.folder as string) || (worksInFolder(m) ? instance.folder : null) || this.agentWorkspace(name);
     fs.mkdirSync(where, { recursive: true });
     const folder = path.basename(where.replace(/\/+$/, ""));
     const said = (o.name as string) || format(m.agent.name, { app: m.label, folder });

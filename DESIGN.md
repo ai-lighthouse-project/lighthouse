@@ -16466,6 +16466,12 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   when it has no local folder, with no message, named at once as the entry says (`{app}`, `{folder}`), the instance's own
   (apps/own_agents.ts), with its own executor. `[agent]` (offered: "the agent of a new instance", actors_new's `app`)
   stays as it was.
+- **The instance's folder only for an app that works in it** (2026-12-14, the user's: Mail's agents were made in the
+  home folder): an app whose instances are one per folder, checkout or repository, or that asks `docs`
+  (own_agents.ts's `worksInFolder`), has its own agents -- its [[agents]] and those its agents.start starts attached
+  with no folder named -- work in the instance's folder; any other's (Mail, Calendar, Paper news: one per group, opened
+  at the home folder from the Dock or at an agent's project by its call) work in `<Galaxia home>/apps/<app>/agent/`,
+  wherever the instance was opened. A folder agents.start names still wins.
 - **Closed with its instance**, by the user or an agent: an own agent never messaged is forgotten (discarded), any
   other closed (stopped); a merge of groups keeps them.
 

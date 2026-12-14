@@ -38,6 +38,14 @@ import type { Store } from "../shared/store.ts";
 import { format } from "./words.ts";
 
 export const OWNER = "apps";
+
+/** Whether an app's instances work in their folder -- one instance per folder, checkout or repository, or one that
+ * asks `docs` (Files, the LaTeX Editor) -- so its own agents work there too. Any other's folder is only where it
+ * happened to be opened from (Mail, Calendar: the home folder from the Dock, an agent's project from its call), and
+ * its own agents work in the app's agent workspace (`<Galaxia home>/apps/<app>/agent/`) instead. */
+export function worksInFolder(m: Manifest): boolean {
+  return !!m.capabilities?.docs || ["per-folder", "per-checkout", "per-repository"].includes(m.instances);
+}
 export const SCHEMA = `CREATE TABLE IF NOT EXISTS own_agents (
     agent    TEXT PRIMARY KEY,
     app      TEXT NOT NULL,
@@ -321,12 +329,12 @@ export class Messenger {
 
   /** (1.17, DESIGN.md step 44) The agents an instance's app declares (its [[agents]]), made as the instance opens: each
    * started with no message -- its process starts once something messages it -- in the instance's group, in its local
-   * folder or the app's agent workspace, named as its entry says, the instance's own, in one task with it and given
-   * its own executor where its harness has a machine part -> them. One that cannot start is said on stderr; the rest
-   * are made all the same. */
+   * folder (an app that works in its folder: `worksInFolder`) or the app's agent workspace, named as its entry says,
+   * the instance's own, in one task with it and given its own executor where its harness has a machine part -> them.
+   * One that cannot start is said on stderr; the rest are made all the same. */
   async declared(instance: Instance, m: Manifest, workspace: string): Promise<string[]> {
     const made: string[] = [];
-    const localFolder = instance.machine ? null : instance.folder;
+    const localFolder = instance.machine || !worksInFolder(m) ? null : instance.folder;
     const cwd = localFolder || workspace;
     const folder = path.basename(cwd.replace(/\/+$/, "")) || cwd;
     for (const def of m.agents) {

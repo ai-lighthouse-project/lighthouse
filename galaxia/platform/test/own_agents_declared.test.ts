@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { parseManifest } from "@galaxia/protocol";
-import { Messenger } from "../src/apps/own_agents.ts";
+import { Messenger, worksInFolder } from "../src/apps/own_agents.ts";
 import type { AppPlaces, OwnAgents } from "../src/interfaces/apps.ts";
 import type { AgentCalls } from "../src/interfaces/services.ts";
 import { inst } from "./agent_tools_parts.ts";
@@ -41,6 +41,7 @@ describe("own_agents.ts: an app's [[agents]] (1.17)", () => {
   const desk = parseManifest({
     name: "desk",
     label: "Desk",
+    instances: "per-folder", // (its instances work in their folder: its agents too)
     agents: [{ name: "{app} reader · {folder}" }, {}],
   });
 
@@ -90,6 +91,32 @@ describe("own_agents.ts: an app's [[agents]] (1.17)", () => {
     await messenger.declared(inst("d3", "desk", { folder: "/there", machine: "vm" }), desk, workspace);
     const cwds = asked.filter(([op]) => op === "start").map(([, a]) => (a.spec as Record<string, unknown>).cwd);
     assert.deepEqual(cwds, [workspace, workspace, workspace, workspace]);
+  });
+
+  it("puts an app's agents in its workspace when its instances do not work in a folder, wherever it was opened", async (t) => {
+    // (Mail, Calendar: one per group, opened at the home folder from the Dock or at an agent's project by its call)
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "declared-agents-"));
+    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+    const workspace = path.join(home, "apps", "inbox", "agent");
+    const inbox = parseManifest({ name: "inbox", label: "Inbox", agents: [{ name: "{app}" }] });
+    const { messenger, asked } = made();
+    await messenger.declared(inst("m1", "inbox", { folder: os.homedir() }), inbox, workspace);
+    await messenger.declared(inst("m2", "inbox", { folder: "/w/project" }), inbox, workspace);
+    const cwds = asked.filter(([op]) => op === "start").map(([, a]) => (a.spec as Record<string, unknown>).cwd);
+    assert.deepEqual(cwds, [workspace, workspace]);
+    assert.ok(fs.statSync(workspace).isDirectory());
+    const names = asked.filter(([op]) => op === "rename").map(([, a]) => a.name);
+    assert.deepEqual(names, ["Inbox", "Inbox"]);
+  });
+
+  it("worksInFolder: per folder, checkout or repository, or docs -- not one per group, nor many", () => {
+    const of = (o: Record<string, unknown>) => worksInFolder(parseManifest({ name: "x", ...o }));
+    assert.deepEqual(
+      ["one", "per-folder", "per-checkout", "per-repository", "many"].map((instances) => of({ instances })),
+      [false, true, true, true, false],
+    );
+    assert.equal(of({ instances: "many", capabilities: { docs: true } }), true);
+    assert.equal(of({}), false); // (one per group, by default)
   });
 
   it("forgets with its instance an own agent never messaged, closes any other, one that will not left as it is", async () => {
