@@ -117,7 +117,10 @@ test("a remembered folder and a selected remote executor survive failure and ret
       .toEqual([
         { path: "sessions", body: { group: GATHERER, cwd: "~", harness: "claude", machine: "galaxia:peer" } },
         { path: "folders", body: { to: `folder:${FOLDER.id}`, items: [STARTED], group: GATHERER } },
-        { path: "send", body: { channel: STARTED, group: GATHERER, text: "Read [Image: /remote/uploads/shot.png]" } },
+        {
+          path: "send",
+          body: { channel: STARTED, group: GATHERER, text: "Read [Image: /remote/uploads/shot.png]", fullscreen: true },
+        },
       ]);
     await expect(page_(page)).toHaveCount(0);
     expect(held.made("home.read")).toHaveLength(0);
@@ -159,7 +162,7 @@ test("+ opens a new tab: Enter starts an agent where its line says, what was typ
   await expect.poll(() => asked.map((x) => x.path)).toEqual(["sessions", "folders", "send"]);
   expect(asked[0].body).toEqual({ group: GATHERER, cwd: "/work/demo", harness: "codex" });
   expect(asked[1].body).toEqual({ to: `folder:${FOLDER.id}`, items: [STARTED], group: GATHERER });
-  expect(asked[2].body).toEqual({ channel: STARTED, text: "Look at the parser", group: GATHERER });
+  expect(asked[2].body).toEqual({ channel: STARTED, text: "Look at the parser", group: GATHERER, fullscreen: false }); // (Codex: its classic screen)
   await expect(page_(page)).toHaveCount(0); // the tab shows the actor now
   await expect(tabs(page)).toHaveCount(2);
   await expect(tabs(page).nth(1)).toHaveAttribute("aria-selected", "true");
@@ -207,6 +210,7 @@ test("an image chosen in New Tab is saved in its draft and sent with the first m
       channel: STARTED,
       text: draft.trim(),
       group: GATHERER,
+      fullscreen: true,
     });
 });
 

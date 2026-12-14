@@ -76,6 +76,11 @@ export async function attachImages(files: File[], at: number): Promise<void> {
   }
 }
 
+/** Whether harness `h`'s terminal runs its full screen: so unless the home says it has none (harness_kit's
+ * `fullscreen`), one the home says nothing of included -- as Chat reads it. */
+export const launchFullscreen = (home: LauncherState["home"], h: string): boolean =>
+  home?.harness_info?.[h]?.fullscreen !== false;
+
 /** Enter: a new actor where the line says, what was typed its first message, shown in this tab. */
 export async function send(): Promise<void> {
   const s = useLauncher.getState(),
@@ -138,7 +143,11 @@ export async function send(): Promise<void> {
   }
   const at = started.session_id;
   keep({ place: placeKept(s, p) });
-  const sendFirst = () => G.agents.send(at, firstMessage, { group: started.gatherer });
+  // The terminal this first message opens runs its harness's own screen, as Chat's send asks (term.ts's fullscreenFor):
+  // full screen unless its harness says it has none (Codex). Without it the platform runs Claude Code's classic screen,
+  // whose command rows are the commands, not what Claude says they do.
+  const fullscreen = launchFullscreen(home, h);
+  const sendFirst = () => G.agents.send(at, firstMessage, { group: started.gatherer, fullscreen });
   // File it before sending so its first turn gets the selected folder's tools.
   const first =
     p.folder === null

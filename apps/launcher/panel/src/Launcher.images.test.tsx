@@ -29,7 +29,9 @@ describe("image attachments in New Tab", () => {
     expect(box().value).toBe(`Look at this [Image: ${path}] `);
     await enter();
     expect(fake.made("agents.stage_images")).toHaveLength(0);
-    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: `Look at this [Image: ${path}]`, group: "demo" }]);
+    expect(fake.made("agents.send")).toEqual([
+      { channel: NEW, text: `Look at this [Image: ${path}]`, group: "demo", fullscreen: true },
+    ]);
   });
 
   it("retains the draft on failed remote delivery and stages it on the newly selected Galaxia", async () => {
@@ -60,7 +62,7 @@ describe("image attachments in New Tab", () => {
     expect(fake.made("agents.create")).toEqual([
       { group: "demo", cwd: "/second/work", harness: "claude", machine: "galaxia:second" },
     ]);
-    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: destination, group: "demo" }]);
+    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: destination, group: "demo", fullscreen: true }]);
     expect(order().filter((call) => call.startsWith("agents."))).toEqual([
       "agents.stage_images",
       "agents.stage_images",

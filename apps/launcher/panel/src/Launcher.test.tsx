@@ -73,7 +73,9 @@ describe("a new tab's page", () => {
     expect(fake.made("layout.show")).toEqual([
       { group: "demo", item: NEW, view: "files", tab: "t1", session: { session_id: NEW, gatherer: "demo" } },
     ]);
-    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: "Look at the parser", group: "demo" }]);
+    expect(fake.made("agents.send")).toEqual([
+      { channel: NEW, text: "Look at the parser", group: "demo", fullscreen: true },
+    ]);
     expect(box().value).toBe("");
     // the next new tab: where it started -- this browser's start pick, the page's -- on the home's default harness
     expect(fake.made("layout.set_start")).toEqual([{ place: { folder: 7 } }]);
@@ -116,7 +118,9 @@ describe("a new tab's page", () => {
     expect(go.disabled).toBe(false);
     await act(async () => void fireEvent.click(go));
     expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo", harness: "claude" }]);
-    expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: "Look at the parser", group: "demo" }]);
+    expect(fake.made("agents.send")).toEqual([
+      { channel: NEW, text: "Look at the parser", group: "demo", fullscreen: true },
+    ]);
     expect(box().value).toBe("");
     expect(go.disabled).toBe(true);
   });
