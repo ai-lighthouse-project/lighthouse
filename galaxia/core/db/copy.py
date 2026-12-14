@@ -496,17 +496,21 @@ class DbHandlers(dbs.Handlers):
 
         if not matching_route():
             return {"state": "waiting"}
-        up = self.svc.up
-        try:
-            connection = up.db.connect()
-        except (rpc.Unavailable, rpc.Lost, OSError) as exc:
-            raise _down("database service", exc) from None
-        if not matching_route():
-            return {"state": "waiting"}
-        got = cast(Dict[str, Any], up.call(up.db, "file_initial", {
-            "copy": self.svc.copy, "actor": actor, "created": created, "group": group, "folder": folder,
-            "server": None, "move": None,
-        }, connection=connection))
+        # A background filing must not occupy the connection used by
+        # replication and foreground writes while the server is unavailable.
+        with rpc.Client(homes.upstream_db_socket(self.svc.home), interface="db", version="1.2",
+                        lazy=True, connect_timeout=1.0, timeout=4.0, reconnect=False,
+                        name="copy-initial-filing") as client:
+            try:
+                connection = client.connect()
+            except (rpc.Unavailable, rpc.Lost, OSError) as exc:
+                raise _down("database service", exc) from None
+            if not matching_route():
+                return {"state": "waiting"}
+            got = cast(Dict[str, Any], client.call("file_initial", {
+                "copy": self.svc.copy, "actor": actor, "created": created, "group": group, "folder": folder,
+                "server": None, "move": None,
+            }, connection=connection))
         if got.get("state") in ("filed", "placed"):
             self.svc.settle(os.path.join(self.svc.data, "galaxia.db"))
         return got
