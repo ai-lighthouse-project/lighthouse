@@ -470,13 +470,16 @@
    Its loops run on the page's clock (--t; its action's, --a, slowing to a stop as a call ends), a reaction from when it
    began (--r), so a redraw restarts neither. */
 /* at the end of the latest turn, its times; the actor at work under them, what it is doing in words beside it */
-.files .fl-working { margin: 6px 0 0 2px; font-size: var(--fs-ui); min-width: 0; }
+/* the line under a turn at work: "Working…", then when it last did something and how long the turn has run, on one
+   line -- the words said here, not beside the avatar under the turn (.fl-status's, put away while this line shows) */
+.files .fl-working { margin: 6px 0 0 2px; font-size: var(--fs-ui); min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .files .fl-working > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .files .fl-working .now { color: var(--term-accent); }
-/* tall: the words shown beside the avatar (.fl-status, aria-hidden), so these only read out */
-@container talk (not (max-height: 420px)) {
-  .files .fl-working > .now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-/* when it last did something, and how long the turn has run: counting, dim, above the words */
+.files .fl-working > .now { order: 1; flex: none; }
+.files .fl-working > .fl-times { order: 2; flex: 0 1 auto; }
+.files .fl-working > .fl-times:not(:empty)::before { content: "· "; }
+.files .fl-talk:has(.fl-working:not(.fl-finished)) .fl-foot > .fl-status > .now { display: none; }
+/* when it last did something, and how long the turn has run: counting, dim */
 .files .fl-working .fl-times { color: var(--muted); font-size: var(--fs-meta); opacity: .8; font-variant-numeric: tabular-nums; }
 .files .fl-working > .fl-mini { display: none; }
 .files .fl-working.fl-finished { display: none; }   /* short of height only */
@@ -491,11 +494,8 @@
    whole Chat out anew (a redraw of 40 turns 4-5 times as long), and with some replies it never settled, the Chat laid out
    again and again while nothing happened */
 @container talk (max-height: 420px) {
-  .files .fl-working { display: flex; align-items: center; gap: 6px; }
+  .files .fl-working { align-items: center; }
   .files .fl-working > .fl-mini { display: inline-flex; flex: none; order: 0; color: var(--term-accent); }
-  .files .fl-working > .now { order: 1; flex: none; }
-  .files .fl-working > .fl-times { order: 2; flex: 0 1 auto; }
-  .files .fl-working > .fl-times::before { content: "· "; }
   .files .fl-working.fl-finished { display: flex; }
   .files :is(.fl-talk, .fl-foot) > :is(.fl-status, .fl-done) { visibility: hidden; overflow: hidden; height: 0; margin: 0; }
   .files :is(.fl-talk, .fl-foot) { padding-bottom: 6px; }   /* no avatar under the last line to leave room for */

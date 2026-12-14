@@ -193,6 +193,36 @@ test("pins a turn's message over the conversation's top while the reader is in t
   await expect(t.locator(".fl-head > .fl-user")).toBeInViewport();
 });
 
+test("leaves a turn due to fold whole while the reader has it in sight, and folds it once it is out", async ({
+  page,
+}) => {
+  // the latest at work: the two answered before it whole; it ends, and the older of them is due to fold
+  let working = true;
+  const sent = await chatAs(page, (v) =>
+    working ? { ...v, current: { ...(v.current as object), state: "working" } } : v,
+  );
+  await openActor(page, CLAUDE);
+  await expect(talk(page).locator(".fl-working:not(.fl-finished) .now")).toHaveText("Working…");
+  const last = await talk(page).evaluate((n) =>
+    Math.max(...[...n.querySelectorAll("[id^='fl-turn-']")].map((t) => +t.id.slice(8))),
+  );
+  const due = turn(page, last - 2);
+  await expect(due).not.toHaveClass(/folded/);
+  await expect(due).toBeInViewport();
+  working = false;
+  sent.again();
+  await expect(talk(page).locator(".fl-foot > .fl-done")).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await expect(due).not.toHaveClass(/folded/); // in sight: left as the reader has it
+  // out above the conversation's top: folded, the turn after it where it was
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: 300 });
+  await talk(page).evaluate((n) => (n.scrollTop = n.scrollHeight));
+  await expect(due).toHaveClass(/folded/);
+  await page.setViewportSize(size);
+  await expect(due).toHaveClass(/folded/); // and stays so, in sight again
+});
+
 test("folds the latest reply to its first line, and keeps it so across views; another actor's pick starts over", async ({
   page,
 }) => {

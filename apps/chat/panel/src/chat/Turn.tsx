@@ -13,7 +13,7 @@
 // message alone, with no turn before it, starting one: drawn as the user's, its message in a bubble with who it is from.
 // The agent's persistent messages (laid.ts) are whole where they came, in its place of "its last message"; folded
 // with their turn.
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { plural } from "@galaxia/ui/format";
 import { appSenderOf, bashOutput, Bubble, envelopeOf } from "./Bubble";
 import { useChat } from "./context";
@@ -52,6 +52,9 @@ export interface TurnPlace {
   done: boolean;
   /** the turns before this one fold, as the setting "Messages only" has them */
   folds: number;
+  /** how many times `folds` moved on under the reader (the latest turn ended, another came): a turn then due to fold
+   * is left whole while in sight */
+  moved: number;
   /** the session has opened turns since that ag has not stored: drawn after the turns */
   opened: boolean;
   /** when the turn at work began: when its message was sent (the view's `began`) */
@@ -111,7 +114,49 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   // it showing or folding it
   const env = envelopeOf(t.sender),
     other = !!env && !(env.from === "app" && host.appMessage(appSenderOf(env)).shape === "yours");
-  const whole = folds.flips.has(t.n) ? folds.flips.get(t.n)! : atFirst;
+  // due to fold as the turns moved on (the setting's "Messages only": a later turn answered) while the reader has it in
+  // sight: left whole there, and folded the first time it is out of the conversation's box -- never under their eyes
+  const auto = earlier && !folds.all && feed.earlierTurns !== "whole";
+  const [was, setWas] = useState({ folds: place.folds, moved: place.moved });
+  const [lingers, setLingers] = useState(false);
+  if (was.folds !== place.folds || was.moved !== place.moved) {
+    setWas({ folds: place.folds, moved: place.moved });
+    if (auto && was.moved !== place.moved && t.n >= was.folds && t.n < place.folds) setLingers(true);
+  }
+  const lingering = lingers && auto && !atFirst && !folds.flips.has(t.n);
+  if (lingers && !lingering) setLingers(false); // (shown or folded otherwise since: not left for later)
+  const box = useRef<HTMLDivElement>(null);
+  const foldedAbove = useRef<number | null>(null); // its bottom edge as it folded above the box: kept there
+  useLayoutEffect(() => {
+    if (!lingering) return;
+    const el = box.current,
+      talk = el?.closest<HTMLElement>(".fl-talk");
+    const fold = () => {
+      if (el && talk && el.getBoundingClientRect().bottom <= talk.getBoundingClientRect().top)
+        foldedAbove.current = el.getBoundingClientRect().bottom;
+      setLingers(false);
+    };
+    const out = () => {
+      if (!el || !talk) return true;
+      const r = el.getBoundingClientRect(),
+        k = talk.getBoundingClientRect();
+      return r.bottom <= k.top || r.top >= k.bottom;
+    };
+    if (typeof IntersectionObserver === "undefined" || out()) return fold(); // (out of sight already: folded at once)
+    const seen = new IntersectionObserver((es) => es.some((e) => !e.isIntersecting) && fold(), { root: talk });
+    seen.observe(el!);
+    return () => seen.disconnect();
+  }, [lingering]);
+  useLayoutEffect(() => {
+    const was = foldedAbove.current,
+      el = box.current,
+      talk = el?.closest<HTMLElement>(".fl-talk");
+    if (was === null || lingering) return;
+    foldedAbove.current = null;
+    const moved = el && talk ? el.getBoundingClientRect().bottom - was : 0;
+    if (talk && Math.abs(moved) >= 1) talk.scrollTop += moved; // (where the browser did not keep the reader's place)
+  }, [lingering]);
+  const whole = folds.flips.has(t.n) ? folds.flips.get(t.n)! : atFirst || lingering;
   // held by its message alone (a first read's earlier turns, step 36): read whole once it is shown so
   const held = isBare(t);
   // read again after a new revision: held at the height it was drawn at, "Loading" in it, until it comes (earlier.ts)
@@ -171,7 +216,10 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   const list = useFileList(feed, t.n, near || filesOn, d).files;
   // a click on its message, before the latest: the turn shown whole, or folded to its message -- kept so, until the setting
   // or "Collapse all"/"Expand all" puts every turn back
-  const flip = () => keepTurn(feed.key, t.n, () => foldsOf(feed.key).getState().flip(t.n, whole, atFirst));
+  const flip = () =>
+    keepTurn(feed.key, t.n, () =>
+      lingering ? setLingers(false) : foldsOf(feed.key).getState().flip(t.n, whole, atFirst),
+    );
   const openFiles = () =>
     keepTurn(feed.key, t.n, () => {
       const st = foldsOf(feed.key).getState();
@@ -276,6 +324,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
         (whole && earlier && (!atFirst || folds.all === "expanded") ? " shown" : "")
       }
       id={`fl-turn-${t.n}`}
+      ref={box}
       data-files={filesOn ? "" : undefined}
       style={whole && held && reserve ? { minHeight: reserve } : undefined}
     >

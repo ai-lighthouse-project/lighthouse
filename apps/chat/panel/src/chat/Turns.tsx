@@ -79,10 +79,15 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
   );
   const cutoff = answered.at(-2)?.n ?? 0;
   const row = latestStored?.row_id;
-  const [foldedThrough, setFoldedThrough] = useState({ n: lastStored, row, cutoff });
+  const [foldedThrough, setFoldedThrough] = useState({ n: lastStored, row, cutoff, work: latestAtWork, moved: 0 });
   const sameTurn = foldedThrough.n === lastStored && foldedThrough.row === row;
   const foldsAt = sameTurn ? Math.max(foldedThrough.cutoff, cutoff) : cutoff;
-  if (!sameTurn || foldedThrough.cutoff !== foldsAt) setFoldedThrough({ n: lastStored, row, cutoff: foldsAt });
+  // the folds moved on under the reader -- the latest turn ended, or another came -- and not as the turns were read:
+  // counted, so a turn then due to fold is left whole while it is in sight (Turn.tsx)
+  const watched = (sameTurn && foldedThrough.work && !latestAtWork) || lastStored === foldedThrough.n + 1;
+  const moved = foldedThrough.moved + (watched && foldsAt > foldedThrough.cutoff ? 1 : 0);
+  if (!sameTurn || foldedThrough.cutoff !== foldsAt || foldedThrough.work !== latestAtWork)
+    setFoldedThrough({ n: lastStored, row, cutoff: foldsAt, work: latestAtWork, moved });
   const placeOf = (t: TurnData): TurnPlace => {
     const latest = t.n === lastStored && !opening;
     const live = latest && cur?.state === "working"; // asking: what it asks shows, not the actor at work
@@ -90,6 +95,7 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
       live,
       done: latest && (cur?.state === "done" || cur?.state === "stopped"),
       folds: foldsAt,
+      moved,
       opened: !!opening,
       began: live ? (t.began ?? t.at ?? undefined) : undefined,
       // a call under way is drawn above, as the turn's latest call: the line under it only says the agent works
