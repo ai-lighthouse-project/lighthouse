@@ -17,7 +17,7 @@
 [[apps]]
 name = "files"
 label = "Files"
-description = "open a folder's files, see what your actors changed, and edit"
+description = "open a folder's files, see what your agents changed, and edit"
 source = "https://github.com/ai-lighthouse-project/lighthouse-files"
 default = true
 
@@ -38,7 +38,7 @@ default = true
 [[apps]]
 name = "latex"
 label = "LaTeX Editor"
-description = "edit a paper's LaTeX live with your actors, build it and see the PDF"
+description = "edit a paper's LaTeX live with your agents, build it and see the PDF"
 source = "https://github.com/ai-lighthouse-project/lighthouse-latex"
 default = true
 
@@ -66,20 +66,20 @@ default = true
 [[apps]]
 name = "terminal"
 label = "Terminal"
-description = "your own shell in a folder, beside your actors"
+description = "your own shell in a folder, beside your agents"
 source = "https://github.com/ai-lighthouse-project/lighthouse-terminal"
 default = true
 
 [[apps]]
 name = "mail"
 label = "Mail"
-description = "your Gmail, Superhuman-style, with AI by its own agent; agents draft, only you send"
+description = "your Gmail, keyboard-first; agents sort, summarize and draft for you to send"
 source = "https://github.com/ai-lighthouse-project/lighthouse-mail"
 default = true
 
 [[apps]]
 name = "calendar"
 label = "Calendar"
-description = "your Google Calendar, with AI that proposes events for you to accept"
+description = "your Google Calendar; agents find times, brief your day and propose changes"
 source = "https://github.com/ai-lighthouse-project/lighthouse-calendar"
 default = true

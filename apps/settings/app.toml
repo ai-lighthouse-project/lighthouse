@@ -11,7 +11,7 @@
 name = "settings"
 label = "Settings"
 version = "1"
-description = "Lighthouse's settings, the page's look, the apps installed (installing, updating and uninstalling them, each app's settings) and the machines it reaches"
+description = "Lighthouse's settings, look, apps and machines"
 galaxia = "1.11"
 instances = "one"
 access = "group"

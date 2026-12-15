@@ -61,7 +61,7 @@ const EXECUTOR: App = {
   name: "executor",
   label: "Executor",
   version: "1",
-  description: "runs agents' commands and file tools on its machine, in its folder",
+  description: "runs agents' commands and file tools on its machine",
   origin: "galaxia",
   kind: "",
   source: "",
@@ -272,7 +272,7 @@ test("the executor's details choose no executor for every agent: each agent is s
   await fromSettings(page);
   await appRow(page, "executor").click();
   const side = appsPage(page).locator(".ap-side");
-  await expect(side.getByText("runs agents' commands and file tools on its machine, in its folder")).toBeVisible();
+  await expect(side.getByText("runs agents' commands and file tools on its machine")).toBeVisible();
   await expect(side.getByRole("group", { name: "Give every agent a local executor" })).toHaveCount(0);
   await expect(side.locator(".ap-every-agent")).toHaveCount(0);
 });

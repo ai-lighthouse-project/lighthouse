@@ -12,7 +12,7 @@
 name = "launcher"
 label = "Launcher"
 version = "1"
-description = "a new tab's page: start an agent with a message, or open an app in the tab"
+description = "a new tab: start an agent or open an app"
 galaxia = "1.4"
 
 [panel]

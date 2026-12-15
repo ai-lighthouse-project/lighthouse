@@ -12,7 +12,7 @@
 name = "galaxia"
 label = "Lighthouse"
 version = "1"
-description = "Lighthouse's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents"
+description = "Lighthouse's own tools: apps, the list, filing and saving agents"
 galaxia = "1.20"
 access = "all"
 exact_tool_names = true

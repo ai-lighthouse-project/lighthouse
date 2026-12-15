@@ -12,7 +12,7 @@
 name = "executor"
 label = "Executor"
 version = "1"
-description = "runs agents' commands and file tools on its machine, in its folder"
+description = "runs agents' commands and file tools on its machine"
 instances = "per-folder"
 access = "task"
 galaxia = "1.10"

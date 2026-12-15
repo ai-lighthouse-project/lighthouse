@@ -12,7 +12,7 @@
 name = "notifications"
 label = "Notifications"
 version = "1"
-description = "what wants you -- apps' notifications, agents waiting for you or stopped on an error -- popped up in the screen's corner and on your computer"
+description = "apps' notifications and agents waiting for you, in the screen's corner and on your computer"
 galaxia = "1.4"
 on_task = "no"
 
@@ -26,14 +26,14 @@ name = "actors"
 label = "Agents too"
 type = "boolean"
 default = true
-description = "Also pop up when an agent is waiting for you or stops on an error, not only an app's notifications."
+description = "Also when an agent waits for you or stops on an error."
 
 [[settings]]
 name = "system"
 label = "On this computer too"
 type = "boolean"
 default = true
-description = "Also show a system notification when the platform isn't in front."
+description = "A system notification when Lighthouse isn't in front."
 
 [capabilities]
 home = true            # the home followed (home.watch) and the apps found (apps.list): what wants the reader, in words

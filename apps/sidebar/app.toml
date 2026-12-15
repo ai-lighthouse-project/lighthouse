@@ -15,7 +15,7 @@
 name = "sidebar"
 label = "Sidebar"
 version = "1"
-description = "the list of agents: each group's folders, apps and agents, or the rail"
+description = "the list of agents, folders and apps"
 galaxia = "1.4"
 
 [panel]

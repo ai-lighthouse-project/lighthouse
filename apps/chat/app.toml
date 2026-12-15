@@ -10,7 +10,7 @@
 name = "chat"
 label = "Chat"
 version = "1"
-description = "every agent's pane: its conversation, its terminal, its history and what Lighthouse did for it"
+description = "every agent's pane: conversation, terminal and history"
 galaxia = "1.13"
 # For every agent (1.13): how Chat shows an agent's replies -- each kind of markdown, math, diagram, picture, link and
 # live page it draws -- and its tool chat_say, told to and given every agent. Kept short: told before the list of
@@ -72,28 +72,28 @@ label = "Chat's earlier turns"
 type = "choice"
 choices = ["messages", "whole"]
 default = "messages"
-description = "How a conversation's turns before the latest start: your messages only (click one for its replies), or whole."
+description = "Earlier turns: your messages only (click one for its replies), or whole."
 
 [[settings]]
 name = "chat_style"
 label = "Chat style"
 type = "string"
 default = "Chat view"
-description = "Choose a preset or import a style JSON file."
+description = "A preset, or a style JSON file."
 
 [[settings]]
 name = "terminal_background_light"
 label = "Light background"
 type = "string"
 default = ""
-description = "Terminal view background in light mode."
+description = "Terminal view, light mode."
 
 [[settings]]
 name = "terminal_background_dark"
 label = "Dark background"
 type = "string"
 default = ""
-description = "Terminal view background in dark mode."
+description = "Terminal view, dark mode."
 
 [capabilities]
 chat = true            # (an agent's pane: agents.*, history.*, ui.pane ...; agents.executor too -- Details' agent
