@@ -221,6 +221,27 @@ class ListedTest(unittest.TestCase):
         self.assertEqual((got["status"], got["running"], got["asking"], got["background"], got["turn_over"]),
                          ("idle", False, None, [], True))
 
+    def test_another_instances_agent_is_not_closed_by_this_machines_processes(self):
+        """Its harness's process runs on that instance's machine: its pid, none here (or another process's), is not
+        read as its process gone -- that made it CLOSED, and each turn it ran "Interrupted" in Chat. One of this
+        instance's whose process is gone is closed as before."""
+        from unittest import mock
+        from galaxia.agents.knowledge.agents.home_reads import AgentRead, Process
+        from galaxia.agents.knowledge.agents.records import Entry
+        from galaxia.agents.knowledge.state import follow, status
+
+        def entry(channel):
+            e = Entry(read=AgentRead(channel=channel, harness="claude", cwd="/w"))
+            e.read.took(Process(pid=424242, alive=False, called=True, since=1.0))
+            return e
+        here, there = entry("here"), entry("there")
+        with mock.patch.object(follow, "states", return_value={}), \
+                mock.patch.object(status.paths, "merged", return_value=True):
+            status.with_states([{"name": "g", "agents": [here, there]}], 100.0, elsewhere={"there"})
+        self.assertEqual(here.state["code"], "closed")
+        self.assertNotEqual(there.state["code"], "closed")
+        self.assertIsNone(there.stopped)
+
     def test_nothing_changes_with_no_places(self):
         from galaxia.agents.knowledge.agents.home import with_instances
         from galaxia.agents.knowledge.agents.records import wire

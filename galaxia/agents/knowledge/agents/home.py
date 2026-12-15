@@ -460,9 +460,10 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
         a.read.created = min((x for x in (a.read.created, agent_log.seconds(s.created_at)) if x), default=None)
     # The workspace follower catches up every agent and can be saving its snapshot upstream.
     # A pane takes its ready states or replays just those channels on the local log.
+    places = reading.places_for(channels) if channels is not None and reading.places_for else reading.places()
     view_status.with_states(groups, now, reading.follower, {listed.agent.id: listed for listed in started},
-                            selected=channels is not None)
-    with_instances(groups, reading.places_for(channels) if channels is not None and reading.places_for else reading.places())
+                            selected=channels is not None, elsewhere=set(places))   # (their processes not this machine's)
+    with_instances(groups, places)
     for g in groups:                  # newest created first, as `_agents` has them
         for a in g["agents"]:
             a.chattable = view_status.chattable(a)

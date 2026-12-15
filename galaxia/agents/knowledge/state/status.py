@@ -36,7 +36,7 @@ import threading
 import time
 import weakref
 import zlib
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Tuple, cast
+from typing import TYPE_CHECKING, Any, Callable, Collection, Dict, List, Mapping, Optional, Tuple, cast
 
 from galaxia.agents.model.plain import NO_OBJECT, is_object
 from galaxia.agents.execution import harnesses
@@ -124,11 +124,14 @@ PLAN_CHARS = 20000             # the most of a plan it returns
 ERROR_CHARS = 2000             # the most of an error's words it returns
 
 
-def with_states(groups: List[Dict[str, Any]], now: float, follower: Optional["Follower"] = None, listed: Optional[Mapping[str, Listed]] = None, *, selected: bool = False) -> None:
+def with_states(groups: List[Dict[str, Any]], now: float, follower: Optional["Follower"] = None, listed: Optional[Mapping[str, Listed]] = None, *, selected: bool = False,
+                elsewhere: Collection[str] = ()) -> None:
     """Each agent's status, as the reducer has it (galaxia/agents/knowledge/state: its state read now, with its
     session's row -- `listed`, the runtime's Listed of each agent that has a `session`, by its id -- and what is seen of
     its process and terminal -- step.py's `as_read`), in the words the page reads (`with_state`): each group's `agents`
-    the home's records of them (records.py's Entry). The states of each database's agents read once."""
+    the home's records of them (records.py's Entry). The states of each database's agents read once. `elsewhere`: the
+    agents another Galaxia instance runs (instances.py's `places`), whose processes `with_state` does not ask after
+    here."""
     from galaxia.agents.knowledge.state import follow
     merged = paths.merged()
     by_source: Dict[str, List[Tuple[str, Entry]]] = {}
@@ -151,14 +154,14 @@ def with_states(groups: List[Dict[str, Any]], now: float, follower: Optional["Fo
         try:
             for _, a in agents:
                 row = (listed or NO_OBJECT).get(a.channel) if a.session is not None else None
-                with_state(a, states.get(a.channel), now, database, row)
+                with_state(a, states.get(a.channel), now, database, row, elsewhere=a.channel in elsewhere)
         finally:
             if opened and opened[0] is not None:
                 opened[0].close()
 
 
 def with_state(e: Entry, state: Optional[AgentState], now: float, database: Callable[[], Optional[sqlite3.Connection]],
-               listed: Optional[Listed] = None) -> None:
+               listed: Optional[Listed] = None, *, elsewhere: bool = False) -> None:
     """The agent's status fields from its state (galaxia/agents/knowledge/state/step.py's; None: nothing of it read), on
     its record (records.py's Entry): `status` (in the page's words, WORDS), `turn_over`, `stopped` (how its turn
     stopped: {kind "interrupted" or "error", at, text, status}), `failing` (its calls failing: {at, first, attempts,
@@ -175,11 +178,13 @@ def with_state(e: Entry, state: Optional[AgentState], now: float, database: Call
     queue_ends (the messages its harness holds go with its process: `queue_ends_with_process`), as_of (the row of its
     newest event the state has stepped: a reader of its events puts the status beside those up to it)} -- of the
     harness its calls named, None where none did. `listed`: the runtime's row of its session (its `session`'s, the model's Listed;
-    None: none)."""
+    None: none). `elsewhere`: another Galaxia instance runs it, its harness's process on that instance's machine -- whether
+    that process runs is not known here (this machine's processes say nothing of it: a pid of another machine's is
+    none here, which read as its process gone made it CLOSED, and its running turn "Interrupted" in Chat)."""
     from galaxia.agents.knowledge.state import step as reducer
     a = e.read
     held = listed.now if listed is not None else None
-    outside = reducer.Outside(alive=a.alive, since=a.since,
+    outside = reducer.Outside(alive=None if elsewhere else a.alive, since=a.since,
                               dialog=shown_ask(held.shown if held is not None else None, listed.agent.harness, now)
                               if listed is not None else None,
                               queued=bool(held is not None and held.queued))
