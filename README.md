@@ -8,7 +8,7 @@
 [![Docs](https://img.shields.io/badge/Docs-ai--lighthouse--project.github.io%2Fdocs-green)](https://ai-lighthouse-project.github.io/docs/)
 [![Works with Claude Code, Codex, Antigravity, OpenCode and Pi](assets/works-with.svg)](#quickstart)
 
-[What is Lighthouse](#what-is-galaxia) · [Install](#install) · [Quickstart](#quickstart) · [Apps](#apps) · [Desktop app](#desktop-app) · [Agents working together](#agents-working-together) · [How it works](#how-it-works) · [Extending Lighthouse](#extending-galaxia) · [Developing Lighthouse](#developing-galaxia)
+[What is Lighthouse](#what-is-lighthouse) · [Install](#install) · [Quickstart](#quickstart) · [Apps](#apps) · [Desktop app](#desktop-app) · [Agents working together](#agents-working-together) · [How it works](#how-it-works) · [Extending Lighthouse](#extending-lighthouse) · [Developing Lighthouse](#developing-lighthouse)
 
 </div>
 
@@ -47,7 +47,7 @@ context and can use every app through one interface.</em></p>
 brew install python node                                 # the requirements, on macOS with Homebrew
 git clone https://github.com/ai-lighthouse-project/lighthouse && cd lighthouse
 python3 -m venv .venv && .venv/bin/pip install -e .      # installs Lighthouse
-source .venv/bin/activate                                # puts `galaxia` on your PATH
+source .venv/bin/activate                                # puts `lighthouse` on your PATH
 ```
 
 <sub>On Linux, install `python3`, `python3-venv` and `git` with your package manager, and Node.js 22 from
@@ -83,7 +83,7 @@ lighthouse start                                            # opens http://127.0
 lighthouse start desktop                                    # or in the desktop app
 ```
 
-A new local setup runs the client in `~/.galaxia` and the data server in `~/.galaxia-server`, each with its own
+A new local setup runs the client in `~/.lighthouse` and the data server in `~/.lighthouse-server`, each with its own
 supervisor. An existing combined setup can adopt this layout with `lighthouse server split`.
 
 The first start also installs Lighthouse's [apps](#apps) in the background. Then start an agent: a new tab shows a box
@@ -120,10 +120,10 @@ You can also start an agent from a terminal. It works in the current folder, and
 
 ```bash
 lighthouse claude "Add a README to this project"            # Claude Code
-galaxia --group backend codex "Fix the failing tests"    # Codex, in the group backend
+lighthouse --group backend codex "Fix the failing tests"    # Codex, in the group backend
 ```
 
-`galaxia antigravity`, `lighthouse opencode` and `lighthouse pi` start the other coding agents. Closing the terminal
+`lighthouse antigravity`, `lighthouse opencode` and `lighthouse pi` start the other coding agents. Closing the terminal
 doesn't stop the agent: it keeps working, and it's in the list like any other.
 
 To stop or update Lighthouse:
@@ -136,7 +136,7 @@ lighthouse update                                           # says what will cha
 ```
 
 For every command, and the settings file, run `lighthouse --help` or see
-[The `galaxia` command](https://ai-lighthouse-project.github.io/docs/cli/) in the docs.
+[The `lighthouse` command](https://ai-lighthouse-project.github.io/docs/cli/) in the docs.
 
 ## Apps
 
@@ -200,7 +200,7 @@ lighthouse start desktop
 The first time, this downloads Electron (about 120 MB) and builds the app. After that it opens in a few seconds. It's
 rebuilt each time, so it stays current after a `git pull`, and if it's already open, its window comes to the front.
 On a Mac it appears in the Dock as **Lighthouse**, and you can open it from there too. If Lighthouse isn't running when you
-do, the app starts it, which needs `galaxia` on your login shell's `PATH`.
+do, the app starts it, which needs `lighthouse` on your login shell's `PATH`.
 
 ## Agents working together
 
