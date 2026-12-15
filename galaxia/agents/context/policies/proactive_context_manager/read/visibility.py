@@ -39,6 +39,11 @@ OPENING_CHARS = 600             # how far into a message its opening is looked f
 #: class share}] (`get_delivered`); one lock for every group's reads
 DELIVERED_KEPT: Dict[Tuple, List] = {}
 DELIVERED_LOCK = threading.Lock()
+#: (`get_hidden_sessions`) each store's file's latest ROLE and GROUP record of each channel, as read so far -- [newest
+#: row read, {channel: private}, {channel: groups read}, {channel: group}] -- so a read reads those stored since alone,
+#: not every one of the file (thousands, each read three or four times a read, on rows spread over the whole log)
+ROLES_KEPT: Dict[Tuple, List] = {}
+ROLES_LOCK = threading.Lock()
 SHARED, KEPT = ("line", "none"), ("line",)      # (1.16) the classes an app's message may be of (model/sender.py's)
 
 
@@ -121,21 +126,28 @@ class Visibility:
     def get_hidden_sessions(self, conn, types: TypeIds, channel_id) -> HiddenSessions:
         """The channels `channel_id` is not shown (`in`): those whose latest ROLE record says `private`, and those of
         another group than its own -- a channel's group the latest GROUP record in it names, "" without one."""
-        private: Dict[str, bool] = {}
-        reads: Dict[str, frozenset] = {}
-        group: Dict[str, str] = {}
-        role_ids = types.of(ROLE)
-        for row in conn.rows(0, types.of(ROLE, GROUP)):
-            row_channel = channel_of(row)
-            if row_channel is None or not isinstance(row.payload, dict):
-                continue
-            if row.type.id in role_ids:
-                private[row_channel] = bool(row.payload.get("private"))
-                reads[row_channel] = get_groups_read(row.payload)
-            else:
-                group[row_channel] = str(row.payload.get("group") or "")
-        return HiddenSessions({session for session, is_private in private.items() if is_private}, group, group.get(channel_id, ""),
-                      reads.get(channel_id, frozenset()))
+        role_ids, ids = types.of(ROLE), types.of(ROLE, GROUP)
+        key = (getattr(conn, "path", None), tuple(sorted(ids)))
+        top = conn.high_water()
+        with ROLES_LOCK:
+            kept = ROLES_KEPT.get(key) if key[0] is not None else None
+            if kept is None or kept[0] > top:            # (a file made again: read whole)
+                kept = [0, {}, {}, {}]
+                if key[0] is not None:
+                    ROLES_KEPT[key] = kept
+            private, reads, group = kept[1], kept[2], kept[3]
+            for row in conn.rows(kept[0], ids):
+                kept[0] = max(kept[0], row.row_id)
+                row_channel = channel_of(row)
+                if row_channel is None or not isinstance(row.payload, dict):
+                    continue
+                if row.type.id in role_ids:
+                    private[row_channel] = bool(row.payload.get("private"))
+                    reads[row_channel] = get_groups_read(row.payload)
+                else:
+                    group[row_channel] = str(row.payload.get("group") or "")
+            return HiddenSessions({session for session, is_private in private.items() if is_private}, dict(group),
+                                  group.get(channel_id, ""), reads.get(channel_id, frozenset()))
 
     def has_group_changed(self, conn, types: TypeIds, channel_id, since_row: int) -> bool:
         """Whether what the channel is shown changed groups after `since_row`: a GROUP record stored since moved a

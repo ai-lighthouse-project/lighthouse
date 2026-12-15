@@ -279,20 +279,32 @@ def _reads_index_sql(names: List[str]) -> str:
     return f"CREATE INDEX _reads_properties ON _reads ({every}read_id)"
 
 
+def _made_index_sql(names: List[str]) -> str:
+    every = "".join(f"ifnull({property_column(n)}, ''), " for n in names)
+    return f"CREATE INDEX _made_items_properties ON _made_items (name, {every}made_id)"
+
+
 def reads_index_current(conn: sqlite3.Connection) -> bool:
-    """Whether the read log's index over the properties is as the file's properties have it."""
-    found = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = '_reads_properties'").fetchone()
-    return found is not None and found[0] == _reads_index_sql(property_names(conn))
+    """Whether the read log's index over the properties is as the file's properties have it -- and the made items'."""
+    names = property_names(conn)
+    found = dict(conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'index' AND name IN "
+                              "('_reads_properties', '_made_items_properties')").fetchall())
+    return (found.get("_reads_properties") == _reads_index_sql(names)
+            and found.get("_made_items_properties") == _made_index_sql(names))
 
 
 def reads_index(conn: sqlite3.Connection, names: List[str]) -> None:
     """(Re)make the read log's index over every property of `names`, where it differs, and its triggers (a read's
     context is over every property). The context side's: what follows a property's declaration."""
-    sql = _reads_index_sql(names)
-    found = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = '_reads_properties'").fetchone()
-    if found is None or found[0] != sql:
-        conn.execute("DROP INDEX IF EXISTS _reads_properties")
-        conn.execute(sql)
+    for index, sql in (("_reads_properties", _reads_index_sql(names)),
+                       # a conversation's newest made item of a name (the policy's guide, at every read): found by it,
+                       # not by reading back through every item made since -- each read's of every agent (30k on the
+                       # user's home: 4 s where the file is not in memory, as on a VM)
+                       ("_made_items_properties", _made_index_sql(names))):
+        found = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?", (index,)).fetchone()
+        if found is None or found[0] != sql:
+            conn.execute(f"DROP INDEX IF EXISTS {index}")
+            conn.execute(sql)
     if kept_as_stays(conn):                          # (a file from before stays gets them as it is moved: `to_stays`)
         read_log(conn)
 
