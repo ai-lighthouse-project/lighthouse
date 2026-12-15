@@ -544,7 +544,10 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
         else:
             out += [*served, *(h.unasked_args(server.name, UNASKED) or [])]
             taken.append(server.name)
-    guidance = given.skill_instructions if skill_root and given.skill_instructions is not None else given.instructions
+    # (a launch given the apps' tools by name -- Codex's direct mode -- has no skills either: the apps' own words are its
+    # apps_help's to give as it first needs them, the platform's instructions say so; told here, what has no skill)
+    guidance = given.skill_instructions if (skill_root or direct) and given.skill_instructions is not None \
+        else given.instructions
     chat = "Use lighthouse.say(text, type) in a program for a message before your final reply." if skill_root else \
         told_of_tools(h, taken)
     told = [t for t in (*told, guidance, chat, told_of_machine(given, s, mode)) if t]

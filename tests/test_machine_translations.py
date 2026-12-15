@@ -7,6 +7,7 @@ would; and what a launch is given: the runtime's `machine_of`, the registration 
 
 import asyncio
 import base64
+import dataclasses
 import json
 import os
 import shlex
@@ -1096,6 +1097,25 @@ class LaunchTest(unittest.TestCase):
         args = " ".join(launch.contributed_args(given, codex, skill_root="/legacy"))
         self.assertIn("?app_skills=notes", args)
         self.assertNotIn("app_tools=direct", args)
+
+    def test_a_direct_launch_is_told_the_apps_words_on_demand_not_inline(self):
+        """Codex's direct mode (no skills written): its own instructions are the task apps' words that have no skill --
+        the rest are apps_help's to give, as the platform's instructions to it say -- never every app's whole words
+        (~11k tokens a call); a platform that gave no skills (`skill_instructions` None): the whole words, as before."""
+        full, short = "FULL: every task app's whole words", "SHORT: only what has no skill"
+        given = Contributions(tools=[ToolServer("ag-apps", "http://127.0.0.1:47390/mcp/" + AGENT)],
+                              skills={"lighthouse-notes": "Use the notes app."}, instructions=full,
+                              skill_instructions=short)
+        codex = self.agent("codex")
+        self.configured('[agents.machine_tools]\ndefault = "galaxia_exec"\ncodex = "harness"\n')
+        args = " ".join(launch.contributed_args(given, codex))
+        self.assertIn("?app_tools=direct", args)
+        self.assertIn(short, args)
+        self.assertNotIn(full, args)
+        args = " ".join(launch.contributed_args(dataclasses.replace(given, skill_instructions=None), codex))
+        self.assertIn(full, args)                                       # (no skills given: the whole words)
+        self.configured('[agents.machine_tools]\ndefault = "galaxia_exec"\ncodex = "galaxia_exec"\n')
+        self.assertIn(full, " ".join(launch.contributed_args(given, codex)))   # (programs, no skill root: as before)
 
     def test_local_app_skills_use_the_harness_s_launch_layout(self):
         text = "Use the notes app.\n"

@@ -272,6 +272,11 @@ const skillLine = (m: Manifest): string =>
  * use it, and the own words of the "group" apps and of those for every agent ("all": Chat's, how it shows the agent's
  * replies and its chat_say: before the list of apps, beside its skill where one is made), each under its name -- for `head`, the gatherer's own agent, every app's. `cli`: with how
  * to reach them through `lighthouse apps`, for a harness given no MCP server. With no app on yet, how they are used alone. */
+/** What a launch given the apps' tools by name (Codex's direct mode) is told in place of each app's own words. */
+export const ON_DEMAND =
+  "Before you first use an app, read its instructions with apps_help (its name as listed above): what it is for, " +
+  "its tools and how to call them. They are not repeated here.";
+
 export function instructions(
   apps: readonly Manifest[],
   cli = false,
@@ -306,6 +311,9 @@ export function instructions(
     "Installed:\n" +
       apps.map((m) => `- ${m.label} (${m.name}): ${m.description || m.label} -- used by ${WHO[m.access]}`).join("\n"),
   );
+  // (a launch given the apps' tools by name -- Codex's direct mode -- has no skills to hold each app's words: they are
+  // apps_help's to give, as the agent first needs them, not every model call's -- all of them were ~13k tokens a call)
+  if (direct) return [...parts, ON_DEMAND].join("\n\n");
   for (const m of apps)
     if (m !== chat && (skillNames.includes(appSkill(m.name)) || m.access === GROUP || m.access === ALL || head)) {
       const about = skillNames.includes(appSkill(m.name)) ? skillLine(m) : (told(m) || m.description).trim();

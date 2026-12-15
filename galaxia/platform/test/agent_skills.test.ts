@@ -199,7 +199,8 @@ it("offers app tools directly to Codex and keeps the Python program out of that 
     assert.ok(!listed.includes(tool), tool);
   }
   const init = (await request("initialize")).body.toString();
-  assert.match(init, /Read the notebook with notes_add/);
+  assert.match(init, /read its instructions with apps_help/); // each app's words on demand, not in every call's
+  assert.doesNotMatch(init, /Read the notebook with notes_add/);
   assert.doesNotMatch(init, /galaxia_exec|galaxia-notes/);
   const added = await request("tools/call", { name: "notes_add", arguments: {} });
   assert.match(added.body.toString(), /notes_add on n9/);
