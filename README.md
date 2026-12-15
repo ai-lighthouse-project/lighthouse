@@ -1,26 +1,26 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Galaxia" width="560">
+<img src="assets/hero.svg" alt="Lighthouse" width="560">
 
-# Galaxia: A Platform for Omniscient Agents
+# Lighthouse: A Platform for Omniscient Agents
 
-[![Blog](https://img.shields.io/badge/Blog-read%20more-purple)](https://galaxia-hq.github.io/)
-[![Docs](https://img.shields.io/badge/Docs-galaxia--hq.github.io%2Fdocs-green)](https://galaxia-hq.github.io/docs/)
+[![Blog](https://img.shields.io/badge/Blog-read%20more-purple)](https://ai-lighthouse-project.github.io/)
+[![Docs](https://img.shields.io/badge/Docs-ai--lighthouse--project.github.io%2Fdocs-green)](https://ai-lighthouse-project.github.io/docs/)
 [![Works with Claude Code, Codex, Antigravity, OpenCode and Pi](assets/works-with.svg)](#quickstart)
 
-[What is Galaxia](#what-is-galaxia) · [Install](#install) · [Quickstart](#quickstart) · [Apps](#apps) · [Desktop app](#desktop-app) · [Agents working together](#agents-working-together) · [How it works](#how-it-works) · [Extending Galaxia](#extending-galaxia) · [Developing Galaxia](#developing-galaxia)
+[What is Lighthouse](#what-is-galaxia) · [Install](#install) · [Quickstart](#quickstart) · [Apps](#apps) · [Desktop app](#desktop-app) · [Agents working together](#agents-working-together) · [How it works](#how-it-works) · [Extending Lighthouse](#extending-galaxia) · [Developing Lighthouse](#developing-galaxia)
 
 </div>
 
 ---
 
-## What is Galaxia
+## What is Lighthouse
 
-Galaxia is a platform where AI agents work with you across different apps (notes, a browser, Slack, a LaTeX
-editor, or an app you build yourself), and know what you and your other agents have done in each of them. Galaxia
+Lighthouse is a platform where AI agents work with you across different apps (notes, a browser, Slack, a LaTeX
+editor, or an app you build yourself), and know what you and your other agents have done in each of them. Lighthouse
 separates **apps** from **agents**: agents are persistent users of the apps, like you, and every agent and app
-shares one context, managed by the [Actor-Gatherer framework](https://galaxia-hq.github.io/posts/actor-gatherer/).
-Galaxia:
+shares one context, managed by the [Actor-Gatherer framework](https://ai-lighthouse-project.github.io/posts/actor-gatherer/).
+Lighthouse:
 
 - **Gives agents the overall context:** what you asked other agents, what they did, and what you did yourself in
   any app, so a requirement you stated once doesn't need repeating in the next task or the next app,
@@ -28,13 +28,13 @@ Galaxia:
   without running agents or managing context itself, and
 - **Runs on existing harnesses:** Claude Code, Codex, Antigravity, OpenCode and Pi.
 
-Without Galaxia, each app has its own agent with its own context, and none of them sees what you did elsewhere: an
+Without Lighthouse, each app has its own agent with its own context, and none of them sees what you did elsewhere: an
 agent helping you write a blog post doesn't know about the code you just changed with another agent.
 
 <p align="center">
-  <img src="assets/overview.png" alt="Left: Slack, Chat and Browser each run their own agent with its own context, and the user uses each one separately. Right: in Galaxia, the user uses all applications (Chat, Notes, Browser, Slack), which connect to an agent layer of persistent agents sharing one context." width="900">
+  <img src="assets/overview.png" alt="Left: Slack, Chat and Browser each run their own agent with its own context, and the user uses each one separately. Right: in Lighthouse, the user uses all applications (Chat, Notes, Browser, Slack), which connect to an agent layer of persistent agents sharing one context." width="900">
 </p>
-<p align="center"><em>Left: each app has its own agent and context. Right: in Galaxia, persistent agents share one
+<p align="center"><em>Left: each app has its own agent and context. Right: in Lighthouse, persistent agents share one
 context and can use every app through one interface.</em></p>
 
 ---
@@ -45,8 +45,8 @@ context and can use every app through one interface.</em></p>
 
 ```bash
 brew install python node                                 # the requirements, on macOS with Homebrew
-git clone https://github.com/galaxia-hq/Galaxia && cd Galaxia
-python3 -m venv .venv && .venv/bin/pip install -e .      # installs Galaxia
+git clone https://github.com/ai-lighthouse-project/lighthouse && cd lighthouse
+python3 -m venv .venv && .venv/bin/pip install -e .      # installs Lighthouse
 source .venv/bin/activate                                # puts `galaxia` on your PATH
 ```
 
@@ -55,7 +55,7 @@ source .venv/bin/activate                                # puts `galaxia` on you
 
 ### Set the Gatherer's model
 
-Galaxia manages context with [Actor-Gatherer](https://galaxia-hq.github.io/posts/actor-gatherer/), whose Gatherer
+Lighthouse manages context with [Actor-Gatherer](https://ai-lighthouse-project.github.io/posts/actor-gatherer/), whose Gatherer
 needs a model. The simplest choice is a coding agent on your own Claude or ChatGPT login:
 
 ```bash
@@ -71,12 +71,12 @@ galaxia config model openai/gpt-6-sol                    # the key from OPENAI_A
 export OPENAI_API_KEY=...
 ```
 
-`galaxia config model` alone shows the current model. You can also set it in Galaxia's Settings, under **Gatherer
+`galaxia config model` alone shows the current model. You can also set it in Lighthouse's Settings, under **Gatherer
 model**.
 
 ## Quickstart
 
-Start Galaxia:
+Start Lighthouse:
 
 ```bash
 galaxia start                                            # opens http://127.0.0.1:4200; slower the first time
@@ -86,7 +86,7 @@ galaxia start desktop                                    # or in the desktop app
 A new local setup runs the client in `~/.galaxia` and the data server in `~/.galaxia-server`, each with its own
 supervisor. An existing combined setup can adopt this layout with `galaxia server split`.
 
-The first start also installs Galaxia's [apps](#apps) in the background. Then start an agent: a new tab shows a box
+The first start also installs Lighthouse's [apps](#apps) in the background. Then start an agent: a new tab shows a box
 that says **Message a new agent**. Type what you want done and press Enter. Under the box you choose:
 
 - **In:** the group the agent joins. Agents in the same group share context, so each one knows what the others
@@ -109,7 +109,7 @@ where its new function starts. Files marks the lines it changed with its avatar,
 the page and the file.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-across-apps-dark.png"><img src="assets/work-across-apps.png" alt="Galaxia with one task open: on the left, the list with the group catalogue, its agent and the apps Notes and Files; top middle, Notes showing the page Release 0.2 with three to-dos, the first ticked; top right, Files showing catalogue.py at line 33, where the agent's new function by_author starts, its changes marked with its avatar; below, the agent's Chat: the request and its reply linking to the Notes page and catalogue.py, then a request to show by_author in Files and its answer." width="900"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-across-apps-dark.png"><img src="assets/work-across-apps.png" alt="Lighthouse with one task open: on the left, the list with the group catalogue, its agent and the apps Notes and Files; top middle, Notes showing the page Release 0.2 with three to-dos, the first ticked; top right, Files showing catalogue.py at line 33, where the agent's new function by_author starts, its changes marked with its avatar; below, the agent's Chat: the request and its reply linking to the Notes page and catalogue.py, then a request to show by_author in Files and its answer." width="900"></picture>
 </p>
 
 It works the other way too: you can point an agent at something in an app without copying it into a message, such
@@ -126,7 +126,7 @@ galaxia --group backend codex "Fix the failing tests"    # Codex, in the group b
 `galaxia antigravity`, `galaxia opencode` and `galaxia pi` start the other coding agents. Closing the terminal
 doesn't stop the agent: it keeps working, and it's in the list like any other.
 
-To stop or update Galaxia:
+To stop or update Lighthouse:
 
 ```bash
 galaxia status                                           # what is running
@@ -136,47 +136,47 @@ galaxia update                                           # says what will change
 ```
 
 For every command, and the settings file, run `galaxia --help` or see
-[The `galaxia` command](https://galaxia-hq.github.io/docs/cli/) in the docs.
+[The `galaxia` command](https://ai-lighthouse-project.github.io/docs/cli/) in the docs.
 
 ## Apps
 
-Galaxia's apps are familiar ones, a notebook, a file editor, a browser and Slack among them, made to work with
+Lighthouse's apps are familiar ones, a notebook, a file editor, a browser and Slack among them, made to work with
 agents: an agent can link you to something in an app, the app shows what each agent did in it, and you can point an
 agent at something in it without copying it into a message. Each app is its own repository, with a README, and
-Galaxia's first start installs them the same way it installs any third-party app:
+Lighthouse's first start installs them the same way it installs any third-party app:
 
 | App | What it is | With agents |
 |---|---|---|
-| [Files](https://github.com/galaxia-hq/galaxia-files#readme) | A folder's files, to read and edit: text, images, PDFs, sound and video. | Marks which agent changed which files and lines, with its avatar. Select text and **Send to an agent**; an agent opens a file at a line for you. |
-| [Notes](https://github.com/galaxia-hq/galaxia-notes#readme) | Pages of to-dos, lists, tables and pictures: a notebook for each group. | Send a line, or several, to an agent (or type @), and follow it on the Work page. Agents read and change pages, and link to them in their replies. |
-| [Browser](https://github.com/galaxia-hq/galaxia-browser#readme) | A Chrome tab you and an agent share. | You see each of the agent's actions on the page as it makes it, and it's told what you do there. **Pick** an element or an area of the page to show it to the agent. |
-| [LaTeX Editor](https://github.com/galaxia-hq/galaxia-latex#readme) | A paper's LaTeX, built as you edit, with its PDF beside it and SyncTeX between them. | It has an agent of its own, and your agents can edit the same files with you at once. Select text and send it to an agent. |
-| [DocWriter](https://github.com/galaxia-hq/galaxia-docwriter#readme) | A draft you write with an agent. Built on [DocWriter](https://github.com/docwriter-org/docwriter) (MIT). | The agent's edits are proposed beside your text until you accept them, and you discuss them with it in comment threads. |
-| [Paper news](https://github.com/galaxia-hq/galaxia-paper-news#readme) | Each weekday's new arXiv papers in your categories. | Its agent picks the papers related to your research and tells you about them. |
-| [Slack](https://github.com/galaxia-hq/galaxia-slack#readme) | Your Slack conversations, as messages arrive. | **Send to agent** on a message, with what it should do, to the agent you pick; **Draft with agent** in a conversation. Agents are told of new messages while they work with it, and only you send what they draft. |
-| [Terminal](https://github.com/galaxia-hq/galaxia-terminal#readme) | Your own shell in a folder, beside your agents. | None: it's yours alone, and gives agents no tools. |
-| [Mail](https://github.com/galaxia-hq/galaxia-mail#readme) | Your Gmail accounts, Superhuman-style: a split inbox, keyboard first. | Its agent sorts and summarises new mail and suggests replies. **Send to agent** on a thread. Agents read, search and draft; only you send. |
-| [Calendar](https://github.com/galaxia-hq/galaxia-calendar#readme) | Your Google calendars, every account in one grid. | Its agent writes your day's brief, finds times and prepares you for meetings. Agents propose events; you accept them. |
+| [Files](https://github.com/ai-lighthouse-project/lighthouse-files#readme) | A folder's files, to read and edit: text, images, PDFs, sound and video. | Marks which agent changed which files and lines, with its avatar. Select text and **Send to an agent**; an agent opens a file at a line for you. |
+| [Notes](https://github.com/ai-lighthouse-project/lighthouse-notes#readme) | Pages of to-dos, lists, tables and pictures: a notebook for each group. | Send a line, or several, to an agent (or type @), and follow it on the Work page. Agents read and change pages, and link to them in their replies. |
+| [Browser](https://github.com/ai-lighthouse-project/lighthouse-browser#readme) | A Chrome tab you and an agent share. | You see each of the agent's actions on the page as it makes it, and it's told what you do there. **Pick** an element or an area of the page to show it to the agent. |
+| [LaTeX Editor](https://github.com/ai-lighthouse-project/lighthouse-latex#readme) | A paper's LaTeX, built as you edit, with its PDF beside it and SyncTeX between them. | It has an agent of its own, and your agents can edit the same files with you at once. Select text and send it to an agent. |
+| [DocWriter](https://github.com/ai-lighthouse-project/lighthouse-docwriter#readme) | A draft you write with an agent. Built on [DocWriter](https://github.com/docwriter-org/docwriter) (MIT). | The agent's edits are proposed beside your text until you accept them, and you discuss them with it in comment threads. |
+| [Paper news](https://github.com/ai-lighthouse-project/lighthouse-paper-news#readme) | Each weekday's new arXiv papers in your categories. | Its agent picks the papers related to your research and tells you about them. |
+| [Slack](https://github.com/ai-lighthouse-project/lighthouse-slack#readme) | Your Slack conversations, as messages arrive. | **Send to agent** on a message, with what it should do, to the agent you pick; **Draft with agent** in a conversation. Agents are told of new messages while they work with it, and only you send what they draft. |
+| [Terminal](https://github.com/ai-lighthouse-project/lighthouse-terminal#readme) | Your own shell in a folder, beside your agents. | None: it's yours alone, and gives agents no tools. |
+| [Mail](https://github.com/ai-lighthouse-project/lighthouse-mail#readme) | Your Gmail accounts, Superhuman-style: a split inbox, keyboard first. | Its agent sorts and summarises new mail and suggests replies. **Send to agent** on a thread. Agents read, search and draft; only you send. |
+| [Calendar](https://github.com/ai-lighthouse-project/lighthouse-calendar#readme) | Your Google calendars, every account in one grid. | Its agent writes your day's brief, finds times and prepares you for meetings. Agents propose events; you accept them. |
 
 Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of agents, the
-new tab's page and Settings are Galaxia's own apps, in [`apps/`](apps/).
+new tab's page and Settings are Lighthouse's own apps, in [`apps/`](apps/).
 
 ### Your own apps
 
 You can build apps of your own, in two ways:
 
-- **Install them in Galaxia.** Write an app (a manifest, a backend in Python or TypeScript, and a panel) and install
+- **Install them in Lighthouse.** Write an app (a manifest, a backend in Python or TypeScript, and a panel) and install
   it from its folder or its git repository:
 
   ```bash
   galaxia apps install ./my-app                          # or a git URL
   ```
 
-  Galaxia shows what the app may do and asks before installing it. Its panel then opens beside your agents, and
+  Lighthouse shows what the app may do and asks before installing it. Its panel then opens beside your agents, and
   they can use its tools.
-- **Use Galaxia's agents from an app you build outside Galaxia.** A program, script or desktop app you run yourself
-  can connect to a running Galaxia. Agents then get its tools, and it and the agents can message each other, with the
-  context of everything else you do in Galaxia. The app doesn't run agents or manage their context itself:
+- **Use Lighthouse's agents from an app you build outside Lighthouse.** A program, script or desktop app you run yourself
+  can connect to a running Lighthouse. Agents then get its tools, and it and the agents can message each other, with the
+  context of everything else you do in Lighthouse. The app doesn't run agents or manage their context itself:
 
   ```python
   from galaxia_app import connect
@@ -186,11 +186,11 @@ You can build apps of your own, in two ways:
   For a whole example, see [Messenger](examples/messenger/): a messaging app with its own page, where you write to
   your agents and they answer.
 
-See [Writing an app](https://galaxia-hq.github.io/docs/developers/writing-an-app/) in the docs for both.
+See [Writing an app](https://ai-lighthouse-project.github.io/docs/developers/writing-an-app/) in the docs for both.
 
 ## Desktop app
 
-Galaxia also runs as a desktop app, in its own window. There the Browser app shows web pages directly instead of
+Lighthouse also runs as a desktop app, in its own window. There the Browser app shows web pages directly instead of
 streaming them from a hidden Chrome, and you can drag a tab out into a new window. Start it with:
 
 ```bash
@@ -199,7 +199,7 @@ galaxia start desktop
 
 The first time, this downloads Electron (about 120 MB) and builds the app. After that it opens in a few seconds. It's
 rebuilt each time, so it stays current after a `git pull`, and if it's already open, its window comes to the front.
-On a Mac it appears in the Dock as **Galaxia**, and you can open it from there too. If Galaxia isn't running when you
+On a Mac it appears in the Dock as **Lighthouse**, and you can open it from there too. If Lighthouse isn't running when you
 do, the app starts it, which needs `galaxia` on your login shell's `PATH`.
 
 ## Agents working together
@@ -222,35 +222,35 @@ coordinator agent, which decides who does what.
 ## How it works
 
 <p align="center">
-  <img src="assets/architecture.png" alt="Galaxia's architecture. The user reaches the application layer's user interface (Chat, Galaxia manager, Notes, Browser, Slack), which talks to the platform server, which talks to the app backends. Below, the agent layer has AgentAPI on top, then execution and coordination (Claude Code, Codex and Gemini agents), then context management and storage (Actor-Gatherer)." width="420">
+  <img src="assets/architecture.png" alt="Lighthouse's architecture. The user reaches the application layer's user interface (Chat, Lighthouse manager, Notes, Browser, Slack), which talks to the platform server, which talks to the app backends. Below, the agent layer has AgentAPI on top, then execution and coordination (Claude Code, Codex and Gemini agents), then context management and storage (Actor-Gatherer)." width="420">
 </p>
 
-Galaxia has two layers:
+Lighthouse has two layers:
 
 - **The application layer** runs the apps. Each app has a user interface, shown beside the others, and tools for
   agents. The **platform server** handles every call between the interface, the apps and the agents. It checks which
   agents may use which apps, keeps an agent from editing a file while you edit it, and runs each app's backend.
 - **The agent layer** runs the agents, and the application layer reaches it through **AgentAPI**. It starts agents on
   their harnesses, passes messages between them, records what happens in every app in one log, and builds each
-  agent's context from that log with [Actor-Gatherer](https://galaxia-hq.github.io/posts/actor-gatherer/).
+  agent's context from that log with [Actor-Gatherer](https://ai-lighthouse-project.github.io/posts/actor-gatherer/).
 
 Because agents persist across apps, several apps can work with the same agent. The
-[blog post](https://galaxia-hq.github.io/posts/galaxia/) describes the design in more detail.
+[blog post](https://ai-lighthouse-project.github.io/posts/galaxia/) describes the design in more detail.
 
-## Extending Galaxia
+## Extending Lighthouse
 
 You can:
 
-- [write an app](https://galaxia-hq.github.io/docs/developers/writing-an-app/), with a backend in Python or
-  TypeScript and a panel built on Galaxia's panel kit,
-- [add a harness](https://galaxia-hq.github.io/docs/developers/harnesses/), so Galaxia can run another coding agent,
+- [write an app](https://ai-lighthouse-project.github.io/docs/developers/writing-an-app/), with a backend in Python or
+  TypeScript and a panel built on Lighthouse's panel kit,
+- [add a harness](https://ai-lighthouse-project.github.io/docs/developers/harnesses/), so Lighthouse can run another coding agent,
 - write your own context policy, which decides what each agent's context holds. The built-in one is
   [`proactive_context_manager`](galaxia/agents/context/policies/proactive_context_manager/), and the interface a
   policy implements is in [`galaxia/agents/context/interface/`](galaxia/agents/context/interface/).
 
-See [For developers](https://galaxia-hq.github.io/docs/#for-developers) in the docs.
+See [For developers](https://ai-lighthouse-project.github.io/docs/#for-developers) in the docs.
 
-## Developing Galaxia
+## Developing Lighthouse
 
-[DEVELOPING.md](DEVELOPING.md) covers working on Galaxia itself: setting up a checkout, running it on a scratch home,
+[DEVELOPING.md](DEVELOPING.md) covers working on Lighthouse itself: setting up a checkout, running it on a scratch home,
 and the tests. [DESIGN.md](DESIGN.md) is the design.
