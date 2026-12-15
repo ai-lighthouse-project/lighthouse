@@ -1,7 +1,7 @@
 """logo.py: draws the mark -- a lighthouse at night on a rounded square of sky (the gatherer): an octagonal tower of
 yellow brick, after Split Rock's, at the edge of a sheer cliff, pines behind it; and the three robot agents (sky, pink,
 teal) out at sea, each at the bow of a sailboat of its own (the hull and pennant in its colour), an app on its cream
-sail, every robot's antenna wired to the vent ball on the lighthouse's lantern -- with the avatars' own kit
+sail, the lighthouse's beam sweeping out over the sea above them -- with the avatars' own kit
 (avatars/kit.py: its palette, its kawaii face), and writes it where it is used:
 
 - frontend/compositor/src/app/logo.ts, between /*LOGO*/ and /*/LOGO*/: the mark in the page's top bar (the App draws it:
@@ -18,6 +18,7 @@ sail, every robot's antenna wired to the vent ball on the lighthouse's lantern -
     python3 frontend/packages/ui/art/logo.py
 """
 
+import math
 import os
 import re
 import shutil
@@ -101,8 +102,8 @@ def silhouette(body):
 
 def tower(cx, base, h, w0, w1, defs):
     """The lighthouse, after Split Rock's: an octagonal tower of yellow brick tapering up `h` from `base` (its edges, a
-    shade down its right, a door and a window), a gallery, the lantern room glowing, a dome and on top the vent ball,
-    where the robots' wires meet. Returns its glow (drawn behind everything), the tower, and the ball."""
+    shade down its right, a door and a window), a gallery, the lantern room glowing, a dome and on top the vent ball.
+    Returns its glow (drawn behind everything), the tower, and the lamp (the lantern room's middle, its beam's start)."""
     top = base - h
     lr = top - 4.2  # the lantern room's top
     body = (f'M{f(cx - w0 / 2)} {f(base)} L{f(cx - w1 / 2)} {f(top)} L{f(cx + w1 / 2)} {f(top)} '
@@ -130,7 +131,19 @@ def tower(cx, base, h, w0, w1, defs):
          f'<path d="M{f(cx - w1 / 2)} {f(lr + .6)} Q{f(cx)} {f(lr - 3)} {f(cx + w1 / 2)} {f(lr + .6)}Z" fill="{NIGHT}"/>'
          f'<path d="M{f(cx)} {f(lr - 1.2)} V{f(lr - 4)}" stroke="{NIGHT}" stroke-width=".8" stroke-linecap="round"/>'
          f'<circle cx="{f(cx)}" cy="{f(lr - 4.6)}" r="1.4" fill="{YELLOW.light}" stroke="{YELLOW.dark}" stroke-width=".6"/>')
-    return glow, s, (cx, lr - 4.6)
+    return glow, s, (cx, lr + 2)
+
+
+def beam(x, y, defs, angle=-6, length=60, spread=6, ident="logo-beam"):
+    """The lighthouse's beam from its lamp at (`x`, `y`): a wedge `spread` degrees either side of `angle` (degrees, 0 to
+    the right, up positive), `length` long, pale at the lamp and fading out. `ident`: its gradient's id."""
+    a, s = math.radians(angle), math.radians(spread)
+    x1, y1 = x + length * math.cos(a - s), y - length * math.sin(a - s)
+    x2, y2 = x + length * math.cos(a + s), y - length * math.sin(a + s)
+    defs.append(f'<linearGradient id="{ident}" gradientUnits="userSpaceOnUse" x1="{f(x)}" y1="{f(y)}" '
+                f'x2="{f((x1 + x2) / 2)}" y2="{f((y1 + y2) / 2)}"><stop offset="0" stop-color="#fff7da" stop-opacity=".55"/>'
+                f'<stop offset="1" stop-color="{YELLOW.light}" stop-opacity="0"/></linearGradient>')
+    return f'<path d="M{f(x)} {f(y)} L{f(x1)} {f(y1)} L{f(x2)} {f(y2)}Z" fill="url(#{ident})"/>'
 
 
 def pine(x, base, h):
@@ -212,7 +225,7 @@ def ship(hue, kind, cx, wl, size, app):
 
 # the cliff (its top and its edge), the lighthouse on it (its middle, its height and its widths at the foot and the
 # top), and the agents' ships: (the robot's hue and kind, the ship's middle and waterline, its size, its sail's app) --
-# the pink one further off, so the green one's wire passes clear of it
+# the pink one further off, behind the others
 CLIFF = (31, 20)
 LIGHTHOUSE = (13.5, 14, 5.6, 4.4)
 SHIPS = (("sky", "dome", 31, 49.5, 8.4, "orange"), ("pink", "box", 54, 42.5, 7, "purple"),
@@ -225,7 +238,7 @@ FRAME = 1.6  # the frame's width, inside the sky's edge
 
 def mark(ground=ROUNDED, inset=1, frame=False):
     """The mark on a 64x64 canvas: the sky (`ground`'s shape) with a haze and stars, the sea, the pines, the lighthouse's
-    glow, the wires from its vent ball to the robots' antennas, the cliff and the lighthouse on it, the ships, nearest
+    glow and its beam out over the sea, the cliff and the lighthouse on it, the ships, nearest
     last. `inset`: all but the sky and the sea
     that much smaller, about the middle (a mask's safe zone). `frame`: the sky's edge drawn in the robots' colours, pink
     at the top to sky to teal at the bottom, so the square stands apart from a page as dark as it (the page's mark, its
@@ -247,17 +260,12 @@ def mark(ground=ROUNDED, inset=1, frame=False):
                     for dy, x0, x1, o in WAVES)
     pines, rock = cliff(*CLIFF, defs)
     glow, house, lamp = tower(LIGHTHOUSE[0], CLIFF[0] + .3, *LIGHTHOUSE[1:], defs)
-    ships, wires = [], []
+    ships = []
     for hue, kind, cx, wl, size, app in SHIPS:
-        drawn, (bx, by) = ship(hue, kind, cx, wl, size, app)
+        drawn, _ = ship(hue, kind, cx, wl, size, app)
         ships.append((wl, drawn))
-        p = P(hue)
-        defs.append(f'<linearGradient id="logo-wire-{hue}" gradientUnits="userSpaceOnUse" x1="{f(lamp[0])}" y1="{f(lamp[1])}" '
-                    f'x2="{f(bx)}" y2="{f(by)}"><stop offset="0" stop-color="{YELLOW.light}"/>'
-                    f'<stop offset="1" stop-color="{p.main}"/></linearGradient>')
-        wires.append(f'<path d="M{f(lamp[0])} {f(lamp[1])} L{f(bx)} {f(by)}" stroke="url(#logo-wire-{hue})" stroke-width=".6" '
-                     'opacity=".6" stroke-linecap="round"/>')
-    scene = waves + pines + glow + "".join(wires) + rock + house + "".join(drawn for _, drawn in sorted(ships))
+    light = beam(*lamp, defs)
+    scene = waves + pines + glow + light + rock + house + "".join(drawn for _, drawn in sorted(ships))
     if inset != 1:
         scene = f'<g transform="translate(32 32) scale({inset}) translate(-32 -32)">{scene}</g>'
     rim = ""
