@@ -1,11 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { RpcClient } from "../../../../utils/rpc/client.ts";
-import { socketFor } from "../../connections/services/db_client.ts";
 import type { Home } from "../../shared/home_folder.ts";
 
 type Row = Record<string, unknown>;
+/** The database service's connection for `file_initial` (connections/services/filing_client.ts gives it). */
+export interface FilingCalls {
+  call(op: string, args: Row): Promise<unknown>;
+  close(): void;
+}
 type Route = { copy: string; server: string; move?: string };
 type Placement = Route & { actor: string; created: string; group: string; folder: string; declined?: true };
 
@@ -35,15 +38,18 @@ function role(home: Home): Route | null {
 export class InitialFiling {
   private readonly folder: string;
   private timer: ReturnType<typeof setInterval> | undefined;
-  private client: RpcClient | undefined;
+  private client: FilingCalls | undefined;
   private running = false;
 
   private readonly home: Home;
   private readonly changed: () => void;
   private readonly say: (line: string) => void;
 
-  constructor(home: Home, changed: () => void, say: (line: string) => void) {
+  private readonly open: () => FilingCalls;
+
+  constructor(home: Home, changed: () => void, say: (line: string) => void, open: () => FilingCalls) {
     this.home = home;
+    this.open = open;
     this.changed = changed;
     this.say = say;
     this.folder = path.join(home.folder, "initial-filing");
@@ -149,16 +155,23 @@ export class InitialFiling {
           const entry = JSON.parse(fs.readFileSync(file, "utf8")) as Placement;
           const { copy, server, move, actor, created, group, folder } = entry;
           if (entry.declined || !sameRoute(entry, route) || file !== this.file(actor)) continue;
-          const client = (this.client ??= new RpcClient(
-            socketFor(path.join(this.home.data, "galaxia.db"), this.home.folder),
-            { interface: "db", version: "1.2", connectMs: 1500, timeoutMs: 6000 },
-          ));
-          const result = (await client.call("file_initial", { copy, server, move: move ?? null, actor, created, group, folder })) as Row;
+          const client = (this.client ??= this.open());
+          const result = (await client.call("file_initial", {
+            copy,
+            server,
+            move: move ?? null,
+            actor,
+            created,
+            group,
+            folder,
+          })) as Row;
           if (result.state === "declined") {
             const temporary = path.join(this.folder, randomUUID() + ".tmp");
             try {
               fs.writeFileSync(temporary, JSON.stringify({ ...entry, declined: true }), {
-                flag: "wx", mode: 0o600, flush: true,
+                flag: "wx",
+                mode: 0o600,
+                flush: true,
               });
               fs.renameSync(temporary, file);
               this.syncDirectory(this.folder);

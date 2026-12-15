@@ -149,7 +149,7 @@ def visible(root: str, pending: Dict[str, Row]) -> Dict[str, Row]:
         if not has_owner:
             return {}
         has_deletions = db.has(replica, "session_tombstones")
-        visible_rows = {}
+        visible_rows: Dict[str, Row] = {}
         ids = list(pending)
         for start in range(0, len(ids), 400):
             batch = ids[start:start + 400]
@@ -157,8 +157,8 @@ def visible(root: str, pending: Dict[str, Row]) -> Dict[str, Row]:
             present = {r["session_id"]: dict(r) for r in replica.execute(
                 f"SELECT * FROM sessions WHERE session_id IN ({marks})", batch
             )}
-            deleted = {r[0] for r in replica.execute(f"SELECT id FROM session_tombstones WHERE id IN ({marks})", batch)
-                       } if has_deletions else set()
+            deleted: set[Any] = {r[0] for r in replica.execute(
+                f"SELECT id FROM session_tombstones WHERE id IN ({marks})", batch)} if has_deletions else set()
             for sid in batch:
                 row = pending[sid]
                 found = present.get(sid)

@@ -81,9 +81,12 @@ def _stays(conn: sqlite3.Connection, group: GroupId, to: str, actors: Sequence[s
 
 
 # These markers outlive the session and its receipts. A delayed creation,
-# including a legacy copy's INSERT, must never reuse a deleted ID.
+# including a legacy copy's INSERT, must never reuse a deleted ID. Declared as a table of its own (no actor column:
+# a move, a merge and a discard leave its rows), and made with `sessions`, whose triggers write it.
+TOMBSTONES = "CREATE TABLE IF NOT EXISTS session_tombstones (id TEXT PRIMARY KEY)"
+db.table("session_tombstones", TOMBSTONES)
 db.table(TABLE, SCHEMA,
-         "CREATE TABLE IF NOT EXISTS session_tombstones (id TEXT PRIMARY KEY)",
+         TOMBSTONES,
          """CREATE TRIGGER IF NOT EXISTS session_remember_deletion AFTER DELETE ON sessions
             BEGIN INSERT OR IGNORE INTO session_tombstones VALUES (OLD.session_id); END""",
          """CREATE TRIGGER IF NOT EXISTS session_refuse_deleted BEFORE INSERT ON sessions
@@ -354,7 +357,7 @@ def left_running(held: Iterable[str], at: Optional[float] = None) -> Tuple[List[
             found = {r["session_id"]: dict(r) for r in replica.execute("SELECT * FROM sessions")} \
                 if replica is not None and db.has(replica, TABLE) else {}
         found.update(pending)
-        stopped = []
+        stopped: List[str] = []
         for sid, row in found.items():
             if (sid in held or row.get("instance") != own_instance or row.get("machine") or
                     row["status"] not in ("starting", "running", "idle", "terminal")):

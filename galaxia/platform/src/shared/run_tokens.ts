@@ -69,7 +69,11 @@ export class RunTokens {
   }
 
   /** `ask`: AgentAPI's `run_of` (connections/services/'); `now`: the clock, ms. */
-  constructor(o: { ask: (actor: string, token: string | null) => Promise<RunOf>; now?: () => number; reuse?: () => boolean }) {
+  constructor(o: {
+    ask: (actor: string, token: string | null) => Promise<RunOf>;
+    now?: () => number;
+    reuse?: () => boolean;
+  }) {
     this.ask = o.ask;
     this.now = o.now ?? Date.now;
     this.reuse = o.reuse ?? (() => true);

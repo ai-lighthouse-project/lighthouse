@@ -68,7 +68,9 @@ describe("a new tab's page", () => {
       "layout.show",
       "agents.send",
     ]);
-    expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo", harness: "codex" }]);
+    expect(fake.made("agents.create")).toEqual([
+      { group: "demo", cwd: "~/demo", harness: "codex", initial_folder: "folder:7" },
+    ]);
     expect(fake.made("tree.move")).toEqual([{ to: "folder:7", items: [NEW], group: "demo" }]);
     expect(fake.made("layout.show")).toEqual([
       { group: "demo", item: NEW, view: "files", tab: "t1", session: { session_id: NEW, gatherer: "demo" } },

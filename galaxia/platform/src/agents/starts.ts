@@ -103,8 +103,10 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
         void opening.finally(() => openingExecutors.delete(id));
       } else await opening;
     }
-    const initialFiling = fromLauncher && machine === null && typeof initial_folder === "string"
-      ? parts.initialFiling?.(row, initial_folder) : undefined;
+    const initialFiling =
+      fromLauncher && machine === null && typeof initial_folder === "string"
+        ? parts.initialFiling?.(row, initial_folder)
+        : undefined;
     return initialFiling ? { ...row, initial_filing: initialFiling } : session;
   }
   try {
