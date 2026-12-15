@@ -351,7 +351,8 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     """Process `pid` -- the harness, once exec'd -- opens `session`, unless another process that still runs has it
     open (another terminal, the platform's agent mid-turn): then LaunchError. The platform's agent between its turns
     yields: it is stopped, and the session taken over (what is said of it, returned). Where a process cannot be told
-    (neither Linux nor macOS), or on a client's node (claims.py's `kept`), nothing is recorded."""
+    (neither Linux nor macOS), or on a client's node (claims.py's `kept`), nothing is recorded. On a copy whose server is
+    not reached the claim cannot be made: LaunchError, nothing launched."""
     import galaxia.agents.execution.runtime.claims as claims
     from galaxia.utils.processes.recorded import identity
     if not claims.kept(home):
@@ -359,7 +360,16 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     process = identity(pid)
     if process is None:
         return None
-    got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
+    from galaxia.core.db.client import UpstreamDown
+    try:
+        got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
+    except UpstreamDown as exc:
+        # The home's data a copy, its server not reached: the claim is the server's to keep, and can be neither made
+        # nor checked now. Nothing is launched without one -- two processes must never write one session -- and the
+        # launch says so plainly (its message, where one was given, is told not sent: the runner's `_not_given`).
+        raise LaunchError(f"session {session} cannot be opened while this machine's server is not reached: which "
+                          f"process has it open is kept there. An agent already running goes on; start or resume "
+                          f"this one once the server is back") from exc
     if got["claimed"]:
         claims.told(group, home)
     if got.get("claimed") is False:
