@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
-import { codeOf, keepReopen, REOPEN_FRESH, takeReopen, watchCode } from "../src/relaunch.ts";
+import { codeOf, keepReopen, Presses, REOPEN_FRESH, STALE_HOLD, takeReopen, watchCode } from "../src/relaunch.ts";
 
 const root = mkdtempSync(path.join(os.tmpdir(), "ag-desktop-relaunch-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -90,5 +90,67 @@ describe("the windows kept across a relaunch", () => {
       }),
     );
     assert.deepEqual(takeReopen(file, 1000), { at: 1000, servers: [], items: [{ of: "", spec, bounds }] });
+  });
+});
+
+// (Electron's before-mouse-event as it comes: a type and a button, never modifiers)
+describe("the button held in a window's page: no relaunch meanwhile", () => {
+  test("pressed and dragged: held through its moves with the button held, let go at its release", () => {
+    const p = new Presses();
+    p.seen(1, { type: "mouseMove", button: "none" });
+    assert.equal(p.any, false);
+    p.seen(1, { type: "mouseDown", button: "left" });
+    assert.equal(p.any, true);
+    for (let i = 0; i < 3; i++) p.seen(1, { type: "mouseMove", button: "left" }); // (AppKit's LeftMouseDragged)
+    assert.equal(p.any, true);
+    p.seen(1, { type: "mouseUp", button: "left" });
+    assert.equal(p.any, false);
+  });
+  test("a move with the button up: let go (its release never seen)", () => {
+    const p = new Presses();
+    p.seen(1, { type: "mouseDown", button: "left" });
+    p.seen(1, { type: "mouseMove", button: "left" });
+    p.seen(1, { type: "mouseMove", button: "none" });
+    assert.equal(p.any, false);
+  });
+  test("a leave, an enter, the wheel, another button's say nothing", () => {
+    const p = new Presses();
+    p.seen(1, { type: "mouseDown", button: "left" });
+    p.seen(1, { type: "mouseLeave", button: "none" }); // (no button, held or not)
+    p.seen(1, { type: "mouseEnter", button: "none" });
+    p.seen(1, { type: "mouseWheel", button: "none" });
+    p.seen(1, { type: "mouseUp", button: "right" });
+    assert.equal(p.any, true);
+    const q = new Presses();
+    q.seen(1, { type: "mouseDown", button: "right" }); // (a right-click: no drag of the page's)
+    assert.equal(q.any, false);
+  });
+  test("each window its own; let go where no page hears it (a native page), none held; a window gone, forgotten", () => {
+    const p = new Presses();
+    p.seen(1, { type: "mouseDown", button: "left" });
+    p.seen(2, { type: "mouseDown", button: "left" });
+    p.seen(2, { type: "mouseUp", button: "left" });
+    assert.equal(p.any, true);
+    p.letGo();
+    assert.equal(p.any, false);
+    p.seen(3, { type: "mouseDown", button: "left" });
+    p.forget(3);
+    assert.equal(p.any, false);
+  });
+  test("held with nothing held seen for STALE_HOLD (its release never seen): no longer counted, till a held move", () => {
+    const clock = { t: 0 };
+    const p = new Presses(() => clock.t);
+    p.seen(1, { type: "mouseDown", button: "left" });
+    clock.t = 59_000;
+    assert.equal(p.any, true);
+    clock.t = 61_000;
+    assert.equal(STALE_HOLD, 60_000);
+    assert.equal(p.any, false);
+    p.seen(1, { type: "mouseMove", button: "left" }); // (held again: renewed)
+    assert.equal(p.any, true);
+    clock.t = 61_000 + 59_000;
+    assert.equal(p.any, true);
+    clock.t = 61_000 + 61_000;
+    assert.equal(p.any, false);
   });
 });

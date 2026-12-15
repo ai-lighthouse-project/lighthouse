@@ -2,10 +2,12 @@
 // app runs is its build, dist/ (`pnpm build`: what `lighthouse update` runs where the commits change it). The app keeps a
 // hash of it as it starts (`codeOf`), watches the folder (`watchCode`), and once a build there has settled with code
 // other than what it runs, relaunches itself -- its windows onto servers and its pages' own windows kept for the
-// next start (`keepReopen`), and opened again once its platform's page is up (`takeReopen`). No Electron here.
+// next start (`keepReopen`), and opened again once its platform's page is up (`takeReopen`) -- not while the user holds
+// the mouse's button in a window's page (`Presses`: a drag the relaunch would cut). No Electron here.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import path from "node:path";
+import { letGoBy, type MouseSeen } from "./drags.ts";
 import type { Bounds, WindowSpec } from "./windows.ts";
 
 /** ms a change to the build waits for the next before the build is taken as done (tsc writes its files one by one). */
@@ -120,4 +122,46 @@ export function takeReopen(file: string, now = Date.now()): Reopen | null {
     (i) => i && typeof i.of === "string" && i.spec && typeof i.spec === "object" && isBounds(i.bounds),
   );
   return { at: r.at, servers, items };
+}
+
+/** ms a window counts as held with no held press or move of it seen: a release never seen (an HTML5 drag let go over
+ * another app, its events AppKit's drag session's) holds no relaunch back for long */
+export const STALE_HOLD = 60_000;
+
+/** The windows whose page the user holds the mouse's main button in now -- a drag of the page's own, in any of its
+ * frames -- as each window's mouse events say (`seen`: Electron's before-mouse-event, its type and its button alone --
+ * no modifiers, drags.ts's MouseSeen): held from its press, or a move with it held, till its release or a move with it
+ * up (drags.ts's letGoBy); a leave, an enter, the wheel, another button's say nothing. Let go where no window's page
+ * hears it (over a Browser's native page: `letGo`), none is held: there is one pointer. A window with no held press or
+ * move seen for STALE_HOLD no longer counts, till its next. */
+export class Presses {
+  private readonly held = new Map<number, number>(); // (each window's last held press or move: when)
+  private readonly now: () => number;
+
+  constructor(now: () => number = Date.now) {
+    this.now = now;
+  }
+
+  /** Mouse event `m` of window `id`'s page. */
+  seen(id: number, m: MouseSeen): void {
+    if (letGoBy(m)) this.held.delete(id);
+    else if ((m.type === "mouseDown" || m.type === "mouseMove") && m.button === "left") this.held.set(id, this.now());
+  }
+
+  /** The button let go where no window's page hears it: none held. */
+  letGo(): void {
+    this.held.clear();
+  }
+
+  /** Window `id` gone. */
+  forget(id: number): void {
+    this.held.delete(id);
+  }
+
+  /** Whether the button is held in any window's page (seen held within STALE_HOLD). */
+  get any(): boolean {
+    const now = this.now();
+    for (const at of this.held.values()) if (now - at <= STALE_HOLD) return true;
+    return false;
+  }
 }

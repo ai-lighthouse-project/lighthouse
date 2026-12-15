@@ -70,7 +70,7 @@ import {
   type Bounds,
   type WindowSpec,
 } from "./windows.ts";
-import { codeOf, keepReopen, takeReopen, watchCode, type Reopen } from "./relaunch.ts";
+import { codeOf, keepReopen, Presses, takeReopen, watchCode, type Reopen } from "./relaunch.ts";
 import { DragOut } from "./drag-out.ts";
 import { dragAskOf } from "./drags.ts";
 import { whenDrawn } from "./drawn.ts";
@@ -356,7 +356,10 @@ function made(
     profiles: path.join(app.getPath("userData"), "profiles.json"),
   }, () => (w.isDestroyed() ? 1 : w.webContents.getZoomFactor()));
   pages.onPress = () => !w.isDestroyed() && w.webContents.send("ag:pressed");
-  pages.onRelease = () => !w.isDestroyed() && w.webContents.send("ag:released");
+  pages.onRelease = () => {
+    presses.letGo(); // (let go over a native page: its page never hears it)
+    if (!w.isDestroyed()) w.webContents.send("ag:released");
+  };
   pages.keysHome(w.webContents); // the keys given back to it from a page that took them unasked (an agent's at work)
   const s: Shown = { w, kind: server ? "server" : "home", pages, link: null, server, of: null, spec: null };
   shown.add(s);
@@ -462,7 +465,10 @@ function openOwn(
       zoom: () => (w.isDestroyed() ? 1 : w.webContents.getZoomFactor()),
       still: (target, url) => tell("ag:still", { target, url }),
       pressed: () => tell("ag:pressed"),
-      released: () => tell("ag:released"),
+      released: () => {
+        presses.letGo(); // (let go over a native page: its page never hears it)
+        tell("ag:released");
+      },
     });
   if (hidden) s.join = join;
   else join();
@@ -555,19 +561,15 @@ function ownPlace(from: Shown, at: unknown): Bounds {
 // ---- relaunched as its code changes (module doc) -----------------------------------------------------------------
 
 /** The windows whose platform page the user holds the mouse's button in now (a drag of the page's own, in any of its
- * frames): no relaunch till they let go. */
-const pressing = new Set<number>();
+ * frames): no relaunch till they let go (relaunch.ts's Presses). */
+const presses = new Presses();
 function followPresses(w: BrowserWindow): void {
   const id = w.webContents.id;
-  w.webContents.on("before-mouse-event", (_e, m) => {
-    const held = m.type === "mouseDown" || (m.type !== "mouseUp" && (m.modifiers || []).includes("leftbuttondown"));
-    if (held) pressing.add(id);
-    else pressing.delete(id);
-  });
-  w.on("closed", () => pressing.delete(id));
+  w.webContents.on("before-mouse-event", (_e, m) => presses.seen(id, m));
+  w.on("closed", () => presses.forget(id));
 }
 /** Whether the user is in the middle of something a relaunch would cut: a drag, a site's permission ask. */
-const busy = (): boolean => pressing.size > 0 || Pages.prompting > 0 || dragging !== null;
+const busy = (): boolean => presses.any || Pages.prompting > 0 || dragging !== null;
 const reopenFile = () => path.join(app.getPath("userData"), "reopen.json");
 /** ms between looks at whether the user is still busy, before a relaunch */
 const BUSY_AGAIN = 1000;
