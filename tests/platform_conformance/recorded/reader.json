@@ -388,7 +388,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],

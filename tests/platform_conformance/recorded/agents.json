@@ -30,7 +30,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -66,7 +68,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -2657,7 +2661,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -2746,7 +2752,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -3434,7 +3442,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -3486,6 +3496,8 @@
        "queued": [],
        "sent": [],
        "unsent": [],
+       "waiting_for": null,
+       "native_only": false,
        "ended": 0,
        "terminal": {
         "open": false,
@@ -3559,7 +3571,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -4169,7 +4183,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -4240,7 +4256,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -5061,7 +5079,9 @@
      "pid": null,
      "since": null,
      "sent": [],
-     "unsent": []
+     "unsent": [],
+     "waiting_for": null,
+     "native_only": false
     }
    }
   ],
@@ -5136,6 +5156,8 @@
      "since": null,
      "sent": [],
      "unsent": [],
+     "waiting_for": null,
+     "native_only": false,
      "over": "folder:1"
     }
    }
@@ -5171,6 +5193,8 @@
      "since": null,
      "sent": [],
      "unsent": [],
+     "waiting_for": null,
+     "native_only": false,
      "over": "folder:1"
     }
    }
