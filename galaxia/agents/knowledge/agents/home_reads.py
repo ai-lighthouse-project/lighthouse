@@ -21,6 +21,7 @@ started here and every agent's status, and makes the wire's records of once, at 
 Each record a slots dataclass, read by attribute; `wire` the JSON a part of the home's record says of it (NameRead's,
 RecapRead's, HolderRead's: a holder of the platform's own marked `platform`)."""
 
+import os
 import sqlite3
 import threading
 from dataclasses import dataclass
@@ -126,6 +127,62 @@ def _only(column: str, channels: Optional[Set[str]]) -> str:
     return "" if channels is None else f" AND {column} IN ({', '.join('?' for _ in channels)})"
 
 
+#: (2026-12-15) Each agent's events as an agent's own read last found them (`spans`): {(the database file's device and
+#: inode, channel): (the newest row covered and when it was stored, how many rows to it and the sum of their ids, first,
+#: last)}.
+_SPANS: Dict[Tuple[int, int, str], Tuple[int, Optional[str], int, int, Optional[str], Optional[str]]] = {}
+_SPANS_LOCK = threading.Lock()
+_SPANS_MOST = 4096
+
+
+def spans(conn: sqlite3.Connection, channels: Set[str]) -> Dict[str, Tuple[int, Optional[str], Optional[str]]]:
+    """{channel: (how many of its events are its conversation, when the first and the last were stored)} for each of
+    `channels` that has one -- what `agents_of` reads them by, an agent's own read (agent_now, polled) at that.
+    Counting them and their first and last times reads every row of the conversation (0.33 s for 37,508); so what the
+    last read found is kept, and each read takes only the rows newer than it covered, from the conversation's index.
+    What it covered is checked first, by how many rows it held and the sum of their ids, both from the index alone, and
+    when its newest row was stored: a row taken out (pruned) or come in below the newest (synced late) changes the
+    first two, the newest taken out and its id given again (SQLite gives the newest id again, never an older one) the
+    last -- and it is all read again. A database file put in place anew (a copy made again) is another file: none of it
+    kept. Rows' times are never changed once stored (only their token counts are), so what is kept is what a full read
+    would find."""
+    out: Dict[str, Tuple[int, Optional[str], Optional[str]]] = {}
+    file = conn.execute("PRAGMA database_list").fetchone()
+    try:
+        st = os.stat(file[2]) if file is not None and file[2] else None
+    except OSError:
+        st = None
+    channel = f"ifnull(e.{agent_log.CHANNEL}, '')"
+    for ch in channels:
+        key = (st.st_dev, st.st_ino, ch) if st is not None else None
+        with _SPANS_LOCK:
+            kept = _SPANS.get(key) if key is not None else None
+        hi, hi_at, n, ids, first, last = 0, None, 0, 0, None, None       # (none kept: all read)
+        if kept is not None:
+            held = conn.execute(f"SELECT count(*), total(e.row_id) FROM events e WHERE {channel} = ? AND e.row_id <= ? "
+                                f"AND {agent_log.NOT_RECORD}", (ch, kept[0])).fetchone()
+            newest = conn.execute("SELECT inserted_at FROM events WHERE row_id = ?", (kept[0],)).fetchone() \
+                if kept[0] else None
+            if (held[0], int(held[1])) == (kept[2], kept[3]) and (newest[0] if newest is not None else None) == kept[1]:
+                hi, hi_at, n, ids, first, last = kept   # (else a row taken out, come in below, or the newest's id given
+                #                                         again: all read again)
+        for row, at in conn.execute(f"SELECT e.row_id, e.inserted_at FROM events e WHERE {channel} = ? AND e.row_id > ? "
+                                    f"AND {agent_log.NOT_RECORD}", (ch, hi)):
+            if row > hi:
+                hi, hi_at = row, at
+            n, ids = n + 1, ids + row
+            first = at if first is None or (at is not None and at < first) else first
+            last = at if last is None or (at is not None and at > last) else last
+        if key is not None:
+            with _SPANS_LOCK:
+                if len(_SPANS) >= _SPANS_MOST:
+                    _SPANS.clear()
+                _SPANS[key] = (hi, hi_at, n, ids, first, last)
+        if n:
+            out[ch] = (n, first, last)
+    return out
+
+
 def running_builds(conn: sqlite3.Connection, only: Optional[Set[str]] = None) -> Set[str]:
     if "_builds" not in agent_log.tables(conn):
         return set()
@@ -177,10 +234,15 @@ def agents_of(conn: sqlite3.Connection, now: float, only: Optional[Set[str]] = N
     asked = tuple(only or ())                        # by ifnull(channel, ''), as ag's indexes have it: not every event read
     def which(e: str) -> str:
         return _only(f"ifnull({e}{agent_log.CHANNEL}, '')", only)
-    for r in conn.execute(f"SELECT {agent_log.CHANNEL} AS ch, count(*) AS n, min(inserted_at) AS first, max(inserted_at) AS last FROM events e "
-                          f"WHERE {agent_log.CHANNEL} IS NOT NULL AND {agent_log.NOT_RECORD}{which('e.')} GROUP BY {agent_log.CHANNEL}", asked):
-        out[r["ch"]] = AgentRead(channel=r["ch"], events=r["n"], created=agent_log.seconds(r["first"]),
-                                 last_event=agent_log.seconds(r["last"]))
+    if only is not None:                             # (an agent's own read, polled: what was read before kept: `spans`)
+        for ch, (n, first, last) in spans(conn, {c for c in only if c}).items():
+            out[ch] = AgentRead(channel=ch, events=n, created=agent_log.seconds(first),
+                                last_event=agent_log.seconds(last))
+    else:
+        for r in conn.execute(f"SELECT {agent_log.CHANNEL} AS ch, count(*) AS n, min(inserted_at) AS first, max(inserted_at) AS last FROM events e "
+                              f"WHERE {agent_log.CHANNEL} IS NOT NULL AND {agent_log.NOT_RECORD}{which('e.')} GROUP BY {agent_log.CHANNEL}", asked):
+            out[r["ch"]] = AgentRead(channel=r["ch"], events=r["n"], created=agent_log.seconds(r["first"]),
+                                     last_event=agent_log.seconds(r["last"]))
     for ch in discarded(conn, only) & set(out):
         del out[ch]
     if agent_log.CHANNEL in agent_log.columns(conn, "_reads"):
