@@ -15,6 +15,7 @@ export const NOW: Readonly<Record<string, string>> = {
   galaxia_running: "lighthouse_running",
   galaxia_kill: "lighthouse_kill",
   galaxia_output: "lighthouse_output",
+  galaxia_timer: "lighthouse_timer", // (listed as a tool to a launch with no skills, and to Codex's direct mode)
 };
 const BEFORE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(NOW).map(([b, n]) => [n, b]));
 
@@ -32,7 +33,7 @@ export const asBefore = (name: string): string => BEFORE[name] ?? name;
  * lighthouse-<key> (not inside another name). */
 export function nowWorded(text: string): string {
   return text
-    .replace(/(?:(?<![\w-])|(?<=__))galaxia_(exec|running|kill|output)\b/g, "lighthouse_$1") // (mcp__ag-apps__ too)
+    .replace(/(?:(?<![\w-])|(?<=__))galaxia_(exec|running|kill|output|timer)\b/g, "lighthouse_$1") // (mcp__ag-apps__ too)
     .replace(
       /(?<![\w./-])galaxia\.(?!py\b)(?!(?:agents\.(?:context|execution|model|knowledge|service|organization|protocols|settings)|cli|core|platform|utils|sdk|testing)\.)(?=[A-Za-z_])/g,
       "lighthouse.",

@@ -239,3 +239,36 @@ it("offers app tools directly to Codex and keeps the Python program out of that 
   );
   assert.deepEqual(opened, ["notes /workspace c1"]);
 });
+
+it("names the status timer as the launch does: lighthouse_timer to a launch of now, galaxia_timer to one of before", async () => {
+  const notes = app("notes", { access: "group", instructions: "Read the notebook with notes_add." });
+  const rows = [{ ...ROWS[0], harness: "codex", cwd: "/workspace" }];
+  const { p } = parts({ apps: [notes, CHAT_APP] });
+  const g = new AgentTools(p);
+  const routes = new AgentRoutes({ tools: g, sessions: async () => rows, now: Date.now, runs: OPEN_RUNS });
+  const ask = async (method: string, params: Record<string, unknown>, names?: string) => {
+    const query: Record<string, string> = { app_tools: "direct", ...(names ? { tool_names: names } : {}) };
+    return JSON.parse(
+      (await routes.mcp({ ...req("/mcp/c1", { jsonrpc: "2.0", id: 1, method, params }, "c1"), query })).body.toString(),
+    );
+  };
+  const listed = async (names?: string) =>
+    (await ask("tools/list", {}, names)).result.tools as { name: string; description: string }[];
+  const now = await listed("lighthouse"); // (Codex's direct mode, launched since the rename)
+  assert.ok(now.some((t) => t.name === "lighthouse_timer"));
+  assert.doesNotMatch(JSON.stringify(now), /galaxia_timer/);
+  for (const names of ["agents", undefined]) {
+    const before = await listed(names); // (launched before it: the names it was given, till its run ends)
+    assert.ok(
+      before.some((t) => t.name === "galaxia_timer"),
+      String(names),
+    );
+    assert.ok(!before.some((t) => t.name === "lighthouse_timer"), String(names));
+  }
+  const called = async (name: string, names: string) =>
+    (await ask("tools/call", { name, arguments: {} }, names)).result;
+  const byNow = await called("lighthouse_timer", "lighthouse");
+  assert.equal(byNow.isError, false, JSON.stringify(byNow));
+  assert.deepEqual(await called("galaxia_timer", "agents"), byNow); // either name is the one tool
+  assert.deepEqual(await called("galaxia_timer", "lighthouse"), byNow);
+});
