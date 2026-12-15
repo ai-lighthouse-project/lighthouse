@@ -122,8 +122,34 @@ class Connection(sqlite3.Connection):
         self.execute("INSERT OR IGNORE INTO _owner_channels VALUES (?)", ((properties or {}).get("channel") or "",))
 
     def enqueue_event(self, row, event):
-        seq = self.outbox.enqueue(event)
+        seq = self.outbox.enqueue(portable(self, event))
         self.execute("INSERT INTO log._owner_events(local,seq) VALUES (?,?)", (row, seq))
+
+
+#: The events whose payload names another event by its row ({..., "row": n}): `chat_stored`, a send linked to the
+#: message it was stored as (galaxia/agents/context/sends.py).
+NAMES_A_ROW = frozenset({"chat_stored"})
+
+
+def portable(conn: sqlite3.Connection, event: Dict[str, Any]) -> Dict[str, Any]:
+    """`event` as it is uploaded: a row its payload names (NAMES_A_ROW) is this history's own, which the server numbers
+    otherwise -- in the server's events it is the server's row of the event named, where that is known here (one
+    from the server, or one of ours whose upload is acknowledged); else that event's upload sequence besides
+    (`row_sequence`), which the server puts its own row for (galaxia/core/log/sync.py's `receive`: the event named was
+    uploaded before this one). A row of the history this one was seeded with is the server's already. What this
+    history stores is as it was: its own readers read its own rows."""
+    payload = event.get("payload")
+    if event.get("type") not in NAMES_A_ROW or not isinstance(payload, dict) or type(payload.get("row")) is not int:
+        return event
+    named = conn.execute("SELECT seq, server FROM log._owner_events WHERE local=?", (payload["row"],)).fetchone()
+    if named is None:
+        return event
+    seq, server = named
+    if server is not None:
+        return dict(event, payload=dict(payload, row=server))
+    if seq is not None:
+        return dict(event, payload=dict(payload, row_sequence=seq))
+    return event
 
 
 def expect(conn: sqlite3.Connection, want: Dict[str, Any], values: List[Any]) -> None:

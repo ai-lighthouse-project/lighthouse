@@ -134,7 +134,7 @@ def receive(writer: "Database", conn: sqlite3.Connection, req: dict):
             if not prior or prior[0] != digest:
                 raise ValueError(f"origin sequence {seq} already identifies a different event")
             continue
-        inserted, more = writer._insert(conn, {"events": [event]}, {})
+        inserted, more = writer._insert(conn, {"events": [rows_named(conn, instance, event)]}, {})
         row = inserted["rows"][0]
         if row is None:  # The event's existing application-level id matched.
             spec = writer.spec
@@ -147,6 +147,23 @@ def receive(writer: "Database", conn: sqlite3.Connection, req: dict):
                      (instance, seq, digest, row))
         changes.extend(more)
     return {"through": first + len(events) - 1}, changes
+
+
+def rows_named(conn: sqlite3.Connection, instance: str, event: Dict[str, Any]) -> Dict[str, Any]:
+    """`event` as it is stored here: a row its payload names by the origin's upload sequence of the event named
+    (`row_sequence`, galaxia/agents/context/store/owner.py's `portable`) is this log's row of that event -- uploaded
+    before it, so received before it -- in its `row`, in its place among the payload's keys; the sequence dropped.
+    The digest that tells an upload sent again is of the event as it was sent."""
+    payload = event.get("payload")
+    if not isinstance(payload, dict) or "row_sequence" not in payload:
+        return event
+    seq = payload["row_sequence"]
+    got = conn.execute("SELECT event_row FROM _event_sync WHERE instance=? AND sequence=?",
+                       (instance, seq)).fetchone() if type(seq) is int else None
+    named = {k: v for k, v in payload.items() if k != "row_sequence"}
+    if got is not None:
+        named["row"] = got[0]
+    return dict(event, payload=named)
 
 
 def page(conn: sqlite3.Connection, after: int, limit: int) -> dict:
