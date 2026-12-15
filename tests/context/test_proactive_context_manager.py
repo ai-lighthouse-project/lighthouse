@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
@@ -333,9 +334,29 @@ class BeforeItBeganTest(ParallelBase):
         self.assertEqual(self.parallel(context), [])
         self.assertIn("earlier request number 59", block)                # the newest kept
         self.assertNotIn("earlier request number 0 ", block + " ")
-        self.assertRegex(block, r"\[\d+ earlier requests left out: ids \d+-\d+ — read them from the `events` table\]")
+        self.assertRegex(block, r"\[earlier requests left out: ids up to \d+ — read them from the `events` table\]")
         self.assertLess(texts.index(block), texts.index("my task"))
         self.assertLessEqual(self.policy.tokenizer.count(block), 300)       # all_task_tokens + parallel_index_tokens
+
+    def test_the_block_reads_the_newest_requests_and_no_further(self):
+        """(the newest first, a page at a time) a block of the newest that fit reads one page of the other channels'
+        requests, not every one of them: their history is read from its end along the type index."""
+        from galaxia.agents.context.store import events
+        page = 200                                         # (history.PAGE: the rows one page of them is)
+        self.earlier(3 * page)
+        self.put(PREAMBLE + [user("my task", 1)])
+        pages, rows = [], events.rows
+
+        def counted(*a, **k):
+            got = rows(*a, **k)
+            if k.get("limit") is not None:
+                pages.append((k.get("newest_first"), len(got)))
+            return got
+        with unittest.mock.patch.object(events, "rows", counted):
+            context = self.read()
+        [block] = self.blocks(context)
+        self.assertIn(f"earlier request number {3 * page - 1}", block)            # the newest kept
+        self.assertEqual(pages, [(True, page)])                                   # one page read, the newest
 
     def test_requests_made_since_it_began_are_still_messages(self):
         self.earlier(60)

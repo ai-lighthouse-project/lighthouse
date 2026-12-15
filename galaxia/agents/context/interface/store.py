@@ -115,6 +115,14 @@ class GathererStore(ABC):
     def high_water(self) -> int:
         """The highest row id stored."""
 
+    def rows_page(self, type_ids: Optional[Iterable[int]] = None, *, after_row: int = 0,
+                  before_row: Optional[int] = None, differ: Optional[Dict[str, Any]] = None, limit: int = 200,
+                  newest_first: bool = False) -> Optional[List[Row]]:
+        """A page of `rows`: those after `after_row` and below `before_row` (None: any) of `type_ids` that pass
+        `differ`, at most `limit`, oldest first -- or the newest first, where `newest_first` -- so a policy that
+        needs only the newest or the oldest few reads no more than those. None: not offered (read `rows` whole)."""
+        return None
+
     def held(self, type_ids: Iterable[int], upto: int) -> Optional[Tuple[int, int]]:
         """(how many rows of `type_ids` are stored at or below row `upto`, the sum of their row ids): any two reads that
         give the same hold the same such rows -- one stored late below rows already read (a copy's), or taken out,

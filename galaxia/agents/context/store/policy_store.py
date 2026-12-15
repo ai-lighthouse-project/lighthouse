@@ -58,6 +58,12 @@ class Store(GathererStore):
     def high_water(self) -> int:
         return events.high_water(self.conn)
 
+    def rows_page(self, type_ids: Optional[Iterable[int]] = None, *, after_row: int = 0,
+                  before_row: Optional[int] = None, differ: Optional[Dict[str, Any]] = None, limit: int = 200,
+                  newest_first: bool = False) -> List[Row]:
+        return events.rows(self.conn, after_row, type_ids, differ=differ, identifying=self._identifying,
+                           before_row=before_row, limit=limit, newest_first=newest_first)
+
     def withdrawals(self):
         return events.withdrawals(self.conn)
 

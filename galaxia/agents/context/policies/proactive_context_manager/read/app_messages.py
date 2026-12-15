@@ -20,13 +20,14 @@ of a class share in the same channel (`app_message_before_records`): only before
 after it, every message of the app's has one, so a message without is the user's -- and only by an opening of
 OPENING_LEAST characters at least, all the classes it matches agreeing."""
 
-from typing import Dict, FrozenSet, List, Optional, Tuple
+from typing import Dict, FrozenSet, Iterator, List, Optional, Tuple
 
 from galaxia.agents.context.interface import event_text
 from galaxia.agents.context.interface.event_types import AGENT_MESSAGE, WORDS
 from galaxia.agents.context.interface.policy import TypeIds
 from galaxia.agents.context.policies.toolkit import history
 from galaxia.agents.context.policies.toolkit.properties import channel_of
+from .. import tables
 from .messages import APP_MESSAGE, make_message
 from .visibility import AppMessage, Delivered, Visibility, said
 
@@ -124,6 +125,58 @@ class AppMessages(Visibility):
                 entry.text = lines[entry.row_id]
                 entry.tokens = self.tokenizer.count(entry.text)
         return found, frozenset(lines)
+
+    def other_requests_paged(self, conn, types: TypeIds, channel_id, hidden, delivered: Dict[str, Delivered], *,
+                             newest_first: bool = False, before_row: Optional[int] = None,
+                             cleaned: bool = True) -> Iterator[Tuple[Optional[str], history.Entry]]:
+        """`other_requests_shown`'s requests -- the same ones, worded the same -- below `before_row`, oldest first or
+        the newest first, read a page at a time as they are asked for (`history.other_requests_read`): a section that
+        stops once its budget is full reads no further. `cleaned`: each shown as its build's cleaned text, where it has
+        one (an app's request shown as its line keeps its line), a page at a time."""
+        lines: Dict[int, str] = {}
+
+        def keep(row) -> bool:
+            if channel_of(row) in hidden:
+                return False
+            app = self.app_message(row, delivered)
+            if app is not None and app.shared:
+                if app.shared == "line" and app.shown():
+                    lines[row.row_id] = app.shown()
+                    return True
+                return False
+            return self.is_user_request(row, delivered)
+
+        page: List[Tuple[Optional[str], history.Entry]] = []
+
+        def flush():
+            if cleaned:
+                tables.apply_cleaned_texts(conn, [entry for _, entry in page if not entry.lined])
+            yield from page
+            page.clear()
+
+        for channel, entry in history.other_requests_read(conn, types, self.type_groups, self.tokenizer, channel_id,
+                                                           newest_first=newest_first, before_row=before_row, keep=keep):
+            if entry.row_id in lines:
+                entry.text = lines[entry.row_id]
+                entry.tokens = self.tokenizer.count(entry.text)
+                entry.lined = True                       # (shown as its line: no cleaned text replaces it)
+            page.append((channel, entry))
+            if len(page) >= history.PAGE:
+                yield from flush()
+        yield from flush()
+
+    def cleaned_as_read(self, conn, entries):
+        """`entries` -- (channel, entry), read as they are asked for -- each shown as its build's cleaned text where it
+        has one (one an app's request shown as its line keeps its line), a page at a time as they are read."""
+        page = []
+        for item in entries:
+            page.append(item)
+            if len(page) >= history.PAGE:
+                tables.apply_cleaned_texts(conn, [e for _, e in page if not e.lined])
+                yield from page
+                page = []
+        tables.apply_cleaned_texts(conn, [e for _, e in page if not e.lined])
+        yield from page
 
     def share_turns(self, turns: List[history.Turn], classes: Dict[int, AppMessage]) -> List[history.Turn]:
         """Another channel's turns as the channel is shown them, in the related tasks: one an app's own work started

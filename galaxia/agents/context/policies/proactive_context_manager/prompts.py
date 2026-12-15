@@ -278,5 +278,6 @@ BEFORE_NOTE = ("The requests the user made in the gatherer's other sessions befo
 
 REQUESTS_INTRO = "Every request the user made in this line of work, in order, as they wrote them."
 REQUESTS_OMITTED = "[{count} later requests omitted: ids {first}-{last} — read them from the `events` table]"
-BEFORE_OMITTED = "[{count} earlier requests left out: ids {first}-{last} — read them from the `events` table]"
+INDEX_OMITTED = "[later requests omitted: ids from {first} — read them from the `events` table]"
+BEFORE_OMITTED = "[earlier requests left out: ids up to {last} — read them from the `events` table]"
 FROM_PARALLEL = " — from parallel channel {channel}"

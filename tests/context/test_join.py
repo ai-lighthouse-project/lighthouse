@@ -290,6 +290,27 @@ class JoinTest(JoinBase):
         read = store.last_read(self.m._conn("w"), ch("c2"))
         self.assertLess(read["est_tokens"], self.cfg.max_context_tokens)
 
+    def test_the_index_reads_the_oldest_requests_and_no_further(self):
+        """(the oldest first, a page at a time) the index of a build's sections reads the other channels' requests
+        only as far as its budget takes them -- a page or so of 400 -- not every one of them."""
+        from galaxia.agents.context.store import events
+        self.small_index()
+        self.other_session(turns=400)
+        self.put(PREAMBLE + [user("new work", 1000)], channel="c2")
+        pages, rows = [], events.rows
+
+        def counted(*a, **k):
+            got = rows(*a, **k)
+            if k.get("limit") is not None:
+                pages.append((k.get("newest_first"), len(got)))
+            return got
+        with mock.patch.object(events, "rows", counted):
+            sections = self.sections(self.read("c2"))
+        self.assertIn("later requests omitted: ids from", sections)
+        index = [n for newest, n in pages if newest is False]                # (the index's: the oldest first)
+        self.assertTrue(index, pages)
+        self.assertLess(sum(index), 400)                                     # (not all of c1's 400 read)
+
     def test_the_index_has_the_channel_s_unused_request_budget_too(self):
         self.small_index()
         self.other_session(turns=400)

@@ -22,7 +22,7 @@ each section within its budget:
     # This task so far                 Tn before the cut, when there is one"""
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from galaxia.agents.context.interface import Tokenizer, property_column
 from galaxia.agents.context.interface.event_types import CHANNEL
@@ -30,7 +30,8 @@ from galaxia.agents.context.policies.toolkit.history import Entry, Task, Turn
 from galaxia.agents.context.policies.toolkit.render import fit, fit_task, label, render_messages
 from ..config import ProactiveContextManagerConfig
 from ..prompts import (BEFORE_HEADER, BEFORE_NOTE, BEFORE_OMITTED, CLIPPED, DB_GROUPS_HINT, DB_GROUP_HINT, DB_HINT,
-                      EARLIER_HEADER, FROM_PARALLEL, INDEX_HEADER, JOINED_OPENING, OPENING, OVERVIEW, OVERVIEW_HEADER,
+                      EARLIER_HEADER, FROM_PARALLEL, INDEX_HEADER, INDEX_OMITTED, JOINED_OPENING, OPENING, OVERVIEW,
+                      OVERVIEW_HEADER,
                       PREVIOUS_HEADER, RELATED_HEADER, REQUESTS_HEADER, REQUESTS_INTRO, REQUESTS_OMITTED, SO_FAR_HEADER,
                       SO_FAR_NOTE)
 
@@ -184,44 +185,45 @@ def _line(entry: Entry) -> str:
     return f"{label(entry)} USER: {entry.text}"
 
 
-def index_block(requests: List[Tuple[Optional[str], Entry]], budget: int, tokenizer: Tokenizer) -> str:
+def index_block(requests: Iterable[Tuple[Optional[str], Entry]], budget: int, tokenizer: Tokenizer) -> str:
     """The other channels' requests for `# Every earlier request`: oldest
-    first, until `budget`; the rest named as omitted."""
-    if not requests or budget <= 0:
+    first, until `budget`; the rest named as omitted. `requests` read only as far as the block
+    needs -- one past the last that fits -- so the later ones are never read."""
+    if budget <= 0:
         return ""
-    lines, used = [INDEX_HEADER, ""], tokenizer.count(INDEX_HEADER)
-    for index, (channel, entry) in enumerate(requests):
+    lines, used, any_ = [INDEX_HEADER, ""], tokenizer.count(INDEX_HEADER), False
+    for channel, entry in requests:
+        any_ = True
         line = f"{_line(entry)}  (channel {str(channel)[:8]})"
         cost = tokenizer.count(line)
         if used + cost > budget:
-            left = requests[index:]
-            lines.append(REQUESTS_OMITTED.format(count=len(left), first=left[0][1].row_id, last=left[-1][1].row_id))
+            lines.append(INDEX_OMITTED.format(first=entry.row_id))
             break
         lines.append(line)
         used += cost
-    return "\n".join(lines)
+    return "\n".join(lines) if any_ else ""
 
 
-def requests_before(requests: List[Tuple[Optional[str], Entry]], budget: int, tokenizer: Tokenizer) -> str:
+def requests_before(newest_first: Iterable[Tuple[Optional[str], Entry]], budget: int, tokenizer: Tokenizer) -> str:
     """The other channels' requests made before a session with no build of its own began, as one
     block within `budget`: the newest that fit, in order, after a line naming the earlier ones
-    left out."""
+    left out. `newest_first`: those requests, the newest first, read only as far as the block
+    needs -- one past the last that fits -- so the group's older ones are never read."""
     head = [BEFORE_HEADER, "", BEFORE_NOTE, ""]
-    first, last_row = requests[0][1].row_id, requests[-1][1].row_id
-    omitted = BEFORE_OMITTED.format(count=len(requests), first=first, last=last_row)
-    used = tokenizer.count("\n".join(head)) + tokenizer.count(omitted)   # room for the line, however many it names
-    kept = []
-    for channel, entry in reversed(requests):
+    omitted = BEFORE_OMITTED.format(last=10 ** 12)
+    used = tokenizer.count("\n".join(head)) + tokenizer.count(omitted)   # room for the line, whatever row it names
+    kept, left_out = [], None
+    for channel, entry in newest_first:
         line = f"{_line(entry)}  (channel {str(channel)[:8]})"
         cost = tokenizer.count(line)
         if used + cost > budget:
+            left_out = entry.row_id                  # (the newest left out: it and every earlier one)
             break
         kept.append(line)
         used += cost
     kept.reverse()
-    left = len(requests) - len(kept)
-    if left:
-        head.append(BEFORE_OMITTED.format(count=left, first=first, last=requests[left - 1][1].row_id))
+    if left_out is not None:
+        head.append(BEFORE_OMITTED.format(last=left_out))
     return "\n".join(head + kept)
 
 

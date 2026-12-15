@@ -82,9 +82,10 @@ class Adoption:
         ranked = [task for task in ranked if id(task) not in in_earlier_messages]
         parallel_mark = build["parallel_mark"]
         hidden = self.get_hidden_sessions(conn, types, channel_id)
-        shown, lined = self.other_requests_shown(conn, types, channel_id, hidden, delivered)
-        others = [(other_channel, entry) for other_channel, entry in shown if entry.row_id <= parallel_mark]
-        tables.apply_cleaned_texts(conn, [entry for _, entry in others if entry.row_id not in lined])
+        # (the oldest first, a page at a time, read only as far as the index's budget takes them -- never the group's
+        # whole history of them; read once, gone through again if the sections are laid out again)
+        others = history.Lazy(self.other_requests_paged(conn, types, channel_id, hidden, delivered,
+                                                        before_row=parallel_mark + 1))
         laid_out = sections.build_sections(turns, tasks, ranked, earlier, others, turns_by_channel, channel_id, config, tokenizer,
                                          conn.path, build["through_row"], parallel_mark, joined=joining)
         verbatim_start = self.get_verbatim_start(rows, types, tasks[-1], laid_out, conn.path, read.fixed_tokens, joining)

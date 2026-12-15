@@ -323,7 +323,8 @@ def _by_identity(conn: sqlite3.Connection, match: Optional[Dict[str, Any]], unse
 
 def rows(conn: sqlite3.Connection, after_row: int = 0, type_ids: Optional[Iterable[int]] = None, *,
          match: Optional[Dict[str, Any]] = None, differ: Optional[Dict[str, Any]] = None,
-         unset_matches: bool = True, identifying: Optional[set[str]] = None) -> list:
+         unset_matches: bool = True, identifying: Optional[set[str]] = None, before_row: Optional[int] = None,
+         limit: Optional[int] = None, newest_first: bool = False) -> list:
     """Every event whose properties pass `match` and `differ`
     (galaxia.agents.context.interface.store), as Rows, in order; only rows after `after_row`,
     and -- with `type_ids` -- only events of those types.
@@ -339,6 +340,9 @@ def rows(conn: sqlite3.Connection, after_row: int = 0, type_ids: Optional[Iterab
     matched, the conversation's rows by the unique index (`_by_identity`), each event's earlier rows looked
     up there by its id; without one, the rows of `type_ids` by their index, an event's earlier rows among
     those -- an id is one event of one type.
+
+    A page of them (GroupStore.rows_page): only rows below `before_row` too, at most `limit`, the newest first
+    where `newest_first` -- read along the same index, from its end, and no further than the page.
     """
     type_ids = None if type_ids is None else sorted(set(type_ids))
     if type_ids == []:
@@ -358,8 +362,13 @@ def rows(conn: sqlite3.Connection, after_row: int = 0, type_ids: Optional[Iterab
             once = (f" AND (e.event_id IS NULL OR e.row_id IN (SELECT min(x.row_id) FROM events x "
                     f"WHERE {inner}x.event_id IS NOT NULL{typed} GROUP BY x.event_type_id, x.event_id))")
             once_params = [*once_params, *typed_params]
-    sql = f"SELECT {_select(names)} FROM {EVENT_ROWS} WHERE {where}e.row_id > ?{clause}{once}{KEPT} ORDER BY e.row_id"
-    return [_row(r, names) for r in conn.execute(sql, (*where_params, after_row, *params, *once_params))]
+    below, below_params = (" AND e.row_id < ?", [before_row]) if before_row is not None else ("", [])
+    order = " ORDER BY e.row_id DESC" if newest_first else " ORDER BY e.row_id"
+    page, page_params = (" LIMIT ?", [int(limit)]) if limit is not None else ("", [])
+    sql = (f"SELECT {_select(names)} FROM {EVENT_ROWS} WHERE {where}e.row_id > ?{below}{clause}{once}{KEPT}"
+           f"{order}{page}")
+    return [_row(r, names) for r in conn.execute(sql, (*where_params, after_row, *below_params, *params,
+                                                       *once_params, *page_params))]
 
 
 def counted_rows(conn: sqlite3.Connection, row_ids) -> set:

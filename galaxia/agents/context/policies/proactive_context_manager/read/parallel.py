@@ -225,16 +225,19 @@ class ParallelSessions(AppMessages):
         if start <= 1:  # Other requests come from rows strictly between 0 and start.
             return [], 0
         hidden, delivered = self.get_hidden_sessions(conn, types, channel_id), self.get_delivered(conn, types)
-        shown, lined = self.other_requests_shown(conn, types, channel_id, hidden, delivered)
-        earlier_requests = [(other_channel, entry) for other_channel, entry in shown if entry.row_id < start]
         budget, used = config.all_task_tokens + config.parallel_index_tokens, 0
-        for other_channel, entry in earlier_requests:
+        # (the newest first, a page at a time, read only as far as asked: whether they fit as messages, each worded
+        # as `get_parallel_request_text` words it, then the block of the newest that fit -- never the group's whole
+        # history of them, 15,000 on a full client: 12 s from disk; each shown in the block as its cleaned text)
+        newest = history.Lazy(self.other_requests_paged(conn, types, channel_id, hidden, delivered, newest_first=True,
+                                                        before_row=start, cleaned=False))
+        for other_channel, entry in newest:
             used += self.tokenizer.count(self.get_parallel_request_text(conn, other_channel, entry.text or ""))
             if used > budget:
                 break
         else:
             return [], 0                                  # they fit: each a message, as always
-        tables.apply_cleaned_texts(conn, [entry for _, entry in earlier_requests if entry.row_id not in lined])
-        made_id, item, tokens = make_message(conn, self.format, self.tokenizer, channel_id, sections.requests_before(earlier_requests, budget, self.tokenizer),
-                                          PARALLEL_BEFORE, f"requests before {start}")
+        block = sections.requests_before(self.cleaned_as_read(conn, newest), budget, self.tokenizer)
+        made_id, item, tokens = make_message(conn, self.format, self.tokenizer, channel_id, block,
+                                             PARALLEL_BEFORE, f"requests before {start}")
         return [(made_id, item, tokens)], start
