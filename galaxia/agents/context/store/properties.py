@@ -175,9 +175,10 @@ def matching_sql(names: List[str], alias: str, match: Optional[Dict[str, Any]], 
         elif unset_matches:                        # the value, or unset: in the unique index's terms (`same_sql`), so
             parts.append(f"ifnull({col}, '') IN (?, '')")    # a channel's rows are found by it, not by reading them all
             params.append(value)
-        else:
-            parts.append(f"{col} = ?")
-            params.append(value)
+        else:                                      # the value: in the index's terms too, then the column itself (store.py's
+            parts.append(f"ifnull({col}, '') = ? AND {col} = ?")   # `identified`), so a conversation's rows are
+            params += [value, value]                               # found by its index, not by reading every row
+            #                                                        of their types (sends.py's links: 26k of 8 GB)
     for name, value in (differ or {}).items():
         col = alias + property_column(name)
         if name not in names:
