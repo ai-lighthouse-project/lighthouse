@@ -111,6 +111,12 @@ class RemoteInstanceTest(unittest.TestCase):
     def send(self, name, channel, text):
         return self.bed.call(name, "agents.send", {"channel": channel, "text": text})
 
+    def owners(self):
+        """The server's sessions table: each session's instance, by name."""
+        with contextlib.closing(self.bed.db("agents")) as c:
+            instances = dict(c.execute("SELECT id, name FROM instances").fetchall())
+            return {sid: instances.get(i) for sid, i in c.execute("SELECT session_id, instance FROM sessions")}
+
     def heard(self, name, text):
         return any(s.get("message") == text or text in str(s.get("typed", "")) for s in self.bed.stub(name))
 
@@ -129,8 +135,13 @@ class RemoteInstanceTest(unittest.TestCase):
             sent = self.bed.call(name, "agents.send", {"channel": self.made[name], "group": "g",
                                                     "text": f"hello from {name}'s own page"})
             self.assertNotIn("error", sent, sent)
-        instances = dict(self.bed.db("agents").execute("SELECT id, name FROM instances").fetchall())
-        owner = {sid: instances.get(i) for sid, i in self.bed.db("agents").execute("SELECT session_id, instance FROM sessions")}
+        # vm's session is a pending row on its copy until its session sync uploads it (session_sync.run, every
+        # 0.5 s): on the server's table some time after it was made, not at once -- waited for
+        def both():
+            o = self.owners()
+            return o if self.made["vm"] in o and self.made["a"] in o else None
+        owner = until(both)
+        self.assertTrue(owner, "a's or vm's session not on the server's table")
         self.assertEqual(owner[self.made["vm"]], "vm")
         self.assertEqual(owner[self.made["a"]], "a")
 
