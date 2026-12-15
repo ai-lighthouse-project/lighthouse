@@ -99,11 +99,12 @@ class Waiting:
         # (its tools listed as it started: what these tests look at is its message box, not its tools)
         self.runner.registry = SimpleNamespace(contributions=SimpleNamespace(listed=lambda s, x: t.since))
         t.draining, t.first = True, "hello"                        # (as `open_terminal` starts it)
+        t.tools, t.gate = ("waiting", list(tools)) if tools else ("none", None)
         self.patches = [mock.patch.object(terminal, "READY_SECONDS", 0.3), mock.patch.object(runner, "TOOLS_WAIT", 0.3),
                         mock.patch.object(runner, "BOX_POLL", 0.02), mock.patch.object(terminal, "BOX_SETTLE", 0.05)]
         for p in self.patches:
             p.start()
-        self.thread = threading.Thread(target=runner.Runner._first_message, args=(self.runner, t, "hello", tools),
+        self.thread = threading.Thread(target=runner.Runner._first_message, args=(self.runner, t, "hello"),
                                        daemon=True)
         self.thread.start()
 

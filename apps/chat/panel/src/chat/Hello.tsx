@@ -19,7 +19,7 @@ export function Hello() {
           <Pending w={w} />
         </div>
       ) : null}
-      {feed.view?.unsent?.length ? (
+      {feed.view?.unsent?.length || feed.view?.native_only ? (
         <div className="fl-turn">
           <Unsent />
         </div>

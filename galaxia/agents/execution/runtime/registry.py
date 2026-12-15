@@ -279,7 +279,9 @@ class Sessions:
             box=t.box() if t is not None and t.stopped else None,
             fullscreen=bool(t and t.fullscreen), pid=t.pid if t else a.pid if a else None,
             since=t.since if t else a.since if a else None,
-            sent=list(runner.sent), holding=len(runner.later), unsent=list(runner.unsent)))
+            sent=list(runner.sent), holding=len(runner.later), unsent=list(runner.unsent),
+            waiting_for=t.waiting if t is not None and t.exited is None and (t.first is not None or t.held) else None,
+            native_only=t is not None and t.exited is None and t.tools == "local"))
 
     def output(self, session_id: str, since: int, wait: float = 0.0) -> Optional[ptys.Printed]:
         """What the session's terminal printed after byte `since`, waiting up to `wait` seconds for

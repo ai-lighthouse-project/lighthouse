@@ -187,6 +187,8 @@ class Running:
     sent: List[SentMessage] = field(default_factory=new_list)
     holding: int = 0
     unsent: List[UnsentMessage] = field(default_factory=new_list)
+    waiting_for: Optional[str] = None      # what the messages it holds wait for, once they have a while (its tools)
+    native_only: bool = False              # its run was started without the application's tools (its server away)
 
 
 #: What the runtime holds of an agent it runs nothing for: nothing (one, shared -- never changed).

@@ -110,6 +110,14 @@ export interface AgentNow {
    * {cid, text, at, why}
    */
   unsent: UnsentShown[];
+  /** what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its run was
+   * started with, by name (None: nothing held, or not for long)
+   */
+  waiting_for: string | null;
+  /** its run was started while this machine's server was not reached, and given none of the application's tools: its
+   * harness's own alone, until it is started again
+   */
+  native_only: boolean;
   /** when the runtime's process for it last ended (0: never) */
   ended: number;
   terminal: AgentTerminal;

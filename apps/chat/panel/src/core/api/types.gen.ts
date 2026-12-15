@@ -1399,6 +1399,10 @@ export interface components {
       taken_back: components["schemas"]["TakenBack"] | null;
       /** @description the messages the actor's runtime took and never gave it, and why (AgentAPI 10.36's AgentNow `unsent`) */
       unsent?: components["schemas"]["Unsent"][];
+      /** @description what the messages held for the actor wait for, once they have waited a while: its tools, by name (AgentNow `waiting_for`) */
+      waiting_for?: string | null;
+      /** @description its run was started without Lighthouse's tools, the server away: its harness's own alone until it is started again */
+      native_only?: boolean;
       version: unknown[];
       /** @description what the agent made for the user to look at in all its turns, the latest said first */
       artifacts?: components["schemas"]["Artifact"][];
