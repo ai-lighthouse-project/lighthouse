@@ -228,7 +228,6 @@ export function workerRun(file: string, schema: string): Run {
       try {
         if (!worker) {
           const w = new Worker(import.meta.filename, { workerData: { role: ROLE, file, schema } });
-          w.unref();
           w.on("message", (m: { id: number; done: Done }) => {
             const told = waiting.get(m.id);
             waiting.delete(m.id);
@@ -236,6 +235,7 @@ export function workerRun(file: string, schema: string): Run {
           });
           w.on("error", (err) => worker === w && lost(`its writer ended: ${err.message}`));
           w.on("exit", () => worker === w && lost("its writer ended"));
+          w.unref(); // (after its listeners: one for "message" refs its port again)
           worker = w;
         }
         waiting.set(job.id, tell);
