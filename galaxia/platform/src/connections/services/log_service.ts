@@ -12,6 +12,9 @@ import { LogClient } from "./log_service_client.gen.ts";
  * step 39's, 10-15 s on a log of 5.5 GB) -- a write timed out is held and sent again (event_writes.ts), while the one
  * sent first is still committed (utils/rpc's server runs it on): an event with no id written twice. */
 export const WRITE_WAIT_MS = 120_000;
+/** A lost feed followed again (`commits`): after `first` ms, doubled each time it ends again to `most`; followed again
+ * for good once it has held `held` ms (or brought a commit). */
+export const FEED_RETRY = { first: 1000, most: 10_000, held: 3000 };
 export const WRITES = new Set(["open", "declare", "insert", "withdraw", "counts"]);
 
 export class LogService implements LogCalls {
@@ -55,19 +58,38 @@ export class LogService implements LogCalls {
   }
 
   /** Each commit's group told (`told`: null, a change of no one group's, or the feed followed again after it was
-   * lost) as the log service's `follow` feed gives it -- followed again a second after it ends -> what stops it. */
-  commits(told: (group: string | null) => void, say: (line: string) => void): () => void {
+   * lost) as the log service's `follow` feed gives it -> what stops it. A feed that ends is followed again after
+   * FEED_RETRY.first ms, then twice as long each time it ends again, FEED_RETRY.most at most; and it counts as followed
+   * again only once it has held FEED_RETRY.held ms or brought a commit: an instance whose server is not reached has
+   * its copy service take the feed and end it at once, each time -- said, and the whole home rung (`told(null)`), once
+   * a second for as long as the server stayed away, every page's home read again each time. Its loss is said once,
+   * and its return once. */
+  commits(
+    told: (group: string | null) => void,
+    say: (line: string) => void,
+    timing: { first: number; most: number; held: number } = FEED_RETRY,
+  ): () => void {
     let following = true;
     let feed: { cancel(): void } | null = null;
     void (async () => {
       let lost = false;
+      let wait = timing.first;
+      const back = () => {
+        if (!lost) return;
+        lost = false;
+        wait = timing.first;
+        say("platform: the log service's feed followed again");
+        told(null);
+      };
       while (following) {
+        let held: ReturnType<typeof setTimeout> | null = null;
         try {
           const f = await this.feed("follow", {});
           feed = f;
-          if (lost) told(null);
-          lost = false;
+          if (lost) held = setTimeout(back, timing.held);
+          else wait = timing.first;
           for await (const c of f as AsyncIterable<Record<string, unknown>>) {
+            back();
             if (["rows", "revived", "withdrawn"].includes(String(c.kind))) {
               const tag = c.tag && typeof c.tag === "object" ? (c.tag as Record<string, unknown>) : {};
               told(typeof tag.gatherer === "string" ? tag.gatherer : null);
@@ -77,8 +99,12 @@ export class LogService implements LogCalls {
           if (!lost && following)
             say(`platform: the log service's feed ended (${(err as Error).message}): followed again as it answers`);
           lost = true;
+        } finally {
+          if (held) clearTimeout(held);
         }
-        if (following) await new Promise((r) => setTimeout(r, 1000));
+        if (!following) break;
+        await new Promise((r) => setTimeout(r, wait));
+        if (lost) wait = Math.min(wait * 2, timing.most);
       }
     })();
     return () => {
