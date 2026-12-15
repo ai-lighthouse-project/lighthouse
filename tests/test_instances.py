@@ -152,6 +152,31 @@ class PlacesTest(Split):
         self.assertEqual(agents.others(), {"of-a": ia})
         self.assertEqual(instances.places(), {"of-a": {"name": "a", "home": self.a, "up": None}})   # (no router told)
 
+    def test_agentapis_session_says_another_instances_terminal_is_open(self):
+        """AgentAPI's `session` and `sessions`, asked of B, of A's agent whose terminal is open there (its row's
+        "terminal"): open -- the platform sizes it at the page's size, and Chat's Terminal view shows and types into
+        it; B's own agent with the same row, which B's runtime runs nothing of: not open."""
+        from types import SimpleNamespace
+        from galaxia.agents.knowledge.part import KNOWN
+        from galaxia.agents.model.agent import Listed, NOTHING_RUNNING
+        from galaxia.agents.service.handlers.agents import AgentsCalls
+        self.at(self.a)
+        agents.add(agent("of-a", RunPhase.TERMINAL))
+        self.at(self.b)
+        agents.add(agent("of-b", RunPhase.TERMINAL))
+
+        class Registry:                                  # B's runtime: it runs nothing
+            def listed(self, sid):
+                return Listed(agents.get(sid), NOTHING_RUNNING)
+
+            def list(self):
+                return [self.listed("of-b"), self.listed("of-a")]
+        calls = AgentsCalls()
+        calls.parts = SimpleNamespace(knowledge=KNOWN, sessions=Registry())
+        self.assertTrue(calls.session("of-a")["terminal"])
+        self.assertFalse(calls.session("of-b")["terminal"])
+        self.assertEqual({s["session_id"]: s["terminal"] for s in calls.sessions()}, {"of-a": True, "of-b": False})
+
     def test_up_as_the_router_says_it(self):
         ia = self.at(self.a)
         agents.add(agent("of-a"))
@@ -241,6 +266,22 @@ class ListedTest(unittest.TestCase):
         self.assertEqual(here.state["code"], "closed")
         self.assertNotEqual(there.state["code"], "closed")
         self.assertIsNone(there.stopped)
+
+    def test_another_instances_terminal_read_from_its_row(self):
+        """This runtime holds nothing of another instance's agent, so its session said no terminal was open while one
+        ran there: Chat's Terminal view stayed under "Opening the terminal…", dropped what was typed and never sized
+        it. Its terminal is open while its row says so and its instance is not known to be down; one of this
+        instance's, as its runtime has it."""
+        from galaxia.agents.knowledge.agents.agents import session_of
+        from galaxia.agents.model.agent import Listed, NOTHING_RUNNING
+        open_there = Listed(agent("t", RunPhase.TERMINAL), NOTHING_RUNNING)
+        place = {"name": "b", "home": "/h/b"}
+        self.assertTrue(session_of(open_there, {**place, "up": True})["terminal"])
+        self.assertTrue(session_of(open_there, {**place, "up": None})["terminal"])     # (not known yet: as it says)
+        self.assertFalse(session_of(open_there, {**place, "up": False})["terminal"])   # its instance down
+        for phase in (RunPhase.RUNNING, RunPhase.IDLE, RunPhase.STOPPED):
+            self.assertFalse(session_of(Listed(agent("t", phase), NOTHING_RUNNING), {**place, "up": True})["terminal"])
+        self.assertFalse(session_of(open_there)["terminal"])        # its own: this runtime runs nothing of it
 
     def test_nothing_changes_with_no_places(self):
         from galaxia.agents.knowledge.agents.home import with_instances

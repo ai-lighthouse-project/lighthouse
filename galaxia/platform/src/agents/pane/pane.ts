@@ -235,7 +235,9 @@ export class Pane {
       const row = await this.session(channel);
       sid = row !== null ? asText(row.session_id) : channel;
       if (row !== null && truthy(row.terminal) && cols > 0 && rows > 0)
-        await this.agents.call("resize", { terminal: sid, cols, rows }); // one opened elsewhere: at the size drawn here
+        // one opened elsewhere: at the size drawn here -- a resize refused (another instance's agent, its instance
+        // slow to answer) leaves its size as it is, and what it prints is shown all the same
+        await this.agents.call("resize", { terminal: sid, cols, rows }).catch(() => null);
     }
     const output = terminalOutput(printedBy(this.agents), sid);
     const cancelled = () => c.signal.aborted;
