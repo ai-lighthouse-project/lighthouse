@@ -171,6 +171,103 @@ class HelloTest(Base):
             rpc.connect(self.path, interface="other", version="1.0")
         self.assertIn("serves echo, not other", caught.exception.message)
 
+    def test_a_fail_fast_client_asks_once_while_nothing_listens_and_never_keeps_an_old_answer(self):
+        """(fail_fast) Nothing listening: the first connect waits `connect_wait`, each later one asks once; callers
+        that waited behind a try share what it found. A server there again is connected to at the next call; one that
+        refuses the hello is refused by its own words, to every caller, whatever was found before."""
+        dials: List[float] = []
+
+        def dial(path: str, wait: float) -> socket.socket:
+            dials.append(wait)
+            return rpc.client.open_socket(path, wait)
+
+        client = rpc.Client(self.path, interface="echo", version="1.0", lazy=True, connect_wait=0.4, fail_fast=True,
+                            open_connection=dial)
+        self.addCleanup(client.close)
+        began = time.monotonic()
+        with self.assertRaises(rpc.Lost):
+            client.connect()
+        self.assertGreaterEqual(time.monotonic() - began, 0.35)
+        began = time.monotonic()
+        for _ in range(5):
+            with self.assertRaises(rpc.Lost):
+                client.connect()
+        self.assertLess(time.monotonic() - began, 0.2)
+        self.assertEqual(dials, [0.4] + [0.0] * 5)                      # each asked the socket itself, once
+
+        # callers side by side: one try made, the others told what it found
+        slow = threading.Event()
+
+        def held(path: str, wait: float) -> socket.socket:
+            dials.append(wait)
+            slow.wait(5)
+            return rpc.client.open_socket(path, wait)
+
+        client._open_connection = held
+        del dials[:]
+        got: List[BaseException] = []
+
+        def ask() -> None:
+            try:
+                client.connect()
+            except rpc.Error as exc:
+                got.append(exc)
+
+        callers = [threading.Thread(target=ask) for _ in range(6)]
+        for t in callers:
+            t.start()
+        until(lambda: len(dials) == 1)
+        time.sleep(0.1)                                                 # (the others wait behind it)
+        slow.set()
+        for t in callers:
+            t.join(5)
+        self.assertEqual(len(got), 6)
+        self.assertTrue(all(isinstance(e, rpc.Lost) for e in got))
+        self.assertEqual(len(dials), 1)
+
+        # a server that refuses the hello: each caller is refused by it, none told "nothing listens"
+        self.serve()
+        client._open_connection = dial
+        del dials[:], got[:]
+        other = rpc.Client(self.path, interface="other", version="1.0", lazy=True, connect_wait=0.4, fail_fast=True)
+        self.addCleanup(other.close)
+        other._down, other._tries = "nothing answered before", 3       # (as left by an outage)
+        refused: List[BaseException] = []
+
+        def ask_other() -> None:
+            try:
+                other.connect()
+            except rpc.Error as exc:
+                refused.append(exc)
+
+        callers = [threading.Thread(target=ask_other) for _ in range(6)]
+        for t in callers:
+            t.start()
+        for t in callers:
+            t.join(5)
+        self.assertEqual(len(refused), 6)
+        self.assertTrue(all(isinstance(e, rpc.Mismatch) for e in refused), refused)
+        self.assertIsNone(other._down)
+
+        # and the first client, found away before, connects at its next call
+        self.assertEqual(client.call("add", {"a": 1, "b": 2}), 3)
+        self.assertIsNone(client._down)
+
+    def test_an_ordinary_client_waits_for_each_connect_as_before(self):
+        dials: List[float] = []
+
+        def dial(path: str, wait: float) -> socket.socket:
+            dials.append(wait)
+            return rpc.client.open_socket(path, wait)
+
+        client = rpc.Client(self.path, interface="echo", version="1.0", lazy=True, connect_wait=0.15,
+                            open_connection=dial)
+        self.addCleanup(client.close)
+        for _ in range(3):
+            with self.assertRaises(rpc.Lost):
+                client.connect()
+        self.assertEqual(dials, [0.15] * 3)
+
     def test_another_protocol_is_refused_and_so_is_a_request_before_the_hello(self):
         self.serve()
         for first in ({"id": 1, "op": "hello"}, {"id": 1, "op": "add"}):
