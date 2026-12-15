@@ -1,4 +1,4 @@
-"""`galaxia`: Galaxia's one command (DESIGN.md, "Steps 16-21", 3.9) -- the platform, its clients, the settings, and a
+"""`galaxia`: Lighthouse's one command (DESIGN.md, "Steps 16-21", 3.9) -- the platform, its clients, the settings, and a
 harness's agent attached to your terminal. Every command is on one home: GALAXIA_HOME, else ~/.galaxia, or
 `--home DIR` given first.
 
@@ -15,7 +15,7 @@ harness's agent attached to your terminal. Every command is on one home: GALAXIA
                                            data folder: data.json), run by a supervisor of its own with the log service
                                            and db-watch alone (server.py); the home, its instance, runs the rest
     galaxia update [--plan] [--force] [--yes]
-                                           Galaxia onto its repository's newer commits: what changes, what restarts
+                                           Lighthouse onto its repository's newer commits: what changes, what restarts
                                            and what that closes said first; the tests they can affect run, then the
                                            update, on its own (update.py; Settings' Update does the same)
     galaxia home                           the home
@@ -29,7 +29,7 @@ harness's agent attached to your terminal. Every command is on one home: GALAXIA
                                            the machines other than this one, each a supervisor reached through a link
                                            (REACH: the command that runs a Python 3 there, as ssh vm python3)
     galaxia client [list] | connect SERVER [--as NAME] [--home DIR] REACH... | stop SERVER
-                                           this machine a client of the Galaxia home on SERVER (no home here): what it
+                                           this machine a client of the Lighthouse home on SERVER (no home here): what it
                                            places here runs here, its page shown here (galaxia/cli/client.py)
     galaxia attach --link [--home DIR]     a link's far end on this machine, on standard input and output (what
                                            another machine's home reaches this one by: galaxia/core/link)

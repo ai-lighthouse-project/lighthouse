@@ -17,7 +17,7 @@ handlers of agent_api.json by area -- the one part that holds the others, handed
     guide       what a coordinator agent is told on every run: coordinator.md, filled with its scope's words
     terminal    an agent's terminal output after a byte, through execution
     environment what ties a process to an agent, to leave out
-    where       Galaxia's home, which the agent layer keeps to in this process
+    where       Lighthouse's home, which the agent layer keeps to in this process
 
 Nothing is imported here: `python -m galaxia.agents.service` loads its process, the platform its `client`.
 """

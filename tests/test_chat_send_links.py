@@ -1,4 +1,4 @@
-"""A message sent through Galaxia linked to the user's message it was stored as (galaxia/agents/context/sends.py): the
+"""A message sent through Lighthouse linked to the user's message it was stored as (galaxia/agents/context/sends.py): the
 runtime records each send before it types it (`chat_sending`), and the call that stores the message -- the context
 service's `stored` -- puts a `chat_stored` {cid, row} beside it: the oldest send of its words not linked yet and not
 failed; again when Esc took it back and it was sent again."""

@@ -1,4 +1,4 @@
-"""Several Galaxia instances of one server (DESIGN.md, step 43, I1; galaxia/agents/execution/runtime/instances.py):
+"""Several Lighthouse instances of one server (DESIGN.md, step 43, I1; galaxia/agents/execution/runtime/instances.py):
 each instance kept, by its home's id; every agent kept with the instance that started it, those of before taken as the
 first instance's; only an agent's own instance holds and drives it -- another's registry refuses it, naming the
 instance that runs it, and never makes a runner (so never a process) for it; what a process from before left running is
@@ -116,7 +116,7 @@ class HoldTest(Split):
             registry._runner("of-a")
         said = str(got.exception)
         self.assertIn("of-a", said)
-        self.assertIn("another Galaxia instance of this server", said)
+        self.assertIn("another Lighthouse instance of this server", said)
         self.assertIn(f"a, at {self.a}", said)
         self.assertNotIn("of-a", registry.runners)
         with self.assertRaises(SessionError):

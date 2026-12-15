@@ -47,7 +47,7 @@ class HistoryBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.saved = platform_home.point_at(self.tmp.name)   # Galaxia's home; ag's its ag/
+        self.saved = platform_home.point_at(self.tmp.name)   # Lighthouse's home; ag's its ag/
         self.addCleanup(platform_home.point_at, self.saved)
         self.agents = LocalAgentAPI(AgentParts(sessions=None, hub=None))      # the history calls need no session
         os.makedirs(os.path.join(platform_home.HOME, "groups"))

@@ -41,7 +41,7 @@ class AgThroughTheServiceTest(ServiceBase):
     def setUp(self):
         super().setUp()
         from galaxia.agents.context.store import paths
-        ag = self.home                                          # the context side's home: Galaxia's (step 21)
+        ag = self.home                                          # the context side's home: Lighthouse's (step 21)
         patches = [mock.patch.dict(os.environ, {log_client.ENV: self.path}),
                    mock.patch.object(paths, "HOME", ag), mock.patch.object(paths, "TRACE_DIR",
                                                                               os.path.join(ag, "groups"))]

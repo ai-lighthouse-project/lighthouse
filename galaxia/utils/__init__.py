@@ -1,5 +1,5 @@
-"""Galaxia's plain libraries: code of no layer, that any layer may use (DESIGN.md, "Utilities: `galaxia/utils/`, the
-plan"). A utility imports nothing of Galaxia but other utilities, and knows nothing of agents, apps, the home or the log:
+"""Lighthouse's plain libraries: code of no layer, that any layer may use (DESIGN.md, "Utilities: `galaxia/utils/`, the
+plan"). A utility imports nothing of Lighthouse but other utilities, and knows nothing of agents, apps, the home or the log:
 the standard library, and the third-party packages it declares (pyproject.toml's dependencies). Core, the agent layer,
 the platform and ag may import one. A module comes here when it is general AND used by more than one part.
 

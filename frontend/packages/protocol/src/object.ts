@@ -1,6 +1,6 @@
 // The `galaxia` object made of the definition's calls (definition.ts): each call a member, `galaxia.<part>.<what>`, its
 // arguments bound as the definition orders them -- what the panel kit (galaxia.js), the page's own client (the
-// compositor's core/galaxia/galaxia.ts) and the fake Galaxia (the kit's testing.ts) each build theirs with, over their own
+// compositor's core/galaxia/galaxia.ts) and the fake Lighthouse (the kit's testing.ts) each build theirs with, over their own
 // way of answering it. And what the kit adds of its own over those calls, written once for each of them:
 // `agents.tell` and `events.on`.
 import { bindArgs, pickAgent } from "./args.ts";

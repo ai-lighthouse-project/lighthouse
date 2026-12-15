@@ -1,4 +1,4 @@
-"""Watches across the Galaxia instances of one server (DESIGN.md, step 43, I5a): a watch is kept by the galaxia app of
+"""Watches across the Lighthouse instances of one server (DESIGN.md, step 43, I5a): a watch is kept by the galaxia app of
 the watcher's own instance (its keeper's store, in that instance's app folder), so only that instance looks at it and
 tells it -- once. A watched agent whose instance the router says is down is listed not running (I3); its watcher is
 told so plainly -- its instance stopped, its turn cut off -- never that its turn is over. Its records as the home gives
@@ -58,14 +58,14 @@ class TellTest(unittest.TestCase):
     def test_a_watched_agent_whose_instance_stopped_is_said_so_not_its_turn_over(self):
         (who, text), = told(HomeAgent(id="t1", status=status_words.IDLE, name="Builder", stopped_with="b"))
         self.assertEqual(who, "watcher")
-        self.assertIn("its Galaxia instance b stopped, so it is not running: its turn was cut off, not over", text)
+        self.assertIn("its Lighthouse instance b stopped, so it is not running: its turn was cut off, not over", text)
         self.assertNotIn("its turn is over", text)
         self.assertIn("It was asked: Build it", text)
 
     def test_one_of_an_instance_up_or_this_one_as_before(self):
         (_, text), = told(HomeAgent(id="t1", status=status_words.IDLE, name="Builder"))
         self.assertIn("its turn is over", text)
-        self.assertNotIn("Galaxia instance", text)
+        self.assertNotIn("Lighthouse instance", text)
 
 
 class RecordsTest(unittest.TestCase):

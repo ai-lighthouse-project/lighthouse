@@ -201,7 +201,7 @@ describe("a manifest loaded from its folder", () => {
     assert.ok(refused(app("bad", "name = \n")));
   });
 
-  it("is first party read from a folder directly in one Galaxia ships its apps in, or a test names", () => {
+  it("is first party read from a folder directly in one Lighthouse ships its apps in, or a test names", () => {
     const shipped = path.join(root, "shipped");
     const m = loadManifest(app("shipped/notes", 'name = "notes"\n'));
     assert.equal(firstParty(m, [shipped]), true);
@@ -275,12 +275,12 @@ describe("the manifest's helpers", () => {
     assert.equal(at("1.0"), null);
     assert.equal(
       at("1.6"),
-      "Probe needs Galaxia's app protocol 1.6, and this Galaxia speaks 1.5: update Galaxia to run it.",
+      "Probe needs Lighthouse's app protocol 1.6, and this Lighthouse speaks 1.5: update Lighthouse to run it.",
     );
     assert.equal(
       at("2.0"),
-      "Probe is written for Galaxia's app protocol 2.0, and this Galaxia speaks 1.5: a different major version. " +
-        "Update Galaxia to run it.",
+      "Probe is written for Lighthouse's app protocol 2.0, and this Lighthouse speaks 1.5: a different major version. " +
+        "Update Lighthouse to run it.",
     );
     assert.match(at("0.9")!, /It needs updating to run here\.$/);
   });

@@ -1,4 +1,4 @@
-// An app's manifest (app.toml) as the fake Galaxia reads it (testing.ts): what it may call -- its name and label, its
+// An app's manifest (app.toml) as the fake Lighthouse reads it (testing.ts): what it may call -- its name and label, its
 // capabilities, its event types -- its tools, its settings with their defaults, and its folder; and whether it is first
 // party, as the platform finds one for a test (its folder in one GALAXIA_FIRST_PARTY_APPS names). Not the manifest's
 // whole check: the interface's manifest.py is that, at install; the conformance check and the platform read it so.

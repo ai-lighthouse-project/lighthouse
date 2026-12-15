@@ -226,9 +226,9 @@ class HelloTest(HomeBase):
 
     def test_an_agent_s_hello_is_refused_since_11_0_told_to_update(self):
         """(37.3c) AgentAPI 11.0 answers the platform alone: an agent's hello (a `galaxia actors` of before 11.0, a
-        client machine's over its link) refused, with or without its run's token, told to update its Galaxia."""
+        client machine's over its link) refused, with or without its run's token, told to update its Lighthouse."""
         for said, token in (("a1", self.a1), ("old", None)):
-            with self.subTest(said=said), self.assertRaisesRegex(rpc.Refused, "update Galaxia where this command runs"):
+            with self.subTest(said=said), self.assertRaisesRegex(rpc.Refused, "update Lighthouse where this command runs"):
                 self.as_agent(said, token).actors_list()
 
     def test_galaxia_actors_as_an_agent_from_the_user_s_shell_says_why(self):

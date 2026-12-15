@@ -175,8 +175,8 @@ class SystemAgents(parts.Part):
         machine: str,
         alone: Optional[bool] = None,
     ) -> Dict[str, Any]:
-        """store the managed images from this Launcher draft on its selected Galaxia before starting the agent, then
-        return {text} with the destination image references (capability `chat`)"""
+        """store the managed images from this Launcher draft on its selected Lighthouse before starting the agent,
+        then return {text} with the destination image references (capability `chat`)"""
         return self._call("agents.stage_images", {
             "draft": draft,
             "text": text,
@@ -659,10 +659,10 @@ class SystemApps(parts.Part):
         or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent
         attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task)
         -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's,
-        kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app),
-        which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the
-        app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own,
-        in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`)"""
+        kept as a group's are, no agent attached: an app that comes with Lighthouse alone (Settings, a slot's
+        app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend
+        there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on
+        its own, in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`)"""
         return self._call("apps.open", {
             "app": app,
             "group": group,
@@ -746,7 +746,7 @@ class SystemApps(parts.Part):
 
     def catalog(self) -> Dict[str, Any]:
         """every app installed -- what it gives agents and costs them, what it may do, where it came from, its
-        windows open, its data, its settings -- those it can install from Galaxia's index, the folders that
+        windows open, its data, its settings -- those it can install from Lighthouse's index, the folders that
         couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home
         names it): {installed, available, found, broken, requests}, the app folders read again first (`found`:
         what changed since); (step 28) the apps that connected listed among `installed`, each its `origin`
@@ -769,8 +769,8 @@ class SystemApps(parts.Part):
         return self._call("apps.install", {"id": id, "update": update})
 
     def retry(self, name: str) -> Dict[str, Any]:
-        """an app of Galaxia's index installed in the background, as a home's first run installs it (its Retry, once
-        that failed) -> {name, state} (capability `manage_apps`)"""
+        """an app of Lighthouse's index installed in the background, as a home's first run installs it (its Retry,
+        once that failed) -> {name, state} (capability `manage_apps`)"""
         return self._call("apps.retry", {"name": name})
 
     def discard(self, id: str) -> None:
@@ -787,9 +787,9 @@ class SystemApps(parts.Part):
 
     def place(self, app: str, machine: str) -> Dict[str, Any]:
         """(step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its
-        Galaxia folder there>/apps/<app>, Galaxia's SDK beside it (.galaxia/sdk), what was there before replaced
-        -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3
-        -> {app, machine, folder} (capability `manage_apps`)"""
+        Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.galaxia/sdk), what was there before
+        replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's
+        Python 3 -> {app, machine, folder} (capability `manage_apps`)"""
         return self._call("apps.place", {"app": app, "machine": machine})
 
     def choose(
@@ -857,7 +857,7 @@ class SystemConfig(parts.Part):
     ) -> Dict[str, Any]:
         """what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the
         harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses
-        Galaxia has, "" none set; step 25), set in config.toml as it was read (`version`) -> the settings.
+        Lighthouse has, "" none set; step 25), set in config.toml as it was read (`version`) -> the settings.
         Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not
         take (capability `config`)"""
         return self._call("config.defaults", {
@@ -1029,7 +1029,7 @@ class SystemMachines(parts.Part):
         project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command});
         Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else
         <its home folder there>/<its name> -- something there already: the job asks first, machines.answer);
-        `home` Galaxia's folder there (~/.galaxia-node); then listed, as machines.list says it (capability
+        `home` Lighthouse's folder there (~/.galaxia-node); then listed, as machines.list says it (capability
         `manage_apps`)"""
         return self._call("machines.create", {
             "name": name,
@@ -1043,7 +1043,7 @@ class SystemMachines(parts.Part):
 
     def delete(self, name: str) -> Dict[str, Any]:
         """(step 25) a machine added by kind removed, and what adding it made: its container (only one started for
-        it, still carrying its label), or Galaxia's folder there where adding made it -> its job. Refused: one
+        it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one
         added otherwise (`galaxia machines remove` takes it off the list) (capability `manage_apps`)"""
         return self._call("machines.delete", {"name": name})
 
@@ -1075,46 +1075,46 @@ class SystemMachines(parts.Part):
         port: Optional[int] = None,
         to: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """(step 27) a Galaxia home started on machine `name`, as the machines service does it
+        """(step 27) a Lighthouse home started on machine `name`, as the machines service does it
         (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there,
-        this home's Galaxia checkout copied in (to `to`, else <its home folder there>/galaxia; something there
+        this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/galaxia; something there
         already: the job asks first, machines.answer -- into it is an update), installed and built there, and its
         home `home` (~/.galaxia) started with its platform on `port` (4200) (capability `manage_apps`)"""
         return self._call("machines.serve", {"name": name, "home": home, "port": port, "to": to})
 
     def unserve(self, name: str) -> Dict[str, Any]:
-        """(step 27) the Galaxia home started on machine `name` stopped (everything of it) -> its job; its folders
+        """(step 27) the Lighthouse home started on machine `name` stopped (everything of it) -> its job; its folders
         stay there (capability `manage_apps`)"""
         return self._call("machines.unserve", {"name": name})
 
     def servers(self) -> List[Any]:
-        """(step 27) each Galaxia home started on a machine: {machine, state: running | stopped | unreachable, code,
-        home, port, address, started, commit} (capability `manage_apps`)"""
+        """(step 27) each Lighthouse home started on a machine: {machine, state: running | stopped | unreachable,
+        code, home, port, address, started, commit} (capability `manage_apps`)"""
         return self._call("machines.servers", {})
 
     def connect(self, name: str) -> Dict[str, Any]:
-        """(step 27) a window onto the Galaxia home started on machine `name` (running): this home's platform run as
-        a window there, which serves that home's page and apps on ports of its own here and passes everything to
-        it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the
+        """(step 27) a window onto the Lighthouse home started on machine `name` (running): this home's platform run
+        as a window there, which serves that home's page and apps on ports of its own here and passes everything
+        to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the
         desktop app); the one open already, if there is one (capability `manage_apps`)"""
         return self._call("machines.connect", {"name": name})
 
     def disconnect(self, name: str) -> Dict[str, Any]:
-        """(step 27) the window onto machine `name`'s Galaxia closed -> {closed: whether one was open} (capability
+        """(step 27) the window onto machine `name`'s Lighthouse closed -> {closed: whether one was open} (capability
         `manage_apps`)"""
         return self._call("machines.disconnect", {"name": name})
 
     def lend(self, name: str, named: Optional[str] = None) -> Dict[str, Any]:
-        """(step 27.3) this machine lent to the Galaxia home started on machine `name`: from now on that home reaches
-        it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else
-        its host name), and anything of that home -- its agents included -- can run programs here as this
+        """(step 27.3) this machine lent to the Lighthouse home started on machine `name`: from now on that home
+        reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine,
+        else its host name), and anything of that home -- its agents included -- can run programs here as this
         machine's user; -> its job, done once that home reaches it. Off until asked (capability `manage_apps`)"""
         return self._call("machines.lend", {"name": name, "named": named})
 
     def unlend(self, name: str) -> Dict[str, Any]:
-        """(step 27.3) this machine taken back from the Galaxia home on machine `name`: at once, what that home runs
-        here through the link ended and refused from now on; then, as a job, the machine it lists removed there
-        and what it ran here stopped -> its job (capability `manage_apps`)"""
+        """(step 27.3) this machine taken back from the Lighthouse home on machine `name`: at once, what that home
+        runs here through the link ended and refused from now on; then, as a job, the machine it lists removed
+        there and what it ran here stopped -> its job (capability `manage_apps`)"""
         return self._call("machines.unlend", {"name": name})
 
     def retry(self, name: str) -> Dict[str, Any]:
@@ -1125,9 +1125,9 @@ class SystemMachines(parts.Part):
         return self._call("machines.retry", {"name": name})
 
     def instances(self) -> List[Any]:
-        """(step 34) the Galaxia instances found on each machine, its Galaxia folders looked through, reading only
-        (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client |
-        node, path, running, ...}], said: [{folder, why}], error}] (capability `manage_apps`)"""
+        """(step 34) the Lighthouse instances found on each machine, its Lighthouse folders looked through, reading
+        only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client
+        | node, path, running, ...}], said: [{folder, why}], error}] (capability `manage_apps`)"""
         return self._call("machines.instances", {})
 
     def use(self, name: str) -> Dict[str, Any]:
@@ -1141,7 +1141,7 @@ class SystemMachines(parts.Part):
         return self._call("machines.unuse", {"name": name})
 
     def folders(self, name: str, folders: Optional[List[Any]] = None) -> List[Any]:
-        """(step 34) machine `name`'s Galaxia folders (`local`: this one's): as they are (`folders` not given), or
+        """(step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or
         said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them (capability
         `manage_apps`)"""
         return self._call("machines.folders", {"name": name, "folders": folders})
@@ -1333,7 +1333,7 @@ class SystemUpdate(parts.Part):
     _part = "update"
 
     def plan(self, tests: Optional[bool] = None) -> Dict[str, Any]:
-        """what updating Galaxia would do (`galaxia update --plan`, its repository fetched first): {can, why_not,
+        """what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not,
         up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more,
         files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the
         supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running
@@ -1355,7 +1355,7 @@ class SystemUpdate(parts.Part):
         return self._call("update.plan", {"tests": tests})
 
     def start(self, to: str, force: Optional[bool] = None, apps: Optional[List[Any]] = None) -> Dict[str, Any]:
-        """Galaxia updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which
+        """Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which
         outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps`
         named updated -> {started, log} or {started: false, why} (capability `manage_apps`)"""
         return self._call("update.start", {"to": to, "force": force, "apps": apps})

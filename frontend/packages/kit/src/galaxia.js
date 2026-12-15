@@ -1,4 +1,4 @@
-/* The panel kit: what an app's panel runs to talk to Galaxia (DESIGN.md, "Apps: the platform"). Served to
+/* The panel kit: what an app's panel runs to talk to Lighthouse (DESIGN.md, "Apps: the platform"). Served to
 every panel on its own origin at /_galaxia/galaxia.js, its types at /_galaxia/galaxia.d.ts. Built from this module and
 the protocol's core it is built on (@galaxia/protocol: the definition's calls, messages and their ids, requests and
 replies both ways, streams, bytes, frames, errors by kind) into one plain script (build.mjs).
@@ -117,7 +117,7 @@ the panel's odd -- streams, cancel). Every call whose `where` is "both", `ui.on_
 (`panel_tool`, `intent`, `link`, `notice_opened`) go over it, checked and served as the backend's are. The rest of `ui`
 acts on the page in front of the user, so it goes to the page around the panel, by postMessage to the platform's
 origin only (frontend/compositor/src/features/apps/host.ts) -- and so does the system tier's whose `where` is "panel"
-(an app of Galaxia's own's: `galaxia.system.layout.show`, `.layout.watch`, `.notify.system`, ...), its streams too,
+(an app of Lighthouse's own's: `galaxia.system.layout.show`, `.layout.watch`, `.notify.system`, ...), its streams too,
 each checked by the page as the platform checks every call.
 
 Esc, and keys with Ctrl or ⌘ the panel leaves unhandled, go on to the page, as they would outside the frame. A press in
@@ -179,7 +179,7 @@ const localStream = (op) =>
       return null;
     }
     if ((op === "ui.pane" || op === "ui.all_actors") && !kit.pane) {
-      // (the page tells only an agent pane: its app's manifest's [panel] slot "agent", Galaxia's own)
+      // (the page tells only an agent pane: its app's manifest's [panel] slot "agent", Lighthouse's own)
       queueMicrotask(() => end(failure("refused", `${info ? info.label : "this app"} draws no agent's pane`)));
       return null;
     }
@@ -305,7 +305,7 @@ function build() {
       ? (k, fn) => register(name, String(k), fn, false)
       : (fn) => register(name, "", fn, false);
   }
-  // the system tier's: Galaxia's own apps' alone (galaxia-system.d.ts), refused to any other -- `galaxia.system.<part>`
+  // the system tier's: Lighthouse's own apps' alone (galaxia-system.d.ts), refused to any other -- `galaxia.system.<part>`
   o.system = bindParts({}, SYSTEM, (name, def) => bound(name, def, "galaxia.system"));
   for (const part of Object.keys(o.system)) Object.freeze(o.system[part]);
   Object.freeze(o.system);
@@ -455,7 +455,7 @@ function frames(path, query) {
  * definition does ("ui.native_place") -- the panel's connection's calls (its hello), and the page's `ui` calls (the
  * page's hello) -- or, a page from before it said, each `ui` call but the desktop app's where it is not. A system
  * call, "system.<part>.<what>": its connection's hello lists it (the page's hello, one of the page's: layout.*), to an
- * app of Galaxia's own alone. */
+ * app of Lighthouse's own alone. */
 function has(name) {
   const n = definitionName(name);
   const socketCalls = link.calls;

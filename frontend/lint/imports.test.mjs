@@ -29,7 +29,7 @@ describe("the boundaries between packages", () => {
     assert.match(out[0][1], /reaches out of @galaxia\/ui \(agent_layer\/x\)/);
   });
 
-  it("pass a package's own modules by a path, another's by its name, and Galaxia's shipped test helpers", async () => {
+  it("pass a package's own modules by a path, another's by its name, and Lighthouse's shipped test helpers", async () => {
     assert.deepEqual(
       await rules(
         "frontend/compositor/src/features/x.ts",

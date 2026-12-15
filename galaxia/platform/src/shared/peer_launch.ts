@@ -1,4 +1,4 @@
-// Launches on another Galaxia of this data server use its platform and local start handlers.
+// Launches on another Lighthouse of this data server use its platform and local start handlers.
 import { AppError } from "../interfaces/dispatch.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
 import { setTimeout as delay } from "node:timers/promises";
@@ -50,8 +50,8 @@ export class PeerLaunch {
       .map(({ id, name, machine, up }) => ({ id, name, machine: this.on(machine), up }));
   }
 
-  /** This Galaxia instance as its server lists it -- its alias and its machine -- where it is one of several, a
-   * client among clients; null: its server's only instance (a whole home's own: said "This Galaxia"), or before the
+  /** This Lighthouse instance as its server lists it -- its alias and its machine -- where it is one of several, a
+   * client among clients; null: its server's only instance (a whole home's own: said "This Lighthouse"), or before the
    * instances are read. */
   own(): { id: string; name: string; machine: string } | null {
     if (this.router.list.length < 2) return null;
@@ -64,9 +64,9 @@ export class PeerLaunch {
     await this.router.waitReady();
     const id = input.machine.slice(PEER_PREFIX.length);
     const peer = this.choices().find((choice) => choice.id === id);
-    if (!peer) throw new AppError("That Galaxia is no longer a client of this data server.", 404);
+    if (!peer) throw new AppError("That Lighthouse is no longer a client of this data server.", 404);
     if (peer.up !== true) throw new AppError(`${peer.name} is not running.`, 503);
-    if (input.commands_on) throw new AppError("The agent and its commands run on the same Galaxia for this launch.");
+    if (input.commands_on) throw new AppError("The agent and its commands run on the same Lighthouse for this launch.");
     const args = { ...input };
     delete args.machine;
     if (operation === "agents.create" && args.folder) args.cwd = args.folder;
@@ -85,8 +85,8 @@ export class PeerLaunch {
   ): void {
     this.router.serve(operation, async (from, input) => {
       // The data server verifies both peers and their group before routing a launch.
-      if (!from) throw new AppError("The launch did not come from another Galaxia client.", 403);
-      if (input.machine || input.commands_on) throw new AppError("Choose one Galaxia for this launch.");
+      if (!from) throw new AppError("The launch did not come from another Lighthouse client.", 403);
+      if (input.machine || input.commands_on) throw new AppError("Choose one Lighthouse for this launch.");
       const key = operation === "apps.start" ? "group" : "gatherer";
       const group = String(input[key] ?? "").trim();
       await this.waitForGroup(group);
@@ -107,6 +107,6 @@ export class PeerLaunch {
       if (remaining > 0) await delay(Math.min(GROUP_RETRY_MS, remaining));
       remaining = deadline - performance.now();
     }
-    throw new AppError(`Group "${group}" is not available on the selected Galaxia yet.`, 503, "launch_pending");
+    throw new AppError(`Group "${group}" is not available on the selected Lighthouse yet.`, 503, "launch_pending");
   }
 }

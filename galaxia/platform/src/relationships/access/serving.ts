@@ -64,7 +64,7 @@ export interface ServingParts {
 
 // ---- the executor rule (DESIGN.md, step 23, 6): which window runs an agent's machine tools
 
-/** The app an agent's own executor and its Local executor are windows of: the executor that comes with Galaxia, at the
+/** The app an agent's own executor and its Local executor are windows of: the executor that comes with Lighthouse, at the
  * agent's folder, on this computer (its instances one per folder -- and, one agent's own, per agent). */
 export const LOCAL_EXECUTOR = "executor";
 
@@ -175,7 +175,7 @@ export class Serving {
       );
     const [m, t] = found;
     const [app, tool] = [m.name, t.name];
-    // (1.14) an app for every agent: its one instance, for the whole Galaxia; `instance`, if given, its tool's own
+    // (1.14) an app for every agent: its one instance, for the whole Lighthouse; `instance`, if given, its tool's own
     if (m.access === ALL) return [app, tool, await this.homeS(m, row), { ...given }];
     const args = { ...given };
     const named = args[INSTANCE_ARG];
@@ -249,7 +249,7 @@ export class Serving {
     );
   }
 
-  /** (1.14) The instance of an app for every agent (access "all"): ONE for the whole Galaxia, the home's own (in no
+  /** (1.14) The instance of an app for every agent (access "all"): ONE for the whole Lighthouse, the home's own (in no
    * group: apps/instances.ts's HOME) -- opened by the first call that needs it, kept after -- so what the app keeps (the
    * galaxia app's watches, step 37.4) is in one place, whichever agent calls. */
   private async homeS(m: Manifest, row: Row): Promise<Instance> {

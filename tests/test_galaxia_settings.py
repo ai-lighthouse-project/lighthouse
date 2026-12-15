@@ -3,7 +3,7 @@ party app, with the app manager in it): through a real platform on
 a test home, as the page's own connection makes them (the compositor: what the page's Settings and Apps page call) and
 as a first party app's panel does -- each the same as the route it takes the place of answered, every refusal of its
 kind; refused to an app not first party whatever it asks, and to a first party app that does not ask the capability.
-And Settings itself, shipped with Galaxia (apps/settings): found on every home, never uninstalled, nothing to agents.
+And Settings itself, shipped with Lighthouse (apps/settings): found on every home, never uninstalled, nothing to agents.
 
 ag's settings are set by the real `ag model`'s code (the agent layer's `home_command`), as test_local_api_settings.py's are; an
 app installed from a folder of the test's own, as test_platform_app_catalog.py's."""
@@ -22,11 +22,11 @@ from galaxia.testing import Platform, HomeBase, Panel, write_app  # noqa: E402
 from galaxia_interface import capabilities as rules  # noqa: E402
 from galaxia_interface import definition  # noqa: E402
 
-SHIPPED = os.path.join(ROOT, "apps")    # the apps Galaxia ships, in a checkout
+SHIPPED = os.path.join(ROOT, "apps")    # the apps Lighthouse ships, in a checkout
 
 
 def shipped_apps() -> list:
-    """The names of the apps Galaxia ships: each a folder of SHIPPED holding an app.toml."""
+    """The names of the apps Lighthouse ships: each a folder of SHIPPED holding an app.toml."""
     from galaxia_interface.manifest import load
     return sorted(load(os.path.join(SHIPPED, n)).name for n in os.listdir(SHIPPED)
                   if os.path.isfile(os.path.join(SHIPPED, n, "app.toml")))
@@ -68,7 +68,7 @@ def app(root: str, name: str, caps: str = "", version: str = "1", more: str = ""
 
 
 class SettingsCallsTest(HomeBase):
-    """A platform on a test home: `prefs` a first party app asking config and manage_apps (as Settings, which Galaxia
+    """A platform on a test home: `prefs` a first party app asking config and manage_apps (as Settings, which Lighthouse
     ships, does), `stranger` one not first party asking them too, `plain` a first party app asking neither; `tidy`, a
     folder of the test's own to install."""
 
@@ -151,11 +151,11 @@ class SettingsCallsTest(HomeBase):
         chat = next(a for a in catalog["installed"] if a["name"] == "chat")
         self.assertEqual(chat["origin"], "galaxia")
         self.assertIn("chat_style", {setting["name"] for setting in chat["settings"]})
-        shipped = next(a for a in catalog["installed"] if a["name"] == "settings")      # Galaxia's own: shipped
+        shipped = next(a for a in catalog["installed"] if a["name"] == "settings")      # Lighthouse's own: shipped
         self.assertEqual(shipped["origin"], "galaxia")
         got = self.error("apps.uninstall", {"name": "settings"})                       # never uninstalled
         self.assertEqual(got["error"], "invalid")
-        self.assertIn("comes with Galaxia", got["message"])
+        self.assertIn("comes with Lighthouse", got["message"])
         staged = self.value("apps.stage", {"source": self.tidy})
         self.assertEqual((staged["name"], staged["label"]), ("tidy", "Tidy"))
         self.assertNotIn("installed", staged)
@@ -226,7 +226,7 @@ class SettingsCallsTest(HomeBase):
             self.assertNotIn("config.look", calls)                     # the page's
             self.assertEqual(self.value("config.read", p=p), self.value("config.read"))
             self.assertEqual(self.value("apps.updates", p=p), {})
-        for name, said in (("stranger", "only an app that comes with Galaxia"),
+        for name, said in (("stranger", "only an app that comes with Lighthouse"),
                            ("plain", "capabilities.config")):
             inst = self.d.open(name, "g", self.work)
             with Panel(self.d, name, inst) as p:

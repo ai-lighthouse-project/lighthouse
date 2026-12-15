@@ -1,7 +1,7 @@
-// SETTINGS' MACHINES (apps/settings: its Machines page; DESIGN.md, step 25, 1): the machines Galaxia reaches -- This
+// SETTINGS' MACHINES (apps/settings: its Machines page; DESIGN.md, step 25, 1): the machines Lighthouse reaches -- This
 // Mac first, each one added with its kind, connected or since when, its Python, the folder copied in -- adding one by
 // its kind (a container on a machine added, a folder of this Mac copied in), the job's steps as it goes and what it
-// asks answered (a folder there already), and removing one Galaxia added, asked first; one added otherwise says how to
+// asks answered (a folder there already), and removing one Lighthouse added, asked first; one added otherwise says how to
 // take it off instead. The machines service's side (the panel's `galaxia`'s machines.* calls, over its own connection)
 // is the test's own here: adding a machine is the service's unit tests' and the live check's.
 import type { Page } from "@playwright/test";
@@ -100,7 +100,7 @@ async function machinesHome(page: Page) {
             ...job.steps.slice(0, 2),
             { text: "Asking where to copy it: /root/project is there already", state: "done", said: `to ${a.folder}` },
             { text: "Copying /work/project", state: "done", said: `4 files (52 bytes) to ${a.folder}` },
-            { text: "Adding it to Galaxia", state: "done", said: "" },
+            { text: "Adding it to Lighthouse", state: "done", said: "" },
             { text: "Connecting", state: "done", said: "connected" },
           ],
         },
@@ -131,7 +131,7 @@ async function machinesHome(page: Page) {
           state: "done",
           error: "",
           steps: [
-            { text: "Taking it off Galaxia's list", state: "done", said: "" },
+            { text: "Taking it off Lighthouse's list", state: "done", said: "" },
             { text: "Deleting the container galaxia-c2", state: "done", said: "galaxia-c2 deleted" },
           ],
           started: NOW,

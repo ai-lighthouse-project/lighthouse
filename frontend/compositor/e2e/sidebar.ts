@@ -1,4 +1,4 @@
-// The Sidebar's frame as the browser tests reach it (the list of actors: Galaxia's shipped helpers,
+// The Sidebar's frame as the browser tests reach it (the list of actors: Lighthouse's shipped helpers,
 // galaxia/testing/e2e/sidebar.ts): its frame in the side slot and its rows, its popups -- the hover card, a
 // menu, a start box -- each its own page in a frame the page places -- the calls its panel makes of the page, held
 // there, and its own connection routed (sidebarAs: panel-as.ts) -- and a drag of the pointer's, as the Sidebar's are.

@@ -1,4 +1,4 @@
-// (step 28) The apps that connected: processes Galaxia did not start, each saying who it is in its hello (DESIGN.md,
+// (step 28) The apps that connected: processes Lighthouse did not start, each saying who it is in its hello (DESIGN.md,
 // "Step 28"; protocols/README.md, "A connected app"). What the host knows of one is what it knows of an installed app
 // -- its manifest -- and its backend is the connection it has now (backends/dialed.ts).
 //
@@ -53,7 +53,7 @@ export const SCHEMA = `CREATE TABLE IF NOT EXISTS ${TABLE} (
     manifest TEXT NOT NULL,
     seen     REAL NOT NULL
 )`;
-/** (C3b) how Galaxia starts each one while it isn't running: its hello's `launch`, the last one said */
+/** (C3b) how Lighthouse starts each one while it isn't running: its hello's `launch`, the last one said */
 export const LAUNCHES = "connected_launches";
 export const LAUNCH_SCHEMA = `CREATE TABLE IF NOT EXISTS ${LAUNCHES} (
     name    TEXT PRIMARY KEY,
@@ -72,19 +72,19 @@ export const CONNECTED = "(connected: its own process)";
  * claude` starts in then (galaxia/cli/config.py's DEFAULT_GROUP) */
 export const DEFAULT_GROUP = "default";
 
-/** A connected app's manifest's data, as Galaxia reads it: its [backend] the connection where it says none. */
+/** A connected app's manifest's data, as Lighthouse reads it: its [backend] the connection where it says none. */
 export function asConnected(data: object): object {
   return "backend" in data ? data : { ...data, backend: { command: [CONNECTED] } };
 }
 
-/** (C3b) How Galaxia starts a connected app (its hello's `launch`): its command, its folder, what its environment adds. */
+/** (C3b) How Lighthouse starts a connected app (its hello's `launch`): its command, its folder, what its environment adds. */
 export interface Launch {
   command: string[];
   cwd?: string;
   env?: Record<string, string>;
 }
 
-/** A connected app's hello, read: its name, its manifest as Galaxia holds it, and the data it was read from. */
+/** A connected app's hello, read: its name, its manifest as Lighthouse holds it, and the data it was read from. */
 export interface Said {
   name: string;
   manifest: Manifest;
@@ -105,7 +105,7 @@ export interface ConnectHost {
   places(): AppPlaces;
   /** (C3b) the supervisor a connected app is started through, by its `launch` (none: started by none) */
   supervisor(): SupervisorCalls | null;
-  /** Galaxia's home: where an app it starts finds it (GALAXIA_HOME) */
+  /** Lighthouse's home: where an app it starts finds it (GALAXIA_HOME) */
   home: string;
   /** `[start] group`, else DEFAULT_GROUP: where `galaxia claude` starts */
   defaultGroup(): Promise<string>;
@@ -259,7 +259,7 @@ export class Connected {
           if (typeof said === "string") return said;
           name = said.name;
           this.keep(said.name, said.data, host.now());
-          host.found(); // (found now, its calls known for Galaxia's hello)
+          host.found(); // (found now, its calls known for Lighthouse's hello)
           return null;
         },
       )
@@ -307,20 +307,20 @@ export class Connected {
     } else log.say(`its instance ${i.id} in ${group}`);
   }
 
-  /** The app's hello read (module doc): {name, manifest, data}, or why Galaxia refuses it. `installed`: whether an
+  /** The app's hello read (module doc): {name, manifest, data}, or why Lighthouse refuses it. `installed`: whether an
    * installed app has that name. */
   check(hello: Record<string, unknown>, installed: (name: string) => boolean): Said | string {
     const versions = refusal(
       VERSION,
       hello.protocol,
       `${String(hello.app || "the app")} (its galaxia_app)`,
-      "this Galaxia",
+      "this Lighthouse",
     );
     if (versions) return versions;
     const data = hello.manifest;
     if (!data || typeof data !== "object" || Array.isArray(data))
       return (
-        "its hello carries no manifest: an app Galaxia did not start says who it is -- its app.toml's data, as " +
+        "its hello carries no manifest: an app Lighthouse did not start says who it is -- its app.toml's data, as " +
         "`manifest` (DESIGN.md, step 28)"
       );
     let m: Manifest;
@@ -358,8 +358,8 @@ export class Connected {
     if (this.manifests().get(name)?.panel) this.listen?.(name); // (C4b: its panel's origin)
   }
 
-  /** Every app kept, by name, as Galaxia holds it (module doc). One whose kept manifest no longer parses (an older
-   * Galaxia's) is left out until it connects again. */
+  /** Every app kept, by name, as Lighthouse holds it (module doc). One whose kept manifest no longer parses (an older
+   * Lighthouse's) is left out until it connects again. */
   manifests(): Map<string, Manifest> {
     const out = new Map<string, Manifest>();
     for (const [name, data] of this.rows()) {
@@ -469,7 +469,7 @@ export class Connected {
     }
   }
 
-  /** (C3b) How Galaxia starts app `name`: {command, cwd?}; null: it said none. */
+  /** (C3b) How Lighthouse starts app `name`: {command, cwd?}; null: it said none. */
   launchOf(name: string): Launch | null {
     const db = this.store.read();
     if (!db) return null;
@@ -530,7 +530,7 @@ export class Connected {
       const launch = this.launchOf(i.app);
       const sup = host.supervisor();
       if (!launch || !sup)
-        return { shown: false, started, window: null, why: `${label} isn't running, and Galaxia has no way to start it` };
+        return { shown: false, started, window: null, why: `${label} isn't running, and Lighthouse has no way to start it` };
       await this.launch(i.app, launch, sup, host.home);
       started = true;
       const end = Date.now() + START_WAIT * 1000;
@@ -585,7 +585,7 @@ export class Connected {
     await Promise.all([...this.processes.values()].map((p) => p.stop()));
   }
 
-  /** A connected app's manifest as Galaxia holds it: installed in no folder -- its [panel]'s files its own, asked of it
+  /** A connected app's manifest as Lighthouse holds it: installed in no folder -- its [panel]'s files its own, asked of it
    * (`panelFile`), never read from a disk here. */
   private held(m: Manifest): Manifest {
     return { ...m, folder: null };

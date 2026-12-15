@@ -10,12 +10,12 @@
 // tests in parallel".
 //
 //   pnpm e2e                      run them in each engine (scripts/e2e.mjs: built first, then one run of every
-//                                 project; GALAXIA_PYTHON: the Python with Galaxia's dependencies, default python3)
+//                                 project; GALAXIA_PYTHON: the Python with Lighthouse's dependencies, default python3)
 //   pnpm e2e --workers 6          that many workers (default E2E_WORKERS, else 2 on CI, else min(4, cores / 2))
 //   pnpm e2e --engine chromium    one engine's four projects; e2e/list.spec.ts ...: those spec files alone
 //   pnpm e2e --project=webkit     in one project (chromium, firefox, webkit: the host's tests; chromium-bare, ...:
 //                                 the host with no app). Each app's own browser tests are in its repository, and the
-//                                 file editor's in galaxia-fileedit's
+//                                 file editor's in lighthouse-fileedit's
 //   pnpm e2e:update               write the screenshots again, after a change meant to change them (Chromium's), on
 //                                 what scripts/e2e.mjs builds
 //   PW_CHANNEL=chrome pnpm e2e    Chromium's in the installed Google Chrome, without Playwright's own browser
@@ -39,7 +39,7 @@ const WORKERS =
   (process.env.CI ? 2 : Math.min(4, Math.max(1, Math.floor(os.availableParallelism() / 2))));
 // Four kinds of home, a project each per engine (e2e/platforms.ts): the host's, with the test apps alone (tests/apps/:
 // Notepad, Scribe, Shelf, Memo), for the host's own tests; one with no app at all, for the host's flows with none:
-// BARE_SPECS. None reads Galaxia's index of apps (GALAXIA_APPS_INDEX empty): a first run installs nothing, from nowhere
+// BARE_SPECS. None reads Lighthouse's index of apps (GALAXIA_APPS_INDEX empty): a first run installs nothing, from nowhere
 const BARE_SPECS = [/\/no-apps\.spec\.ts$/];
 // One for the platform's own: what apps add to the shared screen and dragging between them (protocol 1.4) -- Beacon
 // (tests/platform_apps/), whose palette's button would show on every other test's page -- and the screen's own places,

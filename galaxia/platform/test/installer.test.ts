@@ -1,5 +1,5 @@
 // installer/'s finding, read only (application_layer/installer/finding.py's rules): apps found in GALAXIA_APPS_PATH's
-// folders, the home's apps/ and Galaxia's own, in that order -- a later one winning its name, in its first place; a
+// folders, the home's apps/ and Lighthouse's own, in that order -- a later one winning its name, in its first place; a
 // manifest that can't be read, or asks a newer protocol, found broken with why; a second first party app asking a slot
 // of the screen's own another has, broken; where each folder is; which are first party.
 import assert from "node:assert/strict";
@@ -34,7 +34,7 @@ describe("the installer's finding", () => {
     });
     const { apps, broken } = f.found();
     assert.deepEqual([...apps.keys()], ["notes", "chat"]);
-    assert.equal(apps.get("notes")?.description, ""); // (the home's first, Galaxia's own after it: the last wins)
+    assert.equal(apps.get("notes")?.description, ""); // (the home's first, Lighthouse's own after it: the last wins)
     assert.match(broken.get(path.join(tmp, "path", "newer")) ?? "", /9\.0/);
     assert.ok(broken.get(path.join(tmp, "path", "bad")));
     assert.equal(
@@ -90,7 +90,7 @@ describe("the installer's finding", () => {
     assert.equal(why("shipped", "twin"), "twin names its tools as written, and apps_list is own's tool too");
     assert.equal(
       why("path", "outside"),
-      "outside names its tools as written (exact_tool_names), which only an app that comes with Galaxia may",
+      "outside names its tools as written (exact_tool_names), which only an app that comes with Lighthouse may",
     );
     fs.rmSync(at, { recursive: true, force: true });
   });

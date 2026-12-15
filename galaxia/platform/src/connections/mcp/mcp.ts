@@ -39,7 +39,7 @@ export const PROTOCOL = "2025-06-18"; // the version answered to a client that n
 /** a server's name, where none is given (`handle`): its tools' names, as harnesses show them, carry it -- the apps'
  * gateway is given its own (tools.ts's NAME) */
 export const NAME = "ag-platform";
-/** (37.3c) the JSON-RPC error of a request not begun, Galaxia restarting (`refusing`): beside agent_routes.ts's -32001
+/** (37.3c) the JSON-RPC error of a request not begun, Lighthouse restarting (`refusing`): beside agent_routes.ts's -32001
  * (an actor not run here) and -32002 (a call its run's token does not bear out) */
 export const NOT_BEGUN = -32003;
 

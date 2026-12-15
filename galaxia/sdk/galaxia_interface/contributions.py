@@ -1,5 +1,5 @@
 """Contributions (protocol 1.4): what an app adds to the shared screen without a panel -- its manifest's [[commands]],
-[[menus]], [[badges]] and [[status]] -- at Galaxia's own contribution points, a fixed list (data/contributions.json;
+[[menus]], [[badges]] and [[status]] -- at Lighthouse's own contribution points, a fixed list (data/contributions.json;
 README.md, "Contributions"). Drawn by whoever owns the place (the compositor's own: the top bar, the palette, tabs,
 panels' frames; a first party app's: the Sidebar's actor menus and badges, Chat's pane menu, Notifications' actions),
 which reads them through the system tier (contributions.watch) and runs a command the user picks (commands.run).

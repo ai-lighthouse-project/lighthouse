@@ -94,7 +94,7 @@ test("a page whose platform restarted on another page script keeps nothing of it
   for (const ws of sockets.splice(0)) await ws.close();
   const card = page.locator("#update-stale");
   await expect(card).toBeVisible(); // the logo's menu, open on the update card
-  await expect(card).toContainText("Galaxia was updated");
+  await expect(card).toContainText("Lighthouse was updated");
   await expect(card.getByRole("button", { name: "Reload" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator(".lay-tab-add").click(); // a change of the tabs: shown, not kept

@@ -1,4 +1,4 @@
-"""A Galaxia home started on a machine (galaxia/core/machines/servers.py; DESIGN.md, "Step 27", 1), the machine played:
+"""A Lighthouse home started on a machine (galaxia/core/machines/servers.py; DESIGN.md, "Step 27", 1), the machine played:
 Node and Python checked there (too old: refused, nothing copied), the checkout copied in and installed, built and
 started there in that order, its address read and kept; a folder there already asked about first (into it: an update);
 a failed install said and nothing kept; stopping it runs `stop --all` there and drops the record, its folders left;
@@ -45,7 +45,7 @@ def machine(node="22.22.2", python="3.11.2", install=0, build=0, start=0, there=
     def answer(argv, data):
         if has(argv, servers.JOIN):
             if join:
-                return (join, b"no Galaxia home runs at /root/.galaxia there (no run/address.json)\n", b"")
+                return (join, b"no Lighthouse home runs at /root/.galaxia there (no run/address.json)\n", b"")
             sockets = {"context": "/root/.g/run/context.sock", "agents": "/root/.g/run/galaxia.sock"}
             return (0, b"code /srv/galaxia\nhome /root/.g\nsockets " + json.dumps(sockets).encode() + b"\n"
                     + json.dumps(ADDRESS).encode() + b"\n", b"")
@@ -153,7 +153,7 @@ class ServeTest(Case):
         s = self.servers(machine(install=1))
         job = finished(self.jobs, s.serve("vm"))
         self.assertEqual(job["state"], "failed")
-        self.assertIn("installing Galaxia there failed", job["error"])
+        self.assertIn("installing Lighthouse there failed", job["error"])
         self.assertIn("No space", job["error"])
         self.assertFalse(self.ran(servers.START))
         self.assertIsNone(s.record("vm"))
@@ -246,7 +246,7 @@ class UpdateTest(Case):
                                                          "said": []}))
         job = finished(self.jobs, s.serve("vm", port=4300))
         self.assertEqual(job["state"], "failed")
-        self.assertIn("Galaxia is updated there, but not every app backend: Chat's backend", job["error"])
+        self.assertIn("Lighthouse is updated there, but not every app backend: Chat's backend", job["error"])
         self.assertEqual(s.record("vm")["backends"], {"chat": "new1"})
 
     def test_a_start_only_keeps_the_copys_time_there(self):
@@ -298,7 +298,7 @@ class UpdateTest(Case):
         job = finished(self.jobs, s.serve("vm", port=4300))
         self.assertEqual(job["state"], "failed")
         self.assertIn("supervisor changed (galaxia/core/supervisor/supervisor.py)", job["error"])
-        self.assertIn("Stop Galaxia there, then start it again", job["error"])
+        self.assertIn("Stop Lighthouse there, then start it again", job["error"])
         self.assertFalse([a for a in self.runner.ran if "tar -x" in " ".join(a)], "nothing copied")
         self.assertFalse(self.ran(servers.START))
 
@@ -394,7 +394,7 @@ class AddressTest(unittest.TestCase):
 
 
 class LoginEnvTest(unittest.TestCase):
-    """Galaxia started there in the login shell's environment (LOGIN_ENV): run here, for real, with a stand-in shell."""
+    """Lighthouse started there in the login shell's environment (LOGIN_ENV): run here, for real, with a stand-in shell."""
 
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -603,7 +603,7 @@ class LendTest(Case):
         job = finished(self.jobs, s.lend("vm", "mac1", window=False))
         self.assertEqual(job["state"], "done", job)
         self.assertNotIn("window", s.servers()[0])
-        self.assertIn("the home there runs an older Galaxia", json.dumps(job["steps"]))
+        self.assertIn("the home there runs an older Lighthouse", json.dumps(job["steps"]))
 
     def test_the_lend_script_says_no_window_only_where_its_galaxia_knows_how(self):
         """(1.8) LEND run as it is there, its galaxia a stand-in: `--no-window` passed to `machines add` where that
@@ -751,7 +751,7 @@ class JoinTest(Case):
         s = self.servers(machine(join=3))
         job = finished(self.jobs, s.join("vm"))
         self.assertEqual(job["state"], "failed")
-        self.assertIn("no Galaxia home runs", job["error"])
+        self.assertIn("no Lighthouse home runs", job["error"])
         self.assertIsNone(s.record("vm"))
 
     def test_what_is_said_is_checked_first(self):

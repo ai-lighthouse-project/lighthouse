@@ -1,6 +1,6 @@
 // Settings' Machines (MachinesPage.tsx, store.ts, model.ts): the machines, This Mac first, each in words; adding one by
 // its kind (the form's fields as machines.create takes them, a folder copied in); a job's steps as it goes, and what it
-// asks answered; removing one Galaxia added, asked first -- one added otherwise says how instead; (27.3) this Mac lent
+// asks answered; removing one Lighthouse added, asked first -- one added otherwise says how instead; (27.3) this Mac lent
 // to a home started there only once asked, and taken back.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -125,7 +125,7 @@ describe("the rules", () => {
       ["c1", false, true],
     ]);
     expect(all.map((m) => kindOf(m, all))).toEqual([
-      "where Galaxia runs",
+      "where Lighthouse runs",
       "a gcloud VM",
       "", // (step 34, the user's: how it was added said nowhere)
       "a container on vm",
@@ -177,14 +177,14 @@ describe("the page", () => {
     expect(box.textContent).not.toContain("galaxia machines remove");
     fireEvent.click(within(box).getByRole("button", { name: "Remove" }));
     const ask = within(box).getByRole("group", { name: "Remove box" });
-    expect(ask.textContent).toContain("Remove box? Galaxia stops reaching it; nothing on it is removed.");
+    expect(ask.textContent).toContain("Remove box? Lighthouse stops reaching it; nothing on it is removed.");
     fireEvent.click(within(ask).getByRole("button", { name: "Remove" }));
     await settle();
     expect([made(fake, "machines.remove"), made(fake, "machines.delete")]).toEqual([[{ name: "box" }], []]);
     expect(detailsIn(c1)).toContainEqual(["Folder copied in", "/work/p → /root/p"]);
     expect(c1.textContent).toContain("not added");
   });
-  it("removes one Galaxia added once asked, saying what goes with it", async () => {
+  it("removes one Lighthouse added once asked, saying what goes with it", async () => {
     const fake = page({ "machines.delete": { ...RUNNING, what: "remove", machine: "c1", asking: null } });
     await settle();
     const c1 = document.querySelector<HTMLElement>('.mc-row[data-machine="c1"]')!;

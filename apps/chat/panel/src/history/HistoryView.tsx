@@ -72,7 +72,7 @@ function Label({ n, hit, q }: { n: HNode; hit: string | null; q: string }) {
       );
     return (
       <>
-        <div className={"h-label" + (t ? "" : " dim")}>{t ? t.name : "Before Galaxia's first task"}</div>
+        <div className={"h-label" + (t ? "" : " dim")}>{t ? t.name : "Before Lighthouse's first task"}</div>
         {t && t.description ? <div className="h-sub">{t.description}</div> : null}
         {found}
       </>
@@ -257,7 +257,7 @@ function BuildNote({ h }: { h: Outline }) {
   if (b.status === "running" && !h.tasks.length) return null; // the checkbox says so
   const [cls, text, title] =
     b.status === "running"
-      ? ["run", "Updating tasks…", "Galaxia is splitting this agent's history into tasks again"]
+      ? ["run", "Updating tasks…", "Lighthouse is splitting this agent's history into tasks again"]
       : asked && asked.failed
         ? ["bad", "Build not started", asked.failed]
         : b.status === "failed"
@@ -266,7 +266,7 @@ function BuildNote({ h }: { h: Outline }) {
             ? [
                 "",
                 `No tasks yet · ${plural(b.since, "user message")}`,
-                `Galaxia builds tasks once an agent has ${BUILD_MESSAGES} user messages`,
+                `Lighthouse builds tasks once an agent has ${BUILD_MESSAGES} user messages`,
               ]
             : [
                 "",
@@ -323,10 +323,10 @@ function Bar({
           className={"h-group" + (hasTasks ? "" : " off") + (flashing ? " flash" : "")}
           title={
             hasTasks
-              ? "Group turns by the tasks Galaxia found"
+              ? "Group turns by the tasks Lighthouse found"
               : building
-                ? "Galaxia is splitting this agent's history into tasks"
-                : `Galaxia splits an agent's history into tasks once it has ${BUILD_MESSAGES} user messages`
+                ? "Lighthouse is splitting this agent's history into tasks"
+                : `Lighthouse splits an agent's history into tasks once it has ${BUILD_MESSAGES} user messages`
           }
         >
           <input

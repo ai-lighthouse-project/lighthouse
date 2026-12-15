@@ -39,7 +39,7 @@ export class Session {
   label: string;
   /** its connection now: a connected app's (step 28) another each time it connects again (`rejoin`) */
   pipe: PipeLike;
-  /** (step 28) an app Galaxia did not start: its connection made again once lost -- its followers wait for it */
+  /** (step 28) an app Lighthouse did not start: its connection made again once lost -- its followers wait for it */
   redials = false;
   /** (step 28) the instance it last heard of, named as it connects again */
   lastInstance = "";
@@ -69,7 +69,7 @@ export class Session {
     this.#start = resolve;
   });
 
-  /** `mine`: the app's hello, said again on a reattach; `refusal(theirs)`: why it refuses a hello of Galaxia's, or
+  /** `mine`: the app's hello, said again on a reattach; `refusal(theirs)`: why it refuses a hello of Lighthouse's, or
    * null. */
   constructor(
     name: string,
@@ -107,7 +107,7 @@ export class Session {
     });
   }
 
-  /** (step 28) A connected app's connection made again: `pipe`, its hellos said (Galaxia's `hello`), its own from now
+  /** (step 28) A connected app's connection made again: `pipe`, its hellos said (Lighthouse's `hello`), its own from now
    * on -- a new attachment, as a reattach is, its handlers, followers and state kept. */
   rejoin(pipe: PipeLike, hello: Record<string, unknown>): void {
     const before = this.#peer;
@@ -141,7 +141,7 @@ export class Session {
       send: (m) => pipe.send(m),
       open: () => pipe.isOpen && this.attachments === n,
       first: 1,
-      what: `${this.name}'s connection to Galaxia`,
+      what: `${this.name}'s connection to Lighthouse`,
       serve: (call, args, inc) => this.#serving(call, args, inc),
       ready: () => pipe.ready(),
     });
@@ -160,7 +160,7 @@ export class Session {
     const before = this.#peer;
     this.attachments += 1;
     this.#peer = this.#attached(this.attachments);
-    before.gone(`${this.name}: Galaxia attached again`); // (its `open` false already: nothing of it sent)
+    before.gone(`${this.name}: Lighthouse attached again`); // (its `open` false already: nothing of it sent)
     const said = refusal(hello);
     try {
       this.pipe.send({ hello: { ...this.#hello, ...(said ? { refused: said } : {}) } });

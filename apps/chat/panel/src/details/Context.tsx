@@ -29,7 +29,7 @@ export function ColumnsBody() {
       <span />
       <span>Type</span>
       <span>Message</span>
-      <span className="n" title="Galaxia's own count">
+      <span className="n" title="Lighthouse's own count">
         Tokens
       </span>
     </>
@@ -128,7 +128,7 @@ export function Rows({ rows }: { rows: CtxRow[] }) {
       </div>
     ) : (
       <div key={r.key} className="uncounted">
-        {"The provider's count minus everything above: tokens Galaxia can't see, such as " +
+        {"The provider's count minus everything above: tokens Lighthouse can't see, such as " +
           "tokenizer differences, reasoning, hidden payloads and message framing."}
       </div>
     ),
@@ -182,7 +182,7 @@ export function ContextCardBody({ actor, gatherer, agent, snapshot }: CallsOf) {
       <div className="desc">
         {`What ${latest ? "the latest call" : "this call"} sent (read ${ctx.read_id}, ${clock(ctx.at, true)}), in order: ` +
           (pre ? `the harness's preamble (${full(pre)} tokens), then ` : "") +
-          `${full(ctx.items.length)} items, ${full(ctx.tokens)} tokens by Galaxia's count${real}.` +
+          `${full(ctx.items.length)} items, ${full(ctx.tokens)} tokens by Lighthouse's count${real}.` +
           (ctx.cut
             ? ` From build ${ctx.basis}, which cut the history at row ${ctx.cut}.`
             : " No build yet, so the whole history is sent as is.") +
@@ -208,9 +208,9 @@ const SIZES = [
   "Read",
   "Time",
   "Provider's count",
-  "Galaxia's count",
+  "Lighthouse's count",
   "Preamble",
-  "Galaxia's budgeted size",
+  "Lighthouse's budgeted size",
   "Limit",
   "Tasks",
   "Build",
@@ -228,7 +228,7 @@ export function SizeCardBody({ actor, gatherer, agent, reads, hasReal }: SizePro
     ...(all.some((r) => typeof r.real_tokens === "number")
       ? [{ field: "real_tokens" as const, color: "var(--s1)", label: "provider's count" }]
       : []),
-    { field: "counted_tokens", color: "var(--s2)", label: "Galaxia's own count" },
+    { field: "counted_tokens", color: "var(--s2)", label: "Lighthouse's own count" },
   ];
   return (
     <>
@@ -242,7 +242,7 @@ export function SizeCardBody({ actor, gatherer, agent, reads, hasReal }: SizePro
       <Legend
         items={[
           ...(hasReal ? [{ label: "Provider's count", color: "var(--s1)" }] : []),
-          { label: "Galaxia's own count", color: "var(--s2)" },
+          { label: "Lighthouse's own count", color: "var(--s2)" },
           { label: "Rebuild", kind: "rule" as const },
         ]}
       />

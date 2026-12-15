@@ -1,5 +1,5 @@
 {
-  // What `pnpm typecheck` checks of e2e/: its specs, and Galaxia's shipped helpers they import (application_layer/
+  // What `pnpm typecheck` checks of e2e/: its specs, and Lighthouse's shipped helpers they import (application_layer/
   // testing/e2e/, outside this folder), whose own imports name no extension -- as a bundler resolves them, Playwright's
   // runner too -- with Playwright's types found for those helpers. Not in tsconfig.json: Playwright reads its `paths` as
   // it runs the tests, and would take them for its own import too.

@@ -225,10 +225,10 @@ class AgentsCalls:
     def switch_harness(self, agent: AgentId, harness: str) -> Version:
         runtime = self.parts.runtime
         if harness not in runtime.available():
-            raise Refused(f"{harness} is unavailable on this Galaxia instance.")
+            raise Refused(f"{harness} is unavailable on this Lighthouse instance.")
         session = runtime.row(agent)
         if session is None:
-            raise Refused("Only managed Galaxia agents can change harness.")
+            raise Refused("Only managed Lighthouse agents can change harness.")
         def idle() -> bool:
             state = self.parts.knowledge.agent_now(self.parts.sessions, session.group, agent)
             return state.turn_over and state.asking is None
@@ -294,7 +294,7 @@ class AgentsCalls:
         local = agent_log.local_records(agent)
         if local is not None and data.get("interrupt"):
             if not local.after(group, agent, [event]):
-                raise Refused("The question was cancelled, but Galaxia could not confirm that its dismissal was saved.")
+                raise Refused("The question was cancelled, but Lighthouse could not confirm that its dismissal was saved.")
             return self._version()
         try:
             if local is None:

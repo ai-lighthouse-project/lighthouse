@@ -1,7 +1,7 @@
 // The Monitor's cards (cards.ts; the platform's monitor.py until step 15): an actor's latest turn made small -- what it
 // was asked, what it is doing now, its newest calls, what it said last, how many files it worked on of each kind, cut
 // in code points as Python cut them -- read for several actors at once, each in its place; and the route, its panel's
-// request, through @galaxia/app's fake Galaxia with the system tier's agents answered from a log of the test's own.
+// request, through @galaxia/app's fake Lighthouse with the system tier's agents answered from a log of the test's own.
 // (The same cards of recorded turns, through @galaxia/turns' driver: tests/test_app_monitor.py.)
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -14,7 +14,7 @@ import { AT_ONCE, card, cards, MAX_ACTORS, SAID_CHARS, wanted, type Turns } from
 
 type Obj = Record<string, unknown>;
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/monitor: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Galaxia)
+process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 
 /** A turn's files and commands as Chats.files answers them: the latest turn `last`, of `count`. */
 function files(last: Obj, o: { count?: number; files?: Obj[]; commands?: Obj[] } = {}): Obj {

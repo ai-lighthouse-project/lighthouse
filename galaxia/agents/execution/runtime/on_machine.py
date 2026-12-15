@@ -2,7 +2,7 @@
 its runs run on (Agent's `machine`, fixed at its start); its terminal or headless process is that machine's
 supervisor's, reached through the machines service's socket for it (run/machines/<M>/supervisor.sock, core/home.py's
 `machine_socket`) with this process's own supervisor token -- the machines service acts there as this client, so it
-reaches what it started there and no more; its launch is made there (launch_there.py), by the client's own Galaxia.
+reaches what it started there and no more; its launch is made there (launch_there.py), by the client's own Lighthouse.
 
     LOCAL                         the home's own name, as a machine is named (none: the home too)
     on_clients()                  the harnesses whose runs can be placed on a client: those whose launcher says so
@@ -12,7 +12,7 @@ reaches what it started there and no more; its launch is made there (launch_ther
                                   harness runs there) -> its folder, as said; SessionError, in plain words, else.
                                   What only the machine can tell (its commit, its window, its folder) is checked as
                                   its run launches: There's `probe`
-    There(machine)                that machine as a run's place: its listing, node folder, Galaxia script there, and
+    There(machine)                that machine as a run's place: its listing, node folder, Lighthouse script there, and
                                   supervisor client (`client`, kept, made again once lost)
       .probe(cwd, commit)         launch_there's `probe` there -> its folder there; SessionError: why not
       .later(socket_name)         the argv and environment of drivers/later.py waiting at <node>/run/launch/<name>.sock

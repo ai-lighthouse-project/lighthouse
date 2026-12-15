@@ -142,7 +142,7 @@ class RouterLink:
                 left = min(end - time.monotonic(), 0.05)        # (a connection seen ended at once, by `connected`)
                 if end - time.monotonic() <= 0 or self.stopping.is_set():
                     raise rpc.Unavailable(f"the server's router is not reachable at {self.socket}: requests to other "
-                                          "Galaxia instances wait for it")
+                                          "Lighthouse instances wait for it")
                 self.joined.wait(left)
             assert self.client is not None
             return self.client
@@ -153,7 +153,7 @@ class RouterLink:
         try:
             return client.call("call", {"to": to, "op": op, "args": args or {}, "wait": wait}, timeout=wait + 5)
         except rpc.Lost:
-            raise rpc.Unavailable("the server's router went while this was on its way to the other Galaxia instance: "
+            raise rpc.Unavailable("the server's router went while this was on its way to the other Lighthouse instance: "
                                   "whether it was done is not known") from None
 
     def up(self) -> Dict[str, bool]:

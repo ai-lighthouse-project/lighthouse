@@ -4,11 +4,11 @@
 // backend there before anything else changes, so a folder not found, a machine not reached or a backend that cannot
 // open it refuses the move with the instance as it was. Then held and recorded (`app_machine`, with its folder, title,
 // data and how many moves it has made, `moves`), its panels told, and its backend where it ran told it closed (its
-// machine gone: said, not thrown). Its agents stay. (I5b) Another Galaxia instance's: refused, its owner's to move.
+// machine gone: said, not thrown). Its agents stay. (I5b) Another Lighthouse instance's: refused, its owner's to move.
 //
 // ONE AT A TIME (`Serial`): an instance's moves and closes run in turn, each on the instance as the one before left
 // it, so two moves never both start from the same machine, and a close waits for a move under way. A move whose
-// instance closed, or changed machine, while its target was being opened (a record another Galaxia instance wrote)
+// instance closed, or changed machine, while its target was being opened (a record another Lighthouse instance wrote)
 // commits nothing: the backend it opened there is told it closed, and the move is refused.
 import fs from "node:fs";
 import type { Manifest } from "@galaxia/protocol";
@@ -64,7 +64,7 @@ export function moveInstance(
   return ins.serial.run(id, async () => {
     const i = await ins.instance(group, id);
     const m = ins.hosted(i.app).manifest;
-    if (ins.elsewhere(i.id)) throw new AppError(`${m.label}: moved only by the Galaxia instance that opened it`, 409);
+    if (ins.elsewhere(i.id)) throw new AppError(`${m.label}: moved only by the Lighthouse instance that opened it`, 409);
     if (view !== null && view !== viewOf(ins, i))
       throw new AppError(
         `${m.label} moved since this view opened: it shows ${i.machine ?? LOCAL} now. Reload ${m.label}`,
@@ -110,7 +110,7 @@ async function opened(ins: Movable, m: Manifest, i: Instance, to: string, folder
   return { ...there, title: got.title, data: { ...got.data } };
 }
 
-/** Folder `folder` on this Galaxia's own machine, for a move here: made absolute (~ the home folder) and found there
+/** Folder `folder` on this Lighthouse's own machine, for a move here: made absolute (~ the home folder) and found there
  * as a folder -- never made. */
 function folderHere(label: string, folder: string): string {
   const where = folderOf(folder) as string;

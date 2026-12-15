@@ -17,7 +17,7 @@
 //                         so too. Its caller gone (`signal`): cancelled there, as before.
 //
 // A crash (no graceful stop: kill -9) answers nothing: the harness's call fails as its connection does, and the agent
-// is told (actors_wait's words) that an error naming Galaxia's connection means it restarted, to call again.
+// is told (actors_wait's words) that an error naming Lighthouse's connection means it restarted, to call again.
 import type { ToolResult } from "../interfaces/apps.ts";
 import { answerText, leftWaiting, WAIT_MOST } from "./actor_tools.ts";
 import { cutShort, restarting, unknown, waitedMost } from "./told.ts";

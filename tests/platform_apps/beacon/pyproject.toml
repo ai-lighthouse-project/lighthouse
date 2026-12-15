@@ -1,5 +1,5 @@
 # Beacon as a Python package: its module beacon.backend, which its manifest's command names. galaxia_app is not a
-# dependency here: Galaxia gives an app its own copy.
+# dependency here: Lighthouse gives an app its own copy.
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "galaxia-beacon"
 version = "1"
-description = "Galaxia's test app of contributions and drags (protocol 1.4)"
+description = "Lighthouse's test app of contributions and drags (protocol 1.4)"
 requires-python = ">=3.11"
 dependencies = []
 

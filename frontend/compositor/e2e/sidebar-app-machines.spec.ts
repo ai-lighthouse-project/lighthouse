@@ -1,5 +1,5 @@
-// (step 27.3) Where an app opens, picked in the Sidebar's "+": each app's line of the menu has the Galaxia instance it
-// opens on picked in its "…" form's Runs on (step 34b: by instance) -- This Galaxia first, then the instances it may
+// (step 27.3) Where an app opens, picked in the Sidebar's "+": each app's line of the menu has the Lighthouse instance it
+// opens on picked in its "…" form's Runs on (step 34b: by instance) -- This Lighthouse first, then the instances it may
 // run on -- where the home lists one besides its own, as the Agent line has (sidebar-starts.spec.ts). An app opened alone goes to apps.open with that machine and no folder
 // (the home's are not there); one with an agent of its own carries the pick into its start box and on to apps.start.
 // (32.4a) An app with a panel -- Notepad's, Scribe's -- is offered only where the platform runs: this server and its full
@@ -38,9 +38,9 @@ test("the Apps menu with a start group (step 27.3): the instance picked in each 
   await expect(line.getByRole("combobox")).toHaveCount(0); // (an app picks no harness, and where it runs in its "…")
   await moreOf(page, "Notepad").click();
   await expect(where).toHaveValue("local");
-  await expect(where.locator("option")).toHaveText(["This Galaxia", "mac · a full client"]);
+  await expect(where.locator("option")).toHaveText(["This Lighthouse", "mac · a full client"]);
   await expect(line.getByRole("combobox", { name: "Its commands on" })).toHaveCount(0); // (an agent's alone)
-  // on This Galaxia, as before: no machine named
+  // on This Lighthouse, as before: no machine named
   await line.getByRole("menuitem").click();
   await expect.poll(() => asked).toEqual([{ app: "notepad", group: GATHERER, folder: "/work/demo" }]);
   // on mac, a full client: (32.4c) Notepad works in a folder (per-folder), so the one an agent there would -- ~/<its
@@ -93,7 +93,7 @@ test("the list head's + app lines (step 31) keep the instance picked in each one
   const line = sideMenu(page).getByRole("group", { name: "Notepad", exact: true });
   const where = line.getByRole("combobox", { name: "Runs on", exact: true });
   await moreOf(page, "Notepad").click();
-  await expect(where.locator("option")).toHaveText(["This Galaxia", "mac · a full client"]); // as a group's "+" has it
+  await expect(where.locator("option")).toHaveText(["This Lighthouse", "mac · a full client"]); // as a group's "+" has it
   await where.selectOption("mac");
   await line.getByRole("menuitem").click();
   // on its own, on mac: (32.4c) the folder an agent there would work in

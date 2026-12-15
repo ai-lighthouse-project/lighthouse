@@ -1,20 +1,20 @@
 {
  "interface": "machines",
  "version": "1.10",
- "doc": "The machines service (galaxia/core/machines/service.py): the machines other than the home, as <home>/machines.json lists them, and a link kept up to each (DESIGN.md, \"Step 23\", 5). A machine's supervisor is reached at run/machines/<name>/supervisor.sock (core's home.py's `machine_socket`), through its link, as the client one is of the home's supervisor. The home itself is `local`, never listed. Machines added and removed by kind (1.1; DESIGN.md, \"Step 25\", 1): a server over SSH, a gcloud VM, a container, any command that runs Python there -- each add and remove a job of steps a caller follows (`jobs`) and answers where it asks (`answer`); what it made kept in <home>/machines_made.json (jobs.py, made.py). A Galaxia home started on a machine listed (1.2; DESIGN.md, \"Step 27\", 1): serve, unserve, servers -- each kept in <home>/servers.json (servers.py). This machine lent to such a home, and taken back (1.3; \"Step 27\", 27.3): lend, unlend -- the home there reaching it the way back, over its link (galaxia/core/link/back.py), and running commands here as this machine's user. A machine's trouble said (1.4; DESIGN.md, \"Step 25\", 1, \"Trouble\"): its State's `said`, `hint` and `next`, and `retry`, its link tried again at once. Clients (1.5; DESIGN.md, \"Step 32\", 32.1): a home running on a machine joined (`join`), for this machine to be its client; each machine listed said to be a client that dialed in or not (`dialed`). Galaxia instances found (1.7; DESIGN.md, \"Step 34\"): each machine's Galaxia folders (`folders`) looked through, reading only (probe.py): `instances`; and whether this home uses a machine as a client of its own (`used`, `use`, `unuse`): a machine added by kind or by `galaxia machines add` is not, until the user says so. A server's Galaxia instance on another machine (1.9; DESIGN.md, step 45): listed in the server's folder alone (`add`'s `instance`), its link carrying the server's database, log and router to it (galaxia/core/link/attach.py), and nothing else: never used, lent, served, or looked through.",
+ "doc": "The machines service (galaxia/core/machines/service.py): the machines other than the home, as <home>/machines.json lists them, and a link kept up to each (DESIGN.md, \"Step 23\", 5). A machine's supervisor is reached at run/machines/<name>/supervisor.sock (core's home.py's `machine_socket`), through its link, as the client one is of the home's supervisor. The home itself is `local`, never listed. Machines added and removed by kind (1.1; DESIGN.md, \"Step 25\", 1): a server over SSH, a gcloud VM, a container, any command that runs Python there -- each add and remove a job of steps a caller follows (`jobs`) and answers where it asks (`answer`); what it made kept in <home>/machines_made.json (jobs.py, made.py). A Lighthouse home started on a machine listed (1.2; DESIGN.md, \"Step 27\", 1): serve, unserve, servers -- each kept in <home>/servers.json (servers.py). This machine lent to such a home, and taken back (1.3; \"Step 27\", 27.3): lend, unlend -- the home there reaching it the way back, over its link (galaxia/core/link/back.py), and running commands here as this machine's user. A machine's trouble said (1.4; DESIGN.md, \"Step 25\", 1, \"Trouble\"): its State's `said`, `hint` and `next`, and `retry`, its link tried again at once. Clients (1.5; DESIGN.md, \"Step 32\", 32.1): a home running on a machine joined (`join`), for this machine to be its client; each machine listed said to be a client that dialed in or not (`dialed`). Lighthouse instances found (1.7; DESIGN.md, \"Step 34\"): each machine's Lighthouse folders (`folders`) looked through, reading only (probe.py): `instances`; and whether this home uses a machine as a client of its own (`used`, `use`, `unuse`): a machine added by kind or by `galaxia machines add` is not, until the user says so. A server's Lighthouse instance on another machine (1.9; DESIGN.md, step 45): listed in the server's folder alone (`add`'s `instance`), its link carrying the server's database, log and router to it (galaxia/core/link/attach.py), and nothing else: never used, lent, served, or looked through.",
  "types": {
   "Machine": {
    "doc": "a machine, as machines.json lists it",
    "fields": [
     {"name": "name", "type": "string", "doc": "its name: letters, digits, '.', '_', '-' (not 'local')"},
     {"name": "reach", "type": {"list": "string"}, "doc": "the command that runs a Python 3 on it, its program to follow: [\"ssh\", \"vm\", \"python3\"], [\"ssh\", \"vm\", \"docker\", \"exec\", \"-i\", \"sbx-7\", \"python3\"] (a trailing \"-\" dropped)"},
-    {"name": "home", "type": "string", "doc": "its Galaxia folder there (~ its user's home): the bundle, its supervisor's run/ and logs/"},
+    {"name": "home", "type": "string", "doc": "its Lighthouse folder there (~ its user's home): the bundle, its supervisor's run/ and logs/"},
     {"name": "dialed", "type": {"optional": "boolean"}, "doc": "(1.5) whether it is a client that dialed in -- reached the way back over its own link (galaxia/core/link/back.py), as `galaxia client connect` lists it -- not one this home reaches itself (as `list` says it)"},
-    {"name": "client", "type": {"optional": "boolean"}, "doc": "(1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Galaxia of its own there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it (step 27.3), nor one it reaches itself, though both may be dialed"},
+    {"name": "client", "type": {"optional": "boolean"}, "doc": "(1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Lighthouse of its own there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it (step 27.3), nor one it reaches itself, though both may be dialed"},
     {"name": "used", "type": {"optional": "boolean"}, "doc": "(1.7) whether this home uses it as a client of its own: places agents' commands and apps there. Absent: yes (a machine listed before 1.7, or one that joined or was lent); a machine added by kind or by `galaxia machines add` is not until `use`"},
-    {"name": "folders", "type": {"optional": {"list": "string"}}, "doc": "(1.7) its Galaxia folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*"},
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "doc": "(1.7) its Lighthouse folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*"},
     {"name": "window", "type": {"optional": "boolean"}, "doc": "(1.8) false: a client that joined with no window onto this home's page (`galaxia client connect --no-window`), where an agent's run can't be placed; absent: one with a window, or no client"},
-    {"name": "instance", "type": {"optional": "boolean"}, "doc": "(1.9) true: a Galaxia instance of this server's on that machine, `home` its home there -- its link's far end serves the server's database, log and router in its data folder there; never a client (`used` false). Listed only in a server's folder"}
+    {"name": "instance", "type": {"optional": "boolean"}, "doc": "(1.9) true: a Lighthouse instance of this server's on that machine, `home` its home there -- its link's far end serves the server's database, log and router in its data folder there; never a client (`used` false). Listed only in a server's folder"}
    ]
   },
   "Reach": {
@@ -38,7 +38,7 @@
     {"name": "version", "type": {"optional": "string"}, "doc": "the bundle its far end runs"},
     {"name": "sent", "type": {"optional": "boolean"}, "doc": "whether its last link sent the bundle (it had not that version)"},
     {"name": "python", "type": {"optional": {"list": "integer"}}, "doc": "its Python's version"},
-    {"name": "there", "type": {"optional": "string"}, "doc": "its Galaxia folder's real path there"},
+    {"name": "there", "type": {"optional": "string"}, "doc": "its Lighthouse folder's real path there"},
     {"name": "machine", "type": {"optional": "string"}, "doc": "its host name, as it says"},
     {"name": "said", "type": {"optional": "string"}, "doc": "(1.4) what its reach wrote during its last failed try, the lines worth showing (causes.py: at most 8, 600 characters; what looks like a secret cut out); none while reachable"},
     {"name": "hint", "type": {"optional": "string"}, "doc": "(1.4) the cause of its last failed try in plain words, and what to do, where its words name one known (causes.py); none else"},
@@ -91,18 +91,18 @@
     {"name": "python", "type": {"optional": "string"}, "doc": "its Python's version: \"3.11.2\""},
     {"name": "hostname", "type": {"optional": "string"}, "doc": "its host name, as it says"},
     {"name": "home_dir", "type": {"optional": "string"}, "doc": "its user's home folder there"},
-    {"name": "made_home", "type": {"optional": "boolean"}, "doc": "whether adding it made Galaxia's folder there (removing it deletes that folder only then)"},
+    {"name": "made_home", "type": {"optional": "boolean"}, "doc": "whether adding it made Lighthouse's folder there (removing it deletes that folder only then)"},
     {"name": "added", "type": {"optional": "number"}, "doc": "when it was added by kind"},
     {"name": "container", "type": {"optional": "object"}, "doc": "the container started for it: {name, host, image}"},
     {"name": "copied", "type": {"optional": "object"}, "doc": "the folder copied in: {from, to, how, files, bytes}"}
    ]
   },
   "Server": {
-   "doc": "a Galaxia home started on a machine (1.2; servers.py), as <home>/servers.json keeps it",
+   "doc": "a Lighthouse home started on a machine (1.2; servers.py), as <home>/servers.json keeps it",
    "fields": [
     {"name": "machine", "type": "string"},
     {"name": "state", "type": "string", "doc": "running (its platform answers), stopped (it does not) or unreachable (the machine is not, or could not be asked)"},
-    {"name": "code", "type": {"optional": "string"}, "doc": "where Galaxia was copied there"},
+    {"name": "code", "type": {"optional": "string"}, "doc": "where Lighthouse was copied there"},
     {"name": "home", "type": {"optional": "string"}, "doc": "its home there, as said (~/.galaxia)"},
     {"name": "port", "type": {"optional": "integer"}, "doc": "its platform's port there"},
     {"name": "address", "type": {"optional": "string"}, "doc": "its platform's address there, as its run/address.json said it: http://127.0.0.1:<port>"},
@@ -114,7 +114,7 @@
    ]
   },
   "Found": {
-   "doc": "(1.7) a machine's Galaxia folders looked through (probe.py, reading only): the instances in them, and each folder it could not read or found nothing in, and why",
+   "doc": "(1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each folder it could not read or found nothing in, and why",
    "fields": [
     {"name": "machine", "type": "string", "doc": "the machine: `local` for this home's own"},
     {"name": "folders", "type": {"list": "string"}, "doc": "the folders looked through"},
@@ -135,9 +135,9 @@
     {"name": "home", "type": "string", "default": "~/.galaxia-node"},
     {"name": "client", "type": "boolean", "default": false, "doc": "(1.6) listed as a client of this home (Machine's `client`): as a client's join lists it"},
     {"name": "used", "type": {"optional": "boolean"}, "default": null, "doc": "(1.7) whether this home uses it as a client of its own (Machine's `used`); null: not said -- a client, as before 1.7"},
-    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Galaxia folders (Machine's `folders`)"},
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Lighthouse folders (Machine's `folders`)"},
     {"name": "window", "type": {"optional": "boolean"}, "default": null, "doc": "(1.8) false: a client with no window onto this home's page (Machine's `window`)"},
-    {"name": "instance", "type": "boolean", "default": false, "doc": "(1.9) a Galaxia instance of this server's (Machine's `instance`): refused unless this home is a server's folder, or with `client`"}
+    {"name": "instance", "type": "boolean", "default": false, "doc": "(1.9) a Lighthouse instance of this server's (Machine's `instance`): refused unless this home is a server's folder, or with `client`"}
    ],
    "returns": "Machine",
    "errors": ["refused"]
@@ -176,14 +176,14 @@
     {"name": "folder", "type": {"optional": "string"}, "default": null},
     {"name": "to", "type": {"optional": "string"}, "default": null},
     {"name": "home", "type": "string", "default": "~/.galaxia-node"},
-    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Galaxia folders (Machine's `folders`); it is added as no client of this home (`used` false: the user's, 2026-12-07)"}
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Lighthouse folders (Machine's `folders`); it is added as no client of this home (`used` false: the user's, 2026-12-07)"}
    ],
    "returns": "Job",
    "errors": ["invalid", "refused"],
    "ordered": false
   },
   "delete": {
-   "doc": "A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for it, still carrying its label) -- or, where adding it made Galaxia's folder there, Galaxia stopped there and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the list); not_found: no such machine.",
+   "doc": "A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for it, still carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the list); not_found: no such machine.",
    "params": [{"name": "name", "type": "string"}],
    "returns": "Job",
    "errors": ["refused", "not_found"],
@@ -213,7 +213,7 @@
    "ordered": false
   },
   "serve": {
-   "doc": "A Galaxia home started on machine `name` (1.2; DESIGN.md, \"Step 27\", 1), as a job: Node (22.13 or newer) and Python (3.11 or newer) checked there, this machine's Galaxia checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in <home>/servers.json. Invalid: a home, port or folder not one, or Galaxia here not a checkout. not_found: no such machine.",
+   "doc": "A Lighthouse home started on machine `name` (1.2; DESIGN.md, \"Step 27\", 1), as a job: Node (22.13 or newer) and Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in <home>/servers.json. Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no such machine.",
    "params": [
     {"name": "name", "type": "string"},
     {"name": "home", "type": {"optional": "string"}, "default": null},
@@ -225,27 +225,27 @@
    "ordered": false
   },
   "unserve": {
-   "doc": "The Galaxia home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its record dropped, its folders left there. not_found: none was started there.",
+   "doc": "The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its record dropped, its folders left there. not_found: none was started there.",
    "params": [{"name": "name", "type": "string"}],
    "returns": "Job",
    "errors": ["invalid", "not_found", "refused"],
    "ordered": false
   },
   "servers": {
-   "doc": "Each Galaxia home started on a machine, with whether its platform answers now (asked there, the answer kept 20 s).",
+   "doc": "Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer kept 20 s).",
    "params": [],
    "returns": {"list": "Server"},
    "ordered": false
   },
   "lend": {
-   "doc": "(1.3) This machine lent to the Galaxia home started on machine `name`, as a job: from now on the way back over that machine's link is answered (each a command run here, as this machine's user), and that home lists this machine as `named` (default: what this home calls its machine, else its host name), its Galaxia folder here <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named` not a name, or that home lists another machine by it. not_found: no home was started there.",
+   "doc": "(1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back over that machine's link is answered (each a command run here, as this machine's user), and that home lists this machine as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named` not a name, or that home lists another machine by it. not_found: no home was started there.",
    "params": [{"name": "name", "type": "string"}, {"name": "named", "type": {"optional": "string"}, "default": null}, {"name": "window", "type": {"optional": "boolean"}, "default": null, "doc": "(1.8) false: this machine has no window onto that home's page (`galaxia client connect --no-window`), and that home lists it so where its galaxia knows how"}],
    "returns": "Job",
    "errors": ["invalid", "not_found", "refused"],
    "ordered": false
   },
   "join": {
-   "doc": "(1.5) The Galaxia home already running on machine `name` (its folder there `home`, ~/.galaxia by default) joined, as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code folder found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full, or a home started from here kept there already. not_found: no such machine.",
+   "doc": "(1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default) joined, as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code folder found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full, or a home started from here kept there already. not_found: no such machine.",
    "params": [{"name": "name", "type": "string"}, {"name": "home", "type": {"optional": "string"}, "default": null}, {"name": "code", "type": {"optional": "string"}, "default": null}],
    "returns": "Job",
    "errors": ["invalid", "not_found", "refused"],
@@ -259,7 +259,7 @@
    "ordered": false
   },
   "instances": {
-   "doc": "(1.7) The Galaxia instances on each machine: its Galaxia folders looked through, reading only -- this home's own machine here, each other one reachable over its link, a program its supervisor there runs once (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at now says why (Found's `error`).",
+   "doc": "(1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this home's own machine here, each other one reachable over its link, a program its supervisor there runs once (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at now says why (Found's `error`).",
    "params": [],
    "returns": {"list": "Found"},
    "ordered": false
@@ -279,14 +279,14 @@
    "ordered": false
   },
   "folders": {
-   "doc": "(1.7) Machine `name`'s Galaxia folders (`local`: this home's own machine's): as they are (`folders` null), or said ([]: the defaults again) -> them. not_found: it is not listed.",
+   "doc": "(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null), or said ([]: the defaults again) -> them. not_found: it is not listed.",
    "params": [{"name": "name", "type": "string"}, {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null}],
    "returns": {"list": "string"},
    "errors": ["not_found"],
    "ordered": false
   },
   "starting": {
-   "doc": "(1.7, DESIGN.md \"Step 34\") What starting it would run, running nothing -- for the user's confirmation: {what, machine, folder, port, command}. `what`: server (a new server on `machine` -- here, a home at `folder` started from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on `machine`, started by its own galaxia), client (this machine a client of the server found running at `path` on `machine`, in `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another Galaxia, a port in use here). not_found: no such machine.",
+   "doc": "(1.7, DESIGN.md \"Step 34\") What starting it would run, running nothing -- for the user's confirmation: {what, machine, folder, port, command}. `what`: server (a new server on `machine` -- here, a home at `folder` started from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on `machine`, started by its own galaxia), client (this machine a client of the server found running at `path` on `machine`, in `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another Lighthouse, a port in use here). not_found: no such machine.",
    "params": [{"name": "what", "type": "string"}, {"name": "machine", "type": "string"}, {"name": "path", "type": {"optional": "string"}, "default": null}, {"name": "folder", "type": {"optional": "string"}, "default": null}, {"name": "port", "type": {"optional": "integer"}, "default": null}, {"name": "client", "type": {"optional": "object"}, "default": null}],
    "returns": "object",
    "errors": ["invalid", "not_found"],
@@ -300,7 +300,7 @@
    "ordered": false
   },
   "unlend": {
-   "doc": "(1.3) This machine taken back from the Galaxia home on machine `name`: at once, each command the way back runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent to it.",
+   "doc": "(1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent to it.",
    "params": [{"name": "name", "type": "string"}],
    "returns": "Job",
    "errors": ["invalid", "not_found", "refused"],

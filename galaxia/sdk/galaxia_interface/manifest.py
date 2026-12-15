@@ -15,7 +15,7 @@ the platform and the panel kit read alike.
 
 (1.4) What it adds to the shared screen without a panel -- its CONTRIBUTIONS (contributions.py; README.md,
 "Contributions"): its [[commands]] (Command: run by its backend's `command` handler), [[menus]] (Menu: a command offered
-at one of Galaxia's contribution points, where its `when` holds), [[badges]] (Badge: a mark on actors' rows, badges.set)
+at one of Lighthouse's contribution points, where its `when` holds), [[badges]] (Badge: a mark on actors' rows, badges.set)
 and [[status]] (StatusItem: an item of the top bar, status.set); and where its panel draws (`slot`: SLOTS, the screen's
 own places a first party app's alone).
 
@@ -99,7 +99,7 @@ HANDLED_BY: Tuple[str, ...] = tuple(_DEFS["tool"]["properties"]["handled_by"]["e
 #: (1.13) What the platform answers a call of a tool with no response, where its manifest gives no `reply`.
 DEFAULT_REPLY: str = _DEFS["tool"]["properties"]["reply"]["default"]
 #: (1.13) The access of an app for every agent: its tools offered to, and its instructions told to, every agent --
-#: an app that comes with Galaxia's alone (capabilities.py's install refusal).
+#: an app that comes with Lighthouse's alone (capabilities.py's install refusal).
 ALL = "all"
 #: The accesses whose app is in no task: every agent of a group may use it ("group"), or every agent ("all").
 NO_TASK: Tuple[str, ...] = ("group", ALL)
@@ -163,7 +163,7 @@ CONFIG_KEY = re.compile(_DEFS["config_key"]["pattern"])
 #: the bottom right corner, a new tab's page, every agent's pane (Chat's: a panel a pane, bound to no instance).
 SLOTS: Tuple[str, ...] = tuple(_TOP["panel"]["properties"]["slot"]["enum"])
 SYSTEM_SLOTS: Tuple[str, ...] = tuple(x for x in SLOTS if x != "panel")
-#: (1.4) The name of one of Galaxia's icons, as a contribution names it.
+#: (1.4) The name of one of Lighthouse's icons, as a contribution names it.
 ICON = re.compile(_DEFS["icon"]["pattern"])
 #: (1.4) The longest a badge's value, a status item's text, and either's tip may be, as badges.set and status.set take them.
 BADGE_CHARS, STATUS_CHARS, TIP_CHARS = 16, 40, 200
@@ -281,9 +281,9 @@ class ContextSourceDef:
 
 @dataclass(frozen=True)
 class Backend:
-    """Where the app's backend runs: `command`, a process of its own speaking Galaxia's app protocol over its stdin
+    """Where the app's backend runs: `command`, a process of its own speaking Lighthouse's app protocol over its stdin
     and stdout (galaxia_interface's protocol.py; `["python", "-m", "notepad.backend"]` for a program written with
-    galaxia_app, "python" the app's own environment's, else Galaxia's); or `python`, a "module:Class" (the server's
+    galaxia_app, "python" the app's own environment's, else Lighthouse's); or `python`, a "module:Class" (the server's
     app_backend.App) in the host's process. Neither: an app whose tools its panel answers."""
     python: Optional[str] = None
     command: Tuple[str, ...] = ()
@@ -379,7 +379,7 @@ def setting_value(s: "Setting", value: Any) -> Any:
 
 @dataclass(frozen=True)
 class Command:
-    """(1.4) One of its [[commands]]: its own `name`, what the user reads it as (`title`), one of Galaxia's icons
+    """(1.4) One of its [[commands]]: its own `name`, what the user reads it as (`title`), one of Lighthouse's icons
     (`icon`, "": none), and whether the command palette lists it (`palette`). Run by its backend's `command` handler,
     given what the user picked it on."""
     name: str
@@ -545,7 +545,7 @@ class Manifest:
     #: Apps it takes the place of: an instance of one of them -- the app gone (removed, or split into others) -- is
     #: taken over by this one, as its backend says (App.takes_over), the app it was opened as no longer found.
     replaces: Tuple[str, ...] = ()
-    #: The protocol version of Galaxia's it needs ("1.0"), its manifest's `galaxia`; "" says none (any of the major
+    #: The protocol version of Lighthouse's it needs ("1.0"), its manifest's `galaxia`; "" says none (any of the major
     #: the library it is written with speaks). `too_new` refuses one a platform can't run.
     galaxia: str = ""
     #: What it does with what a group's instance keeps when that group is merged into another (its `folded` handler),
@@ -705,12 +705,12 @@ def too_new(m: "Manifest", protocol: Tuple[int, int] = PROTOCOL) -> Optional[str
     major, minor = int(got.group(1)), int(got.group(2))
     speaks = "%d.%d" % protocol
     if major != protocol[0]:
-        return (f"{m.label} is written for Galaxia's app protocol {m.galaxia}, and this Galaxia speaks {speaks}: "
-                f"a different major version. " + ("Update Galaxia to run it." if major > protocol[0] else
+        return (f"{m.label} is written for Lighthouse's app protocol {m.galaxia}, and this Lighthouse speaks {speaks}: "
+                f"a different major version. " + ("Update Lighthouse to run it." if major > protocol[0] else
                                                   "It needs updating to run here."))
     if minor > protocol[1]:
-        return (f"{m.label} needs Galaxia's app protocol {m.galaxia}, and this Galaxia speaks {speaks}: "
-                f"update Galaxia to run it.")
+        return (f"{m.label} needs Lighthouse's app protocol {m.galaxia}, and this Lighthouse speaks {speaks}: "
+                f"update Lighthouse to run it.")
     return None
 
 
@@ -757,7 +757,7 @@ def load(folder: str) -> Manifest:
 def parse(data: Dict[str, Any], folder: Optional[str] = None, where: str = FILE) -> Manifest:
     """The manifest the TOML's `data` says. With `folder`, the files it names are read from there and must exist.
     (1.11) Its `galaxia` asking a newer protocol: TooNew, in `too_new`'s words, before anything else of it is read -- a
-    key or a value only that protocol knows would else be refused in a reader's words, never as "update Galaxia"."""
+    key or a value only that protocol knows would else be refused in a reader's words, never as "update Lighthouse"."""
     if isinstance(data, dict):
         text = lambda v: v if isinstance(v, str) else ""
         why = too_new(Manifest(name=text(data.get("name")) or FILE, version="0",
@@ -1186,7 +1186,7 @@ def _setting(r: _Reader, i: int, d: dict) -> Setting:
 def _icon(r: _Reader, d: dict, at: str) -> str:
     icon = r.string(d, "icon", "", at)
     if icon and not ICON.match(icon):
-        r.fail(at + "icon", f"{icon!r}: one of Galaxia's icons, by name (lowercase letters, digits and -)")
+        r.fail(at + "icon", f"{icon!r}: one of Lighthouse's icons, by name (lowercase letters, digits and -)")
     return icon
 
 
@@ -1271,7 +1271,7 @@ def _contributed(r: _Reader, data: dict, backend: Backend) -> Tuple[Tuple[Comman
             r.fail(at + "command", f"{command!r}: one of its [[commands]]")
         on = r.string(d, "on", at=at)
         if on not in _contributions.MENU_POINTS:
-            r.fail(at + "on", f"{on!r}: one of Galaxia's contribution points ({', '.join(_contributions.MENU_POINTS)})")
+            r.fail(at + "on", f"{on!r}: one of Lighthouse's contribution points ({', '.join(_contributions.MENU_POINTS)})")
         when = r.string(d, "when", "", at)
         why = _contributions.when_refusal(when, on)
         if why:

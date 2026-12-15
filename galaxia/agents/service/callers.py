@@ -6,7 +6,7 @@ app makes the agent's calls as that agent, `actor`: coordinate's actors.call_as)
     caller(hello, link)   the agent service's rpc `caller=`: a connection's hello read -- "platform"; none, for a hello
                           that names none (it may only ask whether the service answers: every call names its callers);
                           Refused for any other -- an agent's (`agent:<id>`, a `galaxia actors` of before 11.0) told
-                          to update its Galaxia
+                          to update its Lighthouse
     run_of(actor, token)  AgentAPI's `run_of`, for the platform's routes: as whom a call made as `actor` with `token`
                           is answered (RunOf), or Refused (execution/runtime/run_tokens.py reads the rule)
     answering(request)    (a context manager) the call `request` asks answered as its caller: process.py's `_call`
@@ -28,10 +28,10 @@ AGENT_PREFIX = AGENT + ":"
 TOKEN = "token"                               # an agent's hello's run token, before 11.0: read and dropped
 #: Of the call being answered (`answering`): its caller's kind
 _CALLER: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("agent_service_caller", default=None)
-#: What an agent's hello of before 11.0 is told (a `galaxia actors` of an older Galaxia: a client machine's, over its
+#: What an agent's hello of before 11.0 is told (a `galaxia actors` of an older Lighthouse: a client machine's, over its
 #: link, or one run from an older checkout)
 AGENT_REFUSED = ("this agent service is AgentAPI 11.0, which agents' `galaxia agents` reach through the platform "
-                 "(the galaxia app's tools), not here: update Galaxia where this command runs, then run it again")
+                 "(the galaxia app's tools), not here: update Lighthouse where this command runs, then run it again")
 
 
 def caller(hello: Dict[str, Any], link: Any) -> Optional[str]:

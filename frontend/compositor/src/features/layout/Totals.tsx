@@ -1,5 +1,5 @@
 // THE TOP BAR'S COUNTS (#top-totals), beside its logo: every shown group's actors open, counted by what they do --
-// waiting for the reader, stopped on an error, apps notified, running (Galaxia's working mark, three meteors orbiting
+// waiting for the reader, stopped on an error, apps notified, running (Lighthouse's working mark, three meteors orbiting
 // a sun, as on a list row), running only in the background, finished and not yet seen -- each a mark and a number, none
 // for a state no actor is in.
 // Idle actors need nothing, so they are counted only in the bar's one tooltip, which names every count; shown only when

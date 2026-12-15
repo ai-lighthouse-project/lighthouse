@@ -1,6 +1,6 @@
 // WHERE AN APP OPENS (step 27.3), picked in the "+": an app's line of the menu (frame/starts.ts's moreStarts) has the
-// Galaxia instance it opens on picked in its "…" form's Runs on, as a new agent's line has (list/AgentLine.tsx draws
-// both; step 34b: by instance) -- This Galaxia first, then the instances it may run on -- where there is one besides. An
+// Lighthouse instance it opens on picked in its "…" form's Runs on, as a new agent's line has (list/AgentLine.tsx draws
+// both; step 34b: by instance) -- This Lighthouse first, then the instances it may run on -- where there is one besides. An
 // app opened alone goes to apps.open with that machine, and no folder: the home's folders are not there; one with an
 // agent of its own carries the pick into its start box and on to apps.start, its agent running here, in its folder.
 import { ago } from "@galaxia/ui/format";
@@ -62,7 +62,7 @@ export function onWords(opening: AppOpening): string {
 }
 
 /** The instances app `a` may run on (32.4a, DESIGN.md "Step 32"; 34b: by instance): any this home uses for an app with
- * no panel; for one with a panel, where Galaxia's platform runs alone -- this home, and its full clients (machines.list's
+ * no panel; for one with a panel, where Lighthouse's platform runs alone -- this home, and its full clients (machines.list's
  * `client`), never a backend-only client (the platform refuses it there, saying why: its shared/panels_there.ts's
  * `panelRefusal`). */
 export function machinesFor(a: AppManifest): InstanceOffered[] {

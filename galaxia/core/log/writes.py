@@ -46,7 +46,7 @@ def plain_type(t: Any) -> dict:
 
 class Writes:
     def __init__(self, home: str, service: Optional[bool] = None):
-        """`home`: Galaxia's; `service`: whether the home runs a log service to write through -- True: always (one down
+        """`home`: Lighthouse's; `service`: whether the home runs a log service to write through -- True: always (one down
         is LOG_DOWN, never written here), False: never, None: where its socket is."""
         self.home, self.service = home, service
         self.declared: Dict[str, set] = {}          # database -> the types declared there by this process (as JSON)

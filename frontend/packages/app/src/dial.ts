@@ -1,4 +1,4 @@
-// (DESIGN.md, step 28) A connected app's way to Galaxia, as galaxia_app's dial.py is a Python one's: where Galaxia is,
+// (DESIGN.md, step 28) A connected app's way to Lighthouse, as galaxia_app's dial.py is a Python one's: where Lighthouse is,
 // what the app says it is, and a WebSocket to `/apps/connect` carrying the protocol's messages (a text message each, its
 // bytes the next one, binary) -- a PipeLike the Session runs over as over a pipe.
 //
@@ -9,7 +9,7 @@
 //   manifestFolder(given) the folder that app.toml is in (`given` the data: the current one)
 //   panelFile(folder, data, path)  (C4b) the answer to `panel_file`: the file of its panel `path` names (`/` its
 //                         entry), under its panel's folder alone -- {status, headers, body}
-//   openSocket(address)   the socket, open -> a SocketPipe; rejected: Galaxia not reached, or it refused
+//   openSocket(address)   the socket, open -> a SocketPipe; rejected: Lighthouse not reached, or it refused
 //   closedPipe(why)       a pipe of no connection: the session's before it first connects
 import { failure, pack, unpack, type Message } from "@galaxia/protocol";
 import fs from "node:fs";
@@ -30,10 +30,10 @@ export const CHILD_ENV = "GALAXIA_APP_PARENT";
 /** ms before connecting again, its connection lost: the first, the most */
 export const AGAIN = [1000, 30_000];
 
-/** Galaxia's home: GALAXIA_HOME, else ~/.galaxia. */
+/** Lighthouse's home: GALAXIA_HOME, else ~/.galaxia. */
 export const homeOf = (): string => process.env[HOME_ENV] || path.join(os.homedir(), ".galaxia");
 
-/** Where Galaxia is (module doc). */
+/** Where Lighthouse is (module doc). */
 export function address(url?: string | null): string | null {
   if (url) return url.replace(/\/+$/, "");
   if (process.env[URL_ENV]) return String(process.env[URL_ENV]).replace(/\/+$/, "");
@@ -247,7 +247,7 @@ export class SocketPipe implements PipeLike {
   }
 }
 
-/** The socket to Galaxia at `where`, open (module doc). */
+/** The socket to Lighthouse at `where`, open (module doc). */
 export function openSocket(where: string, what: string): Promise<SocketPipe> {
   const url = where.replace(/^http/, "ws") + PATH;
   return new Promise((resolve, reject) => {

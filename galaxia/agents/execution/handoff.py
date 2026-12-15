@@ -122,4 +122,4 @@ async def intercept(client, request, group: str, channel: str, harness: str, ada
     elif (read(ready) or {}).get("id") != switch_id:
         return None
     return Answer(409, {"type": "error", "error": {"type": "invalid_request_error",
-                                                       "message": "Galaxia is changing this agent's harness."}})
+                                                       "message": "Lighthouse is changing this agent's harness."}})

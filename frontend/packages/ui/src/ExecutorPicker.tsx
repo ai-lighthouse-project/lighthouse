@@ -1,4 +1,4 @@
-// THE EXECUTOR PICKER (DESIGN.md, step 25.3; 25.4): where an agent runs its commands -- (34c) the Galaxia
+// THE EXECUTOR PICKER (DESIGN.md, step 25.3; 25.4): where an agent runs its commands -- (34c) the Lighthouse
 // instances, this one first,
 // the one picked marked (each its state, and "now" where its executor is), then the folder there -- offered per
 // machine, as typed kept per machine -- then Move (Enter too); none typed, it asks which. Drawn by the Sidebar's start
@@ -52,8 +52,8 @@ export function ExecutorPicker({
   return (
     <>
       <div className="head">{w.title}</div>
-      <div className="folders machines" role="radiogroup" aria-label="Galaxia">
-        <div className="lbl">Galaxia</div>
+      <div className="folders machines" role="radiogroup" aria-label="Lighthouse">
+        <div className="lbl">Lighthouse</div>
         {w.machines.map((m) => (
           <button
             key={m.name}

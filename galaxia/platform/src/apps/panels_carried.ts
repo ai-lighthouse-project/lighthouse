@@ -1,4 +1,4 @@
-// (Step 43, I5b-2) Another Galaxia instance's app instance in this instance's page: its panel and its app's routes
+// (Step 43, I5b-2) Another Lighthouse instance's app instance in this instance's page: its panel and its app's routes
 // carried to the instance that owns it, through the server's router (galaxias.ts's `ask`) -- no port listened on, none
 // reached but an instance the server lists; its access checked there, as if the page were its own. Its panel's files are
 // this platform's (the app installed here: an app not found here is not listed here).
@@ -214,7 +214,7 @@ export class PanelsThere {
     const key = (from: string, a: Record<string, unknown>) => `${from}:${String(a.conn ?? "")}`;
     g.serve("panel.open", (from, a) => {
       const inst = a.instance as Bound;
-      if (!inst?.id || g.elsewhere(inst.id)) throw new AppError(`${String(inst?.id)}: not this Galaxia instance's`, 409);
+      if (!inst?.id || g.elsewhere(inst.id)) throw new AppError(`${String(inst?.id)}: not this Lighthouse instance's`, 409);
       const conn = String(a.conn ?? "");
       const pipe = new Pipe(
         (frames) => g.ask(from, "panel.to", { conn, frames }),
@@ -288,7 +288,7 @@ export class PanelsThere {
   private carried(res: Res): Record<string, unknown> {
     const out: Record<string, unknown> = { status: res.status, headers: res.headers, body: res.body.toString("base64") };
     if (res.file) {
-      if (res.file.there) throw new AppError("a file on another machine: open it on the Galaxia instance that runs it", 409);
+      if (res.file.there) throw new AppError("a file on another machine: open it on the Lighthouse instance that runs it", 409);
       const size = fs.statSync(res.file.path).size;
       if (size > FILE_MOST) throw new AppError(`a file of ${size} bytes: more than is carried between instances`, 413);
       out.body = fs.readFileSync(res.file.path).toString("base64");

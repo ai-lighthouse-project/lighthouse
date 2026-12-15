@@ -1,4 +1,4 @@
-"""The connection between an app's process and Galaxia: its stdin and stdout, both ways on the one pair. Either side
+"""The connection between an app's process and Lighthouse: its stdin and stdout, both ways on the one pair. Either side
 asks the other; the `galaxia` object's calls go one way and the app's handlers the other (definition.py).
 
 Each message is one line of JSON. A message may say `"bytes": n`, and exactly n raw bytes follow its line -- never
@@ -7,9 +7,9 @@ base64: video frames, screenshots, uploads. Each bytes value in the message stan
 
     {"hello": {"protocol": "1.0", "app", "library",         the app's first message; "reattach": it takes a
                "reattach": true}}                           reattach (below)
-    {"hello": {"protocol": "1.0", "calls": [...]}}          Galaxia's answer: the calls it serves; with "refused"
+    {"hello": {"protocol": "1.0", "calls": [...]}}          Lighthouse's answer: the calls it serves; with "refused"
                                                             when it refuses the app (another major)
-    {"hello": {..., "reattach": true}}                      Galaxia, mid-session: attached again (below); the app
+    {"hello": {..., "reattach": true}}                      Lighthouse, mid-session: attached again (below); the app
                                                             answers with its hello again
     {"id", "call", "args"}                                  a request, either way
     {"reply": id, "value"}                                  its answer
@@ -21,26 +21,26 @@ base64: video frames, screenshots, uploads. Each bytes value in the message stan
     {"stream": id, "error": kind, "message"}                or its failure
     {"cancel": id}                                          a stream (or a call) no longer wanted, by either side
 
-- **Ids** are each side's own: the app's odd, Galaxia's even, so an id names one request whichever side sends on it.
+- **Ids** are each side's own: the app's odd, Lighthouse's even, so an id names one request whichever side sends on it.
 - **Both majors the same**, or both sides refuse, each saying so (`refusal`): a minor is only additions.
 - **A stream may run both ways**: the side that asked sends `{"stream": id, "item"}` on it too (the desktop link), which
   the side answering takes as `Incoming.upstream`, until it sends `{"stream": id, "end": true}` (its items over) or
   cancels (the whole stream over). The side answering ends it for both with its own `end`.
-- **Each request is answered in a thread of its own**, so a call back made while a call waits (the app asking Galaxia
-  while Galaxia waits for its tool's answer) is answered meanwhile. Events are told in order, on a thread of their own.
+- **Each request is answered in a thread of its own**, so a call back made while a call waits (the app asking Lighthouse
+  while Lighthouse waits for its tool's answer) is answered meanwhile. Events are told in order, on a thread of their own.
 - **The other side gone** -- its end of the pipe closed, the process dead -- fails every call waiting (`Gone`), ends
   every stream (`Gone`), and cancels every stream being answered.
 - **`protocol.*` calls are the connection's own**, answered whatever the app is: `protocol.echo`, a two-way stream
   sending back each item it is sent (bytes too) until either side ends it -- what the conformance check streams with.
 - **A reattach** (DESIGN.md, step 23, 6): an app whose stdin and stdout outlive the platform's hold on them (a
-  supervisor's process: a dropped stream does not end it) is attached again by a new stream, Galaxia's first message
+  supervisor's process: a dropped stream does not end it) is attached again by a new stream, Lighthouse's first message
   on it `{"hello": {..., "reattach": true}}`. Only an app whose first hello said `"reattach": true` is reattached (any
   other is restarted). The app then fails every request of its own still waiting (`Gone`), ends its streams both ways
   -- those it was answered with (`Gone`), and those it was answering (cancelled) -- and drops what it was still to send
-  for the attachment before (a late answer to a request of Galaxia's before): what it sends after is the new
+  for the attachment before (a late answer to a request of Lighthouse's before): what it sends after is the new
   attachment's alone, starting with its hello again (with `refused`, should it refuse the new one). Its handlers and
-  its state are kept: the process goes on. Galaxia, reattaching, passes over whatever comes before that hello (what the
-  app sent for the attachment before). Ids go on: the app's own count on; Galaxia's, a new stream's, start again.
+  its state are kept: the process goes on. Lighthouse, reattaching, passes over whatever comes before that hello (what the
+  app sent for the attachment before). Ids go on: the app's own count on; Lighthouse's, a new stream's, start again.
 
     Connection(reader, writer, side, serve, on_event, on_close, on_reattach)
         exchange(mine, first, check) -> theirs   the hellos, before `start`; the app's `mine` (and `check`) said again
@@ -48,7 +48,7 @@ base64: video frames, screenshots, uploads. Each bytes value in the message stan
         start()                                  its reader running
         request(call, args, timeout) -> value, or a Stream
         tell(event, args)
-        reattach(mine, timeout) -> theirs        Galaxia's side of a reattach over the same pipes (a test's)
+        reattach(mine, timeout) -> theirs        Lighthouse's side of a reattach over the same pipes (a test's)
         close()
         serial                                   its number in this process: no other connection's
         attachments                              how many times it was attached: 1, and one more each reattach
@@ -166,7 +166,7 @@ def refusal(mine: str, theirs: Any, who: str, me: str) -> Optional[str]:
         major = None
     if major is not None and major == int(mine.split(".", 1)[0]):
         return None
-    return (f"{who} speaks Galaxia's app protocol {theirs or '(none)'} and {me} speaks {mine}: a different major "
+    return (f"{who} speaks Lighthouse's app protocol {theirs or '(none)'} and {me} speaks {mine}: a different major "
             f"version, so they refuse each other. Update whichever is older (the platform, or the app's galaxia_app).")
 
 
@@ -319,9 +319,9 @@ class Connection:
     """One side of the protocol over `reader` and `writer` (binary file objects). `side`: APP or GALAXIA (which ids
     are its own). `serve(call, args, incoming)` answers each request of the other side's -- a value, or `Streamed` --
     raising a GalaxiaError to refuse it; `on_event(name, args)` takes each event; `on_close(why)` is told once, when
-    the connection is over; `on_reattach(theirs)` (the app's side) once Galaxia has attached again, with its new
+    the connection is over; `on_reattach(theirs)` (the app's side) once Lighthouse has attached again, with its new
     hello, before the app's own hello again is sent -- so what it takes of the new hello (its calls, its protocol) is
-    taken before Galaxia, given that hello, asks the app anything; it sends nothing (Galaxia passes over what comes
+    taken before Lighthouse, given that hello, asks the app anything; it sends nothing (Lighthouse passes over what comes
     before the hello)."""
 
     def __init__(self, reader: BinaryIO, writer: BinaryIO, side: str,
@@ -350,13 +350,13 @@ class Connection:
         self.attachments = 1                             # the attachment now: one more each reattach (module doc)
         self._mine: Optional[dict] = None                # my hello and what checks theirs, as `exchange` was given
         self._check: Optional[Callable[[dict], Optional[str]]] = None   # them: said again on a reattach (the app's)
-        self._awaiting: Optional[threading.Event] = None    # Galaxia's reattach, its hello sent: the app's awaited
+        self._awaiting: Optional[threading.Event] = None    # Lighthouse's reattach, its hello sent: the app's awaited
 
     # -- the hellos
 
     def exchange(self, mine: dict, first: bool, check: Optional[Callable[[dict], Optional[str]]] = None) -> dict:
-        """The hellos: `mine` sent first (the app) or after the other's (Galaxia), which `check` reads -- what it says
-        is why the other is refused, sent in my hello as `refused` (Galaxia's), or raised (the app's). -> theirs.
+        """The hellos: `mine` sent first (the app) or after the other's (Lighthouse), which `check` reads -- what it says
+        is why the other is refused, sent in my hello as `refused` (Lighthouse's), or raised (the app's). -> theirs.
         Refused: either side refused."""
         self._mine, self._check = dict(mine), check
         if first:
@@ -460,13 +460,13 @@ class Connection:
     # -- a reattach (module doc)
 
     def reattach(self, mine: dict, timeout: Optional[float] = None) -> dict:
-        """Galaxia's side of a reattach, over the same pipes -- a test's, standing in for a platform that attached a
+        """Lighthouse's side of a reattach, over the same pipes -- a test's, standing in for a platform that attached a
         new stream to the app's process: what this side waited for failed (Gone), its streams ended, what it was
         answering dropped; then `{"hello": {**mine, "reattach": true}}` sent, and the app's hello again waited for (up
         to `timeout`), what came before it passed over. -> the app's hello. Refused: the app's first hello did not say
         it takes a reattach (a platform restarts it instead), or its hello again refused this one."""
         if self.side != GALAXIA:
-            raise ValueError("a reattach is Galaxia's: the app answers one")
+            raise ValueError("a reattach is Lighthouse's: the app answers one")
         if not self.peer.get("reattach"):
             raise Refused(f"{self.name}: the app did not say it takes a reattach: restart it instead")
         came = threading.Event()
@@ -490,7 +490,7 @@ class Connection:
     def _reattached(self, theirs: Any) -> None:
         """A hello mid-session, from the reader: the app's side of a reattach -- the new hello taken (`on_reattach`),
         what was the attachment before's ended and dropped, and its hello said again, at once (nothing of the new
-        attachment's goes before it); or, on Galaxia's side, the app's hello again (`reattach`'s)."""
+        attachment's goes before it); or, on Lighthouse's side, the app's hello again (`reattach`'s)."""
         if self.side == GALAXIA:
             done = self._awaiting
             if done is None or not isinstance(theirs, dict):
@@ -505,14 +505,14 @@ class Connection:
             return
         said = self._check(theirs) if self._check else None
         if not said and self._on_reattach is not None:
-            # taken before the hello again goes: Galaxia, given it, may ask at once, and a handler of the app's
+            # taken before the hello again goes: Lighthouse, given it, may ask at once, and a handler of the app's
             # answering would find the hello before's calls (a test's `has` did, on a busy machine)
             try:
                 self._on_reattach(theirs)
             except Exception:  # noqa: BLE001 - the app's own trouble with it
                 traceback.print_exc(file=sys.stderr)
         with self._writing:
-            ended = self._detach(f"{self.name}: Galaxia attached again")
+            ended = self._detach(f"{self.name}: Lighthouse attached again")
             self.peer = theirs
             try:
                 gone = self._write({"hello": {**(self._mine or {}), **({"refused": said} if said else {})}})
@@ -606,7 +606,7 @@ class Connection:
         if "hello" in msg:
             return self._reattached(msg["hello"])
         if self._awaiting is not None:
-            return                                         # (Galaxia reattaching: the app's, before its hello again)
+            return                                         # (Lighthouse reattaching: the app's, before its hello again)
         if "call" in msg and "id" in msg:
             rid, call = msg["id"], str(msg["call"])
             args = msg.get("args") if isinstance(msg.get("args"), dict) else {}

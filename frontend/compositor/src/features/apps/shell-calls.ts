@@ -1,5 +1,5 @@
 // What the page answers of the system tier's calls that are the page's own (galaxia_interface's definition, `where`
-// "panel"): those an app of Galaxia's own -- the Sidebar, Notifications, the Launcher, Monitor -- makes of the page around
+// "panel"): those an app of Lighthouse's own -- the Sidebar, Notifications, the Launcher, Monitor -- makes of the page around
 // its frame, by postMessage, as a panel's `ui` calls come (calls.ts). Each checked as the platform checks every call
 // (@galaxia/protocol's `check`: the app first party, asking the call's capability, its arguments of their types), then
 // answered by the feature it is of, through the page's core (core/features/): what the page shows, followed and changed
@@ -108,16 +108,16 @@ export const SHELL: Record<string, Answer> = {
     });
     return null;
   },
-  /** (step 34) A Galaxia page this machine serves opened, as Settings' Galaxias asks: in the desktop app, through it
+  /** (step 34) A Lighthouse page this machine serves opened, as Settings' Galaxias asks: in the desktop app, through it
    * (its preload's openGalaxia: the page `folder` serves, its address read there by the app); in a browser, `url` in
    * a new tab -- a page on 127.0.0.1 alone. */
   "layout.open_galaxia": async (_p, a) => {
     const app = (window as unknown as { agApp?: { openGalaxia?: (f: string, w: string) => Promise<unknown> } }).agApp;
     if (app?.openGalaxia) return app.openGalaxia(text(a.folder), text(a.where));
-    if (a.where !== "browser") return { opened: false, why: "this page is in a browser, not Galaxia's desktop app" };
+    if (a.where !== "browser") return { opened: false, why: "this page is in a browser, not Lighthouse's desktop app" };
     const url = text(a.url);
     if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(url))
-      return { opened: false, why: "not a Galaxia page this machine serves" };
+      return { opened: false, why: "not a Lighthouse page this machine serves" };
     window.open(url, "_blank", "noopener");
     return { opened: true };
   },
@@ -188,7 +188,7 @@ export const SHELL_STREAMS: Record<string, StreamAnswer> = {
 };
 
 /** The calls of the page's own an app of `app`'s may make here, as the page's hello tells its kit (galaxia.has): those
- * of the system tier it answers, to an app of Galaxia's own asking their capability. */
+ * of the system tier it answers, to an app of Lighthouse's own asking their capability. */
 export function shellServed(app: AppInfo): string[] {
   if (!app.first_party) return [];
   const caps = (app.capabilities || {}) as unknown as Record<string, unknown>;

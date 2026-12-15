@@ -1,6 +1,6 @@
 # Sidebar: the list of actors -- each group's folders, apps and actors, as they are now -- or, folded, the rail;
 # their hover cards, the selection bar, renaming, and dragging rows into folders and groups (DESIGN.md, "The end":
-# Galaxia's first party apps). Shipped with Galaxia (apps/: the installer's finding.SHIPPED), on every home, never
+# Lighthouse's first party apps). Shipped with Lighthouse (apps/: the installer's finding.SHIPPED), on every home, never
 # uninstalled.
 #
 # Its panel (panel/: its source, built into panel/dist/ with the front end's workspace) draws in the side slot: the

@@ -1,4 +1,4 @@
-"""Claude Code (`claude`): its class, everything of it Galaxia knows.
+"""Claude Code (`claude`): its class, everything of it Lighthouse knows.
 
     its plugin's parts (DESIGN.md, "Step 20c": harnesses/contract.py), each a module:
     info.py        what it is and can do

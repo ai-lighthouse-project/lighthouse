@@ -9,7 +9,7 @@
 // (`prepare`: main.ts's), so that let go there, it is shown at once where the snapshot is. Whatever way the drag ends
 // -- let go (the page's agApp.dragOutEnd, after any window it opened), given up (Esc, back inside), the window it came
 // from closed, hidden or no longer in front, or followed too long -- `end` stops the following and closes the snapshot:
-// at once, or once the window shown in its place is up. Since 29.3 the window is a whole Galaxia: it goes around the
+// at once, or once the window shown in its place is up. Since 29.3 the window is a whole Lighthouse: it goes around the
 // snapshot's place, as much of it around what was dragged as the window it came from has (`place`); and while a tab is
 // over another window's tabs' bar, which would take it, the snapshot is out of sight (`covered`).
 import { app, BrowserWindow, nativeTheme, screen, type NativeImage } from "electron";

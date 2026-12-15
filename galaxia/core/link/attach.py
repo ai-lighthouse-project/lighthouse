@@ -1,11 +1,11 @@
 """The link's far end, on a machine (DESIGN.md, "Step 23", 5): over its standard input and output, the pipe to the
 home's near end; the machine's supervisor started if none runs; each channel the near end opens connected to what it
 names here -- the supervisor's socket, a port on 127.0.0.1, a Unix socket. Standard library alone (with channels.py):
-it runs where Galaxia is not installed, three ways --
+it runs where Lighthouse is not installed, three ways --
 
     from the bundle the machines service sends (galaxia/core/machines/loader.py writes it into the machine's home and
     calls `serve`), the home's owner token given for a supervisor it starts;
-    galaxia attach --link [--home DIR]            where Galaxia is installed;
+    galaxia attach --link [--home DIR]            where Lighthouse is installed;
     python3 attach.py --home DIR [--owner-token-file F]   as a script, its checkout's (or bundle's) root put on sys.path
                                                   by itself, as the supervisor's is.
 
@@ -61,7 +61,7 @@ DEFAULT_HOME = "~/.galaxia-node"
 START_WAIT = 20.0               # how long a supervisor started here has to listen
 RUN, LOGS = "run", "logs"
 BACK = "back.sock"              # (step 27.3) the way back's socket, in RUN
-#: (step 45, R1) on a link to a Galaxia instance: each of the server's sockets this end listens on in the instance's
+#: (step 45, R1) on a link to a Lighthouse instance: each of the server's sockets this end listens on in the instance's
 #: data folder -- its name over the link (the channel's `to`: {"server": name}), its file in the folder's run/ (as
 #: core/home.py names them: UPSTREAM_DB_SOCKET, UPSTREAM_LOG_SOCKET, ROUTER_SOCKET)
 SERVER_SOCKETS = (("db", "upstream/db.sock"), ("log", "upstream/log.sock"), ("router", "router.sock"))
@@ -177,7 +177,7 @@ class FarEnd:
 
 def serve(home, token=None, rfd=0, wfd=1, leftover=b"", version=None, ping=channels.PING, dead=channels.DEAD,
           instance=False, server=None, route=None, stage=False, connect_only=False, return_link=False):
-    """The far end (module doc), until the pipe is gone -> why it ended. `instance` (R1): the home is a Galaxia
+    """The far end (module doc), until the pipe is gone -> why it ended. `instance` (R1): the home is a Lighthouse
     instance of the near end's server's (module doc, A GALAXIA INSTANCE)."""
     home = os.path.abspath(os.path.expanduser(home))
     if instance:
@@ -226,13 +226,13 @@ def _back(home, mux):
         return None
 
 
-# -- (step 45, R1) a Galaxia instance of the near end's server
+# -- (step 45, R1) a Lighthouse instance of the near end's server
 
 
 def socket_path(folder, name):
     """`name` (a socket's file name, "upstream/db.sock" one in a folder) in `folder`'s run/, or -- where that path is
     too long for a socket -- a file in the temporary folder named by a hash of the folder's real path, its "/" a "-":
-    core/home.py's `socket_path`, the same rule (this file can't import it: it runs where Galaxia is not installed;
+    core/home.py's `socket_path`, the same rule (this file can't import it: it runs where Lighthouse is not installed;
     tests/test_remote_link.py holds the two the same)."""
     sock, real = os.path.join(folder, RUN, name), os.path.realpath(folder)
     if len(os.fsencode(os.path.join(real, RUN, name))) >= SOCKET_MAX:
@@ -253,7 +253,7 @@ def data_folder(home):
         with open(path, encoding="utf-8") as fh:
             folder = json.load(fh).get("folder")
     except FileNotFoundError:
-        raise ValueError(f"{path} is not there: a Galaxia instance's home names its data folder in it") from None
+        raise ValueError(f"{path} is not there: a Lighthouse instance's home names its data folder in it") from None
     except (OSError, ValueError, AttributeError) as exc:
         raise ValueError(f"{path} can't be read ({exc}): it should say where the instance's data is") from None
     if not isinstance(folder, str) or not folder.strip():
@@ -394,9 +394,9 @@ def _instance_listeners(data, mux, sockets, server, route, stage):
 
 
 def _instance(home, rfd, wfd, leftover, version, ping, dead, server=None, route=None, stage=False):
-    """The far end on a link to a Galaxia instance (module doc), until the pipe is gone -> why it ended."""
+    """The far end on a link to a Lighthouse instance (module doc), until the pipe is gone -> why it ended."""
     if not os.path.isdir(home):
-        raise ValueError(f"no Galaxia instance at {home}: its folder is not there")
+        raise ValueError(f"no Lighthouse instance at {home}: its folder is not there")
     data = data_folder(home)
     pid = running(home)
     mux = channels.Mux(rfd, wfd, opener=None, leftover=leftover, ping=ping, dead=dead, first=2, name="attach")
@@ -416,7 +416,7 @@ def _instance(home, rfd, wfd, leftover, version, ping, dead, server=None, route=
             out = out[os.write(wfd, out):]
         if stage:
             return "route saved"
-        say(f"serving the server's database, log and router for the Galaxia instance at {home}, in {data}")
+        say(f"serving the server's database, log and router for the Lighthouse instance at {home}, in {data}")
         mux.run()
     finally:
         for listener in listeners:
@@ -430,10 +430,10 @@ def main(argv=None):
                                  description="The far end of a link to this machine, on standard input and output: "
                                              "its supervisor started if none runs, each channel connected here.")
     ap.add_argument("--link", action="store_true", help="(what `galaxia attach` is given for this)")
-    ap.add_argument("--home", default=DEFAULT_HOME, help=f"this machine's Galaxia folder (default {DEFAULT_HOME})")
+    ap.add_argument("--home", default=DEFAULT_HOME, help=f"this machine's Lighthouse folder (default {DEFAULT_HOME})")
     ap.add_argument("--owner-token-file", help="the owner's token, for a supervisor started here")
     ap.add_argument("--instance", action="store_true",
-                    help="(step 45) the folder is a Galaxia instance of the other end's server: its database, log and "
+                    help="(step 45) the folder is a Lighthouse instance of the other end's server: its database, log and "
                          "router sockets served in its data folder, no supervisor started")
     args = ap.parse_args(argv)
     token = None

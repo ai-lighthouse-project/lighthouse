@@ -1,5 +1,5 @@
 """Where this process's event writes go (DESIGN.md, "Steps 16-21", 3.2): to the home's log service, its only writer of
-events, wherever the environment names one (GALAXIA_LOG_SOCKET: a process of a Galaxia home that runs one -- the
+events, wherever the environment names one (GALAXIA_LOG_SOCKET: a process of a Lighthouse home that runs one -- the
 context service's workers, the agent service, the context code's commands it runs); else (a test's process, a home
 with no log service) written here on the caller's connection, by the same code (galaxia/core/log/store.py).
 
@@ -26,7 +26,7 @@ NotWritten = writes.NotWritten
 
 def service() -> Optional[client.Client]:
     """The log service's client, where GALAXIA_LOG_SOCKET names one and it is the one of this side's home (since step
-    21 Galaxia's home itself: galaxia/core/home.py's `log_socket`) -- a process writing another home's files (an
+    21 Lighthouse's home itself: galaxia/core/home.py's `log_socket`) -- a process writing another home's files (an
     agent's shell's command for a home of its own) writes them itself -- else None."""
     given = client.socket_of()
     if not given:

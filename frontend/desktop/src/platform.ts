@@ -11,7 +11,7 @@ import path from "node:path";
 export const DEFAULT_PORT = 4200;
 export const START_WAIT = 120_000; // ms: a checkout's platform builds its page first (build.mjs --ensure)
 
-/** Galaxia's home: the one given, else GALAXIA_HOME, else ~/.galaxia -- made absolute as galaxia/agents/store/home.py makes it. */
+/** Lighthouse's home: the one given, else GALAXIA_HOME, else ~/.galaxia -- made absolute as galaxia/agents/store/home.py makes it. */
 export function homeOf(env: NodeJS.ProcessEnv, given?: string): string {
   const raw = given || env.GALAXIA_HOME || "~/.galaxia";
   return path.resolve(raw.replace(/^~(?=$|\/)/, os.homedir()));
@@ -92,7 +92,7 @@ export type Started = { pid: number; log: string; exited: Promise<number | null>
 
 /** `galaxia start --no-open` on `home`, at `port`, started on its own: the home's supervisor runs the platform, which runs
  * on after the app quits, as it does after the browser tab closes (frontend/desktop/DESIGN.md, "Decisions"); the command
- * itself returns once the platform answers. What it says goes to <home>/logs/desktop.log (Galaxia's home:
+ * itself returns once the platform answers. What it says goes to <home>/logs/desktop.log (Lighthouse's home:
  * galaxia/platform/src/shared/home_folder.ts). */
 export function startPlatform(galaxia: string, home: string, port: number, env: NodeJS.ProcessEnv): Started {
   const logs = path.join(home, "logs");
@@ -148,6 +148,6 @@ export async function connect(home: string, port: number, env: () => NodeJS.Proc
   if (found.kind === "other") throw new Error(`Port ${port} is taken by ${found.what}, so this home's platform can't start there.`);
   const startEnv = env();
   const galaxia = findGalaxia(startEnv);
-  if (!galaxia) throw new Error("Couldn't find galaxia on your shell's PATH. Install Galaxia (its README, \"Develop\").");
+  if (!galaxia) throw new Error("Couldn't find galaxia on your shell's PATH. Install Lighthouse (its README, \"Develop\").");
   return waitFor(port, home, startPlatform(galaxia, home, port, startEnv));
 }

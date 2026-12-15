@@ -1,12 +1,12 @@
-// (Step 43, I5b) An app's tool calls with several Galaxia instances of one server (apps.ts's module doc): a call of an
-// instance another Galaxia instance owns is asked of that one whole ("app.tool": its access checked there, as if made
+// (Step 43, I5b) An app's tool calls with several Lighthouse instances of one server (apps.ts's module doc): a call of an
+// instance another Lighthouse instance owns is asked of that one whole ("app.tool": its access checked there, as if made
 // there), and answered here as the owner's; refused plainly while it is not running. No backend is started here for
 // another's (`runsThere`, apps.ts's `backend`).
 //
 //   callThere(g, there, label, asked)   a call of `there`'s instance -> its result, or an error result saying why not
 //   serveTools(g, places, tools)        "app.tool", what another instance asks of one this instance owns, answered
 //   runsThere(label, there)             why its backend is not started here
-//   galaxiasFor(agents, apps, changed, say)   the Galaxia instances a platform reads, wired
+//   galaxiasFor(agents, apps, changed, say)   the Lighthouse instances a platform reads, wired
 import { callerAgent, callerDict, toolError, type Caller, type Instance, type ToolResult } from "../interfaces/apps.ts";
 import type { AppPlaces } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
@@ -14,7 +14,7 @@ import { Galaxias, type Galaxia } from "./galaxias.ts";
 import type { Tools } from "./tools.ts";
 import type { AgentCalls, Callbacks } from "../interfaces/services.ts";
 
-/** seconds a tool call asked of another Galaxia instance waits for its answer: what a tool that waits may take
+/** seconds a tool call asked of another Lighthouse instance waits for its answer: what a tool that waits may take
  * (tools.ts's WAITS_CALL_WAIT), and a panel's wait and answer, at most */
 export const THERE_WAIT = 700;
 
@@ -29,7 +29,7 @@ export interface Asked {
   reachesAll: boolean;
 }
 
-/** (module doc) A call of an instance the Galaxia instance `there` owns, asked of it whole. */
+/** (module doc) A call of an instance the Lighthouse instance `there` owns, asked of it whole. */
 export async function callThere(g: Galaxias, there: Galaxia, label: string, a: Asked): Promise<ToolResult> {
   try {
     const got = (await g.ask(
@@ -66,7 +66,7 @@ function callerOf(c: Record<string, unknown>): Caller {
   };
 }
 
-/** (module doc) "app.tool" answered: the call made here, of an instance this Galaxia instance owns. */
+/** (module doc) "app.tool" answered: the call made here, of an instance this Lighthouse instance owns. */
 export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces): void {
   g.serve("app.tool", async (_from, a) => {
     const id = String(a.instance ?? "");
@@ -78,7 +78,7 @@ export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces): 
       if (!held) throw err;
       inst = held;
     }
-    if (g.elsewhere(inst.id)) throw new AppError(`${inst.id}: not this Galaxia instance's`, 409);
+    if (g.elsewhere(inst.id)) throw new AppError(`${inst.id}: not this Lighthouse instance's`, 409);
     const args = (a.args ?? {}) as Record<string, unknown>;
     const caller = callerOf((a.caller ?? {}) as Record<string, unknown>);
     return tools.call(inst.app, inst, String(a.tool ?? ""), args, caller, !!a.fromPanel, !!a.reachesAll);
@@ -88,14 +88,14 @@ export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces): 
 /** Why the backend of `there`'s instance is not started here. */
 export function runsThere(label: string, there: Galaxia): AppError {
   return new AppError(
-    `${label} runs on the Galaxia instance ${there.name}, which opened it: only that instance runs it` +
+    `${label} runs on the Lighthouse instance ${there.name}, which opened it: only that instance runs it` +
       (there.up === false ? ", and it is not running now" : ""),
     409,
     "refused",
   );
 }
 
-/** The Galaxia instances a platform reads (galaxias.ts): what another instance's platform asks of this one answered
+/** The Lighthouse instances a platform reads (galaxias.ts): what another instance's platform asks of this one answered
  * (the agent service's call back `routed`; "app.tool": `serveTools`), the apps' host told whose each instance is,
  * `changed` told as one comes up or goes. */
 export function galaxiasFor(

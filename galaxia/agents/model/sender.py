@@ -1,4 +1,4 @@
-"""Who a message an agent was given is from, where Galaxia delivered it from another agent or an app (DESIGN.md, "As
+"""Who a message an agent was given is from, where Lighthouse delivered it from another agent or an app (DESIGN.md, "As
 built (22.4b)"; an app's, step 30): data, written where it is delivered -- execution's `send` is given it, and keeps it in the receiver's
 channel as the runtime's `delivered` record (runtime/actions.py) -- and read back as data by Chat, `galaxia actors` and
 the policies. What the receiving model reads is the envelope round the message (service/messages.py's `envelope`,

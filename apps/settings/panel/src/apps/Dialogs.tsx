@@ -164,7 +164,7 @@ function Uninstall({ dialog }: { dialog: Dialog & { kind: "uninstall" } }) {
       />
       <ul>
         {gone && a.running ? <li>It is running now: stop it first, or it connects again at once.</li> : null}
-        {gone ? <li>Galaxia forgets it. If it runs again later, it connects again.</li> : null}
+        {gone ? <li>Lighthouse forgets it. If it runs again later, it connects again.</li> : null}
         {broken ? (
           <li>It never loaded, so nothing is open and no agent has its tools.</li>
         ) : (

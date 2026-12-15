@@ -305,7 +305,7 @@ class TurnTest(RecordBase):
 
     def setUp(self):
         super().setUp()
-        self.saved = platform_home.point_at(self.tmp.name)   # Galaxia's home; ag's its ag/
+        self.saved = platform_home.point_at(self.tmp.name)   # Lighthouse's home; ag's its ag/
         self.addCleanup(setattr, platform_home, "HOME", self.saved)
         os.makedirs(os.path.join(platform_home.HOME, "groups"))
         open(os.path.join(platform_home.HOME, "groups", "g.toml"), "w").close()
@@ -361,7 +361,7 @@ class StoppedTest(RecordBase):
 
     def setUp(self):
         super().setUp()
-        self.saved = platform_home.point_at(self.tmp.name)   # Galaxia's home; ag's its ag/
+        self.saved = platform_home.point_at(self.tmp.name)   # Lighthouse's home; ag's its ag/
         self.addCleanup(setattr, platform_home, "HOME", self.saved)
         os.makedirs(os.path.join(platform_home.HOME, "groups"))
         open(os.path.join(platform_home.HOME, "groups", "g.toml"), "w").close()
@@ -418,7 +418,7 @@ class StoppedWithOneQueuedTest(RecordBase):
 
     def setUp(self):
         super().setUp()
-        self.saved = platform_home.point_at(self.tmp.name)   # Galaxia's home; ag's its ag/
+        self.saved = platform_home.point_at(self.tmp.name)   # Lighthouse's home; ag's its ag/
         self.addCleanup(setattr, platform_home, "HOME", self.saved)
         os.makedirs(os.path.join(platform_home.HOME, "groups"))
         open(os.path.join(platform_home.HOME, "groups", "g.toml"), "w").close()

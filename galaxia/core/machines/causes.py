@@ -43,7 +43,7 @@ CAUSES: Tuple[Tuple["re.Pattern[str]", str], ...] = tuple((re.compile(p, re.I), 
     (r"Reauthentication failed|gcloud auth login|You do not currently have an active account",
      "gcloud's login on this Mac has expired. Run `gcloud auth login` in a terminal here, then Try again."),
     (r"No such file or directory: '([^']*gcloud[^']*)'|gcloud: command not found",
-     "gcloud is not installed here, or not on the PATH Galaxia's services run with."),
+     "gcloud is not installed here, or not on the PATH Lighthouse's services run with."),
     (r"Permission denied \(publickey",
      "The machine refused this Mac's SSH key: the key it is reached with is not one it accepts."),
     (r"Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED",
@@ -64,7 +64,7 @@ CAUSES: Tuple[Tuple["re.Pattern[str]", str], ...] = tuple((re.compile(p, re.I), 
      "The container is gone: it was removed or never started."),
     (r"python3: (command )?not found|No such file or directory: 'python3'"
      r"|exec: \"?python3\"?: executable file not found",
-     "There is no `python3` on the machine: Galaxia needs Python 3 there."),
+     "There is no `python3` on the machine: Lighthouse needs Python 3 there."),
 ))
 
 

@@ -22,7 +22,7 @@ export interface AppsOptions {
   callsServed: (app: string) => string[];
   /** the app's panel's origin */
   origin: (app: string) => string | null;
-  /** the folder this Galaxia's galaxia_app is in, in a checkout (built.ts's `sdk`) */
+  /** the folder this Lighthouse's galaxia_app is in, in a checkout (built.ts's `sdk`) */
   sdk?: string | null;
   /** the supervisor the platform runs under (step 23): each app's backend its process, attached to by its stream; none
    * (a platform started on its own), no backend started (NO_SUPERVISOR) */

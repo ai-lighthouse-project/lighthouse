@@ -384,7 +384,7 @@ async function* mapItems(items: AsyncIterable<unknown>, fn: (x: unknown) => Uint
 }
 
 /** Every app found as GET /api/apps lists it (its manifest, its panel's origin, whether the reader opens it with
- * an agent of its own, where a link to something in it opens (step 29.4), whether it comes with Galaxia, the slot it draws in -- a first party app's alone -- whether
+ * an agent of its own, where a link to something in it opens (step 29.4), whether it comes with Lighthouse, the slot it draws in -- a first party app's alone -- whether
  * its backend failed to start), and the broken ones. */
 export function listedApps(host: Apps): { apps: Record<string, unknown>[]; broken: Record<string, unknown>[] } {
   const byName = <T>(xs: [string, T][]) => xs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));

@@ -192,7 +192,7 @@ describe("the platform's start on a split home's folders", () => {
 });
 
 /** What Python's galaxia/core/home.py (and the database client's `socket_for`) give for `home`: its data folder, its
- * log's file, the log and database services' sockets -- null where no Python here runs Galaxia. */
+ * log's file, the log and database services' sockets -- null where no Python here runs Lighthouse. */
 function pythonSays(home: string): Record<string, string> | null {
   const env: NodeJS.ProcessEnv = {};
   for (const [k, v] of Object.entries(process.env))
@@ -225,7 +225,7 @@ const PYTHON_RUNS =
 
 describe(
   "dataFolder: the paths Python's galaxia/core/home.py gives",
-  { skip: PYTHON_RUNS ? false : `no Galaxia Python (${python})` },
+  { skip: PYTHON_RUNS ? false : `no Lighthouse Python (${python})` },
   () => {
     const same = (home: string) => {
       const py = pythonSays(home);

@@ -38,7 +38,7 @@ from galaxia.agents.service.where import point_at
 from galaxia.core import home as core_home
 from galaxia.utils.processes import running as process_runs
 
-LOG = "restart.log"                                         # in Galaxia's logs folder of the home
+LOG = "restart.log"                                         # in Lighthouse's logs folder of the home
 STOP_WAIT = 30.0            # seconds the old platform is given to close its terminals and end, before it is killed
 KILL_WAIT = 5.0
 START_WAIT = 120.0          # a checkout's platform builds its page first (build.mjs --ensure), as the app allows for
@@ -51,7 +51,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                              "Its agents run in the home's agent daemon and go on running; its apps "
                                              "stop and start again (a Terminal app's shells close, this one too, if it "
                                              "is one of them).")
-    ap.add_argument("--home", help="Galaxia's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
     ap.add_argument("--host", help="where the new one listens (default: where the old one did, else 127.0.0.1)")
     ap.add_argument("--port", type=int, help="its port (default: the old one's, else 4200)")
     ap.add_argument("--open", action=argparse.BooleanOptionalAction, default=False,

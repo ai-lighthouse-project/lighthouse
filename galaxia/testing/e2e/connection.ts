@@ -1,10 +1,10 @@
-// The page's own connection to Galaxia -- its WebSocket to its own origin, /_galaxia/ws: the compositor's `galaxia`, which
+// The page's own connection to Lighthouse -- its WebSocket to its own origin, /_galaxia/ws: the compositor's `galaxia`, which
 // the system tier answers -- routed through a browser test, once for a page (`pageRouted`), each helper adding to it:
 // two routes of one WebSocket do not combine (Playwright hands a connection to the route added last alone). Calls taken
 // here (answered, refused, held, passed on later or with arguments of their own), each stream's items changed on their
 // way to the page (dropped, sent later), the platform's answers changed on their way back; the rest passed on as they
 // came. test.ts's `fakePanelSocket` adds to it, as do the helpers below, for an app's own tests: the page's opens of an
-// app's instance (`opensAs`) and its lists of the apps (`appsListedAs`). Galaxia's own browser tests route the agents'
+// app's instance (`opensAs`) and its lists of the apps (`appsListedAs`). Lighthouse's own browser tests route the agents'
 // panes' connections (Chat's panel's) through the same takers and changes (its frontend/compositor/e2e/test.ts's
 // galaxiaRouted). Re-exported by test.ts.
 import type { Page, WebSocketRoute } from "./pw";
@@ -65,7 +65,7 @@ export interface Routed {
   socket: WebSocketRoute | null;
 }
 
-/** A stream a call opens, followed here as another's (Galaxia's own tests: Chat's backend's view of an agent as the
+/** A stream a call opens, followed here as another's (Lighthouse's own tests: Chat's backend's view of an agent as the
  * system tier's agents.view): that call and its args, its items as that call's (null: not one), and back. */
 export interface StreamAs {
   call: string;

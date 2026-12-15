@@ -34,18 +34,18 @@ describe("image attachments in New Tab", () => {
     ]);
   });
 
-  it("retains the draft on failed remote delivery and stages it on the newly selected Galaxia", async () => {
+  it("retains the draft on failed remote delivery and stages it on the newly selected Lighthouse", async () => {
     homeIs(home());
     const source = "Look [Image: /origin/uploads/draft-t1-shot.png] ";
     const destination = "Look [Image: /second/uploads/peer-shot.png]";
     tab({ draft: source });
     act(() => useLauncher.setState({ machine: "galaxia:first", cwd: "/first/work" }));
     fake.answers["agents.stage_images"] = () => {
-      throw failure("unavailable", "the first Galaxia is offline");
+      throw failure("unavailable", "the first Lighthouse is offline");
     };
 
     await enter();
-    expect(screen.getByRole("alert").textContent).toContain("the first Galaxia is offline");
+    expect(screen.getByRole("alert").textContent).toContain("the first Lighthouse is offline");
     expect(box().value).toBe(source);
     expect(box().disabled).toBe(false);
     expect(fake.made("agents.create")).toHaveLength(0);

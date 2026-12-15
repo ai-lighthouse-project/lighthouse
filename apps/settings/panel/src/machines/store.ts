@@ -16,17 +16,17 @@ import { LOCAL, type Details, type Found, type Job, type Listed, type Machine, t
 interface MachinesState {
   machines: Machine[] | null;
   jobs: Job[];
-  /** (step 27) the Galaxia homes started on machines, by machine: read apart (each asked there), never waited on */
+  /** (step 27) the Lighthouse homes started on machines, by machine: read apart (each asked there), never waited on */
   servers: Record<string, Server>;
-  /** (step 34) the instances found in each machine's Galaxia folders (machines.instances), as last looked; null: not
+  /** (step 34) the instances found in each machine's Lighthouse folders (machines.instances), as last looked; null: not
    * looked yet, or a platform that can't say; `looking`: a look under way */
   found: Found[] | null;
   looking: boolean;
-  /** (step 34) this machine's Galaxia folders, as kept (machines.folders "local"); null: not read */
+  /** (step 34) this machine's Lighthouse folders, as kept (machines.folders "local"); null: not read */
   localFolders: string[] | null;
-  /** (step 34) what runs on each of this Galaxia's instances (galaxias.ts's hereOf), as last read */
+  /** (step 34) what runs on each of this Lighthouse's instances (galaxias.ts's hereOf), as last read */
   here: Record<string, Here>;
-  /** this Galaxia instance as its server lists it (the home read's `this_instance`): its alias and its machine */
+  /** this Lighthouse instance as its server lists it (the home read's `this_instance`): its alias and its machine */
   own: { name: string; machine: string } | null;
   groups: { name: string; title?: string }[];
   /** why they couldn't be read, or what was just refused */
@@ -91,7 +91,7 @@ export async function load(): Promise<void> {
   }
 }
 
-/** The agents running on each machine (model.ts's runningOn), and (step 34) what runs on each of this Galaxia's
+/** The agents running on each machine (model.ts's runningOn), and (step 34) what runs on each of this Lighthouse's
  * instances (galaxias.ts's hereOf), read now; none known where they can't be read. */
 async function agentsRunning(): Promise<{
   running: Record<string, string[]>;
@@ -146,7 +146,7 @@ export function again(): void {
   if (shown) void load();
 }
 
-/** The Galaxia homes started on machines (step 27), read apart: each is asked on its machine, which may take seconds,
+/** The Lighthouse homes started on machines (step 27), read apart: each is asked on its machine, which may take seconds,
  * and nothing else waits for it. Not read: none shown (an older platform has no such call). */
 async function loadServers(): Promise<void> {
   try {
@@ -157,7 +157,7 @@ async function loadServers(): Promise<void> {
   }
 }
 
-/** A window onto the Galaxia home on machine `name` (step 27.2): opened (machines.connect), then shown -- in the
+/** A window onto the Lighthouse home on machine `name` (step 27.2): opened (machines.connect), then shown -- in the
  * desktop app a window of its own, in a browser a tab; the browser refusing a tab, its address kept to show as a
  * link. Refused: said. */
 export async function connect(name: string): Promise<void> {
@@ -166,52 +166,52 @@ export async function connect(name: string): Promise<void> {
     const shown = window.open(`${got.url}/`, "_blank");
     set({ error: "", opened: shown ? null : { machine: name, url: `${got.url}/` } });
   } catch (e) {
-    set({ error: `Couldn't connect to Galaxia on ${name}: ${said(e)}` });
+    set({ error: `Couldn't connect to Lighthouse on ${name}: ${said(e)}` });
   }
 }
 
-/** A Galaxia home started on machine `name` (step 27): its job started, followed from then on. Refused: said. */
+/** A Lighthouse home started on machine `name` (step 27): its job started, followed from then on. Refused: said. */
 export async function serve(name: string): Promise<void> {
   try {
     await galaxia().system.machines.serve(name);
     set({ error: "" });
   } catch (e) {
-    set({ error: `Couldn't start Galaxia on ${name}: ${said(e)}` });
+    set({ error: `Couldn't start Lighthouse on ${name}: ${said(e)}` });
   }
   await load();
 }
 
-/** The Galaxia home started on machine `name` stopped: its job started. */
+/** The Lighthouse home started on machine `name` stopped: its job started. */
 export async function unserve(name: string): Promise<void> {
   try {
     await galaxia().system.machines.unserve(name);
     set({ error: "" });
   } catch (e) {
-    set({ error: `Couldn't stop Galaxia on ${name}: ${said(e)}` });
+    set({ error: `Couldn't stop Lighthouse on ${name}: ${said(e)}` });
   }
   await load();
 }
 
-/** (step 27.3) This machine lent to the Galaxia home on machine `name` (machines.lend): its job started, followed
+/** (step 27.3) This machine lent to the Lighthouse home on machine `name` (machines.lend): its job started, followed
  * from then on. Refused: said. */
 export async function lend(name: string): Promise<void> {
   try {
     await galaxia().system.machines.lend(name);
     set({ error: "" });
   } catch (e) {
-    set({ error: `Couldn't let Galaxia on ${name} run apps here: ${said(e)}` });
+    set({ error: `Couldn't let Lighthouse on ${name} run apps here: ${said(e)}` });
   }
   await load();
 }
 
-/** (step 27.3) This machine taken back from the Galaxia home on machine `name` (machines.unlend): what it ran here
+/** (step 27.3) This machine taken back from the Lighthouse home on machine `name` (machines.unlend): what it ran here
  * ended at once, the rest a job. Refused: said. */
 export async function unlend(name: string): Promise<void> {
   try {
     await galaxia().system.machines.unlend(name);
     set({ error: "" });
   } catch (e) {
-    set({ error: `Couldn't take this machine back from Galaxia on ${name}: ${said(e)}` });
+    set({ error: `Couldn't take this machine back from Lighthouse on ${name}: ${said(e)}` });
   }
   await load();
 }
@@ -230,7 +230,7 @@ export async function add(kind: Kind, values: Record<string, string>): Promise<b
   }
 }
 
-/** A machine removed: one Galaxia added by kind, with what adding it made (its job started); (step 34) any other, no
+/** A machine removed: one Lighthouse added by kind, with what adding it made (its job started); (step 34) any other, no
  * longer reached (machines.remove), nothing on it taken away. */
 export async function remove(name: string, made = true): Promise<void> {
   try {
@@ -277,7 +277,7 @@ export async function retry(name: string): Promise<void> {
 }
 
 /** (Step 25's "Trouble") Machine `name` handed to a new actor to find what's wrong and fix it: an actor on its own (in
- * no folder) under the group the list head's "+" would pick, in Galaxia's home folder, on the default harness --
+ * no folder) under the group the list head's "+" would pick, in Lighthouse's home folder, on the default harness --
  * agents.create -- given diagnose.ts's brief as Settings' own message (agents.send's `said`: its kind "diagnose",
  * not the user's words), and shown. Refused, or none can start on its own here: said. */
 export async function diagnose(name: string): Promise<void> {
@@ -287,7 +287,7 @@ export async function diagnose(name: string): Promise<void> {
   const g = galaxia().system;
   set({ diagnosing: name, error: "" });
   try {
-    const here = all.find((x) => x.local)?.home || null; // (Galaxia's home folder: This Mac's `home`)
+    const here = all.find((x) => x.local)?.home || null; // (Lighthouse's home folder: This Mac's `home`)
     const where = startOf((await g.home.read()) as unknown as HomeRead, here);
     if (!where) {
       set({ error: `Couldn't start an agent to diagnose ${name}: this home can't start an agent on its own.` });
@@ -315,7 +315,7 @@ export const openForm = (on: boolean): void => set({ adding: on, error: "" });
 
 let lookAgain = false;
 
-/** Each machine's Galaxia folders looked through now (machines.instances: reading only). */
+/** Each machine's Lighthouse folders looked through now (machines.instances: reading only). */
 export async function look(afterJob = false): Promise<void> {
   if (useMachines.getState().looking) {
     lookAgain ||= afterJob;
@@ -346,18 +346,18 @@ export async function use(name: string, used: boolean): Promise<void> {
   await load();
 }
 
-/** Machine `name`'s Galaxia folders said (none: the defaults again); `local`: this one's. Refused: said. */
+/** Machine `name`'s Lighthouse folders said (none: the defaults again); `local`: this one's. Refused: said. */
 export async function setFolders(name: string, folders: string[]): Promise<void> {
   try {
     await galaxia().system.machines.folders(name, { folders });
     set({ error: "" });
   } catch (e) {
-    set({ error: `Couldn't keep ${name}'s Galaxia folders: ${said(e)}` });
+    set({ error: `Couldn't keep ${name}'s Lighthouse folders: ${said(e)}` });
   }
   await load();
 }
 
-/** This machine's Galaxia folders, as kept, read apart; a platform that can't say: none shown (the defaults). */
+/** This machine's Lighthouse folders, as kept, read apart; a platform that can't say: none shown (the defaults). */
 async function loadLocalFolders(): Promise<void> {
   try {
     const got = (await galaxia().system.machines.folders("local", {})) as unknown as string[];
@@ -467,7 +467,7 @@ function startsDone(jobs: Job[]): void {
   }
 }
 
-/** A Galaxia page this machine serves opened (layout.open_galaxia): the one `folder` serves, in the desktop app or the
+/** A Lighthouse page this machine serves opened (layout.open_galaxia): the one `folder` serves, in the desktop app or the
  * browser (`url` in a browser's new tab). Refused: said. */
 export async function openGalaxia(folder: string, where: "desktop" | "browser", url: string | null): Promise<void> {
   try {

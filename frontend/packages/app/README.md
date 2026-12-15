@@ -2,11 +2,11 @@
 
 What an app's backend written in TypeScript (or JavaScript) is made with, as `galaxia_app` is a Python one's
 (`galaxia/sdk/README.md`, the guide this one follows: the manifest, the panel, capabilities, the system tier
-and versions are the same for both, and said there). The backend is a plain Node program that talks to Galaxia over its
+and versions are the same for both, and said there). The backend is a plain Node program that talks to Lighthouse over its
 stdin and stdout, the protocol the interface specifies (`galaxia/platform/protocols/README.md`), on the protocol's core
 the panel kit and the page share (`@galaxia/protocol`).
 
-The example is Memo, Galaxia's test app for it (`tests/apps/memo/`): Notepad's backend, ported. Copy its layout to
+The example is Memo, Lighthouse's test app for it (`tests/apps/memo/`): Notepad's backend, ported. Copy its layout to
 start an app.
 
 ```
@@ -26,9 +26,9 @@ memo/
 ```ts
 // src/backend.ts
 import path from "node:path";
-import { ToolResult, type Galaxia } from "@galaxia/app";
+import { ToolResult, type Lighthouse } from "@galaxia/app";
 
-export function setup(galaxia: Galaxia): void {
+export function setup(galaxia: Lighthouse): void {
   // a test calls it with FakeGalaxia's object
   galaxia.instances.onOpen((here) => ({ title: path.basename(here.instance.folder || "") || "Memo" }));
 
@@ -65,7 +65,7 @@ await galaxia.run(); // served until the platform closes the connection
 
 The platform starts it when it is first needed, in the app's folder, and restarts it if it dies. A handler's call
 that arrives before `galaxia.run()` waits for it, so everything `setup` registers is there first. Handlers may be async;
-each call is answered on its own, so a call made while another waits (the app asking Galaxia while Galaxia waits for its
+each call is answered on its own, so a call made while another waits (the app asking Lighthouse while Lighthouse waits for its
 tool's answer) is answered meanwhile. Once `run()` resolves, let go of what keeps the process alive (a server, an
 interval: `unref()` a timer that should not) so it ends; the platform ends it 5 s after closing its stdin otherwise.
 
@@ -81,26 +81,26 @@ the platform's mark (`GALAXIA_APP`): a child that imports `@galaxia/app` is not 
 with a `GalaxiaError` of kind `not_started` (test an app with `FakeGalaxia`). A test harness's fixed clock reaches it as
 a Python app's (`GALAXIA_CLOCK_BEHIND`: `Date.now()` and `new Date()` held back).
 
-**An app Galaxia did not start** (DESIGN.md, step 28). The same program, run by you -- from a terminal, as a desktop
-app's backend, on another machine -- connects to the Galaxia it finds and works as an installed app does: its tools
+**An app Lighthouse did not start** (DESIGN.md, step 28). The same program, run by you -- from a terminal, as a desktop
+app's backend, on another machine -- connects to the Lighthouse it finds and works as an installed app does: its tools
 reach agents, its instance is listed, it records events and messages agents.
 
 ```ts
 const galaxia = await connect({ group: "research" }); // its manifest: ./app.toml (or `manifest`)
 ```
 
-- **Where Galaxia is:** `url`, else `GALAXIA_URL`, else the home's `run/address.json` (`$GALAXIA_HOME`'s if set, else
+- **Where Lighthouse is:** `url`, else `GALAXIA_URL`, else the home's `run/address.json` (`$GALAXIA_HOME`'s if set, else
   `~/.galaxia`'s), read again each time it connects.
 - **Who it is:** its folder's `app.toml` (`manifest`: the data, a file or a folder; or `GALAXIA_MANIFEST`), its group
   (`group`, `GALAXIA_GROUP`), the folder of the list its window is filed in as it first opens (`place`,
-  `GALAXIA_PLACE`), and (1.8) whether it has a window of its own (`window`) and how Galaxia starts it (`launch: true`:
+  `GALAXIA_PLACE`), and (1.8) whether it has a window of its own (`window`) and how Lighthouse starts it (`launch: true`:
   as this process was started).
 - **Lost, it connects again,** waiting longer each time, its instance the same and its handlers kept. Meanwhile its
   calls reject with `Gone`, `galaxia.connected` is false, and `galaxia.events.on` followers wait. `galaxia.close()`
   ends it, and `run()` returns. Until then the process runs on, connected or not.
 - **Its `[[schedules]]` run on its own clock** (the platform runs none of a connected app's), and a `Response.fileAt`
-  is sent as its bytes, since Galaxia may be on another machine.
-- **Its `[panel]` opens in Galaxia's page** (protocol 1.9) as an installed app's does: the library answers the
+  is sent as its bytes, since Lighthouse may be on another machine.
+- **Its `[panel]` opens in Lighthouse's page** (protocol 1.9) as an installed app's does: the library answers the
   platform's `panel_file` from its panel's folder (the `[panel] entry`'s, beside its app.toml; nothing outside it).
 
 **Calls.** `galaxia.at(instance)` (`here`) has every call of the definition for that instance, named `<part>.<what>` as
@@ -221,12 +221,12 @@ the function runs. Answers that are not JSON:
   `guard`, `scheduled`, `takesOver`, `native`, `panelOpen`, `panelClose`, `setSettings`, `endSubscriptions`, `reattach`, 1.4's
   `command`) and
   records and answers as the Python one does (`rows`, `told`, `notices`, `sent`, `calls`, `refused`; `states`,
-  `settings`, `answers`; the system tier's agent's pane, `fake.pane`, for one of Galaxia's own apps). Its options:
+  `settings`, `answers`; the system tier's agent's pane, `fake.pane`, for one of Lighthouse's own apps). Its options:
   `folder` or `manifest` (`manifestOf(data)`), `data`, `home`, `docs`, `calls`.
 
 - **Conformance:** `python -m galaxia_app.conformance --app . -- node dist/backend.mjs`.
 - **Against a real platform, and in a browser:** as any app (the Python guide's "Testing"): `galaxia.testing`
-  runs its manifest's command. Galaxia's own: `tests/test_app_node.py` and `frontend/compositor/e2e/app-node.spec.ts`.
+  runs its manifest's command. Lighthouse's own: `tests/test_app_node.py` and `frontend/compositor/e2e/app-node.spec.ts`.
 
 ## Building, installing, running
 
@@ -242,12 +242,12 @@ not supported yet. A Python app gets its own environment as it is installed (the
 TypeScript one needs none.
 
 The SDK speaks the protocol's major, checked in the hellos; a newer minor's call is checked with `galaxia.has(...)`.
-For now it is a package of Galaxia's workspace (`workspace:*` for an app in this repository); an app outside it builds
+For now it is a package of Lighthouse's workspace (`workspace:*` for an app in this repository); an app outside it builds
 against a checkout of it.
 
 ## The system tier
 
-One of Galaxia's own apps (first party: shipped in its `apps/`) reaches the system tier through
+One of Lighthouse's own apps (first party: shipped in its `apps/`) reaches the system tier through
 `@galaxia/app/system`, typed apart so no other app's types show it:
 
 ```ts

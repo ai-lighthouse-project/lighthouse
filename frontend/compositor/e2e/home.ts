@@ -1,4 +1,4 @@
-// The test home's actors and the page opened on them: Galaxia's helpers, shipped (galaxia/testing/e2e/home.ts).
+// The test home's actors and the page opened on them: Lighthouse's helpers, shipped (galaxia/testing/e2e/home.ts).
 import type { Page } from "@playwright/test";
 import { expect } from "./test";
 

@@ -1,4 +1,4 @@
-"""The Galaxia instances of the server, as the platform asks of them (DESIGN.md, step 43, I5b): which this instance is,
+"""The Lighthouse instances of the server, as the platform asks of them (DESIGN.md, step 43, I5b): which this instance is,
 which the first, each up or not (`galaxia_instances`: runtime's instances.py `now`), and what it asks of another
 instance's platform, sent through the server's router (`route`: the agent service's router link; answered there by its
 platform's call back `routed`)."""

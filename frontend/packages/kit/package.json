@@ -1,7 +1,7 @@
 {
   "name": "@galaxia/kit",
   "private": true,
-  "description": "The panel kit (DESIGN.md, \"The end\": packages/kit): galaxia.js, the `galaxia` object a panel connects with, built on the protocol's core; kit.js (agKit); kit.css, the theme's colours from the tokens; and the declarations, public and system; and a fake Galaxia for unit tests (`@galaxia/kit/testing`), which a first party panel in a snapshot connects to (`@galaxia/kit/snapshot`). Built (build.mjs) into what the server serves every panel at /_galaxia/",
+  "description": "The panel kit (DESIGN.md, \"The end\": packages/kit): galaxia.js, the `galaxia` object a panel connects with, built on the protocol's core; kit.js (agKit); kit.css, the theme's colours from the tokens; and the declarations, public and system; and a fake Lighthouse for unit tests (`@galaxia/kit/testing`), which a first party panel in a snapshot connects to (`@galaxia/kit/snapshot`). Built (build.mjs) into what the server serves every panel at /_galaxia/",
   "type": "module",
   "exports": {
     "./galaxia": "./galaxia.d.ts",

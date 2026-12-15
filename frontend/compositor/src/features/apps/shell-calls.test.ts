@@ -1,7 +1,7 @@
 // What the page answers of the system tier's calls that are the page's own (shell-calls.ts): each of the definition's
 // (`where` "panel") answered once -- a stream as one of the page's -- Settings' look among them, but an agent pane's `ui`
 // calls (calls.ts's, as a panel's `ui` calls are); checked as
-// the platform checks every call (an app of Galaxia's own, asking the call's capability); answered by the features it is
+// the platform checks every call (an app of Lighthouse's own, asking the call's capability); answered by the features it is
 // of, through the page's core.
 import { SYSTEM } from "@galaxia/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -52,7 +52,7 @@ describe("the page's answers to the system tier's calls of the page's", () => {
     );
   });
 
-  it("serve them to an app of Galaxia's own asking each one's capability alone, checked as the platform checks", () => {
+  it("serve them to an app of Lighthouse's own asking each one's capability alone, checked as the platform checks", () => {
     expect(shellServed(app({ capabilities: { layout: true } })).sort()).toEqual([
       "layout.close",
       "layout.dock_action",
@@ -70,7 +70,7 @@ describe("the page's answers to the system tier's calls of the page's", () => {
     expect(() => checked(side, "notify.say", { text: "x" })).toThrow(/capabilities.notifications/);
     expect(() => checked(side, "layout.show", { group: "g" })).toThrow(/item is required/);
     const notOurs = pane(app({ capabilities: SHELL_CAPS, first_party: false }));
-    expect(() => checked(notOurs, "layout.show", { group: "g", item: "c1" })).toThrow(/comes with Galaxia/);
+    expect(() => checked(notOurs, "layout.show", { group: "g", item: "c1" })).toThrow(/comes with Lighthouse/);
   });
 
   it("show and close an item as its row's click and × do, a note said, a notification opened", async () => {
@@ -158,7 +158,7 @@ describe("the page's answers to the system tier's calls of the page's", () => {
     ]);
   });
 
-  it("(step 34) open a Galaxia page this machine serves: through the desktop app, else a loopback page in a tab", async () => {
+  it("(step 34) open a Lighthouse page this machine serves: through the desktop app, else a loopback page in a tab", async () => {
     const p = pane(app({ capabilities: { manage_apps: true } }));
     const opened: unknown[] = [];
     const open = vi.spyOn(window, "open").mockImplementation((...a: unknown[]) => (opened.push(a), null));
@@ -171,7 +171,7 @@ describe("the page's answers to the system tier's calls of the page's", () => {
       for (const url of ["http://10.0.0.5:4200", "https://example.com", "javascript:alert(1)", ""])
         expect(await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "browser", url }), url).toEqual({
           opened: false,
-          why: "not a Galaxia page this machine serves",
+          why: "not a Lighthouse page this machine serves",
         });
       expect(
         (await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "desktop", url: "http://127.0.0.1:4300" })) as {

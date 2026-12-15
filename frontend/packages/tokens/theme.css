@@ -1,4 +1,4 @@
-/* The theme: every colour of Galaxia's, light and dark, as CSS variables -- the one source of them (DESIGN.md, "The
+/* The theme: every colour of Lighthouse's, light and dark, as CSS variables -- the one source of them (DESIGN.md, "The
    end": packages/tokens). The page (frontend/compositor) loads this sheet as it is; the panel kit's kit.css, linked
    before each app's panel's own stylesheets, is made from it (@galaxia/tokens' panelCss: the colours a panel is given,
    PANEL_COLOURS, dark ones under :root[data-ag-theme="dark"]), and the page hands a panel the same colours as its

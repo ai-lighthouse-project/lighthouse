@@ -1,7 +1,7 @@
 // (Step 35) THE "…" FORM of a "+" line (list/AgentLine.tsx): what a start may be told besides its line's picks -- one
 // form, its rows hidden where there is nothing to choose. Group: the group it starts in, its place's to begin with
 // (marked "this folder's"), then every group by its title, "On its own" and "New group…" (a name box). (Step 34b) Runs
-// on: the Galaxia instance it runs on -- This Galaxia to begin with, then what its line offers (a new agent: this home's
+// on: the Lighthouse instance it runs on -- This Lighthouse to begin with, then what its line offers (a new agent: this home's
 // full clients; an app: machinesFor's), a full client's note under it ("refused if it has no window"). Its commands on
 // (a new agent's alone): "Same as it runs on" to begin with, then every instance this home uses, backend-only ones too.
 import type { AgentPicks, InstancePick } from "./card-wire";
@@ -93,7 +93,7 @@ export function StartMore({
           <select
             className="pick runs-pick"
             aria-label="Runs on"
-            title="The Galaxia client it runs on: each by its alias, then its machine"
+            title="The Lighthouse client it runs on: each by its alias, then its machine"
             value={machine}
             onChange={(ev) => setMachine(ev.target.value)}
           >
@@ -112,7 +112,7 @@ export function StartMore({
           <select
             className="pick commands-pick"
             aria-label="Its commands on"
-            title="The Galaxia its commands and edits run on: where it runs, or any Galaxia this one uses"
+            title="The Lighthouse its commands and edits run on: where it runs, or any Lighthouse this one uses"
             value={commands}
             onChange={(ev) => setCommands(ev.target.value)}
           >

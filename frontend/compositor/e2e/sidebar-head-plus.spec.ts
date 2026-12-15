@@ -57,7 +57,7 @@ test("on the home's one database, with no start group among its groups, the Side
     /\/avatars\/[a-z0-9_-]+\/[a-z0-9_-]+\.svg\?frame=hexagon$/,
   );
   await expect(options(page, "Harness")).toHaveText(["Claude Code", "Codex"]);
-  // (34b) nothing besides this Galaxia to run on, and no group to pick for one on its own: no "…", no row
+  // (34b) nothing besides this Lighthouse to run on, and no group to pick for one on its own: no "…", no row
   await expect(moreOf(page)).toHaveCount(0);
   await expect(pick(page, "Runs on")).toHaveCount(0);
   await menuItem(page, "Agent").click(); // the box asks the directory first, as with no directory known

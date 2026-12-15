@@ -120,7 +120,7 @@ export async function send(): Promise<void> {
   try {
     if (s.machine && text.includes("[Image: ")) {
       const staged = await G.agents.stageImages(tab, text, g.name, s.machine, { alone });
-      if (typeof staged.text !== "string") throw new Error("The selected Galaxia didn't confirm image storage.");
+      if (typeof staged.text !== "string") throw new Error("The selected Lighthouse didn't confirm image storage.");
       firstMessage = staged.text;
     }
     started = (await G.agents.create(g.name, {

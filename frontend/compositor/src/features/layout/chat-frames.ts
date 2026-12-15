@@ -1,5 +1,5 @@
 // EACH AGENT PANE, CHAT'S PANEL: the pane's view drawn by the app whose manifest's [panel] slot is "agent" (apps/chat:
-// Galaxia's first party Chat) in a frame of its own, in place of the page's own drawing of it. The pane stays the
+// Lighthouse's first party Chat) in a frame of its own, in place of the page's own drawing of it. The pane stays the
 // layout's item -- its actor (`group\0channel`), in its task, its tab, its arrangement, its view kept -- and the frame is
 // the pane's: one for each pane (the page's own one too, which shows the actor the list picks: the frame told it, not
 // made anew), bound to no instance of the app's, told by the page which agent it shows and how (host.ts's AppPane:

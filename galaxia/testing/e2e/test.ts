@@ -1,4 +1,4 @@
-// Galaxia's Playwright helpers, shipped with it (galaxia/testing/e2e/; `python -m galaxia.testing.e2e_path`
+// Lighthouse's Playwright helpers, shipped with it (galaxia/testing/e2e/; `python -m galaxia.testing.e2e_path`
 // says where), for its own browser tests (frontend/compositor/e2e/, which re-exports these) and an app's in its own repository
 // (galaxia/testing/README.md). Playwright's `test`, with one check more on every test: the page threw no error while it ran (an error in the page's
 // script would otherwise pass unseen, its view drawn as far as it got). And after each, every agent it attached to an

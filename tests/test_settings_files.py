@@ -1,5 +1,5 @@
 """The home's settings read in one place (DESIGN.md, "Step 20c": settings read in one place): config.toml and each group's
-file opened by the settings package alone (galaxia/agents/settings/), which imports of Galaxia only the model;
+file opened by the settings package alone (galaxia/agents/settings/), which imports of Lighthouse only the model;
 and every setting read as the readers read it before -- each reader as it was on origin/main before phase 6 (5b94cfc3),
 copied here as OLD_*, on the settings as they were (their sections before step 21: settings_before.py), against what
 the settings read now on the same settings as step 21's one-time home move rewrites them (settings_before.py's MOVED_*,
@@ -530,7 +530,7 @@ def sources_for(pollers) -> list:
     return ["file_activity"] if pollers else []
 
 
-#: The context sources there are (AgentAPI's config's `available`, those found): none since step 40, as Galaxia comes
+#: The context sources there are (AgentAPI's config's `available`, those found): none since step 40, as Lighthouse comes
 #: with none -- a file naming one not found names it still, and it is on in no group.
 SOURCES_THERE: list = []
 
@@ -757,7 +757,7 @@ MOVED_EXPECTED: Dict[tuple, str] = {
                                        "tuple named its pollers, which said nothing then)",
     ("ag's group", "pollers a word"): "a group's pollers not a list: no reader took it as one; the move leaves the line",
     **{(setting, "no file"): "a new home's template names no context source since step 40: the poller the old one "
-                             "named became File activity, which Galaxia no longer comes with"
+                             "named became File activity, which Lighthouse no longer comes with"
        for setting in ("ag's home's config", "ag's home's default_pollers")},
 }
 EXPECTED = {

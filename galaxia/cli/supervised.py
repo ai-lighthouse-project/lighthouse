@@ -33,7 +33,7 @@ for the server's at its socket (core/services' `start_all`, its `outside`). On a
 first, `stop` (--all too) leaves it running, `restart` of the log service or db-watch is the server's supervisor's
 (core/restarts.py's ON_SERVER), and `status` shows the server too. A home with no data.json is whole: all six, as
 before. (Step 43) The server runs its router too; (step 45, R1) and its own machines service, `server-machines`
-(galaxia/core/machines/service.py's `server_declared`), while its machines.json lists a Galaxia instance on another
+(galaxia/core/machines/service.py's `server_declared`), while its machines.json lists a Lighthouse instance on another
 machine -- that link carries the server's sockets to it -- and not otherwise: restarted by `restart --server-machines`,
 on an instance by its server's supervisor (ON_SERVER), never confused with the instance's own `machines`.
 
@@ -65,8 +65,8 @@ NODE_LEAST = (22, 13)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-#: Galaxia's Python, named to the platform (the web service's environment): what it runs Python with -- a Python app's
-#: environment made (the Python SDK's command, `python -m galaxia_app.environment`), an app's backend on Galaxia's
+#: Lighthouse's Python, named to the platform (the web service's environment): what it runs Python with -- a Python app's
+#: environment made (the Python SDK's command, `python -m galaxia_app.environment`), an app's backend on Lighthouse's
 #: Python.
 PYTHON_ENV = "GALAXIA_PLATFORM_PYTHON"
 
@@ -176,7 +176,7 @@ def _url(host: str, port: int) -> str:
 
 def _env(home: str) -> Dict[str, str]:
     """What the services run in: this command's environment less what ties it to an agent (or to another supervisor),
-    the home named (core/services' `environment` puts this Galaxia first on PYTHONPATH)."""
+    the home named (core/services' `environment` puts this Lighthouse first on PYTHONPATH)."""
     from galaxia.agents.service import environment
     from galaxia.core.clients import supervisor as sv
     env = sv.without_own(environment.without_agent())
@@ -190,7 +190,7 @@ def _env(home: str) -> Dict[str, str]:
 def web(home: str, host: str, port: int, passed: List[str], cwd: str, env: Optional[Dict[str, str]] = None,
         command: Optional[List[str]] = None) -> Any:
     """The platform, the application layer's one service: the TypeScript platform (`ts_command`) serving the home at
-    `host`:`port`, its agents the supervisor's agent service's (--agents supervised), told Galaxia's Python
+    `host`:`port`, its agents the supervisor's agent service's (--agents supervised), told Lighthouse's Python
     (PYTHON_ENV); asked for nothing by `ensure` (an HTTP server: `_answers` looks that it is this home's), its end
     ending everything where the environment says so (a test's). `command`: another program in its place, given the
     same flags (a server under test: the harness's GALAXIA_TEST_SERVER)."""
@@ -525,7 +525,7 @@ def restart(home: str, what: List[str], host: Optional[str], port: Optional[int]
                 say("no router here: a whole home is its own server's only instance, and needs none")
                 continue
             if name == SERVER_MACHINES and server is None and not here:
-                say("no server's machines service here: a whole home lists no Galaxia instance on another machine")
+                say("no server's machines service here: a whole home lists no Lighthouse instance on another machine")
                 continue
             if server is not None and name in ON_SERVER:
                 if not _on_server(server, name):
@@ -615,19 +615,19 @@ SERVER_SAID = {"log": ("the log service runs again: writes waited for it", "the 
                             "the database service's watch did not answer again"),
                "router": ("the server's router runs again: each instance joins it again by itself",
                           "the server's router did not answer again"),
-               "server-machines": ("the server's machines service runs again: its links to the Galaxia instances on "
+               "server-machines": ("the server's machines service runs again: its links to the Lighthouse instances on "
                                    "other machines reconnect", "the server's machines service did not answer again")}
 #: (step 45, R1) the server's machines service, in `galaxia restart` and an update (core/restarts.py's SERVICES)
 SERVER_MACHINES = "server-machines"
 
 
 def _none_runs(folder: str, name: str) -> bool:
-    """(step 45, R1) Whether `name` is the server's machines service and the server's folder `folder` lists no Galaxia
+    """(step 45, R1) Whether `name` is the server's machines service and the server's folder `folder` lists no Lighthouse
     instance on another machine -- so none runs there to restart: said."""
     from galaxia.core.machines import store
     if name != SERVER_MACHINES or store.instances(folder):
         return False
-    say(f"the server at {folder} lists no Galaxia instance on another machine: no machines service of its own runs "
+    say(f"the server at {folder} lists no Lighthouse instance on another machine: no machines service of its own runs "
         "there")
     return True
 

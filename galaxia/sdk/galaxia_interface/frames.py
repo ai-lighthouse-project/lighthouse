@@ -1,6 +1,6 @@
 """Frames: a stream of items over one HTTP body, each a head (JSON) and data (bytes, or none) -- what a request answered
 with Response.stream sends its panel (protocol 1.2), and the panel kit's `galaxia.stream` reads. Written here once for
-Galaxia's side: the platform frames each item an app's process streams it (as {head, data}, its bytes raw over the
+Lighthouse's side: the platform frames each item an app's process streams it (as {head, data}, its bytes raw over the
 protocol), and a test reads them back with `Reader`. The panel kit reads them in JavaScript.
 
     frame := head length (4 bytes) | data length (4 bytes; 0xFFFFFFFF: no data) | head | data

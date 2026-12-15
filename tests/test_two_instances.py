@@ -1,4 +1,4 @@
-"""Two Galaxia instances of one server, on this machine (DESIGN.md, step 43; tests/two_instances.py's Bed): the
+"""Two Lighthouse instances of one server, on this machine (DESIGN.md, step 43; tests/two_instances.py's Bed): the
 stub in every harness's place, each instance's own supervisor, services and platform, the server's log and database
 service, db-watch and router. In order, on one bed: an agent of each held by its own instance, launched in the group it
 was started in (each harness the bed runs: the first agent of a fresh server too); a message from one instance's page

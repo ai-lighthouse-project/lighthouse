@@ -49,7 +49,7 @@ describe("the list's form for a new agent", () => {
     expect(form.querySelector(".app-mark")).toBeNull();
     expect(form.querySelector<HTMLButtonElement>("button.primary")?.value).toBe("claude");
     expect(form.querySelector(".desc")?.textContent).toBe("New agent in test · on gcpt");
-    // a start on another Galaxia of this server: its folders are not this one's, none to browse
+    // a start on another Lighthouse of this server: its folders are not this one's, none to browse
     state.adding = { gatherer: "test", harness: "claude", machine: "galaxia:c2" } as typeof state.adding;
     expect(newForm().querySelector(".browse-btn")).toBeNull();
   });
@@ -67,16 +67,16 @@ describe("the list's form for a new agent", () => {
     } as unknown as typeof state.home;
     const [line] = agentItems(["claude"]);
     expect(line.picks.machines.map((m) => [m.value, m.label])).toEqual([
-      ["local", "This Galaxia"],
+      ["local", "This Lighthouse"],
       ["mac-client", "mac-client · a full client"],
     ]);
     // (a full client: what may come of picking it, said under the row)
     expect(line.picks.machines.map((m) => m.note ?? "")).toEqual([
       "",
-      "Refused at start if mac-client's window onto this Galaxia has stopped",
+      "Refused at start if mac-client's window onto this Lighthouse has stopped",
     ]);
     expect(line.picks.commands?.map((m) => m.label)).toEqual([
-      "This Galaxia",
+      "This Lighthouse",
       "mac-client · a full client",
       "vm · a backend-only client", // (one lent, 27.3: its commands alone)
     ]);

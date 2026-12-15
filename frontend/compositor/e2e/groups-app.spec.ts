@@ -1,4 +1,4 @@
-// Groups, Galaxia's first party app of the overlay slot (apps/groups): Manage groups is its panel, in a frame of its own
+// Groups, Lighthouse's first party app of the overlay slot (apps/groups): Manage groups is its panel, in a frame of its own
 // over the screen below the top bar -- opened from the settings panel, closed by Esc (its frame's own, kept from the
 // page while a box or a question in it takes it) and by its × -- and what a change made there takes, the page follows
 // (layout.follow): the list reads its home again and says what was done (notify.say) -- nothing moved in it (step 35: a

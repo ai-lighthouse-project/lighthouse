@@ -5,7 +5,7 @@ each machine but the home itself (`local`, never listed). Read and written under
 machines service writes it, and `galaxia machines` where the service does not run. Standard library and galaxia.core
 alone.
 
-    NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Galaxia folder where
+    NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Lighthouse folder where
                                 none is said
     check(name, reach, there)   a machine as it is listed -> {name, reach, home}; ValueError: what is wrong
     load(home)                  the machines listed, in the order they were added ([] for no file)
@@ -41,7 +41,7 @@ def check(name: Any, reach: Any, there: Any = DEFAULT_HOME, client: bool = False
         raise ValueError(f"a machine's reach: the command that runs a Python 3 on it, as a list of words "
                          f"(['ssh', 'vm', 'python3']), not {reach!r}")
     if not isinstance(there, str) or not there.strip():
-        raise ValueError(f"a machine's home: its Galaxia folder there, not {there!r}")
+        raise ValueError(f"a machine's home: its Lighthouse folder there, not {there!r}")
     return {"name": name, "reach": [str(a) for a in reach], "home": there, **({"client": True} if client else {})}
 
 

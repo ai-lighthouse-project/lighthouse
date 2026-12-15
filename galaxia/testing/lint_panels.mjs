@@ -12,16 +12,16 @@
 //     --app FOLDER      an app's folder (its panel/), linted -- `python -m galaxia.testing.lint_panels`
 //                       runs this with --app . from an app's own repository
 //     --apps-in FOLDER  each app folder in FOLDER (one holding an app.toml)
-//     --kit             Galaxia's own panel kit too (its build, galaxia/platform/panel_kit/: kit.js and
-//                       galaxia.js): Galaxia's run
+//     --kit             Lighthouse's own panel kit too (its build, galaxia/platform/panel_kit/: kit.js and
+//                       galaxia.js): Lighthouse's run
 //     --served URL=FOLDER  a path of the app's origin its backend serves from FOLDER: a library's panel code
-//                       (galaxia-fileedit's, /api/fileedit/=<galaxia_fileedit.PANEL>) -- a page's scripts and a module's
+//                       (lighthouse-fileedit's, /api/fileedit/=<galaxia_fileedit.PANEL>) -- a page's scripts and a module's
 //                       imports under URL found there, each import checked against what it exports
 //     --modules FOLDER  each .js in FOLDER linted as an ES module of a page with the panel kit: a library's panel code,
 //                       in its own repository
 //
 // ESLint, @eslint/js and globals are loaded from where it runs (the working directory's node_modules -- an app's own, or
-// Galaxia's frontend's -- or GALAXIA_LINT_FROM's), as e2e/pw.ts loads Playwright: an installed Galaxia has no
+// Lighthouse's frontend's -- or GALAXIA_LINT_FROM's), as e2e/pw.ts loads Playwright: an installed Lighthouse has no
 // node_modules of its own. The panel kit's files are beside this one, as installed (the platform's panel_kit/, built
 // with its page: build.mjs, at the repository's root).
 import fs from "node:fs";
@@ -41,7 +41,7 @@ const js = { configs: pick(await load("@eslint/js"), "configs") };
 const globalsMod = await load("globals");
 const globals = { browser: pick(globalsMod, "browser") };
 
-const KIT = path.resolve(import.meta.dirname, "..", "platform", "panel_kit"); // the panel kit, as Galaxia serves it
+const KIT = path.resolve(import.meta.dirname, "..", "platform", "panel_kit"); // the panel kit, as Lighthouse serves it
 // what the shared libraries a panel loads before its own code put on window (the panel kit's; the platform's vendor/)
 const LIBS = {
   Galaxia: "readonly",
@@ -258,7 +258,7 @@ const panels = {
   },
 };
 
-// ESLint looks only under its folder: the one that holds every file linted (an app's own; Galaxia's root for its run)
+// ESLint looks only under its folder: the one that holds every file linted (an app's own; Lighthouse's root for its run)
 const common = (files) =>
   files.map(path.dirname).reduce((a, b) => {
     while (b !== a && !b.startsWith(a + path.sep)) a = path.dirname(a);

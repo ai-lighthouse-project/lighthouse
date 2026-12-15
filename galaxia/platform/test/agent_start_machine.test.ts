@@ -197,7 +197,7 @@ describe("agents.create on a machine picked", () => {
     const n = specs().length;
     await assert.rejects(create({ machine: "vm", commands_on: "mac1" }), {
       status: 400,
-      message: /vm is a backend-only client: an agent runs on this Galaxia or a full client/,
+      message: /vm is a backend-only client: an agent runs on this Lighthouse or a full client/,
     });
     assert.equal(specs().length, n);
   });

@@ -1,6 +1,6 @@
 // Chat's backend's view of an agent as it changes (`chat/<agent>/watch`: step 36's 3a): its first frame the view whole,
 // then what changed since (@galaxia/turns' patch.ts) -- each pane's stream its own, a pane asked again whole, said in the
-// app's log. Given @galaxia/app's fake Galaxia, an agent's log of the test's own (views.fixture.ts).
+// app's log. Given @galaxia/app's fake Lighthouse, an agent's log of the test's own (views.fixture.ts).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";

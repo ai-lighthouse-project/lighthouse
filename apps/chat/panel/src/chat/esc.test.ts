@@ -1,5 +1,5 @@
 // Esc in Chat, and a message the harness took back (esc.ts): when the page may type Esc into an actor's terminal -- the
-// system tier's agents.interrupt, through the page's `galaxia`, played by a fake Galaxia (@galaxia/kit/testing) -- when
+// system tier's agents.interrupt, through the page's `galaxia`, played by a fake Lighthouse (@galaxia/kit/testing) -- when
 // the message taken back is still in the harness's box untouched, and how it is put in Chat's message box and taken out
 // again. (These were tests/test_platform_esc.py's EscTest, on the old page's code.)
 import type { FakeGalaxia } from "@galaxia/kit/testing";
@@ -139,7 +139,7 @@ describe("Esc", () => {
     expect(escOver(null, 3)).toBe(false);
   });
 
-  it("says why, where Galaxia refuses it, and may be sent again at once", async () => {
+  it("says why, where Lighthouse refuses it, and may be sent again at once", async () => {
     fake.answers["agents.interrupt"] = () => {
       throw failure("refused", "s is not at work: no turn to stop");
     };

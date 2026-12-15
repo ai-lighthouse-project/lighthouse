@@ -103,7 +103,7 @@ export interface Starts {
   /** (step 27.3) app `name` placed on machine `machine` (the installer's `place`: its folder copied there, the SDK
    * beside it) -- an app the home installed, on a machine it lists; none: an app not there is refused, as before */
   place?: (name: string, machine: string) => Promise<unknown>;
-  /** (step 43, I5b) the Galaxia instance that owns open app instance `id`, where another: its backend runs there
+  /** (step 43, I5b) the Lighthouse instance that owns open app instance `id`, where another: its backend runs there
    * alone, none started here (tools_there.ts's `runsThere`) */
   elsewhere?: (id: string) => Galaxia | null;
 }

@@ -2,7 +2,7 @@
 // no Electron, so it is tested on its own (test/away.test.ts).
 //
 // A window in full screen is taken out of it before it is hidden: hidden in full screen, macOS keeps its Space -- black,
-// nothing in it, one more "Galaxia" in Mission Control that no click opens -- and the user is left looking at it. Shown
+// nothing in it, one more "Lighthouse" in Mission Control that no click opens -- and the user is left looking at it. Shown
 // again, it goes back to full screen, as it was.
 //
 // Leaving full screen takes macOS a while, and the window may be asked for again, or closed again, meanwhile: what is

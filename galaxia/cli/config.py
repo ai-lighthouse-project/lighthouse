@@ -3,7 +3,7 @@ the context side's ([context], [groups], each group's groups/<g>.toml), shown an
 
     [start]                 the group a harness's agent starts in, the terminal's detach key, the harness a new agent
                             starts on (Settings -> General, the page's "+ Agent")
-    [harnesses.<name>]      each harness Galaxia can run: its settings, over its class's defaults (a built-in harness's
+    [harnesses.<name>]      each harness Lighthouse can run: its settings, over its class's defaults (a built-in harness's
                             class found by its name, galaxia/agents/execution/harnesses/<harness>/; a harness of your own named
                             by `class`: galaxia/agents/execution/harnesses/launching.py)
 
@@ -18,7 +18,7 @@ the context side's ([context], [groups], each group's groups/<g>.toml), shown an
 
 The rest of the file -- [context], [groups] -- is the context side's (galaxia/agents/context/building.py), which
 ignores [start] and [harnesses]. When the file is new, the context side makes it (`Home.ensure`); when it has no
-[start], the command adds one with every default written out -- and the harnesses Galaxia has, each with its class's
+[start], the command adds one with every default written out -- and the harnesses Lighthouse has, each with its class's
 defaults. A missing key (or a missing file, when the home cannot be written) is the default. The file is read, parsed
 and written by the agent layer's settings alone (galaxia/agents/settings/).
 """
@@ -35,13 +35,13 @@ from galaxia.agents.model.settings import DEFAULT_DETACH_KEY
 
 HEADER = '''
 # ================================================================ start and harnesses
-# How Galaxia starts each harness: added with the defaults written out; edit freely.
+# How Lighthouse starts each harness: added with the defaults written out; edit freely.
 
 # The group `galaxia <harness>` starts an agent in ("." for one of its own); `galaxia <harness> --group NAME`
 # (or `--group .`) overrides it for one start. The key that detaches your terminal from the agent it is attached to
 # (`galaxia <harness>`, `galaxia attach`; the agent goes on): "ctrl-\\\\" (Ctrl-\\, the default), or "none" (every key
 # goes to the agent; closing the terminal detaches). The harness a new agent starts on where its start names none --
-# the page's "+ Agent" (Settings -> General sets it): one of [harnesses] below by its name; none set, Galaxia's
+# the page's "+ Agent" (Settings -> General sets it): one of [harnesses] below by its name; none set, Lighthouse's
 # default harness where it runs, else the first that runs.
 [start]
 group = "default"
@@ -56,10 +56,10 @@ DEFAULT_GROUP = "default"
 DEFAULTS: Dict[str, Any] = {"gatherer": DEFAULT_GROUP, "detach_key": DEFAULT_DETACH_KEY}
 #: What [harnesses] says above the harnesses, as ag writes them.
 HARNESSES_HEADER = """
-# The harnesses Galaxia can run: each section a harness's settings, over its class's
+# The harnesses Lighthouse can run: each section a harness's settings, over its class's
 # defaults (a built-in harness's class is found by its name). A harness of your
 # own is a section naming its class, `class = "file.py:Class"` (a Harness
-# subclass, the file relative to this folder), and its settings. Before a run Galaxia
+# subclass, the file relative to this folder), and its settings. Before a run Lighthouse
 # checks that the event types the harness's adaptor outputs are all among the
 # group's policy's, and refuses to run otherwise.
 """
@@ -76,15 +76,15 @@ ENVIRONMENT = (
     ("GALAXIA_LLM_KEY", "", "the variable key_env names", "The API key for those calls."),
     ("GALAXIA_GROUP", "", "", "The group, for the Pi extension and the OpenCode plugin when run without "
                             "`galaxia`. Ignored under `galaxia`: use `--group`."),
-    ("GALAXIA_ADAPTOR", "", "set by Galaxia", "The adaptor the Pi extension or OpenCode plugin loads, as "
+    ("GALAXIA_ADAPTOR", "", "set by Lighthouse", "The adaptor the Pi extension or OpenCode plugin loads, as "
                                     "`\"path.ts:Export\"`."),
     ("GALAXIA_JOB", "", "set by the worker", "The job a worker runs (gatherer, job, id, properties), as JSON: each "
                                         "of its model calls' logs names it, for a platform to show."),
-    ("GALAXIA_BANG_URL", "", "set by Galaxia", "Where a Claude Code agent with an executor sends a command its user types "
+    ("GALAXIA_BANG_URL", "", "set by Lighthouse", "Where a Claude Code agent with an executor sends a command its user types "
                                           "with ! (the relay's /x/<agent>/shell), read by the CLAUDE_CODE_SHELL_PREFIX "
-                                          "Galaxia gives it."),
-    ("GALAXIA_BANG_PYTHON", "", "set by Galaxia", "The Python that sends such a command there."),
-    ("GALAXIA_BANG_NEXT", "", "set by Galaxia", "The user's own CLAUDE_CODE_SHELL_PREFIX, for what Galaxia's does not "
+                                          "Lighthouse gives it."),
+    ("GALAXIA_BANG_PYTHON", "", "set by Lighthouse", "The Python that sends such a command there."),
+    ("GALAXIA_BANG_NEXT", "", "set by Lighthouse", "The user's own CLAUDE_CODE_SHELL_PREFIX, for what Lighthouse's does not "
                                            "send (hooks)."),
     ("GALAXIA_AGENT", "", "set by the platform", "The agent `galaxia agents`, `galaxia apps` and agapps ask as. Where it "
                                              "is unset (a harness the platform did not start), its harness's session "
@@ -106,7 +106,7 @@ ENVIRONMENT = (
     ("GALAXIA_CONTEXT_SOCKET", "", "set by the agent service", "The home's context service."),
     ("GALAXIA_RUN_TOKEN", "", "set by the agent service", "The token of the agent run a process belongs to: its "
                                                    "calls made as that agent carry it, and are refused without it."),
-    ("GALAXIA_CLIENTS", "", "~/.galaxia-clients", "Where this machine's clients of Galaxia servers live, a folder "
+    ("GALAXIA_CLIENTS", "", "~/.galaxia-clients", "Where this machine's clients of Lighthouse servers live, a folder "
                                                   "each (galaxia client; DESIGN.md, Step 32)."),
     ("GALAXIA_MOVE_PROGRESS", "", "set by the platform", "1: mark home-move progress lines for the platform to report."),
     ("GALAXIA_HOME_INDEX_CHECK", "", "", "1: every answer of the home's index compared with the database's (tests)."),
@@ -119,9 +119,9 @@ ENVIRONMENT = (
     ("GALAXIA_UNTIE_UNREADABLE", "", "", "Groups (comma-separated) the platform's untie (step 35) reads as the agent "
                                          "service could not read them: its rehearsal's, to make it wait; never set "
                                          "otherwise."),
-    ("GALAXIA_PLATFORM_PYTHON", "", "set by `galaxia start`", "Galaxia's Python, told the platform: an app's "
+    ("GALAXIA_PLATFORM_PYTHON", "", "set by `galaxia start`", "Lighthouse's Python, told the platform: an app's "
                                                             "backend and environment run on it."),
-    ("GALAXIA_TEST_PYTHON", "", "", "The Python the TypeScript platform's own tests run Galaxia's services with "
+    ("GALAXIA_TEST_PYTHON", "", "", "The Python the TypeScript platform's own tests run Lighthouse's services with "
                                     "(tests)."),
 )
 
@@ -131,7 +131,7 @@ ConfigError = agent_settings.ConfigError
 
 
 def template() -> str:
-    """The [cli] section as ag writes it: its own, then each harness Galaxia has, its class's defaults written out."""
+    """The [cli] section as ag writes it: its own, then each harness Lighthouse has, its class's defaults written out."""
     from galaxia.agents.execution import harnesses
     from galaxia.agents.execution.harnesses.launching import template_section
     return HEADER + HARNESSES_HEADER + "".join("\n" + template_section(h) for h in harnesses.HARNESSES.values())

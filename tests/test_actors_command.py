@@ -1,7 +1,7 @@
 """`galaxia actors` (galaxia/cli/actors.py): (37.3c) every op asked of the galaxia app's tool actors_<op> through the
 platform (POST /api/apps/agent/call) -- none of the agent service itself. From an agent's shell its run token carried
 as the bearer header; from a plain shell none -- and with no actor given, refused as before, before anything is asked.
-What each prints is what it printed; a wait's words after its answer (cut short as Galaxia restarted) printed after
+What each prints is what it printed; a wait's words after its answer (cut short as Lighthouse restarted) printed after
 it; a wait's call given its time and a minute more."""
 import io
 import json
@@ -58,7 +58,7 @@ PLAIN_SHELL = {"GALAXIA_PLATFORM": "http://127.0.0.1:9"}
 WAITED = {"actors": [{"id": "t1", "status": "running", "done": False}], "cut": "its agent service stopped"}
 ANSWERS = {"actors_when": {"watch": 12, "target": TARGET, "note": "then merge"},
            "actors_send": {"sent": True, "to": TARGET, "queued": False},
-           "actors_wait": json.dumps(WAITED) + "\n(Cut short: Galaxia restarted while actors_wait waited. Galaxia "
+           "actors_wait": json.dumps(WAITED) + "\n(Cut short: Lighthouse restarted while actors_wait waited. Lighthouse "
                           "takes a few seconds to come back: wait a few seconds, not calling at once, then call "
                           "actors_wait again to wait on those not done.)",
            "actors_watches": {"watches": [{"watch": 12, "note": "then merge", "created": 1.0, "target": TARGET}]},

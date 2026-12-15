@@ -1,4 +1,4 @@
-// frontend/desktop/src/servers.ts: a window onto another machine's Galaxia, known by its address in its folder.
+// frontend/desktop/src/servers.ts: a window onto another machine's Lighthouse, known by its address in its folder.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -74,7 +74,7 @@ describe("this machine's clients, each a window onto its server", () => {
   });
 });
 
-describe("(step 34) a Galaxia page this machine serves, by its folder", () => {
+describe("(step 34) a Lighthouse page this machine serves, by its folder", () => {
   const at = (name: string) => path.join(home, "found", name);
   const said = (folder: string, url: string) => {
     mkdirSync(path.join(folder, "run"), { recursive: true });
@@ -97,7 +97,7 @@ describe("(step 34) a Galaxia page this machine serves, by its folder", () => {
     assert.deepEqual(galaxiaAt(h), { machine: h, folder: h, origin: "http://127.0.0.1:4935" });
   });
 
-  test("(step 42) a server's folder: no Galaxia to open, its data alone", () => {
+  test("(step 42) a server's folder: no Lighthouse to open, its data alone", () => {
     const s = at("server");
     mkdirSync(path.join(s, "agents"), { recursive: true });
     for (const f of ["galaxia.db", "log.db", path.join("agents", "agents.db")]) writeFileSync(path.join(s, f), "");
@@ -120,7 +120,7 @@ describe("(step 34) a Galaxia page this machine serves, by its folder", () => {
     });
   });
 
-  test("refused: no Galaxia there, no page now, or a page not this machine's", () => {
+  test("refused: no Lighthouse there, no page now, or a page not this machine's", () => {
     const plain = at("plain");
     said(plain, "http://127.0.0.1:5000"); // (an address, but no home or client)
     assert.equal(galaxiaAt(plain), null);

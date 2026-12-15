@@ -16,7 +16,7 @@ from galaxia.agents.model import event_types  # noqa: E402
 
 CATALOG = os.path.join("galaxia", "agents", "model", "event_types.py")
 GENERATED = os.path.join(ROOT, "galaxia", "agents", "execution", "harnesses", "event_types.gen.ts")
-#: What may say a catalog name's words itself (a utility, which imports nothing of Galaxia): none now.
+#: What may say a catalog name's words itself (a utility, which imports nothing of Lighthouse): none now.
 SAYS_ITS_OWN: set = set()
 
 

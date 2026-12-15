@@ -199,7 +199,7 @@ describe("an app on another machine", () => {
   });
 
   it(
-    "is placed whole: the executor, as apps.place sends it, imports there with nothing else of Galaxia's",
+    "is placed whole: the executor, as apps.place sends it, imports there with nothing else of Lighthouse's",
     {
       timeout: 60_000,
     },
@@ -226,7 +226,7 @@ describe("an app on another machine", () => {
       // so the tar itself is read)
       assert.ok(!(await tarOf(sup.jobs, ["-C", app, "."])).includes("._app.toml"));
       // its backend's imports on a Python given the SDK there and its own folder alone (-S: no site-packages, so no
-      // Galaxia installed here is found)
+      // Lighthouse installed here is found)
       const ran = spawnSync(
         "python3",
         [

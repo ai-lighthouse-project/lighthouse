@@ -23,7 +23,7 @@ function posted(m: string | readonly string[], path: string, routes: Map<string,
 import { app, CHAT_APP, inst, OPEN_RUNS, parts, req, ROWS, text } from "./agent_tools_parts.ts";
 
 describe("tools.ts: the apps' tools for an agent", () => {
-  it("lists every app but the page's own and Galaxia's that give agents nothing; a coordinator agent every one", async () => {
+  it("lists every app but the page's own and Lighthouse's that give agents nothing; a coordinator agent every one", async () => {
     const { p } = parts({
       apps: [
         app("book"),

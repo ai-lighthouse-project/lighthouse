@@ -19,7 +19,7 @@ agy's title call names no conversation: the run (`/r/<run>`, the id of the proce
 it is for. A conversation resumed by id (`--conversation <id>`) is claimed for the run (`Launch.session`); a new one is
 not.
 
-`--append-system-prompt <text>` is Galaxia's, not agy's (its facts' `instruction_args`: agy has no option for it):
+`--append-system-prompt <text>` is Lighthouse's, not agy's (its facts' `instruction_args`: agy has no option for it):
 taken out of agy's arguments and kept for the run, by the run's process, for agy's hook to add after the system
 instruction of each of the run's calls:
 

@@ -1,4 +1,4 @@
-// The system tier's agent's pane (`chat`), as the fake Galaxia answers it (galaxia_app.testing's): agents.view tells
+// The system tier's agent's pane (`chat`), as the fake Lighthouse answers it (galaxia_app.testing's): agents.view tells
 // each channel's view (setView tells it again) and, asked, its detail; agents.terminal plays a channel's terminal
 // (setTerminal, printTo, exitTerminal), what is typed and resized kept; agents.upload keeps the file in data.home's
 // uploads/ (the platform's layout of its home). And the changes the fake's streams wait on.

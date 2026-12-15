@@ -18,7 +18,7 @@ const CATALOG: Catalog = {
       mark: false,
       origin: "home",
       kind: "git",
-      source: "https://github.com/galaxia-hq/galaxia-browser",
+      source: "https://github.com/ai-lighthouse-project/lighthouse-browser",
       commit: "a92852cd",
       installed_at: null,
       access: "task",
@@ -150,8 +150,8 @@ describe("the Apps page", () => {
     expect(screen.queryByRole("menuitem", { name: "Open" })).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: "Forget…" })));
     const dialog = screen.getByRole("dialog", { name: "Forget Memo?" });
-    expect(dialog.textContent).toContain("Galaxia forgets it. If it runs again later, it connects again.");
-    expect(dialog.textContent).toContain("connected to Galaxia · not running now");
+    expect(dialog.textContent).toContain("Lighthouse forgets it. If it runs again later, it connects again.");
+    expect(dialog.textContent).toContain("connected to Lighthouse · not running now");
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Forget" })));
     expect(fake.made("apps.uninstall")).toEqual([{ name: "memo", data: false }]);
     expect(screen.getByRole("status").textContent).toBe(
@@ -284,7 +284,7 @@ describe("the Apps page", () => {
       ...CATALOG.available[0],
       name: "paper_news",
       label: "Paper news",
-      source: "https://github.com/galaxia-hq/galaxia-paper-news",
+      source: "https://github.com/ai-lighthouse-project/lighthouse-paper-news",
       default: true,
     };
     let state = { state: "installing", error: "" };
@@ -297,7 +297,10 @@ describe("the Apps page", () => {
     expect(within(row()).getByText("installing…")).toBeTruthy();
     expect(within(row()).getByRole("button", { name: "Installing…" }).hasAttribute("disabled")).toBe(true);
     expect(within(row()).getByText("comes with a new home")).toBeTruthy();
-    state = { state: "failed", error: "no access to https://github.com/galaxia-hq/galaxia-paper-news: private" };
+    state = {
+      state: "failed",
+      error: "no access to https://github.com/ai-lighthouse-project/lighthouse-paper-news: private",
+    };
     await act(() => reload());
     expect(row().dataset.state).toBe("failed");
     expect(within(row()).getByText(/^no access to/)).toBeTruthy();

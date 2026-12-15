@@ -130,7 +130,7 @@ export class AgentTools implements AgentToolsOffered {
   }
 
   /** The apps an agent may be told of (apps/' forAgents): every app installed (found), the same for every group,
-   * but the page's own, Galaxia's that give agents nothing, and the executors. By name. */
+   * but the page's own, Lighthouse's that give agents nothing, and the executors. By name. */
   on(): Manifest[] {
     return this.p.forAgents();
   }

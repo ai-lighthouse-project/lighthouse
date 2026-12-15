@@ -12,7 +12,7 @@ OPTIONS = (
     ("--channel ID", "Keep the session in channel `ID` of the group, for a harness that picks its session's id only "
                      "at its first call (codex, agy): the session is known by `ID` from its start."),
     ("--dry-run", "Print the command and environment that would run, and run nothing."),
-    ("--quiet", "Start the harness without Galaxia's notes on what it set up. Problems still print."),
+    ("--quiet", "Start the harness without Lighthouse's notes on what it set up. Problems still print."),
     ("-h, --help", "Show this help."),
 )
 

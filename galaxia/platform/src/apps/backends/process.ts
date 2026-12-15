@@ -9,15 +9,15 @@
 //   Log              its log, <home>/apps/<name>/log: what its process writes on stderr (the supervisor appends it)
 //                    and the platform's lines about it (started, connected, ended)
 //   environment()    what it is started with (below): on its own Python environment where it has one, else this
-//                    Galaxia's galaxia_app first on its path
+//                    Lighthouse's galaxia_app first on its path
 //   commandOf()      what is run on the home: the manifest's command, a `python` (or `python3`) in its place the
-//                    interpreter of the app's own environment, else Galaxia's -- never whatever `python` the PATH
+//                    interpreter of the app's own environment, else Lighthouse's -- never whatever `python` the PATH
 //                    finds (macOS has none: such a backend exited 127, `exec: python: not found`)
 //   Connection       (connection.ts) its stdin and stdout speaking the protocol (galaxia_interface's protocol.py's
-//                    Connection, Galaxia's side): the app's hello read first, Galaxia's sent after -- `refused` in it
-//                    where the app speaks another major -- then requests both ways (@galaxia/protocol's Peer, Galaxia's
+//                    Connection, Lighthouse's side): the app's hello read first, Lighthouse's sent after -- `refused` in it
+//                    where the app speaks another major -- then requests both ways (@galaxia/protocol's Peer, Lighthouse's
 //                    ids even), each call the app makes served as it comes (its answers side by side), a request of
-//                    Galaxia's given up on after its time ("timeout", the request cancelled); the other side gone --
+//                    Lighthouse's given up on after its time ("timeout", the request cancelled); the other side gone --
 //                    its stream closed, the process dead -- fails every call waiting ("gone"), ends every stream,
 //                    cancels every stream being answered.
 //
@@ -27,7 +27,7 @@
 // The platform's environment is the web service's declaration's, without what ties it to an agent's session (in
 // Python, where that rule lives: supervised.py's `web_spec`): what an app is started with is the platform's own
 // environment, its name (GALAXIA_APP) and unbuffered output added, the platform's supervisor token and its word of
-// Galaxia's Python (shared/app_python.ts) left out.
+// Lighthouse's Python (shared/app_python.ts) left out.
 import fs from "node:fs";
 import path from "node:path";
 import { PROTOCOL } from "@galaxia/protocol";
@@ -40,7 +40,7 @@ export const SCHEDULED_WAIT = 1800; // and a scheduled run's (a day's fetching)
 export const STOP_WAIT = 5; // seconds a stopped backend has to end (waited for twice that: the supervisor's stop wait)
 export const LOG_MAX = 2_000_000; // bytes of a log that rotates (`Log`'s limit) before it is rotated
 export const LOG_KEEP = 3; // rotated logs kept: log.1 (the newest) to log.3
-/** what a manifest's command may name Python by: run on the app's own environment's, else Galaxia's (commandOf) */
+/** what a manifest's command may name Python by: run on the app's own environment's, else Lighthouse's (commandOf) */
 export const PYTHONS = ["python", "python3"];
 export const VERSION = PROTOCOL;
 /** A failure's status, by its kind: the definition's (its `errors`: a test holds them the same), and a call's answer
@@ -119,7 +119,7 @@ export function ownPython(folder: string): string | null {
 }
 
 /** The manifest's command as it is run on the home (module doc): a `python` in its place the app's own environment's
- * interpreter, else Galaxia's -- `platform`'s word of it (PYTHON_ENV, which the web service's declaration gives the
+ * interpreter, else Lighthouse's -- `platform`'s word of it (PYTHON_ENV, which the web service's declaration gives the
  * platform's own environment, and `environment()` leaves out of an app's: so this is the platform's, not the app's). */
 export function commandOf(
   command: readonly string[],
@@ -131,8 +131,8 @@ export function commandOf(
   return cmd;
 }
 
-/** What an app's process is started with (module doc): in an environment of its own, nothing of Galaxia's path (it
- * has galaxia_app installed); on Galaxia's Python, this Galaxia's galaxia_app (`sdk`: null, a wheel's, installed
+/** What an app's process is started with (module doc): in an environment of its own, nothing of Lighthouse's path (it
+ * has galaxia_app installed); on Lighthouse's Python, this Lighthouse's galaxia_app (`sdk`: null, a wheel's, installed
  * beside it) first on its path. */
 export function environment(
   name: string,

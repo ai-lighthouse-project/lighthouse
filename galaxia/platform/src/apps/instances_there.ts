@@ -1,16 +1,16 @@
-// (Step 43, I5b) Whose an app instance is, with several Galaxia instances of one server (instances.ts's module doc;
+// (Step 43, I5b) Whose an app instance is, with several Lighthouse instances of one server (instances.ts's module doc;
 // galaxias.ts): what instances.ts asks of the owner, what it answers another instance as the owner, and the records the
 // other instances wrote, followed.
 //
 //   new There(held)     held: what of instances.ts this reads and changes
-//     elsewhere(id)     the Galaxia instance that owns open instance `id`, where it is another; null: this one's
+//     elsewhere(id)     the Lighthouse instance that owns open instance `id`, where it is another; null: this one's
 //     here(i)           whether `i` is the group's open one for an open here (this instance's, or one at a folder of
 //                       this machine)
 //     askOwner(i, op, args)   `op` asked of its owner: refused plainly, in the user's words, while it is not running
 //     serveOwn()        what another instance asks of one this instance owns: closed, put to sleep, folded
 //     seen(row), follow()   the newest record read; the records written since, applied (only while several)
 //     forget(i)         one closed by its owner, let go of here, its pages told
-//   homeInstances(ins)  the open instances as the home read gives them, another Galaxia instance's said so
+//   homeInstances(ins)  the open instances as the home read gives them, another Lighthouse instance's said so
 import type { Instance, InstanceHooks, AppsHost } from "../interfaces/relationships.ts";
 import type { AppInstances } from "../interfaces/apps.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
@@ -67,7 +67,7 @@ export class There {
     return this.galaxias?.elsewhere(id) ?? null;
   }
 
-  /** Whether an open instance is the group's open one for an open here: this Galaxia instance's, or another's whose
+  /** Whether an open instance is the group's open one for an open here: this Lighthouse instance's, or another's whose
    * folders are this machine's (one on another machine names a folder there by the same path). */
   here(i: Instance): boolean {
     const there = this.elsewhere(i.id);
@@ -87,7 +87,7 @@ export class There {
     }
   }
 
-  /** What another Galaxia instance asks of this one about an instance this one owns: closed, put to sleep, what its app
+  /** What another Lighthouse instance asks of this one about an instance this one owns: closed, put to sleep, what its app
    * keeps for a group carried into it -- each as if asked here. */
   serveOwn(): void {
     const g = this.galaxias;
@@ -96,7 +96,7 @@ export class There {
       await this.held.load(String(a.group ?? ""));
       const i = this.held.byId.get(String(a.id ?? ""));
       if (!i) throw new AppError(`${String(a.id)}: no such instance open here`, 404);
-      if (!g.holds(i.id)) throw new AppError(`${i.id}: not this Galaxia instance's`, 409);
+      if (!g.holds(i.id)) throw new AppError(`${i.id}: not this Lighthouse instance's`, 409);
       return i;
     };
     g.serve("app.close", async (_from, a) => {
@@ -116,7 +116,7 @@ export class There {
     });
   }
 
-  /** `op` asked of the Galaxia instance that owns `i` -- refused plainly, in the user's words, while it is not
+  /** `op` asked of the Lighthouse instance that owns `i` -- refused plainly, in the user's words, while it is not
    * running. */
   async askOwner(i: Instance, op: string, args: Record<string, unknown>): Promise<unknown> {
     const g = this.galaxias as Galaxias;
@@ -137,7 +137,7 @@ export class There {
     if (typeof row === "number" && row > this.followed) this.followed = row;
   }
 
-  /** The records the other Galaxia instances wrote since the newest read here, applied in the order they were
+  /** The records the other Lighthouse instances wrote since the newest read here, applied in the order they were
    * written: an instance opened there held here (listed, its calls asked of its owner), one closed there let go of, a
    * name, a move, an agent put with one or taken out -- the last written what every page shows. Only while the server
    * has several instances, and some group has been read (until then a read reads them all). */
@@ -163,7 +163,7 @@ export class There {
       this.apply(events, g);
     } catch (err) {
       process.stderr.write(
-        `platform: the other Galaxia instances' app records not read now: ${(err as Error).message}\n`,
+        `platform: the other Lighthouse instances' app records not read now: ${(err as Error).message}\n`,
       );
     }
   }
@@ -243,7 +243,7 @@ export class There {
 }
 
 /** The open instances as the home read gives them (overview.ts's `instances`): each its dict, its agents and (I5b) the
- * Galaxia instance it runs on, where another -- {name, home, up}, said by none of this one's (a whole home's, as
+ * Lighthouse instance it runs on, where another -- {name, home, up}, said by none of this one's (a whole home's, as
  * before). */
 export function homeInstances(ins: AppInstances) {
   return {
@@ -262,7 +262,7 @@ export function homeInstances(ins: AppInstances) {
   };
 }
 
-/** Every instance of app `name` this Galaxia instance owns closed, as the user closes one (background.ts's "Stop
+/** Every instance of app `name` this Lighthouse instance owns closed, as the user closes one (background.ts's "Stop
  * Background"): one whose close fails is said, the rest closed all the same. */
 export async function closeAllOf(
   instances: {

@@ -301,7 +301,7 @@ export function readSetting(r: Reader, i: number, d: Dict): Setting {
 function readIcon(r: Reader, d: Dict, at: string): string {
   const icon = r.string(d, "icon", "", at);
   if (icon && !ICON.test(icon))
-    r.fail(at + "icon", `${strRepr(icon)}: one of Galaxia's icons, by name (lowercase letters, digits and -)`);
+    r.fail(at + "icon", `${strRepr(icon)}: one of Lighthouse's icons, by name (lowercase letters, digits and -)`);
   return icon;
 }
 
@@ -380,7 +380,7 @@ export function readContributions(r: Reader, data: Dict, backend: Backend): [Com
     if (!names.includes(command)) r.fail(at + "command", `${strRepr(command)}: one of its [[commands]]`);
     const on = r.string(d, "on", null, at);
     if (!MENU_POINTS.includes(on))
-      r.fail(at + "on", `${strRepr(on)}: one of Galaxia's contribution points (${MENU_POINTS.join(", ")})`);
+      r.fail(at + "on", `${strRepr(on)}: one of Lighthouse's contribution points (${MENU_POINTS.join(", ")})`);
     const when = r.string(d, "when", "", at);
     const why = whenRefusal(when, on);
     if (why) r.fail(at + "when", why);

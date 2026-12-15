@@ -2,7 +2,7 @@
 # galaxia/core/log/log.json): their own --check keeps them
 src/**/*.gen.ts
 dist/
-# the page's and the panel kit's builds (build.mjs), and a wheel's copy of the apps Galaxia ships (setup.py)
+# the page's and the panel kit's builds (build.mjs), and a wheel's copy of the apps Lighthouse ships (setup.py)
 static/
 panel_kit/
 apps/

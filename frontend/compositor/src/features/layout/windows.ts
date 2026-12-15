@@ -1,6 +1,6 @@
 // A WINDOW OF ITS OWN (DESIGN.md, step 29): in the desktop app, something of the page's -- an actor's pane, an app's
 // panel, a screen tab -- taken out of the window that shows it into a window of the app's own. Since 29.3 that window is
-// a whole Galaxia, as the app's main window is -- its list, its top bar, its own tabs -- starting with one tab holding
+// a whole Lighthouse, as the app's main window is -- its list, its top bar, its own tabs -- starting with one tab holding
 // what was taken out. The desktop app opens it (its preload's `agApp.openWindow`, frontend/desktop/src/main.ts's
 // openWindow: the one place every kind of window of the app is opened); in a browser there is none, and nothing here
 // offers it.

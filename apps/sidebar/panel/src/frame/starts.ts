@@ -1,6 +1,6 @@
 // THE START PIECES, in the Sidebar's frame (the page's were features/layout/starts.ts, StartBoxes.tsx and new-form.ts,
 // for its own list): the agent menus on a folder and the Agents heading -- a new agent, on the harness its line picks and
-// (34b) the Galaxia instances its "…" form picks to run, and run its commands, on (list/AgentLine.tsx), and the app menus --
+// (34b) the Lighthouse instances its "…" form picks to run, and run its commands, on (list/AgentLine.tsx), and the app menus --
 // the hover card's "+ actor", the list head's "+" for an actor on its own, the list's form for a new actor
 // under a folder's line, and what starts each (agents.create -- with the instances picked: its run, and its own
 // executor, there from its start --, apps.start, apps.open). Worked out from the
@@ -89,7 +89,7 @@ export const startable = (): string[] => startableIn(home());
 export const noHarness = (): string => noHarnessIn(home());
 /** The harnesses that can give an app's agent its tools. */
 const tooledOf = (hs: string[]): string[] => tooledIn(home(), hs);
-/** The apps offered (each once, by its label) -- not Galaxia's own. */
+/** The apps offered (each once, by its label) -- not Lighthouse's own. */
 export const openableApps = (): AppManifest[] =>
   (snap() ? [] : appsFound()).filter((a) => !a.failed && !a.first_party).sort(byLabel);
 const where = (g: Gatherer): string | null => {

@@ -119,7 +119,7 @@ export function machinesOffered(
     }));
 }
 
-/** What the executor picker offers for an agent's executor (../ExecutorPicker.tsx): its head; the Galaxia instances,
+/** What the executor picker offers for an agent's executor (../ExecutorPicker.tsx): its head; the Lighthouse instances,
  * this home first (step 34c: each by instance and kind, as the "+" says them) -- each what is wrong with reaching it
  * ("" none), the folder offered there (where its executor is, that folder; else folderOn's), whether its executor is
  * there now; the one picked first and its executor's folder now. */

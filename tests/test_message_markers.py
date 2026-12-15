@@ -199,7 +199,7 @@ class RelayTest(unittest.IsolatedAsyncioTestCase):
         await self.post("/h/live/v1/messages", nxt)
         want = "[type=persistent_message]\n\nAll 6 tests pass."
         self.assertEqual(self.received[-1]["messages"][1]["content"][0]["text"], want)     # the model: as it wrote it
-        self.assertEqual(self.hooked[-1]["messages"][1]["content"][0]["text"], want)       # the hook (Galaxia's events)
+        self.assertEqual(self.hooked[-1]["messages"][1]["content"][0]["text"], want)       # the hook (Lighthouse's events)
         nxt["messages"][1]["content"][0]["text"] = want
         self.assertEqual(self.received[-1], nxt)                         # and nothing else changed
         await self.post("/h/other/v1/messages", {"model": "m", "messages": [

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/szeighami/Galaxia/galaxia/platform/protocols/definition.schema.json",
+  "$id": "https://github.com/ai-lighthouse-project/lighthouse/galaxia/platform/protocols/definition.schema.json",
   "title": "The galaxia interface's definition",
-  "description": "definition.json's format: every call an app makes of Galaxia and every handler Galaxia calls of an app, in both tiers -- the public contract (calls, handlers) and the system tier (system), Galaxia's own apps' alone. A call is named \"<part>.<what>\"; its parameters are an object in order (the order a panel's positional arguments follow), each name ending in \"?\" optional; the instance a call is bound to is implied (the backend's at(instance), the panel's binding), never a parameter. README.md beside this package, \"The definition\", says what each key means.",
+  "description": "definition.json's format: every call an app makes of Lighthouse and every handler Lighthouse calls of an app, in both tiers -- the public contract (calls, handlers) and the system tier (system), Lighthouse's own apps' alone. A call is named \"<part>.<what>\"; its parameters are an object in order (the order a panel's positional arguments follow), each name ending in \"?\" optional; the instance a call is bound to is implied (the backend's at(instance), the panel's binding), never a parameter. README.md beside this package, \"The definition\", says what each key means.",
   "type": "object",
   "required": ["protocol", "added", "frames", "system_capabilities", "errors", "calls", "handlers", "system"],
   "additionalProperties": false,
@@ -40,19 +40,19 @@
       }
     },
     "calls": {
-      "description": "The public contract's calls: what any app may ask of Galaxia, by name",
+      "description": "The public contract's calls: what any app may ask of Lighthouse, by name",
       "type": "object",
       "propertyNames": {"$ref": "#/$defs/call_name"},
       "additionalProperties": {"$ref": "#/$defs/public_call"}
     },
     "handlers": {
-      "description": "The public contract's handlers: what Galaxia asks of an app, which it registers, by name",
+      "description": "The public contract's handlers: what Lighthouse asks of an app, which it registers, by name",
       "type": "object",
       "propertyNames": {"pattern": "^[a-z][a-z_]*$"},
       "additionalProperties": {"$ref": "#/$defs/handler"}
     },
     "system": {
-      "description": "The system tier's calls: Galaxia's own apps' alone, versioned with Galaxia itself (no `since`). One named as a public call is that call as such an app makes it: the public one's parameters among its own, its where and stream the same",
+      "description": "The system tier's calls: Lighthouse's own apps' alone, versioned with Lighthouse itself (no `since`). One named as a public call is that call as such an app makes it: the public one's parameters among its own, its where and stream the same",
       "type": "object",
       "propertyNames": {"$ref": "#/$defs/call_name"},
       "additionalProperties": {"$ref": "#/$defs/system_call"}

@@ -1,4 +1,4 @@
-// THE PAGE SHIM: what Chat still asks of the page around it that no call of Galaxia's interface gives yet, a stand-in
+// THE PAGE SHIM: what Chat still asks of the page around it that no call of Lighthouse's interface gives yet, a stand-in
 // until the step that brings it (DESIGN.md, "The end"), over the page's own messages to the panel (the kit's
 // postMessage, MARK; the page answers it for an agent pane alone -- the compositor's features/apps/host.ts):
 //

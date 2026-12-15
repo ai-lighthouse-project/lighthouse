@@ -1,4 +1,4 @@
-"""The settings every Galaxia instance of one server shares (DESIGN.md, step 43, I4; execution's, as instances.py: the
+"""The settings every Lighthouse instance of one server shares (DESIGN.md, step 43, I4; execution's, as instances.py: the
 settings package opens the files, this keeps them in step with the server's database): config.toml's keys that say how
 a group is run -- SHARED -- and each group's file, groups/<g>.toml, kept in the server's agents.db (`shared_settings`),
 so every instance runs a group by the same rules. Each instance's files stay what every reader reads, as before: this

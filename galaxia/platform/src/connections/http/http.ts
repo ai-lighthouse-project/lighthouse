@@ -42,7 +42,7 @@ export const PATH = "/_galaxia/ws";
  * name has no colon), so a connected app never gets a port an installed app ever had -- an uninstalled app's line is
  * kept, its origin's browser storage with it -- and keeps its own as it connects again */
 export const CONNECTED_PORT = "connected:";
-/** (step 28) where an app Galaxia did not start connects, on the page's port */
+/** (step 28) where an app Lighthouse did not start connects, on the page's port */
 export const APPS_CONNECT = "/apps/connect";
 /** a page on the host's own machine (the addresses a loopback request comes from) */
 export const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost", "::ffff:127.0.0.1"]);
@@ -456,7 +456,7 @@ export class Http implements Routes {
       return;
     }
     if (path === APPS_CONNECT) {
-      // (step 28) an app Galaxia did not start, connecting: no page's (a browser always says its Origin), to this
+      // (step 28) an app Lighthouse did not start, connecting: no page's (a browser always says its Origin), to this
       // host as named -- its messages as a panel's socket carries them
       const sockets = this.o.sockets;
       if (!sockets.app || headers.origin || !namedHere(headers.host, this.listening)) return refuse();

@@ -9,7 +9,7 @@
 //
 // Kept in a file of this platform's (<home>/run/timers.json, beside its answered programs) and armed again as it
 // starts: a timer outlives the platform's restart, and one due while it was down is told once, as it starts. Run by
-// the platform of the Galaxia instance the agent's calls come to -- never another's. Ended: after its last note (`in`,
+// the platform of the Lighthouse instance the agent's calls come to -- never another's. Ended: after its last note (`in`,
 // or MOST_MINUTES after it was set), its agent closed (told no one), every one of its `about` ended (each one's own
 // end is told the agent already), nothing of the agent's running any more (no `about`: told so, once), or `cancel`.
 import fs from "node:fs";

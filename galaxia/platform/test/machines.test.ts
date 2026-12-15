@@ -40,7 +40,7 @@ function service() {
         );
       // the system tier's, by kind: a job each, its own work (galaxia/core/machines/jobs.py)
       if (op === "delete" && args.name === "theirs")
-        throw Object.assign(new Error("Galaxia did not set theirs up"), { kind: "refused" });
+        throw Object.assign(new Error("Lighthouse did not set theirs up"), { kind: "refused" });
       if (op === "create" && args.kind === "vm")
         throw Object.assign(new Error("a machine's kind"), { kind: "invalid" });
       if (op === "create" || op === "delete" || op === "answer") return { id: "j1", what: op, state: "running" };

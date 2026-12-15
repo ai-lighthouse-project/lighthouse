@@ -1,5 +1,5 @@
 """The supervisor's Python client (its protocol: galaxia/core/supervisor/supervisor.py's module doc), and how a home's
-supervisor is found and started. Standard library only, and nothing else of Galaxia: another machine has it in its
+supervisor is found and started. Standard library only, and nothing else of Lighthouse: another machine has it in its
 bundle (galaxia/core/machines/bundle.py), beside the supervisor, for what runs there (the executor app) -- so the home's
 paths it needs are computed here as the supervisor computes them (`socket_path`: core's home.py's rule, the
 supervisor's socket's), or taken from GALAXIA_SUPERVISOR where a supervised process is told it.
@@ -25,7 +25,7 @@ supervisor's socket's), or taken from GALAXIA_SUPERVISOR where a supervised proc
                                what starts an agent, a hook server or the context server asks it
     OWN                        the variables a supervised process is told its supervisor by: never passed on to what
                                it starts (an agent's harness, a hook server) -- the token is that process's own
-    refused(path)              under tests, a supervisor's socket in one of the user's own Galaxia folders refused
+    refused(path)              under tests, a supervisor's socket in one of the user's own Lighthouse folders refused
                                (core's home.py's UNDER TESTS, its `refused_socket`: computed here, the bundle has no
                                home.py), wherever a Client dials one -- its home's, or GALAXIA_SUPERVISOR's
 """
@@ -75,12 +75,12 @@ OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients")
 
 
 class UsersHome(RuntimeError):
-    """A supervisor's socket refused under tests: in one of the user's own Galaxia folders (`refused`)."""
+    """A supervisor's socket refused under tests: in one of the user's own Lighthouse folders (`refused`)."""
 
 
 def refused(path: str) -> str:
     """`path` -- or, under tests (GX_TESTING=1, no GX_TESTING_DEFAULT_HOME=1), UsersHome where it is in one of the
-    user's own Galaxia folders (under $HOME or the account's own home), said with its path."""
+    user's own Lighthouse folders (under $HOME or the account's own home), said with its path."""
     if not path or os.environ.get(TESTING_ENV) != "1" or os.environ.get(DEFAULT_HOME_ENV) == "1":
         return path
     tops = {os.path.expanduser("~")}
@@ -94,7 +94,7 @@ def refused(path: str) -> str:
         for name in OWN_FOLDERS:
             own = os.path.realpath(os.path.join(top, name))
             if real == own or real.startswith(own + os.sep):
-                raise UsersHome(f"{path} is a supervisor's socket in the user's own Galaxia folder, and this runs under "
+                raise UsersHome(f"{path} is a supervisor's socket in the user's own Lighthouse folder, and this runs under "
                                 f"tests ({TESTING_ENV}=1): refused -- give the test a home of its own, or set "
                                 f"{DEFAULT_HOME_ENV}=1 where a test means the user's own")
     return path

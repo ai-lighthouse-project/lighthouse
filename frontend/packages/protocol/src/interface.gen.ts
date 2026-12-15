@@ -6,7 +6,7 @@
 /** data/manifest.schema.json: app.toml's format, as JSON Schema. */
 export const MANIFEST_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://github.com/szeighami/Galaxia/galaxia/platform/protocols/manifest.schema.json",
+  $id: "https://github.com/ai-lighthouse-project/lighthouse/galaxia/platform/protocols/manifest.schema.json",
   title: "An app's manifest (app.toml)",
   description:
     "app.toml's format, as its TOML parses: its tables and keys, their types, enums and defaults. A key not here is refused, not read past. What no schema can say -- a check across keys or against the app's folder -- is a rule every implementation applies besides (README.md, \"The manifest\"), and vectors/manifest.json pins both. `default` is what a key absent means.",
@@ -31,13 +31,13 @@ export const MANIFEST_SCHEMA = {
     },
     access: {
       description:
-        'Who may use an instance: the agents in its task, or every agent of its group (a coordinator agent: every instance of the groups it is over, either way); (1.13) "all": every agent, whatever its group or task -- its tools offered to and its instructions told to every agent -- an app that comes with Galaxia\'s alone',
+        'Who may use an instance: the agents in its task, or every agent of its group (a coordinator agent: every instance of the groups it is over, either way); (1.13) "all": every agent, whatever its group or task -- its tools offered to and its instructions told to every agent -- an app that comes with Lighthouse\'s alone',
       enum: ["task", "group", "all"],
       default: "task",
     },
     exact_tool_names: {
       description:
-        "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Galaxia's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (galaxia_exec, an agent call), or one starting with another app's name and _, is refused",
+        "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Lighthouse's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (galaxia_exec, an agent call), or one starting with another app's name and _, is refused",
       type: "boolean",
       default: false,
     },
@@ -99,7 +99,7 @@ export const MANIFEST_SCHEMA = {
     },
     backend: {
       description:
-        "Where its backend runs: `command`, a process of its own speaking the protocol over its stdin and stdout (\"python\" first: the app's own environment's, else Galaxia's); or `python`, a \"module:Class\" in the host's process. Neither: an app whose tools its panel answers",
+        "Where its backend runs: `command`, a process of its own speaking the protocol over its stdin and stdout (\"python\" first: the app's own environment's, else Lighthouse's); or `python`, a \"module:Class\" in the host's process. Neither: an app whose tools its panel answers",
       type: "object",
       additionalProperties: false,
       properties: {
@@ -164,7 +164,7 @@ export const MANIFEST_SCHEMA = {
     },
     galaxia: {
       description:
-        'The protocol version it needs, "<major>.<minor>" ("": none): refused by a Galaxia speaking another major or an older minor',
+        'The protocol version it needs, "<major>.<minor>" ("": none): refused by a Lighthouse speaking another major or an older minor',
       type: "string",
       pattern: "^([0-9]+\\.[0-9]+)?$",
     },
@@ -277,7 +277,7 @@ export const MANIFEST_SCHEMA = {
         },
         waits: {
           description:
-            "(1.15) a tool that waits (an app that comes with Galaxia's alone): the name of its number argument saying how many seconds it may wait -- the platform bounds one call at 600 s (another call waits on), gives it that long, and, as it stops, answers it cut short rather than cutting it off",
+            "(1.15) a tool that waits (an app that comes with Lighthouse's alone): the name of its number argument saying how many seconds it may wait -- the platform bounds one call at 600 s (another call waits on), gives it that long, and, as it stops, answers it cut short rather than cutting it off",
           type: "string",
         },
       },
@@ -524,7 +524,7 @@ export const MANIFEST_SCHEMA = {
     some_times: { anyOf: [{ type: "string" }, { type: "array", minItems: 1 }] },
     icon: {
       description:
-        '(1.4) One of Galaxia\'s icons, by name (README.md, "Contributions", lists them); one the page has not got is drawn as none',
+        '(1.4) One of Lighthouse\'s icons, by name (README.md, "Contributions", lists them); one the page has not got is drawn as none',
       type: "string",
       pattern: "^[a-z][a-z0-9-]{0,31}$",
     },
@@ -611,7 +611,7 @@ export const MANIFEST_SCHEMA = {
     },
     menu: {
       description:
-        '(1.4) One of its [[commands]] offered in a menu at one of Galaxia\'s contribution points (data/contributions.json), where `when` holds of what the menu is on (its facts; "": always)',
+        '(1.4) One of its [[commands]] offered in a menu at one of Lighthouse\'s contribution points (data/contributions.json), where `when` holds of what the menu is on (its facts; "": always)',
       type: "object",
       required: ["command", "on"],
       additionalProperties: false,
@@ -651,7 +651,7 @@ export const MANIFEST_SCHEMA = {
 /** data/capabilities.json: what an app may ask in its manifest's [capabilities], each as the user is told it. */
 export const CAPABILITIES_DATA = {
   $comment:
-    "What an app may ask in its manifest's [capabilities], by name: its value (`boolean`, or `array`: the event types `reads` names), its tier (`public`, or `system`: Galaxia's own apps' alone -- installing refuses any other asking it, and each of its calls is refused to any other), the version it came in, and what the user is shown before granting it (`says`; `says_each` with the values given). Which calls need which is the definition's (definition.json's `capability`), and the rules beyond it README.md's, \"Capabilities\", pinned by vectors/capabilities.json.",
+    "What an app may ask in its manifest's [capabilities], by name: its value (`boolean`, or `array`: the event types `reads` names), its tier (`public`, or `system`: Lighthouse's own apps' alone -- installing refuses any other asking it, and each of its calls is refused to any other), the version it came in, and what the user is shown before granting it (`says`; `says_each` with the values given). Which calls need which is the definition's (definition.json's `capability`), and the rules beyond it README.md's, \"Capabilities\", pinned by vectors/capabilities.json.",
   capabilities: {
     native_view: {
       value: "boolean",
@@ -726,7 +726,7 @@ export const CAPABILITIES_DATA = {
       value: "boolean",
       tier: "public",
       since: "1.6",
-      says: "adding and removing the machines Galaxia reaches (each by a command it runs here, as ssh does), and reaching their ports from here",
+      says: "adding and removing the machines Lighthouse reaches (each by a command it runs here, as ssh does), and reaching their ports from here",
     },
     agent_files: {
       value: "boolean",
@@ -737,52 +737,52 @@ export const CAPABILITIES_DATA = {
     chat: {
       value: "boolean",
       tier: "system",
-      says: "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Galaxia may ask it)",
+      says: "showing any agent's conversation, terminal and history, and doing there all you do in its pane -- messaging it, answering it, stopping it, typing into its terminal, renaming, closing and discarding it, moving where it runs its commands, running the gatherer's model over its history -- as you (only an app that comes with Lighthouse may ask it)",
     },
     home: {
       value: "boolean",
       tier: "system",
-      says: "seeing the whole home as the platform's list shows it -- every group, its agents and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Galaxia may ask it)",
+      says: "seeing the whole home as the platform's list shows it -- every group, its agents and what each is doing, its apps open, their notifications, what you keep of them -- and marking what you have looked at (only an app that comes with Lighthouse may ask it)",
     },
     organize: {
       value: "boolean",
       tier: "system",
-      says: "arranging the home as you do in the platform's list -- starting agents and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Galaxia may ask it)",
+      says: "arranging the home as you do in the platform's list -- starting agents and coordinators, saving them; making, naming, moving and closing folders and tasks; making and naming groups, and setting the group a folder gives what starts in it (and, asked, what is in it now); opening, naming and closing apps -- as you (only an app that comes with Lighthouse may ask it)",
     },
     regroup: {
       value: "boolean",
       tier: "system",
-      says: "moving agents and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Galaxia may ask it)",
+      says: "moving agents and app windows from one group to another -- who shares context with whom -- as you do in an agent's Details (merging a whole group into another also needs `organize`) -- as you (only an app that comes with Lighthouse may ask it)",
     },
     layout: {
       value: "boolean",
       tier: "system",
-      says: "seeing what the platform's screen shows -- its tabs, the agents' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Galaxia may ask it)",
+      says: "seeing what the platform's screen shows -- its tabs, the agents' panes and apps' panels in sight -- and showing or closing them there, as you do (only an app that comes with Lighthouse may ask it)",
     },
     config: {
       value: "boolean",
       tier: "system",
-      says: "reading and changing Galaxia's settings -- its config.toml: the Gatherer's model, what a new group gets, the file itself -- and the platform's look (only an app that comes with Galaxia may ask it)",
+      says: "reading and changing Lighthouse's settings -- its config.toml: the Gatherer's model, what a new group gets, the file itself -- and the platform's look (only an app that comes with Lighthouse may ask it)",
     },
     manage_apps: {
       value: "boolean",
       tier: "system",
-      says: "installing, updating and uninstalling apps, changing each app's settings, and answering agents' requests to install or uninstall one, as you (only an app that comes with Galaxia may ask it)",
+      says: "installing, updating and uninstalling apps, changing each app's settings, and answering agents' requests to install or uninstall one, as you (only an app that comes with Lighthouse may ask it)",
     },
     notifications: {
       value: "boolean",
       tier: "system",
-      says: "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Galaxia may ask it)",
+      says: "the platform's notifications: dismissing any app's, opening what one is about, notifying you on this computer if you allow it, and its short notes in the page (only an app that comes with Lighthouse may ask it)",
     },
     coordinate: {
       value: "boolean",
       tier: "system",
-      says: "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving agents, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Galaxia may ask it)",
+      says: "answering agents' own tools for them -- what apps they may use, the list as they see it, filing and saving agents, a tool or a message to another agent as theirs, telling them when another agent is done -- each for the agent whose call it answers, and only while it does, or as a grant made in that call lets it (only an app that comes with Lighthouse may ask it)",
     },
     contributions: {
       value: "boolean",
       tier: "system",
-      says: "drawing what other apps add to the screen at its own places -- their commands, menu items, badges and top bar items -- and running a command where you pick it (only an app that comes with Galaxia may ask it)",
+      says: "drawing what other apps add to the screen at its own places -- their commands, menu items, badges and top bar items -- and running a command where you pick it (only an app that comes with Lighthouse may ask it)",
     },
   },
   names: {
@@ -796,7 +796,7 @@ export const CAPABILITIES_DATA = {
 /** data/contributions.json: (1.4) Galaxia's contribution points: each one's target and the facts a `when` there tests. */
 export const CONTRIBUTIONS_DATA = {
   $comment:
-    "Galaxia's contribution points (protocol 1.4): the places an app's manifest may add to without a panel of its own -- a fixed list, documented here and in README.md (\"Contributions\"); apps define none of their own. Each point: whether a [[menus]] entry may name it (`menu`), who draws it (`drawn_by`), what a command picked there is given (`target`: its keys and their types, besides `point`; the handler is told only these), and the facts its [[menus]] entries' `when` may test (`facts`: each a type, and what it is). The palette and the top bar's status run commands too, but no [[menus]] entry names them: the palette lists every command whose `palette` is true, and a status item runs the command it names.",
+    "Lighthouse's contribution points (protocol 1.4): the places an app's manifest may add to without a panel of its own -- a fixed list, documented here and in README.md (\"Contributions\"); apps define none of their own. Each point: whether a [[menus]] entry may name it (`menu`), who draws it (`drawn_by`), what a command picked there is given (`target`: its keys and their types, besides `point`; the handler is told only these), and the facts its [[menus]] entries' `when` may test (`facts`: each a type, and what it is). The palette and the top bar's status run commands too, but no [[menus]] entry names them: the palette lists every command whose `palette` is true, and a status item runs the command it names.",
   points: {
     "actor.row": {
       menu: true,

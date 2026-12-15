@@ -1,4 +1,4 @@
-// (Step 43, I5a) Grants across the Galaxia instances of one server: each instance's platform keeps its own Store on
+// (Step 43, I5a) Grants across the Lighthouse instances of one server: each instance's platform keeps its own Store on
 // the server's one galaxia.db (through its database service), and a grant is used once -- whichever platform claims it
 // first (grants.ts's `claim`: a conditional UPDATE), the others refused "a use of it is under way" or "already used".
 // Claimed here by several processes at once, as several instances' galaxia apps would tell one watch.

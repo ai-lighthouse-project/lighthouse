@@ -129,7 +129,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
           pop="nt:machine"
           label="Run on"
           mark={<StrokeIcon d={ICONS.machine} size={16} />}
-          tip={`Runs on ${selected?.label ?? (s.machine ? "a Galaxia that is unavailable" : thisInstanceLabel(home))}`}
+          tip={`Runs on ${selected?.label ?? (s.machine ? "a Lighthouse that is unavailable" : thisInstanceLabel(home))}`}
           bare={!s.machine}
           head="Run on"
           items={[

@@ -1,4 +1,4 @@
-"""The harness plugin contract (DESIGN.md, "Step 20c": the harness, defined): what a harness Galaxia runs -- Claude
+"""The harness plugin contract (DESIGN.md, "Step 20c": the harness, defined): what a harness Lighthouse runs -- Claude
 Code, Codex, Antigravity, pi, opencode, or the user's own -- is: one plugin, its `info` (the model's HarnessInfo, data
 alone) and seven parts, each a Protocol below. VERSION says the contract's; a change to it is a versioned change, said
 here, as the policy interface's are (2: the `machine` part, step 23.3; 3: the terminal part's `headless_driver` and
@@ -13,7 +13,7 @@ by that name, launch.py's `told_of_tools`: a harness written to 6 is told nothin
 `named_session`, the arguments a run started outside the platform (`galaxia <harness>`) is given to open a new session
 of an id named for it, so its run's token is minted for that session at launch -- step 32.3a: a harness written to 7
 is still run, a new session of it started from a shell given no token; 9: the launcher's `on_clients`, whether a run of
-it can be placed on a client, launched there by the client's own Galaxia -- step 32.3c2: a harness written to 8 is
+it can be placed on a client, launched there by the client's own Lighthouse -- step 32.3c2: a harness written to 8 is
 not placed on one).
 
     launcher    how it is started: its arguments, its environment, its models, its settings      (the runtime)

@@ -1,4 +1,4 @@
-"""The server's router (DESIGN.md, step 43, I2): how the Galaxia instances of one server reach one another -- every
+"""The server's router (DESIGN.md, step 43, I2): how the Lighthouse instances of one server reach one another -- every
 request from one instance to another through it, even on one machine; never one instance to another directly.
 
     server.py   the router: a small service under the server's supervisor (beside the log service and db-watch, on the

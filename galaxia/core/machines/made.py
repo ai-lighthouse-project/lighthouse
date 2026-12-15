@@ -8,7 +8,7 @@
   kind        ssh, gcloud, container, command (kinds.py)
   reach       how it is reached; `transport` too (kinds.Transport.to_dict), so a container is still removed after its
               host is gone
-  home        Galaxia's folder there; `made_home` whether adding it made that folder (removing deletes it only then)
+  home        Lighthouse's folder there; `made_home` whether adding it made that folder (removing deletes it only then)
   hostname, home_dir, python   what its Python said when it was added
   fields      what was said of it (its kind's fields: a key file's path, never a secret)
   container   the container started for it: its name, the machine it runs on (`host`: `local`, or one added), that

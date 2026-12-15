@@ -4,7 +4,7 @@ where the platform finds apps, in its order (a later folder's app wins its name)
 
     GALAXIA_APPS_PATH       folders named in it, os.pathsep apart (an app being written)
     <home>/apps/       the home's own: what the platform installs
-    SHIPPED            Galaxia's own, first party: the repository's apps/ (in a wheel, the installer's copy of it)
+    SHIPPED            Lighthouse's own, first party: the repository's apps/ (in a wheel, the installer's copy of it)
 
     Source             one: its app's name and folder, and its [context_source] table
     find(home)         {name: Source} of every app that has one, first party or not

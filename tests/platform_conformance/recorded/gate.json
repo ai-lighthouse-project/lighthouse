@@ -124,7 +124,7 @@
    "a system call from a panel",
    {
     "error": "refused",
-    "message": "home.read: Galaxia's system tier -- only an app that comes with Galaxia may make it, and Notepad is not one"
+    "message": "home.read: Lighthouse's system tier -- only an app that comes with Lighthouse may make it, and Notepad is not one"
    }
   ],
   [

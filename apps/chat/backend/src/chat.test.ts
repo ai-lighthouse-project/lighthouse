@@ -1,5 +1,5 @@
 // Chat's backend's views of agents (@galaxia/turns: DESIGN.md "Step 11b: the plan", phase 2) through its routes, given @galaxia/app's
-// fake Galaxia: an agent's events paged from a log of the test's own as agents.events pages them, kept fresh by
+// fake Lighthouse: an agent's events paged from a log of the test's own as agents.events pages them, kept fresh by
 // agents.watch_events, its status from agents.now, kept on disk in the data folder and read on from its cursor by a
 // backend started again. That the view is chat_view.py's, event for event, is tests/test_chat_backend.py's to check
 // (the agent layer's pages of recorded runs and long sessions).
@@ -16,7 +16,7 @@ import type { PageAsk } from "@galaxia/turns/types";
 import { AGENT, Log, NOW, T, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Galaxia)
+process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 describe("Chat's backend's views of agents", () => {
   let tmp: string, home: string, data: string, log: Log;
   /** A test's own: each agent's log by its channel (none: `log`'s), and agents.events answered its way (none: paged). */

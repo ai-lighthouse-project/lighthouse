@@ -1,5 +1,5 @@
 // A session's terminal (term.ts) over the page's `galaxia` -- the system tier's agents.terminal, agents.type and
-// agents.resize, as a first party panel makes them -- played by a fake Galaxia (@galaxia/kit/testing): opened at its
+// agents.resize, as a first party panel makes them -- played by a fake Lighthouse (@galaxia/kit/testing): opened at its
 // fitted size and followed, what is kept drawn anew where it starts over, what is typed sent as typed in order, resized
 // as its xterm is, its end said, and listened to again once the page's connection comes back. xterm.js is the page's
 // vendored script: a stand-in here, keeping what it was told.

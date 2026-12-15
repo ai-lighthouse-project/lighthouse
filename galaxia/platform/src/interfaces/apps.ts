@@ -12,7 +12,7 @@ import type { BackendResponse } from "./http.ts";
 import type { MachineChoice } from "./machines.ts";
 import type { AppsHost, Host as InstancesSeen, InstanceHooks } from "./relationships.ts";
 
-/** The group of an instance of the home's own: no group's (app_host.py's HOME) -- an app that comes with Galaxia alone
+/** The group of an instance of the home's own: no group's (app_host.py's HOME) -- an app that comes with Lighthouse alone
  * opens one; no agent is attached to it, no event of its kept. */
 export const HOME_GROUP = "";
 /** the start of a group of one's name (relationships/groups.ts's ALONE): an actor on its own's, `self:<channel>` */
@@ -294,7 +294,7 @@ export interface AppInstances extends InstancesSeen {
   ): Promise<Instance>;
   /** (1.23) each instance's moves to another machine so far (none: 0) */
   readonly moves: ReadonlyMap<string, number>;
-  /** (1.23) the machines Files instance `i` can show, this Galaxia's own first */
+  /** (1.23) the machines Files instance `i` can show, this Lighthouse's own first */
   machinesOf(i: Instance): MachineChoice[];
   adopt(name: string, group: string, id: string, folder: string | null, channel: string): Promise<Instance>;
   rename(group: string, id: string, name: unknown, by?: string): Promise<Instance>;
@@ -306,10 +306,10 @@ export interface AppInstances extends InstancesSeen {
   load(group: string): Promise<void>;
   folder(folder: string | null | undefined): string | null;
   inSystemSlot(name: string): boolean;
-  /** (step 43, I5b) the records the server's other Galaxia instances wrote since the newest read, applied (only while
+  /** (step 43, I5b) the records the server's other Lighthouse instances wrote since the newest read, applied (only while
    * there are several) */
   follow?(): Promise<void>;
-  /** (I5b) the Galaxia instance that owns the open instance `id`, where it is another: {id, name, home, up} */
+  /** (I5b) the Lighthouse instance that owns the open instance `id`, where it is another: {id, name, home, up} */
   elsewhere?(id: string): { id: string; name: string; home: string; up: boolean | null } | null;
 }
 

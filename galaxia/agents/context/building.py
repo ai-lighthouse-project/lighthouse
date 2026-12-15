@@ -65,11 +65,11 @@ from galaxia.utils import imports
 
 from .store import paths
 
-TEMPLATE = '''# This home's settings, by who reads them (Galaxia's agent layer, galaxia/agents/settings/):
+TEMPLATE = '''# This home's settings, by who reads them (Lighthouse's agent layer, galaxia/agents/settings/):
 #   [context]               the context manager: the policy a new group gets, the context model the
 #                           policies call, the user's own policies
 #   [groups]                what a new group gets besides its policy: its context sources
-#   [start], [harnesses]    how Galaxia starts each harness (added the first time `galaxia` runs)
+#   [start], [harnesses]    how Lighthouse starts each harness (added the first time `galaxia` runs)
 #   [agents]                how the agent layer runs agents: folders trusted, what a message opens
 #
 # What a group runs is its own groups/<name>.toml, made when the group is first seen: its policy
@@ -141,7 +141,7 @@ LLM_KEYS = settings.LLM_KEYS
 #: does, the environment variable that overrides it).
 LLM_SETTINGS = (
     ("model", "all", "none", "The model: claude-code/<model> or codex/<model> for a coding agent on its "
-                             "own login, any other \"provider/model\" through LiteLLM. Without one, Galaxia "
+                             "own login, any other \"provider/model\" through LiteLLM. Without one, Lighthouse "
                              "warns at launch and every call of the context model fails.", "GALAXIA_LLM_MODEL"),
     ("api_base", "LiteLLM", "the provider's", "Send every call to this server instead.", "GALAXIA_LLM_URL"),
     ("key_env", "LiteLLM", "the provider's variable", "The environment variable that holds the API key.",

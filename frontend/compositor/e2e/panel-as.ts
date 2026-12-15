@@ -1,4 +1,4 @@
-// An app's panel's own connection to Galaxia (its WebSocket, /_galaxia/ws on the app's own origin) routed through a
+// An app's panel's own connection to Lighthouse (its WebSocket, /_galaxia/ws on the app's own origin) routed through a
 // browser test, once for a page and an app (`panelRouted`), each helper adding to it: the home it follows (home.watch)
 // changed on its way as a test's `homes` make it, calls answered or taken here (each kept), answers changed on their
 // way back; the rest passed on. The Launcher's (launcher.ts) and the Sidebar's (sidebar.ts: the list of actors, whose

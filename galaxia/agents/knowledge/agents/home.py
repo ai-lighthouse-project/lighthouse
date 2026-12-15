@@ -72,7 +72,7 @@ class Given:
     log), and the user's titles of groups, {group: title} (the application's side's `group_titles`: a coordinator agent
     over a group named after its title), and each coordinator agent's name after its scope, {agent id: its name}, of the
     agents started here and those titles (organization's scopes.py `names`, handed in by the agent service: knowledge
-    reads no scope). And (step 43, I3) where each agent another Galaxia instance of the server runs is, and whether
+    reads no scope). And (step 43, I3) where each agent another Lighthouse instance of the server runs is, and whether
     that instance is up (execution's instances.py `places`: {agent: {name, home, up}}; none in a whole home)."""
     follower: Any = None
     titles: Callable[[], Dict[str, str]] = dict
@@ -473,7 +473,7 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
 
 
 def with_instances(groups: List[Dict[str, Any]], places: Dict[str, Dict[str, Any]]) -> None:
-    """(step 43, I3) Each agent another Galaxia instance of the server runs, said so (Entry's `instance`: its name, its
+    """(step 43, I3) Each agent another Lighthouse instance of the server runs, said so (Entry's `instance`: its name, its
     folder, whether it is up). One whose instance is down -- the router says so, past its grace -- is no longer running,
     whatever its last state said: nothing of it runs while its instance is stopped (its status the idle one's, nothing
     asked, nothing in the background) -- one closed staying closed (step 45: a removed instance's agent, closed from

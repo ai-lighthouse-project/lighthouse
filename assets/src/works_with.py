@@ -1,5 +1,5 @@
 """works_with.py: writes assets/works-with.svg, the README's "works with" badge -- a
-shields-style badge whose right half cycles through the coding agents Galaxia runs, each with
+shields-style badge whose right half cycles through the coding agents Lighthouse runs, each with
 its logo, by CSS animation (no script: GitHub shows an animated SVG, never one that runs code).
 Copied from actor-gatherer's assets/src/works_with.py, with Antigravity added.
 

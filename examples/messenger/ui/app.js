@@ -50,7 +50,7 @@ function draw() {
   const g = state.galaxia || {};
   const st = $("galaxia");
   st.className = "status " + (g.connected ? "on" : "off");
-  st.textContent = g.connected ? "Connected to Galaxia" : g.available === false ? "On its own (no Galaxia)" : "Galaxia not running";
+  st.textContent = g.connected ? "Connected to Lighthouse" : g.available === false ? "On its own (no Lighthouse)" : "Lighthouse not running";
   $("group").textContent = g.connected && g.group ? "· " + g.group : "";
 
   $("channels").replaceChildren(
@@ -72,13 +72,13 @@ function draw() {
   );
   $("agents-none").textContent = g.connected
     ? state.agents.some((a) => !a.gone) ? "" : "No agents in this group yet."
-    : "Agents appear once Galaxia is running.";
+    : "Agents appear once Lighthouse is running.";
 
   const a = agentOf(current);
   if (isDM(current)) {
     $("name").textContent = a ? a.name : "an agent";
     const here = a && !a.gone;
-    $("sub").textContent = here ? "direct messages · an agent in Galaxia" : "not in the group now: it won't get new messages";
+    $("sub").textContent = here ? "direct messages · an agent in Lighthouse" : "not in the group now: it won't get new messages";
     $("text").placeholder = here ? `Message ${a.name}` : "This agent isn't in the group now";
   } else {
     $("name").textContent = "#" + current;

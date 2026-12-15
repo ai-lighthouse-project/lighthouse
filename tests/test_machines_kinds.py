@@ -2,7 +2,7 @@
 "Step 25", 1). Each kind's reach and the transport made from it (quoted for a shell there, or not); a container's life
 with Docker faked -- started with its label, Python tested in it, a folder copied in, the machine added, then removed:
 the container deleted only if it carries that label -- what is kept, and that nothing is removed that was not made (a
-machine added otherwise, a container not labelled its own, Galaxia's folder on a machine that had one already); a folder
+machine added otherwise, a container not labelled its own, Lighthouse's folder on a machine that had one already); a folder
 there already asked about first; a folder's files as copied (git's, else all) through a real tar; Python tested for
 real here; what the Sandboxes app kept carried over once; and the whole of it through the service, with a local Python
 as the other machine: added by the command kind with a folder copied in, connected, then removed with what it made."""
@@ -205,7 +205,7 @@ class ContainerTest(Case):
                          (True, True, "container", "python:3.11-slim"))
         self.assertEqual([s["text"] for s in job["steps"]],
                          ["Starting a container from python:3.11-slim", "Checking Python there",
-                          "Adding it to Galaxia", "Connecting"])
+                          "Adding it to Lighthouse", "Connecting"])
         self.assertEqual(job["result"], {"machine": "c1", "folder": "/root"})
         self.assertEqual(os.stat(self.made.path).st_mode & 0o777, 0o600)
 
@@ -292,7 +292,7 @@ class NeverTheirsTest(Case):
         job = finished(jobs, jobs.delete("c5"))
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(self.runner.named("rm"), [])
-        self.assertIn("galaxia-c5 is not the one Galaxia started, so it was left", [s["said"] for s in job["steps"]])
+        self.assertIn("galaxia-c5 is not the one Lighthouse started, so it was left", [s["said"] for s in job["steps"]])
 
     def test_a_container_gone_already_is_fine(self):
         jobs = self.jobs(docker(labels={"galaxia-c6": "c6"}))
@@ -456,7 +456,7 @@ class SaidTest(unittest.TestCase):
         self.assertEqual(ran.said(), "The full client did not start.")
         self.assertEqual(run.Ran(1, b"", (run.NO_TERMINAL + "\n").encode()).said(), "exit 1")
         # (the notice alone on stderr: what stdout says, as with no stderr)
-        self.assertEqual(run.Ran(1, b"no Galaxia there\n", (run.NO_TERMINAL + "\n").encode()).said(), "no Galaxia there")
+        self.assertEqual(run.Ran(1, b"no Lighthouse there\n", (run.NO_TERMINAL + "\n").encode()).said(), "no Lighthouse there")
         # (its other stderr kept, stdout's then not)
         ran = run.Ran(1, b"out", f"warning: first\n{run.NO_TERMINAL}\nfailed\n".encode())
         self.assertEqual(ran.said(), "warning: first\nfailed")
@@ -589,8 +589,8 @@ class ProbeTest(unittest.TestCase):
 
 class ServiceTest(unittest.TestCase):
     """The whole of it through the service as `galaxia start` runs it, over its socket: a local Python the other
-    machine (the command kind), its Galaxia folder and a folder copied in both the test's own; added, connected, its
-    details said; then removed with what adding it made -- Galaxia stopped there and its folder deleted, the copy
+    machine (the command kind), its Lighthouse folder and a folder copied in both the test's own; added, connected, its
+    details said; then removed with what adding it made -- Lighthouse stopped there and its folder deleted, the copy
     left."""
 
     def setUp(self):
@@ -660,7 +660,7 @@ class ServiceTest(unittest.TestCase):
         removed = self.until_ended(self.client.delete("pyhere"))
         self.assertEqual(removed["state"], "done", removed)
         self.assertEqual(store.load(self.home), [])
-        self.assertFalse(os.path.exists(self.there))                   # Galaxia's folder there: adding made it
+        self.assertFalse(os.path.exists(self.there))                   # Lighthouse's folder there: adding made it
         self.assertTrue(os.path.isfile(os.path.join(to, "a.txt")))     # the copy stays
         self.assertEqual(self.client.details(), [])
 

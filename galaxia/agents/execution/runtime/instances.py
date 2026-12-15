@@ -1,5 +1,5 @@
-"""The Galaxia instances of one server (DESIGN.md, step 43: several instances of one server, I1): agents.db's
-`instances`, execution's -- one row an instance, each Galaxia whose agent service has run on this server's data -- so
+"""The Lighthouse instances of one server (DESIGN.md, step 43: several instances of one server, I1): agents.db's
+`instances`, execution's -- one row an instance, each Lighthouse whose agent service has run on this server's data -- so
 that every agent is known to belong to one: the instance that started it (agents.py's `instance` column), the only one
 that holds, drives and starts it again (registry.py's `_runner`).
 
@@ -27,7 +27,7 @@ that holds, drives and starts it again (registry.py's `_runner`).
                             service's router link); AgentAPI's `route`: sent so, or Refused plainly -- a whole home, its
                             server's only instance, has no other to ask
 
-An instance is a Galaxia of the server (step 42's split: a home whose data.json names the server's folder); a whole home
+An instance is a Lighthouse of the server (step 42's split: a home whose data.json names the server's folder); a whole home
 is its own server's only instance. The first instance -- the one registered first, `first_seen` -- is the one whose
 agents were there before instances were kept: the user's own home, where it was split."""
 
@@ -57,13 +57,13 @@ _up: Optional[Callable[[], Seen]] = None
 _up_seen: Tuple[float, Seen] = (0.0, None)
 
 #: Why an instance does not drive another's agent (`refusal`), for whoever reads it -- most often the user, on the page.
-NOT_MINE = ("{agent} runs on another Galaxia instance of this server -- {name}, at {home} -- not on this one: only the "
+NOT_MINE = ("{agent} runs on another Lighthouse instance of this server -- {name}, at {home} -- not on this one: only the "
             "instance that started an agent holds and drives it. Work with it from there.")
-NOT_KNOWN = ("{agent} runs on another Galaxia instance of this server, not on this one: only the instance that started "
+NOT_KNOWN = ("{agent} runs on another Lighthouse instance of this server, not on this one: only the instance that started "
              "an agent holds and drives it. Work with it from there.")
 #: (step 45) Why anything but closing or discarding it is refused for an agent whose instance was removed (agents.py's
 #: `gone`).
-REMOVED = ("{agent} was started by a Galaxia instance that has been removed from this server, so nothing runs it any "
+REMOVED = ("{agent} was started by a Lighthouse instance that has been removed from this server, so nothing runs it any "
            "more: it can only be closed or discarded, from any instance.")
 
 
@@ -201,7 +201,7 @@ def route(to: str, op: str, args: Dict[str, Any], wait: float) -> Any:
     there is no router to send it through."""
     from galaxia.agents.model.errors import Refused
     if _route is None:
-        raise Refused("this Galaxia is its server's only instance (or not joined to its server's router yet): there is "
+        raise Refused("this Lighthouse is its server's only instance (or not joined to its server's router yet): there is "
                       "no other instance to ask")
     return _route(to, op, dict(args or {}), float(wait))
 

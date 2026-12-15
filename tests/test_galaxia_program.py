@@ -2,7 +2,7 @@
 manifest's command says, its prints -- even as it is imported -- the log's, one object for every connect(), its
 handlers registered by decorators, served once it runs and until the platform closes the connection, what follows
 run() its cleanup; its children inheriting neither the connection nor the platform's mark, and refused as no app of
-their own; connect() elsewhere connecting to the Galaxia it finds, or running without one (step 28); FakeGalaxia given
+their own; connect() elsewhere connecting to the Lighthouse it finds, or running without one (step 28); FakeGalaxia given
 its setup function, as its program gives it connect()'s object."""
 
 import json
@@ -129,7 +129,7 @@ class ProgramTest(unittest.TestCase):
         self.assertIn("said after the import", log)
 
     def test_connect_where_galaxia_did_not_start_it(self):
-        """(step 28) A process Galaxia did not start connects to the Galaxia it finds -- none here (a home with no
+        """(step 28) A process Lighthouse did not start connects to the Lighthouse it finds -- none here (a home with no
         platform): it runs without one, its calls failing Gone ("not connected"), until it closes; a child of an app's
         process is still refused, being no app of its own -- unless its manifest is another app's."""
         self.assertNotIn(NAME_ENV, os.environ)
@@ -146,7 +146,7 @@ class ProgramTest(unittest.TestCase):
                               env=env, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout.splitlines(), ["plain False", "gone: instances.list: not connected", "closed"])
-        self.assertIn("no Galaxia found", done.stderr)
+        self.assertIn("no Lighthouse found", done.stderr)
         child = subprocess.run([sys.executable, "-c", "import galaxia_app\ntry:\n galaxia_app.connect()\n"
                                 "except galaxia_app.GalaxiaError as e:\n print(e.kind)"],
                                cwd=self.folder, capture_output=True, text=True, timeout=60,

@@ -13,11 +13,11 @@ export function webLink(href: string, base: string): string {
 }
 
 /** (29.6) Whether `url` asks for Google's OAuth consent -- an app's sign-in to Google: Mail's, Calendar's -- the system's
- * browser's to open, never Galaxia's Browser's: a page of accounts.google.com at /o/oauth2/... (the consent request),
+ * browser's to open, never Lighthouse's Browser's: a page of accounts.google.com at /o/oauth2/... (the consent request),
  * /signin/oauth... (its consent pages), or a sign-in page there for an OAuth client (/signin/..., /v3/signin/... with a
  * client_id). Google sends the answer to a listener on 127.0.0.1 that the app's backend runs, so the page must be on
  * that machine; in the system's browser the user's Google session is there already (an account picked, Allow); and
- * Google refuses OAuth in a browser an app embeds, as Galaxia's is. */
+ * Google refuses OAuth in a browser an app embeds, as Lighthouse's is. */
 export function googleConsent(url: string): boolean {
   try {
     const u = new URL(url);

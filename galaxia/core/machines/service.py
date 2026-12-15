@@ -1,7 +1,7 @@
 """The machines service (DESIGN.md, "Step 23", 5): the machines other than the home (<home>/machines.json: store.py),
 and a link kept up to each. Standard library, galaxia.core and galaxia.utils alone.
 
-    python -P -m galaxia.core.machines.service --home <Galaxia's home> --socket <path>
+    python -P -m galaxia.core.machines.service --home <Lighthouse's home> --socket <path>
 
 DECLARED (`declared()`): core's service "machines", needing none, restarted if it dies; `galaxia start` starts it with
 the rest (galaxia/cli/supervised.py). With no machine listed it holds nothing but its socket.
@@ -9,11 +9,11 @@ the rest (galaxia/cli/supervised.py). With no machine listed it holds nothing bu
 ITS INTERFACE: utils/rpc's, machines.json (its client generated beside it, machines_client.py): add, remove, list,
 state, watch (a feed: each machine's State, then each change); and (1.1) machines added and removed by kind, as jobs
 (jobs.py): create, delete, jobs, answer, details -- what it made for each kept in <home>/machines_made.json (made.py);
-and (1.2, step 27) a Galaxia home started on a machine listed, as a job too (servers.py): serve, unserve, servers --
+and (1.2, step 27) a Lighthouse home started on a machine listed, as a job too (servers.py): serve, unserve, servers --
 each kept in <home>/servers.json; and (1.3, step 27.3) this machine lent to such a home, and taken back: lend, unlend;
 and (1.4, "Step 25", 1, "Trouble") a machine's link tried again at once: retry; and (1.5, step 32.1) a home running on
 a machine joined, for this machine to be its client: join -- and each machine said to be a client that dialed in
-(`dialed`: reached the way back) or one this home reaches itself; and (1.9, step 45) a Galaxia instance of a server's
+(`dialed`: reached the way back) or one this home reaches itself; and (1.9, step 45) a Lighthouse instance of a server's
 folder on another machine listed (`add`'s `instance`, A GALAXIA INSTANCE ON A MACHINE below).
 
 THE WAY BACK (27.3). A channel a machine's far end opens (its run/back.sock: galaxia/core/link/back.py) is a command
@@ -129,7 +129,7 @@ class Machine:
 
     def __init__(self, owner: "Machines", entry: store.Entry):
         self.owner, self.entry, self.name = owner, entry, entry["name"]
-        self.instance = store.instance(entry)        # (1.9) a Galaxia instance of this server's: no supervisor there
+        self.instance = store.instance(entry)        # (1.9) a Lighthouse instance of this server's: no supervisor there
         self.stopped = threading.Event()
         self.lock = threading.Lock()
         self.link: Optional[near.Link] = None
@@ -193,7 +193,7 @@ class Machine:
                 self._set(state="unreachable", since=time.time(), **told)
             else:
                 self._set(**told)
-            say(f"{self.name}: the link to the Galaxia instance there is down ({why}): the server's sockets there "
+            say(f"{self.name}: the link to the Lighthouse instance there is down ({why}): the server's sockets there "
                 f"gone with it; tried again in {delay:g} s" if self.instance else
                 f"{self.name}: unreachable ({why}); tried again in {delay:g} s")
             if self.wake.wait(delay):
@@ -272,7 +272,7 @@ class Machine:
                   next=None)
         if self.instance:
             said = hello.get("instance") or {}
-            say(f"{self.name}: the link to the Galaxia instance there is up -- {done['home']}, its data in "
+            say(f"{self.name}: the link to the Lighthouse instance there is up -- {done['home']}, its data in "
                 f"{said.get('data')}: the server's database, log and router reached from there; bundle "
                 f"{done['version']} ({'sent' if done['sent'] else 'there already'})")
         else:
@@ -339,7 +339,7 @@ class Machine:
         if to != "back":
             raise OSError(errno.EINVAL, f"this end connects nothing to {to!r}")
         if self.stopped.is_set() or not self.owner.lends(self.name):
-            raise OSError(errno.EPERM, f"this machine is not lent to the Galaxia home on {self.name} (Settings -> "
+            raise OSError(errno.EPERM, f"this machine is not lent to the Lighthouse home on {self.name} (Settings -> "
                                        "Machines lends it)")
         here, there = socket.socketpair()
         runner = way_back.Runner(there, env=_lent_env(), on_end=self._back_ended)
@@ -361,8 +361,8 @@ class Machine:
         service's, its log service's or its router's -> (a socket connecting to it here, connecting). OSError, in
         plain words: not a machine listed as an instance, not one of those three, or that socket not answering."""
         if not self.instance and (name not in ("db", "log", "router", "control") or not self.return_link()):
-            say(f"{self.name}: refused a channel to the server's {name!r}: it is not listed as a Galaxia instance")
-            raise OSError(errno.EPERM, f"{self.name} is not listed as a Galaxia instance of this server: none of the "
+            say(f"{self.name}: refused a channel to the server's {name!r}: it is not listed as a Lighthouse instance")
+            raise OSError(errno.EPERM, f"{self.name} is not listed as a Lighthouse instance of this server: none of the "
                                        "server's sockets is reached from it")
         if not isinstance(name, str) or (name not in SERVER_SOCKETS and name not in ("handoff", "move-probe", "control")):
             raise OSError(errno.EINVAL, f"an instance reaches the server's database, log and router, not {name!r}")
@@ -588,7 +588,7 @@ class Machines:
             used: Optional[bool] = None, folders: Optional[List[str]] = None,
             window: Optional[bool] = None, instance: bool = False) -> store.Entry:
         if instance and not homes.is_server(self.home):
-            raise rpc.Refused(f"only a server's folder lists its Galaxia instances on other machines: {self.home} is "
+            raise rpc.Refused(f"only a server's folder lists its Lighthouse instances on other machines: {self.home} is "
                               "not one (no role.json saying so)")
         try:
             entry = store.add(self.home, name, list(reach), home, client, used, folders, window, instance)
@@ -600,13 +600,13 @@ class Machines:
             store.remove(self.home, name)
             raise rpc.Refused(f"{name}'s socket on the home: {exc}") from None
         say(f"{name} added: {' '.join(entry['reach'])}, its home there {entry['home']}"
-            + (" -- a Galaxia instance of this server's" if instance else ""))
+            + (" -- a Lighthouse instance of this server's" if instance else ""))
         return entry
 
     def _no_instance(self, name: str, doing: str) -> None:
-        """(1.9) rpc.Refused where machine `name` is a Galaxia instance of this server's: `doing` is a client's."""
+        """(1.9) rpc.Refused where machine `name` is a Lighthouse instance of this server's: `doing` is a client's."""
         if any(e["name"] == name and store.instance(e) for e in store.load(self.home)):
-            raise rpc.Refused(f"{name} is a Galaxia instance of this server: its link carries the server's database, "
+            raise rpc.Refused(f"{name} is a Lighthouse instance of this server: its link carries the server's database, "
                               f"log and router to it, and nothing else -- not {doing}")
 
     def remove(self, name: str) -> bool:
@@ -648,7 +648,7 @@ class Machines:
     def details(self) -> List[Dict[str, Any]]:
         return self.work.details()
 
-    # -- a Galaxia home on a machine (servers.py, step 27)
+    # -- a Lighthouse home on a machine (servers.py, step 27)
 
     def serve(self, name: str, home: Optional[str] = None, port: Optional[int] = None,
               to: Optional[str] = None) -> Dict[str, Any]:
@@ -673,7 +673,7 @@ class Machines:
         return sv.Client(homes.machine_socket(self.home, name), token)
 
     def instances(self) -> List[Dict[str, Any]]:
-        """Each machine's Galaxia folders looked through, reading only: this one's here, each other one reachable
+        """Each machine's Lighthouse folders looked through, reading only: this one's here, each other one reachable
         over its link, all at once -- one down, or not answering in time, said so. Then (the user's) the home folders
         the clients found name for their servers, where no server found is theirs, looked through on every machine
         too (found.followed): a found client's server is found wherever it is."""
@@ -694,7 +694,7 @@ class Machines:
         return [found.with_followed(a, b, wanted) for a, b in zip(first, more)]
 
     def _look(self, entries: List[store.Entry], folders: Optional[List[str]]) -> List[Dict[str, Any]]:
-        """One look at each machine: its own Galaxia folders, or `folders` on every one."""
+        """One look at each machine: its own Lighthouse folders, or `folders` on every one."""
         out: List[Optional[Dict[str, Any]]] = [None] * (len(entries) + 1)
 
         def here() -> None:
@@ -751,7 +751,7 @@ class Machines:
         return self._used(name, False)
 
     def folders(self, name: str, folders: Optional[List[str]] = None) -> List[str]:
-        """Machine `name`'s Galaxia folders: as they are (`folders` none), or said ([]: the defaults again)."""
+        """Machine `name`'s Lighthouse folders: as they are (`folders` none), or said ([]: the defaults again)."""
         if name != store.LOCAL and not any(e["name"] == name for e in store.load(self.home)):
             raise rpc.NotFound(f"no machine {name} is listed")
         if folders is None:
@@ -785,7 +785,7 @@ class Machines:
                 local_server = homes.split_here(self.home) and homes.is_server(folder_here)
                 returning = path == RETURN_DESTINATION and what in ("switch-move", "abort-move")
                 if not local_server and not (moved_source(folder_here) and (what == "switch-move" or returning)):
-                    raise ValueError("moving requires a local split Galaxia server")
+                    raise ValueError("moving requires a local split Lighthouse server")
                 if what == "prepare-move":
                     if machine == store.LOCAL or not (folder or "").strip():
                         raise ValueError("choose another machine and a new folder there")
@@ -855,7 +855,7 @@ class Machines:
             target = found.moved_server(local_data, path) if path else None
             entry = entries.get(machine)
             if not target or target["machine"] != machine or not entry or store.client(entry):
-                raise ValueError("choose a backend client on this Galaxia's active data server")
+                raise ValueError("choose a backend client on this Lighthouse's active data server")
             groups = starts.client_groups(client) if what == "client-copy-direct" else None
             return starts.client_direct(machine, folder or "", str(path), target, groups)
         if what == "client-copy":
@@ -878,7 +878,7 @@ class Machines:
         if client.get("replace") and (not path or os.path.realpath(path) != os.path.realpath(self.home)
                                       or identity != homes.home_id(self.home)
                                       or named == machine or (named in entries and not store.client(entries[named]))):
-            raise ValueError("choose a new client name to upgrade this Galaxia's backend-only connection")
+            raise ValueError("choose a new client name to upgrade this Lighthouse's backend-only connection")
         if client.get("replace"):
             from galaxia.core.db import copy
 
@@ -1201,7 +1201,7 @@ def declared() -> Declared:
 
 
 def server_declared() -> Declared:
-    """(1.9, step 45) The machines service of a server's folder that lists a Galaxia instance on another machine
+    """(1.9, step 45) The machines service of a server's folder that lists a Lighthouse instance on another machine
     (store.py's `instances`), as its supervisor runs it beside the log service, db-watch and the router: the same code
     and socket (the folder's run/machines.sock), named apart (SERVER_NAME) -- galaxia/cli/supervised.py's `declared`."""
     return Declared(SERVER_NAME, "galaxia.core.machines.service", SOCKET, needs=(), restart="always",

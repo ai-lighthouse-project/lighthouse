@@ -53,7 +53,7 @@ export interface ListViews {
  * tasks became an app's record of its own agents} -- what a screen tab holding that task shows in its place. */
 export interface ListHome {
   launch_instances?: readonly { id: string; name: string; machine: string; up: boolean | null }[];
-  /** this Galaxia instance as its server lists it -- its alias and its machine (none: a whole home's own) */
+  /** this Lighthouse instance as its server lists it -- its alias and its machine (none: a whole home's own) */
   this_instance?: { id: string; name: string; machine: string } | null;
   nodes?: readonly ListNode[] | null;
   items?: Readonly<Record<string, string>> | null;

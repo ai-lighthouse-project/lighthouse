@@ -1,4 +1,4 @@
-"""A Galaxia instance on another machine (DESIGN.md, step 45: R1's link, R2's recorded changes, R3's copy service),
+"""A Lighthouse instance on another machine (DESIGN.md, step 45: R1's link, R2's recorded changes, R3's copy service),
 the machine a local stand-in -- its reach this Python, as the machines tests' -- on a bed of the test's own (tests/
 two_instances.py's Bed): a server; instance a beside it; instance vm, whose data folder is a copy's, its link held by
 the server's machines service. In order: vm started -- its copies made from the server's snapshots, then its own

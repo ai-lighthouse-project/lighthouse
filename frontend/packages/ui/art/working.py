@@ -1,4 +1,4 @@
-"""working.py: draws Galaxia's mark for an actor at work -- three meteors in the robots' colours (pink, sky, teal)
+"""working.py: draws Lighthouse's mark for an actor at work -- three meteors in the robots' colours (pink, sky, teal)
 orbiting a small silver sun, each on an orbit of its own, the nearest fastest, each with a tail of where it just was --
 and writes it where it is used:
 
@@ -85,7 +85,7 @@ def uri(svg):
 
 
 def sheet():
-    return f"""/* AN ACTOR AT WORK, Galaxia's mark for it: three meteors in the robots' colours (pink, sky, teal)
+    return f"""/* AN ACTOR AT WORK, Lighthouse's mark for it: three meteors in the robots' colours (pink, sky, teal)
    orbiting a small silver sun, each on an orbit of its own, the nearest fastest, each with a tail of where it just
    was; no yellow (a waiting actor's). Written by frontend/packages/ui/art/working.py (draw it there, not here).
    Where an actor is at work, each place draws var(--orbit) in a box 1em square, and var(--orbit-still) instead under

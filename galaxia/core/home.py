@@ -29,7 +29,7 @@ what the platform keeps in the home is its own (galaxia/platform/src/shared/home
     point_data(home, folder), mark_server(folder)
                             data.json written in the home (None: removed, the home whole again); role.json written
     server_folder(home)     where `galaxia server split` puts a home's data by default: <home>-server
-    home_id(home)           (step 43) the home's id, its id.json's (made once): a Galaxia instance is known by it, in
+    home_id(home)           (step 43) the home's id, its id.json's (made once): a Lighthouse instance is known by it, in
                             its server's agents.db (agents' instances.py) and where Galaxias are found (machines'
                             found.py)
     agents_db(home)         the agent layer's database, in the data folder: <data>/agents/agents.db
@@ -75,12 +75,12 @@ what the platform keeps in the home is its own (galaxia/platform/src/shared/home
     log_db(home)            the log, <data>/log.db
     context_db(home)        the context side's database, <data>/agents/context.db
     is_copy(home)           whether the home is marked as a copy of another (COPY_MARK): no real harness starts there
-    galaxia_home(env)       Galaxia's home as a process's environment names it: GALAXIA_HOME, else ~/.galaxia
+    galaxia_home(env)       Lighthouse's home as a process's environment names it: GALAXIA_HOME, else ~/.galaxia
     logs(home)              <home>/logs: the supervisor's and its processes' logs
 
     UNDER TESTS (TESTING_ENV, GX_TESTING=1: set by the suite's guard, tests/_suite_home; the selection's runs,
     tests/selection; galaxia/testing's harness -- a name the tests' stripping of GALAXIA_* and AG_* leaves): a home
-    that is one of the user's own Galaxia folders -- ~/.galaxia, its server's folder, the clients' (OWN_FOLDERS, under
+    that is one of the user's own Lighthouse folders -- ~/.galaxia, its server's folder, the clients' (OWN_FOLDERS, under
     $HOME or the account's own home), or a folder in one -- is refused, said with its path (UsersHome), wherever a
     command or a service picks its home: galaxia_home, point_at, the home kept to (galaxia(), the agent layer's
     folder), the context side's (paths.py), the CLI's, the clients' folder, a machine's home that defaults to it, the
@@ -92,7 +92,7 @@ what the platform keeps in the home is its own (galaxia/platform/src/shared/home
     log's, the router's), and a socket a variable names there (GALAXIA_DB_SOCKET, GALAXIA_LOG_SOCKET,
     GALAXIA_SUPERVISOR: `refused_socket`) -- refused the same way, said with the path and where it came from.
 
-    users_own(folder)       whether `folder` is one of the user's own Galaxia folders, or in one
+    users_own(folder)       whether `folder` is one of the user's own Lighthouse folders, or in one
     refused(home)           `home`, or UsersHome where it is the user's own under tests
     refused_socket(path, named)   `path`, or UsersHome where it is in one of the user's own under tests
 """
@@ -162,7 +162,7 @@ def _data_refused(home: str, folder: str) -> str:
     """`folder`, where `home`'s data.json names it -- or, under tests, UsersHome where it is one of the user's own
     (module doc, UNDER TESTS): a test's copy of the user's home never reaches the user's server."""
     if _under_tests() and users_own(folder) and not users_own(home):
-        raise UsersHome(f"{os.path.join(home, DATA_FILE)} names {folder}, the user's own Galaxia folder, and this runs "
+        raise UsersHome(f"{os.path.join(home, DATA_FILE)} names {folder}, the user's own Lighthouse folder, and this runs "
                         f"under tests ({TESTING_ENV}=1): refused -- a copy of the user's home is given a server of the "
                         f"test's own (its data.json rewritten), or {DEFAULT_HOME_ENV}=1 where a test means the user's own")
     return folder
@@ -538,12 +538,12 @@ def galaxia_home(env: Optional[Mapping[str, str]] = None) -> str:
 
 TESTING_ENV = "GX_TESTING"                      # "1": under tests (module doc, UNDER TESTS)
 DEFAULT_HOME_ENV = "GX_TESTING_DEFAULT_HOME"    # "1": a test that means the user's own home (the default's own test)
-OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients")   # the user's own Galaxia folders, in their home
+OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients")   # the user's own Lighthouse folders, in their home
 _own_seen: Dict[Tuple[str, str], bool] = {}     # (a folder, $HOME) -> whether it is the user's own
 
 
 class UsersHome(RuntimeError):
-    """A home refused under tests: one of the user's own Galaxia folders (module doc, UNDER TESTS)."""
+    """A home refused under tests: one of the user's own Lighthouse folders (module doc, UNDER TESTS)."""
 
 
 def _own_folders() -> Set[str]:
@@ -570,21 +570,21 @@ def _under_tests() -> bool:
 
 
 def refused_socket(path: str, named: str = "") -> str:
-    """`path`, a socket -- or, under tests, UsersHome where it is in one of the user's own Galaxia folders (module doc,
+    """`path`, a socket -- or, under tests, UsersHome where it is in one of the user's own Lighthouse folders (module doc,
     UNDER TESTS), said with its path and `named`: where it came from (a variable, a home's)."""
     if not path or not _under_tests() or not users_own(os.path.dirname(path)):
         return path
-    raise UsersHome(f"{path}{f' ({named})' if named else ''} is a socket in the user's own Galaxia folder, and this runs "
+    raise UsersHome(f"{path}{f' ({named})' if named else ''} is a socket in the user's own Lighthouse folder, and this runs "
                     f"under tests ({TESTING_ENV}=1): refused -- give the test a home of its own, or set "
                     f"{DEFAULT_HOME_ENV}=1 where a test means the user's own")
 
 
 def refused(home: str) -> str:
-    """`home` -- or, under tests (TESTING_ENV), UsersHome where it is one of the user's own Galaxia folders, or in one,
+    """`home` -- or, under tests (TESTING_ENV), UsersHome where it is one of the user's own Lighthouse folders, or in one,
     unless the test means it (DEFAULT_HOME_ENV): said with its path, before anything there is opened or reached."""
     if os.environ.get(TESTING_ENV) != "1" or os.environ.get(DEFAULT_HOME_ENV) == "1" or not users_own(home):
         return home
-    raise UsersHome(f"{home} is the user's own Galaxia folder, and this runs under tests ({TESTING_ENV}=1): refused -- "
+    raise UsersHome(f"{home} is the user's own Lighthouse folder, and this runs under tests ({TESTING_ENV}=1): refused -- "
                     f"give it a home of the test's own (GALAXIA_HOME, --home), or set {DEFAULT_HOME_ENV}=1 where a "
                     f"test means the user's own")
 
@@ -595,7 +595,7 @@ def logs(home: str) -> str:
 
 # ---------------------------------------------------------------- the agent layer's, in the home
 #
-# Where the agent layer reads from and keeps what it does: Galaxia's own home (GALAXIA: GALAXIA_HOME, else ~/.galaxia,
+# Where the agent layer reads from and keeps what it does: Lighthouse's own home (GALAXIA: GALAXIA_HOME, else ~/.galaxia,
 # or the one `point_at` was given) -- its settings (config.toml, groups/<group>.toml, plugins/), the log (log.db), its
 # own folder (agents/). HOME is the same folder: the context side's home, which was ag's (<home>/ag) until step 21.
 # GALAXIA and HOME are module attributes, so a test (or `--home`) can point them elsewhere: `point_at`.
@@ -604,7 +604,7 @@ def logs(home: str) -> str:
 # boot's id and its start in clock ticks, as /proc gives them; on macOS its start to the microsecond, as the kernel gives
 # it), which galaxia/utils/processes/recorded.py's `alive` tells still runs or not.
 
-ENV = "GALAXIA_HOME"                    # Galaxia's home, when it is not ~/.galaxia
+ENV = "GALAXIA_HOME"                    # Lighthouse's home, when it is not ~/.galaxia
 DEFAULT = "~/.galaxia"
 GROUPS = "groups"
 GALAXIA = os.path.abspath(os.path.expanduser(os.environ.get(ENV) or DEFAULT))
@@ -612,7 +612,7 @@ HOME = GALAXIA
 
 
 def point_at(galaxia: str) -> str:
-    """Galaxia's home `galaxia` kept to from now on in this process -> the Galaxia home before. (Under tests, the
+    """Lighthouse's home `galaxia` kept to from now on in this process -> the Lighthouse home before. (Under tests, the
     user's own refused: UsersHome, the home kept to left as it was.)"""
     global GALAXIA, HOME
     before = GALAXIA
@@ -621,7 +621,7 @@ def point_at(galaxia: str) -> str:
 
 
 def galaxia() -> str:
-    """Galaxia's home, as HOME names it (a test may point HOME alone elsewhere); under tests, the user's own refused
+    """Lighthouse's home, as HOME names it (a test may point HOME alone elsewhere); under tests, the user's own refused
     (the default read as this module was imported, GALAXIA_HOME not set)."""
     return refused(HOME)
 
@@ -720,7 +720,7 @@ def hook_servers() -> List[Dict[str, Any]]:
 
 # ---- the agent layer's own folder
 #
-# The agent layer's own folder of Galaxia's home, <galaxia home>/agents/:
+# The agent layer's own folder of Lighthouse's home, <galaxia home>/agents/:
 #
 #     agents.db            its database (the store's db.py): the agents it started, watches, the state follower's
 #                          snapshot, ... -- each table declared by the module that keeps it
@@ -733,10 +733,10 @@ def hook_servers() -> List[Dict[str, Any]]:
 #     bin/galaxia          the `galaxia` command as the agent layer runs it, first on each agent's PATH
 #                          (galaxia/agents/execution/runtime/launch.py)
 #
-# The rest of Galaxia's home is the application's (its server's galaxia_home.py), which never opens this folder: it
+# The rest of Lighthouse's home is the application's (its server's galaxia_home.py), which never opens this folder: it
 # reaches the agent layer through AgentAPI alone (tests/test_layers.py).
 
-AGENT_FOLDER = "agents"                 # the agent layer's own folder of Galaxia's home
+AGENT_FOLDER = "agents"                 # the agent layer's own folder of Lighthouse's home
 AGENT_DATABASE = "agents.db"
 COORDINATOR_INSTRUCTIONS = "coordinator.md"
 AGENT_LOGS = "logs"
@@ -744,7 +744,7 @@ AGENT_BIN = "bin"
 
 
 def agent_folder(root: Optional[str] = None) -> str:
-    """The agent layer's own folder of Galaxia's home `root` (None: the one it keeps to: GALAXIA)."""
+    """The agent layer's own folder of Lighthouse's home `root` (None: the one it keeps to: GALAXIA)."""
     return os.path.join(root or refused(GALAXIA), AGENT_FOLDER)
 
 

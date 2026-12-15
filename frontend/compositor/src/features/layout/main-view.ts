@@ -21,7 +21,7 @@ export function renderPane(p: Pane): void {
     : !state.home || !apps.readYet()
       ? "Loading…"
       : !p.c
-        ? "No agents yet. Run a harness through Galaxia and it appears here."
+        ? "No agents yet. Run a harness through Lighthouse and it appears here."
         : "Chat isn't here: its panel is not built (node build.mjs, in the repository).";
   const said = p.main.firstElementChild;
   if (p.main.childNodes.length === 1 && said?.className === "empty" && said.textContent === why) return; // (as it is)

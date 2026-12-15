@@ -1,4 +1,4 @@
-"""What a change of Galaxia's code restarts in a home that runs it: which of its services run code the changed files
+"""What a change of Lighthouse's code restarts in a home that runs it: which of its services run code the changed files
 are in, or depend on, and whether the change is the supervisor's own -- a full restart. `galaxia update` plans an
 update of this home with it (galaxia/cli/update.py), and the machines service an update of a home started on another
 machine (galaxia/core/machines/servers.py: `galaxia machines serve` again), so the two restart alike. Standard library
@@ -19,7 +19,7 @@ services runs and every part those depend on (SERVICES): the log service, the da
 service, the agent service, the context service, the hook servers. A change of a contract (AgentAPI's, the machines service's) is a part those
 depend on, so both of its sides restart. The platform restarts whenever anything changes (WEB). A change to the
 supervisor's own code is a full restart (FULL): every agent ends, and comes back when it is next messaged. A change to
-Galaxia's dependencies (INSTALLED) restarts every Python service. With no map of parts, every Python service restarts
+Lighthouse's dependencies (INSTALLED) restarts every Python service. With no map of parts, every Python service restarts
 on any change of a Python file of galaxia/.
 
 A HOME SPLIT (DESIGN.md, step 42): an instance's log service and db-watch (ON_SERVER) are its server's, run by the
@@ -49,9 +49,9 @@ SERVICES: Tuple[Tuple[str, str, Tuple[str, ...], str], ...] = (
     ("db-watch", "the database service's watch", ("core.db",),
      "Nothing waits for it: it only asks whether the database service answers."),
     ("router", "the server's router", ("core.router",),
-     "Requests between Galaxia instances wait a moment while it restarts: each instance joins it again by itself."),
+     "Requests between Lighthouse instances wait a moment while it restarts: each instance joins it again by itself."),
     ("server-machines", "the server's machines service", ("core.machines",),
-     "The links to the Galaxia instances on your other machines reconnect: what they ask of the server waits a "
+     "The links to the Lighthouse instances on your other machines reconnect: what they ask of the server waits a "
      "moment."),
     ("machines", "the machines service", ("core.machines",),
      "Links to your other machines reconnect; what runs on them keeps running."),
@@ -77,7 +77,7 @@ ORDER = ("log", "db-watch", "router", "server-machines", "machines", "agents", "
 #: (step 42) the services a split home's server runs, by a supervisor of its own (galaxia/cli/server.py): on an
 #: instance, restarting one is that supervisor's -- every other service, and each of a whole home's, the home's own
 #: (step 43: the router, a split home's server's alone; step 45, R1: its machines service, `server-machines`, while it
-#: lists a Galaxia instance on another machine -- the same code as an instance's `machines`, restarted apart)
+#: lists a Lighthouse instance on another machine -- the same code as an instance's `machines`, restarted apart)
 ON_SERVER = ("log", "db-watch", "router", "server-machines")
 
 
@@ -90,7 +90,7 @@ def in_order(names: Iterable[str]) -> List[str]:
 SUPERVISOR_PARTS = ("core.supervisor",)
 #: without a map of parts: the supervisor's own code
 SUPERVISOR_PATHS = ("galaxia/core/supervisor/", "galaxia/utils/terminal/")
-#: a change to one of these: Galaxia installed again (pip), and every Python service restarted
+#: a change to one of these: Lighthouse installed again (pip), and every Python service restarted
 INSTALLED = ("pyproject.toml", "setup.py", "requirements.txt")
 
 

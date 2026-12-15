@@ -370,7 +370,7 @@ function RowSub({ on, peer }: { on?: string; peer?: Peer }) {
         </span>
       ) : null}
       {on ? (
-        <span className="row-on" title={`It runs on ${on}, a client of this Galaxia`}>
+        <span className="row-on" title={`It runs on ${on}, a client of this Lighthouse`}>
           on {on}
         </span>
       ) : null}

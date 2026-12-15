@@ -1,6 +1,6 @@
-// (The user's) A GALAXIA'S FRAME in Settings -> Galaxias (galaxias.ts's cards): which Galaxia it is said by the frame
+// (The user's) A GALAXIA'S FRAME in Settings -> Galaxias (galaxias.ts's cards): which Lighthouse it is said by the frame
 // alone; in it the server by its alias, machine and home path, then its clients by theirs -- this window's own client
-// by the alias and machine its server lists it by (the home read's `this_instance`), never "This Galaxia".
+// by the alias and machine its server lists it by (the home read's `this_instance`), never "This Lighthouse".
 import { describe, expect, it } from "vitest";
 import { cards } from "./galaxias";
 import { machinesOf } from "./model";
@@ -21,7 +21,7 @@ const found = (more: Record<string, unknown> = {}): Found[] => [
   },
 ];
 
-describe("a Galaxia's frame", () => {
+describe("a Lighthouse's frame", () => {
   it("a client's window: its server by alias, machine and home path; its own row by its alias and machine", () => {
     const moved = found({ replica_machine: "vm", replica_of: "/vm/data" });
     const [mine] = cards(machinesOf(LISTED, []), moved, {}, { name: "mac-full", machine: "laptop-1" });

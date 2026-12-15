@@ -1,7 +1,7 @@
 """The home's settings as they were before step 21 (written by main's code at 9eacadaf: ag's home's template, ag's
 command's [cli] section and a group's gatherer.toml), and each case of tests/test_settings_files.py as step 21's
 one-time home move rewrites it (galaxia-switch/home-move/move.py's `rewrite_config`, `rewrite_group`: no migration
-code is in Galaxia -- these are its output, kept as data; GALAXIA_HOME_MOVE naming move.py has the test check them
+code is in Lighthouse -- these are its output, kept as data; GALAXIA_HOME_MOVE naming move.py has the test check them
 against it). Data alone: nothing here is read but by the tests."""
 
 #: ag's home's config.toml as ag made it (ag/ag_harness/home's TEMPLATE).
@@ -83,7 +83,7 @@ default = ["file_changes"]              # the pollers a new gatherer gets, whate
 [pollers.available.file_changes]
 '''
 
-#: ag's own [cli] section, every harness Galaxia has, as ag added it (ag/cli/config.py's `template`).
+#: ag's own [cli] section, every harness Lighthouse has, as ag added it (ag/cli/config.py's `template`).
 OLD_CLI_TEMPLATE = '''
 # ================================================================ cli
 # ag, the command line: how `ag <harness>` launches each harness. Added by ag

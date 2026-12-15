@@ -36,13 +36,13 @@ class Machine(TypedDict):
     """the command that runs a Python 3 on it, its program to follow: ["ssh", "vm", "python3"], ["ssh", "vm", "docker",
     "exec", "-i", "sbx-7", "python3"] (a trailing "-" dropped)"""
     home: str
-    """its Galaxia folder there (~ its user's home): the bundle, its supervisor's run/ and logs/"""
+    """its Lighthouse folder there (~ its user's home): the bundle, its supervisor's run/ and logs/"""
     dialed: Optional[bool]
     """(1.5) whether it is a client that dialed in -- reached the way back over its own link
     (galaxia/core/link/back.py), as `galaxia client connect` lists it -- not one this home reaches itself (as `list`
     says it)"""
     client: Optional[bool]
-    """(1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Galaxia of its own
+    """(1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Lighthouse of its own
     there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it
     (step 27.3), nor one it reaches itself, though both may be dialed"""
     used: Optional[bool]
@@ -50,13 +50,13 @@ class Machine(TypedDict):
     machine listed before 1.7, or one that joined or was lent); a machine added by kind or by `galaxia machines add` is
     not until `use`"""
     folders: Optional[List[str]]
-    """(1.7) its Galaxia folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients,
+    """(1.7) its Lighthouse folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients,
     ~/.galaxia-node*"""
     window: Optional[bool]
     """(1.8) false: a client that joined with no window onto this home's page (`galaxia client connect --no-window`),
     where an agent's run can't be placed; absent: one with a window, or no client"""
     instance: Optional[bool]
-    """(1.9) true: a Galaxia instance of this server's on that machine, `home` its home there -- its link's far end
+    """(1.9) true: a Lighthouse instance of this server's on that machine, `home` its home there -- its link's far end
     serves the server's database, log and router in its data folder there; never a client (`used` false). Listed only in
     a server's folder"""
 
@@ -82,7 +82,7 @@ class State(TypedDict):
     python: Optional[List[int]]
     """its Python's version"""
     there: Optional[str]
-    """its Galaxia folder's real path there"""
+    """its Lighthouse folder's real path there"""
     machine: Optional[str]
     """its host name, as it says"""
     said: Optional[str]
@@ -162,7 +162,7 @@ class Details(TypedDict):
     home_dir: Optional[str]
     """its user's home folder there"""
     made_home: Optional[bool]
-    """whether adding it made Galaxia's folder there (removing it deletes that folder only then)"""
+    """whether adding it made Lighthouse's folder there (removing it deletes that folder only then)"""
     added: Optional[Number]
     """when it was added by kind"""
     container: Optional[Dict[str, Any]]
@@ -172,13 +172,13 @@ class Details(TypedDict):
 
 
 class Server(TypedDict):
-    """a Galaxia home started on a machine (1.2; servers.py), as <home>/servers.json keeps it"""
+    """a Lighthouse home started on a machine (1.2; servers.py), as <home>/servers.json keeps it"""
     machine: str
     state: str
     """running (its platform answers), stopped (it does not) or unreachable (the machine is not, or could not be asked)
     """
     code: Optional[str]
-    """where Galaxia was copied there"""
+    """where Lighthouse was copied there"""
     home: Optional[str]
     """its home there, as said (~/.galaxia)"""
     port: Optional[int]
@@ -199,8 +199,8 @@ class Server(TypedDict):
 
 
 class Found(TypedDict):
-    """(1.7) a machine's Galaxia folders looked through (probe.py, reading only): the instances in them, and each folder
-    it could not read or found nothing in, and why"""
+    """(1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each
+    folder it could not read or found nothing in, and why"""
     machine: str
     """the machine: `local` for this home's own"""
     folders: List[str]
@@ -262,9 +262,9 @@ class Handlers(Protocol):
 
     def delete(self, name: str) -> Job:
         """A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for
-        it, still carrying its label) -- or, where adding it made Galaxia's folder there, Galaxia stopped there and that
-        folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the
-        list); not_found: no such machine."""
+        it, still carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there
+        and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it
+        off the list); not_found: no such machine."""
         ...
 
     def jobs(self) -> List[Job]:
@@ -282,34 +282,34 @@ class Handlers(Protocol):
         ...
 
     def serve(self, name: str, home: Optional[str] = None, port: Optional[int] = None, to: Optional[str] = None) -> Job:
-        """A Galaxia home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and
-        Python (3.11 or newer) checked there, this machine's Galaxia checkout copied in (to `to`, else <its home folder
-        there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and
-        built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
-        <home>/servers.json. Invalid: a home, port or folder not one, or Galaxia here not a checkout. not_found: no such
-        machine."""
+        """A Lighthouse home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer)
+        and Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home
+        folder there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`),
+        installed and built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
+        <home>/servers.json. Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no
+        such machine."""
         ...
 
     def unserve(self, name: str) -> Job:
-        """The Galaxia home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its
-        record dropped, its folders left there. not_found: none was started there."""
+        """The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job;
+        its record dropped, its folders left there. not_found: none was started there."""
         ...
 
     def servers(self) -> List[Server]:
-        """Each Galaxia home started on a machine, with whether its platform answers now (asked there, the answer kept
-        20 s)."""
+        """Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer
+        kept 20 s)."""
         ...
 
     def lend(self, name: str, named: Optional[str] = None, window: Optional[bool] = None) -> Job:
-        """(1.3) This machine lent to the Galaxia home started on machine `name`, as a job: from now on the way back
+        """(1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back
         over that machine's link is answered (each a command run here, as this machine's user), and that home lists this
-        machine as `named` (default: what this home calls its machine, else its host name), its Galaxia folder here
+        machine as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here
         <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named`
         not a name, or that home lists another machine by it. not_found: no home was started there."""
         ...
 
     def join(self, name: str, home: Optional[str] = None, code: Optional[str] = None) -> Job:
-        """(1.5) The Galaxia home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
+        """(1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
         joined, as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code
         folder found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending
         then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a
@@ -323,10 +323,10 @@ class Handlers(Protocol):
         ...
 
     def instances(self) -> List[Found]:
-        """(1.7) The Galaxia instances on each machine: its Galaxia folders looked through, reading only -- this home's
-        own machine here, each other one reachable over its link, a program its supervisor there runs once (python3
-        there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at
-        now says why (Found's `error`)."""
+        """(1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this
+        home's own machine here, each other one reachable over its link, a program its supervisor there runs once
+        (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be
+        looked at now says why (Found's `error`)."""
         ...
 
     def use(self, name: str) -> Machine:
@@ -340,8 +340,8 @@ class Handlers(Protocol):
         ...
 
     def folders(self, name: str, folders: Optional[Sequence[str]] = None) -> List[str]:
-        """(1.7) Machine `name`'s Galaxia folders (`local`: this home's own machine's): as they are (`folders` null), or
-        said ([]: the defaults again) -> them. not_found: it is not listed."""
+        """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
+        or said ([]: the defaults again) -> them. not_found: it is not listed."""
         ...
 
     def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
@@ -351,7 +351,7 @@ class Handlers(Protocol):
         from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on
         `machine`, started by its own galaxia), client (this machine a client of the server found running at `path` on
         `machine`, in `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another
-        Galaxia, a port in use here). not_found: no such machine."""
+        Lighthouse, a port in use here). not_found: no such machine."""
         ...
 
     def start(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
@@ -361,7 +361,7 @@ class Handlers(Protocol):
         ...
 
     def unlend(self, name: str) -> Job:
-        """(1.3) This machine taken back from the Galaxia home on machine `name`: at once, each command the way back
+        """(1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back
         runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending
         listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent
         to it."""
@@ -414,9 +414,9 @@ class Client:
 
     def delete(self, name: str, *, timeout: Optional[float] = None) -> Job:
         """A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for
-        it, still carrying its label) -- or, where adding it made Galaxia's folder there, Galaxia stopped there and that
-        folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the
-        list); not_found: no such machine."""
+        it, still carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there
+        and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it
+        off the list); not_found: no such machine."""
         return cast(Job, self.rpc.call("delete", {"name": name}, timeout=timeout))
 
     def jobs(self, *, timeout: Optional[float] = None) -> List[Job]:
@@ -435,36 +435,36 @@ class Client:
 
     def serve(self, name: str, home: Optional[str] = None, port: Optional[int] = None, to: Optional[str] = None, *,
               timeout: Optional[float] = None) -> Job:
-        """A Galaxia home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and
-        Python (3.11 or newer) checked there, this machine's Galaxia checkout copied in (to `to`, else <its home folder
-        there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and
-        built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
-        <home>/servers.json. Invalid: a home, port or folder not one, or Galaxia here not a checkout. not_found: no such
-        machine."""
+        """A Lighthouse home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer)
+        and Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home
+        folder there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`),
+        installed and built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
+        <home>/servers.json. Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no
+        such machine."""
         return cast(Job, self.rpc.call("serve", {"name": name, "home": home, "port": port, "to": to}, timeout=timeout))
 
     def unserve(self, name: str, *, timeout: Optional[float] = None) -> Job:
-        """The Galaxia home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its
-        record dropped, its folders left there. not_found: none was started there."""
+        """The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job;
+        its record dropped, its folders left there. not_found: none was started there."""
         return cast(Job, self.rpc.call("unserve", {"name": name}, timeout=timeout))
 
     def servers(self, *, timeout: Optional[float] = None) -> List[Server]:
-        """Each Galaxia home started on a machine, with whether its platform answers now (asked there, the answer kept
-        20 s)."""
+        """Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer
+        kept 20 s)."""
         return cast(List[Server], self.rpc.call("servers", {}, timeout=timeout))
 
     def lend(self, name: str, named: Optional[str] = None, window: Optional[bool] = None, *,
              timeout: Optional[float] = None) -> Job:
-        """(1.3) This machine lent to the Galaxia home started on machine `name`, as a job: from now on the way back
+        """(1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back
         over that machine's link is answered (each a command run here, as this machine's user), and that home lists this
-        machine as `named` (default: what this home calls its machine, else its host name), its Galaxia folder here
+        machine as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here
         <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named`
         not a name, or that home lists another machine by it. not_found: no home was started there."""
         return cast(Job, self.rpc.call("lend", {"name": name, "named": named, "window": window}, timeout=timeout))
 
     def join(self, name: str, home: Optional[str] = None, code: Optional[str] = None, *, timeout: Optional[float] = None
              ) -> Job:
-        """(1.5) The Galaxia home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
+        """(1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
         joined, as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code
         folder found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending
         then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a
@@ -478,10 +478,10 @@ class Client:
         return cast(State, self.rpc.call("retry", {"name": name}, timeout=timeout))
 
     def instances(self, *, timeout: Optional[float] = None) -> List[Found]:
-        """(1.7) The Galaxia instances on each machine: its Galaxia folders looked through, reading only -- this home's
-        own machine here, each other one reachable over its link, a program its supervisor there runs once (python3
-        there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at
-        now says why (Found's `error`)."""
+        """(1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this
+        home's own machine here, each other one reachable over its link, a program its supervisor there runs once
+        (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be
+        looked at now says why (Found's `error`)."""
         return cast(List[Found], self.rpc.call("instances", {}, timeout=timeout))
 
     def use(self, name: str, *, timeout: Optional[float] = None) -> Machine:
@@ -496,8 +496,8 @@ class Client:
 
     def folders(self, name: str, folders: Optional[Sequence[str]] = None, *, timeout: Optional[float] = None
                 ) -> List[str]:
-        """(1.7) Machine `name`'s Galaxia folders (`local`: this home's own machine's): as they are (`folders` null), or
-        said ([]: the defaults again) -> them. not_found: it is not listed."""
+        """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
+        or said ([]: the defaults again) -> them. not_found: it is not listed."""
         return cast(List[str], self.rpc.call("folders", {"name": name, "folders": folders}, timeout=timeout))
 
     def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
@@ -508,7 +508,7 @@ class Client:
         from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on
         `machine`, started by its own galaxia), client (this machine a client of the server found running at `path` on
         `machine`, in `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another
-        Galaxia, a port in use here). not_found: no such machine."""
+        Lighthouse, a port in use here). not_found: no such machine."""
         return cast(Dict[str, Any], self.rpc.call("starting", {"what": what, "machine": machine, "path": path, "folder": folder, "port": port, "client": client},
                                                               timeout=timeout))
 
@@ -521,7 +521,7 @@ class Client:
                                                 timeout=timeout))
 
     def unlend(self, name: str, *, timeout: Optional[float] = None) -> Job:
-        """(1.3) This machine taken back from the Galaxia home on machine `name`: at once, each command the way back
+        """(1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back
         runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending
         listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent
         to it."""
@@ -574,9 +574,9 @@ class AsyncClient:
 
     async def delete(self, name: str, *, timeout: Optional[float] = None) -> Job:
         """A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for
-        it, still carrying its label) -- or, where adding it made Galaxia's folder there, Galaxia stopped there and that
-        folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the
-        list); not_found: no such machine."""
+        it, still carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there
+        and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it
+        off the list); not_found: no such machine."""
         return cast(Job, await self.rpc.call("delete", {"name": name}, timeout=timeout))
 
     async def jobs(self, *, timeout: Optional[float] = None) -> List[Job]:
@@ -597,37 +597,37 @@ class AsyncClient:
 
     async def serve(self, name: str, home: Optional[str] = None, port: Optional[int] = None, to: Optional[str] = None,
                     *, timeout: Optional[float] = None) -> Job:
-        """A Galaxia home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and
-        Python (3.11 or newer) checked there, this machine's Galaxia checkout copied in (to `to`, else <its home folder
-        there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and
-        built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
-        <home>/servers.json. Invalid: a home, port or folder not one, or Galaxia here not a checkout. not_found: no such
-        machine."""
+        """A Lighthouse home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer)
+        and Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home
+        folder there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`),
+        installed and built there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in
+        <home>/servers.json. Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no
+        such machine."""
         return cast(Job, await self.rpc.call("serve", {"name": name, "home": home, "port": port, "to": to},
                                                       timeout=timeout))
 
     async def unserve(self, name: str, *, timeout: Optional[float] = None) -> Job:
-        """The Galaxia home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its
-        record dropped, its folders left there. not_found: none was started there."""
+        """The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job;
+        its record dropped, its folders left there. not_found: none was started there."""
         return cast(Job, await self.rpc.call("unserve", {"name": name}, timeout=timeout))
 
     async def servers(self, *, timeout: Optional[float] = None) -> List[Server]:
-        """Each Galaxia home started on a machine, with whether its platform answers now (asked there, the answer kept
-        20 s)."""
+        """Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer
+        kept 20 s)."""
         return cast(List[Server], await self.rpc.call("servers", {}, timeout=timeout))
 
     async def lend(self, name: str, named: Optional[str] = None, window: Optional[bool] = None, *,
                    timeout: Optional[float] = None) -> Job:
-        """(1.3) This machine lent to the Galaxia home started on machine `name`, as a job: from now on the way back
+        """(1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back
         over that machine's link is answered (each a command run here, as this machine's user), and that home lists this
-        machine as `named` (default: what this home calls its machine, else its host name), its Galaxia folder here
+        machine as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here
         <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named`
         not a name, or that home lists another machine by it. not_found: no home was started there."""
         return cast(Job, await self.rpc.call("lend", {"name": name, "named": named, "window": window}, timeout=timeout))
 
     async def join(self, name: str, home: Optional[str] = None, code: Optional[str] = None, *,
                    timeout: Optional[float] = None) -> Job:
-        """(1.5) The Galaxia home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
+        """(1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default)
         joined, as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code
         folder found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending
         then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a
@@ -641,10 +641,10 @@ class AsyncClient:
         return cast(State, await self.rpc.call("retry", {"name": name}, timeout=timeout))
 
     async def instances(self, *, timeout: Optional[float] = None) -> List[Found]:
-        """(1.7) The Galaxia instances on each machine: its Galaxia folders looked through, reading only -- this home's
-        own machine here, each other one reachable over its link, a program its supervisor there runs once (python3
-        there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at
-        now says why (Found's `error`)."""
+        """(1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this
+        home's own machine here, each other one reachable over its link, a program its supervisor there runs once
+        (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be
+        looked at now says why (Found's `error`)."""
         return cast(List[Found], await self.rpc.call("instances", {}, timeout=timeout))
 
     async def use(self, name: str, *, timeout: Optional[float] = None) -> Machine:
@@ -659,8 +659,8 @@ class AsyncClient:
 
     async def folders(self, name: str, folders: Optional[Sequence[str]] = None, *, timeout: Optional[float] = None
                       ) -> List[str]:
-        """(1.7) Machine `name`'s Galaxia folders (`local`: this home's own machine's): as they are (`folders` null), or
-        said ([]: the defaults again) -> them. not_found: it is not listed."""
+        """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
+        or said ([]: the defaults again) -> them. not_found: it is not listed."""
         return cast(List[str], await self.rpc.call("folders", {"name": name, "folders": folders}, timeout=timeout))
 
     async def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
@@ -671,7 +671,7 @@ class AsyncClient:
         from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on
         `machine`, started by its own galaxia), client (this machine a client of the server found running at `path` on
         `machine`, in `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another
-        Galaxia, a port in use here). not_found: no such machine."""
+        Lighthouse, a port in use here). not_found: no such machine."""
         return cast(Dict[str, Any], await self.rpc.call("starting", {"what": what, "machine": machine, "path": path, "folder": folder, "port": port, "client": client},
                                                                     timeout=timeout))
 
@@ -684,7 +684,7 @@ class AsyncClient:
                                                       timeout=timeout))
 
     async def unlend(self, name: str, *, timeout: Optional[float] = None) -> Job:
-        """(1.3) This machine taken back from the Galaxia home on machine `name`: at once, each command the way back
+        """(1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back
         runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending
         listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent
         to it."""

@@ -1,4 +1,4 @@
-// (32.4a, DESIGN.md "Step 32") An app with a panel runs only where Galaxia's platform runs: this server, or a full client
+// (32.4a, DESIGN.md "Step 32") An app with a panel runs only where Lighthouse's platform runs: this server, or a full client
 // whose window onto it runs -- never a backend-only client, which runs panel-less apps (the executor) and agents'
 // commands (shared/panels_there.ts's `panelRefusal`, asked by hosted.ts's backendOn and the installer's place).
 // A real supervisor stands in for the machine's, as machines.test.ts's "an app on another machine" does.

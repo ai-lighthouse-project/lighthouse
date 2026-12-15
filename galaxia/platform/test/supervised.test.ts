@@ -176,7 +176,7 @@ describe("an app's backend as a supervisor's process", () => {
       const now = backend(next, { FAKE_REATTACH: "1" });
       const [after, , again] = await echo(now);
       assert.equal(after, before); // (the same process: its state kept)
-      assert.equal(again, "2"); // (Galaxia's hello again, with `reattach`)
+      assert.equal(again, "2"); // (Lighthouse's hello again, with `reattach`)
       assert.equal((await next.list()).find((x) => x.name === "app-fake")?.labels.reattach, true);
       await now.stop();
       await next.collect("app-fake").catch(() => null);

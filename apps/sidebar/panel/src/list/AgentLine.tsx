@@ -1,7 +1,7 @@
 import { peerLaunch } from "@galaxia/ui/home/instances";
 // A NEW AGENT'S LINE in a "+" menu: "Agent" -- what starts it, the mark of the harness picked beside it -- and, on the
 // same line, the harness it runs on (the default first: Settings -> General's), showing the one picked to begin with,
-// and a "…" opening its form (StartMore.tsx: its group, (step 34b) the Galaxia instance it runs on and the one its
+// and a "…" opening its form (StartMore.tsx: its group, (step 34b) the Lighthouse instance it runs on and the one its
 // commands run on), where the form has anything to pick. Choosing "Agent" (or the form's Start) starts it on what they
 // say; untouched, as the line's defaults. Drawn alike in the menu's popup page (popup/menu.tsx) and in place in a card
 // (Menus.tsx). A line with no harness to pick (step 27.3: an app's) has its own mark and its "…" alone. An instance with

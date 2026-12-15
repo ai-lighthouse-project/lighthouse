@@ -1,16 +1,16 @@
-"""galaxia_app: what a Galaxia app is written with (the SDK). An app runs in its own process and talks to Galaxia only
+"""galaxia_app: what a Lighthouse app is written with (the SDK). An app runs in its own process and talks to Lighthouse only
 through this library, over its stdin and stdout; its panel through the panel kit. Both carry the calls the interface
 defines once -- galaxia_interface (beside this package; its data the platform's, galaxia/platform/protocols/): the
 definition as data, the wire protocol, the manifest's format, the capability rules, the formats -- which this library
 is built on and the platform reads too.
 
-    app             the `galaxia` object (Galaxia, Here), its handlers, `connect`
+    app             the `galaxia` object (Lighthouse, Here), its handlers, `connect`
     calls           the object's calls, typed: a class per part, generated from the definition (generate.py)
-    system          the system tier's calls, typed apart: Galaxia's own apps' alone (generate.py)
+    system          the system tier's calls, typed apart: Lighthouse's own apps' alone (generate.py)
     parts           what each part builds on: its registrations, and the library's own calls (agents.tell, events.on)
-    testing         FakeGalaxia: an app run against an in-memory Galaxia, recording what it did
+    testing         FakeGalaxia: an app run against an in-memory Lighthouse, recording what it did
     conformance     `python -m galaxia_app.conformance -- <the app's command>`: an app checked against the protocol
-    environment     an app's own Python environment, as Galaxia installs the app: `python -m galaxia_app.environment
+    environment     an app's own Python environment, as Lighthouse installs the app: `python -m galaxia_app.environment
                     make FOLDER` (the TypeScript platform's installer runs it; the Python one calls it)
 
 And, moved to galaxia_interface and re-exported here under their old names (galaxia_app.manifest is
@@ -43,10 +43,10 @@ import sys as _sys
 
 
 def _interface_beside() -> None:
-    """In a checkout of Galaxia this package is galaxia/sdk/galaxia_app, and the interface it is written against is
+    """In a checkout of Lighthouse this package is galaxia/sdk/galaxia_app, and the interface it is written against is
     galaxia/sdk/galaxia_interface, beside it: their folder, sdk/, put first on sys.path, so `galaxia_interface` is this
     checkout's copy, whatever else is installed -- as galaxia's __init__ does for both, and as an app's process on
-    Galaxia's Python needs, given this folder alone on its PYTHONPATH. Installed (a wheel, an app's own environment)
+    Lighthouse's Python needs, given this folder alone on its PYTHONPATH. Installed (a wheel, an app's own environment)
     the two are packages side by side in site-packages, and nothing is done."""
     sdk = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
     if _os.path.basename(sdk) != "sdk" or not _os.path.isfile(_os.path.join(sdk, "galaxia_interface", "__init__.py")):

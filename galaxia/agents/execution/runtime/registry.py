@@ -102,7 +102,7 @@ class Sessions:
     def _runner(self, session_id: str, make: bool, removed: bool = False) -> Optional[Runner]: ...
 
     def _runner(self, session_id: str, make: bool = True, removed: bool = False) -> Optional[Runner]:
-        """The session's runner; made now, with `make`, if it has none -- only for an agent of this process's Galaxia
+        """The session's runner; made now, with `make`, if it has none -- only for an agent of this process's Lighthouse
         instance (step 43: agents.py's `mine`): another's, SessionError saying which instance runs it (instances.py's
         `refusal`), never a process of it started here beside that one's."""
         with self.lock:
@@ -120,7 +120,7 @@ class Sessions:
 
     def _runner_of(self, session_id: str, removed: bool = False) -> Optional[Runner]:
         """The runner of a session the table has; None for one it does not have (and has no runner for). `removed`:
-        (step 45) one of a removed Galaxia instance's agents may be made here too -- to close or discard it alone."""
+        (step 45) one of a removed Lighthouse instance's agents may be made here too -- to close or discard it alone."""
         runner = self._runner(session_id, make=False)
         if runner is None and self._row(session_id) is not None:
             runner = self._runner(session_id, removed=removed)
@@ -349,12 +349,12 @@ class Sessions:
                 except (RuntimeError, OSError, ValueError) as exc:
                     self.discard(session_id)
                     if isinstance(exc, agent_log.SavedAfterWait):
-                        raise SessionError("Galaxia saved the session's membership record. Nothing was started "
+                        raise SessionError("Lighthouse saved the session's membership record. Nothing was started "
                                            "because the wait ended.") from None
                     if isinstance(exc, actions.NotSaved) and exc.uncertain:      # (its record may be stored)
-                        raise SessionError(f"Galaxia could not confirm its record was saved on this machine "
+                        raise SessionError(f"Lighthouse could not confirm its record was saved on this machine "
                                            f"({exc}). Nothing was started.") from None
-                    raise SessionError(f"Galaxia couldn't record it ({exc}). Nothing was started.") from None
+                    raise SessionError(f"Lighthouse couldn't record it ({exc}). Nothing was started.") from None
             facts.made(made.group, session_id, made)
             self._changed(made.group, session_id)
         return made
@@ -409,12 +409,12 @@ class Sessions:
                     self._changed(row.group, session_id)
                     if isinstance(exc, agent_log.SavedAfterWait):
                         actions.chat_not_sent(row.group, row.id, sent.cid)
-                        raise SessionError(f"Galaxia confirms {exc}. Nothing was sent.") from None
+                        raise SessionError(f"Lighthouse confirms {exc}. Nothing was sent.") from None
                     if exc.uncertain:                # (its record may be stored all the same: a record that it
                         actions.chat_not_sent(row.group, row.id, sent.cid)   # was not sent asked for -- no more
-                        raise SessionError(f"Galaxia could not confirm the message's record was saved on this "  # is
+                        raise SessionError(f"Lighthouse could not confirm the message's record was saved on this "  # is
                                            f"machine ({exc}). Nothing was sent.") from None            # known of it
-                    raise SessionError(f"Galaxia couldn't save the message on this machine ({exc}). "
+                    raise SessionError(f"Lighthouse couldn't save the message on this machine ({exc}). "
                                        "Nothing was sent.") from None
                 with kept.lock:                      # taken: the oldest shown let go, and -- the user's own -- what
                     del kept.sent[:-SENT_KEPT]       # was said not sent before it (the user has had them)

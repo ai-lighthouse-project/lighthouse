@@ -47,7 +47,7 @@ export const menuItem = (page: Page, text: string) =>
   sideMenu(page)
     .getByRole("menuitem")
     .filter({ has: popupPage(page).locator(".nm", { hasText: new RegExp(`^${text}$`) }) });
-/** A drop-down of a new agent's line of a "+" menu ("Harness"), or (step 34b) of a line's "…" form: the Galaxia it
+/** A drop-down of a new agent's line of a "+" menu ("Harness"), or (step 34b) of a line's "…" form: the Lighthouse it
  * runs on ("Runs on"), the one its commands run on ("Its commands on"). */
 export type PickName = "Harness" | "Runs on" | "Its commands on";
 export const pick = (page: Page, name: PickName) => sideMenu(page).getByRole("combobox", { name, exact: true });

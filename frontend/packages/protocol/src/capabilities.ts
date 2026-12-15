@@ -1,5 +1,5 @@
 // What an app may call, by its manifest's capabilities: galaxia_interface's capabilities.py's `check` (the interface's
-// README, "Capabilities"), in TypeScript -- what a fake Galaxia in JavaScript checks each call by (the panel kit's
+// README, "Capabilities"), in TypeScript -- what a fake Lighthouse in JavaScript checks each call by (the panel kit's
 // testing.ts), so a test refuses what the platform would, and what a server in TypeScript will (DESIGN.md, step 15).
 // The interface's test vectors pin it, case by case, as they pin the Python one (capabilities.test.ts).
 //
@@ -142,10 +142,10 @@ export function checkArguments(name: string, call: TypedCall, args: Readonly<Rec
 const systemRefusal = (m: CheckedManifest, name: string, system: TypedCall, firstParty: boolean): string =>
   firstParty
     ? `${name}: ${asks(m, system.capability || "")}`
-    : `${name}: Galaxia's system tier -- only an app that comes with Galaxia may make it, and ${labelOf(m)} is not one`;
+    : `${name}: Lighthouse's system tier -- only an app that comes with Lighthouse may make it, and ${labelOf(m)} is not one`;
 
 /** Whether app `m` may make `call` with `args` from `side` ("backend" or "panel"), bound to an instance whose attached
- * agents are `attached` -- the app first party or not (`firstParty`: one that comes with Galaxia). Throws a
+ * agents are `attached` -- the app first party or not (`firstParty`: one that comes with Lighthouse). Throws a
  * GalaxiaError: "not_found", no such call; "invalid", not its arguments; "refused", not its to make. */
 export function check(
   m: CheckedManifest,
@@ -272,5 +272,5 @@ export function installRefusal(m: CheckedManifest, firstParty: boolean): string 
   if (m.exact_tool_names === true) asked.push("tools named as written (exact_tool_names)"); // (1.14)
   if ((m.tools ?? []).some((t) => t.waits !== undefined)) asked.push("tools that wait (a tool's waits)"); // (1.15)
   if (firstParty || !asked.length) return null;
-  return `${labelOf(m)} asks for ${asked.join(", ")}, which only an app that comes with Galaxia may have`;
+  return `${labelOf(m)} asks for ${asked.join(", ")}, which only an app that comes with Lighthouse may have`;
 }

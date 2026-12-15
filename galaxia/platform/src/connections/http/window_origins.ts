@@ -89,7 +89,7 @@ export function rewritable(type: string | undefined): boolean {
   );
 }
 
-/** An app a main's answer names: its name, its port there, and whether it is a connected app (step 28: one Galaxia
+/** An app a main's answer names: its name, its port there, and whether it is a connected app (step 28: one Lighthouse
  * did not install -- listed with a `folder` that is none). */
 export interface AppNamed {
   name: string;

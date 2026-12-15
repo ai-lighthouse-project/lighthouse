@@ -9,7 +9,7 @@ serves it until the platform closes the connection.
   setting), `ticks` (a few server-sent events), `frames` (a stream of frames, each a head and bytes), `export` (the
   notes written to a file in its data folder, which the platform serves: ranges and all), `peek?path=` (whatever file
   it is asked for, which the platform serves only from the folders the app may serve), `told` (what the platform
-  tells it: the panel a request comes from, who made the instance's last `add`, its home -- what Galaxia's tests check);
+  tells it: the panel a request comes from, who made the instance's last `add`, its home -- what Lighthouse's tests check);
 - its settings ([[settings]]: how long a reminder waits, whether the panel tells its agents what the user adds), read
   once and kept as the user changes them (settings.on_change);
 - the panels open, kept as each opens and closes (panels.on_open / on_close)."""

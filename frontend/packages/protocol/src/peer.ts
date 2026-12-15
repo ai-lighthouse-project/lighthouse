@@ -54,7 +54,7 @@ export interface PeerOptions {
   send(message: Message): void;
   /** Whether the connection is open now: a call made while it is not fails at once ("gone"). */
   open(): boolean;
-  /** This side's first id: 1, its ids odd (a panel's, an app's); 2, even (Galaxia's). */
+  /** This side's first id: 1, its ids odd (a panel's, an app's); 2, even (Lighthouse's). */
   first: 1 | 2;
   /** The connection, as a failure names it: "the panel's connection". */
   what?: string;

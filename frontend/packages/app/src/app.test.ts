@@ -1,4 +1,4 @@
-// The SDK, driven as the platform drives an app: an app's setup given the object of one connected to the fake Galaxia
+// The SDK, driven as the platform drives an app: an app's setup given the object of one connected to the fake Lighthouse
 // over the protocol itself -- its handlers called, its calls answered and checked, its errors by kind.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -46,7 +46,7 @@ const until = async (test: () => boolean, ms = 3000) => {
   }
 };
 
-describe("an app's backend on the fake Galaxia", () => {
+describe("an app's backend on the fake Lighthouse", () => {
   let fake: FakeGalaxia;
   const seen: { panels: string[]; settings: unknown[]; kept: string[]; closed: string[] } = {
     panels: [],
@@ -322,7 +322,7 @@ describe("connect() in a process an app started", () => {
   });
 });
 
-describe("one of Galaxia's own apps", () => {
+describe("one of Lighthouse's own apps", () => {
   it("makes the system tier's calls, which its hello lists", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-first-party-"));
     const folder = path.join(root, "pane");

@@ -19,7 +19,7 @@ import { LOCAL, type MachinesOffered } from "../interfaces/machines.ts";
 import { textOf } from "../shared/text.ts";
 import { AGENT_STATUS, agentError } from "./errors.ts";
 
-/** The executor that comes with Galaxia: the app an agent's own executor is a window of (serving.ts's LOCAL_EXECUTOR). */
+/** The executor that comes with Lighthouse: the app an agent's own executor is a window of (serving.ts's LOCAL_EXECUTOR). */
 export const EXECUTOR = "executor";
 
 /** Whether `folder` is a full path: `/...`, or `~`/`~/...` (its user's home on the machine it is on). */
@@ -64,7 +64,7 @@ const machineOf = (machine: unknown): string =>
 /** Where the machine tools of the session `s` go (its launch kit's `executor`, agents/tools.ts's): the apps' server,
  * the tools' prefix of its assigned executor's app (relationships/access/serving.ts), and (AgentAPI 11.10)
  * `same_machine` where that executor's window is on the machine its run is on: the home's own for both, or the one
- * client for both (its row's `machine`, step 32.3c2) -- never one another Galaxia instance runs. Its harness's own
+ * client for both (its row's `machine`, step 32.3c2) -- never one another Lighthouse instance runs. Its harness's own
  * tools would then act on the same files and processes (`[agents] machine_tools = "native"`, the agent layer's to
  * read: DESIGN.md, "Step 33", 33.6). Parts that name no window say nothing of its machine. */
 export async function executorGiven(

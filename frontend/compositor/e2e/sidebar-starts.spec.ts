@@ -95,7 +95,7 @@ test("a folder's + in the Sidebar: its Agent starts one there on the default har
     await expect(entries.first()).toHaveText("Agent");
     await expect(entries.filter({ hasNotText: /^(Agent|Coordinator agent.*)$/ })).toHaveCount(0);
     // on its line, its harness (the default picked) -- no line of its own for it; (34b) where it runs in its "…" form,
-    // and no row there with this Galaxia alone to run on
+    // and no row there with this Lighthouse alone to run on
     await expect(pick(page, "Harness")).toHaveValue("claude");
     await expect(options(page, "Harness")).toHaveText(["Claude Code", "Codex"]);
     await moreOf(page).click();
@@ -170,19 +170,19 @@ test("the + menu's Agent line: its harness drop-down on the home's default -- Se
   await expect(options(page, "Harness")).toHaveText(["Codex", "Claude Code"]);
   await expect(pick(page, "Runs on")).toHaveCount(0); // (in its "…" form, not on the line)
   await moreOf(page).click();
-  // where it runs: this Galaxia, or a full client (mac); where its commands run: any instance, backend-only ones too
+  // where it runs: this Lighthouse, or a full client (mac); where its commands run: any instance, backend-only ones too
   await expect(pick(page, "Runs on")).toHaveValue("local");
-  await expect(options(page, "Runs on")).toHaveText(["This Galaxia", "mac · a full client"]); // (34c: not nowin)
+  await expect(options(page, "Runs on")).toHaveText(["This Lighthouse", "mac · a full client"]); // (34c: not nowin)
   await expect(pick(page, "Its commands on")).toHaveValue("");
   await expect(options(page, "Its commands on")).toHaveText([
     "Same as it runs on",
-    "This Galaxia",
+    "This Lighthouse",
     "vm · a backend-only client",
     "box · a backend-only client · unreachable",
     "mac · a full client",
     "nowin · a full client, no window", // (34c: its commands may run there all the same)
   ]);
-  // the default: Codex, on this Galaxia -- no instance named
+  // the default: Codex, on this Lighthouse -- no instance named
   await menuItem(page, "Agent").click();
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/demo", harness: "codex" }]);
   // its run here, its commands on vm: commands_on alone (the platform puts its folder at ~/<its last part> there)
@@ -202,7 +202,7 @@ test("the + menu's Agent line: its harness drop-down on the home's default -- Se
   await row.locator("button.new-actor").click();
   await moreOf(page).click();
   await pick(page, "Runs on").selectOption("mac");
-  await expect(startWith(page)).toContainText("Refused at start if mac's window onto this Galaxia has stopped");
+  await expect(startWith(page)).toContainText("Refused at start if mac's window onto this Lighthouse has stopped");
   await pick(page, "Its commands on").selectOption("local");
   await startWith(page).getByRole("button", { name: "Start" }).click();
   await expect

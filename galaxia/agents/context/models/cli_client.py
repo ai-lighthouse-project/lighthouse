@@ -18,9 +18,9 @@ instructions are the system prompt -- replacing Codex's own, which are
 thousands of tokens -- in a read-only sandbox with every approval denied, in
 an empty directory. Codex's config.toml and login apply, as when you run it.
 
-Either CLI gets this process's environment without Galaxia's own: no GALAXIA_*
-variable, and no base URL pointing at one of Galaxia's hook servers, so the context
-model's own calls never come back through Galaxia. Every call counts against the
+Either CLI gets this process's environment without Lighthouse's own: no GALAXIA_*
+variable, and no base URL pointing at one of Lighthouse's hook servers, so the context
+model's own calls never come back through Lighthouse. Every call counts against the
 subscription's limits.
 """
 
@@ -54,7 +54,7 @@ class CLIClient(LLM):
         Args:
             claude_command, codex_command: the executables ([context.model]
                 claude_command / codex_command), found on PATH.
-            home: Galaxia's home, to know its hook servers (GALAXIA_HOME, else ~/.galaxia);
+            home: Lighthouse's home, to know its hook servers (GALAXIA_HOME, else ~/.galaxia);
                 each call logged is told to its context server.
             log_dir, log_prompts: as LiteLLMClient's -- one JSON file per call.
         """
@@ -153,7 +153,7 @@ class CLIClient(LLM):
 
     def _codex_session(self, path: str):
         """The long-running Codex (the SDK's app-server), started once, in an
-        empty directory, with Galaxia's environment kept out."""
+        empty directory, with Lighthouse's environment kept out."""
         if self._codex_client is None:
             from openai_codex import Codex, CodexConfig
             self._codex_dir = tempfile.mkdtemp(prefix="galaxia-codex-")
@@ -184,7 +184,7 @@ class CLIClient(LLM):
         return done.stdout
 
     def environment(self) -> Dict[str, str]:
-        """This process's environment without Galaxia's own: no GALAXIA_* variable (nor an AG_* one, as it was
+        """This process's environment without Lighthouse's own: no GALAXIA_* variable (nor an AG_* one, as it was
         named before step 21), and no base URL that points at one of the home's hook servers."""
         ports = set()
         from galaxia.core import home as homes

@@ -130,7 +130,7 @@ def with_states(groups: List[Dict[str, Any]], now: float, follower: Optional["Fo
     session's row -- `listed`, the runtime's Listed of each agent that has a `session`, by its id -- and what is seen of
     its process and terminal -- step.py's `as_read`), in the words the page reads (`with_state`): each group's `agents`
     the home's records of them (records.py's Entry). The states of each database's agents read once. `elsewhere`: the
-    agents another Galaxia instance runs (instances.py's `places`), whose processes `with_state` does not ask after
+    agents another Lighthouse instance runs (instances.py's `places`), whose processes `with_state` does not ask after
     here."""
     from galaxia.agents.knowledge.state import follow
     merged = paths.merged()
@@ -178,7 +178,7 @@ def with_state(e: Entry, state: Optional[AgentState], now: float, database: Call
     queue_ends (the messages its harness holds go with its process: `queue_ends_with_process`), as_of (the row of its
     newest event the state has stepped: a reader of its events puts the status beside those up to it)} -- of the
     harness its calls named, None where none did. `listed`: the runtime's row of its session (its `session`'s, the model's Listed;
-    None: none). `elsewhere`: another Galaxia instance runs it, its harness's process on that instance's machine -- whether
+    None: none). `elsewhere`: another Lighthouse instance runs it, its harness's process on that instance's machine -- whether
     that process runs is not known here (this machine's processes say nothing of it: a pid of another machine's is
     none here, which read as its process gone made it CLOSED, and its running turn "Interrupted" in Chat)."""
     from galaxia.agents.knowledge.state import step as reducer

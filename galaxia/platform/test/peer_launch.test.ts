@@ -1,4 +1,4 @@
-// shared/peer_launch.ts's word of this Galaxia instance itself (the home read's `this_instance`): its alias and its
+// shared/peer_launch.ts's word of this Lighthouse instance itself (the home read's `this_instance`): its alias and its
 // machine as its server lists it -- what a "+" says it by, as it says every other client -- apart from the clients a
 // launch may be sent to (`choices`: every one but it).
 import assert from "node:assert/strict";
@@ -35,7 +35,7 @@ describe("this instance, as its server lists it", () => {
   it("says none where it is listed by no server: a whole home's own", () => {
     assert.equal(new PeerLaunch(router(null) as never, {} as never).own(), null);
     assert.equal(new PeerLaunch({ ...router("gone"), list: [] } as never, {} as never).own(), null);
-    // (its server's only instance: no client among clients -- "This Galaxia", as a home's read was recorded)
+    // (its server's only instance: no client among clients -- "This Lighthouse", as a home's read was recorded)
     const alone = { ...router("me"), list: router("me").list.slice(0, 1) };
     assert.equal(new PeerLaunch(alone as never, {} as never).own(), null);
   });

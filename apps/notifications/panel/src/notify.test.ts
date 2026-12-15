@@ -72,7 +72,7 @@ describe("what wants the reader", () => {
     ]);
   });
 
-  it("(step 43, I5a) an agent another Galaxia instance runs: that instance's to say, not this page's", () => {
+  it("(step 43, I5a) an agent another Lighthouse instance runs: that instance's to say, not this page's", () => {
     const h = home();
     const there = { name: "b", home: "/h/b", up: true };
     h.gatherers[0].agents = h.gatherers[0].agents.map((a) => (a.channel === "c1" ? { ...a, instance: there } : a));
@@ -81,7 +81,7 @@ describe("what wants the reader", () => {
       "notice:i1",
     ]);
   });
-  it("(step 43, I5b) an app's notification, where another Galaxia instance opened it: that instance's to say", () => {
+  it("(step 43, I5b) an app's notification, where another Lighthouse instance opened it: that instance's to say", () => {
     const h = home();
     h.instances!.i1 = { ...h.instances!.i1, elsewhere: { name: "b", home: "/h/b", up: true } };
     expect([...wanting(h).keys()].map((k) => k.split("\u0000")[0] + ":" + k.split("\u0000")[2])).toEqual([

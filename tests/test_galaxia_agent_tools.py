@@ -1,4 +1,4 @@
-"""The galaxia app (apps/galaxia, DESIGN.md step 37.2): Galaxia's own tools for agents, each answered from what the
+"""The galaxia app (apps/galaxia, DESIGN.md step 37.2): Lighthouse's own tools for agents, each answered from what the
 platform says of the agent whose call it is (the system capability `coordinate`, asked by the call's id) -- here on a
 fake of those answers: the words its tools answer (as the platform's own tools said them before, word for word), the
 call made as the agent's own (apps_call), the list (platform_ls) and `galaxia actors`' list operations, each asked by
@@ -25,7 +25,7 @@ TOOL = lambda name, as_=None, respond=True: {"name": name, "as": as_ or name, "d
 APPS = [
     {"name": "book", "label": "Book", "description": "book's", "access": "task", "agent": {"offered": False},
      "exact_tool_names": False, "told": "Use book.", "tools": [TOOL("add", "book_add")]},
-    {"name": "galaxia", "label": "Galaxia", "description": "Galaxia's own", "access": "all",
+    {"name": "galaxia", "label": "Lighthouse", "description": "Lighthouse's own", "access": "all",
      "agent": {"offered": False}, "exact_tool_names": True, "told": "", "tools": [TOOL("apps_list")]},
     {"name": "notes", "label": "Notes", "description": "notes's", "access": "group", "agent": {"offered": True},
      "exact_tool_names": False, "told": "Use notes.", "tools": [TOOL("add", "notes_add")]},
@@ -81,7 +81,7 @@ class WordsTest(unittest.TestCase):
         ask = Ask()
         self.assertEqual(tools.apps_list(ask, {}, CALLER),
                          "Apps installed:\n- Book (book): book's. Used by every agent of the group. Tools: book_add.\n"
-                         "- Galaxia (galaxia): Galaxia's own. Used by every agent. Tools: apps_list.\n"
+                         "- Lighthouse (galaxia): Lighthouse's own. Used by every agent. Tools: apps_list.\n"
                          "- Notes (notes): notes's. Used by every agent of the group. It can start with an agent of its "
                          "own. Tools: notes_add.\n\napps_help <app> gives one's instructions and its tools.")
         help_ = tools.apps_help(ask, {"app": "NOTES"}, CALLER)

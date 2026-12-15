@@ -1,4 +1,4 @@
-// The calls a panel makes over its own connection to Galaxia (its WebSocket, /_galaxia/ws: galaxia_interface's
+// The calls a panel makes over its own connection to Lighthouse (its WebSocket, /_galaxia/ws: galaxia_interface's
 // protocol), held or changed by the test: what would start an actor or message one -- which the test home's actors have
 // no terminal for -- answered by the test instead, a refusal among them; and an answer the platform gives changed on
 // its way back. Re-exported by test.ts.

@@ -16,7 +16,7 @@ export interface MgFolderRow {
   /** its node ("folder:<n>") */
   node: string;
   name: string;
-  /** its path from the list's top ("making_ag / Galaxia default grouping") */
+  /** its path from the list's top ("making_ag / Lighthouse default grouping") */
   path: string;
   /** how deep it is (0: at the top) */
   depth: number;

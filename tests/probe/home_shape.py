@@ -5,7 +5,7 @@ if each was started here, the apps opened in its groups and their notifications.
     python tests/probe/home_shape.py HOME [--groups 11] [--alone 40] [--apps 40] [--notices 3000] [--answers 60]
                                           [--seed 0]
 
-HOME is Galaxia's home, ag's in its ag/ (big_home.py's). Everything is written as the platform writes it: the groups made
+HOME is Lighthouse's home, ag's in its ag/ (big_home.py's). Everything is written as the platform writes it: the groups made
 and their actors moved by coordination's own calls (groups.py's `make`, `move`, `alone`: their `group` records, the
 agent layer's rows), the sessions' rows as sessions.py keeps them (stopped, a turn each), the apps' records as the app
 host records them (`app_opened`, `app_notified`, `app_notice_settled`, by AgentAPI's `insert`, the host's types), and

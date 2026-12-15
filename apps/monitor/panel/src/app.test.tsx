@@ -1,4 +1,4 @@
-// The Monitor's panel on a fake Galaxia (@galaxia/kit/testing): the home it follows (home.watch, its fields alone; its
+// The Monitor's panel on a fake Lighthouse (@galaxia/kit/testing): the home it follows (home.watch, its fields alone; its
 // changes made into it; one that doesn't fit, the stream opened again), each card's turn read once the card is in sight
 // (its backend's `cards`), the actor shown and those open marked (layout.watch), a card pressed (the overlay closed, the actor
 // shown with the keys held; refused, said), the look's actor at work.

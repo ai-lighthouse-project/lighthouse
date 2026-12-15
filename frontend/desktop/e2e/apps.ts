@@ -1,18 +1,18 @@
-// The apps the desktop app's end-to-end tests run with. Galaxia comes with no app (DESIGN.md, "Apps: plan" E): every
+// The apps the desktop app's end-to-end tests run with. Lighthouse comes with no app (DESIGN.md, "Apps: plan" E): every
 // platform of the tests reads no index of apps (GALAXIA_APPS_INDEX empty), so a home's first run installs nothing and
 // nothing reaches GitHub; a spec that drives the Browser app finds it where GALAXIA_BROWSER_APP says -- a clone of
-// github.com/galaxia-hq/galaxia-browser -- and one that types in Notes where GALAXIA_NOTES_APP says (a clone of
-// github.com/galaxia-hq/galaxia-notes), installed for its platforms (GALAXIA_APPS_PATH), or is skipped, saying so.
+// github.com/ai-lighthouse-project/lighthouse-browser -- and one that types in Notes where GALAXIA_NOTES_APP says (a clone of
+// github.com/ai-lighthouse-project/lighthouse-notes), installed for its platforms (GALAXIA_APPS_PATH), or is skipped, saying so.
 import { mkdtempSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 export const BROWSER_APP = process.env.GALAXIA_BROWSER_APP || "";
 export const NO_BROWSER_APP =
-  "set GALAXIA_BROWSER_APP to a clone of github.com/galaxia-hq/galaxia-browser: the Browser app these tests drive";
+  "set GALAXIA_BROWSER_APP to a clone of github.com/ai-lighthouse-project/lighthouse-browser: the Browser app these tests drive";
 export const NOTES_APP = process.env.GALAXIA_NOTES_APP || "";
 export const NO_NOTES_APP =
-  "set GALAXIA_NOTES_APP to a clone of github.com/galaxia-hq/galaxia-notes: the Notes app this test types in";
+  "set GALAXIA_NOTES_APP to a clone of github.com/ai-lighthouse-project/lighthouse-notes: the Notes app this test types in";
 /** The run watched (GALAXIA_E2E_FRONT=1): the app's windows shown and brought in front of the user's, as before
  * src/unseen.ts. A test of what only the OS's own focus shows runs then alone. */
 export const FRONT = process.env.GALAXIA_E2E_FRONT === "1";

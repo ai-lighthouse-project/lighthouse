@@ -1063,7 +1063,7 @@
    },
    "capability": null,
    "stream": false,
-   "doc": "Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
+   "doc": "Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
   },
   "settings.get": {
    "where": "both",
@@ -1600,7 +1600,7 @@
    },
    "capability": "machines",
    "stream": false,
-   "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
+   "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
   },
   "machines.add": {
    "where": "both",
@@ -1628,7 +1628,7 @@
    },
    "capability": "machines",
    "stream": false,
-   "doc": "a machine added to the home's list, or changed: `reach` the command that gives a pipe to it ([\"ssh\", \"vm\", \"python3\", \"-\"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6"
+   "doc": "a machine added to the home's list, or changed: `reach` the command that gives a pipe to it ([\"ssh\", \"vm\", \"python3\", \"-\"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6"
   },
   "machines.remove": {
    "where": "both",

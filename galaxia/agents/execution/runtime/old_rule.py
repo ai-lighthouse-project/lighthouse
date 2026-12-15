@@ -68,9 +68,9 @@ RECENT = 24 * 3600.0       # a run not held here, idle and active this recently,
 #: the home's statuses of a run whose turn is over (model/status.py's IDLE, ERROR)
 OVER = ("idle", "error")
 #: what a run kept, not held by the agent service, is said to be
-OUTSIDE = ("started outside Galaxia's agent service (`galaxia <harness>` in a shell, before run tokens): it can't be "
+OUTSIDE = ("started outside Lighthouse's agent service (`galaxia <harness>` in a shell, before run tokens): it can't be "
            "started again from here, so it keeps the old rule until it ends. Close it and start it again (from "
-           "Galaxia, or `galaxia <harness> --resume <its id>`) to give it a token")
+           "Lighthouse, or `galaxia <harness> --resume <its id>`) to give it a token")
 
 db.table(TABLE, """CREATE TABLE IF NOT EXISTS old_rule (
     agent       TEXT PRIMARY KEY,   -- the agent: its session's id (the runtime's), or its harness's (one outside it)

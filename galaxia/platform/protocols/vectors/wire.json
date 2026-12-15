@@ -7,14 +7,14 @@
       "line": "{\"hello\":{\"protocol\":\"1.3\",\"app\":\"notes\",\"library\":\"galaxia_app 0.1.0\"}}"
     },
     {
-      "about": "Galaxia's hello: the calls it serves",
+      "about": "Lighthouse's hello: the calls it serves",
       "message": {"hello": {"protocol": "1.3", "calls": ["agents.attached", "notices.send"]}},
       "line": "{\"hello\":{\"protocol\":\"1.3\",\"calls\":[\"agents.attached\",\"notices.send\"]}}"
     },
     {
-      "about": "Galaxia's hello refusing an app of another major",
-      "message": {"hello": {"protocol": "1.3", "calls": [], "refused": "notes speaks Galaxia's app protocol 2.0 ..."}},
-      "line": "{\"hello\":{\"protocol\":\"1.3\",\"calls\":[],\"refused\":\"notes speaks Galaxia's app protocol 2.0 ...\"}}"
+      "about": "Lighthouse's hello refusing an app of another major",
+      "message": {"hello": {"protocol": "1.3", "calls": [], "refused": "notes speaks Lighthouse's app protocol 2.0 ..."}},
+      "line": "{\"hello\":{\"protocol\":\"1.3\",\"calls\":[],\"refused\":\"notes speaks Lighthouse's app protocol 2.0 ...\"}}"
     },
     {
       "about": "a request (the app's ids odd)",
@@ -22,7 +22,7 @@
       "line": "{\"id\":1,\"call\":\"agents.send\",\"args\":{\"channel\":\"c1\",\"text\":\"hello\"}}"
     },
     {
-      "about": "a request from Galaxia (its ids even), an instance its argument",
+      "about": "a request from Lighthouse (its ids even), an instance its argument",
       "message": {
         "id": 2,
         "call": "tool",

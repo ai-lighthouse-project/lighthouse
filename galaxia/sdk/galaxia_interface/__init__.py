@@ -1,4 +1,4 @@
-"""galaxia_interface: the `galaxia` interface, the contract between Galaxia and its apps -- nothing that runs an app.
+"""galaxia_interface: the `galaxia` interface, the contract between Lighthouse and its apps -- nothing that runs an app.
 What both sides read: the platform (galaxia/platform/, in TypeScript, as data) and the library apps are written with
 (galaxia_app, beside this package in galaxia/sdk/), and any other implementation (the panel kit's generator).
 
@@ -12,7 +12,7 @@ do the app environment's wheels and an app's copy on another machine) -- PROTOCO
     capabilities.json       what an app may ask in its manifest's [capabilities], each in the words the user is shown,
                             and which only a first party app may ask
     manifest.schema.json    app.toml's format as JSON Schema: its tables and keys, their types, enums and defaults
-    contributions.json      (1.4) Galaxia's contribution points: each one's target and the facts a `when` there tests
+    contributions.json      (1.4) Lighthouse's contribution points: each one's target and the facts a `when` there tests
 
 The test vectors (its vectors/): cases any implementation must pass, the Python here among them (tests/test_interface.py)
 

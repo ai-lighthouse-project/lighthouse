@@ -1,6 +1,6 @@
-"""Notifications (apps/notifications: DESIGN.md, "The end", step 6), Galaxia's first party app of the screen's corner:
+"""Notifications (apps/notifications: DESIGN.md, "The end", step 6), Lighthouse's first party app of the screen's corner:
 its manifest is first party -- asking the system tier's capabilities it uses, its panel the corner's, its reader's
-choices its [[settings]] -- and every home finds it (where Galaxia keeps the apps it ships), never offered to the reader's
+choices its [[settings]] -- and every home finds it (where Lighthouse keeps the apps it ships), never offered to the reader's
 menus, the Apps page or agents, though listed with its slot for the page to draw it; and it can't be uninstalled."""
 import os
 import sys
@@ -15,7 +15,7 @@ from galaxia.testing import Platform, HomeBase  # noqa: E402
 from galaxia_interface.capabilities import first_party  # noqa: E402
 from galaxia_interface.manifest import load  # noqa: E402
 
-SHIPPED = os.path.join(ROOT, "apps")                    # where Galaxia keeps the apps it ships, in a checkout
+SHIPPED = os.path.join(ROOT, "apps")                    # where Lighthouse keeps the apps it ships, in a checkout
 FOLDER = os.path.join(SHIPPED, "notifications")
 
 
@@ -45,7 +45,7 @@ class InAPlatformTest(HomeBase):
     def test_never_uninstalled(self):
         status, said, _ = self.d.ask("POST", "/api/apps/uninstall", {"name": "notifications"})
         self.assertEqual(status, 400)
-        self.assertIn("comes with Galaxia", said["error"])
+        self.assertIn("comes with Lighthouse", said["error"])
 
 
 if __name__ == "__main__":

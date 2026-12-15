@@ -31,7 +31,7 @@ ap.add_argument("--rounds", type=int, default=3)
 a = ap.parse_args()
 made = json.load(open(os.path.join(a.home, "long_session.json")))
 tmp = tempfile.mkdtemp(prefix="gx-long-")                  # (short: the daemon's socket is in the home)
-home = os.path.join(tmp, "home")                           # Galaxia's, ag's in its ag/
+home = os.path.join(tmp, "home")                           # Lighthouse's, ag's in its ag/
 subprocess.run(["cp", "-cR", a.home, home], check=True)    # a clone (APFS): HOME itself never written
 env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "ANTHROPIC_BASE_URL")}
 env.update(GALAXIA_HOME=home, GALAXIA_DAEMON_STOPS_WITH_PLATFORM="1",

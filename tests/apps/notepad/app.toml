@@ -1,7 +1,7 @@
 # A notepad that agents and the user share: the test app for galaxia_app, the library apps are written with
 # (galaxia/sdk), and the example its guide is built around (galaxia/sdk/README.md).
 # Its backend is a process of its own, over its stdin and stdout -- a Python package, notepad/ (pyproject.toml) -- and
-# its panel talks to Galaxia with the panel kit (Galaxia.connect()). It uses every part of an app -- a tool the backend
+# its panel talks to Lighthouse with the panel kit (Galaxia.connect()). It uses every part of an app -- a tool the backend
 # answers and one its panel answers, its own event type, a message to its agents, an intent it takes, a link to it, a
 # notification to the user, its panel's requests and streams, a file the platform serves for it, its settings, its
 # panels opening and closing, the keyboard asked for, a small form of its own when minimized and a popup (1.3) -- so the

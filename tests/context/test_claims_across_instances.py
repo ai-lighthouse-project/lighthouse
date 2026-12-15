@@ -1,4 +1,4 @@
-"""Context built once across the Galaxia instances of one server (DESIGN.md, step 43, I4): a build's claim and a
+"""Context built once across the Lighthouse instances of one server (DESIGN.md, step 43, I4): a build's claim and a
 boundary check's, made by processes of two instances at once through the server's database service, taken by one alone
 (the proactive manager's tables.py: `claim_build`, BEGIN IMMEDIATE; `claim_boundary`, its row's key) -- as each
 instance's context service would race for an agent's context. Recaps and names are its harness's (the hook of the one

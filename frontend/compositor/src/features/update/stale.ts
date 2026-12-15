@@ -1,4 +1,4 @@
-// A PAGE OLDER THAN ITS PLATFORM: the platform restarted on other code -- Galaxia updated, its page built again --
+// A PAGE OLDER THAN ITS PLATFORM: the platform restarted on other code -- Lighthouse updated, its page built again --
 // while this page stays open on the script of before, which reads the new platform's home by the rules of before and
 // may read it wrong (step 35's untie: a page of before, the list made plain folders, took every task for gone and kept
 // its tabs emptied). So once the page's connection comes back after going (the platform restarting: app/start.ts), the

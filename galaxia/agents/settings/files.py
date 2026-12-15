@@ -39,7 +39,7 @@ HARNESSES = "harnesses.toml"
 
 
 def config_file(home: str) -> str:
-    """<home>/config.toml (`home`: Galaxia's)."""
+    """<home>/config.toml (`home`: Lighthouse's)."""
     return os.path.join(home, CONFIG)
 
 

@@ -76,7 +76,7 @@ export interface HereBadges {
 export interface HereData {
   /** its own folder: <home>/apps/<name>/data */
   folder(): Promise<string>;
-  /** Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2 */
+  /** Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2 */
   home(): Promise<string>;
 }
 
@@ -181,17 +181,17 @@ export interface HereInstances {
   list(): Promise<unknown[]>;
   /** the instance ended by its own app (a shell that exited): closed as the user closes one -- its agents detached, its `close` handler told, out of its task. 1.3 */
   close(): Promise<void>;
-  /** (Files) the machines the Files instance can show, this Galaxia's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` "reachable" or "unreachable" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23 (capability `docs`) */
+  /** (Files) the machines the Files instance can show, this Lighthouse's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` "reachable" or "unreachable" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23 (capability `docs`) */
   machines(): Promise<unknown[]>;
-  /** (Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Galaxia instance opened. 1.23 (capability `docs`) */
+  /** (Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23 (capability `docs`) */
   move(machine: string, options?: { folder?: string; view?: string }): Promise<JSONObject>;
 }
 
 /** The calls bound to one instance (`galaxia.at(instance)`): `machines.*`. */
 export interface HereMachines {
-  /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
+  /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
   list(): Promise<unknown[]>;
-  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
+  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
   add(name: string, reach: unknown[], options?: { home?: string }): Promise<JSONObject>;
   /** a machine taken off the home's list: its link closed (what runs there runs on). 1.6 (capability `machines`) */
   remove(name: string): Promise<void>;
@@ -253,7 +253,7 @@ export interface HereCalls {
 export interface GalaxiaData {
   /** its own folder: <home>/apps/<name>/data */
   folder(): Promise<string>;
-  /** Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2 */
+  /** Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2 */
   home(): Promise<string>;
 }
 
@@ -265,9 +265,9 @@ export interface GalaxiaInstances {
 
 /** The app's own calls, bound to no instance (`galaxia`): `machines.*`. */
 export interface GalaxiaMachines {
-  /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
+  /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
   list(): Promise<unknown[]>;
-  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
+  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
   add(name: string, reach: unknown[], options?: { home?: string }): Promise<JSONObject>;
   /** a machine taken off the home's list: its link closed (what runs there runs on). 1.6 (capability `machines`) */
   remove(name: string): Promise<void>;
@@ -361,7 +361,7 @@ export interface SystemAgents {
       /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
     },
   ): Promise<JSONObject>;
-  /** store the managed images from this Launcher draft on its selected Galaxia before starting the agent, then return {text} with the destination image references (capability `chat`) */
+  /** store the managed images from this Launcher draft on its selected Lighthouse before starting the agent, then return {text} with the destination image references (capability `chat`) */
   stageImages(
     draft: string,
     text: string,
@@ -544,7 +544,7 @@ export interface SystemApps {
   list(options?: { group?: string }): Promise<JSONObject>;
   /** open an app panel for the agent whose tool call is being answered, in its group and folder under the app's instance policy -> {id, app, folder, link} (capability `coordinate`) */
   openAs(call: string, app: string): Promise<JSONObject>;
-  /** app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`) */
+  /** app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` "", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Lighthouse alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread (capability `organize`) */
   open(
     app: string,
     group: string,
@@ -584,7 +584,7 @@ export interface SystemApps {
   ): Promise<JSONObject>;
   /** a connected app's instance shown (step 28): the app started by its `launch` command if it isn't running (its hello's, as it connected before) and waited for, then its `show` handler called -> {shown, started, window: its hello's {pid, bundle, url} or null, why?: what kept it from being shown} (capability `layout`) */
   show(group: string, id: string, options?: { link?: string }): Promise<JSONObject>;
-  /** every app installed -- what it gives agents and costs them, what it may do, where it came from, its windows open, its data, its settings -- those it can install from Galaxia's index, the folders that couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home names it): {installed, available, found, broken, requests}, the app folders read again first (`found`: what changed since); (step 28) the apps that connected listed among `installed`, each its `origin` "connected" and whether it is `running` (capability `manage_apps`) */
+  /** every app installed -- what it gives agents and costs them, what it may do, where it came from, its windows open, its data, its settings -- those it can install from Lighthouse's index, the folders that couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home names it): {installed, available, found, broken, requests}, the app folders read again first (`found`: what changed since); (step 28) the apps that connected listed among `installed`, each its `origin` "connected" and whether it is `running` (capability `manage_apps`) */
   catalog(): Promise<JSONObject>;
   /** the apps installed from git that have a newer commit: {name: commit} (asks each source) (capability `manage_apps`) */
   updates(): Promise<JSONObject>;
@@ -592,13 +592,13 @@ export interface SystemApps {
   stage(source: string): Promise<JSONObject>;
   /** the staged app installed -- `update`: in place of the one installed, its data kept -- on in every group at once -> {name} (capability `manage_apps`) */
   install(id: string, options?: { update?: boolean }): Promise<JSONObject>;
-  /** an app of Galaxia's index installed in the background, as a home's first run installs it (its Retry, once that failed) -> {name, state} (capability `manage_apps`) */
+  /** an app of Lighthouse's index installed in the background, as a home's first run installs it (its Retry, once that failed) -> {name, state} (capability `manage_apps`) */
   retry(name: string): Promise<JSONObject>;
   /** a staged app removed, not installed (capability `manage_apps`) */
   discard(id: string): Promise<void>;
   /** the app uninstalled: its windows close, its backend stops, agents lose its tools at their next start; its data kept unless `data` -> {name, how}; (step 28) an app that connected (no installed app of its name) forgotten -- its windows close, its manifest and its tools go, its log is deleted, its data kept unless `data`; refused while it is running, since it would connect again -> {name, how: "connected"} (capability `manage_apps`) */
   uninstall(name: string, options?: { data?: boolean }): Promise<JSONObject>;
-  /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Galaxia folder there>/apps/<app>, Galaxia's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
+  /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
   place(app: string, machine: string): Promise<JSONObject>;
   /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances is open -> {agent?, on_task?, settings?, links?, background?} (capability `manage_apps`) */
   choose(
@@ -621,7 +621,7 @@ export interface SystemConfig {
   read(): Promise<JSONObject>;
   /** the Gatherer's model set, as `ag model` sets it (`api_base`, `key_env`: none left as they are, "" removed) -> the settings, and `said`: what it runs on, in words. Invalid: no model named (capability `config`) */
   model(model: string, options?: { api_base?: string; key_env?: string }): Promise<JSONObject>;
-  /** what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses Galaxia has, "" none set; step 25), set in config.toml as it was read (`version`) -> the settings. Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not take (capability `config`) */
+  /** what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses Lighthouse has, "" none set; step 25), set in config.toml as it was read (`version`) -> the settings. Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not take (capability `config`) */
   defaults(
     version: string,
     options?: { policy?: string; pollers?: unknown[]; group?: string; harness?: string },
@@ -691,13 +691,13 @@ export interface SystemHome {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `machines.*`. */
 export interface SystemMachines {
-  /** (step 25) a machine added by kind, as the machines service does it (galaxia/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Galaxia's folder there (~/.galaxia-node); then listed, as machines.list says it (capability `manage_apps`) */
+  /** (step 25) a machine added by kind, as the machines service does it (galaxia/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Lighthouse's folder there (~/.galaxia-node); then listed, as machines.list says it (capability `manage_apps`) */
   create(
     name: string,
     kind: string,
     options?: { fields?: JSONObject; folder?: string; to?: string; home?: string; folders?: unknown[] },
   ): Promise<JSONObject>;
-  /** (step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Galaxia's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list) (capability `manage_apps`) */
+  /** (step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list) (capability `manage_apps`) */
   delete(name: string): Promise<JSONObject>;
   /** (step 25) each add and remove by kind, running or ended in the last ten minutes, oldest first: {id, what, machine, title, state, error, steps: [{text, state, said}], started, ended, result, asking} -- `asking`, what it waits to be answered (machines.answer) (capability `manage_apps`) */
   jobs(): Promise<unknown[]>;
@@ -705,29 +705,29 @@ export interface SystemMachines {
   answer(job: string, choice: string, options?: { folder?: string }): Promise<JSONObject>;
   /** (step 25) what is known of each machine listed, and of each added by kind and listed no more: {name, listed, made (added by kind: machines.delete removes it), kind, python, hostname, home_dir, made_home, added, container: {name, host, image}, copied: {from, to, how, files, bytes}, and (Step 25's "Trouble") its link's as the machines service last told it: said (what its reach wrote during its last failed try, the lines worth showing), hint (its cause in plain words, where one is known), next (when it is tried next; null while a try is on, or it is reachable), tries} (capability `manage_apps`) */
   details(): Promise<unknown[]>;
-  /** (step 27) a Galaxia home started on machine `name`, as the machines service does it (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Galaxia checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.galaxia) started with its platform on `port` (4200) (capability `manage_apps`) */
+  /** (step 27) a Lighthouse home started on machine `name`, as the machines service does it (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.galaxia) started with its platform on `port` (4200) (capability `manage_apps`) */
   serve(name: string, options?: { home?: string; port?: number; to?: string }): Promise<JSONObject>;
-  /** (step 27) the Galaxia home started on machine `name` stopped (everything of it) -> its job; its folders stay there (capability `manage_apps`) */
+  /** (step 27) the Lighthouse home started on machine `name` stopped (everything of it) -> its job; its folders stay there (capability `manage_apps`) */
   unserve(name: string): Promise<JSONObject>;
-  /** (step 27) each Galaxia home started on a machine: {machine, state: running | stopped | unreachable, code, home, port, address, started, commit} (capability `manage_apps`) */
+  /** (step 27) each Lighthouse home started on a machine: {machine, state: running | stopped | unreachable, code, home, port, address, started, commit} (capability `manage_apps`) */
   servers(): Promise<unknown[]>;
-  /** (step 27) a window onto the Galaxia home started on machine `name` (running): this home's platform run as a window there, which serves that home's page and apps on ports of its own here and passes everything to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the desktop app); the one open already, if there is one (capability `manage_apps`) */
+  /** (step 27) a window onto the Lighthouse home started on machine `name` (running): this home's platform run as a window there, which serves that home's page and apps on ports of its own here and passes everything to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the desktop app); the one open already, if there is one (capability `manage_apps`) */
   connect(name: string): Promise<JSONObject>;
-  /** (step 27) the window onto machine `name`'s Galaxia closed -> {closed: whether one was open} (capability `manage_apps`) */
+  /** (step 27) the window onto machine `name`'s Lighthouse closed -> {closed: whether one was open} (capability `manage_apps`) */
   disconnect(name: string): Promise<JSONObject>;
-  /** (step 27.3) this machine lent to the Galaxia home started on machine `name`: from now on that home reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else its host name), and anything of that home -- its agents included -- can run programs here as this machine's user; -> its job, done once that home reaches it. Off until asked (capability `manage_apps`) */
+  /** (step 27.3) this machine lent to the Lighthouse home started on machine `name`: from now on that home reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else its host name), and anything of that home -- its agents included -- can run programs here as this machine's user; -> its job, done once that home reaches it. Off until asked (capability `manage_apps`) */
   lend(name: string, options?: { named?: string }): Promise<JSONObject>;
-  /** (step 27.3) this machine taken back from the Galaxia home on machine `name`: at once, what that home runs here through the link ended and refused from now on; then, as a job, the machine it lists removed there and what it ran here stopped -> its job (capability `manage_apps`) */
+  /** (step 27.3) this machine taken back from the Lighthouse home on machine `name`: at once, what that home runs here through the link ended and refused from now on; then, as a job, the machine it lists removed there and what it ran here stopped -> its job (capability `manage_apps`) */
   unlend(name: string): Promise<JSONObject>;
   /** (Step 25's "Trouble") machine `name`'s link tried again now, where it is down and waits out its backoff (its backoff from its first again; one being tried, or up: nothing done) -> its state as the machines service had it when asked: {name, state, since, why, tries, said, hint, next, ...} (capability `manage_apps`) */
   retry(name: string): Promise<JSONObject>;
-  /** (step 34) the Galaxia instances found on each machine, its Galaxia folders looked through, reading only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client | node, path, running, ...}], said: [{folder, why}], error}] (capability `manage_apps`) */
+  /** (step 34) the Lighthouse instances found on each machine, its Lighthouse folders looked through, reading only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client | node, path, running, ...}], said: [{folder, why}], error}] (capability `manage_apps`) */
   instances(): Promise<unknown[]>;
   /** (step 34) machine `name` used as a client of this home from now on: agents' commands and apps may be placed there -> it, as the machines service lists it (capability `manage_apps`) */
   use(name: string): Promise<JSONObject>;
   /** (step 34) machine `name` no longer used as a client of this home: nothing new is placed there; what runs there runs on -> it (capability `manage_apps`) */
   unuse(name: string): Promise<JSONObject>;
-  /** (step 34) machine `name`'s Galaxia folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them (capability `manage_apps`) */
+  /** (step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them (capability `manage_apps`) */
   folders(name: string, options?: { folders?: unknown[] }): Promise<unknown[]>;
   /** (step 34) what starting it would run, running nothing, for the user's confirmation: `what` server (a new one on `machine`, its home `folder`), found (the server found stopped at `path`), client (this machine a client of the server found at `path`, in `folder`) -> {what, machine, folder, port, command} (capability `manage_apps`) */
   starting(
@@ -794,9 +794,9 @@ export interface SystemTree {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `update.*`. */
 export interface SystemUpdate {
-  /** what updating Galaxia would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`) (capability `manage_apps`) */
+  /** what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`) (capability `manage_apps`) */
   plan(options?: { tests?: boolean }): Promise<JSONObject>;
-  /** Galaxia updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why} (capability `manage_apps`) */
+  /** Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why} (capability `manage_apps`) */
   start(to: string, options?: { force?: boolean; apps?: unknown[] }): Promise<JSONObject>;
   /** the last update's progress (<home>/run/update.json), null where none ran: {state (running, done, failed), said, started, ended, log, from, to, full, force, apps, steps [{name, label, state (waiting, running, done, failed, skipped), said, at}], step} (capability `manage_apps`) */
   progress(): Promise<JSONObject>;

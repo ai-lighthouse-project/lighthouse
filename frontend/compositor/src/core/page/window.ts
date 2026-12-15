@@ -1,6 +1,6 @@
 // WHAT THIS PAGE STARTED WITH, if it is the page of a window of its own (DESIGN.md, step 29: its address says,
 // `?window=<spec>`; core/model/layout-window.ts): read once, as the page loads -- the layout's store keeps its layout
-// in that window's own storage, from the layout the spec makes. Since 29.3 such a window is a whole Galaxia, as the
+// in that window's own storage, from the layout the spec makes. Since 29.3 such a window is a whole Lighthouse, as the
 // app's main window is; it only keeps its own tabs, and closes once its last one does (`closeThisWindow`).
 import { isAppItem, specIn, type WindowSpec } from "../model/layout-window";
 

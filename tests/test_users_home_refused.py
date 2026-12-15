@@ -1,7 +1,7 @@
 """Under tests the user's own home is refused (galaxia/core/home.py's UNDER TESTS): the suite marked (GX_TESTING, set by
 its guard: a name the tests' stripping of GALAXIA_* and AG_* leaves), and wherever a command or a service picks its home
 -- core's galaxia_home, point_at and the home kept to, the context side's paths, the CLI, the clients' folder, a
-machine's home that defaults to ~/.galaxia, the SDK's dial -- one of the user's own Galaxia folders refused, said with
+machine's home that defaults to ~/.galaxia, the SDK's dial -- one of the user's own Lighthouse folders refused, said with
 its path, unless the test means it (GX_TESTING_DEFAULT_HOME). The slip it stops (2026-12-09: a test's `galaxia client
 connect` joined the user's own ~/.galaxia): the command in a process of its own, GALAXIA_* stripped and no --home,
 refused before anything is made or reached. Each test runs with HOME a folder of its own: a guard with a hole would
@@ -43,7 +43,7 @@ class Base(unittest.TestCase):
         self.own = os.path.join(self.user, ".galaxia")
 
     def made_there(self):
-        """The Galaxia folders made in the stood-in home: none, whatever ran."""
+        """The Lighthouse folders made in the stood-in home: none, whatever ran."""
         return sorted(n for n in os.listdir(self.user) if n.startswith(".galaxia"))
 
 
@@ -127,7 +127,7 @@ class RefusedTest(Base):
 
 
 class HomeBaseEndsTest(Base):
-    """An app's own tests, run as its repository's CI runs them -- GALAXIA_HOME not set, so the home kept to as Galaxia
+    """An app's own tests, run as its repository's CI runs them -- GALAXIA_HOME not set, so the home kept to as Lighthouse
     was imported is the user's own: a HomeBase test runs on its home, and ends with the process kept to the home before
     it again, as it was -- not refused, nothing of it opened or made. (2026-12-10: every app repository's CI failed its
     first HomeBase test so, its tearDown pointing back at ~/.galaxia under GX_TESTING.)"""
@@ -172,7 +172,7 @@ class CommandTest(Base):
     def test_no_home_said_refused_nothing_made_or_reached(self):
         got = self.run_galaxia("client", "connect", "srv", self.ssh, "srv", "python3")
         self.assertEqual(got.returncode, 1, got)
-        self.assertIn(f"galaxia: {self.own} is the user's own Galaxia folder", got.stderr)
+        self.assertIn(f"galaxia: {self.own} is the user's own Lighthouse folder", got.stderr)
         self.assertEqual(self.made_there(), [], "nothing made in the user's home")
         self.assertFalse(os.path.exists(self.reached), "the server's machine never reached")
 
@@ -181,7 +181,7 @@ class CommandTest(Base):
         os.makedirs(home)
         got = self.run_galaxia("client", "connect", "srv", self.ssh, "srv", "python3", GALAXIA_HOME=home)
         self.assertEqual(got.returncode, 1, got)
-        self.assertIn(f"galaxia: {os.path.join(self.user, '.galaxia-clients')} is the user's own Galaxia folder",
+        self.assertIn(f"galaxia: {os.path.join(self.user, '.galaxia-clients')} is the user's own Lighthouse folder",
                       got.stderr)
         self.assertEqual(self.made_there(), [])
         self.assertFalse(os.path.exists(self.reached))

@@ -1,4 +1,4 @@
-// The sandbox a galaxia_exec program runs in (DESIGN.md, "Step 33", section 4): Galaxia's Python, isolated, the
+// The sandbox a galaxia_exec program runs in (DESIGN.md, "Step 33", section 4): Lighthouse's Python, isolated, the
 // standard library alone (-I -S -B), able to read only its interpreter and the program's library (exec/galaxia.py) and
 // to write only its own folder, with no network and no new process -- its one way out the pipe exec.ts gives it.
 //
@@ -12,7 +12,7 @@
 //              new process is the library's, put on before the program's first line (galaxia.py's `_no_processes`)
 //
 // `made()` says, once, whether this machine can make one -- asking, as jobs of the supervisor (the one way the platform
-// runs a program: connections/services/jobs.ts), Galaxia's Python where it is and the sandbox to make an empty one --
+// runs a program: connections/services/jobs.ts), Lighthouse's Python where it is and the sandbox to make an empty one --
 // what it runs on (`Made`), else why not (`Refused`): a galaxia_exec call then refused saying so, never run without one.
 // `command` says how a program is started in one; exec.ts starts it, as a job.
 import fs from "node:fs";
@@ -20,7 +20,7 @@ import path from "node:path";
 import { NO_SUPERVISOR, type Jobs, type Ran } from "../interfaces/services.ts";
 import { galaxiaPython, PYTHON_ENV } from "../shared/app_python.ts";
 
-/** Galaxia's Python as a sandbox runs it: its executable (links resolved) and its prefix (sys.base_prefix's). */
+/** Lighthouse's Python as a sandbox runs it: its executable (links resolved) and its prefix (sys.base_prefix's). */
 export interface Python {
   executable: string;
   prefix: string;
@@ -40,7 +40,7 @@ export interface Command {
 
 /** Python's flags: isolated (no user site, no PYTHON* variables), no site-packages, no .pyc written, UTF-8. */
 export const FLAGS = ["-I", "-S", "-B", "-X", "utf8"];
-/** The oldest Python a program runs on (the library's and the watcher's: exec/galaxia.py, exec/watch.py). Galaxia's own
+/** The oldest Python a program runs on (the library's and the watcher's: exec/galaxia.py, exec/watch.py). Lighthouse's own
  * (`galaxia start` names it: GALAXIA_PLATFORM_PYTHON) is newer (pyproject.toml's requires-python); this is for a
  * platform started without it, on the python3 the PATH finds -- macOS's own is 3.9. */
 export const OLDEST: readonly [number, number] = [3, 9];
@@ -115,7 +115,7 @@ export class Sandboxes {
   private readonly os: NodeJS.Platform;
   private found: Promise<Made | Refused> | null = null;
 
-  /** `jobs`: the supervisor's (none: no program runs); `python`: Galaxia's (GALAXIA_PLATFORM_PYTHON, else python3);
+  /** `jobs`: the supervisor's (none: no program runs); `python`: Lighthouse's (GALAXIA_PLATFORM_PYTHON, else python3);
    * `os`: this machine's. */
   constructor(o: { jobs?: Jobs | null; python?: string; os?: NodeJS.Platform } = {}) {
     this.jobs = o.jobs ?? null;
@@ -154,12 +154,12 @@ export class Sandboxes {
     try {
       py = JSON.parse(said.stdout.trim()) as [string, string, boolean, string];
     } catch {
-      return { why: `Galaxia's Python (${this.python}) did not answer: ${said.stderr.trim() || "no output"}` };
+      return { why: `Lighthouse's Python (${this.python}) did not answer: ${said.stderr.trim() || "no output"}` };
     }
     if (!py[2])
       return {
         why:
-          `Galaxia's Python (${this.python}) is ${py[3]}, and a program needs ${OLDEST.join(".")} or newer: ` +
+          `Lighthouse's Python (${this.python}) is ${py[3]}, and a program needs ${OLDEST.join(".")} or newer: ` +
           `start the platform with \`galaxia start\`, or set ${PYTHON_ENV} to a newer Python`,
       };
     const python = { executable: py[0], prefix: py[1] };

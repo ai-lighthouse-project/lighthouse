@@ -2,7 +2,7 @@
 // their rules; the in-process tests of test_app_installing.py and test_platform_app_catalog.py the cases): an app
 // staged from a folder (what is not copied left out), installed, updated in place keeping its data, uninstalled; staged
 // from a local git repository at its newest commit with no history, `latest` naming a newer one, a clone that fails
-// said in git's words; the refusals; Galaxia's index; a home's first run in the background, its mark, a retry; the
+// said in git's words; the refusals; Lighthouse's index; a home's first run in the background, its mark, a retry; the
 // agents' requests answered once; the catalog's words of an app (what it costs, its schedules, what an update changes);
 // an app's own Python made by the Python SDK's command only for an app with dependencies (GALAXIA_TEST_PYTHON: the
 // command run; tests/test_platform_ts.py gives one). git and the SDK's command run as jobs of a real supervisor
@@ -157,7 +157,7 @@ describe("the installer's writing", () => {
     assert.equal(fs.existsSync(path.join(home, "apps", "pad")), false);
   });
 
-  it("refuses what is no app, one of Galaxia's or GALAXIA_APPS_PATH's, a system capability, a newer protocol", async () => {
+  it("refuses what is no app, one of Lighthouse's or GALAXIA_APPS_PATH's, a system capability, a newer protocol", async () => {
     const home = path.join(tmp, "h2");
     const { installing } = installer(home);
     await assert.rejects(installing.stage("  "), { message: "say where the app is: a folder, or a git URL" });
@@ -168,11 +168,11 @@ describe("the installer's writing", () => {
     await assert.rejects(installing.stage(path.join(tmp, "empty")), { message: /: no app.toml in it, so it isn't/ });
     const chatty = app(path.join(tmp, "src", "chatty"), "chatty", "[capabilities]\nchat = true\n");
     await assert.rejects(installing.stage(chatty), {
-      message: "chatty asks for capabilities.chat, which only an app that comes with Galaxia may have",
+      message: "chatty asks for capabilities.chat, which only an app that comes with Lighthouse may have",
     });
     const later = app(path.join(tmp, "src", "later"), "later", 'galaxia = "9.0"\n');
     await assert.rejects(installing.stage(later), { message: /protocol 9\.0/ });
-    // (1.11) the next minor's, with a shape and a key only it knows: "update Galaxia", not a reader's refusal of them
+    // (1.11) the next minor's, with a shape and a key only it knows: "update Lighthouse", not a reader's refusal of them
     const [major, minor] = PROTOCOL.split(".").map(Number);
     const asks = `${major}.${minor + 1}`;
     const next = app(
@@ -181,7 +181,7 @@ describe("the installer's writing", () => {
       `galaxia = "${asks}"\n[[messages]]\nkind = "x"\nshape = "card"\nzzz = 1\n`,
     );
     await assert.rejects(installing.stage(next), {
-      message: `next needs Galaxia's app protocol ${asks}, and this Galaxia speaks ${PROTOCOL}: update Galaxia to run it.`,
+      message: `next needs Lighthouse's app protocol ${asks}, and this Lighthouse speaks ${PROTOCOL}: update Lighthouse to run it.`,
     });
     const wrong = app(path.join(tmp, "src", "wrong"), "wrong", 'instances = "lots"\n');
     await assert.rejects(installing.stage(wrong), { message: /^app\.toml: .*instances: 'lots'/ });
@@ -192,7 +192,7 @@ describe("the installer's writing", () => {
     });
     assert.throws(() => installing.staged("nope"), { message: "no such staged app" });
     assert.throws(() => installing.uninstall("settings", "/x/apps/settings", "galaxia"), {
-      message: "settings comes with Galaxia: it can't be uninstalled",
+      message: "settings comes with Lighthouse: it can't be uninstalled",
     });
     assert.throws(() => installing.uninstall("notes", "/x/path/notes", "path"), {
       message: "notes is in /x/path (on GALAXIA_APPS_PATH): remove it there",
@@ -238,7 +238,7 @@ describe("the installer's writing", () => {
     assert.equal(gitFailed("u", ""), "git couldn't clone u: it failed");
   });
 
-  it("reads Galaxia's index: each app's words, its default; another named instead, or none", async () => {
+  it("reads Lighthouse's index: each app's words, its default; another named instead, or none", async () => {
     const index = path.join(tmp, "index.toml");
     fs.writeFileSync(
       index,
@@ -294,7 +294,7 @@ describe("the installer's writing", () => {
     assert.ok(mark.done > 0);
     assert.deepEqual(Object.keys(mark.apps).sort(), ["fpad", "ghost"]);
     assert.equal(fs.readFileSync(path.join(home, "first_run.json"), "utf8"), sortedJson(mark));
-    assert.throws(() => first.retry("nope"), { message: "nope isn't in Galaxia's index" });
+    assert.throws(() => first.retry("nope"), { message: "nope isn't in Lighthouse's index" });
     // its repository there now: retried, installed; the mark says so
     repository(app(ghost, "ghost"));
     assert.deepEqual(first.retry("ghost"), { name: "ghost", state: "waiting" });
@@ -315,7 +315,7 @@ describe("the installer's writing", () => {
       settling: {
         install: async (id, update) => did.push(`install ${id} ${update}`),
         uninstall: async (name, data) => {
-          throw new InstallError(`${name} ${data} comes with Galaxia`);
+          throw new InstallError(`${name} ${data} comes with Lighthouse`);
         },
         discard: (id) => void did.push(`discard ${id}`),
         about: async (op, args) => ({ name: "pad", label: "Pad", op, ...args }),
@@ -343,7 +343,7 @@ describe("the installer's writing", () => {
     ]);
     await assert.rejects(requests.settle(one.id, true), { message: `${one.id}: no request waiting` });
     assert.equal((await requests.settle(two.id, true)).state, "failed"); // (not told: no group)
-    assert.equal(requests.get(two.id).said, "Pad could not be uninstalled: pad false comes with Galaxia");
+    assert.equal(requests.get(two.id).said, "Pad could not be uninstalled: pad false comes with Lighthouse");
     assert.deepEqual(requests.pending(), []);
     assert.throws(
       () => requests.get("nope"),
@@ -410,7 +410,7 @@ describe("the installer's writing", () => {
   const PYTHON = process.env.GALAXIA_TEST_PYTHON;
   it(
     "runs the Python SDK's command: an environment made, or the app not installed, saying why",
-    { skip: PYTHON ? false : "no Python of Galaxia's (tests/test_platform_ts.py gives one)", timeout: 600_000 },
+    { skip: PYTHON ? false : "no Python of Lighthouse's (tests/test_platform_ts.py gives one)", timeout: 600_000 },
     async () => {
       const at = built(rootFrom(import.meta.dirname));
       const home = path.join(tmp, "h6");

@@ -137,7 +137,7 @@ async function knowNow(r: AtStart & { now?: () => number }): Promise<void> {
   r.kept.nodes.know(members, start, quiet, !unread.length);
   if (unread.length)
     throw new Unread(
-      `Galaxia could not read the group${unread.length === 1 ? "" : "s"} ` +
+      `Lighthouse could not read the group${unread.length === 1 ? "" : "s"} ` +
         `${unread.map((g) => String(g.name)).join(", ")} (${String(unread[0].error)})`,
     );
 }

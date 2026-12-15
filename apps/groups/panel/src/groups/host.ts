@@ -1,4 +1,4 @@
-// What Groups asks of what is around it -- Galaxia's calls, the home, the page -- one interface, filled by its frame
+// What Groups asks of what is around it -- Lighthouse's calls, the home, the page -- one interface, filled by its frame
 // (frame.ts: the overlay slot's, DESIGN.md "The end", step 10), as the page filled it while Manage groups was drawn in
 // the page, and as a test does (testing.ts). Each member says what it is in the frame.
 import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
@@ -17,7 +17,7 @@ export interface Follow {
   open?: number[];
 }
 
-/** Galaxia's calls Groups makes: groups.* and folders.* (capability `organize`). */
+/** Lighthouse's calls Groups makes: groups.* and folders.* (capability `organize`). */
 export type GroupsCalls = Pick<GalaxiaFirstParty["system"], "tree">;
 
 export interface GroupsHost {

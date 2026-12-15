@@ -1,4 +1,4 @@
-# The map of Galaxia's parts, for choosing the tests a change can affect (DESIGN.md, "Testing"; tests/selection/).
+# The map of Lighthouse's parts, for choosing the tests a change can affect (DESIGN.md, "Testing"; tests/selection/).
 #
 # A part: its source paths and the parts it depends on. A path ending in "/" is a folder and everything under it; one
 # with * ? [ a glob (fnmatch: * crosses "/"); else one file. A file is the part's whose pattern is the most specific
@@ -49,7 +49,8 @@ app-e2e = ["tests/apps/notepad/playwright.config.ts", "tests/apps/notepad/packag
 [docs]
 # Read by people, run by nothing: a change to one alone selects nothing -- but where a test reads one (checked_by).
 paths = ["*.md", "**/*.md", "LICENSE",
-         "assets/"]   # the README's pictures, and the script that draws its "works with" badge, run by hand
+         "assets/",   # the README's pictures, and the script that draws its "works with" badge, run by hand
+         "tools/"]    # the rename's scripts (tools/rename/), run by hand on a checkout
 
 [docs.checked_by]
 "DESIGN.md" = ["py:test_agent_api"]          # its section of AgentAPI's calls, held to the data
@@ -293,7 +294,7 @@ test_deps = ["core.machines"]
 paths = ["galaxia/core/db/copy_config.py"]
 
 [parts."core.router"]
-# (step 43) the server's router: how the Galaxia instances of one server reach one another (its service, a service of
+# (step 43) the server's router: how the Lighthouse instances of one server reach one another (its service, a service of
 # core.services', and an instance's link to it)
 paths = ["galaxia/core/router/"]
 deps = ["core", "core.db.copy_config", "core.router.bound_socket", "core.services", "utils.rpc"]
@@ -421,7 +422,7 @@ paths = ["galaxia/platform/src/files/"]
 paths = ["galaxia/platform/src/connections/mcp/"]
 
 [parts."platform.installer"]
-# (Galaxia's index of apps, which it reads, in the Python installer's folder until step 15.12b moves it)
+# (Lighthouse's index of apps, which it reads, in the Python installer's folder until step 15.12b moves it)
 paths = ["galaxia/platform/src/installer/", "galaxia/platform/index.toml"]
 
 [parts."platform.machines"]
@@ -429,7 +430,7 @@ paths = ["galaxia/platform/src/installer/", "galaxia/platform/index.toml"]
 paths = ["galaxia/platform/src/machines/"]
 
 [parts."platform.updates"]
-# Galaxia's own update (Settings' Update): update.*, the `galaxia update` command's work run as jobs
+# Lighthouse's own update (Settings' Update): update.*, the `galaxia update` command's work run as jobs
 paths = ["galaxia/platform/src/updates/"]
 deps = ["cli"]
 
@@ -500,7 +501,7 @@ paths = ["apps/executor/"]
 deps = ["core", "py.sdk"]
 
 [parts."app.galaxia"]
-# (step 37.2) Galaxia's own tools for agents, as an app: its answers asked of the platform (the capability coordinate)
+# (step 37.2) Lighthouse's own tools for agents, as an app: its answers asked of the platform (the capability coordinate)
 paths = ["apps/galaxia/"]
 deps = ["py.sdk"]
 
@@ -550,11 +551,11 @@ deps = ["app.sidebar.panel"]
 paths = ["apps/sidebar/panel/"]
 
 # ---------------------------------------------------------------------------------------------------- examples
-# Programs the docs point to, run by their readers, not by Galaxia: each a part of its own, with a test of its own
+# Programs the docs point to, run by their readers, not by Lighthouse: each a part of its own, with a test of its own
 # (tagged below), so a change to what it is built on (the SDK) selects that test.
 
 [parts."example.messenger"]
-# a messaging app with its own page, connected to Galaxia as an app it did not start (DESIGN.md, "Step 28")
+# a messaging app with its own page, connected to Lighthouse as an app it did not start (DESIGN.md, "Step 28")
 paths = ["examples/messenger/"]
 deps = ["py.sdk"]
 
@@ -581,10 +582,10 @@ tests = []                                                     # its spec's (eac
 [always]
 # Checks of the whole repository's rules (the import rules, this map): run on any change but docs.
 tests = ["py:test_selection", "py:test_layers", "ctx:test_layout", "py:test_agent_parts",
-         "py:test_db_guard"]                  # (step 38: no new direct open of a Galaxia database, anywhere)
+         "py:test_db_guard"]                  # (step 38: no new direct open of a Lighthouse database, anywhere)
 
 [unrun]
-# Test files nothing of Galaxia's runs, and why (the map's check passes them).
+# Test files nothing of Lighthouse's runs, and why (the map's check passes them).
 "tests/apps/notepad/tests/test_notepad.py" = "the test app's own unit tests, as an app's repository runs its own"
 
 # ---------------------------------------------------------------------------------------------------- the suites
@@ -760,7 +761,7 @@ why = "the desktop app over real platforms"
 [[tag]]
 tests = ["pw:tests/apps/notepad/e2e/*.spec.ts"]
 parts = ["@page", "fe.kit", "py.sdk", "platform.apps"]
-why = "a test app's own browser tests, against an installed Galaxia"
+why = "a test app's own browser tests, against an installed Lighthouse"
 
 # -- the Python suite's black-box tests (with @stack from their imports of the harness)
 

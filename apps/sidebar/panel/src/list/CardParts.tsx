@@ -145,21 +145,22 @@ export function ExecutorRow({ host, g, a, under = false }: { host: CardHost; g: 
   const trouble = machineTrouble(host.ctx.home, runsOn ?? x.machine, host.ago);
   const folder = x.folder ? (x.machine === LOCAL ? host.tilde(x.folder) : x.folder) : "";
   // (a long folder cut at its start, where one folder is told from another: shorter on a line under an agent's row)
-  const peer = a.instance?.name; // (step 43, I3) another Galaxia instance of this server runs it
+  const peer = a.instance?.name; // (step 43, I3) another Lighthouse instance of this server runs it
   const head = [
     ...(peer ? [`Runs on ${peer}${a.instance?.up === false ? " (not running)" : ""}`] : []),
     ...(runsOn ? [`Runs on ${instanceName(runsOn)}`] : []),
     ...(runsOn && x.machine === runsOn ? [] : [`Its commands on ${instanceName(x.machine)}`]),
   ];
   const where = [...head, folder ? tail(folder, under ? 20 : 30) : ""].filter(Boolean).join(" · ");
-  const via = x.via === "task" ? " (its task's executor)" : x.via === "local" ? " (this Galaxia, at its folder)" : "";
+  const via =
+    x.via === "task" ? " (its task's executor)" : x.via === "local" ? " (this Lighthouse, at its folder)" : "";
   return (
     <button
       className={"c-row c-exec" + (under ? " c-under" : "")}
       type="button"
       data-machine={x.machine}
       data-runs-on={runsOn ?? undefined}
-      title={`${runsOn ? `It runs on ${runsOn}, a client of this Galaxia; its commands and edits` : "Where its commands and edits run"}${folder ? `: ${folder}` : ""}${via} · click to move them to another Galaxia or folder`}
+      title={`${runsOn ? `It runs on ${runsOn}, a client of this Lighthouse; its commands and edits` : "Where its commands and edits run"}${folder ? `: ${folder}` : ""}${via} · click to move them to another Lighthouse or folder`}
       onClick={() => host.executorPress(g, a)}
     >
       <Html node={host.icon("terminal", under ? 12 : 14)} />

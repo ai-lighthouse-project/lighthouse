@@ -1,7 +1,7 @@
 # Memo: Notepad's backend in TypeScript -- the test app for @galaxia/app, the Node SDK an app's backend is written with
 # (frontend/packages/app, its README the guide). Laid out as a TypeScript app's repository is: its backend's source in
 # src/, built (build.mjs) into one file with the SDK and every other dependency in it, dist/backend.mjs, which its
-# manifest's command runs on Node -- nothing installed for it when it is installed. Galaxia's tests build it first
+# manifest's command runs on Node -- nothing installed for it when it is installed. Lighthouse's tests build it first
 # (tests/node_apps.py), then run it through the platform (tests/test_app_node.py, frontend/compositor/e2e/app-node.spec.ts)
 # and the conformance check (python -m galaxia_app.conformance -- node dist/backend.mjs).
 name = "memo"

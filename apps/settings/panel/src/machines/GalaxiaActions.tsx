@@ -1,6 +1,6 @@
-// SETTINGS' GALAXIAS, what can be done to a Galaxia (DESIGN.md, step 34; the user's, 2026-12-07): a new server started
+// SETTINGS' GALAXIAS, what can be done to a Lighthouse (DESIGN.md, step 34; the user's, 2026-12-07): a new server started
 // on a machine; a server found stopped, started; this machine a client of a server found, in a folder named; a client
-// of this Galaxia's added on a machine, or removed; a server or client on this machine opened, in the desktop app or in
+// of this Lighthouse's added on a machine, or removed; a server or client on this machine opened, in the desktop app or in
 // the browser. Every start is the user's click, then what it would run said -- the machine, the folder, the exact
 // command (machines.starting) -- and only Start runs it (machines.start): never a look, never the page's load.
 import { useState } from "react";
@@ -203,7 +203,7 @@ export function AddClientHere({ r, all }: { r: InstanceRow; all: Machine[] }) {
   );
 }
 
-/** On This Galaxia's own card: a client of it added on another machine reached now (machines.use), asked first. */
+/** On This Lighthouse's own card: a client of it added on another machine reached now (machines.use), asked first. */
 export function AddClientOfThis({ all }: { all: Machine[] }) {
   const free = all.filter((m) => !m.local && m.listed && !m.dialed && m.used === false && reachable(m));
   const [open, setOpen] = useState(false);
@@ -217,7 +217,7 @@ export function AddClientOfThis({ all }: { all: Machine[] }) {
       </button>
     );
   return (
-    <div className="mc-ask" role="group" aria-label="Add a client of this Galaxia">
+    <div className="mc-ask" role="group" aria-label="Add a client of this Lighthouse">
       <label className="mc-field">
         <span>On</span>
         <select name="machine" value={picked.name} onChange={(e) => setMachine(e.currentTarget.value)}>
@@ -229,7 +229,7 @@ export function AddClientOfThis({ all }: { all: Machine[] }) {
         </select>
       </label>
       <span>
-        This Galaxia may then run its agents' commands and apps without a panel on {picked.name}, as you, in{" "}
+        This Lighthouse may then run its agents' commands and apps without a panel on {picked.name}, as you, in{" "}
         <code>{picked.there ?? picked.home}</code> there.
       </span>
       <button
@@ -249,7 +249,7 @@ export function AddClientOfThis({ all }: { all: Machine[] }) {
   );
 }
 
-/** A client of This Galaxia's on a machine: "Remove the client" -- nothing new placed there -- asked first. */
+/** A client of This Lighthouse's on a machine: "Remove the client" -- nothing new placed there -- asked first. */
 export function RemoveClient({ r }: { r: InstanceRow }) {
   const [asking, setAsking] = useState(false);
   if (!asking)

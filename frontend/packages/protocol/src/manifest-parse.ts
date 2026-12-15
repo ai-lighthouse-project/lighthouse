@@ -65,7 +65,7 @@ export type { Files } from "./manifest-reader.ts";
 const TOP = SCHEMA.properties;
 
 /** (1.11) A manifest asking a newer protocol than this one speaks refused as that, first: a key or a value only that
- * protocol knows would else be refused in a reader's words ("not a key here"), never as "update Galaxia". */
+ * protocol knows would else be refused in a reader's words ("not a key here"), never as "update Lighthouse". */
 function refuseNewer(data: unknown): void {
   if (!isDict(data)) return;
   const text = (v: unknown) => (typeof v === "string" ? v : "");

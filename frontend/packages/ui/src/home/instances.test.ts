@@ -30,7 +30,7 @@ const machines = [
 ];
 
 describe("instances (step 34)", () => {
-  it("names each by instance, its kind after it: this home This Galaxia, never a machine's name", () => {
+  it("names each by instance, its kind after it: this home This Lighthouse, never a machine's name", () => {
     expect(["local", null, "mac-client", "box", "gone"].map((n) => kindOf({ machines }, n))).toEqual([
       "server",
       "server",
@@ -44,7 +44,7 @@ describe("instances (step 34)", () => {
       "box",
     ]);
     expect(["local", "mac-client", "box"].map((n) => instanceLabel({ machines }, n))).toEqual([
-      "This Galaxia",
+      "This Lighthouse",
       "mac-client · a full client",
       "box · a backend-only client",
     ]);
@@ -53,7 +53,7 @@ describe("instances (step 34)", () => {
   it("offers every instance this home uses (in its order), for commands; only it and its full clients for where an agent runs", () => {
     const ago = (t: number | null | undefined) => `${t} s`;
     expect(instancesOffered({ machines }, ago)).toEqual([
-      { name: LOCAL, label: "This Galaxia", trouble: "", kind: "server" },
+      { name: LOCAL, label: "This Lighthouse", trouble: "", kind: "server" },
       { name: "mac-client", label: "mac-client · a full client", trouble: "", kind: "full client" },
       { name: "box", label: "box · a backend-only client", trouble: "", kind: "backend-only client" },
       {
@@ -85,7 +85,7 @@ describe("instances (step 34)", () => {
       [LOCAL, "mac-full · laptop-1"],
       ["galaxia:peer", "vm-full · instance-1"],
     ]);
-    // (its machine not said twice where it is its alias; a whole home's own, listed by no server: This Galaxia)
+    // (its machine not said twice where it is its alias; a whole home's own, listed by no server: This Lighthouse)
     expect(thisInstanceLabel({ this_instance: { id: "me", name: "mac", machine: "mac" } })).toBe("mac");
     expect(thisInstanceLabel({ machines })).toBe(THIS_GALAXIA);
   });

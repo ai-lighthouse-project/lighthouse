@@ -1,4 +1,4 @@
-// The list of actors as a test reaches it: the Sidebar's (apps/sidebar, Galaxia's own app in the screen's side slot) --
+// The list of actors as a test reaches it: the Sidebar's (apps/sidebar, Lighthouse's own app in the screen's side slot) --
 // its frame in the list's column, its rows inside it; its popups -- the hover card, a menu, a start box -- each its own
 // page in a frame the page places beside the column.
 import type { Page } from "./pw";

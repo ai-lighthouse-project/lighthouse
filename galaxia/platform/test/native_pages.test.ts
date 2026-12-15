@@ -190,7 +190,7 @@ describe("the desktop app's link", () => {
   });
 
   it("is handed to the apps as it opens without waiting on the desktop app: none of their pages there to close", async () => {
-    // (galaxia-browser's CI, Dec 5: the link was handed only once the platform's call listing the app's pages, which a
+    // (lighthouse-browser's CI, Dec 5: the link was handed only once the platform's call listing the app's pages, which a
     // desktop app not reading yet never answered, had waited out ASK_WAIT: the Browser linked 5 s late)
     const home = fs.mkdtempSync(path.join(TMP, "gx-native-"));
     const host = nativeHostOf(home, new Map([["pages", pagesApp(home)]]));

@@ -1,14 +1,14 @@
-"""A Galaxia home on a machine listed (DESIGN.md, "Step 27", 1): a main of its own there, which a window on this
+"""A Lighthouse home on a machine listed (DESIGN.md, "Step 27", 1): a main of its own there, which a window on this
 machine connects to (27.2). Each start and stop a job, as adding a machine is (jobs.py's Job: steps, what it asks).
 Standard library, galaxia.core and galaxia.utils alone.
 
     Servers(jobs, home)
-      serve(name, home, port, to)   Galaxia started on machine `name` -> its job: Node and Python checked there, this
-                         machine's Galaxia checkout copied in (git's files, to `to`, else <its home folder>/galaxia;
+      serve(name, home, port, to)   Lighthouse started on machine `name` -> its job: Node and Python checked there, this
+                         machine's Lighthouse checkout copied in (git's files, to `to`, else <its home folder>/galaxia;
                          something there already: the job asks, as an add's copy does -- into it is an update),
                          installed there (a venv, `pip install -e .`), its page built (`node build.mjs`), and its home
                          `home` started (`galaxia --home <home> start --port <port>`); its address read, and kept
-      unserve(name)      -> its job: Galaxia stopped there (`galaxia --home <home> stop --all`), its record dropped;
+      unserve(name)      -> its job: Lighthouse stopped there (`galaxia --home <home> stop --all`), its record dropped;
                          its folders stay
       servers()          each kept, with whether its home answers now (`state`: running | stopped | unreachable), and
                          the name this machine is lent to it by (`lent`), if it is
@@ -69,17 +69,17 @@ from galaxia.utils import rpc
 from . import client, copying, kinds as K, runner as run
 
 FILE = "servers.json"
-#: Galaxia's home there, where none is said: the standard one, as a main's
+#: Lighthouse's home there, where none is said: the standard one, as a main's
 DEFAULT_HOME = "~/.galaxia"
 #: the platform's port there, where none is said: the standard one
 DEFAULT_PORT = 4200
-#: the oldest Node the platform runs on, and the oldest Python Galaxia's own code does
+#: the oldest Node the platform runs on, and the oldest Python Lighthouse's own code does
 NODE = (22, 13)
 PYTHON = (3, 11)
 #: seconds installing may take (a venv and its packages), and building the page (its workspace installed first)
 INSTALL_WAIT = 1800
 BUILD_WAIT = 1800
-#: seconds starting Galaxia there may take (its supervisor, its services, the platform answering)
+#: seconds starting Lighthouse there may take (its supervisor, its services, the platform answering)
 START_WAIT = 300
 #: seconds the look whether a home answers may take, and how long its answer is kept
 STATE_WAIT = 60
@@ -95,7 +95,7 @@ CHECK = r"""v=$(node --version 2>/dev/null || true)
 p=$(python3 -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null || true)
 printf '%s\n%s\n%s\n' "${v#v}" "$p" "$HOME"
 """
-#: what installing runs there, in the copy ($1): its venv made (once), Galaxia installed into it
+#: what installing runs there, in the copy ($1): its venv made (once), Lighthouse installed into it
 INSTALL = r"""set -e
 cd "$1"
 [ -x .venv/bin/python ] || python3 -m venv .venv
@@ -106,7 +106,7 @@ BUILD = r"""set -e
 cd "$1"
 node build.mjs 2>&1 | tail -n 20
 """
-#: what Galaxia is started through there: Python that execs its arguments in the user's login shell's environment, as
+#: what Lighthouse is started through there: Python that execs its arguments in the user's login shell's environment, as
 #: a terminal there has it -- the command's over the machine's link is a bare one (no ~/.local/bin, no
 #: ~/.npm-global/bin), so its agent service found no harness to start an agent on, and none of the API keys the user's
 #: shell sets (the desktop app's loginEnv, frontend/desktop/src/platform.ts, does the same on this machine). What this
@@ -207,7 +207,7 @@ for e in json.load(sys.stdin):
 else:
     print("free")
 """
-#: (27.3) lending this machine to the home there: listed there as $3, its Galaxia folder here $4, reached the way back
+#: (27.3) lending this machine to the home there: listed there as $3, its Lighthouse folder here $4, reached the way back
 #: through its link's far end's socket $5 -- one listed so before replaced, another machine of that name refused (3);
 #: $6 "client" (32.3d1): listed as a client of that home (`machines add --client`), as a client's join lends it
 LEND = r"""cd "$1" || exit 1
@@ -241,11 +241,11 @@ echo "$was"
 
 #: (step 32.1) a home running there, joined: its code folder ($2 as said, else what its agents/bin/galaxia runs: the
 #: Python of <code>/.venv, else ~/galaxia) said as `code <folder>`, its folder's path there as `home <path>`, (32.2a)
-#: its services' sockets as its own Galaxia places them (a temporary file where its run/ path is too long) as
-#: `sockets {name: path}` -- none from a Galaxia too old to say -- then its run/address.json on one line
+#: its services' sockets as its own Lighthouse places them (a temporary file where its run/ path is too long) as
+#: `sockets {name: path}` -- none from a Lighthouse too old to say -- then its run/address.json on one line
 JOIN = r"""h="$1"
 case "$h" in "~") h="$HOME";; "~/"*) h="$HOME/${h#??}";; esac
-[ -f "$h/run/address.json" ] || { echo "no Galaxia home runs at $h there (no run/address.json)"; exit 3; }
+[ -f "$h/run/address.json" ] || { echo "no Lighthouse home runs at $h there (no run/address.json)"; exit 3; }
 code="$2"
 if [ -z "$code" ] && [ -f "$h/agents/bin/galaxia" ]; then
   py=$(sed -n 's/^exec \([^ ]*\) .*/\1/p' "$h/agents/bin/galaxia" | head -n 1)
@@ -254,7 +254,7 @@ fi
 [ -n "$code" ] || code="$HOME/galaxia"
 case "$code" in "~") code="$HOME";; "~/"*) code="$HOME/${code#??}";; esac
 [ -x "$code/.venv/bin/galaxia" ] || {
-  echo "no Galaxia at $code there (no .venv/bin/galaxia): say where with --code"; exit 4; }
+  echo "no Lighthouse at $code there (no .venv/bin/galaxia): say where with --code"; exit 4; }
 echo "code $code"
 echo "home $h"
 "$code/.venv/bin/python" -c 'import json, sys
@@ -272,7 +272,7 @@ def path_of(home: str) -> str:
 
 
 def _home_there(home: Optional[str]) -> str:
-    """Galaxia's home on a machine as said, DEFAULT_HOME where none is -- under tests, one that is the user's own as it
+    """Lighthouse's home on a machine as said, DEFAULT_HOME where none is -- under tests, one that is the user's own as it
     reads here refused (core/home.py's `refused`; rpc.Invalid, said): a test's machines are this one, reached as another
     is, so their ~/.galaxia is the user's."""
     home = (home or "").strip() or DEFAULT_HOME
@@ -330,11 +330,11 @@ def address_of(text: str) -> Optional[str]:
 
 
 def checkout() -> str:
-    """This machine's Galaxia checkout: the folder holding the galaxia package, with build.mjs beside it. rpc.Invalid:
-    Galaxia is installed some other way (nothing to copy)."""
+    """This machine's Lighthouse checkout: the folder holding the galaxia package, with build.mjs beside it. rpc.Invalid:
+    Lighthouse is installed some other way (nothing to copy)."""
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     if not (os.path.isfile(os.path.join(here, "build.mjs")) and os.path.isfile(os.path.join(here, "pyproject.toml"))):
-        raise rpc.Invalid("Galaxia here is not a checkout of its repository, so there is nothing to copy there")
+        raise rpc.Invalid("Lighthouse here is not a checkout of its repository, so there is nothing to copy there")
     return here
 
 
@@ -362,7 +362,7 @@ def own_name(home: str) -> str:
 
 
 def stop_node(node: str) -> str:
-    """(27.3) What a home lent this machine ran here stopped: the supervisor of its Galaxia folder here `node`, which
+    """(27.3) What a home lent this machine ran here stopped: the supervisor of its Lighthouse folder here `node`, which
     ends what it runs -> what was done, in words."""
     from galaxia.core.link import attach
     if not node:
@@ -456,21 +456,21 @@ class Servers:
 
     def serve(self, name: str, home: Optional[str] = None, port: Optional[int] = None,
               to: Optional[str] = None) -> Dict[str, Any]:
-        """Galaxia started on machine `name` (module doc): what is said checked now (rpc.Invalid), the rest a job."""
+        """Lighthouse started on machine `name` (module doc): what is said checked now (rpc.Invalid), the rest a job."""
         transport = self._transport(name)
         if not transport.words:
             raise rpc.Invalid(f"{name} is this machine: its home is the one running here")
         home = _home_there(home)
         if not (home.startswith("/") or home.startswith("~")):
-            raise rpc.Invalid(f"Galaxia's home there: a full path (or one under ~), not {home!r}")
+            raise rpc.Invalid(f"Lighthouse's home there: a full path (or one under ~), not {home!r}")
         port = DEFAULT_PORT if port in (None, 0) else port
         if not isinstance(port, int) or not 0 < port < 65536:
             raise rpc.Invalid(f"the port there: a number from 1 to 65535, not {port!r}")
         to = (to or "").strip()
         if to and not to.startswith("/"):
-            raise rpc.Invalid(f"where to copy Galaxia: a full path there, not {to!r}")
+            raise rpc.Invalid(f"where to copy Lighthouse: a full path there, not {to!r}")
         source = checkout()
-        return self.jobs._job("serve", name, f"Starting a Galaxia home on {name}",
+        return self.jobs._job("serve", name, f"Starting a Lighthouse home on {name}",
                               lambda job: self._serve(job, name, transport, source, home, port, to))
 
     def _serve(self, job: Any, name: str, transport: K.Transport, source: str, home: str, port: int,
@@ -482,10 +482,10 @@ class Servers:
         lines = (ran.out or b"").decode("utf-8", "replace").splitlines() + ["", "", ""]
         node, python, home_dir = lines[0].strip(), lines[1].strip(), lines[2].strip()
         if _version(node)[:2] < NODE:
-            raise rpc.Invalid(f"Node there is {node or 'not installed'}: Galaxia's platform needs "
+            raise rpc.Invalid(f"Node there is {node or 'not installed'}: Lighthouse's platform needs "
                               f"{'.'.join(map(str, NODE))} or newer")
         if _version(python)[:2] < PYTHON:
-            raise rpc.Invalid(f"Python there is {python or 'not installed'}: Galaxia needs "
+            raise rpc.Invalid(f"Python there is {python or 'not installed'}: Lighthouse needs "
                               f"{'.'.join(map(str, PYTHON))} or newer")
         job.said(f"Node {node}, Python {python}")
         if not home_dir.startswith("/"):
@@ -496,8 +496,8 @@ class Servers:
         if ran.ok and run.first_line(ran) == "running":
             what, full = self._restarting(name, home, source)
             if full:
-                raise rpc.Invalid(f"Galaxia's supervisor changed ({full}): updating the home there ends every agent "
-                                  "it runs. Stop Galaxia there, then start it again")
+                raise rpc.Invalid(f"Lighthouse's supervisor changed ({full}): updating the home there ends every agent "
+                                  "it runs. Stop Lighthouse there, then start it again")
             job.said("it runs: an update, which restarts " + _words(what))
         else:
             job.said("it doesn't run: it starts")
@@ -506,8 +506,8 @@ class Servers:
         codes = _shipped_codes(source)                     # (what the copy runs: its apps' backends, by their code)
         dest = self.jobs._copy_to(job, name, transport, source, to or posixpath.join(home_dir, "galaxia"))
         if dest is None:
-            raise rpc.Invalid("Galaxia was not copied there, so there is nothing to start")
-        job.step("Copying Galaxia there")
+            raise rpc.Invalid("Lighthouse was not copied there, so there is nothing to start")
+        job.step("Copying Lighthouse there")
         made = commit_of(source)                            # (32.3c2) the copy says which commit it is, for its clients
         copied = copying.copy_in(self.runner, transport, source, dest,
                                  extra={client.COMMIT_FILE: (made + "\n").encode()} if made else None)
@@ -515,17 +515,17 @@ class Servers:
         job.step("Installing it there (a few minutes)")
         ran = self._there(transport, INSTALL, [dest], INSTALL_WAIT)
         if not ran.ok:
-            raise rpc.Invalid(f"installing Galaxia there failed: {_said(ran)}")
+            raise rpc.Invalid(f"installing Lighthouse there failed: {_said(ran)}")
         job.step("Building its page there (a few minutes)")
         ran = self._there(transport, BUILD, [dest], BUILD_WAIT)
         if not ran.ok:
-            raise rpc.Invalid(f"building Galaxia's page there failed: {_said(ran)}")
+            raise rpc.Invalid(f"building Lighthouse's page there failed: {_said(ran)}")
         job.step(f"Restarting {_words(what)} of its home {home}" if what else f"Starting its home {home}")
         flags = " ".join(f"--{n}" for n in what)
         ran = self._there(transport, START, [dest, home, str(port), name, flags], START_WAIT)
         address = address_of((ran.out or b"").decode("utf-8", "replace"))
         if not ran.ok or address is None:
-            raise rpc.Invalid(f"Galaxia did not start there: {_said(ran)}")
+            raise rpc.Invalid(f"Lighthouse did not start there: {_said(ran)}")
         record = {"code": dest, "home": home, "port": port, "address": address, "started": time.time(),
                   "commit": commit_of(source),
                   "backends": {n: a["code"] for n, a in (codes or {}).items() if a.get("code")}}
@@ -540,7 +540,7 @@ class Servers:
                   old: Optional[Dict[str, str]], codes: Optional[Dict[str, Any]]) -> None:
         """Its apps' backends after the copy (module doc's AN UPDATE: core's app_backends.after_copy, run there by the
         new copy): in an update, those whose code changed restarted and those whose app is gone stopped; the copy's
-        time kept there either way. rpc.Invalid: not every one done (Galaxia itself is updated, and kept so)."""
+        time kept there either way. rpc.Invalid: not every one done (Lighthouse itself is updated, and kept so)."""
         if update:
             job.step("Restarting the apps' backends whose code changed")
         plan = {"update": update and codes is not None, "old": old, "apps": codes or {}}
@@ -554,7 +554,7 @@ class Servers:
                 continue
         if not ran.ok or not isinstance(got, dict) or "failed" not in got:
             if update:
-                raise rpc.Invalid(f"Galaxia is updated there, but its apps' backends weren't looked at: {_said(ran)}")
+                raise rpc.Invalid(f"Lighthouse is updated there, but its apps' backends weren't looked at: {_said(ran)}")
             return
         if not update:
             return
@@ -565,10 +565,10 @@ class Servers:
         done += [f"stopped {b}" for b in got.get("stopped") or []]
         job.said("; ".join(done) if done else "none needed it")
         if got.get("failed"):
-            raise rpc.Invalid("Galaxia is updated there, but not every app backend: " + ", ".join(got["failed"]))
+            raise rpc.Invalid("Lighthouse is updated there, but not every app backend: " + ", ".join(got["failed"]))
 
     def _restarting(self, name: str, home: str, source: str) -> Tuple[List[str], str]:
-        """What serving Galaxia again on `name` restarts, its home `home` running there (module doc's AN UPDATE): the
+        """What serving Lighthouse again on `name` restarts, its home `home` running there (module doc's AN UPDATE): the
         services by `galaxia restart`'s names, in the order it takes them (core/restarts.py's ORDER: the platform before the
         hook servers); and a file that makes it the supervisor's own change ("": none)."""
         kept = self.kept.read().get(name) or {}
@@ -584,28 +584,28 @@ class Servers:
     def unserve(self, name: str) -> Dict[str, Any]:
         record = self.kept.read().get(name)
         if record is None:
-            raise rpc.NotFound(f"Galaxia started no home on {name}")
+            raise rpc.NotFound(f"Lighthouse started no home on {name}")
         if record.get("joined"):
-            raise rpc.Invalid(f"this machine joined the Galaxia home on {name} as a client, it did not start it: it "
+            raise rpc.Invalid(f"this machine joined the Lighthouse home on {name} as a client, it did not start it: it "
                               f"stops nothing there (galaxia client stop {name} leaves it)")
         transport = self._transport(name)
-        return self.jobs._job("unserve", name, f"Stopping the Galaxia home on {name}",
+        return self.jobs._job("unserve", name, f"Stopping the Lighthouse home on {name}",
                               lambda job: self._unserve(job, name, transport, record))
 
     def _unserve(self, job: Any, name: str, transport: K.Transport, record: Dict[str, Any]) -> None:
         if record.get("lent"):
             self._unlend(job, name, transport, record)
-        job.step(f"Stopping Galaxia there ({record.get('home')})")
+        job.step(f"Stopping Lighthouse there ({record.get('home')})")
         ran = self._there(transport, STOP, [str(record.get("code")), str(record.get("home"))], START_WAIT)
         if not ran.ok:
-            raise rpc.Invalid(f"Galaxia could not be stopped there: {_said(ran)}")
+            raise rpc.Invalid(f"Lighthouse could not be stopped there: {_said(ran)}")
         self.kept.drop(name)
         job.step(f"Its folders stay on {name}: {record.get('code')} and {record.get('home')}")
 
     # -- a home there joined (step 32.1)
 
     def join(self, name: str, home: Optional[str] = None, code: Optional[str] = None) -> Dict[str, Any]:
-        """The Galaxia home running on machine `name`, joined (module doc's JOINED) -> its job; what is said checked
+        """The Lighthouse home running on machine `name`, joined (module doc's JOINED) -> its job; what is said checked
         now (rpc.Invalid): another machine, full paths, and no home started from here kept there already."""
         transport = self._transport(name)
         if not transport.words:
@@ -614,16 +614,16 @@ class Servers:
         code = (code or "").strip()
         for what, path in (("its home", home), ("its code", code)):
             if path and not (path.startswith("/") or path.startswith("~")):
-                raise rpc.Invalid(f"Galaxia's {what} there: a full path (or one under ~), not {path!r}")
+                raise rpc.Invalid(f"Lighthouse's {what} there: a full path (or one under ~), not {path!r}")
         had = self.kept.read().get(name)
         if had is not None and not had.get("joined"):
-            raise rpc.Invalid(f"Galaxia here started the home on {name}: it is kept already, nothing to join")
-        return self.jobs._job("join", name, f"Joining the Galaxia home on {name}",
+            raise rpc.Invalid(f"Lighthouse here started the home on {name}: it is kept already, nothing to join")
+        return self.jobs._job("join", name, f"Joining the Lighthouse home on {name}",
                               lambda job: self._join(job, name, transport, home, code, had))
 
     def _join(self, job: Any, name: str, transport: K.Transport, home: str, code: str,
               had: Optional[Dict[str, Any]]) -> None:
-        job.step(f"Asking the Galaxia home there ({home}) where it is")
+        job.step(f"Asking the Lighthouse home there ({home}) where it is")
         ran = self._there(transport, JOIN, [home, code], STATE_WAIT)
         if not ran.ok:
             raise rpc.Invalid(_said(ran))
@@ -649,7 +649,7 @@ class Servers:
         if had and had.get("lent") and had.get("home") == home:     # (joined again: still lent to it)
             record["lent"] = had["lent"]
         self.kept.put(name, record)
-        job.said(f"its platform at {address} there, Galaxia in {found}")
+        job.said(f"its platform at {address} there, Lighthouse in {found}")
         job.result = {"machine": name, "home": home, "code": found, "address": address}
 
     # -- this machine lent to the home there (27.3)
@@ -664,7 +664,7 @@ class Servers:
         that home lists it so (its `window`) where its galaxia knows how."""
         record = self.kept.read().get(name)
         if record is None:
-            raise rpc.NotFound(f"Galaxia started no home on {name}")
+            raise rpc.NotFound(f"Lighthouse started no home on {name}")
         transport = self._transport(name)
         there = (self.jobs.listed().get(name) or {}).get("there")
         if not there:
@@ -674,7 +674,7 @@ class Servers:
         record = dict(record, lent={"as": as_name, "node": node, "since": time.time(),
                                     **({"window": False} if window is False else {})})
         self.kept.put(name, record)                         # (from now on the way back is answered for it)
-        return self.jobs._job("lend", name, f"Letting the Galaxia home on {name} run apps on this machine",
+        return self.jobs._job("lend", name, f"Letting the Lighthouse home on {name} run apps on this machine",
                               lambda job: self._lend(job, name, transport, record, posixpath.join(there, "run",
                                                                                                     "back.sock")))
 
@@ -694,7 +694,7 @@ class Servers:
                 record = self.kept.read().get(name) or record
                 record["lent"] = {k: v for k, v in (record.get("lent") or {}).items() if k != "window"}
                 self.kept.put(name, record)
-            job.said("the home there runs an older Galaxia: it lists this machine with no word of its window")
+            job.said("the home there runs an older Lighthouse: it lists this machine with no word of its window")
         job.step(f"Waiting for the home on {name} to reach this machine")
         deadline, said = time.monotonic() + LEND_WAIT, ""
         while time.monotonic() < deadline:
@@ -715,7 +715,7 @@ class Servers:
             raise rpc.NotFound(f"this machine is not lent to a home on {name}")
         lent = self._drop_lent(name)
         transport = self._transport(name)
-        return self.jobs._job("unlend", name, f"Taking this machine back from the Galaxia home on {name}",
+        return self.jobs._job("unlend", name, f"Taking this machine back from the Lighthouse home on {name}",
                               lambda job: self._unlend(job, name, transport, dict(record, lent=lent)))
 
     def _drop_lent(self, name: str) -> Dict[str, Any]:

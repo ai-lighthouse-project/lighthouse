@@ -261,7 +261,7 @@ function sleep(ms: number): void {
 function down(socket: string, why: string): DbDownError {
   return new DbDownError(
     `the database service does not answer at ${socket} (${why}): it is not running, or is starting again -- ` +
-      "Galaxia's supervisor starts it again by itself; try again in a moment",
+      "Lighthouse's supervisor starts it again by itself; try again in a moment",
   );
 }
 
@@ -274,7 +274,7 @@ function stuckWords(socket: string, ms: number): string {
 
 function stuckError(socket: string, ms: number, also?: string): DbDownError {
   return new DbDownError(
-    `${stuckWords(socket, ms)}${also ? `; ${also}` : ""} -- Galaxia starts it again if it stays stuck (its watch, ` +
+    `${stuckWords(socket, ms)}${also ? `; ${also}` : ""} -- Lighthouse starts it again if it stays stuck (its watch, ` +
       "galaxia/core/db/watch.py); try again in a moment",
   );
 }

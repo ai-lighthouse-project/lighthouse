@@ -1,5 +1,5 @@
 // A "+" line and its "…" form (AgentLine.tsx, StartMore.tsx): one click starts on the line's defaults; the form's rows
-// -- its group, (step 34b) the Galaxia instance it runs on and the one its commands run on -- each shown only where
+// -- its group, (step 34b) the Lighthouse instance it runs on and the one its commands run on -- each shown only where
 // there is something to choose, and what they pick carried to the start.
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,12 +8,12 @@ import type { AgentPicks } from "./card-wire";
 
 afterEach(() => document.body.replaceChildren());
 
-const here = { value: "local", label: "This Galaxia", trouble: "" };
+const here = { value: "local", label: "This Lighthouse", trouble: "" };
 const mac = {
   value: "mac",
   label: "mac · a full client",
   trouble: "",
-  note: "Refused at start if mac's window onto this Galaxia has stopped",
+  note: "Refused at start if mac's window onto this Lighthouse has stopped",
 };
 const box = { value: "box", label: "box · a backend-only client", trouble: "unreachable since 10:04" };
 const picks = (more: Partial<AgentPicks> = {}): AgentPicks => ({
@@ -35,7 +35,7 @@ const line = (p: AgentPicks) => {
 const more = () => screen.queryByRole("button", { name: "More: where it starts" });
 
 describe("a new agent's line (step 34b)", () => {
-  it("has no machine drop-down on the line, and no '…' with nothing to choose: one click, This Galaxia", () => {
+  it("has no machine drop-down on the line, and no '…' with nothing to choose: one click, This Lighthouse", () => {
     const go = line(picks());
     expect(screen.queryByRole("combobox", { name: "Runs on" })).toBeNull();
     expect(screen.getAllByRole("combobox").map((c) => c.getAttribute("aria-label"))).toEqual(["Harness"]);
@@ -50,10 +50,10 @@ describe("a new agent's line (step 34b)", () => {
     const form = screen.getByRole("group", { name: "Start with" });
     const runs = within(form).getByRole("combobox", { name: "Runs on" }) as HTMLSelectElement;
     const commands = within(form).getByRole("combobox", { name: "Its commands on" }) as HTMLSelectElement;
-    expect([...runs.options].map((o) => o.text)).toEqual(["This Galaxia", "mac · a full client"]);
+    expect([...runs.options].map((o) => o.text)).toEqual(["This Lighthouse", "mac · a full client"]);
     expect([...commands.options].map((o) => o.text)).toEqual([
       "Same as it runs on",
-      "This Galaxia",
+      "This Lighthouse",
       "mac · a full client",
       "box · a backend-only client · unreachable since 10:04",
     ]);
@@ -62,7 +62,7 @@ describe("a new agent's line (step 34b)", () => {
     // a full client picked: what may come of it said under the row
     expect(form.textContent).not.toContain("Refused at start");
     fireEvent.change(runs, { target: { value: "mac" } });
-    expect(form.textContent).toContain("Refused at start if mac's window onto this Galaxia has stopped");
+    expect(form.textContent).toContain("Refused at start if mac's window onto this Lighthouse has stopped");
     fireEvent.change(commands, { target: { value: "local" } });
     fireEvent.click(within(form).getByRole("button", { name: "Start" }));
     expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "mac", commands: "local" });
@@ -72,7 +72,7 @@ describe("a new agent's line (step 34b)", () => {
     expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "mac" });
   });
 
-  it("hides a row with nothing to choose: its commands' alone when it runs on this Galaxia only", () => {
+  it("hides a row with nothing to choose: its commands' alone when it runs on this Lighthouse only", () => {
     line(picks({ commands: [here, box] }));
     fireEvent.click(more()!);
     expect(screen.queryByRole("combobox", { name: "Runs on" })).toBeNull();

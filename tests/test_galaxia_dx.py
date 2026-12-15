@@ -1,4 +1,4 @@
-"""What galaxia_app 1.2 adds for an app's author, against the fake Galaxia: one import surface; routes per path
+"""What galaxia_app 1.2 adds for an app's author, against the fake Lighthouse: one import surface; routes per path
 (requests.get/post/route) with refusals answered by kind; a stream of frames (Response.stream); events.on, a handler
 for each event as it comes, subscribing again after its stream ends; agents.tell; the app's settings and their
 change; its panels opening and closing, and the panel a request or a tool call came from; data.home; Busy; and the

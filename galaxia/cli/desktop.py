@@ -32,7 +32,7 @@ SETTLE = 3.0
 def problem() -> Optional[str]:
     """What keeps the desktop app from running from here, or None."""
     if not os.path.isfile(os.path.join(DESKTOP, "package.json")):
-        return f"the desktop app runs from a checkout of Galaxia: {DESKTOP} is not there"
+        return f"the desktop app runs from a checkout of Lighthouse: {DESKTOP} is not there"
     if not shutil.which("corepack"):
         return "the desktop app is built with pnpm, through Corepack, which comes with Node: no `corepack` on PATH"
     return None

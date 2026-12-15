@@ -1,5 +1,5 @@
 // THE WINDOW (DESIGN.md, "Step 27", 2): the platform run onto a main on another machine -- `platform.mjs --window
-// <folder>`, a process of this home's supervisor (machines/' machines.connect starts it). It holds none of Galaxia's
+// <folder>`, a process of this home's supervisor (machines/' machines.connect starts it). It holds none of Lighthouse's
 // data: it serves the page and each app's origin on ports of its own (their ports kept in <folder>/app_ports.json, the
 // page's as the app "", so each origin -- and what the browser keeps for it -- is the same next time; each kept under the
 // main's own key for it, a connected app's `connected:<name>` (http.ts's CONNECTED_PORT), so it never gets the port, and
@@ -499,7 +499,7 @@ export async function windowMain(
   }
   const w = new Window({ folder, spec, sup: supervisorOf({ socket: spec.socket, token }), say, docs });
   const url = await w.start();
-  say(`window onto ${spec.machine}'s Galaxia (its page on port ${spec.port} there): ${url}/`);
+  say(`window onto ${spec.machine}'s Lighthouse (its page on port ${spec.port} there): ${url}/`);
   const stop = () => void w.close().then(() => process.exit(0));
   for (const sig of ["SIGTERM", "SIGHUP", "SIGINT"] as const) process.on(sig, stop);
   return -1;

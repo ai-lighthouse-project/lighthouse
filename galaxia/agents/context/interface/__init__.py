@@ -2,7 +2,7 @@ r"""The contract a context policy builds on, and what it is given: the one publi
 
 A **context policy** decides what context each model call gets. It is plugged in by settings alone: a class named in
 `config.toml`'s `[context.policies.<name>]` -- `module:Class` (any importable package) or a file in the home's
-`plugins/` folder -- and picked by a group's `policy`; nothing of Galaxia's code changes. It builds on this package
+`plugins/` folder -- and picked by a group's `policy`; nothing of Lighthouse's code changes. It builds on this package
 alone (and, if it likes, the policies' toolkit, galaxia/agents/context/policies/toolkit/): `Policy` and what a read is
 (`Read`, `Context`, `TypeIds`), the group's store (`GathererStore`, also `GroupStore`; `Gatherers`, also `GroupStores`;
 `Jobs`), what is stored (`Event`, `EventType`, `Property`, `Row`, `Ref`), how its own messages look (`Format`), the

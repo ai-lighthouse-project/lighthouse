@@ -12,5 +12,5 @@ layer's translations call its tools in place of a harness's own (phase 23.3); th
     records.py    what it records -- file_touched (what each call read and changed), executor.ran (a command, its
                   code, how long) -- and the edit guard asked before a write
 
-Of Galaxia it imports only the app SDK (galaxia_app) and the supervisor's client (galaxia.core.clients.supervisor):
+Of Lighthouse it imports only the app SDK (galaxia_app) and the supervisor's client (galaxia.core.clients.supervisor):
 it is to run on machines that carry those alone. Standard library otherwise."""

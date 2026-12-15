@@ -39,7 +39,7 @@ from .normalise import Norm
 
 TESTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(TESTS)
-#: The apps a part's platform has installed, besides Galaxia's own: the test apps (tests/apps, tests/platform_apps).
+#: The apps a part's platform has installed, besides Lighthouse's own: the test apps (tests/apps, tests/platform_apps).
 APPS = [os.path.join(TESTS, "apps", "notepad"), os.path.join(TESTS, "apps", "scribe"),
         os.path.join(TESTS, "apps", "shelf"), os.path.join(TESTS, "platform_apps", "beacon")]
 #: The servers a run may be asked of: the command the harness starts as the home's web service -- the platform's bundle
@@ -74,7 +74,7 @@ HARNESSES_ON_PATH = ("claude", "codex")
 
 class Session:
     """One part's platform and what its scenarios saw (module doc). `live_updates`: its streams woken by each change
-    (the home's patches, apps' events), as a platform of anyone's; `index`: Galaxia's index of apps it reads (its
+    (the home's patches, apps' events), as a platform of anyone's; `index`: Lighthouse's index of apps it reads (its
     text, "{tmp}" the run's folder; none: the harness's, none at all) -- a part's module's INDEX."""
 
     def __init__(self, platform: str = "ts", apps: Iterable[str] = APPS, live_updates: bool = True,
@@ -99,7 +99,7 @@ class Session:
         os.environ["PATH"] = os.pathsep.join([bin_, os.environ.get("PATH", "")])
         self.stub_log = os.path.join(self.tmp, "stub.log")                 # each harness's stand-in says here what
         os.environ[STUB_LOG] = self.stub_log                                # it was started with (`launched`)
-        if index is not None:                                               # Galaxia's index of apps: the part's
+        if index is not None:                                               # Lighthouse's index of apps: the part's
             self.index = os.path.join(self.tmp, "index.toml")              # (its text's {tmp} this run's folder)
             with open(self.index, "w", encoding="utf-8") as fh:
                 fh.write(index.replace("{tmp}", self.tmp))

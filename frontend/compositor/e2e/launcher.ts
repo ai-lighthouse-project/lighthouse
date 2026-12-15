@@ -1,5 +1,5 @@
 // The Launcher (apps/launcher: a new tab's page, the screen's new_tab slot) as the browser tests drive it: its frame in
-// the work area's box for a tab showing nothing, and its own connection to Galaxia routed through the test
+// the work area's box for a tab showing nothing, and its own connection to Lighthouse routed through the test
 // (panel-as.ts: the home it follows changed on its way, the calls the test names answered here).
 import type { FrameLocator, Locator, Page } from "@playwright/test";
 import { panelRouted, type PanelRouted } from "./panel-as";

@@ -199,7 +199,7 @@ export interface components {
        */
       links_open?: "window" | "tab" | "here";
       /**
-       * @description whether it comes with Galaxia: may make the system tier's calls its manifest asks for; the page keeps it out of
+       * @description whether it comes with Lighthouse: may make the system tier's calls its manifest asks for; the page keeps it out of
        *     its menus of apps and its list's rows (Settings: opened by the page's own controls)
        */
       first_party?: boolean;
@@ -393,14 +393,14 @@ export interface components {
     };
     /**
      * CatalogApp
-     * @description An app as the Apps page lists it, or as an agent's request names it: installed (`InstalledApp`), one of Galaxia's
+     * @description An app as the Apps page lists it, or as an agent's request names it: installed (`InstalledApp`), one of Lighthouse's
      *     index (`IndexApp`), staged (`Staged`).
      */
     CatalogApp: {
       name: string;
       label: string;
       description?: string;
-      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Galaxia's, to install), "staged" */
+      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
       origin?: string;
       kind?: string;
       source?: string;
@@ -551,7 +551,7 @@ export interface components {
       mark: string | null;
       /** @description a session can be started on it from here */
       runs: boolean;
-      /** @description harnesses that can take over this one's Galaxia channel */
+      /** @description harnesses that can take over this one's Lighthouse channel */
       switch_targets?: string[];
       fullscreen: boolean;
       stopped: components["schemas"]["StoppedSays"];

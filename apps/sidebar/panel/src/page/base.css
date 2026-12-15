@@ -3,7 +3,7 @@
 body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-body)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; display: flex; flex-direction: column; }
 /* AN ACTOR AT WORK, wherever the page shows one (the list's, the rail's and a tab's state dot; a status line's .spin):
-   Galaxia's mark for it, three meteors in the robots' colours orbiting a small silver sun (@galaxia/tokens'
+   Lighthouse's mark for it, three meteors in the robots' colours orbiting a small silver sun (@galaxia/tokens'
    working.css: --orbit, loaded before this sheet). A box of its own size (1em: each place sets its font-size), so
    nothing beside it moves; the picture moves itself, every copy in step; at rest under reduced motion */
 .spin::before, .agent .dot.running::before, .rail .r-actor .rd.running::before,

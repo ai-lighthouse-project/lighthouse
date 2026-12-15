@@ -1,7 +1,7 @@
 """What an app may call, by its manifest's capabilities: checked on every call of the `galaxia` object, whichever way it
 came -- the backend's over its connection, the panel's over postMessage -- by the platform (its
 application_layer/server/apps/capabilities.py calls `check` with what it knows of the instance), and by the fake
-Galaxia apps are tested against (testing.py), so a test refuses what the platform would.
+Lighthouse apps are tested against (testing.py), so a test refuses what the platform would.
 
     check(manifest, call, args, attached=(), side="backend", first_party=False)
                                        raises why the call is refused; None: it may
@@ -29,7 +29,7 @@ the panel's alone, a backend's the backend's: Refused):
     status.set (1.4)                   an item its manifest declares ([[status]]); its text and tip as long at most
     the rest                           the capability definition.py names, if any: notices.* notify, docs.* docs,
                                        ui.show message_actors, ui.native_* native_view
-    the system tier's (definition.py's SYSTEM)   only for an app that comes with Galaxia -- first party, as the caller
+    the system tier's (definition.py's SYSTEM)   only for an app that comes with Lighthouse -- first party, as the caller
                                        says (`first_party`) -- whatever its manifest asks, and asking the system
                                        capability the call names (`chat`). A system call named as a public one (Chat's
                                        agents.send, answer, interrupt, state, transcript: of any agent of the home) is
@@ -39,7 +39,7 @@ the panel's alone, a backend's the backend's: Refused):
 Which apps are first party, decided here alone:
 
     first_party(manifest, shipped=())  whether the app was read from a folder of its own in one of `shipped` --
-                                       where Galaxia keeps the apps it ships, which the server names (the installer's
+                                       where Lighthouse keeps the apps it ships, which the server names (the installer's
                                        finding.SHIPPED: the repository's apps/) -- or, for tests only, in one of
                                        those GALAXIA_FIRST_PARTY_APPS names
     first_party_refusal(manifest, shipped=())   why an app may not be installed, run or answered as it asks: a
@@ -73,9 +73,9 @@ _JSON = {
 }
 #: The arguments the way a call came adds, not the call's own: the instance it is bound to.
 CARRIED = ("instance",)
-#: The capabilities only a first party app may ask, one shipped with Galaxia (`first_party`): the system tier's.
+#: The capabilities only a first party app may ask, one shipped with Lighthouse (`first_party`): the system tier's.
 FIRST_PARTY_ONLY = definition.SYSTEM_CAPABILITIES
-#: Folders (os.pathsep apart) whose apps are first party besides those Galaxia ships: for tests, never for an app.
+#: Folders (os.pathsep apart) whose apps are first party besides those Lighthouse ships: for tests, never for an app.
 FIRST_PARTY_ENV = "GALAXIA_FIRST_PARTY_APPS"
 
 
@@ -91,7 +91,7 @@ def _asks(manifest: Any, capability: str) -> str:
 
 def first_party(manifest: Any, shipped: Iterable[str] = ()) -> bool:
     """Whether app `manifest` is first party: read from a folder of its own directly in one of `shipped` -- where
-    Galaxia keeps the apps it ships, as the platform names it -- or in one GALAXIA_FIRST_PARTY_APPS names (tests). An
+    Lighthouse keeps the apps it ships, as the platform names it -- or in one GALAXIA_FIRST_PARTY_APPS names (tests). An
     app parsed from no folder, or installed (in <home>/apps), or found on GALAXIA_APPS_PATH elsewhere, is not."""
     folder = getattr(manifest, "folder", None)
     if not folder:
@@ -117,11 +117,11 @@ def _first_party_only(manifest: Any) -> str:
         asked.append("tools named as written (exact_tool_names)")
     if _waits(manifest):
         asked.append("tools that wait (a tool's waits)")
-    return f"{manifest.label} asks for {', '.join(asked)}, which only an app that comes with Galaxia may have"
+    return f"{manifest.label} asks for {', '.join(asked)}, which only an app that comes with Lighthouse may have"
 
 
 def _for_every_agent(manifest: Any) -> bool:
-    """(1.13) Whether the app is for every agent (access "all"), which only an app that comes with Galaxia may be."""
+    """(1.13) Whether the app is for every agent (access "all"), which only an app that comes with Lighthouse may be."""
     return getattr(manifest, "access", None) == ALL
 
 
@@ -131,13 +131,13 @@ def _asks_first_party(manifest: Any) -> bool:
 
 
 def _waits(manifest: Any) -> bool:
-    """(1.15) Whether a tool of the app waits (its `waits`), which only an app that comes with Galaxia's may."""
+    """(1.15) Whether a tool of the app waits (its `waits`), which only an app that comes with Lighthouse's may."""
     return any(getattr(t, "waits", None) is not None for t in getattr(manifest, "tools", ()) or ())
 
 
 def _system_refusal(manifest: Any, call: str, system: "definition.Call", first_party: bool) -> str:
     if not first_party:
-        return (f"{call}: Galaxia's system tier -- only an app that comes with Galaxia may make it, and "
+        return (f"{call}: Lighthouse's system tier -- only an app that comes with Lighthouse may make it, and "
                 f"{manifest.label} is not one")
     return f"{call}: {_asks(manifest, system.capability)}"
 

@@ -26,12 +26,12 @@ export function NotesSwitchBody() {
   return (
     <>
       <input type="checkbox" checked={on} onChange={(ev) => useNotes.getState().set(ev.currentTarget.checked)} />
-      Show system and Galaxia notes
+      Show system and Lighthouse notes
     </>
   );
 }
 
-export const NOTES_TITLE = "The harness's system messages and Galaxia's notices";
+export const NOTES_TITLE = "The harness's system messages and Lighthouse's notices";
 
 /** One tool call and, under it, its result: running while there is none and the agent is. */
 function CallBlock({

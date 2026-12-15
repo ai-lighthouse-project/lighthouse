@@ -43,7 +43,7 @@ class HomeAgent:
     over: Optional[str] = None         # a coordinator agent's: its scope's label
     you: bool = False                  # the one asking
     started_by: Optional[AgentId] = None   # the agent that started it, where one did (`galaxia actors new`)
-    #: (step 43, I5a) the Galaxia instance of the server it runs on, where the router says that instance is down: it is
+    #: (step 43, I5a) the Lighthouse instance of the server it runs on, where the router says that instance is down: it is
     #: not running (listed idle), its turn cut off -- not over. None: it runs here, or its instance is up
     stopped_with: Optional[str] = None
 

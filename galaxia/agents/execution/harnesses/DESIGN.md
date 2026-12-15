@@ -4,13 +4,13 @@ The design behind the harnesses' facts and the events ag's hooks record, as buil
 "Harnesses as events: design" (a Claude Doc), and says where the build went another way and why. Steps 1–4 of
 its order of work are built (#138, #144), step 5 (#149), and steps 6–7 (one PR).
 
-**Since Galaxia's step 17 (harness classes)** this package is `galaxia/agents/execution/harnesses/`, one folder and one class per
+**Since Lighthouse's step 17 (harness classes)** this package is `galaxia/agents/execution/harnesses/`, one folder and one class per
 harness: what this document calls the harness module, `harness_kit/<h>.py`, is each folder's `facts.py` (since step 20c
 its parts' modules: info.py, transcript.py, ...; still the standard library alone); its mark `<folder>/mark.svg`; ag's
 integration of it -- its adaptor (`adaptor/`) and hook (`ag_orchestrator/`), its setup and launcher (`setup/`) -- the
 folder's `adaptor.py`, `hook.py` and `launcher.py` (since step 20c; pi's and opencode's TypeScript plugin files beside them); and the
 class in its `__init__.py` brings them together, its settings' defaults (`harnesses.toml` before) and its launch, the
-one launch path (`launching.py`) the platform's agents and `ag <harness>` both take. Galaxia's DESIGN.md, "As built
+one launch path (`launching.py`) the platform's agents and `ag <harness>` both take. Lighthouse's DESIGN.md, "As built
 (step 17)", says the rest. Below, the names are as they were when each step was built.
 
 ## Goal
@@ -37,7 +37,7 @@ Code's and Codex's session files itself (`queued.py`, `rollout.py`).
 | Harness module | `harness_kit/` (top level, beside `ag/`; since step 17 each folder's `facts.py`, since step 20c its parts' modules) | facts true without ag: what each call is, which text is the harness's own, what each tool does, the shell parser | the standard library only (`tests/context/test_harness_kit.py`) |
 | ag integration | `ag/integrations/harnesses/<harness>/` (since step 17 each folder's `adaptor.py`, `hook.py`), `ag/integrations/tools/ag_orchestrator/` | event ids, `to_messages`, the hook flow (`ProxyHook`), the records it inserts | `harness_kit`, ag |
 | Policy binding | attributes of the harness's adaptor | which event type each `Kind` becomes (`event_types`, `other`), `outputs`, `accepts`, `properties`, `event_properties` | ag |
-| Platform | a package of its own, outside this repository (actor-group's `ag_dashboard/`; Galaxia's agent layer) | reads events, draws them, sends actions | `harness_kit`; of ag, what its own rules allow |
+| Platform | a package of its own, outside this repository (actor-group's `ag_dashboard/`; Lighthouse's agent layer) | reads events, draws them, sends actions | `harness_kit`; of ag, what its own rules allow |
 
 `harness_kit` is the package's name: `harnesses`, the name the doc proposed, is taken on PyPI (so are
 `agent_harnesses` and `agent-harnesses`). `pyproject.toml` finds it beside `ag*`.
@@ -476,7 +476,7 @@ change is a fact of the harness to move here, read by the platform through a fie
   gets no card for it: nothing tells the user why the message waits until they open the terminal. (2026-12-07)
 - Codex 0.174.0's folder trust, option 2 "Back to Agent Command Center" (0.169.1's "Quit"; recorded in
   `codex/tests/menus/codex-0174-trust.json`), does not quit: it opens its Agent Command Center, a list of the user's
-  Codex threads, which Galaxia does not know -- not its composer, not a menu -- so a first message waits there
+  Codex threads, which Lighthouse does not know -- not its composer, not a menu -- so a first message waits there
   until the user leaves it in the terminal (runner.py's `_at_started_box` notes the wait in the agent's log, with
   the screen's last rows, after UNSEEN_NOTE). (2026-12-07)
 - A menu or a dialog only a terminal's screen shows (status.py's `shown_ask`: Codex's update menu or folder trust,

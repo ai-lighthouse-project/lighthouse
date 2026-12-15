@@ -7,7 +7,7 @@ import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from ".
 export const INTERFACE = "agent_api";
 export const VERSION = "11.12";
 
-/** an agent's stable Galaxia channel id */
+/** an agent's stable Lighthouse channel id */
 export type AgentId = string;
 
 /** a harness's name: "claude", "codex", "antigravity", "pi", "opencode", or one of the user's own their settings name
@@ -910,14 +910,14 @@ export interface AgentRecord {
 	 * or an app opened and the user said nothing in is not the user's to read
 	 */
 	user_turn_last: number | null;
-	/** (11.1, step 43 I3) the Galaxia instance of the server it runs on, where another than the one asked: absent for one
-	 * of the instance asked, and always in a whole home
+	/** (11.1, step 43 I3) the Lighthouse instance of the server it runs on, where another than the one asked: absent for
+	 * one of the instance asked, and always in a whole home
 	 */
 	instance?: AgentInstance;
 }
 
-/** (11.1, step 43 I3) Where an agent of another Galaxia instance of the server runs: only that instance holds and drives
- * it (agents.db's sessions.instance, the instances table).
+/** (11.1, step 43 I3) Where an agent of another Lighthouse instance of the server runs: only that instance holds and
+ * drives it (agents.db's sessions.instance, the instances table).
  */
 export interface AgentInstance {
 	/** the instance's name */
@@ -1012,7 +1012,7 @@ export interface HarnessInfo {
 	mark: string | null;
 	/** a session can be started on it from here */
 	runs: boolean;
-	/** harnesses that can take over this one's Galaxia channel */
+	/** harnesses that can take over this one's Lighthouse channel */
 	switch_targets?: string[];
 	fullscreen: boolean;
 	stopped: StoppedSays;
@@ -2023,7 +2023,7 @@ export interface SubagentsHandedOver {
 	subagents: Json[];
 }
 
-/** (11.4, step 43 I5b) A Galaxia instance of the server, as the agent service knows it (the instances table) and the
+/** (11.4, step 43 I5b) A Lighthouse instance of the server, as the agent service knows it (the instances table) and the
  * router says it is up.
  */
 export interface GalaxiaInstance {
@@ -2041,8 +2041,8 @@ export interface GalaxiaInstance {
 	up: boolean | null;
 }
 
-/** (11.4, step 43 I5b) The Galaxia instances of this home's server: which this one is, which is the first (the one whose
- * apps and agents were there before instances were kept), and each.
+/** (11.4, step 43 I5b) The Lighthouse instances of this home's server: which this one is, which is the first (the one
+ * whose apps and agents were there before instances were kept), and each.
  */
 export interface GalaxiaInstances {
 	/** this instance's id (null: not registered yet) */
@@ -2768,7 +2768,8 @@ export class AgentApiClient {
 		return this.rpc.call("send", args, options) as Promise<Sent>;
 	}
 
-	/** Change the harness on an existing Galaxia channel at the next model-call boundary or when the current turn ends. */
+	/** Change the harness on an existing Lighthouse channel at the next model-call boundary or when the current turn ends.
+	 */
 	switch_harness(args: SwitchHarnessArgs, options: CallOptions = {}): Promise<Version> {
 		return this.rpc.call("switch_harness", args, options) as Promise<Version>;
 	}
@@ -3223,8 +3224,8 @@ export class AgentApiClient {
 	}
 
 	/** What a new group gets -- its policy, its pollers -- the group ag files a harness it starts into when none is named,
-	 * and the harness a new agent starts on (`harness`, one of the harnesses Galaxia has; "": none set), each given set in
-	 * ag's settings as they were read (`version`, as `config` answers it): ag's settings now. Invalid: one ag does not
+	 * and the harness a new agent starts on (`harness`, one of the harnesses Lighthouse has; "": none set), each given set
+	 * in ag's settings as they were read (`version`, as `config` answers it): ag's settings now. Invalid: one ag does not
 	 * take. Refused: no settings yet, or they changed since they were read.
 	 */
 	set_defaults(args: SetDefaultsArgs, options: CallOptions = {}): Promise<Config> {
@@ -3532,15 +3533,15 @@ export class AgentApiClient {
 		return this.rpc.call("subagents_handover", args, options) as Promise<SubagentsHandedOver>;
 	}
 
-	/** (11.4, step 43 I5b) The Galaxia instances of this home's server (GalaxiaInstances): what an app instance's owner is
-	 * read against.
+	/** (11.4, step 43 I5b) The Lighthouse instances of this home's server (GalaxiaInstances): what an app instance's owner
+	 * is read against.
 	 */
 	galaxia_instances(args: GalaxiaInstancesArgs = {}, options: CallOptions = {}): Promise<GalaxiaInstances> {
 		return this.rpc.call("galaxia_instances", args, options) as Promise<GalaxiaInstances>;
 	}
 
-	/** (11.4, step 43 I5b) `op` with `args`, asked of the Galaxia instance `to`'s platform through the server's router (its
-	 * call back `routed`), `wait` seconds at most: its answer, or its error. Refused, plainly: a whole home (no other
+	/** (11.4, step 43 I5b) `op` with `args`, asked of the Lighthouse instance `to`'s platform through the server's router
+	 * (its call back `routed`), `wait` seconds at most: its answer, or its error. Refused, plainly: a whole home (no other
 	 * instance), the router not reachable, that instance not running or not connected, or its connection ending before it
 	 * answered (whether it was done then is not known).
 	 */

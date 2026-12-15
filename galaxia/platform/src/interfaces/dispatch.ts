@@ -4,7 +4,7 @@
 import type { CheckedManifest } from "@galaxia/protocol";
 
 /** Who makes a call (application_layer/server/apps/capabilities.py's Principal): an app -- its manifest as the
- * installer found it, first party or not -- or the compositor, the page itself, Galaxia's own: trusted as a first
+ * installer found it, first party or not -- or the compositor, the page itself, Lighthouse's own: trusted as a first
  * party app, bound to no instance of its own (`instanced` false: a call of its bound to an instance only where it names
  * one, any app's), making only the calls it `serves` (null: an app's, all its manifest lets it). */
 export interface Principal {
@@ -108,7 +108,7 @@ export interface Sockets {
   page(transport: Transport): Connection;
   /** null: no such app to hold a panel of */
   panel(app: string, instance: Bound | null, transport: Transport, origin: string, here?: boolean): Connection | null;
-  /** (step 28) an app Galaxia did not start, connecting (`/apps/connect`): none, refused */
+  /** (step 28) an app Lighthouse did not start, connecting (`/apps/connect`): none, refused */
   app?(transport: Transport): Connection | null;
 }
 

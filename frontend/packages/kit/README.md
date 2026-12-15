@@ -1,12 +1,12 @@
 # @galaxia/kit: the panel kit
 
-What every app's panel is built with, served by Galaxia to each panel on its own origin at `/_galaxia/` (DESIGN.md,
-"Apps: the contract"), and a fake Galaxia for a panel's unit tests.
+What every app's panel is built with, served by Lighthouse to each panel on its own origin at `/_galaxia/` (DESIGN.md,
+"Apps: the contract"), and a fake Lighthouse for a panel's unit tests.
 
 | File                                  | What it is                                                                                                                                                                                                                                                                 |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/galaxia.js`                      | the `galaxia` object a panel connects with (`await Galaxia.connect()`), built on the protocol's core (`@galaxia/protocol`: the definition's calls, the connection, streams, bytes) and bundled by `build.mjs` into `/_galaxia/galaxia.js`; its doc comment is its manual   |
-| `galaxia.d.ts`, `galaxia-system.d.ts` | its declarations, public and the system tier's (`galaxia.system`, Galaxia's own apps' alone), generated from the interface's definition by `scripts/gen-kit.mjs` (`pnpm gen:kit`; `pnpm check:kit` fails when they are stale)                                              |
+| `galaxia.d.ts`, `galaxia-system.d.ts` | its declarations, public and the system tier's (`galaxia.system`, Lighthouse's own apps' alone), generated from the interface's definition by `scripts/gen-kit.mjs` (`pnpm gen:kit`; `pnpm check:kit` fails when they are stale)                                           |
 | `src/kit.js`, `kit.d.ts`              | `agKit`, the panel library (`/_galaxia/kit.js`)                                                                                                                                                                                                                            |
 | `kit.css`                             | the theme's colours, made from `@galaxia/tokens` by `build.mjs`                                                                                                                                                                                                            |
 | `src/testing.ts`                      | `FakeGalaxia`, below (`@galaxia/kit/testing`)                                                                                                                                                                                                                              |
@@ -46,8 +46,8 @@ system tier refused to an app not first party. A refused call rejects with a `Ga
 
 | Option       |                                                                                                                                                                                                                                        |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manifest`   | the app's app.toml as data (`name`, `label`, `capabilities`, `events`). None: Galaxia's own app asking every system capability, first party. `null`: every call allowed, its arguments still checked                                   |
-| `firstParty` | whether the app comes with Galaxia: the system tier's need                                                                                                                                                                             |
+| `manifest`   | the app's app.toml as data (`name`, `label`, `capabilities`, `events`). None: Lighthouse's own app asking every system capability, first party. `null`: every call allowed, its arguments still checked                                |
+| `firstParty` | whether the app comes with Lighthouse: the system tier's need                                                                                                                                                                          |
 | `instance`   | the instance its panel shows (`galaxia.instance`: app, label, group "g", id "i1", ...); `null` for none -- the page's own client is bound to no instance                                                                               |
 | `attached`   | the channels of the agents attached to it (`agents.attach` and `detach` change `fake.attached`)                                                                                                                                        |
 | `calls`      | the calls served, as the platform's hello lists them (`galaxia.has`); any other refused as none here (`not_found`). Default: every public call a panel makes, and the system tier's of the system capabilities it asks, if first party |
@@ -66,7 +66,7 @@ works); `notices.send` an id; `settings.get` `fake.settings`; the system tier's 
 const s = galaxia.system.agents.terminal("c1", 80, 24, { open: true }); // as the panel opens it
 fake.stream("agents.terminal").args; // {channel: "c1", cols: 80, rows: 24, open: true}: the newest open
 fake.push("agents.terminal", { data: bytes, at: 3, reset: true }); // an item to each open stream of the call
-fake.stream("agents.terminal").end(failure("gone", "...")); // ended by Galaxia's side (failed, or not)
+fake.stream("agents.terminal").end(failure("gone", "...")); // ended by Lighthouse's side (failed, or not)
 fake.streams("agents.terminal")[0].closed; // true once either side ended it
 fake.onStream("agents.view", (s) => s.push(view)); // each as it opens
 ```
@@ -75,7 +75,7 @@ A stream's answer (`answers[call]`) is its first item, or fn(args, stream), whic
 `ui.selection`, `ui.mode` and the system tier's `layout.watch` (nothing shown, the page in front) give what is now
 first, as the page does.
 
-**Handlers** the panel registers are driven as Galaxia calls them: `fake.tool(name, args, caller)` (its result,
+**Handlers** the panel registers are driven as Lighthouse calls them: `fake.tool(name, args, caller)` (its result,
 `{content, isError}`), `fake.intent(kind, data)`, `fake.link(form, values, part)`, `fake.noticeOpened(where, id)`,
 `fake.setSettings(values)` (kept, and `settings.onChange` told), `fake.dropOn(item, x, y)` (1.4: something dropped
 on the panel -- its `ui.onDrop` handler's answer, whether it took it). `galaxia.ui.followPress` is the kit's own, as it

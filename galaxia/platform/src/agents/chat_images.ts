@@ -36,7 +36,7 @@ export async function stageChatImages(
       const machine = await parts.agentPeer?.(session);
       if (!machine) return null;
       const stage = parts.stageImagesThere;
-      if (!stage) throw new AppError("Image delivery to another Galaxia is unavailable.", 503);
+      if (!stage) throw new AppError("Image delivery to another Lighthouse is unavailable.", 503);
       const attempt = randomUUID();
       const target = { machine, gatherer: session.gatherer };
       discard = async () => {

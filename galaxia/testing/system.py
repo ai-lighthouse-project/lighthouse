@@ -1,6 +1,6 @@
 """The platform's system tier, called as its own page calls it -- over the page's own connection (/_galaxia/ws on the
 platform's origin: panel.py's `Panel.page`) -- for what no route of the platform answers (since step 15.0, the routes
-only Galaxia's own tests asked are gone: DESIGN.md, "Step 15", choice 6): an agent's pane (agents.send, answer,
+only Lighthouse's own tests asked are gone: DESIGN.md, "Step 15", choice 6): an agent's pane (agents.send, answer,
 terminal, transcript, history, ...), the home arranged (groups.*, agents.rename, ...), an app started with its agent
 (apps.start).
 

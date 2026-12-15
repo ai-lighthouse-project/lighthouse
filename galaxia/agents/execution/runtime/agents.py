@@ -8,7 +8,7 @@ agent, typed in and out (the model's Agent; the runtime's sessions.py says what 
     created_at, turns, status, last_error, kept, ended     what the runtime last did with it
     role             the agent layer's own role of it: "coordinator", or NULL (a row from before the platform kept an
                      app's own agents kept that app's in it, as JSON: read as none -- roles.py's `kept`)
-    instance         (step 43) the Galaxia instance that started it (instances.py): the only one that holds and drives
+    instance         (step 43) the Lighthouse instance that started it (instances.py): the only one that holds and drives
                      it; NULL only for a row from before, taken as the first instance's as an instance registers
                      (`own_unowned`). Not a field of the model's Agent: read by `instance_of` and `mine`
 
@@ -62,7 +62,7 @@ ADDED = (("kept", "REAL NOT NULL DEFAULT 0"), ("model", "TEXT"), ("started_as", 
                                                      # run on the home; step 43's `instance`: none, the first's)
 #: The model's names for the fields the table names otherwise
 NAMES = {"id": "session_id", "started_in": "group_name"}
-#: (step 43) This process's Galaxia instance (instances.py's `register` sets it): what an agent it starts is kept as
+#: (step 43) This process's Lighthouse instance (instances.py's `register` sets it): what an agent it starts is kept as
 #: started by (`add`), and what it alone holds and drives (`mine`). None: none registered -- every agent this
 #: process's, as before instances were kept (a test's agent layer)
 own_instance: Optional[str] = None
@@ -243,7 +243,7 @@ def local_own(agent_id: str) -> bool:
 
 
 def gone(agent_id: str) -> bool:
-    """(step 45) Whether the agent was started by another Galaxia instance that has since been removed from the server
+    """(step 45) Whether the agent was started by another Lighthouse instance that has since been removed from the server
     (instances.py's `listed`: its row gone, not merely down). Such an agent may be closed or discarded by any instance
     -- nothing else of it: no process of it runs anywhere to drive, and none is started here (registry.py)."""
     if own_instance is None:

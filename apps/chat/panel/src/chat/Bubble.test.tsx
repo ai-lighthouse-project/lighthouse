@@ -88,7 +88,7 @@ describe("Bubble", () => {
     expect(row.open).toBe(false);
     expect(row.querySelector("summary .lbl")!.textContent).toBe("Notice:");
     expect(row.querySelector("summary .first")!.textContent).toBe("Fixer is done · its turn is over");
-    expect(row.querySelector(".msg-route")!.textContent).toBe("From Galaxia (watch 3) to this agent");
+    expect(row.querySelector(".msg-route")!.textContent).toBe("From Lighthouse (watch 3) to this agent");
     expect(row.querySelector(".said")!.textContent).toBe("Fixer is done: its turn is over.");
     expect(node.querySelector(".fl-crew, .crew-more")).toBeNull(); // (no band, no toggle of its own)
   });
@@ -176,7 +176,7 @@ describe("Bubble", () => {
     expect(watch.className).toBe("fl-user other notice");
     expect(watch.querySelector(":scope > .dot")!.textContent).toBe("■");
     expect(watch.querySelector(".other-from")!.textContent).toBe(
-      "Galaxia (watch 3) · Fixer is done · its turn is over",
+      "Lighthouse (watch 3) · Fixer is done · its turn is over",
     );
     expect(watch.querySelector(".other-words")).toBeNull(); // (nothing more said)
   });

@@ -1,6 +1,6 @@
 """The agent service's records of this copy's own local sessions, kept on this machine first.
 
-On a Galaxia whose data is a copy of a server's on another machine (galaxia/core/db/copy.py), what the agent service
+On a Lighthouse whose data is a copy of a server's on another machine (galaxia/core/db/copy.py), what the agent service
 records of a session it runs itself, on this machine -- the runtime's facts (facts.py), the platform's actions
 (actions.py), a name, a note, a dismissal -- is committed to this copy's own writable history (the context service's
 `insert`: the event and its place in the upload queue in one transaction -- context/store/owner.py,
@@ -469,7 +469,7 @@ class LocalRecords:
         try:
             kept = checked(events)
         except ValueError as exc:
-            self._lost(channel, events, f"not a record Galaxia keeps ({exc})")
+            self._lost(channel, events, f"not a record Lighthouse keeps ({exc})")
             return False
         try:
             owned = self.owner(channel)
@@ -604,7 +604,7 @@ class LocalRecords:
         try:
             kept = checked(events)
         except ValueError as exc:
-            raise NotSaved(f"not a record Galaxia keeps ({exc})") from None
+            raise NotSaved(f"not a record Lighthouse keeps ({exc})") from None
         try:                                   # (asked now, whatever was found a moment ago)
             owned = self.owner(channel) if home.copied(self.root) else Owned(OTHER)
         except Exception as exc:  # noqa: BLE001 - whose it is, not read now
@@ -612,7 +612,7 @@ class LocalRecords:
         if owned.state != OWN:
             self.own.pop(channel, None)
             raise NotSaved("whose session it is cannot be read now" if owned.state == UNKNOWN else
-                           "not a session this Galaxia runs on this machine")
+                           "not a session this Lighthouse runs on this machine")
         if len(kept) != 1:
             raise NotSaved("one record at a time, please")
         try:
@@ -759,7 +759,7 @@ class LocalRecords:
     def _lost(self, channel: str, events: Any, why: str) -> None:
         self.lost.append({"at": time.time(), "channel": channel, "types": _types(events), "why": why})
         del self.lost[:-LOST_KEPT]
-        self.say(f"NOT SAVED: {_types(events)} for {channel or 'this Galaxia'}: {why}")
+        self.say(f"NOT SAVED: {_types(events)} for {channel or 'this Lighthouse'}: {why}")
 
     def _say_held(self) -> None:
         try:

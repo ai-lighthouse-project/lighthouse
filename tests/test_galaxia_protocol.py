@@ -105,7 +105,7 @@ class ConnectionTest(unittest.TestCase):
 
         def serve_galaxia(call, args, inc):
             seen.append(("galaxia", inc.id))
-            if call == "ask_back":                                 # Galaxia asks the app while the app waits on it
+            if call == "ask_back":                                 # Lighthouse asks the app while the app waits on it
                 return {"back": gal.request("double", {"n": args["n"]}, WAIT)}
             return {"echo": args}
 
@@ -119,7 +119,7 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(app.request("ask_back", {"n": 21}, WAIT), {"back": 42})
         self.assertEqual(gal.request("double", {"n": 2}, WAIT), 4)
         self.assertTrue(all(i % 2 == 1 for side, i in seen if side == "galaxia"))   # the app's ids odd
-        self.assertTrue(all(i % 2 == 0 for side, i in seen if side == "app"))       # Galaxia's even
+        self.assertTrue(all(i % 2 == 0 for side, i in seen if side == "app"))       # Lighthouse's even
         with self.assertRaises(NotFound):                         # an error keeps its kind across
             gal.request("nope", {}, WAIT)
 
@@ -233,7 +233,7 @@ class ConnectionTest(unittest.TestCase):
         t = threading.Thread(target=lambda: waiting.update(r=self.catch(lambda: app.request("slow", {}, WAIT))))
         t.start()
         time.sleep(0.1)
-        gal.close()                                                # Galaxia's end of the pipe gone
+        gal.close()                                                # Lighthouse's end of the pipe gone
         t.join(WAIT)
         hold.set()
         self.assertIsInstance(waiting["r"], Gone)
@@ -313,7 +313,7 @@ def files_past_select_limit(test):
 
 
 class RawGalaxia:
-    """Galaxia's side played by hand over a pipe: each message written, and each the app sends read back -- or none
+    """Lighthouse's side played by hand over a pipe: each message written, and each the app sends read back -- or none
     within a time (what a test of what the app must not send needs)."""
 
     def __init__(self, test, serve_app):
@@ -352,7 +352,7 @@ class RawGalaxia:
 
 
 class ReattachTest(unittest.TestCase):
-    """The reattach hello (DESIGN.md, step 23, 6): Galaxia attached again mid-session -- what the app waited for fails,
+    """The reattach hello (DESIGN.md, step 23, 6): Lighthouse attached again mid-session -- what the app waited for fails,
     its streams end both ways, nothing it was still to send for the attachment before goes out after its hello again,
     and it serves on."""
 
@@ -408,7 +408,7 @@ class ReattachTest(unittest.TestCase):
         app, gal = self.connect(serve_app=serve_app, serve_galaxia=serve_galaxia)
         ticks = app.request("ticks", {}, WAIT)                     # the app's: answered with a stream
         self.assertEqual(ticks.get(WAIT), 1)
-        feed = gal.request("feed", {}, WAIT)                       # Galaxia's: the app answering with a stream
+        feed = gal.request("feed", {}, WAIT)                       # Lighthouse's: the app answering with a stream
         self.assertEqual(feed.get(WAIT), 2)
         waited = {}
         t = threading.Thread(target=lambda: waited.update(r=ConnectionTest.catch(lambda: app.request("slow", {},
@@ -423,7 +423,7 @@ class ReattachTest(unittest.TestCase):
             while ticks.get(WAIT) is not Stream.END:
                 pass
         self.assertTrue(stopped.wait(WAIT))                        # the one it was answering: cancelled
-        with self.assertRaises(Gone):                              # (Galaxia's side of it: ended too)
+        with self.assertRaises(Gone):                              # (Lighthouse's side of it: ended too)
             while feed.get(WAIT) is not Stream.END:
                 pass
         hold.set()

@@ -32,7 +32,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 
 /** The Python the service runs on, found as the rest of the selection finds it (tests/selection/runners.py: the
  * worktree's own .venv, else the Python the selection runs on, which it names in GALAXIA_PYTHON): the first of
- * GALAXIA_TEST_PYTHON, GALAXIA_PYTHON, this checkout's .venv, python3.13, python3 of Galaxia's version (3.11 or newer:
+ * GALAXIA_TEST_PYTHON, GALAXIA_PYTHON, this checkout's .venv, python3.13, python3 of Lighthouse's version (3.11 or newer:
  * macOS's own python3 is 3.9) that imports this checkout's log service -- else null, and these tests are skipped saying why,
  * never failed for want of one. */
 function galaxiaPython(): string | null {
@@ -44,7 +44,7 @@ function galaxiaPython(): string | null {
     "python3",
   ].filter((p): p is string => !!p);
   for (const py of candidates) {
-    // (Galaxia's version, pyproject's requires-python: an older one imports these, then fails as the service runs)
+    // (Lighthouse's version, pyproject's requires-python: an older one imports these, then fails as the service runs)
     const check =
       "import sys; assert sys.version_info >= (3, 11); import galaxia.core.log.service, galaxia.core.db.server";
     const ran = spawnSync(py, ["-c", check], {
@@ -61,7 +61,7 @@ const FOUND = galaxiaPython();
 const PYTHON = FOUND ?? "python3";
 const NO_PYTHON = FOUND
   ? false
-  : "no Python here runs Galaxia's log service (GALAXIA_TEST_PYTHON, GALAXIA_PYTHON, .venv, python3.13, python3 tried)";
+  : "no Python here runs Lighthouse's log service (GALAXIA_TEST_PYTHON, GALAXIA_PYTHON, .venv, python3.13, python3 tried)";
 
 function env(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {};

@@ -1,7 +1,7 @@
 """`galaxia server start | stop | status [--folder F]`, `galaxia server split [--to F]` and `galaxia server join` (DESIGN.md,
 step 42: the home split), `galaxia server add <folder>` (step 43, I6), and (step 45, R4) `galaxia server add <home there>
 --on <machine> --groups g1,g2 | --whole`, `galaxia server remove <name> [--purge]` and `galaxia server update <name>
-[--full]` -- a server's Galaxia instances on other machines (galaxia/core/machines/remote.py) -- a split home's server:
+[--full]` -- a server's Lighthouse instances on other machines (galaxia/core/machines/remote.py) -- a split home's server:
 the folder that holds the home's data (log.db, galaxia.db, agents/agents.db, agents/context.db; marked by role.json:
 core/home.py's `is_server`), run by a supervisor of its own (galaxia/core/supervisor/, started as `galaxia start`
 starts a home's) with the server's services alone -- the log service, whose process serves the database service too
@@ -17,7 +17,7 @@ default), and `join` makes it whole again -- while what runs there goes on (spli
     start(folder)           its supervisor started unless it runs, then its services, each unless it runs
                             (core/services' `start_all`) -> their Ensured; ServerError: no server's folder, or its
                             supervisor did not start. (Step 45, R1) Its machines service among them while its
-                            machines.json lists a Galaxia instance on another machine; one running when it lists none
+                            machines.json lists a Lighthouse instance on another machine; one running when it lists none
                             any more is stopped
     ensure(folder)          `start`, said: whether every service of it answers -- what `galaxia start` and `galaxia
                             restart` on an instance call first (supervised.py's `log_service`)
@@ -30,7 +30,7 @@ default), and `join` makes it whole again -- while what runs there goes on (spli
                             (supervised.py's `restart`)
     lines(folder)           what runs there, for a terminal: `galaxia server status`, and `galaxia status` on an
                             instance
-    serving(folder, but)    (step 43, I6) the Galaxia instances connected to the server's router now, but `but` (an
+    serving(folder, but)    (step 43, I6) the Lighthouse instances connected to the server's router now, but `but` (an
                             instance's id): [{id, name, home}] -- what `stop` will not leave without their data
                             unless forced; [] where no router answers
     add(folder, server, port, start)   (step 43, I6) another instance of the server: a new folder whose data.json names
@@ -151,7 +151,7 @@ def _start_services(folder: str, client: Any, env: Dict[str, str]) -> List[Any]:
     if machines.SERVER_NAME not in {s.name for s in listed} \
             and any(p["name"] == machines.SERVER_NAME and p["state"] != "exited" for p in client.list()):
         services.stop(machines.server_declared(), client)
-        say(f"the server at {folder}: stopped its machines service -- it lists no Galaxia instance on another "
+        say(f"the server at {folder}: stopped its machines service -- it lists no Lighthouse instance on another "
             "machine now")
     return got
 
@@ -997,7 +997,7 @@ def _remote(args: Any, home: str, folder: str) -> int:
             return 0
         if args.what == "add":
             scope = remotes.scope_of([g for g in (args.groups or "").split(",") if g.strip()], args.whole)
-            say(f"making a Galaxia instance of the server at {folder} on {args.on}, at {args.path} there")
+            say(f"making a Lighthouse instance of the server at {folder} on {args.on}, at {args.path} there")
             got = remote(folder, start=not args.no_start).add(
                 args.path, args.on, scope, port=args.port, name=args.name, code=args.code, start=not args.no_start,
                 near=home)
@@ -1050,9 +1050,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--whole", action="store_true", help="add --on: every group's data copied to that machine (your "
                                                          "call: nothing is copied by default)")
     ap.add_argument("--name", help="add --on: the instance's name (default: its home's folder name)")
-    ap.add_argument("--code", help="add --on: where Galaxia's code goes there (default: <home there>-code)")
+    ap.add_argument("--code", help="add --on: where Lighthouse's code goes there (default: <home there>-code)")
     ap.add_argument("--purge", action="store_true", help="remove: its home and code folder there removed too")
-    ap.add_argument("--full", action="store_true", help="update: even where Galaxia's supervisor changed -- every "
+    ap.add_argument("--full", action="store_true", help="update: even where Lighthouse's supervisor changed -- every "
                                                         "agent of the instance ends")
     ap.add_argument("--port", type=int, help="add: where its platform listens (default: the first free from 4200)")
     ap.add_argument("--no-start", action="store_true", help="add: made, not started")
@@ -1061,7 +1061,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--to", help="split: the server's folder (default: <home>-server; new or empty, on the home's disk)")
     ap.add_argument("--folder", help="the server's folder (default: the home's data folder, where the home is an "
                                      "instance)")
-    ap.add_argument("--home", help="Galaxia's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
     home = os.path.abspath(os.path.expanduser(args.home)) if args.home else homes.galaxia_home()
     if args.what in ("prepare-client", "switch", "abort-switch"):
@@ -1174,7 +1174,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         own = homes.home_id(home) if homes.is_instance(home) else None
         others = serving(folder, own)
         if others and not args.force:              # (I6: their data and router would go from under them)
-            say(f"not stopped: the server at {folder} serves other Galaxia instances now -- "
+            say(f"not stopped: the server at {folder} serves other Lighthouse instances now -- "
                 + ", ".join(f"{i['name']} (at {i['home']})" for i in others)
                 + ". Stop them first (galaxia --home <it> stop --all), or give --force")
             return 1

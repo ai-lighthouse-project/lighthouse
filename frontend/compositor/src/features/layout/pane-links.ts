@@ -231,7 +231,7 @@ export async function openAppLink(
   if (target !== null && (!url || googleConsent(url) || !app.handles.some((h) => h.intent === LINK_INTENT)))
     throw new Error(`${app.label}: cannot open that web address`);
   if (app.slot && app.slot !== "panel" && (make || url))
-    throw new Error(`${app.label}: its panel is managed by Galaxia`);
+    throw new Error(`${app.label}: its panel is managed by Lighthouse`);
   if (app.name === SETTINGS) return showSettings(href);
   const linked = m ? { href: h.href, path: h.path, part: h.part, values: m.values, form: m.form } : null;
   const isFile = m?.form === appLinks.FILE_FORM;
@@ -288,9 +288,9 @@ export async function openAppLink(
     if (trouble) throw new Error(`${app.label}: ${machine} is ${trouble}`);
   }
   if (isFilePlace && peerLaunch(machine ?? undefined)) {
-    // (another Galaxia client of this server, on a machine this home doesn't reach: opened through it, while it runs)
+    // (another Lighthouse client of this server, on a machine this home doesn't reach: opened through it, while it runs)
     const peer = H.CTX.home.launch_instances?.find((x) => `galaxia:${x.id}` === machine);
-    if (!peer) throw new Error(`${app.label}: that Galaxia is no longer a client of this server`);
+    if (!peer) throw new Error(`${app.label}: that Lighthouse is no longer a client of this server`);
     if (peer.up !== true)
       throw new Error(`${app.label}: ${peer.name} is ${peer.up === false ? "not running" : "connecting"}`);
   }
@@ -446,15 +446,15 @@ export function actorsNamed(id: string): [string, Actor][] {
   return exact.length ? exact : starts;
 }
 /** Where an agent's files are, as this page opens an app on them: a machine (`local`, one of the home's, or another
- * Galaxia client of this server, `galaxia:<id>`: peerFilesOn) and the executor's folder there. `owned`: the executor
- * is one another Galaxia client opened (its `elsewhere`), whose answers name its own machine "local". */
+ * Lighthouse client of this server, `galaxia:<id>`: peerFilesOn) and the executor's folder there. `owned`: the executor
+ * is one another Lighthouse client opened (its `elsewhere`), whose answers name its own machine "local". */
 interface FilesAt {
   machine: string;
   folder: string | null;
   owned: boolean;
 }
 /** Agent `a`'s files (openFileLink's doc): its executor's machine and folder (executorOf) -- unless it runs on another
- * Galaxia client of this server (step 43: its `instance`, or an executor that client opened), whose "local" is its own
+ * Lighthouse client of this server (step 43: its `instance`, or an executor that client opened), whose "local" is its own
  * machine, never this one's: that client's machine then (peerFilesOn), the folder as it has it. Refused, saying so,
  * where that client is no longer one of this server's. */
 function filesAt(g: Gatherer, a: Actor): FilesAt {
@@ -464,10 +464,10 @@ function filesAt(g: Gatherer, a: Actor): FilesAt {
     : (a as { instance?: { name?: string } }).instance?.name;
   if (!owner) return { machine: x.machine, folder: x.folder, owned: false };
   const on = peerFilesOn(H.CTX.home, owner);
-  if (!on) throw new Error(`Its files are on ${owner}, which is no longer a Galaxia client of this server`);
+  if (!on) throw new Error(`Its files are on ${owner}, which is no longer a Lighthouse client of this server`);
   return { machine: on, folder: x.folder, owned: !!x.id };
 }
-/** The machine instance `i` runs on, as filesAt names machines: another Galaxia client's (its `elsewhere`, here or as
+/** The machine instance `i` runs on, as filesAt names machines: another Lighthouse client's (its `elsewhere`, here or as
  * the home lists it), that client's (peerFilesOn); else its `machine`, none the home's (`local`). */
 function placeOf(i: Instance | null): string {
   const there = (i as { elsewhere?: { name?: string } } | null)?.elsewhere?.name;
@@ -517,7 +517,7 @@ async function openFileLink(gname: string, c: string | null, href: string, from:
 
 /** The executor's folder and `path` as the agent's machine makes them whole (agents.paths of "." and the path: `~`
  * its user's home there, a relative path from that folder) -> [folder, path]; each kept as it was where the answer is
- * another machine's, or says nothing of it. An executor another Galaxia client opened (`owned`, filesAt) is asked
+ * another machine's, or says nothing of it. An executor another Lighthouse client opened (`owned`, filesAt) is asked
  * through its owner, which names its own machine "local". */
 async function wholeThere(
   group: string,
@@ -528,7 +528,7 @@ async function wholeThere(
 ): Promise<[string | null, string]> {
   type Paths = { machine?: string; paths?: { path?: string; type?: string | null }[] };
   const asked = galaxia.system.agents.paths(channel, [".", path], { group }) as unknown as Promise<Paths>;
-  // (an executor another Galaxia client holds, asked through it: where it can't answer, the folder and path as given)
+  // (an executor another Lighthouse client holds, asked through it: where it can't answer, the folder and path as given)
   const got = at.owned ? await asked.catch((): Paths => ({})) : await asked;
   if (got.machine !== (at.owned ? LOCAL : at.machine)) return [folder, path];
   const [here, file] = got.paths || [];

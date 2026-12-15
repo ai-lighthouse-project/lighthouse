@@ -348,7 +348,7 @@ class EndToEndTest(Home):
             fh.write(FAKE_SSH)
         os.chmod(self.ssh, 0o755)
         self.clients = os.path.join(self.tmp, "c")
-        self.far = os.path.join(self.tmp, "far")            # (the client's Galaxia folder on the server's machine)
+        self.far = os.path.join(self.tmp, "far")            # (the client's Lighthouse folder on the server's machine)
         os.makedirs(os.path.join(self.home, "run"), exist_ok=True)
         os.makedirs(os.path.join(self.home, "agents", "bin"))
         with open(os.path.join(self.home, "run", "address.json"), "w") as fh:
@@ -362,16 +362,16 @@ class EndToEndTest(Home):
         self.closing.append(self.stop_all)
 
     def tearDown(self):
-        # (before what runs stops: no Galaxia folder in it, whatever ran -- the system's own, Library/, may be)
+        # (before what runs stops: no Lighthouse folder in it, whatever ran -- the system's own, Library/, may be)
         fell_back = sorted(n for n in os.listdir(self.user) if n.startswith(".galaxia"))
         super().tearDown()
         self.assertEqual(fell_back, [], "a process of the test fell back to a home under HOME (~/.galaxia, "
                          "~/.galaxia-clients): it would have been the user's own")
 
     def code_there(self) -> str:
-        """The server's Galaxia, as the join finds it from its home's agents/bin/galaxia (<code>/.venv/bin/python,
+        """The server's Lighthouse, as the join finds it from its home's agents/bin/galaxia (<code>/.venv/bin/python,
         <code>/.venv/bin/galaxia): a folder of this test's own standing in -- each running this test's Python, with
-        Galaxia as it imports here (a checkout's .venv on a Mac; on CI, the runner's own Python, which has no .venv) ->
+        Lighthouse as it imports here (a checkout's .venv on a Mac; on CI, the runner's own Python, which has no .venv) ->
         its python."""
         code = os.path.join(self.tmp, "code")
         bin_ = os.path.join(code, ".venv", "bin")

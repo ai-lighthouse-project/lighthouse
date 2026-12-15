@@ -1,4 +1,4 @@
-// (Step 43, I3) An agent another Galaxia instance of this server runs: only that instance holds and drives it (agents.db's
+// (Step 43, I3) An agent another Lighthouse instance of this server runs: only that instance holds and drives it (agents.db's
 // sessions.instance). The home says so on its record (AgentAPI 11.1's `instance`: its name, its folder, whether it is up);
 // the list says it under the row ("on B"), and that it isn't running while its instance is stopped. A whole home's agents,
 // and this instance's own, carry none: nothing changes for them.
@@ -14,7 +14,7 @@ export interface Peer {
 export const peerOf = (a: Pick<Actor, "instance">): { peer?: Peer } =>
   a.instance ? { peer: { name: a.instance.name, down: a.instance.up === false } } : {};
 
-/** (I5b) An app instance another Galaxia instance of this server opened, and so runs: the home's instance says so
+/** (I5b) An app instance another Lighthouse instance of this server opened, and so runs: the home's instance says so
  * (`elsewhere`: its name, whether it is up); a whole home's, and this instance's own, say none. */
 export const appPeerOf = (inst: unknown): { peer?: Peer } => {
   const on = (inst as { elsewhere?: { name?: unknown; up?: unknown } } | null | undefined)?.elsewhere;
@@ -25,6 +25,6 @@ export const appPeerOf = (inst: unknown): { peer?: Peer } => {
 export const peerSaid = (p: Peer): { text: string; title: string } => ({
   text: `on ${p.name}${p.down ? " · not running" : ""}`,
   title:
-    `It runs on ${p.name}, another Galaxia of this server: only ${p.name} drives it` +
+    `It runs on ${p.name}, another Lighthouse of this server: only ${p.name} drives it` +
     (p.down ? `. ${p.name} isn't running, so neither is it` : ""),
 });

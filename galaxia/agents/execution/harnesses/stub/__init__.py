@@ -7,7 +7,7 @@ the home (~/.claude, ~/.codex): a real harness started on a copy would resume th
     GALAXIA_STUB_HARNESS=1            every harness's launch runs the stand-in (stand_in.py, beside this)
     GALAXIA_STUB_HARNESS="<command>"  ... runs that command instead: a test's own stand-in
     a home marked as a copy           the stand-in, whatever the variable says ("0" among it): the home-level switch
-                                      (galaxia/core/home.py's COPY_MARK, copy.json in Galaxia's home), which the
+                                      (galaxia/core/home.py's COPY_MARK, copy.json in Lighthouse's home), which the
                                       supervisor and the agent service honour too
 
 The stub stands in for a harness (`standing_in`): it is that harness for everything but its launch -- its facts, its

@@ -1,4 +1,4 @@
-// Memo's own tests: its backend's setup(galaxia) given @galaxia/app's fake Galaxia's object, as its program gives it
+// Memo's own tests: its backend's setup(galaxia) given @galaxia/app's fake Lighthouse's object, as its program gives it
 // connect()'s -- as Notepad's (tests/apps/notepad/tests/test_notepad.py) test its Python one.
 import assert from "node:assert/strict";
 import fs from "node:fs";

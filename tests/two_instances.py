@@ -1,4 +1,4 @@
-"""(DESIGN.md, step 43, I6) The tests' two-instance bed: a server's folder and two Galaxia instances of it, in a folder of
+"""(DESIGN.md, step 43, I6) The tests' two-instance bed: a server's folder and two Lighthouse instances of it, in a folder of
 the test's own (tests/test_two_instances.py's; beside the tests, as it reads the server's databases itself and starts
 homes as a user would): each instance a home whose data.json names the server, started as `galaxia start` starts a home
 (its own supervisor, agent service, context service and platform, on a free port of its own), the server's supervisor

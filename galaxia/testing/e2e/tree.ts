@@ -1,4 +1,4 @@
-// The LIST'S TREE as a browser test fakes it -- an app's in its own repository, or Galaxia's own: the home's `nodes`
+// The LIST'S TREE as a browser test fakes it -- an app's in its own repository, or Lighthouse's own: the home's `nodes`
 // and `items` (the platform's relationships/tree/nodes.ts, `listOf`; the page reads them with @galaxia/ui/home/list),
 // built here, and put where the page reads the tree.
 //

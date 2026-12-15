@@ -1,4 +1,4 @@
-"""Where the context side's files are, in Galaxia's home (DESIGN.md, "Steps 16-21", 3.8: step 21's layout).
+"""Where the context side's files are, in Lighthouse's home (DESIGN.md, "Steps 16-21", 3.8: step 21's layout).
 
     <data>/log.db                   the log: every group's events (log_db), written by the log service, read here
                                     attached to the context side's own database
@@ -10,7 +10,7 @@
                                     the hook servers', the context model's calls (llm/)
 
 <data> is the home's data folder (core/home.py's `data`, step 42): the home itself, or the server's folder a split
-home's data.json names. HOME is Galaxia's home: GALAXIA_HOME, else ~/.galaxia -- read once, at import, so a background worker (which inherits
+home's data.json names. HOME is Lighthouse's home: GALAXIA_HOME, else ~/.galaxia -- read once, at import, so a background worker (which inherits
 the environment) finds the same files. Callers name groups; only this module knows files.
 """
 
@@ -21,7 +21,7 @@ import threading
 
 from galaxia.core import home as homes
 
-#: Galaxia's home, the context side's: its settings, its groups, its plugins, its databases.
+#: Lighthouse's home, the context side's: its settings, its groups, its plugins, its databases.
 HOME = os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME") or "~/.galaxia"))
 
 # A module attribute rather than a parameter, so a test can point it elsewhere without every call carrying a path:

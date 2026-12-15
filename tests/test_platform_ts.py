@@ -27,7 +27,7 @@ from test_rpc_ts import node  # noqa: E402
 
 PLATFORM = os.path.join(ROOT, "galaxia", "platform")
 #: Set by a run whose node step ran the platform's tests already (the selection's `run`, CI's node job): here, only the
-#: files that need what this test gives them -- its built home, Galaxia's Python (each says "tests/test_platform_ts.py
+#: files that need what this test gives them -- its built home, Lighthouse's Python (each says "tests/test_platform_ts.py
 #: gives one" where it skips without) -- not the whole suite a second time.
 NODE_RAN = "GALAXIA_TESTS_PLATFORM_SUITE_RAN"
 GIVES = "tests/test_platform_ts.py gives one"

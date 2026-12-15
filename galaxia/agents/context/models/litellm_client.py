@@ -34,7 +34,7 @@ class LiteLLMClient(LLM):
                 characters) -- so a build can be priced and checked.
             log_prompts: also keep the system text and the prompt, whole, so
                 the log is a complete record of every call.
-            home: Galaxia's home: each call logged is told to its context
+            home: Lighthouse's home: each call logged is told to its context
                 server (galaxia/agents/context/feed.py).
         """
         self.api_base = api_base or None

@@ -1,4 +1,4 @@
-// The Launcher's panel (apps/launcher; DESIGN.md, "The end": Galaxia's first party apps): connected first (the panel
+// The Launcher's panel (apps/launcher; DESIGN.md, "The end": Lighthouse's first party apps): connected first (the panel
 // kit's `galaxia`, /_galaxia/galaxia.js, a first party app's: its instance the new_tab slot's, in the first group), then
 // drawn, the page's theme followed (ui.theme) and what it draws from followed (start.ts) -- and the screen tabs' keys
 // left to the page.

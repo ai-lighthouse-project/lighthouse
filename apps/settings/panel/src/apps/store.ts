@@ -232,7 +232,7 @@ export const install = (d: Dialog & { kind: "install" }): Promise<void> =>
     await done(`Installed ${d.staged.label}. Agents get its tools when they next start.`, d.staged.name);
   });
 
-/** An app of Galaxia's index being installed in the background: waiting its turn, or under way. */
+/** An app of Lighthouse's index being installed in the background: waiting its turn, or under way. */
 export const busy = (a: CatalogApp): boolean => a.state === "waiting" || a.state === "installing";
 const WATCH = 1500;
 let watching = 0;
@@ -245,7 +245,7 @@ function watch(): void {
   }, WATCH);
 }
 
-/** One of Galaxia's apps whose install failed (no network, no access to its repository): installed again, in the
+/** One of Lighthouse's apps whose install failed (no network, no access to its repository): installed again, in the
  * background, as a home's first run installs it. */
 export async function retry(a: CatalogApp): Promise<void> {
   set((s) => ({

@@ -26,6 +26,6 @@ describe("where a new agent runs (step 34b)", () => {
     expect(whereWords({})).toBe("");
     expect(whereWords({ machine: "mac" })).toBe(" · on mac");
     expect(whereWords({ commands: "box" })).toBe(" · its commands on box");
-    expect(whereWords({ machine: "mac", commands: "local" })).toBe(" · on mac · its commands on This Galaxia");
+    expect(whereWords({ machine: "mac", commands: "local" })).toBe(" · on mac · its commands on This Lighthouse");
   });
 });

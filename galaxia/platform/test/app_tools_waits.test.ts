@@ -18,7 +18,7 @@ const tool = (name: string, more: Record<string, unknown> = {}) => ({
 });
 const manifest = {
   name: "galaxia",
-  label: "Galaxia",
+  label: "Lighthouse",
   tools: [tool("actors_wait", { waits: "seconds" }), tool("other")],
 };
 const inst = { id: "i1", app: "galaxia", gatherer: "" } as unknown as Instance;

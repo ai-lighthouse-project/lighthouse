@@ -1,5 +1,5 @@
-"""`galaxia`, the platform's command (DESIGN.md, "As built (Galaxia's own home)"): the console script, pyproject.toml's
-`galaxia`. Each command is on one home, Galaxia's -- GALAXIA_HOME, else ~/.galaxia, or `--home DIR` given before the
+"""`galaxia`, the platform's command (DESIGN.md, "As built (Lighthouse's own home)"): the console script, pyproject.toml's
+`galaxia`. Each command is on one home, Lighthouse's -- GALAXIA_HOME, else ~/.galaxia, or `--home DIR` given before the
 command (or among start's, stop's, restart's, status's and home's own options) -- and ag's in it, its ag/.
 
     galaxia [start] [browser | desktop] [--port N] [--no-open] [--home DIR] ...
@@ -35,10 +35,10 @@ command (or among start's, stop's, restart's, status's and home's own options) -
                         the platform's client commands (`galaxia agents`, `galaxia ls`, `galaxia groups`: each its --help) on this home
                         -- GALAXIA_HOME the home, GALAXIA_PLATFORM the platform's address -- so that they work from a terminal
                         outside an agent (`--as <agent>`: asking as that agent)
-    galaxia home        Galaxia's home
+    galaxia home        Lighthouse's home
 
 What runs ag's commands is this Python's ag (`python -P -m galaxia.cli`: its working directory not on its path, which
-may be a checkout of another ag), Galaxia's own (its ag/ package, installed with it)."""
+may be a checkout of another ag), Lighthouse's own (its ag/ package, installed with it)."""
 
 import os
 import subprocess
@@ -138,7 +138,7 @@ def restart(home: Optional[str], rest: List[str], given: List[str]) -> int:
                        ("log", "the log service: writes wait for it, a model call meanwhile goes out unmanaged"),
                        ("db-watch", "the database service's watch: nothing waits for it"),
                        ("router", "the server's router (a split home's): requests between instances wait a moment"),
-                       ("server-machines", "the server's machines service (a split home's, while it lists a Galaxia "
+                       ("server-machines", "the server's machines service (a split home's, while it lists a Lighthouse "
                                            "instance on another machine): those links reconnect"),
                        ("machines", "the machines service: the links to the other machines reconnect"),
                        ("agents", "the agent service: its agents go on running, taken back as it starts"),
@@ -385,7 +385,7 @@ def _home_among(rest: List[str], home: Optional[str]) -> Tuple[Optional[str], Li
 
 
 def _point(home: Optional[str]) -> None:
-    """This process's agent layer, and so the application's, at Galaxia's home `home` (None: GALAXIA_HOME's, else
+    """This process's agent layer, and so the application's, at Lighthouse's home `home` (None: GALAXIA_HOME's, else
     ~/.galaxia)."""
     if home:
         from galaxia.agents.service import where
@@ -394,7 +394,7 @@ def _point(home: Optional[str]) -> None:
 
 def _help(command: Optional[str] = None) -> str:
     if command is None:
-        return ("usage: galaxia [--home DIR] [COMMAND]\n\nThe platform: Galaxia's server, its apps and its agents.\n\n"
+        return ("usage: galaxia [--home DIR] [COMMAND]\n\nThe platform: Lighthouse's server, its apps and its agents.\n\n"
                 + USAGE)
     lines = USAGE.splitlines()
     at = next(i for i, line in enumerate(lines) if line.startswith(f"    galaxia {command}") or

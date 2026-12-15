@@ -1,11 +1,11 @@
-"""Galaxia, one package (DESIGN.md, "Steps 16-21: one repo, the plan", 3.4 Code layout; "Step 15", section 4):
+"""Lighthouse, one package (DESIGN.md, "Steps 16-21: one repo, the plan", 3.4 Code layout; "Step 15", section 4):
 
     core/       the supervisor, the log service, the declared services
     utils/      rpc, files, processes, terminal, imports
     agents/     the agent layer
     cli/        the `galaxia` command
     platform/   the platform, in TypeScript (its src/, and its build's outputs: dist/, static/, panel_kit/), the apps'
-                contract as data (protocols/), Galaxia's index of apps (index.toml), and in a wheel its copy of apps/
+                contract as data (protocols/), Lighthouse's index of apps (index.toml), and in a wheel its copy of apps/
     sdk/        what a Python app is written with, installable alone (its own pyproject.toml): galaxia_app, and the
                 contract's Python, galaxia_interface -- packages of their own, `import galaxia_app`, not galaxia's
     testing/    the harness apps test themselves with (testing/README.md)

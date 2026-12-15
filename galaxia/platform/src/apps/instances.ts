@@ -29,16 +29,16 @@
 // read lists it as a group of one with no agents (overview.ts's `appsAlone`). One of an app with an agent of its own is
 // in that agent's group of one instead (own_agents.ts's startWithAgent, `alone`).
 //
-// (Step 43, I5b) WHOSE an instance is, with several Galaxia instances of one server (galaxias.ts): the one that opened
+// (Step 43, I5b) WHOSE an instance is, with several Lighthouse instances of one server (galaxias.ts): the one that opened
 // it, recorded with its `app_opened` (`galaxia`; a home's own, in its row's JSON) -- one of before, the first
 // instance's. Only the owner opens, closes, sleeps and folds it (its backend's), so another asks the owner (`close`,
 // `sleep`, `folded`: refused plainly while it is not running); a record alone -- a name, a move to another group -- any
 // instance writes, and each follows the others' (`follow`: the records written after the newest it read, every FOLLOW
 // s, only while the server has several instances), the last written the one every page shows. A home's own instances
-// are each Galaxia instance's own: the others' rows are not held. One of another instance at a folder of this machine is
+// are each Lighthouse instance's own: the others' rows are not held. One of another instance at a folder of this machine is
 // the group's open one there (`open`), as it would be here.
 //
-// The HOME's own instances (group ""): an instance of an app that comes with Galaxia (first party: Settings, the
+// The HOME's own instances (group ""): an instance of an app that comes with Lighthouse (first party: Settings, the
 // slots' apps) in no group -- opened, kept and closed as a group's are, but kept in galaxia.db's `home_instances`, not
 // in a group's records: a group's merge, move or discard never reaches it, and a home with no group has it. Table
 // `home_instances`, one row per instance open: {id, app, instance (its JSON, as listed), at}. No agent is attached to
@@ -97,7 +97,7 @@ export class Instances implements AppInstances {
   readonly serial = new Serial();
   private loaded = new Set<string>();
   private loading = new Map<string, Promise<void>>();
-  /** (I5b) whose each instance is, with several Galaxia instances of the server (instances_there.ts) */
+  /** (I5b) whose each instance is, with several Lighthouse instances of the server (instances_there.ts) */
   readonly there: There;
   /** the host's record kinds read (There's) */
   readonly kinds = LOADED;
@@ -116,17 +116,17 @@ export class Instances implements AppInstances {
     this.there.serveOwn();
   }
 
-  /** (I5b) The Galaxia instances, where several share the server (none: every instance this one's). */
+  /** (I5b) The Lighthouse instances, where several share the server (none: every instance this one's). */
   private get galaxias(): Galaxias | null {
     return (this.apps as Owned).galaxias ?? null;
   }
 
-  /** (I5b) Whether app instance `id` is another Galaxia instance's -> that instance; null: this one's. */
+  /** (I5b) Whether app instance `id` is another Lighthouse instance's -> that instance; null: this one's. */
   elsewhere(id: string) {
     return this.there.elsewhere(id);
   }
 
-  /** (I5b) The records the server's other Galaxia instances wrote, followed (There's `follow`). */
+  /** (I5b) The records the server's other Lighthouse instances wrote, followed (There's `follow`). */
   follow(): Promise<void> {
     return this.there.follow();
   }
@@ -206,7 +206,7 @@ export class Instances implements AppInstances {
     return h;
   }
 
-  /** Whether an app comes with Galaxia, opened by the page's own controls. */
+  /** Whether an app comes with Lighthouse, opened by the page's own controls. */
   private firstParty(name: string): boolean {
     return this.firstPartyOf(name);
   }
@@ -232,7 +232,7 @@ export class Instances implements AppInstances {
     const on = machine && machine !== LOCAL ? machine : null; // (step 23: another machine's folder, as given)
     if (group === HOME && !this.firstParty(name))
       throw new AppError(
-        `${m.label}: only an app that comes with Galaxia has an instance of the home's own (no group)`,
+        `${m.label}: only an app that comes with Lighthouse has an instance of the home's own (no group)`,
         403,
       );
     await this.load(group);
@@ -301,7 +301,7 @@ export class Instances implements AppInstances {
       if (!/^[0-9a-f]{16}$/.test(id || "")) throw new AppError(`'${id}': not an instance's id`);
       this.hosted(name);
       let made: Instance = { id, app: name, gatherer: group, folder: folderOf(folder), title: "", data: {}, name: "" };
-      this.galaxias?.owned(made.id, this.galaxias.recorded()); // (I5b: this Galaxia instance's)
+      this.galaxias?.owned(made.id, this.galaxias.recorded()); // (I5b: this Lighthouse instance's)
       if (this.apps.hasBackend(name)) {
         const got = await this.apps.opened(made, { adopted: true });
         made = { ...made, title: got.title, data: { ...got.data } };

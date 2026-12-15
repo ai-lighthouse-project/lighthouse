@@ -1,4 +1,4 @@
-"""The `galaxia` object, defined once: every call an app makes of Galaxia, every handler Galaxia calls of an app, and
+"""The `galaxia` object, defined once: every call an app makes of Lighthouse, every handler Lighthouse calls of an app, and
 what each takes and answers -- written as data, data/definition.json (its format: data/definition.schema.json and
 README.md, "The definition"), which this module loads, as any other language reads it. The app library carries the
 calls over the app's stdin and stdout (protocol.py); the panel kit over its own connection. Both use these names; the
@@ -7,10 +7,10 @@ server checks each call's capability, the same whichever way it came (capabiliti
     PROTOCOL            (major, minor): within a major only additions -- a call, an optional parameter, a handler,
                         a key of an answer -- each minor recorded as it was released (tests/galaxia_schema/<it>.json)
     ADDED               {(major, minor): what it added, in words}
-    CALLS               {name: Call}: what an app asks of Galaxia, "<part>.<what>": the public contract
-    HANDLERS            {name: Handler}: what Galaxia asks of an app, which it registers on the object
-    SYSTEM              {name: Call}: the system tier -- what only Galaxia's own apps (first party) call, versioned with
-                        Galaxia itself, no promise kept to any other; SYSTEM_CAPABILITIES theirs
+    CALLS               {name: Call}: what an app asks of Lighthouse, "<part>.<what>": the public contract
+    HANDLERS            {name: Handler}: what Lighthouse asks of an app, which it registers on the object
+    SYSTEM              {name: Call}: the system tier -- what only Lighthouse's own apps (first party) call, versioned with
+                        Lighthouse itself, no promise kept to any other; SYSTEM_CAPABILITIES theirs
     UNBOUND             the calls a backend makes bound to no instance: the app's own (instances.list, data.folder, ...)
     ERRORS              {kind: {status, since, doc}}: the kinds of a call's failure (errors.py's classes)
     call(name, system)  the definition a call is made by: the system tier's for a first party app asking its capability
@@ -28,7 +28,7 @@ Parameters are JSON types: "string", "integer", "number", "boolean", "object", "
 raw after the message, never as base64); a name ending in "?" is optional. An instance is implied: the backend's
 `at(instance)` and the panel's binding add it. `stream`: answered by a stream of items, until either side ends it.
 
-The system tier (SYSTEM): what Galaxia's own apps -- first party: shipped with it, in its repository's apps/
+The system tier (SYSTEM): what Lighthouse's own apps -- first party: shipped with it, in its repository's apps/
 (capabilities.py's first_party) -- may call besides the contract, free to change in any commit, since their only callers
 are built and tested in this repository. Never in the public schema (`schema`, what tests/galaxia_schema/ records) nor
 the public calls (galaxia_app's calls.py, the panel kit's galaxia.d.ts): galaxia_app.system and the kit's
@@ -77,7 +77,7 @@ class Call:
     capability: Optional[str] = None            # the manifest's [capabilities] key it needs, if any
     stream: bool = False                        # answered by a stream of items
     doc: str = ""
-    since: str = ""                             # the version it came in ("": the system tier's, versioned with Galaxia)
+    since: str = ""                             # the version it came in ("": the system tier's, versioned with Lighthouse)
     params_since: Dict[str, str] = field(default_factory=dict)   # a parameter added later: the version it came in
     unbound: bool = False                       # the app's own: its backend makes it bound to no instance
 
@@ -140,7 +140,7 @@ def check() -> None:
                                    or (public.where, public.stream) != (c.where, c.stream)):
             raise ValueError(f"system call {c.name}: the public call's parameters among its own, its where and stream")
         if c.since or c.params_since or c.unbound:
-            raise ValueError(f"system call {c.name}: versioned with Galaxia, no `since`; never unbound")
+            raise ValueError(f"system call {c.name}: versioned with Lighthouse, no `since`; never unbound")
     for x in (*CALLS.values(), *HANDLERS.values()):
         if not x.since or _version(x.since) > PROTOCOL:
             raise ValueError(f"{x.name}: since {x.since!r}, a version no later than {PROTOCOL}")
@@ -189,7 +189,7 @@ def schema() -> dict:
 
 
 def system_schema() -> dict:
-    """The system tier's calls as JSON Schema, for what is generated for Galaxia's own apps alone (galaxia_app/system.py,
+    """The system tier's calls as JSON Schema, for what is generated for Lighthouse's own apps alone (galaxia_app/system.py,
     the panel kit's galaxia-system.d.ts): no version of its own, no promise kept."""
     return {"tier": "system", "capabilities": list(SYSTEM_CAPABILITIES), "calls": _calls_schema(SYSTEM)}
 

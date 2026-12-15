@@ -527,7 +527,7 @@ class LaunchTest(unittest.TestCase):
 
     def test_ag_imports_nothing_of_the_harness_side(self):
         """ag's command, the `galaxia` command's part that runs and reaches agents: not the platform's commands (start,
-        stop, restart, status: platform.py, supervised.py), the one part of Galaxia that knows every layer."""
+        stop, restart, status: platform.py, supervised.py), the one part of Lighthouse that knows every layer."""
         for path in files("cli", ".py"):
             if os.path.basename(path) in PLATFORM_COMMANDS:
                 continue

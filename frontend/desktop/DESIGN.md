@@ -8,7 +8,7 @@ A throwaway prototype (an Electron shell around a test platform, kept outside th
 2026-11-04; what it showed is below.
 
 **Since the Browser became an app (2026-11-07, DESIGN.md, "Apps: the platform"):** the Browser's code is
-the Browser app's -- since 2026-11-25 a repository of its own, github.com/galaxia-hq/galaxia-browser (its package
+the Browser app's -- since 2026-11-25 a repository of its own, github.com/ai-lighthouse-project/lighthouse-browser (its package
 `galaxia_browser/`: `core.py` was `ag_dashboard/browser.py`, `video.py` was `browser_video.py`) -- its view a panel in
 an iframe on its own origin above its actor. The app's end-to-end tests that drive it (browser, links and tasks specs)
 take it from a clone, `GALAXIA_BROWSER_APP` (e2e/apps.ts), and are skipped without one (spelling's, Notes: `GALAXIA_NOTES_APP`). What below names those files means
@@ -66,7 +66,7 @@ not Electron as such, and not ag's agent being connected.
    in-app connection to it (`webContents.debugger`), as it reaches its own Chrome through a private pipe today.
 2. **No faked name.** The app tells sites what it is.
 3. **Popups open as real popups,** `window.opener` kept, and are shown in the pane as tabs of the Browser's.
-4. **A web page asked for away from the platform's page opens in Galaxia's Browser** (29.6: main.ts's `away`), never
+4. **A web page asked for away from the platform's page opens in Lighthouse's Browser** (29.6: main.ts's `away`), never
    the system's browser: a popup or a navigation to another origin's http(s) page is handed to the page
    (ag:open-url, the preload's `onOpenUrl`), which opens it as a click on it would be; only one no app of its takes
    comes back (ag:outside) for `shell.openExternal` -- Google's OAuth consent too (an app's sign-in to Google, finished
@@ -94,7 +94,7 @@ the ag app (Electron)                                     the platform server (P
 - Electron, a pinned version, in `frontend/desktop/` (TypeScript: the main process and a preload), built with the repo's pnpm.
 - **Starting:** it finds the home's running platform the way `galaxia --open` does (`_serves_this_home`: its
   `/api/home`), and if none is running, starts `galaxia start --no-open` detached, so actors outlive the app as they outlive a
-  browser tab today. It needs Galaxia installed (`galaxia` on the PATH); bundling Python comes later, if at all. So
+  browser tab today. It needs Lighthouse installed (`galaxia` on the PATH); bundling Python comes later, if at all. So
   relaunching the app never restarts the platform: `galaxia restart` does
   (galaxia/cli/restart.py), and the app's link reconnects by itself. Its own note, "Starting the
   platform…", shows meanwhile, and the platform's page loads only once the note's load is over (`src/shown.ts`, since
@@ -112,16 +112,16 @@ the ag app (Electron)                                     the platform server (P
   only until the browser closes) does not. Closing the window is not quitting: like other Mac apps, it stays open in
   the Dock until Cmd+Q. Closed in full screen, the window leaves full screen before it is hidden and goes back to it
   when the Dock icon shows it again (`src/away.ts`, since 2026-12-13): hidden while in full screen, macOS kept its
-  Space, black and empty, as one more "Galaxia" in Mission Control that no click opened.
+  Space, black and empty, as one more "Lighthouse" in Mission Control that no click opened.
 
 ### Its windows
 
 Every window of the app is opened in one place, `src/main.ts`'s `openWindow`, by what it shows:
-- **this home's Galaxia** (`home`): the main window, its place kept between runs; closed on a Mac, hidden;
-- **another machine's Galaxia** (`server`, DESIGN.md's Step 27.2): a window per server, each its own Pages and Link;
+- **this home's Lighthouse** (`home`): the main window, its place kept between runs; closed on a Mac, hidden;
+- **another machine's Lighthouse** (`server`, DESIGN.md's Step 27.2): a window per server, each its own Pages and Link;
 - **a window of either's page's own** (`window`, DESIGN.md's Steps 29 and 29.3): something the page took out of its
   window (dragged out, or "Open in new window": the preload's `agApp.openWindow`) -- an actor's pane, an app's panel, a
-  screen tab -- in a window that is a whole Galaxia again, its list, top bar and tabs, starting with that as its one
+  screen tab -- in a window that is a whole Lighthouse again, its list, top bar and tabs, starting with that as its one
   tab: the platform's page at the address its spec makes (`src/windows.ts`), sharing the Pages and Link of the
   platform's main window. A Browser's native page is drawn in whichever window shows its panel (`Pages.addWindow`,
   `dropWindow`). Closing it closes its tabs (its last tab closed, it closes); its pages go back to the main window, kept
@@ -144,7 +144,7 @@ The end-to-end tests play the pointer (`app.agPointer`: `e2e/page.ts` sets it ov
 (`agApp.dragOutEnd`, the window it came from closed, hidden or no longer in front) stops the following and closes the
 snapshot and any window loaded for nothing.
 
-A window onto another machine's Galaxia is made out of sight and shown in front once its page says it is drawn (the
+A window onto another machine's Lighthouse is made out of sight and shown in front once its page says it is drawn (the
 preload's `agApp.windowDrawn`: what it starts with laid out, its panels in sight drawn), so none of its start is seen in
 stages -- 1.2 s after its page first painted at most, a page that never says, 3 s after it was made in any case
 (`src/drawn.ts`, DESIGN.md's Step 29.5). A drag's window, shown where it was let go, waits on the same word. A window of
@@ -305,7 +305,7 @@ was lost): it is shielded as the pane's other panels are, in a browser tab too.
 
 ### Logins
 
-The app keeps its own profile, in Galaxia's home (`<home>/desktop/`), separate from your Chrome, from ag's own
+The app keeps its own profile, in Lighthouse's home (`<home>/desktop/`), separate from your Chrome, from ag's own
 Chrome and from actor-gatherer's desktop app's. You sign in once per site,
 and it's kept. The Settings import from your Chrome can copy logins into it, but not Google's: Google drops copied
 sign-ins (tested 2026-11-03).
@@ -315,7 +315,7 @@ sign-ins (tested 2026-11-03).
 From `frontend/desktop/`, after `pnpm install` at the repository's root (the front end's workspace: it also downloads
 Electron's app, this package's postinstall -- which the page's build, installing with `--ignore-scripts`, does not):
 
-    pnpm start                          # the app, on Galaxia's home (GALAXIA_HOME, else ~/.galaxia), its platform on port 4200
+    pnpm start                          # the app, on Lighthouse's home (GALAXIA_HOME, else ~/.galaxia), its platform on port 4200
     pnpm start -- --home DIR --port N   # another home, or port
     pnpm test                           # unit tests (CI runs these, with the types)
     GALAXIA_PYTHON=<a Python with ag's platform packages> pnpm e2e   # the app end to end, with real platforms
@@ -352,13 +352,13 @@ mode, then shows them. Without the variable nothing changes. To watch a run, its
 before, set `GALAXIA_E2E_FRONT=1`. A test of what only the OS's own focus shows runs only then, and is skipped
 otherwise (`FRONT` in `e2e/apps.ts`: `browser.spec.ts`'s test of where the keys go).
 
-The app's own files (its window's place, the sites' permissions, the Browsers' profiles) are in Galaxia's home,
+The app's own files (its window's place, the sites' permissions, the Browsers' profiles) are in Lighthouse's home,
 `<home>/desktop/` (`src/profile.ts`). A platform it starts writes to `<home>/logs/desktop.log`.
 
-On a Mac, `pnpm start` runs the app as **Galaxia** (`scripts/bundle.mjs`). macOS takes an app's name in the Dock, Cmd+Tab
+On a Mac, `pnpm start` runs the app as **Lighthouse** (`scripts/bundle.mjs`). macOS takes an app's name in the Dock, Cmd+Tab
 and the menu bar, and its icon, from the bundle it runs from, which for `electron .` is Electron's own. So the script
 makes `out/Galaxia.app` the first time and again after Electron, the icon or the script changes:
-- Electron's app, cloned so it takes almost no disk, with Galaxia's name, its own bundle id (`io.github.szeighami.galaxia`) and
+- Electron's app, cloned so it takes almost no disk, with Lighthouse's name, its own bundle id (`io.github.szeighami.galaxia`) and
   `icon.icns`;
 - its code a link to this folder, so it always runs this checkout's `dist/`;
 - signed ad hoc, for this Mac only.

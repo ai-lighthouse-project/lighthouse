@@ -1,4 +1,4 @@
-"""A fake Galaxia, for an app's own unit tests: the app run in the test's process against an in-memory platform that
+"""A fake Lighthouse, for an app's own unit tests: the app run in the test's process against an in-memory platform that
 serves every call of the definition, checks each against the app's manifest as the platform does (the interface's
 capabilities.py), and records what the app did. The two talk over the protocol itself, through pipes, so what passes
 here is what goes over an app's stdin and stdout.
@@ -36,7 +36,7 @@ What it records, as the app made each call:
 The system tier's calls (definition.SYSTEM: a first party app's -- here, one whose folder is in one
 GALAXIA_FIRST_PARTY_APPS names -- asking `chat`, an agent's pane): agents.view tells each channel's `views` (set_view tells it again) and, asked, `details`; agents.terminal plays
 `terminals` (set_terminal, print_to, exit_terminal), what is typed and resized kept in `typed`, `resized`;
-agents.upload keeps the file in data.home's galaxia/uploads (as Galaxia does). The shell's (`home`, `organize`, `regroup`, `layout`,
+agents.upload keeps the file in data.home's galaxia/uploads (as Lighthouse does). The shell's (`home`, `organize`, `regroup`, `layout`,
 `config`, `manage_apps`, `notifications`: the Sidebar's, Settings', ...): home.read answers `home_data` (the home, as
 the platform lists it: an empty one by default) and home.watch tells it whole, {home, v} -- each `set_home` a new one,
 told whole again (a real platform tells its changes after the first: the fake never does) -- `topics` keeping those
@@ -169,7 +169,7 @@ class FakePlatform:
             self.manifest.capabilities, c, False) and capabilities.first_party(self.manifest)]
         conn.exchange(hello(calls, self.manifest.label if self.manifest is not None else "", mine), first=False,
                       check=lambda theirs: refusal(VERSION, theirs.get("protocol"), str(theirs.get("app") or "the app"),
-                                                   "this Galaxia"))
+                                                   "this Lighthouse"))
         return conn.start()
 
     def reattach(self, calls: Optional[List[str]] = None, timeout: Optional[float] = 30.0) -> dict:
@@ -402,7 +402,7 @@ class FakePlatform:
             if not t.respond:
                 return {"content": [{"type": "text", "text": t.reply}], "isError": False}   # (1.13: no app answers it)
             if t.handled_by == "panel":
-                raise Refused(f"{tool}: its panel answers it, and the fake Galaxia has no panel")
+                raise Refused(f"{tool}: its panel answers it, and the fake Lighthouse has no panel")
         return self.ask("tool", {"instance": inst.to_dict(), "tool": tool, "args": dict(args.get("args") or {}),
                                  "caller": {"gatherer": inst.gatherer}})
 
@@ -421,7 +421,7 @@ class FakePlatform:
 
     def _docs(self, what: str, args: dict) -> Any:
         if self.docs is None:
-            raise Refused("the fake Galaxia has no shared files: give it `docs`")
+            raise Refused("the fake Lighthouse has no shared files: give it `docs`")
         fn = getattr(self.docs, what, None)
         if fn is None:
             raise NotFound(f"docs.{what}: the fake's `docs` has no such method")

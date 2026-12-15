@@ -1,5 +1,5 @@
 // The app manager's data, as apps.catalog and apps.stage answer it (the system tier's `manage_apps`:
-// application_layer/server/apps/manage_apps.py, app_catalog.py's `catalog`): an app installed, one of Galaxia's index
+// application_layer/server/apps/manage_apps.py, app_catalog.py's `catalog`): an app installed, one of Lighthouse's index
 // to install, one staged, one that couldn't load, and an agent's request.
 
 /** What adding the app to an actor or a task does: put in the task, opened at the agent's folder, or not offered. */
@@ -24,7 +24,7 @@ export interface CatalogApp {
   label: string;
   description?: string;
   /** where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "galaxia" (comes with it), "index", "staged",
-   * "connected" (step 28: a program Galaxia did not start, which connected to it) */
+   * "connected" (step 28: a program Lighthouse did not start, which connected to it) */
   origin?: string;
   /** (step 28) a connected app's: whether it is connected now */
   running?: boolean;

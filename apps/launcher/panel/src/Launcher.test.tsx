@@ -1,4 +1,4 @@
-// The Launcher's page (Launcher.tsx, actions.ts, where.ts) on a fake Galaxia (@galaxia/kit/testing's FakeGalaxia: the
+// The Launcher's page (Launcher.tsx, actions.ts, where.ts) on a fake Lighthouse (@galaxia/kit/testing's FakeGalaxia: the
 // Launcher's own manifest, first party): drawn from the home it follows and the new tab the page tells it; Enter starts
 // an actor where its line says -- filed, shown in the tab, sent what was typed -- or says why not; an app opened in the
 // tab, or started with its agent; where the next new tab starts.
@@ -39,7 +39,7 @@ describe("a new tab's page", () => {
       "DocWriter",
       "Notepad",
       "Apps…",
-    ]); // (none of Galaxia's own)
+    ]); // (none of Lighthouse's own)
     fireEvent.change(box(), { target: { value: "half a thought, more" } });
     expect(fake.made("layout.set_draft").pop()).toEqual({
       text: "half a thought, more",
@@ -325,22 +325,22 @@ describe("a new tab's page", () => {
     const machine = "galaxia:peer";
     homeIs(
       home({
-        this_instance: { id: "me", name: "First Galaxia", machine: "mac" },
+        this_instance: { id: "me", name: "First Lighthouse", machine: "mac" },
         launch_instances: [
-          { id: "peer", name: "Second Galaxia", machine: "vm", up: true },
+          { id: "peer", name: "Second Lighthouse", machine: "vm", up: true },
           { id: "down", name: "Offline client", machine: "elsewhere", up: false },
         ],
       }),
     );
     tab();
     await act(async () => {});
-    expect(chip("machine")).toBe("First Galaxia · mac"); // (this client, by its alias and machine as any other)
+    expect(chip("machine")).toBe("First Lighthouse · mac"); // (this client, by its alias and machine as any other)
     fireEvent.keyDown(document.querySelector('.nt-chip[data-pop="nt:machine"]')!, { key: "Enter" });
-    expect(screen.getByRole("menuitem", { name: "First Galaxia · mac" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "First Lighthouse · mac" })).toBeTruthy();
     const offline = screen.getByRole("menuitem", { name: /Offline client/ });
     expect(offline.hasAttribute("data-disabled")).toBe(true);
-    fireEvent.click(screen.getByRole("menuitem", { name: /Second Galaxia/ }));
-    expect(chip("machine")).toBe("Second Galaxia · vm");
+    fireEvent.click(screen.getByRole("menuitem", { name: /Second Lighthouse/ }));
+    expect(chip("machine")).toBe("Second Lighthouse · vm");
     expect(chip("dir")).toBe("~");
 
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Notepad" })));

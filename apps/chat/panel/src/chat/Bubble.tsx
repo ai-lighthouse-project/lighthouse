@@ -227,7 +227,7 @@ function OtherWords({ env }: { env: Envelope }) {
   const square = <span className="dot">■</span>;
   if (env.from === "update") {
     const done = `${crewName(false, crewActor(feed, host, false, env.id), env)} is done`;
-    const from = env.watch ? `Galaxia (watch ${env.watch})` : "Galaxia";
+    const from = env.watch ? `Lighthouse (watch ${env.watch})` : "Lighthouse";
     return <Said mark={square} from={from} line={`${done} · ${env.how}`} words={env.text} />;
   }
   if (env.from === "schedule") return <Said mark={square} from={SCHEDULED} words={env.text} />;
@@ -281,7 +281,7 @@ function WatchNews({ env, id }: { env: Envelope; id?: string }) {
       notice
       text={[`${done}: ${env.how}.`, env.text].filter(Boolean).join("\n\n")}
       first={`${done} · ${env.how}`}
-      from={env.watch ? `Galaxia (watch ${env.watch})` : "Galaxia"}
+      from={env.watch ? `Lighthouse (watch ${env.watch})` : "Lighthouse"}
       to={meOf(feed)}
     />
   );

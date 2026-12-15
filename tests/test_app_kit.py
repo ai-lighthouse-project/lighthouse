@@ -1,4 +1,4 @@
-"""What an app is to Galaxia, besides galaxia_app's own tests: its manifest as galaxia_app reads it; its links and its
+"""What an app is to Lighthouse, besides galaxia_app's own tests: its manifest as galaxia_app reads it; its links and its
 context events; the panel kit the platform serves (frontend/packages/kit's build)."""
 import json
 import os

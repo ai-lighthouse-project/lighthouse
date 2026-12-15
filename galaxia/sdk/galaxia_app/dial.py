@@ -1,8 +1,8 @@
-"""A connected app (DESIGN.md, "Step 28"; the interface's README, "A connected app"): a process Galaxia did not start
-finds a Galaxia, connects to it and runs -- the same `galaxia` object, the same handlers -- and, its connection lost,
+"""A connected app (DESIGN.md, "Step 28"; the interface's README, "A connected app"): a process Lighthouse did not start
+finds a Lighthouse, connects to it and runs -- the same `galaxia` object, the same handlers -- and, its connection lost,
 connects again with its handlers kept.
 
-    address(url)            where Galaxia is: `url`, else GALAXIA_URL, else `url` in $GALAXIA_HOME/run/address.json
+    address(url)            where Lighthouse is: `url`, else GALAXIA_URL, else `url` in $GALAXIA_HOME/run/address.json
                             (GALAXIA_HOME set: that home's alone), else in ~/.galaxia/run/address.json; None: none.
                             Under tests (GX_TESTING=1, galaxia/core/home.py's UNDER TESTS), the user's own home --
                             ~/.galaxia, or a folder in it -- never read: UsersHome, said (GX_TESTING_DEFAULT_HOME=1: a
@@ -12,7 +12,7 @@ connects again with its handlers kept.
     manifest_folder(given)  the folder that app.toml is in (`given` a dict: the current one)
     panel_file(folder, data, path)  (C4b) the answer to `panel_file`: the file of its panel `path` names (`/` its
                             entry), under its panel's folder alone -- {status, headers, body}
-    WebSocket(url)          a client of the standard library's (RFC 6455): `/apps/connect` on Galaxia's address, no
+    WebSocket(url)          a client of the standard library's (RFC 6455): `/apps/connect` on Lighthouse's address, no
                             Origin; `send(opcode, data)`, `message()` -> (opcode, data) or None at its end
     pipes(ws)               the socket as the protocol's reader and writer: a text message its line, a binary one the
                             bytes after it (the interface's README, "The wire") -- so the protocol's Connection runs over
@@ -56,7 +56,7 @@ class UsersHome(RuntimeError):
 
 
 def _users_own(home: str) -> bool:
-    """Whether `home` is the user's own Galaxia home, ~/.galaxia -- under $HOME, or the account's own home -- or in it,
+    """Whether `home` is the user's own Lighthouse home, ~/.galaxia -- under $HOME, or the account's own home -- or in it,
     under tests and not meant (galaxia/core/home.py's `refused`)."""
     if os.environ.get(TESTING_ENV) != "1" or os.environ.get(DEFAULT_HOME_ENV) == "1":
         return False
@@ -72,7 +72,7 @@ def _users_own(home: str) -> bool:
 
 
 def address(url: Optional[str] = None) -> Optional[str]:
-    """Where Galaxia is (module doc): its http address; None, none found. GALAXIA_HOME set, that home's alone. Under
+    """Where Lighthouse is (module doc): its http address; None, none found. GALAXIA_HOME set, that home's alone. Under
     tests, the user's own home refused (UsersHome)."""
     if url:
         return url.rstrip("/")
@@ -80,7 +80,7 @@ def address(url: Optional[str] = None) -> Optional[str]:
         return os.environ[URL_ENV].rstrip("/")
     home = os.environ.get(HOME_ENV) or os.path.join(os.path.expanduser("~"), ".galaxia")
     if _users_own(home):
-        raise UsersHome(f"{home} is the user's own Galaxia home, and this runs under tests ({TESTING_ENV}=1): not "
+        raise UsersHome(f"{home} is the user's own Lighthouse home, and this runs under tests ({TESTING_ENV}=1): not "
                         f"dialed -- give it a home of the test's own (GALAXIA_HOME, GALAXIA_URL), or set "
                         f"{DEFAULT_HOME_ENV}=1 where a test means the user's own")
     try:
@@ -160,9 +160,9 @@ class WebSocket:
     def __init__(self, url: str, timeout: float = CONNECT_WAIT):
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https", "ws", "wss") or not parts.hostname:
-            raise GalaxiaError(f"{url}: not an address of Galaxia's (http://host:port)", "invalid")
+            raise GalaxiaError(f"{url}: not an address of Lighthouse's (http://host:port)", "invalid")
         if parts.scheme in ("https", "wss"):
-            raise GalaxiaError(f"{url}: Galaxia's address is plain http", "invalid")
+            raise GalaxiaError(f"{url}: Lighthouse's address is plain http", "invalid")
         host, port = parts.hostname, parts.port or 80
         self._sending = threading.Lock()
         self._sock = socket.create_connection((host, port), timeout=timeout)
@@ -184,7 +184,7 @@ class WebSocket:
         accept = base64.b64encode(hashlib.sha1((key + _GUID).encode()).digest()).decode()
         if len(status) < 2 or status[1] != "101" or headers.get("sec-websocket-accept") != accept:
             self._sock.close()
-            raise GalaxiaError(f"{url}{PATH}: Galaxia refused the connection ({lines[0]})", "refused")
+            raise GalaxiaError(f"{url}{PATH}: Lighthouse refused the connection ({lines[0]})", "refused")
         self._sock.settimeout(None)
 
     def _until(self, end: bytes) -> bytes:
@@ -343,7 +343,7 @@ def pipes(ws: WebSocket) -> Tuple[_Reader, _Writer]:
 
 
 class Dialer:
-    """A Session's connections to Galaxia (module doc). `connect(reader, writer)` makes one over the pipes given -- its
+    """A Session's connections to Lighthouse (module doc). `connect(reader, writer)` makes one over the pipes given -- its
     hellos said -> True; `say(text)`, what it tells the app's log (stderr)."""
 
     def __init__(self, url: Optional[str], connect: Callable[[Any, Any], bool], say: Callable[[str], None]):
@@ -353,7 +353,7 @@ class Dialer:
         self._thread: Optional[threading.Thread] = None
 
     def dial(self) -> bool:
-        """One connection made, if Galaxia can be reached now -> whether it was."""
+        """One connection made, if Lighthouse can be reached now -> whether it was."""
         try:
             where = address(self.url)
         except UsersHome as exc:
@@ -361,20 +361,20 @@ class Dialer:
             self.stopped.set()                         # (under tests, the user's own: dialing again changes nothing)
             return False
         if where is None:
-            self._say("no Galaxia found (no run/address.json in $GALAXIA_HOME or ~/.galaxia, no GALAXIA_URL): "
+            self._say("no Lighthouse found (no run/address.json in $GALAXIA_HOME or ~/.galaxia, no GALAXIA_URL): "
                       "running without it, looking again")
             return False
         try:
             ws = WebSocket(where)
         except (OSError, GalaxiaError) as exc:
-            self._say(f"Galaxia at {where} not reached ({exc}): running without it, trying again")
+            self._say(f"Lighthouse at {where} not reached ({exc}): running without it, trying again")
             return False
         reader, writer = pipes(ws)
         try:
             return self._connect(reader, writer)
         except GalaxiaError as exc:
             ws.close()
-            self._say(f"Galaxia at {where}: {exc}")
+            self._say(f"Lighthouse at {where}: {exc}")
             if exc.kind == "refused":
                 self.stopped.set()                     # (it refuses this app: trying again changes nothing)
             return False
@@ -390,7 +390,7 @@ class Dialer:
                     wait = AGAIN[0]
                     if self.stopped.is_set():
                         return
-                    self._say(f"connection to Galaxia lost ({conn.why or 'it ended'}): connecting again")
+                    self._say(f"connection to Lighthouse lost ({conn.why or 'it ended'}): connecting again")
                 if self.stopped.wait(wait):
                     return
                 if not self.dial():

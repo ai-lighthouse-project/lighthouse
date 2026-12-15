@@ -185,7 +185,7 @@ describe("the list", () => {
     expect(list.top.map((n) => n.key)).not.toContain("g"); // no group box
   });
 
-  it("(step 34c) says the Galaxia instance an agent runs on, or an app is placed on, where it is not this one", () => {
+  it("(step 34c) says the Lighthouse instance an agent runs on, or an app is placed on, where it is not this one", () => {
     const there = actor("g", "a", { created: 3, session: { ...actor("g", "a").session!, machine: "mac-client" } });
     const here = actor("g", "b", { created: 2 });
     const ctx = ctxOf(
@@ -212,7 +212,7 @@ describe("the list", () => {
         ...base,
         list_update: {
           state: "waiting",
-          why: "Galaxia could not read the group duckloop (database is locked)",
+          why: "Lighthouse could not read the group duckloop (database is locked)",
           log: "/h/logs/platform.log",
         },
       }),

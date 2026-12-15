@@ -59,7 +59,7 @@ class DaemonBase(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="ag-daemon-")
-        self.home = os.path.join(self.tmp.name, "home")              # Galaxia's, ag's in its ag/
+        self.home = os.path.join(self.tmp.name, "home")              # Lighthouse's, ag's in its ag/
         self.work = os.path.join(self.tmp.name, "work")
         os.makedirs(self.home)
         os.makedirs(self.work)
@@ -153,7 +153,7 @@ class RestartTest(DaemonBase):
 
 
 class OwnAgTest(DaemonBase):
-    """The daemon asks its own Python's ag -- Galaxia's own, installed with it -- in its own process (a new group made:
+    """The daemon asks its own Python's ag -- Lighthouse's own, installed with it -- in its own process (a new group made:
     the context code, called directly), never the `ag` first on the PATH, which may be another ag's (the user's
     ~/.local/bin/ag, actor-gatherer's). An agent's `ag`: test_runtime_ag.py."""
 
@@ -178,7 +178,7 @@ class OwnAgTest(DaemonBase):
     def test_a_daemon_started_in_a_checkout_of_another_ag_imports_nothing_of_it(self):
         """Started from a folder holding another ag's packages -- `galaxia start` in a checkout of actor-gatherer's --
         the daemon imports none of them (-P: its working directory not on its path; client.py's `start_daemon`), and
-        finds Galaxia's on its PYTHONPATH, as the agents it runs do."""
+        finds Lighthouse's on its PYTHONPATH, as the agents it runs do."""
         other = os.path.join(self.tmp.name, "other")
         imported = os.path.join(self.tmp.name, "imported.log")
         for package in ("ag", "harness_kit"):
@@ -711,7 +711,7 @@ class CallersTest(_Served):
         return agent_api.Client(link)
 
     def test_an_agent_s_hello_is_refused_told_to_update(self):
-        with self.assertRaisesRegex(rpc.Refused, "update Galaxia where this command runs"):
+        with self.assertRaisesRegex(rpc.Refused, "update Lighthouse where this command runs"):
             self.as_agent()
 
     def test_the_platform_names_whom_it_asks_as(self):
@@ -721,7 +721,7 @@ class CallersTest(_Served):
             self.call(link, "actors_list", {})
 
     def test_a_hello_that_names_another_caller_is_refused_and_one_that_names_none_may_only_ask_if_it_answers(self):
-        for said, why in (("agent:", "update Galaxia"), ("agent:a b", "update Galaxia"),
+        for said, why in (("agent:", "update Lighthouse"), ("agent:a b", "update Lighthouse"),
                           ("someone", "answers the platform, not someone")):
             with self.subTest(said), self.assertRaisesRegex(rpc.Refused, why):
                 self.as_agent(said)
@@ -743,7 +743,7 @@ class InterfacesTest(unittest.TestCase):
 
 
 class LaunchOwnerTest(unittest.TestCase):
-    """A launch on another Galaxia waits for the new session's owner before its first message is sent; where it is
+    """A launch on another Lighthouse waits for the new session's owner before its first message is sent; where it is
     not seen, the refusal says which of the two it was."""
 
     def setUp(self):
@@ -771,7 +771,7 @@ class LaunchOwnerTest(unittest.TestCase):
         self.assertIn("vm-full created agent c1, but its record has not reached the server yet", said)
 
     def test_a_record_of_another_galaxia_is_said_so(self):
-        self.assertIn("the server records it as another Galaxia's", self.refused("someone-else"))
+        self.assertIn("the server records it as another Lighthouse's", self.refused("someone-else"))
 
 
 if __name__ == "__main__":

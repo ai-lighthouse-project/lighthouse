@@ -1,5 +1,5 @@
 """First party apps and the capabilities only they may ask, the system tier's: `chat`, an agent's pane. An app is first
-party when Galaxia ships it -- read from its folder in the repository's apps/ -- decided by one function
+party when Lighthouse ships it -- read from its folder in the repository's apps/ -- decided by one function
 (galaxia_interface's capabilities.first_party); a test makes one first party by GALAXIA_FIRST_PARTY_APPS, never by
 shipping one. The capability rules refuse its `chat` calls to any app that is not first party, and to one that does not
 ask it. (The installer's refusal and the platform's own check are the TypeScript platform's: its installer and dispatch
@@ -55,7 +55,7 @@ class FirstPartyTest(unittest.TestCase):
         self.assertTrue(m.capabilities.chat)
         self.assertTrue(m.to_dict()["capabilities"]["chat"])
         self.assertIn(CAPABILITIES["chat"], m.capabilities.asked())
-        self.assertIn("only an app that comes with Galaxia", CAPABILITIES["chat"])
+        self.assertIn("only an app that comes with Lighthouse", CAPABILITIES["chat"])
         self.assertFalse(parse({"name": "plain"}).capabilities.chat)
         self.assertEqual(rules.FIRST_PARTY_ONLY, definition.SYSTEM_CAPABILITIES)      # chat, and the shell's after it
         self.assertEqual(rules.FIRST_PARTY_ONLY[0], "chat")
@@ -83,7 +83,7 @@ class FirstPartyTest(unittest.TestCase):
         self.assertIsNone(rules.first_party_refusal(parse({"name": "plain"})))
         said = rules.first_party_refusal(m)
         self.assertIn("capabilities.chat", said)
-        self.assertIn("only an app that comes with Galaxia", said)
+        self.assertIn("only an app that comes with Lighthouse", said)
 
     def test_each_chat_call_needs_the_capability_and_first_party(self):
         shipped = os.path.join(self.root, "shipped")
@@ -94,7 +94,7 @@ class FirstPartyTest(unittest.TestCase):
         with mock.patch.dict(definition.SYSTEM, {PROBE.name: PROBE}):
             for way in (definition.BACKEND, definition.PANEL):
                 rules.check(first, PROBE.name, args, (), way, first_party=True)
-                with self.assertRaisesRegex(Refused, "only an app that comes with Galaxia"):
+                with self.assertRaisesRegex(Refused, "only an app that comes with Lighthouse"):
                     rules.check(elsewhere, PROBE.name, args, (), way, first_party=False)
                 with self.assertRaisesRegex(Refused, r"capabilities\.chat"):
                     rules.check(asks_not, PROBE.name, args, (), way, first_party=True)

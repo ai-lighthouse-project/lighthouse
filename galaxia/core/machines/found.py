@@ -1,4 +1,4 @@
-"""Galaxia instances found on the machines a home reaches (1.7, DESIGN.md "Step 34"; the machines service's
+"""Lighthouse instances found on the machines a home reaches (1.7, DESIGN.md "Step 34"; the machines service's
 `instances`), and the home's mark on its own folder on each machine (node.json).
 
     home_id(home)                   this home's id: its id.json's, made once (a server found elsewhere is known by it)

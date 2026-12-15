@@ -1,5 +1,5 @@
-"""The Launcher (apps/launcher: Galaxia's first party app of the new_tab slot, a new tab's page) in a platform: found
-where Galaxia keeps its own (apps/) on any home, first party, listed with its slot and offered to no one; its
+"""The Launcher (apps/launcher: Lighthouse's first party app of the new_tab slot, a new tab's page) in a platform: found
+where Lighthouse keeps its own (apps/) on any home, first party, listed with its slot and offered to no one; its
 instance the home's own (in no group, as the page's slots open theirs), its panel's connection making the system
 tier's calls it asks (the home followed, an actor started) and none it does not."""
 import os
@@ -16,7 +16,7 @@ from galaxia.testing import Platform, HomeBase, Panel  # noqa: E402
 from galaxia_interface.capabilities import first_party  # noqa: E402
 from galaxia_interface.manifest import load  # noqa: E402
 
-SHIPPED = os.path.join(ROOT, "apps")                    # where Galaxia keeps the apps it ships, in a checkout
+SHIPPED = os.path.join(ROOT, "apps")                    # where Lighthouse keeps the apps it ships, in a checkout
 LAUNCHER = os.path.join(SHIPPED, "launcher")
 NOTEPAD = os.path.join(ROOT, "tests", "apps", "notepad")
 

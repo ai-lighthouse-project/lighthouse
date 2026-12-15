@@ -5,7 +5,7 @@ service's (the runtime's facts, the context sources' events), the platform's (ap
 check) -- and `follow` tells who follows what was written: the agent service's state, the platform's apps. Standard
 library, galaxia.core and galaxia.utils alone.
 
-    python -P -m galaxia.core.log.service --home <Galaxia's home> [--socket S] [--parent PID]
+    python -P -m galaxia.core.log.service --home <Lighthouse's home> [--socket S] [--parent PID]
 
 DECLARED (`declared()`): core's one service, "log", needing none -- `galaxia start` starts it first, `galaxia restart`
 and the agent service ensure it (galaxia/core/services), and the supervisor starts it again if it dies; an agent
@@ -736,7 +736,7 @@ def serve(home: str, path: Optional[str] = None, parent: Optional[int] = None) -
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m galaxia.core.log.service")
-    ap.add_argument("--home", required=True, help="Galaxia's home")
+    ap.add_argument("--home", required=True, help="Lighthouse's home")
     ap.add_argument("--socket", help="its socket (default: the home's run/log.sock)")
     ap.add_argument("--parent", type=int, default=0, help="end once this process is no longer its parent")
     a = ap.parse_args(argv)

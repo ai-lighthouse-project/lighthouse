@@ -16,7 +16,7 @@ import type { Req } from "../src/interfaces/http.ts";
 export const json = (v: unknown) => Buffer.from(JSON.stringify(v));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-/** (1.13) Chat's manifest as Galaxia ships it: an app for every agent, its words how Chat shows an agent's replies, and
+/** (1.13) Chat's manifest as Lighthouse ships it: an app for every agent, its words how Chat shows an agent's replies, and
  * chat_say, a tool with no response. */
 export const GALAXIA_APP = parseManifest(
   parseToml(fs.readFileSync(path.join(ROOT, "apps", "galaxia", "app.toml"), "utf8")) as Record<string, unknown>,

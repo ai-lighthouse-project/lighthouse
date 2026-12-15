@@ -48,7 +48,7 @@ describe("the capability check's vectors", () => {
     for (const c of vectors.cases) assert.equal(result(c), c.result, c.about);
   });
 
-  it("refuses installing what asks the system tier's capability, unless it comes with Galaxia", () => {
+  it("refuses installing what asks the system tier's capability, unless it comes with Lighthouse", () => {
     for (const c of vectors.install)
       assert.equal(installRefusal(c.manifest, c.first_party) === null ? "allowed" : "refused", c.result, c.about);
   });

@@ -1,6 +1,6 @@
 // SOMETHING IN A WINDOW OF ITS OWN (DESIGN.md, step 29: features/layout/windows.ts). In the desktop app -- played here:
 // e2e/desktop-windows.ts -- an actor's pane, an app's panel or a screen tab (29.2) is taken into a window of its own, from
-// its menu or dragged out of the window, and closed where it was. Since 29.3 that window is a whole Galaxia: its page has
+// its menu or dragged out of the window, and closed where it was. Since 29.3 that window is a whole Lighthouse: its page has
 // its list, top bar and tabs, starts with one tab holding what was taken out, keeps its layout in its own storage --
 // never the main window's -- and closes once its last tab is closed; it goes where what was taken out was let go, with
 // as much window around it as the one it came from has. As each is dragged, the desktop app is told what to picture and
@@ -30,7 +30,7 @@ async function aroundOf(page: Page) {
   return { l: px(work.x), t: px(work.y), r: px(v.width - work.x - work.width), b: px(v.height - work.y - work.height) };
 }
 const near = (a: number, b: number, by = 8) => expect(Math.abs(a - b)).toBeLessThanOrEqual(by);
-/** A whole Galaxia's parts, shown: its top bar, its list, its tabs. */
+/** A whole Lighthouse's parts, shown: its top bar, its list, its tabs. */
 async function whole(page: Page) {
   for (const part of [".topbar", ".side"]) await expect(page.locator(part)).toBeVisible();
   await expect(page.locator(".lay-tabs").first()).toBeVisible();
@@ -113,7 +113,7 @@ test("an agent's pane opened in a window of its own from its menu: asked of the 
   await expect(page.locator("#pane-here")).toBeHidden(); // closed here, as its × closes it
 });
 
-test("a window's page is a whole Galaxia -- its list, top bar and tabs -- its layout its own; its last tab closed, it closes", async ({
+test("a window's page is a whole Lighthouse -- its list, top bar and tabs -- its layout its own; its last tab closed, it closes", async ({
   page,
 }) => {
   const app = await desktopWindows(page);
@@ -386,7 +386,7 @@ test("a screen tab opened in a window of its own from its menu: its tasks there 
   expect(at).toBeNull(); // (29.7) nowhere said: the desktop app opens it as a browser's new window
   await expect(tabs(page)).toHaveCount(1); // closed here, as its × closes it
   await expect(tabs(page).nth(0)).toHaveAttribute("aria-selected", "true");
-  // its window's page: Claude's pane and its Notepad, side by side as they were, in its one tab of a whole Galaxia
+  // its window's page: Claude's pane and its Notepad, side by side as they were, in its one tab of a whole Lighthouse
   const { page: own } = await windowPage(page, spec);
   await expect(ownChat(own)).toBeVisible();
   await expect(notesShown(own)).toHaveCount(1);

@@ -1,4 +1,4 @@
-// WHAT THE PAGE SHOWS, as the system tier's layout.watch tells an app of Galaxia's own (the Sidebar's marks of what is
+// WHAT THE PAGE SHOWS, as the system tier's layout.watch tells an app of Lighthouse's own (the Sidebar's marks of what is
 // open, Notifications' "in front of the reader"): the screen's tabs, each with the tasks laid out in it and the one
 // shown `here`; the actors' panes and the apps' panels in sight, the one in focus; and whether the page is in sight and
 // in focus, and (29.3) whether it leaves what wants the reader to another window of the desktop app's (`quiet`: another

@@ -170,7 +170,7 @@ def _replayed_to(conn: sqlite3.Connection, last_row: int) -> Dict[str, reducer.A
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python tests/probe/replay.py",
                                      description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--home", help="Galaxia's home to read, ag's in it (default: GALAXIA_HOME, else ~/.galaxia)")
+    parser.add_argument("--home", help="Lighthouse's home to read, ag's in it (default: GALAXIA_HOME, else ~/.galaxia)")
     parser.add_argument("--group", help="one group's agents only")
     parser.add_argument("--show", type=int, default=50, help="the most disagreements printed (default 50)")
     args = parser.parse_args(argv)

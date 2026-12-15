@@ -2,7 +2,7 @@
 a Claude Code actor and a Codex actor, each the longest conversation of a recorded session of its harness, stored at a
 fixed clock (AT) -- served by galaxia/testing/serve.py, as an app's own browser tests are, with the platform's
 clock an hour after (NOW), as the tests hold the page's, so every run draws the same page. The test apps (tests/apps/)
-are installed in it, and no other but Galaxia's own (apps/: Settings, the Launcher, ...); its index is read as none
+are installed in it, and no other but Lighthouse's own (apps/: Settings, the Launcher, ...); its index is read as none
 (serve.py).
 
     python tests/web_home.py HOME            build it at HOME (a folder that does not exist yet)
@@ -54,7 +54,7 @@ def serve_at(port: int, ready_file: Optional[str] = None, watch_stdin: bool = Fa
     os.environ.setdefault("GALAXIA_STUB_HARNESS", "1")
     from node_apps import CHAT_BACKEND, MEMO, MONITOR_BACKEND, built
     built(MEMO)                                     # (its backend one built file, as a TypeScript app's is)
-    built(CHAT_BACKEND)                             # and Chat's, Galaxia's own (apps/chat), for a platform that has it
+    built(CHAT_BACKEND)                             # and Chat's, Lighthouse's own (apps/chat), for a platform that has it
     built(MONITOR_BACKEND)                          # and the Monitor's (apps/monitor: its cards)
     served.serve(port, TEST_APPS, ready_file=ready_file, watch_stdin=watch_stdin)
 

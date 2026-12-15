@@ -114,7 +114,7 @@ describe("a link in a message", () => {
     expect(a?.hasAttribute("target")).toBe(false);
   });
 
-  it("renders bare Galaxia URLs as links outside code and existing links", () => {
+  it("renders bare Lighthouse URLs as links outside code and existing links", () => {
     const box = markdown(
       "Open ag://browser, or (ag://actors/new?prompt=Hello%20there). " +
         "[ag://notes](https://example.org) and `ag://files`.",

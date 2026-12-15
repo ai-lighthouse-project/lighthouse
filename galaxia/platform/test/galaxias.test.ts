@@ -1,5 +1,5 @@
-// (Step 43, I5b) An app instance's Galaxia instance (apps/galaxias.ts, instances_there.ts, tools_there.ts): every app
-// instance belongs to the Galaxia instance that opened it -- recorded with it where the home is a server's instance,
+// (Step 43, I5b) An app instance's Lighthouse instance (apps/galaxias.ts, instances_there.ts, tools_there.ts): every app
+// instance belongs to the Lighthouse instance that opened it -- recorded with it where the home is a server's instance,
 // none for a whole home (its records as before), the first instance's for one of before -- and only the owner runs it:
 // another instance follows its records, asks it a tool call or a close whole, refused plainly while it is down; starts
 // no backend for it, and runs no schedule for it; a home's own instances are each instance's own.
@@ -163,7 +163,7 @@ describe("apps/galaxias.ts: whose an app instance is", () => {
     let down = false;
     const { g, asked } = await galaxiasOf(split("ib", [A, B]), (a) => {
       if (down)
-        throw Object.assign(new Error("the Galaxia instance a is not connected to the server"), { kind: "refused" });
+        throw Object.assign(new Error("the Lighthouse instance a is not connected to the server"), { kind: "refused" });
       return { asked: a.op };
     });
     const { ins } = placesWith(g, { g: [opened(1, "a1", "ia")] });
@@ -171,7 +171,7 @@ describe("apps/galaxias.ts: whose an app instance is", () => {
     down = true;
     await assert.rejects(ins.closeInstance("g", "a1"), (e: AppError) => {
       assert.equal(e.status, 503);
-      assert.match(e.message, /PAD runs on the Galaxia instance a \(\/h\/a\), which is not running now/);
+      assert.match(e.message, /PAD runs on the Lighthouse instance a \(\/h\/a\), which is not running now/);
       return true;
     });
     assert.ok(ins.get("a1"), "still held: its owner never closed it");
@@ -186,7 +186,7 @@ describe("apps/galaxias.ts: whose an app instance is", () => {
     const { g, asked } = await galaxiasOf(
       () => said,
       () => {
-        throw Object.assign(new Error("the Galaxia instance a is not connected to the server"), { kind: "refused" });
+        throw Object.assign(new Error("the Lighthouse instance a is not connected to the server"), { kind: "refused" });
       },
     );
     const { ins, apps } = placesWith(g, { g: [opened(1, "a1", "ia")] });
@@ -212,14 +212,14 @@ describe("apps/galaxias.ts: whose an app instance is", () => {
     await g.routed("ia", "app.close", { group: "g", id: mine.id, by: "user" });
     assert.equal(ins.get(mine.id), null);
     assert.ok(apps.recorded.some(([id, k]) => id === mine.id && k === "app_closed"));
-    await assert.rejects(g.routed("ia", "app.close", { group: "g", id: "a1" }), /not this Galaxia instance's/);
+    await assert.rejects(g.routed("ia", "app.close", { group: "g", id: "a1" }), /not this Lighthouse instance's/);
     await assert.rejects(g.routed("ia", "nothing", {}), (e: AppError) => e.kind === "not_found");
   });
 
   it("holds only its own of the home's own instances", async () => {
     const { g } = await galaxiasOf(split("ib", [A, B]));
     const { ins, store, apps } = placesWith(g);
-    ins.firstPartyOf = () => true; // (only an app that comes with Galaxia has one of the home's own)
+    ins.firstPartyOf = () => true; // (only an app that comes with Lighthouse has one of the home's own)
     const own = await ins.open("pad", "", null);
     const row = (id: string, galaxia?: string) => ({
       id,
@@ -284,7 +284,7 @@ describe("apps/tools_there.ts: another instance's app run by it alone", () => {
     assert.equal(refused.isError, true);
     assert.match(
       String((refused.content[0] as { text?: unknown }).text),
-      /Pad runs on the Galaxia instance a \(\/h\/a\), which is not running/,
+      /Pad runs on the Lighthouse instance a \(\/h\/a\), which is not running/,
     );
   });
 
@@ -294,7 +294,7 @@ describe("apps/tools_there.ts: another instance's app run by it alone", () => {
     const h = new Hosted({ ...pad, backend: { command: ["x"], python: null } } as unknown as Manifest);
     await assert.rejects(
       backendOf(h, { elsewhere: (id: string) => g.elsewhere(id) } as never, inst),
-      /Pad runs on the Galaxia instance a, which opened it: only that instance runs it/,
+      /Pad runs on the Lighthouse instance a, which opened it: only that instance runs it/,
     );
     const mine = { id: "b1", app: "board", gatherer: "g" } as Instance;
     g.owned("b1", "ib");

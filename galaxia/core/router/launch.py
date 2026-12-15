@@ -25,7 +25,7 @@ def group_key(op: str, args: Any) -> Optional[str]:
 
 def require_server(op: str, args: Any, version: str) -> None:
     if group_key(op, args) is not None and not compatible(version, AUTH_VERSION):
-        raise rpc.Unavailable("Update the data server before launching on another Galaxia client.")
+        raise rpc.Unavailable("Update the data server before launching on another Lighthouse client.")
 
 
 def allows(copies: Dict[str, Dict[str, Any]], instance: str, bound: Optional[str], group: str, alone: bool) -> bool:
@@ -55,4 +55,4 @@ def authorize(folder: Optional[str], sender: rpc.Link, receiver: rpc.Link, key: 
     for link in (sender, receiver):
         if not allows(copies, link.data["instance"], link.data.get("launch_binding"), group.strip(),
                       bool(body.get("alone"))):
-            raise rpc.Error("Choose a group shared with both Galaxia clients.", kind="launch_forbidden")
+            raise rpc.Error("Choose a group shared with both Lighthouse clients.", kind="launch_forbidden")

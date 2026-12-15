@@ -150,7 +150,7 @@ describe("drain.ts: the agents' calls as the platform stops", () => {
   });
 });
 
-describe("(37.3c) a call refused before it began, Galaxia restarting: answered in MCP's terms, never an HTTP error", () => {
+describe("(37.3c) a call refused before it began, Lighthouse restarting: answered in MCP's terms, never an HTTP error", () => {
   /** The agent's routes, their sessions read as `sessions` answers: the agent service's client refusing as the
    * platform stops (its `leave`: rpc's "unavailable", never begun) -> each route by its path. */
   function routes(sessions: () => Promise<Record<string, unknown>[]>) {
@@ -168,7 +168,7 @@ describe("(37.3c) a call refused before it began, Galaxia restarting: answered i
   }
   const leaving = () =>
     Promise.reject(
-      new RpcError("unavailable", "the call: not done -- Galaxia is restarting. Call it again in a few seconds."),
+      new RpcError("unavailable", "the call: not done -- Lighthouse is restarting. Call it again in a few seconds."),
     );
   const json = (r: Res) => JSON.parse(r.body.toString());
 
@@ -189,7 +189,7 @@ describe("(37.3c) a call refused before it began, Galaxia restarting: answered i
     });
     assert.match(
       restarting("actors_watches"),
-      /^actors_watches: not done -- Galaxia is restarting\. Call it again in a few seconds\.$/,
+      /^actors_watches: not done -- Lighthouse is restarting\. Call it again in a few seconds\.$/,
     );
     const listed = await mcp(req("/mcp/c1", { jsonrpc: "2.0", id: 8, method: "tools/list" }, "c1"));
     assert.equal(listed.status, 200);
@@ -236,7 +236,7 @@ describe("(37.3c) a call refused before it began, Galaxia restarting: answered i
     assert.deepEqual(json(got), { content: [{ type: "text", text: restarting("actors_list") }], isError: true });
   });
 
-  it("any other failure of the agent service as before: not taken for Galaxia restarting", async () => {
+  it("any other failure of the agent service as before: not taken for Lighthouse restarting", async () => {
     const lost = () => Promise.reject(new RpcError("lost", "the connection ended"));
     const mcp = routes(lost)("/mcp/{actor}");
     await assert.rejects(

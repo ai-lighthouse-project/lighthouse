@@ -1,9 +1,9 @@
-// SETTINGS' UPDATE, in the logo's menu (its top right, beside the ×): Galaxia's own update -- what it would do, as the
+// SETTINGS' UPDATE, in the logo's menu (its top right, beside the ×): Lighthouse's own update -- what it would do, as the
 // platform plans it (update.plan: the commits, what restarts and what that closes, the agents a full restart ends, the
 // apps with a newer version; then, slower, the tests the go-live check runs first), started as the reader picks it
 // (update.start: with the tests or without, the apps ticked), and followed (update.progress, each second) until it
 // ends -- across the platform's own restart, the page's connection coming back to the new platform -- the page loaded
-// again once Galaxia runs on the new code. The App draws it (app/Update.tsx).
+// again once Lighthouse runs on the new code. The App draws it (app/Update.tsx).
 import { create } from "zustand";
 import { galaxia } from "../../core/features/galaxia";
 
@@ -74,7 +74,7 @@ export interface PlanClient {
   why: string;
   closes: string;
 }
-/** (step 43, I6) another Galaxia instance of this home's server on this machine (galaxia/cli/update.py's
+/** (step 43, I6) another Lighthouse instance of this home's server on this machine (galaxia/cli/update.py's
  * `instances_plan`): one running from this checkout (`same`) is restarted as this one is -- stopped and started again
  * too in a full restart, its agents ending; one from another checkout is named, never restarted (its own update's) */
 export interface PlanInstance {
@@ -153,7 +153,7 @@ export interface UpdateState {
   check: Check | "asking" | null;
   /** what failed, said */
   error: string;
-  /** each app with a newer version: ticked to update with Galaxia */
+  /** each app with a newer version: ticked to update with Lighthouse */
   ticked: Record<string, boolean>;
   /** the update under way, or the last one this page followed */
   progress: Progress | null;
@@ -241,7 +241,7 @@ export function tick(name: string, on: boolean): void {
   useUpdate.setState((s) => ({ ticked: { ...s.ticked, [name]: on } }));
 }
 
-/** The update started as the plan said it -- Galaxia (with the tests first, or not: `force`) where it has a newer
+/** The update started as the plan said it -- Lighthouse (with the tests first, or not: `force`) where it has a newer
  * commit, the apps' backends restarted or stopped, and the apps ticked -- then followed. */
 export async function start(force: boolean): Promise<void> {
   const { plan, ticked } = useUpdate.getState();
@@ -275,7 +275,7 @@ export function serverNeedsUpdate(plan: Plan): boolean {
 }
 
 /** The update followed: its progress read each second -- a read failing while the platform restarts is read again --
- * until it ends; done, the page loaded again where Galaxia's own code changed. */
+ * until it ends; done, the page loaded again where Lighthouse's own code changed. */
 export function follow(p: Progress | null): void {
   useUpdate.setState({ following: true, progress: p ?? useUpdate.getState().progress });
   if (timer) clearTimeout(timer);

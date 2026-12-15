@@ -1,7 +1,7 @@
 // Settings' Galaxias, what can be done (step 34; GalaxiaActions.tsx): every start is the user's click, then what it would
 // run said -- the machine, the folder, the exact command (machines.starting) -- and only Start runs it (machines.start);
 // nothing starts as the page loads or looks. A new server; a server found stopped, started; this machine a client of a
-// server found, in a folder named; a client of this Galaxia's added (machines.use) or removed (machines.unuse); a server
+// server found, in a folder named; a client of this Lighthouse's added (machines.use) or removed (machines.unuse); a server
 // or client on this machine opened in the desktop app or the browser (layout.open_galaxia); a stopped server offers
 // neither a client nor Open until started.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -236,12 +236,12 @@ describe("what can be done", () => {
     ]);
   });
 
-  it("a client of this Galaxia's: added on a machine reached, asked first; removed, asked first", async () => {
+  it("a client of this Lighthouse's: added on a machine reached, asked first; removed, asked first", async () => {
     const fake = page();
     await settle();
-    const mine = card("This Galaxia");
+    const mine = card("This Lighthouse");
     fireEvent.click(within(mine).getByRole("button", { name: "Add a backend client…" }));
-    const ask = within(mine).getByRole("group", { name: "Add a client of this Galaxia" });
+    const ask = within(mine).getByRole("group", { name: "Add a client of this Lighthouse" });
     expect(ask.textContent).toContain("run its agents' commands and apps without a panel on box");
     expect(fake.made("machines.use")).toEqual([]);
     fireEvent.click(within(ask).getByRole("button", { name: "Add the client" }));
@@ -368,7 +368,7 @@ describe("what can be done", () => {
     }));
     const fake = page({ "machines.instances": found });
     await settle();
-    fireEvent.click(within(card("This Galaxia")).getByRole("button", { name: "Add a full client…" }));
+    fireEvent.click(within(card("This Lighthouse")).getByRole("button", { name: "Add a full client…" }));
     const form = within(screen.getByRole("form", { name: "Add a full client…" }));
     fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "box" } });
     fireEvent.click(form.getByRole("radio", { name: "Selected groups" }));
@@ -398,7 +398,7 @@ describe("what can be done", () => {
     }));
     const fake = page({ "machines.instances": found });
     await settle();
-    fireEvent.click(within(card("This Galaxia")).getByRole("button", { name: "Add a full client…" }));
+    fireEvent.click(within(card("This Lighthouse")).getByRole("button", { name: "Add a full client…" }));
     const form = within(screen.getByRole("form", { name: "Add a full client…" }));
     fireEvent.change(form.getByLabelText("Client machine"), { target: { value: "box" } });
     expect(form.getByText("/Users/u/.galaxia")).toBeTruthy();
@@ -469,7 +469,7 @@ describe("what can be done", () => {
     }));
     page({ "machines.instances": found });
     await settle();
-    const active = within(card("This Galaxia"));
+    const active = within(card("This Lighthouse"));
     const client = within(active.getByRole("group", { name: "Clients" }));
     expect(client.getByText("vm-full")).toBeTruthy();
     expect(client.getByText("Full client")).toBeTruthy();
@@ -500,7 +500,7 @@ describe("what can be done", () => {
   it("says why a start was refused", async () => {
     page({
       "machines.starting": () => {
-        throw new Error("/Users/u/x holds a Galaxia home already: name an empty folder, or a new one");
+        throw new Error("/Users/u/x holds a Lighthouse home already: name an empty folder, or a new one");
       },
     });
     await settle();
@@ -509,7 +509,7 @@ describe("what can be done", () => {
       within(screen.getByRole("form", { name: "Start a new server" })).getByRole("button", { name: "Review" }),
     );
     await settle();
-    expect(screen.getByRole("alert").textContent).toContain("holds a Galaxia home already");
+    expect(screen.getByRole("alert").textContent).toContain("holds a Lighthouse home already");
     expect(screen.queryByRole("group", { name: "Start it?" })).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 `start`), each only on the user's click, after a confirmation saying the machine, the folder and the exact command
 (`starting`, which runs nothing) -- never from a look (found.py) or a page's load:
 
-    server   a new Galaxia server: on this machine, a home at `folder` started from this checkout (`galaxia --home
+    server   a new Lighthouse server: on this machine, a home at `folder` started from this checkout (`galaxia --home
              FOLDER start --port PORT`); on another, step 27's serve (servers.py), its home `folder`
     found    a server found stopped at `path` (here, or on a machine, by its supervisor there once): its own
              agents/bin/galaxia --home PATH start --port PORT
@@ -12,12 +12,12 @@
     server_here / found_server / client_here   each start planned -> {what, machine, folder, port, argv, command};
                                ValueError: why it can't be started (said)
     port_free(port)            whether `port` is free here (127.0.0.1)
-    held(folder)               what Galaxia a folder holds already (a home, a client, a node), in words; None: none
+    held(folder)               what Lighthouse a folder holds already (a home, a client, a node), in words; None: none
     run_here(argv, home, wait) a start here, as a job runs it -> (exit code, its last lines)
     FOUND                      the script a found server is started by there (servers.py's transport)
 
 A server starts in the user's login shell's environment (servers.py's LOGIN_ENV, as step 27's start does there); a
-client in the machines service's own; each with none of this home's own GALAXIA_* variables -- a new Galaxia under no
+client in the machines service's own; each with none of this home's own GALAXIA_* variables -- a new Lighthouse under no
 other's supervisor -- but the clients' folder's (GALAXIA_CLIENTS).
 """
 
@@ -186,7 +186,7 @@ def found_server(machine: str, path: str, port: Any) -> Dict[str, Any]:
 CLIENT_THERE = r"""
 export PATH="$HOME/.local/bin:$HOME/galaxia/.venv/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 if ! command -v galaxia >/dev/null 2>&1; then
-    echo "Install Galaxia on this machine before managing a full client there." >&2
+    echo "Install Lighthouse on this machine before managing a full client there." >&2
     exit 127
 fi
 exec galaxia "$@"
@@ -270,7 +270,7 @@ with server._switch_lock(data):
     else:
         if os.path.exists(os.path.join(folder, home.DATA_FILE)):
             if home.data(folder) != data:
-                raise SystemExit("The client folder belongs to another Galaxia.")
+                raise SystemExit("The client folder belongs to another Lighthouse.")
         else:
             server.add(folder, data, start=False)
         address = address_of(folder)

@@ -17,7 +17,7 @@ W, OUT = os.path.dirname(os.path.dirname(HERE)), sys.argv[1]
 sys.path[:0] = [W, os.path.join(W, "galaxia/sdk")]
 os.environ.pop("GALAXIA_PLATFORM", None); os.environ.pop("GALAXIA_AGENT", None)
 tmp = tempfile.mkdtemp(prefix="galaxia-measure-")
-os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")     # Galaxia's home, ag's in its ag/
+os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")     # Lighthouse's home, ag's in its ag/
 os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")
 os.environ["GALAXIA_STUB_HARNESS"] = f"{sys.executable} {os.path.join(HERE, 'terminal_speed_ag.py')}"
 os.environ["CLAUDE_CONFIG_DIR"] = os.path.join(tmp, "claude")

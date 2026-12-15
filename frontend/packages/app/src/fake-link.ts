@@ -1,5 +1,5 @@
 // The fake platform's end of its connection to an app (fake-platform.ts), the hellos made: the Peer of the attachment
-// now -- Galaxia's ids even, from 2 -- and a reattach (the interface's README, "The wire"), as the platform attaches an
+// now -- Lighthouse's ids even, from 2 -- and a reattach (the interface's README, "The wire"), as the platform attaches an
 // app's process again by a new stream once a dropped one is back: the attachment before over (its Peer gone: what it
 // asked the app failed, its streams ended, nothing more of it sent), a new Peer, the platform's hello again with
 // `reattach`, and what the app sends passed over until its hello again comes.

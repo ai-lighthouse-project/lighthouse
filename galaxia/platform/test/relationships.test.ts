@@ -221,7 +221,7 @@ describe("an app's instances, kept by apps/ for relationships/", () => {
 
   it("keeps the home's own in galaxia.db, a first party app's alone", async () => {
     const { places, store } = platform();
-    await assert.rejects(places.instances.open("pad", ""), /only an app that comes with Galaxia/);
+    await assert.rejects(places.instances.open("pad", ""), /only an app that comes with Lighthouse/);
     places.instances.firstPartyOf = () => true;
     const own = await places.instances.open("pad", "");
     const kept = store.reading((db) =>

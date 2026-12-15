@@ -20,7 +20,7 @@
 //
 // (1.4) What it adds to the shared screen without a panel -- its CONTRIBUTIONS (contributions.ts; README.md,
 // "Contributions"): its [[commands]] (Command: run by its backend's `command` handler), [[menus]] (Menu: a command
-// offered at one of Galaxia's contribution points, where its `when` holds), [[badges]] (Badge: a mark on actors' rows,
+// offered at one of Lighthouse's contribution points, where its `when` holds), [[badges]] (Badge: a mark on actors' rows,
 // badges.set) and [[status]] (StatusItem: an item of the top bar, status.set); and where its panel draws (`slot`:
 // SLOTS, the screen's own places a first party app's alone).
 //
@@ -90,7 +90,7 @@ export const HANDLED_BY: readonly string[] = DEFS.tool.properties.handled_by.enu
 /** (1.13) What the platform answers a call of a tool with no response, where its manifest gives no `reply`. */
 export const DEFAULT_REPLY: string = DEFS.tool.properties.reply.default;
 /** (1.13) The access of an app for every agent: its tools offered to, and its instructions told to, every agent -- an
- * app that comes with Galaxia's alone (capabilities.ts's installRefusal). */
+ * app that comes with Lighthouse's alone (capabilities.ts's installRefusal). */
 export const ALL = "all";
 /** The accesses whose app is in no task: every agent of a group may use it ("group"), or every agent ("all"). */
 export const NO_TASK: readonly string[] = ["group", ALL];
@@ -157,7 +157,7 @@ export const CONFIG_KEY = /* @__PURE__ */ pyRe(DEFS.config_key.pattern);
  * screen while it is open, the bottom right corner, a new tab's page, every agent's pane (Chat's: a panel a pane, bound
  * to no instance). */
 export const SLOTS: readonly string[] = TOP.panel.properties.slot.enum;
-/** (1.4) The name of one of Galaxia's icons, as a contribution names it. */
+/** (1.4) The name of one of Lighthouse's icons, as a contribution names it. */
 export const ICON = /* @__PURE__ */ pyRe(DEFS.icon.pattern);
 /** (1.4) The longest a badge's value, a status item's text, and either's tip may be, as badges.set and status.set take
  * them. */
@@ -204,7 +204,7 @@ export interface Tool {
   readonly handled_by: string;
   readonly respond: boolean;
   readonly reply: string;
-  /** (1.15) its number argument saying how many seconds it may wait (an app that comes with Galaxia's alone) */
+  /** (1.15) its number argument saying how many seconds it may wait (an app that comes with Lighthouse's alone) */
   readonly waits?: string;
 }
 
@@ -281,9 +281,9 @@ export interface ContextSourceDef {
   readonly default: string;
 }
 
-/** Where the app's backend runs: `command`, a process of its own speaking Galaxia's app protocol over its stdin and
+/** Where the app's backend runs: `command`, a process of its own speaking Lighthouse's app protocol over its stdin and
  * stdout (galaxia_interface's protocol.py; `["python", "-m", "notepad.backend"]` for a program written with
- * galaxia_app, "python" the app's own environment's, else Galaxia's); or `python`, a "module:Class" (the server's
+ * galaxia_app, "python" the app's own environment's, else Lighthouse's); or `python`, a "module:Class" (the server's
  * app_backend.App) in the host's process. Neither: an app whose tools its panel answers. */
 export interface Backend {
   readonly python: string | null;
@@ -391,7 +391,7 @@ export function settingValue(s: Setting, value: unknown, numbers: "bigint" | "nu
   return value;
 }
 
-/** (1.4) One of its [[commands]]: its own `name`, what the user reads it as (`title`), one of Galaxia's icons (`icon`,
+/** (1.4) One of its [[commands]]: its own `name`, what the user reads it as (`title`), one of Lighthouse's icons (`icon`,
  * "": none), and whether the command palette lists it (`palette`). Run by its backend's `command` handler, given what
  * the user picked it on. Its JSON is itself. */
 export interface Command {
@@ -541,7 +541,7 @@ export interface Manifest {
   /** Apps it takes the place of: an instance of one of them -- the app gone (removed, or split into others) -- is
    * taken over by this one, as its backend says (App.takes_over), the app it was opened as no longer found. */
   readonly replaces: readonly string[];
-  /** The protocol version of Galaxia's it needs ("1.0"), its manifest's `galaxia`; "" says none (any of the major the
+  /** The protocol version of Lighthouse's it needs ("1.0"), its manifest's `galaxia`; "" says none (any of the major the
    * library it is written with speaks). `tooNew` refuses one a platform can't run. */
   readonly galaxia: string;
   /** What it does with what a group's instance keeps when that group is merged into another (its `folded` handler), as
@@ -707,12 +707,12 @@ export function tooNew(m: Pick<Manifest, "galaxia" | "label">, protocol: string 
   const speaks = `${speaksMajor}.${speaksMinor}`;
   if (major !== speaksMajor)
     return (
-      `${m.label} is written for Galaxia's app protocol ${m.galaxia}, and this Galaxia speaks ${speaks}: ` +
+      `${m.label} is written for Lighthouse's app protocol ${m.galaxia}, and this Lighthouse speaks ${speaks}: ` +
       `a different major version. ` +
-      (major > speaksMajor ? "Update Galaxia to run it." : "It needs updating to run here.")
+      (major > speaksMajor ? "Update Lighthouse to run it." : "It needs updating to run here.")
     );
   if (minor > speaksMinor)
-    return `${m.label} needs Galaxia's app protocol ${m.galaxia}, and this Galaxia speaks ${speaks}: update Galaxia to run it.`;
+    return `${m.label} needs Lighthouse's app protocol ${m.galaxia}, and this Lighthouse speaks ${speaks}: update Lighthouse to run it.`;
   return null;
 }
 

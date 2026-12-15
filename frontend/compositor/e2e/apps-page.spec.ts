@@ -2,7 +2,7 @@
 // tab's "Apps…" -- listing every app installed (each on in every folder), what it gives agents and costs them, the apps
 // to install and those that couldn't load; a row's details beside the list; installing from a folder or git URL (staged,
 // checked, then asked with what it may do), updating an app from git and uninstalling one, each asked first; one of
-// Galaxia's apps a new home installs in the background said installing, then failed with why, and retried; an agent's
+// Lighthouse's apps a new home installs in the background said installing, then failed with why, and retried; an agent's
 // request to install one put to the reader. The server's side (the panel's `galaxia`'s apps.* calls, over its own
 // connection) is the test's own here: the run's home is shared, and installing would change it.
 import type { Page } from "@playwright/test";
@@ -20,7 +20,7 @@ const BROWSER: App = {
   description: "a browser you and an agent use together",
   origin: "home",
   kind: "git",
-  source: "https://github.com/galaxia-hq/galaxia-browser",
+  source: "https://github.com/ai-lighthouse-project/lighthouse-browser",
   commit: "a92852cd",
   access: "task",
   with_agent: true,
@@ -56,7 +56,7 @@ const STANDUP: App = {
   open: {},
   data: { path: "~/.galaxia/apps/standup/data", bytes: 0, there: false },
 };
-// Galaxia's own executor (step 23): every agent started has its own (step 25), so its details choose no executor
+// Lighthouse's own executor (step 23): every agent started has its own (step 25), so its details choose no executor
 const EXECUTOR: App = {
   name: "executor",
   label: "Executor",
@@ -75,14 +75,14 @@ const EXECUTOR: App = {
   open: {},
   data: { path: "~/.galaxia/apps/executor/data", bytes: 0, there: false },
 };
-// one of Galaxia's index, a new home's: being installed by its first run (state), or failed there (error)
+// one of Lighthouse's index, a new home's: being installed by its first run (state), or failed there (error)
 const NEWS: App = {
   name: "paper_news",
   label: "Paper news",
   description: "each weekday's new arXiv papers",
   origin: "index",
   kind: "git",
-  source: "https://github.com/galaxia-hq/galaxia-paper-news",
+  source: "https://github.com/ai-lighthouse-project/lighthouse-paper-news",
   needs: "",
   default: true,
   state: "installing",
@@ -347,7 +347,8 @@ test("an app a new home installs in the background: said installing, then why it
   await expect(news.getByRole("button", { name: "Installing…" })).toBeDisabled();
   await expect(news).toContainText("comes with a new home");
   // its clone failed: why, read again as the page looks while one is being installed
-  const why = "no access to https://github.com/galaxia-hq/galaxia-paper-news: the repository is private or gone";
+  const why =
+    "no access to https://github.com/ai-lighthouse-project/lighthouse-paper-news: the repository is private or gone";
   state.available = state.available.map((a) => ({ ...a, state: "failed", error: why }));
   await expect(news.locator(".ap-badge.bad")).toHaveText("couldn't install");
   await expect(news.locator(".ap-desc")).toHaveText(why);

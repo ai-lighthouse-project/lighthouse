@@ -25,7 +25,7 @@ def sh(cwd, *argv):
 
 
 class Repos:
-    """An upstream repository and a checkout of it a commit behind, with Galaxia's own map of parts in both."""
+    """An upstream repository and a checkout of it a commit behind, with Lighthouse's own map of parts in both."""
 
     def __init__(self, base: str):
         self.upstream = os.path.join(base, "upstream")
@@ -134,7 +134,7 @@ class PlanTest(unittest.TestCase):
             p = self.plan()
         self.assertTrue(p["can"], p["why_not"])
         self.assertEqual(p["full"]["instances"], ["b"])
-        self.assertIn("and on b too, the other Galaxia instance of this server here", p["full"]["closes"])
+        self.assertIn("and on b too, the other Lighthouse instance of this server here", p["full"]["closes"])
         said = update.said(p)
         self.assertIn("the instance b here: stopped and started again too -- every agent of it ends", said)
         self.assertIn("the instance c here runs from /other: not restarted (its own update's); its server stops", said)
@@ -179,7 +179,7 @@ class PlanTest(unittest.TestCase):
 
     def test_the_servers_machines_service_restarts_on_it_where_it_lists_an_instance(self):
         """(step 45, R1) A change to the link (core.link, which the machines service runs): on an instance whose server
-        lists a Galaxia instance on another machine, its server's machines service restarts too -- on the server, before
+        lists a Lighthouse instance on another machine, its server's machines service restarts too -- on the server, before
         the instance's own; a whole home, or a server listing none, its own alone."""
         from galaxia.core.machines import store
         self.r.write("galaxia/core/link/attach.py", "# 2\n")
@@ -268,7 +268,7 @@ EXECUTOR = 'name = "executor"\nlabel = "Executor"\n[backend]\ncommand = ["python
 
 
 def with_chat(r: Repos) -> None:
-    """Chat as Galaxia ships it: a Node backend bundling a workspace package; a panel of its own."""
+    """Chat as Lighthouse ships it: a Node backend bundling a workspace package; a panel of its own."""
     r.write("apps/chat/app.toml", CHAT)
     r.write("apps/chat/backend/package.json", json.dumps(
         {"name": "@galaxia/app-chat-backend", "dependencies": {"@galaxia/turns": "workspace:*", "left": "^1"}}))

@@ -1,29 +1,29 @@
-# Testing an app against Galaxia
+# Testing an app against Lighthouse
 
-What an app's own repository uses to test itself against an installed Galaxia: a home of a test's own, a platform
-on it with the app installed, and the same home served for Playwright with Galaxia's helpers. The test app
+What an app's own repository uses to test itself against an installed Lighthouse: a home of a test's own, a platform
+on it with the app installed, and the same home served for Playwright with Lighthouse's helpers. The test app
 `tests/apps/notepad` is set up this way; copy its `package.json`, `playwright.config.ts`, `tsconfig.json`,
 `.gitignore` and `e2e/` to start.
 
-The platform is a black box: Galaxia's server runs in a process of its own, and a test reaches it only as anything
+The platform is a black box: Lighthouse's server runs in a process of its own, and a test reaches it only as anything
 else does -- over HTTP (the page's routes, the app's own origin), an app panel's connection, and, for what no such
 route gives, its control routes (below). Nothing of the server's is in the test's process, so any server -- the
 platform's own build, or another (`GALAXIA_TEST_SERVER`, below) -- passes or fails the same tests.
 
-## 1. Install Galaxia
+## 1. Install Lighthouse
 
-In the app repository's own environment (a venv), Galaxia (its platform runs on Node 22.13 or newer, which must be on
+In the app repository's own environment (a venv), Lighthouse (its platform runs on Node 22.13 or newer, which must be on
 the PATH):
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install "galaxia @ git+https://github.com/galaxia-hq/Galaxia"   # or: pip install -e ../Galaxia
+.venv/bin/pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
 ```
 
 That installs `galaxia_app` (what the app is written with, and `galaxia_interface`, the contract it is built on) and
 `galaxia.testing` (this harness).
 
-Its old name, `application_layer.testing` (before Galaxia's step 15.12b moved it to `galaxia/testing/`), works for a
+Its old name, `application_layer.testing` (before Lighthouse's step 15.12b moved it to `galaxia/testing/`), works for a
 release more, as a forwarder: the same names and modules (`from application_layer.testing.panel import Panel`), and
 its commands (`python -m application_layer.testing.serve ...`). It goes in step 15.13: use `galaxia.testing`.
 
@@ -32,7 +32,7 @@ its commands (`python -m application_layer.testing.serve ...`). It goes in step 
 Three levels, from the fastest:
 
 - **Unit tests, no platform.** `galaxia_app.testing.FakeGalaxia` gives the app's `setup(galaxia)` an object of an
-  in-memory Galaxia, in the test's process, that checks each call against the app's manifest, as the platform does,
+  in-memory Lighthouse, in the test's process, that checks each call against the app's manifest, as the platform does,
   and records what it did. Notepad's own, `tests/apps/notepad/tests/test_notepad.py`, are such tests: run from the
   app's folder (`python -m unittest discover -s tests`), or anywhere after `pip install -e .`.
 
@@ -59,12 +59,12 @@ Three levels, from the fastest:
 - **Conformance.** The app's own process, checked against the protocol:
   `python -m galaxia_app.conformance --app . -- python -m notepad.backend`.
 
-- **Against a real platform.** `HomeBase` gives each test a home of its own, removed after -- a Galaxia home,
+- **Against a real platform.** `HomeBase` gives each test a home of its own, removed after -- a Lighthouse home,
   `self.home`, with ag's in it, `self.ag_home` (its `ag/`), GALAXIA_HOME the test's while it runs -- with
   group `g`, a Codex actor `c1` and a Claude Code actor `c2`, its model's CLIs a name on no PATH (home.py's `NO_MODEL_CLI`: what the Gatherer's
   model would do -- History's task builds, records -- fails at once, as on a machine with neither CLI; never the
   user's own `claude` or `codex`). `Platform(apps=[...])` starts a platform on it, a process of its own, with the
-  app folders given installed and no other but Galaxia's own (`apps/`: Settings, Chat, the Launcher; its index is read as
+  app folders given installed and no other but Lighthouse's own (`apps/`: Settings, Chat, the Launcher; its index is read as
   none: nothing reaches the apps' repositories); it is stopped, with its apps' processes, before the home goes
   (`.within(self)`), or by `close()` -- and in any case once the test's process is gone.
 
@@ -132,17 +132,17 @@ Three levels, from the fastest:
   `host.guard` -> `d.guard`; `host.data_folder` -> `d.data_folder`; `host.backend(app).process.pid` ->
   `d.backend_pid`; `host.adopt` -> `d.adopt_actors`; `host.subscribe` (a panel open) -> a `Panel`, and what its
   backend tells it a `ui.on_message` stream; `host.apps[app].manifest` -> galaxia_app's `manifest.load(folder)`; a live
-  document's state -> the app's own routes (a live document is its editor app's own: galaxia-fileedit's).
+  document's state -> the app's own routes (a live document is its editor app's own: lighthouse-fileedit's).
 
 ### The server, and its control routes
 
 The harness runs the server under test as `galaxia start` runs a platform: the test's home's supervisor
 (galaxia/core/supervisor/), started by the harness and ended with it, runs the home's log service, its agent service
-(its agents and their terminals) and, as the home's web service, the server -- Galaxia's platform (the TypeScript one,
+(its agents and their terminals) and, as the home's web service, the server -- Lighthouse's platform (the TypeScript one,
 its bundle on Node 22.13 or newer: built first, in a checkout, where it is missing), or the command
 `GALAXIA_TEST_SERVER` says (shell words) -- followed by its flags:
 
-    --home <the test's home (Galaxia's)> --host 127.0.0.1 --port 0 --no-open --agents supervised --no-build
+    --home <the test's home (Lighthouse's)> --host 127.0.0.1 --port 0 --no-open --agents supervised --no-build
     --no-first-run (or --first-run) --no-live-updates (or --live-updates) --ready-file <a file> --test-control
     [--clock-behind S]
 
@@ -182,19 +182,19 @@ The rest a test reads from the home, whose layout is the server's contract too: 
 ## Panel lint
 
 An app's panel -- its `panel/index.html`'s scripts, sharing one scope, and its ES modules, each import checked against
-what the module it names exports, the panel kit's among them, as this Galaxia serves them -- linted with ESLint's
+what the module it names exports, the panel kit's among them, as this Lighthouse serves them -- linted with ESLint's
 recommended rules: `python -m galaxia.testing.lint_panels` in the app's folder (`--app FOLDER` for another).
 It runs Node on `lint_panels.mjs`, which loads ESLint from the app's own `node_modules`: `eslint`, `@eslint/js` and
-`globals` as dev dependencies, at the versions Galaxia's frontend has.
+`globals` as dev dependencies, at the versions Lighthouse's frontend has.
 
-A library whose panel code the app's backend serves (galaxia-fileedit's, at `/api/fileedit/`) is followed where it is
+A library whose panel code the app's backend serves (lighthouse-fileedit's, at `/api/fileedit/`) is followed where it is
 installed: `--served URL=FOLDER` (`--served "/api/fileedit/=$(python -c 'import galaxia_fileedit;
 print(galaxia_fileedit.PANEL)')"`), its modules checked for what the panel imports of them; and, in the library's own
 repository, `--modules FOLDER` lints its modules themselves, each an ES module of a page with the panel kit.
 
 ## 3. Browser tests (Playwright)
 
-Galaxia serves its test home for Playwright, with the app installed (the server a process of its own, as above):
+Lighthouse serves its test home for Playwright, with the app installed (the server a process of its own, as above):
 
 ```sh
 python -m galaxia.testing.serve --app . --port 27900
@@ -211,11 +211,11 @@ The home: group `demo`, a Claude Code actor the list shows as "Parser fixes" and
 request, stored at a fixed time, and the platform's clock an hour after (`AT`, `NOW`) -- its apps' processes' too
 (`GALAXIA_CLOCK_BEHIND`, galaxia_app's `held_clock`) -- so every run draws the same page.
 
-Galaxia's Playwright helpers come with it (`galaxia/testing/e2e/`). `python -m
-galaxia.testing.e2e_path --link e2e/galaxia` makes `e2e/galaxia` a link to them, whichever Galaxia is
+Lighthouse's Playwright helpers come with it (`galaxia/testing/e2e/`). `python -m
+galaxia.testing.e2e_path --link e2e/galaxia` makes `e2e/galaxia` a link to them, whichever Lighthouse is
 installed; they load Playwright from the app's own `node_modules`. The steps:
 
-1. `package.json`: `@playwright/test` as a dev dependency, at the version Galaxia's `frontend/compositor/package.json` has. Then
+1. `package.json`: `@playwright/test` as a dev dependency, at the version Lighthouse's `frontend/compositor/package.json` has. Then
    `npm install` and `npx playwright install chromium firefox webkit`.
 2. `playwright.config.ts`: link the helpers as the config loads, and start the platform as its `webServer`:
 
@@ -282,7 +282,7 @@ installed; they load Playwright from the app's own `node_modules`. The steps:
    ```
 
    `home.ts` has the home's actors, `open` and `openActor`. `app-panels.ts` has `alone` (an app opened with no agent of
-   its own) and `pickTheme` (the page's theme picked as the user picks it, in Settings: Galaxia's own app).
+   its own) and `pickTheme` (the page's theme picked as the user picks it, in Settings: Lighthouse's own app).
 
    `tree.ts` fakes the list's tree -- one tree from the list's top, whatever group each thing in it is in: the home's
    `nodes` (folders, tasks, and the top's hidden mark) and `items` (the node each actor, by its channel, and each app
@@ -304,12 +304,12 @@ installed; they load Playwright from the app's own `node_modules`. The steps:
 
 ## In the app repository's CI
 
-The app repositories' workflows (`.github/workflows/tests.yml` in each: Notes', the Browser's, ...) check Galaxia out
+The app repositories' workflows (`.github/workflows/tests.yml` in each: Notes', the Browser's, ...) check Lighthouse out
 beside the app, at `../galaxia`, and set it up before the app's own steps -- on Python 3.11 or newer and Node 22 with
 corepack enabled (pnpm):
 
 ```sh
-pip install -e ../galaxia                    # Galaxia from its checkout (no extra: the platform is the TypeScript one)
+pip install -e ../galaxia                    # Lighthouse from its checkout (no extra: the platform is the TypeScript one)
 (cd ../galaxia && node build.mjs)            # the platform, its page, the panel kit and the shipped apps, built (the
                                              # workspace's packages installed from its lockfile first): what tests serve
 pip install -e .
@@ -318,8 +318,8 @@ pnpm exec playwright install --with-deps chromium firefox webkit
 ```
 
 then the checks above: the Python tests, the conformance check, the panel lint (`python -m galaxia.testing.lint_panels`)
-and the browser tests (`GALAXIA_PYTHON=python pnpm e2e`). (Galaxia installed from its repository's URL, as a wheel, has
-the build in it: setup.py runs build.mjs as the wheel is made, where Node and pnpm are.) Galaxia runs its own example
+and the browser tests (`GALAXIA_PYTHON=python pnpm e2e`). (Lighthouse installed from its repository's URL, as a wheel, has
+the build in it: setup.py runs build.mjs as the wheel is made, where Node and pnpm are.) Lighthouse runs its own example
 app's browser tests the same way: tests/apps/notepad, a package of its pnpm workspace for its Playwright alone (the
 browser job's app-e2e step; DESIGN.md, "Testing").
 
@@ -328,7 +328,7 @@ browser job's app-e2e step; DESIGN.md, "Testing").
 Tests read the built panels in place (`apps/<name>/panel/dist`, served from the checkout). A build of a shipped app's
 panel empties its `dist` first (apps/settings/panel's vite config has `emptyOutDir: true`), so a build that runs while
 another suite reads the panels breaks that suite: Settings is read as broken (`panel/dist/index.html: no such file`),
-and a recording taken then holds that. Build first, then run. Run Galaxia's `python -m platform_conformance --record`
+and a recording taken then holds that. Build first, then run. Run Lighthouse's `python -m platform_conformance --record`
 alone, with no other suite and no build running, and read its diff before committing it.
 
 ## What it does not cover

@@ -1,4 +1,4 @@
-// WHERE AN APP WITH A PANEL RUNS (32.4a, DESIGN.md "Step 32"): only where Galaxia's platform runs -- this server, or a
+// WHERE AN APP WITH A PANEL RUNS (32.4a, DESIGN.md "Step 32"): only where Lighthouse's platform runs -- this server, or a
 // full client whose window onto it runs -- never a backend-only client. Asked by apps/' hosted.ts (a backend's start on
 // a machine) and installer/'s `place` (never copied where it can't run), so shared by both.
 import { randomBytes } from "node:crypto";
@@ -9,7 +9,7 @@ import type { SupervisorCalls } from "../interfaces/services.ts";
 export const LOOK_WAIT = 30;
 
 /** (32.4a, DESIGN.md "Step 32") Why app `app` can't run on machine `machine`, in words for a refusal, or null: it can.
- * An app with a panel runs only where Galaxia's platform runs -- this server, or a full client (one that joined it:
+ * An app with a panel runs only where Lighthouse's platform runs -- this server, or a full client (one that joined it:
  * machines.list's `client`) whose window onto this server runs (an app's panel is served from its machine's window:
  * 32.4b) -- never on a backend-only client, which runs panel-less apps (the executor) and agents' commands. */
 export async function panelRefusal(

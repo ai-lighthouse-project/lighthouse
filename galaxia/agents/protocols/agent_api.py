@@ -28,7 +28,7 @@ VERSION = "11.12"
 Number = Union[int, float]
 
 
-#: an agent's stable Galaxia channel id
+#: an agent's stable Lighthouse channel id
 AgentId = str
 
 
@@ -977,7 +977,7 @@ class SessionRow(TypedDict):
 
 
 class AgentInstance(TypedDict):
-    """(11.1, step 43 I3) Where an agent of another Galaxia instance of the server runs: only that instance holds and
+    """(11.1, step 43 I3) Where an agent of another Lighthouse instance of the server runs: only that instance holds and
     drives it (agents.db's sessions.instance, the instances table)."""
     name: str
     """the instance's name"""
@@ -1057,7 +1057,7 @@ class AgentRecord(TypedDict):
     null: none ever was): what the list's Finished is measured by -- a turn another agent, a coordinator agent, a
     watch's news or an app opened and the user said nothing in is not the user's to read"""
     instance: NotRequired[AgentInstance]
-    """(11.1, step 43 I3) the Galaxia instance of the server it runs on, where another than the one asked: absent for
+    """(11.1, step 43 I3) the Lighthouse instance of the server it runs on, where another than the one asked: absent for
     one of the instance asked, and always in a whole home"""
 
 
@@ -1140,7 +1140,7 @@ class HarnessInfo(TypedDict):
     runs: bool
     """a session can be started on it from here"""
     switch_targets: NotRequired[List[str]]
-    """harnesses that can take over this one's Galaxia channel"""
+    """harnesses that can take over this one's Lighthouse channel"""
     fullscreen: bool
     stopped: StoppedSays
     ask_says: AskSays
@@ -1950,8 +1950,8 @@ class SubagentsHandedOver(TypedDict):
 
 
 class GalaxiaInstance(TypedDict):
-    """(11.4, step 43 I5b) A Galaxia instance of the server, as the agent service knows it (the instances table) and the
-    router says it is up."""
+    """(11.4, step 43 I5b) A Lighthouse instance of the server, as the agent service knows it (the instances table) and
+    the router says it is up."""
     id: str
     """its id (its home's id.json)"""
     name: str
@@ -1966,8 +1966,8 @@ class GalaxiaInstance(TypedDict):
 
 
 class GalaxiaInstances(TypedDict):
-    """(11.4, step 43 I5b) The Galaxia instances of this home's server: which this one is, which is the first (the one
-    whose apps and agents were there before instances were kept), and each."""
+    """(11.4, step 43 I5b) The Lighthouse instances of this home's server: which this one is, which is the first (the
+    one whose apps and agents were there before instances were kept), and each."""
     own: Optional[str]
     """this instance's id (null: not registered yet)"""
     first: Optional[str]
@@ -2014,7 +2014,7 @@ class Handlers(Protocol):
         ...
 
     def switch_harness(self, agent: AgentId, harness: str) -> Version:
-        """Change the harness on an existing Galaxia channel at the next model-call boundary or when the current turn
+        """Change the harness on an existing Lighthouse channel at the next model-call boundary or when the current turn
         ends."""
         ...
 
@@ -2407,9 +2407,9 @@ class Handlers(Protocol):
     def set_defaults(self, version: str, *, policy: Optional[str] = None, pollers: Optional[Sequence[str]] = None,
                      gatherer: Optional[str] = None, harness: Optional[str] = None) -> Config:
         """What a new group gets -- its policy, its pollers -- the group ag files a harness it starts into when none is
-        named, and the harness a new agent starts on (`harness`, one of the harnesses Galaxia has; "": none set), each
-        given set in ag's settings as they were read (`version`, as `config` answers it): ag's settings now. Invalid:
-        one ag does not take. Refused: no settings yet, or they changed since they were read."""
+        named, and the harness a new agent starts on (`harness`, one of the harnesses Lighthouse has; "": none set),
+        each given set in ag's settings as they were read (`version`, as `config` answers it): ag's settings now.
+        Invalid: one ag does not take. Refused: no settings yet, or they changed since they were read."""
         ...
 
     def save_config(self, text: str, version: str) -> Config:
@@ -2652,12 +2652,12 @@ class Handlers(Protocol):
         ...
 
     def galaxia_instances(self) -> GalaxiaInstances:
-        """(11.4, step 43 I5b) The Galaxia instances of this home's server (GalaxiaInstances): what an app instance's
+        """(11.4, step 43 I5b) The Lighthouse instances of this home's server (GalaxiaInstances): what an app instance's
         owner is read against."""
         ...
 
     def route(self, to: str, op: str, args: Any = {}, wait: float = 60.0) -> Any:
-        """(11.4, step 43 I5b) `op` with `args`, asked of the Galaxia instance `to`'s platform through the server's
+        """(11.4, step 43 I5b) `op` with `args`, asked of the Lighthouse instance `to`'s platform through the server's
         router (its call back `routed`), `wait` seconds at most: its answer, or its error. Refused, plainly: a whole
         home (no other instance), the router not reachable, that instance not running or not connected, or its
         connection ending before it answered (whether it was done then is not known)."""
@@ -2787,15 +2787,15 @@ class ApplicationCallbacks(Protocol):
         ...
 
     def routed(self, frm: str, op: str, args: Any) -> Any:
-        """(11.4, step 43 I5b) What the platform of another Galaxia instance (`frm`, its id) asks of this one's, through
-        the server's router (AgentAPI's `route` there): `op` with `args` -> its answer. Refused where no platform is
-        connected."""
+        """(11.4, step 43 I5b) What the platform of another Lighthouse instance (`frm`, its id) asks of this one's,
+        through the server's router (AgentAPI's `route` there): `op` with `args` -> its answer. Refused where no
+        platform is connected."""
         ...
 
     def instances_changed(self) -> None:
-        """(11.4, step 43 I5b) The Galaxia instances of the server changed -- one joined its router, stopped, went down
-        or came back (the agent service's look at the router, every few seconds while this home is a server's instance):
-        the platform reads them again (`galaxia_instances`). Told to none while no platform is connected."""
+        """(11.4, step 43 I5b) The Lighthouse instances of the server changed -- one joined its router, stopped, went
+        down or came back (the agent service's look at the router, every few seconds while this home is a server's
+        instance): the platform reads them again (`galaxia_instances`). Told to none while no platform is connected."""
         ...
 
 
@@ -2834,7 +2834,7 @@ class Client:
                                                  timeout=timeout))
 
     def switch_harness(self, agent: AgentId, harness: str, *, timeout: Optional[float] = None) -> Version:
-        """Change the harness on an existing Galaxia channel at the next model-call boundary or when the current turn
+        """Change the harness on an existing Lighthouse channel at the next model-call boundary or when the current turn
         ends."""
         return typed(Version, self.rpc.call("switch_harness", plain({"agent": agent, "harness": harness}),
                                                               timeout=timeout))
@@ -3243,9 +3243,9 @@ class Client:
                      gatherer: Optional[str] = None, harness: Optional[str] = None, timeout: Optional[float] = None
                      ) -> Config:
         """What a new group gets -- its policy, its pollers -- the group ag files a harness it starts into when none is
-        named, and the harness a new agent starts on (`harness`, one of the harnesses Galaxia has; "": none set), each
-        given set in ag's settings as they were read (`version`, as `config` answers it): ag's settings now. Invalid:
-        one ag does not take. Refused: no settings yet, or they changed since they were read."""
+        named, and the harness a new agent starts on (`harness`, one of the harnesses Lighthouse has; "": none set),
+        each given set in ag's settings as they were read (`version`, as `config` answers it): ag's settings now.
+        Invalid: one ag does not take. Refused: no settings yet, or they changed since they were read."""
         return typed(Config, self.rpc.call("set_defaults", plain({"version": version, "policy": policy, "pollers": pollers, "gatherer": gatherer, "harness": harness}),
                                                            timeout=timeout))
 
@@ -3494,12 +3494,12 @@ class Client:
         return typed(SubagentsHandedOver, self.rpc.call("subagents_handover", {}, timeout=timeout))
 
     def galaxia_instances(self, *, timeout: Optional[float] = None) -> GalaxiaInstances:
-        """(11.4, step 43 I5b) The Galaxia instances of this home's server (GalaxiaInstances): what an app instance's
+        """(11.4, step 43 I5b) The Lighthouse instances of this home's server (GalaxiaInstances): what an app instance's
         owner is read against."""
         return typed(GalaxiaInstances, self.rpc.call("galaxia_instances", {}, timeout=timeout))
 
     def route(self, to: str, op: str, args: Any = {}, wait: float = 60.0, *, timeout: Optional[float] = None) -> Any:
-        """(11.4, step 43 I5b) `op` with `args`, asked of the Galaxia instance `to`'s platform through the server's
+        """(11.4, step 43 I5b) `op` with `args`, asked of the Lighthouse instance `to`'s platform through the server's
         router (its call back `routed`), `wait` seconds at most: its answer, or its error. Refused, plainly: a whole
         home (no other instance), the router not reachable, that instance not running or not connected, or its
         connection ending before it answered (whether it was done then is not known)."""

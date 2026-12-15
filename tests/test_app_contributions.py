@@ -1,5 +1,5 @@
 """Contributions (protocol 1.4; the interface's README, "Contributions"): what an app adds to the shared screen without
-a panel -- its [[commands]], [[menus]], [[badges]] and [[status]] -- at Galaxia's own contribution points. Its backend
+a panel -- its [[commands]], [[menus]], [[badges]] and [[status]] -- at Lighthouse's own contribution points. Its backend
 runs a command the user picked (`command`: commands.handle), given only what it was picked on; it sets a badge on an
 actor it may reach (badges.set) and an item of the top bar (status.set); whoever draws a point reads them through the
 system tier (contributions.watch) and runs a command there (commands.run), refused unless the app offers it at that
@@ -186,7 +186,7 @@ class InAPlatformTest(HomeBase):
         sid = self.call("contributions.watch", {})["stream"]
         first = self.p.item(sid)
         self.assertEqual([(c["app"], c["name"], c["palette"]) for c in first["commands"] if c["app"] == "beacon"],
-                         [("beacon", "tidy", True), ("beacon", "sum", False)])     # (and Galaxia's own apps')
+                         [("beacon", "tidy", True), ("beacon", "sum", False)])     # (and Lighthouse's own apps')
         self.assertEqual(first["status"], [])
         got = self.call("commands.run", {"app": "beacon", "command": "tidy", "target": {"point": "palette"}})
         self.assertEqual(got["value"], {"tidied": {"point": "palette"}})

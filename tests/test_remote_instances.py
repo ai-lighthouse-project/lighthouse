@@ -1,7 +1,7 @@
-"""(DESIGN.md, step 45, R4) A Galaxia instance of a server made on another machine and kept from the server's
+"""(DESIGN.md, step 45, R4) A Lighthouse instance of a server made on another machine and kept from the server's
 (galaxia/core/machines/remote.py; `galaxia server add <home there> --on <machine>`, `remove`, `update`, `status`, and
 `galaxia update`). The machine is a local stand-in -- its reach this Python, so what runs "there" runs here, in folders
-of the test's own -- and the checkout copied a small one of the test's own (Galaxia's home module and what it imports,
+of the test's own -- and the checkout copied a small one of the test's own (Lighthouse's home module and what it imports,
 the copied code making the instance's home with it). Installing, building, starting, stopping and the apps' backends
 there are played (servers.py's scripts, answered as their own tests answer them); the rest runs for real: the folders
 looked at, the copy streamed in, the home made, the lists written, a purge removing exactly what an add made. One test
@@ -34,7 +34,7 @@ from galaxia.core.machines import client as clients, remote, runner as run, serv
 PY = sys.executable
 ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
 ADDRESS = {"url": "http://127.0.0.1:4377", "pid": 4242, "host": "127.0.0.1"}
-#: what the copied checkout holds: Galaxia's home module and what it imports (the copied code makes the home with it)
+#: what the copied checkout holds: Lighthouse's home module and what it imports (the copied code makes the home with it)
 CODE = ["galaxia/__init__.py", "galaxia/core/__init__.py", "galaxia/core/home.py", "galaxia/utils/__init__.py",
         "galaxia/utils/processes/__init__.py", "galaxia/utils/processes/recorded.py",
         "galaxia/utils/processes/darwin.py", "galaxia/utils/processes/peer.py"]
@@ -45,7 +45,7 @@ def sh(cwd, *argv):
 
 
 class Played(run.Runner):
-    """This machine's runner, but for servers.py's scripts that install, build, start, stop and restart Galaxia there,
+    """This machine's runner, but for servers.py's scripts that install, build, start, stop and restart Lighthouse there,
     and look at its Node and Python: answered here as said, each recorded."""
 
     PLAYED = {"check": servers.CHECK, "install": servers.INSTALL, "build": servers.BUILD, "start": servers.START,
@@ -195,7 +195,7 @@ class AddTest(Case):
         self.assertEqual([e["name"] for e in store.load(self.near)], ["vm"], "the home it was asked from unchanged")
         self.assertTrue(self.ensured, "the server's services ensured once it lists an instance")
         said = "\n".join(self.lines)
-        for step in ("Checking vm", "Copying Galaxia to", "Installing it there", "Building its page there",
+        for step in ("Checking vm", "Copying Lighthouse to", "Installing it there", "Building its page there",
                      "Making the instance's home", "Listing it on the server", "Not started"):
             self.assertIn(step, said)
 
@@ -272,23 +272,23 @@ class AddTest(Case):
         self.assertEqual(rec["made"]["home"], "contents", "an empty folder taken: what it holds is add's")
 
     def test_a_failed_install_undoes_the_copy(self):
-        with self.assertRaisesRegex(remote.RemoteError, "installing Galaxia there failed.*what was made is undone"):
+        with self.assertRaisesRegex(remote.RemoteError, "installing Lighthouse there failed.*what was made is undone"):
             self.added(runner=Played(fail={"install"}))
         self.assertFalse(os.path.exists(self.code), "the code folder it made, removed")
         self.nothing_made()
         self.assertIn("Undoing what was made", "\n".join(self.lines))
 
     def test_a_failed_start_undoes_everything_it_made_the_last_first(self):
-        with self.assertRaisesRegex(remote.RemoteError, "Galaxia did not start there.*what was made is undone"):
+        with self.assertRaisesRegex(remote.RemoteError, "Lighthouse did not start there.*what was made is undone"):
             self.added(runner=Played(fail={"start"}), listing=Up(self.srv), start=True)
-        self.assertEqual(len(self.runner.did("stop")), 1, "Galaxia stopped there, where its start was tried")
+        self.assertEqual(len(self.runner.did("stop")), 1, "Lighthouse stopped there, where its start was tried")
         self.assertFalse(os.path.exists(self.code))
         self.nothing_made()
         self.assertGreaterEqual(len(self.ensured), 2, "the server's services ensured again: none listed now")
         undone = self.lines[self.lines.index("  Undoing what was made"):]
         self.assertEqual([u.split(":")[0].strip() for u in undone[1:]],
-                         ["Galaxia there", "its record", "its copy", f"the link vm-i", f"its home {self.home} there",
-                          f"Galaxia's code {self.code} there"])
+                         ["Lighthouse there", "its record", "its copy", f"the link vm-i", f"its home {self.home} there",
+                          f"Lighthouse's code {self.code} there"])
 
     def test_a_start_waits_for_the_link_then_starts_on_a_free_port_there(self):
         _, rec = self.added(listing=Up(self.srv), start=True)
@@ -411,12 +411,12 @@ class RemoveTest(Case):
         self.assertTrue(os.path.isdir(self.code), "j didn't make it (copied into): left")
 
     def test_one_not_kept_is_said(self):
-        with self.assertRaisesRegex(remote.RemoteError, "nope: no Galaxia instance on another machine"):
+        with self.assertRaisesRegex(remote.RemoteError, "nope: no Lighthouse instance on another machine"):
             self.remote().remove("nope")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             self.assertEqual(server_cli.main(["--home", self.near, "remove", "nope"]), 1)
-        self.assertIn("no Galaxia instance on another machine of that name", err.getvalue())
+        self.assertIn("no Lighthouse instance on another machine of that name", err.getvalue())
 
 
 class StatusTest(Case):
@@ -499,7 +499,7 @@ class UpdateTest(Case):
         self.change("galaxia/core/supervisor/supervisor.py")
         p = self.plan()
         self.assertEqual(p["remote"][0]["state"], "full")
-        self.assertIn("the instance i on vm: not updated -- Galaxia's supervisor changed "
+        self.assertIn("the instance i on vm: not updated -- Lighthouse's supervisor changed "
                       "(galaxia/core/supervisor/supervisor.py), which ends every agent of it there: `galaxia server "
                       "update i --full` does it", update.said(p))
         self.assertNotIn("remote", [s["name"] for s in update.steps_of(p, True, [])])

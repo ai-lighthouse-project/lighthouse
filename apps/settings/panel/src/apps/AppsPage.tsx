@@ -1,9 +1,9 @@
 // THE APP MANAGER, Settings' Apps (DESIGN.md, "Apps: the platform"; galaxia/platform/src/installer/catalog.ts): every
 // app installed -- each on in every group, there being no turning one off in a group -- with what it gives agents and
-// costs them, where it came from and its windows open; the apps that can be installed (Galaxia's index: those a new
+// costs them, where it came from and its windows open; the apps that can be installed (Lighthouse's index: those a new
 // home installs on its first run said installing, or failed with why and a Retry -- app_first_run.py); the folders that
 // couldn't load. A row clicked shows its details beside the list; its ⋯ opens it, updates it (one from git) or
-// uninstalls it (not one that comes with Galaxia), each asked in a dialog first (Dialogs.tsx). Its state is the
+// uninstalls it (not one that comes with Lighthouse), each asked in a dialog first (Dialogs.tsx). Its state is the
 // store's (store.ts).
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -194,7 +194,7 @@ function InstalledRow({ app: a }: { app: CatalogApp }) {
   );
 }
 
-// One of Galaxia's index: to install (asked first, as any app from git); being installed in the background -- a new
+// One of Lighthouse's index: to install (asked first, as any app from git); being installed in the background -- a new
 // home's first run, or a Retry -- said so; or failed there, with why and a Retry
 function AvailableRow({ app: a }: { app: CatalogApp }) {
   const working = busy(a),
@@ -217,7 +217,7 @@ function AvailableRow({ app: a }: { app: CatalogApp }) {
         <div className={`ap-desc${failed ? " err" : ""}`}>{failed ? a.error : a.description}</div>
         <Meta
           parts={[
-            a.default ? "comes with a new home" : "Galaxia's index",
+            a.default ? "comes with a new home" : "Lighthouse's index",
             a.tools ? said.count(a.tools.length, "tool") : null,
             a.tokens ? <Tokens n={a.tokens} tail="per agent" /> : null,
             a.needs || null,
@@ -284,7 +284,7 @@ function BrokenRow({ broken: b }: { broken: Broken }) {
 }
 
 // its ⋯: Open (the way chosen in its details: with an agent of its own, or on its own), Details, Update (one from git
-// with a newer commit), Uninstall -- of one that comes with Galaxia, Details alone; of one that connected (step 28),
+// with a newer commit), Uninstall -- of one that comes with Lighthouse, Details alone; of one that connected (step 28),
 // Open only where it has a panel (C4b), and Forget
 function More({ app: a }: { app: CatalogApp }) {
   const update = useCatalog((s) => !!s.updates[a.name]);
@@ -354,7 +354,7 @@ function Details({ app: a }: { app: CatalogApp }) {
       </div>
       <p>{said.sentence(a.description ?? "")}</p>
       {a.failed ? <p className="err">{`Backend failed to start: ${a.failed}`}</p> : null}
-      {shipped(a) || (connected(a) && !a.panel) ? null : ( // (Galaxia's own: the page's own controls; C4b, above)
+      {shipped(a) || (connected(a) && !a.panel) ? null : ( // (Lighthouse's own: the page's own controls; C4b, above)
         <div className="ap-acts">
           <button type="button" className="ap-btn primary" onClick={() => openApp(a, !!a.opens_with_agent)}>
             {a.instances === "one" ? `Open ${a.label}` : `Open ${art} ${a.label}`}
@@ -373,7 +373,7 @@ function Details({ app: a }: { app: CatalogApp }) {
           pick={(agent) => void chooseOpens(a, agent)}
         />
       ) : null}
-      {a.panel && a.links_open && !shipped(a) ? ( // (Galaxia's own: Settings in its tab, the page's own slots)
+      {a.panel && a.links_open && !shipped(a) ? ( // (Lighthouse's own: Settings in its tab, the page's own slots)
         <Choice
           label="Links open"
           className=" ap-links"

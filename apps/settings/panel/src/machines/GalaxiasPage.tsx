@@ -64,7 +64,7 @@ export function GalaxiasPage() {
           ))}
         </div>
       )}
-      {s.found === null && s.looking ? <p className="mc-quiet">Searching each machine's Galaxia folders…</p> : null}
+      {s.found === null && s.looking ? <p className="mc-quiet">Searching each machine's Lighthouse folders…</p> : null}
       {s.machines !== null ? (
         <details className="mc-details mc-discovery">
           <summary>Discovery settings{missed.length ? " · Some folders couldn’t be searched" : ""}</summary>
@@ -101,17 +101,17 @@ export function GalaxiasPage() {
   );
 }
 
-/** A Galaxia: a frame around its server and its clients. Which Galaxia it is -- the one this window shows, or another
+/** A Lighthouse: a frame around its server and its clients. Which Lighthouse it is -- the one this window shows, or another
  * -- is the frame's own word, apart from any machine's, server's or client's name; the row this window is served by is
  * marked in it. */
 function Card({ c, all }: { c: ServerCard; all: Machine[] }) {
   return (
     <section
       className={`mc-server${c.mine ? " mc-this" : ""}`}
-      aria-label={c.mine ? "This Galaxia" : `Another Galaxia, its server ${c.head.name}`}
+      aria-label={c.mine ? "This Lighthouse" : `Another Lighthouse, its server ${c.head.name}`}
     >
       <header className="mc-galaxia">
-        <h2>{c.mine ? "This Galaxia" : "Another Galaxia"}</h2>
+        <h2>{c.mine ? "This Lighthouse" : "Another Lighthouse"}</h2>
         {c.mine ? <span className="mc-tag">shown in this window</span> : null}
       </header>
       <div className="mc-clients mc-the-server" role="group" aria-label="Server">

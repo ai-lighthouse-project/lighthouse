@@ -1,4 +1,4 @@
-"""Instances of the home's own (app_host.py's HOME, home_instances.py): an app that comes with Galaxia opens one in no
+"""Instances of the home's own (app_host.py's HOME, home_instances.py): an app that comes with Lighthouse opens one in no
 group -- its group "" -- through apps.open as the page does, on a home with no group too; it is listed in the home's
 `instances`, its panel connects and makes its calls as any panel does, it is kept across a restart of the platform
 and closed as any instance is. No agent is attached to it and no event of it kept; an app not first party never has
@@ -81,7 +81,7 @@ class HomeInstanceTest(HomeBase):
     def test_never_an_app_s_not_first_party(self):
         got = self.call(self.d, "apps.open", {"app": "stranger", "group": ""})
         self.assertEqual(got["error"], "refused")
-        self.assertIn("only an app that comes with Galaxia", got["message"])
+        self.assertIn("only an app that comes with Lighthouse", got["message"])
         self.assertEqual(self.instances(self.d), {})
 
 

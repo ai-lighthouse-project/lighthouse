@@ -68,7 +68,7 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
   const commandsNamed = truthy(body.commands_on) ? asText(body.commands_on).trim() : "";
   if (commandsNamed && machine !== null && !client)
     throw new ArgumentError(
-      `${machine} is a backend-only client: an agent runs on this Galaxia or a full client, and only its commands ` +
+      `${machine} is a backend-only client: an agent runs on this Lighthouse or a full client, and only its commands ` +
         `run on ${machine} -- name that alone (as where its commands run), or a full client as where it runs`,
     );
   // where its executor opens: the instance named for its commands (null: this home's own), else where it runs -- a

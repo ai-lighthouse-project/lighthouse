@@ -1,5 +1,5 @@
 // A WINDOW ONTO A MAIN (DESIGN.md, "Step 27", 2), as this home opens one: machines.connect {name} -> {machine, url,
-// folder} -- the Galaxia home started on machine `name` (the machines service's `servers`: 27.1) running, its window
+// folder} -- the Lighthouse home started on machine `name` (the machines service's `servers`: 27.1) running, its window
 // started as a process of this home's supervisor, `platform.mjs --window <folder>` (connections/http/window.ts), in
 // <home>/windows/<name>/ with what it is told there (window.json: the main's page port on that machine, the machine's
 // supervisor socket on this home) -- restarted by the supervisor if it dies, given a supervisor token of its own that
@@ -30,7 +30,7 @@ export interface WindowsParts {
   folder: string;
   /** why machine `name` can't be reached now (null: it can) */
   unreachable(name: string): string | null;
-  /** the Galaxia homes started on machines, as the machines service says them (`servers`) */
+  /** the Lighthouse homes started on machines, as the machines service says them (`servers`) */
   servers(): Promise<Row[]>;
   /** what runs the platform: node and its bundle (the platform's own, by default) */
   command?: string[];
@@ -57,20 +57,21 @@ function readJson(file: string): Row | null {
   }
 }
 
-/** The window onto machine `name`'s Galaxia, open -> {machine, url, folder} (module doc). AppError: no supervisor
+/** The window onto machine `name`'s Lighthouse, open -> {machine, url, folder} (module doc). AppError: no supervisor
  * here, the machine unreachable, no home started there or not running, or the window not up in time. */
 export async function connect(
   p: WindowsParts,
   name: string,
 ): Promise<{ machine: string; url: string; folder: string }> {
   const sup = p.home;
-  if (!sup) throw new AppError("Galaxia here runs under no supervisor, so it can start no window", 503);
+  if (!sup) throw new AppError("Lighthouse here runs under no supervisor, so it can start no window", 503);
   const why = p.unreachable(name);
   if (why !== null) throw new AppError(why, 503);
   const server = (await p.servers()).find((s) => s.machine === name);
-  if (!server) throw new AppError(`Galaxia has started no home on ${name}: start one first (Settings, Machines)`, 404);
+  if (!server)
+    throw new AppError(`Lighthouse has started no home on ${name}: start one first (Settings, Machines)`, 404);
   if (server.state !== "running")
-    throw new AppError(`Galaxia's home on ${name} is ${String(server.state)}: start it again first`, 409);
+    throw new AppError(`Lighthouse's home on ${name} is ${String(server.state)}: start it again first`, 409);
   const folder = folderOf(p, name);
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   const spec: Spec = { machine: name, port: Number(server.port), socket: new Home(p.folder).machineSocket(name) };

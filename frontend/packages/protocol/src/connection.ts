@@ -1,4 +1,4 @@
-// A connection to Galaxia over a WebSocket, speaking galaxia_interface's protocol as an app's backend does over its
+// A connection to Lighthouse over a WebSocket, speaking galaxia_interface's protocol as an app's backend does over its
 // stdin and stdout: what a panel's `galaxia` opens to its own origin (/_galaxia/ws: the panel kit's galaxia.js), and
 // what the page's own client opens to the page's (the compositor's core/galaxia/galaxia.ts) -- one implementation, so both
 // reconnect alike. The socket is the caller's to make (a browser's WebSocket, Node's, a test's): this names none.

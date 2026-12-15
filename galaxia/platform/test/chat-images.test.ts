@@ -132,7 +132,7 @@ describe("Chat follow-up attachments", () => {
     );
   });
 
-  it("stages attachments on the agent's Galaxia when it has no executor window", async (t) => {
+  it("stages attachments on the agent's Lighthouse when it has no executor window", async (t) => {
     const uploads = fs.mkdtempSync(path.join(os.tmpdir(), "chat-image-peer-"));
     t.after(() => fs.rmSync(uploads, { recursive: true, force: true }));
     const png = Buffer.from("89504e470d0a1a0a", "hex");

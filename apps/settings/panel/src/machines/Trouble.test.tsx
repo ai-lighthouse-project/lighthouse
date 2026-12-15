@@ -1,7 +1,7 @@
 // Settings' Machines' trouble (DESIGN.md, Step 25, 1, "Trouble"; Trouble.tsx, diagnose.ts, store.ts): a machine that is
 // down says what failed -- its cause in plain words, how its last try ended, what its reach wrote -- and when it is
 // tried next; Try again asks machines.retry; Diagnose starts an actor on its own under the latest active group, in
-// Galaxia's home folder, given the brief as Settings' own message (kind "diagnose"), and shows it -- none started where
+// Lighthouse's home folder, given the brief as Settings' own message (kind "diagnose"), and shows it -- none started where
 // the home can't start one on its own.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -108,25 +108,25 @@ describe("the rules", () => {
     expect(nextSaid({ next: null, tries: null }, NOW * 1000)).toBe(""); // (an older platform: nothing said)
   });
 
-  it("starts the diagnosing agent under the latest active group, in Galaxia's home folder -- none where it can't", () => {
+  it("starts the diagnosing agent under the latest active group, in Lighthouse's home folder -- none where it can't", () => {
     expect(startOf(HOME, "/h")).toEqual({ group: "work", cwd: "/h" });
     expect(startOf(HOME)).toEqual({ group: "work", cwd: "/Users/u" }); // (not known: the user's home folder)
     expect(startOf({ ...HOME, merged: false })).toBeNull();
     expect(startOf({ merged: true, gatherers: [] })).toBeNull();
   });
 
-  it("briefs it: what Galaxia knows, how to work, what it asks first, what only the user can do", () => {
+  it("briefs it: what Lighthouse knows, how to work, what it asks first, what only the user can do", () => {
     const all = machinesOf(LISTED, [DOWN]);
     const text = brief(all[1], all);
-    expect(text).toContain(`Galaxia can't reach the machine "vm"`);
+    expect(text).toContain(`Lighthouse can't reach the machine "vm"`);
     expect(text).toContain("`gcloud compute ssh --zone z vm --project p --quiet -- python3`");
     expect(text).toContain("(479 tries so far)");
     expect(text).toContain("its pipe closed (its reach ended: 1)");
     expect(text).toContain("    ERROR: (gcloud.compute.ssh)"); // (the reach's words, as written, set off)
-    expect(text).toContain(`Galaxia's guess at the cause: ${HINT}`);
+    expect(text).toContain(`Lighthouse's guess at the cause: ${HINT}`);
     expect(text).toContain("/h/logs/machines/vm.log");
     expect(text).toContain("galaxia machines retry vm");
-    expect(text).toContain("Don't edit Galaxia's code");
+    expect(text).toContain("Don't edit Lighthouse's code");
     expect(text).toContain("remove the machine, add it again, or change how it's reached");
     expect(text).toContain("stop or delete anything on the machine itself");
     expect(text).toContain("touch my credentials");
@@ -173,7 +173,7 @@ describe("the page", () => {
     expect(sent.channel).toBe("c0ffee00");
     expect(sent.said).toEqual({ kind: DIAGNOSE, fields: { machine: "vm", kind: "gcloud" }, by_user: false });
     expect(sent.group).toBe("self:c0ffee00");
-    expect(sent.text).toContain(`Galaxia can't reach the machine "vm"`);
+    expect(sent.text).toContain(`Lighthouse can't reach the machine "vm"`);
     expect(fake.made("layout.show")).toEqual([{ group: "self:c0ffee00", item: "c0ffee00", focus: true }]);
   });
 

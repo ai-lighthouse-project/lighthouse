@@ -2,7 +2,7 @@
 // WebSocket to the page's own origin, /_galaxia/ws (application_layer/server/api/page_socket.py), speaking the protocol
 // a panel's does, made by @galaxia/protocol's Connection as the panel kit's is (reconnecting as it does: 1 s, then
 // twice as long each try, at most 10 s) -- its calls the definition's, bound from the same tables as the kit's, typed
-// as a first party panel's (@galaxia/kit's galaxia-system.d.ts). The server takes them as the compositor's: Galaxia's
+// as a first party panel's (@galaxia/kit's galaxia-system.d.ts). The server takes them as the compositor's: Lighthouse's
 // own, trusted as a first party app -- the system tier's calls, and the public calls that need no instance
 // (application_layer/server/apps/compositor.py) -- bound to no instance unless a call names one.
 //

@@ -70,7 +70,7 @@ PANEL_SETTLE = 1.0                 # a screen no rule knows, met by a waiting me
 #                                    made for it (panels.py) -- its harness started; PANEL_SETTLE_STARTING as it starts,
 PANEL_SETTLE_STARTING = 5.0        # where a screen stands a while between two it draws
 OPENED_THERE = "the reader opened it themselves (keys or a command typed into its terminal)"   # no panel: `_no_panel`
-UNREAD = "its terminal shows something Galaxia can't read: answer it in the terminal, then send again"   # why a message
+UNREAD = "its terminal shows something Lighthouse can't read: answer it in the terminal, then send again"   # why a message
 #                                    held for a panel is not sent, where none could be made (`_no_panel_made`)
 PANEL_MOST = 8                     # the screens of one terminal the model is asked about, at most
 UNSENT_KEPT = 10                   # the messages it never gave its harness that Chat says (`unsent`), the newest kept
@@ -550,7 +550,7 @@ class Runner:
 
     def stop(self, gone: bool = False) -> Listed:
         """The registry's `stop`: its terminal hung up, its end recorded before this returns; its agent's stdin closed,
-        a turn of it cut off; one kept, or that ran, with no process, closed now. `gone` (step 45): its Galaxia instance
+        a turn of it cut off; one kept, or that ran, with no process, closed now. `gone` (step 45): its Lighthouse instance
         removed from the server -- with no process of it here, closed now whatever it was left as (a terminal's row, no
         turn counted), no other process asked: none of it runs where this server reaches."""
         sid = self.session_id
@@ -626,7 +626,7 @@ class Runner:
                     raise SessionError("This attempt did not send a discard request. "
                                        "Choose Discard again to resume the same pending operation.") from None
                 except RuntimeError as exc:
-                    raise SessionError(f"Galaxia did not ask the server to discard this session: {exc}") from None
+                    raise SessionError(f"Lighthouse did not ask the server to discard this session: {exc}") from None
                 try:
                     with store.transaction("sessions", agents.DISCARDS) as conn:
                         agents.discard(conn, s, receipt)
@@ -636,11 +636,11 @@ class Runner:
                             rejected = agents.discard_rejected(conn, s, receipt)
                         if rejected:
                             local.reject_discard(receipt)
-                            raise SessionError(f"The server did not discard the session. Galaxia will restore it for "
+                            raise SessionError(f"The server did not discard the session. Lighthouse will restore it for "
                                                f"use. {exc}") from None
                     except (OSError, sqlite3.Error):
                         pass
-                    raise SessionError(f"Galaxia could not confirm the discard. Its record will wait for the server's "
+                    raise SessionError(f"Lighthouse could not confirm the discard. Its record will wait for the server's "
                                        f"receipt. {exc}") from None
             self.agent, self.answered, self.rename_held, self.sent = None, None, None, []
             return s
@@ -974,7 +974,7 @@ class Runner:
                               typed_later: bool, args: List[str], env: Dict[str, str], first: List[str],
                               told: Optional[str], resume: bool, log: TextIO) -> Terminal:
         """(32.3c2) `_start_terminal` for a run on a client (`s.machine`; runtime/on_machine.py): the machine asked
-        whether it can be launched there (its commit, its Galaxia, its window and endpoints, its folder), refused in
+        whether it can be launched there (its commit, its Lighthouse, its window and endpoints, its folder), refused in
         plain words else; drivers/later.py started there in a terminal of that machine's supervisor, waiting at a
         socket of its node folder; its launch made there (launch_there.py) on a thread of its own."""
         try:

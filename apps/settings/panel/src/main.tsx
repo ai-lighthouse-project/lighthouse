@@ -1,4 +1,4 @@
-// Settings' panel (apps/settings; DESIGN.md, "The end": Galaxia's first party apps, step H): connected first (the panel
+// Settings' panel (apps/settings; DESIGN.md, "The end": Lighthouse's first party apps, step H): connected first (the panel
 // kit's `galaxia`, /_galaxia/galaxia.js: bound to its instance, the home's own -- connected, and ag's settings asked,
 // by index.html's head as this script still loads), then drawn -- General shown, with those settings -- the page's
 // theme followed (ui.theme), and the links to a place in it taken (galaxia.links.onOpen: links.ts).

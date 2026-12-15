@@ -2,12 +2,12 @@
 // application_layer/server/page_build.py): the platform's page, built from frontend/compositor/ (Vite) into
 // galaxia/platform/static/, and the panel kit it serves every app's panel at /_galaxia/, from
 // frontend/packages/kit/ into galaxia/platform/panel_kit/ -- and the panels and TypeScript backends of the apps
-// Galaxia ships: each apps/<name>/panel/ (a package of the workspace: Vite) into its dist/, the page its manifest's
+// Lighthouse ships: each apps/<name>/panel/ (a package of the workspace: Vite) into its dist/, the page its manifest's
 // [panel] entry names (Chat's: every agent's pane; Settings'; the Monitor's), and each apps/<name>/backend/ (laid out as
 // tests/apps/memo is) into its dist/backend.mjs, the one file its manifest's command runs on Node; and the platform in
 // TypeScript, galaxia/platform/ (DESIGN.md, "Step 15"), into its dist/platform.mjs, which the home's web service runs
 // once it is switched to (step 15.11; until then nothing but a test runs it) -- in a checkout of
-// the repository only, as Galaxia from a wheel comes with them built. Run by the platform as it starts, when the page, a
+// the repository only, as Lighthouse from a wheel comes with them built. Run by the platform as it starts, when the page, a
 // panel or a backend is missing or older than its source (the first start, a pull: page_build.py's `ensure`), so only
 // those who use the platform need Node; by a wheel built from a checkout (setup.py, before it copies apps/ into the
 // package: the wheel carries each built); and by hand:
@@ -24,7 +24,7 @@
 // stderr, "error: ..." -- setup.py's wheel goes on without the page then, as a wheel built where no Node is.
 //
 // The shipped apps' panels and backends are built here, with the page, rather than by the installer or kept built in
-// the repository: a first party app is versioned and tested with Galaxia itself, so its build is the front end's -- the
+// the repository: a first party app is versioned and tested with Lighthouse itself, so its build is the front end's -- the
 // same workspace, lockfile and Node -- done where the page's is, at the two moments a checkout or a wheel needs it.
 //
 // The front end is one pnpm workspace at the repository's root (pnpm-workspace.yaml): its packages installed there, as
@@ -40,7 +40,7 @@ import { pathToFileURL } from "node:url";
 export const ROOT = import.meta.dirname;
 /** What a person runs to build it, at the repository's root. */
 export const COMMAND = "node build.mjs";
-/** The apps Galaxia ships, under the root (the installer's SHIPPED). */
+/** The apps Lighthouse ships, under the root (the installer's SHIPPED). */
 export const APPS = "apps";
 /** The platform in TypeScript, under the root: its package, built into its dist/platform.mjs. */
 export const PLATFORM = "galaxia/platform";

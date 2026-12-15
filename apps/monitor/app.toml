@@ -1,6 +1,6 @@
 # Monitor: every actor's latest turn, full screen -- the groups' actors in a column for each of the list's states (waiting
 # for you, an error, running, ...), a card for each: who it is, what it is doing or said last, what its latest turn ran
-# and worked on (DESIGN.md, "The end": Galaxia's first party apps). Shipped with Galaxia (apps/: the installer's
+# and worked on (DESIGN.md, "The end": Lighthouse's first party apps). Shipped with Lighthouse (apps/: the installer's
 # finding.SHIPPED), on every home, never uninstalled.
 #
 # Its panel (panel/: its source, built into panel/dist/ with the front end's workspace) draws in the overlay slot: over

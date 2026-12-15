@@ -96,7 +96,7 @@ session is.
 
 A new group, with no session yet, is made by the context code, here (`new_group`: what `ag new <name>` does).
 
-A plain SHELL is no session: the Terminal app's (github.com/galaxia-hq/galaxia-terminal).
+A plain SHELL is no session: the Terminal app's (github.com/ai-lighthouse-project/lighthouse-terminal).
 
 The runtime's modules: this one keeps the table, and what is known of a session from it and from its group
 (`stored`, `holder`, `resumes`, `own_id`, `took_back`, ...); launch.py how an agent is launched (its names here too:

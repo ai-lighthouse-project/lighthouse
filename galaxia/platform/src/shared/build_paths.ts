@@ -1,9 +1,9 @@
 // Where what the platform serves is built (build.mjs's `places`), beside the platform in galaxia/platform/: the page's
 // build (static/: the page, its assets, the vendored scripts, the avatars, the icons, the web app manifest) and the panel
-// kit's (panel_kit/); the apps Galaxia ships (apps/ at the repository's root, the installer's SHIPPED -- a wheel's copy
-// of it in galaxia/platform/apps/), Galaxia's index of apps to install (galaxia/platform/index.toml), and the Python
+// kit's (panel_kit/); the apps Lighthouse ships (apps/ at the repository's root, the installer's SHIPPED -- a wheel's copy
+// of it in galaxia/platform/apps/), Lighthouse's index of apps to install (galaxia/platform/index.toml), and the Python
 // SDK's folder in a checkout (galaxia/sdk: galaxia_app's and galaxia_interface's, what a Python the platform runs finds
-// this Galaxia's by). Found from this module's own place: the repository's root is the folder above it holding
+// this Lighthouse's by). Found from this module's own place: the repository's root is the folder above it holding
 // galaxia/platform (the bundle in galaxia/platform/dist/, a module of src/ under test) -- in a wheel, site-packages.
 // And, in a checkout, the page built as the platform starts where it is missing or older than its source
 // (`ensureBuilt`: build.mjs --ensure, a job of the supervisor the platform runs under).
@@ -18,12 +18,12 @@ export interface Built {
   index: string;
   /** the panel kit's build */
   kit: string;
-  /** the apps Galaxia ships, first party */
+  /** the apps Lighthouse ships, first party */
   shipped: string;
-  /** Galaxia's index of apps to install (the installer's index.toml, shipped with the package) */
+  /** Lighthouse's index of apps to install (the installer's index.toml, shipped with the package) */
   appsIndex?: string;
-  /** the folder this Galaxia's galaxia_app (the Python SDK) is in, in a checkout -- what a Python run by the platform
-   * finds it by (PYTHONPATH) -- or null: a wheel's, installed beside Galaxia */
+  /** the folder this Lighthouse's galaxia_app (the Python SDK) is in, in a checkout -- what a Python run by the platform
+   * finds it by (PYTHONPATH) -- or null: a wheel's, installed beside Lighthouse */
   sdk?: string | null;
 }
 

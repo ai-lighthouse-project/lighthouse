@@ -567,7 +567,7 @@ def servers_file(args: List[str], codex_home: str, pid: Optional[int], dry_run: 
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(f"{HASH_MARK}{_hash_of(table)}\n"
-                     f"# Galaxia's: this run's MCP servers (codex's -p {name}); removed once the run has ended\n{text}")
+                     f"# Lighthouse's: this run's MCP servers (codex's -p {name}); removed once the run has ended\n{text}")
         os.replace(tmp, path)
     except OSError as exc:
         try:

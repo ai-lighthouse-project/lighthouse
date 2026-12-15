@@ -1,5 +1,5 @@
 """The watcher a galaxia_exec program runs under (DESIGN.md, "Step 33", section 4): the supervisor's job is this
-process, run by Galaxia's own Python outside the program's sandbox, and the sandboxed program is its one child -- so
+process, run by Lighthouse's own Python outside the program's sandbox, and the sandboxed program is its one child -- so
 nothing the program does reaches it.
 
     python -I -S -B watch.py '<limits as JSON>' -- <the sandbox's command ...>

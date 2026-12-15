@@ -1,5 +1,5 @@
 // A panel's native page in the desktop app (an app asking native_view: Scribe, a test app, keeps one over its sheet):
-// where its panel asks it kept told the desktop app -- played here by Galaxia's helper (desktopApp) -- in the page's
+// where its panel asks it kept told the desktop app -- played here by Lighthouse's helper (desktopApp) -- in the page's
 // coordinates, with its app and instance; covered while something of the page is over it; then its still picture,
 // as the desktop app sends one, drawn by the panel (galaxia.ui.nativeStills), and the desktop app told it is drawn
 // (galaxia.ui.nativeDrawn), on which it would hide the page.

@@ -19,7 +19,7 @@ too long for a socket, in a 0700 folder of its own in the temporary folder, name
 home's sockets are moved: core/home.py's socket_path). Said in <node>/run/server/endpoints.json: {name: its socket}.
 
 WHAT A CONNECTION IS. Each accepted connection is spliced to the service's socket there -- as the join found it
-(servers.json's `sockets` for SERVER: core/machines/servers.py's JOIN, the server's own Galaxia placing them) -- by a
+(servers.json's `sockets` for SERVER: core/machines/servers.py's JOIN, the server's own Lighthouse placing them) -- by a
 stream the client's link opens: the supervisor's `connect` to that path on the server's machine, through the client's
 socket for its server (run/machines/<server>/supervisor.sock), with this process's own supervisor token (it runs as a
 client of the client's supervisor that may connect, as the window does). Either side's end ends both: the link's end

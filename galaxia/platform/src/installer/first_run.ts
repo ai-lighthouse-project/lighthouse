@@ -1,5 +1,5 @@
 // A home's first run (DESIGN.md, "Apps: plan" E; application_layer/installer/first_run.py, its rules): the apps of
-// Galaxia's index marked `default` -- Galaxia comes with no app of its own -- installed from git in the background as
+// Lighthouse's index marked `default` -- Lighthouse comes with no app of its own -- installed from git in the background as
 // the platform starts on a home that never had them, the platform usable at once; the Apps page shows each one
 // installing, installed, or failed with why (no network, no access to a private repository: installing.ts's
 // `gitFailed`), with a retry.
@@ -125,7 +125,7 @@ export class FirstRun {
 
   retry(name: string): { name: string; state: string } {
     const entry = this.installing.index().find((e) => e.name === name);
-    if (!entry) throw new InstallError(`${name} isn't in Galaxia's index`);
+    if (!entry) throw new InstallError(`${name} isn't in Lighthouse's index`);
     const now = this.states_.get(name)?.state;
     if (now !== "waiting" && now !== "installing") {
       this.states_.set(name, { state: "waiting", error: "" });

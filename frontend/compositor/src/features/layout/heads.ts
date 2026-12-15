@@ -16,7 +16,7 @@ import * as harness from "../../core/page/harness";
 import * as paneView from "./pane-view";
 import * as appOwnActors from "../apps/app-actors";
 
-/** A phone's width: nothing placed, the panes one under another -- in a window of its own too (a whole Galaxia since
+/** A phone's width: nothing placed, the panes one under another -- in a window of its own too (a whole Lighthouse since
  * 29.3, as the main window is). */
 export const NARROW = matchMedia("(max-width: 760px)");
 const tops = new Map<unknown, number>();

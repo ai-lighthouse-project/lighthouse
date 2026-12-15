@@ -231,11 +231,11 @@ def set_defaults(path: str, at: str, policy: Optional[str] = None, pollers: Opti
     """[context] policy, [groups] context_sources, [start] group and harness: each given set, the rest of the file
     kept. A context source not among `sources` (those there are; None: not checked) is refused, as an unknown poller
     was -- but for one the file names already (its app gone since: kept as the file has it, so a page that sends the
-    file's list back is not refused); a harness not among `harnesses` (those Galaxia has; None: not checked) too -- ""
+    file's list back is not refused); a harness not among `harnesses` (those Lighthouse has; None: not checked) too -- ""
     sets none."""
     source = files.text(path)
     if source is None:
-        raise ConfigError("there is no config.toml yet. Set the model first, or start Galaxia once.")
+        raise ConfigError("there is no config.toml yet. Set the model first, or start Lighthouse once.")
     now = view(path, {})
     source = now["text"]
     if policy is not None:

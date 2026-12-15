@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/szeighami/Galaxia/galaxia/platform/protocols/manifest.schema.json",
+  "$id": "https://github.com/ai-lighthouse-project/lighthouse/galaxia/platform/protocols/manifest.schema.json",
   "title": "An app's manifest (app.toml)",
   "description": "app.toml's format, as its TOML parses: its tables and keys, their types, enums and defaults. A key not here is refused, not read past. What no schema can say -- a check across keys or against the app's folder -- is a rule every implementation applies besides (README.md, \"The manifest\"), and vectors/manifest.json pins both. `default` is what a key absent means.",
   "type": "object",
@@ -21,12 +21,12 @@
       "default": "one"
     },
     "access": {
-      "description": "Who may use an instance: the agents in its task, or every agent of its group (a coordinator agent: every instance of the groups it is over, either way); (1.13) \"all\": every agent, whatever its group or task -- its tools offered to and its instructions told to every agent -- an app that comes with Galaxia's alone",
+      "description": "Who may use an instance: the agents in its task, or every agent of its group (a coordinator agent: every instance of the groups it is over, either way); (1.13) \"all\": every agent, whatever its group or task -- its tools offered to and its instructions told to every agent -- an app that comes with Lighthouse's alone",
       "enum": ["task", "group", "all"],
       "default": "task"
     },
     "exact_tool_names": {
-      "description": "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Galaxia's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (galaxia_exec, an agent call), or one starting with another app's name and _, is refused",
+      "description": "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Lighthouse's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (galaxia_exec, an agent call), or one starting with another app's name and _, is refused",
       "type": "boolean",
       "default": false
     },
@@ -82,7 +82,7 @@
       "description": "An SVG in its folder: its mark on its menu entry, and on the agent it started"
     },
     "backend": {
-      "description": "Where its backend runs: `command`, a process of its own speaking the protocol over its stdin and stdout (\"python\" first: the app's own environment's, else Galaxia's); or `python`, a \"module:Class\" in the host's process. Neither: an app whose tools its panel answers",
+      "description": "Where its backend runs: `command`, a process of its own speaking the protocol over its stdin and stdout (\"python\" first: the app's own environment's, else Lighthouse's); or `python`, a \"module:Class\" in the host's process. Neither: an app whose tools its panel answers",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -142,7 +142,7 @@
       "default": []
     },
     "galaxia": {
-      "description": "The protocol version it needs, \"<major>.<minor>\" (\"\": none): refused by a Galaxia speaking another major or an older minor",
+      "description": "The protocol version it needs, \"<major>.<minor>\" (\"\": none): refused by a Lighthouse speaking another major or an older minor",
       "type": "string",
       "pattern": "^([0-9]+\\.[0-9]+)?$"
     },
@@ -250,7 +250,7 @@
           "default": "Done."
         },
         "waits": {
-          "description": "(1.15) a tool that waits (an app that comes with Galaxia's alone): the name of its number argument saying how many seconds it may wait -- the platform bounds one call at 600 s (another call waits on), gives it that long, and, as it stops, answers it cut short rather than cutting it off",
+          "description": "(1.15) a tool that waits (an app that comes with Lighthouse's alone): the name of its number argument saying how many seconds it may wait -- the platform bounds one call at 600 s (another call waits on), gives it that long, and, as it stops, answers it cut short rather than cutting it off",
           "type": "string"
         }
       }
@@ -476,7 +476,7 @@
     },
     "some_times": {"anyOf": [{"type": "string"}, {"type": "array", "minItems": 1}]},
     "icon": {
-      "description": "(1.4) One of Galaxia's icons, by name (README.md, \"Contributions\", lists them); one the page has not got is drawn as none",
+      "description": "(1.4) One of Lighthouse's icons, by name (README.md, \"Contributions\", lists them); one the page has not got is drawn as none",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]{0,31}$"
     },
@@ -517,7 +517,7 @@
       }
     },
     "menu": {
-      "description": "(1.4) One of its [[commands]] offered in a menu at one of Galaxia's contribution points (data/contributions.json), where `when` holds of what the menu is on (its facts; \"\": always)",
+      "description": "(1.4) One of its [[commands]] offered in a menu at one of Lighthouse's contribution points (data/contributions.json), where `when` holds of what the menu is on (its facts; \"\": always)",
       "type": "object",
       "required": ["command", "on"],
       "additionalProperties": false,

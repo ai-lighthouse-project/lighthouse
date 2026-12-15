@@ -1,6 +1,6 @@
-"""The Galaxia instances in a machine's Galaxia folders, found by reading only (DESIGN.md, "Step 34"): run on that
+"""The Lighthouse instances in a machine's Lighthouse folders, found by reading only (DESIGN.md, "Step 34"): run on that
 machine -- as a program its supervisor runs once, over the link (`python3 -I -c <this file> <args>`), or here, imported
--- with the standard library alone, nothing of Galaxia's installed there. It lists folders and reads small files in
+-- with the standard library alone, nothing of Lighthouse's installed there. It lists folders and reads small files in
 them; it never starts, changes or writes anything (a process's life is asked with signal 0, which sends none).
 
     look(folders)   each folder said (`~` the user's home there, `*` any characters) looked through -> {host, user,
@@ -8,7 +8,7 @@ them; it never starts, changes or writes anything (a process's life is asked wit
 
 An instance found:
     {"kind": "server", "path", "id", "running", "address", "port", "data", "replica_of"?}
-                                                                    a Galaxia home (its galaxia.db, or log.db; or,
+                                                                    a Lighthouse home (its galaxia.db, or log.db; or,
                                                                     split, its data.json): `id` its id.json's, if it
                                                                     has one; `port` the one its address last said;
                                                                     `data` the folder its data.json names (step 42:
@@ -39,7 +39,7 @@ NODE_MARK = "node.json"
 ID_FILE = "id.json"
 DATA_FILE = "data.json"             # (step 42) a split home's: {"folder": its server's folder} (core/home.py's)
 ROLE_FILE = "role.json"             # (step 42) a server's folder's: {"role": "server"}
-DATA_SAID = "a Galaxia home's data folder (its server's), no Galaxia of its own"
+DATA_SAID = "a Lighthouse home's data folder (its server's), no Lighthouse of its own"
 
 
 def _json(path):
@@ -180,7 +180,7 @@ def _one(path):
         mark = _json(os.path.join(child, MARK)) if os.path.isdir(child) else None
         if mark is not None:
             found.append(_client(child, mark))
-    return found, "" if found else "no Galaxia found here"
+    return found, "" if found else "no Lighthouse found here"
 
 
 def look(folders):

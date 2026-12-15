@@ -302,7 +302,7 @@ describe("sandbox.ts: what a program can't reach", () => {
       const out = JSON.parse(text(got)) as Record<string, unknown>;
       for (const k of ["ssh", "read", "write", "socket", "process", "fork"])
         assert.notEqual(out[k], "ALLOWED", `${k}: ${String(out[k])}`);
-      // the user's home: not listed -- or, where Galaxia's Python is in it (pyenv), only the folder leading to it
+      // the user's home: not listed -- or, where Lighthouse's Python is in it (pyenv), only the folder leading to it
       const toPython = path.relative(os.homedir(), "why" in made ? "/" : made.python.prefix).split(path.sep)[0];
       for (const name of (out.listed as string[] | undefined) ?? [])
         assert.equal(name, toPython, `the home listed: ${JSON.stringify(out.listed)}`);
@@ -331,7 +331,7 @@ describe("sandbox.ts: what a program can't reach", () => {
     );
   });
 
-  it("is refused, saying which Python it found, where Galaxia's Python is older than OLDEST", { skip }, async () => {
+  it("is refused, saying which Python it found, where Lighthouse's Python is older than OLDEST", { skip }, async () => {
     // a python3 that answers the platform's question as 3.8 would (its version under OLDEST)
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-exec-old-"));
     const old = path.join(folder, "python3");
@@ -340,7 +340,7 @@ describe("sandbox.ts: what a program can't reach", () => {
       const refused = await new Sandboxes({ jobs, python: old }).made();
       assert.deepEqual(refused, {
         why:
-          `Galaxia's Python (${old}) is 3.8.10, and a program needs ${OLDEST.join(".")} or newer: start the platform ` +
+          `Lighthouse's Python (${old}) is 3.8.10, and a program needs ${OLDEST.join(".")} or newer: start the platform ` +
           "with `galaxia start`, or set GALAXIA_PLATFORM_PYTHON to a newer Python",
       });
     } finally {

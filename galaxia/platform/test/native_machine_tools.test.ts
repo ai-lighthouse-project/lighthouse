@@ -37,7 +37,7 @@ describe("native machine tools: the launch kit's same_machine", () => {
     assert.deepEqual(await kit(ROWS[0], { machine: "vm" }), { server: "ag-apps", prefix: "executor_" });
   });
 
-  it("a client's run: the same machine only where its executor is on that client; never another Galaxia instance's", async () => {
+  it("a client's run: the same machine only where its executor is on that client; never another Lighthouse instance's", async () => {
     const there = { ...ROWS[0], machine: "laptop" };
     assert.equal((await kit(there, { machine: "laptop" }))?.same_machine, true);
     assert.equal((await kit(there, {}))?.same_machine, undefined);

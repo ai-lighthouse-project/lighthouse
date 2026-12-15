@@ -1,6 +1,6 @@
 # The Launcher: a new tab's page -- a message box for a new actor, where it starts (a group, a folder of one, or on its
-# own; a directory; a harness), and the apps to open in the tab instead (DESIGN.md, "The end": Galaxia's first party
-# apps). Shipped with Galaxia (apps/: the installer's finding.SHIPPED), on every home, never uninstalled.
+# own; a directory; a harness), and the apps to open in the tab instead (DESIGN.md, "The end": Lighthouse's first party
+# apps). Shipped with Lighthouse (apps/: the installer's finding.SHIPPED), on every home, never uninstalled.
 #
 # Its panel (panel/: its source, built into panel/dist/ with the front end's workspace) draws in the new_tab slot: the
 # page shows it in a tab showing nothing, and tells it which tab, what is typed there and where this browser starts

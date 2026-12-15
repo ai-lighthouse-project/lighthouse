@@ -63,7 +63,7 @@ export * from "./rows";
 const isAt = (sel: readonly [string, string] | null | undefined, g: string, c: string | null): boolean =>
   !!sel && sel[0] === g && sel[1] === c;
 
-/** (step 34c) Where a row's agent runs, or its app instance is placed, said where it is not this Galaxia: {onInstance}
+/** (step 34c) Where a row's agent runs, or its app instance is placed, said where it is not this Lighthouse: {onInstance}
  * (the instance's name), else nothing. */
 const onInstanceOf = (machine: string | null | undefined): { onInstance?: string } =>
   machine && machine !== LOCAL ? { onInstance: instanceName(machine) } : {};
@@ -73,14 +73,14 @@ export function buildList(ctx: ListCtx, view: ListView): ListModel {
 }
 
 /** (step 35) What the list says once it has waited past the platform start's minute to be made plain folders (the
- * home's `list_update`, the platform's `waits`): why it can't be yet -- the group Galaxia could not read -- where the
+ * home's `list_update`, the platform's `waits`): why it can't be yet -- the group Lighthouse could not read -- where the
  * log says so, and that only moving and filing wait (agents start, work and open apps as ever). None: not waiting. */
 export function waitSays(w: { state: string; why?: string; log?: string } | null | undefined): string | null {
   if (!w || w.state !== "waiting") return null;
   return (
-    `Your list can't be made plain folders yet: ${w.why || "Galaxia could not read every group"}. ` +
+    `Your list can't be made plain folders yet: ${w.why || "Lighthouse could not read every group"}. ` +
     "Until it can, moving and filing wait; agents start, work and open apps as ever. " +
-    `Galaxia tries again when it next starts${w.log ? `; its log says more: ${w.log}` : ""}.`
+    `Lighthouse tries again when it next starts${w.log ? `; its log says more: ${w.log}` : ""}.`
   );
 }
 

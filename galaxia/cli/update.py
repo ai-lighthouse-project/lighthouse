@@ -1,4 +1,4 @@
-"""`galaxia update`: Galaxia onto the newer commits of its own repository, with the agents kept running wherever they
+"""`galaxia update`: Lighthouse onto the newer commits of its own repository, with the agents kept running wherever they
 can be -- what Settings' Update does (the platform's update.* calls run this command as jobs), and what a terminal can
 do the same way.
 
@@ -13,7 +13,7 @@ do the same way.
     galaxia update --progress [--json]
                         the last update's progress, as <home>/run/update.json keeps it
 
-WHAT IT UPDATES: the git checkout Galaxia runs from (the folder above this package), fast-forwarded to its branch's
+WHAT IT UPDATES: the git checkout Lighthouse runs from (the folder above this package), fast-forwarded to its branch's
 upstream -- refused where that checkout is no git checkout, is on no branch following a remote's, has changes of its
 own to files git tracks, or can't fast-forward, or where Node is older than the platform needs.
 
@@ -23,7 +23,7 @@ home's services runs and every part those depend on (SERVICES): the log service,
 service, the context service, the hook servers. A change of a contract (AgentAPI's, the machines service's) is a part
 those depend on, so both of its sides restart. The platform restarts whenever anything changes. A change to the
 supervisor's own code is a full restart: every agent ends, and comes back when it is next messaged. A change to
-Galaxia's dependencies (INSTALLED) restarts every Python service. Where the target has no map of parts, every Python
+Lighthouse's dependencies (INSTALLED) restarts every Python service. Where the target has no map of parts, every Python
 service restarts on any change of a Python file of galaxia/.
 
 THE APPS' BACKENDS (`backends_plan`): a shipped app's backend the supervisor runs is restarted where the code it runs
@@ -39,7 +39,7 @@ starts every backend again.
 A HOME SPLIT (DESIGN.md, step 42): on an instance, the log service and db-watch (ON_SERVER) are its server's -- the
 plan's restart of each names the server's folder (`server`), and `galaxia restart` makes it on the server's supervisor
 (supervised.py) -- the rest the instance's; so the router (step 43), and (step 45, R1) the server's machines service,
-`server-machines`, where the server lists a Galaxia instance on another machine (else it runs none, and the plan names
+`server-machines`, where the server lists a Lighthouse instance on another machine (else it runs none, and the plan names
 none). A full restart stops the server's supervisor too, after the instance's
 (`galaxia server stop`): it runs the same supervisor code, and holds no agent; `galaxia start` starts it again first.
 
@@ -67,7 +67,7 @@ included), the update keeps its own files in the clients' folder (`own_folder`),
 HOW IT RUNS (`work`, in a session of its own, so that it outlives every restart it makes -- the supervisor's, in a full
 restart, too): the go-live check first (the target's tests/selection `golive`: the tests the range can affect, run on
 the target in the worktree <checkout>-worktrees/golive, never in the checkout; --force skips it); in a full restart,
-everything stopped (`galaxia stop --all`, on the code of before); the checkout fast-forwarded, Galaxia installed again
+everything stopped (`galaxia stop --all`, on the code of before); the checkout fast-forwarded, Lighthouse installed again
 where its dependencies changed, pnpm's packages where the lockfile did, the page and the platform built (`node
 build.mjs`); the services restarted (`galaxia restart --log --machines --agents --context --web`, those that need
 it, in that order: core/restarts.py's ORDER) -- in a full restart, `galaxia start`, where the platform listened
@@ -78,9 +78,9 @@ nor the page's reload (once it ends) waits for that -- its step said once they a
 on (`_hooks`); then this machine's clients' restart, started the same way and not waited for (`_clients`: each
 waits for its link to come back); then the desktop app built again where the commits change what it runs and it is
 used on this machine (DESKTOP: it relaunches itself once its build has changed), then the apps asked for updated
-(`galaxia apps update`). Galaxia up to date: the backends, the clients and the apps alone. A failure before anything
+(`galaxia apps update`). Lighthouse up to date: the backends, the clients and the apps alone. A failure before anything
 restarted puts the checkout back as it was, and
-builds it again (and, in a full restart, starts Galaxia again on it). Each step is kept in <home>/run/update.json as it
+builds it again (and, in a full restart, starts Lighthouse again on it). Each step is kept in <home>/run/update.json as it
 goes, what each command says in <home>/logs/update-<time>.log; one update at a time (<home>/run/update.lock).
 """
 
@@ -163,8 +163,8 @@ def desktop_used(repo: str) -> bool:
 
 
 def checkout() -> str:
-    """The folder Galaxia runs from: the repository above this package (a checkout installed with `pip -e`), found from
-    this file's own place (galaxia/cli/update.py) -- the command imports nothing of Galaxia but core's."""
+    """The folder Lighthouse runs from: the repository above this package (a checkout installed with `pip -e`), found from
+    this file's own place (galaxia/cli/update.py) -- the command imports nothing of Lighthouse but core's."""
     return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -321,7 +321,7 @@ def plan(home: str, repo: Optional[str] = None, to: Optional[str] = None, fetch:
                            "node": None, "check": None, "running": running(home)}
     try:
         if git(repo, "rev-parse", "--is-inside-work-tree", check=False) != "true":
-            raise UpdateError(f"Galaxia runs from {repo}, which isn't a git checkout: update it the way it was "
+            raise UpdateError(f"Lighthouse runs from {repo}, which isn't a git checkout: update it the way it was "
                               "installed")
         out["live"] = _commit(repo, "HEAD")
         branch = git(repo, "branch", "--show-current", check=False)
@@ -392,7 +392,7 @@ def plan(home: str, repo: Optional[str] = None, to: Optional[str] = None, fetch:
             if out.get("full") and ending:               # (every agent of those ends too: said before it starts)
                 out["full"] = {**out["full"], "instances": ending,
                                "closes": f"{out['full']['closes']} -- and on {', '.join(ending)} too, the other "
-                                         "Galaxia instance" + ("s" if len(ending) > 1 else "") + " of this server here, "
+                                         "Lighthouse instance" + ("s" if len(ending) > 1 else "") + " of this server here, "
                                          "which run from this checkout"}
         out["install"] = {"python": any(f in INSTALLED for f in files),
                           "packages": LOCKFILE in files or not os.path.isdir(os.path.join(repo, "node_modules"))}
@@ -432,7 +432,7 @@ def clients_plan(repo: str, target: str, parts: Optional[Parts]) -> List[Dict[st
 
 
 def instances_plan(home: str, repo: str) -> List[Dict[str, Any]]:
-    """(step 43, I6) The other Galaxia instances of the home's server on this machine (its agents.db's `instances`, this
+    """(step 43, I6) The other Lighthouse instances of the home's server on this machine (its agents.db's `instances`, this
     host's), each {id, name, home, running, checkout, same}: `same`, running from checkout `repo` -- whose code the
     update changes, so they restart as this one does; one running from another checkout is named, never restarted (its
     own update's); one not running has nothing to restart. [] for a whole home, or none other here."""
@@ -674,7 +674,7 @@ class Progress:
 
 
 def steps_of(p: Dict[str, Any], force: bool, apps: List[str]) -> List[Dict[str, Any]]:
-    """An update's steps, as its progress lists them (Galaxia up to date: the backends' and the apps' alone)."""
+    """An update's steps, as its progress lists them (Lighthouse up to date: the backends' and the apps' alone)."""
     full = bool(p.get("full"))
     remote = ", ".join(f"{i['name']} ({i['machine']})" for i in remote_due(p))
     out = []
@@ -690,17 +690,17 @@ def steps_of(p: Dict[str, Any], force: bool, apps: List[str]) -> List[Dict[str, 
         out.append(("code", f"Updating the code to {p['target']['short']}"))
         out.append(("build", "Building the page and the platform"))
         if remote and not full:
-            out.append((REMOTE_CODE, f"Copying, installing and building Galaxia on {remote}"))
+            out.append((REMOTE_CODE, f"Copying, installing and building Lighthouse on {remote}"))
         if full:
-            out.append(("start", "Starting Galaxia again"))
+            out.append(("start", "Starting Lighthouse again"))
         elif not p.get("homeless"):
             out.append(("restart", "Restarting " + ", ".join(r["label"] for r in restarted_first(p))))
         if remote and full:
-            out.append((REMOTE_CODE, f"Copying, installing and building Galaxia on {remote}"))
+            out.append((REMOTE_CODE, f"Copying, installing and building Lighthouse on {remote}"))
         if remote:
             out.append((REMOTE, f"Restarting what changed on {remote}"))
     elif remote:
-        out.append((REMOTE_CODE, f"Copying, installing and building Galaxia on {remote}"))
+        out.append((REMOTE_CODE, f"Copying, installing and building Lighthouse on {remote}"))
         out.append((REMOTE, f"Restarting what changed on {remote}"))
     if p.get("backends") or p.get("stops"):
         out.append(("backends", backends_said(p)))
@@ -854,7 +854,7 @@ def work(home: str, repo: str, to: str, log: str, force: bool, apps: List[str]) 
         prog = Progress(home, data)
         if ready and p.get("up_to_date") and not apps and not p.get("backends") and not p.get("stops") \
                 and not p.get("clients") and not remote_due(p) and not server_due(p):
-            prog.end("done", "Galaxia is up to date")
+            prog.end("done", "Lighthouse is up to date")
             return 0
         if not ready:
             prog.end("failed", p.get("why_not") or "nothing to update")
@@ -901,11 +901,11 @@ def _work(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool, apps
             failed = [a for a in apps if run.gx("apps", "update", a, "--yes") != 0]
             if failed:
                 prog.step("apps", "failed", "not updated: " + ", ".join(failed))
-                prog.end("failed", ("Galaxia is updated, but not every app: " if not p.get("up_to_date") else
+                prog.end("failed", ("Lighthouse is updated, but not every app: " if not p.get("up_to_date") else
                                     "not updated: ") + ", ".join(failed), going=going)
                 return 1
             prog.step("apps", "done")
-        prog.end("done", f"Galaxia is updated to {sha[:8]}" if not p.get("up_to_date") else
+        prog.end("done", f"Lighthouse is updated to {sha[:8]}" if not p.get("up_to_date") else
                  f"Updated {', '.join(apps)}" if apps else backends_said(p, done=True) or (
                      "Brought " + ", ".join(i["name"] for i in remote_due(p)) + " up to " + sha[:8]
                      if remote_due(p) else "") or (f"The data server is updated to {sha[:8]}"
@@ -1010,22 +1010,22 @@ def _backends(run: Run, p: Dict[str, Any]) -> int:
                                 run.say)
     except BackendsUnreachable as exc:
         prog.step("backends", "failed", f"the supervisor didn't answer: {exc}")
-        prog.end("failed", "Galaxia is updated, but its apps' backends weren't restarted")
+        prog.end("failed", "Lighthouse is updated, but its apps' backends weren't restarted")
         return 1
     if failed:
         prog.step("backends", "failed", "not done: " + ", ".join(failed))
-        prog.end("failed", "Galaxia is updated, but not every backend: " + ", ".join(failed))
+        prog.end("failed", "Lighthouse is updated, but not every backend: " + ", ".join(failed))
         return 1
     prog.step("backends", "done")
     return 0
 
 
 def _galaxia(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool) -> int:
-    """Galaxia's own part of the update (module doc): 0 once it runs on the target."""
+    """Lighthouse's own part of the update (module doc): 0 once it runs on the target."""
     prog = run.prog
     frm, sha = p["live"]["commit"], p["target"]["commit"]
     full = bool(p.get("full"))
-    run.say(f"Galaxia {frm[:8]} -> {sha[:8]}" + (" (a full restart: every agent ends)" if full else ""))
+    run.say(f"Lighthouse {frm[:8]} -> {sha[:8]}" + (" (a full restart: every agent ends)" if full else ""))
     if not force:
         prog.step("check", "running")
         rc = _golive(run.repo, frm, sha, [], sys.stdout, run.env)
@@ -1046,14 +1046,14 @@ def _galaxia(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool) -
         if len(stopped) != len(others):
             _start_others(run, stopped)
             prog.step("stop", "failed", "another instance here didn't stop")
-            prog.end("failed", "Galaxia didn't stop: nothing changed")
+            prog.end("failed", "Lighthouse didn't stop: nothing changed")
             return 1
         # (the server stopped even while an instance of another checkout uses it: the plan named that one -- it is
         # not restarted, its server away while this one's restarts)
         if run.gx("stop", "--all") != 0 or (server_of(run.home) and run.gx("server", "stop", "--force") != 0):
             _start_others(run, others)
             prog.step("stop", "failed")
-            prog.end("failed", "Galaxia didn't stop: nothing changed")
+            prog.end("failed", "Lighthouse didn't stop: nothing changed")
             return 1
         prog.step("stop", "done")
     prog.step("code", "running")
@@ -1063,7 +1063,7 @@ def _galaxia(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool) -
     if changed & set(INSTALLED):
         if run.cmd([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", run.repo],
                    cwd=os.path.expanduser("~")) != 0:
-            return _failed_before_restart(run, frm, full, labels, "code", "installing Galaxia again failed", others)
+            return _failed_before_restart(run, frm, full, labels, "code", "installing Lighthouse again failed", others)
     if LOCKFILE in changed or not os.path.isdir(os.path.join(run.repo, "node_modules")):
         if run.cmd(["corepack", "pnpm", "install", "--frozen-lockfile"]) != 0:
             return _failed_before_restart(run, frm, full, labels, "code", "pnpm install failed", others)
@@ -1075,18 +1075,18 @@ def _galaxia(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool) -
     if p.get("homeless"):
         return 0                                         # (no home here: its clients alone restart, after)
     if not full:                                         # (R4: built there too, before anything restarts -- in a
-        _remote_code(run, p)                             # full restart once Galaxia runs here again, not while it's down)
+        _remote_code(run, p)                             # full restart once Lighthouse runs here again, not while it's down)
     if full:
         prog.step("start", "running")
         if run.gx("start", *start_options(labels)) != 0:
             prog.step("start", "failed")
-            prog.end("failed", f"Galaxia's code is at {sha[:8]}, but it didn't start again: `galaxia start` in a "
+            prog.end("failed", f"Lighthouse's code is at {sha[:8]}, but it didn't start again: `galaxia start` in a "
                      "terminal says why")
             return 1
         not_started = _start_others(run, others)     # (I6: then the other instances here, each where it listened)
         if not_started:
             prog.step("start", "failed", "not started again: " + ", ".join(not_started))
-            prog.end("failed", f"Galaxia's code is at {sha[:8]}, but {', '.join(not_started)} didn't start again: "
+            prog.end("failed", f"Lighthouse's code is at {sha[:8]}, but {', '.join(not_started)} didn't start again: "
                      "`galaxia --home <it> start` in a terminal says why")
             return 1
         prog.step("start", "done")
@@ -1094,7 +1094,7 @@ def _galaxia(run: Run, p: Dict[str, Any], labels: Dict[str, Any], force: bool) -
         prog.step("restart", "running")
         if run.gx("restart", *[f"--{r['name']}" for r in restarted_first(p)]) != 0:
             prog.step("restart", "failed")
-            prog.end("failed", f"Galaxia's code is at {sha[:8]}, but a restart failed (its log says which)")
+            prog.end("failed", f"Lighthouse's code is at {sha[:8]}, but a restart failed (its log says which)")
             return 1
         prog.step("restart", "done")
     if full:
@@ -1147,7 +1147,7 @@ def _remote(run: "Run", p: Dict[str, Any]) -> None:
 
 
 def _desktop(run: "Run") -> None:
-    """The desktop app built again (DESKTOP), once Galaxia runs on the target: it relaunches itself as it sees its build
+    """The desktop app built again (DESKTOP), once Lighthouse runs on the target: it relaunches itself as it sees its build
     changed. A failed build leaves it on its code of before; the update goes on, its step saying so."""
     run.prog.step("desktop", "running")
     if run.cmd(["corepack", "pnpm", "--dir", os.path.join(run.repo, DESKTOP), "build"]) != 0:
@@ -1159,7 +1159,7 @@ def _desktop(run: "Run") -> None:
 def _failed_before_restart(run: Run, frm: str, full: bool, labels: Dict[str, Any], step: str, why: str,
                            others: Optional[List[Dict[str, Any]]] = None) -> int:
     """A failure before anything restarted: the code put back at `frm` and built again -- and, in a full restart, where
-    everything stopped, Galaxia started again on it."""
+    everything stopped, Lighthouse started again on it."""
     run.prog.step(step, "failed", why)
     run.say(f"Putting the code back at {frm[:8]}")
     back = ""
@@ -1171,7 +1171,7 @@ def _failed_before_restart(run: Run, frm: str, full: bool, labels: Dict[str, Any
         run.gx("start", *start_options(labels))
         _start_others(run, others or [])
     run.prog.end("failed", f"{why}: " + (back or f"the code is back at {frm[:8]}"
-                                         + (", and Galaxia started again on it" if full else "; nothing restarted")))
+                                         + (", and Lighthouse started again on it" if full else "; nothing restarted")))
     return 1
 
 
@@ -1181,12 +1181,12 @@ def _failed_before_restart(run: Run, frm: str, full: bool, labels: Dict[str, Any
 def said(p: Dict[str, Any]) -> str:
     """A plan, for a terminal."""
     if p.get("up_to_date"):
-        return "\n".join([f"Galaxia is up to date ({p['live']['short']})."] + _backends_lines(p) + _clients_lines(p)
+        return "\n".join([f"Lighthouse is up to date ({p['live']['short']})."] + _backends_lines(p) + _clients_lines(p)
                          + _server_lines(p) + _remote_lines(p))
     if p.get("why_not") and not p.get("target"):
         return f"Can't update: {p['why_not']}"
     n = len(p["changes"]) + p["more"]
-    out = [f"Galaxia {p['live']['short']} -> {p['target']['short']}: {n} change{'s' if n != 1 else ''}, "
+    out = [f"Lighthouse {p['live']['short']} -> {p['target']['short']}: {n} change{'s' if n != 1 else ''}, "
            f"{p['files']} file{'s' if p['files'] != 1 else ''}"]
     out += [f"  {c['short']} {c['subject'][:100]}" for c in p["changes"][:12]]
     if len(p["changes"]) + p["more"] > 12:
@@ -1210,7 +1210,7 @@ def said(p: Dict[str, Any]) -> str:
     if p.get("desktop"):
         out.append(f"  {p['desktop']['label']} is built again ({p['desktop']['why']}): {p['desktop']['closes']}")
     if p["install"]["python"]:
-        out.append("Galaxia is installed again (pip): its dependencies changed")
+        out.append("Lighthouse is installed again (pip): its dependencies changed")
     if p["install"]["packages"]:
         out.append("pnpm install: the lockfile changed")
     c = p.get("check")
@@ -1267,7 +1267,7 @@ def _remote_lines(p: Dict[str, Any]) -> List[str]:
             out.append(f"  {where}: {remote.words(i.get('restarts') or [])} restart there, after the server -- its "
                        "agents keep running")
         elif i.get("state") == "full":
-            out.append(f"  {where}: not updated -- Galaxia's supervisor changed ({i.get('why')}), which ends every "
+            out.append(f"  {where}: not updated -- Lighthouse's supervisor changed ({i.get('why')}), which ends every "
                        f"agent of it there: `galaxia server update {i['name']} --full` does it")
         elif i.get("state") == "unreachable":
             out.append(f"  {where}: not reached ({i.get('why')}) -- not updated; `galaxia server update {i['name']}` "
@@ -1308,9 +1308,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 def _main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="galaxia update", description="Galaxia onto the newer commits of its "
+    ap = argparse.ArgumentParser(prog="galaxia update", description="Lighthouse onto the newer commits of its "
                                  "repository: what changes, what restarts and what that closes, said first.")
-    ap.add_argument("--home", help="Galaxia's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
     ap.add_argument("--plan", action="store_true", help="say what an update would do; change nothing")
     ap.add_argument("--tests", action="store_true", help="with --plan: also the go-live check's plan (slower)")
     ap.add_argument("--start", action="store_true", help="start the update on its own, and answer at once")

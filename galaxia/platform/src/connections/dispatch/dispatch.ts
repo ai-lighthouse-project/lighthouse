@@ -11,7 +11,7 @@
 //                                 (@galaxia/protocol's `check`, pinned by the interface's vectors) -- an instance of
 //                                 another app 403, a call the caller does not make 404, the manifest's refusals --
 //                                 then its part's answer; a call no part answers yet, "not here yet" (owners.ts)
-//   compositor                    the page itself as a caller: Galaxia's own, trusted as a first party app, asking every
+//   compositor                    the page itself as a caller: Lighthouse's own, trusted as a first party app, asking every
 //                                 system capability, bound to no instance of its own; SERVED, what it may call: the
 //                                 system tier's calls and the public calls that need no instance (PUBLIC)
 //   panelCalls(system)            the calls a panel's hello lists: the definition's for both sides, those its

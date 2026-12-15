@@ -147,7 +147,7 @@ export class FakePlatform {
     const system = m && firstParty(m) ? TYPED.systemCapabilities.filter((c) => !!m.capabilities?.[c]) : [];
     const refused = compatible(theirs.protocol, PROTOCOL)
       ? null
-      : `${String(theirs.app)} speaks protocol ${String(theirs.protocol)}, this Galaxia ${PROTOCOL}`;
+      : `${String(theirs.app)} speaks protocol ${String(theirs.protocol)}, this Lighthouse ${PROTOCOL}`;
     pipe.send({ hello: { ...hello(calls, m?.label || "", system), ...(refused ? { refused } : {}) } });
     if (refused) {
       pipe.close(refused);
@@ -384,7 +384,7 @@ export class FakePlatform {
     const t = this.manifest?.tools.find((x) => x.name === tool);
     if (this.manifest && !t) throw failure("not_found", `${tool}: not a tool of ${this.manifest.label}`);
     if (t?.handled_by === "panel")
-      throw failure("refused", `${tool}: its panel answers it, and the fake Galaxia has no panel`);
+      throw failure("refused", `${tool}: its panel answers it, and the fake Lighthouse has no panel`);
     return this.ask("tool", {
       instance: { ...inst },
       tool,
@@ -421,7 +421,7 @@ export class FakePlatform {
     return null;
   }
   #docs(what: string, args: Args): unknown {
-    if (!this.docs) throw failure("refused", "the fake Galaxia has no shared files: give it `docs`");
+    if (!this.docs) throw failure("refused", "the fake Lighthouse has no shared files: give it `docs`");
     const fn = this.docs[what];
     if (typeof fn !== "function") throw failure("not_found", `docs.${what}: the fake's \`docs\` has no such method`);
     return fn.call(this.docs, args);

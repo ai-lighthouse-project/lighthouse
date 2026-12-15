@@ -398,7 +398,7 @@ class QuarantineTest(unittest.TestCase):
 
 class SkippedTest(unittest.TestCase):
     """A skip is no check: each suite's skipped tests said with why, in its summary and the run's -- so a run that
-    passed is not taken for one that checked them (pyright missing, the Browser app not beside Galaxia, no sandbox)."""
+    passed is not taken for one that checked them (pyright missing, the Browser app not beside Lighthouse, no sandbox)."""
 
     def test_the_python_runner_says_each_skip_and_why(self):
         folder = tempfile.mkdtemp()
@@ -611,10 +611,10 @@ class GoliveTest(unittest.TestCase):
 
 
 class CleanEnvTest(unittest.TestCase):
-    """What a run's commands are started with (runners.py's `clean_env`): none of the variables Galaxia sets for a
+    """What a run's commands are started with (runners.py's `clean_env`): none of the variables Lighthouse sets for a
     process it starts -- an agent's shell carries them -- so no test reaches the live platform, agent or app."""
 
-    #: What Galaxia sets that galaxia/cli/config.py's ENVIRONMENT leaves out, each where it is set.
+    #: What Lighthouse sets that galaxia/cli/config.py's ENVIRONMENT leaves out, each where it is set.
     RUNTIME = (
         "GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_PID",          # core/supervisor/supervisor.py: its processes
         "GALAXIA_PLATFORM_PID", "GALAXIA_APP",                   # platform/src/apps/backends/process.ts: an app's
@@ -623,11 +623,11 @@ class CleanEnvTest(unittest.TestCase):
         "GALAXIA_APP_PARENT",                                    # sdk/galaxia_app/app.py: an app's children
         "GALAXIA_SOURCE_TOKEN", "GALAXIA_SOURCE_DATA", "GALAXIA_SOURCE_NAME",  # agents/context/sources/hosting.py
         "CLAUDE_CODE_SHELL_PREFIX",                              # agents/.../claude/machine.py: its ! commands
-        "AG_ACTOR", "AG_PLATFORM", "AG_HOME", "AG_COMMAND",      # ag's, before Galaxia (an old agent's shell)
+        "AG_ACTOR", "AG_PLATFORM", "AG_HOME", "AG_COMMAND",      # ag's, before Lighthouse (an old agent's shell)
     )  # fmt: skip
 
     def carried(self):
-        """Every variable an agent's shell may carry, as Galaxia sets them: ENVIRONMENT's "set by ..." entries, the
+        """Every variable an agent's shell may carry, as Lighthouse sets them: ENVIRONMENT's "set by ..." entries, the
         update's CLEAN_ENV (what its commands never inherit), and RUNTIME."""
         from galaxia.cli import config, update
         catalog = {name for name, _, who, _ in config.ENVIRONMENT if str(who).startswith("set by")}

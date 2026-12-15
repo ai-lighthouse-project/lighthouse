@@ -1,5 +1,5 @@
-# Galaxia's tests, chosen by what a change can affect (DESIGN.md, "Testing"; tests/selection/): a `plan` job reads the
-# change -- base...head -- against the map of Galaxia's parts (tests/selection/parts.toml) and lists, per job, the
+# Lighthouse's tests, chosen by what a change can affect (DESIGN.md, "Testing"; tests/selection/): a `plan` job reads the
+# change -- base...head -- against the map of Lighthouse's parts (tests/selection/parts.toml) and lists, per job, the
 # tests it selects; each job below runs its list, or is skipped when the change cannot affect any of its tests; `gate`
 # passes when every job passed or was skipped so -- the one check to require (VS Code's PR Gate). (Going live is
 # checked on the user's machine, not here: `python -m tests.selection golive`, which update-platform.sh runs; its
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/setup-node@v4 # some tests run the page's code in Node
         with:
           node-version: "22"
-      - name: Galaxia installed, with the checks' dependencies (pyright, tests/test_types.py)
+      - name: Lighthouse installed, with the checks' dependencies (pyright, tests/test_types.py)
         # The remote-move tests stage peers using the deployed checkout's .venv/bin/python.
         run: |
           printf '\n/.venv/\n' >> "$(git rev-parse --git-path info/exclude)"
@@ -150,7 +150,7 @@ jobs:
 
   context:
     # The context side's tests (tests/context/) and the TypeScript plugins' (tests/context/ts/, in Node's own test
-    # runner, their types stripped) -- on Linux, and in full runs on macOS too. Galaxia installed without the
+    # runner, their types stripped) -- on Linux, and in full runs on macOS too. Lighthouse installed without the
     # platform's extra: the context side needs nothing of it.
     needs: plan
     if: needs.plan.outputs.context != '' || needs.plan.outputs.context_ts != ''
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/setup-node@v4 # the TypeScript plugins' tests, and the tests that run them
         with:
           node-version: "22"
-      - name: Galaxia installed, the context side and the harnesses with it, with their dependencies
+      - name: Lighthouse installed, the context side and the harnesses with it, with their dependencies
         run: pip install -e .
       - name: The context side's selected Python tests
         if: needs.plan.outputs.context != ''
@@ -193,13 +193,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.head }}
-      - uses: actions/setup-python@v5 # the checks that run Galaxia's Python (GALAXIA_PYTHON)
+      - uses: actions/setup-python@v5 # the checks that run Lighthouse's Python (GALAXIA_PYTHON)
         with:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Galaxia installed
+      - name: Lighthouse installed
         run: pip install -e .
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts # (no Electron download: nothing here runs it)
@@ -274,7 +274,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Galaxia installed
+      - name: Lighthouse installed
         run: pip install -e "../.."
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts

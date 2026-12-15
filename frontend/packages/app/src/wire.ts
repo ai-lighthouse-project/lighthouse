@@ -1,7 +1,7 @@
 // The protocol on a pipe (galaxia_interface's protocol.py, the interface's README, "The wire"): each message one line
 // of JSON and a newline; one holding bytes says `"bytes": n` (its last key), and exactly n raw bytes follow its newline,
 // each bytes value in it standing in its place as {"$bytes": [offset, length]} (the protocol's bytes.ts). What an app's
-// process reads from its stdin and writes to its stdout, and what the fake Galaxia sends it over (testing.ts).
+// process reads from its stdin and writes to its stdout, and what the fake Lighthouse sends it over (testing.ts).
 import { namesBytes, pack, unpack, type Message } from "@galaxia/protocol";
 
 const encoder = new TextEncoder();

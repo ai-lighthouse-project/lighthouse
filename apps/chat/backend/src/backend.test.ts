@@ -1,4 +1,4 @@
-// Chat's backend's own tests: its setup(galaxia) given @galaxia/app's fake Galaxia's object, as its program gives it
+// Chat's backend's own tests: its setup(galaxia) given @galaxia/app's fake Lighthouse's object, as its program gives it
 // connect()'s -- its panel's routes for History's records (tests/test_platform_history.py's RecordRoutesTest, the
 // server's routes these replace) and the reader's own views (the page's /api/views, /views/<name>).
 import assert from "node:assert/strict";

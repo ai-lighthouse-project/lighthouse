@@ -127,7 +127,7 @@ export async function kitLoaded(panel: FrameLocator) {
     .toBeGreaterThan(1);
 }
 
-/** The page's theme ("light", "dark" or "system") picked as the user picks it: in Settings (Galaxia's own app,
+/** The page's theme ("light", "dark" or "system") picked as the user picks it: in Settings (Lighthouse's own app,
  * apps/settings), opened from the logo's menu -- then its panel closed, and the tab shown before shown again. */
 export async function pickTheme(page: Page, theme: string) {
   const tabs = page.locator(".lay-tabs:visible .lay-tab");

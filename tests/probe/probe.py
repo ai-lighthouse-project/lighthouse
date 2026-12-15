@@ -4,8 +4,8 @@ committing. The fixtures are ag's (tests/context/fixtures/harnesses/<harness>/<v
 test_harness_fixtures.py checks), and so is what reads them (tests/context/probe/reading.py); the session runs on this
 checkout's platform and its ag.
 
-    <Galaxia's venv python> tests/probe/probe.py claude [--model sonnet] [--out DIR] [--force] [--keep] [--only STEP,...]
-    <Galaxia's venv python> tests/probe/probe.py codex  [--model gpt-6-luna] ...
+    <Lighthouse's venv python> tests/probe/probe.py claude [--model sonnet] [--out DIR] [--force] [--keep] [--only STEP,...]
+    <Lighthouse's venv python> tests/probe/probe.py codex  [--model gpt-6-luna] ...
 
 (PROBE_SCREEN=1: the terminal's last text logged after each step.)
 

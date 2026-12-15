@@ -8,7 +8,7 @@ opens than it says, fails here -- so no new direct open comes in while the phase
 takes it off the list; phase 5 leaves the list empty, and this test then holds the rule whole.
 
 What it looks for: Python's `sqlite3.connect(`, node:sqlite's `new DatabaseSync(`, and SQL's `ATTACH DATABASE`, in
-Galaxia's own code (galaxia/, but the SDK apps are written with: an app's data is its own). Not looked at: code that
+Lighthouse's own code (galaxia/, but the SDK apps are written with: an app's data is its own). Not looked at: code that
 only asks whether a database file exists (the desktop app's servers.ts, the machines' probe, `galaxia client`), which
 opens nothing."""
 
@@ -27,7 +27,7 @@ import _suite_home  # noqa: E402,F401 - the suite's home, never the user's
 
 OPENS = re.compile(r"sqlite3\.connect\(|new DatabaseSync\(|ATTACH\s+DATABASE", re.I)
 
-#: Not Galaxia's databases opened behind the service's back: the service itself, and another program's own database.
+#: Not Lighthouse's databases opened behind the service's back: the service itself, and another program's own database.
 ALLOWED = {
     "galaxia/agents/execution/runtime/session_sync.py": "the instance-owned pending session queue outside the replica",
     "galaxia/core/db/server.py": "the database service: the one process that opens the home's databases",
@@ -35,7 +35,7 @@ ALLOWED = {
     "galaxia/core/db/changes.py": "the service's copies (step 45): a snapshot made on the service's own connection",
     "galaxia/core/db/copy.py": "an instance's copies of a server's databases (step 45, R3): their one writer, and the "
                                "database service of that folder",
-    "galaxia/agents/execution/harnesses/agy/record.py": "Antigravity's own database, not Galaxia's",
+    "galaxia/agents/execution/harnesses/agy/record.py": "Antigravity's own database, not Lighthouse's",
 }
 
 # Each additional exception records the exact operation and its owning function. For a URI assigned just before

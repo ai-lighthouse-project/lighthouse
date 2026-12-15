@@ -100,7 +100,7 @@ class Router:
             was = self.joined.get(instance)
             before = was.link.data.get("launch_binding") if was is not None else None
             if before and bound != before:          # (only over the same local link or replica it joined over)
-                raise rpc.Refused("This Galaxia already has an authenticated server connection.")
+                raise rpc.Refused("This Lighthouse already has an authenticated server connection.")
             self.joined[instance] = Joined(instance, name, home, link, time.time())   # (`left` no more: back)
             link.data["instance"] = instance
             link.data["launch_binding"] = bound
@@ -128,16 +128,16 @@ class Router:
                 if j is None:
                     left = self.started + self.grace - time.time()   # (a router just started: each joins again)
                     if left <= 0:
-                        raise rpc.Unavailable(f"the Galaxia instance {to} is not connected to the server")
+                        raise rpc.Unavailable(f"the Lighthouse instance {to} is not connected to the server")
                     self.lock.wait(left)
                     continue
                 if j.gone is None and not j.left:
                     return j.link
                 if j.left:
-                    raise rpc.Unavailable(f"the Galaxia instance {j.name or to} is not running (it stopped)")
+                    raise rpc.Unavailable(f"the Lighthouse instance {j.name or to} is not running (it stopped)")
                 left = j.gone + self.grace - time.time()
                 if left <= 0:
-                    raise rpc.Unavailable(f"the Galaxia instance {j.name or to} is not connected to the server "
+                    raise rpc.Unavailable(f"the Lighthouse instance {j.name or to} is not connected to the server "
                                           f"(it went {time.time() - j.gone:.0f} s ago)")
                 self.lock.wait(left)
 
@@ -158,7 +158,7 @@ class Router:
         except rpc.Lost:
             header, body = {"error": "lost"}, b""
         if header.get("error") == "lost":           # (its connection ended first)
-            raise rpc.Unavailable(f"the Galaxia instance {to} went before it answered {op}: whether it was done is "
+            raise rpc.Unavailable(f"the Lighthouse instance {to} went before it answered {op}: whether it was done is "
                                   "not known")
         if "error" in header:
             raise rpc.raised(header)

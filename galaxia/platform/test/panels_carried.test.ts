@@ -1,4 +1,4 @@
-// (Step 43, I5b-2) Another Galaxia instance's panel and routes carried to its owner (apps/panels_carried.ts): two
+// (Step 43, I5b-2) Another Lighthouse instance's panel and routes carried to its owner (apps/panels_carried.ts): two
 // instances' platforms wired back to back -- what one asks through the router answered by the other's `routed` -- a
 // page's panel socket on b of a's instance bridged to a connection a opens for it, each side's frames in order and its
 // bytes beside them, either end closing the other; the owner down, the socket closed to be tried again; a route of a's
@@ -34,7 +34,7 @@ async function pair() {
           if (op === "galaxia_instances") return { own: me.id, first: "ia", split: true, instances: [A, B] };
           if (op !== "route") return null;
           if (state.down && (me.id === "ia" || args.to === "ia"))
-            throw Object.assign(new Error("the Galaxia instance a is not connected"), { kind: "refused" });
+            throw Object.assign(new Error("the Lighthouse instance a is not connected"), { kind: "refused" });
           return by[String(args.to)].routed(me.id, String(args.op), (args.args ?? {}) as Record<string, unknown>);
         },
         feed: async () => {
@@ -184,7 +184,7 @@ describe("apps/panels_carried.ts: another instance's panel carried to its owner"
     state.down = true;
     const down = await api(req("x"));
     assert.equal(down.status, 503);
-    assert.match(down.body.toString(), /probe runs on the Galaxia instance a \(\/h\/a\), which is not running now/);
+    assert.match(down.body.toString(), /probe runs on the Lighthouse instance a \(\/h\/a\), which is not running now/);
     void dropped;
   });
 });

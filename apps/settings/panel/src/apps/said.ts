@@ -27,10 +27,10 @@ function short(url: string): string {
 }
 const first = (t: string): string => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
-/** Whether `a` comes with Galaxia (first party: apps/, never uninstalled). */
+/** Whether `a` comes with Lighthouse (first party: apps/, never uninstalled). */
 export const shipped = (a: CatalogApp): boolean => a.origin === "galaxia";
 
-/** (step 28) Whether `a` connected to Galaxia rather than being installed: forgotten, not uninstalled. */
+/** (step 28) Whether `a` connected to Lighthouse rather than being installed: forgotten, not uninstalled. */
 export const connected = (a: CatalogApp): boolean => a.origin === "connected";
 /** How many windows show `a`, in every group. */
 export const windows = (a: CatalogApp): number => Object.values(a.open || {}).reduce((x, y) => x + y, 0);
@@ -45,7 +45,7 @@ export const fromLine = (a: CatalogApp): string =>
     a.version ? `version ${a.version}` : "",
     a.source ? `from ${a.source}` : "",
     a.commit ? `at ${a.commit.slice(0, 7)}` : "",
-    a.origin === "connected" ? `connected to Galaxia · ${a.running ? "running" : "not running now"}` : "",
+    a.origin === "connected" ? `connected to Lighthouse · ${a.running ? "running" : "not running now"}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -58,7 +58,7 @@ export const said = {
   },
   /** Where it came from, as its badge says it. */
   where(a: CatalogApp): string {
-    if (shipped(a)) return "Comes with Galaxia";
+    if (shipped(a)) return "Comes with Lighthouse";
     if (connected(a)) return "Connected";
     if (a.origin === "path") return "GALAXIA_APPS_PATH";
     if (a.kind === "git" || a.origin === "index") return short(a.source || "");
@@ -67,8 +67,8 @@ export const said = {
   /** Its version and where it came from, under its name. */
   from(a: CatalogApp): string {
     const v = a.version ? `version ${a.version} · ` : "";
-    if (shipped(a)) return `${v}comes with Galaxia`;
-    if (connected(a)) return `${v}connected to Galaxia · ${a.running ? "running" : "not running now"}`;
+    if (shipped(a)) return `${v}comes with Lighthouse`;
+    if (connected(a)) return `${v}connected to Lighthouse · ${a.running ? "running" : "not running now"}`;
     if (a.origin === "path") return `${v}in GALAXIA_APPS_PATH`;
     return `${v}from ${a.source || "a folder"}`;
   },
@@ -79,7 +79,7 @@ export const said = {
   },
   /** What it may do, each in words, and where its backend runs. */
   can(a: CatalogApp): string[] {
-    if (connected(a)) return ["Runs on its own, outside Galaxia", ...(a.can || []).map(first)];
+    if (connected(a)) return ["Runs on its own, outside Lighthouse", ...(a.can || []).map(first)];
     return [
       ...(a.own_process ? ["Run its own process on this computer"] : []),
       ...(a.can || []).map(first),
@@ -92,7 +92,7 @@ export const said = {
   },
   /** How it is kept up to date. */
   upToDate(a: CatalogApp): string {
-    if (shipped(a)) return "Updated with Galaxia.";
+    if (shipped(a)) return "Updated with Lighthouse.";
     if (connected(a)) return "Updated by itself: it says what it is each time it connects.";
     if (a.origin === "path") return "Updated in GALAXIA_APPS_PATH.";
     if (a.kind === "git") return `Up to date${a.commit ? ` (${a.commit.slice(0, 7)})` : ""}.`;

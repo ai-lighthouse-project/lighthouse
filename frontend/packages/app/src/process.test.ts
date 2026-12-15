@@ -102,7 +102,7 @@ describe("an app's process", () => {
     assert.equal(out.trim(), "not_started");
   });
 
-  it("not started by Galaxia, none found: it runs without one, its calls Gone, until it closes (step 28)", () => {
+  it("not started by Lighthouse, none found: it runs without one, its calls Gone, until it closes (step 28)", () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-no-platform-"));
     const env: NodeJS.ProcessEnv = { ...process.env, GALAXIA_APP: "", GALAXIA_HOME: home };
     for (const k of ["GALAXIA_URL", "GALAXIA_APP_PARENT", "GALAXIA_MANIFEST"]) delete env[k];

@@ -1,18 +1,18 @@
-"""Messenger: a simple messaging app with a UI of its own, outside Galaxia.
+"""Messenger: a simple messaging app with a UI of its own, outside Lighthouse.
 
     python messenger.py [--port 4719] [--group NAME] [--data FOLDER]
 
 It serves its own page at http://127.0.0.1:<port>/ (ui/): channels (#general, and those you make) and a direct
 conversation with each agent. Its messages are kept in a SQLite file of its own (data/messages.db beside it, or
---data). And it connects to the Galaxia it finds (galaxia_app's connect(): GALAXIA_URL, else ~/.galaxia's address) as
-an app Galaxia did not start -- its manifest app.toml beside it, its instance in --group (else GALAXIA_GROUP, else
-Galaxia's default group):
+--data). And it connects to the Lighthouse it finds (galaxia_app's connect(): GALAXIA_URL, else ~/.galaxia's address) as
+an app Lighthouse did not start -- its manifest app.toml beside it, its instance in --group (else GALAXIA_GROUP, else
+Lighthouse's default group):
 
 - agents of that group get its tools: messenger_channels, messenger_read, messenger_send (posting as the agent);
 - what you write in an agent's direct conversation, or in a channel naming it (@its name), is sent to that agent;
 - its list of agents is the group's, with what each is doing.
 
-With no Galaxia running it is a plain messaging app: agents are listed as unavailable, and it connects once Galaxia
+With no Lighthouse running it is a plain messaging app: agents are listed as unavailable, and it connects once Lighthouse
 starts (the library connects again by itself). Standard library only, besides galaxia_app."""
 
 import argparse
@@ -115,10 +115,10 @@ class Store:
         return dict(zip(("id", "channel", "author", "kind", "agent", "text", "at", "note"), r))
 
 
-# -- Galaxia
+# -- Lighthouse
 
 class Link:
-    """Its connection to Galaxia, as an app Galaxia did not start: its tools, its group's agents (read every few
+    """Its connection to Lighthouse, as an app Lighthouse did not start: its tools, its group's agents (read every few
     seconds), and a message sent to one of them. Not connected: none of its agents can be reached, said so."""
 
     def __init__(self, store: Store, group: Optional[str], port: int):
@@ -150,12 +150,12 @@ class Link:
                                     "status": a.get("status")} for a in here.agents.list(all=True)]
                 else:
                     self.agents = []
-            except Exception as exc:        # (Galaxia gone meanwhile: read again next time)
+            except Exception as exc:        # (Lighthouse gone meanwhile: read again next time)
                 print(f"messenger: the group's agents not read: {exc}", file=sys.stderr, flush=True)
             time.sleep(AGENTS_EVERY if self.group else FIRST_EVERY)
 
     def named(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Each agent's message under the name its agent has now (Galaxia names an agent after its first message);
+        """Each agent's message under the name its agent has now (Lighthouse names an agent after its first message);
         one whose agent is gone, under the name it wrote with."""
         names = {a["channel"]: a["name"] for a in self.agents}
         return [{**m, "author": names.get(m["agent"], m["author"])} if m["kind"] == "agent" else m for m in messages]
@@ -169,11 +169,11 @@ class Link:
     def tell(self, channel: str, text: str) -> Optional[str]:
         """`text` sent to the agent of `channel`, as the user -> why it wasn't (None: sent)."""
         if not self.connected:
-            return "not sent: Galaxia isn't running"
+            return "not sent: Lighthouse isn't running"
         try:
             here = self.here()
             if here is None:
-                return "not sent: no Messenger in Galaxia yet"
+                return "not sent: no Messenger in Lighthouse yet"
             here.agents.send(channel, text)
             return None
         except Exception as exc:
@@ -330,7 +330,7 @@ class App:
                                                f"\"{channel}\").)"))
         notes = []
         for agent, said in told:
-            why = link.tell(agent, said) if link else "not sent: not connected to Galaxia"
+            why = link.tell(agent, said) if link else "not sent: not connected to Lighthouse"
             notes.append(why or f"sent to {link.name_of(agent) if link else 'the agent'}")
         if notes:
             self.store.noted(m["id"], " · ".join(notes))
@@ -346,10 +346,10 @@ class App:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Messenger: a simple messaging app, connected to Galaxia")
+    ap = argparse.ArgumentParser(description="Messenger: a simple messaging app, connected to Lighthouse")
     ap.add_argument("--port", type=int, default=int(os.environ.get("MESSENGER_PORT") or PORT))
-    ap.add_argument("--group", default=None, help="the Galaxia group its agents are in (else GALAXIA_GROUP, else "
-                                                  "Galaxia's default)")
+    ap.add_argument("--group", default=None, help="the Lighthouse group its agents are in (else GALAXIA_GROUP, else "
+                                                  "Lighthouse's default)")
     ap.add_argument("--data", default=os.environ.get("MESSENGER_DATA") or os.path.join(HERE, "data"))
     ap.add_argument("--no-galaxia", action="store_true", help="run on its own, never connecting")
     a = ap.parse_args()
@@ -365,7 +365,7 @@ def main() -> int:
         try:
             link = Link(store, a.group, port)
         except Exception as exc:            # (no app library, or its manifest refused: on its own then)
-            print(f"messenger: not connecting to Galaxia: {exc}", file=sys.stderr, flush=True)
+            print(f"messenger: not connecting to Lighthouse: {exc}", file=sys.stderr, flush=True)
     Page.app = App(store, link, port)
     print(f"Messenger: http://127.0.0.1:{port}/", flush=True)
     try:

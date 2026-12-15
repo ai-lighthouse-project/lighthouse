@@ -1,17 +1,17 @@
 """installer/: which apps are installed -- found, staged, installed from a folder or a git repository, updated,
-uninstalled; Galaxia's index and an app of it installed in the background (the first run's retry); the catalog; the
+uninstalled; Lighthouse's index and an app of it installed in the background (the first run's retry); the catalog; the
 agents' requests to install, answered by the user (application_layer/installer/ (finding.py, installing.py,
 first_run.py), app_catalog.py, app_requests.py, api/app_catalog.py's routes, apps/manage_apps.py's calls; `galaxia apps
 install|update|uninstall`).
 
 Rules held: the catalog -- every app installed, what it gives agents and costs them, what it may do, where it came
-from, its windows open; the folders that could not load; those to install, Galaxia's index's -- by the route and by
+from, its windows open; the folders that could not load; those to install, Lighthouse's index's -- by the route and by
 apps.catalog alike, the folders read again first (`found`: what was put there or taken away by hand); a folder staged
 (what it is, its id), discarded; staged and installed, then in the catalog; uninstalled, gone from the catalog, its data
 kept unless asked; a git repository staged at its newest commit with no history, an update staged saying what changes,
 installed in its place (refused without `update`), apps.updates naming one with a newer commit; a URL git cannot clone
 refused in git's words; the refusals -- no app, no source, no staging, one installed already, one not installed, one on
-GALAXIA_APPS_PATH, one of Galaxia's, a system capability asked, a newer protocol, a manifest that is wrong; Settings'
+GALAXIA_APPS_PATH, one of Lighthouse's, a system capability asked, a newer protocol, a manifest that is wrong; Settings'
 calls (manage_apps) answering as the routes do, their refusals `invalid`; an index's app retried in the background,
 failing with git's words, then installed; one staged by its index name; an agent's install and uninstall asked of the
 user, listed (with who asks), approved or declined once, its answer read by its id."""
@@ -23,7 +23,7 @@ import shutil
 import subprocess
 import time
 
-#: Galaxia's index for this part's platform (session.py's `index`): one app whose repository is not there until a
+#: Lighthouse's index for this part's platform (session.py's `index`): one app whose repository is not there until a
 #: scenario makes it, and one that is never cloned (no network).
 INDEX = """[[apps]]
 name = "inkwell"
@@ -62,7 +62,7 @@ def _git(folder: str, *args: str) -> None:
 
 
 def _repository(folder: str) -> str:
-    """`folder` made a git repository of one commit -> its file:// URL, as Galaxia's index names an app's."""
+    """`folder` made a git repository of one commit -> its file:// URL, as Lighthouse's index names an app's."""
     _git(folder, "init", "-q")
     _git(folder, "add", ".")
     _git(folder, "commit", "-qm", "first")
@@ -127,7 +127,7 @@ def scenario_what_it_refuses(s):
     s.http("POST", "/api/apps/install", {"id": "nope"}, label="no such staging")
     s.http("POST", "/api/apps/stage", {"source": os.path.join(s.tmp, "nowhere")}, label="no such folder")
     s.http("POST", "/api/apps/uninstall", {"name": "notepad"}, label="one on GALAXIA_APPS_PATH")
-    s.http("POST", "/api/apps/uninstall", {"name": "settings"}, label="one of Galaxia's")
+    s.http("POST", "/api/apps/uninstall", {"name": "settings"}, label="one of Lighthouse's")
     s.http("POST", "/api/apps/uninstall", {}, label="no name")
     _, staged = s.http("POST", "/api/apps/stage", {"source": _copy(s, "fresh")}, label="fresh staged")
     s.http("POST", "/api/apps/install", {"id": (staged or {}).get("id"), "update": True}, label="an update of none")
@@ -213,7 +213,7 @@ def scenario_found_by_hand(s):
 
 
 def scenario_the_index(s):
-    """Galaxia's index (INDEX): an app of it retried (as the first run installs it) whose repository is not there:
+    """Lighthouse's index (INDEX): an app of it retried (as the first run installs it) whose repository is not there:
     failed, in git's words; there now, retried: installed from git in the background; uninstalled, listed to install
     again; staged by its name."""
     got = _call(s, "apps.retry", {"name": "inkwell"})

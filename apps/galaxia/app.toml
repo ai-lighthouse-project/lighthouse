@@ -1,18 +1,18 @@
-# Galaxia: the platform's own tools for agents, as an app (DESIGN.md, step 37.2) -- the apps themselves (apps_list,
+# Lighthouse: the platform's own tools for agents, as an app (DESIGN.md, step 37.2) -- the apps themselves (apps_list,
 # apps_help, apps_mine, apps_call), the list (platform_ls) and `galaxia agents`' list operations (agents_folders,
-# agents_save, agents_unsave, agents_move, agents_folder, agents_alone). Shipped with Galaxia (apps/: the installer's
+# agents_save, agents_unsave, agents_move, agents_folder, agents_alone). Shipped with Lighthouse (apps/: the installer's
 # finding.SHIPPED), on every home, never uninstalled.
 #
 # For every agent (access "all", 1.13): its tools given to every agent, whatever its group, and ONE instance for
-# the whole Galaxia, the home's own, which every call goes to. Its tools keep the names agents have always called them
+# the whole Lighthouse, the home's own, which every call goes to. Its tools keep the names agents have always called them
 # by (`exact_tool_names`, 1.14: first party only). It decides nothing of who may use or reach what: it asks the
 # platform for the agent whose call it answers (the system capability `coordinate`: each call names the id its tool
 # call came with, never an agent), and says what it is told in its tools' words. Its backend is Python on the SDK
 # (agent_tools/: its package doc).
 name = "galaxia"
-label = "Galaxia"
+label = "Lighthouse"
 version = "1"
-description = "Galaxia's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents"
+description = "Lighthouse's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents"
 galaxia = "1.20"
 access = "all"
 exact_tool_names = true
@@ -283,7 +283,7 @@ input_schema = { type = "object", properties = { watch = {} }, required = ["watc
 
 [[tools]]
 name = "agents_wait"
-description = "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Galaxia restarts while it waits, it answers where each one is and says to call it again; an error about Galaxia's connection or socket means the same: call it again."
+description = "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Lighthouse restarts while it waits, it answers where each one is and says to call it again; an error about Lighthouse's connection or socket means the same: call it again."
 waits = "seconds"
 input_schema = { type = "object", properties = { refs = { type = "array", items = { type = "string" } }, seconds = { type = "number", default = 600 } }, required = ["refs"] }
 

@@ -19,12 +19,12 @@ export interface Listed {
   /** (step 32.1) a client that dialed in (`galaxia client connect` there), reached back over its own link; absent
    * for a machine this home reaches itself */
   dialed?: boolean;
-  /** (machines 1.6) a full client of this home: one that joined it, a Galaxia of its own there (step 32.3d1) */
+  /** (machines 1.6) a full client of this home: one that joined it, a Lighthouse of its own there (step 32.3d1) */
   client?: boolean;
   /** (machines 1.7, step 34) false: added, and not used by this home as a client -- nothing placed there until the
    * user starts a client there; absent: used (every one listed before 1.7, one that joined, one lent) */
   used?: boolean;
-  /** (machines 1.7) its Galaxia folders, looked through for instances (none said: FOLDERS) */
+  /** (machines 1.7) its Lighthouse folders, looked through for instances (none said: FOLDERS) */
   folders?: string[];
   /** (machines 1.8, step 34c) false: a full client with no window onto this home's page (it joined with --no-window):
    * no agent runs there; absent: one with a window */
@@ -71,7 +71,7 @@ export interface Asking {
   source: string;
 }
 
-/** An add or a remove -- or (step 27) a Galaxia home started or stopped on a machine -- as it goes. */
+/** An add or a remove -- or (step 27) a Lighthouse home started or stopped on a machine -- as it goes. */
 export interface Job {
   id: string;
   what:
@@ -126,7 +126,7 @@ export interface Machine extends Listed {
   tries: number | null;
 }
 
-/** (step 27) A Galaxia home started on a machine (machines.servers): whether it answers now, where it is there. */
+/** (step 27) A Lighthouse home started on a machine (machines.servers): whether it answers now, where it is there. */
 export interface Server {
   machine: string;
   state: "running" | "stopped" | "unreachable";
@@ -154,7 +154,7 @@ export interface RegisteredClient {
   groups: string[] | null;
 }
 
-/** (step 34) An instance found in a machine's Galaxia folders (machines.instances; probe.py's, reading only). */
+/** (step 34) An instance found in a machine's Lighthouse folders (machines.instances; probe.py's, reading only). */
 export interface FoundOne {
   kind: "server" | "client" | "node";
   path: string;
@@ -193,7 +193,7 @@ export interface FoundOne {
   registered_clients?: RegisteredClient[];
 }
 
-/** (step 34) A machine's Galaxia folders looked through: what was found, what couldn't be read or held nothing, or why it
+/** (step 34) A machine's Lighthouse folders looked through: what was found, what couldn't be read or held nothing, or why it
  * couldn't be looked at now. */
 export interface Found {
   machine: string;

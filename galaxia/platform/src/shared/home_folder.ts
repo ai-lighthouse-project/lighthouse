@@ -1,4 +1,4 @@
-// Galaxia's home, and what the platform keeps in it (application_layer/server/galaxia_home.py, its layout and rules):
+// Lighthouse's home, and what the platform keeps in it (application_layer/server/galaxia_home.py, its layout and rules):
 // GALAXIA_HOME, else ~/.galaxia, or the one --home names. What the platform keeps there:
 //
 //     galaxia.db            the reader's records of groups and agents (store.ts) -- in the home's data folder
@@ -63,7 +63,7 @@ export const ROLE_FILE = "role.json";
 export const SERVER_ROLE = "server";
 
 /** The home's folder: `given` (--home), else GALAXIA_HOME, else ~/.galaxia -- absolute, as the agent layer's `where`
- * has it. Under tests (GX_TESTING=1: galaxia/core/home.py's UNDER TESTS), one of the user's own Galaxia folders, or a
+ * has it. Under tests (GX_TESTING=1: galaxia/core/home.py's UNDER TESTS), one of the user's own Lighthouse folders, or a
  * folder in one, is refused, said with its path (`refusedHome`), before anything there is opened. */
 export function homeFolder(given?: string, env: NodeJS.ProcessEnv = process.env): string {
   const user = env.HOME || os.homedir(); // (the environment's: os.homedir() reads this process's)
@@ -74,10 +74,10 @@ export function homeFolder(given?: string, env: NodeJS.ProcessEnv = process.env)
   return folder;
 }
 
-/** The user's own Galaxia folders, in their home (core/home.py's OWN_FOLDERS). */
+/** The user's own Lighthouse folders, in their home (core/home.py's OWN_FOLDERS). */
 export const OWN_FOLDERS = [".galaxia", ".galaxia-server", ".galaxia-clients"];
 
-/** Why `folder` is refused as a home -- under tests (GX_TESTING=1), one of the user's own Galaxia folders (under $HOME or
+/** Why `folder` is refused as a home -- under tests (GX_TESTING=1), one of the user's own Lighthouse folders (under $HOME or
  * the account's own home), or in one, unless the test means it (GX_TESTING_DEFAULT_HOME=1) -- or null: it isn't. */
 export function refusedHome(folder: string, env: NodeJS.ProcessEnv = process.env): string | null {
   if (env.GX_TESTING !== "1" || env.GX_TESTING_DEFAULT_HOME === "1") return null;
@@ -95,7 +95,7 @@ export function refusedHome(folder: string, env: NodeJS.ProcessEnv = process.env
       const own = real(path.join(top, name));
       if (at === own || at.startsWith(own + path.sep))
         return (
-          `${folder} is the user's own Galaxia folder, and this runs under tests (GX_TESTING=1): refused -- give it a ` +
+          `${folder} is the user's own Lighthouse folder, and this runs under tests (GX_TESTING=1): refused -- give it a ` +
           `home of the test's own (GALAXIA_HOME, --home), or set GX_TESTING_DEFAULT_HOME=1 where a test means the user's own`
         );
     }
@@ -244,13 +244,13 @@ export function dataFolder(home: string): string {
   return dataRefused(home, out);
 }
 
-/** `folder`, where `home`'s data.json names it -- or, under tests, an Error where it is one of the user's own Galaxia
+/** `folder`, where `home`'s data.json names it -- or, under tests, an Error where it is one of the user's own Lighthouse
  * folders and the home is not (core/home.py's `_data_refused`: a test's copy of the user's home never reaches the
  * user's server). */
 function dataRefused(home: string, folder: string, env: NodeJS.ProcessEnv = process.env): string {
   if (refusedHome(folder, env) && !refusedHome(home, env))
     throw new Error(
-      `${path.join(home, DATA_FILE)} names ${folder}, the user's own Galaxia folder, and this runs under tests ` +
+      `${path.join(home, DATA_FILE)} names ${folder}, the user's own Lighthouse folder, and this runs under tests ` +
         `(GX_TESTING=1): refused -- a copy of the user's home is given a server of the test's own (its data.json ` +
         `rewritten), or GX_TESTING_DEFAULT_HOME=1 where a test means the user's own`,
     );

@@ -30,11 +30,11 @@ from galaxia_interface import definition  # noqa: E402
 from galaxia_interface.errors import Refused  # noqa: E402
 from galaxia_interface.manifest import CAPABILITIES, parse  # noqa: E402
 
-SHIPPED = os.path.join(ROOT, "apps")    # the apps Galaxia ships, in a checkout
+SHIPPED = os.path.join(ROOT, "apps")    # the apps Lighthouse ships, in a checkout
 
 
 def shipped_apps() -> list:
-    """The names of the apps Galaxia ships: each a folder of SHIPPED holding an app.toml."""
+    """The names of the apps Lighthouse ships: each a folder of SHIPPED holding an app.toml."""
     from galaxia_interface.manifest import load
     return sorted(load(os.path.join(SHIPPED, n)).name for n in os.listdir(SHIPPED)
                   if os.path.isfile(os.path.join(SHIPPED, n, "app.toml")))
@@ -91,7 +91,7 @@ class DefinitionTest(unittest.TestCase):
         for cap in SHELL:
             with self.subTest(cap):
                 self.assertTrue([c for c in CALLS if c.capability == cap], f"{cap}: no call needs it")
-                self.assertIn("only an app that comes with Galaxia", CAPABILITIES[cap])
+                self.assertIn("only an app that comes with Lighthouse", CAPABILITIES[cap])
         self.assertEqual({c.name for c in CALLS if c.where == definition.PANEL}, PAGE)
         self.assertTrue(all(c.where == definition.BOTH for c in CALLS if c.name not in PAGE))
         streams = {c.name for c in CALLS if c.stream}
@@ -130,7 +130,7 @@ class DefinitionTest(unittest.TestCase):
             self.assertIs(m.to_dict()["capabilities"][cap], True)
             self.assertIn(CAPABILITIES[cap], m.capabilities.asked())
         self.assertFalse(any(getattr(parse({"name": "plain"}).capabilities, cap) for cap in SHELL))
-        self.assertIn("only an app that comes with Galaxia", rules.install_refusal(m, False))
+        self.assertIn("only an app that comes with Lighthouse", rules.install_refusal(m, False))
         self.assertIsNone(rules.install_refusal(m, True))
 
 
@@ -149,7 +149,7 @@ class CheckTest(unittest.TestCase):
                     rules.check(mine, c.name, required(c), [], side, first_party=True)
                     with self.assertRaisesRegex(Refused, f"capabilities.{c.capability}"):
                         rules.check(others, c.name, required(c), [], side, first_party=True)
-                    with self.assertRaisesRegex(Refused, "only an app that comes with Galaxia"):
+                    with self.assertRaisesRegex(Refused, "only an app that comes with Lighthouse"):
                         rules.check(parse({"name": "p", "capabilities": every}), c.name, required(c), [], side,
                                     first_party=False)
             if c.where == definition.PANEL:
@@ -304,7 +304,7 @@ class PlatformTest(HomeBase):
         listed = self.value("apps.list", {"group": "g"})
         self.assertEqual([i["id"] for i in listed["instances"]], [self.inst.id])
         self.assertEqual({a["name"]: a["first_party"] for a in listed["apps"] if a["name"] not in shipped_apps()},
-                         {"side": True, "pane": True})  # (the page checks the system tier's of its own by it; Galaxia's
+                         {"side": True, "pane": True})  # (the page checks the system tier's of its own by it; Lighthouse's
         #                                                 own, shipped, apart)
         self.assertEqual(set(listed) >= {"nodes", "items", "now", "attached", "broken"}, True)  # (the tree, its tasks)
         self.assertEqual(self.value("apps.list")["instances"], [])                   # no group: none of a group's

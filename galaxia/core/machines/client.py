@@ -1,4 +1,4 @@
-"""A client (DESIGN.md, "Step 32", 32.1): a Galaxia folder with no home in it, for one server. Its processes:
+"""A client (DESIGN.md, "Step 32", 32.1): a Lighthouse folder with no home in it, for one server. Its processes:
 - its supervisor;
 - its machines service, with one machine listed -- its server's, reached by the user's own login -- and lent to the
   home there from the start (servers.py's JOINED and LENDING);
@@ -14,7 +14,7 @@ and restarts one; the desktop app finds them here. Standard library and galaxia.
     mark(folder) / put_mark(...)  its client.json read (None: not a client), written; mark_commit(...): its commit
     clients(root)                 each client here: {server, as, folder, started, running, page}
     page_of(folder, server)       its window's address -- the client's page -- or None
-    there_of(as_name)             its Galaxia folder on its server's machine, where none is said: one of its own
+    there_of(as_name)             its Lighthouse folder on its server's machine, where none is said: one of its own
                                   (~/.galaxia-node-<as>), not a home's machines' (~/.galaxia-node), which a home on this
                                   machine reaching the same server may use
     WINDOW_JOB / window(...)      the window onto the server's page, started by the client's supervisor as the
@@ -24,7 +24,7 @@ and restarts one; the desktop app finds them here. Standard library and galaxia.
                                   (32.2a) the server's services at endpoints here (galaxia/core/machines/endpoints.py),
                                   a process of the client's supervisor that may connect -- on unless the user said
                                   off (`--no-endpoints`, kept in its mark: `carries`), the link trusted (32.3c2)
-    held(folder) / a_home(folder) (step 34) what Galaxia folder `folder` is already, in words -- a home (whole, or split:
+    held(folder) / a_home(folder) (step 34) what Lighthouse folder `folder` is already, in words -- a home (whole, or split:
                                   step 42), a home's data folder (its server's), a client, a node -- or None: none;
                                   a_home: a home's folders alone
     checkout_of(folder)           (32.2c) the checkout its supervisor runs from (its pid file's script), or None
@@ -68,19 +68,19 @@ def folder_of(server: str, under: Optional[str] = None) -> str:
 
 
 def a_home(folder: str) -> Optional[str]:
-    """(step 34; 42) Which of a Galaxia home's folders `folder` is, in words: a home -- its databases in it, or, split, its
+    """(step 34; 42) Which of a Lighthouse home's folders `folder` is, in words: a home -- its databases in it, or, split, its
     data.json naming its server's folder -- or a home's data folder (its server's: role.json, the databases in it);
     None: neither."""
     if homes.is_server(folder):
-        return "a Galaxia home's data folder (its server's)"
+        return "a Lighthouse home's data folder (its server's)"
     if homes.is_instance(folder) or os.path.isfile(os.path.join(folder, "galaxia.db")) \
             or os.path.isfile(os.path.join(folder, "log.db")):
-        return "a Galaxia home"
+        return "a Lighthouse home"
     return None
 
 
 def held(folder: str) -> Optional[str]:
-    """(step 34) What Galaxia folder `folder` holds already, in words (a home or its data folder, a client, a node);
+    """(step 34) What Lighthouse folder `folder` holds already, in words (a home or its data folder, a client, a node);
     None: none."""
     what = a_home(folder)
     if what:
@@ -89,14 +89,14 @@ def held(folder: str) -> Optional[str]:
     if marked is not None:
         return f"the client of {marked.get('server')}"
     if os.path.isdir(os.path.join(folder, "bundle")) or os.path.exists(os.path.join(folder, "run", "supervisor.sock")):
-        return "a Galaxia node (a backend-only client of a server)"
+        return "a Lighthouse node (a backend-only client of a server)"
     return None
 
 
 def placed(server: str, folder: str, under: Optional[str] = None) -> str:
     """(step 34) The client of `server` in folder `folder` (`galaxia client connect --folder`): that folder made, and
     linked as its folder under the clients' root (root()/<server>), where every `galaxia client` command finds it ->
-    that link. ValueError, saying why: the folder holds another Galaxia (a home, another server's client, a node), or a
+    that link. ValueError, saying why: the folder holds another Lighthouse (a home, another server's client, a node), or a
     client of `server` is here already elsewhere."""
     real = os.path.abspath(os.path.expanduser(folder))
     link = folder_of(server, under)
@@ -190,7 +190,7 @@ def write_python(folder: str, server: str, python: Optional[str] = None, checkou
     os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
     given = os.environ if env is None else env
     exported = "".join(f"export {k}={shlex.quote(given[k])}\n" for k in USER_ENV if given.get(k))
-    text = ("#!/bin/sh\n# Written by `galaxia client connect` (DESIGN.md, 32.3c2): this client's own Galaxia, for what its "
+    text = ("#!/bin/sh\n# Written by `galaxia client connect` (DESIGN.md, 32.3c2): this client's own Lighthouse, for what its "
             "server runs here.\n" + exported +
             f"PYTHONPATH={shlex.quote(checkout or CHECKOUT)} exec {shlex.quote(python or sys.executable)} \"$@\"\n")
     command = ("#!/bin/sh\n# Written by `galaxia client connect` (DESIGN.md, 32.3c2): `galaxia` for the agents its server runs "
@@ -218,7 +218,7 @@ def agent_layer_missing(python: Optional[str] = None) -> Optional[str]:
     missing = got.stdout.split()
     if got.returncode != 0 or missing:
         return (f"its Python ({python or sys.executable}) lacks {', '.join(missing) or 'what the agent layer needs'}: "
-                f"install Galaxia's dependencies in this checkout ({CHECKOUT}: `pip install -e .`)")
+                f"install Lighthouse's dependencies in this checkout ({CHECKOUT}: `pip install -e .`)")
     return None
 
 
@@ -286,7 +286,7 @@ def window(folder: str, server: str, port: int, command: Optional[Sequence[str]]
 
 
 ENDPOINTS_JOB = "endpoints-{}"
-#: the checkout this Galaxia runs from: what the endpoints process imports
+#: the checkout this Lighthouse runs from: what the endpoints process imports
 CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
@@ -347,7 +347,7 @@ def checkout_of(folder: str) -> Optional[str]:
     return os.path.realpath(script[:-len(SUPERVISOR_SCRIPT)])
 
 
-#: (32.3c2) in a copy of Galaxia that is no git checkout -- one `galaxia machines serve` made on a server
+#: (32.3c2) in a copy of Lighthouse that is no git checkout -- one `galaxia machines serve` made on a server
 #: (core/machines/servers.py, copying.py's `extra`) -- the commit it was copied from
 COMMIT_FILE = ".galaxia-commit"
 

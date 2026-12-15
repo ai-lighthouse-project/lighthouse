@@ -9,7 +9,7 @@
 //
 // Its Python: GALAXIA_TEST_PYTHON (tests/test_platform_ts.py's), else GALAXIA_PYTHON (the Python the test selection runs
 // the node steps with: tests/selection/runners.py), else the checkout's own .venv, else `python3` -- which may be too
-// old to run Galaxia (a Mac's /usr/bin/python3 is 3.9): its error, if it ends before answering, is said whole.
+// old to run Lighthouse (a Mac's /usr/bin/python3 is 3.9): its error, if it ends before answering, is said whole.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";

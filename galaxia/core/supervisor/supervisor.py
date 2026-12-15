@@ -1,10 +1,10 @@
 """The supervisor: the one process of a home that runs every other -- the agent service, the web server, the context
 server, the hook servers, and each agent's harness -- and holds agents' terminals (DESIGN.md, "Steps 16-21: one repo,
-the plan", 3.2 and 3.3; choice 6). Standard library only, and of Galaxia only its terminal library
+the plan", 3.2 and 3.3; choice 6). Standard library only, and of Lighthouse only its terminal library
 (galaxia/utils/terminal/ptys.py: a terminal started and sized), which is standard library only too: it is run as a
 script,
 
-    python -I -S supervisor.py --home <Galaxia's home> [--watch-stdin] [--owner-token-file <path>]
+    python -I -S supervisor.py --home <Lighthouse's home> [--watch-stdin] [--owner-token-file <path>]
 
 its checkout's root put on sys.path by itself (after the standard library's, which nothing there shadows), and stays
 small and rarely changed -- changing it, or a library it imports, ends every agent, since their terminals are its own.
@@ -63,7 +63,7 @@ longer that process. Then:
                                     process). output "stream": its stdout goes to the connection attached by `stream`,
                                     if any (none: dropped), its stderr to its log (none: dropped), its stdin a pipe
                                     unless "null" is said; with framing? "messages", that output and that input are
-                                    the messages of the framing every Galaxia protocol shares (a JSON header line, then
+                                    the messages of the framing every Lighthouse protocol shares (a JSON header line, then
                                     the `"bytes": n` raw bytes it says), and a stream changes only between two of them
                                     (`stream`). connect: its client token may `connect` -- given only by a client that
                                     may itself (the owner, or one whose spec said so)
@@ -172,7 +172,7 @@ def socket_path(home):
 
 
 class Framing:
-    """The framing every Galaxia protocol shares (framing "messages"), followed as its bytes pass: each message a JSON
+    """The framing every Lighthouse protocol shares (framing "messages"), followed as its bytes pass: each message a JSON
     header line, then exactly the `"bytes": n` raw bytes it says (none where it says none, or is no JSON object). What
     it keeps is the header line under way alone (at most FRAME_HEADER bytes of it) and how much of a payload is left."""
 
@@ -1455,8 +1455,8 @@ def _locked(path):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="supervisor.py", description="The supervisor of a Galaxia home (its doc).")
-    ap.add_argument("--home", required=True, help="Galaxia's home")
+    ap = argparse.ArgumentParser(prog="supervisor.py", description="The supervisor of a Lighthouse home (its doc).")
+    ap.add_argument("--home", required=True, help="Lighthouse's home")
     ap.add_argument("--watch-stdin", action="store_true", help="end once standard input closes (a test's)")
     ap.add_argument("--owner-token-file", help="its owner's token, read from this file (else one made anew)")
     args = ap.parse_args(argv)

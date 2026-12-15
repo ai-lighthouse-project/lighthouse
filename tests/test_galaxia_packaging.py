@@ -1,8 +1,8 @@
 """Where `import galaxia_app` finds the library and `import galaxia_interface` the interface it is built on: this
-checkout's copies, in galaxia/sdk/, wherever Galaxia's code and tests run from -- a worktree on PYTHONPATH included,
+checkout's copies, in galaxia/sdk/, wherever Lighthouse's code and tests run from -- a worktree on PYTHONPATH included,
 whatever copy an editable install of another checkout maps either to (its finder, appended to sys.meta_path, is never
 asked: `import galaxia` puts this checkout's galaxia/sdk first on sys.path, and galaxia_app does the same for the
-interface beside it) -- an app's process on Galaxia's Python too (its PYTHONPATH: the SDK's folder alone); the contract
+interface beside it) -- an app's process on Lighthouse's Python too (its PYTHONPATH: the SDK's folder alone); the contract
 as data read from galaxia/platform/protocols/ in a checkout, from galaxia_interface's own copy where installed; a wheel
 ships each as a package of its own; and on its own, `pip install galaxia/sdk` into a fresh environment is all an app
 needs."""
@@ -162,7 +162,7 @@ class StandaloneTest(unittest.TestCase):
         lines = where.stdout.split("\n")
         self.assertTrue(lines[0].startswith(os.path.join(venv, "lib")), where.stdout + where.stderr)
         self.assertTrue(lines[1].startswith(os.path.join(venv, "lib")), where.stdout)   # its own copy of the data
-        self.assertEqual(lines[2], "[]")                    # nothing of Galaxia's but the library
+        self.assertEqual(lines[2], "[]")                    # nothing of Lighthouse's but the library
         got = conformance.check([py, "-m", "notepad.backend"],
                                 os.path.join(ROOT, "tests", "apps", "notepad"), env=env)
         self.assertTrue(all(passed for _, passed, _ in got), got)

@@ -1,6 +1,6 @@
-# Galaxia's index of apps (the platform's installer/installing.ts `index`; here until step 15.12b moves it to
+# Lighthouse's index of apps (the platform's installer/installing.ts `index`; here until step 15.12b moves it to
 # galaxia/platform/): what the Apps page lists under "Available to install", and -- those with `default = true` -- what
-# a new home installs on its first run, from git, in the background (installer/first_run.ts). Galaxia comes with no app of its own: each is a repository of its own. An entry, as `galaxia apps install`
+# a new home installs on its first run, from git, in the background (installer/first_run.ts). Lighthouse comes with no app of its own: each is a repository of its own. An entry, as `galaxia apps install`
 # takes it (or by its name: `galaxia apps install notes`):
 #
 #   [[apps]]
@@ -11,75 +11,75 @@
 #   default = true                                  # optional: installed on a home's first run
 #   needs = "desktop app only"                      # optional: what it needs that not every home has
 #
-# GALAXIA_APPS_INDEX names another file in place of this one ("" none): Galaxia's tests, and its test harness, never
+# GALAXIA_APPS_INDEX names another file in place of this one ("" none): Lighthouse's tests, and its test harness, never
 # reach these repositories.
 
 [[apps]]
 name = "files"
 label = "Files"
 description = "open a folder's files, see what your actors changed, and edit"
-source = "https://github.com/galaxia-hq/galaxia-files"
+source = "https://github.com/ai-lighthouse-project/lighthouse-files"
 default = true
 
 [[apps]]
 name = "notes"
 label = "Notes"
 description = "pages of to-dos, lists and notes"
-source = "https://github.com/galaxia-hq/galaxia-notes"
+source = "https://github.com/ai-lighthouse-project/lighthouse-notes"
 default = true
 
 [[apps]]
 name = "browser"
 label = "Browser"
 description = "a browser you and an agent use together"
-source = "https://github.com/galaxia-hq/galaxia-browser"
+source = "https://github.com/ai-lighthouse-project/lighthouse-browser"
 default = true
 
 [[apps]]
 name = "latex"
 label = "LaTeX Editor"
 description = "edit a paper's LaTeX live with your actors, build it and see the PDF"
-source = "https://github.com/galaxia-hq/galaxia-latex"
+source = "https://github.com/ai-lighthouse-project/lighthouse-latex"
 default = true
 
 [[apps]]
 name = "docwriter"
 label = "DocWriter"
 description = "write with an agent that proposes its edits beside your text"
-source = "https://github.com/galaxia-hq/galaxia-docwriter"
+source = "https://github.com/ai-lighthouse-project/lighthouse-docwriter"
 default = true
 
 [[apps]]
 name = "paper_news"
 label = "Paper news"
 description = "new arXiv papers each weekday, with picks for your research"
-source = "https://github.com/galaxia-hq/galaxia-paper-news"
+source = "https://github.com/ai-lighthouse-project/lighthouse-paper-news"
 default = true
 
 [[apps]]
 name = "slack"
 label = "Slack"
 description = "your Slack messages as they arrive, and replies agents draft for you to send"
-source = "https://github.com/galaxia-hq/galaxia-slack"
+source = "https://github.com/ai-lighthouse-project/lighthouse-slack"
 default = true
 
 [[apps]]
 name = "terminal"
 label = "Terminal"
 description = "your own shell in a folder, beside your actors"
-source = "https://github.com/galaxia-hq/galaxia-terminal"
+source = "https://github.com/ai-lighthouse-project/lighthouse-terminal"
 default = true
 
 [[apps]]
 name = "mail"
 label = "Mail"
 description = "your Gmail, Superhuman-style, with AI by its own agent; agents draft, only you send"
-source = "https://github.com/galaxia-hq/galaxia-mail"
+source = "https://github.com/ai-lighthouse-project/lighthouse-mail"
 default = true
 
 [[apps]]
 name = "calendar"
 label = "Calendar"
 description = "your Google Calendar, with AI that proposes events for you to accept"
-source = "https://github.com/galaxia-hq/galaxia-calendar"
+source = "https://github.com/ai-lighthouse-project/lighthouse-calendar"
 default = true

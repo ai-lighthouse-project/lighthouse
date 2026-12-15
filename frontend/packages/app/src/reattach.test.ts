@@ -97,7 +97,7 @@ describe("a reattach, on the wire", () => {
   });
 });
 
-describe("a reattach, on the fake Galaxia", () => {
+describe("a reattach, on the fake Lighthouse", () => {
   function setup(galaxia: Galaxia, seen: { kept: string[]; links: string[] }) {
     galaxia.tools.handle("keep", async (here, args) => {
       await here.events.insert([{ type: "probe.kept", payload: { text: args.text } }]);

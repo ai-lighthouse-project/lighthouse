@@ -66,7 +66,7 @@ const PREFIXES: Readonly<Record<string, string>> = {
   docs: "files",
   edits: "files", // (1.6: the edit guard asked before an app changes a file for an agent)
   machines: "machines", // (1.6: the machines the home reaches, machines/)
-  update: "updates", // (Galaxia's own update, Settings' Update: updates/)
+  update: "updates", // (Lighthouse's own update, Settings' Update: updates/)
   tree: "relationships", // (the list's tree: tree.*, relationships/tree/calls.ts)
   apps: "installer",
   requests: "apps",

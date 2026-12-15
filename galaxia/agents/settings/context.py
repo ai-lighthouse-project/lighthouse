@@ -44,7 +44,7 @@ KEYS = {
     "context.policies": "context.policies",     # the policy catalog: the user's own ([context.policies.<name>])
     "groups.context_sources": "groups.context_sources",   # a new group's context sources
 }
-#: The policies that come with Galaxia, by name: no class path in the settings names them (3.11).
+#: The policies that come with Lighthouse, by name: no class path in the settings names them (3.11).
 BUILT_IN = {"proactive_context_manager": ("galaxia.agents.context.policies.proactive_context_manager",
                                           "ProactiveContextManager")}
 #: The policy a group gets where [policies] names no default.
@@ -203,7 +203,7 @@ def default_pollers(cfg: Dict[str, Any]) -> List[str]:
     return list(cast(List[str], names))
 
 
-#: The context sources a new group has on where [groups] says none: none (Galaxia comes with no context source).
+#: The context sources a new group has on where [groups] says none: none (Lighthouse comes with no context source).
 DEFAULT_SOURCES: Tuple[str, ...] = ()
 
 

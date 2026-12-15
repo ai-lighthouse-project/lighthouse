@@ -147,7 +147,7 @@ class Hosted(unittest.TestCase):
         paths.TRACE_DIR = os.path.join(self.home, "groups")
         os.environ[found.FIRST_PARTY_ENV] = apps
         os.environ[found.PATH_ENV] = apps
-        shipped, found.SHIPPED = found.SHIPPED, apps                  # the test's apps alone, none of Galaxia's
+        shipped, found.SHIPPED = found.SHIPPED, apps                  # the test's apps alone, none of Lighthouse's
         self.addCleanup(setattr, found, "SHIPPED", shipped)
         self.src = Running(self.home, self.app)
         self.lines = []
@@ -747,7 +747,7 @@ class ClientCopiesTest(HostingTest):
         from galaxia.agents.context.sources import there
         with unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": self.node}):
             got = there.source({"name": "nothing", "token": "t"})
-        self.assertEqual(got, {"refused": "no context source nothing in this client's Galaxia"})
+        self.assertEqual(got, {"refused": "no context source nothing in this client's Lighthouse"})
 
 
 class FeedOf(FakeFeed):

@@ -1,6 +1,6 @@
 // The tests' database service (db_service.ts): started on the Python the run names -- GALAXIA_PYTHON, the one the test
 // selection runs the node steps with -- not on the checkout's .venv or `python3`, which a worktree may not have or may be
-// too old to run Galaxia (a Mac's /usr/bin/python3 is 3.9); and one that ends before it answers said at once, with
+// too old to run Lighthouse (a Mac's /usr/bin/python3 is 3.9); and one that ends before it answers said at once, with
 // what it said, not after the 15 s wait as "did not start".
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

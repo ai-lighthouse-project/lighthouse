@@ -1,7 +1,7 @@
 # A context source of the tests' own (tests/context/notice_source.py runs it): before each call, a notice of each file
 # under the call's folder changed on disk since the conversation's last call -- so that the context sources' machinery
 # (galaxia/agents/context/sources/) is tested end to end, from the ask to the notice in the context, with no app of
-# Galaxia's. First party where GALAXIA_FIRST_PARTY_APPS names this folder's parent, as the helper does.
+# Lighthouse's. First party where GALAXIA_FIRST_PARTY_APPS names this folder's parent, as the helper does.
 name = "notices"
 label = "Notices"
 version = "1"

@@ -1,7 +1,7 @@
-"""Versions of Galaxia's app protocol: within a major only additions -- the definition's schema checked against the
+"""Versions of Lighthouse's app protocol: within a major only additions -- the definition's schema checked against the
 recorded copy of each 1.x (tests/galaxia_schema/), so a change that removes or alters a call or handler fails here and
 one that adds passes; an app's manifest saying which version it needs (`galaxia`), refused at install and found broken
--- by a platform, through its routes -- when this Galaxia speaks an older minor or another major."""
+-- by a platform, through its routes -- when this Lighthouse speaks an older minor or another major."""
 
 import copy
 import dataclasses
@@ -114,7 +114,7 @@ class ManifestVersionTest(unittest.TestCase):
         newer = too_new(needs("1.4"), (1, 0))
         self.assertIn("1.4", newer)
         self.assertIn("1.0", newer)
-        self.assertIn("update Galaxia", newer)
+        self.assertIn("update Lighthouse", newer)
         self.assertIsNone(too_new(needs("1.0"), (1, 3)))   # an older minor runs
         other = too_new(needs("2.0"), (1, 0))
         self.assertIn("a different major", other)
@@ -123,7 +123,7 @@ class ManifestVersionTest(unittest.TestCase):
             parse({"name": "a", "galaxia": "one"})
 
     def test_one_asking_a_newer_protocol_refused_as_that_before_anything_else_of_it_is_read(self):
-        """(1.11) A key or a value only a newer protocol knows is not what the user is told: "update Galaxia" is."""
+        """(1.11) A key or a value only a newer protocol knows is not what the user is told: "update Lighthouse" is."""
         major, minor = definition.PROTOCOL
         later = {"name": "a", "label": "A", "galaxia": "%d.%d" % (major, minor + 1),
                  "messages": [{"kind": "line", "shape": "card", "zzz": 1}], "yyy": True}
@@ -131,7 +131,7 @@ class ManifestVersionTest(unittest.TestCase):
             parse(later)
         self.assertEqual(str(got.exception), too_new(dataclasses.replace(parse({"name": "a", "label": "A"}),
                                                                          galaxia=later["galaxia"])))
-        self.assertIn("update Galaxia to run it", str(got.exception))
+        self.assertIn("update Lighthouse to run it", str(got.exception))
         self.assertIsInstance(got.exception, ManifestError)                 # (refused as any manifest is)
         with self.assertRaises(TooNew):
             parse({"name": "a", "galaxia": "%d.0" % (major + 1)})          # another major

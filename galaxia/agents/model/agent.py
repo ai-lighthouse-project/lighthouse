@@ -21,7 +21,7 @@ from typing import Any, Dict, Iterable, List, NewType, Optional, Sequence, Tuple
 from .plain import new_list
 
 
-AgentId = str      # the agent's stable Galaxia channel
+AgentId = str      # the agent's stable Lighthouse channel
 GroupId = str      # a group's name: what its agents' `group` records say, `self:<its id>` for an agent alone (group.py)
 
 #: A harness's name: "claude", "codex", "antigravity", "pi", "opencode", or one of the user's own their settings name
@@ -69,7 +69,7 @@ class Driver(str, enum.Enum):
 
 @dataclass
 class Agent:
-    id: str                        # its stable Galaxia channel in the log
+    id: str                        # its stable Lighthouse channel in the log
     group: GroupId                 # its group now (module doc)
     harness: HarnessName           # never empty (DEFAULT_HARNESS)
     cwd: str

@@ -245,7 +245,7 @@ class AsSqlite3Test(InProcess):
         """PRAGMA table_info asked again in the same transaction: answered from the session, no round trip -- as
         SQLite's own, the transaction's snapshot holds the schema, another connection's change not reaching it until
         it ends; this session's own schema change, or the transaction's end, has it asked again."""
-        wal = sqlite3.connect(self.path)                            # (as Galaxia's databases are: readers and a
+        wal = sqlite3.connect(self.path)                            # (as Lighthouse's databases are: readers and a
         wal.execute("PRAGMA journal_mode=WAL")                      # writer at once)
         wal.close()
         c = self.connect(isolation_level=None)

@@ -151,7 +151,7 @@ describe("the list in React", () => {
     expect([said("h/h1"), said("g/a2"), said("g/a1")]).toEqual([null, null, null]);
   });
 
-  it("(step 34c) shows the Galaxia instance an agent runs on across groups", () => {
+  it("(step 34c) shows the Lighthouse instance an agent runs on across groups", () => {
     const on = (a: Actor) => ({ ...a, session: { ...a.session!, machine: "mac-client" } }) as Actor;
     const h1 = on(actor("h", "h1", { created: 3 }));
     const gs = home.gatherers.map((g) =>
@@ -172,7 +172,7 @@ describe("the list in React", () => {
     expect(parts("h/h1")).toEqual(["row-on: on mac-client"]);
   });
 
-  it("(step 43, I3) says the other Galaxia instance of this server an agent runs on, and that it isn't running", () => {
+  it("(step 43, I3) says the other Lighthouse instance of this server an agent runs on, and that it isn't running", () => {
     const on = (a: Actor, up: boolean | null) => ({ ...a, instance: { name: "b", home: "/h/b", up } }) as Actor;
     const gs = home.gatherers.map((g) =>
       g.name === "g"
@@ -185,7 +185,7 @@ describe("the list in React", () => {
     const aside = draw({ ...home, gatherers: gs }, hostOf());
     const tag = (k: string) => aside.querySelector<HTMLElement>(`[data-key="${k}"] .row-peer`);
     expect(tag("g/a2")?.textContent).toBe("on b");
-    expect(tag("g/a2")?.title).toBe("It runs on b, another Galaxia of this server: only b drives it");
+    expect(tag("g/a2")?.title).toBe("It runs on b, another Lighthouse of this server: only b drives it");
     expect(tag("g/a1")?.textContent).toBe("on b · not running");
     expect(tag("g/a1")?.className).toBe("row-on row-peer down");
     expect(tag("g/a1")?.title).toContain("b isn't running, so neither is it");

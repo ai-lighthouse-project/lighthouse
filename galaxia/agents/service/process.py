@@ -241,12 +241,12 @@ class RemoteContributions(Remote):
         return self._daemon.listed.get(server.url)
 
 
-#: (step 43, I2) The calls that drive an agent or its terminal: asked of the Galaxia instance that holds the agent where
+#: (step 43, I2) The calls that drive an agent or its terminal: asked of the Lighthouse instance that holds the agent where
 #: that is another (agents.py's `mine`), through the server's router. What only reads the server's data is answered
 #: where it is asked; a terminal's live output (`output`, a feed) is not passed on yet.
 ROUTED = frozenset({"send", "stop", "close", "answer", "discard", "open_terminal", "rename", "reopen", "type",
                     "resize", "output_after"})      # (not `put_away`: an agent is put away by its own instance alone)
-#: (step 45) What is answered here of an agent whose Galaxia instance was removed from the server (agents.py's `gone`):
+#: (step 45) What is answered here of an agent whose Lighthouse instance was removed from the server (agents.py's `gone`):
 #: its close (`stop`) and its discard; anything else of it refused plainly (instances.py's REMOVED). One whose instance is
 #: merely down is asked of it as before -- refused while it is down.
 REMOVED_OK = frozenset({"stop", "discard"})
@@ -583,7 +583,7 @@ class Daemon:
             except Exception as exc:  # noqa: BLE001 - every error goes back, as its kind
                 raise rpc_error(exc) from None
         if op not in ROUTED:
-            raise rpc.Refused(f"{op}: not asked of another Galaxia instance's agents")
+            raise rpc.Refused(f"{op}: not asked of another Lighthouse instance's agents")
         return self._answer(op, routed=True, **args)
 
     def _route_platform(self, to: str, op: str, args: Dict[str, Any], wait: float) -> Any:
@@ -591,7 +591,7 @@ class Daemon:
         it is not reachable (never this service's own unavailability, which the platform would ask again)."""
         from galaxia.agents.model.errors import Refused
         if self.router is None:
-            raise Refused("this Galaxia is not joined to its server's router: there is no other instance to ask")
+            raise Refused("this Lighthouse is not joined to its server's router: there is no other instance to ask")
         try:
             result = self.router.call(to, PLATFORM, {"op": op, "args": args}, wait=wait)
         except rpc.Unavailable as exc:
@@ -624,7 +624,7 @@ class Daemon:
                     f"message was not sent. The agent appears in the list once {name} uploads it; send the message "
                     "from there.")
         else:
-            said = (f"{name} created agent {channel}, but the server records it as another Galaxia's, so its first "
+            said = (f"{name} created agent {channel}, but the server records it as another Lighthouse's, so its first "
                     "message was not sent.")
         raise rpc.Error(said, {"channel": channel}, kind="launch_pending")
 
@@ -964,8 +964,8 @@ def build(live_updates: bool, contributions: Optional["ContributionsProvider"] =
     from galaxia.agents.execution.runtime import instances
     from galaxia.core import home as homes
     began = time.monotonic()
-    me = instances.register(homes.HOME)     # (step 43) this Galaxia instance kept, before what it holds is read
-    say(f"this Galaxia instance: {me} ({homes.HOME})"
+    me = instances.register(homes.HOME)     # (step 43) this Lighthouse instance kept, before what it holds is read
+    say(f"this Lighthouse instance: {me} ({homes.HOME})"
         + (f"; {instances.taken} agent(s) from before kept as the first instance's" if instances.taken else "")
         + f" ({(time.monotonic() - began) * 1000:.0f} ms)")
     from galaxia.agents.execution.runtime import shared_settings
@@ -1163,7 +1163,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m galaxia.agents.service",
                                  description="The agent layer in its own process: it runs the agents, and serves "
                                              "AgentAPI to the platform on the home's run/galaxia.sock.")
-    ap.add_argument("--home", help="Galaxia's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
     ap.add_argument("--socket", help="its socket (default: the home's run/galaxia.sock)")
     ap.add_argument("--live-updates", action=argparse.BooleanOptionalAction, default=True,
                     help="follow ag's notifications (--no-live-updates: not, as a platform served without them)")

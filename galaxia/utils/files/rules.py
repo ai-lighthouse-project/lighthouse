@@ -3,7 +3,7 @@ choice 2, 2026-11-30).
 
     skipped(path)               a change left out always: under a hidden folder, `__pycache__` or `node_modules`, or
                                 ~/Library
-    unless_written(path, home)  in a folder whose changes are no call's unless a call says it writes the file: Galaxia's
+    unless_written(path, home)  in a folder whose changes are no call's unless a call says it writes the file: Lighthouse's
                                 home (`home`: GALAXIA_HOME's, else the folder that holds GALAXIA_HOME, else ~/.galaxia),
                                 ~/.claude, ~/.codex (and where CLAUDE_CONFIG_DIR and CODEX_HOME put them)
     temporary(path)             in a temporary folder: /tmp, /var/folders, $TMPDIR ... -- marked, not the work itself

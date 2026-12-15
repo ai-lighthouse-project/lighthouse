@@ -5,7 +5,7 @@
 // (what makes an agent's turns), 502 where it could not be asked.
 //
 // A file's live document -- each panel an editor of it, the file on disk one more, an actor's change merged in or
-// proposed -- is the editor app's own (galaxia-fileedit's, in its backend), no longer the platform's: docs.open, edit,
+// proposed -- is the editor app's own (lighthouse-fileedit's, in its backend), no longer the platform's: docs.open, edit,
 // aware, hold, state, save, clear_zone, settle, view and put stay in the contract (protocol 1.x keeps every call) and
 // are refused here, 410, saying so. Removed at 2.0.
 //

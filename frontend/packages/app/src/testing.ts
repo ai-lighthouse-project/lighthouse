@@ -1,4 +1,4 @@
-// A fake Galaxia, for an app backend's unit tests (`@galaxia/app/testing`), as galaxia_app.testing's FakeGalaxia is a
+// A fake Lighthouse, for an app backend's unit tests (`@galaxia/app/testing`), as galaxia_app.testing's FakeGalaxia is a
 // Python one's: the app's `setup(galaxia)` given the object of an app connected, in the test's process, to an in-memory
 // platform (fake-platform.ts) that serves every call of the definition, checks each against the app's manifest as the
 // platform does, and records what the app did. The two talk over the protocol itself, through a pair of pipes.

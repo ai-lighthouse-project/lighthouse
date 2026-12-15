@@ -1,8 +1,8 @@
 // A WINDOW SHOWN ONCE DRAWN (DESIGN.md, step 29.5): a window made out of sight -- a page's own dragged out, another
-// machine's Galaxia -- is shown once its page says it is drawn (its preload's agApp.windowDrawn: what it starts with
+// machine's Lighthouse -- is shown once its page says it is drawn (its preload's agApp.windowDrawn: what it starts with
 // laid out, its panels in sight drawn), so none of the page's start is seen, each stage drawn over the last. A page's own
 // asked for from a menu or a link is shown at once, its page covered, and uncovered then (29.7: main.ts's shownCovered).
-// A page that never says so (another machine's Galaxia before 29.5, a note of the app's own) is shown DRAWN_WAIT after
+// A page that never says so (another machine's Lighthouse before 29.5, a note of the app's own) is shown DRAWN_WAIT after
 // it first painted; one that never paints, READY_WAIT after it was made. main.ts's shownDrawn shows it so.
 
 /** ms a window made out of sight has at most before it is shown anyway */

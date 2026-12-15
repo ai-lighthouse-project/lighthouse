@@ -52,7 +52,7 @@ def _env() -> Dict[str, str]:
     env = dict(os.environ)
     have = [p for p in env.get("PATH", "").split(os.pathsep) if p]
     env["PATH"] = os.pathsep.join(have + [p for p in MORE_PATH if p not in have])
-    env.pop("PYTHONPATH", None)               # (nothing of Galaxia's own Python goes with it)
+    env.pop("PYTHONPATH", None)               # (nothing of Lighthouse's own Python goes with it)
     return env
 
 
@@ -124,7 +124,7 @@ class Runner:
         return ran
 
 
-#: what a probe runs there: its Python's version, the machine's name, the user's home folder, and whether the Galaxia
+#: what a probe runs there: its Python's version, the machine's name, the user's home folder, and whether the Lighthouse
 #: folder it is to have is there already (so removing it later takes away only what adding it made)
 PROBE = """import json, os, socket, sys
 h = os.path.expanduser({home!r})
@@ -132,7 +132,7 @@ print(json.dumps({{"python": list(sys.version_info[:3]), "hostname": socket.geth
                   "home_dir": os.path.expanduser("~"), "there": h, "existed": os.path.exists(h)}}))
 """
 
-#: what removing a machine runs there, where adding it made Galaxia's folder there: its supervisor stopped, the folder
+#: what removing a machine runs there, where adding it made Lighthouse's folder there: its supervisor stopped, the folder
 #: deleted
 STOP_GALAXIA = """import json, os, shutil, signal, time
 h = os.path.expanduser({home!r})
@@ -167,7 +167,7 @@ def probe(runner: Any, reach: Sequence[str], home: str, timeout: float = PROBE_W
         raise rpc.Invalid(f"Python could not be run there: {ran.said()}")
     version = tuple(int(x) for x in said.get("python") or [0, 0])
     if version[:2] < OLDEST:
-        raise rpc.Invalid(f"Python there is {'.'.join(map(str, version))}: Galaxia needs "
+        raise rpc.Invalid(f"Python there is {'.'.join(map(str, version))}: Lighthouse needs "
                           f"{'.'.join(map(str, OLDEST))} or newer")
     return {**said, "python": ".".join(str(x) for x in version)}
 

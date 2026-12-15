@@ -27,28 +27,28 @@ import inside a function counts as much as one at the top.
                           wiring). Every import across them left is named below (PARTS_STILL_IMPORT), with the phase
                           that takes it away; no folder of the list named
     state                 galaxia/agents/knowledge/state (step 20b): the reducer, its follower and the log's events
-                          after a row, alone -- it imports of Galaxia only the model, the shared db.py and log.py, the
+                          after a row, alone -- it imports of Lighthouse only the model, the shared db.py and log.py, the
                           utilities and core, and of the rest the standard library
     utils                 galaxia/utils/ (step 20, its first part): plain libraries of no layer -- a utility imports
-                          nothing of Galaxia but other utilities, and of the rest the standard library and what
+                          nothing of Lighthouse but other utilities, and of the rest the standard library and what
                           pyproject.toml declares; any layer, and ag, may import one; the supervisor only
                           galaxia.utils.terminal and galaxia.utils.processes, which import the standard library alone;
                           nothing imports a module left at a utility's old place for processes started before it moved
                           (FORWARDERS)
     core                  galaxia/core (step 18): imports nothing of the layers above it -- the application, ag,
                           galaxia.agents -- which both reach it the same way; and the supervisor, galaxia/core/supervisor,
-                          run as a script by its path (never imported), imports nothing of Galaxia but its two
+                          run as a script by its path (never imported), imports nothing of Lighthouse but its two
                           standard-library utilities, not even core: galaxia/core/__init__.py imports nothing
     rpc, services         galaxia/utils/rpc (step 22.1), the one request protocol: the standard library alone, nothing of
-                          Galaxia but itself; galaxia/core/services, the declared services, pools and jobs: of Galaxia
+                          Lighthouse but itself; galaxia/core/services, the declared services, pools and jobs: of Lighthouse
                           only core and the utilities
     the platform          galaxia/platform/src, in TypeScript (DESIGN.md, "Step 15b", step 5): only connections/ imports
                           Node's network modules (node:net, node:http, node:https, node:http2, node:tls, node:dgram),
                           and nothing imports node:child_process -- a program it runs is a job of the supervisor
                           (connections/services/jobs.ts), an app's backend a process the supervisor starts
-    the top level         holds no Python package of Galaxia's but ag, galaxia, application_layer, tests and tests/context
+    the top level         holds no Python package of Lighthouse's but ag, galaxia, application_layer, tests and tests/context
                           (ag's), and agent_layer's one script, and Python scripts of apps/ and frontend/ (@galaxia/ui's
-                          drawing scripts, run by hand): what is added goes into one of them (Galaxia comes
+                          drawing scripts, run by hand): what is added goes into one of them (Lighthouse comes
                           with no app: each is a repository of its own)
 
 Each rule has a list of the imports still allowed while the code moves (DESIGN.md, "Plan"). An entry is a known
@@ -116,13 +116,14 @@ APPLICATION_STILL_IMPORTS_AG = {
 # folders (step 19b, phase 4: folders/kept.py, until then) into the platform's own.
 STILL_OPENS: set = set()
 # The Python packages at the top level: the application layer, ag (until step 21 moves it), galaxia (the agent layer,
-# core, the supervisor), the tests: Galaxia's and ag's (tests/context, its CI job of their own); and agent_layer/, which
+# core, the supervisor), the tests: Lighthouse's and ag's (tests/context, its CI job of their own); and agent_layer/, which
 # holds one script: the edit guard's old path, which agents launched before step 19b run by it.
 TOP_LEVEL = {"galaxia", "application_layer", "tests", "tests/context",   # (application_layer: forwarders, to 15.13)
              "apps",            # the shipped apps: the executor's backend is Python (step 23)
              "frontend",        # @galaxia/ui's drawing scripts (art/: the avatars, the mark), a developer's, run by hand
              "examples",        # programs the docs point to, run by their readers (step 28: Messenger, a connected app)
-             "assets"}          # the README's pictures: src/works_with.py draws its "works with" badge, run by hand
+             "assets",          # the README's pictures: src/works_with.py draws its "works with" badge, run by hand
+             "tools"}           # the rename's scripts (tools/rename/: RENAME.md), run by hand on a checkout
 # Folders that hold no Python of the repository's: made by a tool (an install, a build), never committed.
 MADE = ("node_modules", "__pycache__", "build", "dist")
 
@@ -133,7 +134,7 @@ def _application(module):
 
 
 def _of_galaxia(module):
-    """Whether `module` is Galaxia's own: the application's, or galaxia's."""
+    """Whether `module` is Lighthouse's own: the application's, or galaxia's."""
     return _application(module) or _top(module) == "galaxia"
 
 
@@ -241,7 +242,7 @@ class LayersTest(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), gone)
 
     def test_the_application_never_opens_the_agent_layer_s_own_folder(self):
-        """The agent layer's data is its own (step 13): its folder of Galaxia's home, <home>/agents/ -- its database,
+        """The agent layer's data is its own (step 13): its folder of Lighthouse's home, <home>/agents/ -- its database,
         its files -- is known to the agent layer's store alone, which the application never imports; and no module of
         the application names it, nor its database, to reach it by a path of its own (its words: a docstring may say
         where it is). STILL_OPENS, the exceptions, is empty since step 21's home move took the list's folders into the
@@ -314,7 +315,7 @@ class LayersTest(unittest.TestCase):
 
     def test_the_sdk_imports_nothing_of_galaxia(self):
         """galaxia/sdk/ (galaxia_app, galaxia_interface): installable alone (its own pyproject.toml), it imports nothing
-        of Galaxia but itself -- the standard library alone (its build, setup.py, setuptools too)."""
+        of Lighthouse but itself -- the standard library alone (its build, setup.py, setuptools too)."""
         import sys
         stdlib = set(sys.stdlib_module_names)
         found = {(os.path.relpath(path, ROOT), module) for path in _files(os.path.join("galaxia", "sdk"))
@@ -354,7 +355,7 @@ class LayersTest(unittest.TestCase):
         self.assertEqual(found, set())
 
     def test_the_supervisor_imports_nothing_of_galaxia(self):
-        """galaxia/core/supervisor: the standard library alone, and of Galaxia only its two standard-library utilities
+        """galaxia/core/supervisor: the standard library alone, and of Lighthouse only its two standard-library utilities
         (galaxia/utils/terminal, galaxia/utils/processes: step 20) -- it runs as a script, changing it ends every
         agent. Nothing imports it (it is run by its path: core's client's SUPERVISOR), and core's package file imports
         nothing: so none of core is loaded in it."""
@@ -372,7 +373,7 @@ class LayersTest(unittest.TestCase):
         self.assertEqual(set(_imported_relative_too(os.path.join(ROOT, "galaxia", "core", "__init__.py"))), set())
 
     def test_the_supervisor_run_as_a_script_loads_nothing_of_core(self):
-        """As core's client starts it (`python -I -S <its path>`): of Galaxia, its utilities' packages alone."""
+        """As core's client starts it (`python -I -S <its path>`): of Lighthouse, its utilities' packages alone."""
         import subprocess
         import sys
         script = os.path.join(ROOT, SUPERVISOR, "supervisor.py")
@@ -492,7 +493,7 @@ SETS_ELSEWHERE = {
     (os.path.join(AGENTS, "context", "models", "litellm_client.py"), "litellm.suppress_debug_info"),
 }
 #: State (step 20b): the reducer, its follower and the log's events after a row (knowledge/state/'s step.py, follow.py,
-#: tail.py) -- each imports of Galaxia only the model, the shared db.py and log.py, state itself, an agent's records
+#: tail.py) -- each imports of Lighthouse only the model, the shared db.py and log.py, state itself, an agent's records
 #beside : the reducer (knowledge/agents/agent_records.py: the store's until step 22.4a), the utilities (galaxia.utils)
 #and core : (the home's paths and the log's read schema: step 20c's rule), and of the rest the standard library.
 STATE = os.path.join(AGENTS, "knowledge", "state")
@@ -523,8 +524,8 @@ FOLDERS_STILL_NAMED = {
     (os.path.join(AGENTS, "execution", "harnesses", "codex", "machine.py"), "folder"),
 }
 #: galaxia/utils/ (DESIGN.md, "Utilities: `galaxia/utils/`, the plan"): the plain libraries of no layer. A utility
-#: imports nothing of Galaxia but other utilities, and of the rest the standard library and the packages pyproject.toml
-#: declares; core, the agent layer, the platform and ag may import one. The supervisor imports of Galaxia only these
+#: imports nothing of Lighthouse but other utilities, and of the rest the standard library and the packages pyproject.toml
+#: declares; core, the agent layer, the platform and ag may import one. The supervisor imports of Lighthouse only these
 #: two, which import the standard library alone.
 UTILS = os.path.join("galaxia", "utils")
 SUPERVISOR_UTILS = ("galaxia.utils.terminal", "galaxia.utils.processes")
@@ -822,7 +823,7 @@ class UtilsTest(unittest.TestCase):
 
     def test_the_request_protocol_imports_the_standard_library_alone(self):
         """galaxia/utils/rpc (step 22.1): every service of every layer speaks it, and a plugin's process may load it
-        -- nothing of Galaxia but itself, of the rest the standard library."""
+        -- nothing of Lighthouse but itself, of the rest the standard library."""
         import sys
         stdlib = set(sys.stdlib_module_names)
         own = "galaxia.utils.rpc"
@@ -833,7 +834,7 @@ class UtilsTest(unittest.TestCase):
 
     def test_the_link_imports_the_standard_library_alone(self):
         """galaxia/core/link and the machines' loader (step 23): sent to another machine as they are (core/machines'
-        bundle) and run there by a Python with nothing else -- of Galaxia, only the link itself; and the bundle holds
+        bundle) and run there by a Python with nothing else -- of Lighthouse, only the link itself; and the bundle holds
         every file of the link its far end imports."""
         import sys
         stdlib = set(sys.stdlib_module_names)
@@ -849,7 +850,7 @@ class UtilsTest(unittest.TestCase):
 
     def test_the_supervisor_s_client_imports_the_standard_library_alone(self):
         """galaxia/core/clients/supervisor.py (step 23): carried in a machine's bundle beside the supervisor, for what
-        runs there -- nothing of Galaxia, the home's paths it needs its own (the supervisor's rule)."""
+        runs there -- nothing of Lighthouse, the home's paths it needs its own (the supervisor's rule)."""
         import sys
         stdlib = set(sys.stdlib_module_names)
         found = {m for m in _imported_relative_too(os.path.join(ROOT, CLIENT)) if _top(m) not in stdlib}
@@ -881,7 +882,7 @@ class UtilsTest(unittest.TestCase):
 
     def test_a_utility_imports_of_the_rest_the_standard_library_and_what_galaxia_declares(self):
         """Besides other utilities: the standard library, and the third-party packages pyproject.toml's dependencies
-        name -- what a utility needs is installed with Galaxia."""
+        name -- what a utility needs is installed with Lighthouse."""
         import re
         import sys
         import tomllib
@@ -897,7 +898,7 @@ class UtilsTest(unittest.TestCase):
         self.assertEqual(found, set())
 
     def test_a_shipped_app_reaches_galaxia_only_through_its_sdk_and_the_utilities(self):
-        """apps/ (a first party app's Python: the executor's backend, step 23): of Galaxia only the app SDK
+        """apps/ (a first party app's Python: the executor's backend, step 23): of Lighthouse only the app SDK
         (galaxia_app, galaxia_interface) and the libraries of no layer (galaxia.utils) -- never core, the agent layer,
         the platform or ag ("Apps and context_sources never reach core or the agent layer directly") -- but where
         SHIPPED_APPS_REACH says."""

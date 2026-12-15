@@ -11,7 +11,7 @@ test("each slot's app drawn in its place: the side column, the corner as tall as
   page,
 }) => {
   await open(page);
-  // the side slot the list's column, the Sidebar's (Galaxia's own: one app a slot) -- at the screen's left
+  // the side slot the list's column, the Sidebar's (Lighthouse's own: one app a slot) -- at the screen's left
   const side = page.locator("#slot-side > .app-pane[data-app=sidebar]");
   await expect(side.frameLocator("iframe").locator("#agents .agent:not([data-of-app])").first()).toBeVisible();
   const sideBox = (await side.boundingBox())!;

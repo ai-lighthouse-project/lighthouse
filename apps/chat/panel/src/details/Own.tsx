@@ -1,5 +1,5 @@
 // THE AGENT'S OWN SECTION (DESIGN.md, step 25.4), at the top of Details: what the agent is made of and given -- the
-// harness it runs on; (34c) the Galaxia instance it runs on; its executor, where its commands and edits run: "Its
+// harness it runs on; (34c) the Lighthouse instance it runs on; its executor, where its commands and edits run: "Its
 // commands on <instance>", the folder there (this home's as ~/..., a long one cut at its start, whole in its title),
 // what is wrong with reaching that instance -- with Change...,
 // the executor picker the Sidebar's card opens too (@galaxia/ui's ExecutorPicker), drawn under the row: a machine and
@@ -188,7 +188,7 @@ export function AgentSection({ feed, host }: { feed: DetailsFeed; host: DetailsH
   // (32.3d1) the machine its runs run on: a client of the home's, else this one (its row's `machine` none)
   const runsOn = info.session?.machine || LOCAL;
   const machines = { machines: own?.machines };
-  // (step 43, I3) another Galaxia instance of this server runs it: only that one drives it
+  // (step 43, I3) another Lighthouse instance of this server runs it: only that one drives it
   const peer = info.instance || null;
   return (
     <section className="agent-own" aria-label="Agent">
@@ -201,7 +201,7 @@ export function AgentSection({ feed, host }: { feed: DetailsFeed; host: DetailsH
         <div
           className="own-row runs-on peer"
           data-instance={peer.name}
-          title={`Its harness, its terminal and its relay run on ${peer.name}, another Galaxia of this server (${peer.home}): only ${peer.name} drives it`}
+          title={`Its harness, its terminal and its relay run on ${peer.name}, another Lighthouse of this server (${peer.home}): only ${peer.name} drives it`}
         >
           <span className="lbl">Runs on</span>
           <span className="nm">{peer.name}</span>
@@ -213,8 +213,8 @@ export function AgentSection({ feed, host }: { feed: DetailsFeed; host: DetailsH
           data-machine={runsOn}
           title={
             runsOn === LOCAL
-              ? "Its harness runs on this Galaxia"
-              : `Its harness, its terminal and its relay run on ${runsOn}, a client of this Galaxia: it stays there`
+              ? "Its harness runs on this Lighthouse"
+              : `Its harness, its terminal and its relay run on ${runsOn}, a client of this Lighthouse: it stays there`
           }
         >
           <span className="lbl">Runs on</span>

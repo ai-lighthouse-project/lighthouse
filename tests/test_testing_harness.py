@@ -1,6 +1,6 @@
 """The harness apps test themselves with in their own repositories (galaxia/testing/): a home of a test's own,
 a platform on it with the app folders given installed, and the browser tests' home served -- and, with it, the host
-itself with no app (DESIGN.md, "Apps: plan" C; Galaxia comes with none since E but its own, Settings): its own flows
+itself with no app (DESIGN.md, "Apps: plan" C; Lighthouse comes with none since E but its own, Settings): its own flows
 work with no app installed; and a file a process app answers its panel with, served by the platform from disk, ranges and all,
 only from the folders the app may serve."""
 import io
@@ -26,12 +26,12 @@ from galaxia.testing import e2e_path, home as homes  # noqa: E402
 
 APPS = os.path.join(ROOT, "tests", "apps")
 NOTEPAD = os.path.join(APPS, "notepad")
-SHIPPED = os.path.join(ROOT, "apps")            # the apps Galaxia ships, in a checkout
-INDEX_ENV = "GALAXIA_APPS_INDEX"                # Galaxia's index of apps read from this file instead ("": none)
+SHIPPED = os.path.join(ROOT, "apps")            # the apps Lighthouse ships, in a checkout
+INDEX_ENV = "GALAXIA_APPS_INDEX"                # Lighthouse's index of apps read from this file instead ("": none)
 
 
 def shipped() -> list:
-    """The names of the apps Galaxia ships: each a folder of SHIPPED holding an app.toml."""
+    """The names of the apps Lighthouse ships: each a folder of SHIPPED holding an app.toml."""
     from galaxia_interface.manifest import load
     return sorted(load(os.path.join(SHIPPED, n)).name for n in os.listdir(SHIPPED)
                   if os.path.isfile(os.path.join(SHIPPED, n, "app.toml")))
@@ -103,7 +103,7 @@ class NoAppsTest(HomeBase):
         self.assertIn(b"<!doctype html>", page.lower()[:200])
         home = self.d.get("/api/home")
         self.assertEqual([a["channel"] for g in home["gatherers"] for a in g["agents"]].count("c1"), 1)
-        listed = self.d.get("/api/apps?gatherer=g")                        # Galaxia's own alone
+        listed = self.d.get("/api/apps?gatherer=g")                        # Lighthouse's own alone
         self.assertEqual(([a["name"] for a in listed["apps"]], listed["instances"]), (shipped(), []))
         self.assertTrue(all(a["first_party"] for a in listed["apps"]))
         catalog = self.d.get("/api/apps/catalog")
@@ -296,7 +296,7 @@ class HomeLogsSaidTest(unittest.TestCase):
 class HomeLogsAskedForTest(unittest.TestCase):
     def test_without_the_variable_serve_py_says_none_of_its_home_s_logs(self):
         """serve.py is the harness apps' own tests run too: a home's logs said only where asked (GALAXIA_SERVE_SAY_LOGS,
-        Galaxia's own browser tests'), never by default."""
+        Lighthouse's own browser tests'), never by default."""
         env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "GALAXIA_APPS_PATH",
                                                                 INDEX_ENV, "GALAXIA_HOME", "GALAXIA_SERVE_SAY_LOGS")}
         env["PYTHONPATH"] = ROOT
@@ -359,7 +359,7 @@ class StartTest(unittest.TestCase):
 
 class ServeTest(unittest.TestCase):
     """`python -m galaxia.testing.serve`: the browser tests' home, served with the app folders given and no
-    other, Galaxia's index read as none; and where Galaxia's Playwright helpers are."""
+    other, Lighthouse's index read as none; and where Lighthouse's Playwright helpers are."""
 
     def test_it_serves_the_home_with_the_apps_given_alone(self):
         port = free_port()

@@ -40,7 +40,7 @@ export function start(): void {
         restoreChatWhileLoading();
         return layout.restoreAppPanes();
       })
-      // (1.4: the screen's own places' apps, not waited for -- in every window of the app's: each a whole Galaxia)
+      // (1.4: the screen's own places' apps, not waited for -- in every window of the app's: each a whole Lighthouse)
       .then(() => void layout.placeSlots())
       .then(() => {
         if (state.selected) layout.showActorsApp(...state.selected); // an app's actor selected before the apps were known

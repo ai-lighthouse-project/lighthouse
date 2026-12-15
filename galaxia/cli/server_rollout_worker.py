@@ -1,6 +1,6 @@
 """The moved data server's update job, run over its configured command transport.
 
-Keep this bootstrap independent of the installed Galaxia version. The caller
+Keep this bootstrap independent of the installed Lighthouse version. The caller
 sends it alongside the selected commit so an older server can update too.
 """
 

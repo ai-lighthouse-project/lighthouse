@@ -1,4 +1,4 @@
-// What the browser tests share: Galaxia's Playwright helpers, shipped with it for apps' tests too (galaxia/testing/
+// What the browser tests share: Lighthouse's Playwright helpers, shipped with it for apps' tests too (galaxia/testing/
 // e2e/test.ts: `test` with its checks, the apps' origins, a panel's faked connection, an app's panel's menu, the engines'
 // skips, one process for a file's frames...), and, the platform's own tests' alone, the page's home and its own
 // connection changed on their way (chatAs, homeAs, homeStill, galaxiaAs, galaxiaHeld, galaxiaRouted).
@@ -25,7 +25,7 @@ import { panelRouted } from "./panel-as";
 import { startPlatform, type HomeKind, type Platform } from "./platforms";
 import { patched, type Patch } from "@galaxia/turns/patch";
 
-/** Galaxia's shipped `test`, each worker on a platform of its own (platforms.ts): started as the worker starts, on a
+/** Lighthouse's shipped `test`, each worker on a platform of its own (platforms.ts): started as the worker starts, on a
  * fresh home of the project's kind (`homeKind`, playwright.config.ts), at ports of its own, and stopped with it --
  * every test's page and requests at its address (`baseURL`). */
 export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platform }>({
@@ -95,7 +95,7 @@ export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platf
 // `export`, `complete`: named here the calls history.outline ... history.complete, as they were before its backend made
 // them -- their args the request's query, or its body);
 // the page's own connection carries its home (home.watch: pageHomeRouted, homeAs). One route of those connections for a page (`galaxiaRouted`: each
-// agent pane's, with the same takers as the page's own /_galaxia/ws, which Galaxia's shipped helpers route --
+// agent pane's, with the same takers as the page's own /_galaxia/ws, which Lighthouse's shipped helpers route --
 // galaxia/testing/e2e/connection.ts's pageRouted, which fakePanelSocket adds to too), which each helper below
 // adds to: calls taken here (answered, held, passed on later), items changed on their way (dropped, sent later),
 // answers changed on their way back.
@@ -134,7 +134,7 @@ const chatWatch = (call: string, args: Args): StreamAs | null => {
 };
 const routes = new WeakMap<Page, Promise<GalaxiaRouted>>();
 
-/** The agent panes' connections and the page's own (Galaxia's shipped pageRouted) routed through the test: once for the
+/** The agent panes' connections and the page's own (Lighthouse's shipped pageRouted) routed through the test: once for the
  * page, each helper adding to it. */
 export function galaxiaRouted(page: Page): Promise<GalaxiaRouted> {
   const had = routes.get(page);
@@ -269,7 +269,7 @@ export async function galaxiaDropped(page: Page, dropped: (call: string, item: I
 
 type ListedHome = { gatherers?: { name: string; agents: { channel: string }[] }[] };
 
-/** The page's home as a test makes it (Galaxia's shipped pageHome: home.watch and home.read on the page's own
+/** The page's home as a test makes it (Lighthouse's shipped pageHome: home.watch and home.read on the page's own
  * connection), the platform's changes made into the home held by the page's own applyHomePatch. */
 export const pageHomeRouted = (page: Page): Promise<PageHome> =>
   pageHome(page, { patch: (home, changes) => applyHomePatch(home, changes as HomeChange[]) });

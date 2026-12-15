@@ -1,5 +1,5 @@
 """Machines (galaxia/core/machines, galaxia/core/link: step 23.1) against a local stand-in for another machine -- its
-reach `[python, "-"]`, its Galaxia folder one of the test's own: the loader and the bundle sent and its supervisor
+reach `[python, "-"]`, its Lighthouse folder one of the test's own: the loader and the bundle sent and its supervisor
 started there; a process started through run/machines/<name>/supervisor.sock runs there, under that folder; `stream`
 carries a process's stdio both ways and `connect` reaches a port there, through the link; the link's pipe killed, what
 runs there runs on, and once the link is made again its output is all kept; a client of the home reaches there what it
@@ -130,7 +130,7 @@ class BundlePipesTest(unittest.TestCase):
 
 
 class Home(unittest.TestCase):
-    """A home (its supervisor) and a machine's Galaxia folder, both the test's own; each test's ended with it."""
+    """A home (its supervisor) and a machine's Lighthouse folder, both the test's own; each test's ended with it."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="gx-m-")              # (short: its sockets are in its folders)
@@ -230,7 +230,7 @@ class StandInTest(Home):
     def test_the_way_back_runs_here_only_while_this_machine_is_lent_and_ends_when_taken_back(self):
         refused = self.way_back("echo", "here")
         self.assertEqual((refused.stdout, refused.returncode), (b"", 255))
-        self.assertIn(b"not lent to the Galaxia home on vm", refused.stderr)
+        self.assertIn(b"not lent to the Lighthouse home on vm", refused.stderr)
         self.machines.served.kept.put("vm", {"code": "/g", "home": "~/.g", "lent": {"as": "mac1", "node": "/n"}})
         os.environ["GALAXIA_TEST_WHOSE"] = "this home's"
         try:
@@ -562,7 +562,7 @@ class TroubleTest(Home):
 
 class FarPythonTest(unittest.TestCase):
     """What runs on another machine runs on its python3, 3.9 or later (DESIGN.md, step 23, section 5): the bundle, and
-    what apps.place sends -- an app's folder (the executor's) and Galaxia's SDK beside it. Python 3.11's tomllib is
+    what apps.place sends -- an app's folder (the executor's) and Lighthouse's SDK beside it. Python 3.11's tomllib is
     not there before 3.11: reading a manifest (a TOML file) is the home's alone, and says what it needs."""
 
     SDK = os.path.join(ROOT, "galaxia", "sdk")
@@ -597,7 +597,7 @@ class FarPythonTest(unittest.TestCase):
                 "try:\n    environment.dependencies(sys.argv[3])\nexcept environment.VenvError as exc:\n"
                 "    print('environment:', exc)\n"
                 "print('package:', environment.package(sys.argv[3]))\n")
-        beside = os.path.join(project, "beside")                     # Galaxia's own files beside the SDK, as placed
+        beside = os.path.join(project, "beside")                     # Lighthouse's own files beside the SDK, as placed
         for path in ("galaxia/core/clients/supervisor.py",):            # (on_machine.ts's SDK_FILES)
             os.makedirs(os.path.dirname(os.path.join(beside, path)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, path), os.path.join(beside, path))

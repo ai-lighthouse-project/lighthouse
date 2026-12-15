@@ -1,6 +1,6 @@
 // A NEW AGENT'S LINE of a "+" (step 25): what it offers -- "Agent", with the harness it runs on beside it (list/
 // AgentLine.tsx draws it), the default picked to begin with (Settings -> General's), and (step 34b) in its "…" form the
-// Galaxia instance it runs on (This Galaxia to begin with, then this home's full clients: @galaxia/ui's runsOnOffered)
+// Lighthouse instance it runs on (This Lighthouse to begin with, then this home's full clients: @galaxia/ui's runsOnOffered)
 // and the one its commands run on (where it runs to begin with, then every instance this home uses: instancesOffered),
 // each by instance -- and what was picked on it as it was chosen. The list's "+", the hover card's "+ actor" and a task's
 // "+" each offer it (frame/starts.ts, list/task-acts.ts). Its face: the avatar the next actor of its group is given (the
@@ -59,12 +59,12 @@ export function instancePick(i: InstanceOffered): InstancePick {
     label: i.label,
     trouble: i.trouble,
     ...(i.kind === "full client"
-      ? { note: `Refused at start if ${i.name}'s window onto this Galaxia has stopped` }
+      ? { note: `Refused at start if ${i.name}'s window onto this Lighthouse has stopped` }
       : {}),
   };
 }
 
-/** What the line said as it was chosen, or, said nothing: harness `h`, on This Galaxia, its commands there. */
+/** What the line said as it was chosen, or, said nothing: harness `h`, on This Lighthouse, its commands there. */
 export const pickedOr = (h: string, picked?: AgentPicked): AgentPicked => ({
   harness: picked?.harness || h,
   machine: picked?.machine || LOCAL,

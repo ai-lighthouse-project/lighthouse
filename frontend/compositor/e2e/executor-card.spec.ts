@@ -54,15 +54,15 @@ test("an agent's card shows its Chat and its executor; its executor picked onto 
   const card = sideCard(page);
   await expect(card).toBeVisible();
   // its Chat, and its executor: none of its own here (an agent from before step 25), so the Local one at its folder
-  await expect(card.locator(".c-parts .c-row")).toHaveText(["Chat", `Its commands on This Galaxia · ${CWD}`]);
+  await expect(card.locator(".c-parts .c-row")).toHaveText(["Chat", `Its commands on This Lighthouse · ${CWD}`]);
   await card.locator(".c-parts .c-exec").click();
   const box = sideBox(page);
   await expect(box).toBeVisible();
   await expect(card).toBeHidden(); // (one popup at a time: the picker where the card was)
-  await expect(box.locator(".head")).toContainText(`now This Galaxia · ${CWD}`);
+  await expect(box.locator(".head")).toContainText(`now This Lighthouse · ${CWD}`);
   const radios = box.getByRole("radio");
   await expect(radios).toHaveText([
-    "This Galaxianow",
+    "This Lighthousenow",
     "box · a backend-only client",
     /^vm · a backend-only clientunreachable since/,
   ]);
@@ -129,7 +129,7 @@ test("a task's card shows each agent's executor under its row, and a click on it
     // the Notepad's row; no row of the executor's own
     const shown = cwd.length > 20 ? "…" + cwd.slice(-19) : cwd;
     const under = card.locator(".c-tree .c-exec.c-under");
-    await expect(under).toHaveText([`Its commands on This Galaxia · ${shown}`]); // (34c: by instance, any machine)
+    await expect(under).toHaveText([`Its commands on This Lighthouse · ${shown}`]); // (34c: by instance, any machine)
     await expect(under).toHaveAttribute("title", new RegExp(`: ${cwd.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
     await expect(card.locator(".c-tree .c-task-row .nm")).toHaveText(["No message yet", /^Notepad/]);
     // a click on it: the picker of where that agent runs its commands, where the card was
@@ -137,7 +137,7 @@ test("a task's card shows each agent's executor under its row, and a click on it
     const box = sideBox(page);
     await expect(box).toBeVisible();
     await expect(card).toBeHidden();
-    await expect(box.locator(".head")).toContainText("now This Galaxia");
+    await expect(box.locator(".head")).toContainText("now This Lighthouse");
     const folder = box.getByRole("textbox", { name: "Folder" });
     await expect(folder).toHaveValue(cwd);
     await folder.fill(path.join(cwd, "elsewhere"));

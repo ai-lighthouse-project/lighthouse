@@ -1,5 +1,5 @@
 """The link to another machine (DESIGN.md, "Step 23", 5): many connections over one pipe -- whatever gives one: `ssh vm
-...`, `docker exec -i ...`, a local process -- each a channel. Standard library alone, and of Galaxia nothing: these
+...`, `docker exec -i ...`, a local process -- each a channel. Standard library alone, and of Lighthouse nothing: these
 files are sent to another machine as they are (galaxia/core/machines' bundle) and run there by any Python 3.9 or newer.
 
     channels.py  the frames, and the loop both ends run (Mux): channels over the pipe, each with its window, both ways

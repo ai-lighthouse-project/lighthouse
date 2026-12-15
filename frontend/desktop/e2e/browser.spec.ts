@@ -1,5 +1,5 @@
 // Step 2 end to end (frontend/desktop/DESIGN.md): in the app, a Browser's tab is a native page kept over its panel's screen (the
-// Browser app's: github.com/galaxia-hq/galaxia-browser, GALAXIA_BROWSER_APP's clone, e2e/apps.ts; its panel an iframe on its own origin that says where its screen is: the panel kit's
+// Browser app's: github.com/ai-lighthouse-project/lighthouse-browser, GALAXIA_BROWSER_APP's clone, e2e/apps.ts; its panel an iframe on its own origin that says where its screen is: the panel kit's
 // galaxia.ui.nativePlace); the agent's tools act on it through the app's link; a page's popup opens as a real one and hands its result
 // back; quitting the app pauses the Browser, and opening it again brings its tabs back. A real platform from this
 // checkout, a local test site.
@@ -130,7 +130,7 @@ const panel = (page: Page): FrameLocator => page.frameLocator("#top-row .app-pan
 /** The panel's frame itself, to run a script in. */
 const panelFrame = (page: Page) => page.frames().find((f) => f.url().startsWith(`${origins.browser}/`))!;
 /** The Browser's panel closed (the Browser stays open) -- a panel has no head: its row in its task's card (the Sidebar's
- * hover card, a popup of its own) right-clicked, "Close panel" (the page's appPanelMenu: Galaxia's shipped helpers'
+ * hover card, a popup of its own) right-clicked, "Close panel" (the page's appPanelMenu: Lighthouse's shipped helpers'
  * closePanel). */
 const closePanel = (page: Page) => closePanelOf(page, page.locator("#top-row .app-pane[data-app=browser]"));
 /** And opened again: its actor shown, and -- a panel closed in a task staying closed (the page's TASKS) -- the Browser

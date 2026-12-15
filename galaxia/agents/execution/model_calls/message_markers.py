@@ -1,5 +1,5 @@
 """The marker of an agent message's type (galaxia/agents/model/message_types.py: `[type=persistent_message]`,
-`[type=progress_update]`) kept out of its harness's sight -- its terminal, its own record -- and in Galaxia's.
+`[type=progress_update]`) kept out of its harness's sight -- its terminal, its own record -- and in Lighthouse's.
 
     Stripper     one answer's stream (the Messages API's server-sent events) as the relay passes it to the harness:
                  each text block's start held until it is known to begin with a marker or not -- a marker split
@@ -8,7 +8,7 @@
                  and the marker taken off them
     Markers      the markers taken off, by the words left (their hash): `restore` puts each back on the harness's next
                  request, where it carries those words as an assistant's text, so what goes on to the model -- and
-                 Galaxia's events of it -- is what it would have been had the harness seen the marker. Kept in memory
+                 Lighthouse's events of it -- is what it would have been had the harness seen the marker. Kept in memory
                  and a line each in a file of the home's (run/message_markers.jsonl), read as the relay starts: a
                  restart (an update) restores the markers of the messages before it too. Words it does not know (a
                  compaction's summary, a rewind, a message from before) pass as they are.

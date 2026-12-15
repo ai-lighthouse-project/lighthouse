@@ -134,7 +134,7 @@ const answering = (db: SyncDb) => () => {
 };
 
 const STUCK_WORDS = /has not answered for \d+ s: it is stuck or overloaded/;
-const NOT_KNOWN = /whether this change was saved is not known -- Galaxia starts it again if it stays stuck/;
+const NOT_KNOWN = /whether this change was saved is not known -- Lighthouse starts it again if it stays stuck/;
 
 describe("db_client: a service that does not answer", () => {
   it("waits a session's lock wait and 7 s more (15 s as the store opens them), a `long` one's 120 s", () => {
@@ -157,7 +157,7 @@ describe("db_client: a service that does not answer", () => {
     );
     const held = performance.now() - began;
     assert.ok(held >= 400 && held < 1400, `held ${held.toFixed(0)} ms`);
-    assert.match(said, /-- Galaxia starts it again if it stays stuck \(its watch, [^)]+\); try again in a moment$/);
+    assert.match(said, /-- Lighthouse starts it again if it stays stuck \(its watch, [^)]+\); try again in a moment$/);
     assert.doesNotMatch(said, /not known/); // (a read)
     const each: number[] = [];
     for (let i = 0; i < 50; i++) {

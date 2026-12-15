@@ -140,7 +140,7 @@ export class AgentRoutes {
     } catch (err) {
       if (err instanceof HttpError && err.status === 403)
         return answer({ jsonrpc: "2.0", id: null, error: { code: -32002, message: err.message } }, 403);
-      if (notBegun(err)) return this.refused(req.body); // (37.3c: Galaxia restarting -- in MCP's terms)
+      if (notBegun(err)) return this.refused(req.body); // (37.3c: Lighthouse restarting -- in MCP's terms)
       throw err;
     }
     try {
@@ -218,7 +218,7 @@ export class AgentRoutes {
     }
   }
 
-  /** (37.3c) A POST to an agent's MCP server Galaxia refused before it began (`notBegun`): each message answered in
+  /** (37.3c) A POST to an agent's MCP server Lighthouse refused before it began (`notBegun`): each message answered in
    * MCP's terms (mcp.ts's `refusing`), the tool's words saying to call it again in a few seconds. */
   private refused(body: Buffer): Res {
     const [status, got] = refusing(body, (name) => this.tools.restarting(name));

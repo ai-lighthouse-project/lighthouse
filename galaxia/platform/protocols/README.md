@@ -1,6 +1,6 @@
 # The `galaxia` interface
 
-The contract between Galaxia and its apps, and nothing that runs an app: what an app may ask of Galaxia and what Galaxia
+The contract between Lighthouse and its apps, and nothing that runs an app: what an app may ask of Lighthouse and what Lighthouse
 asks of it, how the two talk, what an app's manifest says, what each capability allows. It is written as **data** that
 any language reads -- this folder, galaxia/platform/protocols/ -- with **test vectors** any implementation must pass --
 `vectors/` -- and, in Python, the codecs and checks of `galaxia_interface` (galaxia/sdk/galaxia_interface/), which the
@@ -14,7 +14,7 @@ galaxia/platform/protocols/       the contract as data
   definition.schema.json      definition.json's format
   capabilities.json           what an app may ask in [capabilities], in the words the user is shown, and its tier
   manifest.schema.json        app.toml's format as JSON Schema
-  contributions.json          (1.4) Galaxia's contribution points: what a command picked at each is given, and the
+  contributions.json          (1.4) Lighthouse's contribution points: what a command picked at each is given, and the
                               facts a menu's `when` there may test
   vectors/
     capabilities.json         a manifest, a call and its context -> allowed, or refused by which kind of error
@@ -33,7 +33,7 @@ galaxia/sdk/galaxia_interface/    its Python
 ```
 
 Standard library only. Installed with the SDK on its own (`pip install galaxia/sdk`, from a checkout: its build copies
-this folder into the wheel's `galaxia_interface/data/`), or with Galaxia (a wheel carries it as `galaxia_interface`,
+this folder into the wheel's `galaxia_interface/data/`), or with Lighthouse (a wheel carries it as `galaxia_interface`,
 its copy of the data with it). Its tests: `tests/test_interface.py` (the vectors, the schemas),
 `tests/test_galaxia_definition.py`, `tests/test_galaxia_versions.py`, and the codecs' own.
 
@@ -49,7 +49,7 @@ its copy of the data with it). Its tests: `tests/test_interface.py` (the vectors
 | `system_capabilities` | the system tier's capabilities: `chat` (an agent's pane), and the shell's -- `home`, `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`, `contributions` |
 | `errors` | the error kinds (below), each with the HTTP status a panel's request is answered with |
 | `calls` | the public contract's calls, by name `<part>.<what>` |
-| `handlers` | the public contract's handlers: what Galaxia asks of an app, which the app registers |
+| `handlers` | the public contract's handlers: what Lighthouse asks of an app, which the app registers |
 | `system` | the system tier's calls |
 
 A call: `where` -- `both` (the backend, bound to an instance by `galaxia.at(instance)`, and the panel, bound to its
@@ -62,8 +62,8 @@ answered by a stream of items; `since`, the version it came in, and `params_sinc
 answers it (`both`: the backend and each open panel are told). The instance a call is bound to is never a parameter:
 the binding adds it.
 
-**The system tier** (`system`): what only Galaxia's own apps -- first party: shipped with it, in its repository's
-`apps/` -- may call, versioned with Galaxia itself: free to change in any commit, never in the public schema or the
+**The system tier** (`system`): what only Lighthouse's own apps -- first party: shipped with it, in its repository's
+`apps/` -- may call, versioned with Lighthouse itself: free to change in any commit, never in the public schema or the
 public calls' types. Each system call is refused to any app not first party, whatever its manifest asks, and needs the
 system capability it names; installing refuses a manifest asking one unless it is first party. A system call named as a
 public one (`agents.send`) is that call as such an app makes it: the public one's parameters among its own, its `where`
@@ -88,7 +88,7 @@ its frame host's (`apps.watch`, `apps.handle`);
 `config` -- ag's settings (`config.read`, `model`, `defaults`, `save`) and the page's look (`config.look`);
 `manage_apps` -- the app manager (`apps.catalog` ... `apps.decide`), and the machines added and removed by kind as
 the machines service does it (`machines.create`, `delete`, `jobs`, `answer`, `details`: Settings' Machines, step 25),
-and Galaxia's own update (`update.plan`, `start`, `progress`: the `galaxia update` command's, Settings' Update);
+and Lighthouse's own update (`update.plan`, `start`, `progress`: the `galaxia update` command's, Settings' Update);
 `notifications` -- the platform's notes and
 notifications (`notify.*`; not the public `notify`, an app's own `notices.*`).
 
@@ -106,7 +106,7 @@ record in `tests/galaxia_schema/`), then `pnpm gen:kit`, `pnpm gen:app` and `pyt
 
 ## The wire
 
-An app's backend speaks to Galaxia over its stdin and stdout -- or, an app Galaxia did not start (1.7), over a
+An app's backend speaks to Lighthouse over its stdin and stdout -- or, an app Lighthouse did not start (1.7), over a
 WebSocket on the platform's address (below, "A connected app") -- and a panel over its own WebSocket (`/_galaxia/ws` on
 its app's origin). All carry the same messages.
 
@@ -115,14 +115,14 @@ its app's origin). All carry the same messages.
   right after its newline, on a WebSocket as the next frame, binary. Each bytes value in the message stands in its
   place as `{"$bytes": [offset, length]}`, a slice of those n bytes, in the order they were written; `"bytes"` is the
   message's last key. A message whose bytes are all empty has no `"bytes"` and nothing after it.
-- **Ids** are each side's own: the app's (the panel's) odd, Galaxia's even, so an id names one request whichever side
+- **Ids** are each side's own: the app's (the panel's) odd, Lighthouse's even, so an id names one request whichever side
   sent it.
 
 | Message | What |
 |---|---|
 | `{"hello": {"protocol", "app", "library", "reattach"}}` | the app's first message (a panel's: `protocol`, `library`); `"reattach": true`, it takes a reattach (below); (1.7) a connected app's also `manifest`, and `group`, `folder`, `instance` where it says them (below) |
-| `{"hello": {"protocol", "calls", "pid"}}` | Galaxia's answer: the calls it serves this app (its system calls only to a first party app), or with `"refused"`, why it refuses the app, and the end; (1.6) `pid`, the platform's process -- a backend run by a supervisor has the supervisor for its parent (GALAXIA_PLATFORM_PID in its environment says it until a hello does) |
-| `{"hello": {"protocol", "calls", "reattach": true}}` | Galaxia, mid-session: attached to the app's process again (below); the app answers with its hello again |
+| `{"hello": {"protocol", "calls", "pid"}}` | Lighthouse's answer: the calls it serves this app (its system calls only to a first party app), or with `"refused"`, why it refuses the app, and the end; (1.6) `pid`, the platform's process -- a backend run by a supervisor has the supervisor for its parent (GALAXIA_PLATFORM_PID in its environment says it until a hello does) |
+| `{"hello": {"protocol", "calls", "reattach": true}}` | Lighthouse, mid-session: attached to the app's process again (below); the app answers with its hello again |
 | `{"id", "call", "args"}` | a request, either way: a call of the definition's, or a handler's |
 | `{"reply": id, "value"}` | its answer |
 | `{"reply": id, "error": kind, "message"}` | its failure |
@@ -135,7 +135,7 @@ its app's origin). All carry the same messages.
 
 - **Versions**: both sides of the same major, or both refuse, each saying so; a minor is only additions, so a newer
   minor talks to an older one (the calls in the hello say which it serves).
-- **Each request is answered on its own**, so a call made while another waits (an app asking Galaxia while Galaxia waits
+- **Each request is answered on its own**, so a call made while another waits (an app asking Lighthouse while Lighthouse waits
   for its tool's answer) is answered meanwhile. Events are taken in order.
 - **The other side gone** -- its end closed, its process dead -- fails every call waiting and every stream (`gone`),
   and cancels every stream being answered.
@@ -148,25 +148,25 @@ its app's origin). All carry the same messages.
 - **`protocol.*` calls are the connection's own**, answered whatever the app is: `protocol.echo`, a two-way stream that
   sends back each item it is sent (bytes too) until either side ends it -- what the conformance check streams with.
 - **A reattach** (DESIGN.md, step 23, 6). A backend whose stdin and stdout outlive the platform's hold on them -- a
-  supervisor's process: a dropped stream to it does not end it -- is attached again by a new stream, Galaxia's first
+  supervisor's process: a dropped stream to it does not end it -- is attached again by a new stream, Lighthouse's first
   message on it `{"hello": {..., "reattach": true}}`. Only an app whose first hello said `"reattach": true` is reattached;
   any other is restarted. The app then fails every request of its own still waiting (`gone`), ends its streams both
   ways (those it was answered with: `gone`; those it was answering: cancelled), and drops whatever it was still to send
-  for the attachment before (a late answer to a request of Galaxia's) -- what it sends after is the new attachment's
+  for the attachment before (a late answer to a request of Lighthouse's) -- what it sends after is the new attachment's
   alone, starting with its hello again (`refused` in it, should it refuse the new one: another major). Its handlers
-  and its state are kept: the process goes on, and what follows events subscribes again. Galaxia, reattaching, passes
+  and its state are kept: the process goes on, and what follows events subscribes again. Lighthouse, reattaching, passes
   over whatever comes before that hello (what the app sent for the attachment before). Both libraries do this
   (`galaxia_app`, `@galaxia/app`); their fakes' `reattach()` plays the platform's side.
 
 **An app's process.** The manifest's `[backend] command` is run in the app's folder (a first `python`: the app's own
-environment's, `<folder>/.venv`, else Galaxia's own Python with the SDK's folder first on `PYTHONPATH`; a first `node`:
+environment's, `<folder>/.venv`, else Lighthouse's own Python with the SDK's folder first on `PYTHONPATH`; a first `node`:
 the Node on PATH, running a TypeScript app's one built file, `@galaxia/app` in it), its stdin and
 stdout the protocol's, its stderr its log. Its environment marks it: `GALAXIA_APP`, the app's name (a process started
 otherwise connects, below); `GALAXIA_CLOCK_BEHIND`, seconds its clock is held behind the
 computer's (a test harness's fixed clock), where set. Its children inherit neither the pipes nor the mark. The app
 speaks first (its hello); the server answers with its own, then either side asks.
 
-**A connected app** (1.7; DESIGN.md, step 28). A process Galaxia did not start connects to it: a WebSocket to
+**A connected app** (1.7; DESIGN.md, step 28). A process Lighthouse did not start connects to it: a WebSocket to
 `/apps/connect` on the platform's address -- the one given, else `GALAXIA_URL`, else `url` in
 `$GALAXIA_HOME/run/address.json` (GALAXIA_HOME set: that home's alone), else in `~/.galaxia/run/address.json` (the
 platform writes it as it starts, and takes it away as it stops) -- with no Origin (one with an Origin, a page's, is
@@ -181,14 +181,14 @@ each, its bytes the next frame, binary. The app speaks first, its hello carrying
 | `folder` | the folder its instance is on, for an app opened per folder |
 | `place` | the folder of the list its window is filed in as it first opens (a path, `Feeds/News`; made if new) -- after that it stays where the user puts it |
 | `window` | (1.8) it has a window of its own: `{pid, bundle?, url?}` -- its process, its macOS bundle id, a URL that opens it -- what the page brings forward when the user asks to see it (`show`) |
-| `launch` | (1.8) how Galaxia starts it while it isn't running: `{command, cwd?, env?}` -- kept, the last said |
+| `launch` | (1.8) how Lighthouse starts it while it isn't running: `{command, cwd?, env?}` -- kept, the last said |
 | `instance` | the id of the instance it was given before, while that is open (an app of many instances finds it again) |
 
-Galaxia refuses, in its hello's `refused`, an app with no manifest, one that does not parse, one asking what only
-Galaxia's own apps may (a system capability, a `[panel] slot`), and one of an installed app's name. Else it answers as
+Lighthouse refuses, in its hello's `refused`, an app with no manifest, one that does not parse, one asking what only
+Lighthouse's own apps may (a system capability, a `[panel] slot`), and one of an installed app's name. Else it answers as
 to any app, then opens the app's instance as `apps.open` would -- the group's open one where there is one to be (one
 per group, one per folder: the manifest's `instances`), else a new one, its `open` handler asked -- or the instance
-`instance` names, still open. Galaxia keeps the app's last manifest: while it is not connected its instances stay open,
+`instance` names, still open. Lighthouse keeps the app's last manifest: while it is not connected its instances stay open,
 its tools are still listed to agents, and a call to one answers that it isn't running. A newer connection of the same
 app takes over, the older closed. The connection lost, the app's library connects again, saying its hello again, its
 handlers kept; meanwhile its calls fail `gone` ("not connected"). The Apps page lists it (`apps.catalog`: `origin`
@@ -259,7 +259,7 @@ folder, nor is a link with `?instance=`; a `#<part>` is read past. Building one:
 An app's `[[schedules]]`: work its backend does on its own. `at` (times of day `HH:MM`, 24-hour) or `every` (`Ns`, `Nm`,
 `Nh`, one minute at least, counted from midnight of each day it runs: `6h` is 00:00, 06:00, 12:00, 18:00); `days` (the
 first three letters of a day's name, any case; none: every day); `timezone` (an IANA name; none: the computer's);
-`catch_up` (default true: a run missed while Galaxia was off or the computer asleep is run once on waking). A time a clock
+`catch_up` (default true: a run missed while Lighthouse was off or the computer asleep is run once on waking). A time a clock
 change skips is the one after it; one it repeats, the first. The backend's `scheduled` handler gets the time the run was
 due and answers when to try again (seconds), or nothing: done.
 
@@ -331,8 +331,8 @@ saying where (`<file>: <key>: <why>`, the key as `tools[0].name`), by the schema
 no schema says:
 
 - (1.11) A manifest whose `galaxia` asks a protocol this one can't run -- a newer minor, another major -- is refused as
-  that before anything else of it is read, in the words the user is shown ("Notes needs Galaxia's app protocol 1.12,
-  and this Galaxia speaks 1.11: update Galaxia to run it."): a key or a value only that protocol knows is never what an
+  that before anything else of it is read, in the words the user is shown ("Notes needs Lighthouse's app protocol 1.12,
+  and this Lighthouse speaks 1.11: update Lighthouse to run it."): a key or a value only that protocol knows is never what an
   update of the app is refused for.
 
 - An event type's name is `<the app's name>.<what>`; a tool's name as agents see it, `<app>_<tool>`, is 64 characters at
@@ -356,7 +356,7 @@ no schema says:
   and `"all"` -- an app in no task, which `"join"` is refused for;
   the older keys `offer` (`always`: access `group`; `attached`: `task`) and `agent.start` (`agent.offered`) read as the
   new ones; a setting's `default`: `""`, false, or a choice's first.
-- `galaxia`, the protocol version it needs: a Galaxia of another major, or of an older minor, can't run it (refused at
+- `galaxia`, the protocol version it needs: a Lighthouse of another major, or of an older minor, can't run it (refused at
   install, found broken), saying which.
 - `chat`, `home`, `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`, `coordinate`,
   `contributions` -- the system tier's: only a first party app may ask one (installing refuses any other); so with a `[panel] slot` of the
@@ -386,7 +386,7 @@ no schema says:
   JSON only where it has any. `[agent]` (an agent it may be opened with, at the user's choice) is as it was.
   (1.18) agents.list says which are the instance's own: each row's `own` is true for an agent its app made for it (one
   of its `[[agents]]`, or one `agents.start` started attached) and false for any other it lists -- an app finds its own
-  by `own`, never by a name the user may change. A Galaxia before 1.18 says no `own`.
+  by `own`, never by a name the user may change. A Lighthouse before 1.18 says no `own`.
   (1.19) `agents.close` closes one of the instance's own agents, as the list's × closes one -- its process ended, a
   turn it is in cut off, its conversation kept (one never messaged forgotten) -- and refuses any other: an app closes
   what it made, nothing the user or another app did. With it an app runs a job on an agent of its own: start it, wait
@@ -438,7 +438,7 @@ A contribution only adds: it never changes, hides or restyles another's; no app 
 apps define no contribution points of their own. Each is shown to the user before the app is installed (the manifest's
 `added()`, in their words).
 
-**The points** are Galaxia's, fixed (`contributions.json`): each with who draws it, what a command picked there is
+**The points** are Lighthouse's, fixed (`contributions.json`): each with who draws it, what a command picked there is
 given -- `{point, ...}`, of that point's shape, nothing else -- and the facts a `when` there may test.
 
 | Point | Drawn by | Target | Facts |
@@ -474,7 +474,7 @@ anew as it changes; `commands.run(app, command, target)` runs one the user picke
 command there (in the palette, a `[[menus]]` entry at that point, or its status item) and `target` is of the point's
 shape.
 
-**Icons** a contribution may name, Galaxia's (frontend/packages/ui's contribution-icons.ts): `bell`, `check`,
+**Icons** a contribution may name, Lighthouse's (frontend/packages/ui's contribution-icons.ts): `bell`, `check`,
 `clock`, `copy`, `eye`, `file`, `flag`, `folder`, `link`, `list`, `play`, `refresh`, `search`, `send`, `sparkle`, `star`,
 `tag`, `trash`, `warning`, `zap`. One the page has not got is drawn as none.
 
@@ -561,7 +561,7 @@ the app it was minted for alone, for its act, target and asker alone, and used o
 asker (`grants.revoke`), by a discard of its asker or target, and, a subagent's, once the user touched it. When a watch
 or a subagent is due is the agent layer's to say (`watches.look`, `subagents.look`), and what a watcher is told.
 
-**First party**: an app read from a folder of its own directly in the folder where Galaxia keeps the apps it ships (the
+**First party**: an app read from a folder of its own directly in the folder where Lighthouse keeps the apps it ships (the
 repository's `apps/`; the installer's `finding.SHIPPED`), or, for tests, in a folder `GALAXIA_FIRST_PARTY_APPS` names.
 
 **A file served** (a request answered with `Response.file_at`): a regular file under the app's data folder, the
@@ -582,7 +582,7 @@ The bar any implementation of the interface must pass -- this Python's, and a se
 
 Bytes in a vector are written `{"$base64": "..."}`. `tests/test_interface.py` runs them against this Python; the
 protocol's core in TypeScript (`frontend/packages/protocol`) runs the wire's (`src/vectors.test.ts`), the
-capabilities' (`src/capabilities.test.ts`: its own check, `capabilities.ts`, which the panel kit's fake Galaxia checks
+capabilities' (`src/capabilities.test.ts`: its own check, `capabilities.ts`, which the panel kit's fake Lighthouse checks
 each call by), and -- its readers of the manifest, links, schedules and contributions, which the TypeScript platform
 reads apps with (DESIGN.md, "Step 15", 15.2) -- the manifest's (`src/manifest.test.ts`), the links' (`src/links.test.ts`),
 the schedules' (`src/schedules.test.ts`) and the contributions' (`src/contributions.test.ts`, `src/when.test.ts`); and

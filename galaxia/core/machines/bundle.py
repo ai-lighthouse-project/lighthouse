@@ -13,7 +13,7 @@ own path under an empty package of each folder -- and the loader that writes it 
     start(wfd, rfd, home, token, wait, instance)
                              over a pipe to that command: the loader sent and answered, the bundle sent where the
                              machine has not this version -> (the far end's hello, what came after it: the link's);
-                             `instance` (step 45): `home` a Galaxia instance of this server's there, its far end told
+                             `instance` (step 45): `home` a Lighthouse instance of this server's there, its far end told
                              so (attach.py's A GALAXIA INSTANCE): its hello says the instance, not a supervisor
     Failed                   why a machine did not start: what it said, or did not
 """
@@ -169,7 +169,7 @@ def start(wfd: int, rfd: int, home: str, token: Optional[str], wait: float = STA
     hello = _answer(lines, "hello", noise)["hello"]
     if instance:
         if not isinstance(hello, dict) or not isinstance(hello.get("instance"), dict):
-            raise Failed(f"its far end's hello says no Galaxia instance: {hello!r}")
+            raise Failed(f"its far end's hello says no Lighthouse instance: {hello!r}")
     elif not isinstance(hello, dict) or not hello.get("token"):
         raise Failed(f"its far end's hello says no supervisor: {hello!r}")
     done = {"python": said.get("python"), "home": have.get("home"), "sent": not have["have"], "version": ver,

@@ -16,7 +16,7 @@ definitions and nothing of the manager.
 
 GathererStore and Gatherers keep their names (and `gatherer_id`, the group's name, its
 parameter): the contract's, which policies are written against. GroupStore and GroupStores
-are the same classes by the words the rest of Galaxia uses.
+are the same classes by the words the rest of Lighthouse uses.
 
 Events, made items and reads carry PROPERTIES (event.py): the values the
 event types declare, by name. A filter on them is a dict, name -> value:
@@ -142,6 +142,6 @@ class Jobs(ABC):
         return at once. Raises OSError if it cannot be started."""
 
 
-#: The same classes, by the words the rest of Galaxia uses (a group's store; what opens one).
+#: The same classes, by the words the rest of Lighthouse uses (a group's store; what opens one).
 GroupStore = GathererStore
 GroupStores = Gatherers

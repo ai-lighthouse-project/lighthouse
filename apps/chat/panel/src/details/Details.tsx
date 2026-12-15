@@ -93,7 +93,7 @@ function UsageCard({ agent }: { agent: Agent }) {
     <section className="card">
       <h3>Tokens sent across all calls</h3>
       <div className="desc">
-        {`${full(u.tokens)} tokens sent over this agent's ${plural(u.calls, "call")}, by Galaxia's count. ` +
+        {`${full(u.tokens)} tokens sent over this agent's ${plural(u.calls, "call")}, by Lighthouse's count. ` +
           `Each message, and the harness's preamble, counts once per call it was sent in.${real}` +
           (uncounted(u.not_counted)
             ? ` ${full(u.not_counted)} of the provider's count is shown as "${NOT_COUNTED}".`
@@ -122,8 +122,8 @@ function ActorPart({ agent }: { agent: Agent }) {
           value={compact(last?.real_tokens ?? last?.counted_tokens)}
           note={
             last?.real_tokens !== null && last?.real_tokens !== undefined
-              ? `provider's count · Galaxia counted ${compact(last.counted_tokens)}`
-              : "Galaxia's count"
+              ? `provider's count · Lighthouse counted ${compact(last.counted_tokens)}`
+              : "Lighthouse's count"
           }
         />
         <Tile
@@ -131,7 +131,7 @@ function ActorPart({ agent }: { agent: Agent }) {
           value={compact(last?.limit_tokens)}
           note={last?.limit_tokens ? "where the harness compacts" : "none stated"}
         />
-        <Tile label="Tasks" value={full(agent.tasks.length)} note="segmented by Galaxia" />
+        <Tile label="Tasks" value={full(agent.tasks.length)} note="segmented by Lighthouse" />
         <Tile label="Reads" value={full(reads.length)} note={last?.at ? `last ${ago(last.at)}` : ""} />
       </div>
       <UsageCard agent={agent} />
@@ -216,7 +216,7 @@ function LlmCard({ agent }: { agent: Agent }) {
     t = agent.llm.total;
   return (
     <section className="card">
-      <h3>Galaxia&apos;s own model calls</h3>
+      <h3>Lighthouse&apos;s own model calls</h3>
       <div className="desc">
         The Gatherer&apos;s calls for this agent: new-task checks, segmentation, summaries, ranking.
       </div>
@@ -287,7 +287,7 @@ function GathererPart({ agent, now }: { agent: Agent; now: number }) {
           note={`${agent.checks.filter((x) => x.new_task).length} found a new task`}
         />
         <Tile
-          label="Galaxia's model calls"
+          label="Lighthouse's model calls"
           value={full(llm.calls)}
           note={`${usd(llm.cost)}${llm.unpriced ? ` + ${llm.unpriced} unpriced` : ""}`}
         />
@@ -346,7 +346,7 @@ export function DetailsPanel({ feed, host }: { feed: DetailsFeed; host: DetailsH
               <ContextCard {...calls} />
               <SizeCard {...calls} reads={reads} hasReal={reads.some((r) => typeof r.real_tokens === "number")} />
             </Part>
-            <Part id="gatherer" name="Gatherer" what="Galaxia's builds and model calls">
+            <Part id="gatherer" name="Gatherer" what="Lighthouse's builds and model calls">
               <GathererPart agent={a} now={feed.now} />
             </Part>
           </>

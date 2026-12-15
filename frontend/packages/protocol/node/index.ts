@@ -7,7 +7,7 @@
 //                                 names (its panel's entry, its instructions file, ...) found there
 //   NODE_FILES                    the disk, as parseManifest reads a manifest's files (realpath as Python's)
 //   realpath(path)                os.path.realpath: each link resolved, as far as the path is there
-//   firstParty(manifest, shipped) whether the app was read from a folder directly in one of `shipped` (where Galaxia
+//   firstParty(manifest, shipped) whether the app was read from a folder directly in one of `shipped` (where Lighthouse
 //                                 keeps the apps it ships) or one GALAXIA_FIRST_PARTY_APPS names (tests)
 import fs from "node:fs";
 import nodePath from "node:path";
@@ -139,7 +139,7 @@ export function loadManifest(folder: string): Manifest {
   return parseManifest(data, abspath(folder), { where: path, files: NODE_FILES, numbers: "bigint" });
 }
 
-/** Whether app `manifest` is first party: read from a folder of its own directly in one of `shipped` -- where Galaxia
+/** Whether app `manifest` is first party: read from a folder of its own directly in one of `shipped` -- where Lighthouse
  * keeps the apps it ships, as the platform names it -- or in one GALAXIA_FIRST_PARTY_APPS names (tests). An app parsed
  * from no folder, or installed (in <home>/apps), or found on GALAXIA_APPS_PATH elsewhere, is not. */
 export function firstParty(manifest: { readonly folder: string | null }, shipped: Iterable<string> = []): boolean {

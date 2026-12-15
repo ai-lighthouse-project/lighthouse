@@ -142,7 +142,7 @@
   min-width: 0;
   height: var(--compact-h, 48px);
 }
-/* (step 43, I5b-2) another Galaxia instance's panel, said over its frame while that instance is not running */
+/* (step 43, I5b-2) another Lighthouse instance's panel, said over its frame while that instance is not running */
 .app-down {
   position: absolute;
   inset: 0;

@@ -1,7 +1,7 @@
 """The executor (apps/executor/; DESIGN.md, "Step 23", 4): the machine tools as an app's tools. Its files -- atomic
 writes, sha256 preconditions, {size, mtime, sha256} -- its search, its folders (a relative path from its own, any
 other reached, its own never removed) and its records
-(file_touched, executor.ran), on the fake Galaxia; its commands against a real supervisor on a
+(file_touched, executor.ran), on the fake Lighthouse; its commands against a real supervisor on a
 scratch home, the backend its client: run in the foreground and the background, their output read back (after the
 backend restarts too: the command runs on in the supervisor), input, stop. And that no home finds it before phase
 23.4 wires it in."""
@@ -508,7 +508,7 @@ class FoundTest(Case):
         self.assertTrue(m.capabilities.processes and m.capabilities.context)
         self.assertTrue(m.may_insert("file_touched"))
         self.assertFalse(os.path.exists(os.path.join(FOLDER, "app.pending.toml")))
-        shipped = os.path.join(ROOT, "apps")                     # among the apps Galaxia ships: found on every home
+        shipped = os.path.join(ROOT, "apps")                     # among the apps Lighthouse ships: found on every home
         self.assertIn("executor", [n for n in os.listdir(shipped)
                                    if os.path.isfile(os.path.join(shipped, n, "app.toml"))])
 

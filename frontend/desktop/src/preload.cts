@@ -11,7 +11,7 @@
 // clicked in a Notes line), and add one to the user's dictionary.
 //
 // It opens something of the page -- an actor's pane, an app's panel, a screen tab (29.2) -- in a window of the app's own
-// (step 29: main.ts's openWindow; the page's features/layout/windows.ts says what, and where it goes), a whole Galaxia
+// (step 29: main.ts's openWindow; the page's features/layout/windows.ts says what, and where it goes), a whole Lighthouse
 // since 29.3, and closes the window it is in once its last tab is closed there; while one is dragged, has a snapshot of
 // it follow the pointer out of the window (29.2: drag-out.ts). And (29.3) it tells what the page holds and hears what the
 // app's other windows of its platform hold, sends a click on one of theirs there and hears theirs sent here, hears which
@@ -158,14 +158,14 @@ contextBridge.exposeInMainWorld("agApp", {
   learn: (word: unknown) => ipcRenderer.send("ag:learn", aWord(word)),
   // (step 29) an item in a window of its own -> whether one shows it now; this window closed (an item's own)
   openWindow: (spec: unknown, at: unknown): Promise<boolean> => {
-    // Match the visible Galaxia page even when its theme differs from the system's.
+    // Match the visible Lighthouse page even when its theme differs from the system's.
     const background = getComputedStyle(document.documentElement).getPropertyValue("--page").trim();
     return ipcRenderer.invoke("ag:open-window", { spec, at, background }).then((ok) => ok === true, () => false);
   },
   closeWindow: () => ipcRenderer.send("ag:close-window"),
   // (29.5) the page drawn: what it starts with laid out, its panels in sight drawn (a window made out of sight shown now)
   windowDrawn: () => ipcRenderer.send("ag:window-drawn"),
-  // (step 34) a Galaxia page this machine serves -- the one folder `folder` serves (servers.ts's galaxiaAt): nothing
+  // (step 34) a Lighthouse page this machine serves -- the one folder `folder` serves (servers.ts's galaxiaAt): nothing
   // else -- opened in a window of the app's own ("desktop") or in the user's browser ("browser") -> {opened, why?}
   openGalaxia: (folder: unknown, where: unknown): Promise<{ opened: boolean; why?: string }> =>
     ipcRenderer.invoke("ag:open-galaxia", { folder: String(folder ?? ""), where: String(where ?? "") }).then(

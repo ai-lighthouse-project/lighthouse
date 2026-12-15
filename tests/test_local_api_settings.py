@@ -109,7 +109,7 @@ class WriteTest(CallsBase):
             self.api.set_defaults(before["version"], gatherer="other")
 
     def test_a_source_the_file_names_whose_app_is_gone_is_kept_not_refused(self):
-        """Step 40: a home whose [groups] names a context source no app has now (File activity, gone from Galaxia)
+        """Step 40: a home whose [groups] names a context source no app has now (File activity, gone from Lighthouse)
         saves its defaults as Settings sends them -- the file's list back, with what changed -- the name kept as the
         file has it; a source it did not name, and none has, is refused as before."""
         self.api.set_model("claude-code/haiku")
@@ -124,7 +124,7 @@ class WriteTest(CallsBase):
         self.assertEqual(got["pollers"]["default"], [])
 
     def test_the_harness_a_new_agent_starts_on_is_set_in_start(self):
-        """Step 25: [start] harness, one of the harnesses Galaxia has ("" none), shown as `cli`'s `harness`; read by the
+        """Step 25: [start] harness, one of the harnesses Lighthouse has ("" none), shown as `cli`'s `harness`; read by the
         settings as written."""
         from galaxia.agents.settings import agents as home_settings
         self.api.set_model("claude-code/haiku")

@@ -247,23 +247,23 @@ class ProbeTest(unittest.TestCase):
             return self.probe(Node(os.path.join(self.tmp, at), commit=ours), commit=theirs)["refused"]
 
         with mock.patch.object(C, "CHECKOUT", repo):
-            self.assertIn(f"mac1 runs a newer Galaxia ({second[:8]}) than its server ({first[:8]})",
+            self.assertIn(f"mac1 runs a newer Lighthouse ({second[:8]}) than its server ({first[:8]})",
                           asked(second, first, "n"))
             self.assertIn("Update the server (`galaxia update` on it)", asked(second, first, "n2"))
-            self.assertIn(f"mac1 runs an older Galaxia ({first[:8]}) than its server ({second[:8]})",
+            self.assertIn(f"mac1 runs an older Lighthouse ({first[:8]}) than its server ({second[:8]})",
                           asked(first, second, "o"))
             said = asked(aside, second, "a")
-            self.assertIn(f"mac1 runs Galaxia {aside[:8]} and its server {second[:8]}, neither an update of the other",
+            self.assertIn(f"mac1 runs Lighthouse {aside[:8]} and its server {second[:8]}, neither an update of the other",
                           said)
             self.assertIn("Put both on one version (`galaxia update` on each)", said)
 
     def test_each_reason_it_can_t_is_said_plainly(self):
         said = self.probe(Node(self.tmp, commit="d" * 40))["refused"]    # (its server's commit not here: behind)
-        self.assertIn("mac1 runs an older Galaxia (dddddddd) than its server (cccccccc): an agent runs on a client "
-                      "only when it runs the same Galaxia as its server. Update this client", said)
+        self.assertIn("mac1 runs an older Lighthouse (dddddddd) than its server (cccccccc): an agent runs on a client "
+                      "only when it runs the same Lighthouse as its server. Update this client", said)
         self.assertIn("galaxia client restart", said)
         said = self.probe(Node(os.path.join(self.tmp, "u")), commit="")["refused"]       # (its server's not known)
-        self.assertIn("can't tell whether mac1 runs the same Galaxia as its server (its server says no commit)", said)
+        self.assertIn("can't tell whether mac1 runs the same Lighthouse as its server (its server says no commit)", said)
         said = self.probe(Node(os.path.join(self.tmp, "w"), window=False))["refused"]
         self.assertIn("no window onto its server", said)
         said = self.probe(Node(os.path.join(self.tmp, "e"), endpoints=False))["refused"]

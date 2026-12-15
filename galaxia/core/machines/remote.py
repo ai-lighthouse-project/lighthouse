@@ -1,8 +1,8 @@
-"""Galaxia instances of a server on other machines, made and kept from the server's machine (DESIGN.md, step 45, R4):
+"""Lighthouse instances of a server on other machines, made and kept from the server's machine (DESIGN.md, step 45, R4):
 `galaxia server add <home there> --on <machine>`, `galaxia server remove | update <name>`, and what `galaxia server
 status` and `galaxia update` do of them. Standard library, galaxia.core and galaxia.utils alone.
 
-An instance on another machine is a Galaxia home there whose data folder holds copies of the server's databases (R3's
+An instance on another machine is a Lighthouse home there whose data folder holds copies of the server's databases (R3's
 copy service keeps them -- that instance's `log` service -- and forwards its writes to the server). The server reaches
 it over a link it holds (R1: its machines.json lists the link, `instance`), and records the changes its copy asks for
 (R2: its copies.json lists the copy, with its scope).
@@ -25,7 +25,7 @@ ADDING, each step said (`said`: a terminal's lines, or a job's steps -- jobs.py'
      (new, or an empty folder; one holding anything refused -- one kept from an earlier instance too, whose copies'
      place in the server's changes went with it: `remove --purge` first), its code's folder (by default <home>-code;
      one there refused unless a `galaxia server add` made it for this server, CODE_MARK -- never anyone's checkout).
-  2. This machine's Galaxia checkout copied in (git's files, copying.py), with the commit it is (client.py's
+  2. This machine's Lighthouse checkout copied in (git's files, copying.py), with the commit it is (client.py's
      COMMIT_FILE) and CODE_MARK; installed (a venv, `pip install -e .`) and built (`node build.mjs`) there:
      servers.py's scripts.
   3. Its home made there (0700): its id.json (core/home.py's `home_id`, by the copied code: the copy's id), data.json
@@ -39,11 +39,11 @@ ADDING, each step said (`said`: a terminal's lines, or a job's steps -- jobs.py'
      then `galaxia --home <home> start --port <port>` there (servers.py's START: in the login shell's environment),
      the port the first free from DEFAULT_PORT there unless one is said.
   A step that fails undoes what those before it made, the last first: the record dropped, the copy and the link taken
-  off the lists, Galaxia stopped there where it was started, the home and a code folder it made removed there (PURGE).
+  off the lists, Lighthouse stopped there where it was started, the home and a code folder it made removed there (PURGE).
 
 REMOVING: its row in the server's instances dropped (`instances`: the CLI's Instances -- so that the server's other
 instances count it gone as it stops; what it leaves in the list said: its agents and app windows, closed or discarded
-from any instance from then on), Galaxia stopped there (`galaxia --home <home> stop --all`) -- not done: the row
+from any instance from then on), Lighthouse stopped there (`galaxia --home <home> stop --all`) -- not done: the row
 put back, refused, nothing changed, unless `force` --, its link and its copy taken off the server's lists (the server stops recording changes once no copy is
 listed; its machines service stops once no instance is: `ensure`), its record dropped. Its folders there are kept
 unless `purge`, which removes them -- the home only where its data/role.json names this server and this copy (the
@@ -244,7 +244,7 @@ cd "$1"
 import sys
 from galaxia.cli import server_clients
 if server_clients.build() != sys.argv[1]:
-    raise SystemExit("update the replica to the same Galaxia build before moving")
+    raise SystemExit("update the replica to the same Lighthouse build before moving")
 ' "$2"
 """
 STAGE_REPLICAS = r"""set -eu
@@ -798,7 +798,7 @@ class Remote:
     """The server's instances on other machines (module doc). `runner` runs commands here (runner.Runner; a test's
     own); `listing` the server's machines.json (Listing); `ensure()` the server's services started as they should run
     now (the command's: galaxia/cli/server.py) -> whether they answer; `said` where steps are said; `source` this
-    machine's Galaxia checkout (servers.py's `checkout` where None)."""
+    machine's Lighthouse checkout (servers.py's `checkout` where None)."""
 
     def __init__(self, server: str, runner: Any = None, listing: Any = None,
                  ensure: Optional[Callable[[], bool]] = None, said: Any = None, source: Optional[str] = None,
@@ -858,7 +858,7 @@ class Remote:
             if record.get("move_link"):
                 raise RemoteError(f"{name} is connected over the configured move link without a direct machine route")
             return record
-        raise RemoteError(f"{name}: no Galaxia instance on another machine of that name is kept by the server at "
+        raise RemoteError(f"{name}: no Lighthouse instance on another machine of that name is kept by the server at "
                           f"{self.server} (`galaxia server status` lists them)")
 
     # -- adding
@@ -934,20 +934,20 @@ class Remote:
         lines = (ran.out or b"").decode("utf-8", "replace").splitlines() + ["", "", ""]
         node, python, home_dir = lines[0].strip(), lines[1].strip(), lines[2].strip()
         if not standby and _version(node)[:2] < servers.NODE:
-            raise RemoteError(f"Node there is {node or 'not installed'}: Galaxia's platform needs "
+            raise RemoteError(f"Node there is {node or 'not installed'}: Lighthouse's platform needs "
                               f"{'.'.join(map(str, servers.NODE))} or newer")
         if _version(python)[:2] < servers.PYTHON:
-            raise RemoteError(f"Python there is {python or 'not installed'}: Galaxia needs "
+            raise RemoteError(f"Python there is {python or 'not installed'}: Lighthouse needs "
                               f"{'.'.join(map(str, servers.PYTHON))} or newer")
         if not home_dir.startswith("/"):
             raise RemoteError(f"{machine} said no home folder ({home_dir!r})")
         home = _path_there(home, home_dir, "the instance's home")
-        code = _path_there(code, home_dir, "Galaxia's code")
-        for what, path in (("the instance's home", home), ("Galaxia's code", code)):
+        code = _path_there(code, home_dir, "Lighthouse's code")
+        for what, path in (("the instance's home", home), ("Lighthouse's code", code)):
             if path in ("/", home_dir.rstrip("/")):
                 raise RemoteError(f"{what} there: a folder of its own, not {path}")
         if code == home or code.startswith(home + "/") or home.startswith(code + "/"):
-            raise RemoteError(f"the instance's home ({home}) and Galaxia's code ({code}) there: two folders apart")
+            raise RemoteError(f"the instance's home ({home}) and Lighthouse's code ({code}) there: two folders apart")
         ran = self._python(transport, LOOK, [home, code, CODE_MARK], run.PROBE_WAIT)
         seen = _json_line(ran) if ran.ok else None
         if seen is None:
@@ -960,19 +960,19 @@ class Remote:
         reuse = bool(c.get("there"))
         if reuse and (not c.get("folder") or (c.get("mark") or {}).get("server") != self.server):
             raise RemoteError(f"{code} is there already on {machine}, and no `galaxia server add` made it for this "
-                              "server's instances: Galaxia's code is copied into a folder of its own -- give another "
+                              "server's instances: Lighthouse's code is copied into a folder of its own -- give another "
                               "(--code)")
         job.said(f"Node {node}, Python {python}; the home {home}" + (" (an empty folder)" if h.get("there") else "")
-                 + f", Galaxia's code {code}" + (" (made for this server's instances before: copied into)"
+                 + f", Lighthouse's code {code}" + (" (made for this server's instances before: copied into)"
                                                  if reuse else ""))
 
-        job.step(f"Copying Galaxia to {code} there")
+        job.step(f"Copying Lighthouse to {code} there")
         commit = servers.commit_of(source)
         extra = {CODE_MARK: (json.dumps({"server": self.server, "made": time.time()}) + "\n").encode()}
         if commit:
             extra[clients.COMMIT_FILE] = (commit + "\n").encode()
         if not reuse:
-            undo.append((f"Galaxia's code {code} there", lambda: self._purge(transport, "", "", "", code)))
+            undo.append((f"Lighthouse's code {code} there", lambda: self._purge(transport, "", "", "", code)))
         try:
             copied = copying.copy_in(self.runner, transport, source, code, extra=extra)
         except rpc.Error as exc:
@@ -981,12 +981,12 @@ class Remote:
         job.step("Installing it there (a few minutes)")
         ran = self._script(transport, servers.INSTALL, [code], servers.INSTALL_WAIT)
         if not ran.ok:
-            raise RemoteError(f"installing Galaxia there failed: {servers._said(ran)}")
+            raise RemoteError(f"installing Lighthouse there failed: {servers._said(ran)}")
         if not standby:
             job.step("Building its page there (a few minutes)")
             ran = self._script(transport, servers.BUILD, [code], servers.BUILD_WAIT)
             if not ran.ok:
-                raise RemoteError(f"building Galaxia's page there failed: {servers._said(ran)}")
+                raise RemoteError(f"building Lighthouse's page there failed: {servers._said(ran)}")
 
         job.step(f"Making the instance's home {home} there")
         ran = self._python(transport, MAKE, [code, home, self.server, DATA, *(["standby"] if standby else [])],
@@ -1060,12 +1060,12 @@ class Remote:
             port = int(text)
         job.step(f"Starting it there on port {port}")
         if undo is not None:
-            undo.append(("Galaxia there", lambda: self._stop(transport, record)[1]))
+            undo.append(("Lighthouse there", lambda: self._stop(transport, record)[1]))
         ran = self._script(transport, servers.START, [record["code"], record["home"], str(port), record["machine"], ""],
                            servers.START_WAIT)
         address = servers.address_of((ran.out or b"").decode("utf-8", "replace"))
         if not ran.ok or address is None:
-            raise RemoteError(f"Galaxia did not start there: {servers._said(ran)}")
+            raise RemoteError(f"Lighthouse did not start there: {servers._said(ran)}")
         record = dict(record, port=port, address=address, started=time.time())
         _keep(self.server, record)
         job.said(f"its platform answers at {address} on {record['machine']} (its own: a window onto it, or a "
@@ -1090,7 +1090,7 @@ class Remote:
         record = self.find(name)
         job, name = self.job, record["name"]
         transport = K.transport_of(record.get("reach") or [])
-        job.step(f"Stopping Galaxia there ({record['home']} on {record['machine']})")
+        job.step(f"Stopping Lighthouse there ({record['home']} on {record['machine']})")
         # (its row in the server's instances dropped first: its going, as the server's router tells it, then finds the
         # server's other instances one fewer -- a home back to one instance follows nothing again, I5b; put back where
         # the stop is refused, so that nothing was changed)
@@ -1327,7 +1327,7 @@ class Remote:
 
     def _code(self, record: Dict[str, Any], transport: K.Transport) -> None:
         job, code = self.job, record["code"]
-        job.step(f"Copying Galaxia to {code} on {record['machine']}")
+        job.step(f"Copying Lighthouse to {code} on {record['machine']}")
         commit = servers.commit_of(self.source)
         extra = {CODE_MARK: (json.dumps({"server": self.server, "made": time.time()}) + "\n").encode()}
         if commit:
@@ -1340,11 +1340,11 @@ class Remote:
         job.step("Installing it there")
         ran = self._script(transport, servers.INSTALL, [code], servers.INSTALL_WAIT)
         if not ran.ok:
-            raise RemoteError(f"installing Galaxia there failed: {servers._said(ran)}")
+            raise RemoteError(f"installing Lighthouse there failed: {servers._said(ran)}")
         job.step("Building its page there")
         ran = self._script(transport, servers.BUILD, [code], servers.BUILD_WAIT)
         if not ran.ok:
-            raise RemoteError(f"building Galaxia's page there failed: {servers._said(ran)}")
+            raise RemoteError(f"building Lighthouse's page there failed: {servers._said(ran)}")
 
     def restart(self, item: Dict[str, Any]) -> bool:
         """(UPDATING) What changed restarted there, its code prepared (`prepare`), then its apps' backends; its record
@@ -1396,7 +1396,7 @@ class Remote:
         ending -- started there where it doesn't run -> its record."""
         record = self.find(name)
         if record.get("standby"):
-            raise RemoteError(f"{name} is a server standby. Prepare a new standby to use a different Galaxia build.")
+            raise RemoteError(f"{name} is a server standby. Prepare a new standby to use a different Lighthouse build.")
         job, name = self.job, record["name"]
         transport = K.transport_of(record.get("reach") or [])
         job.step(f"Asking whether it runs there ({record['home']} on {record['machine']})")
@@ -1416,7 +1416,7 @@ class Remote:
                                   "instance reaches the server through them")
             return self._start(record, transport)
         if running and why and not full:
-            raise RemoteError(f"Galaxia's supervisor changed ({why}): updating the instance {name} ends every agent of "
+            raise RemoteError(f"Lighthouse's supervisor changed ({why}): updating the instance {name} ends every agent of "
                               f"it there -- `galaxia server update {name} --full` does it")
         job.said(("it runs: " + ("a full restart, every agent of it ends" if why else f"{words(names)} restart"))
                  if running else "it doesn't run: it starts")

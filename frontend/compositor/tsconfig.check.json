@@ -1,5 +1,5 @@
 {
-  // What `pnpm typecheck` checks: tsconfig.json's, with Playwright's types found for Galaxia's shipped helpers
+  // What `pnpm typecheck` checks: tsconfig.json's, with Playwright's types found for Lighthouse's shipped helpers
   // (galaxia/testing/e2e/, which e2e/ re-exports), outside this folder. Not in tsconfig.json: Playwright reads
   // its `paths` as it runs the tests, and would take them for its own import too.
   "extends": "./tsconfig.json",

@@ -1,7 +1,7 @@
 // Manage groups -- Groups' panel (apps/groups: a first party app of the overlay slot, in a frame of its own) -- as the
 // specs drive it: opened from the settings panel (the logo); its rows, one a group (step 35: the groups alone), found
 // by the group's title -- not by its "Merge into…", which names the other groups. What it asks of the platform --
-// Galaxia's tree.*, on its panel's own connection -- taken by the test (`groupsCalls`); the home it follows (home.watch)
+// Lighthouse's tree.*, on its panel's own connection -- taken by the test (`groupsCalls`); the home it follows (home.watch)
 // and the apps' manifests (apps.list) changed on their way as the list's are (`groupsHome`).
 import type { FrameLocator, Page, WebSocketRoute } from "@playwright/test";
 import { applyHomePatch } from "@galaxia/protocol";

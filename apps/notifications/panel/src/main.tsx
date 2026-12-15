@@ -1,4 +1,4 @@
-// Notifications' panel (apps/notifications; DESIGN.md, "The end": Galaxia's first party apps, step 6), in the screen's
+// Notifications' panel (apps/notifications; DESIGN.md, "The end": Lighthouse's first party apps, step 6), in the screen's
 // corner: connected first (the panel kit's `galaxia`, /_galaxia/galaxia.js: bound to its one instance), the page's
 // theme followed (ui.theme), the reader's choices read and followed (its [[settings]]), then what wants the reader
 // followed and said (notify.ts), with what is around it in a frame (frame.ts).

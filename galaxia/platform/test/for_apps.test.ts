@@ -137,7 +137,7 @@ describe("the galaxia app's tools, and what the platform does for it (1.14)", ()
       "another app: " + held + ": no call of a tool of book's is being answered with that id",
       "no id: (no call): no call of a tool of galaxia's is being answered with that id",
       "a made-up id: c2: no call of a tool of galaxia's is being answered with that id",
-      "its own tool: apps_list: Galaxia's own tool",
+      "its own tool: apps_list: Lighthouse's own tool",
       "a program: galaxia_exec: a program is its agent's to run, not an app's",
       "not a list op: send: not one of the list's operations (folders, folder, move, save, unsave, alone)",
     ]);

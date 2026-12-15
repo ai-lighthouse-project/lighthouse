@@ -210,7 +210,7 @@ class CodeModeTest(unittest.TestCase):
 
 
 class RulesTest(unittest.TestCase):
-    """rules.json: the one list of what is left out or marked (the user's choice 2: Galaxia's home, ~/.claude and
+    """rules.json: the one list of what is left out or marked (the user's choice 2: Lighthouse's home, ~/.claude and
     ~/.codex left out unless a call says it writes the file)."""
 
     def test_what_is_left_out_always_and_what_is_marked(self):

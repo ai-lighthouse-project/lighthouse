@@ -1,5 +1,5 @@
 // Chat's sends and what each became (chat_view's `_sends`, and the links the agent layer puts in since): the messages
-// sent from Chat -- and from other agents, through Galaxia -- as the runtime recorded them (`chat_sent`) and as it holds
+// sent from Chat -- and from other agents, through Lighthouse -- as the runtime recorded them (`chat_sent`) and as it holds
 // them now, before its records have them (AgentNow's `sent`); and, of each, the user's message it was stored as, which
 // the call storing it said (`chat_stored`: galaxia/agents/context/sends.py).
 import type { Store } from "./store.ts";

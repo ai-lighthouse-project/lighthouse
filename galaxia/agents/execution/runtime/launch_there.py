@@ -1,4 +1,4 @@
-"""A run's launch on a client, made there (DESIGN.md, "Step 32", 32.3c2): run by the client's own Galaxia -- its node
+"""A run's launch on a client, made there (DESIGN.md, "Step 32", 32.3c2): run by the client's own Lighthouse -- its node
 folder's run/bin/galaxia-python, its own checkout and Python -- as a process its server's agent service starts through
 that machine's supervisor, given what it needs on its standard input as JSON, answering one line of JSON.
 
@@ -76,21 +76,21 @@ def probe(asked: Dict[str, Any]) -> Dict[str, Any]:
     at = node()
     machine = str(asked.get("machine") or "this client")
     theirs, ours = str(asked.get("commit") or ""), commit_here(at)
-    if not (theirs and ours):                 # (never a run on another Galaxia than its server's: never half-working)
-        return {"refused": f"can't tell whether {machine} runs the same Galaxia as its server ("
+    if not (theirs and ours):                 # (never a run on another Lighthouse than its server's: never half-working)
+        return {"refused": f"can't tell whether {machine} runs the same Lighthouse as its server ("
                            f"{'its server' if not theirs else machine} says no commit): update this client (`galaxia "
                            f"update` there, or `galaxia client restart`), or its server from a git checkout"}
     if theirs != ours:                        # (step 34: which one is behind, as this checkout's history says)
-        same = "an agent runs on a client only when it runs the same Galaxia as its server"
+        same = "an agent runs on a client only when it runs the same Lighthouse as its server"
         order = C.order_of(C.CHECKOUT, ours, theirs)
         if order == "newer":
-            return {"refused": f"{machine} runs a newer Galaxia ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
+            return {"refused": f"{machine} runs a newer Lighthouse ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
                                f"Update the server (`galaxia update` on it), then start the agent again"}
         if order == "apart":
-            return {"refused": f"{machine} runs Galaxia {ours[:8]} and its server {theirs[:8]}, neither an update "
+            return {"refused": f"{machine} runs Lighthouse {ours[:8]} and its server {theirs[:8]}, neither an update "
                                f"of the other: {same}. Put both on one version (`galaxia update` on each), then start "
                                f"the agent again"}
-        return {"refused": f"{machine} runs an older Galaxia ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
+        return {"refused": f"{machine} runs an older Lighthouse ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
                            f"Update this client (`galaxia update` there, or `galaxia client restart`), then start "
                            f"the agent again"}
     missing = C.agent_layer_missing()

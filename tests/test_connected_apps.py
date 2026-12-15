@@ -1,9 +1,9 @@
-"""Connected apps (DESIGN.md, "Step 28"; the interface's README, "A connected app"): a process Galaxia did not start
+"""Connected apps (DESIGN.md, "Step 28"; the interface's README, "A connected app"): a process Lighthouse did not start
 connects to a platform on a test home -- the address it is given -- saying who it is in its hello; its instance opened
 in the group it names, its `open` handler asked; its tool called as an agent's call is, through the platform; gone, its
 instance stays open and its tool answers that it isn't running; started again, it finds the same instance. And one
 whose hello carries an installed app's name is refused, saying so. The same of an app in TypeScript (@galaxia/app),
-which finds Galaxia by its home's address and, the platform started again on another port, finds it again. (C4b) One
+which finds Lighthouse by its home's address and, the platform started again on another port, finds it again. (C4b) One
 with a [panel]: shown at an origin of its own as an installed app's panel is, its files asked of it -- none outside its
 panel's folder, in either library -- and, gone, its origin saying it isn't running."""
 
@@ -69,7 +69,7 @@ WINDOWED = '''
 import os
 from galaxia_app import connect
 
-# (no MEMO_URL when Galaxia starts it again: its GALAXIA_URL, then)
+# (no MEMO_URL when Lighthouse starts it again: its GALAXIA_URL, then)
 galaxia = connect(url=os.environ.get("MEMO_URL"), group="g", window={"url": "memo://show"}, launch=True)
 
 @galaxia.instances.on_show
@@ -126,7 +126,7 @@ class ConnectedAppTest(HomeBase):
 
     def app(self, folder=None, script="memo_app.py", **more):
         """The app started as a user would start it: a program of its own, in its folder, given the platform's
-        address; no mark of Galaxia's. `more`: its environment's besides."""
+        address; no mark of Lighthouse's. `more`: its environment's besides."""
         env = {k: v for k, v in os.environ.items()
                if k not in ("GALAXIA_APP", "GALAXIA_APP_PARENT", "GALAXIA_URL", "GALAXIA_PLACE")}
         env.update({"PYTHONPATH": LIBRARY, "MEMO_URL": self.d.url, **more})

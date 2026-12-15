@@ -155,7 +155,7 @@ class DeclaredTest(Split):
 
     def test_a_server_runs_its_machines_service_only_while_it_lists_an_instance_on_another_machine(self):
         """(step 45, R1) `server-machines`: the machines service's code, run by the server's supervisor while its
-        machines.json lists a Galaxia instance on another machine -- not for a machine of another kind, and nothing
+        machines.json lists a Lighthouse instance on another machine -- not for a machine of another kind, and nothing
         made by looking (no machines.json, no lock)."""
         from galaxia.core.machines import store
         from galaxia.core.restarts import ON_SERVER, ORDER

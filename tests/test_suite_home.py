@@ -42,7 +42,7 @@ def contents(folder: str) -> dict:
 
 
 def galaxia_stand_in(folder: str) -> str:
-    """A Galaxia home laid out as a user's is -- its settings, a group's, the agent layer's database with a row of its
+    """A Lighthouse home laid out as a user's is -- its settings, a group's, the agent layer's database with a row of its
     own, an app's data, the platform's database -- at `folder`."""
     os.makedirs(os.path.join(folder, "groups"))
     with open(os.path.join(folder, "config.toml"), "w") as fh:
@@ -315,7 +315,7 @@ class FilesLeftTest(unittest.TestCase):
                 self.assertIn("test_set_up_kept left 30 files open", ran.stderr)
 
 
-#: Galaxia's code: where none may read the user's own ag's home (AG_HOME, ~/.ag), which Galaxia has nothing of since
+#: Lighthouse's code: where none may read the user's own ag's home (AG_HOME, ~/.ag), which Lighthouse has nothing of since
 #: step 21.
 GALAXIA_CODE = ("application_layer", "galaxia")
 

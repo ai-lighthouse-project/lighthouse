@@ -31,7 +31,7 @@ import { showItem } from "../features/layout/items";
 /** What the page's tests, and a reader at the console, reach: its `galaxia` and its markdown (app-links, notes-links,
  * latex). */
 const agPage = Object.freeze({
-  /** The page's `galaxia` (core/api/galaxia.ts): the calls its features make of Galaxia's interface, over its own
+  /** The page's `galaxia` (core/api/galaxia.ts): the calls its features make of Lighthouse's interface, over its own
    * connection. */
   galaxia,
   ui: Object.freeze({ markdown }),
@@ -44,7 +44,7 @@ declare global {
 
 let started = false;
 
-/** The page's `galaxia` filled, what a feature ported to the interface talks to Galaxia through (core/features/
+/** The page's `galaxia` filled, what a feature ported to the interface talks to Lighthouse through (core/features/
  * galaxia.ts). (What each feature does for the others it exports: its provide.ts's part, imported where called.) */
 export function provideParts(): void {
   // the connection gone: said, and -- once the platform answers again -- the script it now serves compared with this page's

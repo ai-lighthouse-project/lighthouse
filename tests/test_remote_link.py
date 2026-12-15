@@ -1,4 +1,4 @@
-"""(DESIGN.md, step 45, R1) A server's sockets reached from a Galaxia instance of it on another machine, over the link
+"""(DESIGN.md, step 45, R1) A server's sockets reached from a Lighthouse instance of it on another machine, over the link
 the server holds -- the machine a local stand-in (its reach this Python, as tests/test_machines.py's), the instance's
 home a folder of the test's own whose data.json names its data folder, relative to it. A scratch server's folder runs
 its log service (the database service in its process), db-watch and router; its machines service lists the machine as
@@ -57,7 +57,7 @@ def until(test, wait=30.0):
 
 
 def instance_home(root, name="i", data="d"):
-    """A Galaxia instance's home on "the machine": its data.json naming `data`, relative to it."""
+    """A Lighthouse instance's home on "the machine": its data.json naming `data`, relative to it."""
     home = os.path.join(root, name)
     os.makedirs(home)
     with open(os.path.join(home, homes.DATA_FILE), "w", encoding="utf-8") as fh:
@@ -89,7 +89,7 @@ def stop_supervisor(folder):
 
 
 class SocketRuleTest(unittest.TestCase):
-    """attach.py's copy of core/home.py's socket rule and data rule (it can't import them: it runs where Galaxia is
+    """attach.py's copy of core/home.py's socket rule and data rule (it can't import them: it runs where Lighthouse is
     not installed): the same paths, a short folder's and one too long for a socket's."""
 
     def test_the_far_ends_sockets_are_where_core_home_says(self):
@@ -159,13 +159,13 @@ class StoreTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, home, True)
         machines = service.Machines(home)
         self.addCleanup(machines.close)
-        with self.assertRaisesRegex(rpc.Refused, "only a server's folder lists its Galaxia instances"):
+        with self.assertRaisesRegex(rpc.Refused, "only a server's folder lists its Lighthouse instances"):
             machines.add("vm", [PY, "-"], os.path.join(home, "i"), instance=True)
         self.assertEqual(store.load(home), [])
 
 
 class Remote(unittest.TestCase):
-    """A scratch server's folder `srv` running its log service, db-watch and router; a Galaxia instance's home `inst`
+    """A scratch server's folder `srv` running its log service, db-watch and router; a Lighthouse instance's home `inst`
     on "the machine", its data in `inst`/d."""
 
     def setUp(self):
@@ -1093,9 +1093,9 @@ class LinkTest(Remote):
         other.to_server = lambda name: service.Machine.to_server(other, name)
         with self.assertRaises(OSError) as caught:
             service.Machine.back(other, {"server": "db"})
-        self.assertIn("box is not listed as a Galaxia instance of this server", caught.exception.strerror)
+        self.assertIn("box is not listed as a Lighthouse instance of this server", caught.exception.strerror)
         for refused in ("supervisor", "use", "lend", "serve"):
-            with self.assertRaisesRegex(rpc.Refused, "is a Galaxia instance of this server"):
+            with self.assertRaisesRegex(rpc.Refused, "is a Lighthouse instance of this server"):
                 {"supervisor": lambda: self.machines.starting("server", "vm"),
                  "use": lambda: self.machines.use("vm"),
                  "lend": lambda: self.machines.lend("vm"),
@@ -1149,13 +1149,13 @@ class LinkTest(Remote):
         with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as direct:
             self.assertEqual(direct.execute("SELECT count(*) FROM r1_probe").fetchone()[0], 0)
         self.assertTrue(until(lambda: "its reach did not start" in (self.state()["why"] or ""), 20), self.state())
-        self.assertTrue(any(s.startswith("vm: the link to the Galaxia instance there is down (the pipe closed")
+        self.assertTrue(any(s.startswith("vm: the link to the Lighthouse instance there is down (the pipe closed")
                             for s in said), said)
 
         self.vm.entry["reach"] = [PY, "-"]                                     # (back: tried at once)
         self.machines.retry("vm")
         self.assertTrue(until(lambda: self.state()["state"] == "reachable", 60), self.state())
-        self.assertTrue(any(s.startswith("vm: the link to the Galaxia instance there is up") for s in said), said)
+        self.assertTrue(any(s.startswith("vm: the link to the Lighthouse instance there is up") for s in said), said)
         try:                                        # (told DbDown while down: its transaction said lost once, now)
             conn.execute("SELECT 1")
         except db_client.TransactionLost:
@@ -1230,7 +1230,7 @@ class ServerMachinesTest(Remote):
         self.assertTrue(until(lambda: client.state("vm")[0]["state"] == "reachable", 60), client.state("vm"))
         self.assertTrue(until(lambda: db_client.ping(homes.upstream_db_socket(self.inst)), 10))
         with open(os.path.join(self.srv, "logs", "machines.log"), encoding="utf-8") as fh:
-            self.assertIn("vm: the link to the Galaxia instance there is up", fh.read())
+            self.assertIn("vm: the link to the Lighthouse instance there is up", fh.read())
 
         home = os.path.join(self.tmp, "h")                              # (an instance on this machine: its server's)
         os.makedirs(home)
@@ -1247,7 +1247,7 @@ class ServerMachinesTest(Remote):
         self.assertTrue(until(lambda: client.state("vm")[0]["state"] == "reachable", 60), client.state("vm"))
         with open(os.path.join(self.srv, "logs", "machines.log"), encoding="utf-8") as fh:
             said = fh.read()
-        self.assertEqual(said.count("vm: the link to the Galaxia instance there is up"), 2, said[-3000:])
+        self.assertEqual(said.count("vm: the link to the Lighthouse instance there is up"), 2, said[-3000:])
         before = {n: p["pid"] for n, p in self.held(self.srv).items()}   # (named on the server's folder: its own)
         got = self.galaxia(self.srv, "restart", "--server-machines", "--router")
         self.assertEqual(got.returncode, 0, got.stderr)
@@ -1265,7 +1265,7 @@ class ServerMachinesTest(Remote):
         self.assertTrue(until(lambda: not os.path.exists(homes.upstream_db_socket(self.inst)), 20))
         got = self.galaxia(home, "restart", "--server-machines")
         self.assertEqual(got.returncode, 0, got.stderr)
-        self.assertIn("lists no Galaxia instance on another machine", got.stderr)
+        self.assertIn("lists no Lighthouse instance on another machine", got.stderr)
 
 
 if __name__ == "__main__":

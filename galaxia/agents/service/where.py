@@ -1,13 +1,13 @@
-"""Galaxia's home, which the agent layer keeps to in this process -- GALAXIA_HOME's, else ~/.galaxia, or the one it was
+"""Lighthouse's home, which the agent layer keeps to in this process -- GALAXIA_HOME's, else ~/.galaxia, or the one it was
 pointed at (`galaxia --home`, a test's home) -- with ag's home in it, and how ag names what is in it: shared code,
 which the application runs in its own process (DESIGN.md, "The boundary"). The application keeps its own data at the
-top of Galaxia's home (galaxia/platform/src/shared/home_folder.ts: the layout), and starts the home's daemon on it
+top of Lighthouse's home (galaxia/platform/src/shared/home_folder.ts: the layout), and starts the home's daemon on it
 (client.py's `chosen`). GALAXIA_HOME and ~/.galaxia are never read: they are the user's own ag's.
 
-    home()           Galaxia's home: its folder
-    ag_home()        ag's home in it, <home>/ag: GALAXIA_HOME of every agent Galaxia starts, and what the agent layer reads
+    home()           Lighthouse's home: its folder
+    ag_home()        ag's home in it, <home>/ag: GALAXIA_HOME of every agent Lighthouse starts, and what the agent layer reads
                      of ag's files
-    point_at(home)   the agent layer of this process kept to Galaxia's home `home` from now on (what it kept open to
+    point_at(home)   the agent layer of this process kept to Lighthouse's home `home` from now on (what it kept open to
                      the one before closed); the home before
     close_kept()     what the agent layer of this process keeps open to the home it keeps to, closed (point_at's
                      first step: a test's harness that puts the home before back itself, galaxia/testing's HomeBase)

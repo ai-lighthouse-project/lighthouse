@@ -78,7 +78,7 @@ from ..base import MachineBase
 from ..executor import ExecutorError, Machine, Moved, Where, again, route
 
 #: A run's token in its environment, and where its exec-server url carries it (galaxia/utils/run_token.py's VAR and
-#: QUERY: the harness kit imports none of Galaxia's own)
+#: QUERY: the harness kit imports none of Lighthouse's own)
 RUN_TOKEN, RUN_TOKEN_QUERY = "GALAXIA_RUN_TOKEN", "run_token"
 #: The Codex versions whose exec-server protocol this was checked against (its version is told the executor's).
 CHECKED_WITH = ("0.169.1", "0.174.0")

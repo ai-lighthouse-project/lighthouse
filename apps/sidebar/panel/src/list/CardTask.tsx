@@ -161,7 +161,7 @@ export function TaskCard({ host, g, t, edit }: { host: CardHost; g: Gatherer; t:
 
 /** An app's card (an app in no task): what it is and shows -- the user's name for it over them -- its pencil and its ×,
  * its notifications. */
-/** (step 34c) Where an app instance runs, said where it is not this Galaxia: "on <instance>" (its open instance's
+/** (step 34c) Where an app instance runs, said where it is not this Lighthouse: "on <instance>" (its open instance's
  * `machine`), else null. */
 export function placedOn(o: AppItem): string | null {
   const machine = (o.inst as { machine?: string } | null | undefined)?.machine;

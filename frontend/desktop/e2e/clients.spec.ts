@@ -1,4 +1,4 @@
-// (Step 32.1) A machine that is a Galaxia client alone -- no home folder, a client's folder in GALAXIA_CLIENTS -- and
+// (Step 32.1) A machine that is a Lighthouse client alone -- no home folder, a client's folder in GALAXIA_CLIENTS -- and
 // the app: it opens the client's window onto its server (its page, from the address in its windows/<server>/ folder)
 // and starts no home, makes no home folder, and keeps its own files in the clients' folder. The server's page here a
 // stand-in: the app only loads it, as it loads a window's onto a server.
@@ -58,7 +58,7 @@ test("a client's alone: the app opens its window onto its server and starts no h
       .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.getTitle())), {
         timeout: 30_000,
       })
-      .toEqual(["Galaxia · srv"]);
+      .toEqual(["Lighthouse · srv"]);
     const url = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getURL());
     expect(url).toBe(`${origin}/`);
     expect(existsSync(home)).toBe(false); // (no home folder made)

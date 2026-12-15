@@ -24,7 +24,7 @@ export function readLaunchOptions(recent = false): Promise<void> {
   return loading;
 }
 
-/** The apps found read again (apps.list): those the reader opens -- none of Galaxia's own -- into the store. */
+/** The apps found read again (apps.list): those the reader opens -- none of Lighthouse's own -- into the store. */
 export async function readApps(): Promise<void> {
   try {
     const got = (await galaxia().system.apps.list()) as unknown as {

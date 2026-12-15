@@ -1,4 +1,4 @@
-"""Under tests a home's data in the user's own Galaxia folder is refused (galaxia/core/home.py's UNDER TESTS): the slip
+"""Under tests a home's data in the user's own Lighthouse folder is refused (galaxia/core/home.py's UNDER TESTS): the slip
 it stops (2026-12-10) -- a rehearsal copied ~/.galaxia to a scratch home and ran it with galaxia.testing.Platform; its
 data.json still named ~/.galaxia-server, so its services wrote the user's live agents.db and started a router under the
 user's own server's supervisor. Replayed with HOME a folder of the test's own, its .galaxia-server the user's stood in

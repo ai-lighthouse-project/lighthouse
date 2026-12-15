@@ -1,6 +1,6 @@
-// SETTINGS' MACHINES (DESIGN.md, step 25, 1; step 34): the machines Galaxia reaches, and how -- This Mac first, then
+// SETTINGS' MACHINES (DESIGN.md, step 25, 1; step 34): the machines Lighthouse reaches, and how -- This Mac first, then
 // each one added: its kind, whether it is connected and since when, its Python, the folder copied in -- adding one (a
-// server over SSH, a gcloud VM, a container, any command; a folder of this Mac copied in), and removing one Galaxia
+// server over SSH, a gcloud VM, a container, any command; a folder of this Mac copied in), and removing one Lighthouse
 // added (with what adding it made; (step 34) one added otherwise, no longer reached, nothing on it taken away). (Step 34, the user's) Only the
 // machines and how to reach them: what runs on them -- servers, clients -- is Settings -> Galaxias'. What the machines service does is a job of steps, shown as it goes, and what a job
 // asks is answered here; a machine that is down says what failed, with Try again and Diagnose (Trouble.tsx). Its state
@@ -46,8 +46,8 @@ export function MachinesPage() {
         ) : null}
       </div>
       <p className="mc-lede">
-        The machines Galaxia reaches, with your own logins. Adding one only reaches it: the servers and clients on them
-        are in Galaxias.
+        The machines Lighthouse reaches, with your own logins. Adding one only reaches it: the servers and clients on
+        them are in Galaxias.
       </p>
       {s.error ? (
         <div className="mc-error" role="alert">
@@ -57,7 +57,7 @@ export function MachinesPage() {
       {s.opened ? (
         <div className="mc-ask" role="status">
           <span>
-            The window onto {s.opened.machine}'s Galaxia is open:{" "}
+            The window onto {s.opened.machine}'s Lighthouse is open:{" "}
             <a href={s.opened.url} target="_blank" rel="noreferrer">
               {s.opened.url}
             </a>
@@ -190,7 +190,7 @@ function AddForm({ machines }: { machines: Machine[] }) {
         ))}
       </div>
       <div className="mc-fields">
-        {field("name", "Name", { placeholder: "what Galaxia calls it" })}
+        {field("name", "Name", { placeholder: "what Lighthouse calls it" })}
         {FIELDS[kind].map((f) => field(f.key, f.label, f))}
         {kind === "container" ? (
           <label>
@@ -214,12 +214,12 @@ function AddForm({ machines }: { machines: Machine[] }) {
         <summary>More</summary>
         <div className="mc-fields">
           {field("to", "Copy it to", { optional: true, placeholder: "a full path there (your home folder there)" })}
-          {field("home", "Galaxia's folder there", { optional: true, placeholder: "~/.galaxia-node" })}
+          {field("home", "Lighthouse's folder there", { optional: true, placeholder: "~/.galaxia-node" })}
         </div>
       </details>
       <p className="mc-quiet">
-        Galaxia checks that Python 3.9 or newer runs there first. It uses your own SSH keys and gcloud or Docker logins,
-        and keeps no passwords.
+        Lighthouse checks that Python 3.9 or newer runs there first. It uses your own SSH keys and gcloud or Docker
+        logins, and keeps no passwords.
       </p>
       <div className="mc-btns">
         <button type="submit" className="mc-btn primary" disabled={!!needs.length || sending}>

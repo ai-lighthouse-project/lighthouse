@@ -89,7 +89,7 @@ export async function stageUploadedImages(
     paths.length !== files.size ||
     paths.some((name) => typeof name !== "string" || !path.isAbsolute(name) || /[\r\n\]]/.test(name))
   ) {
-    throw new AppError("The selected Galaxia didn't confirm image storage.", 502);
+    throw new AppError("The selected Lighthouse didn't confirm image storage.", 502);
   }
   const replacements = new Map([...files.keys()].map((tag, index) => [tag, "[Image: " + paths[index] + "]"]));
   return { text: text.replace(tag, (match) => replacements.get(match)!) };

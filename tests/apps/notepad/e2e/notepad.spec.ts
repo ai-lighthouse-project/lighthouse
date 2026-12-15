@@ -1,6 +1,6 @@
-// Notepad's own browser tests: its panel, on its own origin, talking to Galaxia over the panel kit -- a note the user adds
+// Notepad's own browser tests: its panel, on its own origin, talking to Lighthouse over the panel kit -- a note the user adds
 // stored and shown, one an agent's tool adds told to the panel, a file its backend writes served by the platform, the
-// keyboard asked for. Galaxia's helpers (./galaxia: test with its checks, the test home and its actors) are linked in by
+// keyboard asked for. Lighthouse's helpers (./galaxia: test with its checks, the test home and its actors) are linked in by
 // playwright.config.ts.
 import type { FrameLocator, Locator, Page } from "@playwright/test";
 import {

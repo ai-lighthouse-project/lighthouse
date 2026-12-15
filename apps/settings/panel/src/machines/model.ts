@@ -42,10 +42,10 @@ export const nameOf = (m: Pick<Machine, "name" | "label">): string => m.label ||
 export const homeMachine = (all: readonly Pick<Machine, "name" | "label">[]): string =>
   inSentence(nameOf(all.find((x) => x.name === LOCAL) ?? { name: LOCAL }));
 
-/** What kind of machine it is, in a few words: "" where Galaxia knows only the command that reaches it (one added as
+/** What kind of machine it is, in a few words: "" where Lighthouse knows only the command that reaches it (one added as
  * "Any command", or with galaxia machines add) -- (step 34, the user's) how it was added is said nowhere. */
 export function kindOf(m: Machine, all: Machine[] = []): string {
-  if (m.local) return "where Galaxia runs";
+  if (m.local) return "where Lighthouse runs";
   if (m.dialed) return "a client that connected here";
   if (m.kind === "container") {
     const host = m.container?.host || LOCAL;
@@ -99,15 +99,15 @@ export interface Detail {
   code?: string;
 }
 /** (step 34, the user's) What else is known of it, each fact under its own heading, in its row's Details (closed to
- * begin with): its host's name, its Python, the image of its container, the folder copied in, Galaxia's folder there,
- * the command Galaxia reaches it with, and for a client that connected here how it disconnects. */
+ * begin with): its host's name, its Python, the image of its container, the folder copied in, Lighthouse's folder there,
+ * the command Lighthouse reaches it with, and for a client that connected here how it disconnects. */
 export function detailsOf(m: Machine): Detail[] {
   const out: Detail[] = [];
   if (m.hostname) out.push({ head: "Host", text: m.hostname });
   if (m.python) out.push({ head: "Python", text: m.python });
   if (m.container?.image) out.push({ head: "Image", text: m.container.image });
   if (m.copied) out.push({ head: "Folder copied in", text: `${m.copied.from} → ${m.copied.to}` });
-  if (!m.local && m.there) out.push({ head: "Galaxia's folder there", text: m.there });
+  if (!m.local && m.there) out.push({ head: "Lighthouse's folder there", text: m.there });
   if (!m.local && !m.dialed && m.reach.length) out.push({ head: "Reached with", text: "", code: m.reach.join(" ") });
   if (m.dialed) out.push({ head: "To disconnect it", text: "on that machine, run ", code: "galaxia client stop" });
   return out;
@@ -121,13 +121,13 @@ export function agentsSaid(m: Machine): string {
   return `${n === 1 ? "1 agent runs" : `${n} agents run`} here: ${named}`;
 }
 
-/** (step 27) The Galaxia home started on a machine, in words: whether it answers, its home and port there. */
+/** (step 27) The Lighthouse home started on a machine, in words: whether it answers, its home and port there. */
 export function homeSaid(s: Server, now = new Date()): string {
   const where = `${s.home || "~/.galaxia"}, port ${s.port || 4200}`;
-  if (s.state === "running") return `A Galaxia server of its own runs here (${where})`;
-  if (s.state === "stopped") return `A Galaxia server of its own here is stopped (${where})`;
+  if (s.state === "running") return `A Lighthouse server of its own runs here (${where})`;
+  if (s.state === "stopped") return `A Lighthouse server of its own here is stopped (${where})`;
   const started = s.started ? `, started ${when(s.started, now)}` : "";
-  return `A Galaxia server of its own here (${where})${started}: not asked now`;
+  return `A Lighthouse server of its own here (${where})${started}: not asked now`;
 }
 
 /** The agents whose own executor runs on each machine, by its name, each as named (@galaxia/ui's `agentsOn`): of the
@@ -153,8 +153,8 @@ export function runningOn(
 /** What removing it does, in words (asked before it is done). */
 export function removing(m: Machine, all: Machine[]): string {
   const goes: string[] = [];
-  // (step 34) one Galaxia did not add by kind: only no longer reached -- nothing of it there taken away
-  if (!m.made) goes.push("Galaxia stops reaching it; nothing on it is removed");
+  // (step 34) one Lighthouse did not add by kind: only no longer reached -- nothing of it there taken away
+  if (!m.made) goes.push("Lighthouse stops reaching it; nothing on it is removed");
   if (m.dialed) goes.push("it can connect again from that machine (to leave for good, galaxia client stop there)");
   if (m.agents.length) goes.push(`its agents run their commands on ${homeMachine(all)} again`);
   if (m.container) goes.push("its container is deleted");
@@ -181,7 +181,7 @@ export interface Field {
 export const KINDS: { kind: Kind; label: string; about: string }[] = [
   { kind: "ssh", label: "A server", about: "over SSH, with your own keys" },
   { kind: "gcloud", label: "A gcloud VM", about: "with gcloud compute ssh, as you're logged in" },
-  { kind: "container", label: "A container", about: "started for it, where Galaxia runs or on a machine here" },
+  { kind: "container", label: "A container", about: "started for it, where Lighthouse runs or on a machine here" },
   { kind: "command", label: "Any command", about: "one that runs Python there, like ssh box python3" },
 ];
 export const FIELDS: Record<Kind, Field[]> = {
@@ -223,7 +223,7 @@ export function createArgs(
   return [(v.name || "").trim(), kind, options];
 }
 
-/** (step 34) Galaxia folders as typed -- one a line, or comma-separated -- each trimmed, none empty. */
+/** (step 34) Lighthouse folders as typed -- one a line, or comma-separated -- each trimmed, none empty. */
 export const foldersOf = (text: string): string[] =>
   text
     .split(/[\n,]/)

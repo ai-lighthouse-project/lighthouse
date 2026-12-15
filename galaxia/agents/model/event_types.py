@@ -12,7 +12,7 @@ types' declarations (`EventType`, with the properties a policy keys on) are stan
     HOOK_RECORDS      what a harness's hook records of each model call besides its conversation
     HARNESS_FACTS     what a harness's own record of a session says happened (harnesses/base.py's Facts)
     RUNTIME_FACTS     what the runtime did to an agent (runtime/facts.py)
-    RUNTIME_ACTIONS   what was typed or sent to an agent through Galaxia (runtime/actions.py)
+    RUNTIME_ACTIONS   what was typed or sent to an agent through Lighthouse (runtime/actions.py)
     COORDINATION      what one agent sent another, an agent's role and its group (coordination/, the store's groups)
     PLATFORM_RECORDS  the list's folders, the application's records kept in the log until step 21's home move
     APP_RECORDS       the app host's records of its instances and their agents (an app's own types: `<app>.<what>`)
@@ -97,7 +97,7 @@ SESSION_DISCARDED = "session_discarded"   # an agent that never started, forgott
 RUNTIME_FACTS: Tuple[str, ...] = (SESSION_MADE, SESSION_STATE, SESSION_DISCARDED)
 CHAT_SENT = "chat_sent"              # a message sent from Chat (a sent message: the runtime's queue keeps it until the
                                      # turn's end, where the agent is at work)
-ANSWER_GIVEN = "answer_given"        # an answer to what the agent asks, given through Galaxia
+ANSWER_GIVEN = "answer_given"        # an answer to what the agent asks, given through Lighthouse
 NOTICE_DISMISSED = "notice_dismissed"    # a particular question or model error dismissed by the reader
 TERMINAL_INPUT = "terminal_input"    # keys typed into the agent's terminal
 DELIVERED = "delivered"              # a message delivered from another agent (`galaxia actors send`, `new`) or a
@@ -105,7 +105,7 @@ DELIVERED = "delivered"              # a message delivered from another agent (`
                                      # `sender`: model/sender.py) -- what readers know the message by, never its envelope;
                                      # also a prompt the agent scheduled for itself, as it fired (its harness's record
                                      # says so: Facts.DELIVERED, a sender of `from` "schedule")
-CHAT_SENDING = "chat_sending"        # a message sent through Galaxia, recorded before the runtime types it or queues it:
+CHAT_SENDING = "chat_sending"        # a message sent through Lighthouse, recorded before the runtime types it or queues it:
                                      # {cid (its send's id), text, at} -- or, its delivery failed, {cid, failed: true}
 CHAT_STORED = "chat_stored"          # that message stored as the user's message of row `row`, or stored again (Esc took
                                      # it back, and it was sent again): {cid, row} -- written by the call storing it

@@ -262,7 +262,7 @@ class MergedHomeTest(unittest.TestCase):
         self.assertEqual([w["channel"] for w in files.writers(["/w"], 0)["out.log"]], ["c3", "c1"])
 
     def test_the_library_s_rule_for_a_change_no_call_names(self):
-        """who.py's rule, for a reader with changes no call names (none of Galaxia's since step 39b2): one is left out
+        """who.py's rule, for a reader with changes no call names (none of Lighthouse's since step 39b2): one is left out
         when another actor's call that names the file made it."""
         from galaxia.utils.files import who
         hunk = lambda old, new: who.touched_lines({"hunks": [{"old": [old], "new": [new]}]})  # noqa: E731

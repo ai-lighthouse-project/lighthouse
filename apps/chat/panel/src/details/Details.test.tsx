@@ -236,8 +236,8 @@ describe("the agent's own section (step 25.4)", () => {
     const rows = [...section(node).querySelectorAll(".own-row")];
     expect(rows.map((r) => r.querySelector(".nm")!.textContent)).toEqual([
       "Claude Code",
-      "This Galaxia", // (32.3d1: its row's `machine` none, the home's)
-      "Its commands on This Galaxia · ~/work/parser",
+      "This Lighthouse", // (32.3d1: its row's `machine` none, the home's)
+      "Its commands on This Lighthouse · ~/work/parser",
     ]);
     expect(rows[1].querySelector(".lbl")!.textContent).toBe("Runs on");
     expect(rows[2].getAttribute("title")).toContain("/Users/me/work/parser");
@@ -264,7 +264,7 @@ describe("the agent's own section (step 25.4)", () => {
         moveExecutor,
       });
       const row = section(node).querySelector<HTMLElement>(".own-row.exec")!;
-      expect(row.querySelector(".nm")!.textContent).toBe("Its commands on This Galaxia · ~/work/parser");
+      expect(row.querySelector(".nm")!.textContent).toBe("Its commands on This Lighthouse · ~/work/parser");
       expect(row.querySelector(".via")!.textContent).toBe(said[via]);
       expect(row.dataset.via).toBe(via);
       expect(row.getAttribute("title")).toContain("Change... gives it its own");
@@ -288,7 +288,7 @@ describe("the agent's own section (step 25.4)", () => {
     const row = section(node).querySelector<HTMLElement>(".own-row.runs-on")!;
     expect(row.querySelector(".nm")!.textContent).toBe("box");
     expect(row.dataset.machine).toBe("box");
-    expect(row.getAttribute("title")).toContain("run on box, a client of this Galaxia");
+    expect(row.getAttribute("title")).toContain("run on box, a client of this Lighthouse");
     expect(row.querySelector(".trouble")).toBeNull();
     node.remove();
     const far = section(drawnOwn(own(), {}, "vm")).querySelector<HTMLElement>(".own-row.runs-on")!;
@@ -296,7 +296,7 @@ describe("the agent's own section (step 25.4)", () => {
     expect(far.querySelector(".trouble")!.textContent).toMatch(/^unreachable since/); // (as the executor row says it)
   });
 
-  it("(step 43, I3) says the other Galaxia instance of this server an agent runs on, and that it isn't running", () => {
+  it("(step 43, I3) says the other Lighthouse instance of this server an agent runs on, and that it isn't running", () => {
     const drawnOn = (up: boolean | null) => {
       const f = ownFeed(own());
       const g = { ...f, info: { ...f.info, instance: { name: "b", home: "/h/b", up } } };
@@ -311,7 +311,7 @@ describe("the agent's own section (step 25.4)", () => {
     expect(row.querySelector(".nm")!.textContent).toBe("b");
     expect(row.dataset.instance).toBe("b");
     expect(row.getAttribute("title")).toBe(
-      "Its harness, its terminal and its relay run on b, another Galaxia of this server (/h/b): only b drives it",
+      "Its harness, its terminal and its relay run on b, another Lighthouse of this server (/h/b): only b drives it",
     );
     expect(row.querySelector(".trouble")).toBeNull();
     node.remove();
@@ -326,11 +326,11 @@ describe("the agent's own section (step 25.4)", () => {
     fireEvent.click(section(node).querySelector("button.change")!);
     const box = section(node).querySelector<HTMLElement>(".executor-box")!;
     expect(box.querySelector(".head")!.textContent).toBe(
-      "Where this agent runs its commands · now This Galaxia · ~/work/parser",
+      "Where this agent runs its commands · now This Lighthouse · ~/work/parser",
     );
     const radios = [...box.querySelectorAll<HTMLButtonElement>("[role=radio]")];
     expect(radios.map((r) => r.textContent)).toEqual([
-      "This Galaxianow",
+      "This Lighthousenow",
       "box · a backend-only client",
       expect.stringMatching(/^vm · a backend-only clientunreachable since/),
     ]);
@@ -498,13 +498,14 @@ describe("the agent's own section (step 25.4)", () => {
     const apps = [
       { id: "n1", app: "notes", title: "Notes", label: "Notes", mark: "https://h/apps/mark/notes.svg", panel: true },
       { id: "b1", app: "browser", title: "Browser · github.com", label: "Browser", mark: null, panel: true },
-      { id: "g1", app: "galaxia", title: "Galaxia", label: "Galaxia", mark: null, panel: false },
+      { id: "g1", app: "galaxia", title: "Lighthouse", label: "Lighthouse", mark: null, panel: false },
     ];
     const node = drawnOwn(own({ apps }), { openApp });
     const given = section(node).querySelector(".own-apps")!;
     expect(given.querySelector(".lbl")!.textContent).toBe("Apps given to it");
     const items = [...given.querySelectorAll<HTMLElement>(".own-app")];
-    expect(items.map((i) => i.querySelector(".nm")!.textContent)).toEqual(["Notes", "Browser · github.com", "Galaxia"]);
+    const names = items.map((i) => i.querySelector(".nm")!.textContent);
+    expect(names).toEqual(["Notes", "Browser · github.com", "Lighthouse"]);
     expect(items.map((i) => i.tagName)).toEqual(["BUTTON", "BUTTON", "DIV"]);
     expect(items[0].querySelector("img")!.getAttribute("src")).toBe("https://h/apps/mark/notes.svg");
     expect(items[2].querySelector(".what")!.textContent).toBe("no panel");

@@ -1,6 +1,6 @@
 // An app's agents.start, attached (apps.ts's `startAgent`): where the agent it starts works -- the folder the app names,
 // else the instance's for an app that works in its folder (own_agents.ts's `worksInFolder`), else the app's agent
-// workspace (`<Galaxia home>/apps/<app>/agent/`), wherever the instance was opened (Mail's jobs: the home folder).
+// workspace (`<Lighthouse home>/apps/<app>/agent/`), wherever the instance was opened (Mail's jobs: the home folder).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";

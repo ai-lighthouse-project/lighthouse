@@ -97,20 +97,20 @@ test("Details starts with the agent: its harness, its executor moved from there,
   await expect(section).toBeVisible();
   await expect(section.locator(".own-row .nm")).toHaveText([
     "Claude Code",
-    "This Galaxia", // (32.3d1: where it runs -- the home's own; 34c: by instance)
-    `Its commands on This Galaxia · ${CWD}`,
+    "This Lighthouse", // (32.3d1: where it runs -- the home's own; 34c: by instance)
+    `Its commands on This Lighthouse · ${CWD}`,
     GATHERER, // (step 35: its group)
   ]);
-  await expect(section.locator(".own-apps .own-app .nm")).toHaveText([/^Notepad/, "Galaxia"]);
+  await expect(section.locator(".own-apps .own-app .nm")).toHaveText([/^Notepad/, "Lighthouse"]);
   await expect(section.locator(".own-app.none .what")).toHaveText("no panel");
 
   // Change...: the picker under the row, its folder box given the keys
   await section.locator(".own-row.exec").getByRole("button", { name: "Change…" }).click();
   const box = section.locator(".executor-box");
-  await expect(box.locator(".head")).toContainText(`now This Galaxia · ${CWD}`);
+  await expect(box.locator(".head")).toContainText(`now This Lighthouse · ${CWD}`);
   const radios = box.getByRole("radio");
   await expect(radios).toHaveText([
-    "This Galaxianow",
+    "This Lighthousenow",
     "box · a backend-only client",
     /^vm · a backend-only clientunreachable since/,
   ]);
@@ -165,7 +165,7 @@ test("Details of an agent with no executor of its own says where its commands ru
   await chat(page).locator("#controls .details-btn").last().click();
   const section = chat(page).locator(".drawer .agent-own");
   const row = section.locator(".own-row.exec");
-  await expect(row.locator(".nm")).toHaveText(`Its commands on This Galaxia · ${CWD}`);
+  await expect(row.locator(".nm")).toHaveText(`Its commands on This Lighthouse · ${CWD}`);
   await expect(row.locator(".via")).toHaveText("not its own yet");
   await expect(row).toHaveAttribute("title", /Change\.\.\. gives it its own/);
   // Change...: where it runs now offered, Move -- agents.executor, which opens its own there

@@ -42,7 +42,7 @@ os.environ["PYTHONPATH"] = os.pathsep.join(PATHS)          # the server's, its d
 os.environ.pop("GALAXIA_PLATFORM", None)
 os.environ.pop("GALAXIA_AGENT", None)
 tmp = tempfile.mkdtemp(prefix="gx-chat-")                  # (short: the daemon's socket is in the home)
-os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")     # Galaxia's home, ag's in its ag/
+os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")     # Lighthouse's home, ag's in its ag/
 os.environ["GALAXIA_HOME"] = os.path.join(tmp, "home")
 os.environ["GALAXIA_STUB_HARNESS"] = f"{sys.executable} {os.path.join(HERE, 'terminal_speed_ag.py')}"
 os.environ["CLAUDE_CONFIG_DIR"] = os.path.join(tmp, "claude")

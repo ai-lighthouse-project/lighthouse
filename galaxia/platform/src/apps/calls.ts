@@ -266,7 +266,7 @@ export function answers(
       const inst = await host.places.find(str(a.group), str(a.id));
       const [sub, leave] = await host.subscribe(inst.app, inst, [], 0, true);
       const on = () => {
-        const t = host.galaxias?.elsewhere(inst.id); // (I5b-2: another Galaxia instance's, and whether it runs)
+        const t = host.galaxias?.elsewhere(inst.id); // (I5b-2: another Lighthouse instance's, and whether it runs)
         return t ? { elsewhere: { name: t.name, up: t.up } } : {};
       };
       async function* items() {

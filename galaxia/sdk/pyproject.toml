@@ -1,7 +1,7 @@
 # The Python SDK (README.md, the author's guide), installable alone -- `pip install galaxia/sdk` -- as galaxia-app: its
-# two packages, galaxia_app, what a Galaxia app is written with, and galaxia_interface, the contract's Python it is
+# two packages, galaxia_app, what a Lighthouse app is written with, and galaxia_interface, the contract's Python it is
 # built on, with the contract as data in its own copy (galaxia_interface/data/: setup.py's build copies the platform's
-# galaxia/platform/protocols/ in, so build it from a checkout). Standard library only. Galaxia's own wheel installs both
+# galaxia/platform/protocols/ in, so build it from a checkout). Standard library only. Lighthouse's own wheel installs both
 # packages beside galaxia (the root pyproject.toml); an app's own environment gets its copies from the platform
 # (galaxia_app/environment.py).
 [build-system]
@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "galaxia-app"
 version = "0.1.0"
-description = "What a Galaxia app is written with: the galaxia object, over the app's stdin and stdout, and the contract's Python."
+description = "What a Lighthouse app is written with: the galaxia object, over the app's stdin and stdout, and the contract's Python."
 requires-python = ">=3.11"
 dependencies = []
 

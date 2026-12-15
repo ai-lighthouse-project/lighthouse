@@ -2,7 +2,7 @@
 // -- and what a file is shown as (tests/test_platform_editor_open.py's FileListTest and
 // test_platform_editor_view.py's AboutTest, ported), a new file or folder, a folder's listing and who changed what is
 // in it, and the files' calls as the gate hands them (calls.ts): a refusal in its words, what an actor changed asked
-// of Chat's backend, a file's live document's calls refused (its editor app's own: galaxia-fileedit's).
+// of Chat's backend, a file's live document's calls refused (its editor app's own: lighthouse-fileedit's).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";

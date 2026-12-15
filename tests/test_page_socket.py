@@ -1,6 +1,6 @@
 """The page's own connection (DESIGN.md, "The end", step 3): a WebSocket from the platform's page
 to its own origin's /_galaxia/ws, speaking the protocol a panel's does, its calls dispatched by the one dispatcher and
-capability check as the compositor's -- Galaxia's own, trusted as a first party app: the system
+capability check as the compositor's -- Lighthouse's own, trusted as a first party app: the system
 tier and the public calls that need no instance, bound to no instance unless a call names one. Checked as the page's
 routes are: the page's own origin, to this host as named. And the Terminal view's calls over it, as the page makes them
 (the compositor's features/terminal/term.ts): a terminal opened and followed, keys and bytes typed, resized, Esc, its

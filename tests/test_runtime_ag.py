@@ -1,5 +1,5 @@
 """Which ag the agent layer runs (galaxia/agents/execution/runtime/launch.py's `home_command`, `own_ag`, `ag_folder`, `agent_env`):
-this Python's own -- the one its installation has, Galaxia's own (its ag/) -- whatever `ag` comes first on the PATH, and
+this Python's own -- the one its installation has, Lighthouse's own (its ag/) -- whatever `ag` comes first on the PATH, and
 whatever ag's checkout the working directory or PYTHONPATH hold (the user's ~/.local/bin/ag, actor-gatherer's checkout:
 another ag): the context code it still runs as a command, and an agent's `ag`, the same one, first on its PATH, no
 other ag on its PYTHONPATH. An agent itself runs no ag: its harness's class launches it (galaxia/agents/execution/harnesses/).
@@ -86,7 +86,7 @@ class OwnAgBase(unittest.TestCase):
             return ""
 
     def usage(self) -> str:
-        """What the ag this process runs says for `ag --help` (launch.RUNNING's checkout: this Python's own, Galaxia
+        """What the ag this process runs says for `ag --help` (launch.RUNNING's checkout: this Python's own, Lighthouse
         installed editable from it, or a worktree's on the main checkout's venv -- as an agent's is: kept on its
         PYTHONPATH), nothing of the decoys. (Not this Python's installation's alone: a worktree's tests then compared
         the main checkout's help, failing whenever the two differ -- 2026-12-09.)"""
@@ -100,7 +100,7 @@ class OwnAgBase(unittest.TestCase):
 class OwnAgTest(OwnAgBase):
     def test_it_is_this_python_s_own_whatever_its_path_holds(self):
         """`own_ag`: ag as this Python's installation has it -- its folder, the distribution that installed it
-        (Galaxia's, since ag is one of its packages) and its version -- not the checkout PYTHONPATH names first."""
+        (Lighthouse's, since ag is one of its packages) and its version -- not the checkout PYTHONPATH names first."""
         found = launch.own_ag()
         self.assertIsNotNone(found)
         self.assertTrue(os.path.isfile(os.path.join(found["package"], "cli", "main.py")))
@@ -128,15 +128,15 @@ class OwnAgTest(OwnAgBase):
         self.assertEqual(args[0], "-p")                                    # Claude Code's own: what its class is given
 
     def test_an_agent_s_ag_is_this_one(self):
-        """`agent_env`: first on its PATH a folder of `ag` alone (no python or pip of Galaxia's to take for its
+        """`agent_env`: first on its PATH a folder of `ag` alone (no python or pip of Lighthouse's to take for its
         project's), which runs this Python's own; no other ag on its PYTHONPATH -- the checkout, its modules for an
         agent's Python -- the rest of it kept, in order. This checkout holds ag too (since step 16): kept, as the code
-        this process runs (launch.py's RUNNING) -- whether or not it is this Python's own ag's (Galaxia installed
+        this process runs (launch.py's RUNNING) -- whether or not it is this Python's own ag's (Lighthouse installed
         editable from it, or apart: a worktree's tests on the main checkout's venv)."""
         env = sessions.agent_env()
         folder = env["PATH"].split(os.pathsep)[0]
         self.assertEqual(folder, own.agent_bin_folder())
-        self.assertEqual(os.listdir(folder), [launch.COMMAND])                 # `galaxia`, Galaxia's one command
+        self.assertEqual(os.listdir(folder), [launch.COMMAND])                 # `galaxia`, Lighthouse's one command
         self.assertEqual(shutil.which(launch.COMMAND, path=env["PATH"]), os.path.join(folder, launch.COMMAND))
         self.assertEqual(env["PATH"].split(os.pathsep)[1:], os.environ["PATH"].split(os.pathsep))
         self.assertEqual(launch.RUNNING, os.path.realpath(os.path.join(ROOT, "galaxia")))   # (the code it runs)
@@ -151,7 +151,7 @@ class OwnAgTest(OwnAgBase):
         self.assertEqual(actor["PATH"], env["PATH"])
 
     def test_the_folder_of_this_ag_itself_is_no_other(self):
-        """`_another_ag`: the folder holding this Python's own ag -- Galaxia's checkout, installed editable, which the
+        """`_another_ag`: the folder holding this Python's own ag -- Lighthouse's checkout, installed editable, which the
         daemon puts first on its PYTHONPATH -- is not another ag's; a checkout holding another ag is."""
         package = launch.own_ag()["package"]
         self.assertFalse(launch._another_ag(os.path.dirname(package), package))

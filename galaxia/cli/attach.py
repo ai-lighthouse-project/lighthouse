@@ -1,4 +1,4 @@
-"""`galaxia <harness> ...` and `galaxia attach <agent>`: your terminal attached to an agent Galaxia runs (DESIGN.md, "Steps
+"""`galaxia <harness> ...` and `galaxia attach <agent>`: your terminal attached to an agent Lighthouse runs (DESIGN.md, "Steps
 16-21", 3.5, "Start from a terminal"). It connects to AgentAPI (the home's agent service, run/galaxia.sock), starts the
 agent -- in the group `--group` names, else [start] group's -- and attaches: what you type goes to the agent service
 (`type`: never straight to the supervisor, so held stop keys and the paste-then-Enter order apply), what the agent's

@@ -24,7 +24,7 @@ const PAGE = "frontend/compositor";
  * the workspace. */
 const PANELS = "apps/*/panel";
 /** What the full lint covers: the page, the packages and the first party apps' panels (the desktop app has its own
- * checks: the boundaries alone), and the backends of the apps Galaxia ships (apps/chat/backend). */
+ * checks: the boundaries alone), and the backends of the apps Lighthouse ships (apps/chat/backend). */
 const BACKENDS = "apps/*/backend/**/*.{ts,mjs}";
 /** The platform in TypeScript (galaxia/platform: DESIGN.md, "Step 15"): its own import rules are its test's
  * (galaxia/platform/test/imports.test.ts), not the packages' boundaries -- it imports utils/rpc's client and the

@@ -446,12 +446,12 @@ class Galaxia(calls.GalaxiaParts):
 
     @property
     def connected(self) -> bool:
-        """Whether it is connected to Galaxia now: an app Galaxia did not start (step 28) may not be -- its calls then
+        """Whether it is connected to Lighthouse now: an app Lighthouse did not start (step 28) may not be -- its calls then
         fail Gone ("not connected"), and it connects again by itself."""
         return self._session.up()
 
     def close(self) -> None:
-        """An app Galaxia did not start: its connection closed and not made again, so `run()` returns. (One Galaxia
+        """An app Lighthouse did not start: its connection closed and not made again, so `run()` returns. (One Lighthouse
         started ends when the platform closes its connection.)"""
         s = self._session
         if s.clock is not None:
@@ -470,8 +470,8 @@ class Galaxia(calls.GalaxiaParts):
     def run(self) -> None:
         """Its handlers served -- those it registered; a call that came before now, waiting for it, answered first --
         until the platform closes the connection (or the platform goes): then it returns, and what follows it in the
-        program is its cleanup. An app Galaxia did not start (step 28) runs on through lost connections, connecting
-        again, until `close()` (or Galaxia refuses it)."""
+        program is its cleanup. An app Lighthouse did not start (step 28) runs on through lost connections, connecting
+        again, until `close()` (or Lighthouse refuses it)."""
         s = self._session
         s.started.set()
         if s.dialer is not None:
@@ -512,7 +512,7 @@ class Session:
         self.failed: Optional[BaseException] = None
         self.timeout: Optional[float] = None             # how long a call waits for its answer (None: as long as it
                                                          # takes; the connection's end fails it)
-        self.dialer: Any = None                          # (step 28) an app Galaxia did not start: its connections
+        self.dialer: Any = None                          # (step 28) an app Lighthouse did not start: its connections
         self.redials = False                             # ... made again once lost: its followers wait for them
         self.last_instance = ""                          # the instance it last heard of, named on connecting again
         self.clock: Any = None                           # (step 28, C4) its own schedules' clock (clock.py)
@@ -835,7 +835,7 @@ _PROCESS_LOCK = threading.Lock()
 #: app runs). Another app's program, run from one -- typed in the Terminal's shell, run by an agent through the
 #: Executor -- is its own app, and connects.
 CHILD_ENV = "GALAXIA_APP_PARENT"
-#: (step 28) the group an app Galaxia did not start puts its instance in, where connect() names none
+#: (step 28) the group an app Lighthouse did not start puts its instance in, where connect() names none
 GROUP_ENV = "GALAXIA_GROUP"
 #: (step 28) the folder of the list its instance is filed in as it first opens (a path, as `galaxia actors move` names
 #: folders), where connect() names none
@@ -851,15 +851,15 @@ def _own_manifest(parent: str, given: Any) -> Dict[str, Any]:
     except GalaxiaError:
         data = {}
     if not data.get("name") or str(data.get("name")) == parent:
-        raise GalaxiaError(f"not started by Galaxia: a process {parent} started is no app of its own (test an app with "
+        raise GalaxiaError(f"not started by Lighthouse: a process {parent} started is no app of its own (test an app with "
                            "galaxia_app.testing's FakeGalaxia)", "not_started")
     return data
 
 
 def _dialed(url: Optional[str], manifest: Any, group: Optional[str], folder: Optional[str],
             place: Optional[str] = None, window: Any = None, launch: Any = None) -> Galaxia:
-    """(step 28) The `galaxia` object of an app Galaxia did not start: its manifest read (dial.py's `manifest_data`),
-    connected to the Galaxia it finds (`dial.address`) -- or not yet: then it runs without one, its calls failing
+    """(step 28) The `galaxia` object of an app Lighthouse did not start: its manifest read (dial.py's `manifest_data`),
+    connected to the Lighthouse it finds (`dial.address`) -- or not yet: then it runs without one, its calls failing
     Gone ("not connected") -- and connected again, its handlers kept, each time its connection is lost."""
     from . import dial
     data = dial.manifest_data(manifest)
@@ -893,7 +893,7 @@ def _dialed(url: Optional[str], manifest: Any, group: Optional[str], folder: Opt
         conn.start()
         s.conn = conn
         s.reattached(peer)
-        say(f"connected to Galaxia ({dial.address(url)})")
+        say(f"connected to Lighthouse ({dial.address(url)})")
         with s.lock:
             each = list(s.each)
         for e in each:                               # (each instance open now followed: one it had, from its place)
@@ -937,7 +937,7 @@ def connect(setup: Optional[Callable[["Galaxia"], Any]] = None, reader: Any = No
 
     - A process the platform started says hello over its stdin and stdout. The platform refusing it (another major):
       said on stderr, and the process ends (exit status 3).
-    - (step 28) Any other process connects to the Galaxia it finds -- `url`, else GALAXIA_URL, else the home's
+    - (step 28) Any other process connects to the Lighthouse it finds -- `url`, else GALAXIA_URL, else the home's
       run/address.json ($GALAXIA_HOME, else ~/.galaxia) -- saying who it is: its manifest (`manifest`: a dict, an
       app.toml or its folder; else GALAXIA_MANIFEST, else ./app.toml), and where its instance goes (`group`, else
       GALAXIA_GROUP, else [start] group, else "default"; `folder`, for an app opened per folder; `place`, else
@@ -946,7 +946,7 @@ def connect(setup: Optional[Callable[["Galaxia"], Any]] = None, reader: Any = No
       (`galaxia.connected`, `galaxia.close()`). Its [[schedules]] run on its own clock (clock.py), connected or not.
       `window` (True, or {bundle, url}): it has a window of its own -- a click on its row brings it forward and calls
       its `show` handler (instances.on_show), its pid said; `launch` (True: as this process was started; or
-      {command, cwd}): how Galaxia starts it, the user asking to see it while it isn't running.
+      {command, cwd}): how Lighthouse starts it, the user asking to see it while it isn't running.
     - A child of an app's process (CHILD_ENV) with no manifest of its own, or its parent's: GalaxiaError (kind
       "not_started") -- it is no app of its own. Another app's, run from one (the Terminal's shell), connects.
 

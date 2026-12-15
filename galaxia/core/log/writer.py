@@ -4,7 +4,7 @@ did, without running ag as a command -- a quarter of a second a batch before, mo
 a busy machine. What the agent layer writes of its own (an agent's name: naming.py; what the platform did -- a message
 sent from Chat, an answer, keys typed: actions.py; the runtime's facts, its groups' records) goes through it.
 
-    insert(home, group, events, properties, types)   the events put in `group`'s log of Galaxia's home `home`, each
+    insert(home, group, events, properties, types)   the events put in `group`'s log of Lighthouse's home `home`, each
                                                with `properties` and its own (an event's own `properties`, the call's
                                                winning), the `types` (each {name, properties: [{name, required,
                                                identifies}]}, as ag takes them) declared first -> each event's row
@@ -85,7 +85,7 @@ def _asking(home: str, group: str, events, properties, types, then: Optional[The
 
 def insert(home: str, group: str, events: Sequence[Dict[str, Any]], properties: Optional[Dict[str, Any]] = None,
            types: Sequence[Dict[str, Any]] = ()) -> List[Optional[int]]:
-    """The events put in the group's log of Galaxia's home `home` (module doc)."""
+    """The events put in the group's log of Lighthouse's home `home` (module doc)."""
     asked = _asking(home, group, events, properties, types)
     if threading.current_thread() is _thread:     # asked from a `then`: here and now, not behind itself
         _run(asked)

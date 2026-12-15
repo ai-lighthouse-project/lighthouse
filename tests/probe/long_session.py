@@ -192,10 +192,10 @@ class Session:
 
 
 def build(home: str, events: int = 100_000, per_turn: int = 150, seed: int = 0, say=print) -> dict:
-    """The home (module doc), made at `home` -- Galaxia's, the context side's too (step 21) -- its paths pointed at it: {group, channel,
+    """The home (module doc), made at `home` -- Lighthouse's, the context side's too (step 21) -- its paths pointed at it: {group, channel,
     events, turns, rows}."""
     from galaxia.testing import home as homes
-    ag = home                                         # the context side's home: Galaxia's own (step 21)
+    ag = home                                         # the context side's home: Lighthouse's own (step 21)
     homes.build(home, GROUP, homes.TEST_ACTORS, CWD)
     import io
     from context_lines import serve

@@ -40,7 +40,7 @@ export function UpdateButton() {
       className="about-update"
       aria-expanded={open ? "true" : "false"}
       aria-controls="update"
-      title="Update Galaxia and its apps"
+      title="Update Lighthouse and its apps"
       onClick={toggle}
     >
       {running ? "Updating…" : "Update"}
@@ -71,11 +71,11 @@ function Stale() {
   return (
     <div className="upd-stale" id="update-stale" role="alert">
       <p className="upd-line">
-        <b>Galaxia was updated</b>
+        <b>Lighthouse was updated</b>
       </p>
       <p className="cfg-note">
         This page still runs the code of before, so until it is loaded again it keeps none of its changes to your tabs.
-        Reload it to use the new Galaxia.
+        Reload it to use the new Lighthouse.
       </p>
       <div className="upd-go">
         <button type="button" id="update-reload" className="primary" onClick={() => page.reload()}>
@@ -140,7 +140,7 @@ function Planned() {
 /** The Update button's words: what it does. */
 export function goSaid(plan: Plan, galaxiaToo: boolean, apps: number): string {
   const did: string[] = [];
-  if (galaxiaToo) did.push("update Galaxia");
+  if (galaxiaToo) did.push("update Lighthouse");
   else if (plan.server_update?.state === "update") did.push("update the data server");
   else if (plan.server_update?.state === "reconnect") did.push("check the data server connection");
   else if (plan.backends.length) did.push(`restart ${plural(plan.backends.length, "backend")}`);
@@ -254,22 +254,22 @@ function OldRuleSaid({ plan }: { plan: Plan }) {
   );
 }
 
-/** Galaxia's own part: up to date, or the commits it would take (folded), or why it can't. */
+/** Lighthouse's own part: up to date, or the commits it would take (folded), or why it can't. */
 function GalaxiaSaid({ plan }: { plan: Plan }) {
   if (plan.up_to_date)
     return (
       <p className="upd-line">
-        {plan.server_update && plan.server_update.state !== "current" ? "This replica" : "Galaxia"} is up to date{" "}
+        {plan.server_update && plan.server_update.state !== "current" ? "This replica" : "Lighthouse"} is up to date{" "}
         <code>{plan.live?.short}</code>
       </p>
     );
-  if (!plan.can && !plan.target) return <p className="cfg-note bad">Galaxia can't update: {plan.why_not}</p>;
+  if (!plan.can && !plan.target) return <p className="cfg-note bad">Lighthouse can't update: {plan.why_not}</p>;
   const n = plan.changes.length + plan.more;
   return (
     <>
       <details className="upd-changes">
         <summary>
-          <span className="tw" aria-hidden="true"></span>Galaxia <code>{plan.live?.short}</code> →{" "}
+          <span className="tw" aria-hidden="true"></span>Lighthouse <code>{plan.live?.short}</code> →{" "}
           <code>{plan.target?.short}</code> · {plural(n, "change")}
         </summary>
         <ul>
@@ -282,7 +282,7 @@ function GalaxiaSaid({ plan }: { plan: Plan }) {
         </ul>
       </details>
       {!plan.can && plan.server_update?.state !== "blocked" ? (
-        <p className="cfg-note bad">Galaxia can't update: {plan.why_not}</p>
+        <p className="cfg-note bad">Lighthouse can't update: {plan.why_not}</p>
       ) : null}
     </>
   );
@@ -297,7 +297,7 @@ function DesktopSaid({ desktop }: { desktop: NonNullable<Plan["desktop"]> }) {
   );
 }
 
-/** What updating Galaxia restarts and closes: a full restart's warning, with every agent it ends; else each service
+/** What updating Lighthouse restarts and closes: a full restart's warning, with every agent it ends; else each service
  * restarted and what that closes, then the apps' backends, then the hook servers (restarted last: the update's end
  * waits for none of their replies), then this machine's clients (32.2c: nor for their links) -- and, either way, the
  * desktop app built again where it is (it relaunches). Then the tests run first. In the order the update runs them. */
@@ -428,7 +428,7 @@ function Following({ p }: { p: Progress }) {
   const title =
     p.state === "running"
       ? galaxia
-        ? `Updating Galaxia to ${p.to?.short ?? ""}`
+        ? `Updating Lighthouse to ${p.to?.short ?? ""}`
         : server
           ? "Updating the data server"
           : p.apps.length
@@ -450,7 +450,7 @@ function Following({ p }: { p: Progress }) {
       {p.state === "running" ? (
         <p className="cfg-note">
           {p.full ? "Every agent ends during the restart. " : ""}
-          {galaxia ? "The page loads again on its own once Galaxia is back." : ""}
+          {galaxia ? "The page loads again on its own once Lighthouse is back." : ""}
         </p>
       ) : null}
       {p.state === "done" ? (

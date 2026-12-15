@@ -1,5 +1,5 @@
 // The `galaxia` object as an app's backend has it: the definition's calls (calls.gen.ts) and what the SDK adds -- each
-// handler's registration, `agents.tell`, `events.on` -- as galaxia_app's Galaxia and Here are.
+// handler's registration, `agents.tell`, `events.on` -- as galaxia_app's Lighthouse and Here are.
 import type { GalaxiaStream } from "@galaxia/protocol";
 import type { Caller, Instance, Link, Request, Response, ToolAnswer } from "./answers.ts";
 import type { GalaxiaCalls, HereAgents, HereCalls, HereEvents, JSONObject } from "./calls.gen.ts";
@@ -208,9 +208,9 @@ export interface Galaxia extends Omit<GalaxiaCalls, keyof GalaxiaOwn>, GalaxiaOw
   /** Its handlers served -- a call that came before now waiting for it, answered first -- until the platform closes the
    * connection: then it resolves, and what follows it is the program's cleanup. */
   run(): Promise<void>;
-  /** (step 28) Whether it is connected to Galaxia now: an app Galaxia did not start may not be, and connects again. */
+  /** (step 28) Whether it is connected to Lighthouse now: an app Lighthouse did not start may not be, and connects again. */
   readonly connected: boolean;
-  /** (step 28) An app Galaxia did not start: its connection closed and not made again, so run() returns. */
+  /** (step 28) An app Lighthouse did not start: its connection closed and not made again, so run() returns. */
   close(): void;
 }
 

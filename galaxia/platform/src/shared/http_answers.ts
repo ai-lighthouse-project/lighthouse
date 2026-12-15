@@ -75,7 +75,7 @@ export function jsonBody(body: Buffer): Record<string, unknown> {
 /** `err`'s plain words where it is a service the platform needs not answering -- the database service, met by its
  * client here (db_client.ts's DbDownError: code DB_DOWN; a transaction it lost meanwhile, DB_TRANSACTION_LOST) or by
  * the agent service, which refuses saying so (details
- * {unavailable: "database"}: client.py's DbDown, step 38.3); or the agent service's own "unavailable" (Galaxia
+ * {unavailable: "database"}: client.py's DbDown, step 38.3); or the agent service's own "unavailable" (Lighthouse
  * restarting: 37.3a) -- else null. What a request or a page's call is answered with then (503; the kind
  * "unavailable"), never a stack's name; the next one works once the service is back. */
 export function unavailable(err: unknown): string | null {

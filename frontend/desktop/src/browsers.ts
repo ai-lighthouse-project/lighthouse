@@ -922,7 +922,7 @@ export class Pages {
   }
 }
 
-/** The home's token for the app's link (application_layer/server/desktop.py's `app_token`, in Galaxia's home): read, or
+/** The home's token for the app's link (application_layer/server/desktop.py's `app_token`, in Lighthouse's home): read, or
  * made if neither side has yet. */
 export function appToken(home: string): string {
   const file = path.join(home, "run", "desktop-token");

@@ -185,7 +185,7 @@ export class Pane {
   /** Store the draft images on the selected peer before the Launcher starts its agent. */
   stageImages(_c: CallContext, a: Row): Promise<{ text: string }> {
     const stage = this.parts.stageImagesThere;
-    if (!stage) throw new AppError("Image delivery to another Galaxia is unavailable.", 503);
+    if (!stage) throw new AppError("Image delivery to another Lighthouse is unavailable.", 503);
     return stageDraftImages(this.parts.uploads, asText(a.draft), asText(a.text), (images) =>
       stage({ machine: a.machine, gatherer: a.group, alone: a.alone === true, images }),
     );

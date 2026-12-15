@@ -1,6 +1,6 @@
-"""Galaxia instances found on machines, and machines this home uses as clients (DESIGN.md, "Step 34"; machines 1.7;
+"""Lighthouse instances found on machines, and machines this home uses as clients (DESIGN.md, "Step 34"; machines 1.7;
 galaxia/core/machines/probe.py, found.py, store.py): a machine listed before 1.7 is a client, and a reader before 1.7
-reads a 1.7 file as it did; looking through a machine's Galaxia folders finds each kind of instance, says what it
+reads a 1.7 file as it did; looking through a machine's Lighthouse folders finds each kind of instance, says what it
 couldn't read, and only reads; adding a machine makes no instance (the user's, 2026-12-07) -- its folder there marked
 as this home's and no client -- and `use` / `unuse` mark it so. A split home (step 42) is found as the server it is, at
 its home, its data folder (its server's) no instance of its own; a folder holding either is refused as one holding a
@@ -108,7 +108,7 @@ def _tree(folder):
 
 
 class ProbeTest(unittest.TestCase):
-    """A machine's Galaxia folders as probe.py finds them: each kind, what it couldn't read, and nothing changed."""
+    """A machine's Lighthouse folders as probe.py finds them: each kind, what it couldn't read, and nothing changed."""
 
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="gx-pr-"))
@@ -165,7 +165,7 @@ class ProbeTest(unittest.TestCase):
         self.assertIsNone(older_node["mark"], "a node from before node.json: its server not known, never guessed")
         self.assertFalse(older_node["running"])
         said = {os.path.relpath(s["folder"], self.tmp): s["why"] for s in got["said"]}
-        self.assertEqual(said["empty"], "no Galaxia found here")
+        self.assertEqual(said["empty"], "no Lighthouse found here")
         self.assertEqual(said["gone"], "not there")
         if os.getuid() != 0:
             self.assertTrue(said["shut"].startswith("couldn't be read"), said)
@@ -387,7 +387,7 @@ class FoundTest(Home):
 
 class StartsTest(unittest.TestCase):
     """(step 34) The starts the user asks for on the Galaxias page (starts.py): what each would run, said first -- the
-    folder and the exact command -- and refused, saying why, where it can't: a folder holding another Galaxia, a port in
+    folder and the exact command -- and refused, saying why, where it can't: a folder holding another Lighthouse, a port in
     use here; `galaxia client connect --folder` the same, its client linked where every `galaxia client` finds it; a
     start here run with none of this home's GALAXIA_* variables."""
 
@@ -418,7 +418,7 @@ class StartsTest(unittest.TestCase):
         self.assertEqual((plan["machine"], plan["folder"], plan["port"]), (store.LOCAL, new, port))
         self.assertEqual(plan["argv"][-7:], ["galaxia.cli", "--home", new, "start", "--port", str(port), "--no-open"])
         self.assertFalse(os.path.exists(new), "said, nothing made")
-        for folder, why in ((self.home, "holds a Galaxia home already"),
+        for folder, why in ((self.home, "holds a Lighthouse home already"),
                             (self.client, "holds the client of srv already")):
             with self.assertRaises(ValueError) as said:
                 starts.server_here(folder, port)
@@ -475,7 +475,7 @@ class StartsTest(unittest.TestCase):
                                           "ssh vm python3")
         with self.assertRaises(ValueError) as said:
             starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", self.home)
-        self.assertIn("holds a Galaxia home already", str(said.exception))
+        self.assertIn("holds a Lighthouse home already", str(said.exception))
         with self.assertRaises(ValueError) as said:
             starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", self.client)
         self.assertIn("holds the client of srv already", str(said.exception))
@@ -492,7 +492,7 @@ class StartsTest(unittest.TestCase):
         with self.assertRaises(ValueError) as said:
             C.placed("gcpt", os.path.join(self.tmp, "other"), root)
         self.assertIn("a client of gcpt is here already", str(said.exception))
-        for folder, why in ((self.home, "a Galaxia home"), (self.client, "the client of srv")):
+        for folder, why in ((self.home, "a Lighthouse home"), (self.client, "the client of srv")):
             with self.assertRaises(ValueError) as said:
                 C.placed("other", folder, root)
             self.assertIn(f"holds {why} already", str(said.exception))
@@ -500,7 +500,7 @@ class StartsTest(unittest.TestCase):
         os.makedirs(os.path.join(node, "bundle"))
         with self.assertRaises(ValueError) as said:
             C.placed("other", node, root)
-        self.assertIn("holds a Galaxia node", str(said.exception))
+        self.assertIn("holds a Lighthouse node", str(said.exception))
 
     def test_a_split_home_s_folders_refused_as_a_home_s(self):
         """(step 42) Its home -- data.json, no database of its own -- and its data folder -- role.json, the databases
@@ -510,7 +510,7 @@ class StartsTest(unittest.TestCase):
         from galaxia.core.machines import starts
         split, server = _split(self.tmp)
         root = os.path.join(self.tmp, "root")
-        for folder, what in ((split, "a Galaxia home"), (server, "a Galaxia home's data folder (its server's)")):
+        for folder, what in ((split, "a Lighthouse home"), (server, "a Lighthouse home's data folder (its server's)")):
             self.assertEqual(C.held(folder), what)
             for refused in (lambda: starts.server_here(folder, self.free_port()),
                             lambda: starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", folder),

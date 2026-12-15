@@ -1,4 +1,4 @@
-// Galaxia's settings, Settings' General: the Gatherer's model, a new group's defaults, the harnesses it runs,
+// Lighthouse's settings, Settings' General: the Gatherer's model, a new group's defaults, the harnesses it runs,
 // config.toml itself in a dialog over the panel. The markup and its classes are those the page's own settings had (the
 // compositor's #cfg), so it reads as it did.
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -48,7 +48,7 @@ export function AgSettings({ closePanel }: AgSettingsProps) {
   if (!s) return null;
   return (
     <>
-      {/* under the panel's "Galaxia" heading (Settings.tsx) */}
+      {/* under the panel's "Lighthouse" heading (Settings.tsx) */}
       <ModelForm key={`m${rev}`} s={s} closePanel={closePanel} />
       {/* seldom changed: folded, so the panel fits a window without scrolling */}
       <details className="cfg-more cfg-group">
@@ -66,7 +66,7 @@ export function AgSettings({ closePanel }: AgSettingsProps) {
       {/* the file's path in its tooltip: the home it is in is said once, at the panel's foot */}
       <div className="row">
         <span className="cfg-path" id="cfg-path" title={s.path}>
-          All of Galaxia's settings
+          All of Lighthouse's settings
         </span>
         <button type="button" id="cfg-edit" title={s.path} onClick={() => void useSettings.getState().openFile()}>
           Edit config.toml…
@@ -228,7 +228,7 @@ function DefaultsForm({ s }: { s: Settings }) {
     (saved
       ? { text: saved }
       : !s.exists
-        ? { text: "config.toml is created when you set the model or when Galaxia first runs." }
+        ? { text: "config.toml is created when you set the model or when Lighthouse first runs." }
         : s.error
           ? { text: "Can't parse config.toml: " + s.error, kind: "err" }
           : { text: "" });
@@ -345,7 +345,7 @@ function Harnesses({ s }: { s: Settings }) {
           </div>
         ))
       ) : (
-        <span className="cfg-note">None yet. Galaxia adds them when it first runs a harness.</span>
+        <span className="cfg-note">None yet. Lighthouse adds them when it first runs a harness.</span>
       )}
     </div>
   );

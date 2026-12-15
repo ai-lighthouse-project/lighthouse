@@ -4,7 +4,7 @@
 //     forAgents(apps, firstParty)   the apps an agent may be told of: every app found, the same for every group (there
 //                                   is no turning one off in a group), but those the page shows itself (a system slot's)
 //                                   -- unless it is for every agent (access "all", 1.13: Chat, its chat_say) -- and
-//                                   those that come with Galaxia and give agents nothing (no tool, no instructions:
+//                                   those that come with Lighthouse and give agents nothing (no tool, no instructions:
 //                                   Settings), and the executors -- by name
 //     executorsOf(apps)             the apps with the [executor] role (DESIGN.md, step 23), by name: whose tools run
 //                                   agents' machine tools, offered to no agent by name

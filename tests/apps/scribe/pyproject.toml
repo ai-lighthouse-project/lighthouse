@@ -1,6 +1,6 @@
-# Scribe, Galaxia's test app for an app with an agent of its own, as a Python package: its modules are galaxia_scribe.*,
+# Scribe, Lighthouse's test app for an app with an agent of its own, as a Python package: its modules are galaxia_scribe.*,
 # its manifest's command names them (`python -m galaxia_scribe.backend`). Standard library only; galaxia_app is not a
-# dependency here: Galaxia gives an app its own copy.
+# dependency here: Lighthouse gives an app its own copy.
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "galaxia-scribe"
 version = "1"
-description = "a writing desk with an agent of its own: Galaxia's test app"
+description = "a writing desk with an agent of its own: Lighthouse's test app"
 requires-python = ">=3.11"
 dependencies = []
 

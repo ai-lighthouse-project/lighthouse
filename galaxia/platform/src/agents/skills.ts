@@ -18,7 +18,7 @@ function skill(key: string, description: string, body: string): [string, string]
 }
 
 export const APP_DISCOVERY =
-  "Use galaxia_exec to run Galaxia tools. In a program, use galaxia.tools() to list operations and " +
+  "Use galaxia_exec to run Lighthouse tools. In a program, use galaxia.tools() to list operations and " +
   'print(galaxia.call("apps_list", {})) to find apps. Use print(galaxia.call("apps_help", {"app": "APP_NAME"})) ' +
   'to get an app’s instructions and tools, then call them with galaxia.app("APP_NAME").';
 
@@ -34,7 +34,7 @@ export function toolSkills(
   const entries = [
     skill(
       CLI_SKILL,
-      "Discover Galaxia apps and instances, navigate folders, or run a Python program that calls Galaxia tools and the machine executor.",
+      "Discover Lighthouse apps and instances, navigate folders, or run a Python program that calls Lighthouse tools and the machine executor.",
       [
         platformGuide,
         'Use galaxia_exec with a short description. The program can discover available tools with galaxia.tools(). Use help(galaxia.app("galaxia")) for app discovery and folder operations, help(galaxia.machine) for its executor, or help(galaxia.agents) for agents.',
@@ -47,7 +47,7 @@ export function toolSkills(
     entries.push(
       skill(
         COORDINATION_SKILL,
-        "Find and message Galaxia agents, coordinate overlapping work, delegate authorized tasks, and wait for or watch another agent.",
+        "Find and message Lighthouse agents, coordinate overlapping work, delegate authorized tasks, and wait for or watch another agent.",
         [
           "Use galaxia_exec. In the program, help(galaxia.agents) lists agent operations and their arguments. Use galaxia.agents.list, .show, or .who to identify an agent or check its work.",
           'Send an identified agent a message with galaxia.agents.send(ref="agent id", text="message"). Where a shell is available, the equivalent is galaxia agents send <agent> "<message>". Return the action result when the user needs confirmation.',
@@ -63,7 +63,7 @@ export function toolSkills(
     const name = JSON.stringify(app.name);
     // App labels, descriptions, and instructions stay in apps_help. A native skill
     // can interpret content before showing it to the model.
-    const about = "Use the Galaxia " + app.name.replace(/[^a-z0-9]+/gi, " ") + " app and discover its tools.";
+    const about = "Use the Lighthouse " + app.name.replace(/[^a-z0-9]+/gi, " ") + " app and discover its tools.";
     const body =
       'Use galaxia_exec. Start by reading the app’s guidance with print(galaxia.call("apps_help", {"app": ' +
       name +

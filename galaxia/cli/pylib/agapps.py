@@ -20,11 +20,11 @@ it to look at it); several parts, a list of them. A refusal or a failed call rai
 Who calls is the agent the script's session was started as (GALAXIA_AGENT, which the platform sets in every session it
 starts), else that session as its harness says (CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID: a harness the platform did not
 start), shown by its run's token (GALAXIA_RUN_TOKEN, which
-Galaxia gives each run it launches: sent as a bearer header). The platform is GALAXIA_PLATFORM's, else the one
-serving the home, as it names itself there (<home>/run/address.json). Galaxia puts this file's folder on PYTHONPATH in
+Lighthouse gives each run it launches: sent as a bearer header). The platform is GALAXIA_PLATFORM's, else the one
+serving the home, as it names itself there (<home>/run/address.json). Lighthouse puts this file's folder on PYTHONPATH in
 every session it starts.
 
-Standard library only, and Python 3.8 on: it runs in whatever Python an agent's script runs in, not Galaxia's."""
+Standard library only, and Python 3.8 on: it runs in whatever Python an agent's script runs in, not Lighthouse's."""
 
 import base64
 import errno
@@ -39,7 +39,7 @@ __all__ = ["AppError", "Image", "App", "app", "call", "mine", "installed", "abou
 #: The asker's id: the one the platform started it under, else its harness's session (galaxia/cli/actors.py's).
 ACTOR_VARS = ("GALAXIA_AGENT", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")
 PLATFORM_VAR = "GALAXIA_PLATFORM"
-#: Its run's token (galaxia/utils/run_token.py's VAR: this file imports nothing of Galaxia's), each call's bearer header
+#: Its run's token (galaxia/utils/run_token.py's VAR: this file imports nothing of Lighthouse's), each call's bearer header
 RUN_TOKEN_VAR = "GALAXIA_RUN_TOKEN"
 TIMEOUT = 120.0                 # seconds a call is waited for: a tool its panel answers waits for an open panel
 #: A connection refused by the sandbox the script runs in, not by the platform (macOS's seatbelt and Linux's seccomp,

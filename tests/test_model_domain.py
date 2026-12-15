@@ -28,7 +28,7 @@ KEPT_BEFORE = ("now", "row", "harness", "created", "events", "last_event", "even
 
 class DefaultsTest(unittest.TestCase):
     def test_every_field_s_default_can_be_hashed_as_python_3_11_asks(self):
-        """Python 3.11's dataclasses refuse a default that can't be hashed, at import (Galaxia runs on 3.11, CI's
+        """Python 3.11's dataclasses refuse a default that can't be hashed, at import (Lighthouse runs on 3.11, CI's
         Python): a mapping proxy -- Event's NO_PROPERTIES -- is hashable from 3.12 on only, so a model that imports on
         a newer Python failed there. Checked here on any: each default hashed."""
         import galaxia.agents.model as package

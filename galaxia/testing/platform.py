@@ -1,10 +1,10 @@
-"""A platform on the test's home (home.py) -- Galaxia's server, run as `galaxia start` runs it: by the home's
+"""A platform on the test's home (home.py) -- Lighthouse's server, run as `galaxia start` runs it: by the home's
 supervisor, beside the home's log service and agent service, each a process of its own -- with the given app
-folders installed and no other (Galaxia's index of apps read as empty, GALAXIA_APPS_INDEX: nothing reaches the apps'
+folders installed and no other (Lighthouse's index of apps read as empty, GALAXIA_APPS_INDEX: nothing reaches the apps'
 repositories), as an app's own tests run it. The test reaches it only as anything else does -- over HTTP: the page's
 routes, each app's own origin, an app panel's connection (panel.py) -- and, for what no such route gives, through its
 control routes (/_test/...), which the server answers only when the harness starts it so (README.md, "The control
-routes"). The server is Galaxia's platform, the TypeScript one (galaxia/platform/'s bundle, on Node) -- or the command
+routes"). The server is Lighthouse's platform, the TypeScript one (galaxia/platform/'s bundle, on Node) -- or the command
 GALAXIA_TEST_SERVER names -- and passes or fails the tests as any server would.
 
     with Platform(apps=["path/to/my-app"]) as d:      # in a HomeBase test: its home is the one served
@@ -69,7 +69,7 @@ from .apps import installed
 #: is missing in a checkout). The supervisor runs it as the home's web service (core/services' Service `command`).
 SERVER_ENV = "GALAXIA_TEST_SERVER"
 APPS_PATH_ENV = "GALAXIA_APPS_PATH"           # the folders apps are found in, besides the home's own (the installer's)
-INDEX_ENV = "GALAXIA_APPS_INDEX"         # Galaxia's index of apps read from this file instead ("": none)
+INDEX_ENV = "GALAXIA_APPS_INDEX"         # Lighthouse's index of apps read from this file instead ("": none)
 #: Seconds the server has to listen: its supervisor's log service, agent service and web server started -- 1-5 s at
 #: load 40-66 (the agent service's socket 70-90% of it), more where the machine is loaded harder -- and above the
 #: platform's own wait for the agent service (agent_service.ts's 60 s), so the harness's never runs out inside it.
@@ -178,7 +178,7 @@ def kill_supervised(pid: int, home: str) -> bool:
     would leave them running, their parent then pid 1. So it is held still first (SIGSTOP: it starts nothing more),
     every process under it (its children, theirs, ...) found and killed, then it. Only if `pid` is that supervisor, its
     command line said right before (`is_supervisor`): a pid gone and given to another process -- the user's own
-    Galaxia's supervisor, say -- is left alone, and said so."""
+    Lighthouse's supervisor, say -- is left alone, and said so."""
     if not is_supervisor(pid, home):
         sys.stderr.write(f"galaxia.testing: pid {pid} is not the supervisor of {home} (now: {command_of(pid)!r}): "
                          "nothing killed\n")
@@ -276,7 +276,7 @@ def temporary(path: str) -> bool:
 
 def server_env() -> dict:
     """The environment the server is started in: the test's own -- what it passes on to its apps, which a test of an
-    app compares with its own (the supervisor's services find this Galaxia first on their PYTHONPATH: core/services'
+    app compares with its own (the supervisor's services find this Lighthouse first on their PYTHONPATH: core/services'
     `environment`)."""
     return dict(os.environ)
 
@@ -309,10 +309,10 @@ def ended_left(home: str) -> None:
 class Platform:
     """(module doc) `apps`: app folders installed (GALAXIA_APPS_PATH); `live_updates`: its streams woken by the home's
     changes, not by their keep-alive alone, and what the server does as it starts with them (apps' actors adopted, their
-    schedules run as they come due); `home`: Galaxia's home it serves (none given: GALAXIA_HOME, a HomeBase test's --
+    schedules run as they come due); `home`: Lighthouse's home it serves (none given: GALAXIA_HOME, a HomeBase test's --
     never one outside the computer's temporary folder: a test's server never serves the user's own home);
     `clock_behind`: its clock, and its apps', held that many seconds behind the computer's (none: the computer's).
-    Galaxia's index is read as none, unless the test names one (GALAXIA_APPS_INDEX set already); `first_run`: the
+    Lighthouse's index is read as none, unless the test names one (GALAXIA_APPS_INDEX set already); `first_run`: the
     home's first run made as `galaxia start` makes it -- the index's defaults installed in the background (none: as a
     test's platform, never); `agents_live`: the agent service's live updates apart from the server's (none: as
     `live_updates`) -- the agent layer following the log and keeping what it read, as anyone's does, under a server

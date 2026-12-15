@@ -101,7 +101,7 @@ const snapshotAvatars = (): Record<string, string> | null => {
   return snap ? snap.avatars || {} : null;
 };
 
-/** Where the avatars are served: the platform's own origin -- "" on its page; a panel of Galaxia's own, on its app's
+/** Where the avatars are served: the platform's own origin -- "" on its page; a panel of Lighthouse's own, on its app's
  * origin, names the platform's (setAvatarOrigin). */
 let avatarOrigin = "";
 export function setAvatarOrigin(origin: string): void {

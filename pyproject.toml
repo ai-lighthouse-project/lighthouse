@@ -40,10 +40,10 @@ dev = [                          # what the checks need: the agent layer's types
 ]
 
 [project.urls]
-Source = "https://github.com/galaxia-hq/Galaxia"
+Source = "https://github.com/ai-lighthouse-project/lighthouse"
 
 [project.scripts]
-galaxia = "galaxia.cli.main:main"   # Galaxia's one command: the platform (start, stop, restart, status), its clients (actors, apps, tasks, groups), config, a harness attached
+galaxia = "galaxia.cli.main:main"   # Lighthouse's one command: the platform (start, stop, restart, status), its clients (actors, apps, tasks, groups), config, a harness attached
 
 
 [tool.pyright]
@@ -74,7 +74,7 @@ extraPaths = ["galaxia/sdk"]
 # every part is checked strict (step 20c's phase 4, finished after step 21).
 
 [tool.setuptools.packages.find]
-# galaxia_interface, the contract between Galaxia and its apps, and galaxia_app, the library apps are written with, are
+# galaxia_interface, the contract between Lighthouse and its apps, and galaxia_app, the library apps are written with, are
 # packages of their own, the SDK's (galaxia/sdk/, with its own pyproject.toml): installed beside the rest as
 # `galaxia_interface` and `galaxia_app`, found in their folder -- a wheel and an editable install map each to this
 # checkout's copy (setuptools fills package-dir from `where`), and a run from source finds them by galaxia/__init__.py,
@@ -85,7 +85,7 @@ include = ["ag", "ag.*", "galaxia", "galaxia.*", "application_layer", "applicati
            "galaxia_interface", "galaxia_interface.*", "galaxia_app", "galaxia_app.*"]
 # not shipped as packages: the sources a bundled page is built from (src/: the shared file editor's); the SDK's folder
 # as a package of galaxia's (its packages are `galaxia_interface` and `galaxia_app`); and the platform's folders (no
-# Python: what of them a wheel carries is galaxia's package-data, below). Galaxia comes with no app but its first party
+# Python: what of them a wheel carries is galaxia's package-data, below). Lighthouse comes with no app but its first party
 # ones -- apps/, no package: setup.py's build copies it into the wheel's galaxia/platform/apps/ (MANIFEST.in puts it in
 # an sdist) -- and a home installs those it starts with from git (galaxia/platform/index.toml, below)
 exclude = ["*.src", "*.src.*", "galaxia.sdk", "galaxia.sdk.*", "galaxia.platform.*"]
@@ -116,7 +116,7 @@ galaxia_interface = ["data/*.json", "data/vectors/*.json", "data/README.md"]
 # the platform (galaxia/platform/): its bundle, run on Node (dist/platform.mjs, built by build.mjs); the page and the panel
 # kit it serves apps' panels (static/ and panel_kit/, both built from frontend/ by build.mjs), with what the build puts
 # beside the page -- the vendored scripts, its actors' avatars and what they say, its icons as an app and its manifest;
-# and Galaxia's index of apps (index.toml); and what a galaxia_exec program runs (exec/: its library and its watcher).
+# and Lighthouse's index of apps (index.toml); and what a galaxia_exec program runs (exec/: its library and its watcher).
 # (The apps' contract as data, protocols/, is built into the bundle; a wheel carries it once, as galaxia_interface's
 # copy, above.)
 "galaxia" = ["platform/dist/platform.mjs", "platform/index.toml", "platform/static/*", "platform/static/assets/*",

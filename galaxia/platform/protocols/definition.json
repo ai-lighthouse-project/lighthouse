@@ -5,18 +5,18 @@
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
     "1.3": "instances.close: an app ends an instance of its own; panel modes: ui.mode, a panel minimized as an actor's pane is, told \"whole\" or \"compact\"; ui.compact_height, the height its own small form needs (the manifest's [panel] compact); ui.set_mode, whole or minimized asked for, as the panel's button would; ui.popup, a second frame of the app placed outside the panel (the manifest's [panel] popups), talking to the panel over a port of their own",
-    "1.4": "contributions, what an app adds to the shared screen without a panel: its manifest's [[commands]] (run by its backend's `command` handler: commands.handle), [[menus]] (a command offered at one of Galaxia's contribution points, with a `when`), [[badges]] (badges.set: a mark on an actor) and [[status]] (status.set: an item of the top bar); ui.drag and the `drop` handler: dragging between apps' panels and the page; the manifest's [panel] slot (side, overlay, corner, new_tab: a first party app's alone); and the panel kit's requests.stream (a panel's streams over its own WebSocket, over HTTP where it has none) and galaxia.origin (the platform's origin, in a panel's hello)",
+    "1.4": "contributions, what an app adds to the shared screen without a panel: its manifest's [[commands]] (run by its backend's `command` handler: commands.handle), [[menus]] (a command offered at one of Lighthouse's contribution points, with a `when`), [[badges]] (badges.set: a mark on an actor) and [[status]] (status.set: an item of the top bar); ui.drag and the `drop` handler: dragging between apps' panels and the page; the manifest's [panel] slot (side, overlay, corner, new_tab: a first party app's alone); and the panel kit's requests.stream (a panel's streams over its own WebSocket, over HTTP where it has none) and galaxia.origin (the platform's origin, in a panel's hello)",
     "1.5": "context sources: the manifest's [context_source], an app's part the agent layer runs and asks before each model call of a group it is on (galaxia_app.context_source: ContextSource, run), its events of the types it outputs stored before the call's context is built; its own wire to its host (README.md, \"Context sources\")",
-    "1.6": "agents' tools run by apps, on any machine (DESIGN.md, step 23): the reattach hello (an app's first hello says `reattach`; attached to its process again by a new stream, Galaxia says hello again with `reattach`, and the app's library fails what waited and says its hello again); the manifest's [executor], the role of an app serving agents' machine tools -- its tools offered to no agent by name, the harnesses' translations calling them, each to the executor of the agent's task, else the agent's own -- which may insert `file_touched` into its caller's channel (with `context`); edits.check, the edit guard asked before an app changes a file for an agent; machines.list, add, remove and port (capability `machines`); the capabilities `processes` (processes of its own under its machine's supervisor) and `agent_files` (an agent's files reached through its executor)",
-    "1.7": "connected apps (DESIGN.md, step 28): an app's process Galaxia did not start connects to it over a WebSocket on the platform's address (`/apps/connect`; the address `run/address.json` says, or GALAXIA_URL), speaking the protocol as a panel's socket does; its hello then says who it is and where its instance goes -- `manifest` (its app.toml's data), `group`, `folder`, `place` (the folder of the list its window is filed in as it first opens) and `instance` (the id it was given before) -- and Galaxia opens its instance as apps.open would, its `open` handler asked; while it is not connected its tools answer that it isn't running; it runs its own [[schedules]], and the platform runs none of a connected app's",
-    "1.8": "connected apps shown (DESIGN.md, step 28, C3b): a connected app's hello may say `window` (it has a window of its own: {pid, bundle, url}) and `launch` (how Galaxia starts it while it isn't running: {command, cwd, env}); the `show` handler (the user asked to see it, at the link they followed); the system tier's apps.show",
-    "1.9": "a connected app's panel (DESIGN.md, step 28, C4b): the `panel_file` handler -- a file of its panel, which the platform asks of it rather than reading a disk it may not share -- so a connected app's manifest's [panel] opens in Galaxia's page as an installed app's does",
+    "1.6": "agents' tools run by apps, on any machine (DESIGN.md, step 23): the reattach hello (an app's first hello says `reattach`; attached to its process again by a new stream, Lighthouse says hello again with `reattach`, and the app's library fails what waited and says its hello again); the manifest's [executor], the role of an app serving agents' machine tools -- its tools offered to no agent by name, the harnesses' translations calling them, each to the executor of the agent's task, else the agent's own -- which may insert `file_touched` into its caller's channel (with `context`); edits.check, the edit guard asked before an app changes a file for an agent; machines.list, add, remove and port (capability `machines`); the capabilities `processes` (processes of its own under its machine's supervisor) and `agent_files` (an agent's files reached through its executor)",
+    "1.7": "connected apps (DESIGN.md, step 28): an app's process Lighthouse did not start connects to it over a WebSocket on the platform's address (`/apps/connect`; the address `run/address.json` says, or GALAXIA_URL), speaking the protocol as a panel's socket does; its hello then says who it is and where its instance goes -- `manifest` (its app.toml's data), `group`, `folder`, `place` (the folder of the list its window is filed in as it first opens) and `instance` (the id it was given before) -- and Lighthouse opens its instance as apps.open would, its `open` handler asked; while it is not connected its tools answer that it isn't running; it runs its own [[schedules]], and the platform runs none of a connected app's",
+    "1.8": "connected apps shown (DESIGN.md, step 28, C3b): a connected app's hello may say `window` (it has a window of its own: {pid, bundle, url}) and `launch` (how Lighthouse starts it while it isn't running: {command, cwd, env}); the `show` handler (the user asked to see it, at the link they followed); the system tier's apps.show",
+    "1.9": "a connected app's panel (DESIGN.md, step 28, C4b): the `panel_file` handler -- a file of its panel, which the platform asks of it rather than reading a disk it may not share -- so a connected app's manifest's [panel] opens in Lighthouse's page as an installed app's does",
     "1.10": "an app's own messages to its agents (DESIGN.md, step 30): the manifest's [[messages]] -- each a `kind`, a `shape` (\"notice\": one quiet line), a `line` ({field}s filled from the message's fields as plain text, never markup) and an `open` (an ag:// link) -- and a context_stream note's `said` ({kind, fields, by_user}): a note that starts the next turn of an agent whose turn is over is kept as the app's message, not the user's (a Sender of from \"app\"; `by_user`: its words the user's own, which the app carries), and Chat draws it by its kind",
     "1.11": "apps saying what their messages are (DESIGN.md, step 30, part 2): agents.send's `kind` and `fields` -- a kind of the sending app's [[messages]], its data -- keep the message as the app's (a Sender of from \"app\", `by_user` as its manifest says), whichever way it reaches the agent; [[messages]]' `by_user` (its words the user's own: the message counts as the user's) and two shapes: \"yours\" (the user's words it carries, its `words` field, drawn as the user's message, `line` the source above them) and \"inline\" (never in the conversation: the app draws it where it belongs). A manifest whose `galaxia` asks a newer protocol is refused as that before anything else of it is read",
     "1.12": "an app's notes that wake its agent (DESIGN.md, step 30, part 3): a [[messages]] entry's `wakes` -- a context_stream note saying that kind (its `said`) starts the next turn of an agent whose turn is over, as the message it is, and is carried by the next model call of one at work, followed to its turn's end so one stored as its last call ran is sent then (as an executor's notes of a command's end are); the app needs the capability message_agents, its manifest refused without it",
-    "1.13": "tools with no response and apps for every agent (DESIGN.md, step 37, 37.1): a tool's `respond` false -- no app answers it: the platform checks a call's arguments against its input_schema and answers its `reply` (default \"Done.\") itself, the app learning of each call from the caller's records, so it needs no [backend] or [panel] and takes no `instance`; the manifest's access \"all\" -- every agent, whatever its group or task: its tools offered to and its instructions told to every agent, its on_task never \"join\" -- an app that comes with Galaxia's alone, any other refused at install",
-    "1.14": "Galaxia's own tools as an app's (DESIGN.md, step 37, 37.2): the manifest's `exact_tool_names` -- its tools named as written, an app that comes with Galaxia's alone, a name another app's or the platform's own refused; the tool handler's caller's `call`, the id of the call it answers; and the system capability `coordinate` -- agents.told, access.usable, tools.call_as, tree.ls and actors.list_op, each for the agent whose call that id names, while it is answered",
-    "1.15": "coordination as the galaxia app's (DESIGN.md, step 37, 37.3a): a tool's `waits` -- the number argument saying how long it may wait (an app that comes with Galaxia's alone): bounded at 600 s a call, cut short and answered as the platform stops; and the system capability coordinate's actors.call_as (an agent call as the agent whose call it answers: send, new, close, wait, list, show, who, coordinators, apps), its grants to act once that call is over (grants.mint, grants.revoke, grants.handover, grants.handed) and what they let it do (watches.look, watches.tell, subagents.look, subagents.close) -- each grant the platform's record, presented by its app alone, for its act, target and asker alone, used once",
+    "1.13": "tools with no response and apps for every agent (DESIGN.md, step 37, 37.1): a tool's `respond` false -- no app answers it: the platform checks a call's arguments against its input_schema and answers its `reply` (default \"Done.\") itself, the app learning of each call from the caller's records, so it needs no [backend] or [panel] and takes no `instance`; the manifest's access \"all\" -- every agent, whatever its group or task: its tools offered to and its instructions told to every agent, its on_task never \"join\" -- an app that comes with Lighthouse's alone, any other refused at install",
+    "1.14": "Lighthouse's own tools as an app's (DESIGN.md, step 37, 37.2): the manifest's `exact_tool_names` -- its tools named as written, an app that comes with Lighthouse's alone, a name another app's or the platform's own refused; the tool handler's caller's `call`, the id of the call it answers; and the system capability `coordinate` -- agents.told, access.usable, tools.call_as, tree.ls and actors.list_op, each for the agent whose call that id names, while it is answered",
+    "1.15": "coordination as the galaxia app's (DESIGN.md, step 37, 37.3a): a tool's `waits` -- the number argument saying how long it may wait (an app that comes with Lighthouse's alone): bounded at 600 s a call, cut short and answered as the platform stops; and the system capability coordinate's actors.call_as (an agent call as the agent whose call it answers: send, new, close, wait, list, show, who, coordinators, apps), its grants to act once that call is over (grants.mint, grants.revoke, grants.handover, grants.handed) and what they let it do (watches.look, watches.tell, subagents.look, subagents.close) -- each grant the platform's record, presented by its app alone, for its act, target and asker alone, used once",
     "1.16": "what an app's own messages are to its agents' contexts: a [[messages]] entry's `shared` -- \"line\", a request the user made in the app, which the group's other agents are shown as its line -- with the words the user typed, its `words` field, whole -- never the data it carries; \"none\", the app's own work (sorting, picking, a daily brief), which they are never shown -- and `kept` -- \"line\", once the turn it started is over its agent's own history keeps its line (the user's own `words` whole) and its answer, not the rest of its words and the work done on them; each stamped, with its line filled from its fields, onto the record of the message's delivery (the Sender's `shared`, `kept`, `line`), whichever way it reaches the agent; and agents.start's `kind` and `fields`, so a new agent's first message is kept as the app's too, as agents.send's are. A message carrying the user's own words (`by_user`) takes neither, its manifest refused otherwise; neither given, as before",
     "1.17": "apps' own agents (DESIGN.md, step 44: no tasks, its 44.2): the manifest's [[agents]] -- the agents an app has, one made for each as an instance of it opens, named as it says ({app}, {folder}), the instance's own, started once something messages it -- and an instance closed closes its own agents",
     "1.18": "an app told which agents are its own (DESIGN.md, step 44, its 44.6): agents.list's `own` -- true for an agent the app made for the instance (one of its [[agents]], or one agents.start started attached), false for any other it lists -- so an app finds its own agents by `own`, not by their names",
@@ -473,7 +473,7 @@
       "stream": false,
       "since": "1.2",
       "unbound": true,
-      "doc": "Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
+      "doc": "Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
     },
     "settings.get": {
       "where": "both",
@@ -689,7 +689,7 @@
       "capability": "docs",
       "stream": false,
       "since": "1.23",
-      "doc": "(Files) the machines the Files instance can show, this Galaxia's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` \"reachable\" or \"unreachable\" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23"
+      "doc": "(Files) the machines the Files instance can show, this Lighthouse's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` \"reachable\" or \"unreachable\" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23"
     },
     "instances.move": {
       "where": "both",
@@ -698,7 +698,7 @@
       "capability": "docs",
       "stream": false,
       "since": "1.23",
-      "doc": "(Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Galaxia instance opened. 1.23"
+      "doc": "(Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23"
     },
     "badges.set": {
       "where": "both",
@@ -745,7 +745,7 @@
       "stream": false,
       "since": "1.6",
       "unbound": true,
-      "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
+      "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
     },
     "machines.add": {
       "where": "both",
@@ -755,7 +755,7 @@
       "stream": false,
       "since": "1.6",
       "unbound": true,
-      "doc": "a machine added to the home's list, or changed: `reach` the command that gives a pipe to it ([\"ssh\", \"vm\", \"python3\", \"-\"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6"
+      "doc": "a machine added to the home's list, or changed: `reach` the command that gives a pipe to it ([\"ssh\", \"vm\", \"python3\", \"-\"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6"
     },
     "machines.remove": {
       "where": "both",
@@ -1088,7 +1088,7 @@
       "returns": "object",
       "capability": "chat",
       "stream": false,
-      "doc": "store the managed images from this Launcher draft on its selected Galaxia before starting the agent, then return {text} with the destination image references"
+      "doc": "store the managed images from this Launcher draft on its selected Lighthouse before starting the agent, then return {text} with the destination image references"
     },
     "agents.terminal": {
       "where": "both",
@@ -1723,7 +1723,7 @@
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` \"\", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Galaxia alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread"
+      "doc": "app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` \"\", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Lighthouse alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread"
     },
     "apps.start": {
       "where": "both",
@@ -1850,7 +1850,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 34) a Galaxia page this machine serves opened -- `where` \"desktop\": in a window of the desktop app's own, the one folder `folder` serves (a home's, a client's: its address read there, no other); \"browser\": in the user's browser (outside the desktop app, `url` in a new tab, a page on 127.0.0.1 alone) -> {opened, why?}"
+      "doc": "(step 34) a Lighthouse page this machine serves opened -- `where` \"desktop\": in a window of the desktop app's own, the one folder `folder` serves (a home's, a client's: its address read there, no other); \"browser\": in the user's browser (outside the desktop app, `url` in a new tab, a page on 127.0.0.1 alone) -> {opened, why?}"
     },
     "apps.watch": {
       "where": "both",
@@ -1898,7 +1898,7 @@
       "returns": "object",
       "capability": "config",
       "stream": false,
-      "doc": "what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses Galaxia has, \"\" none set; step 25), set in config.toml as it was read (`version`) -> the settings. Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not take"
+      "doc": "what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses Lighthouse has, \"\" none set; step 25), set in config.toml as it was read (`version`) -> the settings. Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not take"
     },
     "config.save": {
       "where": "both",
@@ -1922,7 +1922,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "every app installed -- what it gives agents and costs them, what it may do, where it came from, its windows open, its data, its settings -- those it can install from Galaxia's index, the folders that couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home names it): {installed, available, found, broken, requests}, the app folders read again first (`found`: what changed since); (step 28) the apps that connected listed among `installed`, each its `origin` \"connected\" and whether it is `running`"
+      "doc": "every app installed -- what it gives agents and costs them, what it may do, where it came from, its windows open, its data, its settings -- those it can install from Lighthouse's index, the folders that couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home names it): {installed, available, found, broken, requests}, the app folders read again first (`found`: what changed since); (step 28) the apps that connected listed among `installed`, each its `origin` \"connected\" and whether it is `running`"
     },
     "apps.updates": {
       "where": "both",
@@ -1954,7 +1954,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "an app of Galaxia's index installed in the background, as a home's first run installs it (its Retry, once that failed) -> {name, state}"
+      "doc": "an app of Lighthouse's index installed in the background, as a home's first run installs it (its Retry, once that failed) -> {name, state}"
     },
     "apps.discard": {
       "where": "both",
@@ -1978,7 +1978,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Galaxia folder there>/apps/<app>, Galaxia's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder}"
+      "doc": "(step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder}"
     },
     "apps.choose": {
       "where": "both",
@@ -2002,7 +2002,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 25) a machine added by kind, as the machines service does it (galaxia/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Galaxia's folder there (~/.galaxia-node); then listed, as machines.list says it"
+      "doc": "(step 25) a machine added by kind, as the machines service does it (galaxia/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Lighthouse's folder there (~/.galaxia-node); then listed, as machines.list says it"
     },
     "machines.delete": {
       "where": "both",
@@ -2010,7 +2010,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Galaxia's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list)"
+      "doc": "(step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list)"
     },
     "machines.jobs": {
       "where": "both",
@@ -2042,7 +2042,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27) a Galaxia home started on machine `name`, as the machines service does it (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Galaxia checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.galaxia) started with its platform on `port` (4200)"
+      "doc": "(step 27) a Lighthouse home started on machine `name`, as the machines service does it (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.galaxia) started with its platform on `port` (4200)"
     },
     "machines.unserve": {
       "where": "both",
@@ -2050,7 +2050,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27) the Galaxia home started on machine `name` stopped (everything of it) -> its job; its folders stay there"
+      "doc": "(step 27) the Lighthouse home started on machine `name` stopped (everything of it) -> its job; its folders stay there"
     },
     "machines.servers": {
       "where": "both",
@@ -2058,7 +2058,7 @@
       "returns": "array",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27) each Galaxia home started on a machine: {machine, state: running | stopped | unreachable, code, home, port, address, started, commit}"
+      "doc": "(step 27) each Lighthouse home started on a machine: {machine, state: running | stopped | unreachable, code, home, port, address, started, commit}"
     },
     "machines.connect": {
       "where": "both",
@@ -2066,7 +2066,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27) a window onto the Galaxia home started on machine `name` (running): this home's platform run as a window there, which serves that home's page and apps on ports of its own here and passes everything to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the desktop app); the one open already, if there is one"
+      "doc": "(step 27) a window onto the Lighthouse home started on machine `name` (running): this home's platform run as a window there, which serves that home's page and apps on ports of its own here and passes everything to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the desktop app); the one open already, if there is one"
     },
     "machines.disconnect": {
       "where": "both",
@@ -2074,7 +2074,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27) the window onto machine `name`'s Galaxia closed -> {closed: whether one was open}"
+      "doc": "(step 27) the window onto machine `name`'s Lighthouse closed -> {closed: whether one was open}"
     },
     "machines.lend": {
       "where": "both",
@@ -2082,7 +2082,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27.3) this machine lent to the Galaxia home started on machine `name`: from now on that home reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else its host name), and anything of that home -- its agents included -- can run programs here as this machine's user; -> its job, done once that home reaches it. Off until asked"
+      "doc": "(step 27.3) this machine lent to the Lighthouse home started on machine `name`: from now on that home reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else its host name), and anything of that home -- its agents included -- can run programs here as this machine's user; -> its job, done once that home reaches it. Off until asked"
     },
     "machines.unlend": {
       "where": "both",
@@ -2090,7 +2090,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 27.3) this machine taken back from the Galaxia home on machine `name`: at once, what that home runs here through the link ended and refused from now on; then, as a job, the machine it lists removed there and what it ran here stopped -> its job"
+      "doc": "(step 27.3) this machine taken back from the Lighthouse home on machine `name`: at once, what that home runs here through the link ended and refused from now on; then, as a job, the machine it lists removed there and what it ran here stopped -> its job"
     },
     "machines.retry": {
       "where": "both",
@@ -2106,7 +2106,7 @@
       "returns": "array",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 34) the Galaxia instances found on each machine, its Galaxia folders looked through, reading only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client | node, path, running, ...}], said: [{folder, why}], error}]"
+      "doc": "(step 34) the Lighthouse instances found on each machine, its Lighthouse folders looked through, reading only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client | node, path, running, ...}], said: [{folder, why}], error}]"
     },
     "machines.use": {
       "where": "both",
@@ -2130,7 +2130,7 @@
       "returns": "array",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 34) machine `name`'s Galaxia folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them"
+      "doc": "(step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them"
     },
     "machines.starting": {
       "where": "both",
@@ -2154,7 +2154,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "what updating Galaxia would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`)"
+      "doc": "what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`)"
     },
     "update.start": {
       "where": "both",
@@ -2162,7 +2162,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "Galaxia updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why}"
+      "doc": "Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why}"
     },
     "update.progress": {
       "where": "both",

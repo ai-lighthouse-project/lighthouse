@@ -1,8 +1,8 @@
-// The apps' protocol over a backend's two ends, Galaxia's side (galaxia_interface's protocol.py's Connection; process.ts's
+// The apps' protocol over a backend's two ends, Lighthouse's side (galaxia_interface's protocol.py's Connection; process.ts's
 // module doc): a supervisor's process, its stdin and stdout over the supervisor's `stream` (supervised.ts); or (step
 // 28) an app that connected, its WebSocket's messages whole (MessageEnds: connections/http/'s socket, dialed.ts).
-// The app's hello read first, Galaxia's sent after -- `refused` in it where the app speaks another major -- then
-// requests both ways (@galaxia/protocol's Peer, Galaxia's ids even), each call the app makes served as it comes; the
+// The app's hello read first, Lighthouse's sent after -- `refused` in it where the app speaks another major -- then
+// requests both ways (@galaxia/protocol's Peer, Lighthouse's ids even), each call the app makes served as it comes; the
 // other side gone fails every call waiting ("gone"), ends every stream, cancels every stream being answered.
 import type { Readable, Writable } from "node:stream";
 import { failure, Peer, type GalaxiaError, type Incoming, type Message } from "@galaxia/protocol";
@@ -33,7 +33,7 @@ export interface MessageEnds {
   close(): void;
 }
 
-/** Galaxia's hello, or how to make it from the app's (a connected app's: its calls are known once its hello says who it
+/** Lighthouse's hello, or how to make it from the app's (a connected app's: its calls are known once its hello says who it
  * is). */
 export type Mine = Record<string, unknown> | ((theirs: Record<string, unknown>) => Record<string, unknown>);
 
@@ -43,7 +43,7 @@ export function refusal(mine: string, theirs: unknown, who: string, me: string):
   const first = String(theirs ?? "").split(".", 1)[0];
   if (/^\s*[+-]?\d+\s*$/.test(first) && Number(first) === Number(mine.split(".")[0])) return null;
   return (
-    `${who} speaks Galaxia's app protocol ${theirs || "(none)"} and ${me} speaks ${mine}: a different major ` +
+    `${who} speaks Lighthouse's app protocol ${theirs || "(none)"} and ${me} speaks ${mine}: a different major ` +
     `version, so they refuse each other. Update whichever is older (the platform, or the app's galaxia_app).`
   );
 }
@@ -57,7 +57,7 @@ export type Serve = (
   serial: number,
 ) => Promise<unknown>;
 
-/** The app's process's connection (module doc): Galaxia's side of protocol.py's Connection. */
+/** The app's process's connection (module doc): Lighthouse's side of protocol.py's Connection. */
 export class Connection {
   readonly serial = ++serials;
   readonly name: string;
@@ -174,8 +174,8 @@ export class Connection {
     });
   }
 
-  /** The hellos, Galaxia's side (protocol.py's `exchange(first=False)`): the app's read, `check` reading it -- what it
-   * says is why the app is refused, sent in Galaxia's hello as `refused` -> the app's hello. `mine` may be made from the
+  /** The hellos, Lighthouse's side (protocol.py's `exchange(first=False)`): the app's read, `check` reading it -- what it
+   * says is why the app is refused, sent in Lighthouse's hello as `refused` -> the app's hello. `mine` may be made from the
    * app's hello, after `check` (a connected app's calls). A GalaxiaError: refused, gone (it ended before saying hello),
    * invalid. */
   exchange(mine: Mine, check: (theirs: Record<string, unknown>) => string | null): Promise<Record<string, unknown>> {
@@ -201,8 +201,8 @@ export class Connection {
     });
   }
 
-  /** The hellos of a REATTACH (DESIGN.md, step 23, 6), Galaxia's side: a process that said its hello to an attachment
-   * before, attached again by a new stream -- Galaxia's hello sent first, `{"hello": {...mine, "reattach": true}}`,
+  /** The hellos of a REATTACH (DESIGN.md, step 23, 6), Lighthouse's side: a process that said its hello to an attachment
+   * before, attached again by a new stream -- Lighthouse's hello sent first, `{"hello": {...mine, "reattach": true}}`,
    * then the app's hello again read (whatever comes before it, the attachment before's, passed over), `check` reading
    * it; `refused` in it, the app's refusal -> the app's hello. A GalaxiaError: refused, gone. Only an app whose first
    * hello said `"reattach": true` is reattached (supervised.ts): any other is restarted. */

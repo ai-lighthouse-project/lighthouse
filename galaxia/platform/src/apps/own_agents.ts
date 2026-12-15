@@ -42,7 +42,7 @@ export const OWNER = "apps";
 /** Whether an app's instances work in their folder -- one instance per folder, checkout or repository, or one that
  * asks `docs` (Files, the LaTeX Editor) -- so its own agents work there too. Any other's folder is only where it
  * happened to be opened from (Mail, Calendar: the home folder from the Dock, an agent's project from its call), and
- * its own agents work in the app's agent workspace (`<Galaxia home>/apps/<app>/agent/`) instead. */
+ * its own agents work in the app's agent workspace (`<Lighthouse home>/apps/<app>/agent/`) instead. */
 export function worksInFolder(m: Manifest): boolean {
   return !!m.capabilities?.docs || ["per-folder", "per-checkout", "per-repository"].includes(m.instances);
 }

@@ -1,8 +1,8 @@
-"""An app instance with two Galaxia instances of one server (DESIGN.md, step 43, I5b; tests/two_instances.py's Bed):
-every app instance belongs to the Galaxia instance that opened it, which alone runs its backend, its schedules and keeps
+"""An app instance with two Lighthouse instances of one server (DESIGN.md, step 43, I5b; tests/two_instances.py's Bed):
+every app instance belongs to the Lighthouse instance that opened it, which alone runs its backend, its schedules and keeps
 its data; the other lists it, "on" its owner, within seconds, asks its owner its tool calls and its close, and is
 refused plainly while the owner is down. In order, on one bed, an app of the test's own (Probe: its tool `where` says
-which Galaxia's backend answers): opened on a, listed on b; b's tool call answered by a's backend, b starting none; a
+which Lighthouse's backend answers): opened on a, listed on b; b's tool call answered by a's backend, b starting none; a
 name given on b, a's; a home's own instance (Settings) opened on a, never held by b; the router restarted, b's calls
 answered meanwhile; a stopped, b lists it not running and its calls and close refused plainly; a back, b's close
 closed by a. Every folder the test's own, never the user's home."""
@@ -48,7 +48,7 @@ name = "Probe agent"
 
 [[tools]]
 name = "where"
-description = "Which Galaxia's backend answers."
+description = "Which Lighthouse's backend answers."
 input_schema = { type = "object", properties = {} }
 """
 BACKEND = """import json, os
@@ -230,7 +230,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         self.assertIn("not running", got.get("message", ""))
         text, error = self.where("b")
         self.assertTrue(error)
-        self.assertIn("runs on the Galaxia instance a", text)
+        self.assertIn("runs on the Lighthouse instance a", text)
         self.assertIn("which is not running now", text)
         with self.assertRaises(urllib.error.HTTPError) as got:      # (I5b-2: its route, refused plainly)
             urllib.request.urlopen(f"{self.origin('b')}/api/w/{GROUP}/{self.probe}/where", timeout=30)

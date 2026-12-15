@@ -29,8 +29,8 @@
 // A notification is the user's, never an agent's: what the platform shows of an instance's open ones it reads from
 // these records (notices.ts's Kept), the page told as each is written (`told`).
 //
-// (Step 43, I5b) With several Galaxia instances of one server (galaxias.ts), an instance's backend runs on the
-// Galaxia instance that owns it alone: no backend is started here for another's (`backend`, `tellBackend`), and a tool
+// (Step 43, I5b) With several Lighthouse instances of one server (galaxias.ts), an instance's backend runs on the
+// Lighthouse instance that owns it alone: no backend is started here for another's (`backend`, `tellBackend`), and a tool
 // call of another's -- an agent's, a panel's, a route's -- is asked of its owner whole (`call`: "app.tool", answered
 // there as if made there, its access checked there), refused plainly while it is not running.
 import fs from "node:fs";
@@ -95,7 +95,7 @@ export const NO_PLACES: AppPlaces = new Proxy({} as AppPlaces, {
 export class Apps implements Host {
   readonly o: AppsOptions;
   places: AppPlaces = NO_PLACES;
-  /** (I5b) the Galaxia instances of the server, and whose each app instance is (`useGalaxias`); none: all this one's */
+  /** (I5b) the Lighthouse instances of the server, and whose each app instance is (`useGalaxias`); none: all this one's */
   galaxias: Galaxias | null = null;
   readonly hostedApps = new Map<string, Hosted>();
   broken = new Map<string, string>();
@@ -117,7 +117,7 @@ export class Apps implements Host {
   /** told the apps found changed */
   appsChanged: (() => void) | null = null;
   /** (background.ts) `listed`: told what is listed of an app changed, the apps found the same (the installer's version
-   * moved on); `closeAll`: every instance of app `name` this Galaxia instance owns, closed as the user closes one */
+   * moved on); `closeAll`: every instance of app `name` this Lighthouse instance owns, closed as the user closes one */
   background: { listed(): void; closeAll(name: string): Promise<void> } | null = null;
   private backendsTold = new Map<string, Promise<void>>();
   private over = false;
@@ -138,7 +138,7 @@ export class Apps implements Host {
         openFile: (instance, args) => this.remoteFiles.open(instance, args),
         mayUse: (instance, caller) => this.mayUse(instance, caller),
         record: (instance, kind, payload, channel) => this.record(instance, kind, payload, channel),
-        galaxias: () => this.galaxias, // (I5b: another Galaxia instance's, asked of it)
+        galaxias: () => this.galaxias, // (I5b: another Lighthouse instance's, asked of it)
       },
       this.live,
     );
@@ -209,7 +209,7 @@ export class Apps implements Host {
     return new Map([...this.hostedApps].map(([name, h]) => [name, h.manifest]));
   }
 
-  /** The apps an agent may be told of (for_agents.ts): every app found but the page's own, Galaxia's that give agents
+  /** The apps an agent may be told of (for_agents.ts): every app found but the page's own, Lighthouse's that give agents
    * nothing, and the executors -- by name. */
   forAgents(): Manifest[] {
     return forAgents(this.manifests(), (m) => this.o.installed.firstParty(m));
@@ -241,7 +241,7 @@ export class Apps implements Host {
 
   /** The app's backend, started the first time it is needed (module doc) -- for instance `on`, the one on the machine
    * it runs on (step 23). AppError: none, or it failed to start; its machine unreachable, saying so; (I5b) `on`
-   * another Galaxia instance's, whose backend runs there alone. */
+   * another Lighthouse instance's, whose backend runs there alone. */
   backend(name: string, on: Pick<Instance, "machine"> | null = null): Promise<Backend> {
     let h: Hosted;
     try {
@@ -267,7 +267,7 @@ export class Apps implements Host {
       machines: this.o.machines ?? null,
       started: (name, b) => this.desktop.started(name, b),
       dialed: (name) => this.o.installed.connected?.dialed(name) ?? null, // (step 28: a connected app's connection)
-      elsewhere: (id) => this.galaxias?.elsewhere(id) ?? null, // (I5b: another Galaxia instance's runs there)
+      elsewhere: (id) => this.galaxias?.elsewhere(id) ?? null, // (I5b: another Lighthouse instance's runs there)
       ...(this.o.place ? { place: this.o.place } : {}),
     };
   }

@@ -2,7 +2,7 @@
 // only under the root it names, its links followed -- a new file or folder, Go to file's list (git's, in a git project,
 // git a job of the home's supervisor: `jobs`, connections/services/jobs.ts; and, file_kinds.ts, what an editor shows a
 // file as when not its text). Each refusal a FileRefused; an OS error's words as the OS says them. (The files' live
-// documents are the editor apps' own: galaxia-fileedit's.)
+// documents are the editor apps' own: lighthouse-fileedit's.)
 import fs from "node:fs";
 import { compareKeys } from "../shared/order.ts";
 import path from "node:path";

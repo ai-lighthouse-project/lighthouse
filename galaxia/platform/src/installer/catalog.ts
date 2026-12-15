@@ -1,6 +1,6 @@
 // The Apps page's side of the installer (application_layer/server/app_catalog.py, its rules; installing.ts does the
 // work on disk): what the page lists -- every app installed, what each gives agents and costs them, what it may do,
-// where it came from, its windows open and its data; the folders that couldn't load; the apps to install (Galaxia's
+// where it came from, its windows open and its data; the folders that couldn't load; the apps to install (Lighthouse's
 // index), each being installed by the home's first run said so, or why it failed (first_run.ts) -- and the installs,
 // updates and uninstalls, after each of which the apps are found again (finding.ts's `refind`).
 //

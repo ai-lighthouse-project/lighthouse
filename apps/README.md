@@ -1,10 +1,10 @@
-# Galaxia's first party apps
+# Lighthouse's first party apps
 
-The apps Galaxia ships with itself (DESIGN.md, "The end: Galaxia as a platform, a compositor and apps"): Chat, the
+The apps Lighthouse ships with itself (DESIGN.md, "The end: Lighthouse as a platform, a compositor and apps"): Chat, the
 Sidebar, Monitor, Groups, the Launcher, Notifications and Settings, as each moves out of the page. Here now:
 
 - `chat/` -- Chat: every agent's pane (its panel in `chat/panel/`, its backend in `chat/backend/`).
-- `settings/` -- Settings: ag's settings (config.toml), the page's look, the app manager and the machines Galaxia
+- `settings/` -- Settings: ag's settings (config.toml), the page's look, the app manager and the machines Lighthouse
   reaches (adding and removing one: the machines service's work, galaxia/core/machines), in a panel the page opens from
   its logo's menu (its manifest's [[links]]: a place in it), the home's own instance.
 - `monitor/` -- the Monitor: every actor's latest turn, full screen, in the overlay slot (its panel in
@@ -25,20 +25,20 @@ Each is a folder of its own, `apps/<name>/`, as any app is: its manifest (`app.t
 backend. A panel is a package of the front end's workspace (`apps/<name>/panel/`, pnpm-workspace.yaml): its source in
 `src/`, built (vite) into `dist/` -- which its manifest's `[panel] entry` names, built with the page
 (build.mjs's `panels()`), never committed -- linted, typechecked and tested with the
-workspace, on the workspace's packages alone (@galaxia/kit, ui, tokens, protocol). Galaxia finds them last
+workspace, on the workspace's packages alone (@galaxia/kit, ui, tokens, protocol). Lighthouse finds them last
 (the installer's finding.py: none is taken over by an app of the same name); none can be uninstalled; the page keeps
 them out of its menus of apps and its list's rows (the listing's `first_party`), and agents are told of one only if it
 gives them something (a tool, instructions: tool_gateway.py's `on`). What sets them apart is where they are, nothing in them: an app read from its folder here is *first party*
 (the installer's `finding.SHIPPED` and `first_party`, which galaxia_interface's `capabilities.first_party` decides), the only
 kind that may ask a capability of the system tier (`chat`, `home`, `organize`, `regroup`, `layout`, `config`,
-`manage_apps`, `notifications`, `contributions`) -- versioned with Galaxia itself, so built and tested in this repository -- or draw in
+`manage_apps`, `notifications`, `contributions`) -- versioned with Lighthouse itself, so built and tested in this repository -- or draw in
 one of the screen's own places, its `[panel] slot` (`side`, `overlay`, `corner`, `new_tab`, `agent`: every agent's
 pane, Chat's). Every home has them (the installer's `finding.SHIPPED`, on its search path), and none can be
 uninstalled; those of the screen's own places are kept out of what the reader opens and what agents are given (the app
 host's `offered`).
 
-An app any home may install or not belongs in a repository of its own (github.com/galaxia-hq/galaxia-<app>), listed by
-Galaxia's index (`galaxia/platform/index.toml`), never here. A test that needs a first party app puts its
+An app any home may install or not belongs in a repository of its own (github.com/ai-lighthouse-project/galaxia-<app>), listed by
+Lighthouse's index (`galaxia/platform/index.toml`), never here. A test that needs a first party app puts its
 folder in one `GALAXIA_FIRST_PARTY_APPS` names, never here.
 
 A wheel ships this folder inside the package (`galaxia/platform/apps/`, setup.py's build), where the

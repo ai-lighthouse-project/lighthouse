@@ -22,12 +22,12 @@
 //     machines.jobs                   each job, as it goes: its steps, what it asks
 //     machines.answer {job, choice, folder?}   what a job asks, answered
 //     machines.details                what is known of each machine: its kind, Python, the folder copied in, whether
-//                                     Galaxia made it -- and ("Step 25", 1, "Trouble") its link's trouble as the
+//                                     Lighthouse made it -- and ("Step 25", 1, "Trouble") its link's trouble as the
 //                                     service last told it (trouble()): what its reach wrote, its cause in plain words,
 //                                     when it is tried next, its tries; kept out of machines.list, which the home read
 //                                     carries, as each try changes them
 //     machines.retry {name}           its link tried again now, where it is down -> its state as the service had it
-//     machines.serve {name, home?, port?, to?}   a Galaxia home started on a machine (step 27: servers.py) -> its job
+//     machines.serve {name, home?, port?, to?}   a Lighthouse home started on a machine (step 27: servers.py) -> its job
 //     machines.unserve {name}         that home stopped -> its job (its window here closed first)
 //     machines.servers                each home started so, and whether it answers now
 //     machines.connect {name}         a window onto that home opened (windows.ts) -> {machine, url, folder}
@@ -35,10 +35,10 @@
 //     machines.lend {name, named?}    (27.3) this machine lent to that home: it reaches this machine back over the
 //                                     link, and runs apps (and commands) here -> its job
 //     machines.unlend {name}          taken back: what it runs here ended at once -> its job
-//     machines.instances              (step 34) the Galaxia instances found in each machine's Galaxia folders,
+//     machines.instances              (step 34) the Lighthouse instances found in each machine's Lighthouse folders,
 //                                     reading only -> each machine's Found
 //     machines.use / unuse {name}     (step 34) a machine used as a client of this home from now on, or no longer
-//     machines.folders {name, folders?}  (step 34) a machine's Galaxia folders said (`local`: this one's)
+//     machines.folders {name, folders?}  (step 34) a machine's Lighthouse folders said (`local`: this one's)
 //     machines.starting / start {what, machine, path?, folder?, port?}  (step 34) what a start would run, said for
 //                                     the user's confirmation; it run, as a job
 //
@@ -239,7 +239,7 @@ export class Machines implements MachinesOffered {
           ...(m.dialed === true ? { dialed: true as const } : {}),
           ...(m.client === true ? { client: true as const } : {}), // (1.6: one that joined this home -- 32.3d1)
           ...(m.used === false ? { used: false as const } : {}), // (1.7: one added, no client of this home yet)
-          ...(Array.isArray(m.folders) ? { folders: m.folders.map(String) } : {}), // (1.7: its Galaxia folders said)
+          ...(Array.isArray(m.folders) ? { folders: m.folders.map(String) } : {}), // (1.7: its Lighthouse folders said)
           ...(m.window === false ? { window: false as const } : {}), // (1.8: a client with no window here)
         };
       }),
@@ -269,7 +269,7 @@ export class Machines implements MachinesOffered {
   }
 
   /** (step 23) Where an app is placed on machine `name` (the installer's `machine` part): its supervisor and its
-   * Galaxia folder there, and (32.4a) whether it is a full client of this home (`client`: where an app with a panel may
+   * Lighthouse folder there, and (32.4a) whether it is a full client of this home (`client`: where an app with a panel may
    * run); or why not now. */
   placeAt(name: string): { sup: SupervisorCalls; there: string; client: boolean } | { why: string } {
     const why = this.unreachable(name);

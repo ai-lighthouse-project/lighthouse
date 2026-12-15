@@ -1,4 +1,4 @@
-// The panel's handlers (galaxia.js): what Galaxia asks of the panel -- a tool its manifest says the panel answers, an
+// The panel's handlers (galaxia.js): what Lighthouse asks of the panel -- a tool its manifest says the panel answers, an
 // intent, a link opened, a notice clicked -- each registered by the definition's name (@galaxia/protocol's HANDLERS),
 // for what it is for (a tool's name, an intent's kind); a call that comes before one is registered for it held, and
 // given once one is.

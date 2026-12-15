@@ -105,7 +105,7 @@ export class Refused extends RpcError {
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** (37.3a) A call refused as the platform stops, never begun at the agent service (`leave`). */
 const notBegun = (op: string) =>
-  new RpcError("unavailable", `${op}: not done -- Galaxia is restarting. Call it again in a few seconds.`);
+  new RpcError("unavailable", `${op}: not done -- Lighthouse is restarting. Call it again in a few seconds.`);
 
 export interface AgentServiceOptions {
   home: Home;

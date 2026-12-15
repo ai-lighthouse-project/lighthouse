@@ -3,7 +3,7 @@
 // attached to none), kept as `app_call` -- to its backend, or, a tool its panel answers, to an open panel of the
 // instance: each told {"ag": "call", id, tool, args, caller}, the first answer the call's; a panel waited for PAGE_WAIT
 // seconds to be open, then TOOL_WAIT for its answer. A refusal is an error result, as the agent reads it. (Step 43, I5b)
-// A call of an instance another Galaxia instance of the server owns is asked of that one whole (tools_there.ts), its
+// A call of an instance another Lighthouse instance of the server owns is asked of that one whole (tools_there.ts), its
 // access checked there.
 import { randomBytes } from "node:crypto";
 import { toolOf, type Manifest } from "@galaxia/protocol";
@@ -30,7 +30,7 @@ export interface ToolHost {
   openFile?(instance: Instance, args: Record<string, unknown>): Promise<ToolResult> | null;
   mayUse(instance: Instance, caller: Caller): Promise<boolean>;
   record(instance: Instance, kind: string, payload: Record<string, unknown>, channel?: string | null): void;
-  /** (I5b) the Galaxia instances of the server, and whose each app instance is (none: every one this one's) */
+  /** (I5b) the Lighthouse instances of the server, and whose each app instance is (none: every one this one's) */
   galaxias?: () => Galaxias | null;
 }
 

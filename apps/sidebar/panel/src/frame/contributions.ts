@@ -1,5 +1,5 @@
 // What apps add to the list's rows (protocol 1.4; the interface's README, "Contributions"): an actor's menu ("⋯": the
-// point actor.row) and its badges -- the Sidebar's to draw, as Galaxia's own points' owner. Followed by frame/features.ts
+// point actor.row) and its badges -- the Sidebar's to draw, as Lighthouse's own points' owner. Followed by frame/features.ts
 // (contributions.watch), a command picked run there (commands.run).
 
 /** A command offered at a point: the app's, its title and icon, and how it is run, given what it was picked on. */

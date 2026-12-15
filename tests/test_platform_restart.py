@@ -45,7 +45,7 @@ class RestartTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         base = os.path.realpath(self.tmp.name)
-        self.home, self.work = os.path.join(base, "home"), os.path.join(base, "work")   # Galaxia's home, ag's its ag/
+        self.home, self.work = os.path.join(base, "home"), os.path.join(base, "work")   # Lighthouse's home, ag's its ag/
         os.makedirs(self.work)
         self.addCleanup(where.point_at, where.point_at(self.home))
         self.children = []                     # the platforms the test started itself

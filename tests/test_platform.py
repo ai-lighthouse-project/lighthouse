@@ -537,7 +537,7 @@ class StopTest(HomeBase):
 
 class CommandTest(unittest.TestCase):
     def test_galaxia_is_the_platform_s_own_command(self):
-        """`galaxia`, the console script Galaxia installs, is its one command (galaxia/cli/main.py: `galaxia start` the
+        """`galaxia`, the console script Lighthouse installs, is its one command (galaxia/cli/main.py: `galaxia start` the
         platform; actors, apps, a harness's agent, ...); no `ag` since step 21."""
         import tomllib
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

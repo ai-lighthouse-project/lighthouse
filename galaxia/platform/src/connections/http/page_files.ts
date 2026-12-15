@@ -72,8 +72,8 @@ export function page(at: Built, snapshot: Record<string, unknown> | null = null)
   } catch {
     return (
       '<!doctype html><meta charset=utf-8><title>Galaxia</title><p style="font: 14px system-ui; margin: 40px">' +
-      `Galaxia's page is not built here. In the repository, run <code>${COMMAND}</code>, then reload. ` +
-      "(A Galaxia wheel comes with it built.)</p>"
+      `Lighthouse's page is not built here. In the repository, run <code>${COMMAND}</code>, then reload. ` +
+      "(A Lighthouse wheel comes with it built.)</p>"
     );
   }
   const scripts: string[] = [];

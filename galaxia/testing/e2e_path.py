@@ -1,12 +1,12 @@
-"""`python -m galaxia.testing.e2e_path [--link DIR]`: the folder of Galaxia's Playwright helpers (e2e/: test.ts,
+"""`python -m galaxia.testing.e2e_path [--link DIR]`: the folder of Lighthouse's Playwright helpers (e2e/: test.ts,
 home.ts, app-panels.ts), as installed, for an app's browser tests to import -- or, `--link DIR`, DIR made a link to it
 (made again if it points elsewhere), which an app's playwright config makes as it loads, so its specs import the
-helpers by a path of their own (`./galaxia/test`), whichever Galaxia is installed:
+helpers by a path of their own (`./galaxia/test`), whichever Lighthouse is installed:
 
     // playwright.config.ts
     execFileSync(python, ["-m", "galaxia.testing.e2e_path", "--link", "e2e/galaxia"]);
 
-Shipped with Galaxia as package data. They import Playwright from where the tests run (the app's own node_modules:
+Shipped with Lighthouse as package data. They import Playwright from where the tests run (the app's own node_modules:
 e2e/pw.ts), not from beside themselves; with the app's tsconfig's `preserveSymlinks`, its type checker finds it too."""
 
 import argparse

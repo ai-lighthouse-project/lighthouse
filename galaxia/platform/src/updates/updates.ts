@@ -1,8 +1,8 @@
-// UPDATES: Galaxia's own update, as Settings' Update shows it and starts it -- the work of the `galaxia update` command
+// UPDATES: Lighthouse's own update, as Settings' Update shows it and starts it -- the work of the `galaxia update` command
 // (galaxia/cli/update.py), run as jobs of the home's supervisor (the platform runs no program itself); what the home
 // knows added to its plan: the agents an update touches, and the apps with a newer version. No other part imports it:
 // main.ts hands it what it needs (UpdatesParts) and registers its answers with the gate. The system tier's calls,
-// `manage_apps` (the installer's capability: an update installs Galaxia's newer code):
+// `manage_apps` (the installer's capability: an update installs Lighthouse's newer code):
 //
 //     update.plan {tests?}            the command's plan (`--plan --json`: its repository fetched first; `tests`, the
 //                                     go-live check's plan too -- slower, it readies the check's worktree) with the
@@ -44,7 +44,7 @@ export interface UpdatesParts {
   catalog: { updates(): Promise<Record<string, string>>; catalog(): Promise<Record<string, unknown>> };
   /** the agent service: its `agents`, the home's agents */
   agents: { call(op: string, args?: Record<string, unknown>): Promise<unknown> };
-  /** Galaxia's Python, the one `galaxia start` runs on (default: shared/app_python.ts's galaxiaPython) */
+  /** Lighthouse's Python, the one `galaxia start` runs on (default: shared/app_python.ts's galaxiaPython) */
   python?: string;
   /** the environment the command runs in (default: the platform's) */
   env?: NodeJS.ProcessEnv;

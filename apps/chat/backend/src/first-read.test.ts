@@ -1,7 +1,7 @@
 // Chat's backend's first read of a session as its harness starts (step 36's bare carry, agent.ts's #bare): a view whose
 // first read came before the session's first message draws each turn as it comes -- one kept so before, read back,
 // too -- and one whose turns begin at a message it read draws a turn come later as before. Given @galaxia/app's fake
-// Galaxia, an agent's log of the test's own (views.fixture.ts), as chat.test.ts.
+// Lighthouse, an agent's log of the test's own (views.fixture.ts), as chat.test.ts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -16,7 +16,7 @@ import type { Page, Source } from "@galaxia/turns/types";
 import { AGENT, Log, NOW, T, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Galaxia)
+process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 describe("Chat's backend's first read as a session starts", () => {
   let tmp: string, home: string, data: string, log: Log;
   const started: FakeGalaxia[] = [];

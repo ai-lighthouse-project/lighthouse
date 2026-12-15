@@ -1,11 +1,11 @@
 """`galaxia machines`: the machines other than this one (DESIGN.md, "Step 23", 5; galaxia/core/machines), each a
 supervisor the home reaches through a link, at run/machines/<name>/supervisor.sock.
 
-    galaxia machines [list] [--json]       each machine: how it is reached now, its reach, its Galaxia folder there
+    galaxia machines [list] [--json]       each machine: how it is reached now, its reach, its Lighthouse folder there
     galaxia machines add NAME [--home DIR] [--use] REACH...
                                            a machine listed, a link kept up to it from now on: REACH the command that
                                            runs a Python 3 there, its program to follow (ssh vm python3; ssh vm docker
-                                           exec -i sbx-7 python3); DIR its Galaxia folder there (~/.galaxia-node).
+                                           exec -i sbx-7 python3); DIR its Lighthouse folder there (~/.galaxia-node).
                                            (1.7) Not a client of this home until `use` (or --use, at once): nothing
                                            is placed there till then (the user's, 2026-12-07)
     galaxia machines use NAME / unuse NAME (1.7) used as a client of this home from now on, or no longer
@@ -13,7 +13,7 @@ supervisor the home reaches through a link, at run/machines/<name>/supervisor.so
     galaxia machines watch                 each machine's state, then each change, until Ctrl-C
     galaxia machines retry NAME            its link tried again now, where it is down ("Step 25", 1, "Trouble")
     galaxia machines serve NAME [--home DIR] [--port N] [--to DIR]
-                                           a Galaxia home started on machine NAME (step 27): this checkout copied there
+                                           a Lighthouse home started on machine NAME (step 27): this checkout copied there
                                            (to ~/galaxia), installed, built and started (its home ~/.galaxia, its
                                            platform on 4200) -- each step said as it goes; run again, an update
     galaxia machines unserve NAME          that home stopped; its folders stay
@@ -21,7 +21,7 @@ supervisor the home reaches through a link, at run/machines/<name>/supervisor.so
 
 Through the home's machines service where the home's supervisor runs (the service started if it does not run); where
 none runs, machines.json itself, which the service reads as it starts. A machine needs nothing but Python 3.9 or newer
-and a user to run as: what runs Galaxia's side there is sent to it (galaxia/core/machines/bundle.py).
+and a user to run as: what runs Lighthouse's side there is sent to it (galaxia/core/machines/bundle.py).
 """
 
 import argparse
@@ -133,7 +133,7 @@ def listed(home: str, as_json: bool = False) -> int:
         return 0
     for e in entries:
         print(f"{e['name']}: {_said(states.get(e['name']) if client is not None else None)}\n"
-              f"    reach {' '.join(e['reach'])}; its Galaxia folder there {e['home']}\n"
+              f"    reach {' '.join(e['reach'])}; its Lighthouse folder there {e['home']}\n"
               f"    its supervisor here: {homes.machine_socket(home, e['name'])}")
     return 0
 
@@ -244,7 +244,7 @@ ADD_USAGE = "galaxia machines add NAME [--home DIR] [--client [--no-window]] [--
 
 def job(here: str, op: str, **args: Any) -> int:
     """A job of the service's (`serve`, `unserve`) started and followed here, each step said as it comes; what it asks
-    -- Galaxia's folder there already -- answered "into" (an update of what is there)."""
+    -- Lighthouse's folder there already -- answered "into" (an update of what is there)."""
     from galaxia.utils import rpc
     client = service(here)
     if client is None:
@@ -295,11 +295,11 @@ def servers(home: str) -> int:
     finally:
         client.rpc.close()
     if not got:
-        print("no Galaxia home started on a machine (galaxia machines serve NAME)")
+        print("no Lighthouse home started on a machine (galaxia machines serve NAME)")
         return 0
     for s in got:
         print(f"{s['machine']}: {s['state']} -- its home {s.get('home')} at {s.get('address')} there, "
-              f"Galaxia in {s.get('code')}, started {_when(s.get('started'))}"
+              f"Lighthouse in {s.get('code')}, started {_when(s.get('started'))}"
               + (f"; this machine lent to it, listed there as {s['lent']}" if s.get("lent") else ""))
     return 0
 
@@ -321,7 +321,7 @@ def _add_args(words: List[str]) -> Tuple[str, str, List[str], bool, bool, bool]:
             use, rest = True, rest[1:]
         elif rest[0] == "--home":
             if len(rest) < 2:
-                raise ValueError("--home: its Galaxia folder there")
+                raise ValueError("--home: its Lighthouse folder there")
             there, rest = rest[1], rest[2:]
         else:
             there, rest = rest[0].split("=", 1)[1], rest[1:]
@@ -369,7 +369,7 @@ def main(argv: List[str]) -> int:
         shown.add_argument("--json", action="store_true")
         sub.add_parser("add", help="a machine listed, and a link kept up to it", usage=ADD_USAGE,
                        description="REACH: the command that runs a Python 3 there, its program to follow (ssh vm "
-                                   "python3); DIR: its Galaxia folder there (default ~/.galaxia-node)")
+                                   "python3); DIR: its Lighthouse folder there (default ~/.galaxia-node)")
         removed = sub.add_parser("remove", help="a machine no longer listed")
         removed.add_argument("name")
         sub.add_parser("watch", help="each machine's state as it changes")
@@ -378,15 +378,15 @@ def main(argv: List[str]) -> int:
         for word, said in (("use", "used as a client of this home from now on (1.7)"),
                            ("unuse", "no longer used as a client of this home (1.7)")):
             sub.add_parser(word, help=said).add_argument("name")
-        served = sub.add_parser("serve", help="a Galaxia home started on a machine listed (step 27)")
+        served = sub.add_parser("serve", help="a Lighthouse home started on a machine listed (step 27)")
         served.add_argument("name")
         served.add_argument("--home", default=None, help="its home there (default ~/.galaxia)")
         served.add_argument("--port", type=int, default=None, help="its platform's port there (default 4200)")
-        served.add_argument("--to", default=None, help="where Galaxia is copied there (default ~/galaxia)")
-        unserved = sub.add_parser("unserve", help="the Galaxia home started on a machine stopped")
+        served.add_argument("--to", default=None, help="where Lighthouse is copied there (default ~/galaxia)")
+        unserved = sub.add_parser("unserve", help="the Lighthouse home started on a machine stopped")
         unserved.add_argument("name")
-        sub.add_parser("servers", help="each Galaxia home started on a machine, and whether it answers")
-        lent = sub.add_parser("lend", help="this machine lent to the Galaxia home started on a machine (step 27.3): "
+        sub.add_parser("servers", help="each Lighthouse home started on a machine, and whether it answers")
+        lent = sub.add_parser("lend", help="this machine lent to the Lighthouse home started on a machine (step 27.3): "
                               "anything of that home, its agents too, can then run programs here as you")
         lent.add_argument("name")
         lent.add_argument("--as", dest="named", default=None, help="the name it lists this machine by there")

@@ -1,4 +1,4 @@
-"""Codex (`codex`): its class, everything of it Galaxia knows.
+"""Codex (`codex`): its class, everything of it Lighthouse knows.
 
     its plugin's parts (DESIGN.md, "Step 20c": harnesses/contract.py), a module each, moved at step 20c from its old
     facts and launch modules: info.py, files.py, transcript.py (its calls, items, tools), record.py (its record of a session),

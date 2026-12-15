@@ -3,7 +3,7 @@ each machine but the home itself (`local`, never listed). Read and written under
 machines service writes it, and `galaxia machines` where the service does not run. Standard library and galaxia.core
 alone.
 
-    NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Galaxia folder where
+    NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Lighthouse folder where
                                 none is said
     check(name, reach, there)   a machine as it is listed -> {name, reach, home}; ValueError: what is wrong
     load(home)                  the machines listed, in the order they were added ([] for no file)
@@ -18,12 +18,12 @@ alone.
                                 1.7, and on one that joined or was lent, yes. A machine added by the user is not, until
                                 they say so (the user's, 2026-12-07: adding a machine does nothing else)
     set_used(home, name, used)  that said of machine `name` -> its entry; KeyError: not listed
-    folders(home, name=LOCAL)   (1.7) the Galaxia folders searched on a machine for instances (`folders` as listed;
+    folders(home, name=LOCAL)   (1.7) the Lighthouse folders searched on a machine for instances (`folders` as listed;
                                 none said: FOLDERS); this home's own machine's kept as the file's "local"
     set_folders(home, name, folders) those said (none: FOLDERS again) -> them; KeyError: not listed
     window(entry)               (1.8, step 34c) whether a client runs a window onto this home's page: `window` as
                                 listed (False: it joined with --no-window, and an agent can't run there); absent, yes
-    instance(entry)             (1.9, step 45) whether it is a Galaxia instance of this server's (`instance`, listed
+    instance(entry)             (1.9, step 45) whether it is a Lighthouse instance of this server's (`instance`, listed
                                 only in a server's folder): its link carries the server's database, log and router to
                                 it, and nothing else -- never a client, never lent, no run placed there
     instances(home)             (1.9) the instances listed: [] where there is no machines.json (nothing made, no lock)
@@ -45,7 +45,7 @@ from galaxia.core import home as homes
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
 LOCAL = "local"
 DEFAULT_HOME = "~/.galaxia-node"
-#: (1.7) where a machine's Galaxia folders are looked for, none said: a home, the clients' folder, nodes (each `~` the
+#: (1.7) where a machine's Lighthouse folders are looked for, none said: a home, the clients' folder, nodes (each `~` the
 #: user's home there; `*` any characters)
 FOLDERS = ["~/.galaxia", "~/.galaxia-clients", "~/.galaxia-node*"]
 
@@ -61,11 +61,11 @@ def check(name: Any, reach: Any, there: Any = DEFAULT_HOME, client: bool = False
         raise ValueError(f"a machine's reach: the command that runs a Python 3 on it, as a list of words "
                          f"(['ssh', 'vm', 'python3']), not {reach!r}")
     if not isinstance(there, str) or not there.strip():
-        raise ValueError(f"a machine's home: its Galaxia folder there, not {there!r}")
+        raise ValueError(f"a machine's home: its Lighthouse folder there, not {there!r}")
     entry: Entry = {"name": name, "reach": [str(a) for a in reach], "home": there}
     if instance:                                         # (1.9: the server's link to it alone; nothing else said)
         if client:
-            raise ValueError(f"{name}: a Galaxia instance of this server is no client of it")
+            raise ValueError(f"{name}: a Lighthouse instance of this server is no client of it")
         return {**entry, "instance": True}
     if client:
         entry["client"] = True
@@ -162,7 +162,7 @@ def locked_instances(home: str) -> Iterator[List[Entry]]:
 def add(home: str, name: str, reach: Sequence[str], there: str = DEFAULT_HOME, client: bool = False,
         used: Any = None, folders: Any = None, window: Any = None, instance: bool = False) -> Entry:
     """Machine `name` listed (`used`: whether this home uses it as a client -- None: not said, as before 1.7, so yes;
-    (1.8) `window` False: a client that joined with no window onto this home's page; (1.9) `instance`: a Galaxia
+    (1.8) `window` False: a client that joined with no window onto this home's page; (1.9) `instance`: a Lighthouse
     instance of this server's, `there` its home)."""
     entry = check(name, list(reach), there, client, used, folders, window, instance)
     with _locked(home):
@@ -188,12 +188,12 @@ def window(entry: Entry) -> bool:
 
 
 def instance(entry: Entry) -> bool:
-    """(1.9, step 45) Whether it is a Galaxia instance of this server's (module doc)."""
+    """(1.9, step 45) Whether it is a Lighthouse instance of this server's (module doc)."""
     return entry.get("instance") is True
 
 
 def instances(home: str) -> List[Entry]:
-    """(1.9) The Galaxia instances `home` lists -- a server's folder's, whose machines service then runs (galaxia/cli/
+    """(1.9) The Lighthouse instances `home` lists -- a server's folder's, whose machines service then runs (galaxia/cli/
     supervised.py's `declared`); [] where it lists none, or has no machines.json (nothing made then: no lock file)."""
     if not os.path.exists(homes.machines_file(home)):
         return []
@@ -248,7 +248,7 @@ def set_used(home: str, name: str, used_: bool) -> Entry:
 
 
 def folders(home: str, name: str = LOCAL) -> List[str]:
-    """(1.7) The Galaxia folders searched on machine `name` (this home's own: `local`) -- FOLDERS where none is said."""
+    """(1.7) The Lighthouse folders searched on machine `name` (this home's own: `local`) -- FOLDERS where none is said."""
     with _locked(home):
         if name == LOCAL:
             said = (_file(home).get("local") or {}).get("folders")
@@ -258,7 +258,7 @@ def folders(home: str, name: str = LOCAL) -> List[str]:
 
 
 def set_folders(home: str, name: str, folders_: Any) -> List[str]:
-    """(1.7) The Galaxia folders searched on machine `name` said (none: FOLDERS again) -> them."""
+    """(1.7) The Lighthouse folders searched on machine `name` said (none: FOLDERS again) -> them."""
     said = _folders(folders_)
     if name != LOCAL:
         _change(home, name, folders=said)

@@ -3,7 +3,7 @@
 // agent's too) do on the disk. An app found is installed and on in every group (finding.ts); these change what is
 // found. A home's apps are in its <home>/apps/.
 //
-//   stage(source)             a folder or a git URL -- or the name of an app of Galaxia's index, its source -- copied
+//   stage(source)             a folder or a git URL -- or the name of an app of Lighthouse's index, its source -- copied
 //                             aside, into <home>/apps/.incoming/<id>, and its app.toml read with every check the
 //                             manifest's reading makes -> Staged; a bad one is removed again: InstallError
 //   staged(id)                a staged app, read again
@@ -13,7 +13,7 @@
 //                             `update`: in place of the one there, its data/ kept, and its backend's log (LOG)
 //   discard(id)               a staged app removed, not installed
 //   uninstall(name, folder, data)   an app found in `folder` uninstalled: one installed in the home, its folder
-//                             removed but its data/ (`data`: that too); one of GALAXIA_APPS_PATH's or Galaxia's own:
+//                             removed but its data/ (`data`: that too); one of GALAXIA_APPS_PATH's or Lighthouse's own:
 //                             InstallError, saying where
 //   dataPath(name)            an app's data folder, <home>/apps/<name>/data (`dataFolder`: made)
 //   source(folder)            where an installed app came from: {kind: "git"|"folder", source, commit, code, at}
@@ -21,12 +21,12 @@
 //                             files' hash, filesCode), or null: an app's backend restarted only when this changes
 //                             (apps/hosted.ts), so installing the same code again keeps it running
 //   latest(url)               a git source's newest commit (its HEAD), or null
-//   index()                   Galaxia's index of apps to install (index.toml, shipped with the package;
+//   index()                   Lighthouse's index of apps to install (index.toml, shipped with the package;
 //                             GALAXIA_APPS_INDEX names another, "" none): [{name, label, description, source, default,
 //                             needs}]
 //
-// An app whose manifest asks a newer protocol than this Galaxia speaks is refused as it is staged, saying which; so is
-// one asking a system capability, which only an app that comes with Galaxia may (`chat`), saying so. git runs as a job
+// An app whose manifest asks a newer protocol than this Lighthouse speaks is refused as it is staged, saying which; so is
+// one asking a system capability, which only an app that comes with Lighthouse may (`chat`), saying so. git runs as a job
 // of the home's supervisor (`jobs`, handed in: connections/services/jobs.ts -- never a password prompt nobody sees),
 // as the SDK's command does (environment.ts); a platform under no supervisor stages nothing from git, saying so.
 import { createHash, randomUUID } from "node:crypto";
@@ -88,7 +88,7 @@ export interface Staged {
   source: Record<string, unknown>;
 }
 
-/** An app of Galaxia's index. */
+/** An app of Lighthouse's index. */
 export interface IndexEntry {
   name: string;
   label: string;
@@ -218,7 +218,7 @@ function move(src: string, dst: string): void {
 }
 
 /** What the installer does on the disk of a home (module doc). `env`: where GALAXIA_APPS_INDEX is read; `index`:
- * Galaxia's own index's file; `environment`: an app's own Python made (the SDK's command, environment.ts) -- its
+ * Lighthouse's own index's file; `environment`: an app's own Python made (the SDK's command, environment.ts) -- its
  * failure an Error whose words the user reads; `jobs`: git run (the home's supervisor's). */
 export class Installing {
   readonly home: string;
@@ -285,7 +285,7 @@ export class Installing {
       try {
         m = loadManifest(dest);
       } catch (err) {
-        if (err instanceof TooNewError) throw new InstallError(err.message); // (1.11: "update Galaxia", as it says)
+        if (err instanceof TooNewError) throw new InstallError(err.message); // (1.11: "update Lighthouse", as it says)
         if (err instanceof ManifestError) throw new InstallError(`${FILE}: ${err.message}`);
         throw err;
       }
@@ -342,7 +342,7 @@ export class Installing {
 
   /** App `name`, found in `folder`, uninstalled (module doc) -> how: "home". */
   uninstall(name: string, folder: string, origin: string, data = false): string {
-    if (origin === "galaxia") throw new InstallError(`${name} comes with Galaxia: it can't be uninstalled`);
+    if (origin === "galaxia") throw new InstallError(`${name} comes with Lighthouse: it can't be uninstalled`);
     if (origin === "path")
       throw new InstallError(`${name} is in ${path.dirname(folder)} (on GALAXIA_APPS_PATH): remove it there`);
     const own = path.join(this.appsDir(), name);
@@ -386,7 +386,7 @@ export class Installing {
     return got.code === 0 && first.length ? first[0] : null;
   }
 
-  /** Galaxia's index of apps to install (module doc): each {name, label, description, source, default, needs} --
+  /** Lighthouse's index of apps to install (module doc): each {name, label, description, source, default, needs} --
    * `default`: installed on a home's first run. */
   index(): IndexEntry[] {
     const file = INDEX_ENV in this.env ? (this.env[INDEX_ENV] as string) : this.indexFile;

@@ -1,6 +1,6 @@
 """`python -m galaxia.testing.lint_panels [--app FOLDER ...] [--served URL=FOLDER ...] [--modules FOLDER ...]`: an app's panel linted (lint_panels.mjs: its
 panel/index.html's scripts, as one scope, and its modules, each import checked against what the module it names exports
--- the panel kit's, as this Galaxia serves it, among them; a library's its backend serves, with --served), run in
+-- the panel kit's, as this Lighthouse serves it, among them; a library's its backend serves, with --served), run in
 Node from the working directory, whose node_modules has ESLint, @eslint/js and globals (an app's own package.json:
 README.md, "Panel lint"). No --app: the app in the working directory. Its exit status is the lint's."""
 

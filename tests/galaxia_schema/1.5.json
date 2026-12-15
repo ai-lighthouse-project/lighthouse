@@ -1051,7 +1051,7 @@
    },
    "capability": null,
    "stream": false,
-   "doc": "Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
+   "doc": "Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
   },
   "settings.get": {
    "where": "both",

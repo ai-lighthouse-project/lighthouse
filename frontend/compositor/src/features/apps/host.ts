@@ -123,7 +123,7 @@ export class AppPane {
   private vouched: boolean | null = true;
   private unvouched: MessageEvent[] = [];
   private readonly onTheme = () => requestAnimationFrame(() => this.push("theme", { value: this.themeNow() }));
-  /** The theme it is told: an agent pane's and an app of Galaxia's own's with how an actor at work is drawn (the system
+  /** The theme it is told: an agent pane's and an app of Lighthouse's own's with how an actor at work is drawn (the system
    * tier's ui.theme; the Monitor's cards). */
   private readonly themeNow = (): AgTheme => (this.agentPane || this.app.first_party ? paneTheme() : theme());
   /** Where its panel asks a native page of its app kept (galaxia.ui.nativePlace), in the frame's own coordinates; and
@@ -420,7 +420,7 @@ export class AppPane {
   private answer(op: string, a: Record<string, unknown>): unknown {
     if (isCall(op) && ANSWERS[op]) return ANSWERS[op](this, a);
     if (isShell(op) && SHELL[op]) {
-      checked(this, op, a); // (the system tier's of the page's: an app of Galaxia's own asking its capability)
+      checked(this, op, a); // (the system tier's of the page's: an app of Lighthouse's own asking its capability)
       return SHELL[op](this, a);
     }
     switch (op) {
@@ -488,7 +488,7 @@ export class AppPane {
       native: !!desktop() && !!this.app.capabilities?.native_view,
       spelling: !!desktop()?.spelling,
       calls: [...uiServed(this.app), ...shellServed(this.app)], // (its kit's galaxia.has: the `ui` calls served
-      // here, and the system tier's of the page's to an app of Galaxia's own)
+      // here, and the system tier's of the page's to an app of Lighthouse's own)
       selection: this.hooks.selection(),
       theme: this.themeNow(),
       actors: (this.app.capabilities?.actors || this.agentPane) && this.hooks.actors ? this.hooks.actors() : null,

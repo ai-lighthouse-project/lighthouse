@@ -1,7 +1,7 @@
-// The host with no app installed -- none of the test apps, and Galaxia comes with its own alone (Chat, every agent's
+// The host with no app installed -- none of the test apps, and Lighthouse comes with its own alone (Chat, every agent's
 // pane; Settings: a platform started by galaxia/testing/serve.py with no --app: playwright.config.ts's
 // second, the projects "<engine>-bare") -- and its own flows: the list and an actor's Chat, a menu with no app in it,
-// Settings' Apps with none installed but Galaxia's own, a new tab, tabs and panes, and links to apps or to web pages,
+// Settings' Apps with none installed but Lighthouse's own, a new tab, tabs and panes, and links to apps or to web pages,
 // which no app is there to take.
 import type { Page } from "@playwright/test";
 import { chat, expect, oneProcess, test } from "./test";
@@ -31,7 +31,7 @@ async function says(page: Page, id: string, md: string) {
   return chat(page).locator(`#${id} a`);
 }
 
-test("no app here but Galaxia's own: the server says so, and the page lists its agents and opens one's Chat", async ({
+test("no app here but Lighthouse's own: the server says so, and the page lists its agents and opens one's Chat", async ({
   page,
   request,
 }) => {
@@ -39,7 +39,7 @@ test("no app here but Galaxia's own: the server says so, and the page lists its 
   type Listed = { name: string; slot: string; first_party: boolean };
   const listed = apps.apps as Listed[];
   const opened = listed.filter((a) => a.slot === "panel" && !a.first_party); // the apps a reader opens: none
-  expect([opened, apps.instances, apps.broken]).toEqual([[], [], []]); // (Galaxia's own instances: the home's, in no group)
+  expect([opened, apps.instances, apps.broken]).toEqual([[], [], []]); // (Lighthouse's own instances: the home's, in no group)
   expect(listed.map((a) => [a.name, a.slot]).sort()).toEqual([
     ["chat", "agent"],
     ["executor", "panel"], // (no panel: agents' commands and file tools, run where it runs; its slot the default)
@@ -50,7 +50,7 @@ test("no app here but Galaxia's own: the server says so, and the page lists its 
     ["notifications", "corner"],
     ["settings", "panel"],
     ["sidebar", "side"],
-  ]); // Galaxia's own alone (Settings: opened by the page's own controls)
+  ]); // Lighthouse's own alone (Settings: opened by the page's own controls)
   await openActor(page, CLAUDE);
   await expect(side(page).locator("#agents .agent:not([data-of-app])", { hasText: CODEX })).toHaveCount(1);
   await expect(page.locator("#pane-here")).toBeVisible();
@@ -59,7 +59,9 @@ test("no app here but Galaxia's own: the server says so, and the page lists its 
   await expect(side(page).locator("#agents .app-row")).toHaveCount(0);
 });
 
-test("the group's menu offers no app, and Settings' Apps shows none installed but Galaxia's own", async ({ page }) => {
+test("the group's menu offers no app, and Settings' Apps shows none installed but Lighthouse's own", async ({
+  page,
+}) => {
   await open(page);
   const row = folderLine(page, GATHERER);
   await row.hover();
@@ -73,7 +75,7 @@ test("the group's menu offers no app, and Settings' Apps shows none installed bu
   const rows = apps.locator(".ap-row");
   await expect(rows.first()).toBeVisible();
   for (const badge of await rows.locator(".ap-badge:first-child").allTextContents())
-    expect(badge).toBe("Comes with Galaxia"); // Galaxia's own alone, itself among them: never uninstalled
+    expect(badge).toBe("Comes with Lighthouse"); // Lighthouse's own alone, itself among them: never uninstalled
   const own = apps.locator('.ap-row[data-app="settings"]');
   await own.locator(".ap-more").click();
   await expect(settings(page).getByRole("menuitem")).toHaveText(["Details"]);
@@ -85,7 +87,7 @@ test("a new tab and the agents' panes, with no app", async ({ page }) => {
   const before = await tabs(page).count();
   await page.locator(".lay-tab-add").click();
   await expect(tabs(page)).toHaveCount(before + 1);
-  await expect(newTabBox(page)).toBeVisible(); // (the Launcher's, Galaxia's own)
+  await expect(newTabBox(page)).toBeVisible(); // (the Launcher's, Lighthouse's own)
   await side(page).locator("#agents .agent:not([data-of-app])", { hasText: CODEX }).click();
   await expect(page.locator("#panes > .pane")).toHaveCount(1);
   await expect(page.locator("#top-row > .app-pane")).toHaveCount(0);

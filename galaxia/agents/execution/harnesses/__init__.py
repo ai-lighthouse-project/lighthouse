@@ -1,4 +1,4 @@
-r"""The harnesses Galaxia runs its agents on (DESIGN.md, "Step 20c": the harness, defined): one plugin each, its info
+r"""The harnesses Lighthouse runs its agents on (DESIGN.md, "Step 20c": the harness, defined): one plugin each, its info
 and six parts (contract.py), in one folder per harness -- what it is (how it shapes its model calls, which of the text
 it sends is its own, what its tools do, what its own records of a session hold), its adaptor and hook, and how it is
 started. What reads harnesses (the agent layer, ag's hook servers and policies) reads them through this package and its

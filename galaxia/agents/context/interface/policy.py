@@ -121,7 +121,7 @@ class TypeIds:
 class Policy(ABC):
     r"""One way of building an agent's context from the group's database.
 
-    A policy imports nothing of the rest of Galaxia but this interface (and, if it likes, the
+    A policy imports nothing of the rest of Lighthouse but this interface (and, if it likes, the
     policies' toolkit): everything it works with is handed to it.
 
     **Construction.** The constructor takes whichever of these keyword arguments it names

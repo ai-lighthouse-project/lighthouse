@@ -1,16 +1,16 @@
-# Writing a Galaxia app
+# Writing a Lighthouse app
 
 An app is a folder with three parts: a manifest (`app.toml`), a backend that runs as a program of its own, and a panel
-(a web page the platform shows beside an agent's conversation). The backend talks to Galaxia through `galaxia_app`
+(a web page the platform shows beside an agent's conversation). The backend talks to Lighthouse through `galaxia_app`
 over its stdin and stdout. The panel talks to it through the panel kit over a WebSocket on the app's own port. Both
 use the same `galaxia` object (protocol 1.4), defined once, as data, by the interface: the contract as data
 (`galaxia/platform/protocols/`, its README the specification -- the definition, the wire, the manifest's format, the
 capability rules -- and its test vectors), read in Python by `galaxia_interface` (beside `galaxia_app`, here in
 `galaxia/sdk/`). `galaxia_app` is built on it, and an app imports only `galaxia_app`: what moved to the interface
 (`galaxia_app.manifest`, `.protocol`, `.links`, `.errors`, ...) is importable here too. The two are the Python SDK,
-installable alone: `pip install galaxia/sdk` (from a checkout of Galaxia), or with Galaxia itself.
+installable alone: `pip install galaxia/sdk` (from a checkout of Lighthouse), or with Lighthouse itself.
 
-The example throughout is Notepad, Galaxia's test app (`tests/apps/notepad/`): a notepad the user and their agents
+The example throughout is Notepad, Lighthouse's test app (`tests/apps/notepad/`): a notepad the user and their agents
 share. Copy its layout to start an app.
 
 **A backend in TypeScript** is written the same way with `@galaxia/app` (`frontend/packages/app/`, its README the guide,
@@ -39,7 +39,7 @@ description = "a notepad you and your agents share"
 instances = "per-folder"          # one | per-folder | per-checkout | per-repository | many
 access = "task"                   # "task": each instance its own, with its own agents if it has any; "group": one the
                                   # group shares. Every agent of the group may use either (step 44)
-galaxia = "1.3"                   # the protocol version it needs: refused by an older Galaxia, saying why
+galaxia = "1.3"                   # the protocol version it needs: refused by an older Lighthouse, saying why
 instructions = """What its agents are told: Notepad is a notepad the user sees beside your conversation..."""
 
 [backend]
@@ -159,16 +159,16 @@ process's) goes to its log, `<home>/apps/notepad/log`. Its child processes inher
 platform's mark: a child that imports `galaxia_app` is not an app, and its `connect()` raises `GalaxiaError` (kind
 `not_started`). Test an app with `FakeGalaxia`.
 
-**An app Galaxia did not start** (1.7). The same program, run by you -- a desktop app, a script, a program on another
-machine -- connects to the Galaxia it finds and runs as it would inside it: agents get its tools, its instance opens in
+**An app Lighthouse did not start** (1.7). The same program, run by you -- a desktop app, a script, a program on another
+machine -- connects to the Lighthouse it finds and runs as it would inside it: agents get its tools, its instance opens in
 the platform, it messages agents.
 
 ```python
-galaxia = connect()                     # its app.toml from the folder it runs in; the Galaxia of ~/.galaxia
+galaxia = connect()                     # its app.toml from the folder it runs in; the Lighthouse of ~/.galaxia
 galaxia = connect(url="http://127.0.0.1:4200", manifest="path/to/app.toml", group="research")
 ```
 
-It finds Galaxia at `url`, else `GALAXIA_URL`, else in the home's `run/address.json` (`$GALAXIA_HOME`, else
+It finds Lighthouse at `url`, else `GALAXIA_URL`, else in the home's `run/address.json` (`$GALAXIA_HOME`, else
 `~/.galaxia`), and says who it is with its manifest (`manifest`: a dict, an app.toml or its folder; else
 `GALAXIA_MANIFEST`, else `./app.toml`; reading TOML needs Python 3.11). Its `[backend]` may be left out: it is its own.
 Its instance opens in `group` (else GALAXIA_GROUP, else the group `galaxia claude` starts in), on `folder` for an app
@@ -176,13 +176,13 @@ opened per folder, its window filed in the folder of the list `place` names (els
 `[[schedules]]` run on its own clock (`galaxia_app.clock`), connected or not, its state in its data folder; a file it
 answers with (`Response.file_at`) is sent as its bytes. (1.8) An app with a window of its own says so
 (`connect(window=True)`, or `{bundle, url}`) and brings it forward when asked (`@galaxia.instances.on_show`, given the
-link the user followed); `connect(launch=True)` lets Galaxia start it again as it was started, the user asking to see it
-while it isn't running. (1.9) Its manifest's `[panel]` opens in Galaxia's page as an installed app's does: the library
+link the user followed); `connect(launch=True)` lets Lighthouse start it again as it was started, the user asking to see it
+while it isn't running. (1.9) Its manifest's `[panel]` opens in Lighthouse's page as an installed app's does: the library
 answers the platform's `panel_file` with the files of its panel's folder (the `[panel] entry`'s, beside its app.toml;
 none outside it), and its panel uses the kit, `galaxia.request` and its routes as any panel does.
-With no Galaxia running, or its connection lost, it goes on: its calls raise `Gone` ("not connected"), `galaxia.connected`
+With no Lighthouse running, or its connection lost, it goes on: its calls raise `Gone` ("not connected"), `galaxia.connected`
 says so, and it connects again by itself, its handlers and its followers kept. `galaxia.run()` returns once you call
-`galaxia.close()` (or Galaxia refuses it). Galaxia keeps its manifest, so while it isn't running its tools still list
+`galaxia.close()` (or Lighthouse refuses it). Lighthouse keeps its manifest, so while it isn't running its tools still list
 for agents and answer that it isn't running. An installed app's name is refused: uninstall it, or name yours otherwise.
 
 **Calls.** `galaxia.at(instance)` (`here`) has every call of the definition for that instance, named
@@ -255,7 +255,7 @@ then keeps its id (an answer's `channel`):
 
 ```python
 def own_agent(here):
-    """The instance's own agent: the one agents.list says is its own (1.18) -- on an older Galaxia, which says no `own`,
+    """The instance's own agent: the one agents.list says is its own (1.18) -- on an older Lighthouse, which says no `own`,
     the one named as [[agents]] says, else its one attached agent (renamed by the user)."""
     rows = here.agents.list()
     if any("own" in r for r in rows):
@@ -345,12 +345,12 @@ where = "window"
 Each label must be unique within the app. Omit `new` to reuse an available instance. A fresh instance requires
 `instances = "many"`. Omit `path` to open the app itself, or set it to a path such as `compose` that matches
 the app's own `[[links]]`. A link path uses the same percent encoding as an `ag://` link. The default
-destination is a Galaxia tab. The web interface also uses a tab for `where = "window"`. These shortcuts
-require Galaxia protocol 1.22.
+destination is a Lighthouse tab. The web interface also uses a tab for `where = "window"`. These shortcuts
+require Lighthouse protocol 1.22.
 
 ## Contributions
 
-(1.4) An app can add to the shared screen without a panel -- as VS Code's `contributes` -- at Galaxia's own places
+(1.4) An app can add to the shared screen without a panel -- as VS Code's `contributes` -- at Lighthouse's own places
 (the interface's README, "Contributions": the points, what a command picked at each is given, and the facts a menu's
 `when` may test). Each is shown to the user before the app is installed; none changes, hides or restyles another's.
 
@@ -358,7 +358,7 @@ require Galaxia protocol 1.22.
 [[commands]]                      # run by its backend, given what it was picked on
 name = "tidy"
 title = "Tidy the notes"
-icon = "sparkle"                  # one of Galaxia's icons, by name
+icon = "sparkle"                  # one of Lighthouse's icons, by name
                                   # palette = false: only in the menus that offer it
 
 [[menus]]                         # the command offered in an actor's menu in the list, where `when` holds
@@ -440,7 +440,7 @@ link.href = galaxia.url("export", { dl: 1 });                    // a query of i
 ```
 
 Such a request names no panel (`Request.panel` is None). A page the backend serves whose own relative URLs must resolve
-under its instance (a file shown in a frame with its images beside it, as galaxia-fileedit's editor shows one) is served
+under its instance (a file shown in a frame with its images beside it, as lighthouse-fileedit's editor shows one) is served
 at `/api/w/<group>/<instance>/<path>` instead, the same route.
 
 **Answers that are not JSON:**
@@ -450,7 +450,7 @@ at `/api/w/<group>/<instance>/<path>` instead, the same route.
   only a regular file under the app's data folder, the instance's folder or the app's own folder (with `docs`, under a
   `root=` it names); anything else is refused with 403.
 - `Response.stream(items)`: a stream of frames, each `(head, data)` -- a JSON object, and bytes or None -- or a head
-  alone. Galaxia frames them; the panel reads them with `galaxia.stream(path, query)`, an async iterator of
+  alone. Lighthouse frames them; the panel reads them with `galaxia.stream(path, query)`, an async iterator of
   `{head, data}` over its own connection to the platform, each frame a message between its calls' (no HTTP
   connection held for it: a browser keeps six to an origin):
 
@@ -515,7 +515,7 @@ A call returns a promise, rejected with an Error carrying the refusal's `kind`. 
 | `/_galaxia/kit.css` | the platform's theme colours (`var(--ink)`, `var(--surface)`, ...), light and dark; a terminal's too (`--term-bg`, `--term-ink`, and its 16 colours and selection: `--ansi-black` ... `--ansi-bright-white`, `--ansi-selection`) |
 
 Any other library (Markdown, a sanitizer, an editor) is the app's own: bundle it in the panel's folder, or have its
-backend serve it (a library's Python package with its panel's code inside, as galaxia-fileedit's: "An editor of the
+backend serve it (a library's Python package with its panel's code inside, as lighthouse-fileedit's: "An editor of the
 shared files").
 
 **Native views** (capability `native_view`; the Browser's tabs). In the desktop app a panel can keep a native web page
@@ -618,21 +618,21 @@ shows them to the user before installing:
 | `docs` | `docs.*`, and serving a file under a root it names |
 | `edit_guard` | refuse its agents' own edit tools on files it holds (`edits.guard`) |
 | `native_view` | a native web view over its panel in the desktop app (`ui.native_*`, `native.on_link`) |
-| `chat`, `home`, `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`, `contributions` | the system tier's (below): an app that comes with Galaxia alone |
+| `chat`, `home`, `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`, `contributions` | the system tier's (below): an app that comes with Lighthouse alone |
 
 ## The system tier
 
-Besides this contract, Galaxia has a system tier: calls only its own apps may make -- first party, shipped with
-Galaxia in its repository's `apps/` (Chat, the Sidebar, Settings, ...) -- with capabilities of their own (`chat`, `home`,
+Besides this contract, Lighthouse has a system tier: calls only its own apps may make -- first party, shipped with
+Lighthouse in its repository's `apps/` (Chat, the Sidebar, Settings, ...) -- with capabilities of their own (`chat`, `home`,
 `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`; `contributions`: drawing other apps'
 contributions at its places, and running a command picked there). `regroup` is `tree.regroup` alone -- agents and app
 windows moved between groups, a group merged into another -- split from `organize` (every other change of the list)
 so an app that needs only that, Chat's Details, is given nothing more. A first party app may also draw in one of the screen's own places,
 `[panel] slot`: `side`, `overlay`, `corner`, `new_tab` (the interface's README, "Slots and dragging"). It is
-versioned with Galaxia itself and changes without notice, in any commit: its only callers are built and tested with
+versioned with Lighthouse itself and changes without notice, in any commit: its only callers are built and tested with
 it, in the same repository. It is not part of the protocol: none of it is in a version's schema, in `calls.py`, or in
 `galaxia.d.ts`. Any other app is refused each system call, whatever its manifest asks, and installing an app whose
-manifest asks a system capability is refused, saying why. Galaxia's own apps reach it through `galaxia_app.system`
+manifest asks a system capability is refused, saying why. Lighthouse's own apps reach it through `galaxia_app.system`
 (`system.at(here)`; a backend's own, bound to no instance, `system.of(galaxia)`, each call naming its agent's `group`,
 as an app whose panels are bound to none makes them: Chat's) and the panel's `galaxia.system`, declared in
 `galaxia-system.d.ts` beside `galaxia.d.ts`; a test makes its app first party by putting its folder in one that
@@ -641,7 +641,7 @@ as an app whose panels are bound to none makes them: Chat's) and the panel's `ga
 ## An editor of the shared files
 
 An app that shows a folder's files and edits them with the user and its agents need not write its own editor:
-[galaxia-fileedit](https://github.com/galaxia-hq/galaxia-fileedit) is one, a library of its own (not part of Galaxia),
+[lighthouse-fileedit](https://github.com/ai-lighthouse-project/lighthouse-fileedit) is one, a library of its own (not part of Lighthouse),
 on the platform's primitives: the shared files (`docs`), the edit guard (`edit_guard`), files served
 (`Response.file_at`). Its backend, `galaxia_fileedit.FileEdit(galaxia, ...)`, made in the app's `setup`, registers its
 handlers on the object -- its panel's requests (`edit/...`), its agents' file tools, the guard on their own edit tools,
@@ -652,7 +652,7 @@ its panel imports its modules from there; the Files app and the LaTeX editor are
 ## Testing
 
 - **Unit tests:** `galaxia_app.testing.FakeGalaxia(setup, folder=".")` gives `setup` an object backed by an in-memory
-  Galaxia, which checks every call as the platform does (against the app's manifest) and records what the app did:
+  Lighthouse, which checks every call as the platform does (against the app's manifest) and records what the app did:
 
   ```python
   import os, unittest
@@ -684,7 +684,7 @@ its panel imports its modules from there; the Files app and the LaTeX editor are
 - **Conformance:** `python -m galaxia_app.conformance --app . -- python -m notepad.backend`.
 - **Against a real platform, and in a browser:** `galaxia.testing` (its README). `HomeBase` with
   `Platform(apps=["."])` runs Python tests (`d.panel_tool(...)` calls a tool its panel answers, as an agent; `Panel`
-  plays a panel). `python -m galaxia.testing.serve --app .` with Galaxia's Playwright helpers runs browser
+  plays a panel). `python -m galaxia.testing.serve --app .` with Lighthouse's Playwright helpers runs browser
   tests in Chromium, Firefox and WebKit; `holdCalls` holds the calls a panel makes, such as a message to an agent the
   test home can't deliver. Notepad's `e2e/` and `playwright.config.ts` are set up this way.
 
@@ -693,7 +693,7 @@ its panel imports its modules from there; the Files app and the LaTeX editor are
 Lay the backend out as a Python package (`notepad/`), with a `pyproject.toml` naming the project and a manifest command
 naming the module (`python -m notepad.backend`): its modules import by their package's name, in its process and in its
 tests. List its dependencies in `pyproject.toml` (`[project] dependencies`; a `requirements.txt` works too). Leave
-`galaxia_app` out: Galaxia gives an app its own copy.
+`galaxia_app` out: Lighthouse gives an app its own copy.
 
 ## Versions
 
@@ -713,14 +713,14 @@ records each version, which the schema test holds the definition to.
 
 - While developing, add the folder that contains the app to `GALAXIA_APPS_PATH` and restart the platform.
 - To install it, run `galaxia apps install <folder | git URL>`, or use Settings' Apps. Either one shows what the app may
-  do and asks first, then copies it to `<home>/apps/<name>` (`<home>` Galaxia's home, `~/.galaxia`).
-- Galaxia comes with its own apps alone (`apps/`: Settings, the Launcher, ...). Its index
+  do and asks first, then copies it to `<home>/apps/<name>` (`<home>` Lighthouse's home, `~/.galaxia`).
+- Lighthouse comes with its own apps alone (`apps/`: Settings, the Launcher, ...). Its index
   (`galaxia/platform/index.toml`) lists the apps Settings' Apps offers -- `galaxia apps install <name>` takes one
   of them by its name -- and a new home installs those marked `default` from git on its first run. An app of the index
-  is a repository of its own (github.com/galaxia-hq/galaxia-<app>), set up as `galaxia/testing/README.md` says:
-  its tests, its CI against Galaxia, and its panel's lint.
+  is a repository of its own (github.com/ai-lighthouse-project/galaxia-<app>), set up as `galaxia/testing/README.md` says:
+  its tests, its CI against Lighthouse, and its panel's lint.
 - An app with dependencies gets its own environment at `<folder>/.venv` when installed, with `galaxia_app` (and the
   interface it is built on, `galaxia_interface`) and its dependencies in it; laid out as a package, its folder is installed in it too, as `pip install -e .` installs one.
-- An app with no dependencies runs on Galaxia's own Python.
+- An app with no dependencies runs on Lighthouse's own Python.
 - A TypeScript app needs nothing installed: its backend is one built file with its dependencies in it, run on the Node
   on PATH (`frontend/packages/app/README.md`, "Building, installing, running"); its `node_modules` are not copied.

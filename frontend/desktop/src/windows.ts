@@ -1,5 +1,5 @@
 // A WINDOW OF THE APP'S OWN FOR SOMETHING OF A PAGE'S (DESIGN.md, step 29): what main.ts's openWindow needs settled
-// before it opens one -- since 29.3 a whole Galaxia (its list, top bar and tabs), starting with something a platform's
+// before it opens one -- since 29.3 a whole Lighthouse (its list, top bar and tabs), starting with something a platform's
 // page took out of its window: an actor's pane or an app's panel, a screen tab taken off its bar (29.2), or a window's
 // whole layout as it was kept, opened again after a relaunch (29.3) (the compositor's features/layout/windows.ts,
 // through the preload's agApp.openWindow). Settled here: its spec, checked as it came from the page (the page reads it

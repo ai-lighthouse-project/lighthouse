@@ -1,6 +1,6 @@
 // An app's backend on another machine (DESIGN.md, step 23, 6 and 7): a process of that machine's supervisor, reached
 // through its link -- the platform its client there, as on the home -- in the app's folder there, where the installer
-// put it (installer/on_machine.ts: <its Galaxia folder there>/apps/<name>, Galaxia's SDK beside it in .galaxia/sdk),
+// put it (installer/on_machine.ts: <its Lighthouse folder there>/apps/<name>, Lighthouse's SDK beside it in .galaxia/sdk),
 // on that machine's Python 3 and an environment of its own: nothing of the home's (its paths, its variables) goes
 // with it. Its log is there too (<its folder>/log); the platform's own lines about it, the home's (apps/<name>/log.<machine>).
 // An app not placed there -- its folder not there, or no manifest in it -- is refused before its backend is started
@@ -44,7 +44,7 @@ export function machineBackend(
 /** seconds the look for an app's folder on a machine may take */
 export const PLACED_WAIT = 30;
 
-/** (step 27.3) App `name`'s data folder on the machine whose Galaxia folder there is `there`: <its folder there>/data,
+/** (step 27.3) App `name`'s data folder on the machine whose Lighthouse folder there is `there`: <its folder there>/data,
  * the machine's own (placeOn never copies one there). */
 export const dataFolderOn = (there: string, name: string): string => `${appFolderOn(there, name)}/data`;
 
@@ -109,7 +109,7 @@ export async function madeThere(sup: SupervisorCalls, folder: string): Promise<v
   }
 }
 
-/** Whether app `name` is placed on the machine of `sup`, whose Galaxia folder there is `there`: its manifest in its
+/** Whether app `name` is placed on the machine of `sup`, whose Lighthouse folder there is `there`: its manifest in its
  * folder there (installer/on_machine.ts's `placeOn` puts it there), looked for by a job of its own there. Not in time,
  * or the job not started: an error, as the machine's. */
 export async function placedThere(sup: SupervisorCalls, there: string, name: string): Promise<boolean> {

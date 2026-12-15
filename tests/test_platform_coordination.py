@@ -1436,7 +1436,7 @@ class CommandTest(CoordinationBase):
         self.assertIn("a sandbox keeps this command from reaching the platform", err)
 
     def test_the_agent_the_command_runs_in_is_the_platform_s_else_its_harness_s(self):
-        """GALAXIA_AGENT first: the id every part of Galaxia knows the agent by. A codex thread's id is not the agent's
+        """GALAXIA_AGENT first: the id every part of Lighthouse knows the agent by. A codex thread's id is not the agent's
         (it is kept as its `harness_id` only once the agent is reopened); its harness's id is asked as only where the
         platform did not start the harness."""
         self.assertEqual(cli.actor_id({"CODEX_THREAD_ID": "t", "GALAXIA_AGENT": "x"}), "x")

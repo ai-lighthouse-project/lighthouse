@@ -210,7 +210,7 @@ def check_discard(channel: str) -> None:
     try:
         pending = kept.discard_pending(channel)
     except (OSError, sqlite3.Error) as exc:
-        raise NotSaved(f"Galaxia could not check for a pending discard ({exc})") from None
+        raise NotSaved(f"Lighthouse could not check for a pending discard ({exc})") from None
     if pending:
         raise NotSaved("This session's discard still waits for confirmation from the server.")
 

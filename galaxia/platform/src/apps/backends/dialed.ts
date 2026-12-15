@@ -1,11 +1,11 @@
-// (step 28) A connected app's backend as the host holds it: a process Galaxia did not start, which connected to it
+// (step 28) A connected app's backend as the host holds it: a process Lighthouse did not start, which connected to it
 // (`/apps/connect`: connections/http/'s socket handed to apps/' `connect`) -- the BackendProcess backend.ts asks, over
 // whichever connection the app has now.
 //
 //   new DialedProcess(name, log)   no connection yet: offline
 //   .take(conn)                    a connection whose hellos are said, the app's now: one it had before closed (a
 //                                  newer connection takes over), the backend's `up` told
-//   .connection()                  the one it has; none: "gone", "<label> isn't running" -- Galaxia starts no
+//   .connection()                  the one it has; none: "gone", "<label> isn't running" -- Lighthouse starts no
 //                                  process of a connected app, so nothing waits for one
 //   .stop()                        its connection closed (the app's library connects again, as after any loss)
 //   .detach()                      the platform ending: let be (the socket ends with the platform's process)
@@ -88,7 +88,7 @@ export class DialedProcess implements BackendProcess {
   connection(): Promise<Connection> {
     if (this.conn && !this.conn.closed) return Promise.resolve(this.conn);
     return Promise.reject(
-      failed("gone", `${this.label} isn't running: it is an app Galaxia does not start, which connects when it starts`),
+      failed("gone", `${this.label} isn't running: it is an app Lighthouse does not start, which connects when it starts`),
     );
   }
 

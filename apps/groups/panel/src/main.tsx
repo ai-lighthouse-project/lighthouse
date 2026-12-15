@@ -1,4 +1,4 @@
-// Groups' panel (apps/groups; DESIGN.md, "The end": Galaxia's first party apps, step 10): connected first (the panel
+// Groups' panel (apps/groups; DESIGN.md, "The end": Lighthouse's first party apps, step 10): connected first (the panel
 // kit's `galaxia`, /_galaxia/galaxia.js: Groups' instance of the overlay slot, in the first group), then Manage groups
 // drawn -- its host the frame's (frame.ts: the system tier's calls, the home followed through home.watch) -- open as
 // long as the page shows the overlay; the page's theme followed (ui.theme).

@@ -9,7 +9,7 @@ its code, the folder it ended in written where Claude Code reads it (the script'
 either: it says so and exits 1.
 
 The standard library alone, and Python 3.9's: it runs on whatever Python the agent's harness was given (GALAXIA_BANG_PYTHON)
-before anything of Galaxia's is imported, once a command."""
+before anything of Lighthouse's is imported, once a command."""
 
 import http.client
 import json

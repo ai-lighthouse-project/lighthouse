@@ -1,4 +1,4 @@
-"""Harness boundaries within a stable Galaxia channel."""
+"""Harness boundaries within a stable Lighthouse channel."""
 
 import json
 import sqlite3
@@ -66,7 +66,7 @@ def final_reply(conn: sqlite3.Connection, channel: str, after: int) -> list[str]
 
 
 PORTABLE = "Earlier conversation"
-CONTINUE = ("Continue the current task from the conversation history provided by Galaxia. "
+CONTINUE = ("Continue the current task from the conversation history provided by Lighthouse. "
             "Use the recorded outcomes of tools that already ran.")
 
 

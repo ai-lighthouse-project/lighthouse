@@ -1,9 +1,9 @@
 // SETTINGS' GALAXIAS, as plain rules (DESIGN.md, step 34; GalaxiasPage.tsx draws them): the Galaxias, each a frame
-// around one server and its clients (the user's: which Galaxia a frame is -- the one this window shows, or another --
+// around one server and its clients (the user's: which Lighthouse a frame is -- the one this window shows, or another --
 // is said by the frame alone, never by a machine's, a server's or a client's name). In a frame the server first -- its
 // alias (what its clients call it; none known: its machine's name), its machine and its home path -- then its clients,
-// each its alias, machine and home path. This window's Galaxia first, with the clients it uses (machines.list: each one `used`, or one
-// that connected itself, or lent); then each server found in a machine's Galaxia folders (machines.instances, read
+// each its alias, machine and home path. This window's Lighthouse first, with the clients it uses (machines.list: each one `used`, or one
+// that connected itself, or lent); then each server found in a machine's Lighthouse folders (machines.instances, read
 // only), with the clients found whose server it is (a full client's join, a node's node.json naming it); then those
 // found whose server wasn't. A node from before node.json is a backend-only client whose server isn't known: never
 // guessed. A node that is only a server's link there (node.json: no client) is no instance. Each instance said in one
@@ -43,7 +43,7 @@ export interface InstanceRow {
   server?: "running" | "stopped" | "unknown";
 }
 
-/** A Galaxia's frame: its server's row, its clients' rows, and (`note`) what is said below them; `mine`: the Galaxia
+/** A Lighthouse's frame: its server's row, its clients' rows, and (`note`) what is said below them; `mine`: the Lighthouse
  * this window shows; `here`: the row of it this window is served by (its server's, or a client's). */
 export interface ServerCard {
   key: string;
@@ -55,7 +55,7 @@ export interface ServerCard {
   replica?: { machine?: string | null; path: string };
 }
 
-/** What runs on an instance of this Galaxia's (its machine's name `local` for this one): the agents whose runs are
+/** What runs on an instance of this Lighthouse's (its machine's name `local` for this one): the agents whose runs are
  * there, the agents whose commands run there, the user's app instances open there. */
 export interface Here {
   runs: string[];
@@ -63,9 +63,9 @@ export interface Here {
   apps: string[];
 }
 
-/** What runs on each of this Galaxia's instances, by machine name: of the home's open agents (each run's `machine`: a
+/** What runs on each of this Lighthouse's instances, by machine name: of the home's open agents (each run's `machine`: a
  * client, else this one) and open instances (each its `machine`; an executor's: the agent whose commands run there) --
- * the user's apps only, Galaxia's own (first-party, or in a slot other than a panel) said nowhere. */
+ * the user's apps only, Lighthouse's own (first-party, or in a slot other than a panel) said nowhere. */
 export function hereOf(
   home: {
     instances?: Record<string, { app: string; machine?: string; agent?: string }> | null;
@@ -126,10 +126,10 @@ function machineOf(f: Found, all: Machine[]): string {
   return f.host || f.machine;
 }
 
-/** The kind of a client of this Galaxia's, in a few words. */
+/** The kind of a client of this Lighthouse's, in a few words. */
 export function clientKind(m: Machine): string {
   if (m.client) return m.window === false ? "a full client, no window" : "a full client"; // (34c)
-  if (m.dialed) return "a backend-only client, lent to this Galaxia";
+  if (m.dialed) return "a backend-only client, lent to this Lighthouse";
   return "a backend-only client";
 }
 
@@ -372,7 +372,7 @@ export function cards(
             {
               key: "unknown",
               name: "Not known",
-              kind: "from before Galaxia marked its folders",
+              kind: "from before Lighthouse marked its folders",
               where: "",
               running: false,
               lines: [],

@@ -1,4 +1,4 @@
-# What an sdist carries besides the packages and their data (pyproject.toml): the apps Galaxia ships, which setup.py's
+# What an sdist carries besides the packages and their data (pyproject.toml): the apps Lighthouse ships, which setup.py's
 # build copies into the wheel's galaxia/platform/apps/ -- a shipped app's panel and TypeScript backend as
 # built (dist/: build.mjs's), not what their packages install; and the apps' contract as data, which it copies into
 # galaxia_interface's own (data/).

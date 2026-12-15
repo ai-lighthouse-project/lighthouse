@@ -552,7 +552,7 @@ export interface paths {
     put?: never;
     /**
      * Apps Call
-     * @description A tool of the app called by the user, as from its panel (a panel calls one over its connection; Galaxia's tests
+     * @description A tool of the app called by the user, as from its panel (a panel calls one over its connection; Lighthouse's tests
      *     call one so): the backend's answer, as MCP gives one.
      */
     post: operations["apps_call_api_apps_call_post"];
@@ -895,7 +895,7 @@ export interface components {
       avatar_hello: string | null;
       /** @description a coordinator agent's node of the list (folders/tree.py): "all", "groups:<id>", "folder:<id>"; none, its group's */
       over?: string;
-      /** @description (AgentAPI 11.1, step 43 I3) the Galaxia instance of the server it runs on, where another than this one: absent for this one's, and always in a whole home */
+      /** @description (AgentAPI 11.1, step 43 I3) the Lighthouse instance of the server it runs on, where another than this one: absent for this one's, and always in a whole home */
       instance?: components["schemas"]["AgentInstance"];
     };
     /**
@@ -922,7 +922,7 @@ export interface components {
     };
     /**
      * AgentInstance
-     * @description (AgentAPI 11.1, step 43 I3) Where an agent of another Galaxia instance of the server runs: only that instance
+     * @description (AgentAPI 11.1, step 43 I3) Where an agent of another Lighthouse instance of the server runs: only that instance
      *     holds and drives it.
      */
     AgentInstance: {
@@ -1037,7 +1037,7 @@ export interface components {
       folder: string | null;
       opens_with_agent: boolean;
       /**
-       * @description whether it comes with Galaxia: may make the system tier's calls its manifest asks for; the page keeps it out of
+       * @description whether it comes with Lighthouse: may make the system tier's calls its manifest asks for; the page keeps it out of
        *     its menus of apps and its list's rows (Settings: opened by the page's own controls)
        */
       first_party?: boolean;
@@ -1311,14 +1311,14 @@ export interface components {
     };
     /**
      * CatalogApp
-     * @description An app as the Apps page lists it, or as an agent's request names it: installed (`InstalledApp`), one of Galaxia's
+     * @description An app as the Apps page lists it, or as an agent's request names it: installed (`InstalledApp`), one of Lighthouse's
      *     index (`IndexApp`), staged (`Staged`).
      */
     CatalogApp: {
       name: string;
       label: string;
       description?: string;
-      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Galaxia's, to install), "staged" */
+      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
       origin?: string;
       kind?: string;
       source?: string;
@@ -1651,7 +1651,7 @@ export interface components {
       mark: string | null;
       /** @description a session can be started on it from here */
       runs: boolean;
-      /** @description harnesses that can take over this one's Galaxia channel */
+      /** @description harnesses that can take over this one's Lighthouse channel */
       switch_targets?: string[];
       fullscreen: boolean;
       stopped: components["schemas"]["StoppedSays"];
@@ -1796,7 +1796,7 @@ export interface components {
     };
     /**
      * IndexApp
-     * @description An app of Galaxia's index, to install from git: being installed by the home's first run, or failed there (why);
+     * @description An app of Lighthouse's index, to install from git: being installed by the home's first run, or failed there (why);
      *     its data, kept from before, if it has any.
      */
     IndexApp: {

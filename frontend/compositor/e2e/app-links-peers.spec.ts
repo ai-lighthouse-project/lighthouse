@@ -1,4 +1,4 @@
-// Links to files from an agent of another Galaxia client of this server (DESIGN.md step 43): its "local" is its own
+// Links to files from an agent of another Lighthouse client of this server (DESIGN.md step 43): its "local" is its own
 // machine, never this one's, so a path it writes opens in an app on that machine -- one this home reaches, read as any
 // backend-only machine (Files shows every machine this home is connected to), else through that client itself -- and
 // never in an app on this machine. The test app is Shelf (tests/apps/shelf/), whose [[links]] take `file/<path...>`.
@@ -10,7 +10,7 @@ import { appPane, project, says } from "./app-home";
 const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 const CODEX_CHANNEL = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 
-test("a file's path from an agent of another Galaxia client opens in an app on that client's machine, never on this one", async ({
+test("a file's path from an agent of another Lighthouse client opens in an app on that client's machine, never on this one", async ({
   page,
 }) => {
   const { repo } = project();
@@ -19,7 +19,7 @@ test("a file's path from an agent of another Galaxia client opens in an app on t
     data: { app: "shelf", gatherer: GATHERER, folder: repo },
   });
   const here = ((await opened.json()) as { id: string }).id;
-  // Claude runs on vm-client, another Galaxia client of this server on machine vm (one this home reaches, not used as a
+  // Claude runs on vm-client, another Lighthouse client of this server on machine vm (one this home reaches, not used as a
   // client of it), its own executor opened there -- "local" to vm-client, so no machine. Codex runs on far-client, on a
   // machine this home doesn't reach, with no executor yet; then on asleep-client, which is not running.
   const codexOn = { name: "far-client" };

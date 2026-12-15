@@ -122,7 +122,7 @@ def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
     """Upload the instance's pending session rows until `stop`. Whether its data is a copy, and so where its pending
     rows are (`path`), is read again each round, not once as it starts: a home whose data became a copy after its
     agent service started (UNCOPIED_WAIT) has its new sessions uploaded all the same -- else none reached the server
-    until that service was restarted, and another Galaxia launching there never saw the session's owner."""
+    until that service was restarted, and another Lighthouse launching there never saw the session's owner."""
     previous = ""
     while not stop.is_set():
         error = ""

@@ -1,5 +1,5 @@
 """A context source's copy on a client, worked out there (DESIGN.md, "Step 32", 32.3d2): run on the client by its own
-Galaxia -- its node folder's run/bin/galaxia-python, its own checkout and Python -- as a process its server's agent
+Lighthouse -- its node folder's run/bin/galaxia-python, its own checkout and Python -- as a process its server's agent
 service starts through that machine's supervisor (runtime/on_machine.py's There.source_spec), given what it needs on
 its standard input as JSON, answering one line of JSON. The context layer's own: the runtime only names it.
 
@@ -32,7 +32,7 @@ def source(asked: Dict[str, Any]) -> Dict[str, Any]:
         return {"refused": "no node folder named (GALAXIA_HOME): run by a client's galaxia-python"}
     s = found.runnable(at).get(name)
     if s is None or not token:
-        return {"refused": f"no context source {name or '(none named)'} in this client's Galaxia"}
+        return {"refused": f"no context source {name or '(none named)'} in this client's Lighthouse"}
     why = s.refusal()
     if why:
         return {"refused": f"context source {name} is not run here: {why}"}

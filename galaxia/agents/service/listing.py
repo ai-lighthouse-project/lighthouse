@@ -288,7 +288,7 @@ def as_home_agents(records: List[Dict[str, Any]], rows: List[Listed], group: Opt
 
 
 def _stopped_with(instance: Any) -> Optional[str]:
-    """(step 43, I5a) The name of the Galaxia instance an agent runs on, where the router says it is down (AgentRecord's
+    """(step 43, I5a) The name of the Lighthouse instance an agent runs on, where the router says it is down (AgentRecord's
     `instance`, I3's); None else."""
     if not is_object(instance) or instance.get("up") is not False:
         return None

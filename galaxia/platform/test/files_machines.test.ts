@@ -92,7 +92,7 @@ const moves = (recorded: [string, string, Row, string | null][]) =>
     .map(([, k, p]) => [k, p.was ?? null, p.machine ?? null, p.moves ?? null]);
 
 describe("the machines Files can show", () => {
-  it("lists this Galaxia's own first, then each machine connected, with its state, and the one shown even where gone", () => {
+  it("lists this Lighthouse's own first, then each machine connected, with its state, and the one shown even where gone", () => {
     const machines = offered([seen("local"), seen("vm"), seen("idle", { used: false }), seen("far")], {
       far: "far is unreachable since 10:00",
     });
@@ -110,7 +110,7 @@ describe("the machines Files can show", () => {
       name: "old",
       label: "old",
       state: "unreachable",
-      why: "old is not one of this Galaxia's machines now",
+      why: "old is not one of this Lighthouse's machines now",
       current: true,
     });
     assert.equal(filesMachines(machines, "idle").find((x) => x.name === "idle")?.current, true, "unused, and shown");
@@ -245,7 +245,7 @@ describe("a Files instance moved to another machine", () => {
       asked.length = 0;
       const move = ins.toMachine("g", a.id, "vm");
       await tick();
-      // (a record another Galaxia instance wrote, applied as instances_there.ts applies one)
+      // (a record another Lighthouse instance wrote, applied as instances_there.ts applies one)
       const kept = ins as unknown as { closedIds: Set<string>; byId: Map<string, Instance> };
       if (meanwhile === "closed") {
         kept.closedIds.add(a.id);

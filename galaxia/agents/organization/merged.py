@@ -1,7 +1,7 @@
 """Groups merged into another (groups.py's `merge`): each is gone from the platform -- its actors, folders and apps are
 the other group's now -- while ag's own directory for it is kept (its config, the database it had before `ag home
 merge`), as an actor of it may still run under it until it restarts. Kept in the agent layer's own database
-(the store's db.py: agent.db), so every Galaxia platform on this home leaves it out (groups.py's `group_names`). Table
+(the store's db.py: agent.db), so every Lighthouse platform on this home leaves it out (groups.py's `group_names`). Table
 `merged_groups`, one row per group merged:
 
     group_name  its name

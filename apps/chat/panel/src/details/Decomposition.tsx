@@ -88,7 +88,7 @@ export function Decomposition({ entries, what = "the context" }: { entries: Entr
       : [],
   );
   return (
-    <figure ref={fig} className="decomp" aria-label={`How ${what} divides, by Galaxia's own count`}>
+    <figure ref={fig} className="decomp" aria-label={`How ${what} divides, by Lighthouse's own count`}>
       {row(
         what === "the context" ? "Whole context" : "All calls",
         <div className="dbar">
@@ -125,7 +125,9 @@ export function Decomposition({ entries, what = "the context" }: { entries: Entr
             </div>
           ))}
         </div>,
-        zero.length ? <div className="dzero">{`also ${zero.join(", ")}, at 0 tokens by Galaxia's count`}</div> : null,
+        zero.length ? (
+          <div className="dzero">{`also ${zero.join(", ")}, at 0 tokens by Lighthouse's count`}</div>
+        ) : null,
       )}
       <div
         className="tooltip"

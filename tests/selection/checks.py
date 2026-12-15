@@ -124,7 +124,7 @@ def _imported(stmt: ast.stmt) -> List[str]:
 
 def unguarded(path: str) -> str:
     """Why the test module at `path` would run unguarded ("" if it would not): the suite's guard must be imported at
-    its top, before anything outside the standard library -- Galaxia's code, a helper of tests/, a package -- since
+    its top, before anything outside the standard library -- Lighthouse's code, a helper of tests/, a package -- since
     run on its own (by name, as a script) nothing else of the suite runs before it."""
     with open(path, encoding="utf-8") as fh:
         tree = ast.parse(fh.read(), path)

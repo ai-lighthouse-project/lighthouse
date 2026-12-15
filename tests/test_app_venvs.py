@@ -1,7 +1,7 @@
 """An app's own Python (the Python SDK's galaxia_app.environment): an app with dependencies installed gets a virtual
 environment of its own, galaxia_app (this checkout's) installed in it first and its dependencies after -- from its
-requirements.txt or its pyproject.toml -- and its process runs on it, nothing of Galaxia's on its path; an app with
-none runs on Galaxia's Python. Made by the SDK's functions, by its command, `python -m galaxia_app.environment make
+requirements.txt or its pyproject.toml -- and its process runs on it, nothing of Lighthouse's on its path; an app with
+none runs on Lighthouse's Python. Made by the SDK's functions, by its command, `python -m galaxia_app.environment make
 FOLDER`, and by a platform installing the app, as its installer runs that command (DESIGN.md, "Step 15", choice 9).
 No network: the dependency here is a wheel made by the test, galaxia_app a wheel made from this checkout's copy."""
 
@@ -176,8 +176,8 @@ class VenvTest(unittest.TestCase):
 
 
 class CommandTest(unittest.TestCase):
-    """The SDK's command, as a platform in another language runs it: on Galaxia's Python, this checkout's galaxia_app
-    first on its path, nothing else of Galaxia's (galaxia_app.environment's module doc)."""
+    """The SDK's command, as a platform in another language runs it: on Lighthouse's Python, this checkout's galaxia_app
+    first on its path, nothing else of Lighthouse's (galaxia_app.environment's module doc)."""
 
     setUp, app = VenvTest.setUp, VenvTest.app
 
@@ -216,7 +216,7 @@ class CommandTest(unittest.TestCase):
 class InstalledTest(HomeBase):
     """An app installed by a platform (its routes, as `galaxia apps install` and the Apps page install one): its
     environment made as it is installed (the platform runs the SDK's command), its backend's process run on it -- or,
-    with no dependencies, on Galaxia's Python, its source's environment not copied; one whose requirements can't be
+    with no dependencies, on Lighthouse's Python, its source's environment not copied; one whose requirements can't be
     installed, refused and nothing of it installed."""
 
     def setUp(self):
@@ -249,11 +249,11 @@ class InstalledTest(HomeBase):
         self.assertEqual(py, os.path.join(folder, ".venv", "bin", "python"))
         where = self.where("deps")
         real = os.path.realpath
-        self.assertEqual(real(os.path.dirname(where["python"])), real(os.path.dirname(py)))   # its own, not Galaxia's
+        self.assertEqual(real(os.path.dirname(where["python"])), real(os.path.dirname(py)))   # its own, not Lighthouse's
         self.assertTrue(real(where["library"]).startswith(real(os.path.join(folder, ".venv"))))   # installed in it
         self.assertEqual(where["version"], galaxia_app.__version__)
         self.assertEqual(where["dep"], 42)
-        self.assertIsNone(where["pythonpath"])                      # nothing of Galaxia's on its path
+        self.assertIsNone(where["pythonpath"])                      # nothing of Lighthouse's on its path
 
     def test_an_app_laid_out_as_a_package_runs_from_its_folder(self):
         src = self.app(name="pkgapp", toml=TOML.replace('"-m", "app"]', '"-m", "pkgapp.backend"]'),
@@ -277,7 +277,7 @@ class InstalledTest(HomeBase):
         folder = os.path.join(self.home, "apps", "plain")
         self.assertFalse(os.path.exists(os.path.join(folder, ".venv")))   # its source's not copied either
         self.assertIsNone(environment.python(folder))
-        self.assertNotIn(os.path.join(folder, ".venv"), self.where("plain")["python"])   # Galaxia's own Python
+        self.assertNotIn(os.path.join(folder, ".venv"), self.where("plain")["python"])   # Lighthouse's own Python
 
     def test_requirements_that_can_t_be_installed_leave_nothing_installed(self):
         missing = os.path.join(self.src_root, "nothing-0.1-py3-none-any.whl")

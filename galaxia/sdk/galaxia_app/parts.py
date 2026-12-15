@@ -383,7 +383,7 @@ class HereEventsOwn(Part):
 class Follower:
     """A handler run for each event of an instance as it comes (`events.on`): its place (`position`, the last row
     given) kept, subscribed again from there after its stream ends -- while the app's connection is up, or (step 28: an
-    app Galaxia did not start, `redials`) through its connection lost, until it connects again."""
+    app Lighthouse did not start, `redials`) through its connection lost, until it connects again."""
 
     def __init__(self, session: "Session", instance: "Instance", types: List[str], fn: Callable,
                  channel: Optional[str], after: int = 0):

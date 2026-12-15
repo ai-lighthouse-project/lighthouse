@@ -27,10 +27,10 @@ export function wantOf(a: Actor): "asking" | "error" | null {
 /** When the reader last looked at an item of a group (the home's `seen`: an actor's channel, "app:<id>"). */
 export const seenAt = (home: Home, group: string, item: string): number => (home.seen || {})[group]?.[item] || 0;
 
-/** What wants the reader in `home`, by a token naming it. (Step 43, I5a) An actor another Galaxia instance of this
+/** What wants the reader in `home`, by a token naming it. (Step 43, I5a) An actor another Lighthouse instance of this
  * server runs (its record's `instance`) is that instance's to say: the page of the instance that holds it alerts, every
  * other shows its state alone -- a whole home's actors carry none, so it says what it always said. (I5b) So is an app
- * instance's notification, where another Galaxia instance opened it and runs it (its home entry's `elsewhere`). */
+ * instance's notification, where another Lighthouse instance opened it and runs it (its home entry's `elsewhere`). */
 export function wanting(home: Home): Map<string, Want> {
   const out = new Map<string, Want>();
   for (const g of home.gatherers) {

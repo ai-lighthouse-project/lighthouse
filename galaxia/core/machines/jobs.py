@@ -12,14 +12,14 @@ and each remove a JOB of steps, run on a thread of its own, which a caller follo
       answer(job, choice, folder)   the answer to what a job asks: choice into | other | skip, `folder` another one's
                          full path there
       delete(name)       a machine added by kind taken off -> its job: unlisted, its container deleted -- only one it
-                         started, still carrying its label -- or, where adding it made Galaxia's folder there, Galaxia
+                         started, still carrying its label -- or, where adding it made Lighthouse's folder there, Lighthouse
                          stopped there and that folder deleted; a folder copied onto a server stays
       jobs()             each job running, and each ended in the last JOB_KEPT s, oldest first
       details()          each machine listed, and each added by kind and not listed (an add cut off): what is known of
-                         it, and whether Galaxia made it (and so removes it)
+                         it, and whether Lighthouse made it (and so removes it)
 
 It touches nothing it did not make: a machine not added by kind is refused (`galaxia machines remove` takes it off the
-list); a container is deleted only if it carries the label it was given for that machine; Galaxia's folder on a
+list); a container is deleted only if it carries the label it was given for that machine; Lighthouse's folder on a
 machine only if adding the machine made it. What it made it keeps (made.py). `machines` is the service's own list (its
 `listed`, `add`, `remove`: service.py's Machines); `runner` runs commands here (runner.Runner; a test's fake)."""
 import os
@@ -201,7 +201,7 @@ class Jobs:
                to: Optional[str] = None, home: str = store.DEFAULT_HOME, folders: Optional[List[str]] = None
                ) -> Dict[str, Any]:
         """A machine added (module doc): what is said checked now (rpc.Invalid), the rest a job. (1.7) It is added as
-        no client of this home (`used` false: the user's, 2026-12-07), its Galaxia folders `folders` (none: the
+        no client of this home (`used` false: the user's, 2026-12-07), its Lighthouse folders `folders` (none: the
         defaults)."""
         fields = dict(fields or {})
         listed = self.listed()
@@ -274,7 +274,7 @@ class Jobs:
                     job.said(f"{copied['files']} files ({_size(copied['bytes'])}) to {dest}"
                              + (", as git sees them" if copied["how"] == "git" else ""))
                     record["copied"] = copied
-            job.step("Adding it to Galaxia")
+            job.step("Adding it to Lighthouse")
             self.machines.add(name, reach, home, used=False, folders=folders)
             self.made.put(name, record)
             job.result = {"machine": name, "folder": (record.get("copied") or {}).get("to") or info["home_dir"]}
@@ -288,7 +288,7 @@ class Jobs:
         while True:
             m = self.listed().get(name) or {}
             if m.get("state") == "reachable":
-                job.said(f"connected: Galaxia's folder there is {m.get('there') or home}")
+                job.said(f"connected: Lighthouse's folder there is {m.get('there') or home}")
                 return
             if time.time() >= deadline:
                 job.said(f"still connecting{': ' + str(m.get('why')) if m.get('why') else ''}")
@@ -342,25 +342,25 @@ class Jobs:
         k = self.made.machines().get(name)
         if not k:
             if name in self.listed():
-                raise rpc.Refused(f"Galaxia did not set {name} up, so it leaves it as it is: "
+                raise rpc.Refused(f"Lighthouse did not set {name} up, so it leaves it as it is: "
                                   f"`galaxia machines remove {name}` takes it off the list")
             raise rpc.NotFound(f"{name}: no such machine")
         return self._job("remove", name, f"Removing {name}", lambda job: self._remove(job, name, k))
 
     def _remove(self, job: Job, name: str, k: Dict[str, Any]) -> None:
         if name in self.listed():
-            job.step("Taking it off Galaxia's list")
+            job.step("Taking it off Lighthouse's list")
             self.machines.remove(name)
         if k.get("container"):
             job.step(f"Deleting the container {k['container'].get('name')}")
             job.said(self._delete_container(k["container"], name))
         elif k.get("made_home") and k.get("reach"):
             home = k.get("home") or store.DEFAULT_HOME
-            job.step(f"Stopping Galaxia there and deleting {home}")
+            job.step(f"Stopping Lighthouse there and deleting {home}")
             ran = self.runner.run(list(k["reach"]) + ["-"], run.STOP_GALAXIA.format(home=home).encode(),
                                   run.PROBE_WAIT)
             if not ran.ok:
-                raise rpc.Invalid(f"Galaxia's folder there could not be deleted: {ran.said()}")
+                raise rpc.Invalid(f"Lighthouse's folder there could not be deleted: {ran.said()}")
         if (k.get("copied") or {}).get("to") and not k.get("container"):
             job.step(f"The copied folder {k['copied']['to']} stays on {name}")
         self.made.drop(name)
@@ -371,7 +371,7 @@ class Jobs:
         cname = str(c.get("name") or "")
         label = str(c.get("label") or K.LABEL)
         if not cname.startswith(K.CONTAINER_PREFIX):
-            return f"{cname}: not one Galaxia names, left"
+            return f"{cname}: not one Lighthouse names, left"
         ran = self.runner.run(K.there(host_t, ["docker", "inspect", "-f",
                                                '{{index .Config.Labels "' + label + '"}}', cname]), timeout=120)
         if not ran.ok:
@@ -379,7 +379,7 @@ class Jobs:
                 return f"{cname} was gone already"
             raise rpc.Invalid(f"Docker could not be asked about {cname}: {ran.said()}")
         if run.first_line(ran) != name:
-            return f"{cname} is not the one Galaxia started, so it was left"
+            return f"{cname} is not the one Lighthouse started, so it was left"
         ran = self.runner.run(K.there(host_t, ["docker", "rm", "-f", cname]), timeout=300)
         if not ran.ok:
             raise rpc.Invalid(f"Docker could not delete {cname}: {ran.said()}")

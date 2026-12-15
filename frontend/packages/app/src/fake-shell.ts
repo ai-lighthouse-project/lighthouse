@@ -1,5 +1,5 @@
 // The system tier's calls of the shell's apps (`home`, `organize`, `layout`, `config`, `manage_apps`, `notifications`:
-// the Sidebar's, Settings', ...), as the fake Galaxia answers them (galaxia_app.testing's): home.read answers `homeData`
+// the Sidebar's, Settings', ...), as the fake Lighthouse answers them (galaxia_app.testing's): home.read answers `homeData`
 // (the home as the platform lists it: an empty one by default) and home.watch tells it whole, {home, v} -- each setHome
 // a new one, told whole again (a real platform tells its changes after the first: the fake never does) -- `topics`
 // keeping those fields alone and `now`; apps.list lists the fake's own instances; apps.close closes one of them (any

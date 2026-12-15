@@ -1,7 +1,7 @@
 {
   "interface": "router",
   "version": "1.2",
-  "doc": "The server's router (DESIGN.md, step 43, I2; galaxia/core/router/server.py), on the server's run/router.sock: each Galaxia instance of the server joins with its own connection, kept; a request for another instance (`call`) is passed over that instance's connection as the call back `serve` {from, op, args}, its answer back the same way. Launch requests require a verified connection and a group shared with both peers. The router routes by instance, and refuses at once -- `unavailable` -- an instance not connected (one that went within GRACE seconds is waited for, up to then: a short reconnect, a router's restart, turns nothing away). An instance that stops of itself says so first (`leave`): refused at once from then, no grace. Which instances are up is which are connected, or went within GRACE: nothing kept.",
+  "doc": "The server's router (DESIGN.md, step 43, I2; galaxia/core/router/server.py), on the server's run/router.sock: each Lighthouse instance of the server joins with its own connection, kept; a request for another instance (`call`) is passed over that instance's connection as the call back `serve` {from, op, args}, its answer back the same way. Launch requests require a verified connection and a group shared with both peers. The router routes by instance, and refuses at once -- `unavailable` -- an instance not connected (one that went within GRACE seconds is waited for, up to then: a short reconnect, a router's restart, turns nothing away). An instance that stops of itself says so first (`leave`): refused at once from then, no grace. Which instances are up is which are connected, or went within GRACE: nothing kept.",
   "types": {},
   "ops": {
     "join": {

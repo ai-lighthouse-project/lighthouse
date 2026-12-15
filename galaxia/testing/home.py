@@ -1,4 +1,4 @@
-"""A home of a test's own: a Galaxia home -- the platform's paths pointed at a folder that is removed after, and ag's at
+"""A home of a test's own: a Lighthouse home -- the platform's paths pointed at a folder that is removed after, and ag's at
 its own, as the platform lays its home out (galaxia/platform/src/shared/home_folder.ts) -- with a group holding two
 actors -- a Claude Code one and a Codex one, each the longest conversation of a recorded session of its harness
 (fixtures/harnesses/), stored through the calls ag's hooks make, at a fixed clock -- so a test of an app has agents to
@@ -16,7 +16,7 @@ test's while it runs.
     add_group(group, actors, cwd)     another group in the home built (pointed at), its actors stored as build stores
                                       its own
     HomeBase                          unittest.TestCase: setUp makes one in a temporary folder (group "g", actors "c1",
-                                      "c2"; `self.home` Galaxia's home, `self.ag_home` ag's in it, `self.data` the
+                                      "c2"; `self.home` Lighthouse's home, `self.ag_home` ag's in it, `self.data` the
                                       folder its data is in; SPLIT: a split home), tearDown stops what serves on it --
                                       a Platform's `within`, anything (`before_home_goes`) -- before removing it, and
                                       keeps the process to the home before it again, as it was
@@ -89,7 +89,7 @@ def _answered(history: list) -> list:
 
 
 def point_at(home: str) -> None:
-    """The agent layer's paths and the application's at Galaxia's home `home` (made if new): what every read and write
+    """The agent layer's paths and the application's at Lighthouse's home `home` (made if new): what every read and write
     of a home in this process uses."""
     from galaxia.agents.context import building as ag_home
     from galaxia.agents.context.store import paths
@@ -206,7 +206,7 @@ def _store(group: str, actors: Sequence[Actor], cwd: str) -> None:
 def _database_service():
     """The home's database service while the home is built: the context side's sessions are its (step 38.4). The one
     named (GALAXIA_DB_SOCKET: a test suite's) or answering at the home's socket, else one in this process for the
-    while -- a home built before Galaxia runs on it (the browser tests' server: galaxia/testing/serve.py) -- serving
+    while -- a home built before Lighthouse runs on it (the browser tests' server: galaxia/testing/serve.py) -- serving
     the home's data folder (a split home's: its server's), as its log service's would."""
     import socket
 
@@ -348,7 +348,7 @@ def conn(group: str) -> sqlite3.Connection:
 
 class HomeBase(unittest.TestCase):
     """A test with a home of its own (module doc): group `g`, actors c1 (Codex) and c2 (Claude Code). `self.home` its
-    folder, Galaxia's home; `self.ag_home` ag's in it; `self.data` the folder its data is in -- the home itself, or,
+    folder, Lighthouse's home; `self.ag_home` ag's in it; `self.data` the folder its data is in -- the home itself, or,
     SPLIT, its server's folder beside it (build's `split`); what serves on it stopped before it goes
     (`before_home_goes`)."""
 
@@ -368,7 +368,7 @@ class HomeBase(unittest.TestCase):
             os.environ.pop(name, None)
         with contextlib.redirect_stderr(io.StringIO()):  # (ag's word on each event it stores)
             self.home = build(home, self.GROUP, self.ACTORS, cwd=self.tmp.name, split=self.SPLIT)
-        self.ag_home = self.home                         # (ag's home was its ag/ until step 21: Galaxia's since)
+        self.ag_home = self.home                         # (ag's home was its ag/ until step 21: Lighthouse's since)
         self.data = homes.data(self.home)
         self.stops = []                                  # what a test serves on the home: stopped in tearDown
 
@@ -382,7 +382,7 @@ class HomeBase(unittest.TestCase):
         from galaxia.core import home as homes
         where.close_kept()                  # what the agent layer kept open to it (where.point_at's first step)
         # The home kept to before the test's, put back as it was -- not through point_at, which under tests refuses the
-        # user's own: the default read as Galaxia was imported where GALAXIA_HOME is not set (an app's repository's
+        # user's own: the default read as Lighthouse was imported where GALAXIA_HOME is not set (an app's repository's
         # tests, as its CI runs them). Nothing of it is opened here, and a use of it is refused (core/home.py).
         paths.TRACE_DIR, paths.HOME, homes.GALAXIA, homes.HOME = self.saved
         self.env.stop()

@@ -1,4 +1,4 @@
-// The fake Galaxia (testing.ts): a panel's `galaxia` in memory -- each call checked as the platform checks it, answered
+// The fake Lighthouse (testing.ts): a panel's `galaxia` in memory -- each call checked as the platform checks it, answered
 // by what the test gives or by defaults, recorded; its streams pushed into by the test; its handlers driven; and the
 // connection dropped and opened again, as a platform restarting does.
 import { failure } from "@galaxia/protocol";
@@ -54,7 +54,7 @@ describe("the fake's calls", () => {
     ]);
   });
 
-  it("serves the system tier to Galaxia's own app, and only the calls it is told to serve", async () => {
+  it("serves the system tier to Lighthouse's own app, and only the calls it is told to serve", async () => {
     const own = new FakeGalaxia(); // first party, asking every system capability
     expect(own.galaxia.has("system.agents.terminal")).toBe(true);
     await own.galaxia.system.agents.type("c9", new Uint8Array([104, 105]));
@@ -140,7 +140,7 @@ describe("the fake's events and connection", () => {
     expect(fake.refused.at(-1)).toMatchObject({ call: "events.insert", kind: "refused" });
   });
 
-  it("drives the panel's handlers as Galaxia calls them", async () => {
+  it("drives the panel's handlers as Lighthouse calls them", async () => {
     const fake = new FakeGalaxia({ manifest: NOTES });
     const g = fake.galaxia;
     g.tools.handle("add", (args) => `added ${String(args.text)}`);

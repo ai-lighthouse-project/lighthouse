@@ -3,7 +3,7 @@ platform's installer/): through a real platform on a test home -- the harness's 
 page's own connection alone. Moved here from test_app_first_run.py and test_platform_app_catalog.py, which ran the
 Python server, gone since step 15.12a, in their own process.
 
-    FirstRunTest      a home's first run (first_run.ts; DESIGN.md, "Apps: plan" E): the apps of Galaxia's index marked
+    FirstRunTest      a home's first run (first_run.ts; DESIGN.md, "Apps: plan" E): the apps of Lighthouse's index marked
                       `default` installed from git in the background as `galaxia` starts on a home that never had them
                       -- the index the test's (GALAXIA_APPS_INDEX), its sources file:// repositories of the test apps,
                       never GitHub: the platform answers at once, each app said installing, then installed or failed
@@ -17,7 +17,7 @@ Python server, gone since step 15.12a, in their own process.
                       the user's answer
 
 GALAXIA_FIRST_RUN_CLONES, set to a folder of clones of the apps' repositories (galaxia-<app>), runs the same first
-run on those (`FirstRunOfTheSevenTest`): Galaxia's own apps installed as a new home installs them, but from those
+run on those (`FirstRunOfTheSevenTest`): Lighthouse's own apps installed as a new home installs them, but from those
 clones -- never from GitHub. Skipped without it."""
 
 import contextlib
@@ -42,13 +42,13 @@ from galaxia_interface.manifest import load  # noqa: E402
 CLONES_ENV = "GALAXIA_FIRST_RUN_CLONES"
 SEVEN = ("browser", "calendar", "docwriter", "files", "latex", "mail", "notes", "paper_news", "slack", "terminal")
 MARK = "first_run.json"
-INDEX_ENV = "GALAXIA_APPS_INDEX"        # Galaxia's index of apps read from this file instead ("": none)
+INDEX_ENV = "GALAXIA_APPS_INDEX"        # Lighthouse's index of apps read from this file instead ("": none)
 PATH_ENV = "GALAXIA_APPS_PATH"          # folders apps are found in, besides the home's own
-SHIPPED = os.path.join(ROOT, "apps")    # the apps Galaxia ships, in a checkout
-#: Galaxia's own index of apps (what a home's first run installs, the Apps page lists)
+SHIPPED = os.path.join(ROOT, "apps")    # the apps Lighthouse ships, in a checkout
+#: Lighthouse's own index of apps (what a home's first run installs, the Apps page lists)
 INDEX = os.path.join(ROOT, "galaxia", "platform", "index.toml")
 
-#: Galaxia's own apps of the screen's own places (a system slot: Chat's agent pane, the Monitor's overlay,
+#: Lighthouse's own apps of the screen's own places (a system slot: Chat's agent pane, the Monitor's overlay,
 #: Notifications' corner, Groups' overlay, the Launcher's new tab, the Sidebar's side): the page's,
 #: not in the app manager's catalog.
 SLOTTED = {"chat", "monitor", "notifications", "groups", "launcher", "sidebar"}
@@ -77,20 +77,20 @@ def git(folder: str, *args: str) -> str:
 
 
 def git_repo(folder: str) -> str:
-    """`folder` made a git repository of one commit -> its file:// URL, as Galaxia's index names an app's."""
+    """`folder` made a git repository of one commit -> its file:// URL, as Lighthouse's index names an app's."""
     for args in (["init", "-q"], ["add", "."], ["commit", "-qm", "first"]):
         git(folder, *args)
     return "file://" + folder
 
 
 def shipped() -> list:
-    """The names of the apps Galaxia ships: each a folder of SHIPPED holding an app.toml."""
+    """The names of the apps Lighthouse ships: each a folder of SHIPPED holding an app.toml."""
     return sorted(load(os.path.join(SHIPPED, n)).name for n in os.listdir(SHIPPED)
                   if os.path.isfile(os.path.join(SHIPPED, n, "app.toml")))
 
 
 def index_entries() -> list:
-    """Galaxia's own index's [[apps]]: each {name, source, default}."""
+    """Lighthouse's own index's [[apps]]: each {name, source, default}."""
     with open(INDEX, "rb") as fh:
         return [{"name": e["name"], "source": e["source"], "default": e.get("default") is True}
                 for e in tomllib.load(fh).get("apps") or []]
@@ -105,7 +105,7 @@ def read_mark(home: str) -> dict:
 
 
 class InstallerBase(HomeBase):
-    """A test home, Galaxia's index the test's (`write_index`), a platform on it (`start`)."""
+    """A test home, Lighthouse's index the test's (`write_index`), a platform on it (`start`)."""
 
     def setUp(self):
         super().setUp()
@@ -226,7 +226,7 @@ class FirstRunTest(InstallerBase):
                          {"notepad": "installed", "shelf": "installed"})
 
     def test_no_index_no_first_run_and_no_mark(self):
-        os.environ[INDEX_ENV] = ""                                               # Galaxia's test harness's
+        os.environ[INDEX_ENV] = ""                                               # Lighthouse's test harness's
         self.start(first_run=True)
         self.assertEqual(self.catalog()["available"], [])
         time.sleep(0.5)
@@ -289,12 +289,12 @@ class CatalogTest(InstallerBase):
         self.assertIsNone(settled())                                            # installed: no longer to install
         self.assertEqual((self.installed()["pager"]["origin"], self.installed()["pager"]["kind"]), ("home", "git"))
         got = self.call("apps.retry", {"name": "nope"})
-        self.assertEqual((got["error"], got["message"]), ("invalid", "nope isn't in Galaxia's index"))
+        self.assertEqual((got["error"], got["message"]), ("invalid", "nope isn't in Lighthouse's index"))
 
     def test_refused_one_of_galaxia_s_a_bad_source_and_one_not_installed(self):
         status, said, _ = self.d.ask("POST", "/api/apps/uninstall", {"name": "settings"})
         self.assertEqual(status, 400)
-        self.assertIn("comes with Galaxia", said["error"])
+        self.assertIn("comes with Lighthouse", said["error"])
         self.assertEqual((self.installed()["settings"]["origin"], self.installed()["settings"]["tools"]),
                          ("galaxia", []))
         self.assertEqual(self.d.ask("POST", "/api/apps/uninstall", {"name": "nope"})[0], 400)
@@ -371,7 +371,7 @@ class CommandTest(InstallerBase):
         self.assertEqual(self.installed()["pager"]["tools"], ["pager_page", "pager_ring"])
         self.assertEqual(self.call("apps.updates"), {"value": {}})
         self.assertEqual(self.run_cli("uninstall", "pager", "--yes")[0], 0)
-        with open(self.index, "w") as fh:                                       # Pager, in Galaxia's index
+        with open(self.index, "w") as fh:                                       # Pager, in Lighthouse's index
             fh.write(f'[[apps]]\nname = "pager"\nlabel = "Pager"\nsource = "{url}"\n')
         self.assertIn("Pager (pager) -- ", self.run_cli("list", "--all")[1].split("Available to install")[1])
         code, said = self.run_cli("install", "pager", "--yes")                  # by its name: the index's
@@ -399,7 +399,7 @@ class CommandTest(InstallerBase):
 
 @unittest.skipUnless(os.environ.get(CLONES_ENV), f"{CLONES_ENV}: a folder of clones of the apps' repositories")
 class FirstRunOfTheSevenTest(InstallerBase):
-    """The apps of Galaxia's index (galaxia/platform/index.toml), installed by a new home's first run from
+    """The apps of Lighthouse's index (galaxia/platform/index.toml), installed by a new home's first run from
     clones of their repositories (GALAXIA_FIRST_RUN_CLONES: galaxia-<app> each) -- the index's own entries, their
     sources those clones -- and each backend started."""
 

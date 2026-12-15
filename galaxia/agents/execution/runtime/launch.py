@@ -87,7 +87,7 @@ HOOKED = tuple(sorted({v for h in registry.load().values() for v in h.hooked_env
 #: agent's (nor its lifeline: an agent's `galaxia start` is no process of the supervisor's).
 SUPERVISOR_OWN = ("GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN", "GALAXIA_SUPERVISOR_PID")
 OWN_AG = ("-P", "-m", "galaxia.cli")
-#: The command an agent runs, its script's name in the agent layer's bin/ (`ag_folder`): Galaxia's one command.
+#: The command an agent runs, its script's name in the agent layer's bin/ (`ag_folder`): Lighthouse's one command.
 COMMAND = "galaxia"
 #: The platform's tools an agent calls unasked, whatever its permission mode (`contributed_args`): the agent layer's
 #: calls an agent makes (declared.py's AGENT_CALLS) and chat_say, a message to the user (message_types.py's SAY).
@@ -100,7 +100,7 @@ HOME = ("-P", "-m", "galaxia.agents.context.home")
 _OWN: Dict[str, Optional[Dict[str, str]]] = {}      # this Python -> its own ag (`own_ag`), asked once
 _OWN_ASKED = threading.Lock()
 _SAID: Set[str] = set()                                  # what was said of which ag runs (`_say_once`)
-# What `own_ag` asks a Python of its own: where it finds ag's command, and the distribution that installed it (Galaxia's
+# What `own_ag` asks a Python of its own: where it finds ag's command, and the distribution that installed it (Lighthouse's
 # since step 16: ag is one of its packages) with its version.
 _FIND_AG = """import importlib.metadata as m, importlib.util as u, json, os
 try:
@@ -132,7 +132,7 @@ def _say_once(text: str) -> None:
 
 
 def own_ag() -> Optional[Dict[str, str]]:
-    """This Python's own ag -- the one its installation has: Galaxia's own, installed with it -- as this Python finds it
+    """This Python's own ag -- the one its installation has: Lighthouse's own, installed with it -- as this Python finds it
     with no PYTHONPATH and no working directory on its path, either of which may hold another ag: {"package": its
     folder, "distribution": the one that installed it ("galaxia"; "" for none), "version": that one's}; None where this
     Python has no ag, or could not be asked. Asked once, of a process of its own: this one's own path may have come
@@ -171,7 +171,7 @@ def ag_folder() -> Optional[str]:
     folder = bin_folder()
     path = os.path.join(folder, COMMAND)
     script = ("#!/bin/sh\n"
-              "# `galaxia` as Galaxia runs it -- its own Python's -- first on its agents' PATH\n"
+              "# `galaxia` as Lighthouse runs it -- its own Python's -- first on its agents' PATH\n"
               "# (galaxia/agents/execution/runtime/launch.py's `ag_folder`); written by the agent layer.\n"
               f"exec {shlex.join([sys.executable, *OWN_AG])} \"$@\"\n")
     try:
@@ -199,7 +199,7 @@ def ag_folder() -> Optional[str]:
 
 #: The galaxia package this process runs (a folder of PYTHONPATH holding it is this ag, never another's): where it is not
 #: this Python's own -- a checkout's code run on a Python whose own ag is another checkout's (a worktree's tests on the
-#: main checkout's venv, Galaxia installed editable from there) -- what its agents and `galaxia` commands run is what
+#: main checkout's venv, Lighthouse installed editable from there) -- what its agents and `galaxia` commands run is what
 #: it runs, not the other checkout's (an `ag model` of a worktree's test writing the main checkout's config.toml).
 RUNNING = os.path.dirname(os.path.realpath(galaxia.__file__ or ""))
 
@@ -207,7 +207,7 @@ RUNNING = os.path.dirname(os.path.realpath(galaxia.__file__ or ""))
 def _another_ag(folder: str, own: str) -> bool:
     """Whether a folder of PYTHONPATH holds an ag other than this Python's own (`own`: its package's folder), which an
     agent's ag would import before it: a checkout of one (its `ag` or `harness_kit` package) -- not the one this
-    Python's own ag is from (Galaxia's checkout, installed editable, which the daemon's PYTHONPATH names), nor the one
+    Python's own ag is from (Lighthouse's checkout, installed editable, which the daemon's PYTHONPATH names), nor the one
     this process runs (RUNNING) -- or the modules an ag gives an agent's own Python (its galaxia/cli/pylib: agapps),
     which would come before those of this ag (ag puts its own last)."""
     if os.path.realpath(os.path.join(folder, "galaxia")) in (os.path.realpath(own), RUNNING):
@@ -221,12 +221,12 @@ def agent_env(environ: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     -- that session's own variables (PARENT_SESSION), and its API pointed at a hook server (HOOKED), which a launch
     refuses to hook again; nor what tells the agent service its supervisor (SUPERVISOR_OWN), nor a run's token
     (RUN_TOKEN_VAR: the platform's own, where it runs in an agent's shell -- a run is given its own) -- and with the
-    platform's home named (GALAXIA_HOME), so that `galaxia` run in it is on the platform's home. Where Galaxia has its own ag
+    platform's home named (GALAXIA_HOME), so that `galaxia` run in it is on the platform's home. Where Lighthouse has its own ag
     (`own_ag`) and no stub stands in for the harnesses (GALAXIA_STUB_HARNESS: as GALAXIA_COMMAND before), that ag is the
     agent's too: first on its PATH (`ag_folder`), and nothing of another ag's on its
     PYTHONPATH (`_another_ag`), which the agent's ag would import first -- the rest of it kept, the daemon's own folder
-    first (client.py's `start_daemon`: what ag's process imports of Galaxia's: the apps' pollers), which holds this ag
-    itself where Galaxia is installed editable."""
+    first (client.py's `start_daemon`: what ag's process imports of Lighthouse's: the apps' pollers), which holds this ag
+    itself where Lighthouse is installed editable."""
     env = {k: v for k, v in (os.environ if environ is None else environ).items()
            if k not in PARENT_SESSION and k not in SUPERVISOR_OWN and k != RUN_TOKEN_VAR}
     ports = None
@@ -440,7 +440,7 @@ def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) 
 
 
 def app_skill_root(given: Contributions, s: Agent, headless: bool, mode: Optional[str] = None) -> Optional[str]:
-    """Publish this launch's app skills under Galaxia's run directory for native harness discovery."""
+    """Publish this launch's app skills under Lighthouse's run directory for native harness discovery."""
     if not given.skills or s.machine:
         return None
     launcher = harnesses.HARNESSES.get(s.harness)

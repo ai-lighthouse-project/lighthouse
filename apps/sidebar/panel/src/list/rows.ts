@@ -109,9 +109,9 @@ export interface ActorRow {
   tab: TabAt | null;
   /** (DESIGN.md 44.4, 44.8) an app's own agent: it goes with its app, so no bookmark (one saved before keeps its own) */
   ofApp: boolean;
-  /** (step 34c) the Galaxia instance its run is on, where it is not this one (a client's name) */
+  /** (step 34c) the Lighthouse instance its run is on, where it is not this one (a client's name) */
   onInstance?: string;
-  /** (step 43, I3) another Galaxia instance of this server that runs it, and whether that is down (peer.ts) */
+  /** (step 43, I3) another Lighthouse instance of this server that runs it, and whether that is down (peer.ts) */
   peer?: Peer;
 }
 export interface TaskRow {

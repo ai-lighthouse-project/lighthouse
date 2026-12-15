@@ -471,7 +471,7 @@ def _tokened(h: Harness, run: Run, section: Dict[str, Any], home: str, out: Laun
     if not own:
         out.warnings.append(f"its session's id isn't known at launch ({h.label or 'this harness'} can't be told one), "
                             "so its run has no run token: `galaxia actors` in it is refused as it -- start it from "
-                            "Galaxia, or give it `--channel <a name>`, for one")
+                            "Lighthouse, or give it `--channel <a name>`, for one")
         return out
     import galaxia.agents.execution.runtime.run_tokens as run_tokens      # (execution's, in agents.db, as its claim)
     out.env = {**out.env, run_token.VAR: run_tokens.mint(own, home), "GALAXIA_AGENT": own}

@@ -118,9 +118,9 @@ describe("an agent's executor, as the home says it (step 25)", () => {
       ago,
     );
     expect(here).toEqual({
-      title: "Where Parser runs its commands · now This Galaxia · ~/three",
+      title: "Where Parser runs its commands · now This Lighthouse · ~/three",
       machines: [
-        { name: LOCAL, label: "This Galaxia", trouble: "", folder: "/Users/me/three", now: true },
+        { name: LOCAL, label: "This Lighthouse", trouble: "", folder: "/Users/me/three", now: true },
         {
           name: "vm",
           label: "vm · a backend-only client",

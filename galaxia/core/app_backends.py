@@ -1,4 +1,4 @@
-"""The shipped apps' backends a home's supervisor runs: what code each runs, and those to restart or stop as Galaxia's
+"""The shipped apps' backends a home's supervisor runs: what code each runs, and those to restart or stop as Lighthouse's
 code changes under them -- `galaxia update` for this home (galaxia/cli/update.py), and the machines service for a
 home it started on another machine (galaxia/core/machines/servers.py), so the two do alike. Standard library, git and
 core's supervisor client.
@@ -104,7 +104,7 @@ class WorkTree(Tree):
 
 
 def shipped(tree: Tree) -> Dict[str, Dict[str, Any]]:
-    """The apps Galaxia ships at the tree's commit (apps/<folder>/app.toml): {name: {name, label, folder, command}} --
+    """The apps Lighthouse ships at the tree's commit (apps/<folder>/app.toml): {name: {name, label, folder, command}} --
     `command` its backend's, [] for one with none."""
     manifests = [p for p in tree.blobs if p.startswith("apps/") and p.count("/") == 2 and p.endswith("/app.toml")]
     out: Dict[str, Dict[str, Any]] = {}

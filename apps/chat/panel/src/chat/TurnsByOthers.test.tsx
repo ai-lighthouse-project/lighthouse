@@ -89,7 +89,7 @@ describe("an agent's first message, not the user's", () => {
           text: "Update (watch 3): actor abc is done: its turn is over.",
           sender: { from: "update", id: "abc", name: null, how: "its turn is over", watch: 3, text: "" },
         },
-        "Galaxia (watch 3) · Agent abc is done · its turn is over",
+        "Lighthouse (watch 3) · Agent abc is done · its turn is over",
       ],
     ] as const) {
       const ts = turns(4);

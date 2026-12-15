@@ -44,7 +44,7 @@ def record(group: GroupId, channel: str, name: str) -> None:
         try:
             local.before(group, channel, [event], followup=True)
         except agent_log.SavedAfterWait as exc:
-            raise NamingError("Galaxia saved the name here. The wait ended before it could rename the harness.") from exc
+            raise NamingError("Lighthouse saved the name here. The wait ended before it could rename the harness.") from exc
         except agent_log.NotSaved as exc:
             if exc.uncertain:              # (sent, its answer not had: it may be kept all the same)
                 raise NamingError(f"the name may or may not have been kept: {exc}. Look at its name before naming "

@@ -7,11 +7,11 @@ import { avatarMode } from "../../core/page/avatar";
 export interface AgTheme {
   mode: "light" | "dark";
   vars: Record<string, string>;
-  /** an agent pane's (the system tier's ui.theme) and an app of Galaxia's own's (the Monitor's): how an actor at work is
+  /** an agent pane's (the system tier's ui.theme) and an app of Lighthouse's own's (the Monitor's): how an actor at work is
    * drawn, "acting" or "simple" */
   avatar?: string;
 }
-/** The theme as an agent pane and an app of Galaxia's own are told it: with how an actor at work is drawn (the look's). */
+/** The theme as an agent pane and an app of Lighthouse's own are told it: with how an actor at work is drawn (the look's). */
 export const paneTheme = (): AgTheme => ({ ...theme(), avatar: avatarMode });
 export function theme(): AgTheme {
   const root = document.documentElement;

@@ -14,7 +14,7 @@
 //     asleep: the clock on the wall is read on every look, so a look after the computer wakes finds it due. A schedule
 //     that doesn't `catch_up` skips a run more than GRACE late instead.
 //   - Only for an app with an open instance in some gatherer (every gatherer's records read once, first): an app nobody
-//     has open does nothing. Its run waits, and runs once one is opened. (Step 43, I5b) With several Galaxia instances
+//     has open does nothing. Its run waits, and runs once one is opened. (Step 43, I5b) With several Lighthouse instances
 //     of one server, an instance this one owns: each runs an app's schedules for its own instances alone, never for one
 //     it only lists (timed work runs where it belongs; the server runs none). Unless the reader keeps the app running
 //     in the background (settings.ts's `background`, Settings' Apps page): then its runs go on with none open, until

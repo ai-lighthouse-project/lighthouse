@@ -1,6 +1,6 @@
 """The home the suite runs on: never the user's own, whatever GALAXIA_HOME says.
 
-Code that falls back to the default home writes there: Galaxia's -- GALAXIA_HOME's, else ~/.galaxia: galaxia.core.home's
+Code that falls back to the default home writes there: Lighthouse's -- GALAXIA_HOME's, else ~/.galaxia: galaxia.core.home's
 GALAXIA and the context side's paths.HOME, read as they are imported; the agent service, the platform and the
 `galaxia` command as they run. A shell's GALAXIA_HOME is often the user's real home. So as the suite starts, if it is
 unset or names a folder that is not a temporary one, it is set to a fresh home in the temporary folder, removed as the

@@ -1,4 +1,4 @@
-"""The settings every Galaxia instance of one server shares (DESIGN.md, step 43, I4; galaxia/agents/execution/runtime/shared_settings.py):
+"""The settings every Lighthouse instance of one server shares (DESIGN.md, step 43, I4; galaxia/agents/execution/runtime/shared_settings.py):
 config.toml's SHARED keys and each group's file kept in the server's agents.db, each instance's files kept in step with
 them; what names a path or a port on an instance's machine, or runs code there, never shared -- no secret in the
 database; an instance's file that differed at its switch kept beside it, no setting lost; a whole home's files alone, as

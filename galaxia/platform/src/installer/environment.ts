@@ -1,5 +1,5 @@
 // An app's own Python environment, made as it is installed (DESIGN.md, step 15, choice 9): by the Python SDK's command
-// -- `python -P -m galaxia_app.environment make FOLDER --if-needed`, on Galaxia's Python with this Galaxia's
+// -- `python -P -m galaxia_app.environment make FOLDER --if-needed`, on Lighthouse's Python with this Lighthouse's
 // galaxia_app first on its path (shared/app_python.ts), a job of the home's supervisor (`jobs`:
 // connections/services/jobs.ts; a platform under none makes none, saying so) -- as the Python installer makes it
 // (application_layer/installer/venvs.py, the same code in its own process): for an app with dependencies (its
@@ -79,7 +79,7 @@ export function makeEnvironment(o: {
         cwd: folder,
       });
     } catch (err) {
-      throw new Error(`Galaxia's Python (${python}) couldn't make its environment: ${(err as Error).message}`, {
+      throw new Error(`Lighthouse's Python (${python}) couldn't make its environment: ${(err as Error).message}`, {
         cause: err,
       });
     }

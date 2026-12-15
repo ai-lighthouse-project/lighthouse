@@ -1,4 +1,4 @@
-// The system tier's `home` calls (the definition's SYSTEM): the whole home read and followed, for Galaxia's own apps --
+// The system tier's `home` calls (the definition's SYSTEM): the whole home read and followed, for Lighthouse's own apps --
 // the Sidebar, Monitor, Groups, Notifications, the Launcher -- and the compositor, each answered by what answers the
 // page's route (the Python server's application_layer/server/apps/home.py, rule by rule):
 //

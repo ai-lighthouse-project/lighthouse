@@ -1,4 +1,4 @@
-// (Step 43, I5b-2) A Galaxia instance's page showing another instance's app (DESIGN.md, step 43): a server and two
+// (Step 43, I5b-2) A Lighthouse instance's page showing another instance's app (DESIGN.md, step 43): a server and two
 // instances of it, a and b (tests/two_instances.py's bed, started here, Notepad installed on both), Notepad opened on
 // a. b's page lists it "on a", opens its panel -- the panel's files b's, its connection and its routes carried to a
 // through the server's router -- and a note typed there is a's: kept by a's backend, shown in a's page too, b's
@@ -100,7 +100,7 @@ test("b's page opens a's Notepad: carried to a, typed into, kept by a's backend"
     spawn(PY, ["-m", "galaxia.cli", "--home", s.homes.a, "stop", "--all"], { cwd: ROOT, env }).on("exit", ok),
   );
   await expect(page.locator(".app-pane[data-app=notepad] .app-down")).toHaveText(
-    "Notepad runs on a, another Galaxia of this server, which isn't running now. It comes back here when a runs again.",
+    "Notepad runs on a, another Lighthouse of this server, which isn't running now. It comes back here when a runs again.",
     { timeout: 60_000 },
   );
   await expect.poll(() => dockNote(page, onB.dock), { timeout: 30_000 }).toBe("on a · not running");

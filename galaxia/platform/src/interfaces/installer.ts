@@ -1,6 +1,6 @@
 // What the installer offers the other parts (DESIGN.md, step 15, section 2: `Installed`): the apps found -- each its
 // manifest, as @galaxia/protocol reads one -- those whose manifest can't be read (`broken`, each with why), whether an
-// app is first party (shipped with Galaxia), where an app keeps its data and its own Python, what changed each time
+// app is first party (shipped with Lighthouse), where an app keeps its data and its own Python, what changed each time
 // they are found again, and the agents' requests to install waiting for the user. And what it asks of the parts that
 // keep what the Apps page's catalog shows beside it (`CatalogParts`: main.ts hands them in).
 import type { SupervisorCalls } from "./services.ts";
@@ -40,7 +40,7 @@ export interface InstallRequest {
 export interface InstalledApps {
   /** the apps as found now (found again by `refind`) */
   found(): Found;
-  /** whether app `m` is first party: shipped with Galaxia (or, a test's, in a folder GALAXIA_FIRST_PARTY_APPS names) */
+  /** whether app `m` is first party: shipped with Lighthouse (or, a test's, in a folder GALAXIA_FIRST_PARTY_APPS names) */
   firstParty(m: Manifest): boolean;
   /** where an app's folder is: "home" (installed in the home), "galaxia" (shipped with it) or "path" */
   origin(folder: string): string;
@@ -84,7 +84,7 @@ export interface CatalogParts {
   open(): Promise<Record<string, Record<string, number>>>;
   /** apps/: an agent told in its conversation, a message from "Apps", and `record` kept beside it */
   tellAgent(group: string, channel: string, text: string, record: Record<string, unknown>): Promise<void>;
-  /** (step 23) machines/: machine `name`'s supervisor and its Galaxia folder there, reachable now (null: not one, or
+  /** (step 23) machines/: machine `name`'s supervisor and its Lighthouse folder there, reachable now (null: not one, or
    * unreachable -- `why`); (32.4a) `client`: a full client of this home (machines.list's), where an app with a panel
    * may run */
   machine?(name: string): { sup: SupervisorCalls; there: string; client?: boolean } | { why: string };

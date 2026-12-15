@@ -1,6 +1,6 @@
 // Settings' Galaxias (step 34; galaxias.ts, GalaxiasPage.tsx): the servers, each with its clients below it -- this one
 // first, the page's own, with the clients it uses (not one added and not used); then each server found in a machine's
-// Galaxia folders with the clients found whose server it is (a full client's join, a node's node.json); those whose
+// Lighthouse folders with the clients found whose server it is (a full client's join, a node's node.json); those whose
 // server wasn't found; a node from before node.json as a backend-only client whose server isn't known (never
 // guessed); a node that is only a server's link there, nothing -- each in one line, "on MACHINE · home path · state";
 // what couldn't be looked at, said; Look again asking again.
@@ -301,10 +301,10 @@ describe("the page", () => {
     found: f.found.map((x) => (x.this ? { ...x, replica_machine: "vm", replica_of: "/vm/galaxia-standby/data" } : x)),
   }));
 
-  it("names the current data server even when the VM's discovered Galaxia is a different installation", async () => {
+  it("names the current data server even when the VM's discovered Lighthouse is a different installation", async () => {
     page({ "machines.instances": moved });
     await settle();
-    const own = within(screen.getByRole("region", { name: "This Galaxia" }));
+    const own = within(screen.getByRole("region", { name: "This Lighthouse" }));
     const header = own.getByRole("group", { name: "Server" }).querySelector(".mc-row") as HTMLElement;
     expect(within(header).getByText("on vm · home path: /vm/galaxia-standby/data")).toBeTruthy();
     expect(within(header).getByRole("button", { name: "Move server…" })).toBeTruthy();
@@ -312,7 +312,7 @@ describe("the page", () => {
     expect(clients.getByText("Local replica")).toBeTruthy();
     expect(clients.getByText("you are here")).toBeTruthy();
     expect(clients.getByRole("button", { name: "Upgrade to full client…" })).toBeTruthy();
-    const other = within(screen.getByRole("region", { name: "Another Galaxia, its server srv-a" }));
+    const other = within(screen.getByRole("region", { name: "Another Lighthouse, its server srv-a" }));
     expect(other.getByText("on instance-1 · home path: /home/u/.galaxia · running")).toBeTruthy();
   });
 
@@ -324,7 +324,7 @@ describe("the page", () => {
       "machines.start": {},
     });
     await settle();
-    const own = within(screen.getByRole("region", { name: "This Galaxia" }));
+    const own = within(screen.getByRole("region", { name: "This Lighthouse" }));
     expect(own.queryByText(/the (data )?server/)).toBeNull();
 
     await act(async () => begin({ what: "switch-move", machine: "local", path: "standby" }));
@@ -397,7 +397,7 @@ describe("the page", () => {
           machine: "vm",
           title: "Preparing a server move",
           state: "running",
-          steps: [{ text: "Copying Galaxia to the destination", state: "doing", said: "" }],
+          steps: [{ text: "Copying Lighthouse to the destination", state: "doing", said: "" }],
           error: "",
           started: 1,
           ended: null,
@@ -412,7 +412,7 @@ describe("the page", () => {
     await settle();
     const move = within(screen.getByRole("group", { name: "Move server" }));
     fireEvent.click(move.getByRole("button", { name: "Prepare" }));
-    expect(await move.findByText("Copying Galaxia to the destination")).toBeTruthy();
+    expect(await move.findByText("Copying Lighthouse to the destination")).toBeTruthy();
     job = {
       ...job!,
       state: "done",
@@ -508,14 +508,14 @@ describe("the page", () => {
     await settle();
     const servers = [...screen.getByLabelText("Servers").querySelectorAll<HTMLElement>(":scope > .mc-server")];
     expect(servers.map((s) => s.getAttribute("aria-label"))).toEqual([
-      "This Galaxia",
-      "Another Galaxia, its server srv-a",
-      "Another Galaxia, its server old",
-      "Another Galaxia, its server Not known",
+      "This Lighthouse",
+      "Another Lighthouse, its server srv-a",
+      "Another Lighthouse, its server old",
+      "Another Lighthouse, its server Not known",
     ]);
     expect(servers.map((s) => s.querySelector("h2")!.textContent![0]).join("")).toBe("TAAA"); // (This, Another ×3)
     expect(servers[0].classList.contains("mc-this")).toBe(true);
-    expect(servers[0].textContent).toMatch(/^This Galaxiashown in this windowServer.*you are here.*Clients/);
+    expect(servers[0].textContent).toMatch(/^This Lighthouseshown in this windowServer.*you are here.*Clients/);
     expect(servers[1].querySelector(".mc-tag")).toBeNull();
     // (a client on this machine: Open; the server on the VM: a client of it here, no Open -- not this machine's)
     expect(within(servers[1]).getAllByRole("button", { name: "Open…" }).length).toBe(1);

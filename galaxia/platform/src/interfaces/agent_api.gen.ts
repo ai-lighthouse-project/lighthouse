@@ -3,7 +3,7 @@
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
 
-/** an agent's stable Galaxia channel id */
+/** an agent's stable Lighthouse channel id */
 export type AgentId = string;
 
 /** a harness's name: "claude", "codex", "antigravity", "pi", "opencode", or one of the user's own their settings name
@@ -906,14 +906,14 @@ export interface AgentRecord {
    * news or an app opened and the user said nothing in is not the user's to read
    */
   user_turn_last: number | null;
-  /** (11.1, step 43 I3) the Galaxia instance of the server it runs on, where another than the one asked: absent for one
-   * of the instance asked, and always in a whole home
+  /** (11.1, step 43 I3) the Lighthouse instance of the server it runs on, where another than the one asked: absent for
+   * one of the instance asked, and always in a whole home
    */
   instance?: AgentInstance;
 }
 
-/** (11.1, step 43 I3) Where an agent of another Galaxia instance of the server runs: only that instance holds and drives
- * it (agents.db's sessions.instance, the instances table).
+/** (11.1, step 43 I3) Where an agent of another Lighthouse instance of the server runs: only that instance holds and
+ * drives it (agents.db's sessions.instance, the instances table).
  */
 export interface AgentInstance {
   /** the instance's name */
@@ -1008,7 +1008,7 @@ export interface HarnessInfo {
   mark: string | null;
   /** a session can be started on it from here */
   runs: boolean;
-  /** harnesses that can take over this one's Galaxia channel */
+  /** harnesses that can take over this one's Lighthouse channel */
   switch_targets?: string[];
   fullscreen: boolean;
   stopped: StoppedSays;
@@ -2020,7 +2020,7 @@ export interface SubagentsHandedOver {
   subagents: Json[];
 }
 
-/** (11.4, step 43 I5b) A Galaxia instance of the server, as the agent service knows it (the instances table) and the
+/** (11.4, step 43 I5b) A Lighthouse instance of the server, as the agent service knows it (the instances table) and the
  * router says it is up.
  */
 export interface GalaxiaInstance {
@@ -2038,8 +2038,8 @@ export interface GalaxiaInstance {
   up: boolean | null;
 }
 
-/** (11.4, step 43 I5b) The Galaxia instances of this home's server: which this one is, which is the first (the one whose
- * apps and agents were there before instances were kept), and each.
+/** (11.4, step 43 I5b) The Lighthouse instances of this home's server: which this one is, which is the first (the one
+ * whose apps and agents were there before instances were kept), and each.
  */
 export interface GalaxiaInstances {
   /** this instance's id (null: not registered yet) */

@@ -28,7 +28,7 @@ def build() -> str:
     path = Path(checkout, client.COMMIT_FILE)
     revision = path.read_text(encoding="utf-8").strip() if path.exists() else servers.commit_of(checkout)
     if not revision:
-        raise ValueError("the Galaxia build revision is unavailable")
+        raise ValueError("the Lighthouse build revision is unavailable")
     return revision
 
 
@@ -95,14 +95,14 @@ def _acknowledged(plan: dict[str, Any], staged: dict[str, Any]) -> dict[str, Any
 def on_client(home: str, action: str, plan: dict[str, Any]) -> dict[str, Any]:
     """Run beside the registered client, keeping the client supervisor alive."""
     if build() != plan["build"]:
-        raise ValueError("update the source and destination to the same Galaxia build before moving")
+        raise ValueError("update the source and destination to the same Lighthouse build before moving")
     folder = os.path.realpath(homes.data(home))
     if action.startswith("return-"):
         from . import server_link_return
 
         return server_link_return.on_authority(home, folder, action, plan)
     if folder == home or homes.home_id(home) != plan["destination_copy"]:
-        raise ValueError("the destination is a different Galaxia client")
+        raise ValueError("the destination is a different Lighthouse client")
     move = plan["move"]
     if action == "stage":
         if not sv.running(home):

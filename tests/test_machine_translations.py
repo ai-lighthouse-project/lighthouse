@@ -1,6 +1,6 @@
 """The harnesses' machine tools translated into an executor's (DESIGN.md, "Step 23": agents' tools run by apps; phase
 23.3): Claude Code's stand-ins (harnesses/claude/machine.py) and Codex's exec-server (harnesses/codex/machine.py), each
-against the real executor app (apps/executor) on the fake Galaxia, its commands a real supervisor's on a scratch home;
+against the real executor app (apps/executor) on the fake Lighthouse, its commands a real supervisor's on a scratch home;
 the relay's /x/<agent>/ routes (model_calls/machines.py) reaching it through an MCP endpoint as the platform's gateway
 would; and what a launch is given: the runtime's `machine_of`, the registration the relay reads, Claude Code's
 `--tools` and stand-ins' server, Codex's CODEX_EXEC_SERVER_URL; a harness without the part runs its own tools."""
@@ -163,7 +163,7 @@ class StandInsTest(Supervised):
         self.assertEqual([t["name"] for t in listed], ["Bash", "Read", "Edit", "Write", "NotebookEdit", "TaskStop"])
         bash = next(t for t in listed if t["name"] == "Bash")
         self.assertIn("run_in_background", bash["inputSchema"]["properties"])
-        self.assertEqual(bash["inputSchema"]["properties"]["waited_on"]["type"], "boolean")   # Galaxia's own field
+        self.assertEqual(bash["inputSchema"]["properties"]["waited_on"]["type"], "boolean")   # Lighthouse's own field
         self.assertNotIn("waited_on", claude_machine.tools_for("2.1.336")[1]["tools"]["Bash"]["input_schema"]["properties"])   # (the captured schema kept)
         self.assertNotIn("waited_on", json.dumps([t for t in listed if t["name"] != "Bash"]))
         self.assertTrue(bash["description"].startswith("Executes a bash command"))

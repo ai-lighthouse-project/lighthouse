@@ -167,7 +167,7 @@ def status(settings) -> int:
     """What each harness's launch keeps running (its hook servers)."""
     lines = [f"{name}: {line}" for name, h, section in each_harness(settings)
              for line in h.status(section, config.home())]
-    print("\n".join(lines) or "nothing Galaxia started is running")
+    print("\n".join(lines) or "nothing Lighthouse started is running")
     return 0
 
 
@@ -186,7 +186,7 @@ def stop(settings, args: List[str]) -> int:
                           "which stop would stop, cutting that session off mid-turn (its calls refused until a "
                           "harness is started again). Stop from a terminal outside it, or with --force.")
     lines = [f"{name}: {line}" for name, h, section in found for line in h.stop(section, config.home())]
-    print("\n".join(lines) or "nothing Galaxia started is running")
+    print("\n".join(lines) or "nothing Lighthouse started is running")
     return 0
 
 

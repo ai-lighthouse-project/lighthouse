@@ -196,7 +196,7 @@ class Watches:
         status = status or (a.status if a is not None else None) or status_words.CLOSED
         how = {status_words.IDLE: "its turn is over", status_words.CLOSED: "it is closed", status_words.ERROR: "its turn stopped on an error"}.get(status, status)
         if a is not None and a.stopped_with and status == status_words.IDLE:      # (step 43, I5a) not over: cut off
-            how = f"its Galaxia instance {a.stopped_with} stopped, so it is not running: its turn was cut off, not over"
+            how = f"its Lighthouse instance {a.stopped_with} stopped, so it is not running: its turn was cut off, not over"
         name = (a.name or (COORDINATOR_NAME if a.coordinator else None)) if a is not None else None
         target = (a.id if a is not None else None) or w.target
         lines: List[str] = []

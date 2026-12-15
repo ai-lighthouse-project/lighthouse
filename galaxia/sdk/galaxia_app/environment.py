@@ -1,28 +1,28 @@
 """An app's own Python environment (DESIGN.md, "Step 15", choice 9: Python packaging stays with the Python SDK): an app
 with dependencies -- its requirements.txt, or its pyproject.toml's [project] dependencies -- gets a virtual environment
 of its own as it is installed, at <its folder>/.venv, with galaxia_app installed in it first, with the interface it is
-built on, galaxia_interface (this Galaxia's copies: what it was written against speaks with this platform), and its
-dependencies after. An app with none runs on Galaxia's own Python, galaxia_app found on its path (the platform says
+built on, galaxia_interface (this Lighthouse's copies: what it was written against speaks with this platform), and its
+dependencies after. An app with none runs on Lighthouse's own Python, galaxia_app found on its path (the platform says
 where). The platform's installer (galaxia/platform/src/installer/environment.ts) makes it by the command below.
 
 An app laid out as a Python package -- a pyproject.toml with a [project] name, and its modules in a package folder
 beside it (`notepad/backend.py`, its manifest's command `python -m notepad.backend`) -- has its folder installed in
 its environment as `pip install -e .` installs one (`package`: a .pth naming it, so no build backend need be fetched),
 its modules importable by their package's name from anywhere its Python runs; its process runs in its folder, so they
-import on Galaxia's Python too.
+import on Lighthouse's Python too.
 
     dependencies(folder)    what it needs installed: its requirements.txt's lines, else its pyproject's dependencies
     package(folder)         its pyproject's [project] name, if it is laid out as a package (above); None if not
     python(folder)          its environment's interpreter, if it has one
-    interpreter(folder)     the Python its `python` command runs on: its environment's, else Galaxia's
+    interpreter(folder)     the Python its `python` command runs on: its environment's, else Lighthouse's
     make(folder)            its environment made (again), galaxia_app and its dependencies installed -> its interpreter;
                             VenvError, with pip's last words, when that fails
     library_wheels(dir)     galaxia_interface and galaxia_app, each a wheel made from the copy this process imports:
-                            installed with no network and no build, whether Galaxia runs from a checkout or from a
+                            installed with no network and no build, whether Lighthouse runs from a checkout or from a
                             wheel of its own; galaxia_interface's with the contract as data in its own data/ (in a
                             checkout that is galaxia/platform/protocols/, outside its folder)
 
-The command, run on Galaxia's Python with this Galaxia's galaxia_app first on its path:
+The command, run on Lighthouse's Python with this Lighthouse's galaxia_app first on its path:
 
     python -m galaxia_app.environment make FOLDER [--if-needed] [--base PYTHON]
                             its environment made (again) -> its interpreter, a line on stdout; --if-needed: only for
@@ -106,12 +106,12 @@ def python(folder: str) -> Optional[str]:
 
 
 def interpreter(folder: str) -> str:
-    """The Python an app's `python` runs on: its environment's, else Galaxia's own."""
+    """The Python an app's `python` runs on: its environment's, else Lighthouse's own."""
     return python(folder) or sys.executable
 
 
 def make(folder: str, base: Optional[str] = None) -> str:
-    """The app's environment at <folder>/.venv, made afresh from `base` (Galaxia's Python): galaxia_app installed (and
+    """The app's environment at <folder>/.venv, made afresh from `base` (Lighthouse's Python): galaxia_app installed (and
     galaxia_interface, which it is built on), then its dependencies -> its interpreter. VenvError: it couldn't be."""
     where = os.path.join(folder, VENV)
     shutil.rmtree(where, ignore_errors=True)
@@ -167,12 +167,12 @@ def _run(cmd: List[str], cwd: str, failed: str) -> None:
 def library_wheels(directory: str) -> List[str]:
     """galaxia_interface and galaxia_app, as this process imports them, each made a wheel in `directory` -> their
     paths, the interface first (module doc)."""
-    import galaxia_app                                          # (this Galaxia's: galaxia, or the command's
+    import galaxia_app                                          # (this Lighthouse's: galaxia, or the command's
     import galaxia_interface                                    # PYTHONPATH, puts it first, and galaxia_app the
     #                                                             interface beside it)
-    return [_wheel(directory, galaxia_interface, "galaxia-interface", "The galaxia interface: Galaxia's contract with "
+    return [_wheel(directory, galaxia_interface, "galaxia-interface", "The galaxia interface: Lighthouse's contract with "
                    "its apps", also={"data": galaxia_interface.PROTOCOLS}),
-            _wheel(directory, galaxia_app, "galaxia-app", "What a Galaxia app is written with")]
+            _wheel(directory, galaxia_app, "galaxia-app", "What a Lighthouse app is written with")]
 
 
 def _wheel(directory: str, package, dist_name: str, summary: str, also: Optional[Dict[str, str]] = None) -> str:
@@ -213,7 +213,7 @@ def _wheel(directory: str, package, dist_name: str, summary: str, also: Optional
 def main(argv: Optional[List[str]] = None) -> int:
     """The command (module doc)."""
     ap = argparse.ArgumentParser(prog="python -m galaxia_app.environment",
-                                 description="An app's own Python environment, as Galaxia installs the app.")
+                                 description="An app's own Python environment, as Lighthouse installs the app.")
     sub = ap.add_subparsers(dest="op", required=True)
     mk = sub.add_parser("make", help="its environment made (again): its interpreter said")
     mk.add_argument("folder")

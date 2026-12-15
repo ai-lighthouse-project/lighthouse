@@ -1,4 +1,4 @@
-"""Switching a Galaxia channel between Claude Code and Codex."""
+"""Switching a Lighthouse channel between Claude Code and Codex."""
 import asyncio
 import concurrent.futures
 from types import SimpleNamespace

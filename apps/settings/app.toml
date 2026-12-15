@@ -1,7 +1,7 @@
 # Settings: ag's settings (its config.toml: the Gatherer's model, a new group's defaults, the harnesses ag runs), the
 # page's look, and the app manager -- every app installed, installing, updating and uninstalling one, each app's
-# choices and settings, what it may do, and an agent's request to install one answered (DESIGN.md, "The end": Galaxia's
-# first party apps; step H) -- and the machines Galaxia reaches, adding and removing one (step 25). Shipped with Galaxia (apps/: the installer's finding.SHIPPED), on every home, never
+# choices and settings, what it may do, and an agent's request to install one answered (DESIGN.md, "The end": Lighthouse's
+# first party apps; step H) -- and the machines Lighthouse reaches, adding and removing one (step 25). Shipped with Lighthouse (apps/: the installer's finding.SHIPPED), on every home, never
 # uninstalled.
 #
 # Its panel (panel/: its source, built into panel/dist/ with the front end's workspace) draws in a panel of its own,
@@ -11,7 +11,7 @@
 name = "settings"
 label = "Settings"
 version = "1"
-description = "Galaxia's settings, the page's look, the apps installed (installing, updating and uninstalling them, each app's settings) and the machines it reaches"
+description = "Lighthouse's settings, the page's look, the apps installed (installing, updating and uninstalling them, each app's settings) and the machines it reaches"
 galaxia = "1.11"
 instances = "one"
 access = "group"
@@ -22,7 +22,7 @@ entry = "panel/dist/index.html"
 
 [[links]]
 form = "general"
-about = "Galaxia's settings and the page's look"
+about = "Lighthouse's settings and the page's look"
 
 [[links]]
 form = "model"
@@ -38,14 +38,14 @@ about = "an installed app's details"
 
 [[links]]
 form = "machines"
-about = "the machines Galaxia reaches, and adding one"
+about = "the machines Lighthouse reaches, and adding one"
 
 [[links]]
 form = "request/<id>"
 about = "an agent's request to install, update or uninstall an app, put to the user"
 
 # (1.11; DESIGN.md, Step 25, 1, "Trouble") What Settings says to an agent: Machines' Diagnose's brief to the actor it
-# starts -- what Galaxia knows of a machine it can't reach, and how to work -- Settings' words, not the user's: a notice.
+# starts -- what Lighthouse knows of a machine it can't reach, and how to work -- Settings' words, not the user's: a notice.
 [[messages]]
 kind = "diagnose"
 shape = "notice"

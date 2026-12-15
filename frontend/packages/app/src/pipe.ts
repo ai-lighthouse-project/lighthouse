@@ -1,4 +1,4 @@
-// The protocol over a pair of Node streams -- an app's stdin and stdout, or the fake Galaxia's in-memory pipes: each
+// The protocol over a pair of Node streams -- an app's stdin and stdout, or the fake Lighthouse's in-memory pipes: each
 // message written as a line and its bytes (wire.ts), each read back as it comes, the first held for the hellos; the
 // connection lost as its input ends, fails or breaks the protocol, told once.
 import { failure, type Message } from "@galaxia/protocol";

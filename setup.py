@@ -8,7 +8,7 @@ carries them. With no Node to build them, the wheel goes without them: the agent
 An editable install (`pip install -e .`) builds nothing: the platform builds them when it first starts. From an sdist
 (PyPI's) they come built, and nothing runs.
 
-The apps Galaxia ships (apps/, at the repository's root: no package), copied into the wheel's galaxia/platform/apps/ --
+The apps Lighthouse ships (apps/, at the repository's root: no package), copied into the wheel's galaxia/platform/apps/ --
 after the build above, so with their backends built; not what their packages install (node_modules) -- where the
 platform finds them once installed (its shared/build_paths.ts; the context sources' found.py). An editable install
 copies nothing: the platform finds them in the checkout. An sdist carries apps/ (MANIFEST.in).

@@ -4,7 +4,7 @@ by the suite:
     python tests/probe/home_speed.py reads HOME [--group G] [--out FILE]
     python tests/probe/home_speed.py server HOME --port P [--group G] [--idle 60] [--out FILE]
 
-`reads`: the agent layer's read functions alone, in this process, on HOME (Galaxia's home, ag's in its ag/) -- nothing
+`reads`: the agent layer's read functions alone, in this process, on HOME (Lighthouse's home, ag's in its ag/) -- nothing
 written there, nothing started on it but a follower of its log, kept in memory (so a copy of a real home can be read):
 the log followed from its start (what a daemon does once), one whole read of the group (`gatherer_actors`), the home's
 first read kept between reads and the one after (nothing changed), each told of one channel changed (its longest one,
@@ -60,7 +60,7 @@ def _timed(fn, *args):
 
 
 def reads(home: str, group: str = "", write: bool = False) -> dict:
-    os.environ["GALAXIA_HOME"] = home                  # Galaxia's home, ag's in its ag/
+    os.environ["GALAXIA_HOME"] = home                  # Lighthouse's home, ag's in its ag/
     os.environ["GALAXIA_HOME"] = os.path.join(home)
     sys.path[:0] = PATHS
     from galaxia.agents.knowledge.agents import placement

@@ -1,19 +1,19 @@
-# Developing Galaxia
+# Developing Lighthouse
 
-This page is for working on Galaxia itself. To use Galaxia, start with the [README](README.md). The full guide,
+This page is for working on Lighthouse itself. To use Lighthouse, start with the [README](README.md). The full guide,
 with the repository's layout, the build's options and what each CI job runs, is
-[Developing Galaxia](https://galaxia-hq.github.io/docs/developers/developing-galaxia/) in the docs.
+[Developing Lighthouse](https://ai-lighthouse-project.github.io/docs/developers/developing-galaxia/) in the docs.
 
 ## Set up a checkout
 
 You need Python 3.11 or newer, Node.js 22.13 or newer, and git. From the repository's root:
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # Galaxia, with what the checks need
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # Lighthouse, with what the checks need
 node build.mjs                                                 # installs the front end's packages, then builds
 ```
 
-## Run Galaxia on a scratch home
+## Run Lighthouse on a scratch home
 
 Your own home, `~/.galaxia`, holds your real agents and their history. Work on a scratch home instead:
 
@@ -42,18 +42,18 @@ The Python suite never runs on your own home. To run only the tests a change can
 ## CI
 
 `.github/workflows/tests.yml` runs the tests a pull request can affect, on Linux, and every test once a week. Each
-app repository's CI checks Galaxia out with a read-only deploy key (the secret `GALAXIA_DEPLOY_KEY`).
+app repository's CI checks Lighthouse out with a read-only deploy key (the secret `GALAXIA_DEPLOY_KEY`).
 
 ### Run the data server at boot on Linux
 
 Use the data server's folder for the service. The command owns the data supervisor
-for as long as the service runs. The Galaxia client has its own supervisor.
+for as long as the service runs. The Lighthouse client has its own supervisor.
 
 For a user systemd service, save this as `~/.config/systemd/user/galaxia-data.service`.
 Adjust the absolute paths to the installed checkout and the data server's folder.
 
     [Unit]
-    Description=Galaxia data server
+    Description=Lighthouse data server
 
     [Service]
     Type=exec

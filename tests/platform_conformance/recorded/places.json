@@ -2593,12 +2593,12 @@
        "name": "chat",
        "label": "Chat",
        "version": "<version>",
-       "description": "every agent's pane: its conversation, its terminal, its history and what Galaxia did for it",
+       "description": "every agent's pane: its conversation, its terminal, its history and what Lighthouse did for it",
        "instances": "one",
        "access": "all",
        "on_task": "no",
        "exact_tool_names": false,
-       "instructions": "Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Galaxia. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme=\"light\" or \"dark\". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.\n\nYour turn's last message, after your last tool call, is your reply: Chat always shows it. To tell the user anything before then, call chat_say with your words and their type, together with your next tool call, rather than writing between tool calls, where words may reach the user only as a short summary. Its type: persistent_message for information -- facts, data, decisions, likely any long message -- which Chat always shows; progress_update for what matters only while the user watches you work, which Chat folds once past.\n",
+       "instructions": "Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Lighthouse. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme=\"light\" or \"dark\". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.\n\nYour turn's last message, after your last tool call, is your reply: Chat always shows it. To tell the user anything before then, call chat_say with your words and their type, together with your next tool call, rather than writing between tool calls, where words may reach the user only as a short summary. Its type: persistent_message for information -- facts, data, decisions, likely any long message -- which Chat always shows; progress_update for what matters only while the user watches you work, which Chat folds once past.\n",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -3503,9 +3503,9 @@
       },
       {
        "name": "galaxia",
-       "label": "Galaxia",
+       "label": "Lighthouse",
        "version": "<version>",
-       "description": "Galaxia's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents",
+       "description": "Lighthouse's own tools: the apps you may use, the list of folders, apps and agents, filing and saving agents",
        "instances": "one",
        "access": "all",
        "on_task": "no",
@@ -4014,7 +4014,7 @@
         },
         {
          "name": "agents_wait",
-         "description": "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Galaxia restarts while it waits, it answers where each one is and says to call it again; an error about Galaxia's connection or socket means the same: call it again.",
+         "description": "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Lighthouse restarts while it waits, it answers where each one is and says to call it again; an error about Lighthouse's connection or socket means the same: call it again.",
          "input_schema": {
           "type": "object",
           "properties": {
@@ -4706,7 +4706,7 @@
        "name": "settings",
        "label": "Settings",
        "version": "<version>",
-       "description": "Galaxia's settings, the page's look, the apps installed (installing, updating and uninstalling them, each app's settings) and the machines it reaches",
+       "description": "Lighthouse's settings, the page's look, the apps installed (installing, updating and uninstalling them, each app's settings) and the machines it reaches",
        "instances": "one",
        "access": "group",
        "on_task": "no",
@@ -4746,7 +4746,7 @@
        "links": [
         {
          "form": "general",
-         "about": "Galaxia's settings and the page's look"
+         "about": "Lighthouse's settings and the page's look"
         },
         {
          "form": "model",
@@ -4762,7 +4762,7 @@
         },
         {
          "form": "machines",
-         "about": "the machines Galaxia reaches, and adding one"
+         "about": "the machines Lighthouse reaches, and adding one"
         },
         {
          "form": "request/<id>",

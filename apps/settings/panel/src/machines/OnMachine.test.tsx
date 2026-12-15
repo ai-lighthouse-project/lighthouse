@@ -1,5 +1,5 @@
-// Settings' Galaxias, the folders looked through (step 34; OnMachine.tsx): each machine's Galaxia folders in one line
-// -- this one's as kept, with this Galaxia's own; another's, the defaults where none are said -- and changed
+// Settings' Galaxias, the folders looked through (step 34; OnMachine.tsx): each machine's Lighthouse folders in one line
+// -- this one's as kept, with this Lighthouse's own; another's, the defaults where none are said -- and changed
 // (machines.folders).
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -145,16 +145,16 @@ describe("the folders looked through", () => {
   it("shows each machine's, and changes them", async () => {
     const fake = page();
     await settle();
-    const part = screen.getByRole("region", { name: "Galaxia folders searched" });
+    const part = screen.getByRole("region", { name: "Lighthouse folders searched" });
     const lines = [...part.querySelectorAll<HTMLElement>(".mc-folders")].map((f) => f.textContent);
-    expect(lines[0]).toContain("This Mac: ~/.galaxia, /opt/g, and this Galaxia's own");
+    expect(lines[0]).toContain("This Mac: ~/.galaxia, /opt/g, and this Lighthouse's own");
     expect(lines[1]).toContain("box: ~/g");
     expect(lines[2]).toContain(`vm: ${FOLDERS.join(", ")}`);
     expect(fake.made("machines.folders")).toEqual([{ name: "local" }]); // (read as kept)
     fireEvent.click(
       within(part.querySelector<HTMLElement>('[data-machine="box"]')!).getByRole("button", { name: "Change" }),
     );
-    const form = screen.getByRole("form", { name: "Galaxia folders on box" });
+    const form = screen.getByRole("form", { name: "Lighthouse folders on box" });
     fireEvent.change(form.querySelector("input")!, { target: { value: "~/g, /srv/galaxia*" } });
     fireEvent.click(within(form).getByRole("button", { name: "Keep" }));
     await settle();
@@ -164,7 +164,7 @@ describe("the folders looked through", () => {
   it("says the folders followed -- the homes found clients name for their servers -- once, under them", async () => {
     page();
     await settle();
-    const part = screen.getByRole("region", { name: "Galaxia folders searched" });
+    const part = screen.getByRole("region", { name: "Lighthouse folders searched" });
     expect(part.querySelector(".mc-followed")).toBeNull(); // (none followed: nothing said)
     const look = { folders: [], host: null, user: null, found: [], said: [], error: null };
     act(() =>

@@ -245,7 +245,7 @@ class DeliveredMidTurnTest(unittest.TestCase):
         return cur.lastrowid
 
     def deliver(self, conn, channel, cid, words, at, mid_turn=True, own=False):
-        """`words` sent through Galaxia at `at` (cid `cid`) and stored a moment after -- written as the turn ran
+        """`words` sent through Lighthouse at `at` (cid `cid`) and stored a moment after -- written as the turn ran
         (`mid_turn`), wrapped as Claude Code gives it, else given as the agent's next prompt: its row. The
         coordinator's, or (`own`) the user's own, from Chat."""
         sent = {"at": at, "cid": cid, "text": words}

@@ -263,9 +263,9 @@ class Coordination:
             self.organization.insert(under, events)
         except (RuntimeError, OSError, ValueError) as exc:
             if reserved_id is not None:
-                raise reaching.CoordinationError(f"Galaxia could not finish the reserved coordinator: {exc}") from None
+                raise reaching.CoordinationError(f"Lighthouse could not finish the reserved coordinator: {exc}") from None
             self.started.discard(ch)
-            raise reaching.CoordinationError(f"Galaxia did not take it: {exc}; nothing was started") from None
+            raise reaching.CoordinationError(f"Lighthouse did not take it: {exc}; nothing was started") from None
         with self.lock:
             self.marked[ch] = role
 

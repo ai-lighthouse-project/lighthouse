@@ -105,7 +105,7 @@ class BackgroundTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.saved = platform_home.point_at(self.tmp.name)   # Galaxia's home; ag's its ag/
+        self.saved = platform_home.point_at(self.tmp.name)   # Lighthouse's home; ag's its ag/
         self.addCleanup(platform_home.point_at, self.saved)
         os.makedirs(os.path.join(platform_home.HOME, "groups"))
         open(os.path.join(platform_home.HOME, "groups", "g.toml"), "w").close()

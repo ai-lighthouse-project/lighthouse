@@ -119,7 +119,7 @@ def _client(sock: str) -> rpc.Client:
 
 def _down(sock: str, why: str) -> DbDown:
     return DbDown(f"the database service does not answer at {sock} ({why}): it is not running, or is starting "
-                  f"again -- Galaxia's supervisor starts it again by itself; try again in a moment")
+                  f"again -- Lighthouse's supervisor starts it again by itself; try again in a moment")
 
 
 def _connected(c: rpc.Client, sock: str, wait: float) -> None:

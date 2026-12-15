@@ -17,7 +17,7 @@ let held: PanelGalaxia | null = null;
 
 /** The panel's `galaxia`, once it has connected. */
 export function galaxia(): PanelGalaxia {
-  if (!held) throw new Error("the Launcher: not connected to Galaxia yet");
+  if (!held) throw new Error("the Launcher: not connected to Lighthouse yet");
   return held;
 }
 

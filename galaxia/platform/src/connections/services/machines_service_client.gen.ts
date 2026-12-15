@@ -15,15 +15,15 @@ export interface Machine {
 	 * "exec", "-i", "sbx-7", "python3"] (a trailing "-" dropped)
 	 */
 	reach: string[];
-	/** its Galaxia folder there (~ its user's home): the bundle, its supervisor's run/ and logs/ */
+	/** its Lighthouse folder there (~ its user's home): the bundle, its supervisor's run/ and logs/ */
 	home: string;
 	/** (1.5) whether it is a client that dialed in -- reached the way back over its own link (galaxia/core/link/back.py),
 	 * as `galaxia client connect` lists it -- not one this home reaches itself (as `list` says it)
 	 */
 	dialed: boolean | null;
-	/** (1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Galaxia of its own there,
-	 * with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it (step
-	 * 27.3), nor one it reaches itself, though both may be dialed
+	/** (1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Lighthouse of its own
+	 * there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it
+	 * (step 27.3), nor one it reaches itself, though both may be dialed
 	 */
 	client: boolean | null;
 	/** (1.7) whether this home uses it as a client of its own: places agents' commands and apps there. Absent: yes (a
@@ -31,7 +31,7 @@ export interface Machine {
 	 * not until `use`
 	 */
 	used: boolean | null;
-	/** (1.7) its Galaxia folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients,
+	/** (1.7) its Lighthouse folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients,
 	 * ~/.galaxia-node*
 	 */
 	folders: string[] | null;
@@ -39,9 +39,9 @@ export interface Machine {
 	 * an agent's run can't be placed; absent: one with a window, or no client
 	 */
 	window: boolean | null;
-	/** (1.9) true: a Galaxia instance of this server's on that machine, `home` its home there -- its link's far end serves
-	 * the server's database, log and router in its data folder there; never a client (`used` false). Listed only in a
-	 * server's folder
+	/** (1.9) true: a Lighthouse instance of this server's on that machine, `home` its home there -- its link's far end
+	 * serves the server's database, log and router in its data folder there; never a client (`used` false). Listed only in
+	 * a server's folder
 	 */
 	instance: boolean | null;
 }
@@ -69,7 +69,7 @@ export interface State {
 	sent: boolean | null;
 	/** its Python's version */
 	python: number[] | null;
-	/** its Galaxia folder's real path there */
+	/** its Lighthouse folder's real path there */
 	there: string | null;
 	/** its host name, as it says */
 	machine: string | null;
@@ -153,7 +153,7 @@ export interface Details {
 	hostname: string | null;
 	/** its user's home folder there */
 	home_dir: string | null;
-	/** whether adding it made Galaxia's folder there (removing it deletes that folder only then) */
+	/** whether adding it made Lighthouse's folder there (removing it deletes that folder only then) */
 	made_home: boolean | null;
 	/** when it was added by kind */
 	added: number | null;
@@ -163,12 +163,12 @@ export interface Details {
 	copied: Record<string, unknown> | null;
 }
 
-/** a Galaxia home started on a machine (1.2; servers.py), as <home>/servers.json keeps it */
+/** a Lighthouse home started on a machine (1.2; servers.py), as <home>/servers.json keeps it */
 export interface Server {
 	machine: string;
 	/** running (its platform answers), stopped (it does not) or unreachable (the machine is not, or could not be asked) */
 	state: string;
-	/** where Galaxia was copied there */
+	/** where Lighthouse was copied there */
 	code: string | null;
 	/** its home there, as said (~/.galaxia) */
 	home: string | null;
@@ -188,8 +188,8 @@ export interface Server {
 	window: boolean | null;
 }
 
-/** (1.7) a machine's Galaxia folders looked through (probe.py, reading only): the instances in them, and each folder it
- * could not read or found nothing in, and why
+/** (1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each folder
+ * it could not read or found nothing in, and why
  */
 export interface Found {
 	/** the machine: `local` for this home's own */
@@ -221,12 +221,12 @@ export interface AddArgs {
 	/** (1.7) whether this home uses it as a client of its own (Machine's `used`); null: not said -- a client, as before 1.7
 	 */
 	used?: boolean | null;
-	/** (1.7) its Galaxia folders (Machine's `folders`) */
+	/** (1.7) its Lighthouse folders (Machine's `folders`) */
 	folders?: string[] | null;
 	/** (1.8) false: a client with no window onto this home's page (Machine's `window`) */
 	window?: boolean | null;
-	/** (1.9) a Galaxia instance of this server's (Machine's `instance`): refused unless this home is a server's folder, or
-	 * with `client`
+	/** (1.9) a Lighthouse instance of this server's (Machine's `instance`): refused unless this home is a server's folder,
+	 * or with `client`
 	 */
 	instance?: boolean;
 }
@@ -257,7 +257,7 @@ export interface CreateArgs {
 	folder?: string | null;
 	to?: string | null;
 	home?: string;
-	/** (1.7) its Galaxia folders (Machine's `folders`); it is added as no client of this home (`used` false: the user's,
+	/** (1.7) its Lighthouse folders (Machine's `folders`); it is added as no client of this home (`used` false: the user's,
 	 * 2026-12-07)
 	 */
 	folders?: string[] | null;
@@ -423,7 +423,7 @@ export class MachinesClient {
 	}
 
 	/** A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for it, still
-	 * carrying its label) -- or, where adding it made Galaxia's folder there, Galaxia stopped there and that folder
+	 * carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there and that folder
 	 * deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the list);
 	 * not_found: no such machine.
 	 */
@@ -448,32 +448,33 @@ export class MachinesClient {
 		return this.rpc.call("details", args, options) as Promise<Details[]>;
 	}
 
-	/** A Galaxia home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and Python
-	 * (3.11 or newer) checked there, this machine's Galaxia checkout copied in (to `to`, else <its home folder
+	/** A Lighthouse home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and
+	 * Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home folder
 	 * there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and built
 	 * there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in <home>/servers.json.
-	 * Invalid: a home, port or folder not one, or Galaxia here not a checkout. not_found: no such machine.
+	 * Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no such machine.
 	 */
 	serve(args: ServeArgs, options: CallOptions = {}): Promise<Job> {
 		return this.rpc.call("serve", args, options) as Promise<Job>;
 	}
 
-	/** The Galaxia home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its record
-	 * dropped, its folders left there. not_found: none was started there.
+	/** The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its
+	 * record dropped, its folders left there. not_found: none was started there.
 	 */
 	unserve(args: UnserveArgs, options: CallOptions = {}): Promise<Job> {
 		return this.rpc.call("unserve", args, options) as Promise<Job>;
 	}
 
-	/** Each Galaxia home started on a machine, with whether its platform answers now (asked there, the answer kept 20 s).
+	/** Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer kept 20
+	 * s).
 	 */
 	servers(args: ServersArgs = {}, options: CallOptions = {}): Promise<Server[]> {
 		return this.rpc.call("servers", args, options) as Promise<Server[]>;
 	}
 
-	/** (1.3) This machine lent to the Galaxia home started on machine `name`, as a job: from now on the way back over that
-	 * machine's link is answered (each a command run here, as this machine's user), and that home lists this machine as
-	 * `named` (default: what this home calls its machine, else its host name), its Galaxia folder here
+	/** (1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back over
+	 * that machine's link is answered (each a command run here, as this machine's user), and that home lists this machine
+	 * as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here
 	 * <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named` not a
 	 * name, or that home lists another machine by it. not_found: no home was started there.
 	 */
@@ -481,11 +482,11 @@ export class MachinesClient {
 		return this.rpc.call("lend", args, options) as Promise<Job>;
 	}
 
-	/** (1.5) The Galaxia home already running on machine `name` (its folder there `home`, ~/.galaxia by default) joined, as
-	 * a job, for this machine to be its client (`galaxia client connect`): its address read there, its code folder found
-	 * (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending then works as for
-	 * a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full, or a
-	 * home started from here kept there already. not_found: no such machine.
+	/** (1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default) joined,
+	 * as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code folder
+	 * found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending then works
+	 * as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full,
+	 * or a home started from here kept there already. not_found: no such machine.
 	 */
 	join(args: JoinArgs, options: CallOptions = {}): Promise<Job> {
 		return this.rpc.call("join", args, options) as Promise<Job>;
@@ -498,9 +499,9 @@ export class MachinesClient {
 		return this.rpc.call("retry", args, options) as Promise<State>;
 	}
 
-	/** (1.7) The Galaxia instances on each machine: its Galaxia folders looked through, reading only -- this home's own
-	 * machine here, each other one reachable over its link, a program its supervisor there runs once (python3 there); this
-	 * home's own folders, and its clients' folder, looked through here too. One that can't be looked at now says why
+	/** (1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this home's
+	 * own machine here, each other one reachable over its link, a program its supervisor there runs once (python3 there);
+	 * this home's own folders, and its clients' folder, looked through here too. One that can't be looked at now says why
 	 * (Found's `error`).
 	 */
 	instances(args: InstancesArgs = {}, options: CallOptions = {}): Promise<Found[]> {
@@ -521,8 +522,8 @@ export class MachinesClient {
 		return this.rpc.call("unuse", args, options) as Promise<Machine>;
 	}
 
-	/** (1.7) Machine `name`'s Galaxia folders (`local`: this home's own machine's): as they are (`folders` null), or said
-	 * ([]: the defaults again) -> them. not_found: it is not listed.
+	/** (1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null), or
+	 * said ([]: the defaults again) -> them. not_found: it is not listed.
 	 */
 	folders(args: FoldersArgs, options: CallOptions = {}): Promise<string[]> {
 		return this.rpc.call("folders", args, options) as Promise<string[]>;
@@ -532,8 +533,8 @@ export class MachinesClient {
 	 * machine, folder, port, command}. `what`: server (a new server on `machine` -- here, a home at `folder` started from
 	 * this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on `machine`,
 	 * started by its own galaxia), client (this machine a client of the server found running at `path` on `machine`, in
-	 * `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another Galaxia, a port in use
-	 * here). not_found: no such machine.
+	 * `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another Lighthouse, a port in
+	 * use here). not_found: no such machine.
 	 */
 	starting(args: StartingArgs, options: CallOptions = {}): Promise<Record<string, unknown>> {
 		return this.rpc.call("starting", args, options) as Promise<Record<string, unknown>>;
@@ -546,9 +547,9 @@ export class MachinesClient {
 		return this.rpc.call("start", args, options) as Promise<Job>;
 	}
 
-	/** (1.3) This machine taken back from the Galaxia home on machine `name`: at once, each command the way back runs here
-	 * for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending listed it) and
-	 * the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent to it.
+	/** (1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back runs
+	 * here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending listed it)
+	 * and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent to it.
 	 */
 	unlend(args: UnlendArgs, options: CallOptions = {}): Promise<Job> {
 		return this.rpc.call("unlend", args, options) as Promise<Job>;

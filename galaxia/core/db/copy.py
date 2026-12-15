@@ -1,4 +1,4 @@
-"""The copy service (DESIGN.md, step 45, R3): on a Galaxia instance on another machine, copies of the server's
+"""The copy service (DESIGN.md, step 45, R3): on a Lighthouse instance on another machine, copies of the server's
 databases in its data folder -- kept current from the server, read here -- and that folder's database and log
 sockets answered as the server's are: a read on the copies, a write forwarded to the server and answered once its copy
 here has it. Every client -- the platform's, the agent service's, the context service's -- is the one it is beside the

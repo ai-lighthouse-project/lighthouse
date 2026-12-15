@@ -21,7 +21,7 @@ agents (its agents go on, taken back as it starts), context, web. The agents' te
 they live through it; what a client asks meanwhile is answered as when an update restarts the log service. Anything that
 fails part way is undone (the files moved back, the marks removed, the services started again as they were) and said.
 
-Only what Galaxia's database service serves moves; the apps' own data (apps/<name>/data) and the home's backups of
+Only what Lighthouse's database service serves moves; the apps' own data (apps/<name>/data) and the home's backups of
 galaxia.db (galaxia.db.v<N>-backup and the like) stay where they are.
 """
 

@@ -1,6 +1,6 @@
 // (1.19) An app's own agents closed by the app (agents.close), and a job on one (here.agents.job: started, its turn
 // waited for, closed) -- the job's rules alone (parts.ts's `job`, its agent's states scripted), then through the fake
-// Galaxia, which closes only the instance's own as the platform does.
+// Lighthouse, which closes only the instance's own as the platform does.
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { NotFound, Refused, type JobEnded } from "./index.ts";
@@ -87,7 +87,7 @@ describe("(1.19) a job's rules", () => {
   });
 });
 
-describe("(1.19) agents.close and agents.job on the fake Galaxia", () => {
+describe("(1.19) agents.close and agents.job on the fake Lighthouse", () => {
   let fake: FakeGalaxia;
   before(async () => {
     fake = await FakeGalaxia.start(() => undefined, {

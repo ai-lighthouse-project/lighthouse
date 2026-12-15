@@ -1,5 +1,5 @@
 // Under tests the user's own home is refused (galaxia/core/home.py's UNDER TESTS): the platform's homeFolder -- the
-// home it serves, said or not -- refuses one of the user's own Galaxia folders (~/.galaxia, its server's folder, the
+// home it serves, said or not -- refuses one of the user's own Lighthouse folders (~/.galaxia, its server's folder, the
 // clients'), or a folder in one, said with its path, where GX_TESTING=1 and no test means it (GX_TESTING_DEFAULT_HOME).
 // HOME is a folder of the test's own throughout: nothing of the user's is read.
 import assert from "node:assert/strict";

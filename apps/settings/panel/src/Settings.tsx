@@ -1,6 +1,6 @@
-// SETTINGS, the panel: its four parts, one shown at a time -- General (the page's look; Galaxia's settings: the
+// SETTINGS, the panel: its four parts, one shown at a time -- General (the page's look; Lighthouse's settings: the
 // Gatherer's model, a new group's defaults, the harnesses it runs, config.toml itself), Apps (the app manager),
-// Machines (the machines Galaxia reaches: machines/) and (step 34) Galaxias (the servers and their clients found on
+// Machines (the machines Lighthouse reaches: machines/) and (step 34) Galaxias (the servers and their clients found on
 // them: machines/GalaxiasPage.tsx) -- picked in its bar, or by a link to a place in it (links.ts:
 // `ag://settings/<where>`), and the app manager's dialogs over them.
 import { useEffect, type ReactNode } from "react";
@@ -87,7 +87,7 @@ function General() {
         <Look />
       </section>
       <section className="st-sec">
-        <h2 className="st-h">Galaxia</h2>
+        <h2 className="st-h">Lighthouse</h2>
         <section className="cfg" id="cfg">
           <AgSettings />
         </section>

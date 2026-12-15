@@ -104,7 +104,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q("#update")!.textContent).toContain("Checking for updates…");
     await flush();
     const card = q("#update")!;
-    expect(card.querySelector("summary")!.textContent).toBe("Galaxia aaaa1111 → bbbb2222 · 2 changes");
+    expect(card.querySelector("summary")!.textContent).toBe("Lighthouse aaaa1111 → bbbb2222 · 2 changes");
     expect([...card.querySelectorAll(".upd-changes li")].map((li) => li.textContent)).toEqual([
       "bbbb2222 Machines: a change",
       "cccc3333 Chat: another",
@@ -127,7 +127,7 @@ describe("Settings' Update, in the logo's menu", () => {
       ["slack", true],
     ]);
     expect(card.querySelector(".upd-app")!.textContent).toContain("2 open panels reload");
-    expect(q("#update-go")!.textContent).toBe("Update Galaxia and 2 apps");
+    expect(q("#update-go")!.textContent).toBe("Update Lighthouse and 2 apps");
     expect(q("#update-force")!.textContent).toBe("Update without the tests");
   });
 
@@ -205,7 +205,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q('.upd-full [data-restart="desktop"]')!.textContent).toBe("The desktop app. It relaunches.");
   });
 
-  it("says this machine's clients restart after the hook servers, and offers them alone with Galaxia up to date", async () => {
+  it("says this machine's clients restart after the hook servers, and offers them alone with Lighthouse up to date", async () => {
     const clients = [
       {
         server: "gcpt",
@@ -270,12 +270,12 @@ describe("Settings' Update, in the logo's menu", () => {
     act(() => q<HTMLButtonElement>("#update-btn")!.click());
     await flush();
     act(() => q<HTMLInputElement>('.upd-app input[data-app="slack"]')!.click());
-    expect(q("#update-go")!.textContent).toBe("Update Galaxia and 1 app");
+    expect(q("#update-go")!.textContent).toBe("Update Lighthouse and 1 app");
     act(() => q<HTMLButtonElement>("#update-force")!.click());
     await flush();
     expect(fake.made("update.start")).toEqual([{ to: "bbbb2222".padEnd(40, "0"), force: true, apps: ["notes"] }]);
     expect(q("#update-btn")!.textContent).toBe("Updating…");
-    expect(q(".upd-run .upd-line")!.textContent).toBe("Updating Galaxia to bbbb2222");
+    expect(q(".upd-run .upd-line")!.textContent).toBe("Updating Lighthouse to bbbb2222");
     expect([...host.querySelectorAll(".upd-steps li")].map((li) => li.getAttribute("data-state"))).toEqual([
       "done",
       "running",
@@ -287,9 +287,9 @@ describe("Settings' Update, in the logo's menu", () => {
     };
     await act(async () => await vi.advanceTimersByTimeAsync(3000));
     expect(q(".upd-run")!.getAttribute("data-state")).toBe("running");
-    fake.answers["update.progress"] = () => progressOf({ state: "done", said: "Galaxia is updated to bbbb2222" });
+    fake.answers["update.progress"] = () => progressOf({ state: "done", said: "Lighthouse is updated to bbbb2222" });
     await act(async () => await vi.advanceTimersByTimeAsync(1000));
-    expect(q(".upd-run")!.textContent).toContain("Galaxia is updated to bbbb2222. Loading the page again…");
+    expect(q(".upd-run")!.textContent).toContain("Lighthouse is updated to bbbb2222. Loading the page again…");
     expect(reload).not.toHaveBeenCalled();
     await act(async () => await vi.advanceTimersByTimeAsync(RELOAD_AFTER));
     expect(reload).toHaveBeenCalledOnce();
@@ -321,7 +321,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q("#update")!.querySelector(".err")!.textContent).toBe("Not started: an update is running already");
   });
 
-  it("with Galaxia up to date, offers the backends and the apps alone; with neither, nothing", async () => {
+  it("with Lighthouse up to date, offers the backends and the apps alone; with neither, nothing", async () => {
     const fake = fakeGalaxia({
       answers: {
         "update.progress": () => null,
@@ -332,14 +332,14 @@ describe("Settings' Update, in the logo's menu", () => {
     draw();
     act(() => q<HTMLButtonElement>("#update-btn")!.click());
     await flush();
-    expect(q(".upd-line")!.textContent).toBe("Galaxia is up to date aaaa1111");
+    expect(q(".upd-line")!.textContent).toBe("Lighthouse is up to date aaaa1111");
     expect(q("#update-force")).toBeNull();
     expect(
       [...q("#update")!.querySelectorAll(".upd-closes li")].map(
         (li) => li.getAttribute("data-backend") ?? li.getAttribute("data-stop"),
       ),
     ).toEqual(["chat", "sandboxes"]);
-    expect(q("[data-restart]")).toBeNull(); // (no service: Galaxia's code the same)
+    expect(q("[data-restart]")).toBeNull(); // (no service: Lighthouse's code the same)
     expect(q("#update-go")!.textContent).toBe("Restart 1 backend and update 2 apps");
     act(() => q<HTMLButtonElement>("#update-go")!.click());
     await flush();
@@ -377,7 +377,7 @@ describe("Settings' Update, in the logo's menu", () => {
     const since = "2026-12-07T00:00:00+00:00";
     let oldRule = [
       { agent: "a1aaaaaaaaaa", name: "Writer", group: "g", state: "waiting", why: "", since },
-      { agent: "c9cccccccccc", name: null, group: "g", state: "kept", why: "started outside Galaxia", since },
+      { agent: "c9cccccccccc", name: null, group: "g", state: "kept", why: "started outside Lighthouse", since },
       { agent: "f0ffffffffff", name: "Tests", group: "g", state: "failed", why: "claude is not installed", since },
       {
         agent: "d1dddddddddd",
@@ -401,7 +401,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q("[data-old-rule] h4")!.textContent).toBe("Agents from before run tokens");
     expect([...q("[data-old-rule]")!.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
       "Writer. Starts again with a run token once its turn is over, its conversation kept.",
-      "c9cccccc. Keeps the old rule until it ends. Started outside Galaxia.",
+      "c9cccccc. Keeps the old rule until it ends. Started outside Lighthouse.",
       "Tests. Its terminal didn't start again with a run token. Claude is not installed.",
       "Codex. Started again with a run token. Waiting on you: answer it in its Chat or its terminal -- Update available.",
       "Reviewer. Launched before its tools carried its run token: starts again once its turn is over, its conversation kept.",
@@ -414,7 +414,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q("[data-old-rule]")).toBeNull();
   });
 
-  it("says why Galaxia can't update", async () => {
+  it("says why Lighthouse can't update", async () => {
     fakeGalaxia({
       answers: {
         "update.progress": () => null,
@@ -424,7 +424,7 @@ describe("Settings' Update, in the logo's menu", () => {
     draw();
     act(() => q<HTMLButtonElement>("#update-btn")!.click());
     await flush();
-    expect(q(".cfg-note.bad")!.textContent).toBe("Galaxia can't update: /g has changes of its own");
+    expect(q(".cfg-note.bad")!.textContent).toBe("Lighthouse can't update: /g has changes of its own");
     expect(q("[data-restart]")).toBeNull();
   });
 

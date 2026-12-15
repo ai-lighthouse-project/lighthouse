@@ -1,5 +1,5 @@
 """The apps whose backends are written in TypeScript, on @galaxia/app (frontend/packages/app): the test app Memo
-(tests/apps/memo), and Chat's and the Monitor's, which Galaxia ships (apps/chat/backend, apps/monitor/backend: the
+(tests/apps/memo), and Chat's and the Monitor's, which Lighthouse ships (apps/chat/backend, apps/monitor/backend: the
 package of each one's backend, in the app's folder; both on @galaxia/turns).
 Each is laid out as a TypeScript app's repository is -- its source in src/, built by its own build.mjs into one file
 with the SDK in it, dist/backend.mjs, which its manifest's command runs on Node -- so a test builds it before a

@@ -38,7 +38,7 @@ class GalaxiaData(parts.Part):
         return self._call("data.folder", {})
 
     def home(self) -> str:
-        """Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"""
+        """Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"""
         return self._call("data.home", {})
 
 
@@ -67,14 +67,15 @@ class GalaxiaMachines(parts.Part):
 
     def list(self) -> List[Any]:
         """the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] --
-        `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` "reachable" or
+        `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or
         "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`)"""
         return self._call("machines.list", {})
 
     def add(self, name: str, reach: List[Any], home: Optional[str] = None) -> Dict[str, Any]:
         """a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm",
-        "python3", "-"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it.
-        A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`)"""
+        "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says
+        it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability
+        `machines`)"""
         return self._call("machines.add", {"name": name, "reach": reach, "home": home})
 
     def remove(self, name: str) -> None:
@@ -247,7 +248,7 @@ class HereData(parts.Part):
         return self._call("data.folder", {})
 
     def home(self) -> str:
-        """Galaxia's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"""
+        """Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"""
         return self._call("data.home", {})
 
 
@@ -413,7 +414,7 @@ class HereInstances(parts.Part):
         return self._call("instances.close", {})
 
     def machines(self) -> List[Any]:
-        """(Files) the machines the Files instance can show, this Galaxia's own (`local`) first: [{name, label,
+        """(Files) the machines the Files instance can show, this Lighthouse's own (`local`) first: [{name, label,
         state, why, current, view?}] -- `state` "reachable" or "unreachable" (`why`: in words), `current` the one
         it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`):
         what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app
@@ -426,7 +427,7 @@ class HereInstances(parts.Part):
         `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing
         is copied, and nothing falls back to another machine: a folder not found there, the machine not reached,
         or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one
-        instance run in turn. Its agents stay attached. Any other app refused, and an instance another Galaxia
+        instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse
         instance opened. 1.23 (capability `docs`)"""
         return self._call("instances.move", {"machine": machine, "folder": folder, "view": view})
 
@@ -436,14 +437,15 @@ class HereMachines(parts.Part):
 
     def list(self) -> List[Any]:
         """the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] --
-        `reach` the command that gives a pipe to it, `home` its Galaxia folder there, `state` "reachable" or
+        `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or
         "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`)"""
         return self._call("machines.list", {})
 
     def add(self, name: str, reach: List[Any], home: Optional[str] = None) -> Dict[str, Any]:
         """a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm",
-        "python3", "-"]), `home` its Galaxia folder there (none: ~/.galaxia-node) -> it, as machines.list says it.
-        A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`)"""
+        "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says
+        it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability
+        `machines`)"""
         return self._call("machines.add", {"name": name, "reach": reach, "home": home})
 
     def remove(self, name: str) -> None:

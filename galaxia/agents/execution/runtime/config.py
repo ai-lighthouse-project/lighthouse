@@ -68,7 +68,7 @@ def _sources() -> List[str]:
 
 def set_defaults(version: str, policy: Optional[str] = None, pollers: Optional[List[str]] = None,
                  group: Optional[GroupId] = None, harness: Optional[str] = None) -> Dict[str, Any]:
-    """[context] policy, [groups] context_sources, [start] group and harness (one of the harnesses Galaxia has; "":
+    """[context] policy, [groups] context_sources, [start] group and harness (one of the harnesses Lighthouse has; "":
     none set): each given set, the rest of the file kept."""
     from galaxia.agents.execution import harnesses
     home_settings.set_defaults(path(), version, policy, pollers, group, _sources(), harness,

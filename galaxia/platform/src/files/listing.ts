@@ -2,7 +2,7 @@
 // then files, by name -- each with its size and time, and the actors that changed it lately (AgentAPI's `writers`).
 // The fields a file's live document gave -- the pages editing it, its unsaved changes, its conflicts, the actors'
 // proposals waiting in it and whose changes wait -- are the editor app's own since its live documents are
-// (galaxia-fileedit's): here none, kept in the answer for the apps' protocol 1.x, which only adds to an answer.
+// (lighthouse-fileedit's): here none, kept in the answer for the apps' protocol 1.x, which only adds to an answer.
 import fs from "node:fs";
 import path from "node:path";
 import type { AgentCalls } from "../interfaces/services.ts";

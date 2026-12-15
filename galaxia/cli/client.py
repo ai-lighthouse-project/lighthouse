@@ -1,11 +1,11 @@
-"""`galaxia client`: this machine a client of a Galaxia server (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/
-client.py) -- a Galaxia with no home, for one server: what that server places on this machine runs here, and its page
+"""`galaxia client`: this machine a client of a Lighthouse server (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/
+client.py) -- a Lighthouse with no home, for one server: what that server places on this machine runs here, and its page
 is shown here through a window.
 
     galaxia client [list]          each client on this machine: its server, whether it runs, its page
     galaxia client connect SERVER [--as NAME] [--home DIR] [--code DIR] [--there DIR] [--no-window]
                           [--endpoints | --no-endpoints] [--folder DIR] [REACH...]
-                                   this machine a client of the Galaxia home running on SERVER: its folder
+                                   this machine a client of the Lighthouse home running on SERVER: its folder
                                    (~/.galaxia-clients/SERVER) made, its supervisor started with only its machines
                                    service, SERVER listed there with REACH (the command that runs a Python 3 on it, as
                                    `ssh vm python3` or `gcloud compute ssh --zone Z VM --project P -- python3`: your
@@ -18,7 +18,7 @@ is shown here through a window.
                                    here -- any process of yours here may use them (the link is trusted as your own
                                    machine is); --no-endpoints: none, and no agent runs here. Kept once chosen
                                    --folder DIR (step 34): its folder DIR, not ~/.galaxia-clients/SERVER -- refused
-                                   where DIR holds another Galaxia (a home, another server's client, a node) -- linked
+                                   where DIR holds another Lighthouse (a home, another server's client, a node) -- linked
                                    as ~/.galaxia-clients/SERVER, where every `galaxia client` command finds it
     galaxia client stop SERVER     the window stopped, this machine taken back from the home there (it lists it no
                                    more; what it ran here ends), the client's supervisor stopped; its folder kept
@@ -143,7 +143,7 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
     if server_id and saved and (
             saved.get("id") != server_id or (home and saved.get("home") != home)
             or (existing and existing.get("as") != as_name)):
-        say("the existing client alias points to a different Galaxia or client name")
+        say("the existing client alias points to a different Lighthouse or client name")
         return 1
     if server_id and not saved and destination_exists and (
             not os.path.isdir(destination) or os.path.islink(destination) or os.listdir(destination)):
@@ -160,10 +160,10 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
         try:
             ran = runner.Runner().run(argv, timeout=servers.STATE_WAIT)
         except (OSError, rpc.Error) as exc:
-            say(f"could not verify the selected Galaxia: {exc}")
+            say(f"could not verify the selected Lighthouse: {exc}")
             return 1
         if not ran.ok or f"id {server_id}" not in ran.out.decode("utf-8", "replace").splitlines():
-            say("the connection did not reach the Galaxia selected in Settings" if ran.ok else ran.said())
+            say("the connection did not reach the Lighthouse selected in Settings" if ran.ok else ran.said())
             return 1
     if folder_at:                                       # (step 34: in the folder named, linked where it is looked for)
         try:
@@ -214,16 +214,16 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
         mc.rpc.close()
     carry, chosen = C.carries(had, endpoints)
     if server not in kept or (carry and not _sockets(folder, server)):      # (joined before 32.2a: again)
-        print(f"Joining the Galaxia home on {server}", flush=True)
+        print(f"Joining the Lighthouse home on {server}", flush=True)
         if machines.job(folder, "join", name=server, home=home or (kept.get(server) or {}).get("home"), code=code):
             return _left(server)
     if server_id and (servers.Kept(folder).read().get(server, {}).get("id") != server_id):
-        say("the connection did not reach the Galaxia selected in Settings")
+        say("the connection did not reach the Lighthouse selected in Settings")
         return 1
     lent = kept.get(server) or {}
     # (1.8) lent again where its window is not as it was lent: its server lists it so (no window: no agent run there)
     if not lent.get("lent") or (lent.get("window") is not False) != window:
-        print(f"Letting the Galaxia home on {server} run apps and agents' commands here, as {named}"
+        print(f"Letting the Lighthouse home on {server} run apps and agents' commands here, as {named}"
               + ("" if window else ", with no window here"), flush=True)
         if machines.job(folder, "lend", name=server, named=named, **({} if window else {"window": False})):
             return _left(server)
@@ -242,7 +242,7 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
         print(f"No agent can run here yet: {missing}", flush=True)
     if carry:
         if not _sockets(folder, server):
-            say(f"the Galaxia home on {server} did not say where its services are (too old a Galaxia there?): "
+            say(f"the Lighthouse home on {server} did not say where its services are (too old a Lighthouse there?): "
                 f"no endpoints here")
             return _left(server)
         _restart(folder, C.endpoints(folder, server))
@@ -308,7 +308,7 @@ def stop(server: str, under: Optional[str] = None) -> int:
             finally:
                 mc.rpc.close()
             if lent:
-                print(f"Taking this machine back from the Galaxia home on {server}", flush=True)
+                print(f"Taking this machine back from the Lighthouse home on {server}", flush=True)
                 registration_cleared = machines.job(folder, "unlend", name=server) == 0
     except (OSError, RuntimeError, rpc.Error) as exc:
         say(f"Could not check the server registration: {exc}")
@@ -491,12 +491,12 @@ def _main(argv: List[str]) -> int:
         ap = argparse.ArgumentParser(prog="galaxia client connect")
         ap.add_argument("server")
         ap.add_argument("--as", dest="as_name", default=None, help="this machine's name there (its own by default)")
-        ap.add_argument("--home", default=None, help="the Galaxia home there (~/.galaxia)")
-        ap.add_argument("--code", default=None, help="Galaxia's folder there, where its home's own galaxia says none")
-        ap.add_argument("--there", default=None, help="this client's Galaxia folder there (~/.galaxia-node-<as>)")
+        ap.add_argument("--home", default=None, help="the Lighthouse home there (~/.galaxia)")
+        ap.add_argument("--code", default=None, help="Lighthouse's folder there, where its home's own galaxia says none")
+        ap.add_argument("--there", default=None, help="this client's Lighthouse folder there (~/.galaxia-node-<as>)")
         ap.add_argument("--folder", default=None, help="(step 34) this client's own folder here (else "
-                        "~/.galaxia-clients/<server>): one holding no other Galaxia; linked there")
-        ap.add_argument("--server-id", help="verify the selected Galaxia before lending this machine")
+                        "~/.galaxia-clients/<server>): one holding no other Lighthouse; linked there")
+        ap.add_argument("--server-id", help="verify the selected Lighthouse before lending this machine")
         ap.add_argument("--no-window", action="store_true", help="no window onto its page here: only what the "
                         "server places here runs (a client nobody looks at: a container)")
         ap.add_argument("--endpoints", dest="endpoints", action="store_true", default=None,
@@ -508,7 +508,7 @@ def _main(argv: List[str]) -> int:
         args = ap.parse_args(mine)
         return connect(args.server, reach, args.as_name, args.home, args.code, args.there, window=not args.no_window,
                        endpoints=args.endpoints, folder_at=args.folder, server_id=args.server_id)
-    ap = argparse.ArgumentParser(prog="galaxia client", description="This machine a client of a Galaxia server "
+    ap = argparse.ArgumentParser(prog="galaxia client", description="This machine a client of a Lighthouse server "
                                  "(DESIGN.md, Step 32).")
     sub = ap.add_subparsers(dest="command")
     sub.add_parser("list", help="each client here")

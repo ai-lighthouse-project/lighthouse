@@ -54,7 +54,7 @@ class SettingsCalls:
         config.toml as it was read (`version`), the rest of the file kept: config.toml as `config` answers it. Invalid:
         a policy or poller it does not have, a group's name ag would not take. Refused: there is no config.toml yet,
         or it changed since it was read. `harness` (step 25): [start] harness, the harness a new agent starts on where
-        its start names none -- one of those Galaxia has, "" none set."""
+        its start names none -- one of those Lighthouse has, "" none set."""
         with _config_errors():
             return self.parts.runtime.set_defaults(version, policy, pollers, gatherer, harness)
 

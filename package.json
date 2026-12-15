@@ -1,7 +1,7 @@
 {
   "name": "galaxia",
   "version": "0.0.1",
-  "description": "The context manager in pi: it decides what the model's context holds, before every model call (ag's pi extension: `pi install <this checkout>`). And the root of Galaxia's front end's pnpm workspace (pnpm-workspace.yaml): frontend/compositor, frontend/desktop, frontend/packages/* and the shipped apps' packages, with the tools they share (ESLint, Prettier, TypeScript).",
+  "description": "The context manager in pi: it decides what the model's context holds, before every model call (ag's pi extension: `pi install <this checkout>`). And the root of Lighthouse's front end's pnpm workspace (pnpm-workspace.yaml): frontend/compositor, frontend/desktop, frontend/packages/* and the shipped apps' packages, with the tools they share (ESLint, Prettier, TypeScript).",
   "private": true,
   "keywords": [
     "pi-package"

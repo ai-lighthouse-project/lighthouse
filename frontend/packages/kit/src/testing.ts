@@ -1,4 +1,4 @@
-// A fake Galaxia in JavaScript (`@galaxia/kit/testing`), for the unit tests of a panel and of a feature of the page
+// A fake Lighthouse in JavaScript (`@galaxia/kit/testing`), for the unit tests of a panel and of a feature of the page
 // ported to the `galaxia` interface (DESIGN.md, "The end", step 3): an in-memory `galaxia` object, the same calls and
 // types a panel's has -- public and system tier, built from the definition's tables as the panel kit's is
 // (@galaxia/protocol) -- each call checked as the platform checks it (the protocol's capability check, which the
@@ -36,11 +36,11 @@ import type { GalaxiaFirstParty } from "../galaxia-system";
 export type FakeAnswer = unknown;
 
 export interface FakeOptions {
-  /** The app's manifest, as its app.toml's data: what it may call. Default: Galaxia's own app asking every system
+  /** The app's manifest, as its app.toml's data: what it may call. Default: Lighthouse's own app asking every system
    * capability ({name: "probe", capabilities: {chat: true}}, first party). null: every call allowed (its arguments
    * still checked). */
   manifest?: CheckedManifest | null;
-  /** Whether the app comes with Galaxia (the system tier's need). Default: true with the default manifest, else false. */
+  /** Whether the app comes with Lighthouse (the system tier's need). Default: true with the default manifest, else false. */
   firstParty?: boolean;
   /** The instance its panel shows -- `galaxia.instance` -- or null for none (the page's own: the compositor's). */
   instance?: Partial<GalaxiaInstance> | null;
@@ -64,7 +64,7 @@ export interface FakeStream {
   readonly closed: boolean;
   /** An item, to each listener. */
   push(item: unknown): void;
-  /** It ended from Galaxia's side; with `error`, failed (failure(kind, message), @galaxia/protocol). */
+  /** It ended from Lighthouse's side; with `error`, failed (failure(kind, message), @galaxia/protocol). */
   end(error?: Error | null): void;
 }
 
@@ -301,7 +301,7 @@ export class FakeGalaxia {
       });
     ui.popup = (name: string, opts?: Record<string, unknown>) =>
       this.#ask("ui.popup", { name, ...(opts || {}) }, false);
-    ui.followPress = followPress; // (the kit's own, as it is: the panel's window's events, nothing of Galaxia's)
+    ui.followPress = followPress; // (the kit's own, as it is: the panel's window's events, nothing of Lighthouse's)
     Object.assign(o, {
       protocol: PROTOCOL,
       instance: inst,

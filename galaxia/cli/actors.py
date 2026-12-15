@@ -66,7 +66,7 @@ in.
 An agent is named by its id (or its first characters), its name, or `coordinator` for the nearest coordinator agent
 over this one. Who asks is the
 agent the command's session was started as (GALAXIA_AGENT, which the platform sets in every session it starts: the id
-every part of Galaxia knows the agent by), else that session as its harness says (CLAUDE_CODE_SESSION_ID,
+every part of Lighthouse knows the agent by), else that session as its harness says (CLAUDE_CODE_SESSION_ID,
 CODEX_THREAD_ID: a harness the platform did not start -- a codex thread's id is not the agent's), else `--as <id>`: the
 platform answers it as that agent, and only with the agents it reaches -- where the run it asks from carries that
 agent's run token (GALAXIA_RUN_TOKEN, which the agent service gives each run it launches: a bearer header on the
@@ -99,7 +99,7 @@ PLATFORM_OPS = ("list", "coordinators", "show", "who", "send", "new", "apps", "w
                 "close", "save", "unsave", "folders", "folder", "move", "alone")
 WAIT_SECONDS = 600          # how long `wait` waits at most, by default
 WAIT_MORE = 60              # how much longer than that its call waits for the answer
-NOTE = "said"               # what a tool's answer says after its JSON (a wait cut short as Galaxia restarted), kept
+NOTE = "said"               # what a tool's answer says after its JSON (a wait cut short as Lighthouse restarted), kept
 #: A connection refused by the sandbox the command runs in, not by the platform -- macOS's seatbelt and Linux's seccomp,
 #: as Codex runs its commands: no network, even to this machine.
 SANDBOXED = (errno.EPERM, errno.EACCES)

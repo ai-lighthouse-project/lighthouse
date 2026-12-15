@@ -1,4 +1,4 @@
-// A GALAXIA INSTANCE'S NAME (DESIGN.md "Step 34"): this home -- "This Galaxia", its machine's name `local` -- or a
+// A GALAXIA INSTANCE'S NAME (DESIGN.md "Step 34"): this home -- "This Lighthouse", its machine's name `local` -- or a
 // client of it by its name, its kind the detail after it (instances.ts's offers, executors.ts's picker). Apart from
 // both, so each imports it and neither the other. Only the home's machines as the home read lists them.
 import type { Schemas } from "./types";
@@ -8,12 +8,12 @@ export const LOCAL = "local";
 
 type Home = {
   machines?: readonly Schemas["MachineSeen"][] | null;
-  /** this Galaxia instance as its server lists it (the home read's `this_instance`): its alias and its machine */
+  /** this Lighthouse instance as its server lists it (the home read's `this_instance`): its alias and its machine */
   this_instance?: { id?: string; name: string; machine: string } | null;
 };
 
 /** What this home is called where an instance is meant. */
-export const THIS_GALAXIA = "This Galaxia";
+export const THIS_GALAXIA = "This Lighthouse";
 
 /** An instance's kind: this home (the server), a full client, or a backend-only one. */
 export type InstanceKind = "server" | "full client" | "backend-only client";
@@ -29,7 +29,7 @@ export function kindOf(home: Home | null | undefined, name: string | null | unde
   return home?.machines?.find((m) => m.name === name)?.client === true ? "full client" : "backend-only client";
 }
 
-/** Instance `name` as said: This Galaxia for this home's own, any other by its name. */
+/** Instance `name` as said: This Lighthouse for this home's own, any other by its name. */
 export const instanceName = (name: string | null | undefined): string =>
   !name || name === LOCAL ? THIS_GALAXIA : name;
 
@@ -39,11 +39,11 @@ export const aliasOn = (alias: string, machine: string | null | undefined): stri
   machine && machine !== alias ? `${alias} · ${machine}` : alias;
 
 /** This home's own instance as a pick says it: where its server lists it as a client (the home read's
- * `this_instance`), by its alias and machine as any other client is; a whole home's own, This Galaxia. */
+ * `this_instance`), by its alias and machine as any other client is; a whole home's own, This Lighthouse. */
 export const thisInstanceLabel = (home: Home | null | undefined): string =>
   home?.this_instance?.name ? aliasOn(home.this_instance.name, home.this_instance.machine) : THIS_GALAXIA;
 
-/** Instance `name` with its kind after it -- "This Galaxia", "mac-client · a full client", "box · a backend-only
+/** Instance `name` with its kind after it -- "This Lighthouse", "mac-client · a full client", "box · a backend-only
  * client" -- as a pick offers it. */
 export function instanceLabel(home: Home | null | undefined, name: string | null | undefined): string {
   const kind = kindOf(home, name);

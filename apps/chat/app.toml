@@ -1,6 +1,6 @@
 # Chat: every agent's pane -- its conversation, the message box, what it asks answered, its files and commands; and the
-# pane's other views, its Terminal, History, Messages, the Transcript and Details (DESIGN.md, "The end": Galaxia's first
-# party apps). Shipped with Galaxia (apps/: the installer's finding.SHIPPED), on every home, never uninstalled.
+# pane's other views, its Terminal, History, Messages, the Transcript and Details (DESIGN.md, "The end": Lighthouse's first
+# party apps). Shipped with Lighthouse (apps/: the installer's finding.SHIPPED), on every home, never uninstalled.
 #
 # Its panel (panel/: its source, built into panel/dist/ with the front end's workspace) draws in the agent slot: the
 # page opens a panel of it for each agent pane, bound to no instance, and tells it the agent it shows (ui.pane) -- the
@@ -10,7 +10,7 @@
 name = "chat"
 label = "Chat"
 version = "1"
-description = "every agent's pane: its conversation, its terminal, its history and what Galaxia did for it"
+description = "every agent's pane: its conversation, its terminal, its history and what Lighthouse did for it"
 galaxia = "1.13"
 # For every agent (1.13): how Chat shows an agent's replies -- each kind of markdown, math, diagram, picture, link and
 # live page it draws -- and its tool chat_say, told to and given every agent. Kept short: told before the list of
@@ -18,7 +18,7 @@ galaxia = "1.13"
 # galaxia/platform/src/agents/told.ts's `instructions`, test/agent_skills.test.ts).
 access = "all"
 instructions = '''
-Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Galaxia. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme="light" or "dark". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.
+Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Lighthouse. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme="light" or "dark". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.
 
 Your turn's last message, after your last tool call, is your reply: Chat always shows it. To tell the user anything before then, call chat_say with your words and their type, together with your next tool call, rather than writing between tool calls, where words may reach the user only as a short summary. Its type: persistent_message for information -- facts, data, decisions, likely any long message -- which Chat always shows; progress_update for what matters only while the user watches you work, which Chat folds once past.
 '''

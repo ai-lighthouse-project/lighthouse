@@ -1,7 +1,7 @@
-// The Galaxia instances of this home's server, as the platform reads them (DESIGN.md, step 43, I5b): which one this is,
+// The Lighthouse instances of this home's server, as the platform reads them (DESIGN.md, step 43, I5b): which one this is,
 // which is the first, each up or not (AgentAPI's `galaxia_instances`: read as it starts, and again each time the agent
 // service tells it they changed -- one joined the router, stopped, went down or came back: its call back
-// `instances_changed`; nothing read on a clock) -- and which of them owns an app instance. Every app instance belongs to the Galaxia instance that opened it, recorded with its `app_opened` (its
+// `instances_changed`; nothing read on a clock) -- and which of them owns an app instance. Every app instance belongs to the Lighthouse instance that opened it, recorded with its `app_opened` (its
 // `galaxia`; a home's own, in its row's JSON); one recorded before (none said) is the first instance's, as agents of
 // before are (I1). Only the owner runs its backend, its schedules and keeps its data; another instance asks the owner
 // (`ask`: AgentAPI's `route`, through the server's router, answered there by `routed`), refused plainly while the owner
@@ -90,7 +90,7 @@ export class Galaxias {
         }
     } catch (err) {
       if (!this.split) return; // (an agent service of before 11.4: a whole home's answer, as before)
-      this.say(`platform: the Galaxia instances not read now (${(err as Error).message})`);
+      this.say(`platform: the Lighthouse instances not read now (${(err as Error).message})`);
     } finally {
       this.readied();
     }
@@ -151,20 +151,20 @@ export class Galaxias {
     return this.list.find((g) => g.id === id) ?? { id, name: id.slice(0, 8), home: "", machine: "", up: null };
   }
 
-  /** (step 45) Whether the Galaxia instance `id` was removed from the server (`galaxia server remove`): the instances
+  /** (step 45) Whether the Lighthouse instance `id` was removed from the server (`galaxia server remove`): the instances
    * were read and it is no longer among them -- not merely down (a stopped instance keeps its row). An app instance of
    * a removed one may be closed from any instance, nothing else of it (instances.ts's `closeInstance`). */
   removed(id: string | null | undefined): boolean {
     return !!id && this.read_ && this.split && !this.list.some((g) => g.id === id);
   }
 
-  /** App instance `id`'s owner, where it is another Galaxia instance; null: this one's. */
+  /** App instance `id`'s owner, where it is another Lighthouse instance; null: this one's. */
   elsewhere(id: string): Galaxia | null {
     if (this.holds(id)) return null;
     return this.galaxia(this.ownerOf(id) as string);
   }
 
-  /** Whether the Galaxia instance `id` runs on this instance's machine (its folders are this one's). */
+  /** Whether the Lighthouse instance `id` runs on this instance's machine (its folders are this one's). */
   sameMachine(id: string): boolean {
     const me = this.list.find((g) => g.id === this.own);
     const it = this.list.find((g) => g.id === id);
@@ -174,7 +174,7 @@ export class Galaxias {
   /** Why an app instance of `there` is not served here, in plain words. */
   static notRunning(label: string, there: Galaxia): string {
     return (
-      `${label} runs on the Galaxia instance ${there.name}` +
+      `${label} runs on the Lighthouse instance ${there.name}` +
       (there.home ? ` (${there.home})` : "") +
       ", which is not running now: it is that instance's, and only it runs it. Start that instance, or open another " +
       `${label} here.`
@@ -208,7 +208,7 @@ export class Galaxias {
   /** (the agent service's call back `routed`) What the instance `from`'s platform asks of this one's -> its answer. */
   async routed(from: string, op: string, args: Record<string, unknown>): Promise<unknown> {
     const fn = this.served.get(op);
-    if (!fn) throw new AppError(`${op}: not asked of another Galaxia instance's platform`, 404, "not_found");
+    if (!fn) throw new AppError(`${op}: not asked of another Lighthouse instance's platform`, 404, "not_found");
     try {
       const got = await fn(from, args ?? {});
       return got === undefined ? null : got;

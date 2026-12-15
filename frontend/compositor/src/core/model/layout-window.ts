@@ -1,6 +1,6 @@
 // A WINDOW OF ITS OWN (DESIGN.md, step 29): what a window of the desktop app opened for something of the page's starts
 // with -- its `spec`, read from the page's address (`?window=<the spec as JSON>`) -- and the layout the page there starts
-// from. Since 29.3 every such window is a whole Galaxia (its list, top bar and tabs' bar), the spec its first layout:
+// from. Since 29.3 every such window is a whole Lighthouse (its list, top bar and tabs' bar), the spec its first layout:
 // an ITEM, an actor's pane or an app's panel, taken out of the window that showed it -- one tab, that item alone in it;
 // a screen TAB (29.2), a whole screen of tasks taken off the tabs' bar, as it was laid out; or a window's whole layout
 // as it was KEPT (29.3: the app relaunched on new code opens its windows again so). The spec is the one shape every

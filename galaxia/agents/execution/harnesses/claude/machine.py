@@ -10,7 +10,7 @@ executor limits no path). The model sees `mcp__machine__Bash`, ...
 
 **The stand-ins** carry Claude Code's own names, schemas and descriptions, as its requests have them: data a version
 (machine_tools.json: {version: {builtin: its built-in tools' names, tools: {name: {description, input_schema}}}}),
-known before it starts -- its MCP servers list their tools before its first model request -- and one field of Galaxia's
+known before it starts -- its MCP servers list their tools before its first model request -- and one field of Lighthouse's
 own on Bash (OWN_FIELDS: `waited_on`, whether a command run in the background is waited on). `capture` (run as `python -m
 galaxia.agents.execution.harnesses.claude.machine capture`) asks the installed Claude Code for them: it is pointed at a
 stub of the Messages API that keeps each request's body and answers 400, so no model is called. A launch uses its
@@ -117,7 +117,7 @@ TASKS = "/tmp/galaxia-tasks"
 #: Whether something tells the agent a background command ended (the platform, from `executor.ran`): until it does,
 #: its result says to read its output rather than wait to be told (module doc).
 NOTIFIES = True            # (a background command's end told: the executor's note, its `context_stream`)
-#: Bash's one field of Galaxia's own, beside Claude Code's: whether the agent waits on what it runs in the background
+#: Bash's one field of Lighthouse's own, beside Claude Code's: whether the agent waits on what it runs in the background
 #: to go on with its work, or leaves it running once its work is done -- a server -- which leaves the agent idle, not
 #: "background" (knowledge/state/step.py's rule 5). Read off the call (transcript.py's `waited_on_of`); its command run
 #: the same either way. Checked live (Claude Code 2.1.337, Opus 5.5): test runs and builds said true, servers, previews and
@@ -140,8 +140,8 @@ MISSING_WAITED_ON = (
     "this command's result to carry on with your work (tests, a build, a script whose output you need), false if it "
     "is meant to keep running after your work is done (a server, a preview or a watcher you start for the user). The "
     "command was not run: run it again with waited_on.</tool_use_error>")
-#: The stand-ins' fields of Galaxia's own, by tool: added to Claude Code's schema as captured (`tool_list`).
-#: A run's token in its environment (galaxia/utils/run_token.py's VAR: the harness kit imports none of Galaxia's own)
+#: The stand-ins' fields of Lighthouse's own, by tool: added to Claude Code's schema as captured (`tool_list`).
+#: A run's token in its environment (galaxia/utils/run_token.py's VAR: the harness kit imports none of Lighthouse's own)
 RUN_TOKEN = "GALAXIA_RUN_TOKEN"
 OWN_FIELDS: Dict[str, Dict[str, Any]] = {"Bash": {"waited_on": WAITED_ON}}
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
@@ -227,7 +227,7 @@ def tools_for(version: Optional[str]) -> Tuple[Optional[str], Dict[str, Any], st
 
 def tool_list(tools: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The stand-ins as MCP lists them, in Claude Code's own names, descriptions and schemas -- Bash's with one field of
-    Galaxia's own (OWN_FIELDS: `waited_on`)."""
+    Lighthouse's own (OWN_FIELDS: `waited_on`)."""
     out = []
     for name in STAND_INS:
         t = tools.get(name)

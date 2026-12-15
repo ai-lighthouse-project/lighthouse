@@ -100,13 +100,13 @@ def plan(actors: int, long: int, long_events: int, medium: int, medium_events: i
 def build(home: str, actors: int = 400, long: int = 3, long_events: int = 150_000, medium: int = 40,
           medium_events: int = 8000, short_events: int = 1500, others: int = 3, seed_no: int = 0,
           now: Optional[float] = None, say=print) -> Dict[str, object]:
-    """The home (module doc), made at `home` (Galaxia's, the context side's too: step 21): {"group", "channels" (the big group's, by
+    """The home (module doc), made at `home` (Lighthouse's, the context side's too: step 21): {"group", "channels" (the big group's, by
     kind: long, running, all), "rows"}."""
     began = time.time()
     rnd = random.Random(seed_no)
     now = time.time() if now is None else now
     seed(home)
-    ag = home                                         # the context side's home: Galaxia's own (step 21)
+    ag = home                                         # the context side's home: Lighthouse's own (step 21)
     db = os.path.join(ag, "log.db")
     conn = joined(db)                                 # the log, the context side's database attached
     conn.execute("PRAGMA synchronous = OFF")

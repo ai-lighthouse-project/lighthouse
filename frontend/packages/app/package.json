@@ -1,7 +1,7 @@
 {
   "name": "@galaxia/app",
   "private": true,
-  "description": "What an app's backend in TypeScript is written with (DESIGN.md, \"The end\": packages/app), as galaxia_app is a Python one's: connect() over the process's stdin and stdout, the `galaxia` object typed from the interface's definition, its handlers registered on it, run(); built on the protocol's core (@galaxia/protocol). Its fake Galaxia for a backend's unit tests: `@galaxia/app/testing`; the system tier, Galaxia's own apps' alone: `@galaxia/app/system`",
+  "description": "What an app's backend in TypeScript is written with (DESIGN.md, \"The end\": packages/app), as galaxia_app is a Python one's: connect() over the process's stdin and stdout, the `galaxia` object typed from the interface's definition, its handlers registered on it, run(); built on the protocol's core (@galaxia/protocol). Its fake Lighthouse for a backend's unit tests: `@galaxia/app/testing`; the system tier, Lighthouse's own apps' alone: `@galaxia/app/system`",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

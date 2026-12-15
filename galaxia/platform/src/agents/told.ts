@@ -209,13 +209,13 @@ export function waitedMost(call: string, most: number): string {
   return `(One call of ${name} waits ${most} s at most. To wait longer for those not done, call ${name} again.)`;
 }
 
-/** (37.3a) A long call ended before its time by Galaxia stopping or restarting under it (tools.ts's `drain`; the agent
+/** (37.3a) A long call ended before its time by Lighthouse stopping or restarting under it (tools.ts's `drain`; the agent
  * service's graceful stop), each actor where it was then: what to do -- the same call again in a few seconds, not at
- * once: Galaxia is still restarting then, and refuses it as not done (`restarting`). */
+ * once: Lighthouse is still restarting then, and refuses it as not done (`restarting`). */
 export function cutShort(call: string): string {
   const name = asTool(call);
   return (
-    `(Cut short: Galaxia restarted while ${name} waited. Galaxia takes a few seconds to come back: wait a few ` +
+    `(Cut short: Lighthouse restarted while ${name} waited. Lighthouse takes a few seconds to come back: wait a few ` +
     `seconds, not calling at once, then call ${name} again to wait on those not done.)`
   );
 }
@@ -243,14 +243,14 @@ export function paneOf(apps: readonly Manifest[], i: { app: string; id: string }
 export function unknown(call: string): string {
   const name = asTool(call);
   return (
-    `${name}: Galaxia restarted while this call was under way, and whether it was done is not known. Check before ` +
+    `${name}: Lighthouse restarted while this call was under way, and whether it was done is not known. Check before ` +
     "doing it again (a message: agents_show of whom you sent it to says what it was asked last)."
   );
 }
 
 /** (37.3a) A call refused while the platform stops (tools.ts's `drain`): never begun. */
 export function restarting(name: string): string {
-  return `${name}: not done -- Galaxia is restarting. Call it again in a few seconds.`;
+  return `${name}: not done -- Lighthouse is restarting. Call it again in a few seconds.`;
 }
 
 /** What an agent is told of a call of a tool it isn't given now: one it was given when its session started, its app

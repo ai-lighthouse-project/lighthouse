@@ -72,7 +72,7 @@ export interface AgentsParts {
   /** installer/: app `app` placed on machine `machine` (apps.place's, the caller asked no `manage_apps`) */
   place?(app: string, machine: string): Promise<unknown>;
   /** machines/: (32.3d1) whether machine `name` is a client of this home -- one that joined it (machines.list's
-   * `client`, 1.6), a Galaxia of its own an agent's run can be placed on -- not a machine lent to it (27.3), nor a
+   * `client`, 1.6), a Lighthouse of its own an agent's run can be placed on -- not a machine lent to it (27.3), nor a
    * plain one (ssh, container) */
   isClient?(name: string): boolean;
   launchAgentThere?(body: Row): Promise<Row | null>;
@@ -82,9 +82,9 @@ export interface AgentsParts {
    * word from before its process started is a run before's); undefined: none known -- no request of it yet, or none
    * since this platform started */
   keepsOwnTools?(channel: string): { native: boolean; at: number } | undefined;
-  /** The selected executor is hosted on another machine or by another Galaxia instance. */
+  /** The selected executor is hosted on another machine or by another Lighthouse instance. */
   executorElsewhere?(id: string): boolean;
-  /** The Galaxia instance running an agent with no executor window. */
+  /** The Lighthouse instance running an agent with no executor window. */
   agentPeer?(session: Row): Promise<string | null>;
   /** relationships/: the window that runs the machine tools of the agent of `session` now, by the executor rule
    * (serving.ts's heldExecutor: its own, else its task's, else its Local one open at its folder); null: none open --
@@ -207,7 +207,7 @@ export type ServedToolParts = Pick<
 
 export interface AgentToolsParts {
   timerChanged?(channel: string): void;
-  /** the apps an agent may be told of (apps/' `forAgents`): every app found but the page's own, Galaxia's that give
+  /** the apps an agent may be told of (apps/' `forAgents`): every app found but the page's own, Lighthouse's that give
    * agents nothing, and the executors -- by name */
   forAgents(): Manifest[];
   /** the apps found with the [executor] role, by name (apps/' `executors`) */
@@ -251,7 +251,7 @@ export interface AgentToolsParts {
   /** that executor's window itself (serving.ts's `executorWindow`), where the parts say it: what says which machine it
    * is on (AgentAPI 11.10: its launch kit's `same_machine`) */
   executorWindow?(executors: readonly Manifest[], row: Row): Promise<Instance | null>;
-  /** whether the instance `id` is another Galaxia instance's (apps/galaxias.ts's `elsewhere`) */
+  /** whether the instance `id` is another Lighthouse instance's (apps/galaxias.ts's `elsewhere`) */
   elsewhere?(id: string): boolean;
   /** a galaxia_exec program's record `kind` (agents/exec.ts's EXEC_TYPES) written in group `group`, in the channel
    * `channel` -- behind, in order with the host's other writes (apps/' `write`); none: not recorded */

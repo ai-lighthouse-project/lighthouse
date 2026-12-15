@@ -255,7 +255,7 @@ TOY_HARNESS = textwrap.dedent(r'''
 TOY = textwrap.dedent(r'''
     import json, os, sqlite3, sys, time
     sys.path.insert(0, sys.argv[1])
-    tmp = os.environ["TOY_TMP"]                                   # Galaxia's home (GALAXIA_HOME)
+    tmp = os.environ["TOY_TMP"]                                   # Lighthouse's home (GALAXIA_HOME)
     cli = os.path.join(tmp, "toy-cli")
     with open(cli, "w") as fh:
         fh.write("#!/bin/sh\n")

@@ -214,12 +214,12 @@ class Application(Protocol):
         ...
 
     def routed(self, frm: str, op: str, args: Any) -> Any:
-        """(step 43, I5b) What the platform of another Galaxia instance of the server (`frm`, its id) asks of this
+        """(step 43, I5b) What the platform of another Lighthouse instance of the server (`frm`, its id) asks of this
         one's, through the server's router: `op` with `args` -> its answer."""
         ...
 
     def instances_changed(self) -> None:
-        """(step 43, I5b) The Galaxia instances of the server changed: the platform reads them again."""
+        """(step 43, I5b) The Lighthouse instances of the server changed: the platform reads them again."""
         ...
 
     def agent_closed(self, group: GroupId, agent: str) -> None:
@@ -286,7 +286,7 @@ class NoApplication:
         pass
 
     def routed(self, frm: str, op: str, args: Any) -> Any:
-        raise Refused("this Galaxia instance's platform is not running: it answers what another instance asks of it")
+        raise Refused("this Lighthouse instance's platform is not running: it answers what another instance asks of it")
 
     def instances_changed(self) -> None:
         pass

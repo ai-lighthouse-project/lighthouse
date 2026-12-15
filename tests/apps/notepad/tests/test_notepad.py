@@ -1,4 +1,4 @@
-"""Notepad's own tests: its backend's setup(galaxia) given galaxia_app's fake Galaxia's object, as its program gives it
+"""Notepad's own tests: its backend's setup(galaxia) given galaxia_app's fake Lighthouse's object, as its program gives it
 connect()'s -- imported by its package's name (notepad.backend), as from this folder (`python -m unittest discover -s
 tests`) or anywhere after `pip install -e .`, with no sys.path of its own."""
 

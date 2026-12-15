@@ -748,7 +748,7 @@ class LauncherBase:
     #: environment has pointing at a hook server is a session's of it, not passed on to an agent the platform starts.
     hooked_env: Tuple[str, ...] = ()
     #: (contract 9, step 32.3c2) Whether a run of it can be placed on a client -- launched there by the client's own
-    #: Galaxia (runtime/launch_there.py), its relay there, its machine tools at that relay's route: only a harness
+    #: Lighthouse (runtime/launch_there.py), its relay there, its machine tools at that relay's route: only a harness
     #: whose launch was made to work there says so. Read through the runtime's on_machine.py, never by its name.
     on_clients: bool = False
 
@@ -1006,7 +1006,7 @@ class Facts:
                            gone), each item {id, text, active_form (what it says as it does it), status ("pending",
                            "in_progress", "completed")} -- not a background task
 
-    and one of the runtime's types, where the harness, not Galaxia, gave the agent a message that is not the user's:
+    and one of the runtime's types, where the harness, not Lighthouse, gave the agent a message that is not the user's:
 
         delivered          text (as the harness sends it), sender (model/sender.py's: `scheduled`, a prompt the agent
                            scheduled for itself, as it fired): who the message is from, as a reader knows a message

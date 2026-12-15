@@ -4,7 +4,7 @@
 # apps/settings/panel, apps/monitor/panel, apps/notifications/panel, apps/groups/panel, apps/launcher/panel,
 # apps/sidebar/panel, apps/chat/backend and apps/monitor/backend the panels (Chat's, Settings', the Monitor's,
 # Notifications', Groups', the Launcher's, the Sidebar's) and the TypeScript backends
-# (Chat's, the Monitor's) of apps Galaxia ships (apps/), built with the page (build.mjs); tests/apps/memo the test app of the backends' SDK
+# (Chat's, the Monitor's) of apps Lighthouse ships (apps/), built with the page (build.mjs); tests/apps/memo the test app of the backends' SDK
 # (@galaxia/app); frontend/packages/turns an agent's turns made of its events, which Chat's and the Monitor's backends
 # use; galaxia/platform the platform in TypeScript (DESIGN.md, "Step 15"), its bundle built with the page;
 # tests/apps/notepad the example app laid out as an app's own repository is (galaxia/testing/README.md), whose browser

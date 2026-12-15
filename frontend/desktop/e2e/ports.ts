@@ -11,7 +11,7 @@ const BASE = Number(process.env.AG_E2E_PORT) || 0;
 /** A spec's ports: its platforms' (up to PLATFORMS), its site's, then its apps' panels'. */
 const BLOCK = 16;
 const PLATFORMS = 4;
-/** The apps a home of these tests can have: Galaxia's own, and the ones e2e/apps.ts installs. */
+/** The apps a home of these tests can have: Lighthouse's own, and the ones e2e/apps.ts installs. */
 const APPS = ["browser", "chat", "groups", "launcher", "monitor", "notes", "notifications", "settings", "sidebar"];
 /** Each spec's block, by its name. */
 const SPECS = ["app", "browser", "drag", "links", "spelling", "tasks", "windows", "unload"];
@@ -38,7 +38,7 @@ export function portsOf(spec: string) {
     },
     /** Its test site's: 0, one the system gives as it listens. */
     site: BASE ? at(PLATFORMS) : 0,
-    /** Its apps' panels' ports kept in Galaxia home `home` (before its platform first runs there). */
+    /** Its apps' panels' ports kept in Lighthouse home `home` (before its platform first runs there). */
     keepApps: (home: string): void => {
       if (!BASE) return;
       const ports = Object.fromEntries(APPS.map((a, i) => [a, at(PLATFORMS + 1 + i)]));

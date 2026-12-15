@@ -1,5 +1,5 @@
 """(DESIGN.md, step 28, C4) A connected app's own clock: its manifest's [[schedules]] run by its library, whether or not
-it is connected to Galaxia -- an app Galaxia did not start keeps its own time, as the platform keeps a hosted app's
+it is connected to Lighthouse -- an app Lighthouse did not start keeps its own time, as the platform keeps a hosted app's
 (apps/schedules.ts, whose rules these are; the platform runs no connected app's schedules).
 
 - Looked at every TICK seconds of the clock on the wall (the first FIRST_WAIT after it starts), so a look after the
@@ -12,7 +12,7 @@ it is connected to Galaxia -- an app Galaxia did not start keeps its own time, a
   being tried, so one that never succeeds stops at the next.
 
 What it keeps, per schedule, in its file (`<home>/apps/<name>/data/.galaxia_schedules.json` by default -- the app's
-data folder, as Galaxia gives it on this machine): when it last ran (`ran`), the run waiting (`pending`), when it is
+data folder, as Lighthouse gives it on this machine): when it last ran (`ran`), the run waiting (`pending`), when it is
 tried again (`retry_at`), and how the last try went (`last`).
 
     Clock(schedules, run, file, now)   `schedules` (galaxia_interface.schedules' Schedule), `run(name, due)` -> seconds
@@ -48,7 +48,7 @@ def schedules_of(manifest: Dict[str, Any]) -> List[Schedule]:
 
 
 def default_file(name: str) -> str:
-    """Where the app's schedules are kept: its data folder on this machine, as Galaxia gives it (module doc)."""
+    """Where the app's schedules are kept: its data folder on this machine, as Lighthouse gives it (module doc)."""
     home = os.environ.get("GALAXIA_HOME") or os.path.join(os.path.expanduser("~"), ".galaxia")
     return os.path.join(home, "apps", name, "data", FILE)
 

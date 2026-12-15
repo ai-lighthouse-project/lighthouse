@@ -10,7 +10,7 @@ const LABELS: Record<string, string> = {
 };
 export const label = (group: string): string => LABELS[group] || group;
 export const PREAMBLE = "Harness preamble",
-  NOT_COUNTED = "Not counted by Galaxia";
+  NOT_COUNTED = "Not counted by Lighthouse";
 /** the provider's count beyond ag's, shown only when the gap is more than this: smaller is tokenizer noise */
 const NOT_COUNTED_MIN = 50000;
 export const uncounted = (n: number | null | undefined): number => (n && n > NOT_COUNTED_MIN ? n : 0);

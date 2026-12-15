@@ -155,7 +155,7 @@ const bareAppLink = {
 };
 
 let ready: boolean | undefined;
-/** Where the apps' marks are served: the platform's origin -- "" on its page; a panel of Galaxia's own, on its app's
+/** Where the apps' marks are served: the platform's origin -- "" on its page; a panel of Lighthouse's own, on its app's
  * origin, names the platform's (setMarkOrigin). */
 let markOrigin = "";
 export function setMarkOrigin(origin: string): void {

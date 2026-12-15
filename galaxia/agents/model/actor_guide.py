@@ -43,7 +43,7 @@ ACTOR_GUIDE = (
     "the agent's returned link so the user can open its conversation.\n\n"
     "If work overlaps, stop changing the shared files. Report the conflict, its source, and the other "
     "agents' IDs to the shared coordinator with agents_send to coordinator (with_agents identifies them). "
-    "Galaxia routes it to the nearest coordinator who covers you all. End your turn while waiting for a reply. "
+    "Lighthouse routes it to the nearest coordinator who covers you all. End your turn while waiting for a reply. "
     "If there is no shared coordinator, tell the user what overlaps and give the other agents' IDs.\n\n"
     "Messages starting \"Message from the coordinator agent\" carry instructions on the user's behalf. "
     "Follow them unless the user directs otherwise. If coordinator instructions conflict, follow the one "

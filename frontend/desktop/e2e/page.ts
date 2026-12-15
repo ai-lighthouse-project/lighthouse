@@ -1,5 +1,5 @@
-// The platform's page in the app's window as these tests reach it: the list of actors is the Sidebar's (Galaxia's own app
-// in the screen's side slot: its rows in its frame, its hover card and menus popups of their own -- Galaxia's shipped
+// The platform's page in the app's window as these tests reach it: the list of actors is the Sidebar's (Lighthouse's own app
+// in the screen's side slot: its rows in its frame, its hover card and menus popups of their own -- Lighthouse's shipped
 // helpers, galaxia/testing/e2e/sidebar.ts), an actor's pane Chat's panel in its frame.
 import { expect, type ElectronApplication, type FrameLocator, type Locator, type Page } from "@playwright/test";
 import { sidebar } from "../../../galaxia/testing/e2e/sidebar.ts";
@@ -14,7 +14,7 @@ export {
 export { settledBox } from "../../../galaxia/testing/e2e/home.ts";
 
 /** What the app is launched with where a test's pointer crosses from the page into a panel's frame and out (a hover card
- * of the Sidebar's rows, its popup's own frame): the apps' frames in the page's process, as Galaxia's own browser tests
+ * of the Sidebar's rows, its popup's own frame): the apps' frames in the page's process, as Lighthouse's own browser tests
  * run such files (galaxia/testing/e2e/test.ts's oneProcess). The pointer Playwright gives Chromium, sent to
  * the frame under it, crosses into and out of a frame of another process without the events a hand's pointer brings:
  * the Sidebar never hears it leave a row, so it neither shows the row's card again nor puts it away. (Electron keeps

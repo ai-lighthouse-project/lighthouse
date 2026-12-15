@@ -1,4 +1,4 @@
-// The panels of the first party apps Galaxia ships (apps/<name>/panel, each a package of the workspace: Vite), built
+// The panels of the first party apps Lighthouse ships (apps/<name>/panel, each a package of the workspace: Vite), built
 // into their dist/ -- what the browser tests' platforms serve them from, as build.mjs builds them with the page.
 // Run by scripts/e2e.mjs once for every engine, and by playwright.config.ts's webServer when nothing built them.
 import { spawnSync } from "node:child_process";

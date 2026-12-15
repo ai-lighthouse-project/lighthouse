@@ -1,4 +1,4 @@
-// Groups' tests: a home of actors and groups, and its host played by the test -- each call of Galaxia's it makes
+// Groups' tests: a home of actors and groups, and its host played by the test -- each call of Lighthouse's it makes
 // (groups.*, folders.*) answered by `answers` (a value, or fn(args) -> it; thrown: refused) and kept, as are what it
 // asks of the page (follow, say, close).
 import { vi } from "vitest";

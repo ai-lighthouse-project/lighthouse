@@ -5,9 +5,9 @@
 //     GALAXIA_APPS_PATH     folders named in it (an app being written: the folder that holds its folder)
 //     <home>/apps/          the home's own: what `galaxia apps install`, the Apps page and a new home's first run put
 //                           there (the installer's writing, step 15.9)
-//     SHIPPED               Galaxia's own, first party: last, so none is taken over by an app of the same name
+//     SHIPPED               Lighthouse's own, first party: last, so none is taken over by an app of the same name
 //
-// An app found is INSTALLED, and on in every group. An app whose manifest asks a newer protocol than this Galaxia
+// An app found is INSTALLED, and on in every group. An app whose manifest asks a newer protocol than this Lighthouse
 // speaks is found broken, saying why; so is a second first party app asking a slot of the screen's own another has
 // (one app a slot, the first found keeping it -- but the overlay, which shows one of its apps at a time). One not
 // first party asking one is found, its panel a task's (installing refuses it). First party: read from a folder of its
@@ -63,7 +63,7 @@ export function exactNamesRefused(
     if (!firstParty(m)) {
       out.push([
         m.name,
-        `${m.label} names its tools as written (exact_tool_names), which only an app that comes with Galaxia may`,
+        `${m.label} names its tools as written (exact_tool_names), which only an app that comes with Lighthouse may`,
       ]);
       continue;
     }
@@ -242,7 +242,7 @@ export class Finding implements InstalledApps {
     return { apps, broken, codes };
   }
 
-  /** The names of the apps Galaxia ships, sorted. */
+  /** The names of the apps Lighthouse ships, sorted. */
   shippedNames(): string[] {
     const names: string[] = [];
     if (!isDir(this.shipped)) return names;

@@ -1,4 +1,4 @@
-// What the tests share: the test home's actors (galaxia/testing/home.py, served by its serve.py; Galaxia's own
+// What the tests share: the test home's actors (galaxia/testing/home.py, served by its serve.py; Lighthouse's own
 // tests' by tests/web_home.py) and the page opened on them at its fixed clock.
 import { expect, type Locator, type Page } from "./pw";
 import { sidebar } from "./sidebar";

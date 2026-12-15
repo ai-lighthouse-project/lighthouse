@@ -1,5 +1,5 @@
 // A window of its own, in the app (DESIGN.md, "Step 29"; main.ts's openWindow, browsers.ts's addWindow and dropWindow):
-// an actor's pane taken out of the app's window from its menu is a second window of the app's -- a whole Galaxia since
+// an actor's pane taken out of the app's window from its menu is a second window of the app's -- a whole Lighthouse since
 // 29.3, its list, top bar and tabs, starting with that pane -- closed once its last tab is; a Browser's panel taken out
 // so takes its native page along -- drawn over the panel in the new window -- and hands it back to the app's window,
 // still open, as that window closes. Its code built again (relaunch.ts), the app relaunches once the user lets go of the
@@ -262,7 +262,7 @@ const keyInOwn = (app: ElectronApplication, k: string) =>
       ?.webContents.send("ag:key", key);
   }, k);
 
-test("an agent's pane in a window of its own: a whole Galaxia holding it, closed once its last tab is", async () => {
+test("an agent's pane in a window of its own: a whole Lighthouse holding it, closed once its last tab is", async () => {
   const { app, page } = await launch();
   try {
     await alone(page, agent);
@@ -521,7 +521,7 @@ test("a screen tab in a window of its own: its task there as it was, its Browser
     await expect(other.locator("#top-row .app-pane[data-app=browser]")).toHaveCount(1, { timeout: 30_000 });
     await expect(chat(other).locator("#pane-here > .pane-top, .fl-grip").first()).toBeVisible({ timeout: 30_000 });
     await until(async () => shownIn(own(await windowsOf(app))), 30_000);
-    await expect(other.locator(".lay-tabs:visible .lay-tab")).toHaveCount(1); // (29.3: its one tab, in a whole Galaxia)
+    await expect(other.locator(".lay-tabs:visible .lay-tab")).toHaveCount(1); // (29.3: its one tab, in a whole Lighthouse)
     await expect(panel).toHaveCount(0); // its tab closed in the app's window
     await until(async () => (await allWindows(app)).length === 2, 10_000); // (the snapshot gone)
   } finally {
@@ -692,7 +692,7 @@ const besides = (got: Electron.Rectangle, from: Electron.Rectangle) => {
     expect(Math.abs(got[k] - (from[k] + by))).toBeLessThanOrEqual(2);
 };
 
-test("a Browser link window starts with the Galaxia theme even when the system is light", async () => {
+test("a Browser link window starts with the Lighthouse theme even when the system is light", async () => {
   expect((await ask("/api/apps/settings", { app: "browser", links: "window" })).links).toBe("window");
   const { app, page } = await launch();
   try {

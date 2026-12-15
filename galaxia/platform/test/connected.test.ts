@@ -85,7 +85,7 @@ describe("an app's hello", () => {
     assert.match(c.check(hello({ ...MEMO, instances: "sometimes" }).hello, installed) as string, /instances/);
     assert.match(
       c.check(hello({ ...MEMO, capabilities: { chat: true } }).hello, installed) as string,
-      /only an app that comes with Galaxia/,
+      /only an app that comes with Lighthouse/,
     );
     assert.match(c.check(hello({ ...MEMO, name: "notes" }).hello, installed) as string, /is installed here/);
     assert.match(c.check({ ...hello().hello, protocol: "2.0" }, installed) as string, /different major/);
@@ -224,7 +224,7 @@ describe("showing a connected app (C3b)", () => {
       shown: false,
       started: false,
       window: null,
-      why: "Memo isn't running, and Galaxia has no way to start it",
+      why: "Memo isn't running, and Lighthouse has no way to start it",
     });
   });
 });
@@ -262,7 +262,7 @@ describe("a connected app's connection", () => {
     };
     c.attach(host);
 
-    // the hellos: Galaxia's lists the calls it serves the app; its instance opened in [start] group
+    // the hellos: Lighthouse's lists the calls it serves the app; its instance opened in [start] group
     const t = new Fake();
     const side = c.socket(t);
     side.receive(hello());

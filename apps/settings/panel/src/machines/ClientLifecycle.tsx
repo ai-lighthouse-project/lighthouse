@@ -83,7 +83,7 @@ export function DirectClientUpgrade({ machine, data, all }: { machine: string; d
   );
 }
 
-/** A full client of `server`. Where `server` is this Galaxia and its data server runs on another machine (`data`), a
+/** A full client of `server`. Where `server` is this Lighthouse and its data server runs on another machine (`data`), a
  * client on that machine starts there and joins the data server directly (client-direct): no alias, no route back. */
 export function FullClientForm({
   server,
@@ -238,7 +238,7 @@ export function FullClientForm({
 type ClientAction = Extract<StartAsk["what"], "client-upgrade" | "client-disconnect" | "client-unlist">;
 
 const actionWords: Record<ClientAction, { label: string; impact: string }> = {
-  "client-upgrade": { label: "Enable window", impact: "Reconnects this client with a window onto its Galaxia." },
+  "client-upgrade": { label: "Enable window", impact: "Reconnects this client with a window onto its Lighthouse." },
   "client-disconnect": {
     label: "Disconnect",
     impact:

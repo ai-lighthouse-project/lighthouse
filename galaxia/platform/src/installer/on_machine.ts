@@ -1,6 +1,6 @@
 // An app placed on another machine (DESIGN.md, step 23, 7; `apps.place`): its folder copied to its place there
-// (interfaces/machines.ts's `appFolderOn`: <its Galaxia folder there>/apps/<app>), what was there before replaced once
-// the copy is whole -- but its backend's log there (`log`, apps/backends/on_machine.ts's), kept -- and Galaxia's SDK beside it (.galaxia/sdk: galaxia_app and galaxia_interface, the standard
+// (interfaces/machines.ts's `appFolderOn`: <its Lighthouse folder there>/apps/<app>), what was there before replaced once
+// the copy is whole -- but its backend's log there (`log`, apps/backends/on_machine.ts's), kept -- and Lighthouse's SDK beside it (.galaxia/sdk: galaxia_app and galaxia_interface, the standard
 // library alone, galaxia_interface with its own copy of the contract as data, data/, which in a checkout is
 // galaxia/platform/protocols/; and the supervisor's Python client, galaxia/core/clients/supervisor.py, which stands
 // alone: the executor starts its commands as its machine's supervisor's processes) -- the environment an app's backend
@@ -26,7 +26,7 @@ export const LEFT = ["./.venv", "./node_modules", "./.git", "./__pycache__"];
  * own entries, not by a tar pattern: bsdtar's excludes a `data` folder at any depth, GNU tar's at the top alone. */
 export const LEFT_AT_TOP = ["data"];
 
-/** Galaxia's own files, besides the SDK, that an app there may import, by their paths from the checkout's root: the
+/** Lighthouse's own files, besides the SDK, that an app there may import, by their paths from the checkout's root: the
  * supervisor's Python client (the executor's commands are its machine's supervisor's processes). It stands alone; the
  * packages above it are namespace packages there. */
 export const SDK_FILES = ["galaxia/core/clients/supervisor.py"];
@@ -75,10 +75,10 @@ async function unpackThere(sup: SupervisorCalls, shell: string, dest: string, by
   }
 }
 
-/** App `app` (its folder here: `folder`) placed on machine `machine`, whose Galaxia folder there is `there`, through
- * its supervisor `sup` (module doc), its tars made by `jobs`; `sdk`, the folders of Galaxia's SDK here (galaxia_app,
+/** App `app` (its folder here: `folder`) placed on machine `machine`, whose Lighthouse folder there is `there`, through
+ * its supervisor `sup` (module doc), its tars made by `jobs`; `sdk`, the folders of Lighthouse's SDK here (galaxia_app,
  * galaxia_interface);
- * `files`, Galaxia's own files beside it (sdkFiles: `paths` from the checkout's `root`, kept at those paths there);
+ * `files`, Lighthouse's own files beside it (sdkFiles: `paths` from the checkout's `root`, kept at those paths there);
  * `protocols`, the contract as data, galaxia_interface's data/ there, where its folder here has none (sdkFolders) ->
  * {app, machine, folder}: where it is there. */
 export async function placeOn(o: {
@@ -123,7 +123,7 @@ export async function placeOn(o: {
   return { app: o.app, machine: o.machine, folder: dest };
 }
 
-/** The folders of Galaxia's SDK in a checkout whose galaxia/sdk is `sdk`: galaxia_app, and the galaxia_interface it
+/** The folders of Lighthouse's SDK in a checkout whose galaxia/sdk is `sdk`: galaxia_app, and the galaxia_interface it
  * reads, beside it (none: neither there). */
 export function sdkFolders(sdk: string | null): string[] {
   if (!sdk) return [];
@@ -131,7 +131,7 @@ export function sdkFolders(sdk: string | null): string[] {
   return got.filter((p) => fs.existsSync(p));
 }
 
-/** Galaxia's own files that go beside the SDK (SDK_FILES), in a checkout whose galaxia/sdk is `sdk`: its root and
+/** Lighthouse's own files that go beside the SDK (SDK_FILES), in a checkout whose galaxia/sdk is `sdk`: its root and
  * those of them there (null: none). */
 export function sdkFiles(sdk: string | null): { root: string; paths: string[] } | null {
   if (!sdk) return null;

@@ -12,7 +12,7 @@ harness: plain parts in, plain data out.
                                                calls each with its own result (`inner`: [(call, result)])
     says_writes(part, cwd)                     the files a call says it changes
     temporary(path), ags(path)                 rules.json's marks: a temporary folder's; a folder whose changes are no
-                                               call's unless written (Galaxia's home, ~/.claude, ~/.codex)
+                                               call's unless written (Lighthouse's home, ~/.claude, ~/.codex)
     CHANGES                                    the touches that change a file
 
 Standard library only (and the other utilities): knows nothing of agents."""
@@ -62,7 +62,7 @@ def temporary(path: str) -> bool:
 
 def ags(path: str, home: Optional[str] = None) -> bool:
     """Whether `path` is in a folder whose changes are no call's unless a call says it writes the file (rules.json's
-    `unless_written`: Galaxia's home -- `home`, else as the environment names it; ag's home in it, whose files ag
+    `unless_written`: Lighthouse's home -- `home`, else as the environment names it; ag's home in it, whose files ag
     writes as calls run --, ~/.claude, ~/.codex)."""
     return rules.unless_written(path, home)
 

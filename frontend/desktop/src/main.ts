@@ -3,13 +3,13 @@
 // its pane (browsers.ts). It finds or starts that server, holds its window, and keeps the Browsers' pages.
 //
 // A WINDOW ONTO A SERVER (DESIGN.md, "Step 27", 2): a page asking to open the address of one of this home's windows onto
-// another machine's Galaxia (Settings' Connect: servers.ts) gets a window of the app's own onto it -- its title the
+// another machine's Lighthouse (Settings' Connect: servers.ts) gets a window of the app's own onto it -- its title the
 // machine's, its own Browser pages driven over its own link (that window's /api/desktop, its token), so a Browser of
-// that Galaxia draws its pages here.
+// that Lighthouse draws its pages here.
 //
 // A WINDOW OF A PAGE'S OWN (DESIGN.md, "Step 29"): a platform's page asking (its preload's agApp.openWindow: an actor's
 // pane, an app's panel or a screen tab (29.2) dragged out of its window, or "Open in new window") gets a window of the
-// app's own -- since 29.3 a whole Galaxia, as this home's main window is (its list, top bar and tabs), starting with what
+// app's own -- since 29.3 a whole Lighthouse, as this home's main window is (its list, top bar and tabs), starting with what
 // was taken out: its platform's page at the address its spec makes (windows.ts), sharing the Browsers' pages and link of
 // the window it came from, each Browser page drawn in whichever window shows its panel. Closing it closes its tabs (its
 // pages handed back to the platform's main window, kept open; its actors go on).
@@ -32,7 +32,7 @@
 // it in its own Browser; only one it can't (no app of its takes web pages), and any other link (mailto:), goes to the
 // user's browser. The page's own navigations (its origin, a reload) are left as they are.
 //
-// Every window of the app is opened in one place, `openWindow`, by what it shows: this home's Galaxia, another
+// Every window of the app is opened in one place, `openWindow`, by what it shows: this home's Lighthouse, another
 // machine's, or an item or a tab of either's page.
 //
 // ITS CODE CHANGED (relaunch.ts): once its build (dist/, where this runs from: `galaxia update` builds it again where
@@ -92,7 +92,7 @@ function option(name: string): string | undefined {
 }
 
 const home = homeOf(process.env, option("--home"));
-/** (step 32.1) Where this machine's clients of Galaxia servers live: each a window onto its server, as a home's is. */
+/** (step 32.1) Where this machine's clients of Lighthouse servers live: each a window onto its server, as a home's is. */
 const clients = clientsRoot(process.env);
 /** The window onto a server -- this home's, or a client's -- whose origin `url` is, if one is open. */
 const serverWindowAt = (at: string, url: string): ServerWindow | null => serverWindowIn(at, url, clients);
@@ -116,11 +116,11 @@ const RETRY = "ag-retry:";
 /** The key a platform's page keeps its layout under (the compositor's core/model/layout.ts's KEY): a page's own window's
  * in that window's own storage. */
 const LAYOUT_KEY = "ag-platform-layout";
-// The app's icon, the Galaxia mark as a macOS app's (drawn by frontend/packages/ui/art/logo.py): the Dock's, and the window's elsewhere.
+// The app's icon, the Lighthouse mark as a macOS app's (drawn by frontend/packages/ui/art/logo.py): the Dock's, and the window's elsewhere.
 const ICON = path.join(HERE, "..", "icon.png");
 
 app.setName("Galaxia"); // the name it shows: its menu's About, Hide and Quit (the Dock's is its bundle's)
-// The app's own files go in Galaxia's home, as the platform's do (profile.ts) -- a client's alone, in its clients'
+// The app's own files go in Lighthouse's home, as the platform's do (profile.ts) -- a client's alone, in its clients'
 // folder: no home folder made (step 32.1).
 app.setPath("userData", clientsOnly ? path.join(clients, "desktop") : profileOf(home));
 
@@ -130,11 +130,11 @@ app.setPath("userData", clientsOnly ? path.join(clients, "desktop") : profileOf(
  * it closes. */
 interface Shown {
   w: BrowserWindow;
-  /** what it shows: this home's Galaxia, a server's, or (a page's own window) either's again (`of`'s) */
+  /** what it shows: this home's Lighthouse, a server's, or (a page's own window) either's again (`of`'s) */
   kind: Showing["kind"];
   pages: Pages | null;
   link: Link | null;
-  /** the server whose Galaxia it shows (null: this home's own) */
+  /** the server whose Lighthouse it shows (null: this home's own) */
   server: ServerWindow | null;
   /** a page's own: the platform's main window -- its Pages and Link -- and what it opened with */
   of: Shown | null;
@@ -150,8 +150,8 @@ interface Shown {
   drawn?: boolean;
   whenDrawn?: (() => void) | null;
 }
-/** What a window is opened for (`openWindow`): this home's Galaxia, the app's main window; another machine's (27.2); or
- * a window of a page's own (29, a whole Galaxia since 29.3), the page `of` shows' platform's, starting with `spec`, at
+/** What a window is opened for (`openWindow`): this home's Lighthouse, the app's main window; another machine's (27.2); or
+ * a window of a page's own (29, a whole Lighthouse since 29.3), the page `of` shows' platform's, starting with `spec`, at
  * `place` on the screen. */
 type Showing =
   | { kind: "home" }
@@ -399,7 +399,7 @@ function openHome(): Shown {
   return s;
 }
 
-/** A window onto a server's Galaxia (module doc): the one open shown, else one made -- its page loaded, its link to that
+/** A window onto a server's Lighthouse (module doc): the one open shown, else one made -- its page loaded, its link to that
  * window's platform started with its token; made out of sight, shown once its page is drawn (29.5: shownDrawn). Closing
  * it closes it (its Browsers' pages pause until it is opened again). */
 function openServer(server: ServerWindow, place: Bounds | Partial<Bounds> = { width: 1440, height: 900 }): Shown {
@@ -409,12 +409,12 @@ function openServer(server: ServerWindow, place: Bounds | Partial<Bounds> = { wi
     return had;
   }
   had?.w.close(); // (one onto that machine's window from before: its address has changed)
-  const s = made(`Galaxia · ${server.machine}`, server.folder, server, place, true);
+  const s = made(`Lighthouse · ${server.machine}`, server.folder, server, place, true);
   s.w.on("page-title-updated", (event) => event.preventDefault()); // (its title names the server)
   wire(s.w, () => server.origin);
   s.link = new Link(s.pages as Pages, `ws://${new URL(server.origin).host}/api/desktop`, () => appToken(server.folder), log);
   s.link.start();
-  void s.w.loadURL(`${server.origin}/`).catch((err: Error) => note(s.w, `${server.machine}'s Galaxia: ${err.message}`));
+  void s.w.loadURL(`${server.origin}/`).catch((err: Error) => note(s.w, `${server.machine}'s Lighthouse: ${err.message}`));
   void shownDrawn(s);
   return s;
 }
@@ -719,13 +719,13 @@ ipcMain.on("ag:window-drawn", (event) => {
   s.drawn = true;
   s.whenDrawn?.();
 });
-// (step 34) A page asking for a Galaxia page this machine serves -- the one folder `folder` serves, its address read
+// (step 34) A page asking for a Lighthouse page this machine serves -- the one folder `folder` serves, its address read
 // there (servers.ts's galaxiaAt): no address is taken from the page -- in a window of the app's own ("desktop") or in
 // the user's browser ("browser"). Any other: refused, saying why.
 ipcMain.handle("ag:open-galaxia", (_event, asked: unknown) => {
   const a = (asked && typeof asked === "object" ? asked : {}) as { folder?: unknown; where?: unknown };
   const at = typeof a.folder === "string" && a.folder ? galaxiaAt(a.folder) : null;
-  if (!at) return { opened: false, why: "not a Galaxia page this machine serves (no home or client running there)" };
+  if (!at) return { opened: false, why: "not a Lighthouse page this machine serves (no home or client running there)" };
   if (a.where === "browser") void shell.openExternal(`${at.origin}/`);
   else openWindow({ kind: "server", server: at });
   return { opened: true };
@@ -849,7 +849,7 @@ ipcMain.on("ag:learn", (event, word: unknown) => {
   if (w && w.length <= 100 && !/\s/.test(w)) s.w.webContents.session.addWordToSpellCheckerDictionary(w);
 });
 // A platform's page asking for the keys back from a native page (a pick made: the message box next) -- not one loaded
-// out of sight for a drag (29.3: a whole Galaxia's page, its boxes asking for the keys as it loads, would take them from
+// out of sight for a drag (29.3: a whole Lighthouse's page, its boxes asking for the keys as it loads, would take them from
 // the window the drag goes on in, and end it).
 ipcMain.on("ag:focus", (event) => {
   const s = shownBy(event.sender);

@@ -93,7 +93,7 @@ describe("machines/: clients of this home (step 34)", () => {
     );
     assert.deepEqual(m.list().find((x) => x.name === "box")?.folders, ["~/g"]);
     const refused = m.placeAt("box") as { why: string };
-    assert.match(refused.why, /^box is no client of this Galaxia: start a client there first/);
+    assert.match(refused.why, /^box is no client of this Lighthouse: start a client there first/);
     for (const name of ["old", "vm"]) assert.ok(!("why" in m.placeAt(name)), name);
     // started a client there: the list read again before it is answered, and placed on from then on
     await m.answers()["machines.use"]({} as CallContext, { name: "box" });

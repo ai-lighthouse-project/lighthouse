@@ -11,7 +11,7 @@
 // passes over), reaches its stdin: its hello then always finds the stream. What the platform knows of the process it
 // has talked to is kept in the process's labels -- the pid that said hello, and whether its library takes a reattach
 // -- so a platform started again tells the process it finds (the same pid) from one the supervisor started anew: the
-// first REATTACHED (connection.ts's `reattach`: Galaxia's hello with `reattach`, the app's hello again; its state and
+// first REATTACHED (connection.ts's `reattach`: Lighthouse's hello with `reattach`, the app's hello again; its state and
 // what it runs kept), or restarted where its library takes none.
 //
 // And the code it runs, where its app's installer recorded one (`INSTALLED`: installing.ts's `installedCode`, its
@@ -268,7 +268,7 @@ export class SupervisedProcess implements BackendProcess {
       ...(this.label ? { label: this.label } : {}),
     };
     const check = (theirs: Record<string, unknown>) =>
-      refusal(VERSION, theirs.protocol, `${this.name} (its galaxia_app)`, "this Galaxia");
+      refusal(VERSION, theirs.protocol, `${this.name} (its galaxia_app)`, "this Lighthouse");
     const saidBefore = Number(listed.labels?.[SAID]) === pid;
     let theirs: Record<string, unknown> | null = null;
     let error: GalaxiaError | null = null;
@@ -363,7 +363,7 @@ async function within(p: Promise<unknown>, ms: number): Promise<void> {
 /** An app's backend's process: the supervisor's the platform runs under (`supervisor`), its log the supervisor's to
  * append to (the platform's own lines among it; rotated by none). `client`: its own supervisor token (an app asking
  * `processes`). Its command run as process.ts's commandOf says: a `python` in it the app's own environment's, else
- * Galaxia's, not the PATH's. */
+ * Lighthouse's, not the PATH's. */
 export function backendProcess(
   o: {
     name: string;

@@ -211,8 +211,8 @@ describe("an app's backend, a supervisor's process", () => {
       assert.equal(p.starts, 1);
       assert.match(logged(), /not connected: .*a different major version/);
       assert.equal(
-        refusal("1.5", "2.0", "fake (its galaxia_app)", "this Galaxia"),
-        "fake (its galaxia_app) speaks Galaxia's app protocol 2.0 and this Galaxia speaks 1.5: a different major version, so they refuse each other. Update whichever is older (the platform, or the app's galaxia_app).",
+        refusal("1.5", "2.0", "fake (its galaxia_app)", "this Lighthouse"),
+        "fake (its galaxia_app) speaks Lighthouse's app protocol 2.0 and this Lighthouse speaks 1.5: a different major version, so they refuse each other. Update whichever is older (the platform, or the app's galaxia_app).",
       );
       assert.equal(refusal("1.5", "1.9", "a", "b"), null);
     } finally {
@@ -232,7 +232,7 @@ describe("an app's backend, a supervisor's process", () => {
     assert.equal(h.app, null);
   });
 
-  it("runs a `python` command on Galaxia's Python, or its own environment's, whatever its PATH holds", async () => {
+  it("runs a `python` command on Lighthouse's Python, or its own environment's, whatever its PATH holds", async () => {
     // (macOS has no `python`: a `python -m ...` backend run as its manifest says it, the PATH's to find, exited 127)
     const python = onPath("python3");
     // (the Python it is, as it says so itself: macOS's /usr/bin/python3 a shim no realpath sees through)
@@ -241,7 +241,7 @@ describe("an app's backend, a supervisor's process", () => {
     }).trim();
     const nothing = fs.mkdtempSync(path.join(dir, "nopython-")); // (its PATH: a folder with no Python in it)
     const was = process.env[PYTHON_ENV];
-    process.env[PYTHON_ENV] = python; // (the platform's word of Galaxia's Python, as the web service's declaration says it)
+    process.env[PYTHON_ENV] = python; // (the platform's word of Lighthouse's Python, as the web service's declaration says it)
     const ran = async (name: string, folder: string) => {
       fs.writeFileSync(path.join(folder, "fake.py"), FAKE_PY);
       const p = backendProcess(
@@ -285,7 +285,7 @@ describe("an app's backend, a supervisor's process", () => {
     }
   });
 
-  it("is started on Galaxia's Python with this Galaxia's galaxia_app first on its path, or its own environment", () => {
+  it("is started on Lighthouse's Python with this Lighthouse's galaxia_app first on its path, or its own environment", () => {
     const env = environment("notepad", dir, "/sdk", { PYTHONPATH: "/x", PATH: "/bin" });
     assert.equal(env.GALAXIA_APP, "notepad");
     assert.equal(env.PYTHONUNBUFFERED, "1");
@@ -297,7 +297,7 @@ describe("an app's backend, a supervisor's process", () => {
     assert.equal(venv.PYTHONPATH, undefined);
     assert.equal(venv.VIRTUAL_ENV, path.join(own, ".venv"));
     assert.equal(venv.PATH, `${path.join(own, ".venv", "bin")}${path.delimiter}/bin`);
-    // its command: a `python` (or `python3`) its own environment's, else Galaxia's (the platform's word); others as is
+    // its command: a `python` (or `python3`) its own environment's, else Lighthouse's (the platform's word); others as is
     const platform = { [PYTHON_ENV]: "/galaxia/python" };
     assert.deepEqual(commandOf(["python", "-m", "x"], dir, platform), ["/galaxia/python", "-m", "x"]);
     assert.deepEqual(commandOf(["python3", "-m", "x"], dir, platform), ["/galaxia/python", "-m", "x"]);

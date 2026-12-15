@@ -334,7 +334,7 @@ class ListedTest(HomeBase):
         self.assertEqual(lines[0].split(), ["run", "tokens:", "2", "run(s)", "from", "before", "run", "tokens",
                                             "(32.3a):"])
         self.assertIn("old (g): started again with a run token once its turn is over", lines[1])
-        self.assertIn("shell-1 (g): keeps the old rule until it ends -- started outside Galaxia's agent service",
+        self.assertIn("shell-1 (g): keeps the old rule until it ends -- started outside Lighthouse's agent service",
                       lines[2])
 
 

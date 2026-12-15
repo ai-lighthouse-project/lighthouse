@@ -1,4 +1,4 @@
-"""A message sent through Galaxia linked to the user's message it was stored as (the catalog's CHAT_SENDING and
+"""A message sent through Lighthouse linked to the user's message it was stored as (the catalog's CHAT_SENDING and
 CHAT_STORED), by the call that stores it (ops.py's `stored`): once, as it stores it -- or stores it again, a message Esc
 took back and that was sent again.
 

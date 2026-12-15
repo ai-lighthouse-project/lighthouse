@@ -1,4 +1,4 @@
-"""Policies stay pluggable without a change to Galaxia's code (DESIGN.md, "Step 21: ag's code into the agent layer, the
+"""Policies stay pluggable without a change to Lighthouse's code (DESIGN.md, "Step 21: ag's code into the agent layer, the
 plan": "Proved by a test"): a policy that is not in the `galaxia` package -- once a file in the home's plugins/, once a
 package installed apart (pip, into a folder of its own) -- chosen only through the settings (config.toml's
 [context.policies.<name>], a group's `policy`), builds a model call's context end to end: the home's log service and
@@ -35,7 +35,7 @@ from galaxia.utils import rpc  # noqa: E402
 
 PY = sys.executable
 
-#: A policy of the user's own: the interface alone, nothing else of Galaxia's (the standard event types and what every
+#: A policy of the user's own: the interface alone, nothing else of Lighthouse's (the standard event types and what every
 #: agent is told of the others, the interface's).
 POLICY = textwrap.dedent('''
     from galaxia.agents.context.interface import Context, Policy, Ref

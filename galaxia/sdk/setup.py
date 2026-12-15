@@ -24,7 +24,7 @@ class BuildPy(build_py):
         source = PROTOCOLS if os.path.isfile(os.path.join(PROTOCOLS, "definition.json")) else OWN
         if not os.path.isfile(os.path.join(source, "definition.json")):
             raise SetupError(f"galaxia_interface needs the contract as data: no {PROTOCOLS} (galaxia/platform/protocols "
-                             f"in a checkout of Galaxia) beside {HERE}, and none in {OWN}")
+                             f"in a checkout of Lighthouse) beside {HERE}, and none in {OWN}")
         shutil.copytree(source, os.path.join(self.build_lib, "galaxia_interface", "data"), dirs_exist_ok=True)
 
 

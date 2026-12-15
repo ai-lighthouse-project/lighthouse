@@ -1,6 +1,6 @@
 """An agent's pane as an app (DESIGN.md, "Apps: plan" G, step 1): the system tier's calls behind `chat`
 (definition.SYSTEM) -- what the page's own pane reads and does, of any agent of the home -- each answered by what
-answers the page's route, refused to any app not first party (shipped with Galaxia; a test's: its folder in one
+answers the page's route, refused to any app not first party (shipped with Lighthouse; a test's: its folder in one
 GALAXIA_FIRST_PARTY_APPS names) whatever it asks, and to one that does not ask `chat`; kept out of the public contract
 (its schema, recorded per version; calls.py; galaxia.d.ts). Through FakeGalaxia, and through a real platform on a test home, as a panel calls
 them (and a backend): the view stream and its versions, the terminal stream's bytes and its start over from all that
@@ -199,8 +199,8 @@ class CheckTest(unittest.TestCase):
                 with self.subTest(call=c.name, side=side):
                     self.check(self.pane, c.name, required(c), side)
                     self.refused(self.plain, c.name, required(c), "capabilities.chat", side)
-                    self.refused(self.elsewhere, c.name, required(c), "only an app that comes with Galaxia", side)
-                    self.refused(every, c.name, required(c), "only an app that comes with Galaxia", side)
+                    self.refused(self.elsewhere, c.name, required(c), "only an app that comes with Lighthouse", side)
+                    self.refused(every, c.name, required(c), "only an app that comes with Lighthouse", side)
 
     def test_with_chat_any_agent_of_the_home(self):
         for call, args in (("agents.send", {"channel": "c-other", "text": "hi"}),
@@ -223,7 +223,7 @@ class CheckTest(unittest.TestCase):
             with self.subTest(args=args):
                 self.check(self.pane, call, args)
                 self.refused(self.plain, call, args, "capabilities.chat")          # its own arguments: refused
-                self.refused(self.elsewhere, call, args, "only an app that comes with Galaxia")
+                self.refused(self.elsewhere, call, args, "only an app that comes with Lighthouse")
         self.check(self.plain, "agents.send", {"channel": "c-attached", "text": "hi"})     # the public one, as before
         self.check(self.plain, "agents.transcript", {"channel": "c-attached", "after": 9})
 
@@ -296,9 +296,9 @@ class FakeTest(unittest.TestCase):
         self.addCleanup(other.close)
         here = other.galaxia.at(other.open(folder=self.root))
         self.assertFalse(other.galaxia.has("agents.view"))                          # not served to it
-        with self.assertRaisesRegex(Refused, "only an app that comes with Galaxia"):
+        with self.assertRaisesRegex(Refused, "only an app that comes with Lighthouse"):
             system.at(here).agents.detail("c9")
-        with self.assertRaisesRegex(Refused, "only an app that comes with Galaxia"):
+        with self.assertRaisesRegex(Refused, "only an app that comes with Lighthouse"):
             system.at(here).agents.send("c9", "hi", cid="k1")
 
 
@@ -433,7 +433,7 @@ class PlatformTest(HomeBase):
     # -- Chat
 
     def test_the_detail_of_any_agent_is_the_page_s(self):
-        self.assertIn("agents.view", self.p.hello["hello"]["calls"])                  # served to Galaxia's own app
+        self.assertIn("agents.view", self.p.hello["hello"]["calls"])                  # served to Lighthouse's own app
         sid = self.stream("agents.view", {"channel": "c2", "detail": True})
         first = self.item(sid, lambda i: "detail" in i)                              # c2's, not attached
         self.assertEqual(self.d.agents_of(self.inst), [])
@@ -696,7 +696,7 @@ class PlatformTest(HomeBase):
         self.assertEqual(self.error("agents.image", {"row": 1, "call": "nope"})["error"], "not_found")
 
     def test_served_both_ways_in_to_galaxia_s_own_apps_alone(self):
-        """The pane's calls in its panel's hello (Galaxia's own app asking `chat`), the page's own (its slot's) never;
+        """The pane's calls in its panel's hello (Lighthouse's own app asking `chat`), the page's own (its slot's) never;
         none of them in the hello of an app not first party, nor of one that does not ask `chat`."""
         calls = set(self.p.hello["hello"]["calls"])
         self.assertLessEqual({c.name for c in OWN}, calls)
@@ -767,7 +767,7 @@ class PlatformTest(HomeBase):
         self.assertIn("which instance", got["content"][0]["text"])
 
     def test_refused_to_an_app_not_first_party_or_not_asking_chat(self):
-        for name, said in (("notpane", "only an app that comes with Galaxia"), ("plainpane", "capabilities.chat")):
+        for name, said in (("notpane", "only an app that comes with Lighthouse"), ("plainpane", "capabilities.chat")):
             inst = self.d.open(name, "g", self.work)
             with Panel(self.d, name, inst) as p:
                 self.assertNotIn("agents.view", p.hello["hello"]["calls"])            # not served to it

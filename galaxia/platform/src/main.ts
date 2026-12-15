@@ -14,10 +14,10 @@
 // agent's pane, the public agents.* calls, starts, `config`, avatars, idle agents put away), files/ (a folder's files
 // read for an app's panel, what the actors changed of them, the edit guard), connections/mcp/ (agents' way to agents/'
 // tools for the apps), installer/ (which apps are installed, the catalog, the first run, the agents' requests to
-// install), machines/ (the machines the home reaches, each one's supervisor), updates/ (Galaxia's own update, the
+// install), machines/ (the machines the home reaches, each one's supervisor), updates/ (Lighthouse's own update, the
 // `galaxia update` command's work run as jobs).
 //
-//   --home DIR            Galaxia's home (GALAXIA_HOME, else ~/.galaxia)
+//   --home DIR            Lighthouse's home (GALAXIA_HOME, else ~/.galaxia)
 //   --host H, --port N    where its page listens (127.0.0.1:4200; port 0: any free one)
 //   --ready-file FILE     once it listens, its address (http://HOST:PORT) written there, whole or not at all
 //   --agents supervised   its agent service the supervisor's: waited for, never started here; its lifeline watched
@@ -31,7 +31,7 @@
 //                         the supervisor it runs under (under none -- a platform started on its own -- not checked,
 //                         said so)
 //   --routes              its routes listed, and stop
-//   --first-run           (default) the home's first run: the apps of Galaxia's index it never had installed, in the
+//   --first-run           (default) the home's first run: the apps of Lighthouse's index it never had installed, in the
 //                         background (installer/first_run.ts; --no-first-run: none, as the harness's platforms)
 //   --out FILE            the page written to FILE with its data inside it (the home's snapshot, the avatars as kept),
 //                         and stop: the agent service asked as a client, nothing else written
@@ -162,7 +162,7 @@ export async function build(o: {
     say: o.say ?? say,
   });
   gate.answer(MACHINES, machines.answers());
-  // updates/: Galaxia's own update (Settings' Update), the `galaxia update` command's work run as jobs
+  // updates/: Lighthouse's own update (Settings' Update), the `galaxia update` command's work run as jobs
   gate.answer(UPDATES, new Updates({ home: home.folder, jobs, catalog: installer.catalog, agents }).answers());
   // (step 28) the installed apps, and those that connected beside them: what the host, relationships/ and the
   // gate's principals read
@@ -191,7 +191,7 @@ export async function build(o: {
     machines,
     place: (name: string, machine: string): Promise<unknown> => installer.place(name, machine), // (27.3: placed there)
   });
-  // (step 43, I5b) the Galaxia instances of the server, and whose each app instance is: what another asks answered
+  // (step 43, I5b) the Lighthouse instances of the server, and whose each app instance is: what another asks answered
   const galaxias = galaxiasFor(agents, apps, () => void changes.ring(null, "list"), o.say ?? say);
   const launch = new PeerLaunch(galaxias, agents, (host) => machines.named(host));
   const refreshApps = (): Promise<void> | undefined => places.instances.follow?.();
@@ -246,12 +246,12 @@ export async function build(o: {
     return panelConnection(gate, t, { app, who, instance, origin, system, side: panels, here });
   };
   const ownApi = appApi(apps, panels);
-  const there = new PanelsThere(galaxias, local, () => ownApi); // (I5b-2: another Galaxia instance's, carried to it)
+  const there = new PanelsThere(galaxias, local, () => ownApi); // (I5b-2: another Lighthouse instance's, carried to it)
   const sockets: Sockets = {
     page: (t) => pageConnection(gate, t),
     panel: (app, instance, t, origin, here) =>
       there.panel(app, instance, t, origin, here) ?? local(app, instance, t, origin, here),
-    app: (t) => listed.connected.socket(t), // (step 28) an app Galaxia did not start, connecting (/apps/connect)
+    app: (t) => listed.connected.socket(t), // (step 28) an app Lighthouse did not start, connecting (/apps/connect)
   };
   front = new Http({
     host: o.host,
@@ -302,7 +302,7 @@ export async function build(o: {
       marks: places.marks,
       avatars,
       ownAgents: () => apps.ownAgents.every(),
-      instances: homeInstances(places.instances), // (the home's own read first; I5b: another Galaxia instance's said)
+      instances: homeInstances(places.instances), // (the home's own read first; I5b: another Lighthouse instance's said)
       installed: installer,
       notices,
       listed: async (group) => {
@@ -353,7 +353,7 @@ export async function build(o: {
       const peer = galaxias.list.find(
         ({ id, name, home }) => id !== galaxias.own && name === owner.name && home === owner.home,
       );
-      if (!peer) throw new AppError("The Galaxia that runs this agent is unavailable.", 503);
+      if (!peer) throw new AppError("The Lighthouse that runs this agent is unavailable.", 503);
       return PEER_PREFIX + peer.id;
     },
     ...executorParts(places, installer, machines), // (step 25: its own executor as it starts; 32.3d1: a client's run)
@@ -386,7 +386,7 @@ export async function build(o: {
     executors: () => apps.executors(),
     isExecutorTool: (name) => apps.isExecutorTool(name),
     ...places.toolParts(), // relationships/': access, serving, tasks, platform_ls; each row marked (a lead: step 26)
-    elsewhere: (id) => !!galaxias.elsewhere(id), // (an executor another Galaxia instance runs: not this machine's)
+    elsewhere: (id) => !!galaxias.elsewhere(id), // (an executor another Lighthouse instance runs: not this machine's)
     call: (app, instance, tool, args, caller, reachesAll, signal) =>
       apps.call(app, instance, tool, args, caller, false, reachesAll, undefined, signal),
     agentCalls: () => AGENT_CALLS,

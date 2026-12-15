@@ -1,7 +1,7 @@
 """`python -m galaxia.testing.serve --app <folder> [--app <folder> ...] --port N`: the browser tests' home --
 group `demo` with a Claude Code actor and a Codex actor (home.py, at its fixed clock) -- built in a temporary folder,
 and a platform on it at port N, with those app folders installed and no other, until stopped; the folder removed then.
-Galaxia's index of apps is read as none (GALAXIA_APPS_INDEX empty, unless set already): the home's first run installs
+Lighthouse's index of apps is read as none (GALAXIA_APPS_INDEX empty, unless set already): the home's first run installs
 nothing, and nothing reaches the apps' repositories. Its clock is an hour after the sessions (home.NOW),
 as the tests hold the page's, so every run draws the same page. What a Playwright config's webServer starts:
 
@@ -10,7 +10,7 @@ as the tests hold the page's, so every run draws the same page. What a Playwrigh
                  gracefulShutdown: { signal: "SIGTERM", timeout: 60_000 } }   // (stopped, not killed: it ends its
                                                                               // platform and removes its home)
 
-The platform is the server under test -- Galaxia's, the TypeScript one (platform.py's `server_command`;
+The platform is the server under test -- Lighthouse's, the TypeScript one (platform.py's `server_command`;
 GALAXIA_TEST_SERVER names another) -- in a process of its own, its clock held (--clock-behind), run as `galaxia start`
 runs it: by the home's supervisor (galaxia/core/supervisor/), started here and ended with this process -- its standard
 input this process's pipe, and the web server's end ending everything (`ends_all`) -- which runs the agent service on
@@ -22,11 +22,11 @@ built, on the computer's clock, its streams live -- as the desktop app's tests s
 (or GALAXIA_TESTS_SPLIT=1: home.py's SPLIT_ENV): the home built, or made empty, split (DESIGN.md, step 42) -- its data
 in its server's folder beside it, <home>-server, removed with it (kept with a --home).
 
-GALAXIA_SERVE_SAY_LOGS=1 (Galaxia's own browser tests set it; off by default): as it ends a home of its own, the end of
+GALAXIA_SERVE_SAY_LOGS=1 (Lighthouse's own browser tests set it; off by default): as it ends a home of its own, the end of
 each of that home's logs -- its services', its apps' backends' -- said on its output first, where the test's runner
 keeps it (a Playwright worker's platform-w<N>.log, which the test selection shows for a worker with a failure).
 
-GALAXIA_SERVE_TEST_CONTROL=1 (Galaxia's own browser tests set it: frontend/compositor/e2e/platforms.ts; off by default):
+GALAXIA_SERVE_TEST_CONTROL=1 (Lighthouse's own browser tests set it: frontend/compositor/e2e/platforms.ts; off by default):
 the platform started with --test-control, its control routes (/_test/...: README.md, "The control routes") answered --
 the e2e helpers' /_test/attach, an agent put with an app as the app puts its own (DESIGN.md step 44). Never for a home
 of anyone's: the platform answers them on a test home alone (GX_TESTING=1).

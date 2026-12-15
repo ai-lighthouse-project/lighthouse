@@ -1,7 +1,7 @@
 {
   "name": "@galaxia/test-app-memo",
   "private": true,
-  "description": "Memo, Galaxia's test app for @galaxia/app: Notepad's backend in TypeScript, built into one file (dist/backend.mjs) that its manifest's command runs on Node",
+  "description": "Memo, Lighthouse's test app for @galaxia/app: Notepad's backend in TypeScript, built into one file (dist/backend.mjs) that its manifest's command runs on Node",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

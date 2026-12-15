@@ -19,7 +19,7 @@ from .model import ROOT
 from .plan import Plan
 
 #: What a test's process must not inherit from an agent's shell: the live home, its sockets, the agent it is
-#: (a test dropping PYTHONPATH would run the live checkout's code), a harness's session -- every variable Galaxia sets
+#: (a test dropping PYTHONPATH would run the live checkout's code), a harness's session -- every variable Lighthouse sets
 #: for a process it starts (galaxia/cli/config.py's ENVIRONMENT, "set by ...", and those it leaves out), each of
 #: which would tie a test to the live platform, its agent or its app (test_selection.CleanEnvTest checks the list):
 UNSET = ("PYTHONPATH", "GALAXIA_HOME", "GALAXIA_LOG_SOCKET", "GALAXIA_DB_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_AGENT",
@@ -467,7 +467,7 @@ PLATFORM_PACKAGE = "@galaxia/platform"
 def python_extra(jobs: Dict[str, str], want) -> Dict[str, str]:
     """What the Python step is told: that the node step has run the platform's own tests
     (GALAXIA_TESTS_PLATFORM_SUITE_RAN -- test_platform_ts.py then runs only the files needing what it gives: its home,
-    Galaxia's Python)."""
+    Lighthouse's Python)."""
     ran = "node" in want and PLATFORM_PACKAGE in (jobs.get("node") or "").split()
     return {"GALAXIA_TESTS_PLATFORM_SUITE_RAN": "1"} if ran else {}
 
@@ -541,7 +541,7 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
     if "node" in want and (jobs["node"] or jobs["desktop"]):
         names = jobs["node"].split() + (["@galaxia/desktop"] if jobs["desktop"] else [])
         filters = [f"--filter={x}" for x in names]
-        # (GALAXIA_PYTHON: the Python a test starts Galaxia's services on -- db_client.test.ts, the platform tests'
+        # (GALAXIA_PYTHON: the Python a test starts Lighthouse's services on -- db_client.test.ts, the platform tests'
         # database service; --no-bail: every package's run to its end, and said, not those still running killed at the
         # first that fails -- their results lost, and what their tests started left running)
         for script in ("typecheck", "test", "format:check"):
@@ -576,7 +576,7 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
              judged=lambda: judge(sorted(glob.glob(os.path.join(comp, "playwright-report", "*.json")))))
     if "app-e2e" in want and jobs["app_e2e"]:
         # The example app's browser tests, as an app's repository runs its own (its playwright.config.ts: a platform of
-        # the installed Galaxia, GALAXIA_PYTHON's, serving its test home with the app installed, at GALAXIA_E2E_PORT),
+        # the installed Lighthouse, GALAXIA_PYTHON's, serving its test home with the app installed, at GALAXIA_E2E_PORT),
         # in Chromium; its report judged with the quarantine (a run before's removed first: one that writes none is
         # judged as missing its report, not by an old one).
         report = os.path.join(NOTEPAD, "playwright-report", "app-e2e.json")

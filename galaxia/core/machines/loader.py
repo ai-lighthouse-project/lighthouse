@@ -7,14 +7,14 @@ link's far end from it (attach.py's `serve`). Standard library alone; Python 3.9
 
     it ->  {"loader": 1, "python": [3, 11, 2]}      (or {"error": ...}: a Python too old)
        <-  {"home": "~/.galaxia-node", "version": V, "token": T, "instance"?: true}
-                                                    (`instance`, step 45: the home a Galaxia instance of the server's,
+                                                    (`instance`, step 45: the home a Lighthouse instance of the server's,
                                                     attach.py's `serve` told so -- passed on only where true, so every
                                                     other link starts the far end as before)
     it ->  {"have": true | false, "home": <the home's real path>}
        <-  where it had not: {"files": [[path, size], ...]} and each file's bytes, in that order
     it ->  attach.py's hello, then the link's frames (galaxia/core/link/channels.py)
 
-The bundle is kept in <home>/bundle/<version>/ (a tree of Galaxia's own paths); another version there is removed, but
+The bundle is kept in <home>/bundle/<version>/ (a tree of Lighthouse's own paths); another version there is removed, but
 the one the running supervisor was started from (its pid file's "script"). Anything wrong is said as {"error": ...},
 and it ends.
 """
@@ -56,7 +56,7 @@ def _galaxia_loader():
 
     try:
         if sys.version_info < (3, 9):
-            say({"error": "Galaxia's supervisor runs on Python 3.9 or newer, not %d.%d" % sys.version_info[:2]})
+            say({"error": "Lighthouse's supervisor runs on Python 3.9 or newer, not %d.%d" % sys.version_info[:2]})
             os._exit(1)
         say({"loader": 1, "python": list(sys.version_info[:3])})
         asked = line()

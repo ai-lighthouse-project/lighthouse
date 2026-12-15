@@ -1,5 +1,5 @@
 """galaxia_app, the library apps are written with (galaxia/sdk): the `galaxia` object as definition.py
-defines it, the handlers an app registers on it, `at`, errors by kind, the fake Galaxia an app is tested against, and
+defines it, the handlers an app registers on it, `at`, errors by kind, the fake Lighthouse an app is tested against, and
 an app's program's stdout kept to the protocol alone."""
 
 import inspect
