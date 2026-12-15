@@ -67,7 +67,8 @@ type Page = {
   view: WebContentsView;
   app: string; // the platform's app it is of
   in: Screen; // the window its view is in: the one whose panes last showed it, else the one it was made in
-  opener?: string;
+  source?: string; // the tab this page was opened from, used to route it to the same Browser instance
+  popup: boolean; // a popup may have window.opener, a link opened from the menu never does
   pressed?: number;
   held?: boolean;
   esc?: boolean;
@@ -126,9 +127,13 @@ async function targetIdOf(wc: WebContents): Promise<string> {
     .targetId;
 }
 
-function contextMenu(win: () => BaseWindow, wc: WebContents, find: () => void): void {
+function contextMenu(win: () => BaseWindow, wc: WebContents, find: () => void, openLink: (url: string) => void): void {
   wc.on("context-menu", (_e, p) => {
-    const items = [...spellingItems(wc, p), ...editItems(p)];
+    const items = spellingItems(wc, p);
+    if (/^https?:\/\//i.test(p.linkURL)) {
+      items.push({ label: "Open Link in New Tab", click: () => openLink(p.linkURL) });
+    }
+    items.push(...editItems(p));
     const nav = wc.navigationHistory;
     items.push(
       { type: "separator" },
@@ -389,8 +394,8 @@ export class Pages {
       title: wc.getTitle(),
       url: wc.getURL(),
       attached: wc.debugger.isAttached(),
-      canAccessOpener: !!p.opener,
-      ...(p.opener ? { openerId: p.opener } : {}),
+      canAccessOpener: p.popup && !!p.source,
+      ...(p.source ? { openerId: p.source } : {}),
       browserContextId: "app",
       // (beyond Chrome's: what a browser's tab strip shows of a page -- core.py's `_sounds`)
       audible: wc.isCurrentlyAudible(),
@@ -440,25 +445,27 @@ export class Pages {
     return got;
   }
 
-  async make(url: string, size: Size | undefined, app: string): Promise<string> {
+  async make(url: string, size: Size | undefined, app: string, source?: string): Promise<string> {
     Pages.serve(app);
     const view = new WebContentsView({
       webPreferences: { partition: this.partition(app), sandbox: true, contextIsolation: true, backgroundThrottling: false,
         preload: this.places.pagePreload },
     });
-    const id = await this.setUp(view, undefined, size, app);
+    const id = await this.setUp(view, { size, app, source });
     view.webContents.loadURL(url || "about:blank").catch(() => {});
     return id;
   }
 
-  /** A page in the window, ag told of it: one ag asked for, or a popup a page opened (`opener`: that page's id). A popup
-   * opens as a real one -- its opener keeps its hold on it (window.opener), as a sign-in popup ("Continue with Google")
-   * needs, to hand its result back -- and ag shows it as a tab of the Browser's. Hidden until a pane shows it, laid out
-   * at `size`, else its opener's, else the last pane's, else the window's. */
-  private async setUp(view: WebContentsView, opener?: string, size?: Size, app?: string): Promise<string> {
-    const at: Size = size ?? (opener ? this.pages.get(opener)?.size : undefined) ?? this.lastSize ?? this.windowSize();
-    const of = app ?? (opener ? this.pages.get(opener)?.app : undefined) ?? ""; // a popup: its opener's app's
-    const into = (opener ? this.pages.get(opener)?.in : undefined) ?? this.home; // a popup: its opener's window
+  /** A page in the window, hidden until a pane shows it. Pages opened from another tab start in its window and are
+   * reported to its Browser instance. Real popups keep window.opener for flows such as sign-in. */
+  private async setUp(
+    view: WebContentsView,
+    { source, size, app, popup = false }: { source?: string; size?: Size; app?: string; popup?: boolean },
+  ): Promise<string> {
+    const from = source ? this.pages.get(source) : undefined;
+    const at = size ?? from?.size ?? this.lastSize ?? this.windowSize();
+    const of = app ?? from?.app ?? "";
+    const into = from?.in ?? this.home;
     view.setVisible(false);
     into.win.contentView.addChildView(view);
     const wc = view.webContents;
@@ -469,11 +476,14 @@ export class Pages {
         // (Electron hands the new window's WebContents in `options`, though its types don't say so)
         const opened = (options as { webContents?: WebContents }).webContents;
         const popup = new WebContentsView({ webContents: opened } as Electron.WebContentsViewConstructorOptions);
-        this.setUp(popup, id).catch((err) => this.log("popup not set up:", err));
+        this.setUp(popup, { source: id, popup: true }).catch((err) => this.log("popup not set up:", err));
         return popup.webContents;
       },
     }));
-    contextMenu(() => (this.pages.get(id)?.in ?? into).win, wc, () => this.hooks.findBar?.(id, of));
+    contextMenu(() => (this.pages.get(id)?.in ?? into).win, wc, () => this.hooks.findBar?.(id, of), (url) => {
+      if (!this.pages.has(id)) return;
+      this.make(url, undefined, of, id).catch((err) => this.log("new tab not set up:", err));
+    });
     // Leaving a page that asks to be stayed on ("Leave site?"): left -- the agent's navigations among them, which no
     // one would be there to answer. (Electron would stay, asking no one.)
     wc.on("will-prevent-unload", (event) => event.preventDefault());
@@ -510,7 +520,7 @@ export class Pages {
     // Cmd+scroll or a pinch asking for zoom: Chrome's steps, as its keys
     wc.on("zoom-changed", (_e, direction) => this.zoomBy(id, direction === "in" ? 1 : -1));
     id = await targetIdOf(wc);
-    const page: Page = { view, app: of, in: into, opener, size: at };
+    const page: Page = { view, app: of, in: into, source, popup, size: at };
     this.pages.set(id, page);
     this.emulate(page);
     wc.on("destroyed", () => this.gone(id)); // closed by ag, or by its own page (a popup done: window.close)

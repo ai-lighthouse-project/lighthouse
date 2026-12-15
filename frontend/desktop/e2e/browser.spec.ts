@@ -329,6 +329,48 @@ test("a Browser's tab is a native page over its pane, and the agent's tools act 
   }
 });
 
+test("a native page's link menu opens the destination in a new tab of the same Browser", async () => {
+  const { app } = await launch();
+  try {
+    expect((await browserAsk("nav", { url: site })).done).toBe(site);
+    await until(async () => (await pagesOf(app)).some((p) => p.url === site && p.visible));
+    const tabs = async () => (await stateOf()).tabs as { url: string }[];
+    const before = (await tabs()).length;
+    await app.evaluate(({ Menu }) => {
+      const g = globalThis as typeof globalThis & { menus: Electron.Menu[] };
+      g.menus = [];
+      Menu.prototype.popup = function (this: Electron.Menu) { g.menus.push(this); };
+    });
+    const labels = (index: number) => app.evaluate((_electron, index) => {
+      const { menus } = globalThis as typeof globalThis & { menus: Electron.Menu[] };
+      return menus[index]?.items.map((item) => item.label);
+    }, index);
+    const label = "Open Link in New Tab";
+    const [hx, hy] = await middleOf(app, site, "h1");
+    await native(app, site, click(hx, hy, "right"));
+    await expect.poll(() => labels(0)).toContain("Reload");
+    expect(await labels(0)).not.toContain(label);
+
+    const [x, y] = await middleOf(app, site, "a");
+    await native(app, site, click(x, y, "right"));
+    await expect.poll(() => labels(1)).toContain(label);
+    await app.evaluate(({ BrowserWindow }, label) => {
+      const { menus } = globalThis as typeof globalThis & { menus: Electron.Menu[] };
+      const win = BrowserWindow.getAllWindows()[0];
+      menus[1].items.find((item) => item.label === label)!.click({}, win, win.webContents);
+    }, label);
+
+    const destination = `${site}login.html`;
+    await until(async () => (await pagesOf(app)).some((p) => p.url === destination && p.visible));
+    expect((await tabs()).map((tab) => tab.url)).toEqual(expect.arrayContaining([site, destination]));
+    expect(await tabs()).toHaveLength(before + 1);
+    await browserAsk("tab", { action: "close", index: (await stateOf()).active });
+    await until(async () => (await pagesOf(app)).some((p) => p.url === site && p.visible));
+  } finally {
+    await app.close();
+  }
+});
+
 test("a page's popup opens as a real one and hands its result back", async () => {
   const { app } = await launch();
   try {
@@ -411,9 +453,9 @@ const middleOf = (app: ElectronApplication, url: string, selector: string) =>
     [url, selector],
   );
 
-const click = (x: number, y: number): Electron.InputEvent[] => [
-  { type: "mouseDown", x, y, button: "left", clickCount: 1 } as Electron.MouseInputEvent,
-  { type: "mouseUp", x, y, button: "left", clickCount: 1 } as Electron.MouseInputEvent,
+const click = (x: number, y: number, button: Electron.MouseInputEvent["button"] = "left"): Electron.InputEvent[] => [
+  { type: "mouseDown", x, y, button, clickCount: 1 } as Electron.MouseInputEvent,
+  { type: "mouseUp", x, y, button, clickCount: 1 } as Electron.MouseInputEvent,
 ];
 
 test("design mode inside a frame of another site: the app passes its frames' sessions through once it is on", async () => {
