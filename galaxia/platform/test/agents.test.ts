@@ -7,114 +7,16 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
-import path from "node:path";
 import { describe, it } from "node:test";
-import { detailOf } from "../src/agents/pane/details.ts";
 import { Calls } from "../src/agents/calls.ts";
-import { refusals } from "../src/agents/errors.ts";
 import { answers, executorOpening, openExecutor } from "../src/agents/starts.ts";
 import { answers as executorAnswers } from "../src/agents/executors.ts";
 import { Pane } from "../src/agents/pane/pane.ts";
-import { guessType, saveUpload } from "../src/agents/uploads.ts";
 import { bytesOf, decimal } from "../src/shared/arguments.ts";
 import { recordNow } from "../src/agents/pane/views.ts";
-import type { AgentsParts } from "../src/interfaces/agents.ts";
-import { AppError, type Bound, type CallContext, type Streamed } from "../src/interfaces/dispatch.ts";
-import type { HomeWatch } from "../src/interfaces/overview.ts";
+import { AppError, type Streamed } from "../src/interfaces/dispatch.ts";
 
-type Row = Record<string, unknown>;
-
-/** An agent layer's error, as connections/services/ throws one (RpcError's shape). */
-function refused(kind: string, message: string, details: Row = {}): Error {
-  return Object.assign(new Error(message), { name: "RpcError", kind, details });
-}
-
-/** A watch the test wakes by hand: what changed it says once taken. */
-class FakeWatch implements HomeWatch {
-  woken = true;
-  homeChanged = true;
-  agentChanged = true;
-  private waiting: (() => void)[] = [];
-  wait(ms: number): Promise<boolean> {
-    if (this.woken) return Promise.resolve(true);
-    return new Promise((ok) => {
-      const t = setTimeout(() => ok(false), ms);
-      this.waiting.push(() => {
-        clearTimeout(t);
-        ok(true);
-      });
-    });
-  }
-  take(): [boolean, boolean, Set<number>] {
-    const got: [boolean, boolean, Set<number>] = [this.homeChanged, this.agentChanged, new Set()];
-    this.woken = this.homeChanged = this.agentChanged = false;
-    return got;
-  }
-  wake(): void {
-    this.woken = true;
-    for (const go of this.waiting.splice(0)) go();
-  }
-  ring(home: boolean, agent: boolean): void {
-    this.homeChanged ||= home;
-    this.agentChanged ||= agent;
-    this.wake();
-  }
-}
-
-function parts(
-  o: { calls?: Record<string, (a: Row) => unknown>; home?: () => Row; cached?: () => Row; uploads?: string } = {},
-) {
-  const watches: FakeWatch[] = [];
-  const said: string[] = [];
-  const asked: [string, Row][] = [];
-  const p: AgentsParts = {
-    saved: () => ({}),
-    agents: {
-      call: async (op, args = {}) => {
-        asked.push([op, args]);
-        const fn = o.calls?.[op];
-        if (!fn) throw refused("not_found", `no ${op} here`);
-        return fn(args);
-      },
-      feed: async () => {
-        throw new Error("no feed");
-      },
-    },
-    home: {
-      read: async () => (o.home ? o.home() : {}),
-      cached: () => o.cached?.() ?? null,
-      watch: () => {
-        const w = new FakeWatch();
-        watches.push(w);
-        return w;
-      },
-      drop: () => undefined,
-      timing: { keepalive: 15, coalesce: 0 },
-    },
-    coordinator: async () => ({ session_id: "coord" }),
-    attached: () => ["c-attached"],
-    instance: (b) => ({ title: "", data: {}, name: "", folder: null, ...b }),
-    apps: {
-      sendAgent: async () => undefined,
-      startAgent: async () => "new",
-      messenger: { send: async () => undefined },
-    },
-    uploads: o.uploads ?? os.tmpdir(),
-    now: () => 1000,
-    say: (line) => void said.push(line),
-  };
-  return { p, watches, said, asked };
-}
-
-function ctx(instance: Bound | null = null, caps: Row = { chat: true }, firstParty = true, name = "chat"): CallContext {
-  return {
-    who: { name, manifest: { name, label: name, capabilities: caps }, firstParty, instanced: true, serves: null },
-    instance,
-    seat: "s",
-    panel: null,
-    signal: new AbortController().signal,
-  };
-}
+import { ctx, parts, refused, type Row } from "./agents_parts.ts";
 
 describe("an agent's own now", () => {
   it("is its record as the home lists it, in AgentNow's fields", () => {
@@ -199,90 +101,6 @@ describe("an agent's own now", () => {
     );
   });
 });
-
-describe("the pane's calls", () => {
-  it("name an agent's group: the call's, else its session's, else the instance's; else refused", async () => {
-    const { p } = parts({ calls: { session: (a) => (a.agent === "mine" ? { gatherer: "g2" } : refusedThrow(a)) } });
-    const pane = new Pane(p);
-    assert.equal(await pane.groupOf({ instance: null }, { group: "g1", channel: "mine" }), "g1");
-    assert.equal(await pane.groupOf({ instance: null }, { channel: "mine" }), "g2");
-    const inst = { id: "i", app: "chat", gatherer: "g3" };
-    assert.equal(await pane.groupOf({ instance: inst }, { channel: "other" }), "g3");
-    await assert.rejects(pane.groupOf({ instance: null }, { channel: "other" }), {
-      message: "other: no session of the platform's, and no group named",
-      status: 400,
-    });
-  });
-
-  it("refuse a message its box cannot take now as busy, and answer the agent layer's refusal by its kind", async () => {
-    const { p } = parts({
-      calls: {
-        session: () => ({ session_id: "a", terminal: true }),
-        send: () => {
-          throw refused("refused", "its box holds typing", { box: "half a word" });
-        },
-      },
-    });
-    const answers = new Pane(p).answers();
-    const send = new Calls(p, new Pane(p)).answers()["agents.send"]; // (Chat's: the pane's own)
-    await assert.rejects(Promise.resolve(send(ctx(), { channel: "a", text: "hi" })), (err) => {
-      assert.ok(err instanceof AppError);
-      assert.equal(err.status, 409);
-      assert.equal(err.kind, "busy");
-      return true;
-    });
-    await assert.rejects(Promise.resolve(answers["agents.discard"](ctx(), { channel: "a" })), (err) => {
-      assert.ok(err instanceof AppError);
-      assert.equal(err.status, 404);
-      return true;
-    });
-    const mapped = refusals(() => {
-      throw refused("lost", "gone away");
-    });
-    await assert.rejects(Promise.resolve(mapped(ctx(), {})), (err) => (err as AppError).status === 502);
-  });
-
-  it("keeps the send acknowledgment and reports a reader mark failure separately", async () => {
-    const { p, asked, said } = parts({
-      calls: {
-        session: () => ({ session_id: "a", gatherer: "g", terminal: true }),
-        send: () => ({ queued: true }),
-      },
-    });
-    p.touched = (channel, group) => {
-      assert.deepEqual([channel, group], ["a", "g"]);
-      throw new Error("reader database unavailable");
-    };
-
-    const sent = await new Pane(p).send(ctx(), { channel: "a", text: "hi" });
-    assert.deepEqual(sent, { channel: "a", queued: true, terminal: true });
-    assert.equal(asked.filter(([op]) => op === "send").length, 1);
-    assert.match(said[0], /reader database unavailable/);
-  });
-
-  it("say a detail it could not read in its error's words", async () => {
-    const { p } = parts();
-    assert.deepEqual(await detailOf(p.agents, "g", "a"), { error: "NotFound: no detail here" });
-  });
-
-  it("keep a pasted picture in the uploads, its type said or guessed; another refused", async () => {
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "uploads-"));
-    const { p } = parts({ uploads: folder });
-    const answers = new Pane(p).answers();
-    const got = (await answers["agents.upload"](ctx(), { data: new Uint8Array([1, 2]), name: "shot.PNG" })) as Row;
-    assert.equal(path.dirname(got.path as string), folder);
-    assert.match(got.path as string, /^.*\/[0-9a-f]{32}\.png$/);
-    assert.deepEqual([...fs.readFileSync(got.path as string)], [1, 2]);
-    await assert.rejects(Promise.resolve(answers["agents.upload"](ctx(), { data: new Uint8Array(1), name: "a.svg" })), {
-      message: "unsupported image type: image/svg+xml",
-      status: 400,
-    });
-    assert.equal(guessType("x.jpeg"), "image/jpeg");
-    assert.throws(() => saveUpload(folder, "", new Uint8Array(0)), { message: "unsupported image type: unknown" });
-    fs.rmSync(folder, { recursive: true });
-  });
-});
-
 describe("the pane's streams", () => {
   const home = {
     gatherers: [{ name: "g", agents: [{ channel: "a", status: "idle" }] }],
@@ -551,7 +369,3 @@ describe("an argument read", () => {
     assert.throws(() => bytesOf([300]), { name: "ValueError" });
   });
 });
-
-function refusedThrow(a: Row): never {
-  throw refused("not_found", `no session ${String(a.agent)}`);
-}

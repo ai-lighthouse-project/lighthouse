@@ -63,6 +63,13 @@ export class Marks implements Offered {
     return this.touchedMarks.touchLater(group, items);
   }
 
+  /** `touchLater`, refused aloud: an Error where too many of the reader's touches wait to be kept (relationships.ts's
+   * `touched`, after a call the agent layer already took). */
+  touchOrRefuse(group: string | null | undefined, items: Iterable<string>): void {
+    if (this.touchLater(group, items))
+      throw new Error("too many of the reader's touches wait to be kept: this one was not accepted");
+  }
+
   /** Every item the reader touched, whatever its group. */
   touched(): Set<string> {
     return this.touchedMarks.items();

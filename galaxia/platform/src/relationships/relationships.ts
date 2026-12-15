@@ -331,10 +331,7 @@ export class Relationships implements Offered {
   readerMarks(): { saved: () => SavedMarks; touched: (channel: string, group?: string | null) => void } {
     return {
       saved: () => this.marks.saved(),
-      touched: (channel, group) => {
-        if (this.marks.touchLater(group ?? "", [channel]))
-          throw new Error("too many of the reader's touches wait to be kept: this one was not accepted");
-      },
+      touched: (channel, group) => this.marks.touchOrRefuse(group ?? "", [channel]),
     };
   }
 
