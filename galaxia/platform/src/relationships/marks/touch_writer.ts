@@ -20,10 +20,12 @@
 //   session, whether the row is there, and inserts only where it is not.
 //   Nothing waits at the platform's end: what is pending then is not kept (as a touch that failed was not), said.
 //
-//   workerRun(file)  the Run that makes each write on a worker thread of this very file (the platform's one bundle, or
-//                    this module under the tests): started at the first write, never keeping the process alive.
+//   workerRun(script, file)  the Run that makes each write on a worker thread running `script`: main.ts's own file
+//                    (the platform's one bundle, or main.ts itself), whose entry point gives that thread its sessions
+//                    (`serveWrites`: db_client.ts's, a part this one does not import) -- started at the first write,
+//                    never keeping the process alive.
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { SyncDb } from "../../connections/services/db_client.ts";
+import type { SqlDb } from "../../shared/store.ts";
 import { SCHEMA } from "./touched.ts";
 
 export const ROLE = "galaxia-touch-writer";
@@ -168,9 +170,9 @@ export class LaterTouches {
 
 /** One job's write, in a transaction of the service's own: where it failed says whether anything can have been kept
  * (only an unanswered COMMIT can). */
-export function write(file: string, schema: string, job: Job, open: (file: string) => SyncDb = opened): Done {
+export function write(file: string, schema: string, job: Job, open: (file: string) => SqlDb): Done {
   let stage = "open";
-  let db: SyncDb | undefined;
+  let db: SqlDb | undefined;
   try {
     db = open(file);
     stage = "begin";
@@ -209,13 +211,9 @@ export function write(file: string, schema: string, job: Job, open: (file: strin
   }
 }
 
-function opened(file: string): SyncDb {
-  return new SyncDb(file, { timeout: 8000, name: "galaxia.db" });
-}
-
 /** The Run that writes on a worker thread (the file's doc). A worker that ends with a write under way: that write's
  * outcome is not known; the next write starts another. */
-export function workerRun(file: string, schema: string): Run {
+export function workerRun(script: string, file: string, schema: string): Run {
   let worker: Worker | null = null;
   const waiting = new Map<number, (done: Done) => void>();
   const lost = (why: string) => {
@@ -227,7 +225,7 @@ export function workerRun(file: string, schema: string): Run {
     new Promise<Done>((tell) => {
       try {
         if (!worker) {
-          const w = new Worker(import.meta.filename, { workerData: { role: ROLE, file, schema } });
+          const w = new Worker(script, { workerData: { role: ROLE, file, schema } });
           w.on("message", (m: { id: number; done: Done }) => {
             const told = waiting.get(m.id);
             waiting.delete(m.id);
@@ -247,21 +245,25 @@ export function workerRun(file: string, schema: string): Run {
     });
 }
 
-/** Whether this thread is the writer's (the platform's bundle is one file: its entry point must not start a platform
- * in it -- main.ts). */
-/** The reader's touches of the home's `database`, kept on a thread of their own (main.ts's): how many were not kept is
- * said if the platform ends before they are. */
-export function laterTouches(database: string, say: (line: string) => void): LaterTouches {
-  const touches = new LaterTouches(workerRun(database, SCHEMA), say);
+/** The reader's touches of the home's `database`, kept on a thread of their own (main.ts's file, `script`): how many
+ * were not kept is said if the platform ends before they are. */
+export function laterTouches(script: string, database: string, say: (line: string) => void): LaterTouches {
+  const touches = new LaterTouches(workerRun(script, database, SCHEMA), say);
   process.once("exit", () => {
     if (touches.size) say(`platform: ${touches.size} of the reader's touches were not kept before it ended`);
   });
   return touches;
 }
 
+/** Whether this thread is the writer's (the platform's bundle is one file: its entry point must not start a platform
+ * in it -- main.ts). */
 export const isWriter = (): boolean => !isMainThread && (workerData as { role?: string } | null)?.role === ROLE;
 
-if (isWriter()) {
+/** On the writer's thread, its writes made, each in a session `open` gives (main.ts's entry point: db_client.ts's). */
+export function serveWrites(open: (file: string) => SqlDb): void {
+  if (!isWriter()) return;
   const { file, schema } = workerData as { file: string; schema: string };
-  parentPort!.on("message", (job: Job) => parentPort!.postMessage({ id: job.id, done: write(file, schema, job) }));
+  parentPort!.on("message", (job: Job) =>
+    parentPort!.postMessage({ id: job.id, done: write(file, schema, job, open) }),
+  );
 }

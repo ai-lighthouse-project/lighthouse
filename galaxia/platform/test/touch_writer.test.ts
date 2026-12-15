@@ -10,7 +10,8 @@ import { describe, it } from "node:test";
 import type { SyncDb } from "../src/connections/services/db_client.ts";
 import { Store } from "../src/shared/store.ts";
 import { SCHEMA, Touched } from "../src/relationships/marks/touched.ts";
-import { type Done, type Job, LaterTouches, write } from "../src/relationships/marks/touch_writer.ts";
+import { type Done, type Job, LaterTouches, laterTouches, write } from "../src/relationships/marks/touch_writer.ts";
+import { open as served } from "./db_service.ts";
 
 /** A Run whose writes wait to be answered by the test: `jobs` as asked, `answer(done)` the oldest unanswered. */
 function held() {
@@ -207,5 +208,27 @@ describe("Touched with a writer", () => {
     t.forget(["a1"]);
     assert.deepEqual(t.actors("g"), ["a0", "a2"]);
     assert.equal(h.jobs.length, 1); // nothing waited for: one write asked, unanswered throughout
+  });
+});
+
+describe("the writer's thread", () => {
+  it("runs main.ts's file, which gives it the database service's sessions: a touch accepted is written there", async () => {
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "gx-touch-thread-")), "galaxia.db");
+    const said: string[] = [];
+    const touches = laterTouches(path.resolve(import.meta.dirname, "../src/main.ts"), f, (l) => void said.push(l));
+    assert.equal(touches.add("g", "a1", "T1"), true);
+    for (const end = Date.now() + 60_000; touches.size && Date.now() < end;)
+      await new Promise((r) => setTimeout(r, 50));
+    assert.equal(touches.size, 0, said.join("\n"));
+    const db = served(f, { readOnly: true });
+    try {
+      const rows = db.prepare("SELECT group_name, item, at FROM touched").all();
+      assert.deepEqual(
+        rows.map((r) => ({ ...r })),
+        [{ group_name: "g", item: "a1", at: "T1" }],
+      );
+    } finally {
+      db.close();
+    }
   });
 });

@@ -26,3 +26,16 @@ export function startArgs(argv: string[]) {
     allowNegative: true,
   }).values;
 }
+
+/** What `--agents` names, refused -- the command's exit code and the line it says -- or null: the platform reaches its
+ * agents over the agent service's socket alone (socket, or supervised). */
+export function agentsRefused(agents: unknown): { code: number; line: string } | null {
+  if (!["socket", "supervised", "in-process", "loopback"].includes(agents as string))
+    return { code: 2, line: `lighthouse start: --agents: one of socket, in-process, loopback, supervised` };
+  if (agents === "in-process" || agents === "loopback")
+    return {
+      code: 1,
+      line: `galaxia: the TypeScript platform reaches its agents over the agent service's socket alone (--agents ${agents}: none)`,
+    };
+  return null;
+}

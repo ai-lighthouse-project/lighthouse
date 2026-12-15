@@ -93,8 +93,8 @@ import { lifeline } from "./shared/lifeline.ts";
 import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
-import { startArgs } from "./shared/start_args.ts";
-import { isWriter, laterTouches } from "./relationships/marks/touch_writer.ts";
+import { agentsRefused, startArgs } from "./shared/start_args.ts";
+import { isWriter, laterTouches, serveWrites } from "./relationships/marks/touch_writer.ts";
 import { InitialFiling } from "./relationships/tree/initial_filing.ts";
 import { filingClient } from "./connections/services/filing_client.ts";
 
@@ -213,7 +213,7 @@ export async function build(o: {
   places.application.executorOpening = executorOpening;
   // The reader's touch after a call the agent layer already took (a message, an answer, a rename) is kept on a
   // thread of its own: the platform's never waits on galaxia.db's write for it (relationships/marks/touch_writer.ts).
-  places.marks.touchedMarks.later = laterTouches(home.database, o.say ?? say);
+  places.marks.touchedMarks.later = laterTouches(import.meta.filename, home.database, o.say ?? say);
   gate.instances = places.instanceAnswers.gateInstances(); // the instance a call names: relationships/'s
   places.followMachines(machines, o.say ?? say); // (step 25.3: one removed, its agents' own executors there closed)
   apps.places = {
@@ -466,15 +466,10 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
   const a = startArgs(argv);
   const live = a["live-updates"] !== false;
-  if (!["socket", "supervised", "in-process", "loopback"].includes(a.agents as string)) {
-    say(`lighthouse start: --agents: one of socket, in-process, loopback, supervised`);
-    return 2;
-  }
-  if (a.agents === "in-process" || a.agents === "loopback") {
-    say(
-      `galaxia: the TypeScript platform reaches its agents over the agent service's socket alone (--agents ${a.agents}: none)`,
-    );
-    return 1;
+  const refused = agentsRefused(a.agents);
+  if (refused) {
+    say(refused.line);
+    return refused.code;
   }
   const folder = homeFolder(a.home);
   const unserved = whyNotServed(folder); // (step 42: a server's folder, or an instance's data.json it can't read)
@@ -563,8 +558,12 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   return -1; // serving: the process goes on until stopped
 }
 
+// (on the thread that keeps the reader's touches, which runs this same file: its writes, in sessions of the database
+// service -- relationships/marks/touch_writer.ts)
+serveWrites((file) => serviceOpener(file, {}));
+
 // (run as the program)
-// (not on the thread that keeps the reader's touches, which is this same file: relationships/marks/touch_writer.ts)
+// (not on the thread that keeps the reader's touches)
 if (!isWriter() && process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(import.meta.filename)) {
   main().then(
     (code) => {
