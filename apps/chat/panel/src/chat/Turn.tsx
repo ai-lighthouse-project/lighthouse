@@ -358,7 +358,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
           kind={t.kind}
           sender={t.sender}
           head
-          title={!earlier ? "" : whole ? "Fold this turn to its message" : "Show this turn"}
+          title={!earlier ? "" : whole ? "Fold this turn" : "Show this turn"}
           button={earlier}
           expanded={whole}
           onClick={earlier ? flip : undefined}

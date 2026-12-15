@@ -56,7 +56,7 @@ describe("Unsent", () => {
     const { page } = testPage(ts, { view: chatView(ts, { ...view, waiting_for: waits }) });
     const opened = page.draw().querySelector(".fl-turn.opened")!;
     expect(opened.querySelector(".fl-tools-wait .lbl")!.textContent).toBe(
-      "Not sent yet: waiting for its tools: Lighthouse's tools. It is sent once they are ready, and returned as not sent if they do not come.",
+      "Not sent yet: waiting for its tools: Lighthouse's tools. Sent once they are ready; returned if they don't come.",
     );
     expect(opened.textContent).not.toContain("Not received by the session yet");
     const plain = testPage(ts, { view: chatView(ts, view) }).page.draw();
@@ -66,8 +66,7 @@ describe("Unsent", () => {
 
   it("says a run started offline has no Lighthouse tools: after a turn, before any, and not once another run has them", () => {
     const ts = turns(1);
-    const said =
-      "Started offline: this run has no Lighthouse tools, only the agent's own. Close and reopen it once the server is back to get them.";
+    const said = "Started offline: only the agent's own tools, no Lighthouse tools. Reopen it once the server is back.";
     const after = testPage(ts, { view: chatView(ts, { native_only: true }) }).page.draw();
     expect(after.querySelector("#fl-turn-0 > .fl-native-only .lbl")!.textContent).toBe(said);
     expect(after.querySelector(".fl-unsent")).toBeNull();

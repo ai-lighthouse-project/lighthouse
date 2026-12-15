@@ -79,9 +79,7 @@ export function GroupRow({ feed, host, name }: { feed: DetailsFeed; host: Detail
         className="own-row group"
         data-group={gname}
         title={
-          alone
-            ? "On its own: it shares context with no one"
-            : `In the group ${titleOf(now)}: it shares context with its agents, wherever each is filed in the list`
+          alone ? "On its own: shares context with no one" : `Group ${titleOf(now)}: shares context with its agents`
         }
       >
         <StrokeIcon d={alone ? ICONS.alone : ICONS.group} size={14} />

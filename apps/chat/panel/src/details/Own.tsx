@@ -201,7 +201,7 @@ export function AgentSection({ feed, host }: { feed: DetailsFeed; host: DetailsH
         <div
           className="own-row runs-on peer"
           data-instance={peer.name}
-          title={`Its harness, its terminal and its relay run on ${peer.name}, another Lighthouse of this server (${peer.home}): only ${peer.name} drives it`}
+          title={`Runs on ${peer.name}, another Lighthouse of this server (${peer.home})`}
         >
           <span className="lbl">Runs on</span>
           <span className="nm">{peer.name}</span>
@@ -211,11 +211,7 @@ export function AgentSection({ feed, host }: { feed: DetailsFeed; host: DetailsH
         <div
           className="own-row runs-on"
           data-machine={runsOn}
-          title={
-            runsOn === LOCAL
-              ? "Its harness runs on this Lighthouse"
-              : `Its harness, its terminal and its relay run on ${runsOn}, a client of this Lighthouse: it stays there`
-          }
+          title={runsOn === LOCAL ? "Runs on this Lighthouse" : `Runs on ${runsOn}, a client of this Lighthouse`}
         >
           <span className="lbl">Runs on</span>
           <span className="nm">{instanceName(runsOn)}</span>

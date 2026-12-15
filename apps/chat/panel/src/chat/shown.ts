@@ -15,10 +15,10 @@ export type Shown = "messages" | "thoughts" | "commands" | "agents" | "notices";
 /** The switches, in the order the bar shows them: their words, and what each shows. */
 export const SHOWN: readonly (readonly [Shown, string, string])[] = [
   ["messages", "Messages", "what the agent said"],
-  ["thoughts", "Thoughts", "what the agent thought on the way"],
-  ["commands", "Commands", "every command the agent ran, among its messages"],
-  ["agents", "Other agents", "messages to and from other agents: the coordinator's, other agents', subagents' reports"],
-  ["notices", "Notices", "what apps and watches told the agent: a background command ended, an agent it watches"],
+  ["thoughts", "Thoughts", "what the agent thought"],
+  ["commands", "Commands", "the commands it ran"],
+  ["agents", "Other agents", "the coordinator's, other agents', subagents' reports"],
+  ["notices", "Notices", "what apps and watches told the agent"],
 ];
 
 export type CmdKind = "shell" | "read" | "edit" | "search" | "web" | "agent" | "skill" | "other";

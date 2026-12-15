@@ -235,8 +235,8 @@ export function SizeCardBody({ actor, gatherer, agent, reads, hasReal }: SizePro
       <h3>Context size</h3>
       <div className="desc">
         {(hasReal
-          ? "Each model call's context in tokens, as counted by the provider and by ag."
-          : "Each model call's context in tokens, as counted by ag. These reads have no provider count.") +
+          ? "Each model call's context in tokens: the provider's count and Lighthouse's."
+          : "Each model call's context in tokens, by Lighthouse's count (no provider count).") +
           " Click the chart to see a call's context."}
       </div>
       <Legend

@@ -288,7 +288,7 @@ describe("the agent's own section (step 25.4)", () => {
     const row = section(node).querySelector<HTMLElement>(".own-row.runs-on")!;
     expect(row.querySelector(".nm")!.textContent).toBe("box");
     expect(row.dataset.machine).toBe("box");
-    expect(row.getAttribute("title")).toContain("run on box, a client of this Lighthouse");
+    expect(row.getAttribute("title")).toContain("Runs on box, a client of this Lighthouse");
     expect(row.querySelector(".trouble")).toBeNull();
     node.remove();
     const far = section(drawnOwn(own(), {}, "vm")).querySelector<HTMLElement>(".own-row.runs-on")!;
@@ -310,9 +310,7 @@ describe("the agent's own section (step 25.4)", () => {
     expect(row.className).toBe("own-row runs-on peer");
     expect(row.querySelector(".nm")!.textContent).toBe("b");
     expect(row.dataset.instance).toBe("b");
-    expect(row.getAttribute("title")).toBe(
-      "Its harness, its terminal and its relay run on b, another Lighthouse of this server (/h/b): only b drives it",
-    );
+    expect(row.getAttribute("title")).toBe("Runs on b, another Lighthouse of this server (/h/b)");
     expect(row.querySelector(".trouble")).toBeNull();
     node.remove();
     const down = section(drawnOn(false)).querySelector<HTMLElement>(".own-row.runs-on")!;

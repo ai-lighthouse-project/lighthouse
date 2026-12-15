@@ -427,7 +427,7 @@ export function CommandStep({
         if (ev.currentTarget.open && c.have && which) void wantWhole(which, ci);
       }}
     >
-      <summary title="Show or fold the command, the files it touched and its output">
+      <summary title="Show or fold">
         <span className={"dot " + (c.have === "kind" ? "" : cls)}>●</span>
         {c.have === "kind" ? (
           // (its line on its way: openable all the same, its whole fetched)
@@ -496,7 +496,7 @@ export function ProgramStep({
   return (
     <div className="fl-prog" id={`fl-prog-${n}-${first}`}>
       <details className="fl-reply call fl-step fl-prog-row" onToggle={(ev) => setExpanded(ev.currentTarget.open)}>
-        <summary title="Show or fold the program's code and what it printed">
+        <summary title="Show or fold">
           <span className={"dot " + cls}>●</span>
           <span className={"lbl " + cls}>{word}</span>
           <span className="first">{firstLine(g.text, 200)}</span>

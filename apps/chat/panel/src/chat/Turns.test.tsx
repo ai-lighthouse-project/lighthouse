@@ -46,7 +46,7 @@ describe("Turns", () => {
     const node = page.draw();
     expect(node.className).toBe("fl-talk fl-list");
     expect(node.hasAttribute("tabindex")).toBe(false); // no tab stop of its own, as before
-    expect(node.querySelector(".fl-top > .fl-earlier")!.textContent).toBe("3 earlier turns · scroll up for more");
+    expect(node.querySelector(".fl-top > .fl-earlier")!.textContent).toBe("3 earlier turns");
     expect(ids(node)).toEqual(["fl-turn-3", "fl-turn-4", "fl-turn-5", "fl-turn-6", "fl-turn-7"]);
     expect(drawnTurns(node).map((t) => t.className)).toEqual([
       "fl-turn folded",
@@ -66,10 +66,7 @@ describe("Turns", () => {
     expect(node.querySelector("#fl-turn-4")!.className).toBe("fl-turn shown");
     expect(node.querySelector("#fl-turn-4 .fl-reply.main .md")!.textContent!.trim()).toBe("Answer 4");
     const opened = node.querySelector<HTMLElement>("#fl-turn-4 .fl-head > .fl-user")!;
-    expect([opened.getAttribute("aria-expanded"), opened.getAttribute("title")]).toEqual([
-      "true",
-      "Fold this turn to its message",
-    ]);
+    expect([opened.getAttribute("aria-expanded"), opened.getAttribute("title")]).toEqual(["true", "Fold this turn"]);
     act(() => opened.click());
     expect(node.querySelector("#fl-turn-4")!.className).toBe("fl-turn folded");
     expect(node.querySelector("#fl-turn-4 .fl-reply")).toBeNull();
@@ -464,7 +461,7 @@ describe("a long conversation", () => {
     const { page } = testPage(turns(1000));
     const node = page.draw();
     expect(ids(node)).toEqual(["fl-turn-995", "fl-turn-996", "fl-turn-997", "fl-turn-998", "fl-turn-999"]);
-    expect(node.querySelector(".fl-top > .fl-earlier")!.textContent).toBe("995 earlier turns · scroll up for more");
+    expect(node.querySelector(".fl-top > .fl-earlier")!.textContent).toBe("995 earlier turns");
   });
 });
 

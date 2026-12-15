@@ -55,7 +55,7 @@ export function Composer({ actor, held, send, fit, say }: ComposerProps) {
       rows={1}
       placeholder={held ? "Open in another process" : "Message the agent"}
       aria-label="Message the agent"
-      title="Enter sends · Shift+Enter for a new line"
+      title="Shift+Enter for a new line"
       enterKeyHint="send"
       id="composer-text"
       data-draft={actor}

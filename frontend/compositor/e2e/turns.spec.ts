@@ -64,13 +64,13 @@ test("says how many earlier turns are not drawn, and draws them as the reader sc
 }) => {
   await openActor(page, CLAUDE);
   const earlier = chat(page).locator("#main .fl-earlier");
-  await expect(earlier).toHaveText("11 earlier turns · scroll up for more");
+  await expect(earlier).toHaveText("11 earlier turns");
   expect(await drawn(page)).toEqual(range(11, 15));
   await pull(page);
-  await expect(earlier).toHaveText("6 earlier turns · scroll up for more");
+  await expect(earlier).toHaveText("6 earlier turns");
   expect(await drawn(page)).toEqual(range(6, 15));
   await pull(page);
-  await expect(earlier).toHaveText("1 earlier turn · scroll up for more");
+  await expect(earlier).toHaveText("1 earlier turn");
   expect(await drawn(page)).toEqual(range(1, 15));
   await pull(page);
   await expect(earlier).toHaveCount(0);
@@ -80,7 +80,7 @@ test("says how many earlier turns are not drawn, and draws them as the reader sc
 test("keeps what the reader looks at in place as earlier turns come in above it", async ({ page }) => {
   await openActor(page, CLAUDE);
   // its turns drawn: the actor shown before it, made smaller too, is kept at its end as well
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns");
   await page.setViewportSize({ width: 1300, height: 440 }); // the conversation longer than its box
   await expect.poll(() => talk(page).evaluate((n) => n.scrollTop)).toBeGreaterThan(0); // kept at its end, smaller
   // at the top now, its scroll heard -- and it kept there: its frame resized just now, the end it follows may be put
@@ -97,7 +97,7 @@ test("keeps what the reader looks at in place as earlier turns come in above it"
   await turn(page, 11).dispatchEvent("wheel", { deltaY: -200 });
   await later(page);
   await turn(page, 11).dispatchEvent("wheel", { deltaY: -200 });
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns");
   expect((await turn(page, 11).boundingBox())!.y).toBe(before);
   expect(await talk(page).evaluate((n) => n.scrollTop)).toBeGreaterThan(0);
 });
@@ -108,7 +108,7 @@ test("pulls earlier turns in by a key too, the focus in the conversation", async
   await page.keyboard.press("Home");
   await later(page);
   await page.keyboard.press("Home");
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns");
 });
 
 test("shows an earlier turn's replies by a click on its message, and its files at the left by its files button; again, the files alone close", async ({
@@ -144,7 +144,7 @@ test("shows whole each reply the agent gave before a notice woke it again in its
 }) => {
   await openActor(page, CLAUDE);
   await pull(page);
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("6 earlier turns");
   const t = turn(page, 7);
   // opened by its files button: held by its message alone (step 36), read, and drawn under its message where it was --
   // not the conversation's end followed as it grows (it fitted its box), the message moved up from under the pointer
@@ -292,7 +292,7 @@ test("shows an interrupted turn's latest call and how it stopped; the call opens
   // a call its harness rejected, in an earlier turn: failed, and the turn interrupted
   await openActor(page, CLAUDE);
   const earlier = chat(page).locator("#main .fl-earlier");
-  for (const left of ["6 earlier turns · scroll up for more", "1 earlier turn · scroll up for more"]) {
+  for (const left of ["6 earlier turns", "1 earlier turn"]) {
     await pull(page);
     await expect(earlier).toHaveText(left); // (drawn before the next pull: one pulled too soon is not heard)
   }

@@ -104,7 +104,7 @@ function Noted({ r, id }: { r: ReplyData; id: string }) {
           {peer && r.name
             ? `Message from ${r.name}:`
             : r.earlier
-              ? "Report of a subagent started in an earlier turn:" // (that turn not read yet: step 36)
+              ? "Subagent's report, from an earlier turn:" // (that turn not read yet: step 36)
               : NOTED[r.kind]}
         </span>
         <span className="first">{firstLine(peer ? r.text : r.name || r.text, 200)}</span>
@@ -195,7 +195,7 @@ export function LastCall({ t, c, live }: { t: Turn; c: CallRun; live: boolean })
           : ["stop", "Stopped:"];
   return (
     <details className="fl-reply call" id={`fl-c-${t.n}-${c.id || ""}`}>
-      <summary title="Show or fold the call and its output">
+      <summary title="Show or fold">
         <span className={"dot " + cls}>●</span>
         <span className={"lbl " + cls}>{word}</span>
         <span className="first">

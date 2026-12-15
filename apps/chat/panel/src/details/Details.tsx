@@ -155,7 +155,7 @@ function BuildsCard({ builds, now }: { builds: Build[]; now: number }) {
   return (
     <section className="card">
       <h3>{`Builds · ${builds.length}`}</h3>
-      <div className="desc">Each analysis of the history: why it started, how long it took, how it ended.</div>
+      <div className="desc">Each analysis of the history.</div>
       {!builds.length ? (
         <div className="desc">None yet.</div>
       ) : (
@@ -334,8 +334,7 @@ export function DetailsPanel({ feed, host }: { feed: DetailsFeed; host: DetailsH
           <div className="empty">
             {feed.loading
               ? "Loading…"
-              : (got && failed(got) && got.error) ||
-                (feed.info.session ? "No calls yet. Send the agent a message." : "No data for this agent.")}
+              : (got && failed(got) && got.error) || (feed.info.session ? "No calls yet." : "No data for this agent.")}
           </div>
         ) : (
           <>

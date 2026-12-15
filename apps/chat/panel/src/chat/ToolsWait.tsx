@@ -11,9 +11,7 @@ export function ToolsWaiting() {
   if (!what) return null;
   return (
     <div className="fl-pending fl-tools-wait">
-      <span className="lbl">
-        Not sent yet: {what}. It is sent once they are ready, and returned as not sent if they do not come.
-      </span>
+      <span className="lbl">Not sent yet: {what}. Sent once they are ready; returned if they don't come.</span>
     </div>
   );
 }
@@ -26,8 +24,7 @@ export function NativeOnly() {
   return (
     <div className="fl-pending fl-native-only">
       <span className="lbl">
-        Started offline: this run has no Lighthouse tools, only the agent's own. Close and reopen it once the server is
-        back to get them.
+        Started offline: only the agent's own tools, no Lighthouse tools. Reopen it once the server is back.
       </span>
     </div>
   );

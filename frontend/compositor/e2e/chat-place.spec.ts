@@ -76,7 +76,7 @@ async function atItsEnd(page: Page): Promise<Place> {
 }
 /** Claude's conversation (in pane `at`), its box shorter than it, read to its end. */
 async function toItsEnd(page: Page, at: At = chat): Promise<Place> {
-  await expect(at(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns · scroll up for more");
+  await expect(at(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns");
   await talk(page, at).hover();
   await page.mouse.wheel(0, 2000);
   const p = await settled(page, at);
@@ -87,7 +87,7 @@ async function toItsEnd(page: Page, at: At = chat): Promise<Place> {
 /** Claude's conversation (in pane `at`) with its earlier turns pulled in, read halfway down: a turn at the top, not its
  * end. */
 async function halfway(page: Page, at: At = chat): Promise<Place> {
-  for (const left of ["6 earlier turns · scroll up for more", "1 earlier turn · scroll up for more", null]) {
+  for (const left of ["6 earlier turns", "1 earlier turn", null]) {
     await talk(page, at).evaluate((n) => (n.scrollTop = 0));
     await talk(page, at).hover();
     await page.mouse.wheel(0, -200);
@@ -374,7 +374,7 @@ test("further up: its pane minimized and shown whole again, the conversation is 
   await openActor(page, CLAUDE);
   await addNotepad(page, row(page, CLAUDE)); // above it: the pane can be minimized
   await expect(page.locator("#top-row > .app-pane[data-app=notepad]")).toHaveCount(1);
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns");
   const was = await halfway(page);
   await chat(page).locator("button[aria-label='Collapse chat']:visible").first().click();
   await expect(chat(page).locator("#main > .chat.mini")).toHaveCount(1);

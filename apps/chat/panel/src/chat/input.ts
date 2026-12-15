@@ -45,7 +45,7 @@ export function pageBox(
     rows: "1",
     placeholder: "Message the agent",
     "aria-label": "Message the agent",
-    title: "Enter sends · Shift+Enter for a new line",
+    title: "Shift+Enter for a new line",
     enterkeyhint: "send",
     ...attrs,
     id: "composer-text",

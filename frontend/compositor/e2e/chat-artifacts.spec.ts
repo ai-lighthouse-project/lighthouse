@@ -97,7 +97,7 @@ test("a visualization clicked in the list of artifacts: its turn drawn and shown
 }) => {
   await charted(page);
   await openActor(page, CLAUDE);
-  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns · scroll up for more");
+  await expect(chat(page).locator("#main .fl-earlier")).toHaveText("11 earlier turns");
   await expect(turn(page, 12)).toHaveClass(/\bfolded\b/);
   await expect(turn(page, 14).locator(".fl-more")).toHaveText("+2 other messages");
   await expect(turn(page, 14).locator(".md-html")).toHaveCount(0);

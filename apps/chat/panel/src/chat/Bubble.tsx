@@ -90,9 +90,7 @@ export function ActorMessage({
 }) {
   return (
     <details className={"fl-reply actor-msg" + (notice ? " notice" : "")} id={id}>
-      <summary
-        title={title || (notice ? "Show or fold what the agent was told" : "Show or fold the message between agents")}
-      >
+      <summary title={title || "Show or fold"}>
         {notice ? <span className="dot">■</span> : <FaceDot src={face} />}
         <span className="lbl">{notice ? "Notice:" : "Agent message:"}</span>
         <span className="first">{first ?? firstOf(text)}</span>
@@ -303,7 +301,7 @@ function ScheduledNotice({ env, id }: { env: Envelope; id?: string }) {
       first={`${SCHEDULED} · ${firstOf(env.text)}`}
       from={SCHEDULED}
       to={meOf(feed)}
-      title="Show or fold the prompt the agent scheduled for itself"
+      title="Show or fold"
     />
   );
 }

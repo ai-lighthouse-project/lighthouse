@@ -70,7 +70,7 @@ function FoldButtons({ actor }: { actor: string }) {
         type="button"
         className="fl-all"
         data-all="collapsed"
-        title="Collapse all: every earlier turn folded to your message"
+        title="Collapse all"
         aria-label="Collapse all"
         onClick={() => folds().collapseAll()}
       >
@@ -80,7 +80,7 @@ function FoldButtons({ actor }: { actor: string }) {
         type="button"
         className="fl-all"
         data-all="expanded"
-        title="Expand all: every turn shown whole, with all its messages"
+        title="Expand all"
         aria-label="Expand all"
         onClick={() => folds().expandAll()}
       >

@@ -267,9 +267,7 @@ function Top() {
   useLayoutEffect(keepHeld); // the count gone as the first turn came: the turn held put back (pull.ts)
   return (
     <div className="fl-top">
-      {firstDrawn ? (
-        <div className="fl-earlier">{`${plural(firstDrawn, "earlier turn")} · scroll up for more`}</div>
-      ) : null}
+      {firstDrawn ? <div className="fl-earlier">{plural(firstDrawn, "earlier turn")}</div> : null}
     </div>
   );
 }

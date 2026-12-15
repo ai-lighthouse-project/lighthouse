@@ -78,7 +78,7 @@ async function longChat(page: Page, count: () => number) {
 }
 
 const talk = (page: Page) => chat(page).locator("#main .fl-talk");
-const earlier = (n: number) => `${n.toLocaleString("en-US")} earlier turns · scroll up for more`;
+const earlier = (n: number) => `${n.toLocaleString("en-US")} earlier turns`;
 const onPage = (page: Page) => talk(page).locator(".fl-item > .fl-turn").count();
 const fromEnd = (page: Page) => talk(page).evaluate((n) => n.scrollHeight - n.scrollTop - n.clientHeight);
 
