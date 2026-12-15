@@ -959,6 +959,58 @@ class Receiver(Bed):
         self.assertEqual((self.records.waiting(), self.records.held(), self.records.refused()), (1, 1, []))
 
 
+class Links(Bed):
+    """A send's link to the message it was stored as (`chat_stored`: {cid, row}) on the server, where the message got
+    another row than here: this copy's history numbers its own rows, and the server numbers them as they come up."""
+
+    def test_a_link_names_the_message_s_row_on_the_server_where_other_events_came_in_between(self):
+        from galaxia.agents.protocols import context_client
+        from galaxia.core.clients import log as log_client
+        client = context_client.connect(homes.context_socket(self.home), name="test")
+        self.addCleanup(client.rpc.close)
+        expect = {"conversation": {"channel": "c"}, "history": self.now(), "scope": "whole", "listed": False,
+                  "group": "g"}
+        client.insert_expected("g", actions.new_event(actions.CHAT_SENDING, text="hello", cid="page:1"), expect,
+                               properties={"channel": "c"})
+        self.upload()
+        here = client.insert("g", [{"type": "user_message", "id": "m1", "payload": {"text": "hello"},
+                                    "text": "hello"}], properties={"channel": "c"})["rows"][0]
+        server = log_client.Client(homes.log_socket(self.server))      # another instance's events, first there
+        self.addCleanup(server.close)
+        server.call("insert", db=os.path.join(self.server, "log.db"),
+                    events=[{"type": "note", "properties": {"channel": "other"}, "payload": n} for n in range(3)],
+                    add_types=True)
+        self.upload()
+        with closing(sqlite3.connect(os.path.join(self.server, "log.db"))) as log:
+            message = log.execute("SELECT e.row_id FROM events e JOIN event_types t USING(event_type_id) "
+                                  "WHERE t.name = 'user_message' AND e.p_channel = 'c'").fetchone()[0]
+            links = [json.loads(p) for (p,) in log.execute(
+                "SELECT e.payload_json FROM events e JOIN event_types t USING(event_type_id) "
+                "WHERE t.name = 'chat_stored' AND e.p_channel = 'c'")]
+        self.assertNotEqual(message, here)                          # (the server's row is another than this copy's)
+        self.assertEqual(links, [{"cid": "page:1", "row": message}])
+        local = [json.loads(p) for (p,) in self.read(
+            "SELECT e.payload_json FROM events e JOIN event_types t USING(event_type_id) "
+            "WHERE t.name = 'chat_stored' AND e.p_channel = ?", "c")]
+        self.assertEqual(local, [{"cid": "page:1", "row": here}])   # (here: this copy's own row, as its readers read)
+
+    def test_a_link_uploaded_names_the_server_s_row_where_known_else_the_upload_sequence(self):
+        from galaxia.agents.context.store import owner
+        conn = sqlite3.connect(":memory:")
+        self.addCleanup(conn.close)
+        conn.execute("ATTACH ':memory:' AS log")
+        conn.execute("CREATE TABLE log._owner_events (local INTEGER PRIMARY KEY, seq INTEGER, server INTEGER)")
+        conn.executemany("INSERT INTO log._owner_events VALUES (?,?,?)", [(10, 4, None), (11, 5, 40), (12, None, 41)])
+
+        def link(row, kind="chat_stored"):
+            return owner.portable(conn, {"type": kind, "payload": {"cid": "page:1", "row": row}})["payload"]
+        self.assertEqual(link(10), {"cid": "page:1", "row": 10, "row_sequence": 4})    # (ours, not acknowledged yet)
+        self.assertEqual(link(11), {"cid": "page:1", "row": 40})                       # (ours, acknowledged)
+        self.assertEqual(link(12), {"cid": "page:1", "row": 41})                       # (one from the server)
+        self.assertEqual(link(3), {"cid": "page:1", "row": 3})                         # (the seed's: the server's)
+        self.assertEqual(link(10, "user_message"), {"cid": "page:1", "row": 10})       # (no row named)
+
+
 class Scoped(Bed):
     """A copy of some groups: the channel a caller found listed is listed in the history's own membership."""
     SCOPE = {"groups": ["g"]}

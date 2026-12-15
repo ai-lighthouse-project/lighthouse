@@ -1,4 +1,5 @@
 """An owner's durable queue and the log service's event upload and cursor over real RPC."""
+import json
 import os
 import sqlite3
 import threading
@@ -133,6 +134,18 @@ class EventSyncTest(ServiceBase):
         self.send("A", 1, e)
         self.assertEqual(self.log.query(self.db)["rows"], [])
         self.assertEqual(self.entries(), [entry])
+
+    def test_a_row_named_by_its_upload_sequence_is_stored_as_this_log_s_row_of_that_event(self):
+        self.log.insert(self.db, [event("another instance's, first here")])
+        link = {"type": "user_message", "properties": {"channel": "c"}, "at": "2026-12-11T10:00:01Z",
+                "payload": {"cid": "page:1", "row": 1, "row_sequence": 1}}
+        self.assertEqual(self.send("A", 1, event("hello"), link), {"through": 2})
+        message, stored = (self.log.body(self.db, e["row"]) for e in self.entries() if e["instance"] == "A")
+        self.assertEqual(json.loads(message["payload_json"]), "hello")
+        self.assertEqual(json.loads(stored["payload_json"]), {"cid": "page:1", "row": message["row"]})
+        self.assertNotEqual(message["row"], 1)
+        self.assertEqual(self.send("A", 1, event("hello"), link), {"through": 2})    # sent again: told by its digest
+        self.assertEqual(len(self.log.query(self.db)["rows"]), 3)
 
 
 if __name__ == "__main__":
