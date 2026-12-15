@@ -28,6 +28,7 @@ function parts(o: { calls: Record<string, (a: Row) => unknown>; uploads: string 
   const asked: [string, Row][] = [];
   const p = {
     uploads: o.uploads,
+    now: () => 1000, // (the platform's one now: AgentsParts', which a send reads)
     agents: {
       call: async (op: string, args: Row = {}) => {
         asked.push([op, args]);

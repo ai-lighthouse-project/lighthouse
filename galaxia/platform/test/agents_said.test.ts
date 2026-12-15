@@ -70,6 +70,7 @@ describe("Chat's send", () => {
           throw new Error(`no ${op} here`);
         },
       },
+      now: () => 1000, // (the platform's one now: AgentsParts', which a send reads)
     } as unknown as AgentsParts;
     const pane = new Pane(p);
     const said = { kind: "page_error" };
