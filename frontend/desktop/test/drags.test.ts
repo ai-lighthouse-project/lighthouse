@@ -2,7 +2,17 @@
 // the pointer followed: the snapshot under it once it is out, put away back inside, the following over however it ends.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { dragAskOf, Follower, heldAt, keptOn, MAX_FOLLOW, within, type Point } from "../src/drags.ts";
+import {
+  dragAskOf,
+  Follower,
+  heldAt,
+  keptOn,
+  LET_GO_WAIT,
+  letGoBy,
+  MAX_FOLLOW,
+  within,
+  type Point,
+} from "../src/drags.ts";
 import type { Bounds } from "../src/windows.ts";
 
 const spec = { kind: "item", group: "demo", item: "ch1", task: "demo\u0000ch1" };
@@ -127,5 +137,71 @@ describe("the pointer followed", () => {
     f.tick();
     assert.deepEqual(said, []);
     assert.equal(f.following, false);
+  });
+});
+
+describe("its button let go, the page saying nothing of it", () => {
+  test("a window's mouse event says so: the left button's release, or a move with it not held", () => {
+    assert.equal(letGoBy({ type: "mouseUp", button: "left" }), true);
+    assert.equal(letGoBy({ type: "mouseMove", button: "none" }), true); // (macOS's MouseMoved: nothing held)
+    assert.equal(letGoBy({ type: "mouseMove" }), true);
+    // held: still dragged (AppKit's LeftMouseDragged, in or out of the window; a test's, played)
+    assert.equal(letGoBy({ type: "mouseMove", button: "left" }), false);
+    // a leave carries no button, held or not: it says nothing (nor an enter, a press, the wheel, another button's)
+    assert.equal(letGoBy({ type: "mouseLeave", button: "none" }), false);
+    assert.equal(letGoBy({ type: "mouseEnter", button: "none" }), false);
+    assert.equal(letGoBy({ type: "mouseDown", button: "left" }), false);
+    assert.equal(letGoBy({ type: "mouseWheel", button: "none" }), false);
+    assert.equal(letGoBy({ type: "mouseUp", button: "right" }), false);
+    assert.equal(letGoBy({ type: "mouseUp", button: "none" }), false);
+  });
+  test("let go inside the window: the pointer going out after shows no snapshot, and the following ends", () => {
+    const { f, env, said } = followed();
+    f.tick();
+    env.time = 100;
+    f.letGo();
+    env.at = { x: 900, y: 100 }; // (out, nothing held: what left a snapshot coming up for minutes)
+    f.tick();
+    env.time = 100 + LET_GO_WAIT;
+    f.tick();
+    assert.deepEqual(said, []);
+    env.time = 101 + LET_GO_WAIT;
+    f.tick();
+    f.tick();
+    assert.deepEqual(said, ["gone"]);
+    assert.equal(f.following, false);
+  });
+  test("let go out of the window: the snapshot kept where it was let go (the window opened there), till the end", () => {
+    const { f, env, said } = followed();
+    env.at = { x: 900, y: 100 };
+    f.tick();
+    f.letGo();
+    env.at = { x: 950, y: 120 };
+    f.tick();
+    env.at = { x: 400, y: 100 };
+    f.tick();
+    assert.deepEqual(said, ["out 860,88"]);
+    assert.deepEqual(f.place, { x: 860, y: 88, width: 300, height: 200 });
+    env.time = LET_GO_WAIT + 1;
+    f.tick();
+    assert.deepEqual(said, ["out 860,88", "gone"]);
+  });
+  test("ended by its page first: nothing told after, let go or not", () => {
+    const { f, env, said } = followed();
+    f.letGo();
+    f.stop();
+    f.letGo();
+    env.time = LET_GO_WAIT + 1;
+    f.tick();
+    assert.deepEqual(said, []);
+  });
+  test("let go twice: waited from the first", () => {
+    const { f, env, said } = followed();
+    f.letGo();
+    env.time = LET_GO_WAIT;
+    f.letGo();
+    env.time = LET_GO_WAIT + 1;
+    f.tick();
+    assert.deepEqual(said, ["gone"]);
   });
 });

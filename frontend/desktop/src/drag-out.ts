@@ -8,12 +8,13 @@
 // out, the window the drag would open is loaded out of sight
 // (`prepare`: main.ts's), so that let go there, it is shown at once where the snapshot is. Whatever way the drag ends
 // -- let go (the page's agApp.dragOutEnd, after any window it opened), given up (Esc, back inside), the window it came
-// from closed, hidden or no longer in front, or followed too long -- `end` stops the following and closes the snapshot:
-// at once, or once the window shown in its place is up. Since 29.3 the window is a whole Lighthouse: it goes around the
-// snapshot's place, as much of it around what was dragged as the window it came from has (`place`); and while a tab is
-// over another window's tabs' bar, which would take it, the snapshot is out of sight (`covered`).
+// from closed, hidden or no longer in front, the button seen let go in that window with the page saying nothing of it
+// (drags.ts's letGoBy: its mouse events, its frames' too), or followed too long -- `end` stops the following and closes
+// the snapshot: at once, or once the window shown in its place is up. Since 29.3 the window is a whole Lighthouse: it
+// goes around the snapshot's place, as much of it around what was dragged as the window it came from has (`place`); and
+// while a tab is over another window's tabs' bar, which would take it, the snapshot is out of sight (`covered`).
 import { app, BrowserWindow, nativeTheme, screen, type NativeImage } from "electron";
-import { Follower, keptOn, type DragAsk, type Point } from "./drags.ts";
+import { Follower, keptOn, letGoBy, type DragAsk, type MouseSeen, type Point } from "./drags.ts";
 import { grownBy, opening, type Bounds } from "./windows.ts";
 
 /** A native page of the window's, pictured: where it is in the window's content (its points), as a data URL. */
@@ -74,6 +75,8 @@ export class DragOut {
   private hid = false; // (29.3: another window's tabs' bar under the pointer, to take it)
   private over = false;
   private readonly blurred = () => this.hooks.gone();
+  // (its button let go, as the window's mouse events say: the page's own word of it may never come)
+  private readonly mouse = (_e: unknown, m: MouseSeen) => letGoBy(m) && this.follower.letGo();
   readonly ask: DragAsk;
   readonly source: BrowserWindow;
   private readonly hooks: DragHooks;
@@ -99,6 +102,7 @@ export class DragOut {
       gone: () => this.hooks.gone(),
     });
     source.once("blur", this.blurred); // (no longer in front: another app's, or a window of the app's own)
+    source.webContents.on("before-mouse-event", this.mouse);
     this.follower.start();
   }
 
@@ -130,7 +134,10 @@ export class DragOut {
   end(shown?: Promise<void>): void {
     this.over = true;
     this.follower.stop();
-    if (!this.source.isDestroyed()) this.source.removeListener("blur", this.blurred);
+    if (!this.source.isDestroyed()) {
+      this.source.removeListener("blur", this.blurred);
+      this.source.webContents.removeListener("before-mouse-event", this.mouse);
+    }
     const snap = this.snap,
       held = this.shown;
     this.snap = null;

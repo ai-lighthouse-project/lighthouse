@@ -3,8 +3,11 @@
 // pointer holds it, how big its window would be), and the following itself (`Follower`): the pointer looked at every
 // FOLLOW_MS -- back inside the window it came from, the snapshot put away (`back`); outside, the snapshot under it, the
 // point held kept under the pointer (`out`) -- till the drag ends, or what it came from is gone (`gone`: that window
-// closed, hidden or no longer in front), or MAX_FOLLOW has gone by. No Electron here: the pointer, the window and the
-// snapshot are told by what makes it (drag-out.ts).
+// closed, hidden or no longer in front), or MAX_FOLLOW has gone by. Its button seen let go (`letGoBy`: a mouse event of
+// that window's saying so), the snapshot is no longer shown anew nor moved, and the following is over LET_GO_WAIT later
+// unless the page ended the drag first: a drag whose page never says it ended (its release unheard, what was dragged
+// redrawn under it) left a snapshot coming up whenever the pointer went out of the window, nothing held, for minutes.
+// No Electron here: the pointer, the window and the snapshot are told by what makes it (drag-out.ts).
 import { aroundOf, windowSpecOf, type Around, type Bounds, type WindowSpec } from "./windows.ts";
 
 export type Point = { x: number; y: number };
@@ -28,6 +31,23 @@ export interface DragAsk {
 export const FOLLOW_MS = 16;
 /** ms a drag is followed at most: one whose end never came (its page gone quiet) is given up */
 export const MAX_FOLLOW = 5 * 60_000;
+/** ms a drag is followed once its button is seen let go: time for its page to open the window it was let go for (that
+ * window shown where the snapshot is) and say it ended, as it does at once */
+export const LET_GO_WAIT = 1000;
+
+/** A mouse event of a window's, as Electron's before-mouse-event gives it: its type and its button alone (Electron's
+ * conversion of it carries no modifiers: shell/common/gin_converters/blink_converter.cc). */
+export type MouseSeen = { type: string; button?: string };
+/** Whether mouse event `m` says the main button is let go: its release, or a move with it not held. On macOS a move
+ * says whether it is held -- pressed and dragged, AppKit's LeftMouseDragged comes to the view pressed, outside the
+ * window too ("left"); let go, its MouseMoved ("none") -- and a page's own drag of the browser's (HTML5's: a screen
+ * tab's) has AppKit's drag session take every event till it ends. A leave says nothing: it carries no button, held or
+ * not (and while a press drags, Chromium's BaseView holds it back till the release). Nor does a press, the wheel, or
+ * another button's release. */
+export function letGoBy(m: MouseSeen): boolean {
+  if (m.type === "mouseUp") return m.button === "left";
+  return m.type === "mouseMove" && m.button !== "left";
+}
 const MAX_PX = 20_000; // a page's pixels, at most, in any one measure
 
 const num = (v: unknown, lo = -MAX_PX): number | null =>
@@ -110,6 +130,7 @@ export class Follower {
   private timer: ReturnType<typeof setInterval> | null = null;
   private began = 0;
   private over = false;
+  private letGoAt: number | null = null; // when its button was seen let go
   private readonly hold: Point;
   private readonly size: Size;
   private readonly f: Follows;
@@ -130,15 +151,24 @@ export class Follower {
     this.tick();
   }
 
+  /** Its button seen let go (module doc): from now on the snapshot stays as it is -- where it was let go, or out of
+   * sight -- and the following ends LET_GO_WAIT later, unless stopped first. */
+  letGo(): void {
+    if (this.over || this.letGoAt !== null) return;
+    this.letGoAt = this.now();
+  }
+
   /** One look at the pointer. */
   tick(): void {
     if (this.over) return;
-    const from = this.f.source();
-    if (!from || this.now() - this.began > MAX_FOLLOW) {
+    const from = this.f.source(),
+      now = this.now();
+    if (!from || now - this.began > MAX_FOLLOW || (this.letGoAt !== null && now - this.letGoAt > LET_GO_WAIT)) {
       this.stop();
       this.f.gone();
       return;
     }
+    if (this.letGoAt !== null) return; // (let go: nothing carried any more)
     const at = this.f.cursor();
     if (!at || within(from, at)) {
       if (!this.outside) return;
