@@ -60,6 +60,7 @@ class Listing:
     read: int = 0
     headless: str = ""             # a headless agent's way (sessions.py's `headless_of`): a process a session, or a turn
     machine: Optional[str] = None  # (32.3c2) the client whose supervisor holds it; None: the home's
+    run: str = ""                  # its run's own id, made as it was launched (runner.py's `_labels`); "": none kept
 
     @classmethod
     def of(cls, listed: Dict[str, Any]) -> "Listing":
@@ -70,7 +71,8 @@ class Listing:
                    kind=str(labels.get("kind") or ""), session=str(labels.get("session") or ""),
                    fullscreen=bool(labels.get("fullscreen")),
                    since=float(since) if isinstance(since, (int, float)) and since else None,
-                   read=int(labels.get("read") or 0), headless=str(labels.get("headless") or ""))
+                   read=int(labels.get("read") or 0), headless=str(labels.get("headless") or ""),
+                   run=labels["run"] if isinstance(labels.get("run"), str) else "")
 
 
 class Detached(Exception):

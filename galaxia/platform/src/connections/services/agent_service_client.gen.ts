@@ -1,11 +1,11 @@
-// agent_api 11.13's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.14's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.13";
+export const VERSION = "11.14";
 
 /** an agent's stable Lighthouse channel id */
 export type AgentId = string;
@@ -114,12 +114,12 @@ export interface AgentNow {
 	 * {cid, text, at, why}
 	 */
 	unsent: UnsentShown[];
-	/** what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its run was
-	 * started with, by name (None: nothing held, or not for long)
+	/** (11.14) what the messages the runtime holds for its terminal wait for, once they have waited a while: the tools its
+	 * run was started with, by name (None: nothing held, or not for long)
 	 */
 	waiting_for: string | null;
-	/** its run was started while this machine's server was not reached, and given none of the application's tools: its
-	 * harness's own alone, until it is started again
+	/** (11.14) its run was started while this machine's server was not reached, and given none of the application's tools:
+	 * its harness's own alone, until it is started again
 	 */
 	native_only: boolean;
 	/** when the runtime's process for it last ended (0: never) */

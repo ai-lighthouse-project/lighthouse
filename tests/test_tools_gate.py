@@ -25,6 +25,7 @@ def term(tools="waiting", gate=(APPS,), pid=4242):
     t = terminal.Terminal(pid, -1, io.StringIO(), cols=80, rows=24)
     t.harness, t.group, t.session_id = "claude", "g", "s1"
     t.tools, t.gate = tools, list(gate) if tools == "waiting" else None
+    t.run = "run-1"
     t.since = time.time() - 100                                 # (started a while ago: what lists after is not ahead)
     return t
 
@@ -59,18 +60,19 @@ class Bed:
 
 
 class KeptTest(unittest.TestCase):
-    def test_what_is_kept_is_the_run_s_own_and_carries_no_token(self):
+    def test_what_is_kept_is_the_run_s_own_and_carries_no_address_or_token(self):
         t = term(gate=(APPS, OTHER))
         t.gate_wait, t.waiting = t.since + 3, "waiting for its tools: Lighthouse's tools, fake-tools"
         kept = runner.kept_gate(t)
-        self.assertNotIn("SECRET", repr(kept))
-        self.assertEqual((kept["pid"], kept["tools"], [s["name"] for s in kept["servers"]]),
-                         (4242, "waiting", ["ag-apps", "fake-tools"]))
+        for word in ("SECRET", "127.0.0.1", "http", "mcp/", "4242"):
+            self.assertNotIn(word, repr(kept))
+        self.assertEqual((kept["run"], kept["tools"], [s["name"] for s in kept["servers"]]),
+                         ("run-1", "waiting", ["ag-apps", "fake-tools"]))
         back = term("none")
-        back.since = t.since + 0.2                              # (the supervisor's note of its start: a moment off)
         runner.take_gate(back, kept)
-        self.assertEqual((back.tools, [s.name for s in back.gate], back.gate_wait, back.waiting, back.since),
-                         ("waiting", ["ag-apps", "fake-tools"], t.gate_wait, t.waiting, t.since))
+        self.assertEqual((back.tools, [(s.name, s.url) for s in back.gate], back.gate_wait, back.waiting),
+                         ("waiting", [("ag-apps", ""), ("fake-tools", "")], t.gate_wait, t.waiting))
+        self.assertEqual(runner.kept_gate(back), kept)           # (taken back again before any is found: the same)
 
     def test_each_state_comes_back_as_itself(self):
         for state in ("none", "local", "listed"):
@@ -79,16 +81,48 @@ class KeptTest(unittest.TestCase):
             runner.take_gate(back, runner.kept_gate(t))
             self.assertEqual((back.tools, back.gate, back.gate_wait), (state, None, None))
 
-    def test_none_kept_another_run_s_or_one_not_understood_is_not_known(self):
+    def test_the_same_process_id_is_not_the_same_run(self):
         t = term()
+        kept = runner.kept_gate(t)
+        other = term("none", pid=4242)                           # the same pid, and started at the same moment
+        other.since, other.run = t.since, "run-2"
+        runner.take_gate(other, kept)
+        self.assertEqual((other.tools, other.gate), ("unknown", None))
+        for run in ("", None):                                   # a run with no id of its own, or none kept: neither
+            unnamed = term("none")
+            unnamed.run = run or ""
+            runner.take_gate(unnamed, dict(kept, run=run))
+            self.assertEqual(unnamed.tools, "unknown", run)
+
+    def test_none_kept_or_any_part_of_it_not_understood_is_not_known(self):
+        t = term(gate=(APPS, OTHER))
+        t.gate_wait = t.since + 3
         good = runner.kept_gate(t)
-        for kept in (None, {}, "x", dict(good, pid=1), dict(good, since=t.since + 600), dict(good, since=None),
-                     dict(good, tools="ready"), dict(good, tools=None), dict(good, servers=[]),
-                     dict(good, servers=[{"name": "ag-apps"}])):
+        ok = good["servers"]
+        for kept in (None, {}, "x", dict(good, run="run-9"), dict(good, tools="ready"), dict(good, tools=None),
+                     dict(good, servers=[]), dict(good, servers=None), dict(good, servers="ag-apps"),
+                     dict(good, servers=[ok[0], {"name": "fake-tools"}]),            # one good, one without its id
+                     dict(good, servers=[ok[0], "fake-tools"]), dict(good, servers=[ok[0], {"id": ok[1]["id"]}]),
+                     dict(good, servers=[ok[0], {"name": "fake-tools", "id": "http://127.0.0.1:9/other"}]),
+                     dict(good, servers=[ok[0], {"name": "", "id": ok[1]["id"]}]), dict(good, servers=[ok[0], None]),
+                     dict(good, wait="soon"), dict(good, wait=True), dict(good, wait=-1), dict(good, waiting=7),
+                     dict(good, tools="listed"), dict(good, tools="none"),           # servers still waited for: not so
+                     dict(good, tools="listed", servers=[]), dict(good, tools="local", servers=[], waiting="x")):
             back = term("none")
             back.gate_wait, back.waiting = 5.0, "x"
             runner.take_gate(back, kept)
-            self.assertEqual((back.tools, back.gate, back.gate_wait, back.waiting), ("unknown", None, None, None), kept)
+            self.assertEqual((back.tools, back.gate, back.gate_ids, back.gate_wait, back.waiting),
+                             ("unknown", None, None, None, None), kept)
+
+    def test_a_run_not_known_keeps_the_wait_it_had_when_taken_back_again(self):
+        t = term("unknown")
+        t.gate_wait, t.waiting = t.since + 7, "waiting: whether this run has its tools is not known"
+        back = term("none")
+        runner.take_gate(back, runner.kept_gate(t))
+        self.assertEqual((back.tools, back.gate, back.gate_wait, back.waiting), ("unknown", None, t.gate_wait, t.waiting))
+        again = term("none")
+        runner.take_gate(again, runner.kept_gate(back))
+        self.assertEqual((again.tools, again.gate_wait), ("unknown", t.gate_wait))
 
 
 class StateTest(unittest.TestCase):
@@ -125,16 +159,30 @@ class StateTest(unittest.TestCase):
         b.now = []
         self.assertEqual(b.state(), ("waiting", [APPS]))
 
-    def test_not_known_stays_not_known_unless_this_run_is_seen_to_have_listed(self):
+    def test_not_known_stays_not_known_whatever_is_given_or_listed_now(self):
         t = term("unknown")
         for now, listings in ((RuntimeError("away"), {}), ([], {}), ([APPS], {}), ([APPS], {"ag-apps": t.since - 1}),
-                              ([APPS, OTHER], {"ag-apps": t.since + 1})):
+                              ([APPS], {"ag-apps": t.since + 1}),          # all of today's listed by this run: still
+                              ([APPS, OTHER], {"ag-apps": t.since + 1, "fake-tools": t.since + 1})):
             b = Bed(t, listings, now)
+            b.r.registry.contributions.launch = mock.Mock(side_effect=AssertionError("today's set is not asked"))
             self.assertEqual(b.state(), ("unknown", []), (now, listings))
             self.assertEqual(t.tools, "unknown")
-        b = Bed(t, {"ag-apps": t.since + 1}, [APPS])
+
+    def test_launched_with_two_one_listed_the_other_withdrawn_since_it_still_waits_for_both(self):
+        old = term(gate=(APPS, OTHER))
+        t = term("none")
+        runner.take_gate(t, runner.kept_gate(old))               # taken back: by name and id, no address
+        b = Bed(t, {"ag-apps": t.since + 1}, now=[APPS])         # today an agent is given A alone, and A has listed
+        self.assertEqual(b.state(), ("waiting", [ToolServer("fake-tools", "")]))
+        self.assertEqual((t.tools, [s.url for s in t.gate]), ("waiting", [APPS.url, ""]))    # A's address found by id
+        b.now = RuntimeError("the application is away")          # (found once: kept for the run)
+        self.assertEqual(b.state(), ("waiting", [ToolServer("fake-tools", "")]))
+        b.now = [APPS, ToolServer("fake-tools", "http://127.0.0.1:9/another")]   # the name again, another address:
+        b.listings["fake-tools"] = t.since + 2                                    # not the one it was launched with
+        self.assertEqual(b.state()[0], "waiting")
+        b.now = [APPS, OTHER]                                    # the very one back, and listed: ready
         self.assertEqual(b.state(), ("ready", []))
-        self.assertEqual(t.tools, "listed")
 
     def test_a_lookup_that_fails_is_not_a_listing(self):
         t = term()
@@ -205,7 +253,7 @@ class GatedTest(unittest.TestCase):
         began = old.gate_wait
         new = self.held("none")
         runner.take_gate(new, runner.kept_gate(old))
-        b = Bed(new, now=[OTHER])                               # (what an agent is given now: not asked)
+        b = Bed(new, now=[OTHER])                               # (what an agent is given now: not what it waits for)
         with mock.patch.object(runner.time, "time", lambda: began + 30):
             self.assertIs(b.gated(at=False), False)             # redrawn, not at its box yet: its clock runs on
             self.assertEqual(new.gate_wait, began)
@@ -216,7 +264,7 @@ class GatedTest(unittest.TestCase):
     def test_not_known_never_types_and_ends_as_not_sent_saying_so(self):
         t = self.held("unknown")
         for now in (RuntimeError("away"), [], [APPS]):
-            b = Bed(t, now=now)
+            b = Bed(t, {"ag-apps": t.since + 1}, now=now)
             self.assertIs(b.gated(at=True), False)
         began = t.gate_wait
         with mock.patch.object(runner.time, "time", lambda: began + 11):
@@ -226,6 +274,39 @@ class GatedTest(unittest.TestCase):
             self.assertIsNone(b.gated(at=True))
         self.assertIn("whether this run has its tools could not be established", b.not_given[0][1])
         self.assertEqual(t.tools, "unknown")
+
+    def test_not_known_taken_back_again_and_again_still_ends_when_its_first_wait_does(self):
+        t = self.held("unknown")
+        Bed(t).gated(at=True)
+        began = t.gate_wait
+        for n in range(1, 4):                                    # an agent service every 25 s
+            again = self.held("none")
+            runner.take_gate(again, runner.kept_gate(t))
+            b = Bed(again, {"ag-apps": began + 1}, now=[APPS])
+            with mock.patch.object(runner.time, "time", lambda: began + 25 * n):
+                got = b.gated(at=False)
+            self.assertEqual(again.gate_wait, began if got is False else None)
+            if n < 3:
+                self.assertIs(got, False)
+            t = again
+        self.assertIsNone(got)                                   # at 75 s: over at its own 60, not 60 from the last
+        self.assertEqual([texts for texts, _ in b.not_given], [["hi", "second"]])
+
+    def test_what_was_told_not_sent_is_not_typed_when_its_tools_come_after_a_handoff(self):
+        t = self.held()
+        b = Bed(t)
+        b.gated(at=True)
+        began = t.gate_wait
+        with mock.patch.object(runner.time, "time", lambda: began + 61):
+            self.assertIsNone(b.gated(at=True))
+        kept = runner.kept_gate(t)
+        self.assertEqual((kept["tools"], kept["wait"], t.first, t.held), ("waiting", None, None, []))
+        back = term("none")                                      # taken back with nothing held
+        runner.take_gate(back, kept)
+        b2 = Bed(back, {"ag-apps": began + 70}, now=[APPS])
+        with mock.patch.object(runner.time, "time", lambda: began + 80):
+            self.assertIs(b2.gated(at=True), True)               # its tools there now: for what is sent next
+        self.assertEqual((back.first, back.held, b2.not_given), (None, [], []))    # nothing of before comes back
 
     def test_ready_clears_what_chat_was_told_it_waits_for(self):
         t = self.held()
