@@ -200,9 +200,11 @@ def chat_sending(group: GroupId, channel: str, text: str, at: float, cid: str,
         record(group, channel, events)
 
 
-def chat_not_sent(group: GroupId, channel: str, cid: str) -> None:
-    """The message `chat_sending` named could not be sent (the registry's `send` raised): never linked to one stored."""
-    record(group, channel, [new_event(CHAT_SENDING, cid=cid, failed=True)])
+def chat_not_sent(group: GroupId, channel: str, cid: str, why: Optional[str] = None) -> None:
+    """The message `chat_sending` named could not be sent (the registry's `send` raised): never linked to one stored.
+    `why`: what came of it, in Chat's words -- kept with the record, so it can be said again after a restart
+    (the runner's `stored_unsent`)."""
+    record(group, channel, [new_event(CHAT_SENDING, cid=cid, failed=True, **({"why": why} if why else {}))])
 
 
 def delivered(group: GroupId, channel: str, text: str, sender: Dict[str, Any], at: Optional[float] = None,

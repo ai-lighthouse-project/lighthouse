@@ -109,6 +109,55 @@ def _sender(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return cast(Dict[str, Any], got) if isinstance(got, dict) else None
 
 
+NOT_SENT = "not sent"              # what Chat says of a message stored as not sent with no reason kept (an older record)
+
+
+def stored_unsent(group: Optional[str], session_id: str) -> List[UnsentMessage]:
+    """The messages the session's own records say were taken and not sent, as Chat says them (`unsent`): read, never
+    acted on -- nothing is queued, typed or recorded from it. Each is a `chat_sending` and the `chat_sending` of the
+    same cid that says it failed, paired by that cid alone (two messages with the same words are two), with its own
+    text, time and sender, in the order sent, and its own reason where its record kept one -- else NOT_SENT, never
+    another message's or the session's last error. As while it runs: the user's next message leaves the ones before
+    it unsaid, and one a later record says was sent or stored is not said. The newest UNSENT_KEPT; [] where its
+    records cannot be read."""
+    if not group:
+        return []
+    from galaxia.agents.knowledge.agents import agent_records
+    try:
+        conn = store.group_db(group)
+        if conn is None:
+            return []
+        try:
+            facts = agent_records.facts_of(conn, session_id, ("chat_sending", "chat_sent", "chat_stored"), LOST_READ)
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return []
+    sending: Dict[str, Dict[str, Any]] = {}
+    out: List[UnsentMessage] = []
+    for kind, p in facts:
+        cid = str(p.get("cid") or "")
+        if not cid:
+            continue
+        if kind != "chat_sending":                              # sent, or stored by its harness: not "not sent"
+            out = [u for u in out if u.cid != cid]
+        elif not p.get("failed"):
+            if _sender(p) is None:                              # the user's next message: those before it were had
+                out = []
+            sending[cid] = p
+        else:
+            first = sending.get(cid)
+            text = str((first or {}).get("text") or "").strip()
+            if first is None or not text or any(u.cid == cid for u in out):
+                continue
+            why = str(p.get("why") or "").strip()
+            at = first.get("at")
+            out.append(UnsentMessage(cid=cid, text=text, at=float(at) if isinstance(at, (int, float)) else 0.0,
+                                     why=(why if why.startswith(NOT_SENT) or why == LOST else f"{NOT_SENT}: {why}")
+                                     if why else NOT_SENT, sender=_sender(first)))
+    return out[-UNSENT_KEPT:]
+
+
 def _write(log: Any, text: str) -> None:
     """`text` on its log, where it is still open (its reader closes it once its process ends)."""
     try:
@@ -152,6 +201,7 @@ class Runner:
         #                                          first message typed later, one held, one waiting for its agent's turn):
         #                                          recorded as sent (chat_sent, delivered) once given (`_given`)
         self.unsent: List[UnsentMessage] = []    # those it never gave, and why (`_not_given`): Chat says them
+        self.unsent_read = False                 # whether what its records say of them was put before these (`recall`)
         self.switching = False                  # the relay is waiting for a harness handoff
         self.closing = False                     # the platform's end: commands refused
         self.ending: Tuple[Optional[Terminal], Optional[HeadlessAgent]] = (None, None)   # what it ended (`begin_close`)
@@ -1438,10 +1488,24 @@ class Runner:
             del self.unsent[:-UNSENT_KEPT]
             group = self._now("group")
         for m in gone:
-            actions.chat_not_sent(group, self.session_id, m.cid)
+            actions.chat_not_sent(group, self.session_id, m.cid, why)
         n = len(texts)
         self._note(log, f"{n} waiting message{'' if n == 1 else 's'} not sent: {why}")
         self._changed(group or "")
+
+    def recall(self) -> None:
+        """Once: the messages its records say were not sent (`stored_unsent`), put before those it has now -- what an
+        agent service before this one had said in Chat, said again. None it has already (its cid). Nothing else."""
+        if self.unsent_read:
+            return
+        stored = stored_unsent(self._now("group"), self.session_id)
+        with self.lock:
+            if self.unsent_read:
+                return
+            self.unsent_read = True
+            have = {u.cid for u in self.unsent if u.cid} | {m.cid for m in (*self.later, *self.sent) if m.cid}
+            self.unsent[:0] = [u for u in stored if u.cid not in have]
+            del self.unsent[:-UNSENT_KEPT]
 
     def _note(self, log: Optional[TextIO], line: str) -> None:
         """A line of the platform's own in its log: on `log`, while it is open; None: its log file."""
@@ -2068,7 +2132,7 @@ class Runner:
                                                  why=LOST, sender=_sender(p)))
             del self.unsent[:-UNSENT_KEPT]
         for p in lost:
-            actions.chat_not_sent(s.group, self.session_id, str(p["cid"]))
+            actions.chat_not_sent(s.group, self.session_id, str(p["cid"]), LOST)
         n = len(lost)
         self._note(None, f"{n} message{'' if n == 1 else 's'} the agent service before took and never said it gave: "
                          f"not sent, said in Chat")
