@@ -285,6 +285,14 @@ export class Serving {
       const kept = (await this.p.reusable(gatherer, m.name, folder)) ?? (mine.length === 1 ? mine[0][0] : null);
       if (kept !== null) return kept;
     }
+    // (2026-12-15) an app of one instance a group (Notes), none of it here but the group's open on another machine:
+    // that one, its calls asked of its owner (refused plainly while it is down, never one opened here in its place);
+    // open on two: refused, each named with where it runs
+    const there = mine.filter(([i]) => this.p.host()?.elsewhere?.(i.id));
+    if (m.instances === "one" && there.length && there.length === mine.length) {
+      if (there.length === 1) return there[0][0];
+      throw new AppError(this.several(m, mine));
+    }
     return this.p.open(m.name, gatherer, folder, {}, String(row.session_id));
   }
 

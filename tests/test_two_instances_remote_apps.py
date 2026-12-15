@@ -10,6 +10,7 @@ refused plainly. Every folder the test's own, never the user's home."""
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 import time
@@ -53,6 +54,9 @@ def where(here, args, caller):
 
 g.run()
 """
+#: (2026-12-15) an app of one instance a group, installed on both: as Notes is
+SHARED = SOLO.replace('name = "solo"', 'name = "shared"').replace('label = "Solo"', 'label = "Shared"').replace(
+    'instances = "per-folder"', 'instances = "one"')
 GROUP = "g"
 
 
@@ -71,14 +75,19 @@ class AppOnOneInstanceTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="gx-2r-")
         src = write_app(os.path.join(cls.tmp, "apps-src"), "solo", SOLO, BACKEND)
+        shared = write_app(os.path.join(cls.tmp, "apps-src"), "shared", SHARED, BACKEND)
         cls.bed = Bed(cls.tmp).make()
-        cls.bed.envs["a"] = {"GALAXIA_APPS_PATH": installed([src], os.path.join(cls.tmp, "apps-a"))}
-        cls.bed.envs["b"] = {"GALAXIA_APPS_PATH": installed([], os.path.join(cls.tmp, "apps-b"))}
+        cls.bed.envs["a"] = {"GALAXIA_APPS_PATH": installed([src, shared], os.path.join(cls.tmp, "apps-a"))}
+        cls.bed.envs["b"] = {"GALAXIA_APPS_PATH": installed([shared], os.path.join(cls.tmp, "apps-b"))}
         try:
             cls.bed.start("a")
             for group in (GROUP, "h"):
                 made = cls.bed.call("a", "tree.make", {"kind": "group", "name": group})
                 assert "value" in made, made
+            # a as on a machine of its own (its row in the bed's own server, before b reads the instances): what a
+            # client on another computer is -- its folders not b's, so an instance of a's is not one b may take as here
+            with sqlite3.connect(os.path.join(cls.bed.server, "agents", "agents.db"), timeout=10) as db:
+                db.execute("UPDATE instances SET machine = 'another-machine' WHERE home = ?", (cls.bed.homes["a"],))
             cls.bed.start("b")
             cls.agent = {}
             for name, group in (("b", GROUP), ("other", "h")):
@@ -164,6 +173,18 @@ class AppOnOneInstanceTest(unittest.TestCase):
         self.assertTrue(text.startswith("Solo is installed on a"), text)
         self.assertIn("not on this one, and none of it is open in your group: open one there", text)
         self.assertFalse(os.path.exists(os.path.join(self.bed.homes["b"], "apps", "solo")), "b opened one")
+
+    def test_5b_an_app_of_one_instance_a_group_installed_on_both_uses_the_groups_on_a(self):
+        """(2026-12-15) As Notes: open on a alone, b's agent's call naming none answered by a's -- not one opened at
+        b's agent's folder on b."""
+        work = os.path.join(self.bed.homes["a"], "work")
+        opened = self.bed.call("a", "apps.open", {"app": "shared", "group": GROUP, "folder": work})["value"]["id"]
+        held = lambda: (self.bed.call("b", "home.read", {"topics": ["instances"]}).get("value") or {}).get("instances")
+        self.assertTrue(until(lambda: opened in (held() or {}), 15), "b never held a's")    # (b follows a every 2 s)
+        answered = lambda: self.call(self.agent["b"], "shared_where")
+        self.assertTrue(until(lambda: not answered()[1] and json.loads(answered()[0])["home"] == self.bed.homes["a"],
+                              20), answered())
+        self.assertFalse(os.path.exists(os.path.join(self.bed.homes["b"], "apps", "shared", "data")), "b opened one")
 
     def test_6_a_stopped_still_listed_its_call_refused_plainly(self):
         work = os.path.join(self.bed.homes["a"], "work")

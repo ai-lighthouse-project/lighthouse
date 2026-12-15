@@ -16444,6 +16444,13 @@ or Calendar, though their instances were the group's and the call path to an own
 - **Said where it runs** (agents/for_apps.ts's toldWhere, usableWhere: what the galaxia app is told). apps_list and
   apps_help: "Installed on a · <machine>, not here: its calls run there." apps_mine and a refusal naming instances: "...
   on a · <machine>" for another's. One hosted here: words as before.
+- **An app of one instance a group, installed on both** (Notes; its own commit). An ordinary agent's call naming no
+  instance of a "group" app was given the one at its folder (serving.ts's `groupS`, relationships/' `open`), and an
+  instance on another machine is never that, so an agent on one machine opened an empty Notes of its own beside the
+  group's on another. Now, where none of it is on this machine and the group's is open on another, the call uses that
+  one (its calls asked of its owner; refused plainly while that is down, none opened here in its place); open on two
+  other machines: refused, each named with where it runs. One here too: the one here, as before. ("task" apps of one
+  instance -- Slack, Mail, Calendar, Paper news -- already took the group's one, else refused several.)
 - Tests: galaxia/platform/test/apps_there.test.ts (each instance's rows, written only as they change; a whole home none;
   a removed instance's not read, a stopped one's read; a newer protocol not offered, said; read again past FRESH;
   offered only where open, a coordinator agent of a group with none not, listed under each launch's names; a call naming

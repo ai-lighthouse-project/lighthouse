@@ -16,6 +16,7 @@ import { AgentTools } from "../src/agents/tools.ts";
 import { toldWhere, usableWhere } from "../src/agents/for_apps.ts";
 import { AgentRoutes } from "../src/connections/mcp/agent_routes.ts";
 import type { Req } from "../src/interfaces/http.ts";
+import type { Instance } from "../src/interfaces/apps.ts";
 import type { Row } from "../src/interfaces/agents.ts";
 import { GROUP_WHY } from "../src/relationships/access/access.ts";
 import { Store } from "../src/shared/store.ts";
@@ -293,5 +294,52 @@ describe("an app only another instance hosts, as agents here are given it", () =
     assert.deepEqual(mine[0].on, ON_A);
     const before = await g.told(g.rowOf(rows, "c1"));
     assert.deepEqual(toldWhere(before, {}), before, "a whole home is told as before");
+  });
+});
+
+describe("an app of one instance a group (Notes), its group's open on another machine only", () => {
+  const ON_A = { name: "a", machine: "m1" };
+  const ON_B = { name: "b", machine: "m2" };
+  const notes = app("notes", { access: "group", instances: "one" });
+
+  it("a call naming none uses it -- none opened here; open on two machines: refused, each where it runs", async () => {
+    const n1 = inst("n1", "notes");
+    const n2 = inst("n2", "notes");
+    let usable: [Instance, string][] = [[n1, GROUP_WHY]];
+    const { p, calls, opened } = parts({
+      apps: [app("book"), notes],
+      rows: ROWS,
+      usable: () => usable,
+      there: { only: [], owners: { n1: ON_A, n2: ON_B } },
+    });
+    const g = new AgentTools(p);
+    assert.equal(text(await g.call(ROWS, "c1", "notes_add", {})), "notes_add on n1");
+    assert.equal(calls.at(-1)?.[1], "n1");
+    assert.deepEqual(opened, [], "not one opened where the agent runs");
+    usable = [
+      [n1, GROUP_WHY],
+      [n2, GROUP_WHY],
+    ];
+    assert.equal(
+      text(await g.call(ROWS, "c1", "notes_add", {})),
+      "2 of Notes you may use: say which with `instance` (Notes (id n1) in /w on a · m1; Notes (id n2) in /w on b · m2)",
+    );
+    assert.deepEqual(opened, []);
+  });
+
+  it("one of it here too: the group's one here, as before", async () => {
+    const n1 = inst("n1", "notes");
+    const here = inst("n3", "notes");
+    const { p, opened } = parts({
+      apps: [app("book"), notes],
+      rows: ROWS,
+      usable: () => [
+        [n1, GROUP_WHY],
+        [here, GROUP_WHY],
+      ],
+      there: { only: [], owners: { n1: ON_A } },
+    });
+    await new AgentTools(p).call(ROWS, "c1", "notes_add", {});
+    assert.deepEqual(opened, ["notes /w c1"], "asked of relationships/' open, which finds the one here");
   });
 });
