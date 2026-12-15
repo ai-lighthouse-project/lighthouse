@@ -347,12 +347,15 @@ def paired_channel(home: str, group: str, session: str) -> Optional[str]:
     return row[0] if row else None
 
 
-def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
+def claim(home: str, group: str, session: str, pid: int, platform: bool = False) -> Optional[str]:
     """Process `pid` -- the harness, once exec'd -- opens `session`, unless another process that still runs has it
     open (another terminal, the platform's agent mid-turn): then LaunchError. The platform's agent between its turns
     yields: it is stopped, and the session taken over (what is said of it, returned). Where a process cannot be told
     (neither Linux nor macOS), or on a client's node (claims.py's `kept`), nothing is recorded. On a copy whose server is
-    not reached the claim cannot be made: LaunchError, nothing launched."""
+    not reached the claim cannot be made: the `platform`'s launch goes on, its claim owed until the server answers
+    (session_sync.py's `owe_claim`) -- the platform runs one process per agent, and checks for a holder from before
+    as it starts one (sessions.py's `holder`) -- and a terminal's (`lighthouse <harness>`) is refused, so no second
+    process can open the session meanwhile: LaunchError, nothing launched."""
     import galaxia.agents.execution.runtime.claims as claims
     from galaxia.utils.processes.recorded import identity
     if not claims.kept(home):
@@ -360,16 +363,19 @@ def claim(home: str, group: str, session: str, pid: int) -> Optional[str]:
     process = identity(pid)
     if process is None:
         return None
-    from galaxia.core.db.client import UpstreamDown
     try:
         got = claims.claim(session, process, "launcher", home=home)    # (execution's, in agents.db: step 22.5b)
-    except UpstreamDown as exc:
+    except claims.NotReached as exc:
         # The home's data a copy, its server not reached: the claim is the server's to keep, and can be neither made
-        # nor checked now. Nothing is launched without one -- two processes must never write one session -- and the
-        # launch says so plainly (its message, where one was given, is told not sent: the runner's `_not_given`).
-        raise LaunchError(f"session {session} cannot be opened while this machine's server is not reached: which "
-                          f"process has it open is kept there. An agent already running goes on; start or resume "
-                          f"this one once the server is back") from exc
+        # nor checked now. The platform's launch goes on, its claim owed; a terminal's is refused, with what to do
+        # (its message, where one was given, is told not sent: the runner's `_not_given`).
+        if platform:
+            claims.owe(home, group, session, process)
+            return (f"session {session}: not claimed while this machine's server is not reached (the platform runs "
+                    f"one process per agent, and a terminal opens none meanwhile): claimed once it is back")
+        raise LaunchError(f"session {session} cannot be opened from a terminal while this machine's server is not "
+                          f"reached: which process has it open is kept there. Open it in Lighthouse's Chat, which "
+                          f"runs one process per agent, or here once the server is back") from exc
     if got["claimed"]:
         claims.told(group, home)
     if got.get("claimed") is False:
@@ -449,7 +455,7 @@ def launch(name: str, run: Run, home: str, entry: Optional[Dict[str, Any]] = Non
     out.warnings = [*warnings, *out.warnings]
     own = run.channel or out.session                     # the channel the run's session is kept in, where known
     if own and run.pid and not run.dry_run:
-        said = claim(home, run.group or own, own, run.pid)
+        said = claim(home, run.group or own, own, run.pid, platform=not token)   # (`token`: a terminal's run)
         if said:
             out.notes.append(said)
     return out

@@ -29,6 +29,10 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple, cast
 
 from galaxia.agents import db
+from galaxia.core.db.client import UpstreamDown
+
+#: A copy's server not reached (the database client's): what launching.py's `claim` tells a platform's launch from.
+NotReached = UpstreamDown
 
 TABLE = "claims"
 db.table(TABLE, """CREATE TABLE IF NOT EXISTS claims (
@@ -84,9 +88,32 @@ def claim(session: str, process: Dict[str, Any], by: str, home: Optional[str] = 
     return out
 
 
+def alive(pid: Any, started: Any) -> Optional[bool]:
+    """Whether the process `pid`, started `started`, still runs (None: that can't be told) -- `claim`'s test of a
+    holder, for session_sync.py's owed claims."""
+    return _alive(pid, started)
+
+
+def owe(home: str, group: Optional[str], session: str, process: Dict[str, Any]) -> None:
+    """The platform's launch of `session` on a copy whose server is not reached: its claim owed (session_sync.py's
+    `owe_claim`), for launching.py, which reaches the runtime through this module alone."""
+    from galaxia.agents.execution.runtime import session_sync
+    session_sync.owe_claim(home, group, session, process)
+
+
 def hold(session: str, process: Dict[str, Any], yields: bool, home: Optional[str] = None) -> bool:
     """`process`, which has `session` open, says whether it yields to another's claim (idle: it may be stopped) or not
-    (a turn begins). Whether it still has the session: False when another took it (or it never had it)."""
+    (a turn begins). Whether it still has the session: False when another took it (or it never had it). One the
+    platform opened while its server was not reached owes its claim (session_sync.py's `owe_claim`): made now, then
+    held -- never over another process that runs (`claim`'s rule): then False, taken over."""
+    if _hold(session, process, yields, home):
+        return True
+    from galaxia.agents.execution.runtime import session_sync
+    from galaxia.core import home as homes
+    return bool(session_sync.pay_claim(home or homes.HOME, session, process)) and _hold(session, process, yields, home)
+
+
+def _hold(session: str, process: Dict[str, Any], yields: bool, home: Optional[str]) -> bool:
     with db.transaction(TABLE, root=home) as conn:
         cur = conn.execute("UPDATE claims SET yields = ? WHERE session = ? AND pid = ? AND pid_started = ?",
                            (1 if yields else 0, session, process["pid"], process["started"]))

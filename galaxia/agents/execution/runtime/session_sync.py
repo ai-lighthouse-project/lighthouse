@@ -11,6 +11,12 @@ rows read here and of the uploads, so this copy shows the server's session as
 it is, Chat says what was not kept, and the other rows go on at their pace. A
 refusal that is not for good (the server not reached, the session outside the
 copy's scope for now) is tried again.
+
+A session the platform opened while the server was not reached was launched
+without its claim (launching.py's `claim`: which process has it open is the
+server's to keep); the claim is owed here (`owe_claim`) and made as soon as
+the server answers (`pay_claim`: each round, and at the process's next
+`claims.hold`).
 """
 import fcntl
 import json
@@ -53,6 +59,64 @@ def _open(file: Path) -> sqlite3.Connection:
         conn.close()
         raise
     return conn
+
+
+def _owed_table(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS owed_claims (session TEXT PRIMARY KEY, grp TEXT, pid INTEGER NOT NULL, "
+                 "started TEXT NOT NULL)")
+
+
+def owe_claim(root: str, group: Optional[str], session: str, process: Dict[str, Any]) -> None:
+    """The platform's process `process` ({pid, started}) opened `session` while the server was not reached: its claim
+    owed (module doc). None kept where the data is no copy (its claims are never the server's)."""
+    file = path(root)
+    if file is None:
+        return
+    with closing(_open(file)) as conn, conn:
+        _owed_table(conn)
+        conn.execute("INSERT OR REPLACE INTO owed_claims VALUES (?,?,?,?)",
+                     (session, group, process["pid"], process["started"]))
+
+
+def pay_claim(root: str, session: str, process: Optional[Dict[str, Any]] = None) -> Optional[bool]:
+    """The claim owed for `session` (by `process`, where given) made now: True, claimed; False, refused -- another
+    process that runs has it (a terminal opened it as the server came back): the platform's process finds it taken
+    over at its next hold, as when a terminal takes over an idle agent; None, none owed, its process ended (no longer
+    owed), or the server still not reached (owed still)."""
+    file = path(root)
+    if file is None or not file.exists():
+        return None
+    with closing(sqlite3.connect(file)) as conn:
+        found = conn.execute("SELECT grp,pid,started FROM owed_claims WHERE session=?", (session,)).fetchone() \
+            if db.has(conn, "owed_claims") else None
+    if found is None or (process is not None and (found[1], found[2]) != (process["pid"], process["started"])):
+        return None
+    from galaxia.agents.execution.runtime import claims
+    owed = {"pid": found[1], "started": found[2]}
+    got: Optional[Dict[str, Any]] = None
+    if claims.alive(found[1], found[2]) is not False:
+        try:
+            got = claims.claim(session, owed, "launcher", home=root)
+        except DbDown:
+            return None
+    with closing(sqlite3.connect(file)) as conn, conn:
+        conn.execute("DELETE FROM owed_claims WHERE session=? AND pid=? AND started=?", (session, *found[1:]))
+    if got is None:
+        return None
+    if got.get("claimed"):
+        claims.told(found[0], root)
+        return True
+    return False
+
+
+def _pay_claims(root: str, file: Path, warn: Callable[[str], None]) -> None:
+    """Each claim owed (module doc) made, the server answering: one refused said."""
+    with closing(sqlite3.connect(file)) as conn:
+        owed = [r[0] for r in conn.execute("SELECT session FROM owed_claims")] if db.has(conn, "owed_claims") else []
+    for session in owed:
+        if pay_claim(root, session) is False:
+            warn(f"Session sync: session {session} was opened elsewhere as the server came back: this platform's "
+                 "process gives it up at its next turn")
 
 
 def _refused_table(conn: sqlite3.Connection) -> None:
@@ -357,6 +421,7 @@ def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
                 wait = UNCOPIED_WAIT
             else:
                 _publish_retirements(root, file)
+                _pay_claims(root, file, warn)
                 for sid in rows(file):
                     if stop.is_set():
                         return

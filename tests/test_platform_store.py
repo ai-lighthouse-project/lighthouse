@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGES = (os.path.join("galaxia", "agents"),)
 #: Tables in separate local databases, outside agent.db's ownership and migration rules.
 LOCAL_TABLES = {
-    "galaxia.agents.execution.runtime.session_sync": {"pending", "revisions", "active_runs", "retired_runs"},
+    "galaxia.agents.execution.runtime.session_sync": {"pending", "revisions", "active_runs", "retired_runs", "refused",
+                                                      "owed_claims"},
     "galaxia.agents.execution.runtime.local_records": {"journal", "refused", "discard_intents"},
     "galaxia.agents.knowledge.state.follow": {"snapshot_scope"},        # (its own cache file's, beside its snapshot)
 }

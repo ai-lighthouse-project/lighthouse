@@ -136,21 +136,118 @@ class ClaimTest(HomeBase):
         self.assertLess(time.monotonic() - begun, 1.0)
         self.assertIsNone(claims.holder("s1"))
 
-    def test_a_copy_whose_server_is_not_reached_launches_nothing_and_says_why(self):
-        """The claim is the server's to keep: a copy that cannot reach it can neither make nor check one, so nothing
-        is launched (two processes must never write one session) and the refusal says what to do. Any other failure
+    def owing(self):
+        """The home's claims owed (session_sync.py's `owe_claim`) kept in a file of the test's, as a copy keeps them."""
+        from galaxia.agents.execution.runtime import session_sync
+        owed = os.path.join(self.tmp.name, "session-sync", "pending.db")
+        patch = unittest.mock.patch.object(session_sync, "path", return_value=__import__("pathlib").Path(owed))
+        patch.start()
+        self.addCleanup(patch.stop)
+        return session_sync
+
+    def test_a_copy_whose_server_is_not_reached_opens_the_platform_s_sessions_and_owes_their_claims(self):
+        """The claim is the server's to keep: a copy that cannot reach it can neither make nor check one. The
+        platform's launch -- a new agent's, a resumed one's: the same claim of a known session -- goes on and says so,
+        its claim owed; nothing is recorded meanwhile. launching.launch says which a launch is: a terminal's run is
+        the one given a token (`lighthouse <harness>`)."""
+        from galaxia.agents.execution.harnesses import launching
+        from galaxia.core.db.client import UpstreamDown
+        session_sync = self.owing()
+        me = identity(os.getpid())
+        with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("the server is not reached")):
+            for sid in ("new-agent", "resumed-agent"):
+                said = launching.claim(self.tmp.name, "g", sid, os.getpid(), platform=True)
+                self.assertIn("not claimed while this machine's server is not reached", said)
+                self.assertIsNone(claims.holder(sid, home=self.tmp.name))           # nothing recorded meanwhile
+        import sqlite3
+        with sqlite3.connect(session_sync.path(self.tmp.name)) as conn:
+            self.assertEqual(sorted(conn.execute("SELECT session, pid, started FROM owed_claims")),
+                             [("new-agent", me["pid"], me["started"]), ("resumed-agent", me["pid"], me["started"])])
+        asked = []
+        with unittest.mock.patch.dict(os.environ, {"GALAXIA_STUB_HARNESS": "1"}), \
+                unittest.mock.patch.object(launching, "claim", side_effect=lambda *a, **k: asked.append(k)):
+            for token in (False, True):
+                run = launching.Run([], [], dict(os.environ), "g", self.tmp.name, False, channel=SID, pid=os.getpid())
+                launching.launch("claude", run, self.tmp.name, {}, check=False, token=token)
+        self.assertEqual(asked, [{"platform": True}, {"platform": False}])
+
+    def test_a_copy_whose_server_is_not_reached_refuses_a_terminal_s_launch_and_says_what_to_do(self):
+        """A terminal's launch (`lighthouse <harness>`) is refused while the server is not reached, so no second
+        process opens a session the platform may have open; the refusal says to use Chat or wait. Any other failure
         stays as it is."""
         import sqlite3
         from galaxia.agents.execution.harnesses import launching
         from galaxia.core.db.client import UpstreamDown
+        self.owing()
         with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("the server is not reached")):
             with self.assertRaises(LaunchError) as refused:
                 launching.claim(self.tmp.name, "g", "s1", os.getpid())
-        self.assertIn("cannot be opened while this machine's server is not reached", str(refused.exception))
-        self.assertIsNone(claims.holder("s1", home=self.tmp.name))               # nothing was recorded
-        with unittest.mock.patch.object(claims, "claim", side_effect=sqlite3.OperationalError("database is locked")):
-            with self.assertRaises(sqlite3.OperationalError):
-                launching.claim(self.tmp.name, "g", "s1", os.getpid())
+        self.assertIn("cannot be opened from a terminal while this machine's server is not reached", str(refused.exception))
+        self.assertIn("Open it in Lighthouse's Chat", str(refused.exception))
+        self.assertIn("or here once the server is back", str(refused.exception))
+        self.assertIsNone(claims.holder("s1", home=self.tmp.name))
+        for platform in (False, True):
+            with unittest.mock.patch.object(claims, "claim", side_effect=sqlite3.OperationalError("database is locked")):
+                with self.assertRaises(sqlite3.OperationalError):
+                    launching.claim(self.tmp.name, "g", "s1", os.getpid(), platform=platform)
+
+    def test_once_the_server_answers_the_owed_claim_is_made_at_the_next_hold_never_over_a_live_holder(self):
+        """A process the platform opened offline holds nothing on the server. At its next hold the claim it owes is
+        made -- where no row is, or the row's holder has ended -- then held; never over another process that runs:
+        then False, taken over (no longer owed). A process that owes none is as before: False, it never had it."""
+        from galaxia.core.db.client import UpstreamDown
+        from galaxia.agents.execution.harnesses import launching
+        session_sync = self.owing()
+        me = identity(os.getpid())
+
+        def owe(sid):
+            with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("not reached")):
+                launching.claim(self.tmp.name, "g", sid, os.getpid(), platform=True)
+
+        owe("none-there")
+        self.assertTrue(claims.hold("none-there", me, True, home=self.tmp.name))
+        self.assertEqual((claims.holder("none-there", home=self.tmp.name)["pid"],
+                          claims.holder("none-there", home=self.tmp.name)["yields"]), (os.getpid(), True))
+        self.assertIsNone(session_sync.pay_claim(self.tmp.name, "none-there"))        # paid: owed no more
+        ended, gone = sleeper()
+        claims.claim("ended-there", gone, "launcher", home=self.tmp.name)
+        ended.kill()
+        ended.wait()
+        owe("ended-there")
+        self.assertTrue(claims.hold("ended-there", me, False, home=self.tmp.name))
+        self.assertEqual(claims.holder("ended-there", home=self.tmp.name)["pid"], os.getpid())
+        child, other = sleeper()
+        self.addCleanup(child.kill)
+        claims.claim("live-there", other, "launcher", home=self.tmp.name)
+        owe("live-there")
+        self.assertFalse(claims.hold("live-there", me, True, home=self.tmp.name))      # never over a live holder
+        self.assertEqual(claims.holder("live-there", home=self.tmp.name)["pid"], child.pid)
+        self.assertIsNone(child.poll())                                                 # nor signalled
+        self.assertIsNone(session_sync.pay_claim(self.tmp.name, "live-there"))          # owed no more
+        self.assertFalse(claims.hold("never-owed", me, True, home=self.tmp.name))      # as before
+
+    def test_a_terminal_opening_it_as_the_server_comes_back_takes_it_over_as_today(self):
+        """The one window: the server back, a terminal opens the session before the platform's process (opened
+        offline, its claim owed) has held it or made a call. The terminal's claim finds no row and is taken; the
+        upload worker's payment, then the platform's next hold, find it held by a process that runs and does not yield:
+        False -- taken over, as when a terminal takes over an idle agent today (the runner's queue handled as then) --
+        and the terminal is never signalled."""
+        from galaxia.core.db.client import UpstreamDown
+        from galaxia.agents.execution.harnesses import launching
+        session_sync = self.owing()
+        me = identity(os.getpid())
+        with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("not reached")):
+            launching.claim(self.tmp.name, "g", "s1", os.getpid(), platform=True)
+        child, terminal = sleeper()
+        self.addCleanup(child.kill)
+        self.assertTrue(claims.claim("s1", terminal, "launcher", home=self.tmp.name)["claimed"])   # the terminal's
+        said = []
+        session_sync._pay_claims(self.tmp.name, session_sync.path(self.tmp.name), said.append)       # the worker's round
+        self.assertEqual(len(said), 1)
+        self.assertIn("gives it up at its next turn", said[0])
+        self.assertFalse(claims.hold("s1", me, False, home=self.tmp.name))           # the platform's next hold
+        self.assertEqual(claims.holder("s1", home=self.tmp.name)["pid"], child.pid)
+        self.assertIsNone(child.poll())
 
     def test_a_holder_that_stopped_giving_way_keeps_it(self):
         child, other = sleeper()
