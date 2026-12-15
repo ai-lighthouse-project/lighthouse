@@ -437,6 +437,8 @@ class Sessions:
                     cleared = sender is None and bool(kept.unsent)
                     if sender is None:
                         kept.unsent.clear()
+                        kept.dismissals = getattr(kept, "dismissals", 0) + 1     # (what a `recall` read before
+                        #                                                           this is not put back)
                 if cleared:
                     self._changed(row.group, session_id)
         try:

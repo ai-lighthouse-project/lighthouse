@@ -112,28 +112,30 @@ def _sender(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 NOT_SENT = "not sent"              # what Chat says of a message stored as not sent with no reason kept (an older record)
 
 
-def stored_unsent(group: Optional[str], session_id: str) -> List[UnsentMessage]:
+def stored_unsent(group: Optional[str], session_id: str) -> Optional[List[UnsentMessage]]:
     """The messages the session's own records say were taken and not sent, as Chat says them (`unsent`): read, never
     acted on -- nothing is queued, typed or recorded from it. Each is a `chat_sending` and the `chat_sending` of the
     same cid that says it failed, paired by that cid alone (two messages with the same words are two), with its own
-    text, time and sender, in the order sent, and its own reason where its record kept one -- else NOT_SENT, never
-    another message's or the session's last error. As while it runs: the user's next message leaves the ones before
-    it unsaid, and one a later record says was sent or stored is not said. The newest UNSENT_KEPT; [] where its
-    records cannot be read."""
+    text, time and sender, in the order they were SENT (their first records' order, whatever order they failed in),
+    and its own reason where its record kept one -- else NOT_SENT, never another message's or the session's last
+    error. As while it runs: the user's next message leaves the ones before it unsaid, and one a later record says
+    was sent or stored is not said. The newest UNSENT_KEPT. [] is "read, and none"; None is "could not be read now"
+    (no group known, no database, a read that failed): its caller asks again later, and takes it for nothing."""
     if not group:
-        return []
+        return None
     from galaxia.agents.knowledge.agents import agent_records
     try:
         conn = store.group_db(group)
         if conn is None:
-            return []
+            return None
         try:
             facts = agent_records.facts_of(conn, session_id, ("chat_sending", "chat_sent", "chat_stored"), LOST_READ)
         finally:
             conn.close()
     except sqlite3.Error:
-        return []
+        return None
     sending: Dict[str, Dict[str, Any]] = {}
+    order: Dict[str, int] = {}                                  # each send's place among the sends, by its first record
     out: List[UnsentMessage] = []
     for kind, p in facts:
         cid = str(p.get("cid") or "")
@@ -145,6 +147,7 @@ def stored_unsent(group: Optional[str], session_id: str) -> List[UnsentMessage]:
             if _sender(p) is None:                              # the user's next message: those before it were had
                 out = []
             sending[cid] = p
+            order.setdefault(cid, len(order))
         else:
             first = sending.get(cid)
             text = str((first or {}).get("text") or "").strip()
@@ -155,6 +158,7 @@ def stored_unsent(group: Optional[str], session_id: str) -> List[UnsentMessage]:
             out.append(UnsentMessage(cid=cid, text=text, at=float(at) if isinstance(at, (int, float)) else 0.0,
                                      why=(why if why.startswith(NOT_SENT) or why == LOST else f"{NOT_SENT}: {why}")
                                      if why else NOT_SENT, sender=_sender(first)))
+    out.sort(key=lambda u: order.get(u.cid or "", 0))           # (as sent, not as each was found to have failed)
     return out[-UNSENT_KEPT:]
 
 
@@ -202,6 +206,7 @@ class Runner:
         #                                          recorded as sent (chat_sent, delivered) once given (`_given`)
         self.unsent: List[UnsentMessage] = []    # those it never gave, and why (`_not_given`): Chat says them
         self.unsent_read = False                 # whether what its records say of them was put before these (`recall`)
+        self.dismissals = 0                      # the user's messages taken since it began: each leaves `unsent` unsaid
         self.switching = False                  # the relay is waiting for a harness handoff
         self.closing = False                     # the platform's end: commands refused
         self.ending: Tuple[Optional[Terminal], Optional[HeadlessAgent]] = (None, None)   # what it ended (`begin_close`)
@@ -1494,17 +1499,27 @@ class Runner:
         self._changed(group or "")
 
     def recall(self) -> None:
-        """Once: the messages its records say were not sent (`stored_unsent`), put before those it has now -- what an
-        agent service before this one had said in Chat, said again. None it has already (its cid). Nothing else."""
+        """The messages its records say were not sent (`stored_unsent`), put among those it has now, in the order
+        sent -- what an agent service before this one had said in Chat, said again. Once, counting only a read that
+        was made: where its records could not be read now, it is asked again at the next reading of the session.
+        None it has already (its cid). And none at all where the user sent a message between that read and here:
+        what it read is from before that message, which leaves them unsaid (`dismissals`). Nothing else is done."""
         if self.unsent_read:
             return
+        with self.lock:
+            before = self.dismissals
         stored = stored_unsent(self._now("group"), self.session_id)
+        if stored is None:
+            return                                   # (not read: asked again, nothing concluded)
         with self.lock:
             if self.unsent_read:
                 return
             self.unsent_read = True
+            if self.dismissals != before:
+                return                               # (the user has sent since: those are unsaid, as while it runs)
             have = {u.cid for u in self.unsent if u.cid} | {m.cid for m in (*self.later, *self.sent) if m.cid}
             self.unsent[:0] = [u for u in stored if u.cid not in have]
+            self.unsent.sort(key=lambda u: u.at)     # (stable: by when each was sent)
             del self.unsent[:-UNSENT_KEPT]
 
     def _note(self, log: Optional[TextIO], line: str) -> None:
