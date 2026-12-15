@@ -91,11 +91,12 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def taken(home: Optional[str] = None) -> bool:
+def taken(home: Optional[str] = None, *, conn: Any = None) -> bool:
     """Whether the runs on the old rule were listed (`take`): until then every run keeps the rule of before."""
-    with db.reading(root=home) as conn:
-        return conn is not None and db.has(conn, TAKEN) and \
-            conn.execute("SELECT 1 FROM old_rule_taken LIMIT 1").fetchone() is not None
+    if conn is None:
+        with db.reading(root=home) as replica:
+            return replica is not None and taken(conn=replica)
+    return db.has(conn, TAKEN) and conn.execute("SELECT 1 FROM old_rule_taken LIMIT 1").fetchone() is not None
 
 
 def take(waiting: Dict[str, str], kept: Dict[str, str], home: Optional[str] = None) -> bool:
@@ -147,9 +148,13 @@ def rows(home: Optional[str] = None) -> List[Dict[str, Any]]:
             "SELECT agent, group_name, state, why, since FROM old_rule ORDER BY since, agent")]
 
 
-def exempt(home: Optional[str] = None) -> Set[str]:
+def exempt(home: Optional[str] = None, *, conn: Any = None) -> Set[str]:
     """The agents a call with no token is answered as (module doc): waiting and kept."""
-    return {r["agent"] for r in rows(home) if r["state"] in EXEMPT}
+    if conn is None:
+        return {r["agent"] for r in rows(home) if r["state"] in EXEMPT}
+    if not db.has(conn, TABLE):
+        return set()
+    return {agent for agent, state in conn.execute("SELECT agent,state FROM old_rule") if state in EXEMPT}
 
 
 def mark(agent: str, state: str, why: str = "", home: Optional[str] = None) -> None:

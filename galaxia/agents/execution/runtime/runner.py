@@ -161,6 +161,7 @@ class Runner:
         self._working = False                    # a command runs
         self._typing = 0                         # the commands that type into its terminal handed to it, not done yet:
         #                                          a message, an answer, keys, a rename (`keys_ahead`)
+        self.run_retired = False
         self.run_token: Optional[str] = None     # its run's token (`_token`), kept for the turns of a process a turn
 
     # -- its commands, in order on its own thread
@@ -1541,11 +1542,26 @@ class Runner:
     def _retire(self) -> None:
         """Its run over -- closed as asked, its terminal gone -- the lock held: its token retired (run_tokens.py's
         `end`), so a command it left running acts as it no more; its next run is given a new one."""
+        if self.run_retired:
+            return
+        from . import session_sync
+        file = session_sync.path(home.HOME)
+        if file is not None and agents.local_own(self.session_id):
+            from galaxia.utils import run_token
+            try:
+                digest = None if self.run_token is None else (
+                    "" if self.run_token.startswith(run_tokens.LOCAL_ONLY) else run_token.hashed(self.run_token)
+                )
+                session_sync.retire(file, self.session_id, digest)
+            except (OSError, sqlite3.Error) as exc:
+                raise SessionError(f"Could not save the run's retirement on this machine: {exc}") from exc
+        else:
+            try:
+                run_tokens.end(self.session_id)
+            except Exception:  # noqa: BLE001 - keep the existing server path
+                pass
         self.run_token = None
-        try:
-            run_tokens.end(self.session_id)
-        except Exception:  # noqa: BLE001 - not retired: good until its next run, as before
-            pass
+        self.run_retired = True
 
     def _token(self, fresh: bool) -> str:
         """Its run's token (step 32.2b: run_tokens.py), the lock held: a new one for a new run -- its terminal, its
@@ -1553,7 +1569,8 @@ class Runner:
         its turns have had since this runner first started one, so that a command a turn left running still has a
         good one at the next. Its environment carries it, its tools' calls and its executor's commands."""
         if fresh or self.run_token is None:
-            self.run_token = run_tokens.mint(self.session_id)
+            self.run_token = run_tokens.mint_for_runner(self.session_id)
+            self.run_retired = False
         return self.run_token
 
     def _started(self, s: Agent, fresh: bool = True) -> HeadlessAgent:

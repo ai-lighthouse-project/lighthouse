@@ -88,7 +88,7 @@ import type { Notices } from "./interfaces/overview.ts";
 import { built, ensureBuilt, rootFrom } from "./shared/build_paths.ts";
 import { Changes } from "./shared/changes.ts";
 import { Clock, CLOCK_ENV } from "./shared/clock.ts";
-import { dataFolder, Home, homeFolder, LOG_DB, UPLOADS, whyNotServed } from "./shared/home_folder.ts";
+import { dataFolder, Home, homeFolder, isInstance, LOG_DB, UPLOADS, whyNotServed } from "./shared/home_folder.ts";
 import { lifeline } from "./shared/lifeline.ts";
 import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
@@ -326,7 +326,10 @@ export async function build(o: {
 
   // files/: a folder's files read for an app's panel, the edit guard -- a service no part imports, what it needs of
   // apps/ handed in
-  const docs = new Files({ apps, agents, now: () => clock.now(), jobs, there: front.docsThere }); // (32.4c: there's)
+  const docs = new Files({
+    apps, agents, now: () => clock.now(), jobs, there: front.docsThere,
+    reuseRunChecks: () => !isInstance(home.folder),
+  });
   // agents/: what apps ask of agents -- an agent's pane, the public agents.* calls, starts, ag's settings
   const initialFiling = new InitialFiling(home, () => void changes.ring(null, "list"), o.say ?? say);
   const agentsPart = new Agents({

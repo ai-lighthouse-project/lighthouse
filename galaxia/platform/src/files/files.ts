@@ -26,6 +26,7 @@ export class Files {
     agents: AgentCalls | null;
     now: () => number;
     jobs: Jobs;
+    reuseRunChecks?: () => boolean;
     there?: DocsNeeds["there"];
   }) {
     const apps = o.apps;
@@ -33,7 +34,7 @@ export class Files {
       guard: (gatherer, channel, file) => apps.guard(gatherer, channel, file),
       request: (app, method, rest, query) => apps.request(app, null, method, rest, query, Buffer.alloc(0)),
       jobs: o.jobs,
-      runs: RunTokens.asking(o.agents),
+      runs: RunTokens.asking(o.agents, o.reuseRunChecks),
       ...(o.there ? { there: o.there } : {}), // (32.4c: an instance on another machine's reads, made there)
     };
     this.agents = o.agents;

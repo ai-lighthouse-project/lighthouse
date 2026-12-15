@@ -1616,10 +1616,18 @@ class Sessions(Bed):
     def test_whose_a_session_is_another_machine_s_another_instance_s_none_or_not_read(self):
         from galaxia.agents.execution.runtime import session_sync
         file = session_sync.path(self.home)
-        for sid, instance, machine in (("far", "vm1", "gpu"), ("theirs", "vm2", None), ("ours", "vm1", None)):
-            session_sync.add(file, {"session_id": sid, "group_name": "g", "instance": instance, "machine": machine,
-                                    "status": "stopped"})
+        remote = self.there("agents/agents.db")
+        remote.executemany(
+            "INSERT INTO sessions (session_id, group_name, instance, machine, harness, cwd, permission_mode,"
+            "created_at, status) VALUES (?, 'g', ?, ?, 'codex', '/', 'auto', '2026-01-01', 'stopped')",
+            [("far", "vm1", "gpu"), ("theirs", "vm2", None)],
+        )
+        self.assertTrue(_wait(lambda: agents.instance_of("theirs") == "vm2"))
+        session_sync.add(file, {"session_id": "ours", "group_name": "g", "instance": "vm1", "status": "stopped"})
+        session_sync.add(file, {"session_id": "foreign-pending", "group_name": "g", "instance": "vm2",
+                                "status": "stopped"})
         self.assertEqual([agents.local_state(s).state for s in ("far", "theirs", "ours")], [OTHER, OTHER, OWN])
+        self.assertIsNone(agents.get("foreign-pending"))
         self.assertEqual([agents.local_own(s) for s in ("far", "theirs", "nobody", "ours")],
                          [False, False, False, True])
         with agents.db.reading() as conn:

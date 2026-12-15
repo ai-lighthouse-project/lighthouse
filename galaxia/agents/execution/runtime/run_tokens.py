@@ -36,7 +36,9 @@ from datetime import datetime, timezone
 from typing import Iterable, List, Optional, Set
 
 from galaxia.agents import db
-from galaxia.agents.execution.runtime import old_rule
+from galaxia.agents.execution.runtime import old_rule, session_sync
+from galaxia.core import home as homes
+from galaxia.core.db.client import UpstreamDown
 from galaxia.agents.model.agent import Agent, named
 from galaxia.agents.model.errors import Refused
 from galaxia.utils import run_token
@@ -77,27 +79,63 @@ def mint(agent: str, home: Optional[str] = None) -> str:
     return token
 
 
-def agent_of(token: str) -> Optional[str]:
+# A run started with this marker gets no platform contributions. Its identity
+# cannot authenticate any of the server-authoritative actor routes.
+LOCAL_ONLY = "local-only:"
+
+
+def mint_for_runner(agent: str) -> str:
+    file = session_sync.path(homes.HOME)
+    try:
+        token = mint(agent)
+    except UpstreamDown:
+        from . import agents
+        who = agents.get(agent)
+        if file is None or who is None or who.role or not agents.local_own(agent):
+            raise
+        session_sync.retire(file, agent, None, local_only=True)
+        return LOCAL_ONLY + run_token.mint()
+    if file is not None:
+        session_sync.keep_run(file, agent, run_token.hashed(token))
+    return token
+
+
+def end_matching(agent: str, digest: str, home: str) -> bool:
+    """An old run's retirement cannot change the token of a newer run."""
+    with db.transaction(TABLE, root=home) as conn:
+        return conn.execute("UPDATE run_tokens SET hash=? WHERE agent=? AND hash=?",
+                            (ENDED + digest, agent, digest)).rowcount > 0
+
+
+def agent_of(token: str, conn: Optional[sqlite3.Connection] = None) -> Optional[str]:
     """The agent whose latest run `token` is; None: no agent's (an ended run's, or none minted here)."""
-    if not token:
+    if not token or token.startswith(LOCAL_ONLY):
         return None
-    with db.reading() as conn:
-        if conn is None or not db.has(conn, TABLE):
-            return None
-        row = conn.execute("SELECT agent FROM run_tokens WHERE hash = ?", (run_token.hashed(token),)).fetchone()
-    return str(row[0]) if row else None
+    digest = run_token.hashed(token)
+    if conn is None:
+        with db.reading() as replica:
+            return None if replica is None else agent_of(token, replica)
+    row = conn.execute("SELECT agent FROM run_tokens WHERE hash = ?", (digest,)).fetchone() if db.has(conn, TABLE) else None
+    if not row:
+        return None
+    agent = str(row[0])
+    retired = session_sync.retirements(homes.HOME, agent).get(agent, set())
+    return None if not retired.isdisjoint(("", digest)) else agent
 
 
-def tokened(agents: Iterable[str]) -> Set[str]:
+def tokened(agents: Iterable[str], conn: Optional[sqlite3.Connection] = None) -> Set[str]:
     """Those of `agents` whose latest run was given a token."""
     wanted = sorted({a for a in agents if a})
     if not wanted:
         return set()
-    with db.reading() as conn:
-        if conn is None or not db.has(conn, TABLE):
-            return set()
-        marks = ", ".join("?" * len(wanted))
-        return {str(r[0]) for r in conn.execute(f"SELECT agent FROM run_tokens WHERE agent IN ({marks})", wanted)}
+    fenced = set(session_sync.retirements(homes.HOME)).intersection(wanted)
+    if conn is None:
+        with db.reading() as replica:
+            return fenced if replica is None else tokened(wanted, replica)
+    if not db.has(conn, TABLE):
+        return fenced
+    marks = ", ".join("?" * len(wanted))
+    return fenced | {str(r[0]) for r in conn.execute(f"SELECT agent FROM run_tokens WHERE agent IN ({marks})", wanted)}
 
 
 #: What a retired token's row keeps (`end`): its hash, marked, so no token matches it and it stays unique.
@@ -133,7 +171,8 @@ def _names_it(said: str, agent: str, rows: List[Agent]) -> bool:
     return row is not None and _own_id(row) == said
 
 
-def check(said: str, token: Optional[str], rows: Optional[List[Agent]] = None) -> Optional[str]:
+def check(said: str, token: Optional[str], rows: Optional[List[Agent]] = None,
+          *, conn: Optional[sqlite3.Connection] = None) -> Optional[str]:
     """The rule (module doc) for a caller saying it is the agent `said`, presenting `token` (None or "": none):
     the agent whose run the token is -- the caller answered as `said`, which names it -- or None: no token, answered
     as said (a run on the old rule: old_rule.py; before it was listed, any). Refused: a token that is no agent's run
@@ -144,7 +183,7 @@ def check(said: str, token: Optional[str], rows: Optional[List[Agent]] = None) -
         from galaxia.agents.execution.runtime import agents
         rows = agents.every()
     if token:
-        agent = agent_of(token)
+        agent = agent_of(token, conn)
         if agent is None:
             raise Refused(STALE)
         if said and not _names_it(said, agent, rows):
@@ -153,16 +192,20 @@ def check(said: str, token: Optional[str], rows: Optional[List[Agent]] = None) -
     if not said:
         return None
     named_by = {a.id for a in rows if any(x == said or x.startswith(said) for x in _ids(a))}
-    held = tokened(named_by or [a.id for a in rows if not a.harness_id])
+    held = tokened(named_by or [a.id for a in rows if not a.harness_id], conn)
     if named_by:
         held &= named_by
     else:                                   # its harness's own id, as its group's log names it before its row does
         held = {a.id for a in rows if a.id in held and _own_id(a) == said}
+    if conn is not None:
+        # Actor requests from a copy name the current session ID. Check it
+        # directly even if a replacement replica is still loading its rows.
+        held |= tokened([said], conn)
     if held:
         raise Refused(NONE.format(said=said, var=run_token.VAR))
-    if not old_rule.taken():                # (the runs on the old rule not listed yet: every one keeps it)
+    if not old_rule.taken(conn=conn):                # (the runs on the old rule not listed yet: every one keeps it)
         return None
-    kept = old_rule.exempt()
+    kept = old_rule.exempt(conn=conn)
     if any(a == said or a.startswith(said) for a in kept) or named_by & kept or \
             (not named_by and any(_own_id(a) == said for a in rows if a.id in kept)):
         return None                         # a run on the old rule (old_rule.py): answered as said until it ends

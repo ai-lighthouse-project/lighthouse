@@ -53,12 +53,14 @@ export function tokenOf(req: { headers: Record<string, string>; query: Record<st
 export class RunTokens {
   private ask: (actor: string, token: string | null) => Promise<RunOf>;
   private now: () => number;
+  private reuse: () => boolean;
   /** (actor, token) -> until when its answer holds, and when it was given */
   private kept = new Map<string, { until: number; at: number }>();
 
   /** One asking `agents`, the agent service's client (connections/services/'): none, every call refused. */
-  static asking(agents: AgentCalls | null): RunTokens {
+  static asking(agents: AgentCalls | null, reuse?: () => boolean): RunTokens {
     return new RunTokens({
+      reuse,
       ask: async (actor, token) => {
         if (agents === null) throw new HttpError(403, "this platform reaches no agents");
         return (await agents.call("run_of", { actor, token })) as RunOf;
@@ -67,9 +69,10 @@ export class RunTokens {
   }
 
   /** `ask`: AgentAPI's `run_of` (connections/services/'); `now`: the clock, ms. */
-  constructor(o: { ask: (actor: string, token: string | null) => Promise<RunOf>; now?: () => number }) {
+  constructor(o: { ask: (actor: string, token: string | null) => Promise<RunOf>; now?: () => number; reuse?: () => boolean }) {
     this.ask = o.ask;
     this.now = o.now ?? Date.now;
+    this.reuse = o.reuse ?? (() => true);
   }
 
   /** Whether a call carried by `req` may be made as `actor` (module doc): resolves if so; HttpError else. */
@@ -83,7 +86,7 @@ export class RunTokens {
     const key = `${actor}\u0000${token ?? ""}`;
     const had = this.kept.get(key);
     const now = this.now();
-    if (had !== undefined && had.until > now && (ended === null || had.at > ended)) return;
+    if (this.reuse() && had !== undefined && had.until > now && (ended === null || had.at > ended)) return;
     let got: RunOf;
     try {
       got = await this.ask(actor, token);
@@ -93,7 +96,7 @@ export class RunTokens {
       if (e?.kind === "invalid") throw new HttpError(400, String(e.message ?? "invalid"));
       throw err;
     }
-    this.keep(key, now + (got.proven ? PROVEN_MS : SAID_MS), now);
+    if (this.reuse()) this.keep(key, now + (got.proven ? PROVEN_MS : SAID_MS), now);
   }
 
   /** What is kept of `actor`'s calls forgotten (its run closed: its token retired), so its next is asked again. */

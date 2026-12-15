@@ -19,7 +19,11 @@ import contextvars
 from typing import Any, Dict, Generator, Optional, Tuple
 
 from galaxia.agents.execution.runtime import run_tokens
-from galaxia.agents.model.errors import Invalid
+from galaxia.agents import db
+from galaxia.agents.model.errors import Invalid, Refused
+from galaxia.core import home
+from galaxia.core.db import changes
+from galaxia.core.db.client import DbDown
 from galaxia.agents.protocols.agent_api import RunOf
 from galaxia.utils import rpc
 
@@ -56,7 +60,25 @@ def run_of(actor: str, token: Optional[str] = None) -> RunOf:
     actor = (actor or "").strip()
     if not actor:
         raise Invalid("which agent? `actor`: its id")
-    proven = run_tokens.check(actor, token or None) is not None
+    if token and token.startswith(run_tokens.LOCAL_ONLY):
+        raise Refused(run_tokens.STALE)
+    if home.copied(home.HOME):
+        try:
+            # A write-capable database connection on a copy is forwarded to
+            # authority. This check only reads. The replica cannot answer it.
+            with db.transaction() as authority:
+                matched = run_tokens.check(actor, token or None, conn=authority)
+            with db.reading() as replica:
+                pos = changes.held(replica) if replica is not None else None
+            if not pos or not pos.get("scope") or (
+                pos["scope"] != "whole" and (matched or actor) not in (pos.get("channels") or ())
+            ):
+                raise Refused("This copy has no confirmed scope for that agent.")
+            proven = matched is not None
+        except DbDown as exc:
+            raise Refused("The data server is unavailable. Shared tools require current run authorization.") from exc
+    else:
+        proven = run_tokens.check(actor, token or None) is not None
     return RunOf(agent=actor, proven=proven)
 
 

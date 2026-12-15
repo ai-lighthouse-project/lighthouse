@@ -42,21 +42,26 @@ import sqlite3
 import sys
 import threading
 import time
-from typing import Any, Callable, Dict, Iterable, List, Optional, Protocol, Set, Tuple
+from contextlib import closing, contextmanager
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Protocol, Set, Tuple
 
 from galaxia.agents.model.event import Event
 from galaxia.agents.model.state import Memory, StateChanged, says
 from galaxia.agents.knowledge.state import tail
 from galaxia.agents import db as store
 from galaxia.core import home
+from galaxia.core.db.copy import context_owner_folder
 
 from galaxia.agents.knowledge.state import step as reducer
 
 STATES, ROWS = "agent_states", "agent_state_rows"
-store.table(STATES, "CREATE TABLE IF NOT EXISTS agent_states (source TEXT NOT NULL, agent TEXT NOT NULL, "
-                    "v INTEGER NOT NULL, state TEXT NOT NULL, PRIMARY KEY (source, agent))")
-store.table(ROWS, "CREATE TABLE IF NOT EXISTS agent_state_rows (source TEXT PRIMARY KEY, last_row INTEGER NOT NULL, "
-                  "kept_at REAL NOT NULL)")
+STATES_SCHEMA = ("CREATE TABLE IF NOT EXISTS agent_states (source TEXT NOT NULL, agent TEXT NOT NULL, "
+                 "v INTEGER NOT NULL, state TEXT NOT NULL, PRIMARY KEY (source, agent))")
+ROWS_SCHEMA = ("CREATE TABLE IF NOT EXISTS agent_state_rows (source TEXT PRIMARY KEY, last_row INTEGER NOT NULL, "
+               "kept_at REAL NOT NULL)")
+store.table(STATES, STATES_SCHEMA)
+store.table(ROWS, ROWS_SCHEMA)
 
 BATCH = 5000                 # events read at once
 FEW = 40                     # agents read alone by their channel (its index); more: the database's events all read
@@ -97,6 +102,55 @@ class Follower:
         self.thread: Optional[threading.Thread] = None
         self.said: Dict[str, float] = {}         # a failure's words -> when last said
         self.home = home.HOME                    # the home it follows
+        self.copy = home.copied(self.home)
+        self.snapshot_key: Optional[str] = None
+
+    def _cache(self) -> Path:
+        return context_owner_folder(self.home) / "follower.db"
+
+    def _key(self) -> Optional[str]:
+        # Scope reductions and replica replacement replace these files.
+        # Include the owner's pair too, whose row numbers the snapshot uses.
+        current = self._cache().parent / "current"
+        paths = (home.log_db(self.home), home.context_db(self.home), current / "log.db", current / "context.db")
+        files = []
+        for path in paths:
+            try:
+                stat = os.stat(path)
+            except FileNotFoundError:
+                files.append(None)
+            else:
+                files.append((stat.st_dev, stat.st_ino, getattr(stat, "st_birthtime", 0)))
+        return json.dumps(files) if files[0] is not None else None
+
+    @contextmanager
+    def _snapshot(self, *, writing: bool = False) -> Iterator[Optional[sqlite3.Connection]]:
+        if not self.copy:
+            use = store.transaction(STATES, ROWS) if writing else store.reading()
+            with use as conn:
+                yield conn
+            return
+        file = self._cache()
+        if self.snapshot_key is None or (not writing and not file.exists()):
+            yield None
+            return
+        # Use the same transaction for the stored position, row cursors and states.
+        with closing(sqlite3.connect(file, timeout=0.1)) as conn, conn:
+            if writing:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute(STATES_SCHEMA)
+                conn.execute(ROWS_SCHEMA)
+                conn.execute("CREATE TABLE IF NOT EXISTS snapshot_scope (key TEXT PRIMARY KEY)")
+            old = conn.execute("SELECT key FROM snapshot_scope").fetchone() if store.has(conn, "snapshot_scope") else None
+            if old != (self.snapshot_key,):
+                if not writing:
+                    yield None
+                    return
+                conn.execute(f"DELETE FROM {STATES}")
+                conn.execute(f"DELETE FROM {ROWS}")
+                conn.execute("DELETE FROM snapshot_scope")
+                conn.execute("INSERT INTO snapshot_scope VALUES (?)", (self.snapshot_key,))
+            yield conn
 
     # ---- reading
 
@@ -104,14 +158,29 @@ class Follower:
         """Every source's new events stepped on, then the clock at `now` for each agent due; the snapshot kept, at most
         every SAVE_SECONDS. The agents whose state changed."""
         with self.lock:
+            touched: Touched = {}
+            if self.copy:
+                key = self._key()
+                if key != self.snapshot_key:
+                    for source in {s for s, _ in self.states} | self.rows.keys():
+                        self._forget(source, touched)
+                    self.snapshot_key = key
+                    self.caught_up = False
             if not self.loaded:
                 self._load()
-            touched: Touched = {}
             names = tail.sources()
             for source in [s for s in self.rows if s not in names]:
                 self._forget(source, touched)
             for source in names:
                 self._read(source, touched)
+            if self.copy and self._key() != self.snapshot_key:
+                # A source changed during the read. No memory or cursor from
+                # that read can be used with the replacement on the next pass.
+                for source in {s for s, _ in self.states} | self.rows.keys():
+                    self._forget(source, touched)
+                self.caught_up = False
+                self.wake()
+                return self._versioned(touched)
             now = time.time() if now is None else now
             for key, s in list(self.states.items()):
                 if s.due is not None and s.due <= now:
@@ -204,11 +273,12 @@ class Follower:
     # ---- answering
 
     def current(self, source: str, agents: Iterable[str], through: int) -> Optional[Dict[str, reducer.AgentState]]:
-        """Use the requested states if the follower has this snapshot. A busy follower can be saving remotely."""
+        """Use the requested states if the follower is idle and has this snapshot."""
         if not self.lock.acquire(blocking=False):
             return None
         try:
-            if not self.caught_up or self.rows.get(source, 0) != through:
+            if (not self.caught_up or self.rows.get(source, 0) != through or
+                    (self.copy and self._key() != self.snapshot_key)):
                 return None
             return {agent: state for agent in agents if (state := self.states.get((source, agent))) is not None}
         finally:
@@ -216,6 +286,8 @@ class Follower:
 
     def tracked(self, agent: str) -> Optional[reducer.AgentState]:
         with self.lock:
+            if self.copy and self._key() != self.snapshot_key:
+                return None
             key = self.where.get(agent)
             s = self.states.get(key) if key else None
             return s if s is not None and reducer.listed(s) else None
@@ -228,7 +300,7 @@ class Follower:
 
     def agents(self) -> Dict[Key, reducer.AgentState]:
         with self.lock:
-            return dict(self.states)
+            return {} if self.copy and self._key() != self.snapshot_key else dict(self.states)
 
     def at_row(self, source: str) -> int:
         with self.lock:
@@ -238,6 +310,8 @@ class Follower:
         """The agents whose state changed after version `since`, each as it is now, oldest change first: one discarded
         with no state. `since` None: every agent listed, a snapshot."""
         with self.lock:
+            if self.copy and self._key() != self.snapshot_key:
+                return []
             found = [(s.v, key, s) for key, s in self.states.items() if since is None or s.v > since]
         out: List[StateChanged] = []
         for v, key, s in sorted(found, key=lambda f: f[0]):
@@ -253,7 +327,7 @@ class Follower:
     def _load(self) -> None:
         self.loaded = True
         try:
-            with store.reading() as conn:
+            with self._snapshot() as conn:
                 if conn is None or not (store.has(conn, STATES) and store.has(conn, ROWS)):
                     return
                 rows = {source: last for source, last in conn.execute(f"SELECT source, last_row FROM {ROWS}")}
@@ -293,7 +367,9 @@ class Follower:
             rows = list(self.rows.items())
             self.dirty, self.gone = set(), set()
         try:
-            with store.transaction(STATES, ROWS) as conn:
+            with self._snapshot(writing=True) as conn:
+                if conn is None or (self.copy and self._key() != self.snapshot_key):
+                    return
                 for source, agent in gone:
                     if agent is None:
                         conn.execute(f"DELETE FROM {ROWS} WHERE source = ?", (source,))

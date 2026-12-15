@@ -52,14 +52,14 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS sessions (
     harness_id      TEXT,
     machine         TEXT,
     instance        TEXT,
-    switch_id       TEXT
+    switch_id       TEXT,
+    sync_revision   INTEGER NOT NULL DEFAULT 0
 )"""
 COLUMNS = ("session_id", "group_name", "harness", "cwd", "permission_mode", "created_at", "turns", "status",
            "last_error", "kept", "model", "started_as", "ended", "role", "harness_id", "machine", "switch_id")
 ADDED = (("kept", "REAL NOT NULL DEFAULT 0"), ("model", "TEXT"), ("started_as", "TEXT"),
          ("ended", "REAL NOT NULL DEFAULT 0"), ("role", "TEXT"), ("harness_id", "TEXT"), ("switch_id", "TEXT"),
-         ("machine", "TEXT"), ("instance", "TEXT"))   # what one from before lacks (32.3c2's `machine`: none, every
-                                                     # run on the home; step 43's `instance`: none, the first's)
+         ("machine", "TEXT"), ("instance", "TEXT"), ("sync_revision", "INTEGER NOT NULL DEFAULT 0"))
 #: The model's names for the fields the table names otherwise
 NAMES = {"id": "session_id", "started_in": "group_name"}
 #: (step 43) This process's Lighthouse instance (instances.py's `register` sets it): what an agent it starts is kept as
@@ -80,7 +80,16 @@ def _stays(conn: sqlite3.Connection, group: GroupId, to: str, actors: Sequence[s
     """An agent moved to another group: its row as it was -- the move is the log's record (module doc)."""
 
 
-db.table(TABLE, SCHEMA, added=ADDED, on_added=_added, actor="session_id", merged=db.MOVE, on_move=_stays)
+# These markers outlive the session and its receipts. A delayed creation,
+# including a legacy copy's INSERT, must never reuse a deleted ID.
+db.table(TABLE, SCHEMA,
+         "CREATE TABLE IF NOT EXISTS session_tombstones (id TEXT PRIMARY KEY)",
+         """CREATE TRIGGER IF NOT EXISTS session_remember_deletion AFTER DELETE ON sessions
+            BEGIN INSERT OR IGNORE INTO session_tombstones VALUES (OLD.session_id); END""",
+         """CREATE TRIGGER IF NOT EXISTS session_refuse_deleted BEFORE INSERT ON sessions
+            WHEN EXISTS (SELECT 1 FROM session_tombstones WHERE id=NEW.session_id)
+            BEGIN SELECT RAISE(ABORT, 'session was deleted'); END""",
+         added=ADDED, on_added=_added, actor="session_id", merged=db.MOVE, on_move=_stays)
 
 DISCARDS = "session_discards"
 db.table(DISCARDS, """CREATE TABLE IF NOT EXISTS session_discards (
@@ -165,9 +174,15 @@ def _add(agent: Agent, if_absent: bool, *, local: bool = False) -> Tuple[Agent, 
     return _agent(stored, groups.recorded_for(agent.id, dict(stored).get("started_as"))), bool(written)
 
 
+def _pending(agent_id: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+    root = home.HOME
+    rows = session_sync.rows(session_sync.path(root), agent_id)
+    return session_sync.visible(root, {sid: row for sid, row in rows.items() if row.get("instance") == own_instance})
+
+
 def get(agent_id: str) -> Optional[Agent]:
     """The agent kept under `agent_id`; None: none is."""
-    pending = session_sync.rows(session_sync.path(home.HOME), agent_id)
+    pending = _pending(agent_id)
     if agent_id in pending:
         row = pending[agent_id]
         return _agent(row, groups.recorded_for(agent_id, row.get("started_as")))
@@ -179,7 +194,7 @@ def get(agent_id: str) -> Optional[Agent]:
 
 
 def instance_of(agent_id: str) -> Optional[str]:
-    pending = session_sync.rows(session_sync.path(home.HOME), agent_id)
+    pending = _pending(agent_id)
     if agent_id in pending:
         return pending[agent_id]["instance"]
     with db.reading() as conn:
@@ -212,7 +227,7 @@ def local_state(agent_id: str) -> Any:
     if own_instance is None:
         return kept_here.Owned(kept_here.OTHER)
     try:
-        pending = session_sync.rows(session_sync.path(home.HOME), agent_id)
+        pending = _pending(agent_id)
         row: Dict[str, Any]
         if agent_id in pending:
             row = pending[agent_id]
@@ -292,7 +307,7 @@ def _ours() -> Tuple[str, Tuple[Any, ...]]:
 
 def every() -> List[Agent]:
     """Every agent kept, newest first, read-only: [] while there is no table."""
-    pending = session_sync.rows(session_sync.path(home.HOME))
+    pending = _pending()
     with db.reading(rows=True) as conn:
         rows = list(conn.execute("SELECT * FROM sessions ORDER BY created_at DESC")) if conn and db.has(conn, TABLE) else []
     recorded = _recorded()
@@ -311,7 +326,13 @@ def change(agent_id: str, **values: Any) -> Optional[Agent]:
     if "role" in values and kept(values["role"]) != values["role"]:
         raise ValueError(f"role {values['role']!r}: an agent layer's own, or none")
     columns = {k: v.value if isinstance(v, enum.Enum) else v for k, v in values.items()}   # (an enum: its word)
-    if columns and not session_sync.change(session_sync.path(home.HOME), agent_id, columns):
+    file = session_sync.path(home.HOME) if own_instance and columns else None
+    if file is not None and own_instance:
+        if "role" in columns:
+            session_sync.flush(agent_id)
+        elif session_sync.change(file, home.HOME, agent_id, columns, own_instance):
+            return get(agent_id)
+    if columns:
         conn = _db()
         try:
             conn.execute(f"UPDATE sessions SET {', '.join(k + ' = ?' for k in columns)} WHERE session_id = ?",
@@ -326,8 +347,29 @@ def left_running(held: Iterable[str], at: Optional[float] = None) -> Tuple[List[
     supervisor holds it on), stopped and kept as of `at`: (those ids, every agent's id). Of this process's instance's
     agents alone (`mine`, step 43): another instance holds its own."""
     held = set(held)
-    pending = session_sync.rows(session_sync.path(home.HOME))
+    pending = _pending()
     ours, params = _ours()                  # (step 43) another instance's agents are its own to stop
+    if home.copied(home.HOME) and own_instance:
+        with db.reading(rows=True) as replica:
+            found = {r["session_id"]: dict(r) for r in replica.execute("SELECT * FROM sessions")} \
+                if replica is not None and db.has(replica, TABLE) else {}
+        found.update(pending)
+        stopped = []
+        for sid, row in found.items():
+            if (sid in held or row.get("instance") != own_instance or row.get("machine") or
+                    row["status"] not in ("starting", "running", "idle", "terminal")):
+                continue
+            change(sid, status="stopped", kept=time.time() if at is None else at)
+            stopped.append(sid)
+        # Stop missed remote runs on their existing path, when there are any.
+        remote = [sid for sid, row in found.items() if sid not in held and row.get("machine") and
+                  row.get("instance") == own_instance and row["status"] in ("starting", "running", "idle", "terminal")]
+        if remote:
+            with db.transaction(TABLE) as conn:
+                conn.executemany("UPDATE sessions SET status='stopped', kept=? WHERE session_id=? AND instance=?",
+                                 [(time.time() if at is None else at, sid, own_instance) for sid in remote])
+            stopped.extend(remote)
+        return stopped, set(found)
     conn = _db()
     try:
         running = [r[0] for r in conn.execute(
@@ -351,6 +393,13 @@ def placed_running() -> Dict[str, str]:
     is told of where that machine is reached (its runs there taken back) or not (left as they are, taken back once it
     is: runner.py's `open_terminal`), never stopped for not being held on the home."""
     ours, params = _ours()                  # (step 43) this instance's alone
+    if home.copied(home.HOME):
+        with db.reading() as replica:
+            if replica is None or not {"instance", "machine"} <= db.columns(replica, TABLE):
+                return {}
+            return {r[0]: r[1] for r in replica.execute(
+                "SELECT session_id, machine FROM sessions WHERE machine IS NOT NULL AND machine != '' "
+                "AND status IN ('starting', 'running', 'idle', 'terminal')" + ours, params)}
     conn = _db()
     try:
         return {r[0]: r[1] for r in conn.execute(

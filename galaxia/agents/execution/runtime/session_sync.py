@@ -1,8 +1,8 @@
-"""Local session creations awaiting acknowledgement by the data server and its replica.
+"""Durable session rows of this instance awaiting the data server's acknowledgement.
 
-The pending row is the session until the copy service has applied it. A worker
-uploads a snapshot without holding the local transaction. Its revision makes
-an acknowledgement harmless if the runtime changed the session in the meantime.
+The runtime reads a pending row over its replica. Revisions are allocated in the
+same transaction as the row and survive its retirement. The server compares
+revisions even when an earlier upload's reply never reached this copy.
 """
 import fcntl
 import json
@@ -30,73 +30,237 @@ def path(root: str) -> Optional[Path]:
     return Path(root, "agents", "session-sync", identity_key(root), "pending.db")
 
 
-def add(file: Path, row: Row) -> None:
+def _open(file: Path) -> sqlite3.Connection:
     file.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(file)) as conn, conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, row TEXT NOT NULL, through INTEGER)")
-        conn.execute("INSERT INTO pending (id,revision,row) VALUES (?,1,?)", (row["session_id"], json.dumps(row)))
+    conn = sqlite3.connect(file)
+    try:
+        conn.execute("PRAGMA synchronous=FULL")
+        conn.execute("CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, "
+                     "row TEXT NOT NULL, through INTEGER)")
+        conn.execute("CREATE TABLE IF NOT EXISTS revisions (id TEXT PRIMARY KEY, revision INTEGER NOT NULL)")
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def _run_tables(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS active_runs (id TEXT PRIMARY KEY, hash TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS retired_runs (id TEXT, hash TEXT, sent INTEGER DEFAULT 0, "
+                 "PRIMARY KEY (id,hash))")
+
+
+def keep_run(file: Path, sid: str, digest: str) -> None:
+    """Remember the server-confirmed hash before handing its credential to a local process."""
+    with closing(_open(file)) as conn, conn:
+        _run_tables(conn)
+        conn.execute("INSERT OR REPLACE INTO active_runs (id,hash) VALUES (?,?)", (sid, digest))
+        conn.execute("DELETE FROM retired_runs WHERE id=? AND hash=''", (sid,))
+
+
+def retire(file: Path, sid: str, expected: Optional[str], local_only: bool = False) -> None:
+    """Use the last locally confirmed mint after reattach. Never infer a retired hash from a replica."""
+    with closing(_open(file)) as conn, conn:
+        _run_tables(conn)
+        conn.execute("BEGIN IMMEDIATE")
+        if expected is None:
+            found = conn.execute("SELECT hash FROM active_runs WHERE id=?", (sid,)).fetchone()
+            expected = found[0] if found else ""
+        conn.execute("INSERT OR IGNORE INTO retired_runs (id,hash) VALUES (?,?)", (sid, expected))
+        conn.execute("DELETE FROM active_runs WHERE id=? AND hash=?", (sid, expected))
+        if local_only:
+            conn.execute("INSERT OR IGNORE INTO retired_runs (id,hash) VALUES (?,'')", (sid,))
+
+
+def retirements(root: str, sid: Optional[str] = None) -> Dict[str, set[str]]:
+    file = path(root)
+    if file is None or not file.exists():
+        return {}
+    with closing(sqlite3.connect(file)) as conn:
+        if not db.has(conn, "retired_runs"):
+            return {}
+        sql = "SELECT id,hash FROM retired_runs"
+        found = conn.execute(sql) if sid is None else conn.execute(sql + " WHERE id=?", (sid,))
+        retired: Dict[str, set[str]] = {}
+        for agent, digest in found:
+            retired.setdefault(agent, set()).add(digest)
+        return retired
+
+
+def _publish_retirements(root: str, file: Path) -> None:
+    from . import run_tokens
+    if not file.exists():
+        return
+    with closing(sqlite3.connect(file)) as conn:
+        if not db.has(conn, "retired_runs"):
+            return
+        pending = list(conn.execute("SELECT id,hash FROM retired_runs WHERE sent=0"))
+        for sid, digest in pending:
+            if digest and not digest.startswith(run_tokens.ENDED):
+                run_tokens.end_matching(sid, digest, root)
+            with conn:
+                conn.execute("UPDATE retired_runs SET sent=1 WHERE id=? AND hash=?", (sid, digest))
+
+
+def add(file: Path, row: Row) -> None:
+    sid = row["session_id"]
+    with db.reading() as replica:
+        pos = changes.held(replica) if replica is not None else None
+    if not pos or not pos.get("scope"):
+        raise sqlite3.OperationalError("this copy has no confirmed session scope")
+    row = {**row, "_scope": pos["scope"]}
+    with closing(_open(file)) as conn, conn:
+        conn.execute("INSERT INTO revisions VALUES (?,1)", (sid,))
+        conn.execute("INSERT INTO pending (id,revision,row) VALUES (?,1,?)", (sid, json.dumps(row)))
 
 
 def rows(file: Optional[Path], sid: Optional[str] = None) -> Dict[str, Row]:
     if file is None or not file.exists():
         return {}
     with closing(sqlite3.connect(file)) as conn:
-        # A creator can be making this file while the list is read for the first time.
         if not db.has(conn, "pending"):
             return {}
-        query = "SELECT id,row FROM pending"
-        values = conn.execute(query) if sid is None else conn.execute(query + " WHERE id=?", (sid,))
-        return {key: json.loads(row) for key, row in values}
+        query = "SELECT id,row,through FROM pending"
+        found = conn.execute(query) if sid is None else conn.execute(query + " WHERE id=?", (sid,))
+        return {key: {**json.loads(raw), "_through": through} for key, raw, through in found}
 
 
-def change(file: Optional[Path], sid: str, values: Row) -> bool:
-    if file is None or not file.exists():
-        return False
-    with closing(sqlite3.connect(file)) as conn, conn:
+def replica_row(root: str, sid: str) -> Optional[Row]:
+    with db.reading(root=root, rows=True) as replica:
+        if replica is None or not db.has(replica, "sessions"):
+            return None
+        found = replica.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
+        return dict(found) if found is not None else None
+
+
+def _same(pending: Row, replica: Row) -> bool:
+    return all(pending.get(key) == replica.get(key) for key in ("instance", "created_at", "machine"))
+
+
+def visible(root: str, pending: Dict[str, Row]) -> Dict[str, Row]:
+    """An update can only overlay its owner row while that row is visible on this copy."""
+    if not pending:
+        return pending
+    with db.reading(root=root, rows=True) as replica:
+        pos = changes.held(replica) if replica is not None else None
+        if replica is None or not pos or not pos.get("scope") or not db.has(replica, "sessions"):
+            return {}
+        has_owner = db.columns(replica, "sessions") >= {"session_id", "instance", "created_at", "machine"}
+        if not has_owner:
+            return {}
+        has_deletions = db.has(replica, "session_tombstones")
+        visible_rows = {}
+        ids = list(pending)
+        for start in range(0, len(ids), 400):
+            batch = ids[start:start + 400]
+            marks = ", ".join("?" for _ in batch)
+            present = {r["session_id"]: dict(r) for r in replica.execute(
+                f"SELECT * FROM sessions WHERE session_id IN ({marks})", batch
+            )}
+            deleted = {r[0] for r in replica.execute(f"SELECT id FROM session_tombstones WHERE id IN ({marks})", batch)
+                       } if has_deletions else set()
+            for sid in batch:
+                row = pending[sid]
+                found = present.get(sid)
+                if found is not None:
+                    if _same(row, found) and row["group_name"] == found["group_name"]:
+                        fields = row.get("_dirty", ())
+                        visible_rows[sid] = {**found, **{field: row[field] for field in fields}}
+                elif not row.get("_update_only") and sid not in deleted and (
+                    row.get("_scope", "whole") == pos["scope"]
+                    and (row.get("_through") is None or row["_through"] > pos["seq"])
+                ):
+                    visible_rows[sid] = row
+        return visible_rows
+
+
+def change(file: Path, root: str, sid: str, values: Row, instance: str) -> bool:
+    # Read the base while serializing local changes. The uploader releases its transaction
+    # during the RPC and retires a row only after the replica has applied it.
+    with closing(_open(file)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
-        if not db.has(conn, "pending"):
+        found = conn.execute("SELECT revision,row,through FROM pending WHERE id=?", (sid,)).fetchone()
+        replica = replica_row(root, sid)
+        if found is not None:
+            row = json.loads(found[1])
+            if not visible(root, {sid: {**row, "_through": found[2]}}):
+                raise sqlite3.OperationalError("the pending session is outside this copy's current scope")
+            if replica is not None:
+                row["_update_only"] = True
+        elif replica is not None:
+            row = {**replica, "_update_only": True}
+        else:
             return False
-        found = conn.execute("SELECT row FROM pending WHERE id=?", (sid,)).fetchone()
-        if not found:
+        if row.get("instance") != instance or row.get("machine"):
             return False
-        row = json.loads(found[0])
+        previous = conn.execute("SELECT revision FROM revisions WHERE id=?", (sid,)).fetchone()
+        revision = max(found[0] if found else 0, previous[0] if previous else 0,
+                       (replica or {}).get("sync_revision", 0)) + 1
         row.update(values)
-        conn.execute("UPDATE pending SET row=?,revision=revision+1,through=NULL WHERE id=?", (json.dumps(row), sid))
+        row["_dirty"] = sorted(set(row.get("_dirty", ())) | values.keys())
+        conn.execute("INSERT INTO revisions VALUES (?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision",
+                     (sid, revision))
+        conn.execute("INSERT INTO pending VALUES (?,?,?,NULL) "
+                     "ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,row=excluded.row,through=NULL",
+                     (sid, revision, json.dumps(row)))
         return True
 
 
 def _upload(root: str, row: Row) -> int:
     from . import agents
-    fields = [k for k in row if k in agents.COLUMNS or k == "instance"]
-    updates = ", ".join(f"{k}=excluded.{k}" for k in fields if k in agents.CHANGES)
-    with closing(db.write(agents.TABLE, root=root)) as remote:
-        result = remote.execute(
-            f"INSERT INTO sessions ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)}) "
-            f"ON CONFLICT(session_id) DO UPDATE SET {updates} WHERE sessions.instance=excluded.instance",
-            tuple(row[k] for k in fields))
-        if not result.rowcount:
-            raise sqlite3.IntegrityError(f"session {row['session_id']} belongs to another instance")
-        return changes.position(remote, log=False)["seq"]
+    fields = [k for k in row if k in agents.COLUMNS or k in ("instance", "sync_revision")]
+    mutable = [k for k in fields if k in row.get("_dirty", ()) and k in agents.CHANGES]
+    mutable.append("sync_revision")
+    sid = row["session_id"]
+    with db.transaction(agents.TABLE, root=root) as remote:
+        current = remote.execute(
+            "SELECT instance,created_at,machine,sync_revision,group_name FROM sessions WHERE session_id=?", (sid,)
+        ).fetchone()
+        if current is not None:
+            if current[:3] != (row["instance"], row["created_at"], row.get("machine")):
+                raise sqlite3.IntegrityError(f"session {sid} belongs to a different creation")
+            if current[4] != row["group_name"]:
+                raise sqlite3.IntegrityError(f"session {sid} changed its starting group")
+            if current[3] < row["sync_revision"]:
+                remote.execute(
+                    f"UPDATE sessions SET {', '.join(k + '=?' for k in mutable)} WHERE session_id=?",
+                    (*[row[k] for k in mutable], sid))
+        elif row.get("_update_only"):
+            raise sqlite3.IntegrityError(f"session {sid} is no longer on the server")
+        else:
+            # The sessions insert trigger also protects against older copy clients.
+            remote.execute(
+                f"INSERT INTO sessions ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})",
+                tuple(row[k] for k in fields))
+        through = changes.position(remote, log=False)["seq"]
+    return through
 
 
-def publish(root: str, file: Path, sid: str, *, flushing: bool = False) -> None:
+def _applied(root: str) -> Optional[Dict[str, Any]]:
+    with db.reading(root=root) as replica:
+        return changes.held(replica) if replica is not None else None
+
+
+def publish(root: str, file: Path, sid: str) -> None:
     # Serialize uploads across processes. Readers and local writers never take this lock.
     with file.with_suffix(".lock").open("a") as guard, closing(sqlite3.connect(file)) as local:
         fcntl.flock(guard, fcntl.LOCK_EX)
         while found := local.execute("SELECT revision,row,through FROM pending WHERE id=?", (sid,)).fetchone():
             revision, payload, through = found
             if through is None:
-                through = _upload(root, json.loads(payload))
+                row = json.loads(payload)
+                if not visible(root, {sid: row}):
+                    raise sqlite3.OperationalError(f"session {sid} is outside this copy's current scope")
+                through = _upload(root, {**row, "sync_revision": revision})
                 with local:
                     if not local.execute("UPDATE pending SET through=? WHERE id=? AND revision=?",
                                          (through, sid, revision)).rowcount:
                         continue
-            # A flush hands ownership to a subsequent server operation (discard or merge).
-            if not flushing:
-                with db.reading(root=root) as replica:
-                    applied = changes.held(replica) if replica is not None else None
-                if not applied or applied["seq"] < through:
-                    return
+            applied = _applied(root)
+            if not applied or applied["seq"] < through:
+                # The acknowledged row stays locally readable until replication applies it,
+                # even if the caller can already carry out a server-authoritative action.
+                return
             with local:
                 if local.execute("DELETE FROM pending WHERE id=? AND revision=?", (sid, revision)).rowcount:
                     return
@@ -106,7 +270,7 @@ def flush(sid: str) -> None:
     root = home.HOME
     file = path(root)
     if file and rows(file, sid):
-        publish(root, file, sid, flushing=True)
+        publish(root, file, sid)
 
 
 def flush_group(group: str) -> None:
@@ -115,7 +279,7 @@ def flush_group(group: str) -> None:
     if file:
         for sid, row in rows(file).items():
             if row["group_name"] == group:
-                publish(root, file, sid, flushing=True)
+                publish(root, file, sid)
 
 
 def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
@@ -132,6 +296,7 @@ def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
             if file is None:
                 wait = UNCOPIED_WAIT
             else:
+                _publish_retirements(root, file)
                 for sid in rows(file):
                     if stop.is_set():
                         return
