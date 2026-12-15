@@ -35,6 +35,12 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS ${TABLE} (
 )`;
 /** seconds what was read of the others' apps is kept before it is read again */
 export const FRESH = 5;
+/** Seconds after which this instance's rows are written again where they could not be (its server not reached, as
+ * a copy starts with its server away): until they are. */
+export const RETRY = 30;
+
+/** `fn` run after `ms`, keeping no process alive for it. */
+const unrefLater = (fn: () => void, ms: number): void => void setTimeout(fn, ms).unref();
 
 /** An app another instance hosts that is not offered here: where, and why. */
 export interface Newer {
@@ -61,13 +67,24 @@ export class AppsThere {
   private readonly hosted: Hosted;
   private readonly say: (line: string) => void;
   private readonly now: () => number;
+  private readonly later: (fn: () => void, ms: number) => void;
+  /** a write again is due (RETRY) */
+  private due = false;
 
-  constructor(store: Store, g: Galaxias, hosted: Hosted, say: (line: string) => void, now: () => number = Date.now) {
+  constructor(
+    store: Store,
+    g: Galaxias,
+    hosted: Hosted,
+    say: (line: string) => void,
+    now: () => number = Date.now,
+    later: (fn: () => void, ms: number) => void = unrefLater,
+  ) {
     this.store = store;
     this.g = g;
     this.hosted = hosted;
     this.say = say;
     this.now = now;
+    this.later = later;
     store.declare({ name: TABLE, owner: OWNER, statements: [SCHEMA] }); // (in no group: an instance's own)
   }
 
@@ -81,13 +98,20 @@ export class AppsThere {
   }
 
   /** This instance's rows: the apps it hosts -- written where they differ from those kept (an app installed, updated
-   * or removed), else nothing written; one not written now said, and written the next time. A whole home writes
-   * none. */
+   * or removed), else nothing written; one not written now said, and written again RETRY seconds later, until it is
+   * (a copy started with its server away: its apps changed meanwhile kept once the server is back). A whole home
+   * writes none. */
   publish(): void {
     try {
       this.write([...this.hosted().values()].map((h) => h.manifest));
     } catch (err) {
       this.say(`platform: the apps this instance hosts not kept on the server now (${(err as Error).message})`);
+      if (this.due) return;
+      this.due = true;
+      this.later(() => {
+        this.due = false;
+        this.publish();
+      }, RETRY * 1000);
     }
   }
 

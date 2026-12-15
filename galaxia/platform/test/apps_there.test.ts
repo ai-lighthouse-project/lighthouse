@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import type { Manifest } from "@galaxia/protocol";
-import { AppsThere, FRESH } from "../src/apps/apps_there.ts";
+import { AppsThere, FRESH, RETRY } from "../src/apps/apps_there.ts";
 import { Galaxias, type Galaxia } from "../src/apps/galaxias.ts";
 import { AgentTools } from "../src/agents/tools.ts";
 import { toldWhere, usableWhere } from "../src/agents/for_apps.ts";
@@ -141,6 +141,43 @@ describe("apps/apps_there.ts: the apps each instance hosts, kept on the server",
     const whole = server();
     there(whole.store, await galaxiasAs("ia", [A], false), [m("pad")]).publish();
     assert.deepEqual(whole.rows(), [], "a whole home keeps none");
+  });
+
+  it("rows it could not write (its server not reached) written again RETRY seconds later, until they are", async () => {
+    const { store, rows } = server();
+    const said: string[] = [];
+    const due: [() => void, number][] = [];
+    const a = new AppsThere(
+      store,
+      await galaxiasAs("ia", [A, B]),
+      () => new Map([["pad", { manifest: m("pad") }]]),
+      (line) => void said.push(line),
+      Date.now,
+      (fn, ms) => void due.push([fn, ms]),
+    );
+    const write = store.transaction.bind(store);
+    let away = 3;
+    store.transaction = ((...args: Parameters<Store["transaction"]>) => {
+      if (away-- > 0) throw new Error("the server is not reached");
+      return write(...args);
+    }) as Store["transaction"];
+    a.publish();
+    a.publish(); // (an app changed meanwhile: one write again due, not two)
+    assert.deepEqual(rows(), []);
+    assert.equal(said.length, 2);
+    assert.deepEqual(
+      due.map(([, ms]) => ms),
+      [RETRY * 1000],
+    );
+    due.shift()![0](); // still away: due again
+    assert.deepEqual(rows(), []);
+    assert.equal(due.length, 1);
+    due.shift()![0](); // back: written, nothing more due
+    assert.deepEqual(
+      rows().map((r) => r.app),
+      ["pad"],
+    );
+    assert.deepEqual(due, []);
   });
 
   it("reads none of an instance removed from the server; a down one's still, its calls refused there", async () => {
