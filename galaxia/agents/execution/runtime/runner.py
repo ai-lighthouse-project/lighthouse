@@ -2187,7 +2187,13 @@ class Runner:
         held, its agent's waiting ones -- taken from them here, the lock held, so that none of its own threads gives one
         after; each with its send as Chat knows it (`later`); and those it never gave (`unsent`): kept for the agent
         service that takes its process back (pending.py; `_carry`). Kept for every process it has, nothing waiting
-        too: the one that takes it back then knows it was let go of, not left (`_lost_since`)."""
+        too: the one that takes it back then knows it was let go of, not left (`_lost_since`). Its terminal's tools are
+        looked at once first (`_tools_state`, as `_type_held` does): a run whose servers have listed them is kept as
+        having them -- what the application told of its listings dies with this service, and a run that has had nothing
+        typed into it since its start has never been looked at, so the one that takes it back would wait for good."""
+        t, s = self.terminal, self.row()
+        if t is not None and s is not None and t.tools == "waiting":
+            self._tools_state(t, s)
         with self.lock:
             self.closing = True
             t, a = self.terminal, self.agent

@@ -16,7 +16,11 @@
 //   rings(since)      the agent service's changes, across connections: each after the version it said it was at as it
 //                     was attached -- after one change of everything at that version, on every connection but the
 //                     first, where only when `since` is not that version (null: from now on, whatever it is)
-//   tell(op, args)    an op answered by nothing (the gateway's `listed`), while connected: dropped while not
+//   tell(op, args)    an op answered by nothing (the gateway's `listed`), while connected: dropped while not -- but
+//                     one told with a key keeps its latest by that key (KEPT_TELLS at most), told again on each
+//                     connection as it is attached, as `serve_at` is: the agent service keeps `listed` in its memory
+//                     alone, so one started again (an update's `restart --agents`) would never hear of a tool server's
+//                     listing made before it -- and a run that kept going across it would wait for its tools for good
 //   answer(service, calls)   what the agent service calls back (`<service>.<call>`): each call of the service (the
 //                     contract's `callbacks`) answered by the part that registered it -- one not here yet answers so
 //   leave()           (37.3a) the platform stopping: a call not yet begun refused, never begun, not waited on
@@ -36,6 +40,8 @@ import { INTERFACE, VERSION } from "./agent_service_client.gen.ts";
 
 /** how long the agent service has to listen (the supervisor's to start) */
 export const START_WAIT = 60_000;
+/** how many keyed tells are kept to be told again (`tell`): the oldest let go of past it */
+export const KEPT_TELLS = 10_000;
 /** how long a call waits for the agent service to be connected again, before it is refused */
 export const CONNECT_WAIT = 30_000;
 /** how long the agent service may take to tell what it queued while none was connected */
@@ -128,6 +134,8 @@ export class AgentService implements AgentCalls, Callbacks {
   private reconnecting = false;
   private why = "not connected yet";
   private servedAt: string | null = null;
+  /** the latest of each op told with a key, by op and key: told again on each connection (`tell`) */
+  private readonly told = new Map<string, { op: string; args: Record<string, unknown>; key: string }>();
   /** (37.3a) the platform stopping (`leave`): a call not yet begun refused, not waited on */
   private leaving = false;
   private gone: () => void = () => undefined;
@@ -239,6 +247,7 @@ export class AgentService implements AgentCalls, Callbacks {
         const attached = (await client.call("attach", {}, { timeoutMs: READY_WAIT })) as Record<string, unknown>;
         this.attached.set(client, attached ?? {});
         if (this.servedAt) await client.call("serve_at", { url: this.servedAt });
+        for (const t of this.told.values()) void client.tell(t.op, t.args, { key: t.key }).catch(() => undefined);
       } catch (err) {
         client.close();
         if (err instanceof RpcError && err.kind === "timeout")
@@ -364,6 +373,12 @@ export class AgentService implements AgentCalls, Callbacks {
   /** `op` told the agent service (answered by nothing: the gateway's `listed`), while connected: dropped while not
    * (client.py's `_tell`). */
   tell(op: string, args: Record<string, unknown> = {}, options: { key?: string } = {}): void {
+    if (options.key !== undefined) {
+      const kept = `${op}\u0000${options.key}`;
+      this.told.delete(kept); // (its latest last: the oldest first let go of)
+      this.told.set(kept, { op, args, key: options.key });
+      if (this.told.size > KEPT_TELLS) this.told.delete(this.told.keys().next().value as string);
+    }
     const c = this.client;
     if (!c || !c.isConnected || this.ended) return;
     void c.tell(op, args, options).catch(() => undefined);

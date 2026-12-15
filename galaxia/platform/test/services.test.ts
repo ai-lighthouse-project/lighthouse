@@ -208,6 +208,32 @@ describe("the link to a fake agent service", () => {
     }
   });
 
+  it("tells a tool server's listing again, its latest, to each agent service it attaches to: one told while away too", async () => {
+    const home = scratchHome();
+    const fake = new Fake(home.agentSocket);
+    await fake.start();
+    const listed: string[] = [];
+    fake.ops.listed = (a) => void listed.push(`${String(a.url)} ${String(a.at)}`); // (a tell: answered by nothing)
+    const link = new AgentService({ home, say: () => undefined, retry: 20 });
+    try {
+      await link.open();
+      link.tell("listed", { url: "u1", at: 1 }, { key: "u1" });
+      link.tell("listed", { url: "u2", at: 2 }, { key: "u2" });
+      link.tell("listed", { url: "u1", at: 3 }, { key: "u1" }); // (u1 listed again: its latest kept)
+      await until(() => listed.length === 3);
+      await fake.stop(); // the agent service started again (an update's restart --agents): it knows of none
+      fake.drop();
+      link.tell("listed", { url: "u3", at: 4 }, { key: "u3" }); // (one listed while it was away)
+      listed.length = 0;
+      await fake.start();
+      await until(() => link.connections === 2 && listed.length === 3);
+      assert.deepEqual(listed.sort(), ["u1 3", "u2 2", "u3 4"]);
+    } finally {
+      link.close();
+      await fake.stop();
+    }
+  });
+
   it("asks a call refused as unavailable (its agent service stopping: never begun) of the next one, a change too", async () => {
     const home = scratchHome();
     const fake = new Fake(home.agentSocket);

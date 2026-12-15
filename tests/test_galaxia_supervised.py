@@ -95,8 +95,8 @@ class Supervised(unittest.TestCase):
         self.url = f"http://127.0.0.1:{self.port}/"
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_SUPERVISOR", "GALAXIA_AGENT",
                                                                              "GALAXIA_PLATFORM", "GALAXIA_CONTEXT"))}
-        self.env.update(GALAXIA_HOME=self.home, GALAXIA_STUB_HARNESS="1",
-                        GALAXIA_APPS_INDEX="", PYTHONPATH=ROOT)
+        self.env.update(GALAXIA_HOME=self.home, GALAXIA_STUB_HARNESS="1", GALAXIA_APPS_INDEX="", PYTHONPATH=ROOT,
+                        GALAXIA_STUB_LOG=os.path.join(self.tmp, "stub"))     # (what the stub did: its tools listed)
         self.env.pop("GALAXIA_AGENT_API", None)
         self.env.pop("GALAXIA_DAEMON_STOPS_WITH_PLATFORM", None)
         self.supervisor = sv.start(self.home, watch_stdin=True, env=self.env)   # ended with this test, whatever
@@ -219,6 +219,26 @@ class SupervisedTest(Supervised):
             log = fh.read()
         self.assertIn("taken back after the agent service restarted", log)
         self.assertNotIn("terminal exited", log)
+
+    def test_a_send_goes_in_at_once_after_the_platform_then_the_agent_service_restart(self):
+        """A terminal whose tools were listed, and that has had nothing typed into it since (its run's tools never
+        looked at), gets a send at once after `restart` (the platform) and then `restart --agents`: the platform that
+        tells the new agent service its listings again (agent_service.ts's `tell`) started after this one's, so only
+        the agent service that let go of it knew it -- and kept it as having its tools (runner.py's `_keep`)."""
+        self.start()
+        sid, _ = self.terminal()
+
+        def listed():
+            with open(os.path.join(self.tmp, "stub"), encoding="utf-8") as fh:
+                return any(json.loads(line).get("status") == 200 for line in fh if '"tools_listed"' in line)
+        self.assertTrue(until(listed))                                  # (the stub lists them as it starts)
+        self.galaxia("restart")
+        self.assertIn("its agents went on", self.galaxia("restart", "--agents").stderr)
+        stream = Stream(self.url, sid)                                  # (the page's, the platform started again)
+        self.http("POST", "/api/send", {"session_id": sid, "text": "after both restarted"})
+        self.assertTrue(stream.has(b"after both restarted"))            # (15 s: held for its tools, it would be 60)
+        with open(os.path.join(self.home, "agents", "logs", f"{sid}.log")) as fh:
+            self.assertNotIn("waits for its tools", fh.read())
 
     def test_an_end_while_the_agent_service_was_away_is_recorded_as_it_starts_again(self):
         self.start()
