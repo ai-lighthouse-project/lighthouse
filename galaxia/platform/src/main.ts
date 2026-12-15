@@ -506,7 +506,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   await parts.galaxias.start(() => parts.places.instances.follow?.()).waitReady(); // (I5b: whose each app is, first)
   // galaxia.db brought to the version the parts declared (the tree as one table of nodes: relationships/tree/nodes.ts)
   // before anything reads it -- not for `--out`, which writes nothing there
-  parts.store.upgrade();
+  const unchecked = parts.store.upgrade();
+  if (unchecked) say(`platform: ${unchecked}`);
   parts.galaxias.apps?.publish(); // (2026-12-15: the apps this instance hosts, kept on the server: apps_there.ts)
   parts.homeView.start(); // the agent layer's changes followed: what wakes the home's streams
   parts.agentsPart.putAway.start(); // agents' processes put away when left unused (put_away.ts)

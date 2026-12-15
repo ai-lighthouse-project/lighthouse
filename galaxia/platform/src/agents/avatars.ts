@@ -32,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 import type { Store } from "../shared/store.ts";
-import { has as hasTable, MOVE } from "../shared/store.ts";
+import { has as hasTable, MOVE, serverNotReached } from "../shared/store.ts";
 import { compare, compareKeys } from "../shared/order.ts";
 import { isoMicros, nowMicros } from "../shared/clock.ts";
 import type { AvatarFields, AvatarsOffered } from "../interfaces/agents.ts";
@@ -352,49 +352,60 @@ export class Avatars implements AvatarsOffered {
       .map((ga, i) => ({ ga, i }))
       .sort((p, q) => created(q.ga[1]) - created(p.ga[1]) || p.i - q.i)
       .map((x) => x.ga);
-    this.store.transaction(OWNER, ["avatars"], (db) => {
-      // another platform on this home gives none meanwhile
-      const rows = this.rows(db);
-      has = new Map(rows.map(([g, c, a]) => [key(g, c), a]));
-      said = new Map(rows.filter((r) => r[3] !== null).map(([g, c, , s]) => [key(g, c), s as number]));
-      const told = rows.filter((r) => r[3] !== null).map((r) => r[3] as number);
-      const last = new Map(
-        (
-          db.prepare("SELECT avatar, max(at) AS at FROM avatars GROUP BY avatar").all() as {
-            avatar: string;
-            at: string;
-          }[]
-        ).map((r) => [r.avatar, r.at]),
-      );
-      const own = (g: { name: string }, a: Agent): string | null => {
-        const got = has.get(key(g.name, String(a.channel)));
-        return got !== undefined && pool.has(got) ? got : null;
-      };
-      const held = new Set(actors.map(([g, a]) => own(g, a)).filter((x): x is string => x !== null));
-      const now = nowMicros();
-      const given: [string, string, string, string, number][] = [];
-      for (const [g, a] of actors) {
-        if (own(g, a)) continue;
-        const at = isoMicros(now + given.length); // each its own time: the next is newer
-        const taken = new Set(
-          g.agents.filter((b) => b !== a && b.status !== CLOSED && own(g, b)).map((b) => pool.get(own(g, b) as string)),
+    const give = (): void =>
+      this.store.transaction(OWNER, ["avatars"], (db) => {
+        // another platform on this home gives none meanwhile
+        const rows = this.rows(db);
+        has = new Map(rows.map(([g, c, a]) => [key(g, c), a]));
+        said = new Map(rows.filter((r) => r[3] !== null).map(([g, c, , s]) => [key(g, c), s as number]));
+        const told = rows.filter((r) => r[3] !== null).map((r) => r[3] as number);
+        const last = new Map(
+          (
+            db.prepare("SELECT avatar, max(at) AS at FROM avatars GROUP BY avatar").all() as {
+              avatar: string;
+              at: string;
+            }[]
+          ).map((r) => [r.avatar, r.at]),
         );
-        const pick = Avatars.pick(pool, taken, held, last);
-        const line = this.nextSaid(told);
-        has.set(key(g.name, String(a.channel)), pick);
-        last.set(pick, at);
-        said.set(key(g.name, String(a.channel)), line);
-        held.add(pick);
-        told.push(line);
-        given.push([g.name, String(a.channel), pick, at, line]);
-      }
-      const put = db.prepare(
-        "INSERT INTO avatars (group_name, channel, avatar, at, said) VALUES (?, ?, ?, ?, ?) " +
-          "ON CONFLICT (group_name, channel) DO UPDATE SET avatar = excluded.avatar, at = excluded.at, " +
-          "said = excluded.said",
-      );
-      for (const r of given) put.run(...r);
-    });
+        const own = (g: { name: string }, a: Agent): string | null => {
+          const got = has.get(key(g.name, String(a.channel)));
+          return got !== undefined && pool.has(got) ? got : null;
+        };
+        const held = new Set(actors.map(([g, a]) => own(g, a)).filter((x): x is string => x !== null));
+        const now = nowMicros();
+        const given: [string, string, string, string, number][] = [];
+        for (const [g, a] of actors) {
+          if (own(g, a)) continue;
+          const at = isoMicros(now + given.length); // each its own time: the next is newer
+          const taken = new Set(
+            g.agents
+              .filter((b) => b !== a && b.status !== CLOSED && own(g, b))
+              .map((b) => pool.get(own(g, b) as string)),
+          );
+          const pick = Avatars.pick(pool, taken, held, last);
+          const line = this.nextSaid(told);
+          has.set(key(g.name, String(a.channel)), pick);
+          last.set(pick, at);
+          said.set(key(g.name, String(a.channel)), line);
+          held.add(pick);
+          told.push(line);
+          given.push([g.name, String(a.channel), pick, at, line]);
+        }
+        const put = db.prepare(
+          "INSERT INTO avatars (group_name, channel, avatar, at, said) VALUES (?, ?, ?, ?, ?) " +
+            "ON CONFLICT (group_name, channel) DO UPDATE SET avatar = excluded.avatar, at = excluded.at, " +
+            "said = excluded.said",
+        );
+        for (const r of given) put.run(...r);
+      });
+    try {
+      give();
+    } catch (err) {
+      // This home's data is a copy and its server is not reached: the home is read all the same, the actors with no
+      // picture yet shown without one. They are given theirs at the first read once the server is back.
+      if (!serverNotReached(err)) throw err;
+      [has, said] = this.kept();
+    }
     return this.withNext(this.attach(home, has, pool, said), has, pool);
   }
 

@@ -315,7 +315,12 @@ export class Pane {
       harness: textOrNone(a, "harness"),
       cwd: textOrNone(a, "cwd"),
     })) as Row;
-    this.parts.touched?.(channel, group); // (the reader's: the list's or Chat's rename)
+    try {
+      this.parts.touched?.(channel, group); // (the reader's: the list's or Chat's rename)
+    } catch (err) {
+      // The agent is renamed already. A reader mark failure must not turn that into a failed rename.
+      this.parts.say?.(`Could not record the reader's touch of ${channel} after agents.rename: ${String(err)}`);
+    }
     return { name: got.name, store: got.store ?? null, error: got.error ?? null, terminal: got.terminal ?? false };
   }
 
