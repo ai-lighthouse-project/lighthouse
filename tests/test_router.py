@@ -194,6 +194,32 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(got["by"], "b")
 
 
+class StatusWhileTheServerIsAwayTest(unittest.TestCase):
+    """A read of which instances are up (asked at every read of the home) while the router's socket is not there at
+    all -- a full client whose link to the server is down -- answers within router_link.ABSENT, not the grace; one
+    whose socket is there but does not answer still waits the grace (the router restarting in its place)."""
+
+    def test_an_absent_router_is_not_waited_for_a_silent_one_is(self):
+        tmp = tempfile.TemporaryDirectory(prefix="gx-rs-")
+        self.addCleanup(tmp.cleanup)
+        sock = os.path.join(tmp.name, "router.sock")
+        server = rpc.serve(sock, router.interface(), router.Router(grace=6.0), name="router-status-test")
+        link = router_link.RouterLink(sock, "id-a", "a", "/h/a", lambda *a: {}, grace=6.0, said=lambda t: None).start()
+        self.addCleanup(link.close)
+        self.assertTrue(until(lambda: link.connected), "not joined")
+        server.stop(0.2)                                                    # (its socket taken away with it)
+        self.assertTrue(until(lambda: not link.connected))
+        t = time.monotonic()
+        self.assertEqual(link.up(), {})
+        self.assertLess(time.monotonic() - t, router_link.ABSENT + 0.5)    # (the grace would be 6 s)
+        with open(sock, "w"):                                               # a file there that answers nothing
+            pass
+        link._since = time.monotonic()                                      # (as if it went now)
+        t = time.monotonic()
+        self.assertEqual(link.up(), {})
+        self.assertGreaterEqual(time.monotonic() - t, 6.0 - 0.2)
+
+
 class ReplicaLaunchTest(unittest.TestCase):
     """Launches between the server's own client and a full client running over a replica made for another client,
     such as a standby's copy: the server-side link binds the connection for the copy it carries, whose id is not the

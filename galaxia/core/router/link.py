@@ -31,6 +31,9 @@ from galaxia.utils import rpc
 BACKOFF = 0.2                   # the first wait before joining again; doubled each time, to a third of the grace at
                                 # most -- so a router back within the grace is joined again within it
 GRACE = router.GRACE            # how long a call waits for the router to be joined again, before it is refused
+ABSENT = 1.0                    # how long a status read waits where the router's socket is not there at all: a router
+                                # restarting here binds it again within this; one gone with its machine's link (the
+                                # server not reached) is not waited for -- every read of the home waited out the grace
 
 
 def say(text: str) -> None:
@@ -139,10 +142,14 @@ class RouterLink:
     def _client(self, status: bool = False) -> rpc.Client:
         """The joined connection: waited for up to GRACE (a router's restart); Unavailable, plainly, after. `status`
         (a read of which instances are up, asked at every read of the home): waited for only until GRACE after the
-        connection went -- at once after that, while the router stays away (its server not reached)."""
+        connection went -- at once after that, while the router stays away (its server not reached) -- and only ABSENT
+        where its socket is not there at all (its link down)."""
         with self.joined:
             # (a connection just ended, not yet seen ended by `_keep`: it went now)
-            end = (self._since if status and not self._joined else time.monotonic()) + self.grace
+            went = self._since if status and not self._joined else time.monotonic()
+            end = went + self.grace
+            if status and not self.connected and not os.path.exists(self.socket):
+                end = min(end, went + ABSENT)
             while not self.connected:
                 left = min(end - time.monotonic(), 0.05)        # (a connection seen ended at once, by `connected`)
                 if end - time.monotonic() <= 0 or self.stopping.is_set():
