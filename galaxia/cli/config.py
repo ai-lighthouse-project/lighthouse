@@ -117,6 +117,8 @@ ENVIRONMENT = (
                                      "runs."),
     ("GALAXIA_STUB_LOG", "", "", "Where the stub harness writes what it was given (GALAXIA_STUB_HARNESS: tests)."),
     ("GALAXIA_STUB_DELAY", "", "0", "Seconds the stub harness waits as it ends a turn."),
+    ("GALAXIA_STUB_TOOLS", "", "", "How the stub harness asks its tool servers for their tools (tests: a run "
+                                   "whose tools are late or missing): none, delay:<seconds> or only:<name>,..."),
     ("GALAXIA_UNTIE_PAUSE", "", "0", "Milliseconds the platform holds the list's untie (step 35) inside its "
                                      "transaction: its rehearsal's, to stop it there; never set otherwise."),
     ("GALAXIA_UNTIE_UNREADABLE", "", "", "Groups (comma-separated) the platform's untie (step 35) reads as the agent "
