@@ -1,4 +1,4 @@
-"""A platform on the test's home (home.py) -- Lighthouse's server, run as `galaxia start` runs it: by the home's
+"""A platform on the test's home (home.py) -- Lighthouse's server, run as `lighthouse start` runs it: by the home's
 supervisor, beside the home's log service and agent service, each a process of its own -- with the given app
 folders installed and no other (Lighthouse's index of apps read as empty, GALAXIA_APPS_INDEX: nothing reaches the apps'
 repositories), as an app's own tests run it. The test reaches it only as anything else does -- over HTTP: the page's
@@ -56,7 +56,7 @@ CLIENTS_ENV = "GALAXIA_CLIENTS"     # (core/machines/client.py's ENV: the client
 
 def _clients_folder(own: str) -> str:
     """The clients' folder the server and what it starts use: the test's, where it gave one of its own, else one in
-    the server's folder -- never the user's ~/.galaxia-clients (refused under tests: `galaxia update --plan` reads it)."""
+    the server's folder -- never the user's ~/.galaxia-clients (refused under tests: `lighthouse update --plan` reads it)."""
     given = os.environ.get(CLIENTS_ENV, "").strip()
     if given and not homes.users_own(given):
         return given
@@ -115,7 +115,7 @@ def server_command() -> List[str]:
 def supervised(home: str, port: int, passed: List[str], live_updates: bool = False,
                clock_behind: Optional[float] = None, env: Optional[dict] = None) -> Tuple[subprocess.Popen, dict]:
     """The home's supervisor, started here and ended with this process (its standard input this one's pipe), running
-    what `galaxia start` runs (galaxia/cli/supervised.py) -- the log service, the agent service (its agents, their
+    what `lighthouse start` runs (galaxia/cli/supervised.py) -- the log service, the agent service (its agents, their
     terminals held there; `live_updates`: as a platform of anyone's has it, else a test's) and the web server under
     test (SERVER_ENV's command, if set), given `passed` -- each on the test's clock (`clock_behind`), the web server's
     end ending everything -> (the supervisor's process, the web server's spec: its `log`). Not waited for: the caller
@@ -282,7 +282,7 @@ def server_env() -> dict:
 
 
 def ended_left(home: str) -> None:
-    """What a test's home still runs once its platform has stopped -- its supervisor (galaxia start's: every process of
+    """What a test's home still runs once its platform has stopped -- its supervisor (lighthouse start's: every process of
     it, its agents among them), an agent daemon the platform started (socket mode) -- stopped, waited for, and killed if
     it does not end: a test leaves nothing running. Only a home in the temporary folder, a test's."""
     if not home or not temporary(home):
@@ -313,7 +313,7 @@ class Platform:
     never one outside the computer's temporary folder: a test's server never serves the user's own home);
     `clock_behind`: its clock, and its apps', held that many seconds behind the computer's (none: the computer's).
     Lighthouse's index is read as none, unless the test names one (GALAXIA_APPS_INDEX set already); `first_run`: the
-    home's first run made as `galaxia start` makes it -- the index's defaults installed in the background (none: as a
+    home's first run made as `lighthouse start` makes it -- the index's defaults installed in the background (none: as a
     test's platform, never); `agents_live`: the agent service's live updates apart from the server's (none: as
     `live_updates`) -- the agent layer following the log and keeping what it read, as anyone's does, under a server
     that runs nothing of its own (the clone comparison's, step 15.10)."""

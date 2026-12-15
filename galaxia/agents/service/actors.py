@@ -318,7 +318,7 @@ class Coordination:
         if len(asked) > 1:
             raise reaching.CoordinationError("an agent is one app's at most: " + " or ".join(f"--{n} alone" for n in asked))
         if asked and asked[0] not in found:               # an app this platform's host has none of (or no host)
-            raise reaching.CoordinationError(f"no app named {asked[0]} here starts an agent of its own: `galaxia agents apps` lists "
+            raise reaching.CoordinationError(f"no app named {asked[0]} here starts an agent of its own: `lighthouse agents apps` lists "
                                     f"those that do")
         chosen = [found[n] for n in asked]
         g = self._group_for(sc, group)

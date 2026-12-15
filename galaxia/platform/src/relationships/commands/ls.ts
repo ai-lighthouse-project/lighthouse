@@ -1,5 +1,5 @@
 // platform_ls (application_layer/server/folders/actors.py's `tree_text`): what is in one place of the list, as text an
-// agent reads -- the gateway's tool (step 15.8), `galaxia ls` -- and `galaxia actors folders`. (DESIGN.md step 44) A
+// agent reads -- the gateway's tool (step 15.8), `lighthouse ls` -- and `galaxia actors folders`. (DESIGN.md step 44) A
 // task -- now only the record of an app and its own agents -- is shown as that: the app, with its agents. Since S2 of step 35's
 // untie the list is one tree, whatever the groups of what is in it: each is walked from the asker's root (a folder's
 // coordinator agent's folder; anyone else's, the list's top), with what the asker reaches of every group.
@@ -137,7 +137,7 @@ function nameOf(a: Row | undefined): string | null {
   return (n && typeof n === "object" ? ((n as Row).text as string) : (n as string)) || null;
 }
 
-/** platform_ls (the gateway's tool), `galaxia ls`: what is in one place of the list, as text an agent reads -- a
+/** platform_ls (the gateway's tool), `lighthouse ls`: what is in one place of the list, as text an agent reads -- a
  * folder's folders, its apps with their own agents, and the actors and app instances in it with none; an app's own
  * agents. Each folder and each instance of an app with a panel says its link (ag://platform/folder/<its path from the
  * list's top>, ag://<app>?instance=<id>), for the asker to point the user to it. `where`: a folder's path from the asker's root, `app:<id>` (`task:<n>`, the older way, read too), `/` (the

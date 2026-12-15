@@ -125,7 +125,7 @@ describe("the rules", () => {
     expect(text).toContain("    ERROR: (gcloud.compute.ssh)"); // (the reach's words, as written, set off)
     expect(text).toContain(`Lighthouse's guess at the cause: ${HINT}`);
     expect(text).toContain("/h/logs/machines/vm.log");
-    expect(text).toContain("galaxia machines retry vm");
+    expect(text).toContain("lighthouse machines retry vm");
     expect(text).toContain("Don't edit Lighthouse's code");
     expect(text).toContain("remove the machine, add it again, or change how it's reached");
     expect(text).toContain("stop or delete anything on the machine itself");

@@ -1,5 +1,5 @@
 """What ties a process to an agent the agent layer runs, in its environment: for a program of the application's that
-starts a process of its own from inside an agent's shell (`galaxia restart`), to leave out.
+starts a process of its own from inside an agent's shell (`lighthouse restart`), to leave out.
 
     ACTOR_VAR, PLATFORM_VAR    who the agent is (the id the agent layer started it under) and where the platform that
                                 delivers its messages listens: set in every agent's (`galaxia actors` and `agapps` read them)

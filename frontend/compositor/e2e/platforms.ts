@@ -11,7 +11,7 @@
 //              (tests/first_party_apps/): platform-*.spec
 //   fresh      a home as a first run finds it: no group, no actor, no model set: fresh-*.spec
 //
-// The server under test: the platform (galaxia/platform/dist/platform.mjs, on this Node), the one `galaxia start` runs
+// The server under test: the platform (galaxia/platform/dist/platform.mjs, on this Node), the one `lighthouse start` runs
 // -- or the command GALAXIA_TEST_SERVER names.
 // Each platform's output goes to <the project's output folder>/platform-w<worker>.log.
 import { spawn } from "node:child_process";

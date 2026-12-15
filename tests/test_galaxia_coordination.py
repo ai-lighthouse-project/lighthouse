@@ -165,7 +165,7 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(listed, [{"watch": 8, "note": "then merge", "created": 1000.0, "target": TARGET}])
         self.assertIn(("actors.shown", "k1", ["t1"]), p.asked)
         self.assertEqual(text(h["agents_unwatch"](p, {"watch": "x"}, CALLER)),
-                         "which watch? Its number, as `galaxia agents watches` lists it")
+                         "which watch? Its number, as `lighthouse agents watches` lists it")
         other = SimpleNamespace(channel="c2", gatherer="g", call="k2")
         self.assertEqual(text(h["agents_unwatch"](p, {"watch": 8}, other)), "you have no watch 8 waiting")
         self.assertEqual(json.loads(text(h["agents_unwatch"](p, {"watch": 8}, CALLER))), {"dropped": 8})

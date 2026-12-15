@@ -439,7 +439,7 @@ PARTS_STILL_IMPORT = {
     #
     # launching and the runtime make what a run needs of the context code in their own process: a launch's contract
     # checked before the harness starts (the policy's event types against the adaptor's) and a new group's settings
-    # made (building.py, at the home's paths) -- asked of the context service instead, `galaxia <harness>` from a shell
+    # made (building.py, at the home's paths) -- asked of the context service instead, `lighthouse <harness>` from a shell
     # would need one running before it could start -- and the context sources a new group gets, by name, as the apps'
     # folders declare them (sources/found.py)
     ("galaxia/agents/execution/harnesses/launching.py", "galaxia.agents.context.building"),

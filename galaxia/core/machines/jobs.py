@@ -18,7 +18,7 @@ and each remove a JOB of steps, run on a thread of its own, which a caller follo
       details()          each machine listed, and each added by kind and not listed (an add cut off): what is known of
                          it, and whether Lighthouse made it (and so removes it)
 
-It touches nothing it did not make: a machine not added by kind is refused (`galaxia machines remove` takes it off the
+It touches nothing it did not make: a machine not added by kind is refused (`lighthouse machines remove` takes it off the
 list); a container is deleted only if it carries the label it was given for that machine; Lighthouse's folder on a
 machine only if adding the machine made it. What it made it keeps (made.py). `machines` is the service's own list (its
 `listed`, `add`, `remove`: service.py's Machines); `runner` runs commands here (runner.Runner; a test's fake)."""
@@ -343,7 +343,7 @@ class Jobs:
         if not k:
             if name in self.listed():
                 raise rpc.Refused(f"Lighthouse did not set {name} up, so it leaves it as it is: "
-                                  f"`galaxia machines remove {name}` takes it off the list")
+                                  f"`lighthouse machines remove {name}` takes it off the list")
             raise rpc.NotFound(f"{name}: no such machine")
         return self._job("remove", name, f"Removing {name}", lambda job: self._remove(job, name, k))
 

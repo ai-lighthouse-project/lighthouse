@@ -8,7 +8,7 @@ over a transport whose calls never raise.
 
 Where GALAXIA_CONTEXT_SOCKET names the context service of the home GALAXIA_HOME is in (never another's: core's home.py's
 `context_socket_named`) it connects there, on its first call and again once its connection has ended. Where none is
-named -- a hook relay started by `galaxia <harness>` from a shell, with no agent service to name one -- it finds the
+named -- a hook relay started by `lighthouse <harness>` from a shell, with no agent service to name one -- it finds the
 home's where the home's supervisor runs it (`running_at`: its socket where core's home.py puts it, answering), looked
 for again every FIND_AGAIN seconds while none is, else answers each call `{"error"}`. (Context management is asked over
 its interface alone: nothing here imports it. Before step 22.5a a hook ensured the service itself, through its
@@ -45,7 +45,7 @@ PASSING_KINDS = ("lost", "timeout", "unavailable")
 def running_at(home: str) -> Optional[str]:
     """The home's context service's socket for a process none was named to (GALAXIA_CONTEXT_SOCKET): where the home's
     supervisor runs and something answers there (the service's pool front), else None (the harness's own messages go
-    out). A process the platform started is named one; this is for `galaxia <harness>` from a shell, and the like."""
+    out). A process the platform started is named one; this is for `lighthouse <harness>` from a shell, and the like."""
     named = homes.context_socket_named()
     if named:
         return named

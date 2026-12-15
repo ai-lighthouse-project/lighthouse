@@ -1,8 +1,8 @@
 """`galaxia`, the platform's one command (galaxia/cli): its help says what each command does, the platform's;
-`galaxia home` names the homes; with no platform running, `status` says so, `stop` has none to stop and ag's commands
-are not run; and a real platform on the test's home, started by `galaxia start` (its supervisor, the agent service and
+`lighthouse home` names the homes; with no platform running, `status` says so, `stop` has none to stop and ag's commands
+are not run; and a real platform on the test's home, started by `lighthouse start` (its supervisor, the agent service and
 the web server), is found by `status`, named where ag finds it (<home>/run/address.json), asked through ag's own
-commands (`galaxia apps list`, `galaxia ls`), and stopped by `galaxia stop`, its files taken back. `galaxia start
+commands (`lighthouse apps list`, `lighthouse ls`), and stopped by `lighthouse stop`, its files taken back. `lighthouse start
 [browser | desktop]` shows the platform in the browser (the default) or the desktop app (galaxia/cli/desktop.py: its
 Electron fetched and the app built first where they are not, then run on its own), --no-open nowhere."""
 import io
@@ -27,7 +27,7 @@ from galaxia.testing import HomeBase  # noqa: E402
 
 
 def galaxia(*args, env=None, timeout=120) -> subprocess.CompletedProcess:
-    """`galaxia <args>`, as its console script runs it (this checkout's), in the test's environment."""
+    """`lighthouse <args>`, as its console script runs it (this checkout's), in the test's environment."""
     return subprocess.run([sys.executable, "-m", "galaxia.cli.platform", *args], cwd=ROOT, capture_output=True,
                           text=True, timeout=timeout, env={**os.environ, "PYTHONPATH": ROOT, **(env or {})})
 
@@ -42,8 +42,8 @@ class HelpTest(unittest.TestCase):
     def test_it_says_its_commands_and_names_itself_the_platform(self):
         got = galaxia("--help")
         self.assertEqual(got.returncode, 0, got.stderr)
-        for command in ("galaxia [start]", "galaxia stop", "galaxia restart", "galaxia status", "galaxia apps",
-                        "galaxia agents | ls | groups", "galaxia home"):
+        for command in ("lighthouse [start]", "lighthouse stop", "lighthouse restart", "lighthouse status", "lighthouse apps",
+                        "lighthouse agents | ls | groups", "lighthouse home"):
             self.assertIn(command, got.stdout)
         self.assertIn("platform", got.stdout)
         self.assertNotIn("dashboard", got.stdout.lower())                 # its name before, never
@@ -54,7 +54,7 @@ class HelpTest(unittest.TestCase):
 
 
 class ShownTest(unittest.TestCase):
-    """Where `galaxia start` shows the platform: its word among its options, else --open or --no-open, else the
+    """Where `lighthouse start` shows the platform: its word among its options, else --open or --no-open, else the
     browser."""
 
     def test_the_word_is_taken_wherever_it_is_but_never_as_an_option_s_value(self):
@@ -86,7 +86,7 @@ class ShownTest(unittest.TestCase):
 
 
 class DesktopTest(unittest.TestCase):
-    """`galaxia start desktop`'s app (galaxia/cli/desktop.py) on a stand-in for frontend/desktop: what is missing is
+    """`lighthouse start desktop`'s app (galaxia/cli/desktop.py) on a stand-in for frontend/desktop: what is missing is
     installed first, the app built, then run on its own with the home and the platform's port; a run that ends at once
     either showed an open app (0) or failed (its log's end said)."""
 
@@ -139,7 +139,7 @@ class DesktopTest(unittest.TestCase):
         with open(said) as fh:
             self.assertEqual(json.load(fh), ["--home", self.home, "--port", "4731"])
         with open(os.path.join(self.home, "logs", self.desktop.LOG)) as fh:
-            self.assertIn("galaxia start desktop, port 4731", fh.read())
+            self.assertIn("lighthouse start desktop, port 4731", fh.read())
         self.ran.clear()                                             # all there now: only built again
         self.assertEqual(self.desktop.open_on(self.home, "http://127.0.0.1:4731/"), 0)
         self.assertEqual(self.ran, [("build", "frontend/desktop")])
@@ -222,10 +222,10 @@ class OnAHomeTest(HomeBase):
         got = galaxia("status")
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         self.assertIn(f"platform:      {url} (pid {said['pid']})", got.stdout)
-        got = galaxia("apps", "list")                                             # `galaxia apps list --all`, on this home
+        got = galaxia("apps", "list")                                             # `lighthouse apps list --all`, on this home
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("Settings", got.stdout)
-        got = galaxia("ls", "--as", "c1")                          # `galaxia ls`, as an actor of the home: the platform
+        got = galaxia("ls", "--as", "c1")                          # `lighthouse ls`, as an actor of the home: the platform
         self.assertIn("c1 has no run token", got.stdout + got.stderr)    # asked, which answers: a call made as an
         #                                                                  actor with no run token is refused (32.3a)
         got = galaxia("stop")
@@ -272,8 +272,8 @@ class Listening:
 
 
 class HomeGivenTest(unittest.TestCase):
-    """`galaxia --home B <command>`, the shell's GALAXIA_HOME another home (A): the agent service it reaches is B's,
-    never A's -- `galaxia <harness>` (the stub harness's place: none runs) and `galaxia attach`, which reach it through
+    """`lighthouse --home B <command>`, the shell's GALAXIA_HOME another home (A): the agent service it reaches is B's,
+    never A's -- `lighthouse <harness>` (the stub harness's place: none runs) and `lighthouse attach`, which reach it through
     the agent layer's home (where.home()), read as the command's module is imported, before --home is."""
 
     def setUp(self):
@@ -286,7 +286,7 @@ class HomeGivenTest(unittest.TestCase):
             self.addCleanup(self.services[name].close)
 
     def run_galaxia(self, *args) -> subprocess.CompletedProcess:
-        """`galaxia <args>` as its console script runs (galaxia.cli.main), GALAXIA_HOME=A."""
+        """`lighthouse <args>` as its console script runs (galaxia.cli.main), GALAXIA_HOME=A."""
         env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT")}
         env.update(PYTHONPATH=ROOT, GALAXIA_HOME=self.a, GALAXIA_STUB_HARNESS="1")
         return subprocess.run([sys.executable, "-m", "galaxia.cli", *args], cwd=ROOT, env=env, capture_output=True,

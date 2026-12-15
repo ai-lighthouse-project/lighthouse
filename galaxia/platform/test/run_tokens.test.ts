@@ -1,5 +1,5 @@
 // shared/run_tokens.ts and the routes it guards (DESIGN.md, "Step 32", 32.2b): an agent's MCP server (/mcp/<actor>),
-// `galaxia apps`' and agapps' (/api/apps/agent, /api/apps/agent/call) and its edit guard's (/api/apps/guard) refuse a
+// `lighthouse apps`' and agapps' (/api/apps/agent, /api/apps/agent/call) and its edit guard's (/api/apps/guard) refuse a
 // call made as another agent than its run token's, and one with no token for an agent whose run was given one; the
 // holder of the right token is answered, and an agent whose run has none (one from before the update) as before.
 // The agent service is a fake here, holding the rule as service/callers.py reads it.
@@ -152,7 +152,7 @@ describe("the routes made as an agent: its run's token", () => {
     assert.ok(body(old).result.tools.length, "a run given no token: answered as before");
   });
 
-  it("`galaxia apps` and agapps: another run's token or none refused 403, its own answered", async () => {
+  it("`lighthouse apps` and agapps: another run's token or none refused 403, its own answered", async () => {
     const route = made();
     const agent = route("/api/apps/agent");
     const call = route("/api/apps/agent/call");

@@ -3,7 +3,7 @@
 // that one (application_layer/server/__main__.py: `_serves_this_home`, its /api/home). Plain Node, no Electron, so
 // it is tested on its own (test/platform.test.ts).
 import { spawn, spawnSync } from "node:child_process";
-import { accessSync, constants, mkdirSync, openSync, readFileSync } from "node:fs";
+import { accessSync, constants, lstatSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -11,10 +11,24 @@ import path from "node:path";
 export const DEFAULT_PORT = 4200;
 export const START_WAIT = 120_000; // ms: a checkout's platform builds its page first (build.mjs --ensure)
 
-/** Lighthouse's home: the one given, else GALAXIA_HOME, else ~/.galaxia -- made absolute as galaxia/agents/store/home.py makes it. */
+/** Lighthouse's home: the one given, else GALAXIA_HOME (or LIGHTHOUSE_HOME, its name since the rename to Lighthouse), else
+ * ~/.galaxia where that is a folder of its own (the user's from before the rename), else ~/.lighthouse -- made absolute
+ * as galaxia/core/home.py makes it (its `own_folder`). */
 export function homeOf(env: NodeJS.ProcessEnv, given?: string): string {
-  const raw = given || env.GALAXIA_HOME || "~/.galaxia";
+  const raw = given || env.GALAXIA_HOME || env.LIGHTHOUSE_HOME || ownFolder(".galaxia", ".lighthouse");
   return path.resolve(raw.replace(/^~(?=$|\/)/, os.homedir()));
+}
+
+/** `~/<before>` where a folder of that name is there, of its own (not a link), else `~/<now>` (core/home.py's
+ * `own_folder`). */
+export function ownFolder(before: string, now: string, user: string = os.homedir()): string {
+  const old = path.join(user, before);
+  try {
+    if (lstatSync(old).isDirectory()) return old;
+  } catch {
+    // none there: its name now
+  }
+  return path.join(user, now);
 }
 
 export function urlOf(port: number): string {
@@ -49,7 +63,11 @@ export function probe(port: number, home: string, timeoutMs = 5000): Promise<Fou
     });
     req.on("timeout", () => req.destroy(new Error("timed out")));
     req.on("error", (err: NodeJS.ErrnoException) =>
-      resolve(err.code === "ECONNREFUSED" ? { kind: "none" } : { kind: "other", what: `something that did not answer (${err.message})` }),
+      resolve(
+        err.code === "ECONNREFUSED"
+          ? { kind: "none" }
+          : { kind: "other", what: `something that did not answer (${err.message})` },
+      ),
     );
   });
 }
@@ -90,7 +108,7 @@ export function loginEnv(fallback: NodeJS.ProcessEnv, shell = process.env.SHELL 
 
 export type Started = { pid: number; log: string; exited: Promise<number | null> };
 
-/** `galaxia start --no-open` on `home`, at `port`, started on its own: the home's supervisor runs the platform, which runs
+/** `lighthouse start --no-open` on `home`, at `port`, started on its own: the home's supervisor runs the platform, which runs
  * on after the app quits, as it does after the browser tab closes (frontend/desktop/DESIGN.md, "Decisions"); the command
  * itself returns once the platform answers. What it says goes to <home>/logs/desktop.log (Lighthouse's home:
  * galaxia/platform/src/shared/home_folder.ts). */
@@ -131,7 +149,7 @@ export async function waitFor(port: number, home: string, started: Started, time
     const found = await probe(port, home, 2000);
     if (found.kind === "ours") return found.url;
     if (ended !== undefined) {
-      // `galaxia start` returns once the platform answers (the supervisor runs it): looked at once more
+      // `lighthouse start` returns once the platform answers (the supervisor runs it): looked at once more
       const again = ended === 0 ? await probe(port, home, 2000) : found;
       if (again.kind === "ours") return again.url;
       throw new Error(`galaxia stopped (exit ${ended}):\n${tail(started.log)}`);
@@ -145,9 +163,11 @@ export async function waitFor(port: number, home: string, started: Started, time
 export async function connect(home: string, port: number, env: () => NodeJS.ProcessEnv): Promise<string> {
   const found = await probe(port, home);
   if (found.kind === "ours") return found.url;
-  if (found.kind === "other") throw new Error(`Port ${port} is taken by ${found.what}, so this home's platform can't start there.`);
+  if (found.kind === "other")
+    throw new Error(`Port ${port} is taken by ${found.what}, so this home's platform can't start there.`);
   const startEnv = env();
   const galaxia = findGalaxia(startEnv);
-  if (!galaxia) throw new Error("Couldn't find galaxia on your shell's PATH. Install Lighthouse (its README, \"Develop\").");
+  if (!galaxia)
+    throw new Error("Couldn't find galaxia on your shell's PATH. Install Lighthouse (its README, \"Develop\").");
   return waitFor(port, home, startPlatform(galaxia, home, port, startEnv));
 }

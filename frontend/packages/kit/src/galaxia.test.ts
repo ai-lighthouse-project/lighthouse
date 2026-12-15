@@ -48,7 +48,8 @@ describe("the panel's galaxia object", () => {
       for (const m of members) expect(typeof g[part][m], `${part}.${m}`).toBe("function");
     }
     expect(CALLS["panels.tell"]).toBeUndefined(); // the backend's own calls are not the panel's
-    expect(f.globals).toEqual([]); // window.Galaxia alone: the old kit (window.AgApp) gone
+    // window.Galaxia alone, and window.Lighthouse, the same (its name since the rename): the old kit (window.AgApp) gone
+    expect(f.globals).toEqual(["Lighthouse"]);
   });
 
   it("keeps the system tier's calls apart, under galaxia.system, and says them only where its hello lists them", () => {

@@ -162,6 +162,27 @@ class ProgramsTest(unittest.TestCase):
                 if p["kind"] == "text" and p.get("message_type")]
         self.assertCountEqual(said, [("Counting.", PROGRESS_UPDATE), ("Two to find.", PERSISTENT_MESSAGE)])
 
+    def test_a_program_by_its_name_since_the_rename_is_one_too(self):
+        # (RENAME.md, stage C1) an agent launched since the rename to Lighthouse calls lighthouse_exec -- by name (Claude
+        # Code's MCP tool) and from Codex's code-mode script -- read as galaxia_exec is: its program's calls in its place
+        self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
+                 files_test.call("x1", "mcp__ag-apps__lighthouse_exec", {"code": CODE}),
+                 *native_records(RUN_ONE, "x1", CODE, [grep(), notes()]),
+                 files_test.result("x1", "2\n"), files_test.said("Two."), channel="n1")
+        self.assertEqual([c["call"]["name"] for c in self.commands("n1")], ["executor_run", "notes_add"])
+        source = f"const r = await tools.mcp__ag_apps__lighthouse_exec({{code: {json.dumps(CODE)}}});\ntext(r);\n"
+        printed = json.dumps({"content": [{"type": "text", "text": "2\n"}], "isError": False})
+        self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count the TODOs"),
+                 *run_records("r3", CODE, [grep(), notes()]),
+                 ("tool_call", {"type": "custom_tool_call", "call_id": "x2", "name": "exec", "input": source}),
+                 ("tool_output", {"type": "custom_tool_call_output", "call_id": "x2", "output": [
+                     {"type": "input_text", "text": "Script completed\nWall time 0.4 seconds\nOutput:\n"},
+                     {"type": "input_text", "text": printed}]}),
+                 files_test.said("Two."), channel="n2")
+        got = self.commands("n2")
+        self.assertEqual([c["call"]["name"] for c in got], ["executor_run", "notes_add", "exec"])
+        self.assertEqual([c["program"]["id"] for c in got[:-1]], ["r3"] * 2)
+
     def test_a_command_s_description_is_its_line_as_bash_s_is_in_a_program_and_in_a_codex_script_s(self):
         # galaxia.machine.run(..., description=...): the user's (exec.ts's DESCRIBED), kept in its record's input, never
         # the executor's: its view's description and Chat's line for it, as Bash's -- a Claude Code program's and one a

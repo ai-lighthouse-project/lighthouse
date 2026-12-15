@@ -1,5 +1,5 @@
 """Making a group's manager (`galaxia.agents.context.building`): the policies config.toml names, plugins, each
-group's settings -- and `galaxia config`'s commands on them (galaxia/cli/config.py).
+group's settings -- and `lighthouse config`'s commands on them (galaxia/cli/config.py).
 
 Every test runs in a home of its own in a temporary directory; the real
 ~/.galaxia is never touched."""
@@ -283,7 +283,7 @@ class GroupPolicyTest(HomeBase):
 
 
 def cli(argv):
-    """`galaxia config ...` in this process, on the test's home (GALAXIA_HOME, as the command reads it)."""
+    """`lighthouse config ...` in this process, on the test's home (GALAXIA_HOME, as the command reads it)."""
     with mock.patch.dict(os.environ, {"GALAXIA_HOME": paths.HOME}):
         return cli_main(argv)
 

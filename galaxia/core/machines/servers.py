@@ -7,8 +7,8 @@ Standard library, galaxia.core and galaxia.utils alone.
                          machine's Lighthouse checkout copied in (git's files, to `to`, else <its home folder>/galaxia;
                          something there already: the job asks, as an add's copy does -- into it is an update),
                          installed there (a venv, `pip install -e .`), its page built (`node build.mjs`), and its home
-                         `home` started (`galaxia --home <home> start --port <port>`); its address read, and kept
-      unserve(name)      -> its job: Lighthouse stopped there (`galaxia --home <home> stop --all`), its record dropped;
+                         `home` started (`lighthouse --home <home> start --port <port>`); its address read, and kept
+      unserve(name)      -> its job: Lighthouse stopped there (`lighthouse --home <home> stop --all`), its record dropped;
                          its folders stay
       servers()          each kept, with whether its home answers now (`state`: running | stopped | unreachable), and
                          the name this machine is lent to it by (`lent`), if it is
@@ -17,15 +17,15 @@ Standard library, galaxia.core and galaxia.utils alone.
       unlend(name)       (27.3) -> its job: taken back -- what the way back runs here for it ended at once
       join(name, home, code)
                          (step 32.1) -> its job: the home already running on `name` -- not started from here -- kept
-                         as JOINED, for this machine to be a client of it (galaxia client connect)
+                         as JOINED, for this machine to be a client of it (lighthouse client connect)
 
-AN UPDATE (serve again, its home running there -- its supervisor runs): what restarts there is what `galaxia update`
+AN UPDATE (serve again, its home running there -- its supervisor runs): what restarts there is what `lighthouse update`
 would restart for the same change (galaxia/core/restarts.py): the files of this checkout changed since the commit kept
 for it, against this checkout's map of parts -- the services whose code they are in, then the platform, by `galaxia
 restart --<service> ... --web`, the agents going on. The supervisor's own code changed: refused before anything is
 copied (that is a full restart, which ends every agent there: Stop, then start it again). No commit kept for that home
 (or one this checkout no longer has): every service restarted. A home not running there: started. Then its apps'
-backends, as `galaxia update` does them (galaxia/core/app_backends.py): each app's backend code is read here off what is
+backends, as `lighthouse update` does them (galaxia/core/app_backends.py): each app's backend code is read here off what is
 copied and kept in the record (`backends`); there, the new copy's after_copy restarts each running backend whose code
 it doesn't run (what one runs: as app_backends.json keeps it, else the code kept for the copy before if it started after
 that copy, else unknown -- it restarts), and stops one whose app is gone.
@@ -33,7 +33,7 @@ that copy, else unknown -- it restarts), and stops one whose app is gone.
 LENDING (27.3: the user's choice, per home, off until asked). The home there cannot reach this machine (a Mac behind a
 router); this machine's link to it can carry connections the other way (galaxia/core/link/back.py: its far end's
 run/back.sock, answered by the machines service here only while lent -- service.py). Lending lists this machine there
-(`galaxia machines add <as> --home <its folder here> -- <python> -m galaxia.core.link.back <that socket> python3`), so
+(`lighthouse machines add <as> --home <its folder here> -- <python> -m galaxia.core.link.back <that socket> python3`), so
 the home there reaches it as any machine (step 23): its supervisor started here in <home>/windows/<machine>/node, the
 apps placed on it copied there and run. What that grants: anything of that home -- its agents too -- may run commands
 here as this machine's user. Taking it back ends at once what the way back runs here, refuses it again, removes the
@@ -146,7 +146,7 @@ python3 -c """ + shlex.quote(SUPERVISED) + r""" "$h/run/supervisor.pid"
 """
 #: what starting runs there: the name the machine is listed by here ($4) kept as what the home calls its own machine
 #: (<home>/machine.json: the platform's machines/ ownLabel, so a window onto it names it so, not "This Mac"), then the
-#: home started -- or, its supervisor running already (an update), what the change restarts ($5: `galaxia restart`'s
+#: home started -- or, its supervisor running already (an update), what the change restarts ($5: `lighthouse restart`'s
 #: --<service> ... --web, the module doc's AN UPDATE) started again on the new code --, in the login shell's environment
 #: (LOGIN_ENV), its output to a log of its own (so nothing of it holds the connection this runs over), what it said
 #: shown, then the address it serves at
@@ -188,7 +188,7 @@ fetch(u + "/api/home", {signal: AbortSignal.timeout(10000)}).then(
   (r) => console.log(r.ok ? "running " + u : "stopped"), () => console.log("stopped"));
 ' "$h/run/address.json"
 """
-#: (27.3) what the home there lists by a name (`galaxia machines list --json` on stdin): "ours" (a machine reached the
+#: (27.3) what the home there lists by a name (`lighthouse machines list --json` on stdin): "ours" (a machine reached the
 #: way back, back.py), "taken" (another), or "free"; with --state, that machine's link's state ("reachable", or what
 #: it is and why)
 LISTED = r"""import json, sys
@@ -301,7 +301,7 @@ def _shipped_codes(source: str) -> Optional[Dict[str, Any]]:
 
 
 def _words(names: List[str]) -> str:
-    """Services by `galaxia restart`'s names, in words: "the agent service and the platform"."""
+    """Services by `lighthouse restart`'s names, in words: "the agent service and the platform"."""
     said = {name: what for name, what, *_ in (*R.SERVICES, R.WEB)}
     words = [said.get(n, n) for n in names]
     return ", ".join(words[:-1]) + (" and " if len(words) > 1 else "") + words[-1] if words else "nothing"
@@ -569,7 +569,7 @@ class Servers:
 
     def _restarting(self, name: str, home: str, source: str) -> Tuple[List[str], str]:
         """What serving Lighthouse again on `name` restarts, its home `home` running there (module doc's AN UPDATE): the
-        services by `galaxia restart`'s names, in the order it takes them (core/restarts.py's ORDER: the platform before the
+        services by `lighthouse restart`'s names, in the order it takes them (core/restarts.py's ORDER: the platform before the
         hook servers); and a file that makes it the supervisor's own change ("": none)."""
         kept = self.kept.read().get(name) or {}
         since = kept.get("commit") if kept.get("home") == home else None
@@ -587,7 +587,7 @@ class Servers:
             raise rpc.NotFound(f"Lighthouse started no home on {name}")
         if record.get("joined"):
             raise rpc.Invalid(f"this machine joined the Lighthouse home on {name} as a client, it did not start it: it "
-                              f"stops nothing there (galaxia client stop {name} leaves it)")
+                              f"stops nothing there (lighthouse client stop {name} leaves it)")
         transport = self._transport(name)
         return self.jobs._job("unserve", name, f"Stopping the Lighthouse home on {name}",
                               lambda job: self._unserve(job, name, transport, record))

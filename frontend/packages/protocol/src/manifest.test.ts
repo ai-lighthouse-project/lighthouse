@@ -57,7 +57,7 @@ function refusal(text: string): string {
 
 describe("the manifest's vectors", () => {
   it("accepts each as what it says, as the host answers it, or refuses it at its key", () => {
-    assert.equal(vectors.cases.length, 149);
+    assert.equal(vectors.cases.length, 153);
     for (const c of vectors.cases) {
       const text = c.toml.join("\n") + "\n";
       for (const numbers of ["bigint", "number"] as const) {

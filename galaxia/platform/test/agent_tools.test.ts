@@ -1,7 +1,7 @@
 // The apps' tools for an agent (step 15.8's tool gateway; since step 15b's step 4 agents/tools.ts and told.ts, and
 // connections/mcp/agent_routes.ts), what the conformance suite does not reach, on fake parts (agent_tools_parts.ts,
 // with relationships/' serving.ts): a coordinator's every app, an edit guard given at launch, `instance` refused or
-// taken, a group's app opened, `galaxia apps`' lists, listings told, the calls back. (What agents ask of one another,
+// taken, a group's app opened, `lighthouse apps`' lists, listings told, the calls back. (What agents ask of one another,
 // as tools: actor_tools.test.ts; MCP's answers: mcp.test.ts.)
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -58,7 +58,9 @@ describe("tools.ts: the apps' tools for an agent", () => {
     );
     assert.equal((await g.tools("g")).find((t) => t.name === "notes_add")?.description, "Notes: Add.");
     const said = g.instructions(true, true);
-    assert.ok(said.includes(LEAD) && said.includes("## Book (book)\nUse book.") && said.includes("galaxia apps call"));
+    assert.ok(
+      said.includes(LEAD) && said.includes("## Book (book)\nUse book.") && said.includes("lighthouse apps call"),
+    );
     assert.ok(!g.instructions().includes("## Book (book)")); // a task's app: told at launch where one is open
     // no app on yet (a new home's apps still connecting): how they are used, no apps listed
     const bare = new AgentTools(parts({ apps: [] }).p).instructions();
@@ -86,7 +88,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
 
   it("tells a harness given no MCP server of agapps even where it has an executor: its commands run in its own shell", async () => {
     // (it has no machine part: launch.py's machine_of; agapps is on its own shell's PYTHONPATH, launching.py's
-    // with_pylib) -- and says agapps is not in a command an executor runs, for `galaxia apps help` read from one
+    // with_pylib) -- and says agapps is not in a command an executor runs, for `lighthouse apps help` read from one
     const { p } = parts({ apps: [app("book")] });
     p.executorApp = async () => "executor";
     const g = new AgentTools(p);
@@ -107,7 +109,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
     const got = await g.launchKit({ ...ROWS[0], gatherer: "g h*~" });
     assert.equal(got.tools[0].url, "http://127.0.0.1:4999/mcp/c1");
     assert.equal(got.tools[0].name, APPS_SERVER);
-    assert.ok(got.tools[0].instead.includes("galaxia apps call"));
+    assert.ok(got.tools[0].instead.includes("lighthouse apps call"));
     assert.equal(got.instructions, ""); // (no instance of its group "g h*~")
     const mine = await g.launchKit(ROWS[0]);
     assert.deepEqual(mine.hooks, [
@@ -337,7 +339,7 @@ describe("tools.ts: the apps' tools for an agent", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("lists for `galaxia apps` what an agent is given and may use", async () => {
+  it("lists for `lighthouse apps` what an agent is given and may use", async () => {
     const { p } = parts({ usable: { c1: [[inst("b1", "book", { title: "T" }), "your task (task:1)"]] } });
     const got = await new AgentTools(p).listed(ROWS, "c1");
     assert.deepEqual(Object.keys(got), ["gatherer", "instructions", "installed", "apps"]);
@@ -468,7 +470,7 @@ describe("agent_routes.ts: its routes and calls back", () => {
     assert.match(JSON.stringify(await call("nope_add")), /nope_add: no such tool now/); // (no app's: gone)
   });
 
-  it("answers `galaxia apps`'s routes and refuses as the page reads a refusal", async () => {
+  it("answers `lighthouse apps`'s routes and refuses as the page reads a refusal", async () => {
     const { routes } = made();
     const agent = routes.get("/api/apps/agent") as (r: Req) => Promise<{ status: number; body: Buffer }>;
     const call = routes.get("/api/apps/agent/call") as (r: Req) => Promise<{ status: number; body: Buffer }>;

@@ -107,7 +107,7 @@ export interface ConnectHost {
   supervisor(): SupervisorCalls | null;
   /** Lighthouse's home: where an app it starts finds it (GALAXIA_HOME) */
   home: string;
-  /** `[start] group`, else DEFAULT_GROUP: where `galaxia claude` starts */
+  /** `[start] group`, else DEFAULT_GROUP: where `lighthouse claude` starts */
   defaultGroup(): Promise<string>;
   say(line: string): void;
 }

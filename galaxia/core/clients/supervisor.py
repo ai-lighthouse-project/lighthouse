@@ -71,7 +71,8 @@ def socket_path(home: str) -> str:
 
 
 TESTING_ENV, DEFAULT_HOME_ENV = "GX_TESTING", "GX_TESTING_DEFAULT_HOME"      # (core's home.py's)
-OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients")
+OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients",                 # (core's home.py's: their names
+               ".lighthouse", ".lighthouse-server", ".lighthouse-clients")        # before the rename, and now)
 
 
 class UsersHome(RuntimeError):

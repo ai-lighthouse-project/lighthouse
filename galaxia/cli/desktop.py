@@ -1,4 +1,4 @@
-"""`galaxia start desktop` (platform.py, supervised.py's `start`): the platform shown in the desktop app
+"""`lighthouse start desktop` (platform.py, supervised.py's `start`): the platform shown in the desktop app
 (frontend/desktop, its DESIGN.md), run from this checkout on the home and port the platform runs at -- as `corepack pnpm
 start` in that folder runs it, but on its own, outliving this command as the platform does.
 
@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from .supervised import ROOT, _env, _log_tail, say
 
 DESKTOP = os.path.join(ROOT, "frontend", "desktop")
-#: What the app says, run by `galaxia start desktop`: in the home's logs/, beside its platform's start (desktop.log,
+#: What the app says, run by `lighthouse start desktop`: in the home's logs/, beside its platform's start (desktop.log,
 #: written by the app as it starts a platform itself: frontend/desktop/src/platform.ts).
 LOG = "desktop-app.log"
 #: Seconds a run is watched: one that ends in them showed a window already open (exit 0) or failed.
@@ -88,7 +88,7 @@ def open_on(home: str, url: str) -> int:
     env.pop("ELECTRON_RUN_AS_NODE", None)       # (set, Electron would run as Node, with no app)
     node = shutil.which("node") or "node"
     with open(log, "a", encoding="utf-8") as out:      # appended: an open app of the home writes here too
-        out.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} galaxia start desktop, port {port}\n")
+        out.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} lighthouse start desktop, port {port}\n")
         out.flush()
         app = subprocess.Popen([node, os.path.join(DESKTOP, "scripts", "bundle.mjs"), "--home", home, "--port",
                                 str(port)], cwd=DESKTOP, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out,

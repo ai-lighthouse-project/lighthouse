@@ -4,14 +4,14 @@ every reader of the agent layer and of ag asks it (tests/test_settings_files.py 
 
 The agent layer's settings (galaxia/agents/settings/ since step 22.5b: context's settings/ before), which every part
 reads -- a group's settings and the policies, the context's, are most of both files; the agent layer's own sections (an
-agent's start, `galaxia <harness>`'s group, each harness's section) are typed in the model (model/settings.py), which
+agent's start, `lighthouse <harness>`'s group, each harness's section) are typed in the model (model/settings.py), which
 every part imports. The sections keep their names until step 21's home move renames them; the types use those names
 already, each mapped from today's key in one place (context.py's and agents.py's KEYS).
 
     files.py      the files themselves: the only module that opens them; parsed, written whole, edited in place
     context.py    the context's settings: a group's (GroupSettings), the policies and pollers (PolicyEntry,
                   PollerEntry), the context model (ModelSettings)
-    agents.py     the agent layer's: an agent's start (AgentSettings), `galaxia <harness>`'s (StartSettings), each
+    agents.py     the agent layer's: an agent's start (AgentSettings), `lighthouse <harness>`'s (StartSettings), each
                   harness's section (HarnessSection); the file whole, as AgentAPI's `config` shows it and changes it
     text.py       the files' text edited in place, keeping comments and other lines
     errors.py     ConfigError (and BadSetting): the one settings error

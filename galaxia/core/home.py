@@ -28,7 +28,7 @@ what the platform keeps in the home is its own (galaxia/platform/src/shared/home
     is_server(home)         whether the folder is a server's (role.json)
     point_data(home, folder), mark_server(folder)
                             data.json written in the home (None: removed, the home whole again); role.json written
-    server_folder(home)     where `galaxia server split` puts a home's data by default: <home>-server
+    server_folder(home)     where `lighthouse server split` puts a home's data by default: <home>-server
     home_id(home)           (step 43) the home's id, its id.json's (made once): a Lighthouse instance is known by it, in
                             its server's agents.db (agents' instances.py) and where Galaxias are found (machines'
                             found.py)
@@ -529,16 +529,36 @@ def is_copy(home: Optional[str]) -> bool:
     return bool(home) and os.path.exists(os.path.join(home, COPY_MARK))
 
 
+#: The user's own Lighthouse folders in their home, by their names before the rename to Lighthouse -> their names now
+#: (RENAME.md, stage C1; `own_folder`)
+RENAMED = {".galaxia": ".lighthouse", ".galaxia-server": ".lighthouse-server",
+           ".galaxia-clients": ".lighthouse-clients"}
+
+
+def own_folder(before: str, user: Optional[str] = None) -> str:
+    """The user's own Lighthouse folder by its name before the rename (".galaxia", its server's, its clients': RENAMED),
+    as Lighthouse takes it where no setting names one: by that name where a folder of it is there, a folder of its
+    own -- the user's from before the rename, kept where it is until they move it, which leaves a link at the old
+    name -- else by its name now. A folder of the new name beside a real old one changes nothing: the old one is still
+    it. `user`: the folder the user's home is (~)."""
+    top = os.path.expanduser("~") if user is None else user
+    old = os.path.join(top, before)
+    if os.path.isdir(old) and not os.path.islink(old):
+        return old
+    return os.path.join(top, RENAMED.get(before, before))
+
+
 def galaxia_home(env: Optional[Mapping[str, str]] = None) -> str:
     env = os.environ if env is None else env
     if env.get("GALAXIA_HOME"):
         return refused(os.path.abspath(os.path.expanduser(env["GALAXIA_HOME"])))
-    return refused(os.path.abspath(os.path.expanduser("~/.galaxia")))
+    return refused(own_folder(".galaxia"))
 
 
 TESTING_ENV = "GX_TESTING"                      # "1": under tests (module doc, UNDER TESTS)
 DEFAULT_HOME_ENV = "GX_TESTING_DEFAULT_HOME"    # "1": a test that means the user's own home (the default's own test)
-OWN_FOLDERS = (".galaxia", ".galaxia-server", ".galaxia-clients")   # the user's own Lighthouse folders, in their home
+# the user's own Lighthouse folders, in their home, by their names before the rename and now (RENAMED)
+OWN_FOLDERS = (*RENAMED, *RENAMED.values())
 _own_seen: Dict[Tuple[str, str], bool] = {}     # (a folder, $HOME) -> whether it is the user's own
 
 
@@ -604,8 +624,8 @@ def logs(home: str) -> str:
 # boot's id and its start in clock ticks, as /proc gives them; on macOS its start to the microsecond, as the kernel gives
 # it), which galaxia/utils/processes/recorded.py's `alive` tells still runs or not.
 
-ENV = "GALAXIA_HOME"                    # Lighthouse's home, when it is not ~/.galaxia
-DEFAULT = "~/.galaxia"
+ENV = "GALAXIA_HOME"                    # Lighthouse's home, when it is not the default
+DEFAULT = own_folder(".galaxia")        # ~/.galaxia where that is the user's folder from before, else ~/.lighthouse
 GROUPS = "groups"
 GALAXIA = os.path.abspath(os.path.expanduser(os.environ.get(ENV) or DEFAULT))
 HOME = GALAXIA
@@ -720,7 +740,7 @@ def hook_servers() -> List[Dict[str, Any]]:
 
 # ---- the agent layer's own folder
 #
-# The agent layer's own folder of Lighthouse's home, <galaxia home>/agents/:
+# The agent layer's own folder of Lighthouse's home, <lighthouse home>/agents/:
 #
 #     agents.db            its database (the store's db.py): the agents it started, watches, the state follower's
 #                          snapshot, ... -- each table declared by the module that keeps it

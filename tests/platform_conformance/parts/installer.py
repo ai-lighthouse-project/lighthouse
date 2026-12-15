@@ -1,7 +1,7 @@
 """installer/: which apps are installed -- found, staged, installed from a folder or a git repository, updated,
 uninstalled; Lighthouse's index and an app of it installed in the background (the first run's retry); the catalog; the
 agents' requests to install, answered by the user (application_layer/installer/ (finding.py, installing.py,
-first_run.py), app_catalog.py, app_requests.py, api/app_catalog.py's routes, apps/manage_apps.py's calls; `galaxia apps
+first_run.py), app_catalog.py, app_requests.py, api/app_catalog.py's routes, apps/manage_apps.py's calls; `lighthouse apps
 install|update|uninstall`).
 
 Rules held: the catalog -- every app installed, what it gives agents and costs them, what it may do, where it came
@@ -231,7 +231,7 @@ def scenario_the_index(s):
 
 
 def scenario_an_agent_asks(s):
-    """An agent's install asked of the user (`galaxia apps install` from an agent): a request waiting, listed, approved
+    """An agent's install asked of the user (`lighthouse apps install` from an agent): a request waiting, listed, approved
     once, its answer read by its id; an uninstall asked, declined; asking with nothing to install or uninstall."""
     folder = _copy(s, "scrawl")
     _, staged = s.http("POST", "/api/apps/stage", {"source": folder})

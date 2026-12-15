@@ -147,7 +147,7 @@ export function takeHome(home: PageHome): void {
   appsMoved(); // an app installed or gone elsewhere: the apps read again
 }
 // The apps installed changed (home's `apps_version`, app_host.py's: one installed in the background by a new home's first
-// run, or installed or uninstalled from elsewhere -- Settings, `galaxia apps`): read again -- the panels of those gone
+// run, or installed or uninstalled from elsewhere -- Settings, `lighthouse apps`): read again -- the panels of those gone
 // closed, the list drawn again
 let appsVersion: number | null | undefined;
 function appsMoved() {

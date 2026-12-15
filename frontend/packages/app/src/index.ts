@@ -16,6 +16,8 @@ export {
 export { FRAMES, PROTOCOL, UNBOUND } from "./calls.gen.ts";
 export type * from "./calls.gen.ts";
 export { asGalaxiaError, Busy, errorOf, GalaxiaError, Gone, Invalid, NotFound, Refused, STATUS } from "./errors.ts";
+// (RENAME.md, stage C1) by their names since the rename to Lighthouse: the same
+export { GalaxiaError as LighthouseError } from "./errors.ts";
 export { CLOCK_ENV, NAME_ENV, takeStdio } from "./stdio.ts";
 export { PLATFORM_PID_ENV, platformPid } from "./platform.ts";
 export type {
@@ -30,3 +32,4 @@ export type {
   TellOptions,
 } from "./types.ts";
 export type { GalaxiaStream } from "@galaxia/protocol";
+export type { Galaxia as Lighthouse } from "./types.ts";

@@ -9,7 +9,7 @@
 //     access.usable    the instances it may use now, why, and who else is in each one's task (`usableOf`)
 //     tools.call_as    a tool called as it would call it itself: routed and checked as its own (`callAs`) -- never
 //                      galaxia_exec, nor a tool of the asking app's own
-//     tree.ls          one place of the list as it sees it (relationships/commands/ls.ts: platform_ls, `galaxia ls`)
+//     tree.ls          one place of the list as it sees it (relationships/commands/ls.ts: platform_ls, `lighthouse ls`)
 //     actors.list_op   one of `galaxia actors`' list operations as it asks it (commands/actors.ts's `answer`)
 //     (37.3a) actors.call_as, grants.*, watches.*, subagents.*   coordination's: coordinate.ts
 import { paneHref } from "@galaxia/protocol";

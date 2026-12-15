@@ -1,4 +1,4 @@
-"""`galaxia restart` (galaxia/cli/restart.py): the home's platform, a real process on a scratch home, stopped and
+"""`lighthouse restart` (galaxia/cli/restart.py): the home's platform, a real process on a scratch home, stopped and
 started again where it was -- by a process of its own, which finishes even when the command's terminal closes under it --
 or started when none runs; a pid the address file names but no platform of the home answers for is never stopped. With
 no supervisor, the platform's agents are those of an agent service run outside one (as before step 22's supervisor:
@@ -134,7 +134,7 @@ class RestartTest(unittest.TestCase):
 
     def test_with_no_agent_service_nothing_is_started_and_why_said(self):
         """The platform never starts the agent service it reaches its agents through (the Python server did): with
-        none running, the restart refuses, saying `galaxia start` runs both."""
+        none running, the restart refuses, saying `lighthouse start` runs both."""
         agent_service.stop(self.home)
         self.agents.wait(20)
         port = free_port()

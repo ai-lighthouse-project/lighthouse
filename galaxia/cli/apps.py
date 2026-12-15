@@ -1,33 +1,33 @@
-"""`galaxia apps`: the apps of the platform an agent works in -- every one installed, an app's instructions and tools, the
-instances the agent may use, and a call of one -- asked of the platform (GALAXIA_PLATFORM's, as for `galaxia agents`), over its local
-API (POST /api/apps/agent...), as `galaxia agents` asks it. For an agent whose harness the platform gives no MCP server; one
+"""`lighthouse apps`: the apps of the platform an agent works in -- every one installed, an app's instructions and tools, the
+instances the agent may use, and a call of one -- asked of the platform (GALAXIA_PLATFORM's, as for `lighthouse agents`), over its local
+API (POST /api/apps/agent...), as `lighthouse agents` asks it. For an agent whose harness the platform gives no MCP server; one
 it gives one (Claude Code, codex) has the same tools there (apps_list, apps_help, apps_mine, apps_call, platform_ls).
 
-    galaxia apps [list]                              the apps you are given: what each says of itself, its tools (with what
+    lighthouse apps [list]                              the apps you are given: what each says of itself, its tools (with what
                                                 each takes) and the instances of it you may use -- and every app
                                                 installed, and who may use it
-    galaxia apps help <app>                          an app's instructions and its tools
-    galaxia apps mine                                the instances you may use now, and why (your app, your group)
-    galaxia apps call <app>_<tool> [ARGS]            a tool called: ARGS its arguments, a JSON object (- reads it from
+    lighthouse apps help <app>                          an app's instructions and its tools
+    lighthouse apps mine                                the instances you may use now, and why (your app, your group)
+    lighthouse apps call <app>_<tool> [ARGS]            a tool called: ARGS its arguments, a JSON object (- reads it from
                                                 stdin; none: {}); --instance I, which one, when you may use several
-    galaxia ls [PATH]                                the platform's folders, agents and apps, walked like a
+    lighthouse ls [PATH]                                the platform's folders, agents and apps, walked like a
                                                 directory (platform_ls): a folder's path, app:<id>, or / for the top
 
 Installing (the platform's Apps page does the same; an app installed is on in every group, its tools given to an
 agent when its terminal next starts):
 
-    galaxia apps list --all                          every app installed, those that couldn't load, those to install
-    galaxia apps install <folder | git URL | name>   copied aside and checked, what it may do and gives agents printed, then
+    lighthouse apps list --all                          every app installed, those that couldn't load, those to install
+    lighthouse apps install <folder | git URL | name>   copied aside and checked, what it may do and gives agents printed, then
                                                 asked (--yes: not asked); a name: an app that comes with ag, uninstalled
-    galaxia apps uninstall <name> [--data]           asked first (--yes: not); --data: its data/ deleted too
-    galaxia apps update <name>                       its git source fetched again, what changes printed, then asked
+    lighthouse apps uninstall <name> [--data]           asked first (--yes: not); --data: its data/ deleted too
+    lighthouse apps update <name>                       its git source fetched again, what changes printed, then asked
 
 Run by an agent (its shell says which: galaxia/cli/actors.py's `actor_id`), install, uninstall and update only ask the user:
 the platform shows what the app may do, and the command waits for their answer (up to WAIT seconds; past that, the agent
 is told in its conversation when they answer). `--yes` skips only the question asked here. Run in the user's own
 terminal, they go ahead once asked here, as the Apps page's do.
 
-Who asks is the session the command runs in, as for `galaxia agents` (--as names another), shown by its run's token
+Who asks is the session the command runs in, as for `lighthouse agents` (--as names another), shown by its run's token
 (GALAXIA_RUN_TOKEN: `actors.ask` sends it as a bearer header; step 32.2b) -- the platform refuses a call made as an
 agent whose run is not the one the token is. `--json` prints the answer as JSON. Standard library only."""
 
@@ -47,7 +47,7 @@ POLL = 2.0
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="galaxia apps", description="The apps of this agent's group: their tools, and a "
+    ap = argparse.ArgumentParser(prog="lighthouse apps", description="The apps of this agent's group: their tools, and a "
                                  "call of one.")
     ap.add_argument("--as", dest="who", help="ask as this agent (its id), not the session the command runs in")
     ap.add_argument("--json", action="store_true", help="print the answer as JSON")
@@ -59,7 +59,7 @@ def parser() -> argparse.ArgumentParser:
     h.add_argument("app")
     sub.add_parser("mine", help="the app instances you may use now, and why")
     c = sub.add_parser("call", help="call an app's tool")
-    c.add_argument("tool", help="<app>_<tool>, as `galaxia apps` lists it")
+    c.add_argument("tool", help="<app>_<tool>, as `lighthouse apps` lists it")
     c.add_argument("args", nargs="?", default="{}", help="its arguments, a JSON object (- reads it from stdin)")
     c.add_argument("--instance", help="which one, when you may use more than one")
     i = sub.add_parser("install", help="install an app: a folder, a git URL, or the name of one that comes with Lighthouse")
@@ -104,7 +104,7 @@ def main(argv: List[str]) -> int:
         else:
             got = actors.ask(url, "agent", {"actor": actor}, api="apps")
     except actors.ActorsError as exc:
-        print(f"galaxia apps: {exc}", file=sys.stderr)
+        print(f"lighthouse apps: {exc}", file=sys.stderr)
         return 1
     if opts.json:
         print(json.dumps(got, indent=2))
@@ -116,9 +116,9 @@ def main(argv: List[str]) -> int:
 
 
 def ls_main(argv: List[str]) -> int:
-    """`galaxia ls [PATH]` (`galaxia tasks`, its older name, too): the platform's folders, agents and apps (platform_ls),
+    """`lighthouse ls [PATH]` (`lighthouse tasks`, its older name, too): the platform's folders, agents and apps (platform_ls),
     for the agent it runs in."""
-    ap = argparse.ArgumentParser(prog="galaxia ls", description="The platform's folders, agents and app instances, "
+    ap = argparse.ArgumentParser(prog="lighthouse ls", description="The platform's folders, agents and app instances, "
                                  "walked like a directory: what is in a folder, or an app with its agents. Read only.")
     ap.add_argument("path", nargs="?", default="", help="a folder's path (Figures/Plots), app:<id>, or / for the top; "
                                                         "none: where you are")
@@ -134,7 +134,7 @@ def ls_main(argv: List[str]) -> int:
         got = actors.ask(url, "agent/call", {"actor": actor, "tool": "platform_ls", "args": {"path": opts.path}},
                          api="apps")
     except actors.ActorsError as exc:
-        print(f"galaxia ls: {exc}", file=sys.stderr)
+        print(f"lighthouse ls: {exc}", file=sys.stderr)
         return 1
     print(said(got))
     return 1 if got.get("isError") else 0
@@ -234,7 +234,7 @@ def installing(url: str, op: str, opts) -> int:
     if op == "uninstall":
         a = names.get(opts.name)
         if a is None:
-            raise actors.ActorsError(f"{opts.name} isn't installed (`galaxia apps list --all`)")
+            raise actors.ActorsError(f"{opts.name} isn't installed (`lighthouse apps list --all`)")
         print(uninstall_said(a, opts.data))
         if not ok(f"Uninstall {a['label']}?"):
             print("Not uninstalled.")
@@ -256,7 +256,7 @@ def installing(url: str, op: str, opts) -> int:
         st = post("stage", {"source": opts.source})
         if st.get("installed"):
             post("discard", {"id": st["id"]})
-            raise actors.ActorsError(f"{st['name']} is installed already: `galaxia apps update {st['name']}`")
+            raise actors.ActorsError(f"{st['name']} is installed already: `lighthouse apps update {st['name']}`")
         print(staged_said(st))
         if not _staged_ok(lambda: ok(f"Install {st['label']}?"), post, st):
             print("Not installed.")
@@ -301,7 +301,7 @@ def catalog_said(got: dict) -> str:
         out.append(f"  {a['label']} ({a['name']}) {a['version']} -- {_where(a)}; {len(a['tools'])} tools for "
                    f"{_who(a)}, ~{a['tokens']} tokens each" + (f"; {windows} open" if windows else ""))
     if got.get("available"):
-        out.append("Available to install (`galaxia apps install <source or name>`):")
+        out.append("Available to install (`lighthouse apps install <source or name>`):")
         for a in got["available"]:
             out.append(f"  {a['label']} ({a['name']}) -- {a.get('description') or ''} "
                        f"[{a['name'] if a.get('origin') == 'builtin' else a.get('source')}]")
@@ -344,9 +344,9 @@ def uninstall_said(a: dict, data: bool) -> str:
     out = [f"{a['label']} ({a['name']}): " + (f"its {windows} open window(s) close; " if windows else "")
            + "agents lose its tools when their terminal next starts; what it put in your history stays."]
     if a.get("origin") == "builtin":
-        out.append("It comes with Lighthouse: `galaxia apps install " + a["name"] + "` brings it back.")
+        out.append("It comes with Lighthouse: `lighthouse apps install " + a["name"] + "` brings it back.")
     out.append(f"Its data ({a['data']['path']}) is " + ("deleted." if data else "kept."))
     return "\n".join(out)
 
 
-tasks_main = ls_main   # (`galaxia tasks`, the older name: agents told it before DESIGN.md step 44)
+tasks_main = ls_main   # (`lighthouse tasks`, the older name: agents told it before DESIGN.md step 44)

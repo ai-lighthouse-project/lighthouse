@@ -81,7 +81,7 @@ class ArgsTest(unittest.TestCase):
                          ["agents_" + c[len("actors_"):] if c.startswith("actors_") else c
                           for c in (*AGENT_CALLS[:AGENT_CALLS.index("actors_apps") + 1], "actors_when", "actors_watches",
                                     "actors_unwatch", *AGENT_CALLS[AGENT_CALLS.index("actors_apps") + 1:])])
-        self.assertEqual(launch.NAMES_QUERY, ("tool_names", "agents"))
+        self.assertEqual(launch.NAMES_QUERY, ("tool_names", "lighthouse"))   # (since the rename: lighthouse_exec, ...)
         for name, h in (("claude", claude), ("codex", codex)):
             with self.subTest(name):
                 agent = Agent.from_session({"session_id": "c1", "gatherer": "g", "harness": name})
@@ -216,8 +216,8 @@ class LaunchTest(SessionsBase):
         self.assertEqual((row["gatherer"], row["harness"], row["cwd"]), ("g", "claude", self.work))
 
     def test_claude_receives_its_app_skill_and_advertises_it_to_the_gateway(self):
-        name = "galaxia-notes"
-        skill = "---\nname: galaxia-notes\ndescription: Read the notebook.\n---\nUse notes_read.\n"
+        name = "lighthouse-notes"           # (the platform's skills by their names since the rename to Lighthouse)
+        skill = "---\nname: lighthouse-notes\ndescription: Read the notebook.\n---\nUse notes_read.\n"
         given = FakeContributions(Contributions(tools=[ToolServer("ag-apps", URL)], skills={name: skill}))
         self.s.close()
         self.s = sessions.Sessions(contributions=given)
@@ -228,11 +228,11 @@ class LaunchTest(SessionsBase):
         self.assertNotIn("--add-dir", argv)
         directory = argv[argv.index("--plugin-dir") + 1]
         with open(os.path.join(directory, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
-            self.assertEqual(json.load(fh), {"name": "galaxia"})
+            self.assertEqual(json.load(fh), {"name": "lighthouse"})
         with open(os.path.join(directory, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), skill)
         config = json.loads(argv[argv.index("--mcp-config") + 1])
-        self.assertEqual(config["mcpServers"]["ag-apps"]["url"], URL + "?app_skills=notes&tool_names=agents")
+        self.assertEqual(config["mcpServers"]["ag-apps"]["url"], URL + "?app_skills=notes&tool_names=lighthouse")
 
     def test_its_own_subagent_tool_left_out_as_the_settings_say_at_each_launch(self):
         """The setting read at each launch: a headless Claude Code started with `--disallowedTools=Agent,Workflow` once it says

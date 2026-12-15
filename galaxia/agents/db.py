@@ -1,4 +1,4 @@
-"""The agent layer's own database, <galaxia home>/agents/agents.db (core's home.py), and how it opens the log -- shared
+"""The agent layer's own database, <lighthouse home>/agents/agents.db (core's home.py), and how it opens the log -- shared
 by the parts (DESIGN.md, "Step 22: the agent layer by its parts": the store's db.py until step 22.4a), each of its
 tables declared by the part that owns it: `sessions` execution's (runtime/agents.py), its facts (runtime/facts.py),
 the sessions' claims (runtime/claims.py), their runs' tokens' hashes (runtime/run_tokens.py) and the runs still on the
@@ -6,7 +6,7 @@ old rule (runtime/old_rule.py),
 `scopes` and `merged_groups` organization's, `agent_states` and the home's index knowledge's caches, `watches` the
 agent service's (OWNERS). I/O alone: it knows no part's rows. (A home's file may still hold `git_read` and
 `git_found`, what git did to files as knowledge found it until step 39: read by nothing since. The application keeps its
-own in a database of its own, <galaxia home>/galaxia.db: galaxia/platform/src/shared/store.ts.)
+own in a database of its own, <lighthouse home>/galaxia.db: galaxia/platform/src/shared/store.ts.)
 
 Each table of agent.db is declared once, by the module that keeps it (`table`): its statements (CREATE TABLE, its
 indexes), the columns added to it since, and what becomes of its rows when what they name changes -- and (step 45) a

@@ -11,11 +11,11 @@
 //     test_schedules.json   the apps' schedules as a test looks at them
 //     apps/                 the apps installed (installer/finding.ts), each <name>/ with its data folder (data/)
 //     first_run.json        the home's first run
-//     run/address.json      where the platform serving the home listens: {url, pid, host, cwd} -- what `galaxia stop`,
+//     run/address.json      where the platform serving the home listens: {url, pid, host, cwd} -- what `lighthouse stop`,
 //                           `restart` and `status` find it by, and `galaxia actors`, ... outside an agent (written as
 //                           it starts, removed as it stops)
 //     run/desktop-token     the desktop app's link's secret (connections/http/desktop.ts)
-//     machine.json          what the home's own machine is called: {name} -- written by `galaxia machines serve` for a
+//     machine.json          what the home's own machine is called: {name} -- written by `lighthouse machines serve` for a
 //                           home it starts on another machine, the name that machine is listed by there (step 27);
 //                           none: "This Mac" on a Mac, else its host's name (machines/machines.ts's ownLabel)
 //
@@ -23,7 +23,7 @@
 // galaxia.db, agents/agents.db, agents/context.db, in the same places as a whole home's -- and runs the log service
 // (with the database service), its run/ holding their sockets; it is marked by role.json ({"role": "server"}) and has
 // no page (main.ts refuses to serve one). The instance beside it is the home -- everything above but galaxia.db, the
-// platform's page among it -- with data.json ({"folder": the server's folder}: `galaxia server split` writes it, never
+// platform's page among it -- with data.json ({"folder": the server's folder}: `lighthouse server split` writes it, never
 // the platform) naming that folder. A home with no data.json is whole: its data in itself, as before the split.
 // galaxia.db, the log's file and the log and database services' sockets are found through `dataFolder(home)`, the
 // rule of galaxia/core/home.py's `data`:
@@ -62,12 +62,34 @@ export const DATA_FILE = "data.json";
 export const ROLE_FILE = "role.json";
 export const SERVER_ROLE = "server";
 
-/** The home's folder: `given` (--home), else GALAXIA_HOME, else ~/.galaxia -- absolute, as the agent layer's `where`
- * has it. Under tests (GX_TESTING=1: galaxia/core/home.py's UNDER TESTS), one of the user's own Lighthouse folders, or a
+/** The user's own Lighthouse folders in their home, by their names before the rename to Lighthouse -> now (core/home.py's
+ * RENAMED). */
+export const RENAMED: Record<string, string> = {
+  ".galaxia": ".lighthouse",
+  ".galaxia-server": ".lighthouse-server",
+  ".galaxia-clients": ".lighthouse-clients",
+};
+
+/** core/home.py's `own_folder`: the user's own folder `before` names (".galaxia", ...) in `user`'s home, by that name
+ * where a folder of it is there, of its own (not a link: the user's from before the rename, kept where it is until they
+ * move it), else by its name now (RENAMED). */
+export function ownFolder(before: string, user: string = os.homedir()): string {
+  const old = path.join(user, before);
+  try {
+    const stat = fs.lstatSync(old);
+    if (stat.isDirectory()) return old;
+  } catch {
+    // none there: its name now
+  }
+  return path.join(user, RENAMED[before] ?? before);
+}
+
+/** The home's folder: `given` (--home), else GALAXIA_HOME, else `ownFolder(".galaxia")` -- absolute, as the agent layer's
+ * `where` has it. Under tests (GX_TESTING=1: galaxia/core/home.py's UNDER TESTS), one of the user's own Lighthouse folders, or a
  * folder in one, is refused, said with its path (`refusedHome`), before anything there is opened. */
 export function homeFolder(given?: string, env: NodeJS.ProcessEnv = process.env): string {
   const user = env.HOME || os.homedir(); // (the environment's: os.homedir() reads this process's)
-  const said = given || env.GALAXIA_HOME || path.join(user, ".galaxia");
+  const said = given || env.GALAXIA_HOME || ownFolder(".galaxia", user);
   const folder = path.resolve(said.startsWith("~") ? path.join(user, said.slice(1)) : said);
   const why = refusedHome(folder, env);
   if (why) throw new Error(why);
@@ -75,7 +97,7 @@ export function homeFolder(given?: string, env: NodeJS.ProcessEnv = process.env)
 }
 
 /** The user's own Lighthouse folders, in their home (core/home.py's OWN_FOLDERS). */
-export const OWN_FOLDERS = [".galaxia", ".galaxia-server", ".galaxia-clients"];
+export const OWN_FOLDERS = [...Object.keys(RENAMED), ...Object.values(RENAMED)];
 
 /** Why `folder` is refused as a home -- under tests (GX_TESTING=1), one of the user's own Lighthouse folders (under $HOME or
  * the account's own home), or in one, unless the test means it (GX_TESTING_DEFAULT_HOME=1) -- or null: it isn't. */
@@ -181,7 +203,7 @@ export class Home {
 
   /** `url` kept as where this platform listens (the address file), with this process, the address it was asked to
    * listen on (`host`: url names 127.0.0.1 for 0.0.0.0) and its working directory (where new actors start), for
-   * `galaxia restart` to start it again as it was: the file, or null where it could not be written. */
+   * `lighthouse restart` to start it again as it was: the file, or null where it could not be written. */
   writeAddress(url: string, host: string | null): string | null {
     const file = this.addressFile;
     try {

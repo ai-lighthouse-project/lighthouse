@@ -93,9 +93,9 @@ the ag app (Electron)                                     the platform server (P
 
 - Electron, a pinned version, in `frontend/desktop/` (TypeScript: the main process and a preload), built with the repo's pnpm.
 - **Starting:** it finds the home's running platform the way `galaxia --open` does (`_serves_this_home`: its
-  `/api/home`), and if none is running, starts `galaxia start --no-open` detached, so actors outlive the app as they outlive a
+  `/api/home`), and if none is running, starts `lighthouse start --no-open` detached, so actors outlive the app as they outlive a
   browser tab today. It needs Lighthouse installed (`galaxia` on the PATH); bundling Python comes later, if at all. So
-  relaunching the app never restarts the platform: `galaxia restart` does
+  relaunching the app never restarts the platform: `lighthouse restart` does
   (galaxia/cli/restart.py), and the app's link reconnects by itself. Its own note, "Starting the
   platform…", shows meanwhile, and the platform's page loads only once the note's load is over (`src/shown.ts`, since
   2026-11-28): Electron settles a load by the window's next one finishing or failing, whichever load it is, so the page
@@ -153,7 +153,7 @@ window is -- as big as the window it is opened from, 24 points down and right of
 its page covered by a plain view of its background till it says it is drawn, so its start is not seen either. The main
 window is shown as it is made, its notes in sight while its platform starts.
 
-Its code changed -- its build, `dist/`, made again: by `galaxia update` where the commits change it, or by hand -- the app
+Its code changed -- its build, `dist/`, made again: by `lighthouse update` where the commits change it, or by hand -- the app
 relaunches itself once the build has settled and the user isn't dragging or answering a site's permission ask; its
 server windows and its pages' own windows -- each with its tabs, read from its page -- are kept and opened again
 (`src/relaunch.ts`; DESIGN.md's Steps 29.1 and 29.3).

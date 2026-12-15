@@ -6,7 +6,7 @@
 Its folder is laid out as a home's (run/, logs/, machines.json, servers.json, windows/<server>/), with nothing else of
 a home started: no log, agent or context service, no platform, no databases. Clients live in ~/.galaxia-clients/
 <server>/ (GALAXIA_CLIENTS, else there), each marked by its client.json: {server, as, started, endpoints, commit} --
-`commit` the one of its checkout its processes started from. `galaxia client` (galaxia/cli/client.py) starts, stops
+`commit` the one of its checkout its processes started from. `lighthouse client` (galaxia/cli/client.py) starts, stops
 and restarts one; the desktop app finds them here. Standard library and galaxia.core alone.
 
     root()                        where clients live
@@ -33,7 +33,7 @@ and restarts one; the desktop app finds them here. Standard library and galaxia.
                                   of parts as a home's services (core/restarts.py): the machines service and the
                                   endpoints where their code changed, the window whatever changed (as the platform),
                                   the whole client where the supervisor's own code did -- or its commit is not known.
-                                  `galaxia client restart` does it; `galaxia update` runs that after the home's restart
+                                  `lighthouse client restart` does it; `lighthouse update` runs that after the home's restart
 """
 
 import json
@@ -49,7 +49,6 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from galaxia.core import home as homes
 
 ENV = "GALAXIA_CLIENTS"
-DEFAULT_ROOT = "~/.galaxia-clients"
 MARK = "client.json"
 WINDOWS = "windows"             # as a home keeps its windows (platform/src/machines/windows.ts's WINDOWS)
 WINDOW_WAIT = 30.0              # seconds a window has to say its address once started (windows.ts's START_WAIT)
@@ -58,9 +57,15 @@ PLATFORM = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.
                         "dist", "platform.mjs")
 
 
+#: The client's own command, a script of each name beside its PYTHON_SCRIPT (`write_python`): Lighthouse's, and its name
+#: before the rename, which agents started before it were told.
+COMMANDS = ("lighthouse", "galaxia")
+
+
 def root() -> str:
     """(under tests, the user's own refused: home.py's `refused`)"""
-    return homes.refused(os.path.abspath(os.path.expanduser(os.environ.get(ENV) or DEFAULT_ROOT)))
+    return homes.refused(os.path.abspath(os.path.expanduser(os.environ.get(ENV)
+                                                            or homes.own_folder(".galaxia-clients"))))
 
 
 def folder_of(server: str, under: Optional[str] = None) -> str:
@@ -94,8 +99,8 @@ def held(folder: str) -> Optional[str]:
 
 
 def placed(server: str, folder: str, under: Optional[str] = None) -> str:
-    """(step 34) The client of `server` in folder `folder` (`galaxia client connect --folder`): that folder made, and
-    linked as its folder under the clients' root (root()/<server>), where every `galaxia client` command finds it ->
+    """(step 34) The client of `server` in folder `folder` (`lighthouse client connect --folder`): that folder made, and
+    linked as its folder under the clients' root (root()/<server>), where every `lighthouse client` command finds it ->
     that link. ValueError, saying why: the folder holds another Lighthouse (a home, another server's client, a node), or a
     client of `server` is here already elsewhere."""
     real = os.path.abspath(os.path.expanduser(folder))
@@ -104,7 +109,7 @@ def placed(server: str, folder: str, under: Optional[str] = None) -> str:
         if os.path.realpath(link) == os.path.realpath(real):
             return link
         raise ValueError(f"a client of {server} is here already, in {os.path.realpath(link)}: "
-                         f"`galaxia client stop {server}` first, or connect it there")
+                         f"`lighthouse client stop {server}` first, or connect it there")
     what = held(real)
     if what and (mark(real) or {}).get("server") != server:
         raise ValueError(f"{real} holds {what} already: name an empty folder, or a new one")
@@ -183,21 +188,23 @@ def write_python(folder: str, server: str, python: Optional[str] = None, checkou
                  env: Optional[Dict[str, str]] = None) -> str:
     """(32.3c2) <node>/run/bin/galaxia-python written (0700), anew at each connect: this client's Python (`python`,
     this process's) with its checkout (`checkout`, this one) first on its path, nothing of the caller's PYTHONPATH, and
-    the user's USER_ENV as `env` (this process's) has it -> its path. Beside it, `galaxia` (0755): this client's own
-    command, which a run here finds first on its PATH (its `galaxia actors`, on its node folder: the carried agent
-    service)."""
+    the user's USER_ENV as `env` (this process's) has it -> its path. Beside it, `lighthouse` and `galaxia` (COMMANDS,
+    0755): this client's own command, which a run here finds first on its PATH (its `lighthouse agents`, on its node
+    folder: the carried agent service)."""
     path = os.path.join(node_folder(folder, server), PYTHON_SCRIPT)
     os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
     given = os.environ if env is None else env
     exported = "".join(f"export {k}={shlex.quote(given[k])}\n" for k in USER_ENV if given.get(k))
-    text = ("#!/bin/sh\n# Written by `galaxia client connect` (DESIGN.md, 32.3c2): this client's own Lighthouse, for what its "
+    text = ("#!/bin/sh\n# Written by `lighthouse client connect` (DESIGN.md, 32.3c2): this client's own Lighthouse, for what its "
             "server runs here.\n" + exported +
             f"PYTHONPATH={shlex.quote(checkout or CHECKOUT)} exec {shlex.quote(python or sys.executable)} \"$@\"\n")
-    command = ("#!/bin/sh\n# Written by `galaxia client connect` (DESIGN.md, 32.3c2): `galaxia` for the agents its server runs "
+    command = ("#!/bin/sh\n# Written by `lighthouse client connect` (DESIGN.md, 32.3c2): `{name}` for the agents its server runs "
                "here, first on their PATH.\n"
                f"PYTHONPATH={shlex.quote(checkout or CHECKOUT)} exec {shlex.quote(python or sys.executable)} -P -m galaxia.cli "
                "\"$@\"\n")
-    for at, said, mode in ((path, text, 0o700), (os.path.join(os.path.dirname(path), "galaxia"), command, 0o755)):
+    commands = tuple((os.path.join(os.path.dirname(path), name), command.replace("{name}", name), 0o755)
+                     for name in COMMANDS)
+    for at, said, mode in ((path, text, 0o700), *commands):
         with open(at + ".new", "w", encoding="utf-8") as fh:
             fh.write(said)
         os.chmod(at + ".new", mode)
@@ -347,7 +354,7 @@ def checkout_of(folder: str) -> Optional[str]:
     return os.path.realpath(script[:-len(SUPERVISOR_SCRIPT)])
 
 
-#: (32.3c2) in a copy of Lighthouse that is no git checkout -- one `galaxia machines serve` made on a server
+#: (32.3c2) in a copy of Lighthouse that is no git checkout -- one `lighthouse machines serve` made on a server
 #: (core/machines/servers.py, copying.py's `extra`) -- the commit it was copied from
 COMMIT_FILE = ".galaxia-commit"
 
@@ -401,7 +408,7 @@ def runs_as(name: str) -> Optional[str]:
     """What process `name` of a client's supervisor runs, for what an update restarts: the home's service whose parts
     its code is (core/restarts.py's SERVICES) -- the machines service's, and the endpoints process's, which is in its
     part -- or "web": the window runs the platform's bundle, which an update builds again whatever changes. None: a
-    process of none of these (a log service `galaxia restart` started there), left alone."""
+    process of none of these (a log service `lighthouse restart` started there), left alone."""
     if name == "machines" or name.startswith(ENDPOINTS_JOB.format("")):
         return "machines"
     if name.startswith(WINDOW_JOB.format("")):

@@ -939,4 +939,7 @@ class FakeGalaxia:
         self.close()
 
 
-__all__ = ["FakeGalaxia", "FakePlatform", "hello"]
+#: (RENAME.md, stage C1) FakeGalaxia by its name since the rename to Lighthouse: the same class
+FakeLighthouse = FakeGalaxia
+
+__all__ = ["FakeGalaxia", "FakeLighthouse", "FakePlatform", "hello"]

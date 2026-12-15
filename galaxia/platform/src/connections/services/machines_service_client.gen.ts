@@ -18,25 +18,25 @@ export interface Machine {
 	/** its Lighthouse folder there (~ its user's home): the bundle, its supervisor's run/ and logs/ */
 	home: string;
 	/** (1.5) whether it is a client that dialed in -- reached the way back over its own link (galaxia/core/link/back.py),
-	 * as `galaxia client connect` lists it -- not one this home reaches itself (as `list` says it)
+	 * as `lighthouse client connect` lists it -- not one this home reaches itself (as `list` says it)
 	 */
 	dialed: boolean | null;
-	/** (1.6) whether it is a client of this home: one that joined it (`galaxia client connect`: a Lighthouse of its own
+	/** (1.6) whether it is a client of this home: one that joined it (`lighthouse client connect`: a Lighthouse of its own
 	 * there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it
 	 * (step 27.3), nor one it reaches itself, though both may be dialed
 	 */
 	client: boolean | null;
 	/** (1.7) whether this home uses it as a client of its own: places agents' commands and apps there. Absent: yes (a
-	 * machine listed before 1.7, or one that joined or was lent); a machine added by kind or by `galaxia machines add` is
-	 * not until `use`
+	 * machine listed before 1.7, or one that joined or was lent); a machine added by kind or by `lighthouse machines add`
+	 * is not until `use`
 	 */
 	used: boolean | null;
 	/** (1.7) its Lighthouse folders, looked through for instances (`instances`); absent: ~/.galaxia, ~/.galaxia-clients,
 	 * ~/.galaxia-node*
 	 */
 	folders: string[] | null;
-	/** (1.8) false: a client that joined with no window onto this home's page (`galaxia client connect --no-window`), where
-	 * an agent's run can't be placed; absent: one with a window, or no client
+	/** (1.8) false: a client that joined with no window onto this home's page (`lighthouse client connect --no-window`),
+	 * where an agent's run can't be placed; absent: one with a window, or no client
 	 */
 	window: boolean | null;
 	/** (1.9) true: a Lighthouse instance of this server's on that machine, `home` its home there -- its link's far end
@@ -304,8 +304,8 @@ export interface ServersArgs {
 export interface LendArgs {
 	name: string;
 	named?: string | null;
-	/** (1.8) false: this machine has no window onto that home's page (`galaxia client connect --no-window`), and that home
-	 * lists it so where its galaxia knows how
+	/** (1.8) false: this machine has no window onto that home's page (`lighthouse client connect --no-window`), and that
+	 * home lists it so where its galaxia knows how
 	 */
 	window?: boolean | null;
 }
@@ -451,14 +451,14 @@ export class MachinesClient {
 	/** A Lighthouse home started on machine `name` (1.2; DESIGN.md, "Step 27", 1), as a job: Node (22.13 or newer) and
 	 * Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home folder
 	 * there>/galaxia; something there already: the job asks first, as an add's copy does -- `answer`), installed and built
-	 * there, and its home `home` started (`galaxia --home <home> start --port <port>`); kept in <home>/servers.json.
+	 * there, and its home `home` started (`lighthouse --home <home> start --port <port>`); kept in <home>/servers.json.
 	 * Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no such machine.
 	 */
 	serve(args: ServeArgs, options: CallOptions = {}): Promise<Job> {
 		return this.rpc.call("serve", args, options) as Promise<Job>;
 	}
 
-	/** The Lighthouse home started on machine `name` stopped (`galaxia --home <home> stop --all` there), as a job; its
+	/** The Lighthouse home started on machine `name` stopped (`lighthouse --home <home> stop --all` there), as a job; its
 	 * record dropped, its folders left there. not_found: none was started there.
 	 */
 	unserve(args: UnserveArgs, options: CallOptions = {}): Promise<Job> {
@@ -483,7 +483,7 @@ export class MachinesClient {
 	}
 
 	/** (1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.galaxia by default) joined,
-	 * as a job, for this machine to be its client (`galaxia client connect`): its address read there, its code folder
+	 * as a job, for this machine to be its client (`lighthouse client connect`): its address read there, its code folder
 	 * found (`code`, else what its own agents/bin/galaxia runs, else ~/galaxia), and kept as joined -- lending then works
 	 * as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full,
 	 * or a home started from here kept there already. not_found: no such machine.
@@ -533,8 +533,8 @@ export class MachinesClient {
 	 * machine, folder, port, command}. `what`: server (a new server on `machine` -- here, a home at `folder` started from
 	 * this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on `machine`,
 	 * started by its own galaxia), client (this machine a client of the server found running at `path` on `machine`, in
-	 * `folder`: `galaxia client connect --folder`). Invalid: why it can't (a folder holding another Lighthouse, a port in
-	 * use here). not_found: no such machine.
+	 * `folder`: `lighthouse client connect --folder`). Invalid: why it can't (a folder holding another Lighthouse, a port
+	 * in use here). not_found: no such machine.
 	 */
 	starting(args: StartingArgs, options: CallOptions = {}): Promise<Record<string, unknown>> {
 		return this.rpc.call("starting", args, options) as Promise<Record<string, unknown>>;

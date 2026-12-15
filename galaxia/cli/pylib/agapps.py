@@ -1,5 +1,5 @@
 """agapps: the platform's apps, from an agent's own Python -- the same tools its harness gives it (MCP's `<app>_<tool>`)
-and `galaxia apps call` runs, called from a script, so it can loop over them and keep what it reads out of its context.
+and `lighthouse apps call` runs, called from a script, so it can loop over them and keep what it reads out of its context.
 
     import agapps
     agapps.installed()                       # every app installed, and who may use it
@@ -7,7 +7,7 @@ and `galaxia apps call` runs, called from a script, so it can loop over them and
     agapps.about("<app>")                    # an app's instructions and its tools, with what each takes
     app = agapps.app("<app>")                # an app, by its name
     got = app.read(page="To dos")            # its tool `read`: <app>_read, with these arguments as keywords
-    agapps.ls()                              # the platform's folders, agents and apps (`galaxia ls`)
+    agapps.ls()                              # the platform's folders, agents and apps (`lighthouse ls`)
     agapps.call("<app>_read", {"page": "To dos"})   # any tool, by its full name
 
 Every call goes to the platform that runs you, which checks it as it checks a tool call: you may use an app's instance
@@ -76,11 +76,24 @@ def actor() -> Optional[str]:
     return next((os.environ[v] for v in ACTOR_VARS if os.environ.get(v)), None)
 
 
+def _home() -> str:
+    """Lighthouse's home: GALAXIA_HOME (or LIGHTHOUSE_HOME, its name since the rename), else ~/.galaxia where that is a
+    folder of its own -- the user's from before the rename -- else ~/.lighthouse (galaxia/core/home.py's `own_folder`:
+    standard library only here)."""
+    named = os.environ.get("GALAXIA_HOME") or os.environ.get("LIGHTHOUSE_HOME")
+    if named:
+        return os.path.abspath(os.path.expanduser(named))
+    old = os.path.expanduser("~/.galaxia")
+    if os.path.isdir(old) and not os.path.islink(old):
+        return old
+    return os.path.expanduser("~/.lighthouse")
+
+
 def platform() -> Optional[str]:
     """The address of the platform that runs this session; None if there is none."""
     if os.environ.get(PLATFORM_VAR):
         return os.environ[PLATFORM_VAR].rstrip("/")
-    home = os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME") or "~/.galaxia"))
+    home = _home()
     try:                                        # (galaxia/core/home.py's `address_file`: standard library only here)
         with open(os.path.join(home, "run", "address.json"), encoding="utf-8") as fh:
             return str(json.load(fh)["url"]).rstrip("/")

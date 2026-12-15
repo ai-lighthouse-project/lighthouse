@@ -276,7 +276,7 @@ class NeverTheirsTest(Case):
         jobs = self.jobs(docker())
         with self.assertRaises(rpc.Refused) as e:
             jobs.delete("theirs")
-        self.assertIn("galaxia machines remove theirs", e.exception.message)
+        self.assertIn("lighthouse machines remove theirs", e.exception.message)
         with self.assertRaises(rpc.NotFound):
             jobs.delete("nobody")
         self.assertEqual(self.machines.calls, [])
@@ -588,7 +588,7 @@ class ProbeTest(unittest.TestCase):
 
 
 class ServiceTest(unittest.TestCase):
-    """The whole of it through the service as `galaxia start` runs it, over its socket: a local Python the other
+    """The whole of it through the service as `lighthouse start` runs it, over its socket: a local Python the other
     machine (the command kind), its Lighthouse folder and a folder copied in both the test's own; added, connected, its
     details said; then removed with what adding it made -- Lighthouse stopped there and its folder deleted, the copy
     left."""

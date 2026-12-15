@@ -72,6 +72,7 @@ import uuid
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote, unquote, urlsplit
 
+from galaxia.agents.model import message_types
 from galaxia.agents.model.settings import MACHINE_HARNESS, MACHINE_MCP
 
 from ..base import MachineBase
@@ -92,11 +93,11 @@ NOT_FOUND, INVALID, INTERNAL, NO_METHOD, BAD_PARAMS = -32004, -32600, -32603, -3
 #: makes, removes or copies (apply_patch); its own reads (AGENTS.md, .git, skills, its environment) are served as before.
 TURNED_OFF = {
     "process/start": "exec_command is turned off here: run the command in a Python program with {exec} instead "
-                     "-- {exec}({{code: \"print(galaxia.machine.run('<command>')['output'])\"}}). Do not call "
+                     "-- {exec}({{code: \"print({obj}.machine.run('<command>')['output'])\"}}). Do not call "
                      "exec_command again.",
     **dict.fromkeys(("fs/writeFile", "fs/createDirectory", "fs/remove", "fs/copy"),
                     "apply_patch and file writes are turned off here: edit files in a Python program with {exec} "
-                    "instead -- galaxia.machine.replace(path, old, new) or .write(path, content) in its code. Do not "
+                    "instead -- {obj}.machine.replace(path, old, new) or .write(path, content) in its code. Do not "
                     "call apply_patch again."),
 }
 #: The executor's word for a directory, its `stat`'s and `list`'s type (apps/executor/executor/files.py): no folder of
@@ -401,7 +402,9 @@ class Connection:
                     "apply_patch", f"`{self.machine.prefix}edit` or `{self.machine.prefix}write`"
                 )
                 raise Failed(INVALID, f"{action} is disabled here. Use {tools} on the ag-apps MCP server.")
-            raise Failed(INVALID, TURNED_OFF[method].format(exec=self.machine.exec_name))
+            exec_name = self.machine.exec_name     # (a program's object by the name its agent was told: RENAME.md, C1)
+            obj = "lighthouse" if message_types.EXEC_NOW in exec_name else "galaxia"
+            raise Failed(INVALID, TURNED_OFF[method].format(exec=exec_name, obj=obj))
         if method.startswith("process/"):
             return await self.process(method, p)
         if method.startswith("fs/"):

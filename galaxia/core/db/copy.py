@@ -627,7 +627,7 @@ class CopyService:
         self.data = os.path.realpath(homes.data(home))
         said = role(self.data)
         if said is None:
-            raise RuntimeError(f"{self.data} is not a copy's data folder (its role.json says no copy): `galaxia server "
+            raise RuntimeError(f"{self.data} is not a copy's data folder (its role.json says no copy): `lighthouse server "
                                "add --on` makes one")
         if said.get("standby") is True and not standby:
             raise RuntimeError("a prepared server standby only serves replication until promoted")

@@ -35,7 +35,7 @@
 // Every window of the app is opened in one place, `openWindow`, by what it shows: this home's Lighthouse, another
 // machine's, or an item or a tab of either's page.
 //
-// ITS CODE CHANGED (relaunch.ts): once its build (dist/, where this runs from: `galaxia update` builds it again where
+// ITS CODE CHANGED (relaunch.ts): once its build (dist/, where this runs from: `lighthouse update` builds it again where
 // its commits change it) has settled with code other than what it runs, the app relaunches itself -- not while the
 // user holds the mouse's button in one of its pages (a drag) or a site's permission ask waits on them -- its windows
 // onto servers and its pages' own kept -- each with its tabs as they are (29.3) -- and opened again once this home's

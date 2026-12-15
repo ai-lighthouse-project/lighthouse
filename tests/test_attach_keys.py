@@ -1,4 +1,4 @@
-"""`galaxia <harness>` and `galaxia attach`'s detach key (galaxia/cli/attach.py): Ctrl-\\ in each form a terminal sends
+"""`lighthouse <harness>` and `lighthouse attach`'s detach key (galaxia/cli/attach.py): Ctrl-\\ in each form a terminal sends
 it -- the byte, the kitty keyboard protocol's CSI-u, xterm's modifyOtherKeys -- detaches, split across reads or not,
 never inside a bracketed paste; what came before it in the read goes to the agent, nothing after it; every other key
 goes on as it came; [start] detach_key = "none" turns it off. And attach() itself, on a pipe for a terminal: what is
@@ -213,7 +213,7 @@ class AttachTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(b"".join(typed), b"hello\x1b[Aok\r")
         self.assertIn("galaxia: attached to a1; Ctrl-\\ detaches (the agent goes on running)", said)
-        self.assertIn("galaxia: detached from a1; it goes on running (galaxia attach a1)", said)
+        self.assertIn("galaxia: detached from a1; it goes on running (lighthouse attach a1)", said)
 
     def test_esc_alone_reaches_the_agent_once_nothing_follows(self):
         code, typed, _ = self.run_attach([b"\x1b", b"x"])

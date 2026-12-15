@@ -21,8 +21,8 @@ WHAT IS THE HOME'S, MADE THE CLIENT'S. GALAXIA_HOME: the node folder (this proce
 /api/apps/*) as it is, its token included. The rest of the environment: the user's, as the script gives it (core/
 machines/client.py's USER_ENV), with what the run's launch added (`extra`: what differs from the server's own).
 
-REFUSED (`probe`), each said plainly: a client on another commit than its server's (update it: `galaxia update` there,
-or `galaxia client restart`), or where either's is not known (a copy `serve` made says its own: client.py's
+REFUSED (`probe`), each said plainly: a client on another commit than its server's (update it: `lighthouse update` there,
+or `lighthouse client restart`), or where either's is not known (a copy `serve` made says its own: client.py's
 COMMIT_FILE); one whose Python lacks the agent layer's packages; one with no window (its tools reach
 the server through it), or no endpoints (its context does); its folder not there.
 
@@ -79,19 +79,19 @@ def probe(asked: Dict[str, Any]) -> Dict[str, Any]:
     if not (theirs and ours):                 # (never a run on another Lighthouse than its server's: never half-working)
         return {"refused": f"can't tell whether {machine} runs the same Lighthouse as its server ("
                            f"{'its server' if not theirs else machine} says no commit): update this client (`galaxia "
-                           f"update` there, or `galaxia client restart`), or its server from a git checkout"}
+                           f"update` there, or `lighthouse client restart`), or its server from a git checkout"}
     if theirs != ours:                        # (step 34: which one is behind, as this checkout's history says)
         same = "an agent runs on a client only when it runs the same Lighthouse as its server"
         order = C.order_of(C.CHECKOUT, ours, theirs)
         if order == "newer":
             return {"refused": f"{machine} runs a newer Lighthouse ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
-                               f"Update the server (`galaxia update` on it), then start the agent again"}
+                               f"Update the server (`lighthouse update` on it), then start the agent again"}
         if order == "apart":
             return {"refused": f"{machine} runs Lighthouse {ours[:8]} and its server {theirs[:8]}, neither an update "
-                               f"of the other: {same}. Put both on one version (`galaxia update` on each), then start "
+                               f"of the other: {same}. Put both on one version (`lighthouse update` on each), then start "
                                f"the agent again"}
         return {"refused": f"{machine} runs an older Lighthouse ({ours[:8]}) than its server ({theirs[:8]}): {same}. "
-                           f"Update this client (`galaxia update` there, or `galaxia client restart`), then start "
+                           f"Update this client (`lighthouse update` there, or `lighthouse client restart`), then start "
                            f"the agent again"}
     missing = C.agent_layer_missing()
     if missing:
@@ -100,11 +100,11 @@ def probe(asked: Dict[str, Any]) -> Dict[str, Any]:
     if not page:
         return {"refused": f"{machine} has no window onto its server (a client started with --no-window, or its "
                            f"window stopped): an agent's tools reach the server through it. Connect it with a window "
-                           f"(`galaxia client connect {server_of(at)}` there)"}
+                           f"(`lighthouse client connect {server_of(at)}` there)"}
     if not homes.carried(at):
         return {"refused": f"{machine} serves none of its server's services (connected with --no-endpoints): an "
                            f"agent's context reaches the server through them. Connect it with endpoints "
-                           f"(`galaxia client connect {server_of(at)} --endpoints` there)"}
+                           f"(`lighthouse client connect {server_of(at)} --endpoints` there)"}
     cwd = os.path.expanduser(str(asked.get("cwd") or "~"))
     if asked.get("make") and os.path.isabs(cwd) and not os.path.exists(cwd):
         try:                                                  # (32.3d1: a new agent's, as its executor makes its own)

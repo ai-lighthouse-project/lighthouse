@@ -29,10 +29,11 @@ from galaxia.agents.organization.reach import ALIASES   # what `send`, `show` an
 # or from another agent (its id, and its name as JSON; "actor" before DESIGN.md's "Agent, not actor"). A watch's news
 # (`update`) is no one's message: its first line says which watch and what became of the agent watched, then what it
 # was asked and said last, and the watcher's note.
-# (Their words are what the receiving model reads, and what an older message is read back by: knowledge's senders.py.)
-FROM_COORDINATOR = 'Message from the coordinator agent{over} (answer it with: galaxia agents send {id} "..."):'
-FROM_ACTOR = 'Message from agent {id}{name} (answer it with: galaxia agents send {id} "..."):'
-UPDATE_HEAD = "Update (you asked with `galaxia agents when`, watch {n}): agent {id}{name} is done: {how}."
+# (Their words are what the receiving model reads, and what an older message is read back by: knowledge's senders.py,
+# which reads the command's names before as well: galaxia, ag.)
+FROM_COORDINATOR = 'Message from the coordinator agent{over} (answer it with: lighthouse agents send {id} "..."):'
+FROM_ACTOR = 'Message from agent {id}{name} (answer it with: lighthouse agents send {id} "..."):'
+UPDATE_HEAD = "Update (you asked with `lighthouse agents when`, watch {n}): agent {id}{name} is done: {how}."
 # What a lead is told as a subagent's start makes it one: no restart, nothing at launch (organization's roles.py `lead`)
 LEAD = ("You now lead your subagents: they are in the folder {folder}, and you are its coordinator agent. Wait on "
         "them, or be told as each is done; follow up with them; settle their conflicts -- and go on with your own "

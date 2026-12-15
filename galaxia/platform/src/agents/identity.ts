@@ -1,7 +1,7 @@
 // (exec identity, after step 37.3b) WHO A PROGRAM'S COMMAND RUNS AS: a command a galaxia_exec program runs through its
 // executor (`run`) is given its agent's identity in its environment, as its harness's own commands are (Claude Code's
 // shell, translated into the executor's run: model_calls/machines.py's `carrying`) -- so that `galaxia actors` and
-// `galaxia apps` in it act as that agent:
+// `lighthouse apps` in it act as that agent:
 //
 //     GALAXIA_AGENT        the agent whose program it is
 //     GALAXIA_RUN_TOKEN    the run token the agent's own galaxia_exec call carried (checked at its route: the caller's

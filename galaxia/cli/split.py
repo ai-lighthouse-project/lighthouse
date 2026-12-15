@@ -1,4 +1,4 @@
-"""`galaxia server split` and `galaxia server join` (DESIGN.md, step 42: the home split): a whole home's data moved to a
+"""`lighthouse server split` and `lighthouse server join` (DESIGN.md, step 42: the home split): a whole home's data moved to a
 server's folder of its own beside it -- or back -- while what runs there goes on.
 
     split(home, to, live, say)   the home's four databases (log.db, galaxia.db, agents/agents.db, agents/context.db, each
@@ -175,7 +175,7 @@ def split(home: str, to: Optional[str] = None, live: Optional[Live] = None,
         say("starting the server, then the home's agents, context and web services on it")
         live.start_data(to)
         live.restart_instance(home)
-    say(f"{home} is now this server's instance; `galaxia server join` puts the data back")
+    say(f"{home} is now this server's instance; `lighthouse server join` puts the data back")
     return 0
 
 

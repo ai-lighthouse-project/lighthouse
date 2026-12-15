@@ -28,22 +28,30 @@ it("lists only the program tools for a launch with skills, without hiding capabi
   g.origin = "http://127.0.0.1:4999";
   const kit = await g.launchKit(ROWS[0]);
   const names = Object.keys(kit.skills ?? {});
+  // (a launch kit is a launch of now's: its skills by their names since the rename to Lighthouse, shared/names_now.ts)
   assert.deepEqual(names.sort(), [
-    "galaxia-app-book",
-    "galaxia-app-files",
-    "galaxia-app-paper-news",
-    "galaxia-cli",
-    "galaxia-coordination",
-    "galaxia-notes",
+    "lighthouse-app-book",
+    "lighthouse-app-files",
+    "lighthouse-app-paper-news",
+    "lighthouse-cli",
+    "lighthouse-coordination",
+    "lighthouse-notes",
   ]);
-  assert.match(kit.skills?.["galaxia-notes"] ?? "", /apps_help.*notes/);
-  assert.doesNotMatch(kit.skills?.["galaxia-notes"] ?? "", /Read the notebook/);
-  assert.match(kit.skills?.["galaxia-app-paper-news"] ?? "", /apps_help.*paper_news/);
-  assert.doesNotMatch(kit.skills?.["galaxia-app-paper-news"] ?? "", /Read the feed|Manifest.*marker|command/);
-  const coordination = kit.skills?.["galaxia-coordination"] ?? "";
-  assert.match(coordination, /galaxia\.agents\.send\(ref="coordinator".*with_agents=/);
-  assert.match(coordination, /authorized delegation.*galaxia\.agents\.new/);
-  assert.match(coordination, /galaxia\.agents\.when.*galaxia\.agents\.wait.*stay=True/);
+  assert.match(kit.skills?.["lighthouse-notes"] ?? "", /^---\nname: lighthouse-notes\n/);
+  assert.match(kit.skills?.["lighthouse-notes"] ?? "", /apps_help.*notes/);
+  assert.doesNotMatch(kit.skills?.["lighthouse-notes"] ?? "", /Read the notebook/);
+  assert.match(kit.skills?.["lighthouse-app-paper-news"] ?? "", /apps_help.*paper_news/);
+  assert.doesNotMatch(kit.skills?.["lighthouse-app-paper-news"] ?? "", /Read the feed|Manifest.*marker|command/);
+  assert.match(
+    kit.skills?.["lighthouse-cli"] ?? "",
+    /Use lighthouse_exec with a short description.*lighthouse\.tools\(\)/,
+  );
+  for (const text of Object.values(kit.skills ?? {}))
+    assert.doesNotMatch(text, /galaxia_exec|galaxia\.(?!py)|galaxia-/);
+  const coordination = kit.skills?.["lighthouse-coordination"] ?? "";
+  assert.match(coordination, /lighthouse\.agents\.send\(ref="coordinator".*with_agents=/);
+  assert.match(coordination, /authorized delegation.*lighthouse\.agents\.new/);
+  assert.match(coordination, /lighthouse\.agents\.when.*lighthouse\.agents\.wait.*stay=True/);
   assert.match(coordination, /Close a subagent.*unless the user interacted with it/);
   assert.equal(kit.instructions, "Use book.");
   assert.equal(kit.skill_instructions, "");
@@ -53,7 +61,7 @@ it("lists only the program tools for a launch with skills, without hiding capabi
     { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } },
     "c1",
   );
-  const skillsQuery = { app_skills: names.map((name) => name.slice("galaxia-".length)).join(",") };
+  const skillsQuery = { app_skills: names.map((name) => name.slice("lighthouse-".length)).join(",") };
   const plain = await routes.mcp(init);
   const native = await routes.mcp({ ...init, query: skillsQuery });
   assert.match(plain.body.toString(), /Read the notebook with notes_read/);
@@ -68,6 +76,32 @@ it("lists only the program tools for a launch with skills, without hiding capabi
     ["galaxia_exec", "galaxia_running", "galaxia_output", "galaxia_kill"],
   );
   assert.match(tools[0].description, /apps_help.*galaxia.agents.send/);
+  // a launch of now (tool_names=lighthouse): the same, by their names since the rename to Lighthouse -- each tool's
+  // words, and what it is told; either name called is the same tool
+  const nowQuery = { ...skillsQuery, tool_names: "lighthouse" };
+  const nowTools = JSON.parse((await routes.mcp({ ...list, query: nowQuery })).body.toString()).result.tools;
+  assert.deepEqual(
+    nowTools.map((tool: { name: string }) => tool.name),
+    ["lighthouse_exec", "lighthouse_running", "lighthouse_output", "lighthouse_kill"],
+  );
+  assert.match(nowTools[0].description, /apps_help.*lighthouse.agents.send/);
+  assert.doesNotMatch(JSON.stringify(nowTools), /galaxia_exec|galaxia\.(?!py)/);
+  const nowTold = (await routes.mcp({ ...init, query: nowQuery })).body.toString();
+  assert.match(nowTold, /Use the lighthouse-notes skill/);
+  assert.match(nowTold, /Use the lighthouse-coordination skill/);
+  assert.doesNotMatch(nowTold, /galaxia_exec|galaxia-notes|galaxia-coordination/);
+  const running = async (name: string, query: Record<string, string>) =>
+    JSON.parse(
+      (
+        await routes.mcp({
+          ...req("/mcp/c1", { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name, arguments: {} } }, "c1"),
+          query,
+        })
+      ).body.toString(),
+    ).result;
+  const runningNow = await running("lighthouse_running", nowQuery);
+  assert.equal(runningNow.isError, false);
+  assert.deepEqual(await running("galaxia_running", skillsQuery), runningNow);
   assert.ok((await g.tools("g")).some((tool) => tool.name === "notes_add"));
   const available = (await g.programTools(ROWS[0])).map((tool) => tool.name);
   assert.ok(available.includes("notes_add") && available.includes("agents_send"));

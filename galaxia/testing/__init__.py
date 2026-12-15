@@ -2,7 +2,7 @@
 
     home        HomeBase: a test with a home of its own (group "g", a Codex actor c1 and a Claude Code one c2), removed
                 after; build(), the same home anywhere
-    platform   Platform: Lighthouse's platform on that home, run by the home's supervisor as `galaxia start` runs it, the
+    platform   Platform: Lighthouse's platform on that home, run by the home's supervisor as `lighthouse start` runs it, the
                 app folders given installed and no other, reached over HTTP and its sockets alone -- its routes, its
                 apps' origins, its control routes (/_test/...) for what no route gives: a black box, so any server
                 passes or fails the same tests

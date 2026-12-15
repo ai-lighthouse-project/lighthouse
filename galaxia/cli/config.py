@@ -1,4 +1,4 @@
-"""`galaxia config`: the home's settings -- the command's own ([start], [harnesses]: how each harness is launched) and
+"""`lighthouse config`: the home's settings -- the command's own ([start], [harnesses]: how each harness is launched) and
 the context side's ([context], [groups], each group's groups/<g>.toml), shown and changed in this process.
 
     [start]                 the group a harness's agent starts in, the terminal's detach key, the harness a new agent
@@ -7,13 +7,13 @@ the context side's ([context], [groups], each group's groups/<g>.toml), shown an
                             class found by its name, galaxia/agents/execution/harnesses/<harness>/; a harness of your own named
                             by `class`: galaxia/agents/execution/harnesses/launching.py)
 
-    galaxia config path                 the home (made, with its config.toml, if new)
-    galaxia config list                 every policy, the context sources a new group gets, and any problem
-    galaxia config groups               every group: its policy and context sources; then what the home's log holds
-    galaxia config show <group>         a group's settings, as they resolve
-    galaxia config new <group> [--policy P] [--poller X ... | --no-pollers] [--force]
+    lighthouse config path                 the home (made, with its config.toml, if new)
+    lighthouse config list                 every policy, the context sources a new group gets, and any problem
+    lighthouse config groups               every group: its policy and context sources; then what the home's log holds
+    lighthouse config show <group>         a group's settings, as they resolve
+    lighthouse config new <group> [--policy P] [--poller X ... | --no-pollers] [--force]
                                         a group's settings made ahead of use
-    galaxia config model [NAME] [--api-base URL] [--key-env VAR]
+    lighthouse config model [NAME] [--api-base URL] [--key-env VAR]
                                         the context model: shown, or set in config.toml ([context.model])
 
 The rest of the file -- [context], [groups] -- is the context side's (galaxia/agents/context/building.py), which
@@ -37,9 +37,9 @@ HEADER = '''
 # ================================================================ start and harnesses
 # How Lighthouse starts each harness: added with the defaults written out; edit freely.
 
-# The group `galaxia <harness>` starts an agent in ("." for one of its own); `galaxia <harness> --group NAME`
+# The group `lighthouse <harness>` starts an agent in ("." for one of its own); `lighthouse <harness> --group NAME`
 # (or `--group .`) overrides it for one start. The key that detaches your terminal from the agent it is attached to
-# (`galaxia <harness>`, `galaxia attach`; the agent goes on): "ctrl-\\\\" (Ctrl-\\, the default), or "none" (every key
+# (`lighthouse <harness>`, `lighthouse attach`; the agent goes on): "ctrl-\\\\" (Ctrl-\\, the default), or "none" (every key
 # goes to the agent; closing the terminal detaches). The harness a new agent starts on where its start names none --
 # the page's "+ Agent" (Settings -> General sets it): one of [harnesses] below by its name; none set, Lighthouse's
 # default harness where it runs, else the first that runs.
@@ -66,9 +66,11 @@ HARNESSES_HEADER = """
 
 
 #: The environment variables ag and every harness read: (name, "", default, what it does). A
-#: harness's own are its launcher's `environment`. The docs' tables are made from both.
+#: harness's own are its launcher's `environment`. The docs' tables are made from both. Each is read by its name since
+#: the rename to Lighthouse too, LIGHTHOUSE_<X> for GALAXIA_<X> (galaxia/__init__.py), GALAXIA_<X> kept where both are.
 ENVIRONMENT = (
-    ("GALAXIA_HOME", "", "~/.galaxia", "The home directory: settings, groups, logs."),
+    ("GALAXIA_HOME", "", "~/.lighthouse", "The home directory: settings, groups, logs. (By default ~/.galaxia where "
+                                          "that is a folder from before the rename to Lighthouse.)"),
     ("GALAXIA_PYTHON", "", "python3", "The Python that runs the context code's commands. The Claude Code and Codex "
                                  "proxies default to the Python they run in."),
     ("GALAXIA_LLM_MODEL", "", "[context.model] model", "The context model: the LLM the policies call."),
@@ -86,10 +88,10 @@ ENVIRONMENT = (
     ("GALAXIA_BANG_PYTHON", "", "set by Lighthouse", "The Python that sends such a command there."),
     ("GALAXIA_BANG_NEXT", "", "set by Lighthouse", "The user's own CLAUDE_CODE_SHELL_PREFIX, for what Lighthouse's does not "
                                            "send (hooks)."),
-    ("GALAXIA_AGENT", "", "set by the platform", "The agent `galaxia agents`, `galaxia apps` and agapps ask as. Where it "
+    ("GALAXIA_AGENT", "", "set by the platform", "The agent `lighthouse agents`, `lighthouse apps` and agapps ask as. Where it "
                                              "is unset (a harness the platform did not start), its harness's session "
                                              "(CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID)."),
-    ("GALAXIA_PLATFORM", "", "set by the platform", "The platform `galaxia agents`, `galaxia apps`, `galaxia ls` and `galaxia groups` "
+    ("GALAXIA_PLATFORM", "", "set by the platform", "The platform `lighthouse agents`, `lighthouse apps`, `lighthouse ls` and `lighthouse groups` "
                                                 "ask: the one that runs the agent, else the one serving the home "
                                                 "(<home>/run/address.json)."),
     ("GALAXIA_AGENT_API", "", "socket", "How Python reaching the agent layer through its client does: socket (the "
@@ -106,8 +108,9 @@ ENVIRONMENT = (
     ("GALAXIA_CONTEXT_SOCKET", "", "set by the agent service", "The home's context service."),
     ("GALAXIA_RUN_TOKEN", "", "set by the agent service", "The token of the agent run a process belongs to: its "
                                                    "calls made as that agent carry it, and are refused without it."),
-    ("GALAXIA_CLIENTS", "", "~/.galaxia-clients", "Where this machine's clients of Lighthouse servers live, a folder "
-                                                  "each (galaxia client; DESIGN.md, Step 32)."),
+    ("GALAXIA_CLIENTS", "", "~/.lighthouse-clients", "Where this machine's clients of Lighthouse servers live, a "
+                                                     "folder each (lighthouse client; DESIGN.md, Step 32). (By default "
+                                                     "~/.galaxia-clients where that is a folder from before.)"),
     ("GALAXIA_MOVE_PROGRESS", "", "set by the platform", "1: mark home-move progress lines for the platform to report."),
     ("GALAXIA_HOME_INDEX_CHECK", "", "", "1: every answer of the home's index compared with the database's (tests)."),
     ("GALAXIA_STUB_HARNESS", "", "", "Set: the stub stands in for every harness (tests, test homes); nothing real "
@@ -119,7 +122,7 @@ ENVIRONMENT = (
     ("GALAXIA_UNTIE_UNREADABLE", "", "", "Groups (comma-separated) the platform's untie (step 35) reads as the agent "
                                          "service could not read them: its rehearsal's, to make it wait; never set "
                                          "otherwise."),
-    ("GALAXIA_PLATFORM_PYTHON", "", "set by `galaxia start`", "Lighthouse's Python, told the platform: an app's "
+    ("GALAXIA_PLATFORM_PYTHON", "", "set by `lighthouse start`", "Lighthouse's Python, told the platform: an app's "
                                                             "backend and environment run on it."),
     ("GALAXIA_TEST_PYTHON", "", "", "The Python the TypeScript platform's own tests run Lighthouse's services with "
                                     "(tests)."),
@@ -138,15 +141,16 @@ def template() -> str:
 
 
 def home() -> str:
-    """The context manager's home: GALAXIA_HOME, or ~/.galaxia (under tests, the user's own refused: core/home.py's
-    `refused`)."""
+    """The context manager's home: GALAXIA_HOME, or core/home.py's `own_folder` (under tests, the user's own refused:
+    its `refused`)."""
     from galaxia.core import home as homes
-    return homes.refused(os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME") or "~/.galaxia")))
+    return homes.refused(os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME")
+                                                            or homes.own_folder(".galaxia"))))
 
 
 def platform_file() -> str:
     """Where the platform serving the home names itself: <home>/run/address.json (galaxia/core/home.py's
-    `address_file`), for `galaxia agents`, `apps`, `ls` and `groups` outside an agent."""
+    `address_file`), for `lighthouse agents`, `apps`, `ls` and `groups` outside an agent."""
     return os.path.join(home(), "run", "address.json")
 
 
@@ -171,7 +175,7 @@ def ensure() -> str:
     return p
 
 
-#: The command's own words: no harness may be named one. `gatherers`, `show`, `new` and `model` are `galaxia config`'s,
+#: The command's own words: no harness may be named one. `gatherers`, `show`, `new` and `model` are `lighthouse config`'s,
 #: given at the top for short by the command of before (`run_here`).
 HOME_SHORTCUTS = ("gatherers", "show", "new", "model")
 RESERVED = ("help", "home", "config", "status", "stop", "agents", "actors", "apps", "ls", "tasks", "groups") + HOME_SHORTCUTS
@@ -202,7 +206,7 @@ def load() -> Dict[str, Any]:
             "harnesses": {name: section.as_dict() for name, section in harnesses.items()}}
 
 
-# ---------------------------------------------------------------- the context side's settings: `galaxia config ...`
+# ---------------------------------------------------------------- the context side's settings: `lighthouse config ...`
 
 
 def context_home() -> Any:
@@ -329,8 +333,8 @@ def cmd_model(h: Any, model: Optional[str], api_base: Optional[str], key_env: Op
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """`galaxia config <command>` (module doc), in this process, on the home GALAXIA_HOME names."""
-    ap = argparse.ArgumentParser(prog="galaxia config")
+    """`lighthouse config <command>` (module doc), in this process, on the home GALAXIA_HOME names."""
+    ap = argparse.ArgumentParser(prog="lighthouse config")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("path")
     sub.add_parser("list")

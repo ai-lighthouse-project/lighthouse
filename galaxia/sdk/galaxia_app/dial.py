@@ -55,6 +55,25 @@ class UsersHome(RuntimeError):
     """(under tests) The user's own home, refused (module doc's `address`)."""
 
 
+def setting(env_name: str) -> Optional[str]:
+    """A setting of the environment by its name (GALAXIA_<X>), else by its name since the rename to Lighthouse
+    (LIGHTHOUSE_<X>); None, neither set. (Lighthouse starts an app with the GALAXIA_ names: the new ones are for an app
+    run by hand.)"""
+    return os.environ.get(env_name) or os.environ.get("LIGHTHOUSE_" + env_name[len("GALAXIA_"):]) or None
+
+
+def home_folder() -> str:
+    """Lighthouse's home on this machine: GALAXIA_HOME (LIGHTHOUSE_HOME), else ~/.galaxia where that is a folder of its
+    own -- the user's from before the rename to Lighthouse -- else ~/.lighthouse (as Lighthouse's core takes it)."""
+    named = setting(HOME_ENV)
+    if named:
+        return os.path.expanduser(named)
+    old = os.path.join(os.path.expanduser("~"), ".galaxia")
+    if os.path.isdir(old) and not os.path.islink(old):
+        return old
+    return os.path.join(os.path.expanduser("~"), ".lighthouse")
+
+
 def _users_own(home: str) -> bool:
     """Whether `home` is the user's own Lighthouse home, ~/.galaxia -- under $HOME, or the account's own home -- or in it,
     under tests and not meant (galaxia/core/home.py's `refused`)."""
@@ -68,7 +87,8 @@ def _users_own(home: str) -> bool:
         pass
     real = os.path.realpath(home)
     return any(real == own or real.startswith(own + os.sep)
-               for own in (os.path.realpath(os.path.join(top, ".galaxia")) for top in tops))
+               for own in (os.path.realpath(os.path.join(top, name)) for top in tops
+                           for name in (".galaxia", ".lighthouse")))
 
 
 def address(url: Optional[str] = None) -> Optional[str]:
@@ -76,9 +96,9 @@ def address(url: Optional[str] = None) -> Optional[str]:
     tests, the user's own home refused (UsersHome)."""
     if url:
         return url.rstrip("/")
-    if os.environ.get(URL_ENV):
-        return os.environ[URL_ENV].rstrip("/")
-    home = os.environ.get(HOME_ENV) or os.path.join(os.path.expanduser("~"), ".galaxia")
+    if setting(URL_ENV):
+        return str(setting(URL_ENV)).rstrip("/")
+    home = home_folder()
     if _users_own(home):
         raise UsersHome(f"{home} is the user's own Lighthouse home, and this runs under tests ({TESTING_ENV}=1): not "
                         f"dialed -- give it a home of the test's own (GALAXIA_HOME, GALAXIA_URL), or set "

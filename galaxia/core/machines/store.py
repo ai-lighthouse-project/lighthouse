@@ -1,6 +1,6 @@
 """The list of machines (DESIGN.md, "Step 23", 5): <home>/machines.json (0600), {"machines": [{name, reach, home}]} --
 each machine but the home itself (`local`, never listed). Read and written under its lock (machines.json.lock): the
-machines service writes it, and `galaxia machines` where the service does not run. Standard library and galaxia.core
+machines service writes it, and `lighthouse machines` where the service does not run. Standard library and galaxia.core
 alone.
 
     NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Lighthouse folder where
@@ -45,9 +45,9 @@ from galaxia.core import home as homes
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
 LOCAL = "local"
 DEFAULT_HOME = "~/.galaxia-node"
-#: (1.7) where a machine's Lighthouse folders are looked for, none said: a home, the clients' folder, nodes (each `~` the
-#: user's home there; `*` any characters)
-FOLDERS = ["~/.galaxia", "~/.galaxia-clients", "~/.galaxia-node*"]
+#: (1.7) where a machine's Lighthouse folders are looked for, none said: a home, the clients' folder -- by their names
+#: since the rename to Lighthouse and before it -- and nodes (each `~` the user's home there; `*` any characters)
+FOLDERS = ["~/.lighthouse", "~/.galaxia", "~/.lighthouse-clients", "~/.galaxia-clients", "~/.galaxia-node*"]
 
 Entry = Dict[str, Any]
 
@@ -168,7 +168,7 @@ def add(home: str, name: str, reach: Sequence[str], there: str = DEFAULT_HOME, c
     with _locked(home):
         entries = _read(home)
         if any(e["name"] == name for e in entries):
-            raise ValueError(f"a machine named {name} is listed already (galaxia machines remove {name} first)")
+            raise ValueError(f"a machine named {name} is listed already (lighthouse machines remove {name} first)")
         _write(home, entries + [entry])
     return entry
 
@@ -204,7 +204,7 @@ def instances(home: str) -> List[Entry]:
 
 
 def client(entry: Entry) -> bool:
-    """(1.6, step 32.3d1) Whether it is a client of this home -- one that joined it (`galaxia client connect`), listed
+    """(1.6, step 32.3d1) Whether it is a client of this home -- one that joined it (`lighthouse client connect`), listed
     so as it joined -- where an agent's run can be placed: a machine lent (27.3) is dialed too, but no client."""
     return entry.get("client") is True
 

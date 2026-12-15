@@ -33,7 +33,7 @@ class SystemActors(parts.Part):
     _part = "actors"
 
     def list_op(self, call: str, op: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """(1.14) one of `galaxia agents`' list operations for the agent of `call` -- folders, folder, move, save,
+        """(1.14) one of `lighthouse agents`' list operations for the agent of `call` -- folders, folder, move, save,
         unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group,
         refs) -- what it may file, reach and name decided as for that agent -> its answer (capability
         `coordinate`)"""
@@ -48,7 +48,7 @@ class SystemActors(parts.Part):
         return self._call("actors.call_as", {"call": call, "op": op, "args": args})
 
     def shown(self, call: str, refs: List[Any]) -> Dict[str, Any]:
-        """(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia agents watches` shows it to the agent
+        """(1.15, step 37.3b) each agent of `refs` (their ids) as `lighthouse agents watches` shows it to the agent
         whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}
         (capability `coordinate`)"""
         return self._call("actors.shown", {"call": call, "refs": refs})
@@ -892,8 +892,8 @@ class SystemGrants(parts.Part):
     def mint(self, call: str, ref: str) -> Dict[str, Any]:
         """(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when)
         -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b)
-        `target` as `galaxia agents when` shows it to the agent, `group` and `status` its; refused for the agent
-        itself, and for one it does not reach (capability `coordinate`)"""
+        `target` as `lighthouse agents when` shows it to the agent, `group` and `status` its; refused for the
+        agent itself, and for one it does not reach (capability `coordinate`)"""
         return self._call("grants.mint", {"call": call, "ref": ref})
 
     def revoke(self, call: str, grant: str) -> Dict[str, Any]:
@@ -1044,7 +1044,7 @@ class SystemMachines(parts.Part):
     def delete(self, name: str) -> Dict[str, Any]:
         """(step 25) a machine added by kind removed, and what adding it made: its container (only one started for
         it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one
-        added otherwise (`galaxia machines remove` takes it off the list) (capability `manage_apps`)"""
+        added otherwise (`lighthouse machines remove` takes it off the list) (capability `manage_apps`)"""
         return self._call("machines.delete", {"name": name})
 
     def jobs(self) -> List[Any]:
@@ -1229,7 +1229,7 @@ class SystemTree(parts.Part):
     def ls(self, call: str, path: Optional[str] = None) -> str:
         """(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root,
         app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances
-        (`galaxia ls`) (capability `coordinate`)"""
+        (`lighthouse ls`) (capability `coordinate`)"""
         return self._call("tree.ls", {"call": call, "path": path})
 
     def make(self, name: str, parent: Optional[str] = None, kind: Optional[str] = None) -> Dict[str, Any]:
@@ -1333,9 +1333,9 @@ class SystemUpdate(parts.Part):
     _part = "update"
 
     def plan(self, tests: Optional[bool] = None) -> Dict[str, Any]:
-        """what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not,
-        up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more,
-        files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the
+        """what updating Lighthouse would do (`lighthouse update --plan`, its repository fetched first): {can,
+        why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}],
+        more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the
         supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running
         shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted;
         none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no
@@ -1355,9 +1355,9 @@ class SystemUpdate(parts.Part):
         return self._call("update.plan", {"tests": tests})
 
     def start(self, to: str, force: Optional[bool] = None, apps: Optional[List[Any]] = None) -> Dict[str, Any]:
-        """Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which
-        outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps`
-        named updated -> {started, log} or {started: false, why} (capability `manage_apps`)"""
+        """Lighthouse updated to commit `to` (as update.plan named it), on its own (`lighthouse update --start`,
+        which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the
+        `apps` named updated -> {started, log} or {started: false, why} (capability `manage_apps`)"""
         return self._call("update.start", {"to": to, "force": force, "apps": apps})
 
     def progress(self) -> Dict[str, Any]:

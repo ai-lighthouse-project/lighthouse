@@ -166,7 +166,7 @@ def switch(folder: str, forward: dict[str, Any]) -> None:
                     raise server.ServerError(
                         f"{exc}. Could not confirm recovery of source writes ({recovery_error}). "
                         "After the link reconnects, check Move server → This client. If writes are paused, "
-                        "choose Resume source writes or run galaxia server abort-switch this-client. "
+                        "choose Resume source writes or run lighthouse server abort-switch this-client. "
                         "If the source is fenced, retry the same switch."
                     ) from exc
                 if recovery["resumed"]:

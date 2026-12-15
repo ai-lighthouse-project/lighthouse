@@ -1,6 +1,6 @@
 """The context code's command line, for what still runs it as a process of its own -- the runtime's (galaxia/agents/
 runtime/launch.py's `home_command`): a build asked, the model set -- and the test harness's (insert). The
-`galaxia config` commands are galaxia/cli/config.py's, run in the `galaxia` command's own process; the context model
+`lighthouse config` commands are galaxia/cli/config.py's, run in the `galaxia` command's own process; the context model
 asked once is the context service's `complete` job (galaxia/agents/context/jobs.py); what this package was is
 galaxia/agents/context/building.py.
 
@@ -33,7 +33,7 @@ from galaxia.agents.context.store import paths
 
 def cmd_model(h, model, api_base, key_env) -> int:
     """[context.model]: set what is given (a flag left out stays; "" removes it), then show it, and what overrides it
-    from the environment (`Home.model_said`: `galaxia config model`'s words)."""
+    from the environment (`Home.model_said`: `lighthouse config model`'s words)."""
     if model is not None and not model.strip():
         print("the model cannot be empty: name one, e.g. gemini/gemini-3.8-flash", file=sys.stderr)
         return 1

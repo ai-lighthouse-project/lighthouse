@@ -37,3 +37,21 @@ def _sdk_first() -> None:
 
 
 _sdk_first()
+
+
+#: The settings' names since the rename to Lighthouse, and before it -- the names the code reads (RENAME.md, stage C1)
+NOW, BEFORE = "LIGHTHOUSE_", "GALAXIA_"
+
+
+def _settings_by_their_new_names() -> None:
+    """Each LIGHTHOUSE_<X> setting in this process's environment taken as GALAXIA_<X>, the name the code reads, and
+    taken out of the environment, so no process this one starts is given it: GALAXIA_<X> is what Lighthouse and its
+    tests set for the processes they start (and what those that start one clean of this home strip, GALAXIA_*), so it
+    alone names each setting from here on. Where both are set, GALAXIA_<X> is kept: an inherited LIGHTHOUSE_HOME never
+    outweighs the GALAXIA_HOME a test or the platform gave this process."""
+    for name in [n for n in _os.environ if n.startswith(NOW) and len(n) > len(NOW)]:
+        value = _os.environ.pop(name)
+        _os.environ.setdefault(BEFORE + name[len(NOW):], value)
+
+
+_settings_by_their_new_names()

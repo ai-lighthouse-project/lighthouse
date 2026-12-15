@@ -9,8 +9,8 @@ import type { GalaxiaStream } from "@galaxia/protocol";
 
 export type JSONObject = Record<string, unknown>;
 
-/** Protocol 1.25: within a major version only additions. */
-export const PROTOCOL = "1.25";
+/** Protocol 1.26: within a major version only additions. */
+export const PROTOCOL = "1.26";
 /** The media type of a stream of frames (a request answered with Response.stream). */
 export const FRAMES = "application/vnd.galaxia.frames";
 /** The calls of the unbound object: the app's own, not one instance's. */
@@ -302,11 +302,11 @@ export interface SystemAccess {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `actors.*`. */
 export interface SystemActors {
-  /** (1.14) one of `galaxia agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer (capability `coordinate`) */
+  /** (1.14) one of `lighthouse agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer (capability `coordinate`) */
   listOp(call: string, op: string, options?: { args?: JSONObject }): Promise<JSONObject>;
   /** (1.15) the agent call actors_<op> -- send, new, close, wait, list, show, who, coordinators or apps, no other -- made as the agent whose tool call `call` names, while it is answered, with `args` as the tool takes them -> its result {content, isError} as the tool answers it; a new subagent not started to stay (`new`, subagent, not stay), or a follow-up its starter sends one closed once it answered (`send`), with its CLOSE_ANSWERED grant: `grant`, `subagent` (capability `coordinate`) */
   callAs(call: string, op: string, options?: { args?: JSONObject }): Promise<JSONObject>;
-  /** (1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown} (capability `coordinate`) */
+  /** (1.15, step 37.3b) each agent of `refs` (their ids) as `lighthouse agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown} (capability `coordinate`) */
   shown(call: string, refs: unknown[]): Promise<JSONObject>;
 }
 
@@ -638,7 +638,7 @@ export interface SystemContributions {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `grants.*`. */
 export interface SystemGrants {
-  /** (1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `galaxia agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach (capability `coordinate`) */
+  /** (1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `lighthouse agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach (capability `coordinate`) */
   mint(call: string, ref: string): Promise<JSONObject>;
   /** (1.15) a grant of the agent of `call` withdrawn (agents_unwatch) -> {revoked}; refused for another agent's (capability `coordinate`) */
   revoke(call: string, grant: string): Promise<JSONObject>;
@@ -697,7 +697,7 @@ export interface SystemMachines {
     kind: string,
     options?: { fields?: JSONObject; folder?: string; to?: string; home?: string; folders?: unknown[] },
   ): Promise<JSONObject>;
-  /** (step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list) (capability `manage_apps`) */
+  /** (step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`lighthouse machines remove` takes it off the list) (capability `manage_apps`) */
   delete(name: string): Promise<JSONObject>;
   /** (step 25) each add and remove by kind, running or ended in the last ten minutes, oldest first: {id, what, machine, title, state, error, steps: [{text, state, said}], started, ended, result, asking} -- `asking`, what it waits to be answered (machines.answer) (capability `manage_apps`) */
   jobs(): Promise<unknown[]>;
@@ -765,7 +765,7 @@ export interface SystemTools {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `tree.*`. */
 export interface SystemTree {
-  /** (1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`galaxia ls`) (capability `coordinate`) */
+  /** (1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`lighthouse ls`) (capability `coordinate`) */
   ls(call: string, options?: { path?: string }): Promise<string>;
   /** a new folder named `name` under node `parent` -- a folder ("folder:<n>"); none or "all": at the list's top -- or, `kind` "group", a new group titled `name`, no place in the list (step 35's untie: a group is no node) -> what the change answered, with the list's tree after it: {nodes, items, now}, made: its node (a group's "group:<name>") (capability `organize`) */
   make(name: string, options?: { parent?: string; kind?: string }): Promise<JSONObject>;
@@ -794,9 +794,9 @@ export interface SystemTree {
 
 /** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `update.*`. */
 export interface SystemUpdate {
-  /** what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`) (capability `manage_apps`) */
+  /** what updating Lighthouse would do (`lighthouse update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`) (capability `manage_apps`) */
   plan(options?: { tests?: boolean }): Promise<JSONObject>;
-  /** Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why} (capability `manage_apps`) */
+  /** Lighthouse updated to commit `to` (as update.plan named it), on its own (`lighthouse update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why} (capability `manage_apps`) */
   start(to: string, options?: { force?: boolean; apps?: unknown[] }): Promise<JSONObject>;
   /** the last update's progress (<home>/run/update.json), null where none ran: {state (running, done, failed), said, started, ended, log, from, to, full, force, apps, steps [{name, label, state (waiting, running, done, failed, skipped), said, at}], step} (capability `manage_apps`) */
   progress(): Promise<JSONObject>;

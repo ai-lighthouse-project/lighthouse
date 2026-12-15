@@ -11,7 +11,7 @@ as the tests hold the page's, so every run draws the same page. What a Playwrigh
                                                                               // platform and removes its home)
 
 The platform is the server under test -- Lighthouse's, the TypeScript one (platform.py's `server_command`;
-GALAXIA_TEST_SERVER names another) -- in a process of its own, its clock held (--clock-behind), run as `galaxia start`
+GALAXIA_TEST_SERVER names another) -- in a process of its own, its clock held (--clock-behind), run as `lighthouse start`
 runs it: by the home's supervisor (galaxia/core/supervisor/), started here and ended with this process -- its standard
 input this process's pipe, and the web server's end ending everything (`ends_all`) -- which runs the agent service on
 the same clock (`python -m galaxia.agents.service --clock-behind`), its agents' terminals held there, and the web
@@ -185,7 +185,7 @@ def serve(port: int, apps: Sequence[str] = (), home: Optional[str] = None,
         shift = 0.0 if as_is else time.time() - homes.NOW   # the platform's clock starts at NOW, as the page's is
         if shift:                                           # held, and its apps' processes' (galaxia_app's held_clock)
             os.environ[CLOCK_ENV] = repr(shift)
-        supervisor, url = _supervised(where, port, shift, address)      # as `galaxia start` runs it
+        supervisor, url = _supervised(where, port, shift, address)      # as `lighthouse start` runs it
         _ready(ready_file, url)
         supervisor.wait()
     except KeyboardInterrupt:
@@ -207,7 +207,7 @@ def serve(port: int, apps: Sequence[str] = (), home: Optional[str] = None,
 
 def _supervised(where: str, port: int, shift: float, address: str) -> Tuple[subprocess.Popen, str]:
     """The home's supervisor, started here and ended with this process (its standard input this one's pipe), running
-    the log service, the agent service and the web server on the test's clock as `galaxia start` has them run
+    the log service, the agent service and the web server on the test's clock as `lighthouse start` has them run
     (platform.py's `supervised`), the web server's end ending everything -> the supervisor's process and the page's
     address, once the page answers there (the web server writes it to `address` as it listens)."""
     from galaxia.cli import supervised as declared

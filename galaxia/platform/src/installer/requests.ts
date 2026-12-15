@@ -1,12 +1,12 @@
 // An AGENT'S ASKING to install, update or uninstall an app (application_layer/server/app_requests.py, its rules) --
-// `galaxia apps install|update|uninstall` run in an agent's shell, which says who asks (galaxia/cli/apps.py: `actor`)
+// `lighthouse apps install|update|uninstall` run in an agent's shell, which says who asks (galaxia/cli/apps.py: `actor`)
 // -- kept until the user approves or declines it in the platform: an app installed runs its code on the user's
-// computer, unsandboxed, so only the user installs one. The Apps page, and `galaxia apps` run in the user's own
+// computer, unsandboxed, so only the user installs one. The Apps page, and `lighthouse apps` run in the user's own
 // terminal (no agent's), install at once.
 //
 //   ask(rows, actor, op, args)   the request kept, and the page told (the home's `app_requests`, read again) -> it
 //   pending()                    those waiting, oldest first, as the page shows them
-//   get(id)                      one, as its asker's `galaxia apps` waits on it
+//   get(id)                      one, as its asker's `lighthouse apps` waits on it
 //   settle(id, approve)          the user's answer: approved, done as the Apps page does it (catalog.ts); declined, a
 //                                staged app discarded -- either way the agent told in its conversation, a message
 //                                from "Apps" (apps/' `tellAgent`)
@@ -122,7 +122,7 @@ export class Requests {
           app: String(r.about?.name || ""),
         });
       } catch {
-        // (its `galaxia apps` reads the answer all the same)
+        // (its `lighthouse apps` reads the answer all the same)
       }
     }
     this.told();

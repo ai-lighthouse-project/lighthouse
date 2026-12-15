@@ -9,7 +9,7 @@ since 2026-12-09). A holder is stopped only when it is surely the one that claim
     claim(session, process, by)          `process` opens `session`, unless a live holder that does not yield has it
     hold(session, process, yields)       the holder yields to another's claim (idle) or not (a turn begins)
     holder(session)                      who has it open, and still runs
-        (each `home=`: another home's -- a command run for a home it does not keep to: `galaxia <harness> --home`)
+        (each `home=`: another home's -- a command run for a home it does not keep to: `lighthouse <harness> --home`)
     told(group, home)                    a claim's change told to the home's change feed (the context service's
                                          `changed`, "open"): the agent service's follower hears it, the home read again
     named(pid, since)                    a holder as a refusal names it: its pid, its command, since when

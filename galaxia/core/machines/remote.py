@@ -1,6 +1,6 @@
 """Lighthouse instances of a server on other machines, made and kept from the server's machine (DESIGN.md, step 45, R4):
-`galaxia server add <home there> --on <machine>`, `galaxia server remove | update <name>`, and what `galaxia server
-status` and `galaxia update` do of them. Standard library, galaxia.core and galaxia.utils alone.
+`lighthouse server add <home there> --on <machine>`, `lighthouse server remove | update <name>`, and what `lighthouse server
+status` and `lighthouse update` do of them. Standard library, galaxia.core and galaxia.utils alone.
 
 An instance on another machine is a Lighthouse home there whose data folder holds copies of the server's databases (R3's
 copy service keeps them -- that instance's `log` service -- and forwards its writes to the server). The server reaches
@@ -14,8 +14,8 @@ it over a link it holds (R1: its machines.json lists the link, `instance`), and 
       remove(name, purge, force)  one stopped there and taken off the server's lists (REMOVING) -> its record
       update(name, full) one brought to this checkout's code (UPDATING), started there where it doesn't run
       status()           each kept: its machine, its link's state (the server's machines service's), its scope
-      plan(repo, target, parts)   what `galaxia update` to commit `target` does to each (UPDATING) -> [{...}]
-      prepare(item), restart(item)  an update's two halves, as `galaxia update` runs them, around this machine's restart
+      plan(repo, target, parts)   what `lighthouse update` to commit `target` does to each (UPDATING) -> [{...}]
+      prepare(item), restart(item)  an update's two halves, as `lighthouse update` runs them, around this machine's restart
     mark(folder, server, copy)    an instance's data folder marked a copy of the server's (role.json: R3's shape)
     lines(status)        `status()` for a terminal
 
@@ -24,7 +24,7 @@ ADDING, each step said (`said`: a terminal's lines, or a job's steps -- jobs.py'
      reach, which the instance's link takes. Checked there: Node and Python (servers.py's CHECK), the instance's home
      (new, or an empty folder; one holding anything refused -- one kept from an earlier instance too, whose copies'
      place in the server's changes went with it: `remove --purge` first), its code's folder (by default <home>-code;
-     one there refused unless a `galaxia server add` made it for this server, CODE_MARK -- never anyone's checkout).
+     one there refused unless a `lighthouse server add` made it for this server, CODE_MARK -- never anyone's checkout).
   2. This machine's Lighthouse checkout copied in (git's files, copying.py), with the commit it is (client.py's
      COMMIT_FILE) and CODE_MARK; installed (a venv, `pip install -e .`) and built (`node build.mjs`) there:
      servers.py's scripts.
@@ -36,14 +36,14 @@ ADDING, each step said (`said`: a terminal's lines, or a job's steps -- jobs.py'
      group to another machine is the user's call). Then kept in the server's instances.json (FILE), and the server's
      services ensured (`ensure`: its machines service runs while an instance is listed, holding the link).
   5. Started there unless asked not to: its link up first (the instance reaches the server through it, LINK_WAIT),
-     then `galaxia --home <home> start --port <port>` there (servers.py's START: in the login shell's environment),
+     then `lighthouse --home <home> start --port <port>` there (servers.py's START: in the login shell's environment),
      the port the first free from DEFAULT_PORT there unless one is said.
   A step that fails undoes what those before it made, the last first: the record dropped, the copy and the link taken
   off the lists, Lighthouse stopped there where it was started, the home and a code folder it made removed there (PURGE).
 
 REMOVING: its row in the server's instances dropped (`instances`: the CLI's Instances -- so that the server's other
 instances count it gone as it stops; what it leaves in the list said: its agents and app windows, closed or discarded
-from any instance from then on), Lighthouse stopped there (`galaxia --home <home> stop --all`) -- not done: the row
+from any instance from then on), Lighthouse stopped there (`lighthouse --home <home> stop --all`) -- not done: the row
 put back, refused, nothing changed, unless `force` --, its link and its copy taken off the server's lists (the server stops recording changes once no copy is
 listed; its machines service stops once no instance is: `ensure`), its record dropped. Its folders there are kept
 unless `purge`, which removes them -- the home only where its data/role.json names this server and this copy (the
@@ -51,13 +51,13 @@ folder, or what add put in an empty one), the code folder only where add made it
 it is empty) and no instance kept still runs from it (PURGE checks there).
 
 UPDATING (`plan`, `prepare`, `restart`; `update`). What changed since the commit kept for it -- git's diff here,
-between it and the target -- restarts there what `galaxia update` restarts here for the same files (core/restarts.py),
+between it and the target -- restarts there what `lighthouse update` restarts here for the same files (core/restarts.py),
 less the server's alone (NOT_THERE: db-watch, the router, the server's machines service -- its `log` there is its own,
 the copy service); its agents go on. The supervisor's own code changed: a full restart there, which ends every agent of
-it -- never by `galaxia update` (said, as servers.py refuses it), by `update(name, full=True)` alone. Its link down (the
+it -- never by `lighthouse update` (said, as servers.py refuses it), by `update(name, full=True)` alone. Its link down (the
 server's machines service says so): not reached, said, left for `update(name)` once it is. `prepare`: the checkout
 copied in, installed and built there (while this machine's own update builds, before anything restarts); `restart`:
-what changed restarted there (servers.py's START: `galaxia restart --<service> ... --web`), then its apps' backends as
+what changed restarted there (servers.py's START: `lighthouse restart --<service> ... --web`), then its apps' backends as
 servers.py's update has them (app_backends.after_copy there). One not running there: its code brought up, not started
 (`update` starts it).
 
@@ -87,7 +87,7 @@ from .move_roster import move_replicas as move_replicas
 from .move_roster import move_roster as move_roster
 from .move_roster import replace_copies as replace_copies
 
-#: what marks a code folder `galaxia server add` made for a server's instances there: {"server": its folder, "made"}
+#: what marks a code folder `lighthouse server add` made for a server's instances there: {"server": its folder, "made"}
 CODE_MARK = ".galaxia-instance.json"
 CODE_SUFFIX = "-code"
 DATA = "data"                       # the instance's data folder, in its home (data.json names it relative)
@@ -327,7 +327,7 @@ for port in range(first, first + 200):
     print(port)
     break
 """
-#: Python run there: what `galaxia server add` made of an instance removed, by exact paths, each checked first -- the
+#: Python run there: what `lighthouse server add` made of an instance removed, by exact paths, each checked first -- the
 #: home $3 only where its data/role.json names the server $1 and the copy $2 ($4: "folder", the folder itself;
 #: "contents", what is in it; "": not this), the code folder $5 only where its CODE_MARK ($6) names that server, or it
 #: is empty (a copy that failed before its first file; "": not this) -> what was done, one line; exit 3: one not as add
@@ -661,7 +661,7 @@ class Listing:
         if rpc.ping(path, 1.0) is None:
             return None
         try:
-            return machines_client.connect(path, name="galaxia server")
+            return machines_client.connect(path, name="lighthouse server")
         except rpc.Error:
             return None
 
@@ -774,7 +774,7 @@ def files_between(repo: str, since: Optional[str], target: str) -> Optional[List
 
 
 def restarts_there(files: Optional[List[str]], parts: Any) -> Tuple[List[str], str]:
-    """What a change of `files` restarts on an instance on another machine (UPDATING: `galaxia restart`'s names, in its
+    """What a change of `files` restarts on an instance on another machine (UPDATING: `lighthouse restart`'s names, in its
     order, the platform among them), and the file that makes it a full restart ("": none). Files unknown: every
     service."""
     if files is None:
@@ -787,7 +787,7 @@ def restarts_there(files: Optional[List[str]], parts: Any) -> Tuple[List[str], s
 
 
 def words(names: Sequence[str]) -> str:
-    """Services by `galaxia restart`'s names, in words: "the agent service and the platform"."""
+    """Services by `lighthouse restart`'s names, in words: "the agent service and the platform"."""
     return servers._words(list(names))
 
 
@@ -847,8 +847,8 @@ class Remote:
                     raise RemoteError(f"{name} reaches this machine over its own link (it dialed in): an instance is "
                                       "made on a machine this one reaches")
                 return e
-        raise RemoteError(f"{name}: no machine of that name is listed here (`galaxia machines add {name} ...` lists "
-                          "one; `galaxia machines list` says which are)")
+        raise RemoteError(f"{name}: no machine of that name is listed here (`lighthouse machines add {name} ...` lists "
+                          "one; `lighthouse machines list` says which are)")
 
     def find(self, name: str) -> Dict[str, Any]:
         """One kept, by its name or its link's. RemoteError: none."""
@@ -859,7 +859,7 @@ class Remote:
                 raise RemoteError(f"{name} is connected over the configured move link without a direct machine route")
             return record
         raise RemoteError(f"{name}: no Lighthouse instance on another machine of that name is kept by the server at "
-                          f"{self.server} (`galaxia server status` lists them)")
+                          f"{self.server} (`lighthouse server status` lists them)")
 
     # -- adding
 
@@ -881,7 +881,7 @@ class Remote:
         transport = K.transport_of(reach)
         home = as_said_there(home)
         if not home:
-            raise RemoteError("the instance's home there: give its folder (galaxia server add <home there> --on "
+            raise RemoteError("the instance's home there: give its folder (lighthouse server add <home there> --on "
                               f"{machine})")
         try:
             homes.refused(os.path.expanduser(home) if home.startswith("~") else home)
@@ -955,11 +955,11 @@ class Remote:
         h, c = seen.get("home") or {}, seen.get("code") or {}
         if h.get("there") and not h.get("empty"):
             raise RemoteError(f"{home} is there already on {machine} and holds something: give a new folder for the "
-                              "instance (one kept from an earlier instance is removed with `galaxia server remove "
+                              "instance (one kept from an earlier instance is removed with `lighthouse server remove "
                               "<it> --purge`)")
         reuse = bool(c.get("there"))
         if reuse and (not c.get("folder") or (c.get("mark") or {}).get("server") != self.server):
-            raise RemoteError(f"{code} is there already on {machine}, and no `galaxia server add` made it for this "
+            raise RemoteError(f"{code} is there already on {machine}, and no `lighthouse server add` made it for this "
                               "server's instances: Lighthouse's code is copied into a folder of its own -- give another "
                               "(--code)")
         job.said(f"Node {node}, Python {python}; the home {home}" + (" (an empty folder)" if h.get("there") else "")
@@ -1016,11 +1016,11 @@ class Remote:
         undo.append(("its record", lambda: "dropped" if _drop(self.server, name) else "not kept"))
         job.said(f"machines.json lists {link}; copies.json lists its copy, holding {scope_said(scope)}")
         if not self.ensure() and start:
-            raise RemoteError("the server's services did not start (`galaxia server status` says which): the instance "
+            raise RemoteError("the server's services did not start (`lighthouse server status` says which): the instance "
                               "reaches the server through them")
         if not start:
             job.step("Not started (asked so)")
-            job.said(f"`galaxia server update {name}` starts it there")
+            job.said(f"`lighthouse server update {name}` starts it there")
             return record
         return self._start(record, transport, undo)
 
@@ -1035,7 +1035,7 @@ class Remote:
             if state is not None and state.get("state") == "reachable":
                 break
             if time.monotonic() >= deadline:
-                why = ("the server's machines service doesn't answer (`galaxia server start`)" if state is None else
+                why = ("the server's machines service doesn't answer (`lighthouse server start`)" if state is None else
                        f"{state.get('state')}{': ' + str(state['why']) if state.get('why') else ''}")
                 raise RemoteError(f"the link to the instance is not up in {LINK_WAIT:g} s ({why}): it reaches the "
                                   "server through it")
@@ -1355,7 +1355,7 @@ class Remote:
         commit = servers.commit_of(self.source)
         if not item.get("running"):
             _keep(self.server, dict(record, commit=commit, updated=time.time()))
-            job.said(f"{where}: not running, so nothing restarts; `galaxia server update {record['name']}` starts it")
+            job.said(f"{where}: not running, so nothing restarts; `lighthouse server update {record['name']}` starts it")
             return True
         names = list(item.get("restarts") or [])
         job.step(f"{where}: restarting {words(names)} there")
@@ -1412,12 +1412,12 @@ class Remote:
         if not running and files == []:
             job.said("it doesn't run, its code is this checkout's: it starts")
             if not self.ensure():
-                raise RemoteError("the server's services did not start (`galaxia server status` says which): the "
+                raise RemoteError("the server's services did not start (`lighthouse server status` says which): the "
                                   "instance reaches the server through them")
             return self._start(record, transport)
         if running and why and not full:
             raise RemoteError(f"Lighthouse's supervisor changed ({why}): updating the instance {name} ends every agent of "
-                              f"it there -- `galaxia server update {name} --full` does it")
+                              f"it there -- `lighthouse server update {name} --full` does it")
         job.said(("it runs: " + ("a full restart, every agent of it ends" if why else f"{words(names)} restart"))
                  if running else "it doesn't run: it starts")
         if running and why:
@@ -1433,7 +1433,7 @@ class Remote:
                 raise RemoteError(str(item.get("failed")))
             return self.find(name)
         if not self.ensure():
-            raise RemoteError("the server's services did not start (`galaxia server status` says which): the instance "
+            raise RemoteError("the server's services did not start (`lighthouse server status` says which): the instance "
                               "reaches the server through them")
         record = dict(record, commit=servers.commit_of(self.source), updated=time.time())
         _keep(self.server, record)

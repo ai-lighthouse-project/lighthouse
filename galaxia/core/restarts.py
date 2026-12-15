@@ -1,13 +1,13 @@
 """What a change of Lighthouse's code restarts in a home that runs it: which of its services run code the changed files
-are in, or depend on, and whether the change is the supervisor's own -- a full restart. `galaxia update` plans an
+are in, or depend on, and whether the change is the supervisor's own -- a full restart. `lighthouse update` plans an
 update of this home with it (galaxia/cli/update.py), and the machines service an update of a home started on another
-machine (galaxia/core/machines/servers.py: `galaxia machines serve` again), so the two restart alike. Standard library
+machine (galaxia/core/machines/servers.py: `lighthouse machines serve` again), so the two restart alike. Standard library
 and git alone.
 
     Parts(repo, rev)          the map of parts at `rev` -- tests/selection's own model and parts.toml, read out of git
     parts_at(repo, rev)       -> it, or None where `rev` has none, or one this can't read (then by folder)
     restarts(files, parts)    -> {services: [name, ...] in SERVICES' order, why: {name: a file}, full: a file or ""}
-    in_order(names)           -> `names` in the order `galaxia restart` takes them (ORDER: the platform before the hook
+    in_order(names)           -> `names` in the order `lighthouse restart` takes them (ORDER: the platform before the hook
                                  servers)
     ON_SERVER                 what a split home's server runs: on an instance, restarted by the server's supervisor
     changed_since(repo, rev)  -> the files of the folder `repo` that differ from `rev`'s, as a copy of its files carries
@@ -23,7 +23,7 @@ Lighthouse's dependencies (INSTALLED) restarts every Python service. With no map
 on any change of a Python file of galaxia/.
 
 A HOME SPLIT (DESIGN.md, step 42): an instance's log service and db-watch (ON_SERVER) are its server's, run by the
-server's own supervisor -- `galaxia restart --log` (or --db-watch) on the instance restarts them there
+server's own supervisor -- `lighthouse restart --log` (or --db-watch) on the instance restarts them there
 (galaxia/cli/supervised.py), the rest on the instance's. A change to the supervisor's code restarts both supervisors:
 the instance's as a whole home's (every agent ends), then the server's, which holds no agent (galaxia/cli/update.py)."""
 
@@ -39,7 +39,7 @@ try:
 except ModuleNotFoundError:                                          # (Python 3.10)
     tomllib = None  # type: ignore[assignment]
 
-#: The services a change may restart, in the order `galaxia restart` takes them (but the platform: ORDER): (its name,
+#: The services a change may restart, in the order `lighthouse restart` takes them (but the platform: ORDER): (its name,
 #: what it is, the parts whose code it runs -- a name ending in "*", every part named so -- and what restarting it
 #: closes, in plain words).
 SERVICES: Tuple[Tuple[str, str, Tuple[str, ...], str], ...] = (
@@ -66,7 +66,7 @@ WEB = ("web", "the platform", "The page and every panel reload; the platform doe
        "Agents keep running.")
 FULL = ("Every agent ends and every terminal closes; each agent comes back when you message it. App backends start "
         "again.")
-#: The order `galaxia restart` takes what it is given (galaxia/cli/platform.py), and an update lists it in: SERVICES',
+#: The order `lighthouse restart` takes what it is given (galaxia/cli/platform.py), and an update lists it in: SERVICES',
 #: the platform before the hook servers. A hook server's stop waits for the replies streaming through it (up to its
 #: STOP_WAIT, 10 s), and the page -- reloading as the platform starts again -- need not wait with it (2026-12-05: an
 #: update's page came back 7 s late, behind two replies still streaming). The new platform works beside the hook

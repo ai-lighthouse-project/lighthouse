@@ -5,7 +5,7 @@ files are sent to another machine as they are (galaxia/core/machines' bundle) an
     channels.py  the frames, and the loop both ends run (Mux): channels over the pipe, each with its window, both ways
     link.py      the near end, on the home: a Mux over the pipe to a machine, and the Unix sockets in the home's
                  run/machines/<name>/ whose connections it carries (Listener)
-    attach.py    the far end, on the machine (`galaxia attach --link`, or run as a script): the machine's supervisor
+    attach.py    the far end, on the machine (`lighthouse attach --link`, or run as a script): the machine's supervisor
                  started if none runs, and each channel connected to what it names there
 
 Nothing is imported here.

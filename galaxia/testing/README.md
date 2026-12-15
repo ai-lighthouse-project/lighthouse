@@ -136,7 +136,7 @@ Three levels, from the fastest:
 
 ### The server, and its control routes
 
-The harness runs the server under test as `galaxia start` runs a platform: the test's home's supervisor
+The harness runs the server under test as `lighthouse start` runs a platform: the test's home's supervisor
 (galaxia/core/supervisor/), started by the harness and ended with it, runs the home's log service, its agent service
 (its agents and their terminals) and, as the home's web service, the server -- Lighthouse's platform (the TypeScript one,
 its bundle on Node 22.13 or newer: built first, in a checkout, where it is missing), or the command
@@ -151,7 +151,7 @@ supervisor (a SIGTERM: its apps' processes stopped, then it ends; killed after 3
 standard input, which ends everything else. The server ends once the supervisor is gone (its lifeline,
 `GALAXIA_SUPERVISOR_PID`), and its end ends everything. Its environment is the test's: `GALAXIA_HOME` (the test's
 home), `GALAXIA_APPS_PATH` (the apps installed), `GALAXIA_APPS_INDEX` (empty: no index, unless the test names one);
-`Platform(first_run=True)` makes the home's first run as `galaxia start` does, the index's defaults installed in the
+`Platform(first_run=True)` makes the home's first run as `lighthouse start` does, the index's defaults installed in the
 background (a test of the installer's: test_app_installer.py).
 The browser tests' `serve` starts it the same way, with `--port N --clock-behind S`; the desktop app's tests serve the
 homes they make with `serve --home H --as-is` (not built, on the computer's clock).

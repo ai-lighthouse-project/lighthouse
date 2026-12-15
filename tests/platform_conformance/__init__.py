@@ -16,7 +16,7 @@ installer) has its scenarios in parts/<part>.py -- each a function of a Session 
 calls and says what it saw (`s.saw(label, value)`; s.http, s.page, s.stream, s.panel_call, s.mcp say theirs), its
 docstring the rules it holds and the Python modules they are written in. A part runs on a platform of its own, on a
 fresh test home (galaxia/testing: group g, a Codex actor c1 and a Claude Code actor c2, the stub in every
-harness's place, the test apps installed), under its own supervisor, as `galaxia start` runs one.
+harness's place, the test apps installed), under its own supervisor, as `lighthouse start` runs one.
 
 What it saw is normalised (normalise.py: times, ids, ports, tokens, process ids, the home's and the test's paths each
 a placeholder, the same value the same placeholder) and compared as data -- objects by their keys, numbers by value,

@@ -54,7 +54,7 @@ def parse(argv: List[str]):
         elif a in ("-h", "--help"):
             return opts, "help", []
         elif a.startswith("-"):
-            raise AgError(f"unknown option {a} (galaxia's options come before the harness; `galaxia --help`)")
+            raise AgError(f"unknown option {a} (galaxia's options come before the harness; `lighthouse --help`)")
         else:
             return opts, a, argv[i + 1:]
         i += 1
@@ -143,7 +143,7 @@ def run_child(argv: List[str], env: Dict[str, str]) -> int:
 
 def show_config(settings) -> int:
     print(f"home:       {config.home()}")
-    print(f"config:     {config.path()}  ([start], [harnesses]: the command's; [context], [groups]: `galaxia config list`)")
+    print(f"config:     {config.path()}  ([start], [harnesses]: the command's; [context], [groups]: `lighthouse config list`)")
     group = settings["defaults"].get("gatherer") or config.DEFAULT_GROUP
     print(f"group:      {'(one per harness session)' if group == PER_SESSION else group}")
     for harness, entry in settings["harnesses"].items():
@@ -219,7 +219,7 @@ def running_under(most: int = 64) -> List[str]:
 
 def run_here(argv: Optional[List[str]] = None) -> int:
     """ag's own command before step 21, in this process: a harness run in this terminal, with the context manager set
-    up in it (its launch's own `exec`), and its settings, status and stop -- what `galaxia config` shows, and what the
+    up in it (its launch's own `exec`), and its settings, status and stop -- what `lighthouse config` shows, and what the
     tests run a harness's launch through. `galaxia` itself is `main`."""
     argv = sys.argv[1:] if argv is None else argv
     try:
@@ -302,7 +302,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if home:
         # `--home DIR` decided here, once, before any command reads a home: for what this process starts and reads
         # GALAXIA_HOME as it goes, and for the agent layer, whose home core's home.py read as this module was imported
-        # -- `galaxia <harness>` and `galaxia attach` reach DIR's agent service (where.home()), not the shell's home's
+        # -- `lighthouse <harness>` and `lighthouse attach` reach DIR's agent service (where.home()), not the shell's home's
         os.environ["GALAXIA_HOME"] = os.path.abspath(os.path.expanduser(home))
         platform._point(home)
     at = _command_at(rest)
@@ -364,7 +364,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except (AgError, config.ConfigError, homes.UsersHome, homes.DataUnreadable) as exc:
         print(f"galaxia: {exc}", file=sys.stderr)
         return 1
-    return platform._error(f"no command {cmd!r} (galaxia --help)")
+    return platform._error(f"no command {cmd!r} (lighthouse --help)")
 
 
 #: The options that take a value as the next word (`--group G`), before the command: that word is no command.

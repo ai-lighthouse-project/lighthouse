@@ -1,22 +1,22 @@
-"""`galaxia agents`: the other agents of this session's group, and the coordinator agents over them -- each asked of
+"""`lighthouse agents`: the other agents of this session's group, and the coordinator agents over them -- each asked of
 the galaxia app's tools (actors_<op>: DESIGN.md, "Step 37") through the platform (GALAXIA_PLATFORM's), as this agent,
-as `galaxia apps call` calls them and the agent's own tools do: the app makes the agent layer's calls as it (37.3c:
+as `lighthouse apps call` calls them and the agent's own tools do: the app makes the agent layer's calls as it (37.3c:
 AgentAPI 11.0 answers the platform alone), and keeps its watches and the list's folders itself.
 
-    galaxia agents [--all]                   the agents of the group that are not closed (--all: every one): each one's
+    lighthouse agents [--all]                   the agents of the group that are not closed (--all: every one): each one's
                                         id, name, status, harness, directory, what it was last asked and its recap; and
                                         the coordinator agents over this one, the nearest first (a coordinator agent's:
                                         the agents under its folder)
-    galaxia agents coordinators              the coordinator agents over this agent, the nearest first (a coordinator
+    lighthouse agents coordinators              the coordinator agents over this agent, the nearest first (a coordinator
                                         agent's: and those over folders inside its own)
-    galaxia agents show <agent>              one agent: that, what it said last, the files its latest turn changed
-    galaxia agents who <file>                which agents changed the file in the last day, the latest first (one of another
+    lighthouse agents show <agent>              one agent: that, what it said last, the files its latest turn changed
+    lighthouse agents who <file>                which agents changed the file in the last day, the latest first (one of another
                                         group by its id and group alone)
-    galaxia agents send <agent> <message>    a message to the agent (- for the message: read from stdin), which it gets in
+    lighthouse agents send <agent> <message>    a message to the agent (- for the message: read from stdin), which it gets in
                                         its conversation now -- as a new turn, or in the one it is running -- saying who
                                         it is from. `coordinator`: the coordinator agent of the nearest folder that holds
                                         this agent and those given --with <agent> (any group's); none: nothing sent
-    galaxia agents new [--like A] [--cwd D] [--harness H] [--model M] [--name N] [--folder F] [--group G] [--<app>]
+    lighthouse agents new [--like A] [--cwd D] [--harness H] [--model M] [--name N] [--folder F] [--group G] [--<app>]
                        [--subagent [--stay]] <message>
                                         a new agent in the group, started with the message: in D, on H and M, as given,
                                         else as agent A has them, else as this one; in the platform's list, in folder F
@@ -27,41 +27,41 @@ AgentAPI 11.0 answers the platform alone), and keeps its watches and the list's 
                                         folder, this agent is told so. It is closed once it has answered; --stay: open
                                         after its answer, for follow-ups, until this agent closes it once done with it
                                         (unless the user touched it: `show` says so; then the user's to close)
-    galaxia agents apps                      the apps that start an agent of their own (`new --<app>`): each one's name and
+    lighthouse agents apps                      the apps that start an agent of their own (`new --<app>`): each one's name and
                                         what it is
-    galaxia agents when <agent> [--note T]   an update in this agent's conversation once the agent is done (with T, said back)
-    galaxia agents watches | unwatch <n>     what this agent asked to be told and has not been; one of them dropped
-    galaxia agents wait <agent>... [--timeout N]
+    lighthouse agents when <agent> [--note T]   an update in this agent's conversation once the agent is done (with T, said back)
+    lighthouse agents watches | unwatch <n>     what this agent asked to be told and has not been; one of them dropped
+    lighthouse agents wait <agent>... [--timeout N]
                                         until each agent is done (as `when` tells it), or N seconds (600): each one's
                                         status and its whole final reply
-    galaxia agents close [<agent>]           this agent closed once its turn is over (a subagent need not: it is closed once
+    lighthouse agents close [<agent>]           this agent closed once its turn is over (a subagent need not: it is closed once
                                         it has answered, unless started with --stay); or an agent it started -- one
                                         started with --stay once done with it, unless the user touched it -- or, a
                                         coordinator agent's, one in its scope -- now
-    galaxia agents save <agent> [--folder F | --no-folder]
+    lighthouse agents save <agent> [--folder F | --no-folder]
                                         the agent saved for later, as the bookmark in the platform's list saves one;
                                         put in folder F too (made if new), or at the top (--no-folder)
-    galaxia agents unsave <agent>            no longer saved (it stays in its folder)
-    galaxia agents folders                   the platform's list as one tree: the folders holding agents this one
+    lighthouse agents unsave <agent>            no longer saved (it stays in its folder)
+    lighthouse agents folders                   the platform's list as one tree: the folders holding agents this one
                                         reaches (every folder, for a coordinator agent over everything or over a
                                         folder), those agents in each (each with its group), and those at the top
-    galaxia agents folder new <F> | rename <F> <name> | move <F> <G|top> [--group <grp>] | split <F> | delete <F>
+    lighthouse agents folder new <F> | rename <F> <name> | move <F> <G|top> [--group <grp>] | split <F> | delete <F>
                                         a folder made (empty), renamed, put in folder G (or at the top), or deleted
                                         (what was in it moved up into the folder it was in); --group: everything in it
                                         then put in that group, the folder's group setting that group; split: a new
                                         group named after it, the same -- these two only when the user asks
-    galaxia agents move <agent>... <F|top> [--group <group>]
+    lighthouse agents move <agent>... <F|top> [--group <group>]
                                         agents, of any groups, put in folder F (made if new), or at the top; --group:
                                         each then put in that group too, staying where it is filed (only when the user
                                         asks)
-    galaxia agents alone <agent>             the agent taken out of every group, staying where it is filed (only when
+    lighthouse agents alone <agent>             the agent taken out of every group, staying where it is filed (only when
                                         the user asks)
 
 A folder is named by its path: its name after those of the folders it is in, joined by "/" (`Harnesses/Codex`), from
 the list's top -- a coordinator agent's over a folder, from its folder down; `top` is the top (its folder). A group is
 no folder: folders only organise the platform's list, and an agent shares its group's context whatever folder it is
 in.
-`galaxia groups set <F> <group> --move` puts everything in a folder in one group.
+`lighthouse groups set <F> <group> --move` puts everything in a folder in one group.
 
 An agent is named by its id (or its first characters), its name, or `coordinator` for the nearest coordinator agent
 over this one. Who asks is the
@@ -134,7 +134,7 @@ def platform_url(env=None) -> Optional[str]:
 
 
 def ask(url: str, op: str, body: dict, api: str = "actors", timeout: float = TIMEOUT) -> dict:
-    """The platform's answer to `op` (of /api/<api>/: `galaxia agents`'s, or `galaxia apps`'s), its run's token (`run_token`)
+    """The platform's answer to `op` (of /api/<api>/: `lighthouse agents`'s, or `lighthouse apps`'s), its run's token (`run_token`)
     carried as a bearer header, waited for `timeout` seconds at most; ActorsError with its error's text."""
     from galaxia.utils import run_token as tokens
     token = run_token()
@@ -198,14 +198,14 @@ def _body(op: str, me: str, opts: argparse.Namespace, flagged: Optional[str]) ->
         body["watch"] = opts.watch
     if op == "move":
         if len(opts.actors) < 2:
-            raise ActorsError("move which agents where? `galaxia agents move <agent>... <folder|top>`")
+            raise ActorsError("move which agents where? `lighthouse agents move <agent>... <folder|top>`")
         body.update({"refs": opts.actors[:-1], "folder": opts.actors[-1], **({"group": opts.group} if opts.group else {})})
     return body
 
 
 def _platform(op: str, me: str, opts: argparse.Namespace, flagged: Optional[str]) -> dict:
     """`op`'s answer: the galaxia app's tool actors_<op> (DESIGN.md, step 37.2), called as the agent `me` through the
-    platform (POST /api/apps/agent/call, as `galaxia apps call` calls one), its JSON read back."""
+    platform (POST /api/apps/agent/call, as `lighthouse apps call` calls one), its JSON read back."""
     url = platform_url()
     if not url:
         raise ActorsError(NO_PLATFORM.format(home=config.home()) + ": agents reach one another through the "
@@ -228,7 +228,7 @@ def _platform(op: str, me: str, opts: argparse.Namespace, flagged: Optional[str]
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="galaxia agents", description="The other agents of this session's group, and the "
+    ap = argparse.ArgumentParser(prog="lighthouse agents", description="The other agents of this session's group, and the "
                                  "coordinator agent that coordinates them.")
     ap.add_argument("--as", dest="who", help="ask as this agent (its id), not the session the command runs in")
     ap.add_argument("--json", action="store_true", help="print the answer as JSON")
@@ -257,15 +257,15 @@ def parser() -> argparse.ArgumentParser:
     new.add_argument("--group", help="a coordinator agent's over several groups: the group it starts in")
     new.add_argument("--app", metavar="APP",
                      help="the agent of a new instance of this app, which starts one of its own: it works with the "
-                          "user in the app, in the platform, on the directory (`galaxia agents apps` lists such apps; "
+                          "user in the app, in the platform, on the directory (`lighthouse agents apps` lists such apps; "
                           "--<app> is the same)")
     new.add_argument("--subagent", action="store_true",
                      help="a subagent of yours, for an independent part of your task (several at once: parallel "
                           "work); it is closed once it has answered, unless --stay")
     new.add_argument("--stay", action="store_true",
                      help="with --subagent: it stays open once it has answered, for your follow-ups, until you close "
-                          "it (`galaxia agents close <id>`) once done with it -- unless the user touched it "
-                          "(`galaxia agents show <id>` says so): then it is the user's to close")
+                          "it (`lighthouse agents close <id>`) once done with it -- unless the user touched it "
+                          "(`lighthouse agents show <id>` says so): then it is the user's to close")
     new.add_argument("message", nargs="+", help="its first message (- reads it from stdin)")
     when = sub.add_parser("when", help="an update in your conversation once an agent is done")
     when.add_argument("actor", metavar="agent")
@@ -314,7 +314,7 @@ def _words(parts: List[str]) -> str:
 
 
 def app_flag(argv: List[str]) -> tuple:
-    """`galaxia agents new`'s --<app> (an app that starts an agent of its own, by its name: which apps do, the platform
+    """`lighthouse agents new`'s --<app> (an app that starts an agent of its own, by its name: which apps do, the platform
     knows, so any name is passed on and it says if none is one) taken out of `argv` -> (the rest, the app's name or
     None). An app's name: lower case letters, digits and _."""
     valued = {"--like", "--cwd", "--harness", "--model", "--name", "--folder", "--group", "--app", "--as"}
@@ -352,7 +352,7 @@ def main(argv: List[str]) -> int:
                               "(or give --as <id>)")
         got = _platform(op, me, opts, flagged)
     except ActorsError as exc:
-        print(f"galaxia agents: {exc}", file=sys.stderr)
+        print(f"lighthouse agents: {exc}", file=sys.stderr)
         return 1
     note = got.pop(NOTE, None) if not opts.json else None
     print(json.dumps(got, indent=2) if opts.json else shown(op, got))
@@ -474,7 +474,7 @@ def shown(op: str, got: dict) -> str:
         apps = got.get("apps") or []
         if not apps:
             return "No app here starts an agent of its own."
-        return "\n".join(["Apps that start an agent of their own (`galaxia agents new --<app>`):"]
+        return "\n".join(["Apps that start an agent of their own (`lighthouse agents new --<app>`):"]
                          + [f"- --{x['name']}: {x.get('label') or x['name']}" + (f", {x['about']}" if x.get("about") else "")
                             for x in apps])
     if op == "new":
@@ -506,7 +506,7 @@ def shown(op: str, got: dict) -> str:
             who = f"Agent {a['id']}" + (' ("%s")' % a["name"] if a.get("name") else "")
             if not a.get("done"):
                 said.append(f"{who} is not done yet ({a.get('status')}): wait again, or be told with "
-                            f"`galaxia agents when {a['id']}`.")
+                            f"`lighthouse agents when {a['id']}`.")
             elif a.get("reply"):
                 said.append(f"{who} is done ({a.get('status')}). Its final reply:\n{a['reply']}")
             else:
@@ -535,7 +535,7 @@ def shown(op: str, got: dict) -> str:
                                                 for a in got["actors"]])
     if op == "alone":
         return (f"{_who({**got['actor'], 'folder': None})} works on its own now, where it is filed: it shares context "
-                "with no other agent, and no other agent with it. Put it in a group (`galaxia groups agent <id> "
+                "with no other agent, and no other agent with it. Put it in a group (`lighthouse groups agent <id> "
                 "<group>`) to bring it back.")
     if op in ("folders", "folder"):
         lines = []

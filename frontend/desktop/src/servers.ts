@@ -15,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ownFolder } from "./platform.ts";
 
 export interface ServerWindow {
   /** the machine whose Lighthouse it shows */
@@ -25,9 +26,10 @@ export interface ServerWindow {
   origin: string;
 }
 
-/** (step 32.1) Where this machine's clients live: GALAXIA_CLIENTS, else ~/.galaxia-clients. */
+/** (step 32.1) Where this machine's clients live: GALAXIA_CLIENTS (LIGHTHOUSE_CLIENTS), else ~/.galaxia-clients where
+ * that is a folder of its own (from before the rename to Lighthouse), else ~/.lighthouse-clients. */
 export function clientsRoot(env: NodeJS.ProcessEnv): string {
-  const given = env.GALAXIA_CLIENTS || "~/.galaxia-clients";
+  const given = env.GALAXIA_CLIENTS || env.LIGHTHOUSE_CLIENTS || ownFolder(".galaxia-clients", ".lighthouse-clients");
   return path.resolve(given.startsWith("~") ? path.join(os.homedir(), given.slice(1)) : given);
 }
 

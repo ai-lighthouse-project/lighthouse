@@ -8,7 +8,7 @@ file; the log service stores an event; the router joined as an instance would jo
 to the server from a machine not listed as an instance is refused, and to anything but those three; with the link
 killed, clients are told plainly at once (DbDown, LogDown, the router's link down), never left waiting, and the sockets
 work again once the link is back. The server's supervisor runs its machines service (`server-machines`) only while an
-instance is listed, `galaxia restart --server-machines` restarts it there, and the far end's socket paths follow
+instance is listed, `lighthouse restart --server-machines` restarts it there, and the far end's socket paths follow
 core/home.py's rule, short and long. Each test's supervisors and the machine's far end end with it."""
 
 import json
@@ -910,7 +910,7 @@ class RegisteredOneWayMove(Remote):
         self.assertEqual(write_gate.client_plan(self.data), returning)
 
         error = drop_return_reply("pause", keep_link_down=True)
-        self.assertIn("galaxia server abort-switch this-client", error)
+        self.assertIn("lighthouse server abort-switch this-client", error)
         self.assertEqual(write_gate.read_state(self.data), ("paused", returning["move"]))
         stale = dict(returning, move="f" * 32)
         self.assertFalse(from_mac(forward, "resume-if-paused", plan=stale)["resumed"])

@@ -1075,7 +1075,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -3650,7 +3650,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -5883,7 +5883,7 @@
    "galaxia actors apps",
    {
     "status": 0,
-    "out": "Apps that start an agent of their own (`galaxia agents new --<app>`):\n- --scribe: Scribe, a writing desk with an agent of its own\n",
+    "out": "Apps that start an agent of their own (`lighthouse agents new --<app>`):\n- --scribe: Scribe, a writing desk with an agent of its own\n",
     "err": []
    }
   ],
@@ -5969,7 +5969,7 @@
     "status": 1,
     "out": "",
     "err": [
-     "galaxia agents: no Scribe started: no directory <work>/nope"
+     "lighthouse agents: no Scribe started: no directory <work>/nope"
     ]
    }
   ],
@@ -5979,7 +5979,7 @@
     "status": 1,
     "out": "",
     "err": [
-     "galaxia agents: no app named notepad here starts an agent of its own: `galaxia agents apps` lists those that do"
+     "lighthouse agents: no app named notepad here starts an agent of its own: `lighthouse agents apps` lists those that do"
     ]
    }
   ],

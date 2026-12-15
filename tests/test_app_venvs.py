@@ -214,7 +214,7 @@ class CommandTest(unittest.TestCase):
 
 
 class InstalledTest(HomeBase):
-    """An app installed by a platform (its routes, as `galaxia apps install` and the Apps page install one): its
+    """An app installed by a platform (its routes, as `lighthouse apps install` and the Apps page install one): its
     environment made as it is installed (the platform runs the SDK's command), its backend's process run on it -- or,
     with no dependencies, on Lighthouse's Python, its source's environment not copied; one whose requirements can't be
     installed, refused and nothing of it installed."""

@@ -84,11 +84,14 @@ HOOKED = tuple(sorted({v for h in registry.load().values() for v in h.hooked_env
 #: its path (-P) -- an agent's folder may be a checkout of another ag (actor-group's), whose `ag` `python -m` would
 #: import first.
 #: What tells the agent service its supervisor (galaxia/core/clients/supervisor.py's OWN): its token is its own, never an
-#: agent's (nor its lifeline: an agent's `galaxia start` is no process of the supervisor's).
+#: agent's (nor its lifeline: an agent's `lighthouse start` is no process of the supervisor's).
 SUPERVISOR_OWN = ("GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN", "GALAXIA_SUPERVISOR_PID")
 OWN_AG = ("-P", "-m", "galaxia.cli")
 #: The command an agent runs, its script's name in the agent layer's bin/ (`ag_folder`): Lighthouse's one command.
-COMMAND = "galaxia"
+COMMAND = "lighthouse"
+#: Its name before the rename to Lighthouse, a script beside it in bin/ doing the same: what an agent started before the
+#: rename was told, and a script of the user's may still run.
+OLD_COMMAND = "galaxia"
 #: The platform's tools an agent calls unasked, whatever its permission mode (`contributed_args`): the agent layer's
 #: calls an agent makes (declared.py's AGENT_CALLS) and chat_say, a message to the user (message_types.py's SAY).
 #: Never galaxia_exec, whose program may run any command on the agent's machine: its harness's own check reviews each
@@ -165,25 +168,34 @@ def ag_folder() -> Optional[str]:
     """The folder an agent finds `ag` in first, on its PATH: one of that alone -- this Python's own ag (OWN_AG), a
     script the agent layer writes in its folder of the home (own.py's `bin_folder`), and writes
     again where it is not this Python's -- not this Python's own folder of scripts, whose python and pip an agent would
-    take for its project's. None where it could not be written (said in the log), or on Windows (no such script)."""
+    take for its project's. The same script under both its names, COMMAND and OLD_COMMAND. None where it could not be
+    written (said in the log), or on Windows (no such script)."""
     if os.name == "nt":
         return None
     folder = bin_folder()
-    path = os.path.join(folder, COMMAND)
+    for name in (COMMAND, OLD_COMMAND):
+        if not _write_command(folder, name):
+            return None
+    return folder
+
+
+def _write_command(folder: str, name: str) -> bool:
+    """The script `name` in `folder` (`ag_folder`), written where it is not this Python's ag already: whether it is."""
+    path = os.path.join(folder, name)
     script = ("#!/bin/sh\n"
-              "# `galaxia` as Lighthouse runs it -- its own Python's -- first on its agents' PATH\n"
+              f"# `{name}` as Lighthouse runs it -- its own Python's -- first on its agents' PATH\n"
               "# (galaxia/agents/execution/runtime/launch.py's `ag_folder`); written by the agent layer.\n"
               f"exec {shlex.join([sys.executable, *OWN_AG])} \"$@\"\n")
     try:
         with open(path, encoding="utf-8") as fh:
             if fh.read() == script and os.access(path, os.X_OK):
-                return folder
+                return True
     except OSError:
         pass
     written = None
     try:
         os.makedirs(folder, exist_ok=True)
-        handle, written = tempfile.mkstemp(prefix=".galaxia-", dir=folder)    # each its own: launches may run at once
+        handle, written = tempfile.mkstemp(prefix=f".{name}-", dir=folder)    # each its own: launches may run at once
         with os.fdopen(handle, "w", encoding="utf-8") as fh:
             fh.write(script)
         os.chmod(written, 0o755)
@@ -192,9 +204,9 @@ def ag_folder() -> Optional[str]:
         if written:
             with contextlib.suppress(OSError):
                 os.remove(written)
-        _say_once(f"could not write {path} ({exc}): `galaxia` in an agent's shell is the PATH's")
-        return None
-    return folder
+        _say_once(f"could not write {path} ({exc}): `{name}` in an agent's shell is the PATH's")
+        return False
+    return True
 
 
 #: The galaxia package this process runs (a folder of PYTHONPATH holding it is this ag, never another's): where it is not
@@ -354,24 +366,33 @@ def told_of_tools(h: harnesses.Harness, servers: List[str]) -> str:
 MACHINE_TOLD = ("Your harness's own tools for commands and files are turned off here, and any of them still in your "
                 "tool list is refused: reach your machine through {exec} alone, giving each program a description "
                 "too -- a few words for the user ('Find the failing test'), its line in Chat. In its program, "
-                "galaxia.machine.run(command, description=...) runs a command -- its description, a few words for "
+                "lighthouse.machine.run(command, description=...) runs a command -- its description, a few words for "
                 "the user ('Run the tests'), is its line in Chat, as a shell command's was -- .read(path), "
                 ".write(path, content), "
                 ".replace(path, old, new) and .grep(pattern, path) read, write, edit and search files, and "
-                "galaxia.show(path) shows you an image. Read what you need in one program, then edit and test in the "
-                "next.")
+                "lighthouse.show(path) shows you an image. Read what you need in one program, then edit and test in "
+                "the next.")
 
 
 #: What an agent is told where it keeps its harness's own tools for its machine (`native_machine`): galaxia.machine is
 #: not in its programs, whatever a skill of the platform's says of it.
 NATIVE_TOLD = ("Your own tools for commands and files act on your machine directly here: {exec} programs have no "
-               "galaxia.machine, so run commands and read, write and edit files with your own tools.")
+               "lighthouse.machine, so run commands and read, write and edit files with your own tools.")
 #: The ag-apps server's query that says so to the platform, which then gives its programs no galaxia.machine.
 NATIVE_QUERY = ("machine_tools", "native")
-#: The ag-apps server's query of every launch since "Agent, not actor" (DESIGN.md): its tools named agents_*, as its
-#: harness is let call them unasked (UNASKED). A run launched before has no such query and is listed them by their names
-#: then, actors_*, as its harness was let call those -- the platform's agent_routes.ts, till the run ends.
-NAMES_QUERY = ("tool_names", "agents")
+#: The ag-apps server's query of every launch since the rename to Lighthouse (RENAME.md, stage C1): its tools by their
+#: names now -- agents_*, as its harness is let call them unasked (UNASKED), and lighthouse_exec ... (the platform's
+#: shared/names_now.ts) -- and its skills lighthouse-<key> (its launch kit's). A run launched before is listed them by its
+#: launch's names till it ends (the platform's agent_routes.ts): `tool_names=agents` (since "Agent, not actor",
+#: DESIGN.md), agents_* and galaxia_exec ...; none, actors_* and galaxia_exec ...
+NAMES_QUERY = ("tool_names", "lighthouse")
+#: A skill's name, the platform's: its prefix now (the launch kit's), and before -- its key is what follows
+SKILL_PREFIXES = ("lighthouse-", "galaxia-")
+
+
+def _skill_key(name: str) -> str:
+    """A platform skill's key: its name less its prefix, now's or before's (SKILL_PREFIXES)."""
+    return next((name[len(p):] for p in SKILL_PREFIXES if name.startswith(p)), name)
 
 
 def machine_tools_mode(s: Agent) -> str:
@@ -418,12 +439,14 @@ def own_machine_tools(given: Contributions, s: Agent, mode: Optional[str] = None
 
 
 def exec_name(given: Contributions, s: Agent) -> str:
-    """The name the agent `s`'s model calls galaxia_exec by: its harness's `model_tool_name` where it is not shown the
-    tool by name (Codex's code mode: tools.mcp__ag_apps__galaxia_exec), else galaxia_exec."""
+    """The name the agent `s`'s model calls the platform's program tool by, as a launch of now names it (NAMES_QUERY:
+    lighthouse_exec): its harness's `model_tool_name` where it is not shown the tool by name (Codex's code mode:
+    tools.mcp__ag_apps__lighthouse_exec), else lighthouse_exec."""
     h = harnesses.get(s.harness)
     named = getattr(h, "model_tool_name", None)
     server = given.executor.server if given.executor is not None else ""
-    return (named(server, message_types.EXEC) if named is not None and server else None) or message_types.EXEC
+    now = message_types.EXEC_NOW
+    return (named(server, now) if named is not None and server else None) or now
 
 
 def told_of_machine(given: Contributions, s: Agent, mode: Optional[str] = None) -> str:
@@ -449,6 +472,8 @@ def app_skill_root(given: Contributions, s: Agent, headless: bool, mode: Optiona
         return None
     if any(len(name) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) for name in given.skills):
         return None
+    # (its skills in its name: a launch since the rename to Lighthouse, its skills lighthouse-<key> and its plugin
+    # renamed, never writes over the bundle of a run launched before, whose skills were galaxia-<key>)
     digest = hashlib.sha256(json.dumps(given.skills, sort_keys=True).encode()).hexdigest()
     root = Path(home.run(home.HOME)) / "app-skills" / digest
     files = {root / layout.skills_dir / name / "SKILL.md": text for name, text in given.skills.items()}
@@ -508,7 +533,7 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
             if direct:
                 url = app_tool_url(url, "app_tools", "machine" if machine_mcp(given, s, mode) else "direct")
             else:
-                url = app_tool_url(url, "app_skills", ",".join(name.removeprefix("galaxia-") for name in given.skills))
+                url = app_tool_url(url, "app_skills", ",".join(_skill_key(name) for name in given.skills))
         if server.name == "ag-apps" and native_machine(given, s):
             url = app_tool_url(url, *NATIVE_QUERY)
         if server.name == "ag-apps":
@@ -520,7 +545,7 @@ def contributed_args(given: Contributions, s: Agent, own: Optional[bool] = None,
             out += [*served, *(h.unasked_args(server.name, UNASKED) or [])]
             taken.append(server.name)
     guidance = given.skill_instructions if skill_root and given.skill_instructions is not None else given.instructions
-    chat = "Use galaxia.say(text, type) in a program for a message before your final reply." if skill_root else \
+    chat = "Use lighthouse.say(text, type) in a program for a message before your final reply." if skill_root else \
         told_of_tools(h, taken)
     told = [t for t in (*told, guidance, chat, told_of_machine(given, s, mode)) if t]
     own = bool(s.role) if own is None else own   # a role of its own (an app's attachment is none): instructions of its own

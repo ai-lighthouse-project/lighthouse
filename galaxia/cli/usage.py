@@ -18,26 +18,26 @@ OPTIONS = (
 
 #: (command, what it does).
 COMMANDS = (
-    ("galaxia --help", "Show this help."),
-    ("galaxia <harness> [what to ask]", "Start an agent of the harness, in the group --group names (else [start] "
+    ("lighthouse --help", "Show this help."),
+    ("lighthouse <harness> [what to ask]", "Start an agent of the harness, in the group --group names (else [start] "
                                         "group), and attach this terminal to it."),
-    ("galaxia attach <agent>", "Attach this terminal to an agent that runs; Ctrl-\\ detaches ([start] detach_key)."),
-    ("galaxia config", "Show where the settings are, and what each harness resolves to."),
-    ("galaxia config model [NAME] [--api-base URL] [--key-env VAR]", "Show or set the context model: the LLM the "
+    ("lighthouse attach <agent>", "Attach this terminal to an agent that runs; Ctrl-\\ detaches ([start] detach_key)."),
+    ("lighthouse config", "Show where the settings are, and what each harness resolves to."),
+    ("lighthouse config model [NAME] [--api-base URL] [--key-env VAR]", "Show or set the context model: the LLM the "
                                                                      "policies call."),
-    ("galaxia status / galaxia stop [--all]", "Show what runs / stop the platform (--all: everything, every agent)."),
-    ("galaxia agents [show|who|send|new|when ...]", "From an agent's shell: the other agents of its group, a message to one "
-                                               "or to the coordinator agent (`galaxia agents --help`)."),
-    ("galaxia apps [list|help|mine|call ...]", "The apps: every one installed, an app's instructions and tools, the instances "
-                                          "this agent may use, and a call of one (`galaxia apps --help`)."),
-    ("galaxia ls [path]", "From an agent's shell: the platform's folders, agents and apps, walked like a directory."),
-    ("galaxia groups [show|folder|agent|merge|rename ...]", "The home's groups, who shares context with whom, and changes "
-                                                        "to them, each said first (`galaxia groups --help`)."),
-    ("galaxia config groups", "List every group: its policy, context sources, events and last activity."),
-    ("galaxia config show <group>", "Show a group's resolved settings."),
-    ("galaxia config new <group> [--policy P] [--poller X ... | --no-pollers]", "Create a group ahead of use."),
-    ("galaxia config list", "List every available policy and context source, and any problem."),
-    ("galaxia home", "Print the home directory."),
+    ("lighthouse status / lighthouse stop [--all]", "Show what runs / stop the platform (--all: everything, every agent)."),
+    ("lighthouse agents [show|who|send|new|when ...]", "From an agent's shell: the other agents of its group, a message to one "
+                                               "or to the coordinator agent (`lighthouse agents --help`)."),
+    ("lighthouse apps [list|help|mine|call ...]", "The apps: every one installed, an app's instructions and tools, the instances "
+                                          "this agent may use, and a call of one (`lighthouse apps --help`)."),
+    ("lighthouse ls [path]", "From an agent's shell: the platform's folders, agents and apps, walked like a directory."),
+    ("lighthouse groups [show|folder|agent|merge|rename ...]", "The home's groups, who shares context with whom, and changes "
+                                                        "to them, each said first (`lighthouse groups --help`)."),
+    ("lighthouse config groups", "List every group: its policy, context sources, events and last activity."),
+    ("lighthouse config show <group>", "Show a group's resolved settings."),
+    ("lighthouse config new <group> [--policy P] [--poller X ... | --no-pollers]", "Create a group ahead of use."),
+    ("lighthouse config list", "List every available policy and context source, and any problem."),
+    ("lighthouse home", "Print the home directory."),
 )
 
 

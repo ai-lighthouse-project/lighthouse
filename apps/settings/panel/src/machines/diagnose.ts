@@ -66,8 +66,8 @@ export function brief(m: Machine, all: Machine[], now = new Date()): string {
         "this Mac's side: network and DNS, gcloud or ssh, the keys it uses."
       : "- Check this Mac's side: network and DNS, gcloud or ssh, the keys it uses.",
     "- Fix what you can on this Mac, and tell me what you changed.",
-    `- When you think it's fixed, run \`galaxia machines retry ${m.name}\`: it tries the link at once and says ` +
-      "whether it came up. `galaxia machines` shows every machine's state.",
+    `- When you think it's fixed, run \`lighthouse machines retry ${m.name}\`: it tries the link at once and says ` +
+      "whether it came up. `lighthouse machines` shows every machine's state.",
     "- If the cause is a bug in Lighthouse's own code, tell me what and where. Don't edit Lighthouse's code.",
     "",
     "Ask me first before you:",

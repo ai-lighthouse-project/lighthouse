@@ -282,7 +282,7 @@ def contract_problems(adaptor: str, group: Optional[str], home: str, policy: Opt
         raise LaunchError(asked["llm_problem"])
     if not asked.get("model", True) and warn:
         warn("no LLM model set: the context model's calls will fail until one is -- "
-             "`galaxia config model gemini/gemini-3.8-flash`, say (or GALAXIA_LLM_MODEL)")
+             "`lighthouse config model gemini/gemini-3.8-flash`, say (or GALAXIA_LLM_MODEL)")
     types = {t["name"]: t for t in asked["event_types"]}
     declared = adaptor_declarations(adaptor)
     adaptor_name = declared.get("name") or adaptor
@@ -312,7 +312,7 @@ def contract_problems(adaptor: str, group: Optional[str], home: str, policy: Opt
     problems = problems + mismatched
     if problems:
         where = {"default": "the pollers are [groups] context_sources: choose others with --poller (or --no-pollers), or change it",
-                 "gatherer": f"the pollers are the gatherer's: edit its gatherer.toml (`galaxia config show {group}`)",
+                 "gatherer": f"the pollers are the gatherer's: edit its gatherer.toml (`lighthouse config show {group}`)",
                  "given": "the pollers are the ones --poller named"}.get(asked.get("pollers_from"), "")
         problems = [f"the policy {asked['policy']} does not take what this run would send it:",
                     *(f"  {p}" + ("" if p in mismatched else f"   (not among {asked['policy']}'s event types)")
@@ -382,7 +382,7 @@ def launch(name: str, run: Run, home: str, entry: Optional[Dict[str, Any]] = Non
     the policy and pollers a new group is made with, where given), the environment it runs in (its settings' `env`, the
     home, the agent's own Python modules), the class's launch -- again in the channel a platform keeps its session in,
     where it resumes one so kept -- and the session claimed for `run.pid` (not in a dry run). `entry`: its section of
-    config.toml, else read from the home's. `token` (a run started outside the platform: `galaxia <harness>`, step
+    config.toml, else read from the home's. `token` (a run started outside the platform: `lighthouse <harness>`, step
     32.3a): its run given a token (`_tokened`). LaunchError where it cannot be started; the notes say what was set
     up."""
     path = config_path(home)
@@ -446,7 +446,7 @@ def launch(name: str, run: Run, home: str, entry: Optional[Dict[str, Any]] = Non
 
 
 def _tokened(h: Harness, run: Run, section: Dict[str, Any], home: str, out: Launch) -> Launch:
-    """(step 32.3a) A run started outside the platform (`galaxia <harness>`) given its run's token, as the runtime gives
+    """(step 32.3a) A run started outside the platform (`lighthouse <harness>`) given its run's token, as the runtime gives
     every run it starts one: minted for the id its session is kept under (the run's channel, else its session) and put
     in its environment (GALAXIA_RUN_TOKEN) with that id (GALAXIA_AGENT, as the platform's runs have it), so its
     commands' `galaxia actors` are answered as it. Where its arguments name no session, one is named for it first, as
@@ -480,7 +480,7 @@ def _tokened(h: Harness, run: Run, section: Dict[str, Any], home: str, out: Laun
 
 
 def describe(name: str, home: str, entry: Optional[Dict[str, Any]] = None) -> List[str]:
-    """For `galaxia config`: a harness's class, settings and what they resolve to, a line each; a problem as its line."""
+    """For `lighthouse config`: a harness's class, settings and what they resolve to, a line each; a problem as its line."""
     try:
         from .registry import instance
         h = instance(name, entry, home, stand_in=False)

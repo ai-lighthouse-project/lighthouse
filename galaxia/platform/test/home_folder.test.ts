@@ -17,7 +17,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "gx-data-"));
 after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
 let made = 0;
-/** A new home, and its server's folder where `galaxia server split` puts it by default (<home>-server). */
+/** A new home, and its server's folder where `lighthouse server split` puts it by default (<home>-server). */
 function fresh(): { home: string; server: string } {
   const home = path.join(TMP, `h${++made}`);
   fs.mkdirSync(home);

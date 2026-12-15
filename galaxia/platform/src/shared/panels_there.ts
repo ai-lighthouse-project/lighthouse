@@ -22,13 +22,13 @@ export async function panelRefusal(
   if (!at.client)
     return (
       `${app.label} has a panel, and ${machine} is a backend-only client: it runs panel-less apps and commands. ` +
-      `Instead, ${instead} (a machine that joined this server with \`galaxia client connect\`)`
+      `Instead, ${instead} (a machine that joined this server with \`lighthouse client connect\`)`
     );
   if (!(await windowThere(at.sup, at.there)))
     return (
       `${app.label} has a panel, and ${machine} is a client with no window onto this server (connected with ` +
       `--no-window, or its window stopped): an app's panel is served from its machine's window. Instead, connect ` +
-      `${machine} with a window (\`galaxia client connect\` there), or ${instead}`
+      `${machine} with a window (\`lighthouse client connect\` there), or ${instead}`
     );
   return null;
 }

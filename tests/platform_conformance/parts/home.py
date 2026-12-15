@@ -290,7 +290,7 @@ def scenario_groups_and_an_instance_named_as_numbers(s):
     in g's folder -- and an instance named "2" in "10" with a notification keyed
     "2": the home's fields keyed by groups, its groups and their actors (/api/home, home.read, home.watch's first item,
     then the changes of a look at an actor of each),
-    the apps listed, `galaxia groups`, an actor's folders, apps and `platform_ls` -- every object's keys
+    the apps listed, `lighthouse groups`, an actor's folders, apps and `platform_ls` -- every object's keys
     in the Python server's order (`_ordered`), lists in its order."""
     for name in ("10", "9"):
         s.page("tree.make", {"name": name, "kind": "group"})
@@ -353,8 +353,8 @@ def scenario_groups_and_an_instance_named_as_numbers(s):
                                               if c.get("kind") != "home"])
             page.panel.say({"cancel": got["stream"]})
         s.saw("apps.list of 10", _ordered(_but_apps(page.call("apps.list", {"group": "10"}).get("value"), made_order)))
-    for label, path, body in (("galaxia groups list", "/api/groups/manage", {"op": "list"}),
-                              ("galaxia groups show 10", "/api/groups/manage", {"op": "show", "group": "10"}),
+    for label, path, body in (("lighthouse groups list", "/api/groups/manage", {"op": "list"}),
+                              ("lighthouse groups show 10", "/api/groups/manage", {"op": "show", "group": "10"}),
                               ("its apps", "/api/apps/agent", {"actor": me}),
                               ("platform_ls /", "/api/apps/agent/call",
                                {"actor": me, "tool": "platform_ls", "args": {"path": "/"}}),

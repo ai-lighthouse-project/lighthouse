@@ -98,7 +98,7 @@ More keys, as other apps use them (`tests/apps/scribe/` and `tests/apps/shelf/` 
   -- and starts it once something messages it (the app, the user); closing the instance closes them (one never
   messaged is forgotten). No one else adds an agent to an app or takes one from it ("An app's own agents", below).
 - `[agent] offered = true`: an agent the user may open the app with, at their choice. The menu lists it as
-  "Notepad…", and `galaxia agents new --notepad` starts one.
+  "Notepad…", and `lighthouse agents new --notepad` starts one.
 - `mark = "mark.svg"`: its icon, shown on that agent's avatar.
 - `[[schedules]]`: work its backend does on its own, at set times.
 - `replaces = ["old"]`: it takes over the instances of an app gone.
@@ -171,7 +171,7 @@ galaxia = connect(url="http://127.0.0.1:4200", manifest="path/to/app.toml", grou
 It finds Lighthouse at `url`, else `GALAXIA_URL`, else in the home's `run/address.json` (`$GALAXIA_HOME`, else
 `~/.galaxia`), and says who it is with its manifest (`manifest`: a dict, an app.toml or its folder; else
 `GALAXIA_MANIFEST`, else `./app.toml`; reading TOML needs Python 3.11). Its `[backend]` may be left out: it is its own.
-Its instance opens in `group` (else GALAXIA_GROUP, else the group `galaxia claude` starts in), on `folder` for an app
+Its instance opens in `group` (else GALAXIA_GROUP, else the group `lighthouse claude` starts in), on `folder` for an app
 opened per folder, its window filed in the folder of the list `place` names (else GALAXIA_PLACE) as it first opens. Its
 `[[schedules]]` run on its own clock (`galaxia_app.clock`), connected or not, its state in its data folder; a file it
 answers with (`Response.file_at`) is sent as its bytes. (1.8) An app with a window of its own says so
@@ -712,10 +712,10 @@ records each version, which the schema test holds the definition to.
 ## Installing
 
 - While developing, add the folder that contains the app to `GALAXIA_APPS_PATH` and restart the platform.
-- To install it, run `galaxia apps install <folder | git URL>`, or use Settings' Apps. Either one shows what the app may
+- To install it, run `lighthouse apps install <folder | git URL>`, or use Settings' Apps. Either one shows what the app may
   do and asks first, then copies it to `<home>/apps/<name>` (`<home>` Lighthouse's home, `~/.galaxia`).
 - Lighthouse comes with its own apps alone (`apps/`: Settings, the Launcher, ...). Its index
-  (`galaxia/platform/index.toml`) lists the apps Settings' Apps offers -- `galaxia apps install <name>` takes one
+  (`galaxia/platform/index.toml`) lists the apps Settings' Apps offers -- `lighthouse apps install <name>` takes one
   of them by its name -- and a new home installs those marked `default` from git on its first run. An app of the index
   is a repository of its own (github.com/ai-lighthouse-project/galaxia-<app>), set up as `galaxia/testing/README.md` says:
   its tests, its CI against Lighthouse, and its panel's lint.

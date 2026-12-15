@@ -169,12 +169,12 @@ describe("the page", () => {
     expect([more.hasAttribute("open"), more.querySelector("summary")!.textContent]).toEqual([false, "Details"]);
     expect(detailsIn(vm)).toContainEqual(["Host", "instance-1"]);
     expect(detailsIn(vm)).toContainEqual(["Python", "3.11.2"]);
-    expect(box.querySelector(".mc-kind")).toBeNull(); // (added with galaxia machines add: no kind said)
+    expect(box.querySelector(".mc-kind")).toBeNull(); // (added with lighthouse machines add: no kind said)
     expect(box.textContent).not.toContain("added with");
     expect(within(vm).getByRole("button", { name: "Remove" })).toBeTruthy();
     expect(box.textContent).toContain("Connection refused");
     // (one not added by kind: no longer reached, nothing on it taken away -- asked first)
-    expect(box.textContent).not.toContain("galaxia machines remove");
+    expect(box.textContent).not.toContain("lighthouse machines remove");
     fireEvent.click(within(box).getByRole("button", { name: "Remove" }));
     const ask = within(box).getByRole("group", { name: "Remove box" });
     expect(ask.textContent).toContain("Remove box? Lighthouse stops reaching it; nothing on it is removed.");
@@ -272,7 +272,7 @@ describe("the page", () => {
     const row = document.querySelector<HTMLElement>('.mc-row[data-machine="mac1"]')!;
     expect(row.querySelector(".mc-kind")!.textContent).toBe("a client that connected here");
     expect(row.textContent).not.toContain("galaxia.core.link.back");
-    expect(detailsIn(row)).toContainEqual(["To disconnect it", "on that machine, run galaxia client stop"]);
+    expect(detailsIn(row)).toContainEqual(["To disconnect it", "on that machine, run lighthouse client stop"]);
     // (step 34) no server or client started on any machine here: Galaxias' (the user's, 2026-12-07)
     const buttons = [...document.querySelectorAll(".mc-row button")].map((b) => b.textContent || "");
     expect(buttons.filter((t) => /server|client|galaxia/i.test(t))).toEqual([]);

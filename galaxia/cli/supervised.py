@@ -1,4 +1,4 @@
-"""`galaxia start`, `stop`, `restart` and `status` on a home the supervisor runs (DESIGN.md, "Steps 16-21", 3.3; "Step
+"""`lighthouse start`, `stop`, `restart` and `status` on a home the supervisor runs (DESIGN.md, "Steps 16-21", 3.3; "Step
 22", "How it runs"): the supervisor (galaxia/core/supervisor/), started once for the home, runs its processes, each
 declared by its layer as core/services runs it (`declared`) and started again if it dies -- core's log service (`log`,
 the home's one writer of events, galaxia/core/log/service.py), core's machines service (`machines`, a link kept up to
@@ -21,13 +21,13 @@ platform, galaxia/platform/, on Node).
     restart(home, ...)   what is named started again on the code now on disk, from its declaration, the rest left
                          running: the log service, the agent service (its agents go on, taken back as it starts), the
                          context service (its pool's front and workers), the hook relays, the web server (the default;
-                         `galaxia restart`, as update-platform.sh does) -- the log service ensured first wherever it
+                         `lighthouse restart`, as update-platform.sh does) -- the log service ensured first wherever it
                          does not run, or runs as before its declaration (an update from before it)
     status(home)         what runs: every declared service, a pool's workers (the keys each holds, its requests in
                          flight), the jobs, the hook relays and context sources, and the rest the supervisor holds
 
 A HOME SPLIT (DESIGN.md, step 42; core/home.py's A HOME SPLIT): a server's folder (role.json) runs the log service and
-db-watch alone (`server_declared`), by a supervisor of its own (server.py: `galaxia server`); the instance beside it
+db-watch alone (`server_declared`), by a supervisor of its own (server.py: `lighthouse server`); the instance beside it
 (data.json naming that folder) runs the rest -- machines, agents, context, web -- what needs the log service waiting
 for the server's at its socket (core/services' `start_all`, its `outside`). On an instance, `start` starts its server
 first, `stop` (--all too) leaves it running, `restart` of the log service or db-watch is the server's supervisor's
@@ -41,7 +41,7 @@ The web service is the TypeScript platform (DESIGN.md, "Step 15"; the Python ser
 after the switch behind `--platform python`, is gone since step 15.12a): its bundle, galaxia/platform/dist/platform.mjs,
 run on Node 22.13 or newer (`ts_problem`: in a checkout, built first where it is missing).
 
-Where `galaxia start` is asked what a test's server is (--port 0, --ready-file, --watch-stdin, --test-control) or a
+Where `lighthouse start` is asked what a test's server is (--port 0, --ready-file, --watch-stdin, --test-control) or a
 one-off (--out, --routes), it runs the platform in its own process (the command's `foreground`), no supervisor."""
 
 import os
@@ -118,7 +118,7 @@ def say(text: str) -> None:
 
 
 def foreground(rest: List[str]) -> bool:
-    """Whether `galaxia start <rest>` runs the platform in its own process (module doc), not under the supervisor."""
+    """Whether `lighthouse start <rest>` runs the platform in its own process (module doc), not under the supervisor."""
     for i, arg in enumerate(rest):
         name, _, value = arg.partition("=")
         if name in FOREGROUND or name in ("-h", "--help"):
@@ -128,12 +128,12 @@ def foreground(rest: List[str]) -> bool:
     return False
 
 
-#: Where `galaxia start` shows the platform once it answers (`start`'s `show`): the first is the default.
+#: Where `lighthouse start` shows the platform once it answers (`start`'s `show`): the first is the default.
 SHOWN = ("browser", "desktop")
 
 
 def _options(rest: List[str]) -> Tuple[str, int, Optional[bool], List[str]]:
-    """(host, port, --open or --no-open -- None: neither --, the rest passed on to the web server) of `galaxia start`'s
+    """(host, port, --open or --no-open -- None: neither --, the rest passed on to the web server) of `lighthouse start`'s
     options (--agents, the web service's own -- `supervised` -- taken out)."""
     host, port, opened, passed, i = "127.0.0.1", 4200, None, [], 0
     while i < len(rest):
@@ -157,12 +157,12 @@ def _options(rest: List[str]) -> Tuple[str, int, Optional[bool], List[str]]:
 
 
 def where_shown(show: str, opened: Optional[bool]) -> str:
-    """Where `galaxia start` shows the platform: `show`, one of SHOWN named -- else as --open (True) or --no-open (False)
+    """Where `lighthouse start` shows the platform: `show`, one of SHOWN named -- else as --open (True) or --no-open (False)
     said, "" for nowhere; neither said: SHOWN's first. ValueError: one named and --open or --no-open too."""
     if show and opened is not None:
         where = {"browser": "your browser", "desktop": "the desktop app"}.get(show, show)
-        raise ValueError(f"galaxia start {show} shows the platform in {where}: --open and --no-open are for "
-                         "`galaxia start` alone (--no-open: shown nowhere)")
+        raise ValueError(f"lighthouse start {show} shows the platform in {where}: --open and --no-open are for "
+                         "`lighthouse start` alone (--no-open: shown nowhere)")
     if show:
         return show
     return "" if opened is False else SHOWN[0]
@@ -227,7 +227,7 @@ def router_declared() -> Any:
 
 def declared(home: str, live_updates: bool = True, host: str = "127.0.0.1", port: int = 4200,
              passed: Optional[List[str]] = None, cwd: str = "", env: Optional[Dict[str, str]] = None) -> List[Any]:
-    """The home's services, as each layer declares them (module doc), in the order `galaxia start` takes them -- by
+    """The home's services, as each layer declares them (module doc), in the order `lighthouse start` takes them -- by
     its role: a server's folder, `server_declared`'s alone; an instance, the rest; a whole home, all six."""
     from galaxia.agents.service import process as agents
     from galaxia.agents.context import service as context
@@ -261,7 +261,7 @@ def _declared_named(home: str, name: str) -> Any:
     return next(s for s in declared(home) if s.name == name)
 
 
-# -- what a test's harness starts as `galaxia start` would (galaxia/testing/serve.py)
+# -- what a test's harness starts as `lighthouse start` would (galaxia/testing/serve.py)
 
 
 def agents_spec(home: str, env: Dict[str, str], cwd: str, live_updates: bool = True) -> dict:
@@ -326,7 +326,7 @@ def _log_tail(path: str, lines: int = 12) -> str:
         return ""
 
 
-#: seconds a check that a platform answers waits for its /api/home, as `galaxia restart`'s check does: the whole home
+#: seconds a check that a platform answers waits for its /api/home, as `lighthouse restart`'s check does: the whole home
 #: (megabytes on a large one), slow on a machine busy as a new platform starts (its apps' backends built) -- a shorter
 #: limit drops every try of a platform that answers, the platform still making each read dropped
 SERVES_WAIT = 10.0
@@ -365,7 +365,7 @@ def _answers(client: Any, url: str, spec: dict, wait: float = START_WAIT) -> boo
 
 
 def start(home: str, rest: List[str], show: str = "") -> int:
-    """`galaxia start [browser | desktop]`: the platform running (module doc), then shown where `show` says -- SHOWN's,
+    """`lighthouse start [browser | desktop]`: the platform running (module doc), then shown where `show` says -- SHOWN's,
     none named: as --open or --no-open says, neither: the browser."""
     from galaxia.agents.service import files as agent_service
     from galaxia.core import home as homes, services
@@ -384,7 +384,7 @@ def start(home: str, rest: List[str], show: str = "") -> int:
         say(str(exc))
         return 1
     if homes.is_server(home):
-        say(f"{home} is a server's folder (role.json): `galaxia server start --folder {home}` runs it; `galaxia start` "
+        say(f"{home} is a server's folder (role.json): `lighthouse server start --folder {home}` runs it; `lighthouse start` "
             "runs a home, or the instance beside it")
         return 1
     url = _url(host, port)
@@ -415,7 +415,7 @@ def start(home: str, rest: List[str], show: str = "") -> int:
             labels = (running_web or {}).get("labels") or {}
             there = labels.get("url")
             if there and there != url and any(a in rest for a in ("--port", "--host")):
-                say(f"the platform of {home} runs at {there}: `galaxia restart --port {port}` moves it")
+                say(f"the platform of {home} runs at {there}: `lighthouse restart --port {port}` moves it")
                 return 1
         else:
             problem = ts_problem("--no-build" not in passed)
@@ -450,19 +450,19 @@ def start(home: str, rest: List[str], show: str = "") -> int:
 
 
 def stop(home: str, everything: bool = False) -> int:
-    """`galaxia stop [--all]` (module doc) -> its exit code; -1: no supervisor runs. A server's folder is refused
-    (`galaxia server stop`); an instance's server goes on running, said."""
+    """`lighthouse stop [--all]` (module doc) -> its exit code; -1: no supervisor runs. A server's folder is refused
+    (`lighthouse server stop`); an instance's server goes on running, said."""
     from galaxia.core import home as homes
     from galaxia.core.clients import supervisor as sv
     if homes.is_server(home):
-        say(f"{home} is a server's folder (role.json): `galaxia server stop --folder {home}` stops it")
+        say(f"{home} is a server's folder (role.json): `lighthouse server stop --folder {home}` stops it")
         return 1
     pid = sv.running(home)
     if pid is None:
         return -1                                   # (none: the command stops an unsupervised platform, as before)
     code = _stop(home, everything, pid)
     if homes.split_here(home):
-        say(f"its server goes on running at {homes.data(home)} (galaxia server stop ends it)")
+        say(f"its server goes on running at {homes.data(home)} (lighthouse server stop ends it)")
     return code
 
 
@@ -480,7 +480,7 @@ def _stop(home: str, everything: bool, pid: int) -> int:
             client.stop(WEB)
             client.wait(WEB, STOP_WAIT)
             say(f"stopped the platform at {((running_web or {}).get('labels') or {}).get('url')}; its agents go on "
-                f"running in the supervisor (pid {pid}: galaxia stop --all ends them)")
+                f"running in the supervisor (pid {pid}: lighthouse stop --all ends them)")
             return 0
     finally:
         client.close()
@@ -617,7 +617,7 @@ SERVER_SAID = {"log": ("the log service runs again: writes waited for it", "the 
                           "the server's router did not answer again"),
                "server-machines": ("the server's machines service runs again: its links to the Lighthouse instances on "
                                    "other machines reconnect", "the server's machines service did not answer again")}
-#: (step 45, R1) the server's machines service, in `galaxia restart` and an update (core/restarts.py's SERVICES)
+#: (step 45, R1) the server's machines service, in `lighthouse restart` and an update (core/restarts.py's SERVICES)
 SERVER_MACHINES = "server-machines"
 
 

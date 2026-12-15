@@ -1,9 +1,9 @@
-"""`galaxia client`: this machine a client of a Lighthouse server (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/
+"""`lighthouse client`: this machine a client of a Lighthouse server (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/
 client.py) -- a Lighthouse with no home, for one server: what that server places on this machine runs here, and its page
 is shown here through a window.
 
-    galaxia client [list]          each client on this machine: its server, whether it runs, its page
-    galaxia client connect SERVER [--as NAME] [--home DIR] [--code DIR] [--there DIR] [--no-window]
+    lighthouse client [list]          each client on this machine: its server, whether it runs, its page
+    lighthouse client connect SERVER [--as NAME] [--home DIR] [--code DIR] [--there DIR] [--no-window]
                           [--endpoints | --no-endpoints] [--folder DIR] [REACH...]
                                    this machine a client of the Lighthouse home running on SERVER: its folder
                                    (~/.galaxia-clients/SERVER) made, its supervisor started with only its machines
@@ -19,14 +19,14 @@ is shown here through a window.
                                    machine is); --no-endpoints: none, and no agent runs here. Kept once chosen
                                    --folder DIR (step 34): its folder DIR, not ~/.galaxia-clients/SERVER -- refused
                                    where DIR holds another Lighthouse (a home, another server's client, a node) -- linked
-                                   as ~/.galaxia-clients/SERVER, where every `galaxia client` command finds it
-    galaxia client stop SERVER     the window stopped, this machine taken back from the home there (it lists it no
+                                   as ~/.galaxia-clients/SERVER, where every `lighthouse client` command finds it
+    lighthouse client stop SERVER     the window stopped, this machine taken back from the home there (it lists it no
                                    more; what it ran here ends), the client's supervisor stopped; its folder kept
-    galaxia client restart [SERVER...] [--changed]
+    lighthouse client restart [SERVER...] [--changed]
                                    (32.2c) each client named -- none: every one here that runs from this checkout --
                                    started again on the code on disk, whole (its supervisor too); --changed: only
                                    what changed since the commit it runs, by the same map of parts as a home's
-                                   services, as `galaxia update` does after it restarts the home. Never left, nor
+                                   services, as `lighthouse update` does after it restarts the home. Never left, nor
                                    taken back: its server lists this machine throughout, and its link reconnects
 
 Its trust: the client comes only over the link the user's own login opens (ssh, gcloud) -- and since 32.3c2 the link
@@ -54,8 +54,8 @@ class _Said(TypedDict):
 
 def _ours(server: str) -> _Said:
     """What a client's machines service is said as, where it runs other code than this command (machines.py's
-    OtherCode): the client of `server`, started again by `galaxia client restart <server>`."""
-    return {"what": f"the client of {server}", "again": f"galaxia client restart {server}"}
+    OtherCode): the client of `server`, started again by `lighthouse client restart <server>`."""
+    return {"what": f"the client of {server}", "again": f"lighthouse client restart {server}"}
 
 
 def say(text: str) -> None:
@@ -65,7 +65,7 @@ def say(text: str) -> None:
 def listed(under: Optional[str] = None) -> int:
     got = C.clients(under)
     if not got:
-        print("no client here (galaxia client connect SERVER REACH...)")
+        print("no client here (lighthouse client connect SERVER REACH...)")
         return 0
     for c in got:
         state = "running" if c["running"] else "stopped"
@@ -88,8 +88,8 @@ def _reached(mc: Any, server: str, wait: float = REACH_WAIT) -> Optional[str]:
 
 
 def _left(server: str) -> int:
-    say(f"the client's supervisor still runs, trying again: `galaxia client connect {server}` goes on, "
-        f"`galaxia client stop {server}` ends it")
+    say(f"the client's supervisor still runs, trying again: `lighthouse client connect {server}` goes on, "
+        f"`lighthouse client stop {server}` ends it")
     return 1
 
 
@@ -179,7 +179,7 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
     os.makedirs(folder, mode=0o700, exist_ok=True)
     named: str = as_name or str((had or {}).get("as") or "") or servers.own_name(folder)
     # the commit its processes run (its mark's): this checkout's where its supervisor starts here, with them all; else
-    # the one kept (its machines service may run code of before: `galaxia client restart --changed` brings it on)
+    # the one kept (its machines service may run code of before: `lighthouse client restart --changed` brings it on)
     commit = (had or {}).get("commit")
     if sv.running(folder) is None:
         print(f"Starting the client's supervisor in {folder}", flush=True)
@@ -193,12 +193,12 @@ def connect(server: str, reach: List[str], as_name: Optional[str], home: Optiona
         entry = next((e for e in mc.list() if e["name"] == server), None)
         if entry is None:
             if not reach:
-                say(f"how is {server} reached? (galaxia client connect {server} ssh {server} python3)")
+                say(f"how is {server} reached? (lighthouse client connect {server} ssh {server} python3)")
                 return 1
             mc.add(server, reach, there or C.there_of(named))
             print(f"Listed {server}: {' '.join(reach)}", flush=True)
         elif reach and list(entry["reach"]) != list(reach):
-            say(f"{server} is listed here reached by `{' '.join(entry['reach'])}`: galaxia client stop {server}, "
+            say(f"{server} is listed here reached by `{' '.join(entry['reach'])}`: lighthouse client stop {server}, "
                 f"then remove its folder ({folder}) to reach it another way")
             return 1
         print(f"Reaching {server}", flush=True)
@@ -354,7 +354,7 @@ def manage_folder(server: str, folder: str, action: str, under: Optional[str] = 
 
 def restart(names: List[str], changed: bool, under: Optional[str] = None) -> int:
     """Each client named started again on the code on disk -- none named: every one here that runs from this checkout
-    -- `changed`: only what changed since the commit it runs, as `galaxia update` does (core's `stale`); else the whole
+    -- `changed`: only what changed since the commit it runs, as `lighthouse update` does (core's `stale`); else the whole
     client, its supervisor too. Never left, nor taken back: its server lists this machine throughout, and its link
     reconnects."""
     from galaxia.core import restarts as R
@@ -378,12 +378,12 @@ def restart(names: List[str], changed: bool, under: Optional[str] = None) -> int
         ran = C.checkout_of(folder)
         if ran is None:
             if names:
-                print(f"the client of {server} is stopped: `galaxia client connect {server}` starts it on this code",
+                print(f"the client of {server} is stopped: `lighthouse client connect {server}` starts it on this code",
                       flush=True)
             continue
         if ran != repo:
             if names:
-                say(f"the client of {server} runs from {ran}: `galaxia client restart` there restarts it")
+                say(f"the client of {server} runs from {ran}: `lighthouse client restart` there restarts it")
                 code = 1
             continue
         C.write_python(folder, server)              # (32.3c2: this checkout's, as it runs from now on)
@@ -487,8 +487,8 @@ def main(argv: List[str]) -> int:
 def _main(argv: List[str]) -> int:
     words = list(argv) or ["list"]
     if words[0] == "connect" and len(words) > 1 and not words[1].startswith("-"):
-        # (REACH is the rest, as `galaxia machines add`'s: its own words, flags and all)
-        ap = argparse.ArgumentParser(prog="galaxia client connect")
+        # (REACH is the rest, as `lighthouse machines add`'s: its own words, flags and all)
+        ap = argparse.ArgumentParser(prog="lighthouse client connect")
         ap.add_argument("server")
         ap.add_argument("--as", dest="as_name", default=None, help="this machine's name there (its own by default)")
         ap.add_argument("--home", default=None, help="the Lighthouse home there (~/.galaxia)")
@@ -508,7 +508,7 @@ def _main(argv: List[str]) -> int:
         args = ap.parse_args(mine)
         return connect(args.server, reach, args.as_name, args.home, args.code, args.there, window=not args.no_window,
                        endpoints=args.endpoints, folder_at=args.folder, server_id=args.server_id)
-    ap = argparse.ArgumentParser(prog="galaxia client", description="This machine a client of a Lighthouse server "
+    ap = argparse.ArgumentParser(prog="lighthouse client", description="This machine a client of a Lighthouse server "
                                  "(DESIGN.md, Step 32).")
     sub = ap.add_subparsers(dest="command")
     sub.add_parser("list", help="each client here")
@@ -523,7 +523,7 @@ def _main(argv: List[str]) -> int:
                            "checkout)")
     again.add_argument("servers", nargs="*")
     again.add_argument("--changed", action="store_true", help="only what changed since the commit each runs, as "
-                       "`galaxia update` does")
+                       "`lighthouse update` does")
     args = ap.parse_args(words)
     if args.command in ("stop", "enable-window"):
         if args.folder:

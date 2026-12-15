@@ -114,7 +114,7 @@ export const field = (name: string, label: string, value: string, set: (v: strin
 export function NewServer({ all, close }: { all: Machine[]; close: () => void }) {
   const machines = all.filter((m) => m.local || (m.listed && reachable(m) && !m.dialed));
   const [machine, setMachine] = useState(LOCAL);
-  const [folder, setFolder] = useState("~/.galaxia-2");
+  const [folder, setFolder] = useState("~/.lighthouse-2");
   const [port, setPort] = useState("4300");
   return (
     <Asking
@@ -133,7 +133,7 @@ export function NewServer({ all, close }: { all: Machine[]; close: () => void })
                 const v = e.currentTarget.value;
                 setMachine(v);
                 if (v !== LOCAL) {
-                  setFolder("~/.galaxia");
+                  setFolder("~/.lighthouse");
                   setPort("4200");
                 }
               }}

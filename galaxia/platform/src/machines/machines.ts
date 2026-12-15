@@ -68,7 +68,7 @@ const STATUS: Readonly<Record<string, number>> = { refused: 403, invalid: 400, n
 type Row = Record<string, unknown>;
 
 /** What the home's own machine is called, as the page names it (its `label`): the name its home's machine.json gives it
- * -- `galaxia machines serve` writes there the name the machine is listed by where the home was started from (step
+ * -- `lighthouse machines serve` writes there the name the machine is listed by where the home was started from (step
  * 27), so a window onto it names it so --, else "This Mac" on a Mac, else its host's name. */
 export function ownLabel(file: string, platform: string = process.platform, host: string = os.hostname()): string {
   try {
@@ -248,7 +248,7 @@ export class Machines implements MachinesOffered {
 
   unreachable(name: string): string | null {
     if (name === LOCAL) return null;
-    if (!this.listed.has(name)) return `machine ${name} is not one this home reaches (galaxia machines lists them)`;
+    if (!this.listed.has(name)) return `machine ${name} is not one this home reaches (lighthouse machines lists them)`;
     const s = this.states.get(name);
     if (s && s.state === "reachable") return null;
     const since = s && typeof s.since === "number" ? ` since ${new Date(s.since * 1000).toISOString()}` : "";

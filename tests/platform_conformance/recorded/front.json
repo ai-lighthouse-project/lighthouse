@@ -2290,7 +2290,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -4870,7 +4870,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -6406,7 +6406,7 @@
   [
    "the page's hello",
    {
-    "protocol": "1.25",
+    "protocol": "1.26",
     "calls": [
      "access.usable",
      "actors.call_as",

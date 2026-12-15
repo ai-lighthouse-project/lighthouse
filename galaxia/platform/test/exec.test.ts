@@ -341,7 +341,7 @@ describe("sandbox.ts: what a program can't reach", () => {
       assert.deepEqual(refused, {
         why:
           `Lighthouse's Python (${old}) is 3.8.10, and a program needs ${OLDEST.join(".")} or newer: start the platform ` +
-          "with `galaxia start`, or set GALAXIA_PLATFORM_PYTHON to a newer Python",
+          "with `lighthouse start`, or set GALAXIA_PLATFORM_PYTHON to a newer Python",
       });
     } finally {
       fs.rmSync(folder, { recursive: true, force: true });
@@ -425,7 +425,7 @@ describe("exec.ts: the limits, and cancelling", () => {
     const got = await run("print(1)", { programs: new Programs({ jobs: null, sandboxes: new Sandboxes({ jobs }) }) });
     assert.equal(
       text(got),
-      `${EXEC}: no supervisor: this platform runs no processes (galaxia start runs it under one)`,
+      `${EXEC}: no supervisor: this platform runs no processes (lighthouse start runs it under one)`,
     );
   });
 

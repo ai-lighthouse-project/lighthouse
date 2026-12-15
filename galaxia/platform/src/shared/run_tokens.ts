@@ -1,6 +1,6 @@
 // An agent run's token, as the platform's routes for an agent check it (DESIGN.md, "Step 32", 32.2b; the agent layer
 // mints it -- galaxia/utils/run_token.py, execution/runtime/run_tokens.py -- and reads the rule, service/callers.py).
-// Every call the platform carries for an agent -- its MCP server (/mcp/<actor>), `galaxia apps` and agapps
+// Every call the platform carries for an agent -- its MCP server (/mcp/<actor>), `lighthouse apps` and agapps
 // (/api/apps/agent, /api/apps/agent/call), its edit guard (/api/apps/guard) -- carries the token of the agent's run:
 // `Authorization: Bearer <token>`, else `?run_token=<token>` in its url (a harness whose MCP config takes no header).
 // The platform asks the agent service whose run a token is (AgentAPI's `run_of`) and refuses a call made as another

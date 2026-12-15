@@ -1,6 +1,6 @@
 """(DESIGN.md, step 43, I6) The tests' two-instance bed: a server's folder and two Lighthouse instances of it, in a folder of
 the test's own (tests/test_two_instances.py's; beside the tests, as it reads the server's databases itself and starts
-homes as a user would): each instance a home whose data.json names the server, started as `galaxia start` starts a home
+homes as a user would): each instance a home whose data.json names the server, started as `lighthouse start` starts a home
 (its own supervisor, agent service, context service and platform, on a free port of its own), the server's supervisor
 started first with its log service (and the database service), db-watch and router -- the stub in every harness's
 place (no Claude Code, Codex or other harness is started), no app installed, and the user's own home refused
@@ -10,7 +10,7 @@ place (no Claude Code, Codex or other harness is started), no app installed, and
     .make()                 the folders and their settings (config.toml from the template)
     .start(name), .stop(name)   an instance started (and its server first, where it does not run) / stopped whole
     .close()                every instance stopped, then the server -- what a test's tear-down does
-    .cli(name, *args)       `galaxia --home <its folder> ...` -> (exit code, what it said)
+    .cli(name, *args)       `lighthouse --home <its folder> ...` -> (exit code, what it said)
     .get(name, path), .post(name, path, body), .call(name, call, args)   its platform's routes, and the page's calls
     .db(name)               one of the server's databases ("agents", "galaxia", "log", "context"), read-only
     .stub(name)             what each stand-in of the instance was given, in order (its stub.log, read)

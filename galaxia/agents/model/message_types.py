@@ -64,6 +64,10 @@ SAY = "chat_say"
 #: The platform's tool that runs a Python program calling the agent's tools (its agents/exec.ts's EXEC: DESIGN.md,
 #: "Step 33"), by its name after any MCP server's prefix.
 EXEC = "galaxia_exec"
+#: (RENAME.md, stage C1) Its name since the rename to Lighthouse: what an agent launched since is listed it by and told
+#: (the platform's shared/names_now.ts), EXEC inside and to an agent launched before. A call of either is a program's.
+EXEC_NOW = "lighthouse_exec"
+EXECS = (EXEC, EXEC_NOW)
 #: A call as the log's readable text writes it, whatever the harness: `<name>(<its input as JSON>)`.
 CALL_TEXT = re.compile(r"\A\s*([\w.\-/]+)\((.*)\)\s*\Z", re.S)
 

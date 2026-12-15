@@ -12,7 +12,7 @@
 //     POST /api/tasks                                              a group's tasks, by a body {gatherer, do, ...}
 //     actors.answer, treeText                                      `galaxia actors`' folders, platform_ls (actors.ts):
 //                                                                  the galaxia app's, asked for an agent (step 37.2)
-//     POST /api/groups/manage                                      `galaxia groups` (manage.ts)
+//     POST /api/groups/manage                                      `lighthouse groups` (manage.ts)
 //     application.*                                                the agent layer's asking (application.ts)
 //
 // A call's mistake (a ValueError's) is "invalid" (400); the list's refusal (FolderError) "refused" (403); the agent

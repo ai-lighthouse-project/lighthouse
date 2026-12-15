@@ -10,7 +10,7 @@ known by it still.
                              for a run, as claims.py's)
     agent_of(token)          the agent whose latest run `token` is, or None
     tokened(agents)          those of `agents` whose latest run was given a token: none, an agent launched before this
-                             table was (step 32.2b's update), or never by the agent service (`galaxia <harness>` in a
+                             table was (step 32.2b's update), or never by the agent service (`lighthouse <harness>` in a
                              shell)
     forget(conn, agent)      its row gone, in `conn`'s transaction: the agent discarded (agents.py's `discard`)
     end(agent)               its latest run ended (closed, its terminal or process gone, not an update's hand-over):
@@ -44,7 +44,7 @@ from galaxia.utils import run_token
 TABLE = "run_tokens"
 
 #: Why a call is not answered as the agent it names (`check`), in plain words, for whoever reads the refusal -- most
-#: often the user, who ran `galaxia actors --as X` or `galaxia apps --as X` in a shell of their own:
+#: often the user, who ran `galaxia actors --as X` or `lighthouse apps --as X` in a shell of their own:
 #: no token, for an agent whose run was given one; another agent's token; a token no run has now.
 NONE = ("{said}'s commands carry {said}'s own run token ({var}, which Lighthouse gives every agent run it starts), and "
         "this command has none, so it is refused as {said}: a call made as an agent from anywhere else -- your own "
@@ -52,10 +52,10 @@ NONE = ("{said}'s commands carry {said}'s own run token ({var}, which Lighthouse
         "shell (its terminal, or `!` before the command in its Chat), or ask {said} to run it.")
 ANOTHERS = ("this command runs in {agent}'s shell, and its run token is {agent}'s, so it is refused as {said}: an "
             "agent's commands act only as that agent. To have {said} do something, message it "
-            "(`galaxia agents send {said} ...`).")
+            "(`lighthouse agents send {said} ...`).")
 OLD = ("{said} has no run token: no run of it that Lighthouse's agent service started since run tokens began is live, "
        "and it isn't one of the runs from before that keep the old rule, so a call made as {said} with none is refused. "
-       "Its next message or terminal starts it again with one (start it from Lighthouse: `galaxia <harness>` in a shell "
+       "Its next message or terminal starts it again with one (start it from Lighthouse: `lighthouse <harness>` in a shell "
        "gives its run one too); then run the command in its own shell.")
 STALE = ("this command's run token belongs to no agent's current run: the run it was given to has ended, or its agent "
          "was started again since, with a new token. Run the command again in the agent's shell as it is now.")

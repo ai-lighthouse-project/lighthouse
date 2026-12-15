@@ -2,7 +2,7 @@
 (a socketpair here), each to what it names at the far end -- a Unix socket, a port -- with its window, so a channel
 whose connection does not read stalls no other; a close carried once what was sent has gone; a channel the far end
 cannot connect refused in the words its opener gave; an end that hears nothing, or whose pipe closes, ends with its
-channels; and `galaxia attach --link`, the far end, starting a machine's supervisor and carrying a channel to it;
+channels; and `lighthouse attach --link`, the far end, starting a machine's supervisor and carrying a channel to it;
 and (27.3) the way back: a command the far end's side asks for, run at the near end while it is lent."""
 
 import json

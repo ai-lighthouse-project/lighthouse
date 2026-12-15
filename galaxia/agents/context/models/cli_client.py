@@ -54,12 +54,13 @@ class CLIClient(LLM):
         Args:
             claude_command, codex_command: the executables ([context.model]
                 claude_command / codex_command), found on PATH.
-            home: Lighthouse's home, to know its hook servers (GALAXIA_HOME, else ~/.galaxia);
+            home: Lighthouse's home, to know its hook servers (GALAXIA_HOME, else core's home.py's `own_folder`);
                 each call logged is told to its context server.
             log_dir, log_prompts: as LiteLLMClient's -- one JSON file per call.
         """
         self.commands = {"claude-code": claude_command or "claude", "codex": codex_command or "codex"}
-        self.home = os.path.expanduser(home or os.environ.get("GALAXIA_HOME") or "~/.galaxia")
+        from galaxia.core.home import own_folder
+        self.home = os.path.expanduser(home or os.environ.get("GALAXIA_HOME") or own_folder(".galaxia"))
         self._calllog = CallLog(log_dir, log_prompts, self.home)
         self._codex_client = None                      # the long-running Codex, once a codex/ call starts it
         self._codex_dir = None                         # its empty working directory

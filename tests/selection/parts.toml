@@ -430,7 +430,7 @@ paths = ["galaxia/platform/src/installer/", "galaxia/platform/index.toml"]
 paths = ["galaxia/platform/src/machines/"]
 
 [parts."platform.updates"]
-# Lighthouse's own update (Settings' Update): update.*, the `galaxia update` command's work run as jobs
+# Lighthouse's own update (Settings' Update): update.*, the `lighthouse update` command's work run as jobs
 paths = ["galaxia/platform/src/updates/"]
 deps = ["cli"]
 
@@ -883,7 +883,7 @@ why = "the page's socket and the control routes"
 [[tag]]
 tests = ["py:test_galaxia_supervised", "py:test_platform_restart"]
 parts = ["@stack", "@platform-all"]
-why = "galaxia start, restart and the platform switch: real platforms, supervised"
+why = "lighthouse start, restart and the platform switch: real platforms, supervised"
 
 [[tag]]
 tests = ["py:test_app_monitor"]

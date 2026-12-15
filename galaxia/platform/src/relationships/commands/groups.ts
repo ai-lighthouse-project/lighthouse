@@ -1,4 +1,4 @@
-// What `galaxia groups` asks of the platform (application_layer/server/folders/manage.py; POST /api/groups/manage,
+// What `lighthouse groups` asks of the platform (application_layer/server/folders/manage.py; POST /api/groups/manage,
 // galaxia/cli/groups.py): the home's groups read, and changed by name, as the page's Manage groups and "Group…" change
 // them (groups.ts, tree/calls.ts). Since S2 of step 35's untie a group is no place in the list: who shares context with
 // whom, the agent layer's. Its actors and app windows are filed wherever the user put them, and none of these changes
@@ -107,7 +107,7 @@ function movesSaid(h: Home, plans: Row[], to: string, whom: string | null = null
   );
 }
 
-/** The home as `galaxia groups` reads it: its groups (by name) and their agents -- read through AgentAPI -- the list's
+/** The home as `lighthouse groups` reads it: its groups (by name) and their agents -- read through AgentAPI -- the list's
  * tree, and the groups' titles (read at each ask: a change made since shows). */
 class Home {
   groups = new Map<string, Row>();
@@ -148,7 +148,7 @@ class Home {
     let found = names.filter((n) => n === r);
     if (!found.length) found = names.filter((n) => n.toLowerCase() === r.toLowerCase());
     if (!found.length) found = names.filter((n) => this.title(n).toLowerCase() === r.toLowerCase());
-    if (!found.length) throw new GroupError(`no group ${quoted(r)}: \`galaxia groups\` lists them`);
+    if (!found.length) throw new GroupError(`no group ${quoted(r)}: \`lighthouse groups\` lists them`);
     if (found.length > 1) throw new GroupError(`${quoted(r)} names several groups: ${found.join(", ")}`);
     return found[0];
   }
@@ -232,7 +232,7 @@ class Home {
 function listing(h: Home): Row {
   const lines = [
     "Groups: each shares context within itself only. A group is no place in the list: its agents are filed " +
-      "wherever the user put them (`galaxia groups show <group>` says where).",
+      "wherever the user put them (`lighthouse groups show <group>` says where).",
   ];
   const apps = new Map<string, number>();
   for (const g of h.apps().values()) apps.set(g, (apps.get(g) ?? 0) + 1);
@@ -309,7 +309,7 @@ export class Manage {
     if (at !== null || keep)
       throw new GroupError(
         "a merge moves nothing in the list: a group is no place in it, so there is no folder to merge into " +
-          "(--folder) and no group to keep inside one (--keep). `galaxia groups merge <group> <into>` puts its " +
+          "(--folder) and no group to keep inside one (--keep). `lighthouse groups merge <group> <into>` puts its " +
           "agents in <into>, each staying where it is filed",
       );
     const g = h.group(ref);
@@ -365,8 +365,8 @@ export class Manage {
     if (to === PARENT)
       throw new GroupError(
         "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put " +
-          "one group's agents in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one " +
-          "group: `galaxia groups set <path> <group> --move`",
+          "one group's agents in another: `lighthouse groups merge <group> <into>`; to put everything in a folder in one " +
+          "group: `lighthouse groups set <path> <group> --move`",
       );
     if (to !== OWN) throw new GroupError("to what? own: a group of its own, named after it");
     const tree = this.d.tree;
@@ -466,7 +466,7 @@ export class Manage {
     return { said: [...said, "Done."], done: true };
   }
 
-  /** The answer to one `galaxia groups` command that changes nothing but through groups.ts and titles (module doc). */
+  /** The answer to one `lighthouse groups` command that changes nothing but through groups.ts and titles (module doc). */
   async manage(body: Row): Promise<Row> {
     const op = textOf(body.op) || "list";
     const dry = truthy(body.dry_run);
@@ -487,7 +487,7 @@ export class Manage {
     throw new GroupError(`no command ${quoted(op)}: one of list, show, folder, group, agent, app, merge, rename`);
   }
 
-  /** The answer to one `galaxia groups` command (module doc), made whole: once something was done, the coordinator
+  /** The answer to one `lighthouse groups` command (module doc), made whole: once something was done, the coordinator
    * agents' scopes set after it and every open page's list rung. A folder's group, an actor's or app window's put in
    * another group: the tree's calls' (`regrouping`), which take the hold, follow and ring themselves. */
   async answer(body: Row): Promise<Row> {

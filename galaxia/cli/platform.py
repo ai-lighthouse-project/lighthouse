@@ -2,18 +2,18 @@
 `galaxia`. Each command is on one home, Lighthouse's -- GALAXIA_HOME, else ~/.galaxia, or `--home DIR` given before the
 command (or among start's, stop's, restart's, status's and home's own options) -- and ag's in it, its ag/.
 
-    galaxia [start] [browser | desktop] [--port N] [--no-open] [--home DIR] ...
+    lighthouse [start] [browser | desktop] [--port N] [--no-open] [--home DIR] ...
                         the platform: the home's supervisor started (galaxia/core/supervisor/), unless it runs, and through
                         it the agent service and the web server (the TypeScript platform, galaxia/platform/, on Node
                         22.13 or newer: the options it takes, passed on), each started again if it dies; once the
                         platform answers (galaxia/cli/supervised.py), shown in this machine's browser (browser, the
                         default) or in the desktop app (desktop: frontend/desktop, Electron fetched and the app built
                         first where they are not; galaxia/cli/desktop.py) -- --no-open: shown nowhere
-    galaxia stop [--all]
+    lighthouse stop [--all]
                         the platform stopped; its agents go on running in the supervisor -- with --all, everything
                         stopped: the web server, the agent service, the context service, the hook servers, every agent
-                        (on an instance, its server left running: galaxia server stop)
-    galaxia restart [--host H] [--port N] [--open] [--log] [--db-watch] [--machines] [--agents] [--context] [--hooks]
+                        (on an instance, its server left running: lighthouse server stop)
+    lighthouse restart [--host H] [--port N] [--open] [--log] [--db-watch] [--machines] [--agents] [--context] [--hooks]
                     [--web]
                         started again on the code now on disk, the rest left running, in this order (core/restarts.py's
                         ORDER): the log service (--log: writes wait for it, a model call meanwhile goes out unmanaged),
@@ -25,17 +25,17 @@ command (or among start's, stop's, restart's, status's and home's own options) -
                         (--hooks: each waits for the replies streaming through it, then a model call under way is
                         cut -- the page not waiting with them); the log service started first wherever it does not
                         run
-    galaxia status      what runs: the supervisor and each of its processes, where the platform listens (exit 1:
+    lighthouse status      what runs: the supervisor and each of its processes, where the platform listens (exit 1:
                         no platform); on an instance (DESIGN.md, step 42), its server's too (server.py)
-    galaxia apps [list] | install <folder | git URL | name> | uninstall <name> [--data] | update <name> [--yes]
+    lighthouse apps [list] | install <folder | git URL | name> | uninstall <name> [--data] | update <name> [--yes]
                         the apps: every one installed, those that couldn't load and those to install; installing,
                         uninstalling and updating one, each said and asked first (--yes: not) -- through the running
-                        platform, as its Apps page does (`galaxia apps`: a client of the Apps page's routes)
-    galaxia agents | ls | groups ...
-                        the platform's client commands (`galaxia agents`, `galaxia ls`, `galaxia groups`: each its --help) on this home
+                        platform, as its Apps page does (`lighthouse apps`: a client of the Apps page's routes)
+    lighthouse agents | ls | groups ...
+                        the platform's client commands (`lighthouse agents`, `lighthouse ls`, `lighthouse groups`: each its --help) on this home
                         -- GALAXIA_HOME the home, GALAXIA_PLATFORM the platform's address -- so that they work from a terminal
                         outside an agent (`--as <agent>`: asking as that agent)
-    galaxia home        Lighthouse's home
+    lighthouse home        Lighthouse's home
 
 What runs ag's commands is this Python's ag (`python -P -m galaxia.cli`: its working directory not on its path, which
 may be a checkout of another ag), Lighthouse's own (its ag/ package, installed with it)."""
@@ -63,7 +63,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         command, rest = argv[0], argv[1:]
     if command not in COMMANDS:
-        return _error(f"no command {command!r}: one of {', '.join(COMMANDS)} (galaxia --help)")
+        return _error(f"no command {command!r}: one of {', '.join(COMMANDS)} (lighthouse --help)")
     given = ["--home", home] if home else []
     if command == "start":
         from . import supervised
@@ -109,7 +109,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(_help("apps"))
             return 0
         elif rest[0] not in APPS_OPS:
-            return _error(f"apps: no {rest[0]!r}: one of {', '.join(APPS_OPS)} (galaxia apps --help)")
+            return _error(f"apps: no {rest[0]!r}: one of {', '.join(APPS_OPS)} (lighthouse apps --help)")
     return ag(command, rest)
 
 
@@ -123,12 +123,12 @@ def platform() -> Tuple[Optional[dict], Optional[str]]:
 
 
 def restart(home: Optional[str], rest: List[str], given: List[str]) -> int:
-    """`galaxia restart`: through the home's supervisor where one runs (supervised.py), else the platform this home's
+    """`lighthouse restart`: through the home's supervisor where one runs (supervised.py), else the platform this home's
     address file names, stopped and started again by a process of its own (restart.py) -- or, where nothing of the home
-    runs (no platform, no agent service), the home started as `galaxia start` starts it."""
+    runs (no platform, no agent service), the home started as `lighthouse start` starts it."""
     import argparse
     from . import supervised
-    ap = argparse.ArgumentParser(prog="galaxia restart", description="Start again on the code now on disk what is "
+    ap = argparse.ArgumentParser(prog="lighthouse restart", description="Start again on the code now on disk what is "
                                  "named (the web server by default), leaving the rest running.")
     ap.add_argument("--home")
     ap.add_argument("--host")
@@ -154,7 +154,7 @@ def restart(home: Optional[str], rest: List[str], given: List[str]) -> int:
     if code != -1:
         return code
     if what != ["web"]:
-        return _error(f"no supervisor runs for {where.home()}: only the platform restarts (galaxia start runs one)")
+        return _error(f"no supervisor runs for {where.home()}: only the platform restarts (lighthouse start runs one)")
     from galaxia.agents.service import files as agent_service
     from . import restart as unsupervised
     old, problem = unsupervised.running()
@@ -166,7 +166,7 @@ def restart(home: Optional[str], rest: List[str], given: List[str]) -> int:
 
 
 def foreground(home: Optional[str], given: List[str], rest: List[str]) -> int:
-    """`galaxia start` run in this process's place, not under a supervisor (supervised.py's `foreground`: a test's
+    """`lighthouse start` run in this process's place, not under a supervisor (supervised.py's `foreground`: a test's
     server, --out, --routes): the platform on Node, given the same options (its agents the agent service's, over its
     socket)."""
     from . import supervised
@@ -330,7 +330,7 @@ def ag(command: str, rest: List[str]) -> int:
     if old:
         env["GALAXIA_PLATFORM"] = old["url"]
     elif not {"-h", "--help"} & set(rest):
-        return _error(problem or f"no platform runs on {where.home()}: start one (galaxia start)")
+        return _error(problem or f"no platform runs on {where.home()}: start one (lighthouse start)")
     return subprocess.call([sys.executable, "-P", "-m", "galaxia.cli", command, *rest], env=env)   # (-P: module doc)
 
 
@@ -394,12 +394,12 @@ def _point(home: Optional[str]) -> None:
 
 def _help(command: Optional[str] = None) -> str:
     if command is None:
-        return ("usage: galaxia [--home DIR] [COMMAND]\n\nThe platform: Lighthouse's server, its apps and its agents.\n\n"
+        return ("usage: lighthouse [--home DIR] [COMMAND]\n\nThe platform: Lighthouse's server, its apps and its agents.\n\n"
                 + USAGE)
     lines = USAGE.splitlines()
-    at = next(i for i, line in enumerate(lines) if line.startswith(f"    galaxia {command}") or
-              line.startswith(f"    galaxia [{command}]"))
-    end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("    galaxia ")), len(lines))
+    at = next(i for i, line in enumerate(lines) if line.startswith(f"    lighthouse {command}") or
+              line.startswith(f"    lighthouse [{command}]"))
+    end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("    lighthouse ")), len(lines))
     return "\n".join(lines[at:end])
 
 

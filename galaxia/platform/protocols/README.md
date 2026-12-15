@@ -88,7 +88,7 @@ its frame host's (`apps.watch`, `apps.handle`);
 `config` -- ag's settings (`config.read`, `model`, `defaults`, `save`) and the page's look (`config.look`);
 `manage_apps` -- the app manager (`apps.catalog` ... `apps.decide`), and the machines added and removed by kind as
 the machines service does it (`machines.create`, `delete`, `jobs`, `answer`, `details`: Settings' Machines, step 25),
-and Lighthouse's own update (`update.plan`, `start`, `progress`: the `galaxia update` command's, Settings' Update);
+and Lighthouse's own update (`update.plan`, `start`, `progress`: the `lighthouse update` command's, Settings' Update);
 `notifications` -- the platform's notes and
 notifications (`notify.*`; not the public `notify`, an app's own `notices.*`).
 
@@ -177,7 +177,7 @@ each, its bytes the next frame, binary. The app speaks first, its hello carrying
 | Key | What |
 |---|---|
 | `manifest` | its app.toml's data, read as the installer reads one (its rules, its version); its `name` the hello's `app`. Its `[backend]` may be left out: the app is its own backend, which nothing runs |
-| `group` | the group its instance is in (none: `[start] group`, where `galaxia claude` starts) |
+| `group` | the group its instance is in (none: `[start] group`, where `lighthouse claude` starts) |
 | `folder` | the folder its instance is on, for an app opened per folder |
 | `place` | the folder of the list its window is filed in as it first opens (a path, `Feeds/News`; made if new) -- after that it stays where the user puts it |
 | `window` | (1.8) it has a window of its own: `{pid, bundle?, url?}` -- its process, its macOS bundle id, a URL that opens it -- what the page brings forward when the user asks to see it (`show`) |

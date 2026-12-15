@@ -1,7 +1,7 @@
 # Lighthouse's index of apps (the platform's installer/installing.ts `index`; here until step 15.12b moves it to
 # galaxia/platform/): what the Apps page lists under "Available to install", and -- those with `default = true` -- what
-# a new home installs on its first run, from git, in the background (installer/first_run.ts). Lighthouse comes with no app of its own: each is a repository of its own. An entry, as `galaxia apps install`
-# takes it (or by its name: `galaxia apps install notes`):
+# a new home installs on its first run, from git, in the background (installer/first_run.ts). Lighthouse comes with no app of its own: each is a repository of its own. An entry, as `lighthouse apps install`
+# takes it (or by its name: `lighthouse apps install notes`):
 #
 #   [[apps]]
 #   name = "pager"                                  # its app.toml's name

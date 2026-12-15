@@ -176,7 +176,7 @@ class OwnAgTest(DaemonBase):
         self.assertFalse(os.path.exists(ran), "the decoy ran")
 
     def test_a_daemon_started_in_a_checkout_of_another_ag_imports_nothing_of_it(self):
-        """Started from a folder holding another ag's packages -- `galaxia start` in a checkout of actor-gatherer's --
+        """Started from a folder holding another ag's packages -- `lighthouse start` in a checkout of actor-gatherer's --
         the daemon imports none of them (-P: its working directory not on its path; client.py's `start_daemon`), and
         finds Lighthouse's on its PYTHONPATH, as the agents it runs do."""
         other = os.path.join(self.tmp.name, "other")
@@ -725,7 +725,7 @@ class CallersTest(_Served):
                           ("someone", "answers the platform, not someone")):
             with self.subTest(said), self.assertRaisesRegex(rpc.Refused, why):
                 self.as_agent(said)
-        anyone = self.as_agent(None)                          # (core/services' `ensure`, `galaxia status`: a ping)
+        anyone = self.as_agent(None)                          # (core/services' `ensure`, `lighthouse status`: a ping)
         self.assertTrue(anyone.rpc.ping()["pong"])
         with self.assertRaisesRegex(rpc.Refused, "actors_list is not for this caller to make"):
             anyone.actors_list()

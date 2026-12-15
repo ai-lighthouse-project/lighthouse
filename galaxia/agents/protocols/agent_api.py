@@ -2452,7 +2452,7 @@ class Handlers(Protocol):
         ...
 
     def run_of(self, actor: AgentId, token: Optional[str] = None) -> RunOf:
-        """As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `galaxia
+        """As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `lighthouse
         apps`' and agapps' (/api/apps/agent, /api/apps/agent/call), its edit guard's (/api/apps/guard): the rule an
         agent's hello is held to (service/callers.py). `actor`: the agent the call is made as; `token`: the run token it
         carries (none: it carries none). Refused: a token that is no agent run's, or another agent's run's than
@@ -3279,7 +3279,7 @@ class Client:
         return typed(SessionRow, self.rpc.call("session", plain({"agent": agent}), timeout=timeout))
 
     def run_of(self, actor: AgentId, token: Optional[str] = None, *, timeout: Optional[float] = None) -> RunOf:
-        """As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `galaxia
+        """As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `lighthouse
         apps`' and agapps' (/api/apps/agent, /api/apps/agent/call), its edit guard's (/api/apps/guard): the rule an
         agent's hello is held to (service/callers.py). `actor`: the agent the call is made as; `token`: the run token it
         carries (none: it carries none). Refused: a token that is no agent run's, or another agent's run's than

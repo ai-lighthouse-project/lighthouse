@@ -3,7 +3,7 @@
 // name:
 //
 //     GALAXIA_APPS_PATH     folders named in it (an app being written: the folder that holds its folder)
-//     <home>/apps/          the home's own: what `galaxia apps install`, the Apps page and a new home's first run put
+//     <home>/apps/          the home's own: what `lighthouse apps install`, the Apps page and a new home's first run put
 //                           there (the installer's writing, step 15.9)
 //     SHIPPED               Lighthouse's own, first party: last, so none is taken over by an app of the same name
 //

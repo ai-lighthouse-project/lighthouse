@@ -1,4 +1,4 @@
-// UPDATES: Lighthouse's own update, as Settings' Update shows it and starts it -- the work of the `galaxia update` command
+// UPDATES: Lighthouse's own update, as Settings' Update shows it and starts it -- the work of the `lighthouse update` command
 // (galaxia/cli/update.py), run as jobs of the home's supervisor (the platform runs no program itself); what the home
 // knows added to its plan: the agents an update touches, and the apps with a newer version. No other part imports it:
 // main.ts hands it what it needs (UpdatesParts) and registers its answers with the gate. The system tier's calls,
@@ -44,7 +44,7 @@ export interface UpdatesParts {
   catalog: { updates(): Promise<Record<string, string>>; catalog(): Promise<Record<string, unknown>> };
   /** the agent service: its `agents`, the home's agents */
   agents: { call(op: string, args?: Record<string, unknown>): Promise<unknown> };
-  /** Lighthouse's Python, the one `galaxia start` runs on (default: shared/app_python.ts's galaxiaPython) */
+  /** Lighthouse's Python, the one `lighthouse start` runs on (default: shared/app_python.ts's galaxiaPython) */
   python?: string;
   /** the environment the command runs in (default: the platform's) */
   env?: NodeJS.ProcessEnv;
@@ -57,7 +57,7 @@ export class Updates {
     this.p = parts;
   }
 
-  /** The command, `galaxia update <args> --json`, run to its end -> what it answered. */
+  /** The command, `lighthouse update <args> --json`, run to its end -> what it answered. */
   private async command(args: string[], wait: number): Promise<Row> {
     const env: NodeJS.ProcessEnv = { ...(this.p.env ?? process.env) };
     for (const k of ["PYTHONHOME", "VIRTUAL_ENV"]) delete env[k];
@@ -65,12 +65,12 @@ export class Updates {
       [this.p.python ?? galaxiaPython(), "-P", "-m", "galaxia.cli.update", "--home", this.p.home, ...args, "--json"],
       { wait, env, cwd: this.p.home },
     );
-    if (ran.timedOut) throw new AppError(`galaxia update ${args[0]} took over ${wait} s`, 503, "gone");
+    if (ran.timedOut) throw new AppError(`lighthouse update ${args[0]} took over ${wait} s`, 503, "gone");
     try {
       return JSON.parse(ran.stdout) as Row;
     } catch {
       throw new AppError(
-        `galaxia update ${args[0]} said no plan: ${(ran.stderr || ran.stdout).trim().slice(-400) || `exit ${ran.code}`}`,
+        `lighthouse update ${args[0]} said no plan: ${(ran.stderr || ran.stdout).trim().slice(-400) || `exit ${ran.code}`}`,
         503,
         "gone",
       );

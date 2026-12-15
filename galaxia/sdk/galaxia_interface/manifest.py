@@ -762,7 +762,7 @@ def parse(data: Dict[str, Any], folder: Optional[str] = None, where: str = FILE)
         text = lambda v: v if isinstance(v, str) else ""
         why = too_new(Manifest(name=text(data.get("name")) or FILE, version="0",
                                label=text(data.get("label")) or text(data.get("name")) or FILE,
-                               galaxia=text(data.get("galaxia"))))
+                               galaxia=text(data.get("lighthouse")) or text(data.get("galaxia"))))
         if why:
             raise TooNew(why)
     r = _Reader(where)
@@ -880,6 +880,12 @@ def parse(data: Dict[str, Any], folder: Optional[str] = None, where: str = FILE)
     galaxia = r.string(data, "galaxia", "")
     if galaxia and not GALAXIA_VERSION.match(galaxia):
         r.fail("galaxia", f"{galaxia!r}: the protocol version it needs, \"<major>.<minor>\" (\"1.0\")")
+    lighthouse = r.string(data, "lighthouse", "")      # (1.26) the same key, by its name since the rename to Lighthouse
+    if lighthouse and not GALAXIA_VERSION.match(lighthouse):
+        r.fail("lighthouse", f"{lighthouse!r}: the protocol version it needs, \"<major>.<minor>\" (\"1.0\")")
+    if lighthouse and galaxia and lighthouse != galaxia:
+        r.fail("lighthouse", f"{lighthouse!r}, and galaxia {galaxia!r}: one version, by either key")
+    galaxia = lighthouse or galaxia
     settings = tuple(_setting(r, i, x) for i, x in enumerate(r.tables(data, "settings")))
     if len({x.name for x in settings}) != len(settings):
         r.fail("settings", "a setting named twice")

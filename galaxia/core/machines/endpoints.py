@@ -1,6 +1,6 @@
 """The server's services at local endpoints on a client (DESIGN.md, "Step 32", 32.2a): a process on a client --
 `endpoints-<server>`, run by the client's supervisor (galaxia/core/machines/client.py), on unless the user said off
-(`galaxia client connect --no-endpoints`; the link trusted as the user's own machine is, 32.3c2) -- that serves, on
+(`lighthouse client connect --no-endpoints`; the link trusted as the user's own machine is, 32.3c2) -- that serves, on
 this machine, a Unix socket for each of its server's services it carries, and splices each connection to that
 service's own socket on the server's machine, through the client's link. Standard library and galaxia.core alone.
 
@@ -183,7 +183,7 @@ def serve(folder: str, server: str, token: str, carried: Optional[Dict[str, str]
         carried = {n: str(sockets[n]) for n in CARRIED if sockets.get(n)}
         if not carried:
             raise RuntimeError(f"no sockets of {server}'s services are known here: join it again "
-                               f"(galaxia client connect {server})")
+                               f"(lighthouse client connect {server})")
     link = link or homes.machine_socket(folder, server)
     os.makedirs(os.path.join(node, SERVER_DIR), mode=0o700, exist_ok=True)     # (its sockets there, or said there)
     made = [Endpoint(name, endpoint_path(node, name), there, link, token) for name, there in carried.items()]

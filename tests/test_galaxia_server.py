@@ -1,8 +1,8 @@
 """A split home's server role (DESIGN.md, step 42; galaxia/cli/server.py, supervised.py): the services declared by a
 home's role -- a server's folder the log service and db-watch, an instance the rest, a whole home all six, as before --
-and, against real supervisors on a scratch split home (no platform: no Node), `galaxia server start / status / stop`,
-each refusal, `galaxia restart --log --db-watch` on an instance made by its server's supervisor, `galaxia status` on an
-instance showing its server, and `galaxia stop --all` on it leaving the server running. `galaxia start` on an instance
+and, against real supervisors on a scratch split home (no platform: no Node), `lighthouse server start / status / stop`,
+each refusal, `lighthouse restart --log --db-watch` on an instance made by its server's supervisor, `lighthouse status` on an
+instance showing its server, and `lighthouse stop --all` on it leaving the server running. `lighthouse start` on an instance
 starts its server first (its supervisor and the rest mocked: the platform's own reads of the split are part B's). Each
 test's supervisors end with it, their process groups killed."""
 
@@ -216,7 +216,7 @@ class ServerCommandTest(Split):
         self.assertIsNone(sv.running(self.folder))
         got = self.galaxia("server", "status")
         self.assertEqual(got.returncode, 1)
-        self.assertIn("not running: galaxia server start", got.stdout)
+        self.assertIn("not running: lighthouse server start", got.stdout)
         got = self.galaxia("server", "stop")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("no server runs at", got.stderr)
@@ -230,7 +230,7 @@ class ServerCommandTest(Split):
         self.assertFalse(server.runs(self.folder))
         self.assertTrue(server.stop(other))
         self.assertFalse(server.runs(other))
-        got = server.start(self.folder)                             # (what `galaxia server split` calls)
+        got = server.start(self.folder)                             # (what `lighthouse server split` calls)
         self.assertEqual([(e.service, e.started, e.answers) for e in got],
                          [("log", True, True), ("db-watch", True, True), ("router", True, True)])
         self.assertTrue(server.runs(self.folder))
@@ -285,7 +285,7 @@ class ServerCommandTest(Split):
 
 
 class SeveralInstancesTest(Split):
-    """(step 43, I6) `galaxia server stop` refused while other instances use the server, unless forced; `galaxia
+    """(step 43, I6) `lighthouse server stop` refused while other instances use the server, unless forced; `galaxia
     server add` makes another instance of it."""
 
     def test_a_stop_is_refused_while_another_instance_uses_the_server(self):
@@ -372,7 +372,7 @@ class InstanceTest(Split):
         self.assertRegex(got.stdout, r"log service:\s+log  pid \d+  running")
         got = self.galaxia("stop", "--all")
         self.assertEqual(got.returncode, 0, got.stderr)
-        self.assertIn(f"its server goes on running at {self.folder} (galaxia server stop ends it)", got.stderr)
+        self.assertIn(f"its server goes on running at {self.folder} (lighthouse server stop ends it)", got.stderr)
         self.assertTrue(until(lambda: sv.running(self.home) is None))
         self.assertTrue(server.runs(self.folder))
         got = self.galaxia("server", "stop")
@@ -381,7 +381,7 @@ class InstanceTest(Split):
 
 
 class LiveTest(Split):
-    """What `galaxia server split | join` (split.py's Live) asks of what runs, through real supervisors."""
+    """What `lighthouse server split | join` (split.py's Live) asks of what runs, through real supervisors."""
 
     def test_a_servers_data_stopped_and_started_by_its_own_supervisor(self):
         live = server.Live()
@@ -409,7 +409,7 @@ class LiveTest(Split):
 
 
 class StartTest(Split):
-    """`galaxia start` on an instance: its server ensured first, then the instance's services, the log service waited
+    """`lighthouse start` on an instance: its server ensured first, then the instance's services, the log service waited
     for at the server's socket -- the supervisor and the platform mocked."""
 
     def test_the_server_first_then_the_instances_services(self):

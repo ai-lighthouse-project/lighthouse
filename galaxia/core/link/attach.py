@@ -5,7 +5,7 @@ it runs where Lighthouse is not installed, three ways --
 
     from the bundle the machines service sends (galaxia/core/machines/loader.py writes it into the machine's home and
     calls `serve`), the home's owner token given for a supervisor it starts;
-    galaxia attach --link [--home DIR]            where Lighthouse is installed;
+    lighthouse attach --link [--home DIR]            where Lighthouse is installed;
     python3 attach.py --home DIR [--owner-token-file F]   as a script, its checkout's (or bundle's) root put on sys.path
                                                   by itself, as the supervisor's is.
 
@@ -34,7 +34,7 @@ run/db.sock and run/log.sock there.
     running(home)                 the pid of the home's supervisor, if one runs (it holds run/supervisor.lock)
     data_folder(home)             (R1) an instance's data folder, as its data.json names it; ValueError: none
     socket_path(folder, name)     (R1) core/home.py's rule, a socket's path in `folder`'s run/ or the temporary folder
-    main(argv)                    `galaxia attach --link [--instance]`, or the script
+    main(argv)                    `lighthouse attach --link [--instance]`, or the script
 """
 
 import argparse
@@ -426,10 +426,10 @@ def _instance(home, rfd, wfd, leftover, version, ping, dead, server=None, route=
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="galaxia attach --link",
+    ap = argparse.ArgumentParser(prog="lighthouse attach --link",
                                  description="The far end of a link to this machine, on standard input and output: "
                                              "its supervisor started if none runs, each channel connected here.")
-    ap.add_argument("--link", action="store_true", help="(what `galaxia attach` is given for this)")
+    ap.add_argument("--link", action="store_true", help="(what `lighthouse attach` is given for this)")
     ap.add_argument("--home", default=DEFAULT_HOME, help=f"this machine's Lighthouse folder (default {DEFAULT_HOME})")
     ap.add_argument("--owner-token-file", help="the owner's token, for a supervisor started here")
     ap.add_argument("--instance", action="store_true",

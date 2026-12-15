@@ -11,7 +11,7 @@ that holds, drives and starts it again (registry.py's `_runner`).
     get(instance)           its row: {id, name, home, machine, first_seen, started_at}; None: no such instance
     every()                 every instance, the first first
     refusal(agent, instance)  why this instance does not hold or drive the agent, in plain words: another runs it
-    listed(instance)        (step 45) whether its row is in the server's instances: False once removed (`galaxia server
+    listed(instance)        (step 45) whether its row is in the server's instances: False once removed (`lighthouse server
                             remove`), not merely down; None where that can't be read
     told_by(seen)           (step 43, I3) where whether each instance is up is read: the agent service's link to the
                             server's router (`seen`: ({instance id: up}, settled) -- the router's grace in it; settled,
@@ -94,7 +94,7 @@ def register(home: str, now: Optional[float] = None) -> str:
 
 
 def listed(instance: str) -> Optional[bool]:
-    """(step 45) Whether `instance` has its row in the server's instances: False once `galaxia server remove` took it
+    """(step 45) Whether `instance` has its row in the server's instances: False once `lighthouse server remove` took it
     off (removed, not merely down: a stopped instance keeps its row); None where that can't be read (no table yet)."""
     with db.reading() as conn:
         if conn is None or not db.has(conn, TABLE):

@@ -1,5 +1,5 @@
 """The shipped apps' backends a home's supervisor runs: what code each runs, and those to restart or stop as Lighthouse's
-code changes under them -- `galaxia update` for this home (galaxia/cli/update.py), and the machines service for a
+code changes under them -- `lighthouse update` for this home (galaxia/cli/update.py), and the machines service for a
 home it started on another machine (galaxia/core/machines/servers.py), so the two do alike. Standard library, git and
 core's supervisor client.
 
@@ -272,7 +272,7 @@ def decide(running: Dict[str, Dict[str, Any]], kept: Dict[str, Dict[str, Any]], 
     for name, proc in sorted(running.items()):
         app = at_target.get(name)
         if app is None or not app["command"]:
-            continue                                     # (an installed app's: `galaxia apps update` updates it)
+            continue                                     # (an installed app's: `lighthouse apps update` updates it)
         after = code(name, app)
         was = kept.get(name) or {}
         now = was.get("code") if was.get("pid") == proc["pid"] else runs(name, proc)

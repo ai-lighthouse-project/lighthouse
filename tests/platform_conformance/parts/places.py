@@ -7,7 +7,7 @@ apps/organize.py's calls; api/home.py's and api/sessions.py's routes; `platform_
 Rules held: a folder made, renamed, filed into, moved, deleted -- one tree, no group a place in it (step 35's untie);
 a group named as a place refused; a refusal answered {error} 400; tasks: items added to a task, renamed, taken out; an
 instance opened (one per folder for an app with one), named, attached (its agent put in its task), detached, closed;
-`galaxia groups` read and changed by name, each change said; a move's and a merge's plan; `galaxia actors`' folder
+`lighthouse groups` read and changed by name, each change said; a move's and a merge's plan; `galaxia actors`' folder
 operations; `platform_ls` walked as an agent walks it. A folder closed (its actors closed, those not run here said) and
 reopened; a task's actors moved to another group together, the task with them; a folder's actors put in a new group
 and that group merged back, nothing in the list moving; an actor on its own and back. (Step 35) A folder's group
@@ -42,7 +42,7 @@ def scenario_tasks(s):
 
 
 def scenario_titles_and_groups_by_name(s):
-    """A group's title (tree.rename); `galaxia groups` (/api/groups/manage): list, show, rename, a mistake."""
+    """A group's title (tree.rename); `lighthouse groups` (/api/groups/manage): list, show, rename, a mistake."""
     s.page("tree.rename", {"node": "group:g", "name": "  Lab   work\n"})
     s.http("POST", "/api/groups/manage", {"op": "list"})
     s.http("POST", "/api/groups/manage", {"op": "show", "group": "g"})
@@ -109,8 +109,8 @@ def scenario_a_task_moves_with_its_actors(s):
 def scenario_groups_split_placed_and_merged(s):
     """(Step 35) A folder's group setting with what is in it moved (tree.set_group, `move`); that group merged into
     another (tree.regroup from_group: plan, then made), nothing in the list moving; a group no place to put a folder in,
-    nor made a folder of (`galaxia groups folder ... parent`); an actor on its own (tree.regroup to "self:"), and back
-    (`galaxia groups actor`); refusals."""
+    nor made a folder of (`lighthouse groups folder ... parent`); an actor on its own (tree.regroup to "self:"), and back
+    (`lighthouse groups actor`); refusals."""
     made = s.page("tree.make", {"name": "Side"})
     side = (made.get("value") or {}).get("made")
     s.page("tree.move", {"to": side, "items": ["c2"], "group": "g"})
@@ -204,7 +204,7 @@ def scenario_regrouped_where_it_is(s):
 
 
 def scenario_group_settings_by_name(s):
-    """(Step 35) `galaxia groups` (/api/groups/manage): set a folder's group setting by path (said first, --dry-run;
+    """(Step 35) `lighthouse groups` (/api/groups/manage): set a folder's group setting by path (said first, --dry-run;
     unset), with `move`; an actor put in another group by name, staying where it is filed; an app window by no id;
     mistakes."""
     made = s.page("tree.make", {"name": "Named"})

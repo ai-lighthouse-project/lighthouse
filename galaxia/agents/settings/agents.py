@@ -130,7 +130,7 @@ def _read(path: str) -> Dict[str, Any]:
 
 
 def platform_server(home: str) -> Optional[str]:
-    """config.toml's `[platform] server` -- which platform `galaxia start` runs as the home's web service, "python" or
+    """config.toml's `[platform] server` -- which platform `lighthouse start` runs as the home's web service, "python" or
     "ts" (DESIGN.md, "Step 15", choice 12; galaxia/cli/supervised.py checks it) -- as written: None where it says none,
     or the file is not there or not TOML. (The command's, not the agent layer's: [platform] is no longer the agent
     layer's since step 21 moved it to [agents].)"""

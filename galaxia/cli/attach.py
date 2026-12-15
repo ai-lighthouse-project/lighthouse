@@ -1,10 +1,10 @@
-"""`galaxia <harness> ...` and `galaxia attach <agent>`: your terminal attached to an agent Lighthouse runs (DESIGN.md, "Steps
+"""`lighthouse <harness> ...` and `lighthouse attach <agent>`: your terminal attached to an agent Lighthouse runs (DESIGN.md, "Steps
 16-21", 3.5, "Start from a terminal"). It connects to AgentAPI (the home's agent service, run/galaxia.sock), starts the
 agent -- in the group `--group` names, else [start] group's -- and attaches: what you type goes to the agent service
 (`type`: never straight to the supervisor, so held stop keys and the paste-then-Enter order apply), what the agent's
 terminal prints comes back (`output_after`), your terminal's size is its (`resize`) -- the agent's terminal opened first
 (`open_terminal`: started where it has none, as the page's terminal view opens it). The agent runs in the supervisor's
-terminal, not this one, so detaching leaves it running -- in the Sidebar, in Chat, and for `galaxia attach <agent>`
+terminal, not this one, so detaching leaves it running -- in the Sidebar, in Chat, and for `lighthouse attach <agent>`
 again. It detaches when:
 
   - you press Ctrl-\\ (DETACH_KEY; as dtach and abduco, which attach and detach alone, as this does; neither Claude Code
@@ -19,7 +19,7 @@ again. It detaches when:
     attach(agent, detach)         this terminal attached to the agent -> 0 when detached
     start(harness, args, group)   the agent started through AgentAPI -> its id
     detach_key()                  [start] detach_key, as the settings give it: "ctrl-\\" (the default) or "none"
-    main(argv)                    `galaxia attach <agent>`; `galaxia attach --link [--home DIR]` is another thing: a
+    main(argv)                    `lighthouse attach <agent>`; `lighthouse attach --link [--home DIR]` is another thing: a
                                   link's far end on this machine, on its standard input and output (galaxia/core/link/
                                   attach.py: what another machine's home reaches this one by)
 """
@@ -104,7 +104,7 @@ class Keys:
 
 
 def _api():
-    """AgentAPI over the home's agent service's socket: the one running (never started here: `galaxia start` runs it)."""
+    """AgentAPI over the home's agent service's socket: the one running (never started here: `lighthouse start` runs it)."""
     from galaxia.agents.service import client
     from galaxia.agents.service import where
     return client.SocketAgentAPI(where.home(), live_updates=False, start=False)
@@ -207,7 +207,7 @@ def attach(agent: str, detach: Optional[str] = None, api=None) -> int:
         if saved is not None:
             termios.tcsetattr(stdin, termios.TCSADRAIN, saved)
     try:
-        print(f"\r\ngalaxia: detached from {agent}; it goes on running (galaxia attach {agent})", file=sys.stderr)
+        print(f"\r\ngalaxia: detached from {agent}; it goes on running (lighthouse attach {agent})", file=sys.stderr)
     except OSError:                                       # (the terminal gone: no one to tell)
         pass
     return 0
@@ -218,6 +218,6 @@ def main(argv: List[str]) -> int:
         from galaxia.core.link import attach as far
         return far.main(argv)
     if len(argv) != 1 or argv[0].startswith("-"):
-        print("usage: galaxia attach <agent> | galaxia attach --link [--home DIR]", file=sys.stderr)
+        print("usage: lighthouse attach <agent> | lighthouse attach --link [--home DIR]", file=sys.stderr)
         return 2
     return attach(argv[0])

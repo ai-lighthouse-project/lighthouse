@@ -1,4 +1,4 @@
-"""`galaxia update` (galaxia/cli/update.py): its plan on a repository of the test's own -- what changes, which of the
+"""`lighthouse update` (galaxia/cli/update.py): its plan on a repository of the test's own -- what changes, which of the
 home's services restart by the map of parts, a full restart for the supervisor's code, each refusal -- the go-live
 check's plan read, the progress kept, and an update whose build fails put back as it was."""
 import json
@@ -104,7 +104,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(p["desktop"]["why"], "frontend/desktop/src/main.ts")
         self.assertEqual(p["desktop"]["label"], "the desktop app")
         self.assertIn("relaunches", p["desktop"]["closes"])
-        self.assertNotIn("desktop", [r["name"] for r in p["restarts"]])  # (no service: no `galaxia restart` of it)
+        self.assertNotIn("desktop", [r["name"] for r in p["restarts"]])  # (no service: no `lighthouse restart` of it)
         self.assertIn("the desktop app is built again (frontend/desktop/src/main.ts)", update.said(p))
 
     def test_the_desktop_apps_tests_alone_build_nothing(self):
@@ -570,7 +570,7 @@ class ProgressTest(unittest.TestCase):
 
     def test_a_full_restart_on_an_instance_stops_its_server_after_it(self):
         """(step 42) A full restart: the instance's supervisor stopped, then its server's (the same supervisor code,
-        no agent in it); `galaxia start` starts both again (here: after the fast-forward fails, put back)."""
+        no agent in it); `lighthouse start` starts both again (here: after the fast-forward fails, put back)."""
         class Prog:
             def step(self, *a):
                 pass
@@ -614,7 +614,7 @@ class ProgressTest(unittest.TestCase):
 
 
 class InstancesTest(unittest.TestCase):
-    """(step 43, I6) `galaxia update` with several instances of one server on this machine: the others found (its
+    """(step 43, I6) `lighthouse update` with several instances of one server on this machine: the others found (its
     agents.db's instances, this host's, their supervisors' checkout), restarted after this one as it was, less the
     server's -- stopped and started again with it in a full restart -- one of another checkout named, never restarted."""
 
@@ -834,7 +834,7 @@ class NoHomeTest(unittest.TestCase):
         with open(log) as fh:
             said = fh.read()
         self.assertEqual(rc, 0, said)
-        self.assertNotIn("galaxia --home", said, "no `galaxia` command run on a home")
+        self.assertNotIn("lighthouse --home", said, "no `galaxia` command run on a home")
         got = update.progress(self.home)
         self.assertEqual((got["state"], got["full"]), ("done", False), said)
         self.assertEqual([(s["name"], s["state"]) for s in got["steps"]], [("code", "done"), ("build", "done")])

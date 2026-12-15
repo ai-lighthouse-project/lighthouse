@@ -10,7 +10,7 @@ context model asked once (`complete`: the `complete` op's, waited for).
 A read must return quickly, but analysing a long history takes minutes of model calls, so a policy starts this
 process (`start`) and goes on. Where the process that starts it was started by the home's supervisor with a token of
 its own -- the context service's workers are -- the job is the supervisor's (core/services' `run_job`, the context
-service's JOBS: `galaxia status` lists it as it runs; its exit status collected once it ends; its output in the home's
+service's JOBS: `lighthouse status` lists it as it runs; its exit status collected once it ends; its output in the home's
 logs/jobs/<its name>.log); elsewhere (a test, a command run outside the platform) it is a process of its own, detached,
 its output in the same log. It runs from the checkout's root, which is first on its PYTHONPATH, with `-P`: the galaxia
 it imports is this one, whatever the caller's PYTHONPATH and working directory.

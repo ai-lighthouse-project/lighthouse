@@ -119,7 +119,7 @@ if __name__ == "__main__":
 
 
 class NamesTest(unittest.TestCase):
-    """(DESIGN.md, "Agent, not actor") `galaxia agents` is the command, `galaxia actors` its name before: the same
+    """(DESIGN.md, "Agent, not actor") `lighthouse agents` is the command, `galaxia actors` its name before: the same
     command, asked the same way of the same tool, as the same agent with the same token."""
 
     def test_galaxia_agents_and_galaxia_actors_are_one_command(self):

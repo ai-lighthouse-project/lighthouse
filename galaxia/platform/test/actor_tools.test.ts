@@ -199,7 +199,7 @@ describe("actor_tools.ts: what agents ask of one another, as tools", () => {
       [[APPS_SERVER, "http://127.0.0.1:4999/mcp/c1"]],
     );
     // what a harness given no MCP server is told instead: how the apps are used, even with no app on yet
-    assert.ok(kit.tools[0].instead.startsWith(ABOUT) && kit.tools[0].instead.includes("galaxia apps call"));
+    assert.ok(kit.tools[0].instead.startsWith(ABOUT) && kit.tools[0].instead.includes("lighthouse apps call"));
     const none = new AgentTools(parts({ apps: [], agentCalls: { calls: [], types: {} } }).p);
     none.origin = g.origin;
     assert.deepEqual(await none.launchKit(ROWS[0]), { tools: [], hooks: [], instructions: "", pollers: [] });
@@ -316,7 +316,7 @@ describe("agent_routes.ts: what agents ask of one another, on an agent's MCP ser
     // (DESIGN.md, "Agent, not actor") a run launched before (no tool_names query) is listed actors_* and may give
     // with_actors; one launched now, agents_* and with_agents: each the agent layer's actors_send with with_actors,
     // asked as the run's own agent -- answered alike, and refused alike. Both spellings given: with_agents is taken.
-    const words = "zzz: no agent of your group has that id or name (`galaxia agents` lists them)";
+    const words = "zzz: no agent of your group has that id or name (`lighthouse agents` lists them)";
     const { p, asked } = parts({
       rows: ROWS,
       answers: (_op, a) => {

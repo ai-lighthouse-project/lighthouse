@@ -293,7 +293,7 @@ export interface AgentToolsParts {
   jobs?: Jobs;
 }
 
-/** What agents/' tools offer connections/mcp/, which carries an agent's calls to them (its MCP server, `galaxia apps`'s
+/** What agents/' tools offer connections/mcp/, which carries an agent's calls to them (its MCP server, `lighthouse apps`'s
  * routes, the agent service's calls back): agents/tools.ts's AgentTools is one. */
 export interface AgentToolsOffered {
   /** where the platform serves (http://127.0.0.1:<port>), set once it listens: "" until then */
@@ -301,6 +301,10 @@ export interface AgentToolsOffered {
   /** (33.6) whether each agent was launched with its harness's own machine tools, by channel (its last MCP request's
    * word, and when: seconds); none of one not heard from since this platform started */
   readonly native: Map<string, { native: boolean; at: number }>;
+  /** (RENAME.md, stage C1) The sessions whose MCP server's last request named its tools as before the rename to
+   * Lighthouse (no `tool_names=lighthouse`: connections/mcp/agent_routes.ts): what `lighthouse apps` tells one of them is
+   * worded as before too; any other's, by the names now (shared/names_now.ts). */
+  readonly namedBefore: Set<string>;
   /** the session an actor's id names, of `rows`, else AppError 404 */
   rowOf(rows: readonly Row[], actor: string): Row;
   /** the tools an agent of `gatherer` (any of `channels`; `head`, its coordinator) is given, as MCP lists them */
@@ -314,7 +318,7 @@ export interface AgentToolsOffered {
   ): Promise<ListedTool[]>;
   /** The machine tools of this actor's executor. */
   machineTools(row: Row, direct?: boolean): Promise<ListedTool[]>;
-  /** what every agent is told of the apps (`cli`: with how to reach them through `galaxia apps`) */
+  /** what every agent is told of the apps (`cli`: with how to reach them through `lighthouse apps`) */
   instructions(cli?: boolean, head?: boolean, skillNames?: readonly string[], direct?: boolean): string;
   /** a tool called by an actor: MCP's result, a refusal one too; `signal` aborted, its harness no longer waits for it
    * (an agent call cancelled at the agent service) */
@@ -350,7 +354,7 @@ export interface AgentToolsOffered {
   isMachine(name: string): boolean;
   /** whether `name` is a tool of an app on: called even where it is no longer listed (its app's last instance closed) */
   isAppTool(name: string): boolean;
-  /** what `galaxia apps` shows an actor */
+  /** what `lighthouse apps` shows an actor */
   listed(rows: readonly Row[], actor: string): Promise<Record<string, unknown>>;
   /** what the session `s` is given for the apps at launch */
   launchKit(s: Row): Promise<LaunchKit>;

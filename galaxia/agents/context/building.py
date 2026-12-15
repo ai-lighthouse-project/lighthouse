@@ -69,14 +69,14 @@ TEMPLATE = '''# This home's settings, by who reads them (Lighthouse's agent laye
 #   [context]               the context manager: the policy a new group gets, the context model the
 #                           policies call, the user's own policies
 #   [groups]                what a new group gets besides its policy: its context sources
-#   [start], [harnesses]    how Lighthouse starts each harness (added the first time `galaxia` runs)
+#   [start], [harnesses]    how Lighthouse starts each harness (added the first time `lighthouse` runs)
 #   [agents]                how the agent layer runs agents: folders trusted, what a message opens
 #
 # What a group runs is its own groups/<name>.toml, made when the group is first seen: its policy
-# (`galaxia <harness> --group NAME --policy P`, else [context] policy -- fixed once the group has been
+# (`lighthouse <harness> --group NAME --policy P`, else [context] policy -- fixed once the group has been
 # read with it) and its context sources (else [groups] context_sources -- edit its file to change them).
 # The built-in policies are named, never a class path: proactive_context_manager.
-# `galaxia config list` shows the policies as they resolve; `galaxia config show NAME` a group.
+# `lighthouse config list` shows the policies as they resolve; `lighthouse config show NAME` a group.
 
 # ================================================================ context
 
@@ -340,7 +340,7 @@ class Home:
         return dict(self._llm_config())
 
     def model_said(self) -> List[str]:
-        """[context.model] as `galaxia config model` shows it, line by line: the model, where it runs (a CLI's
+        """[context.model] as `lighthouse config model` shows it, line by line: the model, where it runs (a CLI's
         executable and login, or LiteLLM's server and key), its class, the file -- and what overrides it from the
         environment, and a model that names no provider."""
         cfg = self._llm_config()
@@ -451,7 +451,7 @@ class Home:
 
     def new_group(self, group: str, policy: Optional[str] = None, pollers: Optional[List[str]] = None,
                      force: bool = False, none: bool = False) -> str:
-        """A group's settings made ahead of use (`galaxia config new`): with `policy`, else the default, and `pollers`
+        """A group's settings made ahead of use (`lighthouse config new`): with `policy`, else the default, and `pollers`
         (its context sources), else [groups] context_sources (`none`: none) -> its path. ConfigError: it exists (unless
         `force`), or names a policy the home does not know."""
         path = self.group_path(group)
@@ -556,7 +556,7 @@ _HOMES_LOCK = threading.Lock()
 
 
 def home(root: Optional[str] = None) -> Home:
-    """The Home at `root` (default: GALAXIA_HOME, or ~/.galaxia), one per process."""
+    """The Home at `root` (default: the home's, paths.HOME), one per process."""
     root = os.path.abspath(os.path.expanduser(root or paths.HOME))
     with _HOMES_LOCK:
         if root not in _HOMES:
@@ -572,7 +572,7 @@ def manager(group: str):
 @contextlib.contextmanager
 def at(root: str) -> Iterator[Home]:
     """The Home at `root`, and the context side's paths at it while the block runs (store/paths.py's `at`): what a
-    command run in a process of another home's -- `galaxia config`, a test's -- works on."""
+    command run in a process of another home's -- `lighthouse config`, a test's -- works on."""
     with paths.at(root):
         yield home(root)
 

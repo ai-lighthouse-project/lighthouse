@@ -7,7 +7,7 @@ library, galaxia.core and galaxia.utils alone.
 
     python -P -m galaxia.core.log.service --home <Lighthouse's home> [--socket S] [--parent PID]
 
-DECLARED (`declared()`): core's one service, "log", needing none -- `galaxia start` starts it first, `galaxia restart`
+DECLARED (`declared()`): core's one service, "log", needing none -- `lighthouse start` starts it first, `lighthouse restart`
 and the agent service ensure it (galaxia/core/services), and the supervisor starts it again if it dies; an agent
 service that runs alone starts one of its own, ending with it (--parent). While it is down, a writer's call fails at
 once (the client's LogDown: galaxia/core/clients/log.py): the context service answers {"error"} and builds nothing, the

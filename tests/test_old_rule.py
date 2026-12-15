@@ -13,9 +13,9 @@
     RestartTest     on a real registry (a stand-in harness in terminals): a coordinator agent and its subagent from
                     before started again with tokens, their conversations resumed, its role and its lead untouched;
                     one at work left as it is
-    ShellTest       `galaxia <harness>` from a shell given its run's token at launch, its session named where its
+    ShellTest       `lighthouse <harness>` from a shell given its run's token at launch, its session named where its
                     arguments name none (Claude Code's `--session-id`; a channel for a harness that picks its own id)
-    ListedTest      `galaxia status`'s lines, and AgentAPI's `old_rule`
+    ListedTest      `lighthouse status`'s lines, and AgentAPI's `old_rule`
     StoredTest      (32.3c0) the runs launched before 32.3b1, whose registration holds their token: listed once as the
                     agent service first starts (live ones it holds), every other registration's token taken out at
                     once; none in a home from before run tokens; started again as the waiting ones are
@@ -313,7 +313,7 @@ class TakenTest(HomeBase):
 
 
 class ListedTest(HomeBase):
-    """`galaxia status`'s lines, as the home's agent service answers AgentAPI's `old_rule` (served as it serves it)."""
+    """`lighthouse status`'s lines, as the home's agent service answers AgentAPI's `old_rule` (served as it serves it)."""
 
     def test_galaxia_status_says_them_as_the_agent_service_answers_them(self):
         from galaxia.agents.service import process as agent_daemon

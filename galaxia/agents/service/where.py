@@ -1,5 +1,5 @@
 """Lighthouse's home, which the agent layer keeps to in this process -- GALAXIA_HOME's, else ~/.galaxia, or the one it was
-pointed at (`galaxia --home`, a test's home) -- with ag's home in it, and how ag names what is in it: shared code,
+pointed at (`lighthouse --home`, a test's home) -- with ag's home in it, and how ag names what is in it: shared code,
 which the application runs in its own process (DESIGN.md, "The boundary"). The application keeps its own data at the
 top of Lighthouse's home (galaxia/platform/src/shared/home_folder.ts: the layout), and starts the home's daemon on it
 (client.py's `chosen`). GALAXIA_HOME and ~/.galaxia are never read: they are the user's own ag's.

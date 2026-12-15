@@ -10,7 +10,7 @@ the server carries as a bearer header -- step 32.2b: a harness written to 5 is s
 url's query instead; 7: the launcher's `model_tool_name`, how its model calls an MCP server's tool where it is not
 shown the tools' own descriptions -- Codex's code mode -- so that the agent layer tells it of the platform's chat_say
 by that name, launch.py's `told_of_tools`: a harness written to 6 is told nothing more, as before; 8: the launcher's
-`named_session`, the arguments a run started outside the platform (`galaxia <harness>`) is given to open a new session
+`named_session`, the arguments a run started outside the platform (`lighthouse <harness>`) is given to open a new session
 of an id named for it, so its run's token is minted for that session at launch -- step 32.3a: a harness written to 7
 is still run, a new session of it started from a shell given no token; 9: the launcher's `on_clients`, whether a run of
 it can be placed on a client, launched there by the client's own Lighthouse -- step 32.3c2: a harness written to 8 is

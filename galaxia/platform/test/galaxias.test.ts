@@ -194,7 +194,7 @@ describe("apps/galaxias.ts: whose an app instance is", () => {
     assert.equal(g.removed("ia"), false);
     await assert.rejects(ins.closeInstance("g", "a1"), (e: AppError) => e.status === 503); // (down: its row kept)
     assert.ok(ins.get("a1"));
-    said = split("ib", [B]); // (galaxia server remove: its row gone, read again as the router tells its going)
+    said = split("ib", [B]); // (lighthouse server remove: its row gone, read again as the router tells its going)
     await g.read();
     assert.equal(g.removed("ia"), true);
     assert.equal(g.removed("ib"), false);

@@ -71,10 +71,13 @@ from .app import (LIBRARY, NAME_ENV, REGISTERED, UNBOUND, Caller, Galaxia, Here,
                   Link, Request, Response, ToolResult, __version__, connect, held_clock, take_stdio)
 from .parts import Follower  # noqa: E402,F401
 
+#: (RENAME.md, stage C1) by their names since the rename to Lighthouse: the same
+Lighthouse, LighthouseError = Galaxia, GalaxiaError
+
 if _os.environ.get(NAME_ENV):          # a process the platform started: the protocol's stdin and stdout taken now,
     take_stdio()                         # before anything is printed (app.py's take_stdio), and a test harness's clock
     held_clock()                         # held before the app's modules take time.time (held_clock)
 
 __all__ = ["Galaxia", "Here", "Instance", "Caller", "ToolResult", "Request", "Response", "Link", "Stream", "Follower",
-           "GalaxiaError", "Refused", "Busy", "NotFound", "Gone", "Invalid", "context_stream", "environment_update",
+           "GalaxiaError", "Lighthouse", "LighthouseError", "Refused", "Busy", "NotFound", "Gone", "Invalid", "context_stream", "environment_update",
            "connect", "PROTOCOL_VERSION", "LIBRARY", "REGISTERED", "UNBOUND", "__version__"]

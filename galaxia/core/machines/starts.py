@@ -2,11 +2,11 @@
 `start`), each only on the user's click, after a confirmation saying the machine, the folder and the exact command
 (`starting`, which runs nothing) -- never from a look (found.py) or a page's load:
 
-    server   a new Lighthouse server: on this machine, a home at `folder` started from this checkout (`galaxia --home
+    server   a new Lighthouse server: on this machine, a home at `folder` started from this checkout (`lighthouse --home
              FOLDER start --port PORT`); on another, step 27's serve (servers.py), its home `folder`
     found    a server found stopped at `path` (here, or on a machine, by its supervisor there once): its own
              agents/bin/galaxia --home PATH start --port PORT
-    client   this machine a client of a server found running at `path` on `machine`, in `folder`: `galaxia client
+    client   this machine a client of a server found running at `path` on `machine`, in `folder`: `lighthouse client
              connect SERVER --home PATH --folder FOLDER REACH...`
 
     server_here / found_server / client_here   each start planned -> {what, machine, folder, port, argv, command};
@@ -55,7 +55,7 @@ def port_free(port: int, host: str = "127.0.0.1") -> bool:
         s.close()
 
 
-held = clients.held       # (what a folder holds already: client.py's, which `galaxia client connect --folder` asks too)
+held = clients.held       # (what a folder holds already: client.py's, which `lighthouse client connect --folder` asks too)
 
 
 def said(argv: List[str]) -> str:
@@ -147,7 +147,7 @@ def _port(port: Any) -> int:
 def prepare_move(home: str, machine: str, folder: str) -> Dict[str, Any]:
     argv = ["server", "standby", "--home", home, "--on", machine, "--whole", "--", folder]
     return {"what": "prepare-move", "machine": machine, "folder": folder, "port": None,
-            "argv": [*_galaxia_here(), *argv], "command": said(["galaxia", *argv])}
+            "argv": [*_galaxia_here(), *argv], "command": said(["lighthouse", *argv])}
 
 
 def switch_move(home: str, name: str, what: str = "switch-move") -> Dict[str, Any]:
@@ -155,7 +155,7 @@ def switch_move(home: str, name: str, what: str = "switch-move") -> Dict[str, An
                "prepare-client": "prepare-client"}[what]
     argv = ["server", command, "--home", home, "--", name]
     return {"what": what, "machine": store.LOCAL, "folder": home, "port": None,
-            "argv": [*_galaxia_here(), *argv], "command": said(["galaxia", *argv])}
+            "argv": [*_galaxia_here(), *argv], "command": said(["lighthouse", *argv])}
 
 
 def server_here(folder: str, port: Any) -> Dict[str, Any]:
@@ -170,7 +170,7 @@ def server_here(folder: str, port: Any) -> Dict[str, Any]:
         raise ValueError(f"port {p} is in use here: pick another")
     argv = [*_galaxia_here(), "--home", real, "start", "--port", str(p), "--no-open"]
     return {"what": "server", "machine": store.LOCAL, "folder": real, "port": p, "argv": argv,
-            "command": f"galaxia --home {shlex.quote(real)} start --port {p} --no-open"}
+            "command": f"lighthouse --home {shlex.quote(real)} start --port {p} --no-open"}
 
 
 def found_server(machine: str, path: str, port: Any) -> Dict[str, Any]:
@@ -209,7 +209,7 @@ def scoped_client(machine: str, folder: str, server: str, source: str, name: str
     argv = ["server", "add", "--home", source, "--folder", server, "--on", machine,
             "--name", name, "--groups=" + ",".join(groups), "--", folder]
     return {"what": "client-copy", "machine": machine, "folder": folder, "port": None,
-            "argv": [*_galaxia_here(), *argv], "command": said(["galaxia", *argv])}
+            "argv": [*_galaxia_here(), *argv], "command": said(["lighthouse", *argv])}
 
 
 def client_connect(machine: str, server: str, reach: List[str], home: str,
@@ -221,7 +221,7 @@ def client_connect(machine: str, server: str, reach: List[str], home: str,
     argv = ["client", "connect", server, "--as", named, "--home", home, "--folder", folder,
             "--server-id", server_id, "--", *reach]
     return {"what": "client-connect", "machine": machine, "folder": folder, "port": None,
-            "argv": argv, "command": said(["galaxia", *argv])}
+            "argv": argv, "command": said(["lighthouse", *argv])}
 
 
 # Run on the active server using the checkout that owns its data services.
@@ -313,7 +313,7 @@ def client_action(what: str, machine: str, folder: str, server: str) -> Dict[str
     action = {"client-upgrade": "enable-window", "client-disconnect": "stop"}[what]
     argv = ["client", action, server, "--folder", folder]
     return {"what": what, "machine": machine, "folder": folder, "port": None,
-            "argv": argv, "command": said(["galaxia", *argv])}
+            "argv": argv, "command": said(["lighthouse", *argv])}
 
 
 def client_here(server: str, reach: List[str], home: str, folder: str) -> Dict[str, Any]:
@@ -326,6 +326,6 @@ def client_here(server: str, reach: List[str], home: str, folder: str) -> Dict[s
     # (its own environment: a client's processes need nothing of the login shell's, and its folder's root is kept)
     argv = [sys.executable, "-P", "-m", "galaxia.cli", "client", "connect", server, "--home", home, "--folder", real,
             *reach]
-    shown = ["galaxia", "client", "connect", server, "--home", home, "--folder", real, *reach]
+    shown = ["lighthouse", "client", "connect", server, "--home", home, "--folder", real, *reach]
     return {"what": "client", "machine": store.LOCAL, "folder": real, "port": None, "argv": argv,
             "command": said(shown)}

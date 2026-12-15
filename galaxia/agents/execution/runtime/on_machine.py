@@ -80,7 +80,7 @@ class There:
         self.node = str(entry.get("home") or "")
         if not os.path.isabs(self.node):
             raise SessionError(f"{machine} is not a client of this home (its folder there is not known): an agent "
-                               f"runs on a client that dialed in (`galaxia client connect` there)")
+                               f"runs on a client that dialed in (`lighthouse client connect` there)")
         self.script = os.path.join(self.node, SCRIPT)
 
     def client(self) -> sv.Client:
@@ -116,7 +116,7 @@ class There:
             data, _start, _end, _reset, _code = c.output(name, 0)
         except sv.Refused as exc:
             raise SessionError(f"{self.machine}: its launch there could not run ({exc}). Was the client connected "
-                               f"on this commit (`galaxia client connect` there)?") from None
+                               f"on this commit (`lighthouse client connect` there)?") from None
         finally:
             try:
                 c.collect(name)

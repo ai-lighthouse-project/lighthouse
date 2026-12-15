@@ -102,7 +102,7 @@ class RuleTest(HomeBase):
             run_tokens.check("a1", self.cx)
         self.assertIn("this command runs in cx's shell, and its run token is cx's, so it is refused as a1",
                       str(anothers.exception))
-        self.assertIn("`galaxia agents send a1 ...`", str(anothers.exception))
+        self.assertIn("`lighthouse agents send a1 ...`", str(anothers.exception))
         with self.assertRaises(Refused) as stale:             # (a run that has ended)
             run_tokens.check("a1", "made-up")
         self.assertIn("belongs to no agent's current run", str(stale.exception))
@@ -408,7 +408,7 @@ class CarriedTest(HomeBase):
         self.assertEqual(self.seen[0]["headers"].get("Authorization"), f"Bearer {self.a1}")
 
     def test_galaxia_apps_as_an_agent_from_the_user_s_shell_says_why(self):
-        """`galaxia apps --as a1` with no run token: the platform's 403 says the agent service's words, printed as
+        """`lighthouse apps --as a1` with no run token: the platform's 403 says the agent service's words, printed as
         they are."""
         from galaxia.cli import apps
         why = run_tokens.NONE.format(said="a1", var=RUN_TOKEN_VAR)
@@ -418,7 +418,7 @@ class CarriedTest(HomeBase):
         with mock.patch.dict(os.environ, {**env, "GALAXIA_PLATFORM": url}, clear=True), \
                 contextlib.redirect_stderr(err):
             self.assertEqual(apps.main(["--as", "a1", "list"]), 1)
-        self.assertEqual(err.getvalue().strip(), f"galaxia apps: {why}")
+        self.assertEqual(err.getvalue().strip(), f"lighthouse apps: {why}")
         self.assertNotIn("Authorization", self.seen[0]["headers"])
 
     def test_agapps_sends_it(self):

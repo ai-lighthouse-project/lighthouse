@@ -533,8 +533,9 @@ class ClaudeLauncher(LauncherBase):
     """Claude's launcher part (its harness class's members of it)."""
 
     def app_skill_layout(self, headless: bool) -> AppSkillLayout:
-        # A session plugin loads skills without adding the bundle as a workspace.
-        manifest = json.dumps({"name": "galaxia"}) + "\n"
+        # A session plugin loads skills without adding the bundle as a workspace. (Its name since the rename to
+        # Lighthouse: an agent's skills are lighthouse:lighthouse-<key>; one launched before keeps its own bundle.)
+        manifest = json.dumps({"name": "lighthouse"}) + "\n"
         return AppSkillLayout("claude/skills", "claude", (("claude/.claude-plugin/plugin.json", manifest),))
 
     def app_skill_args(self, root: str) -> List[str]:

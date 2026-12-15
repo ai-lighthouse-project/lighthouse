@@ -144,11 +144,15 @@ export interface Row {
  * `by_user`). Another actor's or a coordinator agent's, an app's notice, a watch's news: not. */
 const theUsers = (sender: Sender | undefined): boolean => !sender || (sender.from === "app" && sender.by_user === true);
 
-/** Whether a call is of the platform's galaxia_exec, by its name after any MCP prefix (knowledge's programs.py). */
+/** Whether a call is of the platform's galaxia_exec, by its name after any MCP prefix (knowledge's programs.py) -- or
+ * by its name since the rename to Lighthouse, lighthouse_exec. */
+const PROGRAMS = ["galaxia_exec", "lighthouse_exec"];
 const isProgram = (name: unknown): boolean =>
-  String(name ?? "")
-    .split(/__|[./]/)
-    .pop() === "galaxia_exec";
+  PROGRAMS.includes(
+    String(name ?? "")
+      .split(/__|[./]/)
+      .pop() ?? "",
+  );
 
 /** Whether a message is given to the agent as a row of the latest turn, not a turn of its own: one not the user's
  * (another actor's or a coordinator agent's, an app's notice, a watch's news), once a turn is there (`opened`) --

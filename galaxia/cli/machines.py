@@ -1,23 +1,23 @@
-"""`galaxia machines`: the machines other than this one (DESIGN.md, "Step 23", 5; galaxia/core/machines), each a
+"""`lighthouse machines`: the machines other than this one (DESIGN.md, "Step 23", 5; galaxia/core/machines), each a
 supervisor the home reaches through a link, at run/machines/<name>/supervisor.sock.
 
-    galaxia machines [list] [--json]       each machine: how it is reached now, its reach, its Lighthouse folder there
-    galaxia machines add NAME [--home DIR] [--use] REACH...
+    lighthouse machines [list] [--json]       each machine: how it is reached now, its reach, its Lighthouse folder there
+    lighthouse machines add NAME [--home DIR] [--use] REACH...
                                            a machine listed, a link kept up to it from now on: REACH the command that
                                            runs a Python 3 there, its program to follow (ssh vm python3; ssh vm docker
                                            exec -i sbx-7 python3); DIR its Lighthouse folder there (~/.galaxia-node).
                                            (1.7) Not a client of this home until `use` (or --use, at once): nothing
                                            is placed there till then (the user's, 2026-12-07)
-    galaxia machines use NAME / unuse NAME (1.7) used as a client of this home from now on, or no longer
-    galaxia machines remove NAME           no longer listed: its link closed; what runs there runs on
-    galaxia machines watch                 each machine's state, then each change, until Ctrl-C
-    galaxia machines retry NAME            its link tried again now, where it is down ("Step 25", 1, "Trouble")
-    galaxia machines serve NAME [--home DIR] [--port N] [--to DIR]
+    lighthouse machines use NAME / unuse NAME (1.7) used as a client of this home from now on, or no longer
+    lighthouse machines remove NAME           no longer listed: its link closed; what runs there runs on
+    lighthouse machines watch                 each machine's state, then each change, until Ctrl-C
+    lighthouse machines retry NAME            its link tried again now, where it is down ("Step 25", 1, "Trouble")
+    lighthouse machines serve NAME [--home DIR] [--port N] [--to DIR]
                                            a Lighthouse home started on machine NAME (step 27): this checkout copied there
                                            (to ~/galaxia), installed, built and started (its home ~/.galaxia, its
                                            platform on 4200) -- each step said as it goes; run again, an update
-    galaxia machines unserve NAME          that home stopped; its folders stay
-    galaxia machines servers               each home started so, and whether it answers
+    lighthouse machines unserve NAME          that home stopped; its folders stay
+    lighthouse machines servers               each home started so, and whether it answers
 
 Through the home's machines service where the home's supervisor runs (the service started if it does not run); where
 none runs, machines.json itself, which the service reads as it starts. A machine needs nothing but Python 3.9 or newer
@@ -40,7 +40,7 @@ def say(text: str) -> None:
 
 
 def _home() -> str:
-    return homes.galaxia_home()                      # (GALAXIA_HOME, as `galaxia --home DIR` sets it; else ~/.galaxia)
+    return homes.galaxia_home()                      # (GALAXIA_HOME, as `lighthouse --home DIR` sets it; else ~/.galaxia)
 
 
 class OtherCode(RuntimeError):
@@ -60,11 +60,11 @@ def other_code(what: str, again: str, said: str = "") -> str:
            f"update starts it again too"
 
 
-def service(home: str, start: bool = True, again: str = "galaxia restart --machines",
+def service(home: str, start: bool = True, again: str = "lighthouse restart --machines",
             what: Optional[str] = None) -> Optional[Any]:
     """A client of the home's machines service -- started through the supervisor where it does not run (`start`) --
     or None: no supervisor runs. OtherCode where it runs other code than this command (`what` it is, `again` what
-    starts it again: a home's by default; a client's, `galaxia client restart <server>`)."""
+    starts it again: a home's by default; a client's, `lighthouse client restart <server>`)."""
     from galaxia.core import services
     from galaxia.core.clients import supervisor as sv
     from galaxia.core.machines import machines_client, service as machines
@@ -85,7 +85,7 @@ def service(home: str, start: bool = True, again: str = "galaxia restart --machi
         if not got.answers:
             raise RuntimeError(got.said)
     try:
-        return machines_client.connect(path, name="galaxia machines")
+        return machines_client.connect(path, name="lighthouse machines")
     except rpc.Mismatch as exc:
         raise OtherCode(other_code(what or f"the home {home}", again, exc.message)) from None
 
@@ -110,7 +110,7 @@ def _said(state: Optional[Dict[str, Any]]) -> str:
         if state.get("said"):
             out += "".join(f"\n    | {line}" for line in str(state["said"]).splitlines())
         if state.get("next"):
-            out += f"\n    tried again at {_when(state['next'])} (galaxia machines retry {state['name']}: now)"
+            out += f"\n    tried again at {_when(state['next'])} (lighthouse machines retry {state['name']}: now)"
     return out
 
 
@@ -129,7 +129,7 @@ def listed(home: str, as_json: bool = False) -> int:
         print(json.dumps([dict(e, link=states.get(e["name"])) for e in entries], indent=1))
         return 0
     if not entries:
-        print("no machine but this one (galaxia machines add NAME REACH...)")
+        print("no machine but this one (lighthouse machines add NAME REACH...)")
         return 0
     for e in entries:
         print(f"{e['name']}: {_said(states.get(e['name']) if client is not None else None)}\n"
@@ -155,7 +155,7 @@ def add(home: str, name: str, reach: List[str], there: str, as_client: bool = Fa
         except ValueError as exc:
             say(str(exc))
             return 1
-        say(f"{name} listed in {homes.machines_file(home)}: its link is made once the home runs (galaxia start)")
+        say(f"{name} listed in {homes.machines_file(home)}: its link is made once the home runs (lighthouse start)")
         return 0
     try:
         client.add(name, reach, there, as_client, True if (use or as_client) else False,
@@ -171,7 +171,7 @@ def add(home: str, name: str, reach: List[str], there: str, as_client: bool = Fa
     finally:
         client.rpc.close()
     say(f"{name} added: {_said(dict(state))}" + ("" if state["state"] == "reachable" else
-                                                   " -- kept, and tried again (galaxia machines watch)"))
+                                                   " -- kept, and tried again (lighthouse machines watch)"))
     return 0 if state["state"] == "reachable" else 1
 
 
@@ -197,7 +197,7 @@ def retry(home: str, name: str) -> int:
     from galaxia.utils import rpc
     client = service(home, start=False)
     if client is None:
-        say("the machines service does not run: galaxia start")
+        say("the machines service does not run: lighthouse start")
         return 1
     try:
         try:
@@ -227,7 +227,7 @@ def retry(home: str, name: str) -> int:
 def watch(home: str) -> int:
     client = service(home)
     if client is None:
-        say("no supervisor runs for this home (galaxia start)")
+        say("no supervisor runs for this home (lighthouse start)")
         return 1
     try:
         for state in client.watch():
@@ -239,7 +239,7 @@ def watch(home: str) -> int:
     return 0
 
 
-ADD_USAGE = "galaxia machines add NAME [--home DIR] [--client [--no-window]] [--use] [--] REACH..."
+ADD_USAGE = "lighthouse machines add NAME [--home DIR] [--client [--no-window]] [--use] [--] REACH..."
 
 
 def job(here: str, op: str, **args: Any) -> int:
@@ -248,7 +248,7 @@ def job(here: str, op: str, **args: Any) -> int:
     from galaxia.utils import rpc
     client = service(here)
     if client is None:
-        say("no supervisor runs for this home (galaxia start)")
+        say("no supervisor runs for this home (lighthouse start)")
         return 1
     try:
         got = dict(getattr(client, op)(**{k: v for k, v in args.items() if v is not None}))
@@ -279,7 +279,7 @@ def job(here: str, op: str, **args: Any) -> int:
         say(exc.message)
         return 1
     except KeyboardInterrupt:
-        say("left: the job goes on in the machines service (galaxia machines servers)")
+        say("left: the job goes on in the machines service (lighthouse machines servers)")
         return 1
     finally:
         client.rpc.close()
@@ -288,14 +288,14 @@ def job(here: str, op: str, **args: Any) -> int:
 def servers(home: str) -> int:
     client = service(home, start=False)
     if client is None:
-        say("no supervisor runs for this home (galaxia start)")
+        say("no supervisor runs for this home (lighthouse start)")
         return 1
     try:
         got = [dict(s) for s in client.servers()]
     finally:
         client.rpc.close()
     if not got:
-        print("no Lighthouse home started on a machine (galaxia machines serve NAME)")
+        print("no Lighthouse home started on a machine (lighthouse machines serve NAME)")
         return 0
     for s in got:
         print(f"{s['machine']}: {s['state']} -- its home {s.get('home')} at {s.get('address')} there, "
@@ -305,7 +305,7 @@ def servers(home: str) -> int:
 
 
 def _add_args(words: List[str]) -> Tuple[str, str, List[str], bool, bool, bool]:
-    """(NAME, DIR, REACH, CLIENT, USE, WINDOW) of `galaxia machines add`'s words: its own options before the reach,
+    """(NAME, DIR, REACH, CLIENT, USE, WINDOW) of `lighthouse machines add`'s words: its own options before the reach,
     whose words are its own (`docker exec -i ...`); `--client` (1.6): listed as a client of this home, as a client's
     join lists it; `--use` (1.7): used as a client of this home at once; `--no-window` (1.8): a client with no window
     onto this home's page (a client's join with --no-window lists it so). ValueError: not so."""
@@ -362,7 +362,7 @@ def main(argv: List[str]) -> int:
         if words[0] == "add" and not any(w in ("-h", "--help") for w in words[1:2]):
             name, there, reach, as_client, use, window = _add_args(words[1:])
             return add(home, name, reach, there, as_client, use, window)
-        ap = argparse.ArgumentParser(prog="galaxia machines", description="The machines other than this one, each "
+        ap = argparse.ArgumentParser(prog="lighthouse machines", description="The machines other than this one, each "
                                      "reached through a link (DESIGN.md, Step 23).")
         sub = ap.add_subparsers(dest="command")
         shown = sub.add_parser("list", help="each machine, and how it is reached now")

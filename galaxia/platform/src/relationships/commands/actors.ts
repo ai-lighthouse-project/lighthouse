@@ -41,7 +41,7 @@
 //
 //     answer(actor, op, body)    the answer to one `galaxia actors <op>` of the list's folders' (the rest is the
 //                                agent layer's: the command asks the agent service itself)
-//     treeText(actor, where)     platform_ls (the gateway's tool), `galaxia ls`: one place of the list
+//     treeText(actor, where)     platform_ls (the gateway's tool), `lighthouse ls`: one place of the list
 import type { Marks, SavedMarks } from "../../interfaces/relationships.ts";
 import { asText, quoted, textOf } from "../../shared/text.ts";
 import { truthy } from "../../shared/arguments.ts";
@@ -219,7 +219,7 @@ export class Asker {
     const found = names.filter((n) => n.toLowerCase() === low || this.tree.title(n).toLowerCase() === low);
     if (found.length === 1) return found[0];
     if (found.length > 1) throw new FolderError(`${quoted(r)} names several groups: ${found.join(", ")}`);
-    throw new FolderError(`no group ${quoted(r)}: \`galaxia groups\` lists them`);
+    throw new FolderError(`no group ${quoted(r)}: \`lighthouse groups\` lists them`);
   }
 
   /** The group a new actor the asker starts at node `at` joins (`given`: the one it names): its own -- which the agent
@@ -518,7 +518,7 @@ export class ActorCalls {
     );
   }
 
-  /** platform_ls (the gateway's tool), `galaxia ls`: one place of the list (ls.ts). */
+  /** platform_ls (the gateway's tool), `lighthouse ls`: one place of the list (ls.ts). */
   treeText(actor: string, at = ""): Promise<string> {
     return treeText(this.d, actor, at);
   }

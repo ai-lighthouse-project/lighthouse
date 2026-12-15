@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
+import { ownFolder } from "../src/platform.ts";
 import { clientsRoot, clientWindows, galaxiaAt, serverWindowAt } from "../src/servers.ts";
 
 const home = mkdtempSync(path.join(os.tmpdir(), "ag-desktop-servers-"));
@@ -53,9 +54,18 @@ describe("this machine's clients, each a window onto its server", () => {
     return folder;
   }
 
-  test("where they live: GALAXIA_CLIENTS, else ~/.galaxia-clients", () => {
+  test("where they live: GALAXIA_CLIENTS, else ~/.galaxia-clients where that is there, else ~/.lighthouse-clients", () => {
     assert.equal(clientsRoot({ GALAXIA_CLIENTS: root }), root);
-    assert.equal(clientsRoot({}), path.join(os.homedir(), ".galaxia-clients"));
+    assert.equal(clientsRoot({ LIGHTHOUSE_CLIENTS: root }), root); // (its name since the rename to Lighthouse)
+    assert.equal(clientsRoot({}), ownFolder(".galaxia-clients", ".lighthouse-clients"));
+    const top = mkdtempSync(path.join(os.tmpdir(), "gx-own-"));
+    try {
+      assert.equal(ownFolder(".galaxia-clients", ".lighthouse-clients", top), path.join(top, ".lighthouse-clients"));
+      mkdirSync(path.join(top, ".galaxia-clients"));
+      assert.equal(ownFolder(".galaxia-clients", ".lighthouse-clients", top), path.join(top, ".galaxia-clients"));
+    } finally {
+      rmSync(top, { recursive: true, force: true });
+    }
   });
 
   test("each whose window is open, by its server; a folder not marked, or with no window open, not one", () => {

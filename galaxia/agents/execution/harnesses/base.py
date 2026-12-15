@@ -767,7 +767,7 @@ class LauncherBase:
         from .launching import LaunchError
         raise LaunchError(f"{self.label or self.name} cannot be started here: it has no launch")
     def describe(self, settings: Dict[str, Any], env: Dict[str, str]) -> List[str]:
-        """For `galaxia config`: what its settings resolve to."""
+        """For `lighthouse config`: what its settings resolve to."""
         return []
     # ---- run in a terminal: started, and what it asks there answered
 

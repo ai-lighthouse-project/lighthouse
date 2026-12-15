@@ -16,7 +16,7 @@ export interface Listed {
   since: number | null;
   why: string | null;
   there: string | null;
-  /** (step 32.1) a client that dialed in (`galaxia client connect` there), reached back over its own link; absent
+  /** (step 32.1) a client that dialed in (`lighthouse client connect` there), reached back over its own link; absent
    * for a machine this home reaches itself */
   dialed?: boolean;
   /** (machines 1.6) a full client of this home: one that joined it, a Lighthouse of its own there (step 32.3d1) */
@@ -141,7 +141,13 @@ export interface Server {
 }
 
 /** (step 34) The folders looked through on a machine for instances where none are said (the machines service's). */
-export const FOLDERS = ["~/.galaxia", "~/.galaxia-clients", "~/.galaxia-node*"];
+export const FOLDERS = [
+  "~/.lighthouse",
+  "~/.galaxia",
+  "~/.lighthouse-clients",
+  "~/.galaxia-clients",
+  "~/.galaxia-node*",
+];
 
 export interface RegisteredClient {
   id: string;

@@ -11,7 +11,7 @@ listed with its pool's workers and its jobs (`status`). Standard library, galaxi
 
 Every service of a home is declared so (step 22.3): the log service (core's), the agent service, the context service
 (a pool of 4, its jobs), each hook relay and context source (declared as they are wanted), and the platform -- `galaxia
-start` starts the list in the order of `needs`, `galaxia status` lists it (galaxia/cli/supervised.py).
+start` starts the list in the order of `needs`, `lighthouse status` lists it (galaxia/cli/supervised.py).
 """
 
 from .declared import FRONT, Job, Pool, Service, service_socket, socket_path, worker_name, worker_socket

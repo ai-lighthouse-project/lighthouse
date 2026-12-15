@@ -151,7 +151,7 @@ export class Galaxias {
     return this.list.find((g) => g.id === id) ?? { id, name: id.slice(0, 8), home: "", machine: "", up: null };
   }
 
-  /** (step 45) Whether the Lighthouse instance `id` was removed from the server (`galaxia server remove`): the instances
+  /** (step 45) Whether the Lighthouse instance `id` was removed from the server (`lighthouse server remove`): the instances
    * were read and it is no longer among them -- not merely down (a stopped instance keeps its row). An app instance of
    * a removed one may be closed from any instance, nothing else of it (instances.ts's `closeInstance`). */
   removed(id: string | null | undefined): boolean {

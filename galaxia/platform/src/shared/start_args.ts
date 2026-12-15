@@ -1,4 +1,4 @@
-// `galaxia start`'s own arguments, as the platform's command reads them (main.ts's `main`): its home, where it
+// `lighthouse start`'s own arguments, as the platform's command reads them (main.ts's `main`): its home, where it
 // listens, what it does at its start, and what a test's platform is started with.
 import { parseArgs } from "node:util";
 

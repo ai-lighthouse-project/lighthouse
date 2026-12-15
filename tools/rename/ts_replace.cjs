@@ -4,7 +4,8 @@
 // Galaxia.connect(...), type Galaxia (those are the code stage's, with aliases). Prints "changed <path> <count>" a file.
 const ts = require(process.env.TYPESCRIPT || "typescript");
 const fs = require("fs");
-const { word, repo, WHOLE, VISIBLE_WHOLE } = require("./rules.cjs");
+// RULES: the rules module to apply (rules.cjs, stage B's, by default; rules_c1.cjs for stage C1's command names)
+const { word, repo, WHOLE, VISIBLE_WHOLE } = require(process.env.RULES || "./rules.cjs");
 
 function prose(path, text) {
   const kind = /\.tsx$/.test(path) ? ts.ScriptKind.TSX : /\.jsx$/.test(path) ? ts.ScriptKind.JSX

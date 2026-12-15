@@ -2,7 +2,7 @@
 own process (DESIGN.md, "The daemon"; "Steps 16-21", 3.3), so that restarting the platform leaves its agents running --
 and, under the supervisor, so that restarting it leaves them running too.
 
-SUPERVISED (`galaxia start`: the supervisor started it, with "client": its GALAXIA_SUPERVISOR and token): its agents'
+SUPERVISED (`lighthouse start`: the supervisor started it, with "client": its GALAXIA_SUPERVISOR and token): its agents'
 terminals and headless processes are the supervisor's (galaxia/agents/execution/runtime/drivers/held.py), as are the context
 service (galaxia/agents/context/service.py: ensured here, through the supervisor, unless it runs) and the hook servers
 its launches start. On SIGTERM it lets go of its agents -- none ended, no end recorded -- and ends; the supervisor
@@ -14,7 +14,7 @@ ALONE (a test's, `python -m galaxia.agents.service` by hand, the platform starti
 its agents itself, and its end ends them, as below.
 
 DECLARED (`declared()`, core/services' Service "agents": its socket run/galaxia.sock, needing the log service,
-restarted always, given a supervisor token of its own): `galaxia start` starts it, `galaxia restart --agents` starts it
+restarted always, given a supervisor token of its own): `lighthouse start` starts it, `lighthouse restart --agents` starts it
 again on the code on disk (a process of its name not started from this declaration -- one of before -- replaced).
 
 It builds the agent side (`build`, below: the one place the agent layer's parts are made and wired) with the
@@ -306,7 +306,7 @@ class Daemon:
         say(f"supervised (supervisor pid {self.supervisor.hello.get('pid')}): its agents held there")
 
     def _log_service(self) -> None:
-        """The home's log service (galaxia/core/log/service.py): through the supervisor, unless it runs (`galaxia start`
+        """The home's log service (galaxia/core/log/service.py): through the supervisor, unless it runs (`lighthouse start`
         starts it first: core/services' `ensure`, its declaration the log's); or, where this service runs alone, one
         of its own, ending with it -- unless one answers for the home already; an instance's (DESIGN.md, step 42) its
         server's, run by the server's own supervisor, waited for at its socket and never started here. Its socket then
@@ -318,7 +318,7 @@ class Daemon:
         path = homes.log_socket(self.home)
         if homes.is_instance(self.home):
             said = ("" if log_client.wait_for(path, log_service.START_WAIT) else
-                    f"the server's log service does not answer at {path}: start it with galaxia server start")
+                    f"the server's log service does not answer at {path}: start it with lighthouse server start")
         elif self.supervisor is not None:
             from galaxia.core.clients import supervisor as sv
             said = services.ensure(log_service.declared(), self.home, self.supervisor,
@@ -392,7 +392,7 @@ class Daemon:
             if old_rule.take(waiting, kept):
                 say(f"run tokens: {len(waiting)} run(s) from before are started again with one once their turn is over"
                     + (f"; {len(kept)} started outside the agent service keep the old rule until they end" if kept
-                       else "") + " (`galaxia status` lists them)")
+                       else "") + " (`lighthouse status` lists them)")
         except Exception as exc:  # noqa: BLE001 - said; nothing listed: every run keeps the rule of before meanwhile
             say(f"run tokens: the runs from before not listed ({exc!r}): every run keeps the old rule meanwhile")
 
@@ -1159,11 +1159,22 @@ def _log_to(path: str) -> None:
             stream.reconfigure(line_buffering=True)
 
 
+def _agents_command() -> None:
+    """The agents' command in its bin/ under each of its names (launch.py's `ag_folder`), written as the service starts
+    as well as at each launch: an agent already running -- started before the rename to Lighthouse, told `galaxia` --
+    finds `lighthouse` on its PATH too, before any agent is launched again. As `agent_env` does: not where no ag is this
+    Python's own, nor with the stub in every harness's place."""
+    from galaxia.agents.execution.runtime import launch
+    if not launch.stub.on() and launch.own_ag():
+        launch.ag_folder()
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m galaxia.agents.service",
                                  description="The agent layer in its own process: it runs the agents, and serves "
                                              "AgentAPI to the platform on the home's run/galaxia.sock.")
-    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: LIGHTHOUSE_HOME, or ~/.lighthouse -- ~/.galaxia where "
+                                    "that is the folder of before)")
     ap.add_argument("--socket", help="its socket (default: the home's run/galaxia.sock)")
     ap.add_argument("--live-updates", action=argparse.BooleanOptionalAction, default=True,
                     help="follow ag's notifications (--no-live-updates: not, as a platform served without them)")
@@ -1175,7 +1186,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.clock_behind:
         real = time.time
         time.time = lambda: real() - args.clock_behind
-    home = os.path.abspath(os.path.expanduser(args.home or os.environ.get("GALAXIA_HOME") or "~/.galaxia"))
+    from galaxia.core.home import own_folder
+    home = os.path.abspath(os.path.expanduser(args.home or os.environ.get("GALAXIA_HOME") or own_folder(".galaxia")))
     os.environ["GALAXIA_HOME"] = home               # before the agent layer's modules read it, and in all it starts
     from galaxia.agents.service import files
     if args.stop:
@@ -1207,6 +1219,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         from galaxia.agents.execution.harnesses import launching
         for problem in launching.config_problems(home):   # no agent of it starts until it is fixed
             say(f"no agent of this harness can start: {problem}")
+        _agents_command()
         daemon.run()
         return 0
     finally:

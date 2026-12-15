@@ -3,8 +3,8 @@ reach `[python, "-"]`, its Lighthouse folder one of the test's own: the loader a
 started there; a process started through run/machines/<name>/supervisor.sock runs there, under that folder; `stream`
 carries a process's stdio both ways and `connect` reaches a port there, through the link; the link's pipe killed, what
 runs there runs on, and once the link is made again its output is all kept; a client of the home reaches there what it
-started there and no more (`whois`, hello `as`); the service run by the supervisor and `galaxia machines`;
-`galaxia attach --link`. Each test's supervisors (the home's, the machine's) ended with it."""
+started there and no more (`whois`, hello `as`); the service run by the supervisor and `lighthouse machines`;
+`lighthouse attach --link`. Each test's supervisors (the home's, the machine's) ended with it."""
 
 import json
 import os
@@ -83,7 +83,7 @@ def files_past_select_limit(test):
 
 class ClientMarkTest(unittest.TestCase):
     """(machines 1.6, step 32.3d1) A client of this home -- one that joined it -- listed so (`client`), kept through a
-    read: a machine lent to it (27.3) is dialed too, but no client. `galaxia machines add --client` lists one so."""
+    read: a machine lent to it (27.3) is dialed too, but no client. `lighthouse machines add --client` lists one so."""
 
     def test_kept_as_listed_and_read_back_only_as_true(self):
         home = tempfile.mkdtemp(prefix="gx-mclient-")
@@ -409,7 +409,7 @@ class OtherPythonTest(Home):
 
 
 class ServiceTest(Home):
-    """The machines service as `galaxia start` runs it, and `galaxia machines` through it."""
+    """The machines service as `lighthouse start` runs it, and `lighthouse machines` through it."""
 
     def galaxia(self, *args, wait=90):
         env = dict(os.environ, GALAXIA_HOME=self.home, PYTHONPATH=ROOT)

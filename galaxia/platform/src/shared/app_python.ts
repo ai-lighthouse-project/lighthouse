@@ -1,7 +1,7 @@
 // Lighthouse's Python, as the platform runs Python (DESIGN.md, step 15, choice 9): a Python app's environment made by the
 // Python SDK's command (installer/: `python -m galaxia_app.environment make FOLDER`), an app's backend on Lighthouse's
 // Python (apps/). Which Python: the one the web service's declaration names (galaxia/cli/supervised.py's PYTHON_ENV:
-// the Python `galaxia start` runs on), else python3 on PATH -- with this Lighthouse's galaxia_app first on its path (in a
+// the Python `lighthouse start` runs on), else python3 on PATH -- with this Lighthouse's galaxia_app first on its path (in a
 // checkout, galaxia/sdk: built.ts's `sdk`, what the Python server's apps/process.py's `library_root` is; a
 // wheel has it installed beside Lighthouse, nothing added), and nothing of a virtual environment or an app's own.
 export const PYTHON_ENV = "GALAXIA_PLATFORM_PYTHON";

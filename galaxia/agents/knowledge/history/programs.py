@@ -46,7 +46,9 @@ SAID = "chat_say:"
 
 
 def is_program(name: Any) -> bool:
-    return message_types.bare(name) == EXEC
+    """(by either of its names: galaxia_exec, and lighthouse_exec since the rename to Lighthouse -- message_types.py's
+    EXECS)"""
+    return message_types.bare(name) in message_types.EXECS
 
 
 def code_of(given: Any) -> Optional[str]:

@@ -168,6 +168,12 @@ export const MANIFEST_SCHEMA = {
       type: "string",
       pattern: "^([0-9]+\\.[0-9]+)?$",
     },
+    lighthouse: {
+      description:
+        "(1.26) The same as galaxia, by its name since the rename to Lighthouse: either key (both given, the same version)",
+      type: "string",
+      pattern: "^([0-9]+\\.[0-9]+)?$",
+    },
     folded: {
       type: "string",
       default: "",

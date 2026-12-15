@@ -1,6 +1,6 @@
 """Clients (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/client.py, galaxia/cli/client.py): a client's folder
 and mark; its window as the platform's machines/windows.ts starts one; a machine said to be a client that dialed in
-(the way back its reach); `galaxia client connect`'s words; and the whole of it end to end on this machine -- a home
+(the way back its reach); `lighthouse client connect`'s words; and the whole of it end to end on this machine -- a home
 (the server) and a client of it, the client's link to the server's "machine" through a stand-in for ssh: the client's
 folder made with only its supervisor and machines service, the home there joined, the client lent to it, the server
 listing it as dialed in and reaching it back (its own supervisor for it started in the client's folder), then the
@@ -173,11 +173,12 @@ class PythonScriptTest(unittest.TestCase):
                              timeout=60)
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertEqual(got.stdout.split("\n")[:2], [C.CHECKOUT, sys.executable])
-        command = os.path.join(os.path.dirname(path), "galaxia")
-        self.assertEqual(os.stat(command).st_mode & 0o777, 0o755, "`galaxia` beside it, for a run here")
-        got = subprocess.run([command, "--help"], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"},
-                             timeout=60)
-        self.assertEqual(got.returncode, 0, got.stderr)
+        for name in ("lighthouse", "galaxia"):              # (its name before the rename, too)
+            command = os.path.join(os.path.dirname(path), name)
+            self.assertEqual(os.stat(command).st_mode & 0o777, 0o755, f"`{name}` beside it, for a run here")
+            got = subprocess.run([command, "--help"], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"},
+                                 timeout=60)
+            self.assertEqual(got.returncode, 0, got.stderr)
 
     def test_a_python_without_the_agent_layer_s_packages_is_said(self):
         self.assertIsNone(C.agent_layer_missing(), "this checkout's own venv has them")
@@ -226,12 +227,12 @@ class OtherCodeTest(unittest.TestCase):
                 cli_machines.service("/c/srv", start=False, **cli._ours("srv"))
             self.assertEqual(str(got.exception),
                              f"the client of srv runs other code than this command (its machines service speaks "
-                             f"machines 1.5, this command {machines_client.VERSION}): `galaxia client restart srv` "
+                             f"machines 1.5, this command {machines_client.VERSION}): `lighthouse client restart srv` "
                              f"starts it again on this code -- an update starts it again too")
             with self.assertRaises(cli_machines.OtherCode) as got:              # (a home's: its own restart)
                 cli_machines.service("/h", start=False)
             self.assertIn("the home /h runs other code", str(got.exception))
-            self.assertIn("`galaxia restart --machines`", str(got.exception))
+            self.assertIn("`lighthouse restart --machines`", str(got.exception))
 
     def test_galaxia_client_says_it_in_one_line(self):
         from galaxia.cli import machines as cli_machines
@@ -328,9 +329,9 @@ FAKE_SSH = "#!/bin/sh\nshift\nexec /bin/sh -c \"$*\"\n"
 
 
 class EndToEndTest(Home):
-    """A home here (the server: its supervisor, its machines service started by the `galaxia machines` it is told
+    """A home here (the server: its supervisor, its machines service started by the `lighthouse machines` it is told
     through) and a client of it, its link to the server's "machine" through FAKE_SSH -- no window (no platform). Each
-    `galaxia client` call names the test's own home and clients' folder; and the user's home (HOME) is a folder of the
+    `lighthouse client` call names the test's own home and clients' folder; and the user's home (HOME) is a folder of the
     test's own, checked untouched as it ends: a home some process falls back to (`~/.galaxia` there: the join's, where
     none is said; `~/.galaxia-clients`) is never the user's own."""
 
@@ -393,7 +394,7 @@ class EndToEndTest(Home):
                     pass
 
     def server(self):
-        """The server's machines service, started as its own `galaxia machines` starts it where it does not run."""
+        """The server's machines service, started as its own `lighthouse machines` starts it where it does not run."""
         from galaxia.cli import machines
         client = machines.service(self.home)
         self.assertIsNotNone(client)
@@ -657,7 +658,7 @@ class EndToEndTest(Home):
         self.assertEqual([p["name"] for p in sv.connect(folder).list()], ["machines"])
 
     def test_a_client_restarted_stays_listed_by_its_server_and_its_links_come_back(self):
-        # (32.2c) `galaxia client restart`, as an update runs it: what changed alone, then the whole client -- never
+        # (32.2c) `lighthouse client restart`, as an update runs it: what changed alone, then the whole client -- never
         # left nor taken back: the server lists this machine throughout; both links reconnect; the endpoints carry
         # again; what the server runs here (its supervisor for it) keeps running
         import threading

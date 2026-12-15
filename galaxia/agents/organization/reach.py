@@ -137,7 +137,7 @@ class Reacher:
         its group), and only then an id's start (`galaxia actors --as <start>`) -- as `find` and `locate` take them."""
         actor = (actor or "").strip()
         if not actor:
-            raise CoordinationError("which agent asks? Run `galaxia agents` from an agent's shell: its harness says which "
+            raise CoordinationError("which agent asks? Run `lighthouse agents` from an agent's shell: its harness says which "
                                     f"session it is (or set {ACTOR_VAR})")
         rows = self.started.list()
         now_in = store_groups.now()              # an agent's whole id first (one not run here: in its group), then
@@ -163,7 +163,7 @@ class Reacher:
         an id or its start, the id it was started under, or a name."""
         ref = (ref or "").strip()
         if not ref:
-            raise CoordinationError("which agent? Give its id (`galaxia agents` lists them), or `coordinator` for the "
+            raise CoordinationError("which agent? Give its id (`lighthouse agents` lists them), or `coordinator` for the "
                                     "coordinator agent over you")
         if ref.lower() in ALIASES:
             return next((a for a in agents if a.coordinator), None)
@@ -325,6 +325,6 @@ class Reacher:
             ch = some[0] if some else None
         if ch is None:
             raise CoordinationError(f"no agent {ref} in this home: give the other agent's id, as a file-change notice "
-                                    "or `galaxia agents who <file>` names it")
+                                    "or `lighthouse agents who <file>` names it")
         group = where.get(ch)
         return ch, None if str(group or "").startswith(ALONE) else group, started[ch].started_as if ch in started else None

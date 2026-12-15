@@ -24,10 +24,15 @@ with open(os.path.join(HERE, "rules.json"), encoding="utf-8") as _fh:
 
 
 def galaxia_home(env=None) -> str:
+    """GALAXIA_HOME, else ~/.galaxia where that is a folder of its own (the user's from before the rename to
+    Lighthouse), else ~/.lighthouse -- core's home.py's `own_folder`, which a utility may not import."""
     env = os.environ if env is None else env
     if env.get("GALAXIA_HOME"):
         return os.path.abspath(os.path.expanduser(env["GALAXIA_HOME"]))
-    return os.path.abspath(os.path.expanduser("~/.galaxia"))
+    old = os.path.expanduser("~/.galaxia")
+    if os.path.isdir(old) and not os.path.islink(old):
+        return old
+    return os.path.expanduser("~/.lighthouse")
 
 
 def _expand(given: str, home: Optional[str] = None) -> Optional[str]:

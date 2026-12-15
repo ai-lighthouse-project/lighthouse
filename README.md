@@ -59,19 +59,19 @@ Lighthouse manages context with [Actor-Gatherer](https://ai-lighthouse-project.g
 needs a model. The simplest choice is a coding agent on your own Claude or ChatGPT login:
 
 ```bash
-galaxia config model claude-code/sonnet                  # runs Claude Code for the Gatherer
-galaxia config model codex/gpt-6-sol                     # runs Codex; needs pip install -e ".[codex]"
+lighthouse config model claude-code/sonnet                  # runs Claude Code for the Gatherer
+lighthouse config model codex/gpt-6-sol                     # runs Codex; needs pip install -e ".[codex]"
 ```
 
 Or use any model [LiteLLM](https://docs.litellm.ai/docs/providers) supports, named as `provider/model`, with that
 provider's API key set:
 
 ```bash
-galaxia config model openai/gpt-6-sol                    # the key from OPENAI_API_KEY
+lighthouse config model openai/gpt-6-sol                    # the key from OPENAI_API_KEY
 export OPENAI_API_KEY=...
 ```
 
-`galaxia config model` alone shows the current model. You can also set it in Lighthouse's Settings, under **Gatherer
+`lighthouse config model` alone shows the current model. You can also set it in Lighthouse's Settings, under **Gatherer
 model**.
 
 ## Quickstart
@@ -79,12 +79,12 @@ model**.
 Start Lighthouse:
 
 ```bash
-galaxia start                                            # opens http://127.0.0.1:4200; slower the first time
-galaxia start desktop                                    # or in the desktop app
+lighthouse start                                            # opens http://127.0.0.1:4200; slower the first time
+lighthouse start desktop                                    # or in the desktop app
 ```
 
 A new local setup runs the client in `~/.galaxia` and the data server in `~/.galaxia-server`, each with its own
-supervisor. An existing combined setup can adopt this layout with `galaxia server split`.
+supervisor. An existing combined setup can adopt this layout with `lighthouse server split`.
 
 The first start also installs Lighthouse's [apps](#apps) in the background. Then start an agent: a new tab shows a box
 that says **Message a new agent**. Type what you want done and press Enter. Under the box you choose:
@@ -119,23 +119,23 @@ group share context, another agent asked to "do the next to-do" knows about the 
 You can also start an agent from a terminal. It works in the current folder, and your terminal is attached to it:
 
 ```bash
-galaxia claude "Add a README to this project"            # Claude Code
+lighthouse claude "Add a README to this project"            # Claude Code
 galaxia --group backend codex "Fix the failing tests"    # Codex, in the group backend
 ```
 
-`galaxia antigravity`, `galaxia opencode` and `galaxia pi` start the other coding agents. Closing the terminal
+`galaxia antigravity`, `lighthouse opencode` and `lighthouse pi` start the other coding agents. Closing the terminal
 doesn't stop the agent: it keeps working, and it's in the list like any other.
 
 To stop or update Lighthouse:
 
 ```bash
-galaxia status                                           # what is running
-galaxia stop                                             # stops the page's server; your actors keep running
-galaxia stop --all                                       # stops everything, actors included
-galaxia update                                           # says what will change and restart, then updates
+lighthouse status                                           # what is running
+lighthouse stop                                             # stops the page's server; your actors keep running
+lighthouse stop --all                                       # stops everything, actors included
+lighthouse update                                           # says what will change and restart, then updates
 ```
 
-For every command, and the settings file, run `galaxia --help` or see
+For every command, and the settings file, run `lighthouse --help` or see
 [The `galaxia` command](https://ai-lighthouse-project.github.io/docs/cli/) in the docs.
 
 ## Apps
@@ -158,7 +158,7 @@ Lighthouse's first start installs them the same way it installs any third-party 
 | [Mail](https://github.com/ai-lighthouse-project/lighthouse-mail#readme) | Your Gmail accounts, Superhuman-style: a split inbox, keyboard first. | Its agent sorts and summarises new mail and suggests replies. **Send to agent** on a thread. Agents read, search and draft; only you send. |
 | [Calendar](https://github.com/ai-lighthouse-project/lighthouse-calendar#readme) | Your Google calendars, every account in one grid. | Its agent writes your day's brief, finds times and prepares you for meetings. Agents propose events; you accept them. |
 
-Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `galaxia apps`. Chat, the list of agents, the
+Mail and Calendar need a Google sign-in client of your own before they show anything. Install, update or remove apps in Settings, under **Apps**, or with `lighthouse apps`. Chat, the list of agents, the
 new tab's page and Settings are Lighthouse's own apps, in [`apps/`](apps/).
 
 ### Your own apps
@@ -169,7 +169,7 @@ You can build apps of your own, in two ways:
   it from its folder or its git repository:
 
   ```bash
-  galaxia apps install ./my-app                          # or a git URL
+  lighthouse apps install ./my-app                          # or a git URL
   ```
 
   Lighthouse shows what the app may do and asks before installing it. Its panel then opens beside your agents, and
@@ -194,7 +194,7 @@ Lighthouse also runs as a desktop app, in its own window. There the Browser app 
 streaming them from a hidden Chrome, and you can drag a tab out into a new window. Start it with:
 
 ```bash
-galaxia start desktop
+lighthouse start desktop
 ```
 
 The first time, this downloads Electron (about 120 MB) and builds the app. After that it opens in a few seconds. It's
@@ -204,14 +204,14 @@ do, the app starts it, which needs `galaxia` on your login shell's `PATH`.
 
 ## Agents working together
 
-Every agent is told about the others in its group and about `galaxia agents`, which it can run in its shell:
+Every agent is told about the others in its group and about `lighthouse agents`, which it can run in its shell:
 
 ```bash
-galaxia agents                                           # the other actors of this group, and what each is doing
-galaxia agents who src/app.py                            # which actors changed a file
-galaxia agents send 1a2b3c4d "I'm editing app.py"        # a message to one, typed into its conversation
-galaxia agents new --subagent "Check the tests"          # a new actor, for a part of its task
-galaxia agents send coordinator "..."                    # a message to the coordinator agent over it
+lighthouse agents                                           # the other actors of this group, and what each is doing
+lighthouse agents who src/app.py                            # which actors changed a file
+lighthouse agents send 1a2b3c4d "I'm editing app.py"        # a message to one, typed into its conversation
+lighthouse agents new --subagent "Check the tests"          # a new actor, for a part of its task
+lighthouse agents send coordinator "..."                    # a message to the coordinator agent over it
 ```
 
 A **coordinator agent** coordinates the agents in a folder of the list. Start one from a group's or folder's **+**

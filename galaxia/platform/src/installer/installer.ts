@@ -12,13 +12,13 @@
 //   each with who asks), apps.updates, apps.stage, apps.install, apps.retry, apps.discard, apps.uninstall, apps.decide
 //   -- the installer's refusals `invalid`, as the routes answered them (400)
 //
-//   the routes `galaxia apps install|uninstall|update|list --all` posts (galaxia/cli/apps.py):
+//   the routes `lighthouse apps install|uninstall|update|list --all` posts (galaxia/cli/apps.py):
 //     GET  /api/apps/catalog                    {installed, broken, available, found}
 //     POST /api/apps/stage      {source}        a folder or git URL copied aside and checked -> what it is, its `id`
 //     POST /api/apps/install    {id, update?}   the staged app installed (`update`: in place of the one there)
 //     POST /api/apps/discard    {id}            the staged app removed
 //     POST /api/apps/uninstall  {name, data?}   uninstalled; `data`: its data/ deleted too
-//   with `actor` -- `galaxia apps` run in an agent's shell -- install and uninstall only ask the user: {waiting: the
+//   with `actor` -- `lighthouse apps` run in an agent's shell -- install and uninstall only ask the user: {waiting: the
 //   request}, done once the user approves it (Settings: apps.decide); the asker waits on
 //     GET  /api/apps/requests                   {requests}: those waiting
 //     GET  /api/apps/requests/<id>              one
@@ -182,7 +182,7 @@ export class Installer implements Installed {
     return this.asked.pending();
   }
 
-  /** The home's first run, as `galaxia start`'s platform runs it (--first-run): the index's defaults installed in the
+  /** The home's first run, as `lighthouse start`'s platform runs it (--first-run): the index's defaults installed in the
    * background -> their names. */
   startFirstRun(): string[] {
     return this.firstRun.start();

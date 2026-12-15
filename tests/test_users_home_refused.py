@@ -2,7 +2,7 @@
 its guard: a name the tests' stripping of GALAXIA_* and AG_* leaves), and wherever a command or a service picks its home
 -- core's galaxia_home, point_at and the home kept to, the context side's paths, the CLI, the clients' folder, a
 machine's home that defaults to ~/.galaxia, the SDK's dial -- one of the user's own Lighthouse folders refused, said with
-its path, unless the test means it (GX_TESTING_DEFAULT_HOME). The slip it stops (2026-12-09: a test's `galaxia client
+its path, unless the test means it (GX_TESTING_DEFAULT_HOME). The slip it stops (2026-12-09: a test's `lighthouse client
 connect` joined the user's own ~/.galaxia): the command in a process of its own, GALAXIA_* stripped and no --home,
 refused before anything is made or reached. Each test runs with HOME a folder of its own: a guard with a hole would
 reach that, never the user's."""
@@ -40,11 +40,14 @@ class Base(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop(homes.DEFAULT_HOME_ENV, None)
-        self.own = os.path.join(self.user, ".galaxia")
+        # (the user's own home and clients' folder as Lighthouse takes them where none is said: here, the stood-in home
+        # holding no folder from before the rename, ~/.lighthouse and ~/.lighthouse-clients -- core/home.py's own_folder)
+        self.own = homes.own_folder(".galaxia", self.user)
+        self.clients = homes.own_folder(".galaxia-clients", self.user)
 
     def made_there(self):
         """The Lighthouse folders made in the stood-in home: none, whatever ran."""
-        return sorted(n for n in os.listdir(self.user) if n.startswith(".galaxia"))
+        return sorted(n for n in os.listdir(self.user) if n.startswith((".galaxia", ".lighthouse")))
 
 
 class RefusedTest(Base):
@@ -94,7 +97,7 @@ class RefusedTest(Base):
                 config.home()
             with self.assertRaises(homes.UsersHome) as said:
                 C.folder_of("srv")
-            self.assertIn(os.path.join(self.user, ".galaxia-clients"), str(said.exception))
+            self.assertIn(self.clients, str(said.exception))
         self.assertEqual(self.made_there(), [])
 
     def test_a_machine_s_home_that_defaults_to_the_user_s_own_refused_as_said(self):
@@ -103,7 +106,7 @@ class RefusedTest(Base):
         for none_said in (None, "", "~/.galaxia"):
             with self.assertRaises(rpc.Invalid) as said:
                 servers._home_there(none_said)
-            self.assertIn(self.own, str(said.exception))
+            self.assertIn(os.path.join(self.user, ".galaxia"), str(said.exception))   # (another machine's default)
         self.assertEqual(servers._home_there("/srv/.galaxia"), "/srv/.galaxia")
 
     def test_the_sdk_s_dial_never_reads_the_user_s_own_and_dials_no_more(self):
@@ -152,7 +155,7 @@ class HomeBaseEndsTest(Base):
         self.assertEqual(self.made_there(), [])
 
 class CommandTest(Base):
-    """The slip of 2026-12-09, again: `galaxia client connect` in a process of its own, GALAXIA_* and AG_* stripped (as
+    """The slip of 2026-12-09, again: `lighthouse client connect` in a process of its own, GALAXIA_* and AG_* stripped (as
     the tests strip them), no --home -- refused, ~/.galaxia said, before anything is made or reached."""
 
     def run_galaxia(self, *argv, **env):
@@ -181,8 +184,7 @@ class CommandTest(Base):
         os.makedirs(home)
         got = self.run_galaxia("client", "connect", "srv", self.ssh, "srv", "python3", GALAXIA_HOME=home)
         self.assertEqual(got.returncode, 1, got)
-        self.assertIn(f"galaxia: {os.path.join(self.user, '.galaxia-clients')} is the user's own Lighthouse folder",
-                      got.stderr)
+        self.assertIn(f"galaxia: {self.clients} is the user's own Lighthouse folder", got.stderr)
         self.assertEqual(self.made_there(), [])
         self.assertFalse(os.path.exists(self.reached))
 

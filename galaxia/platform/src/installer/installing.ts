@@ -1,5 +1,5 @@
 // Installing and uninstalling apps (DESIGN.md, "Apps from outside"; step 15, 15.9 -- application_layer/installer/
-// installing.py, its rules): what the platform's Apps page, a new home's first run and `galaxia apps install` (an
+// installing.py, its rules): what the platform's Apps page, a new home's first run and `lighthouse apps install` (an
 // agent's too) do on the disk. An app found is installed and on in every group (finding.ts); these change what is
 // found. A home's apps are in its <home>/apps/.
 //
@@ -260,7 +260,7 @@ export class Installing {
   async stage(source: string): Promise<Staged> {
     if (!(source || "").trim()) throw new InstallError("say where the app is: a folder, or a git URL");
     const named = this.index().find((e) => e.name === source.trim());
-    if (named && !isDir(expanduser(source.trim()))) source = named.source; // `galaxia apps install notes`
+    if (named && !isDir(expanduser(source.trim()))) source = named.source; // `lighthouse apps install notes`
     this.sweep();
     const id = randomUUID().replace(/-/g, ""); // (uuid4().hex)
     const dest = this.incoming(id);

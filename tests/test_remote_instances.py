@@ -1,6 +1,6 @@
 """(DESIGN.md, step 45, R4) A Lighthouse instance of a server made on another machine and kept from the server's
-(galaxia/core/machines/remote.py; `galaxia server add <home there> --on <machine>`, `remove`, `update`, `status`, and
-`galaxia update`). The machine is a local stand-in -- its reach this Python, so what runs "there" runs here, in folders
+(galaxia/core/machines/remote.py; `lighthouse server add <home there> --on <machine>`, `remove`, `update`, `status`, and
+`lighthouse update`). The machine is a local stand-in -- its reach this Python, so what runs "there" runs here, in folders
 of the test's own -- and the checkout copied a small one of the test's own (Lighthouse's home module and what it imports,
 the copied code making the instance's home with it). Installing, building, starting, stopping and the apps' backends
 there are played (servers.py's scripts, answered as their own tests answer them); the rest runs for real: the folders
@@ -249,7 +249,7 @@ class AddTest(Case):
         os.makedirs(self.code)
         with open(os.path.join(self.code, "mine.txt"), "w") as fh:
             fh.write("someone's own checkout")
-        with self.assertRaisesRegex(remote.RemoteError, "no `galaxia server add` made it for this server's instances"):
+        with self.assertRaisesRegex(remote.RemoteError, "no `lighthouse server add` made it for this server's instances"):
             self.remote().add(self.home, "vm", "whole", start=False, near=self.near)
         self.assertEqual(os.listdir(self.code), ["mine.txt"], "nothing copied into it")
         self.nothing_made()
@@ -430,7 +430,7 @@ class StatusTest(Case):
         self.assertIn("its link vm-i: down (the server's machines service doesn't run); holds the groups g1, g2", said)
         said = "\n".join(remote.lines(self.remote(listing=Up(self.srv)).status()))
         self.assertIn("its link vm-i: up", said)
-        out = io.StringIO()                                          # (`galaxia server status`, its server stopped)
+        out = io.StringIO()                                          # (`lighthouse server status`, its server stopped)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             server_cli.main(["--home", self.near, "status"])
         self.assertIn("i on vm", out.getvalue())
@@ -439,7 +439,7 @@ class StatusTest(Case):
 
 @unittest.mock.patch.object(update, "node_version", lambda: ("v22.20.0", True))
 class UpdateTest(Case):
-    """`galaxia update` on an instance whose server has an instance on another machine: the plan names it and what
+    """`lighthouse update` on an instance whose server has an instance on another machine: the plan names it and what
     restarts there (less the server's own); its code brought up before the restart here, restarted after; one not
     reached, or whose supervisor's code changed, said and left; the update going on."""
 
@@ -500,7 +500,7 @@ class UpdateTest(Case):
         p = self.plan()
         self.assertEqual(p["remote"][0]["state"], "full")
         self.assertIn("the instance i on vm: not updated -- Lighthouse's supervisor changed "
-                      "(galaxia/core/supervisor/supervisor.py), which ends every agent of it there: `galaxia server "
+                      "(galaxia/core/supervisor/supervisor.py), which ends every agent of it there: `lighthouse server "
                       "update i --full` does it", update.said(p))
         self.assertNotIn("remote", [s["name"] for s in update.steps_of(p, True, [])])
         p = self.plan(up=False)
@@ -544,7 +544,7 @@ class UpdateTest(Case):
         self.assertEqual([w for w, _ in mine.runner.ran if w != "ran"],
                          ["running", "install", "build", "start", "backends"])
         start = mine.runner.did("start")[0]
-        self.assertEqual(start[4], "--agents --web", "what changed, `galaxia restart`'s flags")
+        self.assertEqual(start[4], "--agents --web", "what changed, `lighthouse restart`'s flags")
         self.assertEqual([(n, s) for n, s, _ in steps], [("remote-code", "running"), ("remote-code", "done"),
                                                          ("remote", "running"), ("remote", "done")])
         self.assertEqual(remote.kept(self.srv)["i"]["commit"], target)
@@ -571,7 +571,7 @@ class UpdateTest(Case):
         sh(self.src, "git", "pull", "-q", "--ff-only")
         mine = remote.Remote(self.srv, runner=Played(running=True), listing=Up(self.srv),
                              said=remote.Said(self.lines.append), source=self.src)
-        with self.assertRaisesRegex(remote.RemoteError, "supervisor changed .* `galaxia server update i --full`"):
+        with self.assertRaisesRegex(remote.RemoteError, "supervisor changed .* `lighthouse server update i --full`"):
             mine.update("i")
         self.assertFalse(mine.runner.did("install"))
         mine = remote.Remote(self.srv, runner=Played(running=True), listing=Up(self.srv),

@@ -1,6 +1,6 @@
 // One change of the list at a time (application_layer/server/folders/__init__.py's `changing`): made whole (`Whole`),
 // the coordinator agents' scopes set after it (coordinators.ts's `follow`), and every open page's list rung (`ring`).
-// What changes the list -- the page's tree.* calls (tree/calls.ts), `galaxia actors` and `galaxia groups`
+// What changes the list -- the page's tree.* calls (tree/calls.ts), `galaxia actors` and `lighthouse groups`
 // (commands/) -- goes through it.
 import type { Coordinators } from "./coordinators.ts";
 import { PartlyDone } from "./errors.ts";

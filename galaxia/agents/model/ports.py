@@ -121,7 +121,7 @@ class Application(Protocol):
         ...
 
     def give_title(self, group: GroupId, title: str) -> None:
-        """The group called `title` by the user from now on, as an agent's `galaxia groups rename` asks ("" takes it back)."""
+        """The group called `title` by the user from now on, as an agent's `lighthouse groups rename` asks ("" takes it back)."""
         ...
 
     def saved(self, group: GroupId) -> Dict[str, str]:

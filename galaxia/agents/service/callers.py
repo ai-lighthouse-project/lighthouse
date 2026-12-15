@@ -30,13 +30,13 @@ TOKEN = "token"                               # an agent's hello's run token, be
 _CALLER: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("agent_service_caller", default=None)
 #: What an agent's hello of before 11.0 is told (a `galaxia actors` of an older Lighthouse: a client machine's, over its
 #: link, or one run from an older checkout)
-AGENT_REFUSED = ("this agent service is AgentAPI 11.0, which agents' `galaxia agents` reach through the platform "
+AGENT_REFUSED = ("this agent service is AgentAPI 11.0, which agents' `lighthouse agents` reach through the platform "
                  "(the galaxia app's tools), not here: update Lighthouse where this command runs, then run it again")
 
 
 def caller(hello: Dict[str, Any], link: Any) -> Optional[str]:
     """A connection's caller, from its hello (module doc): PLATFORM; None for a hello that names none -- one that asks
-    whether the service answers (core/services' `ensure`, `galaxia status`: rpc's `ping`), which may make no call, every
+    whether the service answers (core/services' `ensure`, `lighthouse status`: rpc's `ping`), which may make no call, every
     one naming its callers. Refused, the connection closed, for a hello that names another."""
     said = hello.get("caller")
     hello.pop(TOKEN, None)                          # (an older agent's: read once, never kept)

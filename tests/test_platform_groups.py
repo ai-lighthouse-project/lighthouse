@@ -1,4 +1,4 @@
-"""The groups' home other tests borrow (GroupsTest: test_coordination_application's), and `galaxia groups`. (Moving
+"""The groups' home other tests borrow (GroupsTest: test_coordination_application's), and `lighthouse groups`. (Moving
 actors and folders between groups as the Python server's list did it -- its folders, titles and apps -- went with that
 server, step 15.12a: the platform's are its own tests' and the conformance suite's; the agent layer's move,
 merge and split are tested through a fake application's side, test_coordination_application's.)"""

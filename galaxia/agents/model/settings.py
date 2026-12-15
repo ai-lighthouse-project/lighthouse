@@ -19,9 +19,9 @@ KEYS, the one place that maps them):
                       harnesses use galaxia_exec -- where the executor is not on the machine the agent's run
                       is on. Where it is, and nothing is set or "native" (33.6): the harness's original tools,
                       run by the harness.
-    StartSettings     [cli] (step 21: [start]): `group`, the group `galaxia <harness>` files a run into when none is
+    StartSettings     [cli] (step 21: [start]): `group`, the group `lighthouse <harness>` files a run into when none is
                       named (today's key `gatherer`; "." one per session); `detach_key`, the key that detaches a
-                      terminal attached to an agent (`galaxia <harness>`, `galaxia attach`): "ctrl-\\" (DETACH_KEYS'
+                      terminal attached to an agent (`lighthouse <harness>`, `lighthouse attach`): "ctrl-\\" (DETACH_KEYS'
                       first, the default) or "none" (no key: closing the terminal detaches); `harness` (step 25), the
                       harness a new agent starts on where its start names none -- the page's "+ Agent" -- as written
                       ("": none set, Claude Code where it runs: the runtime's `start_harness`)
@@ -54,6 +54,8 @@ DEFAULT_SUBAGENTS = SUBAGENTS_ACTORS
 #: nothing is set: an executor on the agent's own machine is the usual case, and its harness's own tools the plainest.
 MACHINE_TOOLS = ("galaxia_exec", "harness", "mcp", "native")
 MACHINE_GALAXIA_EXEC, MACHINE_HARNESS, MACHINE_MCP, MACHINE_NATIVE = MACHINE_TOOLS
+#: A mode by its name since the rename to Lighthouse -> the one it is (`of`): "lighthouse_exec" is "galaxia_exec"
+MACHINE_RENAMED = {"lighthouse_exec": MACHINE_GALAXIA_EXEC}
 #: How a harness other than Codex reaches an executor that is not on its agent's own machine when no mode is configured
 #: (on its own machine: MACHINE_NATIVE).
 DEFAULT_MACHINE_TOOLS = MACHINE_GALAXIA_EXEC
@@ -96,9 +98,11 @@ class AgentSettings:
         chat = section.get("chat")
         subagents = section.get("subagents")
         machine = section.get("machine_tools")
+        machine = MACHINE_RENAMED.get(machine, machine) if isinstance(machine, str) else machine
         modes: Dict[str, str] = {}
         if isinstance(machine, dict):
-            configured = cast(Dict[str, Any], machine)
+            configured = {name: MACHINE_RENAMED.get(mode, mode) if isinstance(mode, str) else mode
+                          for name, mode in cast(Dict[str, Any], machine).items()}
             modes = {name: mode for name, mode in configured.items() if mode in MACHINE_TOOLS}
         default = modes.pop("default", None)
         if machine in MACHINE_TOOLS:

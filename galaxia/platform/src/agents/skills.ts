@@ -39,7 +39,7 @@ export function toolSkills(
         platformGuide,
         'Use galaxia_exec with a short description. The program can discover available tools with galaxia.tools(). Use help(galaxia.app("galaxia")) for app discovery and folder operations, help(galaxia.machine) for its executor, or help(galaxia.agents) for agents.',
         "Use galaxia.call(name, arguments) to call a tool by its full name. Use print to return results. For progress in Chat, use galaxia.say(text, type).",
-        "For agent commands in a shell, use galaxia agents --help.",
+        "For agent commands in a shell, use lighthouse agents --help.",
       ].join("\n\n"),
     ),
   ];
@@ -50,7 +50,7 @@ export function toolSkills(
         "Find and message Lighthouse agents, coordinate overlapping work, delegate authorized tasks, and wait for or watch another agent.",
         [
           "Use galaxia_exec. In the program, help(galaxia.agents) lists agent operations and their arguments. Use galaxia.agents.list, .show, or .who to identify an agent or check its work.",
-          'Send an identified agent a message with galaxia.agents.send(ref="agent id", text="message"). Where a shell is available, the equivalent is galaxia agents send <agent> "<message>". Return the action result when the user needs confirmation.',
+          'Send an identified agent a message with galaxia.agents.send(ref="agent id", text="message"). Where a shell is available, the equivalent is lighthouse agents send <agent> "<message>". Return the action result when the user needs confirmation.',
           'If work conflicts, stop touching the overlap and call galaxia.agents.send(ref="coordinator", text="the conflict and how you found it", with_agents=["other agent id"]). If there is no shared coordinator, tell the user what overlaps and give the other agent ID.',
           "For authorized delegation, use galaxia.agents.new. Give a subagent its task and context because it does not see this conversation. Use galaxia.agents.when for completion notifications, or galaxia.agents.wait when a reply is needed before proceeding. Use stay=True for ongoing follow-ups. When delegated work makes you a coordinator, follow through until the subagents are done. Close a subagent you kept open or stopped early when it is done, unless the user interacted with it. Use the returned agent link when naming it to the user.",
           'For agent folders and saved agents, discover the operations with help(galaxia.app("galaxia")).',

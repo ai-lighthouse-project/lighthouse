@@ -1,4 +1,6 @@
-"""Your tools, from a galaxia_exec program (DESIGN.md, "Step 33").
+"""Your tools, from a galaxia_exec program (DESIGN.md, "Step 33"): `lighthouse`, or `galaxia` -- the same object, by its
+name since the rename to Lighthouse and before (and the tool lighthouse_exec, or galaxia_exec where that is the one
+listed).
 
     galaxia.app("<app>").<tool>(**args)   an app's tool, by its short name (read) or its full one (notes_read)
                                           (`instance=`, where you may use several of its instances)
@@ -710,7 +712,11 @@ def _main() -> int:
 def _run(source: str) -> int:
     """The program run, its exit code: 1 for its failure, printed as its own traceback."""
     linecache.cache["<program>"] = (len(source), None, source.splitlines(True), "<program>")
-    space: Dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__, "galaxia": sys.modules[__name__]}
+    # its tools' object by both its names: `lighthouse`, since the rename to Lighthouse (what an agent launched since is
+    # told), and `galaxia` (what one launched before was) -- the same module, `import`ed by either too
+    me = sys.modules[__name__]
+    sys.modules.setdefault("lighthouse", me)
+    space: Dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__, "galaxia": me, "lighthouse": me}
     try:
         exec(compile(source, "<program>", "exec"), space)
     except SystemExit as exc:

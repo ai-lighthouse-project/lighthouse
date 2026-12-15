@@ -2,7 +2,7 @@
 R2). Standard library and galaxia.core alone.
 
 WHEN. Only while the server has a copy: its folder's copies.json (COPIES_FILE, written as an instance on another
-machine is added: `galaxia server add --on`) lists one or more. A whole home, or a server with no copy, records
+machine is added: `lighthouse server add --on`) lists one or more. A whole home, or a server with no copy, records
 nothing: no table, no trigger (`disable` takes away what an earlier copy left).
 
 WHAT IS RECORDED. In each database the service serves, a table of what changed, CHANGES -- (seq, tbl, key, at), seq

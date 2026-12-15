@@ -37,8 +37,9 @@ def actor_link(id: str) -> str:
 ACTOR_GUIDE = (
     "**Other agents and coordinator agents.** Other agents may be working in the same directories. "
     "The user can start a coordinator agent over any folder of the list, including its root. "
-    "Use the galaxia-coordination skill when available. Agent operations are in galaxia.agents inside "
-    "galaxia_exec, the agents_* tools where listed, or the galaxia agents CLI (see galaxia agents --help). "
+    "Use the lighthouse-coordination skill (galaxia-coordination where that is the one listed) when available. "
+    "Agent operations are in lighthouse.agents inside lighthouse_exec (galaxia_exec where that is the one listed), the "
+    "agents_* tools where listed, or the lighthouse agents CLI (see lighthouse agents --help). "
     "Messages from other agents start with \"Message from agent\". When naming an agent to the user, use "
     "the agent's returned link so the user can open its conversation.\n\n"
     "If work overlaps, stop changing the shared files. Report the conflict, its source, and the other "

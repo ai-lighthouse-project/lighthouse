@@ -15,7 +15,7 @@ its output is in <home>/agents/logs/hook_servers/<port>.log.
 With no supervisor (a test's agent service alone, a harness run in a terminal of its own), it is started detached --
 so that it outlives the run that started it and later runs share it -- and recorded in the home's run/hook_servers/
 <port>.json (its pid, port, upstream and hook). (A record of one the supervisor ran before step 22.3 was read until
-`galaxia restart --hooks` declared it again, until step 22.5b's full restart ended them all; an older ag's record, which
+`lighthouse restart --hooks` declared it again, until step 22.5b's full restart ended them all; an older ag's record, which
 named a module to run, is not read either.)
 """
 
@@ -187,11 +187,11 @@ class HookServers:
 
     def stop_all(self, hook: str) -> List[str]:
         """`ag stop`: `hook`'s hook servers stopped, one line each -- but one the home's supervisor runs, which only
-        that supervisor stops (`galaxia stop --all`), where this process is not its client."""
+        that supervisor stops (`lighthouse stop --all`), where this process is not its client."""
         stopped = []
         for s in self.of(hook):
             if s.supervised and sv.current() is None:
-                stopped.append(f"the hook server :{s.port} (-> {s.upstream}) is the supervisor's: galaxia stop --all "
+                stopped.append(f"the hook server :{s.port} (-> {s.upstream}) is the supervisor's: lighthouse stop --all "
                                f"stops it")
                 continue
             self.stop(s)
@@ -285,7 +285,7 @@ class HookServers:
         return HookServer(port, got.pid or 0, upstream, hook, log_dir, options, trace_root, supervised=declared.name)
 
     def declare_again(self, client: "sv.Client") -> List[str]:
-        """`galaxia restart --hooks`: each hook server the supervisor runs started again on the code on disk, from its
+        """`lighthouse restart --hooks`: each hook server the supervisor runs started again on the code on disk, from its
         declaration -> each one's name."""
         from galaxia.core.services import restart
         done: List[str] = []

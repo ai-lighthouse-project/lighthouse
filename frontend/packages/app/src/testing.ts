@@ -326,3 +326,6 @@ export class FakeGalaxia {
     this.platform.setState(channel, state);
   }
 }
+
+/** (RENAME.md, stage C1) FakeGalaxia by its name since the rename to Lighthouse: the same class. */
+export { FakeGalaxia as FakeLighthouse };

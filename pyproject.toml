@@ -43,7 +43,8 @@ dev = [                          # what the checks need: the agent layer's types
 Source = "https://github.com/ai-lighthouse-project/lighthouse"
 
 [project.scripts]
-galaxia = "galaxia.cli.main:main"   # Lighthouse's one command: the platform (start, stop, restart, status), its clients (actors, apps, tasks, groups), config, a harness attached
+lighthouse = "galaxia.cli.main:main"   # Lighthouse's one command: the platform (start, stop, restart, status), its clients (agents, apps, tasks, groups), config, a harness attached
+galaxia = "galaxia.cli.main:main"      # the same command by its name before the rename to Lighthouse, kept
 
 
 [tool.pyright]

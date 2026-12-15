@@ -136,7 +136,7 @@ class OwnAgTest(OwnAgBase):
         env = sessions.agent_env()
         folder = env["PATH"].split(os.pathsep)[0]
         self.assertEqual(folder, own.agent_bin_folder())
-        self.assertEqual(os.listdir(folder), [launch.COMMAND])                 # `galaxia`, Lighthouse's one command
+        self.assertEqual(sorted(os.listdir(folder)), ["galaxia", "lighthouse"])   # Lighthouse's one command, both names
         self.assertEqual(shutil.which(launch.COMMAND, path=env["PATH"]), os.path.join(folder, launch.COMMAND))
         self.assertEqual(env["PATH"].split(os.pathsep)[1:], os.environ["PATH"].split(os.pathsep))
         self.assertEqual(launch.RUNNING, os.path.realpath(os.path.join(ROOT, "galaxia")))   # (the code it runs)
@@ -169,13 +169,16 @@ class OwnAgTest(OwnAgBase):
         self.assertTrue(launch._another_ag(self.decoy["checkout"], launch.own_ag()["package"]))
 
     def test_its_script_is_written_again_where_it_is_not_this_python_s(self):
-        path = os.path.join(launch.ag_folder(), launch.COMMAND)
-        with open(path, "w") as fh:
-            fh.write("#!/bin/sh\nexec /another/python -m galaxia.cli \"$@\"\n")
-        launch.agent_env()
-        with open(path) as fh:
-            self.assertIn(f"exec {sys.executable} -P -m galaxia.cli", fh.read())
-        self.assertTrue(os.access(path, os.X_OK))
+        """Under both its names, `lighthouse` and the one before the rename, `galaxia`: each written again."""
+        for name in (launch.COMMAND, launch.OLD_COMMAND):
+            path = os.path.join(launch.ag_folder(), name)
+            with open(path, "w") as fh:
+                fh.write("#!/bin/sh\nexec /another/python -m galaxia.cli \"$@\"\n")
+            launch.agent_env()
+            with open(path) as fh:
+                self.assertIn(f"exec {sys.executable} -P -m galaxia.cli", fh.read())
+            self.assertTrue(os.access(path, os.X_OK))
+        self.assertEqual((launch.COMMAND, launch.OLD_COMMAND), ("lighthouse", "galaxia"))
 
     def test_with_no_ag_of_its_own_an_agent_s_is_the_path_s(self):
         """A Python with no ag installed (ag on its PATH alone): an agent's `ag` the PATH's, as before -- nothing of

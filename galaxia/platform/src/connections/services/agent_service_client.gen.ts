@@ -3282,9 +3282,9 @@ export class AgentApiClient {
 		return this.rpc.call("session", args, options) as Promise<SessionRow>;
 	}
 
-	/** As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `galaxia apps`' and
-	 * agapps' (/api/apps/agent, /api/apps/agent/call), its edit guard's (/api/apps/guard): the rule an agent's hello is
-	 * held to (service/callers.py). `actor`: the agent the call is made as; `token`: the run token it carries (none: it
+	/** As whom a call the platform carries for an agent is answered -- its MCP server's (/mcp/<actor>), `lighthouse apps`'
+	 * and agapps' (/api/apps/agent, /api/apps/agent/call), its edit guard's (/api/apps/guard): the rule an agent's hello
+	 * is held to (service/callers.py). `actor`: the agent the call is made as; `token`: the run token it carries (none: it
 	 * carries none). Refused: a token that is no agent run's, or another agent's run's than `actor`'s; none where
 	 * `actor`'s run was given one. The platform keeps an answer a while (shared/run_tokens.ts).
 	 */

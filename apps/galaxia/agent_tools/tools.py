@@ -7,7 +7,7 @@ the id each of the platform's answers is asked by: the agent whose call it is, n
     apps_mine      the instances the agent may use now, why, each one's other agents and its pane's link
     apps_call      a tool of an app called as the agent's own (agents given it by name call it themselves)
     platform_ls    one place of the list as the agent sees it
-    agents_*       `galaxia agents`' list operations (LIST_OPS), their answers as JSON, as the command reads them"""
+    agents_*       `lighthouse agents`' list operations (LIST_OPS), their answers as JSON, as the command reads them"""
 import json
 from typing import Any, Callable, Dict, List
 
@@ -15,7 +15,7 @@ from galaxia_app import Invalid, ToolResult
 
 #: Who may use an app's instances, in the words agents read (the platform's told.ts's WHO).
 WHO = {"task": "every agent of the group", "group": "every agent of the group", "all": "every agent"}
-#: `galaxia agents`' list operations, by their tools' names here.
+#: `lighthouse agents`' list operations, by their tools' names here.
 LIST_OPS = ("folders", "save", "unsave", "move", "folder", "alone")
 #: The arguments each list operation passes on, as the command gives them (the platform's commands/actors.ts).
 LIST_ARGS = ("ref", "folder", "unfiled", "do", "name", "to", "group", "refs")

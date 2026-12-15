@@ -1,4 +1,4 @@
-// `galaxia actors` and `galaxia groups` as the platform answers them (relationships/commands/: actors.ts, ls.ts,
+// `galaxia actors` and `lighthouse groups` as the platform answers them (relationships/commands/: actors.ts, ls.ts,
 // groups.ts), since S2 of step 35's untie: the list one tree of folders, whatever the groups of what is filed in it,
 // folders named by their paths from the asker's root (a folder's coordinator agent's folder, else the list's top), and
 // no change of groups moving anything in the list. On relationships_home.ts's fixture, over a fake agent service that
@@ -323,7 +323,7 @@ describe("galaxia actors, on one tree (step 35's untie)", () => {
   });
 });
 
-describe("galaxia groups, groups no places in the list (step 35's untie)", () => {
+describe("lighthouse groups, groups no places in the list (step 35's untie)", () => {
   const manage = (p: ReturnType<typeof home>, body: Row) => p.places.manage.answer(body);
 
   it("lists the groups with their agents, and shows where each is filed", async () => {

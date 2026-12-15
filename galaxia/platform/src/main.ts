@@ -15,7 +15,7 @@
 // read for an app's panel, what the actors changed of them, the edit guard), connections/mcp/ (agents' way to agents/'
 // tools for the apps), installer/ (which apps are installed, the catalog, the first run, the agents' requests to
 // install), machines/ (the machines the home reaches, each one's supervisor), updates/ (Lighthouse's own update, the
-// `galaxia update` command's work run as jobs).
+// `lighthouse update` command's work run as jobs).
 //
 //   --home DIR            Lighthouse's home (GALAXIA_HOME, else ~/.galaxia)
 //   --host H, --port N    where its page listens (127.0.0.1:4200; port 0: any free one)
@@ -162,7 +162,7 @@ export async function build(o: {
     say: o.say ?? say,
   });
   gate.answer(MACHINES, machines.answers());
-  // updates/: Lighthouse's own update (Settings' Update), the `galaxia update` command's work run as jobs
+  // updates/: Lighthouse's own update (Settings' Update), the `lighthouse update` command's work run as jobs
   gate.answer(UPDATES, new Updates({ home: home.folder, jobs, catalog: installer.catalog, agents }).answers());
   // (step 28) the installed apps, and those that connected beside them: what the host, relationships/ and the
   // gate's principals read
@@ -379,7 +379,7 @@ export async function build(o: {
   theHome.register(gate, front);
   // agents/' tools: what an agent is given and told of the apps, and its calls of them -- handed what they ask of the
   // others -- and AgentAPI's calls an agent may make, as tools asked of the agent service as that agent;
-  // connections/mcp/: agents' way to them (an agent's MCP server, `galaxia apps`, the agent service's calls back)
+  // connections/mcp/: agents' way to them (an agent's MCP server, `lighthouse apps`, the agent service's calls back)
   const sessionRows = async () => (await agents.call("sessions", {})) as Record<string, unknown>[];
   const agentTools = new AgentTools({
     forAgents: () => apps.forAgents(),
@@ -455,7 +455,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const a = startArgs(argv);
   const live = a["live-updates"] !== false;
   if (!["socket", "supervised", "in-process", "loopback"].includes(a.agents as string)) {
-    say(`galaxia start: --agents: one of socket, in-process, loopback, supervised`);
+    say(`lighthouse start: --agents: one of socket, in-process, loopback, supervised`);
     return 2;
   }
   if (a.agents === "in-process" || a.agents === "loopback") {

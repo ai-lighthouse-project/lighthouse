@@ -11,7 +11,7 @@ checkout's platform and its ag.
 
 It runs on this checkout, apart from everything of the user's: a throwaway ag home (BASE/f7*, short for macOS's socket
 paths) with ~/.galaxia/config.toml copied whole, a gatherer of its own, a platform on a free port
-(4750-4759) -- `galaxia start` on the scratch home: its supervisor, agent service and web server -- a scratch folder
+(4750-4759) -- `lighthouse start` on the scratch home: its supervisor, agent service and web server -- a scratch folder
 to work in. The harness's command is wrap.py, which puts a tap (tap.py) between the
 harness and ag's hook server: every call as the harness sent it, headers and all, and its answer. The session is
 driven through the platform's API as the page drives it (drive.py): its first message, questions answered from the
@@ -21,7 +21,7 @@ message's calls), a compaction. Then its calls, its longest conversation
 and its own record of the session are written as fixtures, and it says which features the run did not trigger and how
 the version's features differ from the newest older version's.
 
-Everything it started is stopped and removed after: the platform and its supervisor (`galaxia stop --all`), the hook
+Everything it started is stopped and removed after: the platform and its supervisor (`lighthouse stop --all`), the hook
 servers (`ag stop`), the taps, the scratch
 home and folder, Claude Code's record of the session (~/.claude/projects/<folder>) and the plan files it wrote. Codex's
 threads stay in ~/.codex/sessions: codex also lists them in its own database. It costs a few dozen model calls, and

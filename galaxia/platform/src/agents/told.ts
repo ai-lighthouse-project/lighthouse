@@ -1,5 +1,5 @@
 // What an agent is told of the apps (moved from the tool gateway's tools.ts, DESIGN.md "Step 15b", step 4): the
-// apps' MCP server's instructions (Claude Code adds them to its system prompt), `galaxia apps`'s words for a harness
+// apps' MCP server's instructions (Claude Code adds them to its system prompt), `lighthouse apps`'s words for a harness
 // given no MCP server, and the platform's own tools (AG_TOOLS: galaxia_exec, a program that calls the agent's tools:
 // exec.ts; galaxia_running, galaxia_output and galaxia_kill, the agent's own programs and commands still running, what
 // one printed, and one stopped). The tools for the apps themselves -- apps_list, apps_help, apps_mine, apps_call, platform_ls -- are the
@@ -43,12 +43,12 @@ export const ABOUT =
   "the link apps_mine and platform_ls give each instance: a click shows it. A folder of the list likewise, " +
   "`[its name](ag://platform/folder/<its path>)`, the link agents_folders and platform_ls give each folder.";
 export const CLI =
-  "Run them in your shell, where they reach the platform on this machine: `galaxia apps list`, `galaxia apps help <app>`, " +
-  "`galaxia apps mine`, `galaxia apps call <app>_<tool> '<JSON arguments>' [--instance ID]` and `galaxia ls [path]`.";
+  "Run them in your shell, where they reach the platform on this machine: `lighthouse apps list`, `lighthouse apps help <app>`, " +
+  "`lighthouse apps mine`, `lighthouse apps call <app>_<tool> '<JSON arguments>' [--instance ID]` and `lighthouse ls [path]`.";
 /** How a harness given no MCP server reaches the apps from its own Python (galaxia/cli/pylib/agapps.py). On PYTHONPATH
  * in the harness's own shell alone (launching.py's `with_pylib`): such a harness has no machine part, so its commands
  * run there even where it is given an executor. A command an executor runs (galaxia.machine.run, Claude Code's or
- * Codex's own commands sent there) has no agapps -- where `galaxia apps help` shows this to one of those, it says so. */
+ * Codex's own commands sent there) has no agapps -- where `lighthouse apps help` shows this to one of those, it says so. */
 export const PYTHON =
   "From Python -- to loop over an app's tools, or keep what they return out of your context -- `import agapps` " +
   "(on PYTHONPATH in your harness's own shell, not in a command an executor runs: there, use galaxia_exec): " +
@@ -271,7 +271,7 @@ const skillLine = (m: Manifest): string =>
 /** What every agent is told of the apps (`apps`: apps/' forAgents): how they are used, every app installed and who may
  * use it, and the own words of the "group" apps and of those for every agent ("all": Chat's, how it shows the agent's
  * replies and its chat_say: before the list of apps, beside its skill where one is made), each under its name -- for `head`, the gatherer's own agent, every app's. `cli`: with how
- * to reach them through `galaxia apps`, for a harness given no MCP server. With no app on yet, how they are used alone. */
+ * to reach them through `lighthouse apps`, for a harness given no MCP server. With no app on yet, how they are used alone. */
 export function instructions(
   apps: readonly Manifest[],
   cli = false,

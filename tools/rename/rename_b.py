@@ -70,6 +70,16 @@ def repo(s):
     return REPO.sub(r"lighthouse-\1", s)
 
 
+#: DESIGN.md's section on the rename itself, whose words name the old name on purpose: left as it is (`kept_apart`)
+OWN_SECTION = re.compile(r"^## Lighthouse, not Galaxia\n.*?(?=^## )", re.M | re.S)
+
+
+def kept_apart(text, rule):
+    """`rule` applied to `text` but OWN_SECTION, kept as it is."""
+    m = OWN_SECTION.search(text)
+    return rule(text) if m is None else rule(text[:m.start()]) + m.group(0) + rule(text[m.end():])
+
+
 def addresses(s):
     for pat, rep in ADDRESSES:
         s = pat.sub(rep, s)
@@ -136,7 +146,7 @@ def main():
             if "Galaxia" in new or REPO.search(new):
                 scripts.append(path)
         elif ext in PROSE or os.path.basename(path) in PROSE_NAMES:
-            new = repo(word(new)) if ext in (".md", ".txt", ".rst") else word(new)
+            new = kept_apart(new, lambda t: repo(word(t)) if ext in (".md", ".txt", ".rst") else word(t))
         if new != text:
             changed += 1
             if not dry:

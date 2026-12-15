@@ -9,7 +9,7 @@ takes it off the list; phase 5 leaves the list empty, and this test then holds t
 
 What it looks for: Python's `sqlite3.connect(`, node:sqlite's `new DatabaseSync(`, and SQL's `ATTACH DATABASE`, in
 Lighthouse's own code (galaxia/, but the SDK apps are written with: an app's data is its own). Not looked at: code that
-only asks whether a database file exists (the desktop app's servers.ts, the machines' probe, `galaxia client`), which
+only asks whether a database file exists (the desktop app's servers.ts, the machines' probe, `lighthouse client`), which
 opens nothing."""
 
 import ast

@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.25",
+  "protocol": "1.26",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -26,7 +26,8 @@
     "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]",
     "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)",
     "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)",
-    "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way"
+    "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
+    "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -1508,7 +1509,7 @@
       "returns": "string",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`galaxia ls`)"
+      "doc": "(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`lighthouse ls`)"
     },
     "actors.list_op": {
       "where": "backend",
@@ -1516,7 +1517,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.14) one of `galaxia agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer"
+      "doc": "(1.14) one of `lighthouse agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer"
     },
     "actors.call_as": {
       "where": "backend",
@@ -1532,7 +1533,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.15, step 37.3b) each agent of `refs` (their ids) as `galaxia agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}"
+      "doc": "(1.15, step 37.3b) each agent of `refs` (their ids) as `lighthouse agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}"
     },
     "grants.mint": {
       "where": "backend",
@@ -1540,7 +1541,7 @@
       "returns": "object",
       "capability": "coordinate",
       "stream": false,
-      "doc": "(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `galaxia agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach"
+      "doc": "(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `lighthouse agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach"
     },
     "grants.revoke": {
       "where": "backend",
@@ -2010,7 +2011,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "(step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`galaxia machines remove` takes it off the list)"
+      "doc": "(step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`lighthouse machines remove` takes it off the list)"
     },
     "machines.jobs": {
       "where": "both",
@@ -2154,7 +2155,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "what updating Lighthouse would do (`galaxia update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`)"
+      "doc": "what updating Lighthouse would do (`lighthouse update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`)"
     },
     "update.start": {
       "where": "both",
@@ -2162,7 +2163,7 @@
       "returns": "object",
       "capability": "manage_apps",
       "stream": false,
-      "doc": "Lighthouse updated to commit `to` (as update.plan named it), on its own (`galaxia update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why}"
+      "doc": "Lighthouse updated to commit `to` (as update.plan named it), on its own (`lighthouse update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why}"
     },
     "update.progress": {
       "where": "both",

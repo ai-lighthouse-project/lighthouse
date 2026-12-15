@@ -11,7 +11,7 @@ Python server, gone since step 15.12a, in their own process.
                       uninstalled after is not installed again
     CatalogTest       the catalog read again each time (an app put there or taken away by hand), an app of the index
                       failed and retried in the background, the refusals
-    CommandTest       `galaxia apps install|update|uninstall|list --all` (galaxia/cli/apps.py) against the platform:
+    CommandTest       `lighthouse apps install|update|uninstall|list --all` (galaxia/cli/apps.py) against the platform:
                       from a folder and from a local git repository (by its URL and by its name in the index), updated
                       to a new commit, uninstalled, asking first unless told yes; run in an agent's shell, waiting for
                       the user's answer
@@ -306,7 +306,7 @@ class CatalogTest(InstallerBase):
 
 
 class CommandTest(InstallerBase):
-    """`galaxia apps` run against the platform, in the user's own terminal (no agent's) unless said."""
+    """`lighthouse apps` run against the platform, in the user's own terminal (no agent's) unless said."""
 
     def setUp(self):
         super().setUp()

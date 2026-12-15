@@ -426,7 +426,7 @@
     "type": "application/json",
     "body": {
      "said": [
-      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`galaxia groups show <group>` says where).",
+      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`lighthouse groups show <group>` says where).",
       "- Lab work (g): 2 agents"
      ],
      "done": false,
@@ -2211,7 +2211,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put one group's agents in another: `galaxia groups merge <group> <into>`; to put everything in a folder in one group: `galaxia groups set <path> <group> --move`"
+     "error": "a folder is part of no group now (groups are no places in the list), so it has none to go back to. To put one group's agents in another: `lighthouse groups merge <group> <into>`; to put everything in a folder in one group: `lighthouse groups set <path> <group> --move`"
     }
    }
   ],
@@ -2320,7 +2320,7 @@
     "type": "application/json",
     "body": {
      "said": [
-      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`galaxia groups show <group>` says where).",
+      "Groups: each shares context within itself only. A group is no place in the list: its agents are filed wherever the user put them (`lighthouse groups show <group>` says where).",
       "- Lab work (g): 2 agents, 1 app window",
       "- Other: 0 agents",
       "- Own: 0 agents",
@@ -3510,7 +3510,7 @@
        "access": "all",
        "on_task": "no",
        "exact_tool_names": true,
-       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
+       "instructions": "agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as\n`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A\n`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user\nasks you to.",
        "agent": {
         "offered": false,
         "name": "{app} · {folder}"
@@ -5258,7 +5258,7 @@
    "galaxia actors save",
    {
     "status": 200,
-    "answer": "which agent? Give its id (`galaxia agents` lists them), or `coordinator` for the coordinator agent over you",
+    "answer": "which agent? Give its id (`lighthouse agents` lists them), or `coordinator` for the coordinator agent over you",
     "isError": true
    }
   ],
@@ -6900,7 +6900,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "no group \"nope\": `galaxia groups` lists them"
+     "error": "no group \"nope\": `lighthouse groups` lists them"
     }
    }
   ]

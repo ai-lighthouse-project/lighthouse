@@ -325,11 +325,16 @@ ${Object.entries(parts)
   .join("\n")}
 }
 
-/** \`window.Galaxia\`, which /_galaxia/galaxia.js sets. */
+/** \`window.Galaxia\`, which /_galaxia/galaxia.js sets -- and \`window.Lighthouse\`, the same, by its name since the
+ * rename to Lighthouse. */
 export interface GalaxiaGlobal {
   /** The panel connected to the page around it: its object, bound to the instance it shows. */
   connect(): Promise<Galaxia>;
 }
+
+/** The same, by their names since the rename to Lighthouse. */
+export type Lighthouse = Galaxia;
+export type LighthouseGlobal = GalaxiaGlobal;
 `;
   const options = { ...(await prettier.resolveConfig(DTS)), filepath: DTS, printWidth: 120 };
   return prettier.format(body, options);

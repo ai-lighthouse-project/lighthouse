@@ -1,28 +1,28 @@
-"""`galaxia groups`: the home's groups, and who shares context with whom -- read, and changed by name as the platform's
-Manage groups and an agent's Group row (its Chat's Details) change them -- asked of the platform (GALAXIA_PLATFORM's, as for `galaxia agents`) over its
-local API (POST /api/groups/manage), as `galaxia agents` asks it. For the user, from any shell; a coordinator agent uses
+"""`lighthouse groups`: the home's groups, and who shares context with whom -- read, and changed by name as the platform's
+Manage groups and an agent's Group row (its Chat's Details) change them -- asked of the platform (GALAXIA_PLATFORM's, as for `lighthouse agents`) over its
+local API (POST /api/groups/manage), as `lighthouse agents` asks it. For the user, from any shell; a coordinator agent uses
 it only when the user asks it to.
 
-    galaxia groups [list]                            every group, with how many agents (and app windows) it has; and the
+    lighthouse groups [list]                            every group, with how many agents (and app windows) it has; and the
                                                 agents on their own
-    galaxia groups show <group>                      one group: its agents and app windows, and the folder each is filed
+    lighthouse groups show <group>                      one group: its agents and app windows, and the folder each is filed
                                                 in; the folders whose group setting names it
-    galaxia groups set <path> <group>|alone|unset [--move]
+    lighthouse groups set <path> <group>|alone|unset [--move]
                                                 the folder's group setting: the group what starts in it gets (unset:
                                                 what the folder it is in gives); --move: everything in it now put in
                                                 that group too, each staying where it is filed -- the way to put a
                                                 whole folder in one group
-    galaxia groups folder <path> own                 the folder given a group of its own: a new group named after it,
+    lighthouse groups folder <path> own                 the folder given a group of its own: a new group named after it,
                                                 its group setting, everything in it put there ("parent" is refused: a
                                                 folder is part of no group)
-    galaxia groups agent <agent> alone|folder|<group>
+    lighthouse groups agent <agent> alone|folder|<group>
                                                 the agent on its own (alone), in the group the folder it is filed in
                                                 gives (folder), or in that group -- staying where it is filed
-    galaxia groups app <id> <group>                  an app window (its instance's id, four characters at least) in that
+    lighthouse groups app <id> <group>                  an app window (its instance's id, four characters at least) in that
                                                 group, staying where it is filed
-    galaxia groups merge <group> <into>              every agent and app window of the group put in <into>, the group
+    lighthouse groups merge <group> <into>              every agent and app window of the group put in <into>, the group
                                                 gone; nothing moves in the list (--folder and --keep are refused)
-    galaxia groups rename <group> <title>            its title: no one's context changes
+    lighthouse groups rename <group> <title>            its title: no one's context changes
 
 A group is no place in the platform's list: it is who shares context with whom. An agent or an app window is in its own
 group wherever it is filed, and moves to another only when asked (`actor`, `app`, `set --move`, `folder own`, `merge`);
@@ -40,7 +40,7 @@ from . import actors, config
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="galaxia groups", description="The home's groups: who shares context with whom.")
+    ap = argparse.ArgumentParser(prog="lighthouse groups", description="The home's groups: who shares context with whom.")
     ap.add_argument("--json", action="store_true", help="print the answer as JSON")
     ap.add_argument("--dry-run", action="store_true", help="say what a change would do, and change nothing")
     sub = ap.add_subparsers(dest="op")
@@ -73,7 +73,7 @@ def parser() -> argparse.ArgumentParser:
     rename = sub.add_parser("rename", help="a group's title")
     rename.add_argument("group")
     rename.add_argument("title")
-    for change in (folder, actor, app, setting, merge, rename):          # after the command too: `galaxia groups folder P own --dry-run`
+    for change in (folder, actor, app, setting, merge, rename):          # after the command too: `lighthouse groups folder P own --dry-run`
         change.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS,
                             help="say what it would do, and change nothing")
     return ap
@@ -97,7 +97,7 @@ def main(argv: List[str]) -> int:
                                      "platform")
         got = actors.ask(url, "manage", body, api="groups")
     except actors.ActorsError as exc:
-        print(f"galaxia groups: {exc}", file=sys.stderr)
+        print(f"lighthouse groups: {exc}", file=sys.stderr)
         return 1
     if opts.json:
         print(json.dumps(got, indent=2))

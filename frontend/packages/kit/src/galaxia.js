@@ -710,3 +710,5 @@ function connectPopup() {
     });
 }
 window.Galaxia = Object.freeze({ connect });
+// (RENAME.md, stage C1) the same, by its name since the rename to Lighthouse
+window.Lighthouse = window.Galaxia;

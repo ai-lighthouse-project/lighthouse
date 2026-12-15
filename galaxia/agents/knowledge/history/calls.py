@@ -70,7 +70,7 @@ def short_path(path: str, cwd: str) -> str:
 def program_said(part: Dict[str, Any]) -> Optional[str]:
     """A galaxia_exec call's description (its input's: the user's, the platform's told.ts), in one line; None: not a
     program's call, or one given none."""
-    if message_types.bare(part.get("name")) != message_types.EXEC:
+    if message_types.bare(part.get("name")) not in message_types.EXECS:
         return None
     said = agent_log.obj(part.get("input")).get("description")
     line = " ".join(said.split()) if isinstance(said, str) else ""
@@ -149,9 +149,9 @@ def opened(rules: Optional[Harness], part: Dict[str, Any], result: Optional[Dict
                                                                            bool(result.get("error")))) \
             if part.get("calls") and rules is not None else ([], "")
         inner = [x for x in inner if message_types.said(x[1], x[2]) is None]
-        wrapper = any(message_types.bare(x[1]) == message_types.EXEC for x in inner)
+        wrapper = any(message_types.bare(x[1]) in message_types.EXECS for x in inner)
         if wrapper:
-            inner = [x for x in inner if message_types.bare(x[1]) != message_types.EXEC]
+            inner = [x for x in inner if message_types.bare(x[1]) not in message_types.EXECS]
             printed = None
         heads = [None] * len(inner)
     if not inner:

@@ -18,7 +18,7 @@ normalised (normalise.py) -- to be recorded or compared.
 What it saw: an HTTP answer as {status, type, body} -- JSON parsed; a short text whole; a file by its first line --
 and its headers named in `keep=`; a call's reply as the protocol carries it, its error's message with its kind.
 
-Each call made as an actor -- its MCP server's, `galaxia apps`' and its edit guard's requests, `galaxia actors`'
+Each call made as an actor -- its MCP server's, `lighthouse apps`' and its edit guard's requests, `galaxia actors`'
 hello, the `galaxia` command in its shell -- carries a run token of that actor's (`token`), as its run's do (DESIGN.md,
 "Step 32", 32.2b), the session minting it in its home: it is no run's own, the agent service keeping only hashes."""
 
@@ -87,7 +87,7 @@ class Session:
         self._env = {k: os.environ.get(k) for k in ("GALAXIA_HOME", "GALAXIA_TEST_SERVER", "GALAXIA_AGENT",
                                                      "GALAXIA_PLATFORM", "GALAXIA_APPS_INDEX", "GALAXIA_CLIENTS",
                                                      STUB_LOG, "PATH")}
-        # (the clients' folder a folder of its own, as the suite's guard gives every test one: what `galaxia update
+        # (the clients' folder a folder of its own, as the suite's guard gives every test one: what `lighthouse update
         # --plan` (the page's update.plan) reads -- never the user's ~/.galaxia-clients, refused under tests)
         os.environ["GALAXIA_CLIENTS"] = os.path.join(self.tmp, "clients")
         bin_ = os.path.join(self.tmp, "bin")                                # Claude Code and codex on the PATH, as
@@ -232,7 +232,7 @@ class Session:
 
     def carried(self, path: str, body: Any) -> Dict[str, str]:
         """The headers a request to an agent's route carries, as its run sends them: a bearer header with a token of
-        the actor it is made as (its MCP server's path, `galaxia apps`' body, its edit guard's query); none for any
+        the actor it is made as (its MCP server's path, `lighthouse apps`' body, its edit guard's query); none for any
         other request."""
         actor: Any = None
         if path.startswith("/mcp/"):
@@ -244,9 +244,10 @@ class Session:
         return {"Authorization": f"Bearer {self.token(actor)}"} if isinstance(actor, str) and actor else {}
 
     def mcp(self, actor: str, message: dict, headers: Optional[dict] = None, label: Optional[str] = None,
-            query: str = "?tool_names=agents") -> Any:
+            query: str = "?tool_names=lighthouse") -> Any:
         """A message to the actor's MCP server, as a run launched now reaches it (`query`: the agent layer's launch.py
-        NAMES_QUERY; "" as a run launched before "Agent, not actor")."""
+        NAMES_QUERY; "?tool_names=agents" as a run launched before the rename to Lighthouse, "" as one launched before
+        "Agent, not actor")."""
         return self.http("POST", f"/mcp/{actor}{query}", message, {"Accept": "application/json, text/event-stream",
                                                             **(headers or {})}, label=label or f"mcp {message.get('method')}")[1]
 

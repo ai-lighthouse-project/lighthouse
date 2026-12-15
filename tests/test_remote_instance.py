@@ -284,7 +284,7 @@ class RemoteInstanceTest(unittest.TestCase):
         self.assertTrue(self.heard("vm", "a turn across the cut"))
 
     def test_6_vm_removed_a_is_its_servers_one_instance_again(self):
-        """As `galaxia server remove` takes vm off: its row in the server's instances dropped (the CLI's Instances,
+        """As `lighthouse server remove` takes vm off: its row in the server's instances dropped (the CLI's Instances,
         through the server's database service), then vm stopped -- a's agent service then says one instance, a's
         platform reads it again as vm's going is told it, and follows nothing (I5b: only while there are several)."""
         from galaxia.agents.protocols import agent_api

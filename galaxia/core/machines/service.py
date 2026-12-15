@@ -3,7 +3,7 @@ and a link kept up to each. Standard library, galaxia.core and galaxia.utils alo
 
     python -P -m galaxia.core.machines.service --home <Lighthouse's home> --socket <path>
 
-DECLARED (`declared()`): core's service "machines", needing none, restarted if it dies; `galaxia start` starts it with
+DECLARED (`declared()`): core's service "machines", needing none, restarted if it dies; `lighthouse start` starts it with
 the rest (galaxia/cli/supervised.py). With no machine listed it holds nothing but its socket.
 
 ITS INTERFACE: utils/rpc's, machines.json (its client generated beside it, machines_client.py): add, remove, list,
@@ -774,7 +774,7 @@ class Machines:
                 if not entry or not store.dialed(entry) or entry["home"] != path:
                     raise ValueError("the selected client registration has changed")
                 return {"what": what, "machine": machine, "folder": path, "port": None,
-                        "command": starts.said(["galaxia", "--home", self.home, "machines", "remove", machine])}
+                        "command": starts.said(["lighthouse", "--home", self.home, "machines", "remove", machine])}
             if what in ("client-connect", "client-direct", "client-copy", "client-copy-direct",
                         "client-upgrade", "client-disconnect"):
                 return self._client_plan(what, machine, path, folder, client or {})
@@ -808,7 +808,7 @@ class Machines:
                 home = (folder or "").strip() or servers.DEFAULT_HOME
                 p = int(port or servers.DEFAULT_PORT)
                 return {"what": "server", "machine": machine, "folder": home, "port": p, "argv": None,
-                        "command": f"galaxia machines serve {machine} --home {home} --port {p} (this checkout copied "
+                        "command": f"lighthouse machines serve {machine} --home {home} --port {p} (this checkout copied "
                                    f"to ~/galaxia on {machine}, installed, built, and its home started there)"}
             if not (path or "").strip():
                 raise ValueError("which server: its home's folder, as found")

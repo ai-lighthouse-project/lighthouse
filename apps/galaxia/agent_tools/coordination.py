@@ -67,7 +67,7 @@ def handlers(keeper: Keeper) -> Dict[str, Callable]:
         try:
             n = int(str(args.get("watch")).strip())
         except ValueError:
-            return ToolResult.error("which watch? Its number, as `galaxia agents watches` lists it")
+            return ToolResult.error("which watch? Its number, as `lighthouse agents watches` lists it")
         w = keeper.watch_of(str(caller.channel), n)
         if w is None or not ask.grants.revoke(_call(caller), w["grant"]).get("revoked"):
             return ToolResult.error(f"you have no watch {n} waiting")    # (being told now: the telling won)

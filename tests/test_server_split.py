@@ -1,4 +1,4 @@
-"""`galaxia server split` and `join` (DESIGN.md, step 42; galaxia/cli/split.py): a whole home's databases moved to its
+"""`lighthouse server split` and `join` (DESIGN.md, step 42; galaxia/cli/split.py): a whole home's databases moved to its
 server's folder and back, with their WAL; what runs asked to stop and start in that order; what is refused, and a split
 that fails part way undone. And on a running home -- a real supervisor running its log service and db-watch, no
 platform -- split and joined by the command (`LiveTest`): the server's supervisor started with the data, the home's no
@@ -200,7 +200,7 @@ class SplitFilesTest(unittest.TestCase):
 
 
 class LiveTest(unittest.TestCase):
-    """A whole home whose supervisor runs its log service and db-watch, split and joined by `galaxia server`."""
+    """A whole home whose supervisor runs its log service and db-watch, split and joined by `lighthouse server`."""
 
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="gx-split-"))     # (short: the sockets are in the folders)

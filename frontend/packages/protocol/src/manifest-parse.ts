@@ -69,7 +69,10 @@ const TOP = SCHEMA.properties;
 function refuseNewer(data: unknown): void {
   if (!isDict(data)) return;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
-  const why = tooNew({ galaxia: text(data.galaxia), label: text(data.label) || text(data.name) || FILE });
+  const why = tooNew({
+    galaxia: text(data.lighthouse) || text(data.galaxia),
+    label: text(data.label) || text(data.name) || FILE,
+  });
   if (why) throw new TooNewError(why);
 }
 
@@ -200,9 +203,15 @@ export function parseManifest(data: unknown, folder: string | null = null, optio
     if (!NAME.test(gone) || gone === name) r.fail(`replaces[${i}]`, `${strRepr(gone)}: another app's name`);
   if (replaces.length && !hasBackend(backend))
     r.fail("replaces", "its backend says which instances it takes over, and the app has no [backend]");
-  const galaxia = r.string(data, "galaxia", "");
-  if (galaxia && !GALAXIA_VERSION.test(galaxia))
-    r.fail("galaxia", `${strRepr(galaxia)}: the protocol version it needs, "<major>.<minor>" ("1.0")`);
+  const named = r.string(data, "galaxia", "");
+  if (named && !GALAXIA_VERSION.test(named))
+    r.fail("galaxia", `${strRepr(named)}: the protocol version it needs, "<major>.<minor>" ("1.0")`);
+  const lighthouse = r.string(data, "lighthouse", ""); // (1.26) the same key, by its name since the rename to Lighthouse
+  if (lighthouse && !GALAXIA_VERSION.test(lighthouse))
+    r.fail("lighthouse", `${strRepr(lighthouse)}: the protocol version it needs, "<major>.<minor>" ("1.0")`);
+  if (lighthouse && named && lighthouse !== named)
+    r.fail("lighthouse", `${strRepr(lighthouse)}, and galaxia ${strRepr(named)}: one version, by either key`);
+  const galaxia = lighthouse || named;
   const settings = r.tables(data, "settings").map((x, i) => readSetting(r, i, x));
   if (!unique(settings.map((x) => x.name))) r.fail("settings", "a setting named twice");
   const [commands, menus, badges, status] = readContributions(r, data, backend);

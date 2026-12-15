@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { socketFor } from "../src/connections/services/db_client.ts";
-import { dataFolder, homeFolder, refusedHome } from "../src/shared/home_folder.ts";
+import { dataFolder, homeFolder, ownFolder, refusedHome } from "../src/shared/home_folder.ts";
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gx-uh-")));
 const user = path.join(tmp, "user");
@@ -19,8 +19,17 @@ describe("the platform's home, under tests", () => {
   const env = { HOME: user, GX_TESTING: "1" } as NodeJS.ProcessEnv;
 
   it("refuses the user's own, said or not, with its path", () => {
-    assert.throws(() => homeFolder(undefined, env), new RegExp(`${path.join(user, ".galaxia")} is the user's own`));
+    // (its default: ~/.lighthouse, or ~/.galaxia where that is a folder there from before the rename -- ownFolder)
+    assert.throws(() => homeFolder(undefined, env), new RegExp(`${path.join(user, ".lighthouse")} is the user's own`));
+    fs.mkdirSync(path.join(user, ".galaxia"));
+    try {
+      assert.throws(() => homeFolder(undefined, env), new RegExp(`${path.join(user, ".galaxia")} is the user's own`));
+    } finally {
+      fs.rmSync(path.join(user, ".galaxia"), { recursive: true });
+    }
     for (const said of [".galaxia", ".galaxia-server", ".galaxia-clients/srv", ".galaxia/agents"])
+      assert.throws(() => homeFolder(path.join(user, said), env), /refused/);
+    for (const said of [".lighthouse", ".lighthouse-server", ".lighthouse-clients/srv", ".lighthouse/agents"])
       assert.throws(() => homeFolder(path.join(user, said), env), /refused/);
   });
 
@@ -29,8 +38,21 @@ describe("the platform's home, under tests", () => {
     assert.equal(homeFolder(mine, env), mine);
     assert.equal(homeFolder(undefined, { ...env, GALAXIA_HOME: mine }), mine);
     assert.equal(refusedHome(path.join(user, ".galaxia-node"), env), null);
-    assert.equal(homeFolder(undefined, { HOME: user }), path.join(user, ".galaxia"));
-    assert.equal(homeFolder(undefined, { ...env, GX_TESTING_DEFAULT_HOME: "1" }), path.join(user, ".galaxia"));
+    assert.equal(homeFolder(undefined, { HOME: user }), path.join(user, ".lighthouse"));
+    assert.equal(homeFolder(undefined, { ...env, GX_TESTING_DEFAULT_HOME: "1" }), path.join(user, ".lighthouse"));
+  });
+
+  it("takes ~/.galaxia where that is a folder of its own, from before the rename; else ~/.lighthouse (ownFolder)", () => {
+    const top = fs.mkdtempSync(path.join(tmp, "top-"));
+    assert.equal(ownFolder(".galaxia", top), path.join(top, ".lighthouse")); // (none: its name now)
+    fs.mkdirSync(path.join(top, ".lighthouse"));
+    fs.mkdirSync(path.join(top, ".galaxia"));
+    assert.equal(ownFolder(".galaxia", top), path.join(top, ".galaxia")); // (the user's of before: it still)
+    assert.equal(ownFolder(".galaxia-clients", top), path.join(top, ".lighthouse-clients"));
+    fs.rmSync(path.join(top, ".galaxia"), { recursive: true });
+    fs.symlinkSync(path.join(top, ".lighthouse"), path.join(top, ".galaxia")); // (moved, a link left: the new one)
+    assert.equal(ownFolder(".galaxia", top), path.join(top, ".lighthouse"));
+    assert.equal(homeFolder(undefined, { HOME: top }), path.join(top, ".lighthouse"));
   });
 });
 

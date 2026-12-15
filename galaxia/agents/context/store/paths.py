@@ -22,7 +22,7 @@ import threading
 from galaxia.core import home as homes
 
 #: Lighthouse's home, the context side's: its settings, its groups, its plugins, its databases.
-HOME = os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME") or "~/.galaxia"))
+HOME = os.path.abspath(os.path.expanduser(os.environ.get("GALAXIA_HOME") or homes.own_folder(".galaxia")))
 
 # A module attribute rather than a parameter, so a test can point it elsewhere without every call carrying a path:
 # the groups' settings files' folder, the home the rest is found beside.

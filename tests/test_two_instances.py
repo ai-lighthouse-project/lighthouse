@@ -124,7 +124,7 @@ class TwoInstancesTest(unittest.TestCase):
 
     def test_6_one_removed_its_agents_only_closed_or_discarded_from_the_other(self):
         """(step 45) While b is merely down, closing or discarding its agents from a is refused as before; once b is
-        removed (its row gone from the server's instances, as `galaxia server remove` drops it before stopping it), a
+        removed (its row gone from the server's instances, as `lighthouse server remove` drops it before stopping it), a
         closes and discards them -- and nothing else of them: a message, a resume or an answer is refused plainly."""
         from galaxia.cli import server as server_cli
         bed, channel = self.bed, self.made[("b", "g1")]

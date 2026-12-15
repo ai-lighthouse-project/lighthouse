@@ -1,4 +1,4 @@
-"""`galaxia restart [--host H] [--port N] [--open]` (`main`): the home's platform stopped and started again, so that it
+"""`lighthouse restart [--host H] [--port N] [--open]` (`main`): the home's platform stopped and started again, so that it
 runs the code now on disk (after a pull). `ag stop` leaves the platform alone: it stops what ag's launchers started, the
 hook servers, which start again only as ag next starts a harness -- until then the sessions that call through them have
 their calls refused; a platform does not come back by itself either. Its agents run in the home's agent daemon
@@ -17,7 +17,7 @@ terminal; the command waits for it and says what it did, if it is still there to
 The new platform -- the TypeScript one (supervised.py's `ts_command`), on Node -- listens where the old one did (--host
 / --port: elsewhere) and starts in its working directory, where new agents start. It reaches its agents through the
 home's agent service, which it never starts itself: with none running (outside a supervisor), nothing is stopped or
-started -- `galaxia start` runs both (galaxia/cli/platform.py's `restart` sends a home where nothing runs there). Its environment is the caller's less what ties it to an agent (galaxia.agents.service.environment's
+started -- `lighthouse start` runs both (galaxia/cli/platform.py's `restart` sends a home where nothing runs there). Its environment is the caller's less what ties it to an agent (galaxia.agents.service.environment's
 `without_agent`): an agent's shell is a usual place to run this from. It is started detached, its output added to LOG.
 Its agents are listed as they were, each to open again; an open page or the desktop app reconnects by itself, but a page
 keeps the script it loaded until it is reloaded."""
@@ -46,12 +46,13 @@ MARK = "restart:"
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="galaxia restart",
+    ap = argparse.ArgumentParser(prog="lighthouse restart",
                                  description="Stop the home's platform and start it again, on the code now on disk. "
                                              "Its agents run in the home's agent daemon and go on running; its apps "
                                              "stop and start again (a Terminal app's shells close, this one too, if it "
                                              "is one of them).")
-    ap.add_argument("--home", help="Lighthouse's home (default: GALAXIA_HOME, or ~/.galaxia)")
+    ap.add_argument("--home", help="Lighthouse's home (default: LIGHTHOUSE_HOME, or ~/.lighthouse -- ~/.galaxia "
+                                        "where that is the folder of before)")
     ap.add_argument("--host", help="where the new one listens (default: where the old one did, else 127.0.0.1)")
     ap.add_argument("--port", type=int, help="its port (default: the old one's, else 4200)")
     ap.add_argument("--open", action=argparse.BooleanOptionalAction, default=False,
@@ -66,7 +67,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     host, port, cwd = where(old, args.host, args.port)
     if not agent_service.running(homes.home()):
         print(f"{MARK} no agent service runs for {homes.home()}, which the platform reaches its agents through: "
-              "`galaxia start` runs both (under a supervisor)", file=sys.stderr)
+              "`lighthouse start` runs both (under a supervisor)", file=sys.stderr)
         return 1
     if not old and serves(_url(host, port)):
         print(f"{MARK} a platform of this home answers at {_url(host, port)}, but "
@@ -296,8 +297,8 @@ def say(what: str) -> None:
     print(f"{MARK} {what}", flush=True)
 
 
-if __name__ == "__main__":                                  # the worker alone: the command is `galaxia restart`
+if __name__ == "__main__":                                  # the worker alone: the command is `lighthouse restart`
     if sys.argv[1:2] != ["--worker"]:
-        print("this is `galaxia restart`'s worker: run `galaxia restart` (its --help)", file=sys.stderr)
+        print("this is `lighthouse restart`'s worker: run `lighthouse restart` (its --help)", file=sys.stderr)
         sys.exit(2)
     sys.exit(work(sys.argv[2:]))

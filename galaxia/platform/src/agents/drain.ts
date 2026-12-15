@@ -22,7 +22,7 @@ import type { ToolResult } from "../interfaces/apps.ts";
 import { answerText, leftWaiting, WAIT_MOST } from "./actor_tools.ts";
 import { cutShort, restarting, unknown, waitedMost } from "./told.ts";
 
-/** how long a graceful stop lets the calls in flight finish: within the 30 s the supervisor and `galaxia restart` give
+/** how long a graceful stop lets the calls in flight finish: within the 30 s the supervisor and `lighthouse restart` give
  * the platform (main.ts's stop: this, then its listening and its apps' backends ended) */
 export const DRAIN_WAIT = 8_000;
 /** how long, as the platform stops, a long call cut short waits to say where each actor is */

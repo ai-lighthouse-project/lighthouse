@@ -82,7 +82,7 @@ AG_PACKAGES = {
                    os.path.join(CTX, "store"), os.path.join(CTX, "home"),
                    os.path.join(CTX, "ops.py")),
     # (service.py, the context service's declaration, history.py, its read log read back by agent, and building.py, a
-    # group's manager made from the home's settings -- what `galaxia config` shows, in its own process -- are of none of
+    # group's manager made from the home's settings -- what `lighthouse config` shows, in its own process -- are of none of
     # these; the relay's old place, hook_server/, a forwarder until step 22.5b's full restart, is gone)
     "integrations": (M_DIR,),
     "cli": (os.path.join("galaxia", "cli"),),
@@ -541,7 +541,7 @@ class LaunchTest(unittest.TestCase):
                                            "galaxia.agents.execution.harnesses",                   # classes, read by
                                            "galaxia.agents.execution.harnesses.launching",         # the settings
                                            #                                                         alone: step 20c)
-                                           # `galaxia config`'s commands, in its own process (step 22.6): the
+                                           # `lighthouse config`'s commands, in its own process (step 22.6): the
                                            # context side's settings as building.py resolves them
                                            "galaxia.agents.context.building",
                                            # the agent service's contract and its generated client, over utils/rpc:

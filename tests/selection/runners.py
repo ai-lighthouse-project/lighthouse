@@ -38,7 +38,7 @@ UNSET = ("PYTHONPATH", "GALAXIA_HOME", "GALAXIA_LOG_SOCKET", "GALAXIA_DB_SOCKET"
          # a harness's own: a command typed with ! sent to the live agent's executor (Claude Code's), the adaptor its
          # extension loads (Pi's, OpenCode's)
          "CLAUDE_CODE_SHELL_PREFIX", "GALAXIA_BANG_URL", "GALAXIA_BANG_PYTHON", "GALAXIA_BANG_NEXT", "GALAXIA_ADAPTOR",
-         # the platform's own Python (`galaxia start`'s), not a test's
+         # the platform's own Python (`lighthouse start`'s), not a test's
          "GALAXIA_PLATFORM_PYTHON")
 
 
@@ -64,7 +64,8 @@ def clean_env(**extra: str) -> Dict[str, str]:
     marked as tests (GX_TESTING=1: whatever falls back to the user's own home refused, galaxia/core/home.py's UNDER
     TESTS: the browser tests' and the platform's suites too, which the suite's guard never runs in)."""
     import tempfile
-    env = {k: v for k, v in os.environ.items() if k not in UNSET}
+    # (and every LIGHTHOUSE_<X>: GALAXIA_<X> by its name since the rename, which galaxia/__init__.py takes as that)
+    env = {k: v for k, v in os.environ.items() if k not in UNSET and not k.startswith("LIGHTHOUSE_")}
     env["PYTHONPATH"] = ROOT
     env["GALAXIA_HOME"] = tempfile.mkdtemp(prefix="galaxia-run-")
     env[TESTING] = "1"

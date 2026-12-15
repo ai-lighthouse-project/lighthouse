@@ -1,5 +1,5 @@
 // THE APP RELAUNCHED WHEN ITS CODE CHANGES (DESIGN.md, Step 29's "An update relaunches the desktop app"): the code the
-// app runs is its build, dist/ (`pnpm build`: what `galaxia update` runs where the commits change it). The app keeps a
+// app runs is its build, dist/ (`pnpm build`: what `lighthouse update` runs where the commits change it). The app keeps a
 // hash of it as it starts (`codeOf`), watches the folder (`watchCode`), and once a build there has settled with code
 // other than what it runs, relaunches itself -- its windows onto servers and its pages' own windows kept for the
 // next start (`keepReopen`), and opened again once its platform's page is up (`takeReopen`). No Electron here.

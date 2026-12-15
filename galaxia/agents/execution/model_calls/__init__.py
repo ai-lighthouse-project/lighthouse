@@ -62,7 +62,7 @@ go. Claude Code and Codex are connected this way.
 - The group is passed in the URL path, `/h/<group>/`, and the channel is the harness's
   session (a Claude Code session, a Codex thread), read from the request.
 - Relays outlive the run that started them: the first run with a given upstream starts one (through the home's
-  supervisor, else detached: relays.py), and later runs and other sessions reuse it. `galaxia status` lists them.
+  supervisor, else detached: relays.py), and later runs and other sessions reuse it. `lighthouse status` lists them.
 
 Counting tokens
 ---------------

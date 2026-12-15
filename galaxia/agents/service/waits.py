@@ -41,7 +41,7 @@ def wait(coordination: Any, actor: str, refs: Sequence[str], seconds: float = SE
     sc = coordination.reacher.reach(actor)
     named = [str(r).strip() for r in refs or () if str(r or "").strip()]
     if not named:
-        raise reaching.CoordinationError("wait on which agents? Their ids (`galaxia agents` lists them)")
+        raise reaching.CoordinationError("wait on which agents? Their ids (`lighthouse agents` lists them)")
     targets: List[HomeAgent] = []
     for ref in named:
         to = coordination.reacher.target(sc, ref)

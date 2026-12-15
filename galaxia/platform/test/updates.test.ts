@@ -1,4 +1,4 @@
-// updates/ on fake jobs: update.plan runs `galaxia update --plan --json` and adds the home's open agents, the apps
+// updates/ on fake jobs: update.plan runs `lighthouse update --plan --json` and adds the home's open agents, the apps
 // with a newer commit (labels and windows open from the catalog) and the runs still on the old rule (step 32.3a: the
 // agent service's `old_rule`, named; none from one of before that answers it not), asked anew each time; update.start runs `--start`
 // with what was asked, refusing what is no commit or no app's name; update.progress reads <home>/run/update.json.

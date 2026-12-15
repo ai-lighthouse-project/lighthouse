@@ -1,7 +1,7 @@
 // The apps' tools for every agent (moved from the tool gateway, tool_gateway/tools.ts: DESIGN.md "Step 15b", step 4;
 // before it application_layer/server/tool_gateway.py): what an agent is given and told of the apps, and its calls of
 // them. connections/mcp/ carries them -- each agent's MCP server, /mcp/<actor>, given to every session at launch whose
-// harness takes one (the agent layer's to say: Claude Code, codex), the same calls through `galaxia apps` in the
+// harness takes one (the agent layer's to say: Claude Code, codex), the same calls through `lighthouse apps` in the
 // agent's shell, for any harness (galaxia/cli/apps.py), and agapps from its Python (galaxia/cli/pylib/agapps.py); the
 // words an agent reads are told.ts's; which apps an agent may be told of, and the executors, apps/' (for_agents.ts).
 //
@@ -21,7 +21,7 @@
 //                                  `instance` argument but a tool with no response (one named as a tool of the
 //                                  platform's left out)
 //     instructions(cli, head)     what every agent is told of the apps (told.ts): the MCP server's `instructions`
-//                                  (Claude Code adds them to its system prompt), and `galaxia apps`'s list. A "task"
+//                                  (Claude Code adds them to its system prompt), and `lighthouse apps`'s list. A "task"
 //                                  app's own words are the agent's own instructions (`launchKit`), when it may use one
 //                                  as it starts
 //     call(actor, name, args)      a tool called by an actor: one of AG_TOOLS; galaxia_exec, a program whose every
@@ -37,7 +37,7 @@
 //                                  galaxia_exec), and its executor's tools by name (but stop_agent, the agent layer's)
 //     launchKit(session)           what a session's agent is given for them at launch (AgentAPI's Contributions: the
 //                                  agent layer makes its harness's options of it): the MCP server -- and, for a harness
-//                                  that takes none (Antigravity), instructions naming `galaxia apps` instead; the "task"
+//                                  that takes none (Antigravity), instructions naming `lighthouse apps` instead; the "task"
 //                                  apps' instructions; and, for one asking `edit_guard`, the guard on its own edit
 //                                  tools (an EDIT hook asking /api/apps/guard, which the agent layer runs); nothing if
 //                                  no app is installed and no agent call is a tool; and, for an agent that has an
@@ -76,6 +76,7 @@ import {
 } from "../interfaces/agents.ts";
 import type { Instance, ToolResult } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
+import { asBefore } from "../shared/names_now.ts";
 import { textOf } from "../shared/text.ts";
 import { AG_TOOL_NAMES, AG_TOOLS, execDescription, gone, GROUP, instructions, paneOf, restarting } from "./told.ts";
 import { APP_DISCOVERY, appSkill, CLI_SKILL, COORDINATION_DISCOVERY, COORDINATION_SKILL } from "./skills.ts";
@@ -108,6 +109,7 @@ export class AgentTools implements AgentToolsOffered {
    * "native"`), by channel: as its MCP server's last request said (agent_routes.ts); none of one not heard from since
    * this platform started -- agents/executors.ts reads it */
   readonly native = new Map<string, { native: boolean; at: number }>();
+  readonly namedBefore = new Set<string>(); // (interfaces/agents.ts's: kept by its MCP route)
   /** the programs galaxia_exec runs (exec.ts) */
   readonly programs: Programs;
   /** (2026-12-10) the agents' status timers (galaxia_timer: timers.ts), kept beside the answered programs */
@@ -283,7 +285,7 @@ export class AgentTools implements AgentToolsOffered {
       }));
   }
 
-  /** What every agent is told of the apps (told.ts): `cli`, with `galaxia apps`; `head`, for its coordinator. */
+  /** What every agent is told of the apps (told.ts): `cli`, with `lighthouse apps`; `head`, for its coordinator. */
   instructions(cli = false, head = false, skillNames: readonly string[] = [], direct = false): string {
     return instructions(this.on(), cli, head, skillNames, direct);
   }
@@ -366,10 +368,10 @@ export class AgentTools implements AgentToolsOffered {
     let resolved: [string, string, Instance, Record<string, unknown>];
     try {
       row = this.rowOf(rows, actor);
-      // (a tool called by its name before the rename, actors_*: the agents_* one, where there is one -- any other
-      // name, as it was called, for what is said of it)
+      // (a tool by another of its names -- actors_*: the agents_* one, where there is one; lighthouse_exec ...: the
+      // one inside, names_now.ts's asBefore -- any other name as it was called, for what is said of it)
       const now = agentToolNow(name);
-      if (now !== name && (this.agentCall(now) !== undefined || this.isAppTool(now))) name = now;
+      name = now !== name && (this.agentCall(now) !== undefined || this.isAppTool(now)) ? now : asBefore(name);
       if (name === EXEC) {
         // a program: each call it makes comes back here as this actor's, routed and checked as its own; what it did
         // recorded in this actor's channel (exec.ts's EXEC_TYPES), as an app_call is, where it can be
@@ -652,7 +654,7 @@ export class AgentTools implements AgentToolsOffered {
     return wrong === null ? text(t.reply) : failed(`${name}: ${wrong}`);
   }
 
-  /** What `galaxia apps` shows an actor: its gatherer's apps it is given, each with its tools and instructions, the
+  /** What `lighthouse apps` shows an actor: its gatherer's apps it is given, each with its tools and instructions, the
    * instances of each it may use now (`usable`) -- and every app installed, as apps_list says it (`installed`). */
   async listed(rows: readonly Row[], actor: string): Promise<Record<string, unknown>> {
     const row = this.rowOf(rows, actor);

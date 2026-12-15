@@ -6,9 +6,9 @@
 //
 //     POST /mcp/<actor>             the apps' MCP server for an actor (mcp.ts): its group's apps' tools and the
 //                                   platform's five, their instructions, each call to the instance the actor may use
-//     POST /api/apps/agent {actor}  what `galaxia apps` lists for an actor: its group's apps, their tools and
+//     POST /api/apps/agent {actor}  what `lighthouse apps` lists for an actor: its group's apps, their tools and
 //                                   instructions, and its instances
-//     POST /api/apps/agent/call {actor, tool, args}   a tool called by an actor through `galaxia apps call` (and
+//     POST /api/apps/agent/call {actor, tool, args}   a tool called by an actor through `lighthouse apps call` (and
 //                                   agapps): MCP's result, as its MCP server would give it
 //
 // and what the agent service calls back of it (`contributions`, agent_api.json's callbacks): `launch`, what a session's
@@ -37,6 +37,7 @@ import {
 import type { Req, Res, Routes } from "../../interfaces/http.ts";
 import { AppError } from "../../interfaces/dispatch.ts";
 import { answer, failure, HttpError, jsonBody } from "../../shared/http_answers.ts";
+import { asBefore, NAMES_NOW, nowNamed, nowWorded } from "../../shared/names_now.ts";
 import { tokenOf } from "../../shared/run_tokens.ts";
 import { Calls, endpoint as mcpEndpoint, handle, Listings, refusing, result } from "./mcp.ts";
 
@@ -163,11 +164,18 @@ export class AgentRoutes {
       const native = req.query.machine_tools === "native";
       this.tools.native.set(String(row.session_id), { native, at: Date.now() / 1000 });
       const listed = await this.tools.tools(g, channels, head, skillNames, direct, native);
-      // a run launched before "Agent, not actor" (DESIGN.md) -- its ag-apps URL with no `tool_names=agents`, the agent
-      // layer's launch.py NAMES_QUERY -- is listed the agents' tools by their names then, actors_*: those its harness
-      // was let call unasked (Claude Code's --allowedTools, Codex's approval_mode), till the run ends
-      const tools = req.query.tool_names === "agents" ? listed : listed.map(namedAsBefore);
-      const instructions = this.tools.instructions(false, head, skillNames, direct);
+      // each run is listed the tools by the names its launch gave its harness, till the run ends -- those its harness
+      // was let call unasked (Claude Code's --allowedTools, Codex's approval_mode) and its model was told: a launch of
+      // now (`tool_names=lighthouse`, the agent layer's launch.py NAMES_QUERY) their names now (shared/names_now.ts:
+      // lighthouse_exec ...); one between "Agent, not actor" (DESIGN.md) and the rename to Lighthouse
+      // (`tool_names=agents`), agents_* and galaxia_exec ...; one before both (none), actors_* and galaxia_exec ...
+      const names = req.query.tool_names;
+      if (names === NAMES_NOW) this.tools.namedBefore.delete(String(row.session_id));
+      else this.tools.namedBefore.add(String(row.session_id));
+      const tools =
+        names === NAMES_NOW ? listed.map(nowNamed) : names === "agents" ? listed : listed.map(namedAsBefore);
+      const told = this.tools.instructions(false, head, skillNames, direct);
+      const instructions = names === NAMES_NOW ? nowWorded(told) : told;
       if (directMachine) {
         for (const { name, description, inputSchema } of await this.tools.machineTools(row, true)) {
           tools.push({ name, description, inputSchema });
@@ -202,9 +210,10 @@ export class AgentRoutes {
           instructions,
           unknown: (name) => this.tools.gone(name),
           unlisted: (name) =>
-            // (a tool listed by one of its names called by the other, agents_* or actors_*: DESIGN.md, "Agent, not
-            // actor" -- tools.ts's `call` takes either as the agents_* one)
-            tools.some((t) => t.name !== name && namedAsBefore(t).name === namedAsBefore({ name }).name) ||
+            // (a tool listed by one of its names called by another -- agents_* or actors_*: DESIGN.md, "Agent, not
+            // actor"; lighthouse_exec or galaxia_exec ...: shared/names_now.ts -- tools.ts's `call` takes each as the
+            // one inside)
+            tools.some((t) => t.name !== name && inside(t.name) === inside(name)) ||
             (this.tools.isMachine(name) ? !directMachine : this.tools.isAppTool(name)),
           ...(req.gone ? { gone: req.gone } : {}),
         },
@@ -225,21 +234,28 @@ export class AgentRoutes {
     return got !== null ? answer(got, status) : { status, headers: {}, body: Buffer.alloc(0) };
   }
 
-  /** POST /api/apps/agent {actor}: what `galaxia apps` lists for an actor. */
+  /** POST /api/apps/agent {actor}: what `lighthouse apps` lists for an actor. */
   async agent(req: Req): Promise<Res> {
     const body = jsonBody(req.body);
     try {
       const [actor] = need(body, "actor");
       const rows = await this.sessions();
       await this.runs.check(actor, req, endedOf(rows, actor));
-      return answer(await this.tools.listed(rows, actor));
+      const got = await this.tools.listed(rows, actor);
+      // (worded by the names its launch gave it, as its MCP server lists them: those now, unless its MCP server's last
+      // request named them as before the rename to Lighthouse -- a run with no MCP server is launched now)
+      const row = rows.find((r) => r.session_id === actor || r.started_as === actor);
+      const before = row !== undefined && this.tools.namedBefore.has(String(row.session_id));
+      if (before) return answer(got);
+      const worded = (v: unknown) => (typeof v === "string" ? nowWorded(v) : v);
+      return answer({ ...got, instructions: worded(got.instructions), installed: worded(got.installed) });
     } catch (err) {
       if (err instanceof AppError) return failed(err);
       return asRoute(err);
     }
   }
 
-  /** POST /api/apps/agent/call {actor, tool, args}: a tool called by an actor through `galaxia apps call`. */
+  /** POST /api/apps/agent/call {actor, tool, args}: a tool called by an actor through `lighthouse apps call`. */
   async agentCall(req: Req): Promise<Res> {
     const body = jsonBody(req.body);
     try {
@@ -272,6 +288,10 @@ function postOnly(): Res {
   res.headers["Allow"] = "POST";
   return res;
 }
+
+/** A tool's name as the platform has it inside, whichever of its names it was called by (`unlisted`): an actors_* one
+ * agents_* (agents/actor_tools.ts's agentToolNow), a program tool's name now its name inside (`asBefore`). */
+const inside = (name: string): string => asBefore(name.replace(/^actors_/, "agents_"));
 
 /** A tool as a run launched before "Agent, not actor" (DESIGN.md) is listed it: an agents_* tool by its name then,
  * actors_* (no app may be named `agents` or `actors`: manifest.schema.json); any other as it is. */

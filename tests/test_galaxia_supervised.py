@@ -1,9 +1,9 @@
-"""`galaxia start` / `stop` / `restart` / `status` on a home the supervisor runs (galaxia/cli/supervised.py;
+"""`lighthouse start` / `stop` / `restart` / `status` on a home the supervisor runs (galaxia/cli/supervised.py;
 DESIGN.md, "Steps 16-21", 3.3), end to end on a scratch home, the stub in every harness's place: the supervisor runs the
 agent service and the web server, the agent service the context service (a pool); an agent's terminal is the
 supervisor's, so the agent service restarts without ending it -- its terminal taken back, its screen drawn whole again before anything is
-typed into it -- as the web server does; `galaxia stop` leaves the agents running, `galaxia stop --all` ends everything,
-no process left; `galaxia start --out` writes the page with the home inside it (OutTest). The test's supervisor is started
+typed into it -- as the web server does; `lighthouse stop` leaves the agents running, `lighthouse stop --all` ends everything,
+no process left; `lighthouse start --out` writes the page with the home inside it (OutTest). The test's supervisor is started
 with its standard input this process's pipe, so it ends with the
 test even where the test is killed; its process group is killed at the end all the same."""
 
@@ -162,7 +162,7 @@ class SupervisedTest(Supervised):
     """start, stop, restart and status, each part of what runs (module doc)."""
 
     def test_the_log_service_restarts_alone_and_its_writers_go_on(self):
-        """Step 19: `galaxia restart --log` starts the log service again, the rest left running; the agent service
+        """Step 19: `lighthouse restart --log` starts the log service again, the rest left running; the agent service
         follows it again, and an event stored after is told to the agent's stream as before."""
         self.start()
         before = self.held()["log"]["pid"]
@@ -285,7 +285,7 @@ class SupervisedTest(Supervised):
         self.assertEqual(self.agent_pid(sid), pid)                      # the same process: its next turn its own
 
     def test_restart_has_the_platform_answer_while_a_hook_server_waits_for_a_reply(self):
-        """`galaxia restart --hooks --web` (an update's, core/restarts.py's ORDER): the platform started again first, and
+        """`lighthouse restart --hooks --web` (an update's, core/restarts.py's ORDER): the platform started again first, and
         answering while the hook server of before still waits for a reply streaming through it -- the page reloads
         without waiting for that reply, which is not cut, the hook server started again once it ended."""
         self.start()
@@ -356,7 +356,7 @@ class SupervisedTest(Supervised):
                               and self.held()[relay.supervised]["state"] == "running"))
 
     def test_the_context_service_restarts_alone(self):
-        """`galaxia restart --context`: its pool's front and workers started again on the code on disk, the rest left
+        """`lighthouse restart --context`: its pool's front and workers started again on the code on disk, the rest left
         running."""
         self.start()
         sid, _ = self.terminal()
@@ -457,7 +457,7 @@ class ServesTest(unittest.TestCase):
 
 
 class OutTest(Supervised):
-    """`galaxia start --out FILE`: the page written with the home's data inside it, by the platform in this process's
+    """`lighthouse start --out FILE`: the page written with the home's data inside it, by the platform in this process's
     place, its agents the home's agent service's (the supervisor's, running)."""
 
     def setUp(self):

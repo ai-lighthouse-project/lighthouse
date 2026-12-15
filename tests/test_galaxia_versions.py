@@ -139,7 +139,7 @@ class ManifestVersionTest(unittest.TestCase):
 
 
 class OnAPlatformTest(HomeBase):
-    """The manifest's version as a platform takes it: installing (its routes, as the Apps page and `galaxia apps
+    """The manifest's version as a platform takes it: installing (its routes, as the Apps page and `lighthouse apps
     install` install one) and finding the apps it is given."""
 
     def folder(self, version: str) -> str:

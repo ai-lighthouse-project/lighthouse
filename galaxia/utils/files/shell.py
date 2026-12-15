@@ -1297,7 +1297,7 @@ def script_calls(script: str) -> List[Tuple[str, Any]]:
                 raise _NotLiteral                          # "cat " + name
         except (_NotLiteral, ValueError, IndexError, OverflowError, RecursionError):
             arg = None
-            if name.split("__")[-1] == "galaxia_exec":
+            if name.split("__")[-1] in ("galaxia_exec", "lighthouse_exec"):   # (its name since the rename to Lighthouse)
                 fields = _literal_fields(s, m.end(), ("code", "description"))
                 arg = {k: v for k, v in fields.items() if v is not None} or None
             elif name == EXEC_COMMAND:

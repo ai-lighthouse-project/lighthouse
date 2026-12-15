@@ -427,7 +427,7 @@ export class AgentService implements AgentCalls, Callbacks {
 /** Why the agent service and this platform refuse each other (rpc's words), and how to go on. */
 export function refusal(said: string): string {
   return (
-    `${said}. Start the agent service again on the same code (galaxia restart --agents --web, under the supervisor: ` +
+    `${said}. Start the agent service again on the same code (lighthouse restart --agents --web, under the supervisor: ` +
     `its agents go on)`
   );
 }

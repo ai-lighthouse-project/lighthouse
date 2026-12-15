@@ -388,7 +388,7 @@ class FoundTest(Home):
 class StartsTest(unittest.TestCase):
     """(step 34) The starts the user asks for on the Galaxias page (starts.py): what each would run, said first -- the
     folder and the exact command -- and refused, saying why, where it can't: a folder holding another Lighthouse, a port in
-    use here; `galaxia client connect --folder` the same, its client linked where every `galaxia client` finds it; a
+    use here; `lighthouse client connect --folder` the same, its client linked where every `lighthouse client` finds it; a
     start here run with none of this home's GALAXIA_* variables."""
 
     def setUp(self):
@@ -414,7 +414,7 @@ class StartsTest(unittest.TestCase):
         port = self.free_port()
         new = os.path.join(self.tmp, "new")
         plan = starts.server_here(new, port)
-        self.assertEqual(plan["command"], f"galaxia --home {new} start --port {port} --no-open")
+        self.assertEqual(plan["command"], f"lighthouse --home {new} start --port {port} --no-open")
         self.assertEqual((plan["machine"], plan["folder"], plan["port"]), (store.LOCAL, new, port))
         self.assertEqual(plan["argv"][-7:], ["galaxia.cli", "--home", new, "start", "--port", str(port), "--no-open"])
         self.assertFalse(os.path.exists(new), "said, nothing made")
@@ -435,7 +435,7 @@ class StartsTest(unittest.TestCase):
             starts.server_here(new, 80)
 
     def test_a_client_of_a_server_elsewhere_starts_here_never_there(self):
-        """The client of a server on machine vm runs `galaxia client connect` here (its plan's machine), never a script
+        """The client of a server on machine vm runs `lighthouse client connect` here (its plan's machine), never a script
         over vm's reach."""
         from galaxia.core.machines import starts
         machines = service.Machines.__new__(service.Machines)
@@ -471,7 +471,7 @@ class StartsTest(unittest.TestCase):
         from galaxia.core.machines import starts
         f = os.path.join(self.tmp, "mine")
         plan = starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia-livetest", f)
-        self.assertEqual(plan["command"], f"galaxia client connect gcpt --home '~/.galaxia-livetest' --folder {f} "
+        self.assertEqual(plan["command"], f"lighthouse client connect gcpt --home '~/.galaxia-livetest' --folder {f} "
                                           "ssh vm python3")
         with self.assertRaises(ValueError) as said:
             starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", self.home)
@@ -504,7 +504,7 @@ class StartsTest(unittest.TestCase):
 
     def test_a_split_home_s_folders_refused_as_a_home_s(self):
         """(step 42) Its home -- data.json, no database of its own -- and its data folder -- role.json, the databases
-        -- each refused as holding a home, by a new server's start, a client's, `--folder` and `galaxia client connect`."""
+        -- each refused as holding a home, by a new server's start, a client's, `--folder` and `lighthouse client connect`."""
         from galaxia.cli import client as cli
         from galaxia.core.machines import client as C
         from galaxia.core.machines import starts

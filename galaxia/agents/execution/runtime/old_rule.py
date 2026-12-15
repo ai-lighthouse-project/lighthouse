@@ -7,11 +7,11 @@ ONCE, as the agent service first starts on this code (`take`: before it answers 
 was), each run that is live then and has no token is listed:
 - **waiting** -- a run the agent service holds (a terminal, a headless process): started again with a token once its
   turn is over (`due`), its conversation kept;
-- **kept** -- a run it does not hold, which it cannot start again: one started outside it (`galaxia <harness>` in a
+- **kept** -- a run it does not hold, which it cannot start again: one started outside it (`lighthouse <harness>` in a
   shell before 32.3a, another tool) that the home shows open -- at work, or idle and active within RECENT. It keeps the
   old rule until it ends: the home shows it closed, or nothing of it for RECENT; or until it is started with a token.
 No run started later is ever listed: from then every run is given a token at its launch (the runner's, and
-`galaxia <harness>`'s: launching.py's `named_run`).
+`lighthouse <harness>`'s: launching.py's `named_run`).
 
 STARTED AGAIN (`due`, every TICK seconds in the agent service): a waiting run whose turn is over -- the home says it
 idle (or in error), not running, not asking (a permission, a question), not in the background (a command it waits
@@ -33,7 +33,7 @@ is live: its next message or terminal starts one, with a token, or says why it c
 the user can act.
 
 A row goes once its agent is started with a token (run_tokens.mint), discarded, or -- waiting -- has no live run
-any more (it ended on its own). `listed()` is what AgentAPI's `old_rule` answers: the CLI's `galaxia status` and the
+any more (it ended on its own). `listed()` is what AgentAPI's `old_rule` answers: the CLI's `lighthouse status` and the
 Update card say it.
 
 STORED (32.3c0): a run launched between 32.2b and 32.3b1 has a token, but its harness was launched to send none to the
@@ -68,9 +68,9 @@ RECENT = 24 * 3600.0       # a run not held here, idle and active this recently,
 #: the home's statuses of a run whose turn is over (model/status.py's IDLE, ERROR)
 OVER = ("idle", "error")
 #: what a run kept, not held by the agent service, is said to be
-OUTSIDE = ("started outside Lighthouse's agent service (`galaxia <harness>` in a shell, before run tokens): it can't be "
+OUTSIDE = ("started outside Lighthouse's agent service (`lighthouse <harness>` in a shell, before run tokens): it can't be "
            "started again from here, so it keeps the old rule until it ends. Close it and start it again (from "
-           "Lighthouse, or `galaxia <harness> --resume <its id>`) to give it a token")
+           "Lighthouse, or `lighthouse <harness> --resume <its id>`) to give it a token")
 
 db.table(TABLE, """CREATE TABLE IF NOT EXISTS old_rule (
     agent       TEXT PRIMARY KEY,   -- the agent: its session's id (the runtime's), or its harness's (one outside it)

@@ -208,7 +208,7 @@ class ServeTest(Case):
 
 
 class UpdateTest(Case):
-    """Serving again where its home runs: what `galaxia update` would restart for the same change (core's restarts)."""
+    """Serving again where its home runs: what `lighthouse update` would restart for the same change (core's restarts)."""
 
     def kept(self, s, commit="c0ffee", backends=None):
         s.kept.put("vm", {"code": "/home/me/galaxia", "home": "~/.galaxia", "port": 4300,
@@ -527,7 +527,7 @@ class StartScriptTest(unittest.TestCase):
         os.makedirs(os.path.join(code, ".venv", "bin"))
         os.symlink(sys.executable, os.path.join(code, ".venv", "bin", "python"))
         galaxia = os.path.join(code, ".venv", "bin", "galaxia")
-        with open(galaxia, "w") as fh:  # what `galaxia restart` leaves: the address it serves at
+        with open(galaxia, "w") as fh:  # what `lighthouse restart` leaves: the address it serves at
             fh.write('#!/bin/sh\nmkdir -p "$GALAXIA_HOME/run"\necho started\necho "$@" > "$GALAXIA_HOME/asked"\n'
                      'echo \'{"url": "http://127.0.0.1:4300"}\' > "$GALAXIA_HOME/run/address.json"\n')
         os.chmod(galaxia, 0o755)

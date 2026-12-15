@@ -885,7 +885,7 @@ class Service:
         listed = recording.copies(self.home)
         if copy not in listed:
             raise rpc.Refused(f"no copy {copy!r} is listed in this server's {recording.COPIES_FILE}: a copy is added "
-                              "with `galaxia server add --on <machine>`")
+                              "with `lighthouse server add --on <machine>`")
         return listed[copy]
 
     def _scoped(self, copy: str, path: str) -> Tuple[Optional[Set[str]], Optional[Dict[str, Optional[str]]],

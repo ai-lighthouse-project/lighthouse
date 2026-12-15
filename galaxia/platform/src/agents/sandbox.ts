@@ -41,7 +41,7 @@ export interface Command {
 /** Python's flags: isolated (no user site, no PYTHON* variables), no site-packages, no .pyc written, UTF-8. */
 export const FLAGS = ["-I", "-S", "-B", "-X", "utf8"];
 /** The oldest Python a program runs on (the library's and the watcher's: exec/galaxia.py, exec/watch.py). Lighthouse's own
- * (`galaxia start` names it: GALAXIA_PLATFORM_PYTHON) is newer (pyproject.toml's requires-python); this is for a
+ * (`lighthouse start` names it: GALAXIA_PLATFORM_PYTHON) is newer (pyproject.toml's requires-python); this is for a
  * platform started without it, on the python3 the PATH finds -- macOS's own is 3.9. */
 export const OLDEST: readonly [number, number] = [3, 9];
 /** Homebrew's libraries, which a Homebrew Python's own modules link (sqlite3, ssl, ...): read, where it is one. */
@@ -160,7 +160,7 @@ export class Sandboxes {
       return {
         why:
           `Lighthouse's Python (${this.python}) is ${py[3]}, and a program needs ${OLDEST.join(".")} or newer: ` +
-          `start the platform with \`galaxia start\`, or set ${PYTHON_ENV} to a newer Python`,
+          `start the platform with \`lighthouse start\`, or set ${PYTHON_ENV} to a newer Python`,
       };
     const python = { executable: py[0], prefix: py[1] };
     const tried =

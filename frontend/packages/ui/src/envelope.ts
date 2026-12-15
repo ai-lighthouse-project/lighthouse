@@ -8,9 +8,9 @@
 // test_platform_coordination.py checks).
 
 // prettier-ignore
-const ENVELOPE = /^Message from (the (?:gatherer|coordinator) agent(?: over (?:the folder )?(everything|"(?:[^"\\]|\\.)*"))?|(?:actor|agent) ([\w-]+)(?:, ("(?:[^"\\]|\\.)*"))?)(?: \(answer it with: (?:(?:galaxia|ag) (?:actors|agents) send ([\w-]+) )?[^\n]*?\))?:\s+([\s\S]*)$/;
+const ENVELOPE = /^Message from (the (?:gatherer|coordinator) agent(?: over (?:the folder )?(everything|"(?:[^"\\]|\\.)*"))?|(?:actor|agent) ([\w-]+)(?:, ("(?:[^"\\]|\\.)*"))?)(?: \(answer it with: (?:(?:lighthouse|galaxia|ag) (?:actors|agents) send ([\w-]+) )?[^\n]*?\))?:\s+([\s\S]*)$/;
 // prettier-ignore
-const UPDATE = /^Update \(you asked with `(?:galaxia|ag) (?:actors|agents) when`, watch (\d+)\): (?:actor|agent) ([\w-]+)(?: \(("(?:[^"\\]|\\.)*")\))? is done: ([^\n]*?)\.(?:\s+([\s\S]*))?$/;
+const UPDATE = /^Update \(you asked with `(?:lighthouse|galaxia|ag) (?:actors|agents) when`, watch (\d+)\): (?:actor|agent) ([\w-]+)(?: \(("(?:[^"\\]|\\.)*")\))? is done: ([^\n]*?)\.(?:\s+([\s\S]*))?$/;
 /** coordination.py's ALIASES: a coordinator agent's that names no id to answer to */
 const CREW_ALIASES = ["gatherer", "gatherer-agent", "coordinator"];
 

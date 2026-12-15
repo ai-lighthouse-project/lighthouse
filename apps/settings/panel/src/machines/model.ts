@@ -43,7 +43,7 @@ export const homeMachine = (all: readonly Pick<Machine, "name" | "label">[]): st
   inSentence(nameOf(all.find((x) => x.name === LOCAL) ?? { name: LOCAL }));
 
 /** What kind of machine it is, in a few words: "" where Lighthouse knows only the command that reaches it (one added as
- * "Any command", or with galaxia machines add) -- (step 34, the user's) how it was added is said nowhere. */
+ * "Any command", or with lighthouse machines add) -- (step 34, the user's) how it was added is said nowhere. */
 export function kindOf(m: Machine, all: Machine[] = []): string {
   if (m.local) return "where Lighthouse runs";
   if (m.dialed) return "a client that connected here";
@@ -109,7 +109,7 @@ export function detailsOf(m: Machine): Detail[] {
   if (m.copied) out.push({ head: "Folder copied in", text: `${m.copied.from} → ${m.copied.to}` });
   if (!m.local && m.there) out.push({ head: "Lighthouse's folder there", text: m.there });
   if (!m.local && !m.dialed && m.reach.length) out.push({ head: "Reached with", text: "", code: m.reach.join(" ") });
-  if (m.dialed) out.push({ head: "To disconnect it", text: "on that machine, run ", code: "galaxia client stop" });
+  if (m.dialed) out.push({ head: "To disconnect it", text: "on that machine, run ", code: "lighthouse client stop" });
   return out;
 }
 
@@ -155,7 +155,7 @@ export function removing(m: Machine, all: Machine[]): string {
   const goes: string[] = [];
   // (step 34) one Lighthouse did not add by kind: only no longer reached -- nothing of it there taken away
   if (!m.made) goes.push("Lighthouse stops reaching it; nothing on it is removed");
-  if (m.dialed) goes.push("it can connect again from that machine (to leave for good, galaxia client stop there)");
+  if (m.dialed) goes.push("it can connect again from that machine (to leave for good, lighthouse client stop there)");
   if (m.agents.length) goes.push(`its agents run their commands on ${homeMachine(all)} again`);
   if (m.container) goes.push("its container is deleted");
   else if (m.copied) goes.push(`${m.copied.to} stays there`);

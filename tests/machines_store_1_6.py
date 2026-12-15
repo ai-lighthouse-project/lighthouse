@@ -2,7 +2,7 @@
 # kept unchanged for tests/test_machines_found.py: an older reader is not broken by 1.7's fields.
 """The list of machines (DESIGN.md, "Step 23", 5): <home>/machines.json (0600), {"machines": [{name, reach, home}]} --
 each machine but the home itself (`local`, never listed). Read and written under its lock (machines.json.lock): the
-machines service writes it, and `galaxia machines` where the service does not run. Standard library and galaxia.core
+machines service writes it, and `lighthouse machines` where the service does not run. Standard library and galaxia.core
 alone.
 
     NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Lighthouse folder where
@@ -99,7 +99,7 @@ def add(home: str, name: str, reach: Sequence[str], there: str = DEFAULT_HOME, c
     with _locked(home):
         entries = _read(home)
         if any(e["name"] == name for e in entries):
-            raise ValueError(f"a machine named {name} is listed already (galaxia machines remove {name} first)")
+            raise ValueError(f"a machine named {name} is listed already (lighthouse machines remove {name} first)")
         _write(home, entries + [entry])
     return entry
 
@@ -113,7 +113,7 @@ def dialed(entry: Entry) -> bool:
 
 
 def client(entry: Entry) -> bool:
-    """(1.6, step 32.3d1) Whether it is a client of this home -- one that joined it (`galaxia client connect`), listed
+    """(1.6, step 32.3d1) Whether it is a client of this home -- one that joined it (`lighthouse client connect`), listed
     so as it joined -- where an agent's run can be placed: a machine lent (27.3) is dialed too, but no client."""
     return entry.get("client") is True
 

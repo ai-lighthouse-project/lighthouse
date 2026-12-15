@@ -223,10 +223,10 @@ class Harnesses(WithPlugins):
                 fh.write(text.replace(f"[harnesses.{name}]", "[harnesses.renamed_" + name + "]"))
 
     def test_the_home_s_gatherer_commands_at_the_top(self):
-        # `galaxia config`'s commands, in this process: what they made, said and their exit codes
-        self.assertEqual(self.run_ag("new", "made", "--no-pollers")[0], 0)      # galaxia config new
+        # `lighthouse config`'s commands, in this process: what they made, said and their exit codes
+        self.assertEqual(self.run_ag("new", "made", "--no-pollers")[0], 0)      # lighthouse config new
         self.assertTrue(os.path.exists(os.path.join(self.home, "groups", "made" + ".toml")))
-        self.assertEqual(self.run_ag("new", "made")[0], 1)                       # exists, as galaxia config new says
+        self.assertEqual(self.run_ag("new", "made")[0], 1)                       # exists, as lighthouse config new says
         self.assertEqual((self.run_ag("gatherers")[0], self.run_ag("show", "made")[0]), (0, 0))
         self.assertIn("made", self.run_ag("gatherers")[1])
 
@@ -607,7 +607,7 @@ class Reference(unittest.TestCase):
     def test_every_command_is_listed(self):
         from galaxia.cli import usage
         text = " ".join(c for c, _ in usage.COMMANDS) + " " + " ".join(o for o, _ in usage.OPTIONS)
-        for command in config.RESERVED:         # (`galaxia config groups` the home's `gatherers`; `tasks`, `ls`'s old name;
+        for command in config.RESERVED:         # (`lighthouse config groups` the home's `gatherers`; `tasks`, `ls`'s old name;
             # `actors`, `agents`'s name before "Agent, not actor")
             self.assertIn({"help": "--help", "gatherers": "groups", "tasks": "ls", "actors": "agents"}.get(command, command),
                           text, command)

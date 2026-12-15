@@ -87,7 +87,7 @@ class Mismatch(Refused):
 
 def refusal(said: str) -> str:
     """Why the agent service and this platform refuse each other (rpc's words), and how to go on."""
-    return (f"{said}. Start the agent service again on the same code (galaxia restart --agents --web, under the "
+    return (f"{said}. Start the agent service again on the same code (lighthouse restart --agents --web, under the "
             f"supervisor: its agents go on; else python -m galaxia.agents.service --home <home> --stop, which ends "
             f"its agents, then start the platform again)")
 

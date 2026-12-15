@@ -10,7 +10,7 @@
 // (installed by hand, or on GALAXIA_APPS_PATH) counts as installed. A platform stopped before every default was tried
 // tries them again at its next start: those installed by then are found.
 //
-// Only the platform `galaxia start` runs does it (--first-run, its default); the harness's platforms never do
+// Only the platform `lighthouse start` runs does it (--first-run, its default); the harness's platforms never do
 // (--no-first-run), nor read an index (GALAXIA_APPS_INDEX empty).
 //
 //   new FirstRun(o)         one platform's, of its home (`told`: the page told of each change)

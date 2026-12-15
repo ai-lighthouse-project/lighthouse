@@ -62,7 +62,7 @@ popups = ["lines"]
 
 # Its backend (backend/, a TypeScript app's on @galaxia/app): the History view's layout of a group's history and its
 # records, the reader's own chat views, in its data folder, and Chat's view of each agent. Built into one file with the front end (build.mjs, at the repository's root:
-# `galaxia start` in a checkout, a wheel's build), run on Node.
+# `lighthouse start` in a checkout, a wheel's build), run on Node.
 [backend]
 command = ["node", "backend/dist/backend.mjs"]
 

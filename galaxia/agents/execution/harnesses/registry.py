@@ -10,7 +10,7 @@ settings' `class` ([harnesses.<name>] class = "module:Class", or "file.py:Class"
     harness(name, home)        one of them; None for none
     get(name, home)            its plugin: `info` and its parts (contract.py's HarnessPlugin); None for none
     instance(name, entry, home, stand_in)   the class that starts harness `name` with the settings section `entry`
-                               (launching's, `galaxia <harness>`'s): the user's own class where `entry` names one, else
+                               (launching's, `lighthouse <harness>`'s): the user's own class where `entry` names one, else
                                the built-in -- the stub's launcher in its place where GALAXIA_STUB_HARNESS is set and
                                `stand_in` (stub/: nothing real runs). LaunchError for a name neither is
     info(name, home)           its info (the model's HarnessInfo); None for none: what the reducer is handed

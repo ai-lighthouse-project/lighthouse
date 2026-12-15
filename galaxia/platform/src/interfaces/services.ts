@@ -127,4 +127,4 @@ export interface Talk {
 }
 
 /** Why a platform with no supervisor (one started on its own) runs no program and starts no app's backend. */
-export const NO_SUPERVISOR = "no supervisor: this platform runs no processes (galaxia start runs it under one)";
+export const NO_SUPERVISOR = "no supervisor: this platform runs no processes (lighthouse start runs it under one)";

@@ -109,7 +109,7 @@ class DataRefusedTest(unittest.TestCase):
 
 
     def test_update_plan_refused_in_one_line_and_given_a_clients_folder_of_its_own(self):
-        """(2026-12-10, the conformance gate's update.plan) `galaxia update --plan` under tests with no clients' folder
+        """(2026-12-10, the conformance gate's update.plan) `lighthouse update --plan` under tests with no clients' folder
         of its own reads the user's ~/.galaxia-clients: refused, in one line naming GX_TESTING_DEFAULT_HOME -- not a
         traceback, whose source line showed {DEFAULT_HOME_ENV} -- and with one of its own, a plan."""
         env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_", "GX_"))}
@@ -120,7 +120,7 @@ class DataRefusedTest(unittest.TestCase):
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
         self.assertNotIn("Traceback", out.stderr)
         self.assertEqual(len(out.stderr.strip().splitlines()), 1, out.stderr)
-        self.assertIn(os.path.join(self.user, ".galaxia-clients"), out.stderr)
+        self.assertIn(homes.own_folder(".galaxia-clients", self.user), out.stderr)   # (here: ~/.lighthouse-clients)
         self.assertIn("GX_TESTING_DEFAULT_HOME=1", out.stderr)
         env["GALAXIA_CLIENTS"] = os.path.join(self.tmp, "clients")
         out = subprocess.run(cmd, env=env, cwd=ROOT, capture_output=True, text=True, timeout=120)

@@ -103,7 +103,7 @@ def ensure(home: str, client: Any, workers: Optional[int] = None) -> str:
 def socket_for(home: str) -> Optional[str]:
     """The context service's socket for a process none was named to (GALAXIA_CONTEXT_SOCKET): ensured through the home's
     supervisor where one runs -- as the platform's agent service ensures it -- else None (the harness's own messages
-    go out). A process started by the platform is named one; this is for `galaxia <harness>` from a shell, and the
+    go out). A process started by the platform is named one; this is for `lighthouse <harness>` from a shell, and the
     like."""
     named = homes.context_socket_named()
     if named:

@@ -30,13 +30,30 @@ export const CHILD_ENV = "GALAXIA_APP_PARENT";
 /** ms before connecting again, its connection lost: the first, the most */
 export const AGAIN = [1000, 30_000];
 
-/** Lighthouse's home: GALAXIA_HOME, else ~/.galaxia. */
-export const homeOf = (): string => process.env[HOME_ENV] || path.join(os.homedir(), ".galaxia");
+/** A setting by its name (GALAXIA_<X>), else by its name since the rename to Lighthouse (LIGHTHOUSE_<X>): Lighthouse
+ * starts an app with the GALAXIA_ names; the new ones are for an app run by hand. */
+export const setting = (name: string): string | undefined =>
+  process.env[name] || process.env["LIGHTHOUSE_" + name.slice("GALAXIA_".length)] || undefined;
+
+/** Lighthouse's home: GALAXIA_HOME (LIGHTHOUSE_HOME), else ~/.galaxia where that is a folder of its own -- the user's
+ * from before the rename -- else ~/.lighthouse (as Lighthouse's core takes it). */
+export function homeOf(): string {
+  const named = setting(HOME_ENV);
+  if (named) return named;
+  const old = path.join(os.homedir(), ".galaxia");
+  try {
+    if (fs.lstatSync(old).isDirectory()) return old;
+  } catch {
+    // none there: its name now
+  }
+  return path.join(os.homedir(), ".lighthouse");
+}
 
 /** Where Lighthouse is (module doc). */
 export function address(url?: string | null): string | null {
   if (url) return url.replace(/\/+$/, "");
-  if (process.env[URL_ENV]) return String(process.env[URL_ENV]).replace(/\/+$/, "");
+  const named = setting(URL_ENV);
+  if (named) return named.replace(/\/+$/, "");
   try {
     const said = JSON.parse(fs.readFileSync(path.join(homeOf(), "run", "address.json"), "utf8")) as { url?: unknown };
     return typeof said.url === "string" && said.url ? said.url.replace(/\/+$/, "") : null;

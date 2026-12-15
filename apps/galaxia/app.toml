@@ -1,5 +1,5 @@
 # Lighthouse: the platform's own tools for agents, as an app (DESIGN.md, step 37.2) -- the apps themselves (apps_list,
-# apps_help, apps_mine, apps_call), the list (platform_ls) and `galaxia agents`' list operations (agents_folders,
+# apps_help, apps_mine, apps_call), the list (platform_ls) and `lighthouse agents`' list operations (agents_folders,
 # agents_save, agents_unsave, agents_move, agents_folder, agents_alone). Shipped with Lighthouse (apps/: the installer's
 # finding.SHIPPED), on every home, never uninstalled.
 #
@@ -17,7 +17,7 @@ galaxia = "1.20"
 access = "all"
 exact_tool_names = true
 instructions = """agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as
-`galaxia agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A
+`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A
 `group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user
 asks you to."""
 

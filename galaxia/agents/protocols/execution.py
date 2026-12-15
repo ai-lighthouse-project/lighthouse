@@ -267,7 +267,7 @@ class Runtime(Protocol):
         ...
 
     def set_model(self, model: str, api_base: Optional[str] = None, key_env: Optional[str] = None) -> str:
-        """The context model set, as `galaxia config model` sets it."""
+        """The context model set, as `lighthouse config model` sets it."""
         ...
 
 

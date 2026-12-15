@@ -741,7 +741,8 @@ class ExecServerTest(Supervised):
             fh.write("one\n")
         started = await self.ask("process/start", processId="p1", argv=["/bin/bash", "-lc", "touch ran"],
                                  cwd=self.uri(), env={}, tty=False, pipeStdin=False, arg0=None)
-        words = {m: w.format(exec="tools.mcp__ag_apps__galaxia_exec") for m, w in codex_machine.TURNED_OFF.items()}
+        words = {m: w.format(exec="tools.mcp__ag_apps__galaxia_exec", obj="galaxia")   # (a run launched before the
+                 for m, w in codex_machine.TURNED_OFF.items()}                           # rename: its names, galaxia)
         self.assertEqual(started["error"], {"code": -32600, "message": words["process/start"]})
         self.assertIn("tools.mcp__ag_apps__galaxia_exec({code: \"print(galaxia.machine.run(", words["process/start"])
         self.assertIn("Do not call exec_command again", started["error"]["message"])
@@ -754,6 +755,12 @@ class ExecServerTest(Supervised):
             got = await self.ask(method, sandbox=None, **params)
             self.assertEqual(got.get("error", {}).get("message"), words[method], method)
         self.assertIn("Do not call apply_patch again", words["fs/writeFile"])
+        # a run launched since the rename to Lighthouse: refused in the names it was told, lighthouse_exec, lighthouse.*
+        self.machine.exec_name = "tools.mcp__ag_apps__lighthouse_exec"
+        now = await self.ask("process/start", processId="p2", argv=["/bin/bash", "-lc", "touch ran"],
+                             cwd=self.uri(), env={}, tty=False, pipeStdin=False, arg0=None)
+        self.assertIn("tools.mcp__ag_apps__lighthouse_exec({code: \"print(lighthouse.machine.run(",
+                      now["error"]["message"])
         self.machine.mcp_tools = True
         started = await self.ask("process/start", processId="mcp-p1", argv=["touch", "ran"], cwd=self.uri())
         self.assertIn("Use `executor_run` on the ag-apps MCP server", started["error"]["message"])
@@ -1035,11 +1042,14 @@ class LaunchTest(unittest.TestCase):
         self.assertFalse(launch.machine_of(given, self.agent("codex")).own_tools)
         self.assertTrue(launch.own_machine_tools(given, self.agent("antigravity")))   # no MCP server, no galaxia_exec
         told = " ".join(launch.contributed_args(given, self.agent("claude")))
-        self.assertIn(launch.MACHINE_TOLD.format(exec="galaxia_exec"), told)
+        self.assertIn(launch.MACHINE_TOLD.format(exec="lighthouse_exec"), told)       # (a launch of now's names)
         self.configured('[agents]\nmachine_tools = "galaxia_exec"\n')
         self.assertFalse(launch.machine_of(given, self.agent("codex")).own_tools)
+        self.configured('[agents]\nmachine_tools = "lighthouse_exec"\n')            # (its name since the rename)
+        self.assertFalse(launch.machine_of(given, self.agent("codex")).own_tools)
+        self.configured('[agents]\nmachine_tools = "galaxia_exec"\n')
         codex_told = " ".join(launch.contributed_args(given, self.agent("codex")))
-        self.assertIn(launch.MACHINE_TOLD.format(exec="tools.mcp__ag_apps__galaxia_exec").replace('"', '\\"'),
+        self.assertIn(launch.MACHINE_TOLD.format(exec="tools.mcp__ag_apps__lighthouse_exec").replace('"', '\\"'),
                       codex_told.replace('"', '\\"'))
         self.assertNotIn("turned off here", " ".join(launch.contributed_args(Contributions(tools=given.tools),
                                                                               self.agent("claude"))))
@@ -1049,8 +1059,8 @@ class LaunchTest(unittest.TestCase):
         self.configured('[agents]\nmachine_tools = "something else"\n')        # what is no value: the default
         self.assertFalse(launch.machine_of(given, self.agent("claude")).own_tools)
         m = launch.machine_of(given, self.agent("codex"))
-        self.assertEqual(m.exec_name, "tools.mcp__ag_apps__galaxia_exec")     # as its code mode calls it, its refusals'
-        self.assertEqual(launch.machine_of(given, self.agent("claude")).exec_name, "galaxia_exec")
+        self.assertEqual(m.exec_name, "tools.mcp__ag_apps__lighthouse_exec")  # as its code mode calls it, its refusals'
+        self.assertEqual(launch.machine_of(given, self.agent("claude")).exec_name, "lighthouse_exec")
         self.assertEqual(Machine.of(m.as_dict()), m)                            # registered for the relay as it is
         before = Machine.of({k: v for k, v in m.as_dict().items() if k not in ("own_tools", "exec_name")})  # (before)
         self.assertEqual((before.own_tools, before.exec_name), (True, "galaxia_exec"))
@@ -1090,7 +1100,7 @@ class LaunchTest(unittest.TestCase):
     def test_local_app_skills_use_the_harness_s_launch_layout(self):
         text = "Use the notes app.\n"
         given = Contributions(tools=[ToolServer("ag-apps", "http://127.0.0.1:47390/mcp/" + AGENT)],
-                              skills={"galaxia-notes": text})
+                              skills={"lighthouse-notes": text})
         claude, codex = self.agent("claude"), self.agent("codex")
         with mock.patch.object(launch.home, "HOME", self.home):
             plugin = launch.app_skill_root(given, claude, headless=False, mode="galaxia_exec")
@@ -1100,9 +1110,9 @@ class LaunchTest(unittest.TestCase):
             skills = launch.app_skill_root(given, codex, headless=True, mode="galaxia_exec")
             self.assertIsNotNone(skills)
         self.assertEqual(Path(plugin).parent / "skills", Path(skills))
-        self.assertEqual((Path(plugin) / ".claude-plugin" / "plugin.json").read_text(), '{"name": "galaxia"}\n')
+        self.assertEqual((Path(plugin) / ".claude-plugin" / "plugin.json").read_text(), '{"name": "lighthouse"}\n')
         for directory in (Path(plugin) / "skills", Path(skills)):
-            self.assertEqual((directory / "galaxia-notes" / "SKILL.md").read_text(), text)
+            self.assertEqual((directory / "lighthouse-notes" / "SKILL.md").read_text(), text)
         claude_args = launch.contributed_args(given, claude, skill_root=plugin, mode="galaxia_exec")
         codex_args = launch.contributed_args(given, codex, skill_root=skills, mode="galaxia_exec")
         self.assertEqual(claude_args[:2], ["--plugin-dir", plugin])
@@ -1137,10 +1147,10 @@ class LaunchTest(unittest.TestCase):
                     self.assertFalse(launch.native_machine(there, s))    # elsewhere: reached through its executor
                     self.assertFalse(launch.machine_of(there, s).own_tools)
                     self.assertNotIn("machine_tools=native", " ".join(launch.contributed_args(there, s)))
-        self.assertIn(launch.NATIVE_TOLD.format(exec="galaxia_exec"), " ".join(launch.contributed_args(here, claude)))
+        self.assertIn(launch.NATIVE_TOLD.format(exec="lighthouse_exec"), " ".join(launch.contributed_args(here, claude)))
         self.assertIn("app_tools=direct", " ".join(launch.contributed_args(here, codex)))   # its apps' tools by name
         self.assertTrue(launch.machine_of(there, codex).mcp_tools)       # Codex's own default
-        self.assertIn(launch.MACHINE_TOLD.format(exec="galaxia_exec"), " ".join(launch.contributed_args(there, claude)))
+        self.assertIn(launch.MACHINE_TOLD.format(exec="lighthouse_exec"), " ".join(launch.contributed_args(there, claude)))
         self.configured('[agents.machine_tools]\ndefault = "galaxia_exec"\nclaude = "native"\n')    # one harness's
         self.assertTrue(launch.native_machine(here, claude))
         self.assertFalse(launch.native_machine(here, codex))

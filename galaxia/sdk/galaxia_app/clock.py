@@ -49,8 +49,8 @@ def schedules_of(manifest: Dict[str, Any]) -> List[Schedule]:
 
 def default_file(name: str) -> str:
     """Where the app's schedules are kept: its data folder on this machine, as Lighthouse gives it (module doc)."""
-    home = os.environ.get("GALAXIA_HOME") or os.path.join(os.path.expanduser("~"), ".galaxia")
-    return os.path.join(home, "apps", name, "data", FILE)
+    from galaxia_app.dial import home_folder
+    return os.path.join(home_folder(), "apps", name, "data", FILE)
 
 
 class Clock:

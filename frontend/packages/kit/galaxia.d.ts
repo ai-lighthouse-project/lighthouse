@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.25: within a major version only additions. */
-export type GalaxiaProtocol = "1.25";
+/** Protocol 1.26: within a major version only additions. */
+export type GalaxiaProtocol = "1.26";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
@@ -396,8 +396,13 @@ export interface Galaxia {
   };
 }
 
-/** `window.Galaxia`, which /_galaxia/galaxia.js sets. */
+/** `window.Galaxia`, which /_galaxia/galaxia.js sets -- and `window.Lighthouse`, the same, by its name since the
+ * rename to Lighthouse. */
 export interface GalaxiaGlobal {
   /** The panel connected to the page around it: its object, bound to the instance it shows. */
   connect(): Promise<Galaxia>;
 }
+
+/** The same, by their names since the rename to Lighthouse. */
+export type Lighthouse = Galaxia;
+export type LighthouseGlobal = GalaxiaGlobal;
