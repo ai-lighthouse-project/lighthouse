@@ -152,6 +152,11 @@ export const MANIFEST_SCHEMA = {
     },
     handles: { type: "array", items: { $ref: "#/$defs/handles" }, default: [] },
     links: { type: "array", items: { $ref: "#/$defs/link" }, default: [] },
+    remote_links: {
+      description:
+        "(1.27) Where links clicked in the conversation of an agent on another Lighthouse open. Agent-first prefers the agent's Lighthouse and falls back to the reader's. Local-new opens a fresh instance on the reader's Lighthouse.",
+      enum: ["agent-first", "local-new"],
+    },
     dock_actions: { type: "array", items: { $ref: "#/$defs/dock_action" }, default: [] },
     schedules: { type: "array", items: { $ref: "#/$defs/schedule" }, default: [] },
     capabilities: { $ref: "#/$defs/capabilities" },

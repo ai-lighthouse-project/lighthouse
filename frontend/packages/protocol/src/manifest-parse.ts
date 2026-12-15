@@ -23,6 +23,7 @@ import {
   tooNew,
   WAKES_NEED,
   type Manifest,
+  type RemoteLinks,
 } from "./manifest.ts";
 import {
   get,
@@ -188,6 +189,12 @@ export function parseManifest(data: unknown, folder: string | null = null, optio
   const links = r.tables(data, "links").map((k, i) => readLink(r, i, k));
   if (!unique(links.map((k) => k.form))) r.fail("links", "a form given twice");
   if (links.length && panel === null) r.fail("links", "an app opens links in its panel, and it has no [panel]");
+  const remoteLinks = has(data, "remote_links") ? r.string(data, "remote_links") : undefined;
+  const remotePolicies: readonly string[] = TOP.remote_links.enum;
+  if (remoteLinks !== undefined && !remotePolicies.includes(remoteLinks))
+    r.fail("remote_links", `${strRepr(remoteLinks)}: one of ${remotePolicies.join(", ")}`);
+  if (remoteLinks === "local-new" && instances !== "many")
+    r.fail("remote_links", 'a new instance requires instances = "many"');
   const dockActions = r.tables(data, "dock_actions").map((d, i) => readDockAction(r, i, d, links, instances));
   if (dockActions.length && (panel === null || slot !== "panel"))
     r.fail("dock_actions", "an app needs a regular [panel] to appear in the Dock");
@@ -251,6 +258,7 @@ export function parseManifest(data: unknown, folder: string | null = null, optio
     executor,
     handles,
     links,
+    ...(remoteLinks === undefined ? {} : { remote_links: remoteLinks as RemoteLinks }),
     dock_actions: dockActions,
     schedules,
     capabilities,

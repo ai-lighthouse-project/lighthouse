@@ -356,6 +356,15 @@ no schema says:
   and `"all"` -- an app in no task, which `"join"` is refused for;
   the older keys `offer` (`always`: access `group`; `attached`: `task`) and `agent.start` (`agent.offered`) read as the
   new ones; a setting's `default`: `""`, false, or a choice's first.
+- (1.27) `remote_links` controls links clicked in an agent conversation when the agent runs on another Lighthouse.
+  `"agent-first"` prefers the agent's Lighthouse and falls back to the reader's for links without an instance.
+  A link naming an instance opens that instance or reports that it is closed or unreachable.
+  `"local-new"` requires `instances = "many"` and opens a new instance owned by
+  the reader's Lighthouse. Browser starts without a working directory. A Files link roots the pane at the linked
+  file's parent or the linked folder, on the named or inferred file machine. The reader's Lighthouse must have
+  a machine connection to read remote files this way. With the field omitted, the normal remote-link rules apply,
+  including machine routing for file paths. The field has no effect on links from local agents or app panels.
+  An app declaring the field should require protocol 1.27 so older versions show the update message.
 - `galaxia`, the protocol version it needs: a Lighthouse of another major, or of an older minor, can't run it (refused at
   install, found broken), saying which.
 - `chat`, `home`, `organize`, `regroup`, `layout`, `config`, `manage_apps`, `notifications`, `coordinate`,

@@ -39,6 +39,7 @@ export interface components {
       building: boolean;
       said_at?: number | null;
       session?: components["schemas"]["Session"];
+      instance?: { name: string; home: string; up?: boolean | null };
       role?: string;
       answer?: components["schemas"]["AnswerNow"];
       status: string;
@@ -181,6 +182,7 @@ export interface components {
       handles: components["schemas"]["Handles"][];
       links: components["schemas"]["LinkForm"][];
       dock_actions?: import("@galaxia/protocol").DockAction[];
+      remote_links?: import("@galaxia/protocol").RemoteLinks;
       /**
        * @description (an app with schedules) its work while none of its instances is open: not kept, kept and running, or kept and
        *     stopped by the reader until it is next opened
@@ -681,6 +683,8 @@ export interface components {
       app: string;
       gatherer: string;
       folder: string | null;
+      machine?: string;
+      elsewhere?: { name: string; up: boolean | null };
       title: string;
       data: {
         [key: string]: unknown;

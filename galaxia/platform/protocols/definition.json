@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.26",
+  "protocol": "1.27",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -27,7 +27,8 @@
     "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)",
     "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)",
     "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
-    "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)"
+    "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)",
+    "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],

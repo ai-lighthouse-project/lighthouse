@@ -493,6 +493,8 @@ export interface DockAction {
   readonly where: "tab" | "window";
 }
 
+export type RemoteLinks = (typeof SCHEMA.properties.remote_links.enum)[number];
+
 export interface Manifest {
   readonly name: string;
   readonly label: string;
@@ -533,6 +535,7 @@ export interface Manifest {
   readonly handles: readonly Handles[];
   /** the `ag://<name>/...` paths its panel opens (links.ts) */
   readonly links: readonly Link[];
+  readonly remote_links?: RemoteLinks;
   readonly dock_actions: readonly DockAction[];
   /** work its backend does on its own, at its times (its `scheduled` handler) */
   readonly schedules: readonly Schedule[];
@@ -660,6 +663,7 @@ export function toDict(m: Manifest): Record<string, unknown> {
     ...(m.executor ? { executor: true } : {}),
     handles: m.handles.map((h) => ({ intent: h.intent, types: [...h.types] })),
     links: m.links.map((k) => ({ form: k.form, about: k.about, ...(k.paths ? { paths: true } : {}) })),
+    ...(m.remote_links === undefined ? {} : { remote_links: m.remote_links }),
     ...(m.dock_actions.length ? { dock_actions: m.dock_actions.map((action) => ({ ...action })) } : {}),
     replaces: [...m.replaces],
     folded: m.folded,

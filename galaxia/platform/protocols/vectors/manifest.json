@@ -3610,6 +3610,101 @@
       "toml": ["name = \"probe\"", "", "[capabilities]", "message_actors = false", "message_group_agents = true"],
       "refused": "capabilities.message_group_agents",
       "by": "rule"
+    },
+    {
+      "about": "a new local instance for a remote-agent link",
+      "toml": [
+        "name = \"probe\"",
+        "instances = \"many\"",
+        "remote_links = \"local-new\"",
+        "galaxia = \"1.27\""
+      ],
+      "accepted": {
+        "name": "probe",
+        "label": "probe",
+        "version": "0",
+        "description": "",
+        "instances": "many",
+        "access": "task",
+        "on_task": "join",
+        "exact_tool_names": false,
+        "instructions": "",
+        "agent": {
+          "offered": false,
+          "name": "{app} · {folder}"
+        },
+        "asked": {
+          "when": "",
+          "pattern": "",
+          "otherwise": ""
+        },
+        "messages": [],
+        "mark": false,
+        "backend": {
+          "python": null,
+          "command": []
+        },
+        "panel": null,
+        "compact": false,
+        "popups": [],
+        "tools": [],
+        "events": [],
+        "pollers": [],
+        "handles": [],
+        "links": [],
+        "remote_links": "local-new",
+        "replaces": [],
+        "folded": "",
+        "schedules": [],
+        "settings": [],
+        "slot": "panel",
+        "commands": [],
+        "menus": [],
+        "badges": [],
+        "status": [],
+        "capabilities": {
+          "native_view": false,
+          "reads": [],
+          "files": false,
+          "commands": false,
+          "message_agents": false,
+          "transcript": false,
+          "edit_guard": false,
+          "docs": false,
+          "actors": false,
+          "notify": false,
+          "message_actors": false,
+          "context": false,
+          "chat": false,
+          "home": false,
+          "organize": false,
+          "regroup": false,
+          "layout": false,
+          "config": false,
+          "manage_apps": false,
+          "notifications": false,
+          "coordinate": false,
+          "contributions": false
+        }
+      }
+    },
+    {
+      "about": "an unrecognized remote-link policy",
+      "toml": [
+        "name = \"probe\"",
+        "remote_links = \"elsewhere\""
+      ],
+      "refused": "remote_links",
+      "by": "schema"
+    },
+    {
+      "about": "a local-new remote-link policy for an app with one instance",
+      "toml": [
+        "name = \"probe\"",
+        "remote_links = \"local-new\""
+      ],
+      "refused": "remote_links",
+      "by": "rule"
     }
   ]
 }

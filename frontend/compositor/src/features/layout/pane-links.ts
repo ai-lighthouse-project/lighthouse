@@ -27,6 +27,7 @@ import { key } from "../../core/model/keys";
 import { paneNote } from "./heads";
 import { frames, snap, state, gathererNamed } from "./common";
 import { googleConsent, webLink } from "./link-rules";
+import { openRemoteLinkApp, requireReachableLinkInstance } from "./link-destination";
 import { selectAppPane, selectedTask, taskKey } from "./open";
 import { instOf, showAppPanel } from "./app-panels";
 import { cwdOf } from "@galaxia/ui/start-rules";
@@ -133,7 +134,13 @@ function openLink(gname: string, c: string | null, url: string): boolean {
   const into = g?.name || state.home?.gatherers[0]?.name || "";
   const k = loose ? key(into, "") : key(gname, (a as Actor).channel);
   const next = (linkOpening.get(k) || Promise.resolve())
-    .then(() => (loose ? linkLoose(into, app, url) : linkInApp(g as Gatherer, a as Actor, app, url)))
+    .then(() => {
+      if (a?.instance) {
+        const target = new URLSearchParams({ url });
+        return openAppLink(into, a.channel, `ag://${app.name}/?${target}`);
+      }
+      return loose ? linkLoose(into, app, url) : linkInApp(g as Gatherer, a as Actor, app, url);
+    })
     .catch((e: Error) => paneNote(`${app.label}: ${e.message}`));
   linkOpening.set(k, next);
   return true;
@@ -247,10 +254,17 @@ export async function openAppLink(
   gname = g.name;
   const a = c ? H.actorOf(g, c) : null;
   const here = a ? taskKey(gname, a.channel) : from.item ? taskKey(gname, from.item) : selectedTask();
+  const localNew = !!a?.instance && app.remote_links === "local-new";
+  const hand = url ? { intent: LINK_INTENT, data: { url } } : linked ? { intent: "link", data: linked } : null;
   const shown = (id: string) => frames.apps.find((q) => !q.held && q.instance.id === id);
   const elsewhere = (id: string) => H.appTaskOf(id) !== null && taskKey(gname, H.appItem(id)) !== here;
+  if (a?.instance && !localNew && !isFilePlace) {
+    const { instance, fresh } = await openRemoteLinkApp(app, gname, a, h.instance, make, shown, elsewhere);
+    await shownHanded(gname, app, instance, fresh, how ?? linksOpen(app), hand, elsewhere(instance.id));
+    return;
+  }
   let machine = pinned || (isFilePlace ? from.machine : null) || null;
-  let folder = (a && cwdOf(a)) || from.folder || null;
+  let folder = localNew ? (app.capabilities.docs ? "~" : null) : (a && cwdOf(a)) || from.folder || null;
   let fileTarget: string | null = null;
   if (linked && isFilePlace) {
     const path = linked.values.path;
@@ -262,7 +276,7 @@ export async function openAppLink(
       folder = isFile ? absolute.slice(0, absolute.lastIndexOf("/")) || "/" : absolute;
     } else if (from.machine) {
       folder = from.folder ?? null;
-    } else if (a && !h.instance) {
+    } else if (a && (!h.instance || localNew)) {
       const at = filesAt(g, a);
       machine = at.machine;
       folder = at.folder;
@@ -276,7 +290,12 @@ export async function openAppLink(
     }
     if (absolute !== (path.startsWith("/") ? path : `/${path}`)) linked.values.path = absolute.slice(1);
     if (app.name === "files" && !h.instance) machine ??= LOCAL;
-    if (app.name === "files" && machine && machine !== LOCAL) {
+    if (localNew) {
+      // The path identifies the file. Its parent (or the linked folder) roots the new pane.
+      folder = isFile ? absolute.slice(0, absolute.lastIndexOf("/")) || "/" : absolute;
+      if (peerLaunch(machine ?? undefined))
+        throw new Error(`${app.label}: connect its file machine to this Lighthouse to open ${absolute}`);
+    } else if (app.name === "files" && machine && machine !== LOCAL) {
       fileTarget = appLinks.joinPath("/", absolute);
       if (!underFolder(fileTarget, folder)) {
         folder = isFile ? fileTarget.slice(0, fileTarget.lastIndexOf("/")) || "/" : fileTarget;
@@ -297,23 +316,24 @@ export async function openAppLink(
   const onMachine = (i: unknown) => !machine || placeOf(i as Instance | null) === machine;
   const fits = (i: unknown, root: string | null) => onMachine(i) && (!fileTarget || underFolder(fileTarget, root));
   let inst: Instance | null = null;
-  if (h.instance) {
+  if (h.instance && !localNew) {
     inst = await appHost.instanceOf(app.name, gname, h.instance);
     if (!inst) throw new Error(`${app.label}: that one (${h.instance}) is closed`);
+    if (a?.instance) requireReachableLinkInstance(app, inst);
     if (!onMachine(inst)) throw new Error(`${app.label}: that instance is on a different machine than ${machine}`);
     if (!fits(inst, inst.folder)) throw new Error(`${app.label}: that instance does not include ${fileTarget}`);
   }
-  if (!inst && !make && a) {
+  if (!inst && !make && !localNew && a) {
     const had = (await appHost.attachedTo(gname, a.channel)).filter((i) => i.app === app.name && fits(i, i.folder));
     inst = had.find((i) => shown(i.id)) || had[0] || null;
   }
-  if (!inst && !make) {
+  if (!inst && !make && !localNew) {
     const p = frames.apps.find(
       (q) => !q.held && q.app.name === app.name && q.instance.gatherer === gname && fits(q.instance, q.instance.folder),
     );
     if (p) inst = p.instance;
   }
-  if (!inst && !make) {
+  if (!inst && !make && !localNew) {
     await H.readApps(gname);
     const open = H.gathererApps(gname).filter((o) => o.app.name === app.name && fits(o.inst, o.folder));
     const onFolder = (list: typeof open) => (folder && list.find((o) => o.folder === folder)) || list[0];
@@ -325,7 +345,6 @@ export async function openAppLink(
     inst = await appHost.open(app.name, gname, folder, null, false, machine);
     fresh = true;
   }
-  const hand = url ? { intent: LINK_INTENT, data: { url } } : linked ? { intent: "link", data: linked } : null;
   await shownHanded(gname, app, inst, fresh, how ?? linksOpen(app), hand, elsewhere(inst.id));
 }
 /** Remote file reads are limited to the folder the app instance was opened on. */
@@ -459,9 +478,7 @@ interface FilesAt {
  * where that client is no longer one of this server's. */
 function filesAt(g: Gatherer, a: Actor): FilesAt {
   const x = executorOf(H.CTX, g.name, a, isExecutor);
-  const owner = x.id
-    ? H.CTX.home.instances?.[x.id]?.elsewhere?.name
-    : (a as { instance?: { name?: string } }).instance?.name;
+  const owner = x.id ? H.CTX.home.instances?.[x.id]?.elsewhere?.name : a.instance?.name;
   if (!owner) return { machine: x.machine, folder: x.folder, owned: false };
   const on = peerFilesOn(H.CTX.home, owner);
   if (!on) throw new Error(`Its files are on ${owner}, which is no longer a Lighthouse client of this server`);
@@ -470,10 +487,10 @@ function filesAt(g: Gatherer, a: Actor): FilesAt {
 /** The machine instance `i` runs on, as filesAt names machines: another Lighthouse client's (its `elsewhere`, here or as
  * the home lists it), that client's (peerFilesOn); else its `machine`, none the home's (`local`). */
 function placeOf(i: Instance | null): string {
-  const there = (i as { elsewhere?: { name?: string } } | null)?.elsewhere?.name;
+  const there = i?.elsewhere?.name;
   const owner = there ?? (i?.id ? H.CTX.home.instances?.[i.id]?.elsewhere?.name : undefined);
   if (owner) return peerFilesOn(H.CTX.home, owner) ?? `galaxia:${owner}`;
-  return (i as { machine?: string | null } | null)?.machine || LOCAL;
+  return i?.machine || LOCAL;
 }
 
 /** A FILE'S PATH an agent wrote (features/apps/links.ts's `file`: `[parser.py](src/parser.py#L12)`, file:///…, a path its

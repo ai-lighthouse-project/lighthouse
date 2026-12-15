@@ -210,7 +210,13 @@ export class Answers {
       load: (groups: readonly string[]) => ins.loadGroups(groups),
       listed: async (group: string) => {
         await ins.load(group);
-        const insts = ins.all().filter((i) => group && i.gatherer === group);
+        const insts = ins
+          .all()
+          .filter((i) => group && i.gatherer === group)
+          .map((i) => {
+            const owner = ins.elsewhere?.(i.id);
+            return owner ? { ...i, elsewhere: { name: owner.name, up: owner.up } } : i;
+          });
         return {
           instances: insts,
           attached: Object.fromEntries(insts.map((i) => [i.id, ins.agentsOf(i.id)])),

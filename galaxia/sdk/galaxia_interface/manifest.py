@@ -539,6 +539,7 @@ class Manifest:
     handles: Tuple[Handles, ...] = ()
     links: Tuple["_links.Link", ...] = ()     # the `ag://<name>/...` paths its panel opens (links.py)
     dock_actions: Tuple[DockAction, ...] = ()
+    remote_links: Optional[str] = None
     schedules: Tuple[Schedule, ...] = ()      # work its backend does on its own, at its times (App.scheduled)
     capabilities: Capabilities = field(default_factory=Capabilities)
     folder: Optional[str] = None
@@ -661,6 +662,7 @@ class Manifest:
             **({"executor": True} if self.executor else {}),
             "handles": [{"intent": h.intent, "types": list(h.types)} for h in self.handles],
             "links": [{"form": k.form, "about": k.about, **({"paths": True} if k.paths else {})} for k in self.links],
+            **({"remote_links": self.remote_links} if self.remote_links is not None else {}),
             **({"dock_actions": [a.to_dict() for a in self.dock_actions]} if self.dock_actions else {}),
             "replaces": list(self.replaces),
             "folded": self.folded,
@@ -860,6 +862,12 @@ def parse(data: Dict[str, Any], folder: Optional[str] = None, where: str = FILE)
         r.fail("links", "a form given twice")
     if links and panel is None:
         r.fail("links", "an app opens links in its panel, and it has no [panel]")
+    remote_links = r.string(data, "remote_links") if "remote_links" in data else None
+    remote_policies = _TOP["remote_links"]["enum"]
+    if remote_links is not None and remote_links not in remote_policies:
+        r.fail("remote_links", f"{remote_links!r}: one of {', '.join(remote_policies)}")
+    if remote_links == "local-new" and instances != "many":
+        r.fail("remote_links", 'a new instance requires instances = "many"')
     dock_actions = tuple(_dock_action(r, i, d, links, instances)
                          for i, d in enumerate(r.tables(data, "dock_actions")))
     if dock_actions and (panel is None or slot != "panel"):
@@ -904,7 +912,7 @@ def parse(data: Dict[str, Any], folder: Optional[str] = None, where: str = FILE)
                     exact_tool_names=exact, instructions=instructions, agent=agent, agents=agents, asked=asked,
                     messages=messages, mark=mark,
                     backend=backend, panel=panel, compact=compact, popups=popups, tools=tools, events=events, pollers=pollers, context_source=source, executor=executor, handles=handles,
-                    links=links, dock_actions=dock_actions, schedules=schedules, capabilities=capabilities,
+                    links=links, dock_actions=dock_actions, remote_links=remote_links, schedules=schedules, capabilities=capabilities,
                     folder=folder, replaces=replaces, galaxia=galaxia, folded=r.string(data, "folded", "").strip(),
                     settings=settings, slot=slot, commands=commands, menus=menus, badges=badges, status=status)
 

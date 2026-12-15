@@ -176,6 +176,7 @@ export {
   type Setting,
   type StatusItem,
   type Tool,
+  type RemoteLinks,
 } from "./manifest.ts";
 export { parseManifest, type Files, type ParseOptions } from "./manifest-parse.ts";
 export { inputRefusal } from "./input.ts";

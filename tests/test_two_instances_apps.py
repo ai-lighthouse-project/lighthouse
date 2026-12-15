@@ -168,6 +168,8 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         self.assertEqual(app["folder"], work)
         self.assertNotIn("elsewhere", self.listed("a")[app["id"]])
         self.assertEqual(self.listed("b")[app["id"]]["elsewhere"]["name"], "a")
+        listed = self.bed.call("b", "apps.list", {"group": GROUP})["value"]["instances"]
+        self.assertEqual(next(i for i in listed if i["id"] == app["id"])["elsewhere"], {"name": "a", "up": True})
         with urllib.request.urlopen(f"{self.origin('b')}/api/w/{GROUP}/{app['id']}/where", timeout=30) as reply:
             self.assertEqual(json.loads(reply.read())["home"], self.bed.homes["a"])
 
