@@ -154,7 +154,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -810,7 +810,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -1518,7 +1518,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -2050,11 +2050,11 @@
     "apps_mine",
     "apps_open",
     "chat_say",
-    "galaxia_timer",
     "lighthouse_exec",
     "lighthouse_kill",
     "lighthouse_output",
     "lighthouse_running",
+    "lighthouse_timer",
     "platform_ls",
     "shelf_show"
    ]
@@ -2142,7 +2142,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -2707,11 +2707,11 @@
     "apps_mine",
     "apps_open",
     "chat_say",
-    "galaxia_timer",
     "lighthouse_exec",
     "lighthouse_kill",
     "lighthouse_output",
     "lighthouse_running",
+    "lighthouse_timer",
     "notepad_add",
     "notepad_picked",
     "platform_ls",
@@ -6058,7 +6058,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -7511,7 +7511,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
@@ -8096,11 +8096,11 @@
     "apps_mine",
     "apps_open",
     "chat_say",
-    "galaxia_timer",
     "lighthouse_exec",
     "lighthouse_kill",
     "lighthouse_output",
     "lighthouse_running",
+    "lighthouse_timer",
     "notepad_add",
     "notepad_picked",
     "platform_ls",
@@ -8838,7 +8838,7 @@
         "description": "Stop one of your programs or commands still running, by its id (lighthouse_running lists them). A program is stopped as Esc stops it -- its call answers with what it printed and '(stopped: lighthouse_kill)', and a command it was running is stopped with it; a command, its whole process group. Only yours: any other id is refused."
        },
        {
-        "name": "galaxia_timer",
+        "name": "lighthouse_timer",
         "inputSchema": {
          "type": "object",
          "properties": {
