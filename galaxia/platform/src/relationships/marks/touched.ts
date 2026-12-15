@@ -18,6 +18,7 @@ import type { SqlDb, Store } from "../../shared/store.ts";
 import { MOVE } from "../../shared/store.ts";
 import { isoNow } from "../../shared/clock.ts";
 import { hasTable, OWNER } from "./saved.ts";
+import type { LaterTouches } from "./touch_writer.ts";
 
 export const SCHEMA = `CREATE TABLE IF NOT EXISTS touched (
     group_name TEXT NOT NULL,
@@ -36,14 +37,16 @@ export function markTouched(db: SqlDb, group: string, item: string, at: string):
 
 export class Touched {
   private store: Store;
+  /** (the platform's: main.ts) what writes a touch off the platform's thread -- none: `touchLater` writes it now */
+  later: LaterTouches | null = null;
 
   constructor(store: Store) {
     this.store = store;
     store.declare({ name: "touched", owner: OWNER, statements: [SCHEMA], actor: "item", merged: MOVE });
   }
 
-  /** Every item touched, whatever its group: empty while none ever was. */
-  items(): Set<string> {
+  /** Every item whose touch is kept, whatever its group: empty while none ever was. */
+  private kept(): Set<string> {
     return this.store.reading((db) => {
       const found = new Set<string>();
       if (!db || !hasTable(db, "touched")) return found;
@@ -52,18 +55,45 @@ export class Touched {
     });
   }
 
+  /** Every item touched, whatever its group: those kept, and those accepted and not written yet (`touchLater`). */
+  items(): Set<string> {
+    const found = this.kept();
+    for (const p of this.later?.overlay() ?? []) found.add(p.item);
+    return found;
+  }
+
   /** The actors of `group` touched (by their channels; one touched where its group was not known, "", among them): the
    * agent service's question before it closes a subagent that has answered (AgentAPI's application.touched). */
   actors(group: string): string[] {
-    return this.store.reading((db) => {
+    const kept = this.store.reading((db) => {
       if (!db || !hasTable(db, "touched")) return [];
       const rows = db
         .prepare(
           "SELECT item FROM touched WHERE (group_name = ? OR group_name = '') AND item NOT LIKE 'folder:%' ORDER BY item",
         )
         .all(group) as { item: string }[];
-      return [...new Set(rows.map((r) => r.item))];
+      return rows.map((r) => r.item);
     });
+    const pending = (this.later?.overlay() ?? [])
+      .filter((p) => (p.group === group || p.group === "") && !p.item.startsWith("folder:"))
+      .map((p) => p.item);
+    return [...new Set([...kept, ...pending])].sort();
+  }
+
+  /** The items of `group` touched NOW, by the reader, kept off the platform's thread (touch_writer.ts): the moment is
+   * this call's, whenever the write is made; counted as touched from now (`items`, `actors`). Never waits on the
+   * database, never throws for it -> how many could not be accepted (too many pending: said by its caller). Where
+   * the platform gave it no writer, written now, as `touch`. */
+  touchLater(group: string | null | undefined, items: Iterable<string>): number {
+    if (!this.later) {
+      this.touch(group, items);
+      return 0;
+    }
+    const at = isoNow();
+    let refused = 0;
+    for (const i of new Set([...items].map((x) => String(x || "").trim())))
+      if (i && !this.later.add(group || "", i, at)) refused += 1;
+    return refused;
   }
 
   /** The items (actors' channels, folders' "folder:<n>") of `group` touched now: kept from when each was first. */
@@ -80,6 +110,7 @@ export class Touched {
   forget(items: Iterable<string>): void {
     const named = [...items].filter((i) => i);
     if (!named.length) return;
+    this.later?.forget(named); // (first: one accepted and not written yet is not written after this)
     this.store.transaction(OWNER, ["touched"], (db) => {
       const out = db.prepare("DELETE FROM touched WHERE item = ?");
       for (const i of named) out.run(i);

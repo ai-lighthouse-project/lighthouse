@@ -204,10 +204,74 @@ def keep(on: bool) -> bool:
     service's switch, as it starts following ag and as it stops (service/process.py's `start_watching`, `shutdown`)."""
     global KEEP
     was, KEEP = KEEP, bool(on)  # pyright: ignore[reportConstantRedefinition] - a switch, set as the service starts
+    if on:
+        _saver.start()
     return was
 
 
+class _Saver:
+    """The indexes whose snapshot is due, kept one at a time on a thread of its own: a read of the home asks (`ask`)
+    and goes on -- it never waits for agent.db's write, which on a copy of the home's data is the server's, and waits
+    as long as the server is silent (a stalled link: every reader of the index waited with it, holding its lock).
+    One entry an index, however often it is asked (at most KEPT of them); an index's writes one after another
+    (`Index.save`'s `saving`). What a write could not keep stays the index's to keep (its `dirty`, its `reset`):
+    asked for again by a later read, written then as the index is at that moment -- never the statements of before
+    sent again."""
+
+    def __init__(self) -> None:
+        self.cond = threading.Condition()
+        self.due: List["Index"] = []
+        self.thread: Optional[threading.Thread] = None
+        self.stopping = False
+
+    def ask(self, index: "Index") -> None:
+        with self.cond:
+            if self.stopping or index.asked:
+                return                                   # (kept as it shuts down, `save_all`; or asked already)
+            index.asked = True
+            self.due.append(index)
+            if self.thread is None or not self.thread.is_alive():
+                self.thread = threading.Thread(target=self._run, name="ag-home-index-save", daemon=True)
+                self.thread.start()
+            self.cond.notify()
+
+    def _run(self) -> None:
+        while True:
+            with self.cond:
+                while not self.due and not self.stopping:
+                    self.cond.wait()
+                if self.stopping:
+                    return
+                index = self.due.pop(0)
+            try:
+                index.save()
+            except Exception as exc:  # noqa: BLE001 - kept the next time it is asked
+                agent_log.say(f"the home's index of {index.path} not kept: {exc!r}")
+            finally:
+                index.asked = False                      # (after its write: one of it at a time is asked for)
+
+    def stop(self) -> None:
+        """No more asked for (the agent layer shuts down: `save_all` keeps each itself); one being written now is
+        left to end -- `save_all` waits its turn behind it."""
+        with self.cond:
+            self.stopping = True
+            for index in self.due:
+                index.asked = False
+            self.due.clear()
+            self.cond.notify_all()
+
+    def start(self) -> None:
+        with self.cond:
+            self.stopping = False
+
+
+_saver = _Saver()
+
+
 def save_all() -> None:
+    """Every index's snapshot kept now, by its caller (the agent layer shutting down): the saver stopped first, each
+    index's write behind any it has under way."""
+    _saver.stop()
     with _lock:
         indexes = list(_indexes.values())
     for index in indexes:
@@ -235,6 +299,8 @@ class Index:
     def __init__(self, path: str):
         self.path = path
         self.lock = threading.RLock()
+        self.saving = threading.Lock()                # one write of its snapshot at a time (`save`): never held by a read
+        self.asked = False                            # its snapshot is asked of the saver, or being written by it
         self.loaded = False
         self._reset()
 
@@ -248,6 +314,8 @@ class Index:
         self.tasks: Dict[str, int] = {}
         self.tasks_mark: Optional[List[Any]] = None
         self.ended: Set[Tuple[Any, Any]] = set()                # (pid, started) known to have ended: never asked again
+        self.epoch = getattr(self, "epoch", 0) + 1    # which reading from the start this is (`save`: one written
+        #                                               across another is of the one before)
         self.dirty: Set[str] = set()                  # channels changed since the snapshot was kept
         self.reset = True                             # the snapshot to be kept whole
         self.saved_at = 0.0
@@ -291,10 +359,7 @@ class Index:
                            if c["n"] and not c.get("gone") and (wanted is None or ch in wanted))
             out = [self._agent(conn, ch, self.channels[ch]) for ch in chans]
             if KEEP and (self.dirty or self.reset) and time.time() - self.saved_at >= SAVE_SECONDS:
-                try:
-                    self.save()
-                except Exception as exc:  # noqa: BLE001 - kept the next time
-                    agent_log.say(f"the home's index of {self.path} not kept: {exc!r}")
+                _saver.ask(self)                      # (kept off this read: it waits on nothing of agent.db's write)
         out.sort(key=lambda a: a.created or 0, reverse=True)
         if CHECK:
             self._check(conn, wanted, out, now)
@@ -619,25 +684,37 @@ class Index:
         self.reset, self.dirty = False, set()
 
     def save(self) -> None:
-        """Its snapshot kept: the channels changed since, its marks; whole after a start from the beginning."""
-        with self.lock:
-            if not self.loaded:
-                return
-            whole, dirty = self.reset, list(self.channels) if self.reset else [ch for ch in self.dirty if ch in self.channels]
-            rows = [(self._file(), ch, json.dumps(self.channels[ch])) for ch in dirty]
-            kept = json.dumps({"version": VERSION, "events_after": self.events_after, "reads_after": self.reads_after,
-                               "mark": self.mark, "ended": sorted(list(e) for e in self.ended)[-256:]})
-            self.dirty, self.reset = set(), False
-        try:
-            with store.transaction(STATE, CHANNELS) as db:
-                if whole:
-                    db.execute(f"DELETE FROM {CHANNELS} WHERE file = ?", (self._file(),))
-                db.executemany(f"INSERT OR REPLACE INTO {CHANNELS} (file, channel, kept) VALUES (?, ?, ?)", rows)
-                db.execute(f"INSERT OR REPLACE INTO {STATE} (file, kept, kept_at) VALUES (?, ?, ?)",
-                           (self._file(), kept, time.time()))
-        except Exception:
-            with self.lock:                            # kept the next time
-                self.dirty |= set(dirty)
-                self.reset = self.reset or whole
-            raise
-        self.saved_at = time.time()
+        """Its snapshot kept: the channels changed since, its marks; whole after a start from the beginning. What is
+        written is taken under its lock -- the index as it is at that moment, its marks with it -- and written with
+        the lock let go: a read of the home never waits for the write (the server's, on a copy of the home's data).
+        One write at a time (`saving`), so an older snapshot is never written after a newer. Not written: what it
+        took is the index's to keep again, with whatever changed meanwhile."""
+        with self.saving:
+            with self.lock:
+                if not self.loaded:
+                    return
+                whole = self.reset
+                dirty = list(self.channels) if whole else [ch for ch in self.dirty if ch in self.channels]
+                file = self._file()
+                rows = [(file, ch, json.dumps(self.channels[ch])) for ch in dirty]
+                kept = json.dumps({"version": VERSION, "events_after": self.events_after,
+                                   "reads_after": self.reads_after, "mark": self.mark,
+                                   "ended": sorted(list(e) for e in self.ended)[-256:]})
+                epoch = self.epoch
+                self.dirty, self.reset = set(), False
+            try:
+                with store.transaction(STATE, CHANNELS) as db:
+                    if whole:
+                        db.execute(f"DELETE FROM {CHANNELS} WHERE file = ?", (file,))
+                    db.executemany(f"INSERT OR REPLACE INTO {CHANNELS} (file, channel, kept) VALUES (?, ?, ?)", rows)
+                    db.execute(f"INSERT OR REPLACE INTO {STATE} (file, kept, kept_at) VALUES (?, ?, ?)",
+                               (file, kept, time.time()))
+            except Exception:
+                with self.lock:                        # kept the next time
+                    self.dirty |= set(dirty)
+                    self.reset = self.reset or whole
+                raise
+            with self.lock:
+                if self.epoch != epoch:                # read from its start again while this was written: what is
+                    self.reset = True                  # kept is of before -- kept whole the next time
+                self.saved_at = time.time()

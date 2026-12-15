@@ -174,6 +174,101 @@ class BigHomeTest(unittest.TestCase):
                      "events": [fact("session_state", 10)]}])              # (the class's home, as the other tests find it)
         self.assertEqual({a.channel: a.events for a in self.read()[0]}[gone], before[gone])
 
+    def forget_snapshot(self):
+        """What these tests kept in agent.db let go of again: the other tests' indexes are made from the start."""
+        with store.transaction(home_index.STATE, home_index.CHANNELS) as db:
+            db.execute(f"DELETE FROM {home_index.CHANNELS}")
+            db.execute(f"DELETE FROM {home_index.STATE}")
+
+    def kept_reads(self):
+        """A read of the home with its snapshot due (KEEP on, SAVE_SECONDS 0) -> how long it took."""
+        conn = store.group_db(self.made["group"])
+        try:
+            began = time.monotonic()
+            home_index.of(conn).agents(conn, None, time.time())
+            return time.monotonic() - began
+        finally:
+            conn.close()
+
+    def test_a_read_never_waits_for_its_snapshot_s_write_and_what_is_not_written_is_kept_later(self):
+        import threading
+        gate, entered, wrote = threading.Event(), threading.Event(), []
+        real = store.transaction
+
+        @contextlib.contextmanager
+        def held(*tables):                                   # agent.db's write, not answering (a silent server)
+            entered.set()
+            if not gate.wait(30):
+                raise RuntimeError("never released")
+            with real(*tables) as db:
+                yield db
+            wrote.append(time.monotonic())
+        was = home_index.keep(True)
+        self.addCleanup(self.forget_snapshot)
+        self.addCleanup(home_index.keep, was)
+        self.addCleanup(gate.set)
+        with unittest.mock.patch.object(home_index, "SAVE_SECONDS", 0.0), \
+                unittest.mock.patch.object(store, "transaction", held):
+            self.assertLess(self.kept_reads(), 5.0)                      # the first read: asks, and goes on
+            self.assertTrue(entered.wait(10))                            # (its write under way, held)
+            index = next(iter(home_index._indexes.values()))
+            self.assertFalse(index.lock.acquire(blocking=False) is False)    # its readers' lock is free meanwhile
+            index.lock.release()
+            took = [self.kept_reads() for _ in range(5)]                 # reads while the write stays blocked
+            self.assertLess(max(took), 2.0, took)
+            self.assertEqual((wrote, len(home_index._saver.due)), ([], 0))   # one write of it, none queued behind
+            self.write(random.Random(7), 30, tag="held")                 # changes while the write is blocked
+            self.kept_reads()
+            newer = set(index.dirty)
+            self.assertTrue(newer)
+            gate.set()
+            deadline = time.time() + 10
+            while not wrote and time.time() < deadline:
+                time.sleep(0.02)
+            self.assertEqual(len(wrote), 1)
+            self.assertTrue(newer <= index.dirty | set())                # what changed meanwhile still to keep
+            deadline = time.time() + 10
+            while index.dirty and time.time() < deadline:                # ... and kept by the next read's asking
+                self.kept_reads()
+                time.sleep(0.05)
+            self.assertEqual(index.dirty, set())
+        home_index.keep(False)                                           # (nothing more kept by these reads)
+        mine, sql, _ = self.read()
+        self.assertEqual(mine, sql)
+        home_index._indexes.clear()                                      # a process started again: read from what
+        mine, sql, folded = self.read()                                  # was kept, nothing folded in twice
+        self.assertEqual(mine, sql)
+        self.assertEqual(folded, 0)
+
+    def test_a_write_that_fails_leaves_what_it_took_and_what_changed_since_to_keep(self):
+        was = home_index.keep(True)
+        self.addCleanup(self.forget_snapshot)
+        self.addCleanup(home_index._saver.start)
+        self.addCleanup(home_index.keep, was)
+        with unittest.mock.patch.object(home_index, "SAVE_SECONDS", float("inf")):   # (kept only as this test says)
+            self.read()
+        index = next(iter(home_index._indexes.values()))
+        self.assertTrue(index.reset)
+        import sqlite3
+        with unittest.mock.patch.object(store, "transaction", side_effect=sqlite3.OperationalError("not reached")):
+            with self.assertRaises(sqlite3.OperationalError):
+                index.save()
+        self.assertTrue(index.reset)                                     # still to be kept whole
+        index.save()
+        self.assertEqual((index.reset, index.dirty), (False, set()))
+        self.write(random.Random(3), 10, tag="fail")
+        self.read()
+        first = set(index.dirty)
+        with unittest.mock.patch.object(store, "transaction", side_effect=sqlite3.OperationalError("not reached")):
+            with self.assertRaises(sqlite3.OperationalError):
+                index.save()
+        self.assertEqual(index.dirty, first)
+        home_index.save_all()                                            # shutting down: each kept by its caller
+        self.assertEqual(index.dirty, set())
+        self.assertTrue(home_index._saver.stopping)
+        home_index._saver.ask(index)                                     # ... and nothing asked of the saver after
+        self.assertEqual((home_index._saver.due, index.asked), ([], False))
+
     def test_some_agents_alone(self):
         self.read()
         some = set(self.made["long"] + self.made["channels"][-3:])

@@ -94,6 +94,7 @@ import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
 import { startArgs } from "./shared/start_args.ts";
+import { isWriter, laterTouches } from "./relationships/marks/touch_writer.ts";
 import { InitialFiling } from "./relationships/tree/initial_filing.ts";
 import { filingClient } from "./connections/services/filing_client.ts";
 
@@ -210,6 +211,9 @@ export async function build(o: {
     openThere: (body) => launch.ask("apps.open", body, refreshApps),
   });
   places.application.executorOpening = executorOpening;
+  // The reader's touch after a call the agent layer already took (a message, an answer, a rename) is kept on a
+  // thread of its own: the platform's never waits on galaxia.db's write for it (relationships/marks/touch_writer.ts).
+  places.marks.touchedMarks.later = laterTouches(home.database, o.say ?? say);
   gate.instances = places.instanceAnswers.gateInstances(); // the instance a call names: relationships/'s
   places.followMachines(machines, o.say ?? say); // (step 25.3: one removed, its agents' own executors there closed)
   apps.places = {
@@ -327,14 +331,8 @@ export async function build(o: {
 
   // files/: a folder's files read for an app's panel, the edit guard -- a service no part imports, what it needs of
   // apps/ handed in
-  const docs = new Files({
-    apps,
-    agents,
-    now: () => clock.now(),
-    jobs,
-    there: front.docsThere,
-    reuseRunChecks: () => !isInstance(home.folder),
-  });
+  const reuseRunChecks = () => !isInstance(home.folder);
+  const docs = new Files({ apps, agents, now: () => clock.now(), jobs, there: front.docsThere, reuseRunChecks });
   // agents/: what apps ask of agents -- an agent's pane, the public agents.* calls, starts, ag's settings
   const filed = () => void changes.ring(null, "list");
   const initialFiling = new InitialFiling(home, filed, o.say ?? say, () => filingClient(home));
@@ -566,7 +564,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 }
 
 // (run as the program)
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(import.meta.filename)) {
+// (not on the thread that keeps the reader's touches, which is this same file: relationships/marks/touch_writer.ts)
+if (!isWriter() && process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(import.meta.filename)) {
   main().then(
     (code) => {
       if (code >= 0) process.exit(code);

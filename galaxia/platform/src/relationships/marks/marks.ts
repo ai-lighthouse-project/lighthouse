@@ -57,6 +57,12 @@ export class Marks implements Offered {
     this.touchedMarks.touch(group, items);
   }
 
+  /** (the reader's own, after a call the agent layer already took: a message, an answer, a rename) The same, kept
+   * off the platform's thread: never waits on the database (touched.ts's `touchLater`). */
+  touchLater(group: string | null | undefined, items: Iterable<string>): number {
+    return this.touchedMarks.touchLater(group, items);
+  }
+
   /** Every item the reader touched, whatever its group. */
   touched(): Set<string> {
     return this.touchedMarks.items();
