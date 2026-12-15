@@ -6,6 +6,7 @@ instance showing its server, and `lighthouse stop --all` on it leaving the serve
 starts its server first (its supervisor and the rest mocked: the platform's own reads of the split are part B's). Each
 test's supervisors end with it, their process groups killed."""
 
+import json
 import os
 import shutil
 import signal
@@ -37,6 +38,21 @@ def until(test, wait=20.0):
         time.sleep(0.05)
     return test()
 
+
+
+class StatusOfACopy(unittest.TestCase):
+    """(step 45, R3) A copied home's status: its data folder a copy, kept by the home's own copy service (its "log")
+    -- never told to start with `lighthouse server start`, which refuses a copy's folder."""
+
+    def test_a_copy_s_folder_names_the_command_that_starts_it(self):
+        folder = tempfile.mkdtemp(prefix="gx-copy-")
+        self.addCleanup(shutil.rmtree, folder, True)
+        with open(os.path.join(folder, homes.ROLE_FILE), "w") as fh:
+            json.dump({"role": homes.COPY_ROLE, "server": "/srv/lh", "copy": "c1"}, fh)
+        self.assertEqual(server.lines(folder), [f"server:        {folder}  (a copy of /srv/lh's data: its copy service "
+                                                f"is the home's own log, which `lighthouse start` starts)"])
+        os.remove(os.path.join(folder, homes.ROLE_FILE))                # (any other folder: as before)
+        self.assertEqual(server.lines(folder)[0], f"server:        {folder}  (not running: lighthouse server start)")
 
 class Split(unittest.TestCase):
     """A scratch home split: the instance `home` (data.json) and its server's folder `folder` (role.json)."""

@@ -54,6 +54,7 @@ default), and `join` makes it whole again -- while what runs there goes on (spli
 
 import argparse
 import contextlib
+import json
 import os
 import sys
 import time
@@ -264,6 +265,10 @@ def lines(folder: str) -> List[str]:
         return moved_status(folder)[1]
     held = supervised.status(folder)
     if held is None:
+        copy_of = _copy_of(folder)
+        if copy_of is not None:                     # (step 45, R3: `server start` refuses a copy's folder)
+            return [f"server:        {folder}  (a copy of {copy_of}'s data: its copy service is the home's own log, "
+                    f"which `lighthouse start` starts)"]
         return [f"server:        {folder}  (not running: lighthouse server start)"] + remote_lines(folder)
     out = [f"server:        {folder}  (supervisor pid {held['pid']})"]
     kind_of = {p["name"]: (p.get("labels") or {}).get("kind") for p in held["processes"]}
@@ -274,6 +279,16 @@ def lines(folder: str) -> List[str]:
         line += f"  restarted {r.restarts}x" if r.restarts else ""
         out.append(line)
     return out + remote_lines(folder)
+
+
+def _copy_of(folder: str) -> Optional[str]:
+    """The server whose data `folder` is a copy of (its role.json: step 45, R3), or None for any other folder."""
+    try:
+        with open(os.path.join(folder, homes.ROLE_FILE), encoding="utf-8") as fh:
+            role = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    return str(role.get("server") or "?") if isinstance(role, dict) and role.get("role") == homes.COPY_ROLE else None
 
 
 def remote_lines(folder: str) -> List[str]:
