@@ -18,7 +18,7 @@ export const aborted = (err: unknown): boolean =>
 /** The note's page: `text`, and a link to `retry` ("Try again"), if given -- as a data: URL. */
 export function notePage(text: string, dark: boolean, retry?: string): string {
   const esc = text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string);
-  const html = `<!doctype html><meta charset="utf-8"><title>Galaxia</title><style>
+  const html = `<!doctype html><meta charset="utf-8"><title>Lighthouse</title><style>
     body{margin:0;height:100vh;display:grid;place-items:center;font:14px -apple-system,system-ui,sans-serif;
       background:${dark ? "#1b1b1d" : "#fafafa"};color:${dark ? "#d4d4d8" : "#3f3f46"}}
     main{max-width:640px;padding:24px} pre{white-space:pre-wrap;font:12px ui-monospace,monospace;opacity:.8}

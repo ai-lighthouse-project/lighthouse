@@ -71,7 +71,7 @@ export function page(at: Built, snapshot: Record<string, unknown> | null = null)
     text = fs.readFileSync(at.index, "utf8");
   } catch {
     return (
-      '<!doctype html><meta charset=utf-8><title>Galaxia</title><p style="font: 14px system-ui; margin: 40px">' +
+      '<!doctype html><meta charset=utf-8><title>Lighthouse</title><p style="font: 14px system-ui; margin: 40px">' +
       `Lighthouse's page is not built here. In the repository, run <code>${COMMAND}</code>, then reload. ` +
       "(A Lighthouse wheel comes with it built.)</p>"
     );
