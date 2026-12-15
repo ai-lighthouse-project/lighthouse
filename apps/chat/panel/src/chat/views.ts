@@ -75,7 +75,10 @@ export interface FeedDef {
 /** The actor's session, as the card reads it (sessions.py's): or, none yet, one stopped in the actor's directory (none
  * known: null). */
 export type CardSession = Partial<
-  Pick<Session, "permission_mode" | "queued" | "status" | "last_error" | "terminal" | "session_id" | "model">
+  Pick<
+    Session,
+    "permission_mode" | "queued" | "status" | "last_error" | "not_kept" | "terminal" | "session_id" | "model"
+  >
 > & { cwd?: Session["cwd"] | null };
 
 /** What a view draws with (see above). */

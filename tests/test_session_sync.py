@@ -277,6 +277,102 @@ class LocalSession(CopyBed):
                              [(sid, "local-choice", "vm1")])
 
 
+    def test_a_row_the_server_refuses_for_good_is_kept_refused_said_and_never_sent_again(self):
+        """A change made while the server was away to an agent the server deleted meanwhile: refused for good, kept
+        as refused with why, said once, never sent again, and the copy's other rows go on at their pace."""
+        self.own_copy()
+        fake = SimpleNamespace(_changed=lambda *args: None)
+        gone = registry.Sessions.create(fake, "g", self.tmp, harness="codex").id
+        file = session_sync.path(self.home)
+        self.assertTrue(_wait(lambda: not session_sync.publish(self.home, file, gone)
+                              and not session_sync.rows(file, gone)))
+        self.stop_server()
+        self.assertEqual(agents.change(gone, model="offline-choice").model, "offline-choice")
+        made = registry.Sessions.create(fake, "g", self.tmp, harness="codex").id     # (made offline: uploaded later)
+        self.there("agents/agents.db").execute("DELETE FROM sessions WHERE session_id=?", (gone,))
+        self.proc = start_service(self.server)
+
+        sent, said, stop = [], [], RecordingStop()
+        original = session_sync._upload
+
+        def upload(root, row):
+            sent.append(row["session_id"])
+            return original(root, row)
+
+        def uploaded():
+            return not session_sync.rows(file, made) and sent.count(gone) == 1 and len(stop.waits) >= 6
+
+        with mock.patch.object(session_sync, "_upload", side_effect=upload):
+            worker = threading.Thread(target=session_sync.run, args=(self.home, stop, said.append))
+            worker.start()
+            try:
+                self.assertTrue(_wait(uploaded))
+            finally:
+                stop.set()
+                worker.join(15)
+        self.assertFalse(worker.is_alive())
+        why = "it was deleted on the server meanwhile"
+        self.assertEqual(session_sync.not_kept(self.home), {gone: why})
+        self.assertEqual(sent.count(gone), 1)                       # never sent again
+        self.assertEqual([line for line in said if gone in line],
+                         [f"Session sync: session {gone} not kept on the server: {why}"])      # said once
+        self.assertNotIn(4, stop.waits)                              # no round slowed for it
+        self.assertEqual(session_sync.rows(file, gone), {})          # the copy shows the server's: none
+        server = self.there("agents/agents.db")
+        self.assertEqual(server.execute("SELECT session_id FROM sessions").fetchall(), [(made,)])
+        with mock.patch.object(session_sync, "_upload", side_effect=AssertionError("sent again")):
+            session_sync.flush(gone)                                 # nor does a flush send it
+
+
+class RecordingStop(threading.Event):
+    """A worker's stop that keeps each wait it was asked (how long a round waits before the next)."""
+
+    def __init__(self):
+        super().__init__()
+        self.waits = []
+
+    def wait(self, timeout=None):
+        if timeout is not None:
+            self.waits.append(timeout)
+        return super().wait(timeout)
+
+
+class RoundsWait(unittest.TestCase):
+    def test_the_server_not_reached_slows_the_round_and_one_rows_own_error_does_not(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        rows = {"a": {}, "b": {}}
+
+        def publish(root, file, sid):
+            if sid == "a":
+                raise failure[0]
+
+        for failure, slowed in (([UpstreamDown("not reached")], True), ([sqlite3.OperationalError("its own")], False)):
+            stop, said = RecordingStop(), []
+            with mock.patch.object(session_sync, "path", return_value=Path(folder, "pending.db")), \
+                    mock.patch.object(session_sync, "_publish_retirements"), \
+                    mock.patch.object(session_sync, "rows", return_value=rows), \
+                    mock.patch.object(session_sync, "publish", side_effect=publish):
+                worker = threading.Thread(target=session_sync.run, args=(folder, stop, said.append))
+                worker.start()
+                self.assertTrue(_wait(lambda: len(stop.waits) >= 3))
+                stop.set()
+                worker.join(5)
+            self.assertEqual(set(stop.waits[:3]), {4} if slowed else {0.5})
+            self.assertEqual(len(said), 1)                           # said once while it lasts
+
+
+class SessionOfNotKept(unittest.TestCase):
+    def test_a_session_says_what_the_server_did_not_keep_only_where_it_refused(self):
+        from galaxia.agents.knowledge.agents.agents import session_of
+        from galaxia.agents.model.agent import Agent, Listed
+        listed = Listed(agent=Agent(id="a1", group="g", harness="claude", cwd="/w", permission_mode="auto",
+                                    created_at="2026-12-14T00:00:00+00:00"))
+        self.assertNotIn("not_kept", session_of(listed))
+        self.assertEqual(session_of(listed, None, "its group was changed on the server meanwhile")["not_kept"],
+                         "its group was changed on the server meanwhile")
+
+
 class DataMadeACopyLater(unittest.TestCase):
     def test_pending_rows_are_uploaded_once_the_data_becomes_a_copy(self):
         """The worker started on an instance whose data was no copy yet (a standby's data made a moved server's copy

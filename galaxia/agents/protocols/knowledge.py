@@ -33,7 +33,8 @@ class Knowledge(Protocol):
         """The agent's session, as `sessions` lists it."""
         ...
 
-    def session_of(self, listed: Listed, place: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    def session_of(self, listed: Listed, place: Optional[Mapping[str, Any]] = None,
+                   not_kept: Optional[str] = None) -> Dict[str, Any]:
         """An agent as AgentAPI's `session` and `sessions` give it (the wire's, until step 20c's phase 5 types it): its
         row's fields under the table's names (Agent.session()), and -- the registry's, not the store's alone -- what the
         runtime holds of it now; `place`, where another Lighthouse instance runs it (instances.py's `places`)."""

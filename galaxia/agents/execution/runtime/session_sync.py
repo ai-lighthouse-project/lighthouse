@@ -3,18 +3,28 @@
 The runtime reads a pending row over its replica. Revisions are allocated in the
 same transaction as the row and survive its retirement. The server compares
 revisions even when an earlier upload's reply never reached this copy.
+
+A row the server refuses for good (an IntegrityError of its write: the session
+deleted there, its group changed there, another creation under its id) is kept
+as refused, with why (`not_kept`), and never sent again: it is left out of the
+rows read here and of the uploads, so this copy shows the server's session as
+it is, Chat says what was not kept, and the other rows go on at their pace. A
+refusal that is not for good (the server not reached, the session outside the
+copy's scope for now) is tried again.
 """
 import fcntl
 import json
 import sqlite3
 import threading
+import time
 from contextlib import closing
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Set
 
 from galaxia.agents import db
 from galaxia.core import home
 from galaxia.core.db import changes
+from galaxia.core.db.client import DbDown
 
 Row = Dict[str, Any]
 
@@ -38,10 +48,48 @@ def _open(file: Path) -> sqlite3.Connection:
         conn.execute("CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, "
                      "row TEXT NOT NULL, through INTEGER)")
         conn.execute("CREATE TABLE IF NOT EXISTS revisions (id TEXT PRIMARY KEY, revision INTEGER NOT NULL)")
+        _refused_table(conn)
     except BaseException:
         conn.close()
         raise
     return conn
+
+
+def _refused_table(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS refused (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, "
+                 "reason TEXT NOT NULL, at REAL NOT NULL)")
+
+
+class NotKept(sqlite3.IntegrityError):
+    """The server refused a pending row for good (module doc): kept as refused, `reason` in plain words."""
+
+    def __init__(self, sid: str, reason: str) -> None:
+        super().__init__(f"session {sid} not kept on the server: {reason}")
+        self.sid, self.reason = sid, reason
+
+
+def _plainly(exc: sqlite3.IntegrityError) -> str:
+    """Why the server refused, as Chat says it (`not_kept`)."""
+    said = str(exc)
+    if "no longer on the server" in said or "session was deleted" in said:
+        return "it was deleted on the server meanwhile"
+    if "changed its starting group" in said:
+        return "its group was changed on the server meanwhile"
+    if "different creation" in said:
+        return "the server holds another agent under its id"
+    return said
+
+
+def not_kept(root: str) -> Dict[str, str]:
+    """{session: why the server refused, for good, what this copy changed of it} (module doc); {} where none was, or
+    the data is no copy."""
+    file = path(root)
+    if file is None or not file.exists():
+        return {}
+    with closing(sqlite3.connect(file)) as conn:
+        if not db.has(conn, "refused"):
+            return {}
+        return {sid: reason for sid, reason in conn.execute("SELECT id,reason FROM refused")}
 
 
 def _run_tables(conn: sqlite3.Connection) -> None:
@@ -120,8 +168,9 @@ def rows(file: Optional[Path], sid: Optional[str] = None) -> Dict[str, Row]:
     with closing(sqlite3.connect(file)) as conn:
         if not db.has(conn, "pending"):
             return {}
-        query = "SELECT id,row,through FROM pending"
-        found = conn.execute(query) if sid is None else conn.execute(query + " WHERE id=?", (sid,))
+        query = "SELECT id,row,through FROM pending WHERE " + (
+            "id NOT IN (SELECT id FROM refused)" if db.has(conn, "refused") else "1")
+        found = conn.execute(query) if sid is None else conn.execute(query + " AND id=?", (sid,))
         return {key: {**json.loads(raw), "_through": through} for key, raw, through in found}
 
 
@@ -245,13 +294,23 @@ def publish(root: str, file: Path, sid: str) -> None:
     # Serialize uploads across processes. Readers and local writers never take this lock.
     with file.with_suffix(".lock").open("a") as guard, closing(sqlite3.connect(file)) as local:
         fcntl.flock(guard, fcntl.LOCK_EX)
-        while found := local.execute("SELECT revision,row,through FROM pending WHERE id=?", (sid,)).fetchone():
+        with local:
+            _refused_table(local)
+        while found := local.execute("SELECT revision,row,through FROM pending WHERE id=? "
+                                     "AND id NOT IN (SELECT id FROM refused)", (sid,)).fetchone():
             revision, payload, through = found
             if through is None:
                 row = json.loads(payload)
                 if not visible(root, {sid: row}):
                     raise sqlite3.OperationalError(f"session {sid} is outside this copy's current scope")
-                through = _upload(root, {**row, "sync_revision": revision})
+                try:
+                    through = _upload(root, {**row, "sync_revision": revision})
+                except sqlite3.IntegrityError as exc:       # (for good: never sent again, Chat told)
+                    reason = _plainly(exc)
+                    with local:
+                        local.execute("INSERT OR REPLACE INTO refused VALUES (?,?,?,?)",
+                                      (sid, revision, reason, time.time()))
+                    raise NotKept(sid, reason) from None
                 with local:
                     if not local.execute("UPDATE pending SET through=? WHERE id=? AND revision=?",
                                          (through, sid, revision)).rowcount:
@@ -287,9 +346,10 @@ def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
     rows are (`path`), is read again each round, not once as it starts: a home whose data became a copy after its
     agent service started (UNCOPIED_WAIT) has its new sessions uploaded all the same -- else none reached the server
     until that service was restarted, and another Lighthouse launching there never saw the session's owner."""
-    previous = ""
+    previous: Set[str] = set()                     # what was said last round: each error said once while it lasts
     while not stop.is_set():
-        error = ""
+        said: Set[str] = set()
+        down = False
         wait = 0.5
         try:
             file = path(root)
@@ -302,11 +362,18 @@ def run(root: str, stop: threading.Event, warn: Callable[[str], None]) -> None:
                         return
                     try:
                         publish(root, file, sid)
-                    except (OSError, sqlite3.Error) as exc:
-                        error = str(exc)
+                    except NotKept as exc:              # for good: said once, never sent again (module doc)
+                        warn(f"Session sync: {exc}")
+                    except DbDown as exc:               # the server not reached: every row waits for it
+                        said.add(str(exc))
+                        down = True
+                        break
+                    except (OSError, sqlite3.Error) as exc:     # this row's alone: the others go on at their pace
+                        said.add(str(exc))
         except (OSError, sqlite3.Error) as exc:
-            error = str(exc)
-        if error and error != previous:
-            warn(f"Session sync pending: {error}")
-        previous = error
-        stop.wait(4 if error else wait)
+            said.add(str(exc))
+            down = True
+        for line in sorted(said - previous):
+            warn(f"Session sync pending: {line}")
+        previous = said
+        stop.wait(4 if down else wait)

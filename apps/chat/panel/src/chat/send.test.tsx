@@ -139,6 +139,21 @@ describe("a send", () => {
     });
     expect(failed.textContent).toBe("no directory");
   });
+
+  it("says what the server did not keep of the session, after why it failed", () => {
+    const session = { status: "idle", last_error: null, not_kept: "its group was changed on the server meanwhile" };
+    const line = errLine({ actor: A, held: "", session, toTerminal: null });
+    expect(line.textContent).toBe(
+      "What changed here while the server could not be reached was not kept: its group was changed on the server meanwhile.",
+    );
+    const failed = errLine({
+      actor: A,
+      held: "",
+      session: { ...session, status: "failed", last_error: "x" },
+      toTerminal: null,
+    });
+    expect(failed.textContent).toBe("x");
+  });
 });
 
 describe("the header's controls", () => {

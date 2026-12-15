@@ -365,17 +365,22 @@ class AgentsCalls:
 
     def sessions(self) -> List[Dict[str, Any]]:
         """Every session started from the platform, newest first (the view's agents.sessions), as the wire has it."""
-        from galaxia.agents.execution.runtime import instances
+        from galaxia.agents.execution.runtime import instances, session_sync
+        from galaxia.core import home as homes
         knowledge = self.parts.knowledge
         session_of = knowledge.session_of                # (looked up once, not for each agent)
         places = instances.places()                      # other instances' agents: their terminals read from their rows
-        return [session_of(s, places.get(s.agent.id)) for s in knowledge.sessions(self.parts.sessions)]
+        not_kept = session_sync.not_kept(homes.HOME)     # (11.13) what the server refused for good, a copy's
+        return [session_of(s, places.get(s.agent.id), not_kept.get(s.agent.id))
+                for s in knowledge.sessions(self.parts.sessions)]
 
     def session(self, agent: AgentId) -> Dict[str, Any]:
         """The agent's session, as `sessions` lists it (the view's agents.session)."""
-        from galaxia.agents.execution.runtime import instances
+        from galaxia.agents.execution.runtime import instances, session_sync
+        from galaxia.core import home as homes
         listed = self.parts.knowledge.session(self.parts.sessions, agent)
-        return self.parts.knowledge.session_of(listed, instances.places((agent,)).get(agent))
+        return self.parts.knowledge.session_of(listed, instances.places((agent,)).get(agent),
+                                               session_sync.not_kept(homes.HOME).get(agent))
 
     def run_of(self, actor: AgentId, token: Optional[str] = None) -> RunOf:
         """As whom a call the platform carries for `actor` with its run's `token` is answered: the rule an agent's

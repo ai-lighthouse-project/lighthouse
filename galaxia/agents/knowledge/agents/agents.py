@@ -46,13 +46,16 @@ def session(registry: Optional[Started], agent: AgentId) -> Listed:
     return row
 
 
-def session_of(listed: Listed, place: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+def session_of(listed: Listed, place: Optional[Mapping[str, Any]] = None,
+               not_kept: Optional[str] = None) -> Dict[str, Any]:
     """An agent as AgentAPI's `session` and `sessions` give it (the wire's, until step 20c's phase 5 types it): its
     row's fields under the table's names (Agent.session()), and -- the registry's, not the store's alone -- what the
     runtime holds of it now. `place`: where another Lighthouse instance runs it (instances.py's `places`: {name, home,
     up}), None for this instance's own. This runtime holds nothing of such an agent, so whether its terminal is open
     is read from its row: open while the row's status says so ("terminal", written by the instance that runs it), and
-    that instance is not known to be down."""
+    that instance is not known to be down. `not_kept` (11.13): why the server refused for good what this instance, its
+    data a copy, changed of the session while it could not reach it (execution's session_sync.py `not_kept`), given
+    only where it did."""
     out = listed.agent.session()
     now = listed.now
     if now is NOTHING_RUNNING:                  # (most: the runtime runs nothing for it)
@@ -68,6 +71,8 @@ def session_of(listed: Listed, place: Optional[Mapping[str, Any]] = None) -> Dic
                                            **({"sender": m.sender} if m.sender is not None else {})} for m in now.sent],
                    unsent=[{"cid": m.cid, "text": m.text, "at": m.at, "why": m.why,
                             **({"sender": m.sender} if m.sender is not None else {})} for m in now.unsent])
+    if not_kept:
+        out["not_kept"] = not_kept
     return out
 
 

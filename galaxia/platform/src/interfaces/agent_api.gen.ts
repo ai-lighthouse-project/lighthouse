@@ -1,4 +1,4 @@
-// agent_api 11.12's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
+// agent_api 11.13's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
 // by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
@@ -832,6 +832,11 @@ export interface SessionRow {
   /** when its process started */
   since?: number | null;
   sent?: SentShown[];
+  /** (11.13) on an instance whose data is a copy: why the server refused for good what this instance changed of the
+   * session while it could not reach it (the session deleted there, its group changed there), which Chat says; absent
+   * where nothing was refused
+   */
+  not_kept?: string;
 }
 
 /** An agent as the home lists it (knowledge's home.py: agents.py's `agents_of`, or the home's index, with the sessions

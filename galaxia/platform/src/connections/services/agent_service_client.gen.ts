@@ -1,11 +1,11 @@
-// agent_api 11.12's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
+// agent_api 11.13's client and types: GENERATED from galaxia/agents/protocols/agent_api.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "agent_api";
-export const VERSION = "11.12";
+export const VERSION = "11.13";
 
 /** an agent's stable Lighthouse channel id */
 export type AgentId = string;
@@ -836,6 +836,11 @@ export interface SessionRow {
 	/** when its process started */
 	since?: number | null;
 	sent?: SentShown[];
+	/** (11.13) on an instance whose data is a copy: why the server refused for good what this instance changed of the
+	 * session while it could not reach it (the session deleted there, its group changed there), which Chat says; absent
+	 * where nothing was refused
+	 */
+	not_kept?: string;
 }
 
 /** An agent as the home lists it (knowledge's home.py: agents.py's `agents_of`, or the home's index, with the sessions

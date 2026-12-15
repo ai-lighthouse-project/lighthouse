@@ -2294,6 +2294,9 @@ export interface components {
       turns: number;
       status: string;
       last_error: string | null;
+      /** (AgentAPI 11.13) on an instance whose data is a copy: why the server refused for good what it changed of the
+       * session while it could not reach it */
+      not_kept?: string;
       kept: number;
       model: string | null;
       started_as: string | null;

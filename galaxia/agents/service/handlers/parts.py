@@ -77,10 +77,12 @@ class AgentParts:
         """What a read of the home is given of the other parts now (knowledge/agents/home.py's Given): the state
         follower, once watching; the application's titles of groups; and each coordinator agent's name after its scope
         (organization's `scope_names`); (step 43, I3) where other instances' agents run, and whether those are up."""
-        from galaxia.agents.execution.runtime import instances
+        from galaxia.agents.execution.runtime import instances, session_sync
         from galaxia.agents.knowledge.agents.home import Given
+        from galaxia.core import home
         return Given(follower=self.follower, titles=self.application.group_titles,
-                     coordinator_names=self.organization.scope_names, places=instances.places, places_for=instances.places)
+                     coordinator_names=self.organization.scope_names, places=instances.places, places_for=instances.places,
+                     not_kept=lambda: session_sync.not_kept(home.HOME))
 
     @property
     def execution(self) -> Execution:

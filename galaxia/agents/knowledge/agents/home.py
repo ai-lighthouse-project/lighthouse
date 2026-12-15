@@ -79,6 +79,9 @@ class Given:
     coordinator_names: Callable[[List[Agent], Dict[str, str]], Dict[str, str]] = _no_names
     places: Callable[[], Dict[str, Dict[str, Any]]] = dict
     places_for: Optional[Callable[[Set[Any]], Dict[str, Dict[str, Any]]]] = None
+    #: (11.13) why the server refused for good what this instance changed of each session (execution's session_sync.py
+    #: `not_kept`: {agent: why}; none in a home whose data is no copy)
+    not_kept: Callable[[], Dict[str, str]] = dict
 
 
 NOTHING = Given()                       # a read given nothing: no follower, no titles, no scope's names (a test)
@@ -424,6 +427,7 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
     # (step 43) the agents other instances run: their sessions' terminals read from their rows (`session_of`), and their
     # processes not asked after on this machine (`with_states`)
     places = reading.places_for(channels) if channels is not None and reading.places_for else reading.places()
+    not_kept = reading.not_kept()
     for listed in started:
         s, now_held = listed.agent, listed.now
         g = by_name.get(s.group)
@@ -443,7 +447,7 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
                                                   last=agent_log.seconds(s.created_at), started=True,
                                                   started_by=by, subagent=subagent))
             g["agents"].append(a)
-        session = a.session = view_agents.session_of(listed, places.get(s.id))
+        session = a.session = view_agents.session_of(listed, places.get(s.id), not_kept.get(s.id))
         role = session["role"]                   # (as AgentAPI says it: an attachment's, its JSON)
         if role:                                 # a coordinator agent: named after its scope unless the reader named it
             a.role = role

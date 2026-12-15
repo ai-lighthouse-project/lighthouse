@@ -1,4 +1,4 @@
-"""agent_api 11.12's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
+"""agent_api 11.13's clients and types: GENERATED from galaxia/agents/protocols/agent_api.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -22,7 +22,7 @@ from galaxia.utils import rpc
 from galaxia.agents.model.plain import Base, new_dict, new_list, plain, typed
 
 INTERFACE = "agent_api"
-VERSION = "11.12"
+VERSION = "11.13"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -974,6 +974,10 @@ class SessionRow(TypedDict):
     since: NotRequired[Optional[Number]]
     """when its process started"""
     sent: NotRequired[List[SentShown]]
+    not_kept: NotRequired[str]
+    """(11.13) on an instance whose data is a copy: why the server refused for good what this instance changed of the
+    session while it could not reach it (the session deleted there, its group changed there), which Chat says; absent
+    where nothing was refused"""
 
 
 class AgentInstance(TypedDict):
