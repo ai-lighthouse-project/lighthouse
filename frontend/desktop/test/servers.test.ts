@@ -57,11 +57,13 @@ describe("this machine's clients, each a window onto its server", () => {
   test("where they live: GALAXIA_CLIENTS, else ~/.galaxia-clients where that is there, else ~/.lighthouse-clients", () => {
     assert.equal(clientsRoot({ GALAXIA_CLIENTS: root }), root);
     assert.equal(clientsRoot({ LIGHTHOUSE_CLIENTS: root }), root); // (its name since the rename to Lighthouse)
-    assert.equal(clientsRoot({}), ownFolder(".galaxia-clients", ".lighthouse-clients"));
+    // (HOME a folder of the test's own: what this machine's home holds is never read)
     const top = mkdtempSync(path.join(os.tmpdir(), "gx-own-"));
     try {
-      assert.equal(ownFolder(".galaxia-clients", ".lighthouse-clients", top), path.join(top, ".lighthouse-clients"));
+      assert.equal(clientsRoot({ HOME: top }), path.join(top, ".lighthouse-clients"));
+      assert.equal(clientsRoot({ HOME: top, GALAXIA_CLIENTS: "~/c" }), path.join(top, "c"));
       mkdirSync(path.join(top, ".galaxia-clients"));
+      assert.equal(clientsRoot({ HOME: top }), path.join(top, ".galaxia-clients"));
       assert.equal(ownFolder(".galaxia-clients", ".lighthouse-clients", top), path.join(top, ".galaxia-clients"));
     } finally {
       rmSync(top, { recursive: true, force: true });

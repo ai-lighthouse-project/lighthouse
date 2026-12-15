@@ -13,10 +13,11 @@ export const START_WAIT = 120_000; // ms: a checkout's platform builds its page 
 
 /** Lighthouse's home: the one given, else GALAXIA_HOME (or LIGHTHOUSE_HOME, its name since the rename to Lighthouse), else
  * ~/.galaxia where that is a folder of its own (the user's from before the rename), else ~/.lighthouse -- made absolute
- * as galaxia/core/home.py makes it (its `own_folder`). */
+ * as galaxia/core/home.py makes it (its `own_folder`), `~` the environment's HOME (else this process's home). */
 export function homeOf(env: NodeJS.ProcessEnv, given?: string): string {
-  const raw = given || env.GALAXIA_HOME || env.LIGHTHOUSE_HOME || ownFolder(".galaxia", ".lighthouse");
-  return path.resolve(raw.replace(/^~(?=$|\/)/, os.homedir()));
+  const user = env.HOME || os.homedir();
+  const raw = given || env.GALAXIA_HOME || env.LIGHTHOUSE_HOME || ownFolder(".galaxia", ".lighthouse", user);
+  return path.resolve(raw.replace(/^~(?=$|\/)/, user));
 }
 
 /** `~/<before>` where a folder of that name is there, of its own (not a link), else `~/<now>` (core/home.py's

@@ -98,8 +98,10 @@ def child_env(scratch: str, home: str) -> dict:
 
 
 def config(harness: str, home: str) -> None:
-    """~/.galaxia/config.toml, whole, its harness's command wrap.py's."""
-    with open(os.path.expanduser("~/.galaxia/config.toml"), encoding="utf-8") as fh:
+    """The user's home's config.toml (~/.galaxia, or ~/.lighthouse: core/home.py's own_folder), whole, its harness's
+    command wrap.py's."""
+    from galaxia.core.home import own_folder
+    with open(os.path.join(own_folder(".galaxia"), "config.toml"), encoding="utf-8") as fh:
         text = fh.read()
     command = tomllib.loads(text)["cli"]["harnesses"][harness]["command"]
     section = re.search(rf"(?ms)^\[cli\.harnesses\.{harness}\]\n.*?(?=^\[|\Z)", text)

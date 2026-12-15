@@ -1,6 +1,6 @@
 // frontend/desktop/src/platform.ts: finding the home's platform, or starting it, as `ag` does. Fake servers and a fake `ag`.
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
@@ -36,11 +36,20 @@ function script(name: string, body: string): string {
 }
 
 describe("homeOf", () => {
-  test("the one given, else GALAXIA_HOME, else ~/.galaxia, made absolute -- never AG_HOME", () => {
-    assert.equal(homeOf({}, "/x/home"), "/x/home");
-    assert.equal(homeOf({ GALAXIA_HOME: "/y/home", AG_HOME: "/z/ag" }), "/y/home");
-    assert.equal(homeOf({ AG_HOME: "/z/ag" }), path.join(os.homedir(), ".galaxia"));
-    assert.equal(homeOf({ GALAXIA_HOME: "~/h/../h2" }), path.join(os.homedir(), "h2"));
+  test("the one given, else GALAXIA_HOME or LIGHTHOUSE_HOME, else ~/.galaxia where it is a folder, else ~/.lighthouse", () => {
+    // (made absolute, never AG_HOME; HOME a folder of the test's own: what this machine's home holds is never read)
+    const user = mkdtempSync(path.join(tmp, "user-"));
+    assert.equal(homeOf({ HOME: user }, "/x/home"), "/x/home");
+    assert.equal(homeOf({ HOME: user, GALAXIA_HOME: "/y/home", AG_HOME: "/z/ag" }), "/y/home");
+    assert.equal(homeOf({ HOME: user, LIGHTHOUSE_HOME: "/n/home" }), "/n/home");
+    assert.equal(homeOf({ HOME: user, GALAXIA_HOME: "~/h/../h2" }), path.join(user, "h2"));
+    assert.equal(homeOf({ HOME: user, AG_HOME: "/z/ag" }), path.join(user, ".lighthouse")); // (none from before)
+    mkdirSync(path.join(user, ".lighthouse"));
+    symlinkSync(path.join(user, ".lighthouse"), path.join(user, ".galaxia")); // (moved, a link left: the new one)
+    assert.equal(homeOf({ HOME: user }), path.join(user, ".lighthouse"));
+    rmSync(path.join(user, ".galaxia"));
+    mkdirSync(path.join(user, ".galaxia")); // (the user's of before, a folder of its own: it still)
+    assert.equal(homeOf({ HOME: user }), path.join(user, ".galaxia"));
   });
 });
 

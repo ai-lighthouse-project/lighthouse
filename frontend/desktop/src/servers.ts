@@ -29,8 +29,10 @@ export interface ServerWindow {
 /** (step 32.1) Where this machine's clients live: GALAXIA_CLIENTS (LIGHTHOUSE_CLIENTS), else ~/.galaxia-clients where
  * that is a folder of its own (from before the rename to Lighthouse), else ~/.lighthouse-clients. */
 export function clientsRoot(env: NodeJS.ProcessEnv): string {
-  const given = env.GALAXIA_CLIENTS || env.LIGHTHOUSE_CLIENTS || ownFolder(".galaxia-clients", ".lighthouse-clients");
-  return path.resolve(given.startsWith("~") ? path.join(os.homedir(), given.slice(1)) : given);
+  const user = env.HOME || os.homedir(); // (the environment's home, as homeOf's)
+  const given =
+    env.GALAXIA_CLIENTS || env.LIGHTHOUSE_CLIENTS || ownFolder(".galaxia-clients", ".lighthouse-clients", user);
+  return path.resolve(given.startsWith("~") ? path.join(user, given.slice(1)) : given);
 }
 
 function addressIn(folder: string): string | null {
