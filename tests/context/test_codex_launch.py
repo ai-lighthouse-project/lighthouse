@@ -361,6 +361,67 @@ class ServersFile(Home):
         self.assertIn(self.file(f"galaxia-{edited}"), said[0])
         self.assertIn(os.path.join(self.codex_home, "config.toml"), said[0])
 
+    def profile(self, pid, extra=""):
+        """Run `pid`'s profile in the codex home as `servers_file` writes it (made in a folder of its own, so no prune
+        runs here), with `extra` after it, as codex adds to it."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as other:
+            codex.servers_file([*SERVERS], other, os.getpid())
+            with open(os.path.join(other, f"galaxia-{os.getpid()}.config.toml")) as fh:
+                text = fh.read()
+        with open(self.file(f"galaxia-{pid}"), "w") as fh:
+            fh.write(text + extra)
+
+    def test_codex_s_own_new_model_counter_is_no_saved_setting(self):
+        """codex 0.174.0 writes `[tui] model_availability_nux` into every run's profile (how often it showed its
+        new-model notice): that alone kept every file of an ended run. Now such a file is removed; one with a setting of
+        its reader's beside it (/model's choice) is still kept, and said."""
+        counted, chosen = dead_pid(), dead_pid()
+        self.profile(counted, '\n[tui.model_availability_nux]\n"gpt-6.1-sol" = 3\n')
+        self.profile(chosen, 'model = "gpt-6.2-sol"\n\n[tui.model_availability_nux]\n"gpt-6.1-sol" = 1\n')
+        notes = codex.prune(self.codex_home)
+        left = os.listdir(self.codex_home)
+        self.assertNotIn(f"galaxia-{counted}.config.toml", left)
+        self.assertIn(f"galaxia-{chosen}.config.toml", left)
+        self.assertEqual(len(notes), 1)
+        self.assertIn(f"galaxia-{chosen}", notes[0])
+
+    def test_the_agent_service_s_start_sweeps_ended_runs_profiles_and_nothing_else(self):
+        """`sweep`, as the agent service starts: CODEX_HOME's ended runs' profiles removed (as written, or with codex's
+        own counter alone); a run still going keeps its own; one with saved settings kept; nothing else touched."""
+        gone, counted, chosen, alive = dead_pid(), dead_pid(), dead_pid(), os.getppid()
+        self.profile(gone)
+        self.profile(counted, '\n[tui.model_availability_nux]\n"gpt-6.1-sol" = 4\n')
+        self.profile(chosen, 'model_reasoning_effort = "high"\n')
+        self.profile(alive)
+        others = {"config.toml": 'model = "x"\n', "auth.json": "{}", "work.config.toml": "",
+                  f"galaxia-{gone}.config.toml.bak": ""}
+        for name, text in others.items():
+            with open(os.path.join(self.codex_home, name), "w") as fh:
+                fh.write(text)
+        removed, kept = codex.sweep({"CODEX_HOME": self.codex_home})
+        left = sorted(os.listdir(self.codex_home))
+        self.assertEqual(removed, 2)
+        self.assertEqual(left, sorted([*others, f"galaxia-{chosen}.config.toml", f"galaxia-{alive}.config.toml"]))
+        self.assertEqual(len(kept), 1)
+        for name, text in others.items():
+            with open(os.path.join(self.codex_home, name)) as fh:
+                self.assertEqual(fh.read(), text, name)
+        self.assertEqual(codex.sweep({"CODEX_HOME": os.path.join(self.codex_home, "none")}), (0, []))
+
+    def test_the_agent_service_sweeps_as_it_starts_unless_the_stub_stands_in(self):
+        """runtime/launch.py's `upkeep` (the agent service's start) runs codex's `at_service_start` -- its sweep -- and
+        says what it did; nothing where the stub stands in for every harness."""
+        from unittest import mock
+        from galaxia.agents.execution.harnesses import stub
+        from galaxia.agents.execution.runtime import launch
+        for stubbed, said in ((False, ["codex's per-run profiles: 3 of ended runs removed; 1 kept, holding settings "
+                                       "codex saved"]), (True, [])):
+            with mock.patch.object(stub, "on", return_value=stubbed), \
+                    mock.patch.object(codex, "sweep", return_value=(3, ["kept one"])) as swept:
+                self.assertEqual(launch.upkeep(), said, f"stub on: {stubbed}")
+                self.assertEqual(swept.called, not stubbed)
+
     def test_a_file_of_its_pid_codex_saved_to_is_kept(self):
         pid = os.getpid()
         codex.servers_file([*SERVERS], self.codex_home, pid)

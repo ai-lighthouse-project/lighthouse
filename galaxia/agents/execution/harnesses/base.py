@@ -760,6 +760,11 @@ class LauncherBase:
         """Command-line options for the published app-skill root, where used."""
         return []
 
+    def at_service_start(self) -> List[str]:
+        """(the agent service's start: runtime/launch.py's `upkeep`) What its launches left behind for runs that have
+        ended, cleaned up -> what to say of it. Nothing by default."""
+        return []
+
     def launch(self, run: "Run", settings: Dict[str, Any], home: str) -> "Launch":
         """The command and environment that run it once (launching.py's `Run` -> `Launch`), with what it is told
         to start first (its hook server) started; launching.LaunchError where it cannot be set up. A harness this has

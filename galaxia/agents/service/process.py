@@ -365,6 +365,15 @@ class Daemon:
             say(f"the supervisor's connection ended ({why}): its agents are gone with it; stopping")
             self.stopping.set()
 
+    def _upkeep(self) -> None:
+        """What the harnesses' launches left for runs that have ended -- codex's per-run profiles -- cleaned up once,
+        off the start's way (runtime/launch.py's `upkeep`)."""
+        def run() -> None:
+            from galaxia.agents.execution.runtime import launch
+            for line in launch.upkeep():
+                say(line)
+        threading.Thread(target=run, name="agent-daemon-upkeep", daemon=True).start()
+
     # -- the runs still on the old rule (32.3a: galaxia/agents/execution/runtime/old_rule.py)
 
     def _old_rule(self) -> None:
@@ -471,6 +480,7 @@ class Daemon:
         self.local.start_watching()
         self._old_rule()                            # (32.3a) once, before any call is answered: runs from before listed
         self._stored()                              # (32.3c0) once: runs whose registration holds a token listed
+        self._upkeep()
         self._sources()
         self._listen()                              # served once it is built: a client waits for its socket
         self._join_router()                         # (step 43) a split home's: what is asked of another instance's agents

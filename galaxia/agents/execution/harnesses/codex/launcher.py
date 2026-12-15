@@ -28,10 +28,12 @@ such threads), where the arguments name a profile of their own (codex takes one)
 one TOML cannot say back as it was. The file holds no secret: codex reads the MCP servers' token from its environment
 (`bearer_token_env_var`). Its pid is the process codex runs as -- drivers/later.py execs the launch, so codex's own,
 or its npm launcher's (node), which lives until codex ends -- on the machine it runs on (launch_there.py makes a
-client's run's launch there). At each launch, a `galaxia-<pid>.config.toml` of that codex home whose process has ended
-is removed, if it still holds exactly what was written (`HASH_MARK`'s line: the hash of its content as parsed). With
-`-p`, codex saves what its reader changes in its terminal (/model's default, its theme, a folder's trust, ...) to that
-file, not config.toml: one codex saved to is kept, and each launch's notes say where those settings are.
+client's run's launch there). A `galaxia-<pid>.config.toml` whose process has ended is removed at the next launch of
+codex and as the agent service starts (`prune`, `sweep`), if it still holds what was written (`HASH_MARK`'s line: the
+hash of its content as parsed), codex's own counters aside (BOOKKEEPING: 0.174.0 counts its new-model notice in it on
+every run, which kept every file). With `-p`, codex saves what its reader changes in its terminal (/model's default, its
+theme, a folder's trust, ...) to that file, not config.toml: one codex saved to is kept, and each launch's notes say
+where those settings are.
 
 The provider, as codex resolves it: with `--oss`, `--local-provider`, then `oss_provider` (`-c`, the
 profile's, codex's config.toml's); otherwise `-c model_provider=...` in the arguments, then ag's
@@ -413,6 +415,9 @@ def plan(args: List[str], settings: Dict[str, Any], env: Dict[str, str], command
 #: what was written -- the hash of its content as parsed (`_hash_of`), so the prune knows one codex has saved to.
 SERVERS_FILE = re.compile(r"^galaxia-(\d+)\.config\.toml$")
 HASH_MARK = "# galaxia: "
+#: What codex writes in a run's profile of its own accord, no setting of its reader's (0.174.0: how often it has shown
+#: its new-model notice, `[tui] model_availability_nux`): left out of what `_as_written` compares.
+BOOKKEEPING = (("tui", "model_availability_nux"),)
 SERVERS = "mcp_servers"
 RUN_TOKEN_QUERY = "run_token="                          # (run_token.py's QUERY: a token in a url keeps it a `-c`)
 
@@ -481,6 +486,12 @@ def _as_written(path: str) -> bool:
         table = tomllib.loads(text)
     except (OSError, ValueError):
         return False
+    for table_name, key in BOOKKEEPING:                    # (codex's own counters: none of its reader's settings)
+        sub = table.get(table_name)
+        if isinstance(sub, dict):
+            sub.pop(key, None)
+            if not sub:
+                del table[table_name]
     marks = [line[len(HASH_MARK):].strip() for line in text.splitlines() if line.startswith(HASH_MARK)]
     return len(marks) == 1 and marks[0] == _hash_of(table)
 
@@ -509,6 +520,24 @@ def prune(codex_home: str, keep: Optional[int] = None) -> List[str]:
                         f"they are in that file, not in {os.path.join(codex_home, 'config.toml')} -- move any you "
                         f"want there, then delete the file")
     return said
+
+
+def sweep(env: Optional[Dict[str, str]] = None) -> Tuple[int, List[str]]:
+    """(the agent service's start) `prune` of the codex home its launches use (CODEX_HOME, else ~/.codex) -> how many
+    files were removed, and what to note of those kept (codex saved settings to them). A run still going keeps its
+    file; nothing else of the codex home is touched."""
+    env = os.environ if env is None else env
+    codex_home = os.path.abspath(os.path.expanduser(env.get("CODEX_HOME") or "~/.codex"))
+    try:
+        before = {n for n in os.listdir(codex_home) if SERVERS_FILE.match(n)}
+    except OSError:
+        return 0, []
+    said = prune(codex_home)
+    try:
+        after = {n for n in os.listdir(codex_home) if SERVERS_FILE.match(n)}
+    except OSError:
+        after = before
+    return len(before - after), said
 
 
 def servers_given(args: List[str]) -> List[Tuple[int, int, str]]:
@@ -567,7 +596,8 @@ def servers_file(args: List[str], codex_home: str, pid: Optional[int], dry_run: 
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(f"{HASH_MARK}{_hash_of(table)}\n"
-                     f"# Lighthouse's: this run's MCP servers (codex's -p {name}); removed once the run has ended\n{text}")
+                     f"# Lighthouse's: this run's MCP servers (codex's -p {name}); removed once the run has ended, at "
+                     f"codex's next launch\n{text}")
         os.replace(tmp, path)
     except OSError as exc:
         try:
@@ -700,6 +730,14 @@ class CodexLauncher(LauncherBase):
     # What it sets for each command it runs (checked in 0.169.1's and 0.174.0's binaries): its thread and call, and, under its sandbox,
     # the sandbox's kind and that the network is off -- none of it to reach another session, or a shell an app opens
     session_env = ("CODEX_THREAD_ID", "CODEX_TOOL_CALL_ID", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED")
+
+    def at_service_start(self) -> List[str]:
+        """Its per-run profiles of runs that have ended (`sweep`), removed as the agent service starts."""
+        gone, kept = sweep()
+        if not gone and not kept:
+            return []
+        return [f"codex's per-run profiles: {gone} of ended runs removed; {len(kept)} kept, holding settings codex "
+                "saved"]
 
     def app_skill_layout(self, headless: bool) -> Optional[AppSkillLayout]:
         # The app-server driver registers the directory with skills/extraRoots/set.

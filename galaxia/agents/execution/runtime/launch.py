@@ -395,6 +395,21 @@ def _skill_key(name: str) -> str:
     return next((name[len(p):] for p in SKILL_PREFIXES if name.startswith(p)), name)
 
 
+def upkeep() -> List[str]:
+    """(the agent service's start) Each harness's cleanup of what its launches left for runs that have ended (its
+    `at_service_start`: codex's per-run profiles) -> what to say. None where the stub stands in for every harness: no
+    run of this service's is a real one, and what a harness keeps is the user's (the tests)."""
+    if stub.on():
+        return []
+    said: List[str] = []
+    for h in harnesses.HARNESSES.values():
+        try:
+            said += h.at_service_start()
+        except Exception as exc:  # noqa: BLE001 - said; its next launch cleans up as before
+            said.append(f"{h.name}: what its ended runs left not cleaned up ({exc!r})")
+    return said
+
+
 def machine_tools_mode(s: Agent) -> str:
     return home_settings.agents(home.HOME).machine_tools_for(s.harness)
 
