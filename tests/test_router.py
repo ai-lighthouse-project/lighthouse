@@ -303,6 +303,41 @@ class ReplicaLaunchTest(unittest.TestCase):
                         "not joined again")
         self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
 
+    def drop(self, name):
+        """`name`'s link lost as in an outage (its server not reached): its connection ends with no word to the router
+        (no `leave`), and it does not join again."""
+        link = self.links[name]
+        link.stopping.set()
+        link.client.close()
+
+    def test_after_an_outage_the_full_client_joins_again_over_its_own_replica_alone(self):
+        """The full client's link gone past the router's grace -- an outage -- then back: over the replica it joined
+        over it joins again and launches both ways; as that instance over another replica, while it is away, it is
+        refused (the router keeps how it joined: server.py's `launch_binding`)."""
+        self.drop("vm")
+        self.assertTrue(until(lambda: self.router.joined["id-vm"].gone is not None), "not seen gone")
+        time.sleep(GRACE + 0.3)                                     # past the grace: down, not joining again
+        with self.assertRaises(rpc.Error):
+            self.launch("a", "vm")
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.OTHER, "id-vm")
+        self.links["vm"] = self.link("vm")                           # (over COPY, as before: setUp's `over`)
+        self.addCleanup(self.links["vm"].close)
+        self.assertTrue(until(lambda: self.links["vm"].connected), "not joined again")
+        self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
+        self.assertEqual(self.launch("vm", "a"), {"by": "a"})
+
+    def test_after_the_routers_own_restart_the_full_client_joins_again_over_its_replica(self):
+        """The server stopped and started again, its router with it (what the router kept of how each joined is gone
+        with it): the full client joins the new router over its replica and launches both ways."""
+        self.server.stop(0.5)
+        self.router = router.Router(grace=GRACE, folder=self.folder)
+        self.server = rpc.serve(self.sock, router.interface(), self.router, name="router-replica-test-again")
+        self.addCleanup(self.server.stop, 0.5)
+        self.assertTrue(until(lambda: all(l.connected for l in self.links.values())
+                              and set(self.router.joined) >= {"id-a", "id-vm"}), "not joined again")
+        self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
+        self.assertEqual(self.launch("vm", "a"), {"by": "a"})
 
 if __name__ == "__main__":
     unittest.main()
