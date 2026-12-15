@@ -46,6 +46,15 @@ export class Tools {
     this.live = live;
   }
 
+  /** App `name`'s label, as people read it (its name, where it is not installed). */
+  labelOf(name: string): string {
+    try {
+      return this.host.need(name).manifest.label;
+    } catch {
+      return name;
+    }
+  }
+
   /** A call of app `name`'s tool (module doc). `pageWait`: seconds a panel is waited for (a test's). */
   async call(
     name: string,

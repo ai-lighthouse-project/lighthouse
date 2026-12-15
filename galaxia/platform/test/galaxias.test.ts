@@ -12,10 +12,11 @@ import type { Manifest } from "@galaxia/protocol";
 import { Galaxias, type Galaxia } from "../src/apps/galaxias.ts";
 import { Instances } from "../src/apps/instances.ts";
 import { Tools } from "../src/apps/tools.ts";
+import { serveTools } from "../src/apps/tools_there.ts";
 import { backendOf, Hosted } from "../src/apps/hosted.ts";
 import { scheduleHostOf } from "../src/apps/schedules.ts";
 import type { Apps } from "../src/apps/apps.ts";
-import type { Instance, ToolResult } from "../src/interfaces/apps.ts";
+import type { AppPlaces, Instance, ToolResult } from "../src/interfaces/apps.ts";
 import type { Live } from "../src/apps/live.ts";
 import { AppError } from "../src/interfaces/dispatch.ts";
 import { Relationships } from "../src/relationships/relationships.ts";
@@ -52,12 +53,14 @@ async function galaxiasOf(said: unknown, routed: (a: Row) => unknown = () => nul
 }
 
 /** relationships/ and its instances (apps/instances.ts) on a store of their own, the apps' host given `g` -- the host's
- * records kept by group (`events`), as the agent service keeps them; `app_events` after a row: those after it. */
-function placesWith(g: Galaxias, events: Record<string, Row[]> = {}) {
+ * records kept by group (`events`), as the agent service keeps them; `app_events` after a row: those after it; the
+ * sessions the agent service knows: `rows` (as they are when asked). */
+function placesWith(g: Galaxias, events: Record<string, Row[]> = {}, rows: Row[] = []) {
   const home = path.join(tmp, `home${++n}`);
   fs.mkdirSync(home, { recursive: true });
   const store = new Store(path.join(home, "galaxia.db"), open);
   const agents = agentService({
+    rows,
     answer: (op, args) => {
       if (op !== "app_events") return undefined;
       const all = Object.values(events).flat();
@@ -305,5 +308,90 @@ describe("apps/tools_there.ts: another instance's app run by it alone", () => {
       galaxias: g,
     } as unknown as Apps);
     assert.deepEqual([...host.openApps()], ["board"]);
+  });
+});
+
+describe("apps/tools_there.ts: a carried call's access decided by the owner's own records", () => {
+  const pad = { name: "pad", label: "Pad", tools: [{ name: "add", handled_by: "backend" }] } as unknown as Manifest;
+  const session = (id: string, group: string, more: Row = {}) => ({ session_id: id, gatherer: group, ...more });
+
+  /** b, owning a Pad instance of group g, its sessions `rows`; `ask`: a's carried call of it, as a's platform sends
+   * it (its caller's group and `reachesAll` as a said them). */
+  async function owner(rows: Row[], knownWait = 0.3) {
+    const { g } = await galaxiasOf(split("ib", [A, B]));
+    const { places, ins } = placesWith(g, { g: [], h: [] }, rows);
+    const mine = await ins.open("pad", "g", "/mine");
+    const seen: Row[] = [];
+    const appPlaces = places.instanceAnswers.appPlaces() as unknown as AppPlaces;
+    const tools = new Tools(
+      {
+        need: () => ({ manifest: pad }),
+        backend: async () =>
+          ({
+            call: async (_i: Instance, _t: string, _a: Row, caller: Row) => (
+              seen.push(caller),
+              { content: [{ type: "text", text: "added" }], isError: false }
+            ),
+          }) as never,
+        mayUse: async (i, c) => !!(await appPlaces.mayUse(i, c)),
+        record: () => undefined,
+        galaxias: () => g,
+      },
+      {} as Live,
+    );
+    serveTools(g, tools, () => appPlaces, knownWait);
+    const ask = (agent: string, group: string, reachesAll: boolean) =>
+      g.routed("ia", "app.tool", {
+        app: "pad",
+        group: "g",
+        instance: mine.id,
+        tool: "add",
+        args: {},
+        caller: { agent, channel: agent, gatherer: group },
+        fromPanel: false,
+        reachesAll,
+      }) as Promise<ToolResult>;
+    return { ask, seen };
+  }
+  const text = (r: ToolResult) => String((r.content[0] as { text?: unknown }).text);
+
+  it("refuses an ordinary agent of another group though the asker says it reaches all", async () => {
+    const { ask, seen } = await owner([session("other", "h")]);
+    const got = await ask("other", "g", true); // (a's word: of g, and its coordinator)
+    assert.equal(got.isError, true);
+    assert.equal(text(got), "you may not use this Pad");
+    assert.equal(seen.length, 0, "never reached the backend");
+  });
+
+  it("lets a coordinator of the instance's group in, as its record here says, whatever the asker says", async () => {
+    const { ask, seen } = await owner([session("lead", "g", { role: "coordinator" })]);
+    for (const said of [true, false]) assert.equal((await ask("lead", "g", said)).isError, false);
+    assert.equal(seen.length, 2);
+  });
+
+  it("refuses a coordinator of another group, as a call made here would be (its scope reaches agents, not apps)", async () => {
+    const { ask } = await owner([session("far", "h", { role: "coordinator" })]);
+    assert.equal(text(await ask("far", "g", true)), "you may not use this Pad");
+  });
+
+  it("lets an ordinary agent of the instance's group in, its group the owner's record of it", async () => {
+    const { ask, seen } = await owner([session("worker", "g")]);
+    assert.equal((await ask("worker", "h", false)).isError, false); // (a said h: g, as recorded here)
+    assert.equal(seen[0].gatherer, "g");
+  });
+
+  it("refuses a caller not known here yet, saying so; one whose record arrives while waited for is let in", async () => {
+    const rows: Row[] = [];
+    const { ask } = await owner(rows, 0.3);
+    const t0 = Date.now();
+    const got = await ask("fresh", "g", true);
+    assert.ok(Date.now() - t0 >= 250, "waited for its record first");
+    assert.equal(got.isError, true);
+    assert.match(
+      text(got),
+      /^you may not use this Pad yet: it runs on the Lighthouse instance b, which does not know your agent \(fresh\) yet/,
+    );
+    setTimeout(() => rows.push(session("fresh", "g")), 100);
+    assert.equal((await ask("fresh", "g", false)).isError, false);
   });
 });

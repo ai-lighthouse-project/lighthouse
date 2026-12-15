@@ -3,6 +3,11 @@
 // there), and answered here as the owner's; refused plainly while it is not running. No backend is started here for
 // another's (`runsThere`, apps.ts's `backend`).
 //
+// (2026-12-15) The owner decides access from its own records alone: the asker's `reachesAll` (its reading of whether
+// the caller coordinates its group) is not taken, and the caller's group is the owner's record of it. A caller whose
+// session the owner does not know yet (its record not here yet: KNOWN_WAIT seconds waited for it) is refused, saying
+// so -- never let in by the asker's word, as a channel no session is would be by the app's access alone.
+//
 //   callThere(g, there, label, asked)   a call of `there`'s instance -> its result, or an error result saying why not
 //   serveTools(g, places, tools)        "app.tool", what another instance asks of one this instance owns, answered
 //   runsThere(label, there)             why its backend is not started here
@@ -17,6 +22,30 @@ import type { AgentCalls, Callbacks } from "../interfaces/services.ts";
 /** seconds a tool call asked of another Lighthouse instance waits for its answer: what a tool that waits may take
  * (tools.ts's WAITS_CALL_WAIT), and a panel's wait and answer, at most */
 export const THERE_WAIT = 700;
+/** seconds the owner waits for the session of a caller it does not know yet (module doc): its record on its way from
+ * the instance that runs it (an agent launched from another instance has its record here before its first message) */
+export const KNOWN_WAIT = 5;
+const KNOWN_EVERY = 250; // ms between its reads
+
+/** The group of agent `channel`, as this instance's records have it; KNOWN_WAIT seconds waited for a record not here
+ * yet (`wait`: a test's), null: still none. */
+async function knownGroup(places: AppPlaces, channel: string, wait = KNOWN_WAIT): Promise<string | null> {
+  const end = Date.now() + wait * 1000;
+  for (;;) {
+    const group = await places.groupOf(channel);
+    if (group !== null || Date.now() >= end) return group;
+    await new Promise((ok) => setTimeout(ok, KNOWN_EVERY));
+  }
+}
+
+/** Why a caller this instance does not know is refused, in plain words. */
+export function notKnownHere(label: string, channel: string, here: Galaxia | null): string {
+  const where = here ? `the Lighthouse instance ${here.name}` : "the Lighthouse instance that runs it";
+  return (
+    `you may not use this ${label} yet: it runs on ${where}, which does not know your agent (${channel}) yet -- its ` +
+    "record has not reached that instance. Try again in a few seconds."
+  );
+}
 
 /** A tool call as apps.ts's `call` was given it. */
 export interface Asked {
@@ -66,8 +95,9 @@ function callerOf(c: Record<string, unknown>): Caller {
   };
 }
 
-/** (module doc) "app.tool" answered: the call made here, of an instance this Lighthouse instance owns. */
-export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces): void {
+/** (module doc) "app.tool" answered: the call made here, of an instance this Lighthouse instance owns, its caller's
+ * access decided by this instance's own records. `knownWait`: seconds a caller not known yet is waited for (a test's). */
+export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces, knownWait = KNOWN_WAIT): void {
   g.serve("app.tool", async (_from, a) => {
     const id = String(a.instance ?? "");
     let inst: Instance;
@@ -81,7 +111,14 @@ export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces): 
     if (g.elsewhere(inst.id)) throw new AppError(`${inst.id}: not this Lighthouse instance's`, 409);
     const args = (a.args ?? {}) as Record<string, unknown>;
     const caller = callerOf((a.caller ?? {}) as Record<string, unknown>);
-    return tools.call(inst.app, inst, String(a.tool ?? ""), args, caller, !!a.fromPanel, !!a.reachesAll);
+    if (caller.channel) {
+      const group = await knownGroup(places(), caller.channel, knownWait);
+      if (group === null)
+        return toolError(notKnownHere(tools.labelOf(inst.app), caller.channel, g.own ? g.galaxia(g.own) : null));
+      caller.gatherer = group; // (its group as recorded here, not as the asker said)
+    }
+    // (`reachesAll`, the asker's word, not taken: whether it coordinates the instance's group is this one's to read)
+    return tools.call(inst.app, inst, String(a.tool ?? ""), args, caller, !!a.fromPanel, false);
   });
 }
 

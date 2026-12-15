@@ -16349,7 +16349,11 @@ refused plainly while the owner is down.
   instance writes and every instance follows; two at once, the last written is the one both pages show.
 - **Tool calls** (tools_there.ts): a call of another's instance -- an agent's, a panel's, the page's -- is asked of its
   owner whole ("app.tool": the caller, its group, the tool, its arguments), its access checked there as if made there,
-  700 s at most (a tool that waits); its result the owner's, or an error result saying plainly why not.
+  700 s at most (a tool that waits); its result the owner's, or an error result saying plainly why not. (2026-12-15)
+  The owner checks it by its own records alone: the asker's `reachesAll` (whether it read the caller as its group's
+  coordinator agent) is not taken, the caller's group is the owner's record of its session, and a caller whose session
+  the owner has no record of yet, after 5 s waited for it, is refused saying so ("... which does not know your agent
+  (<id>) yet"), never let in as a channel no session is would be.
 - **The group's open one.** An open where the group has one at the folder takes another instance's, where that instance
   is on this machine (its folders are this one's); one on another machine names a folder there by the same path, so one
   is opened here.
