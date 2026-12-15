@@ -924,7 +924,7 @@ class Service:
     def file_initial(self, peer: socket.socket, expected_copy: str, actor: str, created: str,
                      group: str, folder: str) -> Dict[str, Any]:
         from galaxia.core.machines.move_roster import locked_move_roster
-        from galaxia.core.router.bound_socket import binding
+        from galaxia.core.router.bound_socket import binding, replica
 
         platform = self.database(os.path.join(self.home, "galaxia.db")).path
         agents = self.database(homes.agents_db(self.home)).path
@@ -940,10 +940,11 @@ class Service:
             # tree writes. A conflicting writer can make us retry.
             conn.execute("BEGIN IMMEDIATE")
             with locked_move_roster(self.home) as roster:
-                bound = [copy for copy in roster["copies"] if binding(peer, copy) == "copy"]
-                if bound != [expected_copy]:
+                # (the replica the connection came through, by the mark its link bound it with: bound_socket.py)
+                bound = replica(binding(peer, expected_copy), roster["copies"])
+                if bound is None or bound != expected_copy:
                     return {"state": "declined"}
-                state = initial_filing.place(conn, roster, bound[0], actor, created, group, folder)
+                state = initial_filing.place(conn, roster, bound, actor, created, group, folder)
                 conn.commit()
         return {"state": state}
 
@@ -1212,10 +1213,10 @@ class Handlers:
 
     def file_initial(self, copy: str, actor: str, created: str, group: str, folder: str,
                      server: Optional[str] = None, move: Optional[str] = None) -> Dict[str, Any]:
-        from galaxia.core.router.bound_socket import binding
+        from galaxia.core.router.bound_socket import binding, replica
 
         request = rpc.current()
-        if request is None or not copy or binding(request.link.sock, copy) != "copy":
+        if request is None or not copy or replica(binding(request.link.sock, copy), (copy,)) != copy:
             return {"state": "declined"}
         if not actor or ":" in actor or not created or not group or not re.fullmatch(r"folder:[0-9]+", folder):
             raise rpc.Invalid("initial filing requires a session, creation time, group and folder")

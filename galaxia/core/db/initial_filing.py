@@ -18,9 +18,14 @@ def place(conn: sqlite3.Connection, roster: Dict[str, Any], copy: str, actor: st
     allowed = scope.scope_of(listed)
     if allowed is not None and group not in allowed:
         return "declined"
-    owner = conn.execute("SELECT home FROM agency.instances WHERE id=?", (copy,)).fetchone()
-    if not owner or not owner[0] or owner[0] != registered[0].get("home"):
+    # The instance over the copy: the one registered at the home the server's list gives it. Its id need not be the
+    # copy's (a full client runs over a replica made for another client, such as a standby's copy); none there, or
+    # more than one, declined.
+    home = registered[0].get("home")
+    owners = conn.execute("SELECT id FROM agency.instances WHERE home=?", (home,)).fetchall() if home else []
+    if len(owners) != 1:
         return "declined"
+    instance = owners[0][0]
 
     row = conn.execute(
         "SELECT instance, created_at, machine, started_as, group_name, role FROM agency.sessions WHERE session_id=?",
@@ -28,10 +33,10 @@ def place(conn: sqlite3.Connection, roster: Dict[str, Any], copy: str, actor: st
     if row is None:
         if conn.execute("SELECT 1 FROM agency.sqlite_master WHERE type='table' AND name='session_discards'").fetchone():
             if conn.execute("SELECT 1 FROM agency.session_discards WHERE session_id=? AND instance=?",
-                            (actor, copy)).fetchone():
+                            (actor, instance)).fetchone():
                 return "declined"
         return "waiting"
-    if row[:3] != (copy, created, None) or row[5]:
+    if row[:3] != (instance, created, None) or row[5]:
         return "declined"
     effective = row[4]
     for channel in (actor, row[3]):
