@@ -186,7 +186,7 @@ function Manage({ rows, naming }: { rows: MgRow[]; naming: S.Naming | null }) {
         <button
           type="button"
           className="mg-new"
-          title="A new group, with no agents yet"
+          title="A new, empty group"
           onClick={() => S.startNaming(null, null, null)}
         >
           <Icon name="group" size={14} />
@@ -198,9 +198,8 @@ function Manage({ rows, naming }: { rows: MgRow[]; naming: S.Naming | null }) {
       </div>
       <div className="mg-top">
         <p className="mg-say">
-          Agents share context only within their group. Where something is filed in the list doesn&apos;t change its
-          group: an agent&apos;s group is changed in its chat&apos;s Details (its ⓘ). Here, rename a group, merge it
-          into another, or set the group each folder starts new agents in.
+          Agents share context only within their group. Filing doesn&apos;t change an agent&apos;s group: change it in
+          its chat&apos;s Details (ⓘ).
         </p>
       </div>
       <div className="mg-tree mg-groups" role="list">
@@ -231,8 +230,7 @@ function Folders() {
     <section className="mg-part mg-folders-part" aria-label="Folders">
       <h4 className="mg-head">Folders</h4>
       <p className="mg-say">
-        What each folder&apos;s &ldquo;+&rdquo; starts new agents and apps in. Changing it moves no one; &ldquo;Put
-        everything in it in…&rdquo; moves what is filed in it, asked first.
+        The group each folder&apos;s &ldquo;+&rdquo; starts new agents and apps in. Changing it moves no one.
       </p>
       <div className="mg-tree mg-folders" role="list">
         <div className="mg-row top" data-key={top.key} role="listitem">

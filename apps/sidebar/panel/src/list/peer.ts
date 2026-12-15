@@ -25,6 +25,6 @@ export const appPeerOf = (inst: unknown): { peer?: Peer } => {
 export const peerSaid = (p: Peer): { text: string; title: string } => ({
   text: `on ${p.name}${p.down ? " · not running" : ""}`,
   title:
-    `It runs on ${p.name}, another Lighthouse of this server: only ${p.name} drives it` +
+    `Runs on ${p.name}, another Lighthouse of this server` +
     (p.down ? `. ${p.name} isn't running, so neither is it` : ""),
 });

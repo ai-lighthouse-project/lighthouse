@@ -154,7 +154,7 @@ export function TaskCard({ host, g, t, edit }: { host: CardHost; g: Gatherer; t:
         <Notices key={o.id} host={host} g={g} o={o} named={apps.length > 1} />
       ))}
       <TabLine host={host} k={key(g.name, taskId(t.id))} />
-      <div className="c-hint">Double-click its name in the list to rename it</div>
+      <div className="c-hint">Double-click the name to rename</div>
     </>
   );
 }
@@ -205,7 +205,7 @@ export function AppCard({ host, g, o, edit }: { host: CardHost; g: Gatherer; o: 
       {!host.snapshot && edit ? <EditBox host={host} e={edit} /> : null}
       {notices.length ? <Notices host={host} g={g} o={o} /> : <div className="c-st">No notifications</div>}
       <TabLine host={host} k={key(g.name, t === null ? appItem(o.id) : taskId(t))} />
-      <div className="c-hint">Double-click its name to rename it</div>
+      <div className="c-hint">Double-click the name to rename</div>
     </>
   );
 }

@@ -93,7 +93,7 @@ export function StartMore({
           <select
             className="pick runs-pick"
             aria-label="Runs on"
-            title="The Lighthouse client it runs on: each by its alias, then its machine"
+            title="The Lighthouse client it runs on"
             value={machine}
             onChange={(ev) => setMachine(ev.target.value)}
           >
@@ -112,7 +112,7 @@ export function StartMore({
           <select
             className="pick commands-pick"
             aria-label="Its commands on"
-            title="The Lighthouse its commands and edits run on: where it runs, or any Lighthouse this one uses"
+            title="Where its commands and edits run"
             value={commands}
             onChange={(ev) => setCommands(ev.target.value)}
           >

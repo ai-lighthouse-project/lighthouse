@@ -45,9 +45,9 @@ export function MessageBox({ children }: { children: ReactNode }) {
         }}
         className="nt-text"
         rows={2}
-        placeholder="Message a new agent"
+        placeholder="Message"
         aria-label="Message a new agent"
-        title="Enter to start a new agent · Shift+Enter for a new line"
+        title="Shift+Enter for a new line"
         enterKeyHint="send"
         spellCheck
         value={s.text}
@@ -95,7 +95,7 @@ export function MessageBox({ children }: { children: ReactNode }) {
         >
           <StrokeIcon d={ICONS.attach} size={16} />
           <span className="lbl">Attach image</span>
-          <Tip text="Attach an image, or paste or drop one in" />
+          <Tip text="Attach, paste or drop an image" />
         </button>
         {children}
         <button
@@ -106,7 +106,7 @@ export function MessageBox({ children }: { children: ReactNode }) {
           onClick={() => void send()}
         >
           <StrokeIcon d={ICONS.send} size={16} />
-          <Tip text="Start a new agent · Enter" />
+          <Tip text="Start agent · Enter" />
         </button>
       </div>
     </div>

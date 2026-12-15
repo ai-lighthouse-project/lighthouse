@@ -94,9 +94,7 @@ export function Palette({ done }: { done: (back?: boolean) => void }) {
               </li>
             ))
           ) : (
-            <li className="palette-none">
-              {all.length ? "No command matches" : "No commands yet: an app you install may add some"}
-            </li>
+            <li className="palette-none">{all.length ? "No command matches" : "No commands yet"}</li>
           )}
         </ul>
       </div>

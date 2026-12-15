@@ -212,7 +212,7 @@ export function drawNewTab(into: HTMLElement, tab: string, keys = true): void {
       into.querySelector<HTMLElement>(":scope > .nt-wait") ||
         Object.assign(document.createElement("div"), {
           className: "nt-wait",
-          textContent: "Or click a task in the list to open it here.",
+          textContent: "Click a task in the list to open it here.",
         }),
     );
   }

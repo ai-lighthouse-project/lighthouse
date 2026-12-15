@@ -185,7 +185,7 @@ describe("the list in React", () => {
     const aside = draw({ ...home, gatherers: gs }, hostOf());
     const tag = (k: string) => aside.querySelector<HTMLElement>(`[data-key="${k}"] .row-peer`);
     expect(tag("g/a2")?.textContent).toBe("on b");
-    expect(tag("g/a2")?.title).toBe("It runs on b, another Lighthouse of this server: only b drives it");
+    expect(tag("g/a2")?.title).toBe("Runs on b, another Lighthouse of this server");
     expect(tag("g/a1")?.textContent).toBe("on b · not running");
     expect(tag("g/a1")?.className).toBe("row-on row-peer down");
     expect(tag("g/a1")?.title).toContain("b isn't running, so neither is it");

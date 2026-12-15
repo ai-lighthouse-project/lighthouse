@@ -270,10 +270,10 @@ function DirBox(props: {
   const folders = props.g ? folderPicks(foldersOf(props.g, props.home), props.dir) : [];
   return (
     <div className="start-box" role="dialog" aria-label="Working directory">
-      <div className="head">Where the new agent works</div>
+      <div className="head">Working directory</div>
       <div className="dir-field">
         <label>
-          Working directory
+          Path
           <input
             ref={input}
             type="text"

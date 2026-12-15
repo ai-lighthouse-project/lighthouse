@@ -241,7 +241,7 @@ class Builder {
     if (open) {
       node.kids = closed ? this.closedRows(f.id) : [...(crew ? [crew] : []), ...this.boxRows(f.id)];
       if (!node.kids.length)
-        node.empty = ctx.snapshot || closed ? "Empty" : "Empty · drag actors here or start one with +";
+        node.empty = ctx.snapshot || closed ? "Empty" : "Empty · drag agents here or start one with +";
     } else
       node.peek = [
         ...(crew && crew.kind === "actor" && this.inPane(crew.g, crew.a.channel) ? [crew] : []),

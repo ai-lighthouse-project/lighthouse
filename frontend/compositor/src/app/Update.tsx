@@ -74,8 +74,7 @@ function Stale() {
         <b>Lighthouse was updated</b>
       </p>
       <p className="cfg-note">
-        This page still runs the code of before, so until it is loaded again it keeps none of its changes to your tabs.
-        Reload it to use the new Lighthouse.
+        This page still runs the old code and keeps no tab changes. Reload it to use the new Lighthouse.
       </p>
       <div className="upd-go">
         <button type="button" id="update-reload" className="primary" onClick={() => page.reload()}>

@@ -145,7 +145,7 @@ export function FolderCard({ host, w, edit }: { host: CardHost; w: FolderWhat; e
           </button>
         )
       ) : (
-        <div className="c-hint">Click to open or fold it</div>
+        <div className="c-hint">Click to open or fold</div>
       )}
       {live && !w.here ? (
         <button className="c-more only" type="button" onClick={() => host.railDrill({ f: f.id })}>

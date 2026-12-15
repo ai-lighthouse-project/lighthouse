@@ -146,8 +146,7 @@ export async function send(): Promise<void> {
   // whose command rows are the commands, not what Claude says they do.
   const fullscreen = launchFullscreen(home, h);
   const sendFirst = () => G.agents.send(at, firstMessage, { group: started.gatherer, fullscreen });
-  if (started.initial_filing === "failed")
-    void G.notify.say("The agent started, but its folder choice could not be saved.").catch(() => {});
+  if (started.initial_filing === "failed") void G.notify.say("Agent started; its folder not saved.").catch(() => {});
   // File it before sending so its first turn gets the selected folder's tools.
   const first =
     p.folder === null || started.initial_filing === "queued" || started.initial_filing === "failed"

@@ -143,7 +143,7 @@ export function About() {
       </div>
       {settings ? <UpdateCard /> : null}
       <div className="row about-open" id="open-cfg" hidden={!settings}>
-        <span className="cfg-note">The look, the model Lighthouse uses and its settings, the apps</span>
+        <span className="cfg-note">Look, model and apps</span>
         <button id="open-settings" type="button" className="primary" onClick={() => acts.settings?.("general")}>
           Open Settings
         </button>
@@ -172,7 +172,7 @@ export function About() {
         </div>
         <div id="apps-cfg" hidden={!settings}>
           <div className="row">
-            <span className="apps-say">See, install and uninstall apps</span>
+            <span className="apps-say">Install and uninstall apps</span>
             <button id="manage-apps" type="button" onClick={() => acts.settings?.("apps")}>
               Manage apps
             </button>
