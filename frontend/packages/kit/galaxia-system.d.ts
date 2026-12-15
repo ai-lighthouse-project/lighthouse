@@ -236,6 +236,7 @@ export interface GalaxiaSystem {
         machine?: string;
         folder?: string;
         commands_on?: string;
+        initial_folder?: string;
       },
     ): Promise<JSONObject>;
     /** the coordinator agent over `over` ("folder:<id>" or "all" for the list root), started if it has none. A legacy group name is accepted when it resolves to one folder -> its session (capability `organize`) */

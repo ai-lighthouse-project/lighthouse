@@ -197,6 +197,19 @@
       "returns": "object",
       "ordered": false
     },
+    "file_initial": {
+      "doc": "File a newly created local actor once. The server checks the connection's bound copy and the current registration, owner, group and folder in the write. A missing session may still be uploading. Returns {state}: filed, placed, waiting, or declined.",
+      "params": [
+        {"name": "copy", "type": "string"},
+        {"name": "actor", "type": "string"},
+        {"name": "created", "type": "string"},
+        {"name": "group", "type": "string"},
+        {"name": "folder", "type": "string"},
+        {"name": "server", "type": {"optional": "string"}},
+        {"name": "move", "type": {"optional": "string"}}
+      ],
+      "returns": "object"
+    },
     "changes": {
       "doc": "(1.2) What changed in `db` after a copy's position `since` ({seq, events, schema}; `whole`: tables it asks for whole), for the copy `copy` (listed in the server's copies.json, else refused), in one read transaction (changes.py's `changes`): {schema, objects?, shapes?, seq, events, rows, new_events?, counts?, more, fresh}; `compress`: as {z: base64 of its zlib'd JSON, bytes}.",
       "params": [

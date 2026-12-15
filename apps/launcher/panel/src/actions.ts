@@ -1,5 +1,5 @@
 // What the new-tab page does: ENTER starts a new actor where its line says (agents.create: in a group, or on its own,
-// in the directory, on the harness), files it in the folder chosen (tree.move), sends it what was typed, its first
+// in the directory, on the harness), requests filing in the folder chosen, and sends it what was typed, its first
 // message (agents.send), and has the page show it in this tab (layout.show: the new tab's page opening something, the
 // page puts it in its tab) -- sent first, so Chat's first look at it has its turn opening, never its hello to a new
 // actor -- the tab's draft gone once it has started. Nothing is started till then: typing alone leaves no actor. An APP
@@ -116,7 +116,7 @@ export async function send(): Promise<void> {
   set({ busy: "Starting…", error: "" });
   const G = galaxia().system;
   let firstMessage = text;
-  let started: { session_id: string; gatherer: string };
+  let started: { session_id: string; gatherer: string; initial_filing?: "queued" | "failed" | "legacy" };
   try {
     if (s.machine && text.includes("[Image: ")) {
       const staged = await G.agents.stageImages(tab, text, g.name, s.machine, { alone });
@@ -128,10 +128,8 @@ export async function send(): Promise<void> {
       harness: h,
       ...(s.machine ? { machine: s.machine } : {}),
       ...(alone ? { alone: true } : {}),
-    })) as {
-      session_id: string;
-      gatherer: string;
-    };
+      ...(!s.machine && p.folder !== null ? { initial_folder: `folder:${p.folder}` } : {}),
+    })) as typeof started;
   } catch (e) {
     const error = `Not started: ${said(e)}`;
     if (useLauncher.getState().tab.tab === tab) set({ busy: "", error });
@@ -148,9 +146,11 @@ export async function send(): Promise<void> {
   // whose command rows are the commands, not what Claude says they do.
   const fullscreen = launchFullscreen(home, h);
   const sendFirst = () => G.agents.send(at, firstMessage, { group: started.gatherer, fullscreen });
+  if (started.initial_filing === "failed")
+    void G.notify.say("The agent started, but its folder choice could not be saved.").catch(() => {});
   // File it before sending so its first turn gets the selected folder's tools.
   const first =
-    p.folder === null
+    p.folder === null || started.initial_filing === "queued" || started.initial_filing === "failed"
       ? sendFirst()
       : G.tree
           .move(`folder:${p.folder}`, { items: [at], group: started.gatherer })

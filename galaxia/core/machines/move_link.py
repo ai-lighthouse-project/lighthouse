@@ -99,7 +99,7 @@ def serve_channel(folder: str, pair: dict[str, Any], request: Any) -> tuple[sock
     if not allowed or not homes.is_server(folder):
         raise OSError("the move link does not match the data server's authority")
     path = FOLDERS[service](folder)
-    if service == "router":
+    if service in ("router", "db"):
         from galaxia.core.router import bound_socket
         return bound_socket.connect(path, other["copy"])
     return channels.connect({"path": path})

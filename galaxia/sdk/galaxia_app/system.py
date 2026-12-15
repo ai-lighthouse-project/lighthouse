@@ -564,6 +564,7 @@ class SystemAgents(parts.Part):
         machine: Optional[str] = None,
         folder: Optional[str] = None,
         commands_on: Optional[str] = None,
+        initial_folder: Optional[str] = None,
     ) -> Dict[str, Any]:
         """a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its
         own from its start, run under `group`; its own executor (where its harness has a machine part) on
@@ -590,6 +591,7 @@ class SystemAgents(parts.Part):
             "machine": machine,
             "folder": folder,
             "commands_on": commands_on,
+            "initial_folder": initial_folder,
         })
 
     def told(self, call: str) -> Dict[str, Any]:

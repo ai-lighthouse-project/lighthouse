@@ -285,7 +285,8 @@ paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/
 # its own: core.services')
 paths = ["galaxia/core/db/"]
 deps = ["contract.db", "core", "core.db.copy_config", "core.directory_sync", "core.link.return_route", "core.log.reader",
-        "core.machines.move_link_plan", "core.machines.move_roster", "core.move_id", "core.services", "utils.rpc"]
+        "core.machines.move_link_plan", "core.machines.move_roster", "core.move_id", "core.router.bound_socket",
+        "core.services", "utils.rpc"]
 # The copy and promotion tests run staged machines commands from the checkout.
 test_deps = ["core.machines"]
 

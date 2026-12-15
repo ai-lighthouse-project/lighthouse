@@ -1464,7 +1464,8 @@
         "alone?": "boolean",
         "machine?": "string",
         "folder?": "string",
-        "commands_on?": "string"
+        "commands_on?": "string",
+        "initial_folder?": "string"
       },
       "returns": "object",
       "capability": "organize",

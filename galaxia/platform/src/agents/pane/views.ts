@@ -147,6 +147,9 @@ export class Views {
           actor.session = session;
         }
       }
+      const session = found.session as Row | undefined;
+      const filing = session && !found.instance && this.parts.filingStatus?.(session);
+      if (filing) actor.initial_filing = filing;
       record = this.withNotifications(actor, channel, agents);
     }
     yield ["actor", record];

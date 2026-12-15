@@ -94,6 +94,7 @@ import { Store } from "./shared/store.ts";
 import { startFollowing, stopper } from "./shared/stopping.ts";
 import { serviceOpener } from "./connections/services/db_client.ts";
 import { startArgs } from "./shared/start_args.ts";
+import { InitialFiling } from "./relationships/tree/initial_filing.ts";
 
 const say = (line: string): void => void process.stderr.write(`${line}\n`);
 
@@ -327,8 +328,11 @@ export async function build(o: {
   // apps/ handed in
   const docs = new Files({ apps, agents, now: () => clock.now(), jobs, there: front.docsThere }); // (32.4c: there's)
   // agents/: what apps ask of agents -- an agent's pane, the public agents.* calls, starts, ag's settings
+  const initialFiling = new InitialFiling(home, () => void changes.ring(null, "list"), o.say ?? say);
   const agentsPart = new Agents({
     agents,
+    initialFiling: (session, folder) => initialFiling.queue(session, folder),
+    filingStatus: (session) => initialFiling.status(session),
     avatar: (group, channel) => avatars.forActor(group, channel),
     notifications: (channels, names) => pendingNotifications(agentTools.timers, grants, channels, names),
     home: theHome,
@@ -438,6 +442,7 @@ export async function build(o: {
     agentTools,
     docs,
     agentsPart,
+    initialFiling,
     machines,
     machinesService,
     jobs,
@@ -516,6 +521,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const connected = parts.apps.o.installed.connected; // (step 28: what an app it starts connects to)
   if (connected) connected.url = url;
   const stopLive = startFollowing(parts, say, live ? () => startLiveApps(parts, say) : undefined);
+  parts.initialFiling.start();
   parts.machines.start(); // (the machines service followed: each machine's state as it changes)
   let addressFile: string | null = null;
   if (live) {
@@ -526,6 +532,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     parts,
     () => {
       if (addressFile) parts.home.forgetAddress(addressFile, url);
+      parts.initialFiling.stop();
       stopLive();
     },
     say,

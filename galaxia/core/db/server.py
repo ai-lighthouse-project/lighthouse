@@ -59,16 +59,18 @@ import itertools
 import json
 import os
 import re
+import socket
 import sqlite3
 import threading
 import time
 import zlib
-from contextlib import nullcontext
+from contextlib import closing, nullcontext
 from typing import Any, Callable, Deque, Dict, Iterator, List, Optional, Sequence, Set, Tuple, cast
 from urllib.parse import quote
 
 from galaxia.core import home as homes
 from galaxia.core.db import changes as recording
+from galaxia.core.db import initial_filing
 from galaxia.core.db import scope as scopes
 from galaxia.core.db.write_gate import Gate
 from galaxia.core.db.overlay import Writes
@@ -919,6 +921,32 @@ class Service:
         raw = json.dumps(out, separators=(",", ":")).encode()
         return {"z": base64.b64encode(zlib.compress(raw, 6)).decode("ascii"), "bytes": len(raw)}
 
+    def file_initial(self, peer: socket.socket, expected_copy: str, actor: str, created: str,
+                     group: str, folder: str) -> Dict[str, Any]:
+        from galaxia.core.machines.move_roster import locked_move_roster
+        from galaxia.core.router.bound_socket import binding
+
+        platform = self.database(os.path.join(self.home, "galaxia.db")).path
+        agents = self.database(homes.agents_db(self.home)).path
+        log = self.database(homes.log_db(self.home)).path
+        if not all(os.path.isfile(path) for path in (platform, agents, log)):
+            return {"state": "waiting"}
+        # The gate admits the operation before any DB lock. Neither the SQLite
+        # transaction nor the roster lock is held when the gate is left.
+        with self.gate.writing(), closing(sqlite3.connect(_uri(platform, False), uri=True, timeout=2.0)) as conn:
+            conn.execute("ATTACH DATABASE ? AS agency", (_uri(agents, False),))
+            conn.execute("ATTACH DATABASE ? AS history", (_uri(log, False),))
+            # Lock against session changes and membership events as well as
+            # tree writes. A conflicting writer can make us retry.
+            conn.execute("BEGIN IMMEDIATE")
+            with locked_move_roster(self.home) as roster:
+                bound = [copy for copy in roster["copies"] if binding(peer, copy) == "copy"]
+                if bound != [expected_copy]:
+                    return {"state": "declined"}
+                state = initial_filing.place(conn, roster, bound[0], actor, created, group, folder)
+                conn.commit()
+        return {"state": state}
+
     def changes(self, db: str, copy: str, since: Dict[str, Any], compress: bool) -> Dict[str, Any]:
         d = self.database(db)
         groups, keep, chans = self._scoped(copy, d.path)
@@ -1181,6 +1209,20 @@ class Handlers:
 
     def stats(self) -> Dict[str, Any]:
         return self.service.counts()
+
+    def file_initial(self, copy: str, actor: str, created: str, group: str, folder: str,
+                     server: Optional[str] = None, move: Optional[str] = None) -> Dict[str, Any]:
+        from galaxia.core.router.bound_socket import binding
+
+        request = rpc.current()
+        if request is None or not copy or binding(request.link.sock, copy) != "copy":
+            return {"state": "declined"}
+        if not actor or ":" in actor or not created or not group or not re.fullmatch(r"folder:[0-9]+", folder):
+            raise rpc.Invalid("initial filing requires a session, creation time, group and folder")
+        try:
+            return self.service.file_initial(request.link.sock, copy, actor, created, group, folder)
+        except sqlite3.Error as exc:
+            raise refused(exc) from None
 
     def changes(self, db: str, copy: str, since: Any = None, compress: bool = True) -> Dict[str, Any]:
         try:

@@ -524,6 +524,7 @@ export interface SystemAgents {
       machine?: string;
       folder?: string;
       commands_on?: string;
+      initial_folder?: string;
     },
   ): Promise<JSONObject>;
   /** (1.14) for the agent whose tool call `call` names, while it is answered: the apps agents are told of, each as listed (/api/apps), and those whose tools it is given by name -> {apps, offered, coordinator} (capability `coordinate`) */
