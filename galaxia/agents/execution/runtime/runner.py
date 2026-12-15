@@ -24,6 +24,7 @@ import collections
 import dataclasses
 import contextlib
 import hashlib
+import math
 import os
 import re
 import shlex
@@ -176,6 +177,12 @@ def tools_named(servers: Sequence[ToolServer]) -> str:
 
 
 GATE_STATES = ("none", "local", "listed", "waiting", "unknown")
+#: Why a message is not typed into a terminal whose tools cannot be told (`_tools_gave_up`): what Chat says of it.
+UNKNOWN_TOOLS = ("this agent's terminal was started before Lighthouse's agent service last restarted (an update "
+                 "restarts it), so which tools it has cannot be checked, and nothing was typed into it. To send it: "
+                 "close the agent (Close session, at the top of its pane), open it again from Closed in the list, "
+                 "then send the message again. Sending again without reopening will not go through.")
+WAIT_AHEAD = 5.0                   # how far past now a kept wait's start may be (two clocks' reading of one moment)
 
 
 def server_id(server: ToolServer) -> str:
@@ -197,7 +204,7 @@ def take_gate(t: Terminal, kept: Any) -> None:
     it is this very run's (its id, as the supervisor that holds its process kept it: never its process id, which
     another run may have, nor a time near its start), its state is one known, and every part of it is what
     `kept_gate` writes -- each server named and identified, none dropped. Anything else, and none kept: not known
-    ("unknown"), nothing typed on it. A run not known already, taken back again, keeps the wait it had. The servers
+    ("unknown"), nothing typed on it. A wait is one that could have begun: finite, not ahead of now. The servers
     come back without their addresses (`_resolved` finds them by id)."""
     def unknown() -> None:
         t.tools, t.gate, t.gate_ids, t.gate_wait, t.waiting = "unknown", None, None, None, None
@@ -208,8 +215,9 @@ def take_gate(t: Terminal, kept: Any) -> None:
     listed: Any = got.get("servers")
     if not t.run or got.get("run") != t.run or state not in GATE_STATES or not isinstance(listed, list):
         return unknown()
-    if not (wait is None or (isinstance(wait, (int, float)) and not isinstance(wait, bool) and wait > 0)):
-        return unknown()
+    if not (wait is None or (isinstance(wait, (int, float)) and not isinstance(wait, bool) and math.isfinite(wait)
+                             and 0 < wait <= time.time() + WAIT_AHEAD)):
+        return unknown()                             # (not a moment a wait could have begun: it would never end)
     if not (said is None or isinstance(said, str)):
         return unknown()
     servers: List[ToolServer] = []
@@ -221,7 +229,7 @@ def take_gate(t: Terminal, kept: Any) -> None:
             return unknown()                         # (one entry not understood: the whole of it is not)
         servers.append(ToolServer(name, ""))         # (no address kept: found again by its id, `_resolved`)
         ids.append(ident)
-    if (state == "waiting") != bool(servers) or (state not in ("waiting", "unknown") and (wait is not None or said)):
+    if (state == "waiting") != bool(servers) or (state != "waiting" and (wait is not None or said)):
         return unknown()
     t.tools, t.gate, t.gate_ids = str(state), (servers if state == "waiting" else None), (ids if state == "waiting" else None)
     t.gate_wait, t.waiting = (float(wait) if wait is not None else None), said
@@ -1326,11 +1334,13 @@ class Runner:
         state, missing = self._tools_state(t, s)
         if state == "ready":
             return True
+        if state == "unknown":                       # nothing will ever tell this run's tools: no wait helps it, so
+            self._tools_gave_up(t, [], state)        # what is held is told not sent now, each its own send
+            return None
         if at and t.gate_wait is None:
             t.gate_wait = now                        # (its composer ready: its wait for its tools begins)
         if t.gate_wait is not None and t.waiting is None and now >= t.gate_wait + TOOLS_WAIT:
-            t.waiting = (f"waiting for its tools: {tools_named(missing)}" if state == "waiting" else
-                         "waiting: whether this run has its tools is not known since the agent service restarted")
+            t.waiting = f"waiting for its tools: {tools_named(missing)}"
             t.note(f"{what} waits for its tools to be listed "
                    f"({', '.join(server.url for server in missing) or 'not known which'}): typed once they are, told "
                    f"not sent after {TOOLS_GIVE_UP:g}s of waiting for them")
@@ -1338,9 +1348,12 @@ class Runner:
         return False
 
     def _tools_gave_up(self, t: Terminal, missing: List[ToolServer], state: str) -> None:
-        """Its tools not listed after TOOLS_GIVE_UP of waiting for them: every message the platform holds for the
-        terminal `t` -- its first, and those behind it, none typed -- is told not sent, each its own send (`_unsent`),
-        in order. Its run still waits for them: one sent after waits again, and is typed if they came meanwhile."""
+        """Every message the platform holds for the terminal `t` -- its first, and those behind it, none typed -- told
+        not sent, each its own send (`_unsent`), in order: its tools not listed after TOOLS_GIVE_UP of waiting for them
+        (`state` "waiting": its run still waits for them -- one sent after waits again, and is typed if they came
+        meanwhile); or which tools this run was started with not known (`state` "unknown": a terminal from before the
+        agent service that has it now, with no word kept of its launch -- nothing can tell them for this process, so
+        at once, and every time, until the agent is closed and opened again; its terminal is left as it is)."""
         with self.lock:
             if self.terminal is not t or t.exited is not None or self.closing:
                 return                               # (let go of: kept for the one that takes it back, `detach`)
@@ -1348,16 +1361,19 @@ class Runner:
             with t.held_lock:
                 t.draining = False
         n = len(texts)
+        if state == "unknown":
+            t.note(f"which tools this run was started with is not known (it was started before the agent service "
+                   f"that has it now, and nothing of its launch was kept): {n} message{'' if n == 1 else 's'} not "
+                   f"sent, and none will be typed into it until it is closed and opened again")
+            self._unsent(t, texts, UNKNOWN_TOOLS)
+            return
         t.note(f"its tools not listed after {TOOLS_GIVE_UP:g}s of waiting for them "
-               f"({', '.join(server.url for server in missing) or 'not known which'}): {n} message"
+               f"({', '.join(server.url or server.name for server in missing) or 'not known which'}): {n} message"
                f"{'' if n == 1 else 's'} not sent")
         self._unsent(t, texts, (
             f"its tools ({tools_named(missing)}) were not listed after {TOOLS_GIVE_UP:g}s of waiting for them: it was "
             f"not typed into a run without them, and one sent again waits for them too -- close the agent and start "
-            f"it again if they do not come" if state == "waiting" else
-            f"whether this run has its tools could not be established since the agent service restarted, after "
-            f"{TOOLS_GIVE_UP:g}s of waiting: it was not typed, and one sent again waits too -- close the agent and "
-            f"start it again"))
+            f"it again if they do not come"))
 
     def _at_started_box(self, t: Terminal, s: Agent, noted: List[Any], what: str
                         ) -> Tuple[bool, Optional[bool]]:

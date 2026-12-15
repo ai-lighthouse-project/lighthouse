@@ -114,15 +114,32 @@ class KeptTest(unittest.TestCase):
             self.assertEqual((back.tools, back.gate, back.gate_ids, back.gate_wait, back.waiting),
                              ("unknown", None, None, None, None), kept)
 
-    def test_a_run_not_known_keeps_the_wait_it_had_when_taken_back_again(self):
-        t = term("unknown")
-        t.gate_wait, t.waiting = t.since + 7, "waiting: whether this run has its tools is not known"
+    def test_a_wait_that_could_not_have_begun_is_not_taken(self):
+        t = term()
+        t.gate_wait = time.time() - 20
+        good = runner.kept_gate(t)
+        for wait in (float("inf"), float("-inf"), float("nan"), time.time() + 3600, 1e300, 0, -5):
+            back = term("none")
+            runner.take_gate(back, dict(good, wait=wait))
+            self.assertEqual((back.tools, back.gate_wait), ("unknown", None), wait)
         back = term("none")
-        runner.take_gate(back, runner.kept_gate(t))
-        self.assertEqual((back.tools, back.gate, back.gate_wait, back.waiting), ("unknown", None, t.gate_wait, t.waiting))
-        again = term("none")
-        runner.take_gate(again, runner.kept_gate(back))
-        self.assertEqual((again.tools, again.gate_wait), ("unknown", t.gate_wait))
+        runner.take_gate(back, dict(good, wait=time.time() - 3600))     # long over: taken, and ends at the next look
+        self.assertEqual(back.tools, "waiting")
+        b = Bed(back, now=[APPS])
+        back.first = "hi"
+        with mock.patch.object(runner, "TOOLS_TAKEN", 0.0):
+            self.assertIsNone(b.gated())
+        self.assertEqual([texts for texts, _ in b.not_given], [["hi"]])
+
+    def test_a_run_not_known_comes_back_not_known_with_no_wait(self):
+        t = term("unknown")
+        kept = runner.kept_gate(t)
+        self.assertEqual((kept["tools"], kept["wait"], kept["servers"]), ("unknown", None, []))
+        back = term("none")
+        runner.take_gate(back, kept)
+        self.assertEqual((back.tools, back.gate, back.gate_wait, back.waiting), ("unknown", None, None, None))
+        runner.take_gate(back, dict(kept, wait=time.time() - 5))        # (a wait on one not known: not understood)
+        self.assertEqual((back.tools, back.gate_wait), ("unknown", None))
 
 
 class StateTest(unittest.TestCase):
@@ -261,36 +278,39 @@ class GatedTest(unittest.TestCase):
             self.assertIsNone(b.gated(at=False))
         self.assertIn("Lighthouse's tools", b.not_given[0][1])
 
-    def test_not_known_never_types_and_ends_as_not_sent_saying_so(self):
-        t = self.held("unknown")
-        for now in (RuntimeError("away"), [], [APPS]):
-            b = Bed(t, {"ag-apps": t.since + 1}, now=now)
-            self.assertIs(b.gated(at=True), False)
-        began = t.gate_wait
-        with mock.patch.object(runner.time, "time", lambda: began + 11):
-            b.gated(at=True)
-        self.assertIn("not known since the agent service restarted", t.waiting)
-        with mock.patch.object(runner.time, "time", lambda: began + 61):
-            self.assertIsNone(b.gated(at=True))
-        self.assertIn("whether this run has its tools could not be established", b.not_given[0][1])
-        self.assertEqual(t.tools, "unknown")
+    def test_not_known_is_told_not_sent_at_once_in_order_and_so_is_every_send_after(self):
+        for at in (True, False):                                 # (whatever has the keys: nothing is typed either way)
+            t = self.held("unknown")
+            b = Bed(t, {"ag-apps": t.since + 1}, now=[APPS])     # today's set, listed by this run: not asked
+            self.assertIsNone(b.gated(at=at))
+            self.assertEqual([texts for texts, _ in b.not_given], [["hi", "second"]])
+            why = b.not_given[0][1]
+            self.assertEqual(why, runner.UNKNOWN_TOOLS)
+            self.assertIn("close the agent (Close session, at the top of its pane), open it again from Closed in the "
+                          "list, then send the message again", why)                 # (what to do, exactly)
+            self.assertIn("Sending again without reopening will not go through", why)
+            self.assertEqual((t.first, t.held, t.draining, t.gate_wait, t.waiting, t.tools),
+                             (None, [], False, None, None, "unknown"))
+            t.held = ["third"]                                   # sent after: the same, at once
+            self.assertIsNone(b.gated(at=at))
+            self.assertEqual([texts for texts, _ in b.not_given], [["hi", "second"], ["third"]])
+            self.assertEqual(t.exited, None)                     # its terminal left as it is
 
-    def test_not_known_taken_back_again_and_again_still_ends_when_its_first_wait_does(self):
+    def test_not_known_taken_back_again_is_still_told_at_once(self):
         t = self.held("unknown")
-        Bed(t).gated(at=True)
-        began = t.gate_wait
-        for n in range(1, 4):                                    # an agent service every 25 s
+        for _ in range(3):
             again = self.held("none")
             runner.take_gate(again, runner.kept_gate(t))
-            b = Bed(again, {"ag-apps": began + 1}, now=[APPS])
-            with mock.patch.object(runner.time, "time", lambda: began + 25 * n):
-                got = b.gated(at=False)
-            self.assertEqual(again.gate_wait, began if got is False else None)
-            if n < 3:
-                self.assertIs(got, False)
+            b = Bed(again)
+            self.assertIsNone(b.gated(at=False))
+            self.assertEqual(b.not_given, [(["hi", "second"], runner.UNKNOWN_TOOLS)])
             t = again
-        self.assertIsNone(got)                                   # at 75 s: over at its own 60, not 60 from the last
-        self.assertEqual([texts for texts, _ in b.not_given], [["hi", "second"]])
+        unlabelled = self.held("none")                           # a terminal from before runs had ids
+        unlabelled.run = ""
+        runner.take_gate(unlabelled, None)
+        b = Bed(unlabelled)
+        self.assertIsNone(b.gated(at=True))
+        self.assertEqual(b.not_given, [(["hi", "second"], runner.UNKNOWN_TOOLS)])
 
     def test_what_was_told_not_sent_is_not_typed_when_its_tools_come_after_a_handoff(self):
         t = self.held()
