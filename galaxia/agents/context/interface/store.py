@@ -32,7 +32,7 @@ In the shared tables each property is the column `property_column(name)`.
 import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .event import EventType
 from .tokenizer import Tokenizer
@@ -114,6 +114,17 @@ class GathererStore(ABC):
     @abstractmethod
     def high_water(self) -> int:
         """The highest row id stored."""
+
+    def held(self, type_ids: Iterable[int], upto: int) -> Optional[Tuple[int, int]]:
+        """(how many rows of `type_ids` are stored at or below row `upto`, the sum of their row ids): any two reads that
+        give the same hold the same such rows -- one stored late below rows already read (a copy's), or taken out,
+        changes it. None: not known (whoever keeps rows between reads reads again)."""
+        return None
+
+    def withdrawals(self) -> Optional[Tuple[int, int]]:
+        """What says the events taken back have changed (an event withdrawn, or one sent again): any two reads that
+        give the same have the same ones withdrawn. None: not known (whoever keeps rows between reads reads again)."""
+        return None
 
     def changed(self, what: str, properties: Optional[Dict[str, Any]] = None, row: Optional[int] = None) -> None:
         """Tell whoever watches the group (the platform) that the policy wrote `what` of its own

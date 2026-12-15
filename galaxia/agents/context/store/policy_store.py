@@ -58,6 +58,12 @@ class Store(GathererStore):
     def high_water(self) -> int:
         return events.high_water(self.conn)
 
+    def withdrawals(self):
+        return events.withdrawals(self.conn)
+
+    def held(self, type_ids, upto):
+        return events.held(self.conn, type_ids, upto)
+
     def changed(self, what: str, properties: Optional[Dict[str, Any]] = None, row: Optional[int] = None) -> None:
         if not self.quiet:
             notify(self.gatherer, what, properties, row)

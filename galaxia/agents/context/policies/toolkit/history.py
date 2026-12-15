@@ -21,6 +21,7 @@ of another type is ever seen.
     tasks           task_turns, full_entries, message_entries, task_tokens, locate
 """
 
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -177,13 +178,64 @@ def arrange(rows: List[Row], types: TypeIds, groups: TypeGroups) -> Tuple[list, 
     return preamble, [r for r in rows if r.row_id not in skip]
 
 
+#: (`other_requests`) each store's file's user messages of every channel, as read so far, by the file and the user
+#: types: [newest row read, its rows in order, the events withdrawn then (GroupStore.withdrawals), the count and sum of
+#: the type's row ids up to the newest read (GroupStore.held)] -- so a read reads
+#: those stored since the last one's alone, as get_delivered's DELIVERED_KEPT does (the group's whole history of them,
+#: read each read: 9 s cold on a full client whose history is bigger than its memory). Read whole again where the file
+#: is not the one read before (its newest row below the newest read: made again, the copy replaced), the withdrawn
+#: events changed, or a row came in below the newest read (a copy's history stores a server row by the server's id,
+#: which can be below rows of its own already read: owner.py's pull, `fixed`). One lock for every group's reads.
+REQUESTS_KEPT: Dict[Tuple, List] = {}
+REQUESTS_LOCK = threading.Lock()
+#: how many files' rows are kept (a worker serves a few groups)
+REQUESTS_FILES = 8
+
+
+def _user_rows(conn, type_ids) -> List[Row]:
+    """Every user message of the store's file, in order (REQUESTS_KEPT): those stored since the last read alone read --
+    all of them again where the file is not the one read before (its newest row below the last read's), the events
+    withdrawn have changed since (a row already kept can be taken back, or sent again), or a row has come in below the
+    newest read (a copy's history takes the server's rows by their own ids: owner.py's pull) -- what the store holds up
+    to it (`held`: how many, and the sum of their ids) no longer what was read -- or the store says none of that (no
+    `path` to key it by, no `withdrawals` or `held`)."""
+    ids = tuple(sorted(type_ids))
+    path = getattr(conn, "path", None)
+    withdrawn = conn.withdrawals() if hasattr(conn, "withdrawals") else None
+    every = {CHANNEL: None}                         # (`differ`'s rows: each row with a channel, every row of an event
+    #                                                  stored again kept, as the read of before had them)
+    held = getattr(conn, "held", None)
+    if not path or withdrawn is None or held is None or held(ids, 0) is None:
+        return list(conn.rows(0, ids, differ=every))   # (a store that can't say what it holds: read whole each time)
+    key = (path, ids)
+    top = conn.high_water()
+    with REQUESTS_LOCK:
+        kept = REQUESTS_KEPT.get(key)
+        if kept is not None and (kept[0] > top or kept[2] != withdrawn or held(ids, kept[0]) != kept[3]):
+            kept = None                                  # (made again, a withdrawal, or a row come in below: all again)
+        if kept is None:
+            kept = [0, [], withdrawn, (0, 0)]
+        # (what is held up to `top` taken BEFORE its rows are read: one come in below meanwhile is then either read now
+        # or missing from that count -- read whole next time -- never counted and not read)
+        now = held(ids, top)
+        new = [r for r in conn.rows(kept[0], ids, differ=every) if r.row_id <= top]
+        kept = [top, kept[1] + new, withdrawn, now]
+        REQUESTS_KEPT.pop(key, None)
+        REQUESTS_KEPT[key] = kept                                # (the newest last: the oldest let go of first)
+        while len(REQUESTS_KEPT) > REQUESTS_FILES:
+            REQUESTS_KEPT.pop(next(iter(REQUESTS_KEPT)))
+        return list(kept[1])
+
+
 def other_requests(conn, types: TypeIds, groups: TypeGroups, tok: Tokenizer, channel_id: Optional[str],
                    after_row: int = 0, keep=None) -> List[Tuple[Optional[str], Entry]]:
     """(channel, entry) for every user message stored in another channel
-    after `after_row`, oldest first -- those `keep(row)` keeps, given one."""
+    after `after_row`, oldest first -- those `keep(row)` keeps, given one. The user messages read since the last read
+    alone (`_user_rows`); each another channel's: one with a channel, not `channel_id`'s (`differ`'s rule)."""
     return [(channel_of(r), entry(r, types, groups, tok))
-            for r in conn.rows(after_row, types.of(*groups.user), differ=channel_filter(channel_id))
-            if keep is None or keep(r)]
+            for r in _user_rows(conn, types.of(*groups.user))
+            if r.row_id > after_row and channel_of(r) is not None and channel_of(r) != channel_id
+            and (keep is None or keep(r))]
 
 
 # ---------------------------------------------------------------- turns

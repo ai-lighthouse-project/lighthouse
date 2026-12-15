@@ -388,6 +388,25 @@ def uncounted(conn: sqlite3.Connection, properties: Optional[Dict[str, Any]], ev
     return out
 
 
+def held(conn: sqlite3.Connection, type_ids: Iterable[int], upto: int) -> tuple:
+    """(how many rows of `type_ids` are stored at or below `upto`, the sum of their row ids), by the type index alone --
+    the interface's GroupStore.held."""
+    ids = sorted(set(type_ids))
+    if not ids:
+        return 0, 0
+    marks = ",".join("?" * len(ids))
+    row = conn.execute(f"SELECT count(*), total(row_id) FROM events WHERE event_type_id IN ({marks}) AND row_id <= ?",
+                       (*ids, upto)).fetchone()
+    return int(row[0]), int(row[1])
+
+
+def withdrawals(conn: sqlite3.Connection) -> tuple:
+    """(how many events are withdrawn, the newest withdrawal's rowid): changed by every withdrawal and every one taken
+    back again (a row deleted from `_withdrawn`) -- the interface's GroupStore.withdrawals."""
+    row = conn.execute("SELECT count(*), coalesce(max(rowid), 0) FROM _withdrawn").fetchone()
+    return int(row[0]), int(row[1])
+
+
 def high_water(conn: sqlite3.Connection) -> int:
     """The highest row id stored in the group (whatever its properties); 0 when empty."""
     row = conn.execute("SELECT max(row_id) FROM events").fetchone()
