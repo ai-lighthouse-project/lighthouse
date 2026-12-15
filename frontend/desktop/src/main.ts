@@ -119,7 +119,7 @@ const LAYOUT_KEY = "ag-platform-layout";
 // The app's icon, the Lighthouse mark as a macOS app's (drawn by frontend/packages/ui/art/logo.py): the Dock's, and the window's elsewhere.
 const ICON = path.join(HERE, "..", "icon.png");
 
-app.setName("Galaxia"); // the name it shows: its menu's About, Hide and Quit (the Dock's is its bundle's)
+app.setName("Lighthouse"); // the name it shows: its menu's About, Hide and Quit (the Dock's is its bundle's)
 // The app's own files go in Lighthouse's home, as the platform's do (profile.ts) -- a client's alone, in its clients'
 // folder: no home folder made (step 32.1).
 app.setPath("userData", clientsOnly ? path.join(clients, "desktop") : profileOf(home));
@@ -381,7 +381,7 @@ function made(
 
 /** This home's window: the app's main one, its place kept between runs. */
 function openHome(): Shown {
-  const s = made("Galaxia", home, null, savedPlace());
+  const s = made("Lighthouse", home, null, savedPlace());
   const w = (win = s.w);
   keepPlace(w);
   wire(w, () => platform?.origin ?? null);
@@ -439,7 +439,7 @@ function openOwn(
     useContentSize: true,
     minWidth: LEAST.width, // (no smaller: Chat's narrow form whole in it, at the least)
     minHeight: LEAST.height,
-    title: spec.name || "Galaxia",
+    title: spec.name || "Lighthouse",
     icon: ICON,
     backgroundColor: background ?? (nativeTheme.shouldUseDarkColors ? "#1b1b1d" : "#fafafa"),
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(HERE, "preload.cjs") },
@@ -472,7 +472,7 @@ function openOwn(
     shown.delete(s);
     tellElsewhere(s);
   });
-  void w.loadURL(windowAddress(origin, spec)).catch((err: Error) => note(w, `${spec.name || "Galaxia"}: ${err.message}`));
+  void w.loadURL(windowAddress(origin, spec)).catch((err: Error) => note(w, `${spec.name || "Lighthouse"}: ${err.message}`));
   return s;
 }
 

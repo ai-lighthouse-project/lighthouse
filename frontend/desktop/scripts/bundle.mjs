@@ -1,6 +1,6 @@
 // `pnpm start`'s app, on a Mac, as Lighthouse (frontend/desktop/DESIGN.md, "Running it"): macOS names an app -- in the Dock, Cmd+Tab
 // and the menu bar -- and draws its icon from the bundle it runs from, which for `electron .` is Electron's own. So this
-// makes out/Galaxia.app: Electron's app (cloned, nearly no disk), named Lighthouse with its own id and icon (icon.icns, drawn by
+// makes out/Lighthouse.app: Electron's app (cloned, nearly no disk), named Lighthouse with its own id and icon (icon.icns, drawn by
 // frontend/packages/ui/art/logo.py), its code this folder (Contents/Resources/app, a link to it, so it runs this checkout's dist/ as
 // built: a pull wants only `pnpm start` again), signed for this Mac alone (ad hoc). Made again when Electron, the icon,
 // this folder or this script changes. Then it runs the app, its arguments passed on (--home DIR, --port N), as
@@ -14,8 +14,11 @@ import { fileURLToPath } from "node:url";
 
 const HERE = fileURLToPath(import.meta.url);
 const DESKTOP = path.resolve(path.dirname(HERE), "..");
-const NAME = "Galaxia";
-const ID = "io.github.szeighami.galaxia"; // its own, not Electron's: macOS keeps an app's Dock place and permissions by it
+const NAME = "Lighthouse";
+// its own, not Electron's: macOS keeps an app's Dock place and permissions by it (since the rename to Lighthouse a new
+// one, the user's choice: the app is pinned again and its permissions asked again; out/Galaxia.app, the one before, is
+// left as it was)
+const ID = "io.github.ai-lighthouse-project.lighthouse";
 const electron = createRequire(import.meta.url)("electron"); // its executable, <Electron.app>/Contents/MacOS/Electron
 const OUT = path.join(DESKTOP, "out", `${NAME}.app`);
 const STAMP = path.join(DESKTOP, "out", `${NAME}.stamp`); // beside the bundle: a file in it would break its signature

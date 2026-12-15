@@ -15983,8 +15983,14 @@ tools/rename/, rerun on a branch to bring it up to date: a second run changes no
 
 Not renamed, by the user's word (2026-12-14: stage C2 not now): what faces inward -- the galaxia/ folders and the
 Python packages galaxia, galaxia_app and galaxia_interface, the npm scope @galaxia, files, identifiers and comments;
-the app id `galaxia` (its tools galaxia_<tool>, its links); the X-Galaxia-* headers; the sockets; the desktop app's
-identity; the variables the platform sets for what it starts.
+the app id `galaxia` (its tools galaxia_<tool>, its links); the X-Galaxia-* headers; the sockets; the variables the
+platform sets for what it starts.
+
+The desktop app took the new name after C1, its own step (the user's choice of a new bundle id): `out/Lighthouse.app`,
+`io.github.ai-lighthouse-project.lighthouse`, its menus and window "Lighthouse" -- macOS sees a new app: it is pinned
+to the Dock again and asked again for the permissions it had; `out/Galaxia.app` is left as it was. The app SDKs name
+the platform Lighthouse in their refusal of another major version. In an app's own repository the scripts run from its
+root (rename_c1.py --docs-only: what its agents read keeps `galaxia <command>`, which a platform from before C1 has).
 
 ## Decisions
 

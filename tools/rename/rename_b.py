@@ -175,6 +175,9 @@ def run(cmd, **kw):
 
 def regenerate():
     """Every generated file written again by its generator, so it is what the generator makes from the pass's sources."""
+    if not os.path.exists("frontend/packages/kit/scripts/gen-kit.mjs"):
+        print("generated again: none (no generators here: not Lighthouse's own repository)")
+        return
     py = sys.executable
     env = {**os.environ, "PYTHONPATH": os.getcwd() + os.pathsep + os.path.join(os.getcwd(), "galaxia", "sdk")}
     for script in ("frontend/packages/kit/scripts/gen-kit.mjs", "frontend/packages/app/scripts/gen-app.mjs",

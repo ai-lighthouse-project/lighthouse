@@ -810,7 +810,7 @@ def _session(setup: Optional[Callable[["Galaxia"], Any]], reader: Any, writer: A
     conn = Connection(reader, writer, APP, serve=s.serve, name=name, on_reattach=s.reattached)
     s.conn = conn
     s.peer = conn.exchange({"protocol": VERSION, "app": name, "library": LIBRARY, "reattach": True}, first=True,
-                           check=lambda theirs: refusal(VERSION, theirs.get("protocol"), "Galaxia", name))
+                           check=lambda theirs: refusal(VERSION, theirs.get("protocol"), "Lighthouse", name))
     s.label = str(s.peer.get("label") or "") or app_label(name)
     conn.start()
     s.galaxia = Galaxia(s)
@@ -889,7 +889,7 @@ def _dialed(url: Optional[str], manifest: Any, group: Optional[str], folder: Opt
             if value:
                 mine[key] = value
         peer = conn.exchange(mine, first=True,
-                             check=lambda theirs: refusal(VERSION, theirs.get("protocol"), "Galaxia", name))
+                             check=lambda theirs: refusal(VERSION, theirs.get("protocol"), "Lighthouse", name))
         conn.start()
         s.conn = conn
         s.reattached(peer)

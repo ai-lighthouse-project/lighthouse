@@ -357,13 +357,15 @@ The app's own files (its window's place, the sites' permissions, the Browsers' p
 
 On a Mac, `pnpm start` runs the app as **Lighthouse** (`scripts/bundle.mjs`). macOS takes an app's name in the Dock, Cmd+Tab
 and the menu bar, and its icon, from the bundle it runs from, which for `electron .` is Electron's own. So the script
-makes `out/Galaxia.app` the first time and again after Electron, the icon or the script changes:
-- Electron's app, cloned so it takes almost no disk, with Lighthouse's name, its own bundle id (`io.github.szeighami.galaxia`) and
+makes `out/Lighthouse.app` the first time and again after Electron, the icon or the script changes:
+- Electron's app, cloned so it takes almost no disk, with Lighthouse's name, its own bundle id
+  (`io.github.ai-lighthouse-project.lighthouse`; before the rename to Lighthouse, `out/Galaxia.app` and
+  `io.github.szeighami.galaxia`, left as it was) and
   `icon.icns`;
 - its code a link to this folder, so it always runs this checkout's `dist/`;
 - signed ad hoc, for this Mac only.
 
-You can keep `out/Galaxia.app` in the Dock. Opened from there, it runs `dist/` as last built. (Until 2026-11-28 it was
+You can keep `out/Lighthouse.app` in the Dock. Opened from there, it runs `dist/` as last built. (Until 2026-11-28 it was
 `out/AGUI.app`, `io.github.ucbepic.agui` -- actor-gatherer's app's name and id too: macOS took them for one app. A
 checkout from before keeps that bundle in `out/`, unused: taken out of the Dock and deleted, the new one kept there
 instead. Its profile is the same, `<home>/desktop/`.) The icons are drawn by

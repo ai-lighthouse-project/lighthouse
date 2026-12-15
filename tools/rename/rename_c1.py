@@ -12,7 +12,13 @@ Left as they are: `galaxia actors` (the command's name before the agent rename),
 before the rename (a line with "you asked with" or "answer it with": readers of those match both names, by hand), the
 package (galaxia/, galaxia.cli, galaxia_app), the bare word `galaxia`, shell scripts and CI workflows (they run it).
 
-    python3 tools/rename/rename_c1.py [--dry-run]     # Python 3.12 or newer, from the checkout's root, after pnpm install
+    python3 tools/rename/rename_c1.py [--dry-run] [--docs-only]   # Python 3.12 or newer, from the checkout's root,
+                                                                    # after pnpm install
+
+--docs-only, for an app's repository (run there, from its root, with this script's path): the command renamed in its
+docs alone (Markdown, text) -- what its agents read keeps `galaxia <command>`, which every platform has, since an app
+is installed on platforms from before stage C1 too. rename_b.py runs in one as it is (it skips the generators it does
+not find).
 """
 
 import io
@@ -67,6 +73,9 @@ def main():
     if sys.version_info < (3, 12):
         sys.exit("run with Python 3.12 or newer (e.g. ~/workspace/galaxia/.venv/bin/python)")
     dry = "--dry-run" in sys.argv
+    # (an app's repository: its docs alone -- what its agents read keeps `galaxia <command>`, which every platform has,
+    # where `lighthouse` came with stage C1: an app is installed on platforms of either side)
+    docs_only = "--docs-only" in sys.argv
     files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
     scripts, changed, unread = [], 0, []
     for path in filter(None, files):
@@ -78,7 +87,7 @@ def main():
                 text = fh.read()
         except (UnicodeDecodeError, OSError):
             continue
-        if not CMD.search(text):
+        if not CMD.search(text) or docs_only and ext not in (".md", ".rst", ".txt"):
             continue
         new = text
         if ext in rename_b.PYTHON:

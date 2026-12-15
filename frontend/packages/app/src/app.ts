@@ -61,12 +61,14 @@ export async function connectOver(input: Readable, output: Writable, name: strin
     pipe.close("its first message was not a hello");
     throw new Invalid(`${name}: Lighthouse's first message was not a hello: ${JSON.stringify(first).slice(0, 200)}`);
   }
-  const said = (hello.refused as string) || refusal(PROTOCOL, hello.protocol, "Galaxia", name);
+  const said = (hello.refused as string) || refusal(PROTOCOL, hello.protocol, "Lighthouse", name);
   if (said) {
     pipe.close(said);
     throw new Refused(String(said));
   }
-  const session = new Session(name, pipe, hello, mine, (theirs) => refusal(PROTOCOL, theirs.protocol, "Galaxia", name));
+  const session = new Session(name, pipe, hello, mine, (theirs) =>
+    refusal(PROTOCOL, theirs.protocol, "Lighthouse", name),
+  );
   session.makeHere = (i) => makeHere(session, i);
   session.galaxia = makeGalaxia(session);
   return session;
@@ -156,7 +158,7 @@ async function dialed(o: ConnectOptions): Promise<Galaxia> {
           ),
         }
       : o.launch || null;
-  const check = (theirs: Record<string, unknown>) => refusal(PROTOCOL, theirs.protocol, "Galaxia", name);
+  const check = (theirs: Record<string, unknown>) => refusal(PROTOCOL, theirs.protocol, "Lighthouse", name);
   const session = new Session(name, closedPipe("not connected", what), { label: data.label }, {}, check);
   session.redials = true;
   session.panel = [manifestFolder(o.manifest), data];
