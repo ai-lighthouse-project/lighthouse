@@ -16,7 +16,7 @@ Each agent of a database as the home lists it -- its events, reads, sizes, proce
 None, where none runs (a page made with no server): no agent started here.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from galaxia.agents.model.errors import NotFound
 from galaxia.agents.model.agent import GroupId, HarnessName, Listed, NOTHING_RUNNING
@@ -46,15 +46,20 @@ def session(registry: Optional[Started], agent: AgentId) -> Listed:
     return row
 
 
-def session_of(listed: Listed) -> Dict[str, Any]:
+def session_of(listed: Listed, place: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """An agent as AgentAPI's `session` and `sessions` give it (the wire's, until step 20c's phase 5 types it): its
     row's fields under the table's names (Agent.session()), and -- the registry's, not the store's alone -- what the
-    runtime holds of it now."""
+    runtime holds of it now. `place`: where another Galaxia instance runs it (instances.py's `places`: {name, home,
+    up}), None for this instance's own. This runtime holds nothing of such an agent, so whether its terminal is open
+    is read from its row: open while the row's status says so ("terminal", written by the instance that runs it), and
+    that instance is not known to be down."""
     out = listed.agent.session()
     now = listed.now
     if now is NOTHING_RUNNING:                  # (most: the runtime runs nothing for it)
         out.update(queued=[], terminal=False, answer=None, typed=None, stopped_at=None, shown=None, box=None,
                    fullscreen=False, pid=None, since=None, sent=[], unsent=[])
+        if place is not None:
+            out["terminal"] = out.get("status") == "terminal" and place.get("up") is not False
     elif now is not None:
         out.update(queued=list(now.queued), terminal=now.terminal,
                    answer=now.answer.said() if now.answer is not None else None, typed=now.typed,

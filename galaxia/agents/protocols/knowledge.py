@@ -33,10 +33,10 @@ class Knowledge(Protocol):
         """The agent's session, as `sessions` lists it."""
         ...
 
-    def session_of(self, listed: Listed) -> Dict[str, Any]:
+    def session_of(self, listed: Listed, place: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
         """An agent as AgentAPI's `session` and `sessions` give it (the wire's, until step 20c's phase 5 types it): its
         row's fields under the table's names (Agent.session()), and -- the registry's, not the store's alone -- what the
-        runtime holds of it now."""
+        runtime holds of it now; `place`, where another Galaxia instance runs it (instances.py's `places`)."""
         ...
 
     def has_conversation(self, group: GroupId, channel: str) -> bool:

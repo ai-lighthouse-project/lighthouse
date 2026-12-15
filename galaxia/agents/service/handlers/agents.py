@@ -365,13 +365,17 @@ class AgentsCalls:
 
     def sessions(self) -> List[Dict[str, Any]]:
         """Every session started from the platform, newest first (the view's agents.sessions), as the wire has it."""
+        from galaxia.agents.execution.runtime import instances
         knowledge = self.parts.knowledge
         session_of = knowledge.session_of                # (looked up once, not for each agent)
-        return [session_of(s) for s in knowledge.sessions(self.parts.sessions)]
+        places = instances.places()                      # other instances' agents: their terminals read from their rows
+        return [session_of(s, places.get(s.agent.id)) for s in knowledge.sessions(self.parts.sessions)]
 
     def session(self, agent: AgentId) -> Dict[str, Any]:
         """The agent's session, as `sessions` lists it (the view's agents.session)."""
-        return self.parts.knowledge.session_of(self.parts.knowledge.session(self.parts.sessions, agent))
+        from galaxia.agents.execution.runtime import instances
+        listed = self.parts.knowledge.session(self.parts.sessions, agent)
+        return self.parts.knowledge.session_of(listed, instances.places((agent,)).get(agent))
 
     def run_of(self, actor: AgentId, token: Optional[str] = None) -> RunOf:
         """As whom a call the platform carries for `actor` with its run's `token` is answered: the rule an agent's

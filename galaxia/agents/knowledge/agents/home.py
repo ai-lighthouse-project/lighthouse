@@ -421,6 +421,9 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
     named_agents = [s.agent for s in started if s.agent.role == COORDINATOR]
     coordinators = reading.coordinator_names(named_agents, reading.titles() or {}) if named_agents else {}
     listed_in: Dict[str, Dict[str, Entry]] = {}     # each group's agents by id, as a session asks for its own
+    # (step 43) the agents other instances run: their sessions' terminals read from their rows (`session_of`), and their
+    # processes not asked after on this machine (`with_states`)
+    places = reading.places_for(channels) if channels is not None and reading.places_for else reading.places()
     for listed in started:
         s, now_held = listed.agent, listed.now
         g = by_name.get(s.group)
@@ -440,7 +443,7 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
                                                   last=agent_log.seconds(s.created_at), started=True,
                                                   started_by=by, subagent=subagent))
             g["agents"].append(a)
-        session = a.session = view_agents.session_of(listed)
+        session = a.session = view_agents.session_of(listed, places.get(s.id))
         role = session["role"]                   # (as AgentAPI says it: an attachment's, its JSON)
         if role:                                 # a coordinator agent: named after its scope unless the reader named it
             a.role = role
@@ -460,7 +463,6 @@ def with_started(groups: List[Dict[str, Any]], started: List[Listed], now: Optio
         a.read.created = min((x for x in (a.read.created, agent_log.seconds(s.created_at)) if x), default=None)
     # The workspace follower catches up every agent and can be saving its snapshot upstream.
     # A pane takes its ready states or replays just those channels on the local log.
-    places = reading.places_for(channels) if channels is not None and reading.places_for else reading.places()
     view_status.with_states(groups, now, reading.follower, {listed.agent.id: listed for listed in started},
                             selected=channels is not None, elsewhere=set(places))   # (their processes not this machine's)
     with_instances(groups, places)

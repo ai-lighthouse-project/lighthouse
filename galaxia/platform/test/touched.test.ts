@@ -163,3 +163,29 @@ describe("what the reader touched, as agents/' pane marks it (step 26)", () => {
     ]);
   });
 });
+
+describe("an agent's terminal, as agents/' pane streams it", () => {
+  it("show what it prints when sizing it is refused -- another instance's agent, its instance slow to answer", async () => {
+    const p = parts({
+      session: () => ({ session_id: "a", gatherer: "g", terminal: true }),
+      resize: () => {
+        throw Object.assign(new Error("the Galaxia instance b went before it answered resize"), {
+          name: "RpcError",
+          kind: "refused",
+          details: {},
+        });
+      },
+      output_after: (a) => (a.since === -1 ? [Buffer.from("hello").toString("base64"), 5, true, null] : null),
+    });
+    const answers = new Pane(p).answers();
+    const streamed = (await answers["agents.terminal"](ctx(), { channel: "a", cols: 80, rows: 24 })) as {
+      items: AsyncIterable<Row>;
+    };
+    const got: Row[] = [];
+    for await (const item of streamed.items) got.push(item);
+    assert.deepEqual(
+      got.map((i) => ("data" in i ? Buffer.from(i.data as Buffer).toString() : i)),
+      ["hello", { exit: null }],
+    );
+  });
+});
