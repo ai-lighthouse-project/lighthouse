@@ -11617,6 +11617,27 @@ opened from, a little down and right of it; full screen's rule and one window fo
 - **Not done**: a new window placed by where the others are (a browser's cascades past them); the cover is the
   system's light or dark background, not the page's own theme where that differs.
 
+##### Able to be in full screen once in sight (29.8)
+
+**The user's, 2026-12-15**: "Why can't my second window become full screen? I just draged out a tab from this window"
+-- then "How does chrome do it?", and to doing as Chrome does, "Yes, do it".
+- **Before**: a window opened from one in macOS's full screen (a tab or pane dragged out, "Open in new window", a link:
+  29.4) was made unable to be in full screen, so macOS opened it over that window, in its Space, and not in a Space of
+  its own; it stayed unable till that window left full screen, its green button doing nothing meanwhile.
+- **Chrome's way** (Chromium's tab_drag_controller.cc and native_widget_ns_window_bridge.mm): a tab dragged out of a
+  window in full screen is in a window macOS takes as a full-screen window's helper (FullScreenAuxiliary) while it is
+  dragged, over that window in its Space; let go (`EndDrag`), it is made a window that can be in full screen again
+  (FullScreenPrimary), staying where it is till its green button takes it to a Space of its own. Electron's
+  setFullScreenable sets the same two flags.
+- **Now** (desktop main.ts's `inSight`): such a window is still made unable, and made able as soon as it is shown --
+  a drag's once let go and shown there (`reveal`), a menu's or a link's as it is shown under its cover
+  (`shownCovered`). That window leaving full screen first makes it able too, as before.
+- **The live check** (2026-12-15, on macOS with "Displays have separate Spaces" on): a plain Electron window in full
+  screen, a second opened over it four ways. Able from the start, macOS
+  took it to a full-screen Space of its own (the old complaint); made able at once after show(), on the next tick, or
+  300 ms after, it stayed over that window, and setFullScreen (its green button) then took it to full screen. macOS
+  decides where a window goes as it is shown.
+
 ##### Not done
 
 - A task dragged out into a window by its card head (a screen tab of its own there).
@@ -11692,6 +11713,9 @@ opened from, a little down and right of it; full screen's rule and one window fo
   menu or a link: no place said); desktop e2e/windows.spec.ts (a pane from its menu and a link's window as big as the
   app's window, 24 points down and right -- from a window in full screen, as big as it is out of it; a link's window
   covered as it first shows, its panels drawn as the cover goes).
+- 29.8: desktop main.ts (`inSight`, Shown's `able`, openOwn's `aside`; `shownDrawn`, `shownCovered`). Tests: desktop
+  e2e/windows.spec.ts (a link's window from a window in full screen, and a pane dragged out of one: unable to be in
+  full screen as it is shown, able after -- `uncoveredAs` reads which as each window is shown).
 
 #### Step 30: who a message is from, apart from how it reaches the agent
 

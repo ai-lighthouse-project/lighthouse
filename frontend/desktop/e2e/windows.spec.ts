@@ -9,8 +9,8 @@
 // tab, its Browser's page with it, in a window of its own. (29.3) The windows together: a click on what another holds
 // goes there; a tab over another window's bar, its snapshot out of sight; put there, closed where it came from. (29.4) A
 // link clicked to an app whose links open in a new window: that app's panel in a window of its own, handed the link
-// there, smaller than the app's window and over it -- clicked in a window in full screen, never in full screen of its
-// own; no model set, Settings is opened in the app's window alone. A real platform from this checkout (its harnesses
+// there, smaller than the app's window and over it -- clicked in a window in full screen, opened over that one, then
+// able to be in full screen (29.8: a window dragged out of one in full screen too); no model set, Settings is opened in the app's window alone. A real platform from this checkout (its harnesses
 // stubbed), the Browser app (e2e/apps.ts), a local test site.
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -448,6 +448,29 @@ test("dragged out: its snapshot follows the pointer out of the window, its windo
   }
 });
 
+test("dragged out of a window in full screen: its window shown over that one, then able to be in full screen", async () => {
+  const { app, page } = await launch();
+  try {
+    await smallAlone(app, page);
+    await mainFull(app, true);
+    const seen = await uncoveredAs(app);
+    const { from } = await carriedOut(app, page);
+    await until(async () => loadedOf(await allWindows(app))?.visible === false, 15_000); // loaded, out of sight
+    expect((await ownWindow(app)).able).toBe(false); // (not yet shown: unable, so macOS opens it over that window)
+    await page.mouse.move((await page.evaluate(() => window.innerWidth)) + 150, from.y + 40, { steps: 5 });
+    await page.mouse.up();
+    await until(async () => !!loadedOf(await allWindows(app))?.visible, 15_000);
+    // shown unable to be in full screen -- in that window's Space, over it -- (29.8) able once in sight, as Chrome's
+    // tab dragged out of a window in full screen is once let go
+    await until(async () => (await seen()).some((s) => s.able !== undefined), 10_000);
+    expect((await seen())[0].able).toBe(false);
+    expect((await ownWindow(app)).able).toBe(true);
+  } finally {
+    await pointerAt(app, null).catch(() => {});
+    await app.close();
+  }
+});
+
 test("however a drag out ends, nothing is left: back in and let go, Esc, its window no longer in front, or hidden", async () => {
   const { app, page } = await launch();
   try {
@@ -616,7 +639,8 @@ const mainFull = (app: ElectronApplication, full: boolean) =>
     if (!f) w.emit("leave-full-screen");
   }, full);
 
-type Opening = { cover?: { color: string; bounds: Electron.Rectangle }; drawn?: string };
+/** `able`: whether it could be in full screen as it was shown (29.8: one opened over a window in full screen, not). */
+type Opening = { cover?: { color: string; bounds: Electron.Rectangle }; drawn?: string; able?: boolean };
 
 /** (29.7, 29.5) For each new window, read its cover when the desktop app shows it, then read the panels in sight as the
  * cover comes off. A panel not drawn yet has a ":drawing" suffix ("" none laid out yet; "?" not read). */
@@ -634,6 +658,7 @@ async function uncoveredAs(app: ElectronApplication): Promise<() => Promise<Open
         // Unseen Electron tests use showInactive(), which can omit the native show event on macOS.
         const cover = w.contentView.children.find(plain);
         if (cover && !seen.cover) seen.cover = { color: w.getBackgroundColor(), bounds: cover.getBounds() };
+        seen.able ??= w.isFullScreenable();
         show();
       };
       const view = w.contentView;
@@ -659,7 +684,7 @@ async function uncoveredAs(app: ElectronApplication): Promise<() => Promise<Open
     app.evaluate(() =>
       (globalThis as unknown as { agSeen: (Opening & { w: Electron.BrowserWindow })[] }).agSeen
         .filter((s) => !s.w.isDestroyed() && s.w.webContents.getURL().includes("?window="))
-        .map((s) => ({ cover: s.cover, drawn: s.drawn })),
+        .map((s) => ({ cover: s.cover, drawn: s.drawn, able: s.able })),
     );
 }
 /** The app's window put at the top left of its display's work area, `share` of it wide and high -> its bounds. */
@@ -756,19 +781,21 @@ test("a web page's link, the Browser's links set to a new window: its panel in a
   }
 });
 
-test("a link clicked in a window in full screen: its window opened over that one, never in full screen of its own", async () => {
+test("a link clicked in a window in full screen: its window opened over that one, then able to be in full screen", async () => {
   expect((await ask("/api/apps/settings", { app: "browser", links: "window" })).links).toBe("window");
   const { app, page } = await launch();
   try {
     const from = await mainAt(app, 0.7);
     await mainFull(app, true);
+    const seen = await uncoveredAs(app);
     await linkClicked(page, `${site}linked`);
     const other = await ownPage(app);
     await expect(other.locator("#top-row .app-pane[data-app=browser]")).toHaveCount(1, { timeout: 30_000 });
-    expect((await ownWindow(app)).able).toBe(false); // (macOS: opened in that window's Space, over it)
+    // shown unable to be in full screen (macOS: opened in that window's Space, over it), (29.8) able once in sight
+    await until(async () => (await seen()).some((s) => s.able !== undefined), 10_000);
+    expect((await seen())[0].able).toBe(false);
+    expect((await ownWindow(app)).able).toBe(true);
     besides(await ownBounds(app), from); // (as big as that window out of full screen: its normal bounds)
-    await mainFull(app, false); // that window out of full screen: this one able to be, as any window
-    await until(async () => (await ownWindow(app)).able, 5_000);
   } finally {
     await ask("/api/apps/settings", { app: "browser", links: "here" }).catch(() => {});
     await app.close();

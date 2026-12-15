@@ -149,6 +149,9 @@ interface Shown {
   /** (29.5) its page has said it is drawn (ag:window-drawn); and, made out of sight, what shows it then (shownDrawn) */
   drawn?: boolean;
   whenDrawn?: (() => void) | null;
+  /** (29.8) opened over a window in full screen, unable to be in full screen itself: what makes it able, as it is shown
+   * (`inSight`) */
+  able?: (() => void) | null;
 }
 /** What a window is opened for (`openWindow`): this home's Lighthouse, the app's main window; another machine's (27.2); or
  * a window of a page's own (29, a whole Lighthouse since 29.3), the page `of` shows' platform's, starting with `spec`, at
@@ -426,7 +429,8 @@ function openServer(server: ServerWindow, place: Bounds | Partial<Bounds> = { wi
  * at the address the spec makes, the Browsers' pages `of`'s, each drawn in this window while its panel is here. Closed,
  * its pages go back to `of`'s window, kept open; its tabs closed with it. `hidden`: made out of sight, joining the
  * Browsers' pages -- and the windows that hold something -- once shown (`reveal`). `over`: the window it is opened
- * from -- in full screen, it opens over that one, in its Space, never in full screen of its own (`aside`). */
+ * from -- in full screen, it opens over that one, in its Space, not in full screen of its own (`aside`); able to be
+ * once it is in sight there (29.8: `inSight`). */
 function openOwn(
   of: Shown, spec: WindowSpec, place: Bounds, hidden = false, over?: BrowserWindow, background?: string,
 ): Shown | null {
@@ -448,13 +452,16 @@ function openOwn(
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(HERE, "preload.cjs") },
   });
   if (UNSEEN && !hidden) w.show();
+  const s: Shown = { w, kind: "window", pages: of.pages, link: of.link, server: of.server, of, spec };
   if (aside && over) {
-    // (that window out of full screen -- its Space gone, this one on the desktop with it: able to be, as any window)
+    // (29.8) able to be in full screen, as any window, once in sight over that window (`inSight`) -- or once that
+    // window leaves full screen first, its Space gone, this one on the desktop with it
     const able = () => !w.isDestroyed() && w.setFullScreenable(true);
+    s.able = able;
     over.once("leave-full-screen", able);
     w.once("closed", () => !over.isDestroyed() && over.off("leave-full-screen", able));
+    if (!hidden) inSight(s);
   }
-  const s: Shown = { w, kind: "window", pages: of.pages, link: of.link, server: of.server, of, spec };
   shown.add(s);
   followPresses(w);
   followFront(w);
@@ -488,7 +495,17 @@ function shownDrawn(s: Shown, first?: () => void): Promise<void> {
   return whenDrawn(s.w, s, () => {
     first?.();
     raise(s.w);
+    inSight(s);
   });
+}
+/** (29.8) Window `s` just shown: one opened over a window in full screen (openOwn's `aside`), unable to be in full
+ * screen so macOS opened it there, in that window's Space, made able now -- as Chrome's tab dragged out of a window in
+ * full screen is once let go -- its green button then taking it to a Space of its own. (macOS decides where a window
+ * goes as it is shown: made able at once after, it stays, as the live check of 2026-12-15 found.) */
+function inSight(s: Shown): void {
+  const able = s.able;
+  s.able = null;
+  able?.();
 }
 /** Window `s`, a page's own made out of sight (a drag out: 29.2, 29.5), shown with its content at `place` once it is
  * drawn (shownDrawn) -- its Browsers' pages its own from then on, what it holds counted -> once it is. */
@@ -516,6 +533,7 @@ function shownCovered(s: Shown, place: Bounds, content: boolean): Promise<void> 
   else s.w.setBounds(place);
   const off = covered(s.w);
   raise(s.w);
+  inSight(s);
   return whenDrawn(s.w, s, () => {
     off();
     joined(s);
