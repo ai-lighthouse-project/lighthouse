@@ -283,6 +283,71 @@ class ReplicaLaunchTest(unittest.TestCase):
         self.assertForbidden("vm", "a")
         self.assertEqual(self.seen, [])
 
+    def kept(self):
+        """The router's record of how each instance joined (server.py's BINDINGS)."""
+        with open(os.path.join(self.folder, router.BINDINGS), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def restart_router(self, drop=("vm",)):
+        """The server out for a while, its router with it: `drop`'s links lost with no word to the router (no `leave`,
+        not joining again), then a new router on the same folder."""
+        for name in drop:
+            self.links[name].stopping.set()
+            self.links[name].client.close()
+        self.server.stop(0.5)
+        self.router = router.Router(grace=GRACE, folder=self.folder)
+        self.server = rpc.serve(self.sock, router.interface(), self.router, name="router-replica-test-again")
+        self.addCleanup(self.server.stop, 0.5)
+
+    def test_after_the_routers_restart_another_replica_cannot_take_a_joined_instances_id(self):
+        """How each instance joined outlives the router (server.py's BOUND): after a restart, a connection over another
+        listed replica naming the full client's id is refused before the client is back; the client, over its own
+        replica, joins again and launches both ways."""
+        self.restart_router()
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.OTHER, "id-vm")
+        self.links["vm"] = self.link("vm")                           # (over COPY, as before: setUp's `over`)
+        self.addCleanup(self.links["vm"].close)
+        self.assertTrue(until(lambda: self.links["vm"].connected and self.links["a"].connected), "not joined again")
+        self.assertEqual(self.launch("a", "vm"), {"by": "vm"})
+        self.assertEqual(self.launch("vm", "a"), {"by": "a"})
+
+    def test_a_kept_binding_to_a_replica_no_longer_listed_holds_nothing(self):
+        """The client's replica taken off the server's copies.json (the client removed, its copy made again): what
+        the router kept of it binds nothing, and the id joins over its new replica."""
+        self.restart_router()
+        self.list_copies({self.OTHER: {"scope": "whole"}})
+        self.assertEqual(self.join_over(self.OTHER, "id-vm")["instance"], "id-vm")
+        self.assertEqual(self.kept()["id-vm"],
+                         bound_socket._mark(self.OTHER, False))
+
+    def test_a_client_that_left_may_join_again_another_way_one_cut_off_may_not(self):
+        """A clean stop (`leave`: its agent service stopping, as `lighthouse client stop` or an update stops it) lets
+        the binding go, in the router and in its record: started again over another replica, it joins. One whose
+        connection only ended -- an outage -- keeps it, while the router runs and after it restarts."""
+        self.links["vm"].stopping.set()
+        self.links["vm"].client.close()                              # (an outage: no word to the router)
+        self.assertTrue(until(lambda: self.router.joined["id-vm"].gone is not None), "not seen gone")
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.OTHER, "id-vm")
+        self.restart_router(drop=())
+        with self.assertRaisesRegex(rpc.Refused, "already has an authenticated server connection"):
+            self.join_over(self.OTHER, "id-vm")
+        with rpc.Client(self.sock, interface=router.interface(), version="1.1", timeout=5, reconnect=False,
+                        name="router-replica-leave", open_connection=lambda path, wait: self._bound(path, self.COPY)) as c:
+            c.call("join", {"instance": "id-vm", "name": "vm", "home": "/h/vm"}, timeout=5)   # (back, its own way)
+            c.call("leave", {}, timeout=5)                                                  # (then stopped cleanly)
+        self.assertNotIn("id-vm", self.kept())
+        self.assertEqual(self.join_over(self.OTHER, "id-vm")["instance"], "id-vm")        # another way: joined
+        self.restart_router(drop=())
+        self.assertEqual(self.kept()["id-vm"],
+                         bound_socket._mark(self.OTHER, False))      # (kept as it joined now)
+
+    def test_an_unreadable_record_trusts_none_and_each_binds_again_as_it_joins(self):
+        with open(os.path.join(self.folder, router.BINDINGS), "w", encoding="utf-8") as fh:
+            fh.write("{not json")
+        self.assertEqual(router.Router(grace=GRACE, folder=self.folder).bindings, {})
+
     def test_the_servers_own_client_listed_as_a_replica_cannot_launch(self):
         self.list_copies({self.COPY: {"scope": "whole"}, "id-a": {"scope": "whole"}})
         self.assertForbidden("a", "vm")

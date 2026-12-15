@@ -16150,7 +16150,11 @@ shared server, adding an instance, a two-instance test harness.
   address from the kernel with `getpeername`: the local binding for the claimed instance ID, or a replica's binding.
   A replica's binding names the copy the link carries, not the instance joining over it, since a full client runs
   over a replica made for another client, such as a standby's copy; the router matches it against the copies
-  listed, and an instance that joined bound may join again only over the same binding. It checks both bound
+  listed, and an instance that joined bound may join again only over the same binding. (2026-12-15) The router keeps
+  each instance's binding in the server's folder (`router-bindings.json`), so it holds across a router restart: after
+  any outage a connection over another replica naming a client's id is refused before that client is back. A kept
+  binding to a replica no longer listed in `copies.json` holds nothing (the client removed, its copy made again);
+  `instances.json` names no instance's id, so it is not what the router checks against. It checks both bound
   endpoints against the server's current `copies.json` before it forwards `agents.create`, `apps.open`,
   `apps.start`, or `agents.stageImages`: the local client must not be listed as a replica, and a replica client's
   copy must be listed with a scope holding the group. Missing identity, group or scope denies the request. Older and unverified connections can continue ordinary routing. New clients require router 1.2 on
