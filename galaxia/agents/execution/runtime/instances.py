@@ -26,6 +26,9 @@ that holds, drives and starts it again (registry.py's `_runner`).
                             (I5b) where what a platform asks of another instance's platform is sent (the agent
                             service's router link); AgentAPI's `route`: sent so, or Refused plainly -- a whole home, its
                             server's only instance, has no other to ask
+    ask_by(send), ask(to, call, args)
+                            (2026-12-15) the same for what this agent service asks of another instance's agent
+                            service about one of its agents (AgentAPI's routed calls: `send`, ...)
 
 An instance is a Lighthouse of the server (step 42's split: a home whose data.json names the server's folder); a whole home
 is its own server's only instance. The first instance -- the one registered first, `first_seen` -- is the one whose
@@ -309,6 +312,25 @@ def route(to: str, op: str, args: Dict[str, Any], wait: float) -> Any:
         raise Refused("this Lighthouse is its server's only instance (or not joined to its server's router yet): there is "
                       "no other instance to ask")
     return _route(to, op, dict(args or {}), float(wait))
+
+
+Ask = Callable[[str, str, Dict[str, Any]], Any]
+_ask: Optional[Ask] = None
+
+
+def ask_by(send: Optional[Ask]) -> None:
+    """(module doc) Where this agent service's ask of another instance's agent service is sent (None: nowhere)."""
+    global _ask
+    _ask = send
+
+
+def ask(to: str, call: str, args: Dict[str, Any]) -> Any:
+    """(module doc) AgentAPI's `call` of the instance `to`'s agent service, about one of its agents -> its answer;
+    Refused, plainly, where there is no router to send it through, or that instance did not answer."""
+    from galaxia.agents.model.errors import Refused
+    if _ask is None:
+        raise Refused("this Lighthouse is not joined to its server's router: there is no other instance to ask")
+    return _ask(to, call, dict(args or {}))
 
 
 def refusal(agent: str, instance: Optional[str]) -> str:

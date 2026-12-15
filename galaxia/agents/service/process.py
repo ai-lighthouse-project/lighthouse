@@ -554,6 +554,7 @@ class Daemon:
         self.router = RouterLink(homes.router_socket(self.home), agents.own_instance, str(row.get("name") or ""), self.home,
                                  self._routed, said=say).start()
         instances.route_by(self._route_platform)    # (I5b) a platform's ask of another's, sent through it
+        instances.ask_by(self._ask_there)          # (2026-12-15) this service's own ask of another's, about its agent
         instances.told_by(self.router.seen)         # (I3) which instances are up: the router's word
         threading.Thread(target=self._watch_instances, name="instances-up", daemon=True).start()
 
@@ -615,6 +616,17 @@ class Daemon:
                 self._wait_for_launch_owner(channel, to)
         return result
 
+    def _ask_there(self, to: str, call: str, args: Dict[str, Any]) -> Any:
+        """(instances.py's `ask`) AgentAPI's `call` of the instance `to`'s agent service, through the router: Refused,
+        plainly, where it is not reachable."""
+        from galaxia.agents.model.errors import Refused
+        if self.router is None:
+            raise Refused("this Lighthouse is not joined to its server's router: there is no other instance to ask")
+        try:
+            return self.router.call(to, call, args)
+        except rpc.Unavailable as exc:
+            raise Refused(str(exc)) from None
+
     def _wait_for_launch_owner(self, channel: str, target: str) -> None:
         """The next send must see the same owner that created the session before it can route."""
         from galaxia.agents.execution.runtime import agents, instances
@@ -643,6 +655,7 @@ class Daemon:
         if self.router is not None:
             from galaxia.agents.execution.runtime import instances
             instances.route_by(None)
+            instances.ask_by(None)
             self.router.close()
         if self.server is not None:                 # (37.3a) its calls drained first, its agents still driven: no new
             began, held = time.monotonic(), self.server.pending()

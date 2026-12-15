@@ -76,7 +76,7 @@ import os
 import threading
 import time
 import uuid
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple, cast
 
 from galaxia.agents.execution import harnesses
 from galaxia.agents.organization import reach as reaching, roles
@@ -124,6 +124,19 @@ def sent_to(got: Listed) -> Dict[str, Any]:
         out["waits"] = WAITS_TERMINAL if now.terminal else WAITS_TURN
     return out
 
+
+#: (2026-12-15) How long a new agent started on another instance (`_new_there`) is waited for, at most.
+NEW_THERE_WAIT = 60.0
+
+
+def _runs_there(agent: str) -> Optional[str]:
+    """The Lighthouse instance that runs `agent`, where it is another than this one; None: this one's (or no instance
+    is registered here: a whole home)."""
+    from galaxia.agents.execution.runtime import agents as rows
+    if rows.mine(agent):
+        return None
+    owner = rows.instance_of(agent)
+    return owner if owner and owner != rows.own_instance else None
 
 class Coordination:
     """What actors ask the platform (module doc), and the watches: `started`, the platform's sessions, which run the
@@ -323,6 +336,7 @@ class Coordination:
         chosen = [found[n] for n in asked]
         g = self._group_for(sc, group)
         base = self.reacher.find(sc.g, like, sc.agents) if like else None
+        there = _runs_there(base.id) if base is not None else None   # (2026-12-15) like one another instance runs
         base = base or me
         bs = base.agent                          # its row, where it was started here
         harness = kept_agents.harness_of(harness or base.harness or (bs.harness if bs is not None else None))
@@ -335,6 +349,11 @@ class Coordination:
         name = self.organization.clean_name(name)
         made = None
         mode = (bs.permission_mode if bs is not None else None) or "auto"
+        if there is not None:
+            if chosen:
+                raise reaching.CoordinationError("an app's agent starts on this Lighthouse: start it without --like, or "
+                                                 "like an agent of this one")
+            return self._new_there(sc, there, g, text, cwd or "", harness, model, mode, name, subagent, stay, placed)
         if chosen:
             row, made = self._new_with_app(chosen[0].name, g, cwd or "", harness, model, name)
         else:
@@ -358,6 +377,50 @@ class Coordination:
         return {"started": True, "actor": view, **({chosen[0].name: made, "app": {"name": chosen[0].name,
                                                                                  "label": chosen[0].label, **made}}
                                                   if made else {})}
+
+    def _new_there(self, sc: "reaching.Reach", there: str, g: GroupId, text: str, cwd: str, harness: HarnessName,
+                   model: Optional[str], mode: str, name: Optional[str], subagent: bool, stay: bool,
+                   placed: Optional[Callable[[str], Optional[Dict[str, Any]]]]) -> Dict[str, Any]:
+        """(2026-12-15) `new`'s agent like one another Lighthouse instance (`there`) runs: started there -- its folder is
+        that machine's -- by that instance's platform (`agents.create`, through the router, as the Launcher's Run on
+        starts one), then given its first message there (AgentAPI's `send`, through the router: typed as the user's
+        would be, its envelope saying who it is from). Where that instance is not reached or refuses, nothing is
+        started here: CoordinationError, saying so."""
+        from galaxia.agents.execution.runtime import instances
+        from galaxia.utils import rpc
+        me = sc.me
+        where = str((instances.get(there) or {}).get("name") or there[:8])
+        try:
+            started = instances.route(there, "agents.create", {"gatherer": g, "cwd": cwd, "harness": harness,
+                                                               "model": model, "permission_mode": mode}, NEW_THERE_WAIT)
+        except (AgentAPIError, rpc.Error) as exc:
+            raise reaching.CoordinationError(f"the agent it is like runs on {where}, which did not start it ({exc}): "
+                                             f"nothing was started here. Start it again once {where} runs, or start "
+                                             f"it without --like") from None
+        made: Dict[str, Any] = cast(Dict[str, Any], started) if isinstance(started, dict) else {}
+        sid = str(made.get("session_id") or "")
+        if not sid:
+            raise reaching.CoordinationError(f"{where} did not say which agent it started: nothing was started here")
+        if name:
+            threading.Thread(target=_name_it, args=(self.organization, g, sid, name), daemon=True).start()
+        self._started_by(g, sid, me.id, subagent, stay)
+        if subagent:
+            with self.lock:
+                self.subagents[sid] = (me.id, bool(stay))
+        shown = placed(sid) if placed is not None else None
+        to = HomeAgent(id=sid, agent=None, harness=harness, cwd=str(made.get("cwd") or cwd), status=status_words.IDLE,
+                       name=name or None, group=g, started_by=me.id)
+        said = self.reacher.sender(sc)
+        told = messaging.as_subagent(text, stay) if subagent else text
+        try:
+            instances.ask(there, "send", {"agent": sid, "text": messaging.envelope(said, told), "sender": me.id})
+        except (AgentAPIError, rpc.Error) as exc:
+            raise reaching.CoordinationError(f"started {sid[:8]} on {where}, but its first message was not given "
+                                             f"({exc}): send it again with `lighthouse agents send {sid[:8]}`") from None
+        self._keep(sc.g, me.id, "new", to, text)
+        if self.ring is not None:
+            self.ring(g)
+        return {"started": True, "actor": {**(shown or {}), **listing.as_shown(to, me)}}
 
     def _started_by(self, group: GroupId, channel: str, by: str, subagent: bool = False, stay: bool = False) -> None:
         """Who started the new actor `channel` -- the agent `by` -- kept in its channel, before its first message: a

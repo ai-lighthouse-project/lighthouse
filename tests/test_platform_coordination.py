@@ -376,6 +376,38 @@ class CoordinationTest(CoordinationBase):
                          "Take over the docs: README.md is half done.")
         self.assertEqual(self.kept[-1][2][0]["payload"]["kind"], "new")
 
+    def test_a_new_actor_like_one_another_instance_runs_starts_there_never_here(self):
+        """(2026-12-15) Its folder is that machine's: the instance that runs the agent it is like starts it (its
+        platform's agents.create, through the router) and is given its first message (AgentAPI's send). That instance
+        not reached: refused, saying so, and nothing started here."""
+        from galaxia.agents.execution.runtime import agents as rows, instances
+        from galaxia.agents.model.errors import Refused
+        there = os.path.join(self.tmp.name, "there")
+        os.makedirs(there)
+        c = self.s.create("g", there, permission_mode="acceptEdits", harness="claude").id
+        asked, here = [], len(self.s.list())
+        with unittest.mock.patch.object(rows, "mine", side_effect=lambda a: a != c), \
+                unittest.mock.patch.object(rows, "instance_of", side_effect=lambda a: "inst-b" if a == c else None), \
+                unittest.mock.patch.object(instances, "get", return_value={"name": "vm"}):
+            with unittest.mock.patch.object(instances, "route", side_effect=lambda to, op, a, wait: (
+                    asked.append((to, op, a)) or {"session_id": "remote-1", "cwd": a["cwd"]})), \
+                    unittest.mock.patch.object(instances, "ask", side_effect=lambda to, call, a: asked.append((to, call, a))):
+                got = self.coordination.new(self.a, "Take over the docs there.", like=c[:8])
+            self.assertEqual(got["actor"]["channel"], "remote-1")
+            (to, op, args), (to2, call, sent) = asked
+            self.assertEqual((to, op, args["gatherer"], args["cwd"], args["harness"], args["permission_mode"]),
+                             ("inst-b", "agents.create", "g", there, "claude", "acceptEdits"))
+            self.assertEqual((to2, call, sent["agent"], sent["sender"]), ("inst-b", "send", "remote-1", self.a))
+            self.assertIn("Take over the docs there.", sent["text"])
+            self.assertEqual(len(self.s.list()), here)                     # nothing started here
+            with unittest.mock.patch.object(instances, "route", side_effect=Refused(
+                    "the Lighthouse instance inst-b is not connected to the server")):
+                with self.assertRaises(crew_reach.CoordinationError) as refused:
+                    self.coordination.new(self.a, "Again.", like=c[:8])
+            self.assertIn("runs on vm, which did not start it", str(refused.exception))
+            self.assertIn("nothing was started here", str(refused.exception))
+            self.assertEqual(len(self.s.list()), here)
+
     def test_who_started_a_new_actor_is_kept_in_its_channel_and_shown(self):
         """Step 26: its `started_by` record, in its channel before its first message -- which the home's reads give as
         its `started_by`, and `galaxia actors` shows."""
