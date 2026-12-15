@@ -85,7 +85,7 @@ def at_box(t, harness):
 
 
 class Waiting:
-    """A runner's `_first_message` on the terminal `t` (its tools never listed), on a thread of its own: what it
+    """A runner's `_first_message` on the terminal `t` (its tools listed since its start), on a thread of its own: what it
     pastes kept in `pasted`. Its waits made short: READY_SECONDS 0.3, TOOLS_WAIT 0.3, BOX_POLL 0.02."""
 
     def __init__(self, t, harness, tools=TOOLS):
@@ -96,7 +96,8 @@ class Waiting:
         self.runner.terminal, self.runner.lock, self.runner.sent = t, threading.RLock(), []
         self.runner.later, self.runner.unsent, self.runner.closing = [], [], False
         self.runner.row = lambda: row
-        self.runner.registry = SimpleNamespace(contributions=SimpleNamespace(listed=lambda s, x: None))
+        # (its tools listed as it started: what these tests look at is its message box, not its tools)
+        self.runner.registry = SimpleNamespace(contributions=SimpleNamespace(listed=lambda s, x: t.since))
         t.draining, t.first = True, "hello"                        # (as `open_terminal` starts it)
         self.patches = [mock.patch.object(terminal, "READY_SECONDS", 0.3), mock.patch.object(runner, "TOOLS_WAIT", 0.3),
                         mock.patch.object(runner, "BOX_POLL", 0.02), mock.patch.object(terminal, "BOX_SETTLE", 0.05)]

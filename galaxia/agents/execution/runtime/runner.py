@@ -58,7 +58,10 @@ from galaxia.agents.log import SavedAfterWait
 
 IDLE_SECONDS = 30.0                # a runner's thread with no command this long ends; the next command starts another
 CLOSING = "the platform is closing"   # what a command refused at the platform's end says
-TOOLS_WAIT = 10.0                  # a terminal's first message waits for its MCP servers to list their tools at most this
+TOOLS_WAIT = 10.0                  # how long a message waits for its run's MCP servers to list their tools before its log
+#                                    (and Chat's waiting message) says what it waits for
+TOOLS_GIVE_UP = 60.0               # ...and how long before it, and what is held behind it, is told not sent: never typed
+#                                    into a run that does not have the tools it was launched with
                                    # long after its message box has the keys, its harness started (`_first_message`), then
                                    # goes without them
 TOOLS_TAKEN = 0.2                  # once they have: how long the harness is given to take the list in
@@ -773,6 +776,7 @@ class Runner:
                         t.note("started without Lighthouse's tools: this machine's server is not reached, and a run "
                                "started then is given none -- its harness's own alone, until it is started again "
                                "once the server is back")
+                    t.gate = list(tools) or None     # (the servers this launch was given: `_tools_missing`)
                     threading.Thread(target=self._first_message, args=(t, prompt, tools), daemon=True).start()
             else:                                    # open already (opened meanwhile): the prompt held, typed once its
                 self.resize(cols, rows)              # message box has the keys, after any before it (`_hold_message`)
@@ -1158,17 +1162,11 @@ class Runner:
         message from Chat had none of its browser tools). A harness with no rule for its box (its terminal's
         `reads_box`): as soon as its tools are there. On a thread of its own, not a command: what is typed into the
         terminal meanwhile (a dialog answered) goes in; what it waits on noted in its log, once each."""
-        def listed(s: Agent, server: ToolServer) -> float:
-            try:
-                return self.registry.contributions.listed(s.session(), server) or 0
-            except Exception:  # noqa: BLE001 - the application away (an update's restart): not listed, as far as known
-                return 0
-
-        def late(s: Agent) -> List[str]:              # its servers not listed since its start, or only just
-            now = time.time()
-            return [server.url for server in tools if not t.since <= listed(s, server) <= now - TOOLS_TAKEN]
+        if t.gate is None and tools:                 # (carried: `_resume_first`)
+            t.gate = list(tools)
         shown = None                                 # when its box first had the keys, its harness started
         noted: List[Optional[str]] = [None]          # the dialog or menu it was last noted waiting on
+        said = False
         while True:
             s = self.row()
             if s is None or t.exited is not None or self.terminal is not t:
@@ -1181,9 +1179,17 @@ class Runner:
                 time.sleep(BOX_POLL)
                 continue
             shown = shown or time.time()
-            missing = late(s)
-            if not missing or time.time() >= shown + TOOLS_WAIT:
+            missing = self._tools_missing(t, s)
+            if not missing:
                 break
+            if not said and time.time() >= shown + TOOLS_WAIT:
+                said = True
+                t.note(f"its first message waits for its tools to be listed "
+                       f"({', '.join(server.url for server in missing)}): typed once they "
+                       f"are, told not sent {TOOLS_GIVE_UP:g}s after its message box showed")
+            if time.time() >= shown + TOOLS_GIVE_UP:
+                self._tools_gave_up(t, missing)
+                return
             time.sleep(0.05)
         with self.lock:
             if self.terminal is not t or t.exited is not None or self.closing:
@@ -1195,11 +1201,47 @@ class Runner:
         if taken_back:
             self._type_held(t)
             return
-        t.note(f"its tools not listed {TOOLS_WAIT:g}s after its message box showed ({', '.join(missing)}): the "
-               f"message sent without them" if missing else
-               f"its tools listed {time.time() - t.since:.2f}s after its start: the message sent" if tools else
+        t.note(f"its tools listed {time.time() - t.since:.2f}s after its start: the message sent" if tools else
                "the message sent, its message box with the keys")
         self._type_held(t)                           # then what was sent meanwhile, in order
+
+    def _tools_missing(self, t: Terminal, s: Agent) -> List[ToolServer]:
+        """The tool servers the terminal `t`'s run was launched with (`gate`) that have not listed their tools to it
+        since it started (the application's `listed`, TOOLS_TAKEN ago at least: the harness given time to take the
+        list in) -> those servers. [] once all have: its gate is lifted then, for the rest of the run (a harness keeps
+        the tools a run has). The application away (its restart): not listed, as far as is known."""
+        gate = t.gate
+        if not gate:
+            return []
+        now = time.time()
+
+        def listed(server: ToolServer) -> float:
+            try:
+                return self.registry.contributions.listed(s.session(), server) or 0
+            except Exception:  # noqa: BLE001 - the application away (an update's restart): not listed, as far as known
+                return 0
+        missing = [server for server in gate if not t.since <= listed(server) <= now - TOOLS_TAKEN]
+        if not missing:
+            t.gate = None
+        return missing
+
+    def _tools_gave_up(self, t: Terminal, missing: List[ToolServer]) -> None:
+        """Its tools not listed TOOLS_GIVE_UP after its message box had the keys: every message the platform holds for
+        the terminal `t` -- its first, and those behind it, none typed -- is told not sent, each its own send
+        (`_unsent`), in order. Its gate stays: one sent after waits for the tools again, and is typed if they came."""
+        with self.lock:
+            if self.terminal is not t or t.exited is not None or self.closing:
+                return                               # (let go of: kept for the one that takes it back, `detach`)
+            texts = t.take_pending()
+            with t.held_lock:
+                t.draining = False
+        t.note(f"its tools not listed {TOOLS_GIVE_UP:g}s after its message box showed "
+               f"({', '.join(server.url for server in missing)}): {len(texts)} message"
+               f"{'' if len(texts) == 1 else 's'} not sent")
+        self._unsent(t, texts, f"its tools were not ready {TOOLS_GIVE_UP:g}s after it started "
+                               f"({', '.join(server.name for server in missing)}): it was not typed into a run without "
+                               f"them, and one sent again waits for them too -- close the agent and start it again if "
+                               f"they do not come")
 
     def _at_started_box(self, t: Terminal, s: Agent, noted: List[Any], what: str
                         ) -> Tuple[bool, Optional[bool]]:
@@ -1414,7 +1456,7 @@ class Runner:
         if t.reads_box() and not t.ready:
             t.watch_ready()
         with t.held_lock:
-            return t.draining or bool(t.held) or (t.reads_box() and not t.ready)
+            return t.draining or bool(t.held) or (t.reads_box() and not t.ready) or t.gate is not None
 
     def _hold_message(self, t: Terminal, text: str) -> None:
         """`text` held for the terminal `t`, typed after what waits before it once its message box has the keys
@@ -1435,6 +1477,8 @@ class Runner:
         started and its message box has the keys (`_at_started_box`; `at_box` waits for the one before to have gone in);
         no tools waited for. Until none is held, or its terminal is gone -- what is held then its end's (`_follow_terminal`, `_restart`)."""
         noted: List[Optional[str]] = [None]
+        waiting: Optional[float] = None              # since when a held message has waited for the run's tools
+        said = False
         while True:
             s = self.row()
             if s is None or t.exited is not None or self.terminal is not t:
@@ -1446,6 +1490,18 @@ class Runner:
             at, clear = self._at_started_box(t, s, noted, "a held message")
             if not at:
                 time.sleep(BOX_POLL)
+                continue
+            missing = self._tools_missing(t, s)      # (as its first message: never typed into a run without them)
+            if missing:
+                waiting = waiting or time.time()
+                if not said and time.time() >= waiting + TOOLS_WAIT:
+                    said = True
+                    t.note(f"a held message waits for its tools to be listed "
+                           f"({', '.join(server.url for server in missing)})")
+                if time.time() >= waiting + TOOLS_GIVE_UP:
+                    self._tools_gave_up(t, missing)
+                    return
+                time.sleep(0.05)
                 continue
             with self.lock:
                 if self.terminal is not t or t.exited is not None or self.closing:
@@ -2085,7 +2141,7 @@ class Runner:
                     start = not t.draining
                     t.draining = True
                 if start:
-                    typing = (self._resume_first, (t, first)) if first is not None else (self._type_held, (t,))
+                    typing = (self._resume_first, (t, first)) if first is not None else (self._resume_held, (t,))
             elif a is not None and a.running():
                 a.queue = ([first] if first is not None else []) + texts + a.queue
                 if not a.busy or (a.driver is not None and a.driver.steers):
@@ -2102,6 +2158,18 @@ class Runner:
         if gone:
             self._not_given(gone, "its process ended before it was typed", None)
         self._changed(group or "")
+
+    def _resume_held(self, t: Terminal) -> None:
+        """(`_carry`) What was held for its terminal, carried: typed as `_type_held` types it, behind the same wait for
+        the tools its run was launched with -- none waited for where the application cannot say them now."""
+        try:
+            row = self._agent_now()
+            if not (self.run_token or "").startswith(run_tokens.LOCAL_ONLY):
+                t.gate = launch.taken_tools(self.registry.contributions.launch(row.session()), row) or None
+        except Exception as exc:  # noqa: BLE001 - the application away: its tools not waited for
+            t.note(f"its tools not known as it was taken back ({type(exc).__name__}): what was held typed once its "
+                   f"message box has the keys")
+        self._type_held(t)
 
     def _resume_first(self, t: Terminal, text: str) -> None:
         """(`_carry`) Its terminal's first message, carried: typed as `_first_message` types one, once the tools it is

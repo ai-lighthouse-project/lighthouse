@@ -132,6 +132,9 @@ class Terminal(ptys.Pty):
         #                                 before them -- to be typed in order (runner.py's `_hold_message`)
         self.held_lock = threading.Lock()
         self.draining = False           # a thread of its runner's types its first message or what is held (`_type_held`)
+        self.gate: Optional[List[Any]] = None    # the tool servers this run was launched with that have not all listed
+        #                                 their tools yet (runner.py's `_tools_missing`): while set, nothing the platform
+        #                                 holds for it is typed. None: none to wait for, or all listed (never set again)
         self.restart = False            # started again once it ends, as its harness ends to update itself (a pick's)
         self.drafted = 0                # characters the reader typed into its input box and has not sent (`drafted`)
         self.kept = False               # put away: its end is kept
