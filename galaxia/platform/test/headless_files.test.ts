@@ -104,12 +104,12 @@ it("streams the requested bytes and refuses a symlink outside the root", async (
   });
 });
 
-it("refuses offline or disabled machines even when the path exists locally", async () => {
+it("refuses offline machines even when the path exists locally, and reads one not used as a client", async () => {
   state.why = "machine offline";
   await assert.rejects(disk.answer("vm", "folder", { path: folder, root: "/" }), { status: 503 });
   state.why = null;
   state.used = false;
-  await assert.rejects(disk.answer("vm", "folder", { path: folder, root: "/" }), { status: 403 });
+  assert.ok(await disk.answer("vm", "folder", { path: folder, root: "/" }), "a connected machine not used as a client");
   delete state.used;
 
   registered = false;

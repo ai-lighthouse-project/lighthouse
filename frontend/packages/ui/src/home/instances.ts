@@ -3,7 +3,7 @@
 // own there: machines.list's `client`) or backend-only (a machine it reaches, its commands and panel-less apps alone)
 // -- named by its name, its kind the detail after it. And what a new agent's "+" offers (step 34b): where it runs (this
 // home, or a full client) and where its commands run (any instance this home uses), each by instance.
-import { machinesOffered, type MachineSeen } from "./executors";
+import { machinesOf, machinesOffered, machineTrouble, type MachineSeen } from "./executors";
 import { aliasOn, instanceLabel, kindOf, windowed, type InstanceKind } from "./instance-names";
 import type { Home as HomeView } from "./types";
 
@@ -25,6 +25,18 @@ type Home = {
 };
 
 export const peerLaunch = (machine: string | undefined): boolean => !!machine?.startsWith("galaxia:");
+
+/** (step 43) Where the files of this server's other Galaxia client called `name` are, as this home opens Files on them
+ * -- an agent of it runs there (its `instance`), or it opened an app instance (its `elsewhere`): its "local" is its own
+ * machine, never this one's. The machine of this home's it runs on (the home's `machines`, by name or as said: a
+ * client on this machine is "local"), whose files this home reads itself; else the client (`galaxia:<id>`), Files
+ * opened through it; null: no client of this server's now. */
+export function peerFilesOn(home: Home, name: string | null | undefined): string | null {
+  const peer = name ? (home.launch_instances ?? []).find((p) => p.name === name) : undefined;
+  if (!peer) return null;
+  const on = (home.machines ?? []).find((m) => m.name === peer.machine || m.label === peer.machine);
+  return on ? on.name : `galaxia:${peer.id}`;
+}
 
 export function peerLaunches(home: Home): InstanceOffered[] {
   return (home.launch_instances ?? []).map((peer) => ({
@@ -56,6 +68,24 @@ export function instancesOffered(
     trouble: m.trouble,
     kind: kindOf(home, m.name),
   }));
+}
+
+/** Where Files may show files: every machine this home is connected to, this home first, each said by instance -- one
+ * not used as a client of this home too (step 34's `used: false`: nothing is placed there, its files are read through
+ * its supervisor) -- then each other Galaxia client of this server on a machine this home doesn't reach (peerFilesOn:
+ * one on a machine it reaches is that machine's). `ago` says a time. */
+export function filesMachinesOffered(
+  home: Home,
+  ago: (t: number | null | undefined) => string = () => "",
+): InstanceOffered[] {
+  const machines: InstanceOffered[] = machinesOf(home).map((m) => ({
+    name: m.name,
+    label: instanceLabel(home, m.name),
+    trouble: machineTrouble(home, m.name, ago),
+    kind: kindOf(home, m.name),
+  }));
+  const through = new Set((home.launch_instances ?? []).map((p) => peerFilesOn(home, p.name)));
+  return [...machines, ...peerLaunches(home).filter((p) => through.has(p.name))];
 }
 
 /** Where a new agent, or an app with a panel, may run: this home and its full clients (instancesOffered's), never a

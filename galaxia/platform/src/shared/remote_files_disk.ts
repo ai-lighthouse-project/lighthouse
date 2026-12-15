@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Duplex } from "node:stream";
 import { AppError } from "../interfaces/dispatch.ts";
-import { notClient, type MachinesOffered } from "../interfaces/machines.ts";
+import type { MachinesOffered } from "../interfaces/machines.ts";
 import { WORKER } from "./remote_files_worker.ts";
 
 const WAIT = 30;
@@ -39,8 +39,9 @@ export class HeadlessDisk {
   ): AsyncGenerator<Buffer> {
     const machines = this.machines();
     const entry = machines?.list().find((entry) => entry.name === machine);
+    // (a machine not used as a client of this home -- step 34's `used: false` -- read as any other: Files shows every
+    // machine this home is connected to; only a short-lived worker runs there, nothing is placed)
     if (!entry) throw new AppError(`Files: ${machine}: no machine connection`, 503, "gone");
-    if (entry.used === false) throw new AppError(`Files: ${notClient(machine)}`, 403);
     const why = machines?.unreachable(machine) ?? null;
     const sup = machines?.supervisor(machine);
     if (why !== null || !sup)

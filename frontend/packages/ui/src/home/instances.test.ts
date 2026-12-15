@@ -5,6 +5,7 @@ import {
   instanceName,
   instancesOffered,
   kindOf,
+  peerFilesOn,
   runsOnOffered,
   THIS_GALAXIA,
   thisInstanceLabel,
@@ -87,5 +88,21 @@ describe("instances (step 34)", () => {
     // (its machine not said twice where it is its alias; a whole home's own, listed by no server: This Galaxia)
     expect(thisInstanceLabel({ this_instance: { id: "me", name: "mac", machine: "mac" } })).toBe("mac");
     expect(thisInstanceLabel({ machines })).toBe(THIS_GALAXIA);
+  });
+
+  it("finds another client's files on the machine of this home's it runs on, else through the client itself", () => {
+    const home = {
+      machines: [seen(LOCAL, { label: "This Mac" }), seen("vm", { used: false })],
+      launch_instances: [
+        { id: "a1", name: "vm-full", machine: "vm", up: true },
+        { id: "b2", name: "mac-two", machine: "This Mac", up: true },
+        { id: "c3", name: "far", machine: "far.example", up: false },
+      ],
+    };
+    expect(peerFilesOn(home, "vm-full")).toBe("vm"); // (one not used as a client of this home: read all the same)
+    expect(peerFilesOn(home, "mac-two")).toBe(LOCAL);
+    expect(peerFilesOn(home, "far")).toBe("galaxia:c3");
+    expect(peerFilesOn(home, "gone")).toBeNull();
+    expect(peerFilesOn(home, null)).toBeNull();
   });
 });

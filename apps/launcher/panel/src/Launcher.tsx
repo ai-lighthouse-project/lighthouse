@@ -8,7 +8,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
 import { FolderBrowser, listVia } from "@galaxia/ui/FolderBrowser";
-import { instancesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
+import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
 import {
   byLabel,
   everyActor,
@@ -353,7 +353,7 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
   const alone = groupOfStart(s, p) === ALONE,
     off = !p || alone || !!s.busy;
   const tooled = tooledOf(s.home, harnesses(s));
-  const fileMachines = s.home ? [...instancesOffered(s.home), ...peerLaunches(s.home)] : [];
+  const fileMachines = s.home ? filesMachinesOffered(s.home) : [];
   const apps = s.apps.filter((a) => !a.failed).sort(byLabel); // (a group's "+ ⋯" order)
   const why = alone ? "Apps open in a group. Pick one under Group." : !p ? "Make a group first" : "";
   const markOf = (a: AppFound) =>

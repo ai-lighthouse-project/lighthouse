@@ -31,6 +31,7 @@ import { selectAppPane, selectedTask, taskKey } from "./open";
 import { instOf, showAppPanel } from "./app-panels";
 import { cwdOf } from "@galaxia/ui/start-rules";
 import { executorOf, LOCAL, machineTrouble } from "@galaxia/ui/home/executors";
+import { peerFilesOn, peerLaunch } from "@galaxia/ui/home/instances";
 import { isExecutor } from "./agent-own";
 import { SETTINGS, showSettings } from "./settings-page";
 import { canOpenWindows, hasHere, openAppInWindow, viaWindows } from "./windows";
@@ -262,13 +263,11 @@ export async function openAppLink(
     } else if (from.machine) {
       folder = from.folder ?? null;
     } else if (a && !h.instance) {
-      const executor = executorOf(H.CTX, g.name, a, isExecutor);
-      if (executor) {
-        machine = executor.machine;
-        folder = executor.folder;
-        if (machine !== LOCAL || folder?.startsWith("~")) {
-          [folder, absolute] = await wholeThere(g.name, a.channel, machine, folder, absolute);
-        }
+      const at = filesAt(g, a);
+      machine = at.machine;
+      folder = at.folder;
+      if (machine !== LOCAL || folder?.startsWith("~")) {
+        [folder, absolute] = await wholeThere(g.name, a.channel, at, folder, absolute);
       }
     }
     if (!absolute.startsWith("/")) {
@@ -288,8 +287,14 @@ export async function openAppLink(
     const trouble = machineTrouble(H.CTX.home, machine);
     if (trouble) throw new Error(`${app.label}: ${machine} is ${trouble}`);
   }
-  const onMachine = (i: unknown) =>
-    !machine || ((i as { machine?: string | null } | null)?.machine || LOCAL) === machine;
+  if (isFilePlace && peerLaunch(machine ?? undefined)) {
+    // (another Galaxia client of this server, on a machine this home doesn't reach: opened through it, while it runs)
+    const peer = H.CTX.home.launch_instances?.find((x) => `galaxia:${x.id}` === machine);
+    if (!peer) throw new Error(`${app.label}: that Galaxia is no longer a client of this server`);
+    if (peer.up !== true)
+      throw new Error(`${app.label}: ${peer.name} is ${peer.up === false ? "not running" : "connecting"}`);
+  }
+  const onMachine = (i: unknown) => !machine || placeOf(i as Instance | null) === machine;
   const fits = (i: unknown, root: string | null) => onMachine(i) && (!fileTarget || underFolder(fileTarget, root));
   let inst: Instance | null = null;
   if (h.instance) {
@@ -440,6 +445,37 @@ export function actorsNamed(id: string): [string, Actor][] {
     }
   return exact.length ? exact : starts;
 }
+/** Where an agent's files are, as this page opens an app on them: a machine (`local`, one of the home's, or another
+ * Galaxia client of this server, `galaxia:<id>`: peerFilesOn) and the executor's folder there. `owned`: the executor
+ * is one another Galaxia client opened (its `elsewhere`), whose answers name its own machine "local". */
+interface FilesAt {
+  machine: string;
+  folder: string | null;
+  owned: boolean;
+}
+/** Agent `a`'s files (openFileLink's doc): its executor's machine and folder (executorOf) -- unless it runs on another
+ * Galaxia client of this server (step 43: its `instance`, or an executor that client opened), whose "local" is its own
+ * machine, never this one's: that client's machine then (peerFilesOn), the folder as it has it. Refused, saying so,
+ * where that client is no longer one of this server's. */
+function filesAt(g: Gatherer, a: Actor): FilesAt {
+  const x = executorOf(H.CTX, g.name, a, isExecutor);
+  const owner = x.id
+    ? H.CTX.home.instances?.[x.id]?.elsewhere?.name
+    : (a as { instance?: { name?: string } }).instance?.name;
+  if (!owner) return { machine: x.machine, folder: x.folder, owned: false };
+  const on = peerFilesOn(H.CTX.home, owner);
+  if (!on) throw new Error(`Its files are on ${owner}, which is no longer a Galaxia client of this server`);
+  return { machine: on, folder: x.folder, owned: !!x.id };
+}
+/** The machine instance `i` runs on, as filesAt names machines: another Galaxia client's (its `elsewhere`, here or as
+ * the home lists it), that client's (peerFilesOn); else its `machine`, none the home's (`local`). */
+function placeOf(i: Instance | null): string {
+  const there = (i as { elsewhere?: { name?: string } } | null)?.elsewhere?.name;
+  const owner = there ?? (i?.id ? H.CTX.home.instances?.[i.id]?.elsewhere?.name : undefined);
+  if (owner) return peerFilesOn(H.CTX.home, owner) ?? `galaxia:${owner}`;
+  return (i as { machine?: string | null } | null)?.machine || LOCAL;
+}
+
 /** A FILE'S PATH an agent wrote (features/apps/links.ts's `file`: `[parser.py](src/parser.py#L12)`, file:///…, a path its
  * terminal marks as a link, a picture or a path Chat drew from its machine) opened as a link to it (openAppLink) in an
  * app that shows files -- one whose [[links]] take `file/<path...>` (FILE_FORM): the one whose FILE_FORM says `paths`
@@ -453,13 +489,13 @@ async function openFileLink(gname: string, c: string | null, href: string, from:
   const g = gathererNamed(gname);
   if (!g || snap()) return;
   const a = c ? H.actorOf(g, c) : null;
-  const executor = a ? executorOf(H.CTX, g.name, a, isExecutor) : null;
+  const executor = a ? filesAt(g, a) : null;
   let path = f.path,
     folder = executor?.folder ?? null;
   if (a && executor && (executor.machine !== LOCAL || folder?.startsWith("~"))) {
     // on another machine, or a folder from its user's home: its folder and the path made whole as its executor makes
     // them, there (agents.paths) -- what the app opened there is given, never a `~` or a relative path
-    [folder, path] = await wholeThere(g.name, a.channel, executor.machine, folder, path);
+    [folder, path] = await wholeThere(g.name, a.channel, executor, folder, path);
   }
   if (!path.startsWith("/")) {
     const base = folder || (a && cwdOf(a)) || from.folder;
@@ -481,19 +517,20 @@ async function openFileLink(gname: string, c: string | null, href: string, from:
 
 /** The executor's folder and `path` as the agent's machine makes them whole (agents.paths of "." and the path: `~`
  * its user's home there, a relative path from that folder) -> [folder, path]; each kept as it was where the answer is
- * another machine's, or says nothing of it. */
+ * another machine's, or says nothing of it. An executor another Galaxia client opened (`owned`, filesAt) is asked
+ * through its owner, which names its own machine "local". */
 async function wholeThere(
   group: string,
   channel: string,
-  machine: string,
+  at: FilesAt,
   folder: string | null,
   path: string,
 ): Promise<[string | null, string]> {
-  const got = (await galaxia.system.agents.paths(channel, [".", path], { group })) as unknown as {
-    machine?: string;
-    paths?: { path?: string; type?: string | null }[];
-  };
-  if (got.machine !== machine) return [folder, path];
+  type Paths = { machine?: string; paths?: { path?: string; type?: string | null }[] };
+  const asked = galaxia.system.agents.paths(channel, [".", path], { group }) as unknown as Promise<Paths>;
+  // (an executor another Galaxia client holds, asked through it: where it can't answer, the folder and path as given)
+  const got = at.owned ? await asked.catch((): Paths => ({})) : await asked;
+  if (got.machine !== (at.owned ? LOCAL : at.machine)) return [folder, path];
   const [here, file] = got.paths || [];
   return [here?.type === "folder" && here.path ? here.path : folder, file?.path?.startsWith("/") ? file.path : path];
 }

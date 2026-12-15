@@ -355,10 +355,21 @@ describe("a new tab's page", () => {
 
   it("opens Files with the chosen backend-only machine and its directory", async () => {
     fake.answers["apps.list"] = { apps: [{ name: "files", label: "Files" }] };
-    homeIs(home({ machines: [{ name: "vm1", state: "reachable" }] }));
+    homeIs(
+      home({
+        machines: [
+          { name: "vm1", state: "reachable" },
+          { name: "vm2", state: "reachable", used: false },
+        ],
+      }),
+    );
     tab();
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Files" }));
+    const offered = [...screen.getByRole("combobox", { name: "Machine" }).querySelectorAll("option")].map(
+      (o) => o.value,
+    );
+    expect(offered).toEqual(["local", "vm1", "vm2"]); // (vm2: connected, not used as a client -- its files all the same)
     fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "vm1" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Folder" }), { target: { value: "/srv/project" } });
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Open Files" })));

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { appFrame, expect, homeAs } from "./test";
+import { appFrame, chat, expect, homeAs } from "./test";
 import { GATHERER } from "./home";
 import { popupPage, openAppsMenu } from "./sidebar";
 
@@ -55,3 +55,21 @@ export async function raise(page: Page, kind: string, data: Record<string, unkno
 /** App `app`'s pane above the panes (each of its instances' shown: one, mostly), and its panel. */
 export const appPane = (page: Page, app: string) => page.locator(`#top-row > .app-pane[data-app=${app}]`);
 export const appPanel = (page: Page, app: string) => appPane(page, app).frameLocator("iframe");
+
+/** A message's words in the actor's pane, drawn as Chat draws them (@galaxia/ui's md.ts, in Chat's panel: its frame):
+ * its link. */
+export async function says(page: Page, id: string, md: string) {
+  await chat(page)
+    .locator("#pane-here")
+    .evaluate(
+      (here, [id, text]) => {
+        const ag = (window as unknown as { agChat: { ui: { markdown: (t: string) => HTMLElement } } }).agChat;
+        const box = ag.ui.markdown(text);
+        box.id = id;
+        Object.assign(box.style, { position: "absolute", left: "40px", top: "60px", zIndex: "50" });
+        here.append(box);
+      },
+      [id, md],
+    );
+  return chat(page).locator(`#${id} a`);
+}

@@ -92,7 +92,7 @@ const moves = (recorded: [string, string, Row, string | null][]) =>
     .map(([, k, p]) => [k, p.was ?? null, p.machine ?? null, p.moves ?? null]);
 
 describe("the machines Files can show", () => {
-  it("lists this Galaxia's own first, then each machine used, with its state, and the one shown even where gone", () => {
+  it("lists this Galaxia's own first, then each machine connected, with its state, and the one shown even where gone", () => {
     const machines = offered([seen("local"), seen("vm"), seen("idle", { used: false }), seen("far")], {
       far: "far is unreachable since 10:00",
     });
@@ -101,6 +101,7 @@ describe("the machines Files can show", () => {
       [
         ["local", "This Mac", "reachable", false, undefined],
         ["vm", "VM", "reachable", true, "vm@2"],
+        ["idle", "IDLE", "reachable", false, undefined], // (not used as a client of this home: its files read all the same)
         ["far", "FAR", "unreachable", false, undefined],
       ],
     );
@@ -112,7 +113,7 @@ describe("the machines Files can show", () => {
       why: "old is not one of this Galaxia's machines now",
       current: true,
     });
-    assert.equal(filesMachines(machines, "idle").find((x) => x.name === "idle")?.current, true, "unused, but shown");
+    assert.equal(filesMachines(machines, "idle").find((x) => x.name === "idle")?.current, true, "unused, and shown");
     assert.deepEqual(
       filesMachines(null, "local").map((x) => x.name),
       ["local"],

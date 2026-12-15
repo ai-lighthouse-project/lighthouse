@@ -1,10 +1,11 @@
 // Which machine a Files instance shows, and the machines it may show instead (definition 1.23: instances.machines and
 // instances.move, answered in relationships/access/windows.ts). Files alone: the move is its own instance's, never
-// another app's. Every machine this Galaxia uses can show Files -- a full client with a window runs its backend there,
-// any other is read through its supervisor (remote_files.ts) -- so the choices are this Galaxia's own machine first,
-// then each machine used, its state as the machines service says it now. The one shown is listed even where it is
-// gone, so the panel can say where it is.
-import { LOCAL, notClient, type MachineChoice, type MachinesOffered } from "../interfaces/machines.ts";
+// another app's. Every machine this Galaxia is connected to can show Files -- a full client with a window runs its
+// backend there, any other is read through its supervisor (remote_files.ts), one not used as a client of this home too
+// (step 34's `used: false`: nothing is placed there, but its files are read as any backend-only machine's) -- so the
+// choices are this Galaxia's own machine first, then each machine listed, its state as the machines service says it
+// now. The one shown is listed even where it is gone, so the panel can say where it is.
+import { LOCAL, type MachineChoice, type MachinesOffered } from "../interfaces/machines.ts";
 
 export type { MachineChoice } from "../interfaces/machines.ts";
 
@@ -25,10 +26,8 @@ export function filesMachines(machines: MachinesOffered | null, current: string,
   const home = seen.find((x) => x.name === LOCAL);
   const out = [choice(LOCAL, home?.label ?? "This Galaxia", null)];
   for (const x of seen) {
-    if (x.name === LOCAL || (x.used === false && x.name !== current)) continue;
-    out.push(
-      choice(x.name, x.label, x.used === false ? notClient(x.name) : (machines as MachinesOffered).unreachable(x.name)),
-    );
+    if (x.name === LOCAL) continue;
+    out.push(choice(x.name, x.label, (machines as MachinesOffered).unreachable(x.name)));
   }
   if (!out.some((x) => x.current))
     out.push(choice(current, current, `${current} is not one of this Galaxia's machines now`));
