@@ -1034,6 +1034,114 @@ class Scoped(Bed):
         self.assertEqual(self.texts("new"), ["new here"])
 
 
+    def test_a_channel_the_copy_lists_before_this_history_has_noted_it_is_taken(self):
+        """The server's word that the copy lists a channel reaches this machine's copy of the log first and the
+        history's own note of it at its next sync. A caller that read the copy then expects it listed; the history
+        brings its note up to its copy before it answers, so a new session's first record is taken -- and where the
+        copy does not list it either, it is refused as ever, with leave to read and ask again."""
+        import sqlite3
+        from galaxia.agents.context.store import owner
+        from galaxia.agents.protocols import context_client
+        self.no_server()
+        scope = self.membership()["scope"]
+        client = context_client.connect(homes.context_socket(self.home), name="test")
+        self.addCleanup(client.rpc.close)
+        expect = {"conversation": {"channel": "new"}, "history": self.now(), "scope": scope, "listed": True,
+                  "group": "g"}
+        with self.assertRaises(rpc.Refused) as no:                       # the copy does not list it: refused, retriable
+            client.insert_expected("g", sent("x", 1), expect, properties={"channel": "new"})
+        self.assertEqual((no.exception.details.get("expectation"), no.exception.details.get("before_expected_insert")),
+                         ("listed", True))
+        self.assertEqual(self.kinds("new"), [])
+        for path in (homes.log_db(self.home), homes.context_db(self.home)):      # the copy lists it now (the server's
+            with closing(sqlite3.connect(path)) as replica, replica:              #  grant, as replication applies it)
+                held = json.loads(replica.execute("SELECT channels FROM _db_copy").fetchone()[0] or "[]")
+                replica.execute("UPDATE _db_copy SET channels=?", (json.dumps(sorted({*held, "new"})),))
+        with closing(owner.connect(self.home, check=False)) as db:               # ...and this history has not noted it
+            self.assertNotIn("new", json.loads(db.execute("SELECT channels FROM log._db_copy").fetchone()[0] or "[]"))
+        got = client.insert_expected("g", sent("first record", 2), expect, properties={"channel": "new"})
+        self.assertIsInstance(got["rows"][0], int)
+        self.assertEqual(self.texts("new"), ["first record"])
+        with closing(owner.connect(self.home, check=False)) as db:
+            self.assertIn("new", json.loads(db.execute("SELECT channels FROM log._db_copy").fetchone()[0]))
+        unlisted = dict(expect, listed=False)                            # a caller still behind is told to read again
+        with self.assertRaises(rpc.Refused) as no:
+            client.insert_expected("g", sent("y", 3), unlisted, properties={"channel": "new"})
+        self.assertEqual((no.exception.details.get("expectation"), no.exception.details.get("before_expected_insert")),
+                         ("listed", True))
+        self.assertEqual(self.texts("new"), ["first record"])
+
+    def test_only_a_membership_in_passing_is_asked_again_and_any_other_fault_is_itself(self):
+        import sqlite3
+        from galaxia.agents.context.store import owner_scope
+        from galaxia.agents.protocols import context_client
+        self.no_server()
+        scope = self.membership()["scope"]
+        client = context_client.connect(homes.context_socket(self.home), name="test")
+        self.addCleanup(client.rpc.close)
+        expect = {"conversation": {"channel": "new"}, "history": self.now(), "scope": scope, "listed": True,
+                  "group": "g"}
+        real = owner_scope.check
+
+        def check(home, **how):
+            if how.get("refresh"):
+                raise fault
+            return real(home, **how)
+
+        for fault, passing in ((owner_scope.MembershipChanging("local replicas are applying a membership change"), True),
+                               (owner_scope.MembershipChanging("waiting for local replica membership"), True),
+                               (sqlite3.OperationalError("disk I/O error"), False),
+                               (sqlite3.DatabaseError("database disk image is malformed"), False)):
+            with self.subTest(fault=str(fault)), mock.patch.object(owner_scope, "check", check):
+                with self.assertRaises(rpc.Error) as no:
+                    client.insert_expected("g", sent("x", 1), expect, properties={"channel": "new"})
+                details = getattr(no.exception, "details", {}) or {}
+                self.assertEqual(details.get("before_expected_insert") is True, passing, (no.exception, details))
+                if not passing:                              # not called a membership in passing: its own words
+                    self.assertIn(str(fault), f"{no.exception} {details}")
+                    self.assertNotIn("brought up to its copy", str(no.exception))
+                self.assertEqual(self.kinds("new"), [])
+
+    def test_a_revocation_applied_after_the_history_caught_up_and_before_the_insert_stores_nothing(self):
+        """The copy lists the channel, the history is brought up to it and the first check passes; then the grant is
+        taken back (as the sync applies it) before the record is written: the check in the storing transaction
+        refuses, finally -- no leave to ask again -- and nothing of it is stored."""
+        import sqlite3
+        from galaxia.agents.context.store import owner
+        from galaxia.agents.protocols import context_client
+        self.no_server()
+        scope = self.membership()["scope"]
+        client = context_client.connect(homes.context_socket(self.home), name="test")
+        self.addCleanup(client.rpc.close)
+        expect = {"conversation": {"channel": "new"}, "history": self.now(), "scope": scope, "listed": True,
+                  "group": "g"}
+        for path in (homes.log_db(self.home), homes.context_db(self.home)):      # the copy lists it
+            with closing(sqlite3.connect(path)) as replica, replica:
+                held = json.loads(replica.execute("SELECT channels FROM _db_copy").fetchone()[0] or "[]")
+                replica.execute("UPDATE _db_copy SET channels=?", (json.dumps(sorted({*held, "new"})),))
+        declare = self.ops.events_of
+        caught_up, revoked = [], []
+
+        def after_precheck(*args, **kwargs):                # (the history has passed its first check: caught up)
+            with closing(owner.connect(self.home, check=False)) as db:
+                listed = json.loads(db.execute("SELECT channels FROM log._db_copy").fetchone()[0] or "[]")
+                caught_up.append("new" in listed)
+                if not revoked:
+                    with db:                                 # the grant taken back, as the sync writes it
+                        db.execute("UPDATE log._db_copy SET channels=?", (json.dumps([c for c in listed if c != "new"]),))
+                    revoked.append(True)
+            return declare(*args, **kwargs)
+
+        with mock.patch.object(self.ops, "events_of", side_effect=after_precheck):
+            with self.assertRaises(rpc.Refused) as no:
+                client.insert_expected("g", sent("after the revocation", 1), expect, properties={"channel": "new"})
+        self.assertEqual(caught_up[0], True)                 # it had been brought up to the copy
+        self.assertEqual(revoked, [True])
+        self.assertEqual(no.exception.details.get("expectation"), "listed")
+        self.assertIsNot(no.exception.details.get("before_expected_insert"), True)   # the final check: not "ask again"
+        self.assertEqual(self.kinds("new"), [])              # nothing committed: neither the record nor a group record
+        self.assertEqual(self.texts("new"), [])
+
     def test_a_scoped_unlisted_channel_is_rechecked_at_the_write(self):
         from galaxia.agents.context.store import owner
         from galaxia.agents.protocols import context_client
