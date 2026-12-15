@@ -4,7 +4,7 @@
 // read (store.ts's `capped`), so that one added without its line here is found by the tests, not read short.
 import { MESSAGE_RECORDS, MESSAGES_READ } from "./chat.ts";
 import { ESC_FACTS, STOPS_READ } from "./esc.ts";
-import { RECORD_READ } from "./sends.ts";
+import { RECORD_READ, SENDING_READ } from "./sends.ts";
 import { FACT_TYPES, FACTS, FACTS_READ } from "./store.ts";
 
 /** Each reader of a type's newest: its types, how many of them it takes (Store's `newest`). */
@@ -16,6 +16,7 @@ export const READERS: [readonly string[], number][] = [
   [["turn_stopped"], STOPS_READ], // esc.ts's stops
   [["delivered"], RECORD_READ], // senders.ts's fromWhom
   [["chat_sent"], RECORD_READ], // sends.ts's sends
+  [["chat_sending"], SENDING_READ], // sends.ts's sends, those not sent yet
 ];
 /** The types a reader takes whole (Store's `of`): chat.ts's hang-ups and questions, esc.ts's, pass-input.ts's actors'
  * messages, sends.ts's links. */

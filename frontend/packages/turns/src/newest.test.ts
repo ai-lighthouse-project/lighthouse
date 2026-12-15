@@ -25,6 +25,7 @@ function fact(type: string, i: number, row: number): Fact {
       sender: { from: "actor", id: `a${i}`, name: `n${i}`, text: `from ${i}` },
     },
     chat_sent: { cid: `s${i}`, text: `sent ${i}`, at },
+    chat_sending: i % 4 === 3 ? { cid: `g${i - 1}`, failed: true } : { cid: `g${i}`, text: `sending ${i}`, at },
     session_file: { path: `f${i}` },
     ask_settled: { id: `k${i}`, at },
     task_started: { path: `p${i}`, at },
@@ -70,6 +71,7 @@ describe("a first read's records, the newest of each its readers take alone", ()
       task_ended: 400,
       delivered: 200,
       chat_sent: 200,
+      chat_sending: 20,
     });
   });
 
