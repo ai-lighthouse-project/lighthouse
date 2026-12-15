@@ -331,7 +331,9 @@ export class Calls {
   }
 
   /** Whether the agent works or asks (its state), or a message sent to its terminal (`row`: its session's, as the
-   * runtime lists it) opened a turn its state does not have yet -- as Chat's own Esc is sent (apps/chat's esc.ts). */
+   * runtime lists it) opened a turn its state does not have yet -- as Chat's own Esc is sent (apps/chat's esc.ts).
+   * (2026-12-15) One the runtime here holds no process of (`pid`: another Lighthouse instance runs it) lists none of its
+   * sends: this platform's own last send to it, taken by the agent layer, counts the same. */
   private async atWork(channel: string, row: Row): Promise<boolean> {
     try {
       const code = ((await this.agents.call("state", { agent: channel })) as Row).code;
@@ -340,6 +342,8 @@ export class Calls {
       if (!agentError(err)) throw err;
     }
     const now = this.parts.now();
+    const mine = this.pane.sentLast(channel);
+    if (!truthy(row.pid) && mine !== undefined && now - mine < OPENING_SECONDS) return true;
     return ((truthy(row.sent) ? row.sent : []) as unknown[]).some(
       (s) =>
         !!s &&

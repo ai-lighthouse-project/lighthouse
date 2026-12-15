@@ -95,6 +95,8 @@ export class Pane {
   /** its streams: agents.view, watch_events, now (views.ts) */
   readonly views: Views;
 
+  private readonly sentAt = new Map<string, number>();
+
   constructor(parts: AgentsParts) {
     this.parts = parts;
     this.views = new Views(parts, this);
@@ -177,6 +179,7 @@ export class Pane {
       if (e && "box" in e.details) throw new AppError(e.message, 409, "busy"); // its message box can't take it now
       throw err;
     }
+    this.sentAt.set(channel, this.parts.now()); // (taken: Esc's word of a turn it opens, `sentLast`)
     const row = (await this.session(channel)) ?? {};
     try {
       this.parts.touched?.(channel, group ?? (truthy(row.gatherer) ? asText(row.gatherer) : null)); // (the reader's)
@@ -185,6 +188,13 @@ export class Pane {
       this.parts.say?.(`Could not record the reader's touch of ${channel} after agents.send: ${String(err)}`);
     }
     return { channel, queued: truthy(sent?.queued), terminal: truthy(row.terminal) };
+  }
+
+  /** When this platform last sent the agent a message the agent layer took (`send`); undefined: none since it started.
+   * (2026-12-15) What Esc reads a turn opening by for an agent another Lighthouse instance runs, whose sends the
+   * runtime here does not list (calls.ts's `atWork`). */
+  sentLast(channel: string): number | undefined {
+    return this.sentAt.get(channel);
   }
 
   /** Store the draft images on the selected peer before the Launcher starts its agent. */
