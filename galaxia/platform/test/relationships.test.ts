@@ -14,6 +14,30 @@ import { DatabaseSync } from "node:sqlite";
 import { adoptAll, OwnAgentsTable } from "../src/apps/own_agents.ts";
 import { manifest, platform, type Row } from "./relationships_home.ts";
 
+describe("an actor's initial filing", () => {
+  it("does not repeat an applied move or override a newer move back to the top", async () => {
+    const { places } = platform();
+    const first = "folder:" + places.filing.folders.make("First", null);
+    const second = "folder:" + places.filing.folders.make("Second", null);
+    assert.equal(places.filing.fileInitial("c1", first, "g"), true);
+    assert.equal(places.filing.fileInitial("c1", first, "g"), false);
+    await places.treeCalls.move({ items: ["c1"], group: "g", to: second });
+    await places.treeCalls.move({ items: ["c1"], group: "g", to: "all" });
+    assert.equal(places.filing.fileInitial("c1", first, "g"), false);
+    assert.equal(places.filing.read().items.has("c1"), false);
+  });
+
+  it("honors a move to the top before the first filing request and rolls back a refused filing", async () => {
+    const { places } = platform();
+    const first = "folder:" + places.filing.folders.make("First", null);
+    await places.treeCalls.move({ items: ["c1"], group: "g", to: "all" });
+    assert.equal(places.filing.fileInitial("c1", first, "g"), false);
+    assert.throws(() => places.filing.fileInitial("c2", "folder:9999", "g"), /no folder/);
+    assert.equal(places.filing.fileInitial("c2", first, "g"), true);
+    assert.equal(places.filing.read().items.get("c2")?.node, first);
+  });
+});
+
 describe("an app's instances, kept by apps/ for relationships/", () => {
   it("opens one per folder, names it, refuses the reader's attaching, puts its own agent with it, moves, closes", async () => {
     const { places, apps, home } = platform();
