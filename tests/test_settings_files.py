@@ -672,7 +672,8 @@ class EveryConfigSettingTest(unittest.TestCase):
         self.check("[cli.harnesses] (launching's entries)", OLD_entries, launching.entries)
 
     def test_ag_s_own_settings(self):
-        self.check("[cli] and its harnesses (ag's load)", lambda h: OLD_cli_load(os.path.join(h, "config.toml")),
+        self.check("[cli] and its harnesses (ag's load)",
+                   lambda h: _built_ins_where_none(OLD_cli_load(os.path.join(h, "config.toml"))),
                    lambda h: _patched(cli_config, "ensure", lambda: os.path.join(h, "config.toml"), cli_config.load))
 
     def test_ag_adds_its_cli_where_there_is_none(self):
@@ -688,6 +689,15 @@ class EveryConfigSettingTest(unittest.TestCase):
                      "llm_settings"):
             self.check(f"ag's home's {what}", lambda h, w=what: getattr(OLD_Home(h), w)(),
                        lambda h, w=what: _new_home(h, w))
+
+
+def _built_ins_where_none(got: Dict[str, Any]) -> Dict[str, Any]:
+    """What was read before, under the one rule added since: a file that names no harness reads as the built-in ones,
+    with their defaults (config.py's `load`), so every `lighthouse <harness>` is there."""
+    from galaxia.agents.execution import harnesses
+    if got["harnesses"]:
+        return got
+    return {**got, "harnesses": {h.name: dict(h.defaults) for h in harnesses.HARNESSES.values()}}
 
 
 def _with_home(h: str, fn):

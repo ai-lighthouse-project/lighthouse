@@ -141,6 +141,22 @@ class Harnesses(WithPlugins):
             self.assertFalse(set(entry) & {"launcher", "adaptor", "class"}, name)     # its class: by its name
             self.assertEqual(entry, harnesses.get(name).defaults, name)
 
+    def test_a_config_with_a_start_but_no_harnesses_offers_the_built_in_ones(self):
+        """A client's home split from the shared settings: its config.toml has [start] and no [harnesses] -- `ensure`
+        then adds no template, and the command offered no harness ("no command 'claude'")."""
+        config.ensure()
+        with open(config.path(), "w") as fh:
+            fh.write('[start]\ngroup = "default"\nharness = "claude"\n')
+        entries = config.load()["harnesses"]
+        self.assertEqual(sorted(entries), ["antigravity", "claude", "codex", "opencode", "pi"])
+        for name, entry in entries.items():
+            self.assertEqual(entry, harnesses.get(name).defaults, name)
+        self.assertEqual(sorted(main._harness_names()), sorted(entries))
+        with open(config.path()) as fh:
+            self.assertNotIn("[harnesses", fh.read())                  # (read as the built-ins, never written)
+        self.add_harness("echo")                                        # one written: the file's alone, as before
+        self.assertEqual(sorted(config.load()["harnesses"]), ["echo"])
+
     def test_any_harness_in_the_config_runs(self):
         self.add_harness("echo")
         code, out, err = self.run_ag("--dry-run", "echo", "hi")

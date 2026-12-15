@@ -185,7 +185,9 @@ RESERVED = ("help", "home", "config", "status", "stop", "agents", "actors", "app
 
 def load() -> Dict[str, Any]:
     """The settings: {"defaults": [start]'s own (its group as "gatherer", its detach_key), "harnesses": {name: its
-    entry}}.
+    entry}} -- where the file names no harness, the built-in ones with their defaults, as `template` writes them (a
+    config.toml whose [start] was written without its [harnesses], as a client's home split from the shared settings
+    has: `ensure` adds the template only to a file with neither, and every `lighthouse <harness>` was "no command").
 
     Raises:
         ConfigError: the file is malformed, names a harness after one of
@@ -204,8 +206,11 @@ def load() -> Dict[str, Any]:
             check_entry(name, section.as_dict(), p)  # a launcher or adaptor named, as before step 17: refused here
         except LaunchError as exc:
             raise ConfigError(str(exc)) from None
-    return {"defaults": {**DEFAULTS, "gatherer": start.group, "detach_key": start.detach_key},
-            "harnesses": {name: section.as_dict() for name, section in harnesses.items()}}
+    entries = {name: section.as_dict() for name, section in harnesses.items()}
+    if not entries:                              # (none written: the built-ins, as the agent layer launches them)
+        from galaxia.agents.execution import harnesses as built
+        entries = {h.name: dict(h.defaults) for h in built.HARNESSES.values()}
+    return {"defaults": {**DEFAULTS, "gatherer": start.group, "detach_key": start.detach_key}, "harnesses": entries}
 
 
 # ---------------------------------------------------------------- the context side's settings: `lighthouse config ...`
