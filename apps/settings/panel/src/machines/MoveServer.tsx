@@ -105,7 +105,7 @@ export function MoveServer({ all }: { all: Machine[] }) {
             <span>New folder on the destination</span>
             <input value={folder} onChange={(e) => setFolder(e.currentTarget.value)} disabled={busy} />
           </label>
-          <span>Preparation copies every group and its history. You can keep working during the copy.</span>
+          <span>Copies every group and its history. You can keep working meanwhile.</span>
           <button
             type="button"
             className="mc-btn primary"

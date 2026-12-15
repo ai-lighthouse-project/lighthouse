@@ -81,7 +81,7 @@ describe("AgSettings", () => {
     answering({});
     render(<AgSettings closePanel={() => {}} />);
     const note = document.getElementById("cfg-model-note")!;
-    expect(note.textContent).toMatch(/^No model set, so Gatherer calls fail/);
+    expect(note.textContent).toMatch(/^No model set: Gatherer calls fail/);
     expect(note.className).toBe("cfg-note bad");
     expect(document.getElementById("cfg-harnesses")!.textContent).toBe("claude runs claude · hook port 4013");
     expect((screen.getByLabelText("Gatherer model") as HTMLInputElement).value).toBe("");
@@ -134,7 +134,7 @@ describe("AgSettings", () => {
       fireEvent.submit(document.getElementById("cfg-defaults")!);
     });
     expect(got.made("config.defaults")).toEqual([{ version: "v1", policy: "pcm_small", pollers: [], group: "" }]);
-    expect(document.getElementById("cfg-defaults-note")!.textContent).toBe("Saved: new groups get these.");
+    expect(document.getElementById("cfg-defaults-note")!.textContent).toBe("Saved: for new groups");
   });
 
   it("sets the harness a new agent starts on: those that run here, the default first; kept at once", async () => {
@@ -162,7 +162,7 @@ describe("AgSettings", () => {
     });
     expect(got.made("config.defaults")).toEqual([{ version: "v1", harness: "codex" }]);
     expect((screen.getByLabelText("New agents run on") as HTMLSelectElement).value).toBe("codex");
-    expect(document.getElementById("cfg-start-note")!.textContent).toBe("Saved: new agents start on it.");
+    expect(document.getElementById("cfg-start-note")!.textContent).toBe("Saved");
     act(() => useSettings.setState({ harnesses: [hs[0]] })); // one alone: nothing to choose
     expect(screen.queryByLabelText("New agents run on")).toBeNull();
   });

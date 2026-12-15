@@ -93,7 +93,7 @@ export const said = {
   /** How it is kept up to date. */
   upToDate(a: CatalogApp): string {
     if (shipped(a)) return "Updated with Lighthouse.";
-    if (connected(a)) return "Updated by itself: it says what it is each time it connects.";
+    if (connected(a)) return "Updates itself.";
     if (a.origin === "path") return "Updated in GALAXIA_APPS_PATH.";
     if (a.kind === "git") return `Up to date${a.commit ? ` (${a.commit.slice(0, 7)})` : ""}.`;
     return "Install it again to update.";

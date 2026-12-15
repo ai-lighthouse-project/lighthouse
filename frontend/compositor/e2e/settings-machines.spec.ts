@@ -248,7 +248,7 @@ test("Settings prepares a server move before enabling the switch", async ({ page
   const panel = settings(page).locator("#part-galaxias");
   await panel.getByRole("button", { name: "Move server…" }).click();
   const move = panel.getByRole("group", { name: "Move server" });
-  await expect(move).toContainText("Preparation copies every group and its history.");
+  await expect(move).toContainText("Copies every group and its history.");
   await expect(move.getByRole("combobox")).toHaveValue("vm");
   await move.getByLabel("New folder on the destination").fill("/home/u/standby");
   await move.getByRole("button", { name: "Prepare", exact: true }).click();

@@ -241,8 +241,7 @@ const actionWords: Record<ClientAction, { label: string; impact: string }> = {
   "client-upgrade": { label: "Enable window", impact: "Reconnects this client with a window onto its Lighthouse." },
   "client-disconnect": {
     label: "Disconnect",
-    impact:
-      "Ends this client’s server workloads and keeps its files. The result reports whether its server registration was cleared.",
+    impact: "Ends this client’s server workloads; keeps its files.",
   },
   "client-unlist": {
     label: "Remove registration",

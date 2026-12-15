@@ -94,7 +94,7 @@ export const useSettings = create<SettingsState>()((set, getState) => ({
       pollers,
       group: gatherer,
     })) as unknown as Settings;
-    set((st) => ({ settings: got, said: "", savedDefaults: "Saved: new groups get these.", rev: st.rev + 1 }));
+    set((st) => ({ settings: got, said: "", savedDefaults: "Saved: for new groups", rev: st.rev + 1 }));
     return got;
   },
   openFile: async () => {

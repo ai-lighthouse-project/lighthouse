@@ -185,7 +185,7 @@ describe("the Apps page", () => {
     const side = screen.getByRole("complementary", { name: "Browser's details" });
     const links = within(within(side).getByRole("group", { name: "Where a link to something in Browser opens" }));
     expect(links.getByText("This tab").getAttribute("aria-pressed")).toBe("true");
-    expect(within(side).getByText("Above what the tab shows.")).toBeTruthy();
+    expect(within(side).getByText("Over the current tab.")).toBeTruthy();
     await act(async () => fireEvent.click(links.getByText("New window")));
     await act(async () => fireEvent.click(links.getByText("New window"))); // (chosen already: nothing asked)
     expect(fake.made("apps.choose")).toEqual([{ app: "browser", links: "window" }]);
@@ -215,7 +215,7 @@ describe("the Apps page", () => {
     expect(fake.made("apps.choose")).toEqual([{ app: name, background: true }]);
     expect(useCatalog.getState().got!.installed[0].background).toBe("running");
     expect(when.getByText("Keeps running").getAttribute("aria-pressed")).toBe("true");
-    expect(within(side).getByText(/leaves it running/)).toBeTruthy();
+    expect(within(side).getByText(/Keeps running in the Dock/)).toBeTruthy();
     // none of its windows open: started in the background now, so its notifications have an instance to come through
     await waitFor(() => expect(useCatalog.getState().note).toBe(""));
     expect(fake.made("apps.open").length + fake.made("apps.start").length).toBe(1);

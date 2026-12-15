@@ -13,8 +13,7 @@ const MODELS = [
   "codex/gpt-5-mini",
   "gemini/gemini-3.8-flash",
 ];
-const NO_MODEL =
-  "No model set, so Gatherer calls fail. Pick a coding agent with its own login (claude-code/…, codex/…) or any LiteLLM provider/model.";
+const NO_MODEL = "No model set: Gatherer calls fail. Pick claude-code/…, codex/… or any LiteLLM provider/model.";
 
 type Note = { text: string; kind?: "bad" | "err" };
 const noteClass = (n: Note) => "cfg-note" + (n.kind ? " " + n.kind : "");
@@ -66,7 +65,7 @@ export function AgSettings({ closePanel }: AgSettingsProps) {
       {/* the file's path in its tooltip: the home it is in is said once, at the panel's foot */}
       <div className="row">
         <span className="cfg-path" id="cfg-path" title={s.path}>
-          All of Lighthouse's settings
+          All settings
         </span>
         <button type="button" id="cfg-edit" title={s.path} onClick={() => void useSettings.getState().openFile()}>
           Edit config.toml…
@@ -156,9 +155,7 @@ function ModelForm({ s, closePanel }: { s: Settings; closePanel?: () => void }) 
   const [keyEnv, setKeyEnv] = useState(s.llm.key_env);
   const [note, setNote] = useState<Note | null>(null);
   const [busy, submit] = useSubmit(setNote);
-  const notes = Object.entries(s.env || {}).map(
-    ([k, v]) => `${k}=${v} is set in this platform's environment and overrides config.toml.`,
-  );
+  const notes = Object.entries(s.env || {}).map(([k, v]) => `${k}=${v} in the environment overrides config.toml.`);
   const shown: Note =
     note ??
     (said
@@ -271,7 +268,7 @@ function DefaultsForm({ s }: { s: Settings }) {
           )}
         </span>
       </div>
-      <label title='The group what starts at the top of the list goes into, and an agent started from a terminal with no --group ("." in a terminal: one group per session)'>
+      <label title='The group for agents started at the top of the list, or from a terminal without --group ("." in a terminal: one group per session)'>
         <span>Top-level group</span>
         <input
           id="cfg-gatherer"
@@ -302,7 +299,7 @@ function StartHarness({ s }: { s: Settings }) {
   if (!hs || hs.length < 2) return null;
   return (
     <div className="row cfg-start">
-      <label title="What + Agent and a new tab start on. Each + also offers the others, a line under Agent.">
+      <label title="What + Agent and new tabs start on. Each + offers the others too.">
         New agents run on
         <select
           id="cfg-start-harness"
@@ -314,7 +311,7 @@ function StartHarness({ s }: { s: Settings }) {
             void useSettings
               .getState()
               .setHarness(name)
-              .then(() => setNote({ text: "Saved: new agents start on it." }))
+              .then(() => setNote({ text: "Saved" }))
               .catch((e: unknown) => setNote({ text: (e as Error).message, kind: "err" }));
           }}
         >
@@ -345,7 +342,7 @@ function Harnesses({ s }: { s: Settings }) {
           </div>
         ))
       ) : (
-        <span className="cfg-note">None yet. Lighthouse adds them when it first runs a harness.</span>
+        <span className="cfg-note">None yet: added when a harness first runs.</span>
       )}
     </div>
   );

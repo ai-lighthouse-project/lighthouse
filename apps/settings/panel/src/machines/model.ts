@@ -200,7 +200,7 @@ export const FIELDS: Record<Kind, Field[]> = {
   command: [{ key: "command", label: "Command", placeholder: "ssh box python3" }],
 };
 /** What of a folder is copied in, in words (the service's copying.py). */
-export const COPIED = "In a git repository: the files git tracks, and new ones it doesn't ignore. Otherwise all of it.";
+export const COPIED = "In a git repository: tracked files and new ones not ignored. Otherwise all of it.";
 
 /** The machines a container can run on: This Mac, and each connected machine that is not a container itself. */
 export const hostsOf = (all: Machine[]): Machine[] => all.filter((m) => reachable(m) && m.kind !== "container");

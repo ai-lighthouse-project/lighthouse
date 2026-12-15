@@ -46,8 +46,7 @@ export function MachinesPage() {
         ) : null}
       </div>
       <p className="mc-lede">
-        The machines Lighthouse reaches, with your own logins. Adding one only reaches it: the servers and clients on
-        them are in Galaxias.
+        Machines Lighthouse reaches with your logins. Their servers and clients are under Galaxias.
       </p>
       {s.error ? (
         <div className="mc-error" role="alert">
@@ -218,8 +217,7 @@ function AddForm({ machines }: { machines: Machine[] }) {
         </div>
       </details>
       <p className="mc-quiet">
-        Lighthouse checks that Python 3.9 or newer runs there first. It uses your own SSH keys and gcloud or Docker
-        logins, and keeps no passwords.
+        Needs Python 3.9 or newer there. Uses your SSH keys and gcloud or Docker logins; keeps no passwords.
       </p>
       <div className="mc-btns">
         <button type="submit" className="mc-btn primary" disabled={!!needs.length || sending}>

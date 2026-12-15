@@ -52,7 +52,7 @@ function Head() {
         <input
           className="ap-search"
           type="search"
-          placeholder="Search apps and their tools"
+          placeholder="Search apps and tools"
           aria-label="Search apps"
           value={q}
           onChange={(ev) => useCatalog.setState({ q: ev.target.value })}
@@ -61,7 +61,7 @@ function Head() {
           + Install from a folder or git URL…
         </button>
       </div>
-      <p className="ap-lede">Installed apps are on in every folder. Agents get new tools when they next start.</p>
+      <p className="ap-lede">Agents get new tools when they next start.</p>
       {note ? (
         <div className="ap-note" role="status">
           {note}
@@ -326,9 +326,9 @@ function More({ app: a }: { app: CatalogApp }) {
 
 // (step 29.4) where a link to something in it opens, clicked in a conversation or another app: its words, what it does
 const LINKS: [LinksOpen, string, string][] = [
-  ["window", "New window", "In a new window of the desktop app (in a browser: this tab)."],
-  ["tab", "New tab", "In a screen tab: the one showing its agents, else a tab of its own."],
-  ["here", "This tab", "Above what the tab shows."],
+  ["window", "New window", "A new window in the desktop app; this tab in a browser."],
+  ["tab", "New tab", "The tab showing its agents, else its own tab."],
+  ["here", "This tab", "Over the current tab."],
 ];
 
 // ITS DETAILS, beside the list: how it opens, what agents get, what it may do, when it works on
@@ -396,10 +396,10 @@ function Details({ app: a }: { app: CatalogApp }) {
           pick={(keep) => void chooseBackground(a, keep)}
           note={
             a.background === "off"
-              ? "It runs only while a window of it is open."
+              ? "Runs only while a window is open."
               : a.background === "stopped"
-                ? "Stopped from the Dock: it runs again once you open it."
-                : "Closing its window leaves it running, with its notifications, in the Dock. Stop it from its Dock menu."
+                ? "Stopped from the Dock: runs again when opened."
+                : "Keeps running in the Dock, with notifications, after its window closes. Stop it from its Dock menu."
           }
         />
       ) : null}

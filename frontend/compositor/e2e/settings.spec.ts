@@ -97,7 +97,7 @@ test("General sets the harness a new agent starts on, of those that run here, th
   await expect
     .poll(() => asked.filter((c) => c.call === "config.defaults").map((c) => c.args.harness))
     .toEqual(["codex"]);
-  await expect(settings(page).locator("#cfg-start-note")).toHaveText("Saved: new agents start on it.");
+  await expect(settings(page).locator("#cfg-start-note")).toHaveText("Saved");
   await expect(pick).toHaveValue("codex");
   await expect(pick.locator("option")).toHaveText(["Codex", "Claude Code"]); // (the default first, read again)
 });
