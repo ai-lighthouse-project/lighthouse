@@ -310,7 +310,11 @@ export interface AppInstances extends InstancesSeen {
    * there are several) */
   follow?(): Promise<void>;
   /** (I5b) the Lighthouse instance that owns the open instance `id`, where it is another: {id, name, home, up} */
-  elsewhere?(id: string): { id: string; name: string; home: string; up: boolean | null } | null;
+  elsewhere?(id: string): { id: string; name: string; home: string; up: boolean | null; machine?: string } | null;
+  /** (2026-12-15) the other Lighthouse instances that host app `name`, where this one does not: where it runs */
+  hostedBy?(name: string): { name: string; machine?: string }[];
+  /** (2026-12-15) the apps other Lighthouse instances host, this one not, not offered: asking a newer protocol */
+  newerApps?(): { app: string; label: string; on: { name: string; machine?: string }; why: string }[];
 }
 
 /** Disk requests for the Files panel when its machine has only a supervisor connection. */

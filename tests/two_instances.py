@@ -53,6 +53,8 @@ class Bed:
         base.update({"PYTHONPATH": ROOT, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": "", "GX_TESTING": "1",
                      "GALAXIA_PYTHON": sys.executable})
         self.env = base
+        #: (2026-12-15) settings of one instance alone, over `env` (an app installed on one only: its GALAXIA_APPS_PATH)
+        self.envs: Dict[str, Dict[str, str]] = {}
 
     def make(self) -> "Bed":
         from galaxia.core import home as homes
@@ -67,7 +69,7 @@ class Bed:
 
     def _env(self, name: str) -> Dict[str, str]:
         home = self.homes[name]
-        return dict(self.env, GALAXIA_HOME=home, GALAXIA_STUB_LOG=os.path.join(home, "stub.log"))
+        return dict(self.env, **self.envs.get(name, {}), GALAXIA_HOME=home, GALAXIA_STUB_LOG=os.path.join(home, "stub.log"))
 
     def cli(self, name: str, *args: str, timeout: float = 300) -> Tuple[int, str]:
         home = self.homes[name]

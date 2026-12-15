@@ -125,7 +125,7 @@ export class There {
       return await g.ask(there.id, op, { group: i.gatherer, id: i.id, ...args });
     } catch (err) {
       if (err instanceof AppError && err.kind === "unavailable") {
-        const label = this.held.apps.hosted(i.app)?.manifest.label ?? i.app;
+        const label = (this.held.apps.hosted(i.app)?.manifest ?? this.galaxias?.apps?.manifest(i.app))?.label ?? i.app;
         throw new AppError(Galaxias.notRunning(label, there), 503, "unavailable");
       }
       throw err;
@@ -207,7 +207,7 @@ export class There {
   }
 
   /** Another instance's new one held here, as a read holds it (one of an app not found here: left, as a read leaves
-   * it). */
+   * it -- but one its owner hosts, kept on the server: apps_there.ts). */
   private opened(p: Record<string, unknown>, id: string, g: Galaxias): Instance | null {
     if (!p.instance || typeof p.instance !== "object") return null;
     let inst: Instance;
@@ -216,7 +216,7 @@ export class There {
     } catch {
       return null;
     }
-    if (!this.held.apps.hosted(inst.app)) return null;
+    if (!this.held.apps.hosted(inst.app) && !this.galaxias?.apps?.manifest(inst.app)) return null;
     g.owned(id, p.galaxia);
     this.held.byId.set(id, inst);
     this.held.attached.set(id, new Set());

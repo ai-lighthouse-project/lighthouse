@@ -133,7 +133,7 @@ export class Apps implements Host {
     this.live = new Live((s) => this.read(s.app, s.instance, s.types, s.after, s.channel));
     this.tools = new Tools(
       {
-        need: (name) => this.need(name),
+        need: (name) => this.galaxias?.apps?.need(name, this.hosted(name)) ?? this.need(name), // (2026-12-15)
         backend: (name, on) => this.backend(name, on),
         openFile: (instance, args) => this.remoteFiles.open(instance, args),
         mayUse: (instance, caller) => this.mayUse(instance, caller),
@@ -212,7 +212,7 @@ export class Apps implements Host {
   /** The apps an agent may be told of (for_agents.ts): every app found but the page's own, Lighthouse's that give agents
    * nothing, and the executors -- by name. */
   forAgents(): Manifest[] {
-    return forAgents(this.manifests(), (m) => this.o.installed.firstParty(m));
+    return forAgents(this.manifests(), (m) => this.o.installed.firstParty(m), this.galaxias?.apps); // (2026-12-15)
   }
 
   /** The apps found with the [executor] role, by name (for_agents.ts). */

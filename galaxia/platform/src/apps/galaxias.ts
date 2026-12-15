@@ -20,6 +20,7 @@
 // read again, nothing asked; nor is anything followed for a split home while it is its server's only instance.
 import { AppError } from "../interfaces/dispatch.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
+import type { AppsThere } from "./apps_there.ts";
 
 export const READY_WAIT = 10; // seconds the first read is waited for by what needs it (then: not known, as a whole home)
 export const FOLLOW = 2; // seconds between reads of the records the other instances wrote (instances.ts's `follow`)
@@ -52,6 +53,8 @@ export class Galaxias {
   private read_ = false;
   /** told whether each instance is up changed, or one was added (the page's list read again) */
   changed: (() => void) | null = null;
+  /** (2026-12-15) the apps each instance hosts, kept on the server (apps_there.ts; galaxiasFor's) */
+  apps: AppsThere | null = null;
 
   private readonly agents: AgentCalls;
   private readonly say: (line: string) => void;

@@ -236,7 +236,7 @@ export async function build(o: {
   );
   agents.answer("application", appCallbacks(apps, agents)); // (start_app_agent: an app's own agent, apps/')
   apps.told = (group) => void changes.ring(group, "list"); // the home read again: an app's notifications, its word
-  apps.appsChanged = () => void changes.ring(null, "list");
+  apps.appsChanged = () => (galaxias.apps?.publish(), void changes.ring(null, "list")); // (2026-12-15: kept, then)
   apps.background = { listed: () => installer.listedChanged(), closeAll: (n) => closeAllOf(places.instances, n) };
   changes.listen((c) => apps.rung(c.group)); // its subscriptions read again, on every change rung (the hub's listener)
   const local = (app: string, instance: Bound | null, t: Transport, origin: string, here?: boolean) => {
@@ -499,6 +499,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   // galaxia.db brought to the version the parts declared (the tree as one table of nodes: relationships/tree/nodes.ts)
   // before anything reads it -- not for `--out`, which writes nothing there
   parts.store.upgrade();
+  parts.galaxias.apps?.publish(); // (2026-12-15: the apps this instance hosts, kept on the server: apps_there.ts)
   parts.homeView.start(); // the agent layer's changes followed: what wakes the home's streams
   parts.agentsPart.putAway.start(); // agents' processes put away when left unused (put_away.ts)
   parts.places.atStart(say); // the untie where it is to be done (S2 of step 35), then every coordinator agent's scope

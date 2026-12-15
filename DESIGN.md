@@ -16411,6 +16411,48 @@ refused plainly while the owner is down.
   row "on a", a note typed there kept by a's backend and shown in a's page, b's backend never run; a stopped, the note
   over b's panel and its row "on a · not running" -- its bed tests/two_instances.py's `serve`).
 
+##### As built (2026-12-15): apps installed on another instance only
+
+An instance held only its own apps' instances: one of an app it did not host was dropped as records were read, and its
+agents were offered only its own apps' tools. So an agent of one instance could not see or call another's Browser, Mail
+or Calendar, though their instances were the group's and the call path to an owner (`app.tool`) was there.
+
+- **Kept on the server** (apps/apps_there.ts, the instances' `apps`: galaxias.ts). galaxia.db's `instance_apps`, one row
+  per Lighthouse instance and app it hosts: {galaxia, app, manifest (its JSON, as that instance found it), protocol (the
+  one it speaks), at}. Each instance writes its own rows alone (`publish`): as it starts, once the instances are read,
+  and again each time the apps it finds change (installed, updated, removed) -- only where they differ from those kept.
+  The others read them there, as they read the rest of the server's data, never asking the instance (kept FRESH = 5 s).
+  A whole home writes and reads none. A copy keeps every row (galaxia/core/db/scope.py). Rows of an instance no longer
+  listed (removed from the server) are not read; a stopped one's still are, so its apps stay listed and their calls are
+  refused plainly.
+- **Held, never run here.** An instance another Lighthouse instance owns, of an app this one does not host and its owner
+  does (AppsThere's `manifest`), is held as any of another's (instances.ts's read, instances_there.ts's follow): access
+  reads its manifest from the server (`app()`; a tool call's, `need`), its calls are asked of the owner whole
+  (tools_there.ts), nothing of it is opened, run or kept here. The page is told of it as of any held instance; with no
+  manifest of the app it draws none (unchanged: the page shows only apps this instance hosts).
+- **Offered where one is open.** forAgents (for_agents.ts, given AppsThere) adds such apps (not one for every agent, nor
+  the page's own, nor an executor); serving.ts's `offered` gives their tools only where an instance of one is open in
+  the agent's group -- a coordinator agent too -- under each launch's names, as any manifest's (agent_routes.ts).
+  serving.ts reads where each runs of its Host (instances.ts's `hostedBy`, `elsewhere`).
+- **A call naming none** (serving.ts's `resolve`): the one of its task, else the group's one; several: refused, each
+  named with where it runs; none open: refused -- "<App> is installed on a · <machine>, not on this one, and none of it
+  is open in your group: open one there, then call it again" -- never one opened here. One named: its owner's, as
+  before. The owner refuses in its own words, returned as they are (an app it no longer hosts among them).
+- **Skew.** A manifest asking a protocol newer than this platform speaks (protocol's `tooNew`) is not offered; apps_list
+  says so under "Not offered here" ("<App> (<name>) on a · <machine> needs a newer Lighthouse here. ..."). An instance
+  of before writes no rows: its apps are not seen, as before.
+- **Said where it runs** (agents/for_apps.ts's toldWhere, usableWhere: what the galaxia app is told). apps_list and
+  apps_help: "Installed on a · <machine>, not here: its calls run there." apps_mine and a refusal naming instances: "...
+  on a · <machine>" for another's. One hosted here: words as before.
+- Tests: galaxia/platform/test/apps_there.test.ts (each instance's rows, written only as they change; a whole home none;
+  a removed instance's not read, a stopped one's read; a newer protocol not offered, said; read again past FRESH;
+  offered only where open, a coordinator agent of a group with none not, listed under each launch's names; a call naming
+  none -- one, several, none -- never opened here; told's `on` and `newer`, apps_mine's `on`);
+  tests/test_galaxia_agent_tools.py (the words); tests/test_two_instances_remote_apps.py (Solo installed on a alone: a's
+  rows, b's without it; offered to b's agent of the group under each launch's names, apps_list saying where; b's agent's
+  call answered by a's backend, b's never started; b's agent of another group neither offered it nor let use it; none
+  open: refused, where installed, none opened on b; a stopped: still listed, refused plainly).
+
 ##### As built (I6): restarts and updates with several instances, adding one, and the two-instance test
 
 - **A fresh home's first agent in a new group, in that group** (found on the two-instance bed: the first agent made on

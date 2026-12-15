@@ -113,6 +113,32 @@ class WordsTest(unittest.TestCase):
                          "- Notes 'To do' (id n1): your group -- link: ag://notes?instance=n1\n"
                          "To point the user to one, link it in your reply: [its name](its link) -- a click shows it.")
 
+    def test_an_app_only_another_lighthouse_hosts_said_where_it_runs_and_those_not_offered(self):
+        """(2026-12-15) The platform's told: an app only another Lighthouse instance hosts with its `on`, those it
+        cannot offer as `newer`; apps_mine's instance of another's with its `on`. One hosted here: as before."""
+        on_a = {"name": "a", "machine": "m1"}
+        remote = {"name": "browser", "label": "Browser", "description": "a browser", "access": "task",
+                  "agent": {"offered": False}, "exact_tool_names": False, "told": "Use it.",
+                  "tools": [TOOL("tabs", "browser_tabs")], "on": [on_a]}
+        newer = [{"name": "chart", "label": "Chart", "on": [on_a], "why": "Chart needs Lighthouse's app protocol 1.99."}]
+        ask = Ask(instances=[{"id": "r1", "app": "browser", "name": "", "folder": None, "shown": "Browser (id r1)",
+                              "why": "your group", "others": [], "on": on_a}])
+        ask.answer = lambda call, *args: (
+            {"apps": APPS[:1] + [remote], "newer": newer, "offered": [], "coordinator": False}
+            if call == "agents.told" else Ask.answer(ask, call, *args))
+        self.assertEqual(tools.apps_list(ask, {}, CALLER),
+                         "Apps installed:\n- Book (book): book's. Used by every agent of the group. Tools: book_add.\n"
+                         "- Browser (browser): a browser. Used by every agent of the group. Installed on a · m1, not "
+                         "here: its calls run there. Tools: browser_tabs.\n\napps_help <app> gives one's instructions "
+                         "and its tools.\n\nNot offered here:\n- Chart (chart) on a · m1 needs a newer Lighthouse here. "
+                         "Chart needs Lighthouse's app protocol 1.99.")
+        self.assertTrue(tools.apps_help(ask, {"app": "browser"}, CALLER).startswith(
+            "# Browser (browser)\nUsed by every agent of the group. Installed on a · m1, not here: its calls run "
+            "there.\n\nUse it.\n\n## Tools\n"))
+        self.assertTrue(tools.apps_help(ask, {"app": "book"}, CALLER).startswith(
+            "# Book (book)\nUsed by every agent of the group.\n\nUse book.\n\n## Tools\n"))
+        self.assertTrue(tools.apps_mine(ask, {}, CALLER).endswith("\n- Browser (id r1) on a · m1: your group"))
+
     def test_apps_open_returns_an_instance_link_for_the_calling_agent(self):
         ask = Ask()
         got = json.loads(tools.apps_open(ask, {"app": " browser "}, CALLER))

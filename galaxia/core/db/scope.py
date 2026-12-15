@@ -126,7 +126,7 @@ RULES.update({
         # item needs it. The singleton can otherwise outlive that node in the copy when the selected items move.
         "app_agents_folder": NOTHING,
         "gatherer_folders": NOTHING,                    # (step 35's groups' folders, before the tree: names, migrated)
-        **{t: None for t in ("home_instances", "node_numbers", "untie_pending")},
+        **{t: None for t in ("home_instances", "instance_apps", "node_numbers", "untie_pending")},
     },
 })
 

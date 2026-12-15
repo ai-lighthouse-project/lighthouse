@@ -12,7 +12,12 @@
 import { ALL, splitToolName, SYSTEM_SLOTS, toolOf, type Manifest } from "@galaxia/protocol";
 import { sortedStrings } from "../shared/order.ts";
 
-export function forAgents(apps: Map<string, Manifest>, firstParty: (m: Manifest) => boolean): Manifest[] {
+/** (2026-12-15) `others`: the apps other Lighthouse instances host (apps_there.ts), added to those found here. */
+export function forAgents(
+  apps: Map<string, Manifest>,
+  firstParty: (m: Manifest) => boolean,
+  others?: { forAgents(here: Manifest[]): Manifest[] } | null,
+): Manifest[] {
   const out: Manifest[] = [];
   for (const name of sortedStrings(apps.keys())) {
     const m = apps.get(name) as Manifest;
@@ -22,7 +27,7 @@ export function forAgents(apps: Map<string, Manifest>, firstParty: (m: Manifest)
     if (m.executor) continue; // (an executor's tools: its translations', no agent's by name)
     out.push(m);
   }
-  return out;
+  return others ? others.forAgents(out) : out;
 }
 
 export function executorsOf(apps: Map<string, Manifest>): Manifest[] {

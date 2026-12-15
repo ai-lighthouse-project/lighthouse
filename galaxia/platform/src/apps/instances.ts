@@ -56,7 +56,8 @@ import { cut, oneLine } from "../shared/text.ts";
 import { isoNow } from "../shared/clock.ts";
 import type { Store } from "../shared/store.ts";
 import { There, type Followed, type Owned } from "./instances_there.ts";
-import type { Galaxias } from "./galaxias.ts";
+import type { Galaxia, Galaxias } from "./galaxias.ts";
+import type { Newer } from "./apps_there.ts";
 
 export const HOME = ""; // the group of an instance of the home's own
 export const NAME_CHARS = 120; // the longest name the user gives an instance
@@ -126,6 +127,16 @@ export class Instances implements AppInstances {
     return this.there.elsewhere(id);
   }
 
+  /** (2026-12-15) The other Lighthouse instances that host app `name`, where this one does not (apps_there.ts). */
+  hostedBy(name: string): Galaxia[] {
+    return this.galaxias?.apps?.hostedBy(name) ?? [];
+  }
+
+  /** (2026-12-15) The apps other Lighthouse instances host, this one not, that are not offered here (apps_there.ts). */
+  newerApps(): Newer[] {
+    return this.galaxias?.apps?.newer() ?? [];
+  }
+
   /** (I5b) The records the server's other Lighthouse instances wrote, followed (There's `follow`). */
   follow(): Promise<void> {
     return this.there.follow();
@@ -157,7 +168,7 @@ export class Instances implements AppInstances {
   }
 
   app(name: string): AppSeen | null {
-    return this.apps.hosted(name)?.manifest ?? null;
+    return this.apps.hosted(name)?.manifest ?? this.galaxias?.apps?.manifest(name) ?? null; // (2026-12-15: another's)
   }
 
   /** An agent told of a change of the instances it may use (access.ts's `settle`): a message in its conversation from
@@ -601,8 +612,9 @@ export class Instances implements AppInstances {
       // an app no longer found: another that replaces it takes its instance, if one wants -- (I5b) its owner's to
       if (!this.apps.hosted(inst.app) && !this.elsewhere(i)) opened.set(i, (await this.takenOver(inst)) ?? inst);
     for (const [i, inst] of opened)
-      if (this.apps.hosted(inst.app)) {
-        // an app no longer found: its instances wait for it
+      if (this.apps.hosted(inst.app) || (this.elsewhere(i) && this.galaxias?.apps?.manifest(inst.app))) {
+        // an app no longer found: its instances wait for it -- (2026-12-15) but another instance's of an app it hosts
+        // and this one does not, held as any of its (apps_there.ts): asked of it, never run here
         if (!this.byId.has(i)) this.byId.set(i, inst);
         const mine = this.attached.get(i) ?? new Set<string>();
         for (const c of attached.get(i) ?? []) mine.add(c);

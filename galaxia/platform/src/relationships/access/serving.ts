@@ -62,6 +62,17 @@ export interface ServingParts {
   link(gatherer: string, instance: string, channel: string): Promise<boolean>;
 }
 
+/** A Lighthouse instance as an agent is told where something runs. */
+export interface Where {
+  name: string;
+  machine?: string;
+}
+
+/** " on <name> · <machine>": where an instance runs, said to an agent. */
+export function onWhere(w: Where): string {
+  return ` on ${w.name}` + (w.machine ? ` · ${w.machine}` : "");
+}
+
 // ---- the executor rule (DESIGN.md, step 23, 6): which window runs an agent's machine tools
 
 /** The app an agent's own executor and its Local executor are windows of: the executor that comes with Lighthouse, at the
@@ -139,14 +150,17 @@ export class Serving {
    * agent ("all", 1.13), and each app with an instance open in the group. `head`, the gatherer's own agent
    * (`coordinatesGroup`): every one on. (`channels`: the agent's, no longer asked: what it may use is its group's.) */
   async offered(on: Manifest[], gatherer: string, _channels: readonly string[], head = false): Promise<Manifest[]> {
-    if (head) return on;
+    const here = (m: Manifest) => !this.elsewhereOnly(m.name).length; // (2026-12-15: one only others host)
+    if (head && on.every(here)) return on;
     const open = new Set(gatherer ? (await this.p.instancesOf(gatherer, null)).map((i) => i.app) : []);
-    return on.filter((m) => m.access === GROUP || m.access === ALL || open.has(m.name));
+    if (head) return on.filter((m) => here(m) || open.has(m.name));
+    return on.filter((m) => (here(m) && (m.access === GROUP || m.access === ALL)) || open.has(m.name));
   }
 
   private instanceLine(i: Instance, why: string | null = null): string {
     const where = i.folder ? ` in ${i.folder}` : "";
-    return `${this.p.shown(i)}${where}` + (why ? `: ${why}` : "");
+    const owner = this.p.host()?.elsewhere?.(i.id) ?? null; // (I5b: another Lighthouse instance's, said so)
+    return `${this.p.shown(i)}${where}${owner ? onWhere(owner) : ""}` + (why ? `: ${why}` : "");
   }
 
   /** [app, tool, instance, the tool's own arguments] of a call by the actor of `row` (relationships/' access, asked
@@ -190,6 +204,7 @@ export class Serving {
     }
     if (exact) return [app, tool, exact, args];
     const through = mine.filter(([, w]) => w !== GROUP_WHY && w !== LEAD_WHY).map(([i]) => i); // (its task's)
+    if (this.elsewhereOnly(app).length) return [app, tool, this.hostedElsewhere(m, mine, through), args];
     if (m.access === GROUP && !head)
       return [app, tool, through.length === 1 ? through[0] : await this.groupS(row, m, mine), args];
     if (through.length === 1) return [app, tool, through[0], args];
@@ -358,6 +373,27 @@ export class Serving {
 
   /** A call that names none of the several instances it may use, refused (`resolve`): those through its task named
    * first, NAMED_MOST at most, the rest counted -- and, where its group's coordinator agent may use each, said why. */
+  /** (2026-12-15) The other Lighthouse instances that host app `name`, where this one does not (apps_there.ts); none:
+   * an app this one hosts. */
+  private elsewhereOnly(name: string): Where[] {
+    return this.p.host()?.hostedBy?.(name) ?? [];
+  }
+
+  /** (2026-12-15) The instance a call naming none uses of an app only other Lighthouse instances host (apps_there.ts):
+   * the one of its task, if one; else the one open in its group, if one; several: refused, each named with where it
+   * runs; none: refused, saying where the app is installed -- never one opened here, nothing of it runs here. */
+  private hostedElsewhere(m: Manifest, mine: [Instance, string][], through: Instance[]): Instance {
+    if (through.length === 1) return through[0];
+    if (mine.length === 1) return mine[0][0];
+    if (mine.length) throw new AppError(this.several(m, mine));
+    const hosts = this.elsewhereOnly(m.name).map((w) => onWhere(w).trim().replace(/^on /, ""));
+    throw new AppError(
+      `${m.label} is installed on ${hosts.length ? hosts.join(" and ") : "another Lighthouse instance"}, not on ` +
+        `this one, and none of it is open in your group: open one there, then call it again`,
+      404,
+    );
+  }
+
   private several(m: Manifest, mine: [Instance, string][]): string {
     const anyOf = (w: string) => w === LEAD_WHY || w === GROUP_WHY;
     const first = [...mine.filter(([, w]) => !anyOf(w)), ...mine.filter(([, w]) => anyOf(w))];

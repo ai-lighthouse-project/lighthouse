@@ -34,9 +34,43 @@ export function coreToolNames(agentCalls: readonly string[]): string[] {
 /** The list operations of `galaxia actors` an app may ask for its agent (commands/actors.ts's OWN and `folders`). */
 export const LIST_OPS = ["folders", "folder", "move", "save", "unsave", "alone"];
 
+/** (2026-12-15) Where an app or an instance runs, with several Lighthouse instances (apps/' instances). */
+export type Where = Pick<AppInstances, "elsewhere" | "hostedBy" | "newerApps">;
+
+const placed = (w: { name: string; machine?: string }) => ({ name: w.name, machine: w.machine ?? "" });
+
+/** (2026-12-15) What an agent is told of the apps (agents.told) and the instances it may use (access.usable), with
+ * where each runs, where some only another Lighthouse instance hosts (apps/apps_there.ts): each such app its `on`
+ * (the instances that host it), `newer` those not offered here (asking a newer protocol), and an instance another
+ * owns its `on` -- the galaxia app's apps_list, apps_help and apps_mine say so. One hosted here, and a whole home's
+ * every one: as before. */
+export function toldWhere(told: Record<string, unknown>, where: Where): Record<string, unknown> {
+  const apps = ((told.apps ?? []) as Row[]).map((m) => {
+    const on = where.hostedBy?.(String(m.name)) ?? [];
+    return on.length ? { ...m, on: on.map(placed) } : m;
+  });
+  const newer = (where.newerApps?.() ?? []).map((x) => ({
+    name: x.app,
+    label: x.label,
+    on: [placed(x.on)],
+    why: x.why,
+  }));
+  return { ...told, apps, ...(newer.length ? { newer } : {}) };
+}
+
+export function usableWhere(usable: Record<string, unknown>, where: Where): Record<string, unknown> {
+  const instances = ((usable.instances ?? []) as Row[]).map((i) => {
+    const owner = where.elsewhere?.(String(i.id)) ?? null;
+    return owner ? { ...i, on: placed(owner) } : i;
+  });
+  return { ...usable, instances };
+}
+
 /** What the coordinate calls ask of the rest of the platform. */
 export interface ForAppsParts {
   tools: AgentTools;
+  /** (2026-12-15) where apps and instances run (`toldWhere`); none: all here */
+  where?: Where;
   openApp(app: string, group: string, folder: string | null, by: string): Promise<Instance>;
   /** one place of the list, as the actor sees it (platform_ls) */
   treeText(actor: string, at: string): Promise<string>;
@@ -70,10 +104,11 @@ export function forApps(
   },
   grants: Grants,
   touched: (channel: string) => boolean,
-  instances: Pick<AppInstances, "open">,
+  instances: Pick<AppInstances, "open"> & Where,
 ): Record<string, Answer> {
   return new ForApps({
     tools,
+    where: instances,
     openApp: (app, group, folder, by) => instances.open(app, group, folder, {}, by),
     treeText: (actor, at) => actors.treeText(actor, at),
     listOp: (actor, op, body) => actors.answer(actor, op, body),
@@ -120,8 +155,8 @@ export class ForApps {
           (c: CallContext, a: Record<string, unknown>) => said(() => Promise.resolve(fn(c, a))),
         ]),
       ),
-      "agents.told": (c, a) => this.p.tools.told(this.row(c, a)),
-      "access.usable": (c, a) => this.p.tools.usableOf(this.row(c, a)),
+      "agents.told": async (c, a) => toldWhere(await this.p.tools.told(this.row(c, a)), this.p.where ?? {}),
+      "access.usable": async (c, a) => usableWhere(await this.p.tools.usableOf(this.row(c, a)), this.p.where ?? {}),
       "apps.open_as": (c, a) => {
         const row = this.row(c, a);
         return said(() => this.openApp(row, textOf(a.app).trim()));

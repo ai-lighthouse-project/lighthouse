@@ -128,8 +128,13 @@ export interface Host {
   /** an agent attached (`by`: user, task, group, platform, access, adopted); an AppError for an instance not there */
   attach(group: string, id: string, channel: string, by?: string): Promise<void>;
   detach(group: string, id: string, channel: string, by?: string): Promise<void>;
-  /** the app found by its name (null: none) */
+  /** the app found by its name (null: none) -- (2026-12-15) or as another Lighthouse instance that hosts it keeps it */
   app(name: string): AppSeen | null;
+  /** (I5b) the Lighthouse instance that owns instance `id`, where it is another: where it runs; null: this one's */
+  elsewhere?(id: string): { name: string; machine?: string } | null;
+  /** (2026-12-15) the other Lighthouse instances that host app `name`, where this one does not (apps/apps_there.ts):
+   * none, an app this one hosts (or none does) */
+  hostedBy?(name: string): { name: string; machine?: string }[];
   /** an agent told of a change of what it may use: a message in its conversation, its record kept beside it */
   tellAgent(group: string, channel: string, text: string, record: Record<string, unknown>): Promise<void>;
   /** the group's instance `id` (its records read first); an AppError 404 for none */

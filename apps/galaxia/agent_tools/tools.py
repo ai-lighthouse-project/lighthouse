@@ -29,10 +29,24 @@ def _apps(ask, caller) -> Dict[str, Any]:
     return ask.agents.told(_call(caller))
 
 
+def _on(where: Dict[str, Any]) -> str:
+    """Where an app or an instance runs, as agents read it: "on <name> · <machine>"."""
+    return f"on {where.get('name')}" + (f" · {where['machine']}" if where.get("machine") else "")
+
+
+def _elsewhere(m: Dict[str, Any]) -> str:
+    """(2026-12-15) The words for an app only other Lighthouse instances host (its `on`); "": one hosted here."""
+    on = m.get("on") or []
+    return f"Installed {' and '.join(_on(w) for w in on)}, not here: its calls run there. " if on else ""
+
+
 def apps_list(ask, args: dict, caller) -> str:
-    """Every app agents are told of, each in a line (the platform's apps_list of before, word for word)."""
-    apps: List[Dict[str, Any]] = _apps(ask, caller).get("apps") or []
-    if not apps:
+    """Every app agents are told of, each in a line (the platform's apps_list of before, word for word) -- (2026-12-15)
+    one only another Lighthouse instance hosts said so, and those another hosts that need a newer Lighthouse here."""
+    told = _apps(ask, caller)
+    apps: List[Dict[str, Any]] = told.get("apps") or []
+    newer: List[Dict[str, Any]] = told.get("newer") or []
+    if not apps and not newer:
         return "No app is installed."
     lines = []
     for m in apps:
@@ -40,8 +54,14 @@ def apps_list(ask, args: dict, caller) -> str:
         lines.append(f"- {m['label']} ({m['name']}): {m.get('description') or m['label']}. "
                      f"Used by {WHO.get(m.get('access'), m.get('access'))}. "
                      + ("It can start with an agent of its own. " if (m.get("agent") or {}).get("offered") else "")
+                     + _elsewhere(m)
                      + f"Tools: {names}.")
-    return "Apps installed:\n" + "\n".join(lines) + "\n\napps_help <app> gives one's instructions and its tools."
+    out = "Apps installed:\n" + "\n".join(lines) + "\n\napps_help <app> gives one's instructions and its tools."
+    if newer:
+        out += "\n\nNot offered here:\n" + "\n".join(
+            f"- {x['label']} ({x['name']}) {' and '.join(_on(w) for w in x.get('on') or [])} needs a newer Lighthouse "
+            f"here. {x.get('why') or ''}".rstrip() for x in newer)
+    return out
 
 
 def apps_help(ask, args: dict, caller) -> str:
@@ -55,7 +75,8 @@ def apps_help(ask, args: dict, caller) -> str:
                "arguments": t.get("input_schema", {})} for t in m.get("tools") or []]
     about = (m.get("told") or m.get("description") or "").strip()
     takes = any(t.get("respond", True) is not False for t in m.get("tools") or [])
-    return (f"# {m['label']} ({m['name']})\nUsed by {WHO.get(m.get('access'), m.get('access'))}.\n\n{about}\n\n## Tools\n"
+    return (f"# {m['label']} ({m['name']})\nUsed by {WHO.get(m.get('access'), m.get('access'))}."
+            + (f" {_elsewhere(m).strip()}" if m.get("on") else "") + f"\n\n{about}\n\n## Tools\n"
             + json.dumps(listed, indent=1, ensure_ascii=False)
             + ("\n\nEach also takes `instance`: which one, if you may use more than one." if takes else "")
             + "\n\nA tool you were not given by name: apps_call with `app`, `tool` and `arguments`.")
@@ -74,7 +95,8 @@ def apps_mine(ask, args: dict, caller) -> str:
         where = f" in {i['folder']}" if i.get("folder") else ""
         why = f": {i['why']}" if i.get("why") else ""
         others = i.get("others") or []
-        lines.append(f"- {i['shown']}{where}{why}" + (f" (with agents {', '.join(others)})" if others else "")
+        on = f" {_on(i['on'])}" if i.get("on") else ""  # (another Lighthouse instance's: where it runs)
+        lines.append(f"- {i['shown']}{where}{on}{why}" + (f" (with agents {', '.join(others)})" if others else "")
                      + (f" -- link: {i['link']}" if i.get("link") else ""))
     linked = any(i.get("link") for i in mine)
     return head + "\n" + "\n".join(lines) + (

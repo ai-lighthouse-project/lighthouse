@@ -76,6 +76,14 @@ export function parts(
     leads?: string[];
     /** (1.14) what a test does while an app's call is being answered (its caller, its app): the call's id still held */
     during?: (caller: Caller, app: string) => Promise<void>;
+    /** (2026-12-15) apps only another Lighthouse instance hosts (`only`), where they run (`hosts`), whose each instance
+     * is (`owners`, by id), and the instances open besides b1 and b2 (`open`): as serving.ts reads them of its host */
+    there?: {
+      only: string[];
+      hosts?: { name: string; machine: string }[];
+      owners?: Record<string, { name: string; machine: string }>;
+      open?: Instance[];
+    };
   } = {},
 ) {
   const calls: [string, string, string, Record<string, unknown>, Caller, boolean][] = [];
@@ -90,7 +98,9 @@ export function parts(
       ),
     shown: (i) => `${apps.get(i.app)?.label} (id ${i.id})`,
     instancesOf: async (g, a) =>
-      [inst("b1", "book"), inst("b2", "book")].filter((i) => i.gatherer === g && (a === null || i.app === a)),
+      [inst("b1", "book"), inst("b2", "book"), ...(o.there?.open ?? [])].filter(
+        (i) => i.gatherer === g && (a === null || i.app === a),
+      ),
     reusable: async (_g, a, folder) => o.reusable?.[`${a} ${folder}`] ?? null,
     open: async (a, _g, folder, _args, by) => {
       opened.push(`${a} ${folder} ${by}`);
@@ -98,13 +108,16 @@ export function parts(
     },
     onTask: (m) => (m.name === "book" ? "join" : "no"),
     host: () =>
-      executorWindows === undefined
+      executorWindows === undefined && !o.there
         ? null
         : ({
             app: (name: string) => apps.get(name) ?? null,
-            held: (id: string) => executorWindows.find((window) => window.id === id),
+            held: (id: string) => (executorWindows ?? []).find((window) => window.id === id),
             heldOf: (group: string) =>
-              executorWindows.filter((window) => window.gatherer === group).map((window) => [window, []]),
+              (executorWindows ?? []).filter((window) => window.gatherer === group).map((window) => [window, []]),
+            // (2026-12-15) where an instance, or an app only another Lighthouse instance hosts, runs
+            elsewhere: (id: string) => o.there?.owners?.[id] ?? null,
+            hostedBy: (name: string) => (o.there?.only.includes(name) ? (o.there?.hosts ?? []) : []),
           } as unknown as ReturnType<ServingParts["host"]>),
     tasksOf: () => ({ tasks: [], tasked: {} }),
     link: async () => true,

@@ -18,6 +18,8 @@ import { AppError } from "../interfaces/dispatch.ts";
 import { Galaxias, type Galaxia } from "./galaxias.ts";
 import type { Tools } from "./tools.ts";
 import type { AgentCalls, Callbacks } from "../interfaces/services.ts";
+import type { Store } from "../shared/store.ts";
+import { AppsThere, type Hosted } from "./apps_there.ts";
 
 /** seconds a tool call asked of another Lighthouse instance waits for its answer: what a tool that waits may take
  * (tools.ts's WAITS_CALL_WAIT), and a panel's wait and answer, at most */
@@ -118,7 +120,13 @@ export function serveTools(g: Galaxias, tools: Tools, places: () => AppPlaces, k
       caller.gatherer = group; // (its group as recorded here, not as the asker said)
     }
     // (`reachesAll`, the asker's word, not taken: whether it coordinates the instance's group is this one's to read)
-    return tools.call(inst.app, inst, String(a.tool ?? ""), args, caller, !!a.fromPanel, false);
+    try {
+      return await tools.call(inst.app, inst, String(a.tool ?? ""), args, caller, !!a.fromPanel, false);
+    } catch (err) {
+      // (2026-12-15) its refusal as the asker's result, in its words -- an app no longer hosted here among them
+      if (err instanceof AppError) return toolError(err.message);
+      throw err;
+    }
   });
 }
 
@@ -137,12 +145,20 @@ export function runsThere(label: string, there: Galaxia): AppError {
  * `changed` told as one comes up or goes. */
 export function galaxiasFor(
   agents: AgentCalls & Callbacks,
-  apps: { galaxias: Galaxias | null; tools: Tools; places: AppPlaces; tell(i: Instance, m: unknown): void },
+  apps: {
+    galaxias: Galaxias | null;
+    tools: Tools;
+    places: AppPlaces;
+    tell(i: Instance, m: unknown): void;
+    o: { store: Store };
+    hostedApps: ReturnType<Hosted>;
+  },
   changed: () => void,
   say: (line: string) => void,
 ): Galaxias {
   const g = new Galaxias(agents, say);
   apps.galaxias = g;
+  g.apps = new AppsThere(apps.o.store, g, () => apps.hostedApps, say); // (2026-12-15: the apps each one hosts)
   serveTools(g, apps.tools, () => apps.places); // (the places main.ts gives the host, once it has)
   agents.answer("application", {
     routed: (a) => g.routed(String(a.frm ?? ""), String(a.op ?? ""), (a.args ?? {}) as Record<string, unknown>),
