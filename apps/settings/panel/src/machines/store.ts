@@ -326,7 +326,7 @@ export async function look(afterJob = false): Promise<void> {
     const got = (await galaxia().system.machines.instances()) as unknown as Found[];
     if (!lookAgain) set({ found: Array.isArray(got) ? got : null });
   } catch (e) {
-    if (!lookAgain) set({ found: null, error: `Couldn't look for Galaxias: ${said(e)}` });
+    if (!lookAgain) set({ found: null, error: `Couldn't look for instances: ${said(e)}` });
   } finally {
     const repeat = lookAgain;
     lookAgain = false;

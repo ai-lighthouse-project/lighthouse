@@ -46,7 +46,7 @@ export function MachinesPage() {
         ) : null}
       </div>
       <p className="mc-lede">
-        Machines Lighthouse reaches with your logins. Their servers and clients are under Galaxias.
+        Machines Lighthouse reaches with your logins. Their servers and clients are under Instances.
       </p>
       {s.error ? (
         <div className="mc-error" role="alert">

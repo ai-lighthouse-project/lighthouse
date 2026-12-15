@@ -73,7 +73,7 @@ function Bar() {
         {tab("general", "General")}
         {tab("apps", "Apps")}
         {tab("machines", "Machines")}
-        {tab("galaxias", "Galaxias")}
+        {tab("galaxias", "Instances")}
       </div>
     </div>
   );

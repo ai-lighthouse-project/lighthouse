@@ -36,7 +36,7 @@ export function GalaxiasPage() {
   return (
     <div className="mc-page mc-galaxias">
       <div className="mc-head">
-        <h1>Galaxias</h1>
+        <h1>Instances</h1>
         {!starting ? (
           <button type="button" className="mc-btn primary" onClick={() => setStarting(true)}>
             Start a new server…
@@ -55,7 +55,7 @@ export function GalaxiasPage() {
       <Jobs jobs={s.jobs.filter((j) => STARTS.has(j.what))} />
       {s.machines === null ? (
         s.error ? null : (
-          <p className="mc-quiet">Loading Galaxias…</p>
+          <p className="mc-quiet">Loading instances…</p>
         )
       ) : (
         <div className="mc-servers" aria-label="Servers">
