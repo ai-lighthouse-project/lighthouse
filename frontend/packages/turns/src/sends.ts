@@ -6,6 +6,8 @@ import type { Store } from "./store.ts";
 import type { AgentNow } from "./types.ts";
 
 export const RECORD_READ = 200;
+/** How many of the newest `chat_sending` records a send waiting for its `chat_sent` is looked for among. */
+export const SENDING_READ = 20;
 
 const num = (x: unknown): x is number => typeof x === "number";
 
@@ -31,6 +33,21 @@ export function sends(s: Store, now: AgentNow | null): Send[] {
   for (const x of now?.sent || []) {
     const cid = x.cid as string | undefined;
     if (cid && !out.has(cid) && x.text && num(x.at)) out.set(cid, { cid, text: x.text as string, at: x.at });
+  }
+  // and, after the newest of those, a send recorded before it was typed (`chat_sending`) whose `chat_sent` has not come:
+  // what stands for the runtime's own hold of it (`now.sent`) where another instance runs the agent -- its runtime's
+  // `sent` is not this one's, while what it recorded reaches every instance's log at once. One waits seconds there:
+  // a new agent's first message, or one to an agent stopped, is typed once its harness has started. Not one that
+  // failed, nor another agent's (a `delivered` once given).
+  const after = Math.max(-Infinity, ...[...out.values()].map((x) => x.at));
+  const sending = s.newest(["chat_sending"], SENDING_READ);
+  const failed = new Set(sending.filter((f) => f.payload.failed).map((f) => f.payload.cid));
+  for (const f of sending) {
+    const p = f.payload;
+    const cid = p.cid;
+    if (typeof cid !== "string" || !cid || out.has(cid) || failed.has(cid) || p.failed || p.sender) continue;
+    if (num(p.at) && p.at > after && p.text && !String(p.text).startsWith("/"))
+      out.set(cid, { cid, text: p.text as string, at: p.at });
   }
   return [...out.values()].sort((a, b) => a.at - b.at);
 }
