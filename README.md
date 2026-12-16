@@ -55,7 +55,7 @@ model to manage each agent's context. Set the Gatherer's model using a coding ag
 
 ```bash
 lighthouse config model claude-code/sonnet                  # runs Claude Code for the Gatherer
-lighthouse config model codex/gpt-6-sol                     # runs Codex; needs pip install -e ".[codex]"
+lighthouse config model codex/gpt-6-sol                     # runs Codex, on your Codex login
 ```
 
 Or use any model [LiteLLM](https://docs.litellm.ai/docs/providers) supports, named as `provider/model`, with that

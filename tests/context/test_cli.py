@@ -577,10 +577,13 @@ class RewrittenConfigTest(Home):
 
 class CodexSdk(Home):
     def test_a_codex_model_without_the_sdk_is_refused_before_anything_runs(self):
+        # A dependency now, but a Python installed before it was may still lack it (`lighthouse update` reinstalls
+        # with --no-deps): the SDK hidden here, as there.
         import importlib.util
-        if importlib.util.find_spec("openai_codex") is not None:
-            self.skipTest("the Codex SDK is installed here")
-        with mock.patch.dict(os.environ, {"GALAXIA_LLM_MODEL": "codex/gpt-6-sol"}):
+        find_spec = importlib.util.find_spec
+        hidden = lambda name, *a, **kw: None if name == "openai_codex" else find_spec(name, *a, **kw)  # noqa: E731
+        with mock.patch.dict(os.environ, {"GALAXIA_LLM_MODEL": "codex/gpt-6-sol"}), \
+                mock.patch.object(importlib.util, "find_spec", side_effect=hidden):
             code, out, err = self.run_ag("--dry-run", "pi")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("pip install openai-codex", err)

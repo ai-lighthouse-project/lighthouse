@@ -25,6 +25,8 @@ dependencies = [
     "tiktoken>=0.7",         # counting tokens (ag; galaxia/agents/knowledge/history/reads.py)
     "litellm>=1.60",         # every LLM call ag's policies make, to any provider; what a model call cost, by its
                              # model's price (galaxia/agents/knowledge/history/reads.py)
+    "openai-codex>=0.163",   # codex/<model> as the context model, on your Codex login (ag's CLIClient); once the
+                             # `codex` extra, now installed always: a machine without it refused every session
     "wsproto>=1.2",          # the test harness's connections to a platform, as a page's and a panel's
                              # (galaxia/testing/panel.py: Panel, System), which app repositories test with
 ]
@@ -32,7 +34,6 @@ dependencies = [
 [project.optional-dependencies]
 # (The platform is the TypeScript one, run on Node: it needs no Python package. The `platform` extra, the Python server's
 # dependencies, went with that server in step 15.12a: of them wsproto stays, the harness's, and pycrdt, the tests'.)
-codex = ["openai-codex>=0.163"]   # codex/<model> as the Gatherer's LLM, on your Codex login (ag's CLIClient)
 dev = [                          # what the checks need: the agent layer's types (tests/test_types.py)
     "pyright==1.1.414",
     "pycrdt>=0.12",          # a live document read as the page's Yjs copy is (tests/test_platform_editor.py, the
