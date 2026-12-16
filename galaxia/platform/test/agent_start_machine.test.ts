@@ -230,5 +230,21 @@ describe("agents.create on a machine picked", () => {
     await assert.rejects(create({ commands_folder: "/srv/x" }), { status: 400, message: /commands_folder/ });
     await assert.rejects(create({ commands_on: "vm", commands_folder: "relative/x" }), { status: 400, message: /full path/ });
     assert.equal(specs().length, n);
+    // commands_on This Mac: its commands are at the agent's own folder, so a folder for them is refused, not dropped
+    await assert.rejects(create({ commands_on: "local", commands_folder: "/srv/x" }), { status: 400, message: /commands_on local/ });
+    assert.equal(specs().length, n);
+  });
+
+  it("(1.28) commands_folder is refused on a launch another Lighthouse takes (its commands run there), before anything starts", async () => {
+    const { p, asked } = parts(() => true);
+    p.launchAgentThere = async () => ({ session_id: "peer-1" });
+    const create = createFromSidebar(p);
+    const specs = () => asked.filter(([op]) => op === "start").map(([, a]) => a.spec as Row);
+    const n = specs().length;
+    await assert.rejects(create({ machine: "galaxia:peer", commands_on: "vm", commands_folder: "/srv/x" }), {
+      status: 400,
+      message: /commands_folder: a launch on another Lighthouse/,
+    });
+    assert.equal(specs().length, n, "nothing started here");
   });
 });

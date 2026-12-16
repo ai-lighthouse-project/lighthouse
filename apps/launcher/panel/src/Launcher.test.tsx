@@ -355,6 +355,26 @@ describe("a new tab's page", () => {
     expect(fake.made("agents.create")).toEqual([{ group: "demo", machine, cwd: "~", harness: "claude" }]);
   });
 
+  it("(1.28) runs a SSH or backend machine's commands there: the agent starts here, in its own folder, its commands in the folder picked there", async () => {
+    fake.answers["apps.list"] = { apps: [{ name: "notepad", label: "Notepad" }] };
+    homeIs(home({ machines: [{ name: "vm1", state: "reachable", used: true }] }));
+    tab();
+    await act(async () => {});
+    fireEvent.keyDown(document.querySelector('.nt-chip[data-pop="nt:machine"]')!, { key: "Enter" });
+    fireEvent.click(screen.getByRole("menuitem", { name: /vm1 · commands/ }));
+    expect(chip("dir")).toBe("~"); // the folder there, from its home
+    // no app opens on a commands machine: its folder is not one of this Lighthouse
+    expect(screen.getByRole("button", { name: "Notepad" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.change(box(), { target: { value: "Check the build" } });
+    await enter();
+    expect(fake.made("agents.create")).toEqual([
+      expect.objectContaining({ group: "demo", harness: "claude", commands_on: "vm1", commands_folder: "~" }),
+    ]);
+    const made = fake.made("agents.create")[0] as { cwd: string; machine?: string };
+    expect(made.cwd).not.toBe("~"); // the agent's own folder here, never the remote one
+    expect(made.machine).toBeUndefined(); // (it runs here; only its commands are there)
+  });
+
   it("opens Files with the chosen backend-only machine and its directory", async () => {
     fake.answers["apps.list"] = { apps: [{ name: "files", label: "Files" }] };
     homeIs(

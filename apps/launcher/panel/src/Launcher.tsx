@@ -9,7 +9,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
 import { FolderBrowser, listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
 import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import { LOCAL, machinesOffered } from "@galaxia/ui/home/executors";
+import { ago } from "@galaxia/ui/format";
 import {
   byLabel,
   everyActor,
@@ -94,12 +95,18 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
     h = harnessOf(s),
     cwd = cwdOf(s, p);
   const machines = peerLaunches(home);
+  // (1.28) the SSH and backend machines this home reaches, whose commands a start runs there (the agent stays here)
+  const commands = machinesOffered(home, ago).filter((m) => m.name !== LOCAL && !peerLaunch(m.name));
   const selected = machines.find((choice) => choice.name === s.machine);
-  const chooseMachine = (machine: string | null) => () => useLauncher.setState({ machine, cwd: machine ? "~" : null });
+  const onCommands = commands.find((choice) => choice.name === s.commandsOn);
+  // a peer run and a commands machine are apart: the one picked clears the other, the folder there starts at ~
+  const chooseMachine = (machine: string | null) => () =>
+    useLauncher.setState({ machine, commandsOn: null, cwd: machine ? "~" : null });
+  const chooseCommands = (name: string) => () => useLauncher.setState({ machine: null, commandsOn: name, cwd: "~" });
   const inTitle = `Filed in ${placeName(home, p)}`;
   const at = (q: Place) => (p && q.folder === p.folder ? "chosen" : "");
   const pick = (q: Place) => () => {
-    useLauncher.setState({ place: q, cwd: s.machine ? "~" : null, group: null });
+    useLauncher.setState({ place: q, cwd: s.machine || s.commandsOn ? "~" : null, group: null });
     keep({ place: q });
   };
   const places: Item[] = placesOf(home).map((x) => ({
@@ -124,14 +131,14 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
         <span className="val">{placeName(home, p)}</span>
       </MenuChip>
       <GroupChip s={s} p={p} />
-      {machines.length || s.machine ? (
+      {machines.length || commands.length || s.machine || s.commandsOn ? (
         <MenuChip
           onClose={focusBox}
           pop="nt:machine"
           label="Run on"
           mark={<StrokeIcon d={ICONS.machine} size={16} />}
-          tip={`Runs on ${selected?.label ?? (s.machine ? "a Lighthouse that is unavailable" : thisInstanceLabel(home))}`}
-          bare={!s.machine}
+          tip={`Runs on ${selected?.label ?? onCommands?.label ?? (s.machine ? "a Lighthouse that is unavailable" : thisInstanceLabel(home))}`}
+          bare={!s.machine && !s.commandsOn}
           head="Run on"
           items={[
             { mark: null, text: thisInstanceLabel(home), run: chooseMachine(null) },
@@ -142,9 +149,20 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
               disabled: !!trouble,
               run: chooseMachine(name),
             })),
+            ...commands.map(({ name, label, trouble }) => ({
+              mark: null,
+              text: `${label} · commands`,
+              note: trouble,
+              disabled: !!trouble,
+              run: chooseCommands(name),
+            })),
           ]}
         >
-          <span className="val">{selected?.label ?? (s.machine ? "Unavailable" : thisInstanceLabel(home))}</span>
+          <span className="val">
+            {selected?.label ??
+              onCommands?.label ??
+              (s.machine || s.commandsOn ? "Unavailable" : thisInstanceLabel(home))}
+          </span>
         </MenuChip>
       ) : null}
       <DirChip s={s} p={p} cwd={cwd} />
@@ -192,7 +210,7 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
   const home = s.home!;
   const alone = groupOfStart(s, p) === ALONE;
   const g: { agents: StartActor[] } | null =
-    p && (!s.machine || s.machine === LOCAL) && !peerLaunch(s.machine ?? undefined)
+    p && !s.commandsOn && (!s.machine || s.machine === LOCAL) && !peerLaunch(s.machine ?? undefined)
       ? alone
         ? everyActor(home)
         : groupOf(s, p)
@@ -241,10 +259,8 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
             g={g}
             alone={alone}
             home={home.home_dir}
-            browse={
-              peerLaunch(s.machine ?? undefined) ? "" : s.machine && s.machine !== LOCAL ? "~" : home.home_dir || ""
-            }
-            machine={s.machine ?? undefined}
+            browse={s.commandsOn ? "~" : peerLaunch(s.machine ?? undefined) ? "" : home.home_dir || ""}
+            machine={s.commandsOn ?? undefined}
             onUse={(v) => {
               useLauncher.setState({ cwd: v });
               setOpen(false);
@@ -364,11 +380,17 @@ function DirBox(props: {
  * with it -- and "Apps…": the apps installed and to install. */
 function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
   const alone = groupOfStart(s, p) === ALONE,
-    off = !p || alone || !!s.busy;
+    off = !p || alone || !!s.busy || !!s.commandsOn; // (apps start on This Mac or a Lighthouse, not a commands machine)
   const tooled = tooledOf(s.home, harnesses(s));
   const fileMachines = s.home ? filesMachinesOffered(s.home) : [];
   const apps = s.apps.filter((a) => !a.failed).sort(byLabel); // (a group's "+ ⋯" order)
-  const why = alone ? "Apps open in a group. Pick one under Group." : !p ? "Make a group first" : "";
+  const why = alone
+    ? "Apps open in a group. Pick one under Group."
+    : !p
+      ? "Make a group first"
+      : s.commandsOn
+        ? "Apps open on This Mac or a Lighthouse: pick one of those under Run on."
+        : "";
   const markOf = (a: AppFound) =>
     a.mark ? (
       <img

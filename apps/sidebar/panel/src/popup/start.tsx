@@ -40,13 +40,20 @@ function Box({
   go: (said: StartBoxSaid) => void;
   list: (dir: string, machine: string) => Promise<Listed>;
 }) {
-  const [value, setValue] = useState(w.dir);
   // the machine the start runs on, picked here with its folder (none: the one the box starts on, This Mac first)
   const [machine, setMachine] = useState(w.machine || LOCAL);
+  // each machine's typed folder, kept apart: a path of one machine is never the other's (its home folder to start with)
+  const typed = useRef<Record<string, string>>({});
+  const [value, setValue] = useState(machine === LOCAL ? w.dir : "~");
   const [browsing, setBrowsing] = useState(false);
-  // a machine another Lighthouse of this server: its folders are not this one's, so none to browse; this machine's
-  // home is the box's own (w.browse); another machine's, from its own home folder there ("~")
-  const home = machine === (w.machine || LOCAL) ? w.browse : machine.startsWith("galaxia:") ? "" : "~";
+  // Browse… walks the picked machine's folders from its home folder there (none where there is none to walk)
+  const home = w.homes ? (w.homes[machine] ?? "") : w.browse;
+  const changeMachine = (next: string) => {
+    typed.current[machine] = value;
+    setMachine(next);
+    setValue(typed.current[next] ?? (next === LOCAL ? w.dir : "~"));
+    setBrowsing(false);
+  };
   // what it says: what it asked (no directory typed), else why the panel's last try failed -- till something is typed
   const [asked, setAsked] = useState("");
   const [cleared, setCleared] = useState<StartBoxTold | null>(null);
@@ -63,9 +70,11 @@ function Box({
       input.current?.focus();
       return;
     }
-    // on another machine, the directory is the folder there: its commands' executor opens at it (commands_folder)
+    // a picker offered: its machine is always said (This Mac too, so a pick of it is not the line's); on another machine
+    // the directory is the folder there: its commands' executor opens at it (commands_folder)
     const remote = machine !== LOCAL;
-    go({ go: { harness, dir, ...(remote ? { machine, folder: dir } : {}) } });
+    const picked = w.machines?.length ? { machine } : {};
+    go({ go: { harness, dir, ...picked, ...(remote ? { folder: dir } : {}) } });
   };
   const pick = (d: string) => {
     flushSync(() => {
@@ -82,14 +91,7 @@ function Box({
       {w.machines && w.machines.length > 1 ? (
         <label className="machine-field">
           Machine
-          <select
-            value={machine}
-            aria-label="Machine"
-            onChange={(ev) => {
-              setMachine(ev.target.value);
-              setBrowsing(false);
-            }}
-          >
+          <select value={machine} aria-label="Machine" onChange={(ev) => changeMachine(ev.target.value)}>
             {w.machines.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.trouble ? `${m.label} · ${m.trouble}` : m.label}

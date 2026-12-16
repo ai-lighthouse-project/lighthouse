@@ -41,6 +41,9 @@ export interface LauncherState {
   cwd: string | null;
   harness: string | null;
   machine: string | null;
+  /** (1.28) the machine picked whose commands run there, in `cwd` there (the agent itself starts here): an SSH or backend
+   * machine; null: none. A Lighthouse peer is `machine` instead. */
+  commandsOn: string | null;
   /** (step 35) the group picked for this start (its Group chip): a group's name, or "self:" on its own; null: the
    * place's (startGroupOf) */
   group: string | null;
@@ -71,6 +74,7 @@ export const useLauncher = create<LauncherState>(() => ({
   cwd: null,
   harness: null,
   machine: null,
+  commandsOn: null,
   group: null,
   suggested: null,
   error: "",
@@ -95,6 +99,7 @@ export function tabTold(t: NewTab): boolean {
     cwd: null,
     harness: null,
     machine: null,
+    commandsOn: null,
     group: null,
     suggested: null,
     error: "",

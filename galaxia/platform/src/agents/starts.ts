@@ -58,8 +58,23 @@ export function executorOpening(agent: string): Promise<void> | undefined {
  * folder there its commands' executor opens at (a full path there), with `commands_on`; none: as before. */
 export async function start(parts: AgentsParts, body: Row, fromLauncher = false): Promise<unknown> {
   const { initial_folder, ...launch } = body;
+  // (1.28) commands_folder is checked on every branch, before any routing: with commands_on naming another instance
+  // only, a full path, and refused where it has no meaning (a peer launch runs everything on the one Lighthouse; a
+  // commands_on of This Mac keeps its commands at the agent's own folder)
+  const commandsFolderIn = truthy(body.commands_folder) ? asText(body.commands_folder).trim() : null;
+  const commandsNamedIn = truthy(body.commands_on) ? asText(body.commands_on).trim() : "";
+  if (commandsFolderIn !== null) {
+    if (!commandsNamedIn) throw new ArgumentError("commands_folder: a folder for the commands' executor, with commands_on naming its machine");
+    if (!fullPath(commandsFolderIn)) throw new ArgumentError(`${commandsFolderIn}: a full path there, please (/... or ~/...)`);
+    if (commandsNamedIn === LOCAL)
+      throw new ArgumentError("commands_folder: its commands run at the agent's own folder here (commands_on local): name another machine, or drop it");
+  }
   const peer = await parts.launchAgentThere?.(launch);
-  if (peer) return peer;
+  if (peer) {
+    if (commandsFolderIn !== null)
+      throw new ArgumentError("commands_folder: a launch on another Lighthouse runs its commands there -- drop commands_folder");
+    return peer;
+  }
   const named = truthy(body.machine) ? asText(body.machine).trim() : "";
   const machine = named && named !== LOCAL ? named : null;
   const folder = truthy(body.folder) ? asText(body.folder).trim() : null;
@@ -69,11 +84,7 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
   const client = machine !== null && !!parts.isClient?.(machine); // (its run there too)
   const commandsNamed = truthy(body.commands_on) ? asText(body.commands_on).trim() : "";
   // (1.28) the folder there its commands' executor opens at, with `commands_on` -- the one a start box's Browse… picked
-  const commandsFolder = truthy(body.commands_folder) ? asText(body.commands_folder).trim() : null;
-  if (commandsFolder !== null && !commandsNamed)
-    throw new ArgumentError("commands_folder: a folder for the commands' executor, with commands_on naming its machine");
-  if (commandsFolder !== null && !fullPath(commandsFolder))
-    throw new ArgumentError(`${commandsFolder}: a full path there, please (/... or ~/...)`);
+  const commandsFolder = commandsFolderIn;
   if (commandsNamed && machine !== null && !client)
     throw new ArgumentError(
       `${machine} is a backend-only client: an agent runs on this Lighthouse or a full client, and only its commands ` +

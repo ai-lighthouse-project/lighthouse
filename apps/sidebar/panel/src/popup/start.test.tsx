@@ -177,6 +177,7 @@ it("(1.28) a remote machine picked: Browse lists its folders, and the start send
     picks: [],
     picksLabel: "Where its agents work",
     browse: "/Users/me",
+    homes: { local: "/Users/me", vm: "/srv/home" },
     machine: "local",
     machines: [
       { value: "local", label: "This Mac", trouble: "" },
@@ -189,15 +190,84 @@ it("(1.28) a remote machine picked: Browse lists its folders, and the start send
     error: "",
   };
   p.say(wire);
-  // on This Mac, the start carries no machine or folder: as before
+  // on This Mac, picked as This Mac: said as This Mac (never the line's), and no folder for a commands machine
   fireEvent.click(document.querySelector("button.go")!);
-  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "/Users/me/work" } });
+  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "/Users/me/work", machine: "local" } });
   // a remote machine: the picker changes it, Browse lists on it, and the start names it with its folder
   fireEvent.change(document.querySelector("select")!, { target: { value: "vm" } });
   fireEvent.click(document.querySelector(".browse-btn")!);
-  expect(p.posted.at(-1)).toEqual({ list: { n: 1, dir: "/Users/me/work", machine: "vm" } });
+  expect(p.posted.at(-1)).toEqual({ list: { n: 1, dir: "/srv/home", machine: "vm" } });
   fireEvent.click(document.querySelector("button.go")!);
   expect(p.posted.at(-1)).toEqual({
-    go: { harness: "claude", dir: "/Users/me/work", machine: "vm", folder: "/Users/me/work" },
+    go: { harness: "claude", dir: "~", machine: "vm", folder: "~" },
   });
+});
+
+it("(1.28) switching machines keeps each machine's path apart, and switching back to This Mac says it", () => {
+  const p = popupOf();
+  startBox(p.self);
+  p.say({
+    title: "New agent",
+    alone: false,
+    label: "Working directory",
+    placeholder: "~/projects/my-project",
+    dir: "/Users/me/work",
+    picks: [],
+    picksLabel: "Where its agents work",
+    browse: "/Users/me",
+    homes: { local: "/Users/me", vm: "~" },
+    machine: "local",
+    machines: [
+      { value: "local", label: "This Mac", trouble: "" },
+      { value: "vm", label: "vm", trouble: "" },
+    ],
+    runOn: "Run on",
+    hs: [{ value: "claude", name: "Claude Code", html: "" }],
+    enter: "claude",
+    ask: "",
+    error: "",
+  } as StartBoxWire);
+  const select = () => document.querySelector("select")!;
+  const input = () => document.querySelector<HTMLInputElement>("input")!;
+  // the local path is not the remote's: switching to vm starts at its home, not This Mac's folder
+  fireEvent.change(select(), { target: { value: "vm" } });
+  expect(input().value).toBe("~");
+  // what was typed for vm stays for vm
+  fireEvent.change(input(), { target: { value: "~/work/proj" } });
+  // back to This Mac: its own typed path comes back, and the start says This Mac explicitly
+  fireEvent.change(select(), { target: { value: "local" } });
+  expect(input().value).toBe("/Users/me/work");
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "/Users/me/work", machine: "local" } });
+  // and back to vm: its typed path, with the folder there
+  fireEvent.change(select(), { target: { value: "vm" } });
+  expect(input().value).toBe("~/work/proj");
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({
+    go: { harness: "claude", dir: "~/work/proj", machine: "vm", folder: "~/work/proj" },
+  });
+});
+
+it("(1.28) a full Lighthouse peer's run has no picker: its typed folder is the peer's, sent as it was", () => {
+  const p = popupOf();
+  startBox(p.self);
+  p.say({
+    title: "New agent on mac-client",
+    alone: false,
+    label: "Working directory",
+    placeholder: "~/projects/my-project",
+    dir: "/Users/me/work",
+    picks: [],
+    picksLabel: "Where its agents work",
+    browse: "",
+    runOn: "Run on",
+    hs: [{ value: "claude", name: "Claude Code", html: "" }],
+    enter: "claude",
+    ask: "",
+    error: "",
+  } as StartBoxWire);
+  expect(document.querySelector("select")).toBeNull();
+  expect(document.querySelector(".browse-btn")).toBeNull();
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "/Users/me/work" } });
 });

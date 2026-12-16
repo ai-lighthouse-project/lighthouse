@@ -96,6 +96,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * as it is now. */
 export function cwdOf(s: LauncherState, p: Place | null): string {
   if (s.cwd !== null) return s.cwd;
+  if (s.commandsOn) return "~"; // (a folder on that machine: never a suggestion of this one's)
   if (!s.home) return "";
   const at = p && { ...p, group: groupOfStart(s, p) ?? undefined };
   return s.suggested && same(s.suggested.place, at) ? s.suggested.dir : placeCwd(s.home, at, under(s));

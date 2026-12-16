@@ -132,6 +132,8 @@ export interface StartBoxWire {
   /** the machine the box starts on (none: This Mac), and the machines its picker offers (none: no picker) */
   machine?: string;
   machines?: StartBoxMachine[];
+  /** each machine's home folder there, for its Browse… (none: none to browse there) */
+  homes?: Record<string, string>;
   runOn: string;
   hs: { value: string; name: string; html: string }[];
   enter: string;

@@ -16,8 +16,8 @@ import { tildePath } from "@galaxia/ui/highlight";
 import {
   createArgs,
   pickedWhere,
-  pickerWire,
-  remoteMachine,
+  linePicker,
+  appMachine,
   startDir,
   whereOf,
   whereWords,
@@ -463,7 +463,7 @@ export function railNewBox(
         dir,
         picks: peerLaunch(where.machine) ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
-        ...pickerWire(where.commands || where.machine, where.machine),
+        ...linePicker(where),
         runOn: "Run on",
         hs: harnessButtons(hs),
         enter: harness,
@@ -496,7 +496,7 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         dir,
         picks: folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
-        ...pickerWire(opening.machine, opening.machine),
+        ...linePicker({ commands: opening.machine }), // (an app's machine: the one its box picks, peers none)
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
@@ -504,8 +504,7 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         error: "",
       },
       // (an app's machine is where it runs: the typed folder is its folder there, as the box's own start)
-      go: (h, at, m) =>
-        startWithApp(g.name, at, app.name, h, { ...opening, machine: remoteMachine(m) ?? opening.machine }),
+      go: (h, at, m) => startWithApp(g.name, at, app.name, h, { ...opening, machine: appMachine(m, opening.machine) }),
     },
   };
 }

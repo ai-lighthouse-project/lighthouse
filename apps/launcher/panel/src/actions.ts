@@ -113,6 +113,10 @@ export async function send(): Promise<void> {
       error: alone ? "No harness here can start an agent on its own. Pick a group under Group." : noHarness(home),
     });
   if (!cwd) return set({ error: "Which directory? Choose one under Directory." });
+  // (1.28) a commands machine picked: the agent starts in a folder here, its commands in `cwd` on that machine
+  const remote = s.commandsOn;
+  const here = s.home?.cwd ?? "";
+  if (remote && !here) return set({ error: "No folder here to start the agent in." });
   set({ busy: "Starting…", error: "" });
   const G = galaxia().system;
   let firstMessage = text;
@@ -124,9 +128,10 @@ export async function send(): Promise<void> {
       firstMessage = staged.text;
     }
     started = (await G.agents.create(g.name, {
-      cwd,
+      cwd: remote ? here : cwd,
       harness: h,
       ...(s.machine ? { machine: s.machine } : {}),
+      ...(remote ? { commands_on: remote, commands_folder: cwd } : {}),
       ...(alone ? { alone: true } : {}),
       ...(!s.machine && p.folder !== null ? { initial_folder: `folder:${p.folder}` } : {}),
     })) as typeof started;

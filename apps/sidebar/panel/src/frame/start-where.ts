@@ -61,7 +61,8 @@ export const machinesWire = () =>
  * it is not this one; the folder there (`commandsFolder`, the one browsed to, sent as commands_folder). A pick of this
  * machine, or none, is where the start already is. */
 export function pickedWhere(picked: string | undefined, folder: string | undefined, where: StartWhere): StartWhere {
-  if (!picked || picked === LOCAL) return where;
+  if (picked === undefined) return where; // (no picker: the start as the line made it)
+  if (picked === LOCAL) return { ...where, commands: undefined, commandsFolder: undefined }; // (an explicit This Mac)
   return { ...where, commands: picked, ...(folder ? { commandsFolder: folder } : {}) };
 }
 
@@ -73,8 +74,19 @@ export function pickerWire(shown: string | undefined, machine: string | undefine
     machine: shown || LOCAL,
     machines: machinesWire(),
     browse: browseFrom(machine),
+    // each machine's home folder there, for Browse… when it is picked (this home's for This Mac; none for a peer)
+    homes: Object.fromEntries(machinesWire().map((m) => [m.value, browseFrom(m.value)])),
   };
 }
+
+/** The picker of a start box that starts where `shown` says (none: This Mac). A run on another Lighthouse (a peer, or a
+ * full client the line picked) keeps its own folder and where its commands run: no picker. */
+export function pickerFor(shown: string | undefined) {
+  if (peerLaunch(shown)) return NO_PICKER;
+  return pickerWire(shown, shown);
+}
+/** No picker: the start is where the line made it. */
+export const NO_PICKER = { machine: undefined, machines: [], browse: "", homes: {} };
 
 /** The machine a start box picked when it is not this one (none: this one). */
 export const remoteMachine = (picked?: string): string | undefined => (picked && picked !== LOCAL ? picked : undefined);
@@ -84,3 +96,10 @@ export const remoteMachine = (picked?: string): string | undefined => (picked &&
 export function startDir(picked: string | undefined, typed: string, local: string): string {
   return remoteMachine(picked) ? local : typed;
 }
+
+/** The picker of a "+" line's start: none where the line runs it on another Lighthouse, else where its commands run. */
+export const linePicker = (where: StartWhere) => (whereOf(where).machine ? NO_PICKER : pickerFor(where.commands));
+
+/** An app box's machine: the one its box picked (none picked, the app's own); This Mac clears a remote one. */
+export const appMachine = (picked: string | undefined, own: string | undefined): string | undefined =>
+  picked === undefined ? own : remoteMachine(picked);
