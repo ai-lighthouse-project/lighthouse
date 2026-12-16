@@ -86,9 +86,6 @@ On first start, Lighthouse installs its [apps](#apps) in the background. Open a 
   </picture>
 </p>
 
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-across-apps-dark.png"><img src="assets/work-across-apps.png" alt="Lighthouse with one task open: on the left, the list with the group catalogue, its agent and the apps Notes and Files; top middle, Notes showing the page Release 0.2 with three to-dos, the first ticked; top right, Files showing catalogue.py at line 33, where the agent's new function by_author starts, its changes marked with its avatar; below, the agent's Chat: the request and its reply linking to the Notes page and catalogue.py, then a request to show by_author in Files and its answer." width="900"></picture>
-</p>
 
 Try the [interactive Lighthouse walkthrough from the blog post](https://ai-lighthouse-project.github.io/posts/galaxia/figures/apps-mockup.html?v=2).
 
