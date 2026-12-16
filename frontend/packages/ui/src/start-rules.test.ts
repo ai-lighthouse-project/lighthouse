@@ -176,6 +176,8 @@ describe("places (step 35: a folder of the list, and the group picked where it i
     expect(startPlace(h, null, "demo")).toEqual({ folder: null, group: "demo" });
     expect(startPlace(h, null, null)).toEqual({ folder: null });
     expect(startPlace(h, { folder: 7, group: "gone" }, "demo")).toEqual({ folder: null, group: "demo" });
+    // (an actor selected in a group this home offers no start in -- one another Lighthouse keeps: the list's top)
+    expect(startPlace(h, null, "elsewhere")).toEqual({ folder: null });
   });
   it("its group: the one picked, else the folder's setting, else the start group; said by its title", () => {
     const h = home();

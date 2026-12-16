@@ -238,11 +238,16 @@ export function latestStart(home: StartHome): { place: Place; harness: string; c
   return { place, harness: String(best.a.session?.harness || ""), channel: best.a.channel };
 }
 /** Where things start to begin with: the place `kept` (the reader's pick, or what was started there last), else the
- * list's top -- in the group of the actor selected (`selected`, its group's name), where there is one. */
+ * list's top -- in the group of the actor selected (`selected`, its group's name), where it is one of the home's
+ * groups; else (an actor of a group this home doesn't offer a start in: one another Lighthouse of its server keeps,
+ * not here yet) in the group the top gives. */
 export function startPlace(home: StartHome, kept: unknown, selected: string | null): Place | null {
   const was = placeNow(home, kept, selected);
   if (was) return was;
-  return placeNow(home, { folder: null, group: selected ?? undefined }, selected);
+  return (
+    placeNow(home, { folder: null, group: selected ?? undefined }, selected) ??
+    placeNow(home, { folder: null }, selected)
+  );
 }
 /** A place's name: its folder's path, or the list's top. */
 export function placeName(home: StartHome, p: Place | null): string {

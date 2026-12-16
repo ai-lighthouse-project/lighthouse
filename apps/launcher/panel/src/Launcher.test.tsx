@@ -104,6 +104,17 @@ describe("a new tab's page", () => {
     expect([chip("group"), chip("on")]).toEqual(["side", "Codex"]);
   });
 
+  it("starts at the list's top where the selected agent's group is not one offered here (another Lighthouse keeps it): its Group and Where there", async () => {
+    const h = home();
+    for (const g of h.gatherers) for (const a of g.agents) delete (a as { session?: unknown }).session; // (no start)
+    homeIs(h);
+    tab({ selected: { group: "elsewhere", channel: "x" } });
+    await act(async () => {});
+    // (the top's group none of the home's: the latest active one's, as ever)
+    expect([chip("in"), chip("group"), chip("where")]).toEqual(["Top of the list", "side", "~/side"]);
+    expect((document.querySelector('.nt-chip[data-pop="nt:where"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("draws its choices as a chat app's composer: marks that keep their names, and a send button that starts as Enter", async () => {
     homeIs(home());
     tab();
