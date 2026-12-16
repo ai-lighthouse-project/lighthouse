@@ -18,7 +18,7 @@ import { imageTag, uploadImage } from "@galaxia/ui/message-images";
 import { galaxia } from "./galaxia";
 import { readLaunchOptions } from "./home";
 import { useLauncher, type AppFound, type LauncherState } from "./store";
-import { cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, placeKept, placeOf } from "./where";
+import { cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, localDirOf, placeKept, placeOf } from "./where";
 import { ALONE } from "@galaxia/ui/home/folder-groups";
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
@@ -115,7 +115,7 @@ export async function send(): Promise<void> {
   if (!cwd) return set({ error: "Which directory? Choose one under Directory." });
   // (1.28) a commands machine picked: the agent starts in a folder here, its commands in `cwd` on that machine
   const remote = s.commandsOn;
-  const here = s.home?.cwd ?? "";
+  const here = localDirOf(s, p) || (s.home?.cwd ?? ""); // (the ordinary local folder for this place; the home's if none)
   if (remote && !here) return set({ error: "No folder here to start the agent in." });
   set({ busy: "Starting…", error: "" });
   const G = galaxia().system;

@@ -3,6 +3,7 @@
 // that machine); the folder picked there is the commands' folder (commands_on + commands_folder) while the agent starts in
 // this Lighthouse's folder; switching back to This Mac starts the agent with no commands machine; a peer launch keeps
 // its own machine and folder. An app never opens on a commands machine.
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 import { launcher } from "./launcher";
 import { box, chip, FOLDER, newTabHome, STARTED, type Home } from "./new-tab-home";
@@ -18,6 +19,8 @@ const REMOTE_FOLDER = "/home/vm/work/proj/build"; // (neither the remote home no
 
 test("a SSH machine's commands run there, picked in Browse: the agent here, its commands in the folder picked there", async ({
   page,
+}: {
+  page: Page;
 }) => {
   const { asked, routed } = await newTabHome(page);
   const listed: { name: string; dir: string }[] = [];
@@ -81,7 +84,9 @@ test("a SSH machine's commands run there, picked in Browse: the agent here, its 
   expect(created.commands_folder).toBe(REMOTE_FOLDER);
   expect(created.machine).toBeUndefined();
   // the agent's own folder here: this Lighthouse's, absolute -- never the remote folder, nor "~" (the commands' folder)
-  expect(created.cwd).toMatch(/^\//);
+  // the agent's own folder: the ordinary local default for this place (the same one a start here gets), never the
+  // remote folder -- the selected remote folder belongs to the Executor alone
+  expect(created.cwd).toBe("/work/demo");
   expect(created.cwd).not.toBe(REMOTE_FOLDER);
   // filed where it starts, and its first message sent to that agent
   expect(asked.some((x) => x.path === "folders")).toBe(true);

@@ -124,5 +124,55 @@ class ServiceListingTest(unittest.TestCase):
                 self.svc.listing("box", "/x")
 
 
+class RealSupervisorListingTest(unittest.TestCase):
+    """The listing as a machine runs it: listdir.py run once by a real scratch supervisor (found._once, the service's own
+    way), its folders read back -- folders only, hidden ones left out, a nested folder as the Browse path gives it."""
+
+    @classmethod
+    def setUpClass(cls):
+        from galaxia.core.clients import supervisor as sv
+        cls.tmp = tempfile.mkdtemp(prefix="gx-listing-sup-")
+        cls.home = os.path.join(cls.tmp, "h")
+        os.makedirs(cls.home)
+        cls.proc = sv.start(cls.home, watch_stdin=True, env=dict(os.environ))
+        cls.owner = sv.connect(cls.home)
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            cls.owner.shutdown()
+        except Exception:  # noqa: BLE001 - (already ended)
+            pass
+        cls.owner.close()
+        cls.proc.stdin.close()
+        cls.proc.wait(10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def list_there(self, dir_):
+        from galaxia.core.machines import found
+        out = found._once(self.owner, ["python3", "-I", "-c", service._listdir_source(),
+                                       json.dumps({"dir": dir_})], "listdir")
+        return json.loads(out.strip().splitlines()[-1])
+
+    def test_a_machines_folders_are_listed_through_its_supervisor(self):
+        proj = os.path.join(self.home, "work", "proj")
+        for d in (os.path.join(proj, "build"), os.path.join(proj, ".cache"), os.path.join(self.home, "notes")):
+            os.makedirs(d)
+        with open(os.path.join(proj, "README.md"), "w", encoding="utf-8") as fh:
+            fh.write("x")
+        got = self.list_there(self.home)
+        # (the supervisor's own folders are there too: they are folders of that machine's home)
+        self.assertLessEqual({"notes", "work"}, set(got["got"]["folders"]))
+        self.assertNotIn("README.md", got["got"]["folders"])
+        self.assertEqual(got["got"]["dir"], os.path.realpath(self.home))
+        nested = self.list_there(proj)["got"]
+        self.assertEqual(nested["folders"], ["build"])       # (the hidden .cache and the file left out)
+        self.assertEqual(nested["dir"], os.path.realpath(proj))
+
+    def test_a_folder_that_is_not_there_is_said_by_the_program(self):
+        got = self.list_there(os.path.join(self.home, "absent"))
+        self.assertIn("not a folder", got["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

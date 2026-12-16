@@ -200,6 +200,28 @@ class StandInTest(Home):
                 break
         return got, after
 
+    def test_browse_lists_a_nested_folder_on_the_machine_through_its_link(self):
+        """(1.11, step 35) The machines service's listing of machine `vm`: the program run once by its supervisor over the
+        link, the folders in a nested folder there -- folders only, hidden ones left out -- and the machine's home folder
+        by default; not listed, and a folder that is not there, each said as its own kind."""
+        from galaxia.utils import rpc
+        nested = os.path.join(self.there, "work", "proj")
+        for d in (os.path.join(nested, "build"), os.path.join(nested, ".cache")):
+            os.makedirs(d)
+        with open(os.path.join(nested, "README.md"), "w", encoding="utf-8") as fh:
+            fh.write("x")
+        got = self.machines.listing("vm", nested)
+        self.assertEqual(got["folders"], ["build"])
+        self.assertEqual(got["dir"], os.path.realpath(nested))
+        # the default: the machine's own user home folder (here, this runner's own, read only), as the machine says it
+        home = self.machines.listing("vm")
+        self.assertEqual(home["dir"], os.path.realpath(os.path.expanduser("~")))
+        self.assertEqual(home["home"], os.path.realpath(os.path.expanduser("~")))
+        with self.assertRaises(rpc.Invalid):
+            self.machines.listing("vm", os.path.join(nested, "README.md"))
+        with self.assertRaises(rpc.NotFound):
+            self.machines.listing("nowhere", None)
+
     def test_the_bundle_is_sent_and_starts_the_machine_s_supervisor(self):
         state = self.state()
         self.assertEqual((state["started"], state["sent"], state["version"], state["tries"]),

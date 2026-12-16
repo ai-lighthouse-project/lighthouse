@@ -797,6 +797,20 @@ class CommandsTest(Case):
             got = self.call("run", {"command": command}, fake=fake, inst=inst)
             self.assertEqual((got["output"], got["code"]), (today.stdout + today.stderr, today.returncode))
 
+    def test_a_commands_folder_is_where_pwd_runs_when_no_cwd_is_given(self):
+        """(1.28) The commands' folder picked on another machine is the executor's folder there: opened at it, a command
+        given no cwd runs in exactly that folder -- distinct from the machine's home (the supervisor's) and from the
+        agent's own local folder, which the executor never sees."""
+        chosen = os.path.realpath(os.path.join(self.folder, "work", "proj", "build"))
+        os.makedirs(chosen)
+        local = os.path.realpath(tempfile.mkdtemp(prefix="gx-ex-local-"))
+        self.addCleanup(shutil.rmtree, local, True)
+        fake, inst = self.make(folder=chosen)
+        got = self.call("run", {"command": "pwd"}, fake=fake, inst=inst)
+        self.assertEqual((got["output"].strip(), got["code"]), (chosen, 0))
+        self.assertNotEqual(chosen, os.path.realpath(self.home))   # the machine's home
+        self.assertNotEqual(chosen, local)                         # the agent's own folder here
+
     def test_a_command_in_a_terminal_of_its_own(self):
         got = self.call("run", {"command": "test -t 0 && test -t 1 && echo terminal; stty size", "tty": True,
                                 "cols": 100, "rows": 30})

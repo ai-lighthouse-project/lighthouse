@@ -97,6 +97,11 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function cwdOf(s: LauncherState, p: Place | null): string {
   if (s.cwd !== null) return s.cwd;
   if (s.commandsOn) return "~"; // (a folder on that machine: never a suggestion of this one's)
+  return localDirOf(s, p);
+}
+/** This Lighthouse's own directory for the place (the ordinary default: the one taken for it, else the place's, else the
+ * home's) -- what an agent starts in here, whatever its commands' folder on another machine is. */
+export function localDirOf(s: LauncherState, p: Place | null): string {
   if (!s.home) return "";
   const at = p && { ...p, group: groupOfStart(s, p) ?? undefined };
   return s.suggested && same(s.suggested.place, at) ? s.suggested.dir : placeCwd(s.home, at, under(s));
