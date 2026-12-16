@@ -123,6 +123,35 @@ describe("serve: checked once, answered by its part", () => {
   });
 });
 
+describe("the Sidebar's and the Launcher's Browse: a folder listing, and no change to any machine", () => {
+  // what each first party manifest holds now (apps/sidebar/app.toml, apps/launcher/app.toml: organize and docs, no
+  // machines): the listing is organize's (read only), and add, remove and port (the machines capability's) are refused
+  for (const name of ["sidebar", "launcher"]) {
+    it(`${name}: machines.listing answers; machines.add, machines.remove and machines.port are refused by the check`, async () => {
+      const gate = new Dispatch();
+      const seen: string[] = [];
+      gate.answer("machines", {
+        "machines.listing": (_c, args) => (seen.push(String(args.name ?? "")), { folders: ["work"] }),
+        "machines.add": () => seen.push("add") && null,
+        "machines.remove": () => seen.push("remove") && null,
+        "machines.port": () => seen.push("port") && null,
+      });
+      const panel = app(name, { organize: true, docs: true }, true);
+      assert.deepEqual(await gate.serve(panel, "machines.listing", { name: "vm", dir: "/srv" }, { side: "panel" }), {
+        folders: ["work"],
+      });
+      for (const [call, args] of [
+        ["machines.add", { name: "x", reach: ["ssh", "x"] }],
+        ["machines.remove", { name: "vm" }],
+        ["machines.port", { machine: "vm", port: 80 }],
+      ] as const) {
+        await assert.rejects(gate.serve(panel, call, args, { side: "panel" }), (e: AppError) => kindOf(e) === "refused", call);
+      }
+      assert.deepEqual(seen, ["vm"], "only the listing reached its part: nothing added, removed or reached");
+    });
+  }
+});
+
 describe("a connection speaking the protocol", () => {
   it("says its hello, answers calls side by side, streams until cancelled, and asks the other side", async () => {
     const gate = new Dispatch();

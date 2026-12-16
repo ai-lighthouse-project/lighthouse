@@ -34,10 +34,10 @@ let shown: { key: string; close: () => void } | null = null;
 
 /** A folder's folders on This Mac, as a start box's Browse… shows them (the Sidebar's docs.listing). */
 export const listFolders = listVia((dir, root) => galaxia.docs.listing(dir, root));
-/** A folder's folders on `machine` (none, or This Mac: listFolders; another: the platform's machines.listing, its folders
+/** A folder's folders on `machine` (none, or This Mac: listFolders; another: the platform's machines.listing (a read, under organize), its folders
  * only, nothing placed there) -- what a start box's Browse… walks on the machine it starts on. */
 export const listFoldersOn = (machine?: string): ListFolders =>
-  !machine || machine === LOCAL ? listFolders : listingVia((dir) => galaxia.machines.listing(machine, { dir }));
+  !machine || machine === LOCAL ? listFolders : listingVia((dir) => galaxia.system.machines.listing(machine, { dir }));
 /** A start box's ask for a folder's folders answered in it. */
 function answerList(popup: GalaxiaPopup, { n, dir, machine }: StartBoxList["list"]): void {
   const tell = (listed: StartBoxListed["listed"]) => popup.post({ listed } satisfies StartBoxListed);

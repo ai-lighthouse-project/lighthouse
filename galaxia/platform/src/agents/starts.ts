@@ -32,6 +32,7 @@ import { LOCAL } from "../interfaces/machines.ts";
 import { asText } from "../shared/text.ts";
 import { ArgumentError, textOrNone, truthy } from "../shared/arguments.ts";
 import { lastPartOn } from "../shared/folders_there.ts";
+import { PEER_PREFIX } from "../shared/peer_launch.ts";
 
 type Row = Record<string, unknown>;
 
@@ -69,12 +70,13 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
     if (commandsNamedIn === LOCAL)
       throw new ArgumentError("commands_folder: its commands run at the agent's own folder here (commands_on local): name another machine, or drop it");
   }
+  // a launch another Lighthouse takes (the shared peer discriminator: `galaxia:<id>`) runs its commands there: refused
+  // here, before the peer callback is ever invoked
+  const machineIn = truthy(body.machine) ? asText(body.machine).trim() : "";
+  if (commandsFolderIn !== null && machineIn.startsWith(PEER_PREFIX))
+    throw new ArgumentError("commands_folder: a launch on another Lighthouse runs its commands there -- drop commands_folder");
   const peer = await parts.launchAgentThere?.(launch);
-  if (peer) {
-    if (commandsFolderIn !== null)
-      throw new ArgumentError("commands_folder: a launch on another Lighthouse runs its commands there -- drop commands_folder");
-    return peer;
-  }
+  if (peer) return peer;
   const named = truthy(body.machine) ? asText(body.machine).trim() : "";
   const machine = named && named !== LOCAL ? named : null;
   const folder = truthy(body.folder) ? asText(body.folder).trim() : null;

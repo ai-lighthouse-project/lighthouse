@@ -235,9 +235,13 @@ describe("agents.create on a machine picked", () => {
     assert.equal(specs().length, n);
   });
 
-  it("(1.28) commands_folder is refused on a launch another Lighthouse takes (its commands run there), before anything starts", async () => {
+  it("(1.28) commands_folder on a launch another Lighthouse takes is refused before the peer callback is ever invoked; an ordinary peer launch still goes to it", async () => {
     const { p, asked } = parts(() => true);
-    p.launchAgentThere = async () => ({ session_id: "peer-1" });
+    const peerCalls: unknown[] = [];
+    p.launchAgentThere = async (launch: Row) => {
+      peerCalls.push(launch);
+      return { session_id: "peer-1" };
+    };
     const create = createFromSidebar(p);
     const specs = () => asked.filter(([op]) => op === "start").map(([, a]) => a.spec as Row);
     const n = specs().length;
@@ -245,6 +249,10 @@ describe("agents.create on a machine picked", () => {
       status: 400,
       message: /commands_folder: a launch on another Lighthouse/,
     });
+    assert.equal(peerCalls.length, 0, "the peer callback is never invoked for the refused combination");
     assert.equal(specs().length, n, "nothing started here");
+    // an ordinary peer launch, with no commands folder, is still handed to the peer
+    assert.deepEqual(await create({ machine: "galaxia:peer", cwd: "/w/proj" }), { session_id: "peer-1" });
+    assert.equal(peerCalls.length, 1);
   });
 });

@@ -110,7 +110,6 @@ export const CALLS: Readonly<Record<string, CallDef>> = {
   "status.set": { where: "both", params: ["item", "text?", "tip?"], capability: null, stream: false },
   "ui.drag": { where: "panel", params: ["item", "x", "y"], capability: null, stream: false },
   "machines.list": { where: "both", params: [], capability: "machines", stream: false },
-  "machines.listing": { where: "both", params: ["name", "dir?"], capability: "machines", stream: false },
   "machines.add": { where: "both", params: ["name", "reach", "home?"], capability: "machines", stream: false },
   "machines.remove": { where: "both", params: ["name"], capability: "machines", stream: false },
   "machines.port": { where: "both", params: ["port", "machine?"], capability: "machines", stream: false },
@@ -496,6 +495,7 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
   "machines.instances": { where: "both", params: [], capability: "manage_apps", stream: false },
   "machines.use": { where: "both", params: ["name"], capability: "manage_apps", stream: false },
   "machines.unuse": { where: "both", params: ["name"], capability: "manage_apps", stream: false },
+  "machines.listing": { where: "both", params: ["name", "dir?"], capability: "organize", stream: false },
   "machines.folders": { where: "both", params: ["name", "folders?"], capability: "manage_apps", stream: false },
   "machines.starting": {
     where: "both",
@@ -898,13 +898,6 @@ export const TYPED: Readonly<{
       stream: false,
     },
     "machines.list": { where: "both", params: {}, returns: "array", capability: "machines", stream: false },
-    "machines.listing": {
-      where: "both",
-      params: { name: "string", "dir?": "string" },
-      returns: "object",
-      capability: "machines",
-      stream: false,
-    },
     "machines.add": {
       where: "both",
       params: { name: "string", reach: "array", "home?": "string" },
@@ -1937,6 +1930,13 @@ export const TYPED: Readonly<{
       params: { name: "string" },
       returns: "object",
       capability: "manage_apps",
+      stream: false,
+    },
+    "machines.listing": {
+      where: "both",
+      params: { name: "string", "dir?": "string" },
+      returns: "object",
+      capability: "organize",
       stream: false,
     },
     "machines.folders": {

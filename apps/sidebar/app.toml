@@ -33,4 +33,3 @@ chat = true            # agents.rename, close, discard: an actor named, closed, 
                        # agent runs its commands, moved (its card's executor, step 25.3)
 contributions = true   # contributions.watch, commands.run: what apps add to an actor's row, its badges
 docs = true            # docs.listing: a start box's Browse… -- the folders of a folder here, for a new agent's directory
-machines = true          # machines.listing: a Browse… on another machine (its folders, folders only)

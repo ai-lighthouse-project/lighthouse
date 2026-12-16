@@ -379,8 +379,6 @@ export interface Galaxia {
   readonly machines: {
     /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
     list(): Promise<unknown[]>;
-    /** (step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there (capability `machines`) */
-    listing(name: string, options?: { dir?: string }): Promise<JSONObject>;
     /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
     add(name: string, reach: unknown[], options?: { home?: string }): Promise<JSONObject>;
     /** a machine taken off the home's list: its link closed (what runs there runs on). 1.6 (capability `machines`) */

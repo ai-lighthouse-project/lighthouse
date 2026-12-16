@@ -71,13 +71,6 @@ class GalaxiaMachines(parts.Part):
         "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`)"""
         return self._call("machines.list", {})
 
-    def listing(self, name: str, dir: Optional[str] = None) -> Dict[str, Any]:
-        """(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one),
-        folders only, for a start box's Browse… -- listed there by a program run once on it through its
-        supervisor, nothing placed or kept -> {dir, home, folders, more}. not_found: not listed; unavailable: its
-        link is down or it does not answer; invalid: `dir` is not a folder there (capability `machines`)"""
-        return self._call("machines.listing", {"name": name, "dir": dir})
-
     def add(self, name: str, reach: List[Any], home: Optional[str] = None) -> Dict[str, Any]:
         """a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm",
         "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says
@@ -448,13 +441,6 @@ class HereMachines(parts.Part):
         "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`)"""
         return self._call("machines.list", {})
 
-    def listing(self, name: str, dir: Optional[str] = None) -> Dict[str, Any]:
-        """(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one),
-        folders only, for a start box's Browse… -- listed there by a program run once on it through its
-        supervisor, nothing placed or kept -> {dir, home, folders, more}. not_found: not listed; unavailable: its
-        link is down or it does not answer; invalid: `dir` is not a folder there (capability `machines`)"""
-        return self._call("machines.listing", {"name": name, "dir": dir})
-
     def add(self, name: str, reach: List[Any], home: Optional[str] = None) -> Dict[str, Any]:
         """a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm",
         "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says
@@ -606,4 +592,4 @@ class HereParts:
 
 
 #: The calls of the unbound object: the app's own, not one instance's.
-UNBOUND = ("instances.list", "data.folder", "data.home", "settings.get", "status.set", "machines.list", "machines.listing", "machines.add", "machines.remove")
+UNBOUND = ("instances.list", "data.folder", "data.home", "settings.get", "status.set", "machines.list", "machines.add", "machines.remove")

@@ -29,7 +29,7 @@
     "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
     "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)",
     "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse",
-    "1.28": "machines.listing: a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine"
+    "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -749,16 +749,6 @@
       "since": "1.6",
       "unbound": true,
       "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
-    },
-    "machines.listing": {
-      "where": "both",
-      "params": {"name": "string", "dir?": "string"},
-      "returns": "object",
-      "capability": "machines",
-      "stream": false,
-      "since": "1.28",
-      "unbound": true,
-      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there"
     },
     "machines.add": {
       "where": "both",
@@ -2138,6 +2128,14 @@
       "capability": "manage_apps",
       "stream": false,
       "doc": "(step 34) machine `name` no longer used as a client of this home: nothing new is placed there; what runs there runs on -> it"
+    },
+    "machines.listing": {
+      "where": "both",
+      "params": {"name": "string", "dir?": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there"
     },
     "machines.folders": {
       "where": "both",
