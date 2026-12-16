@@ -594,7 +594,10 @@ class Daemon:
     def _routed(self, frm: str, op: str, args: Dict[str, Any]) -> Any:
         """(step 43, I2) What the instance `frm` asks of one of this instance's agents, through the router: answered as
         it would be here (`_answer`), never passed on again -- an agent this instance does not hold is refused. (I5b)
-        What its platform asks of this one's (PLATFORM): asked of this instance's platform, its call back `routed`."""
+        What its platform asks of this one's (PLATFORM): asked of this instance's platform, its call back `routed`.
+        (2026-12-15) A message one of its agents sends one of this instance's (instances.py's DELIVER): `_delivered`,
+        `frm` the instance it came from as the router names it."""
+        from galaxia.agents.execution.runtime import instances
         if self._registration_pending():
             raise rpc.Refused("This Lighthouse is operating locally while its server registration is unconfirmed.")
         if op == PLATFORM:
@@ -602,9 +605,27 @@ class Daemon:
                 return self.call_back("application", "routed", frm, str(args.get("op") or ""), args.get("args") or {})
             except Exception as exc:  # noqa: BLE001 - every error goes back, as its kind
                 raise rpc_error(exc) from None
+        if op == instances.DELIVER:
+            return self._delivered(frm, args)
         if op not in ROUTED:
             raise rpc.Refused(f"{op}: not asked of another Lighthouse instance's agents")
         return self._answer(op, routed=True, **args)
+
+    def _delivered(self, frm: str, args: Dict[str, Any]) -> Any:
+        """(2026-12-15) instances.py's DELIVER from the instance `frm`: answered by this instance's coordination
+        (`deliver_routed`, which checks the ask against the home's records before it types anything) -> how the agent's
+        session took it; refused as it would be here, a message box that cannot take it said by its `box`. (The
+        router let it through as a launch, its group checked: this link's `_serve` refuses it from a router too old
+        to.)"""
+        from galaxia.agents.service.handlers.today import today_errors
+        try:
+            coordination = self._api().parts.coordination
+            if coordination is None:
+                raise rpc.Refused("this Lighthouse runs no coordination")
+            with today_errors():
+                return coordination.deliver_routed(frm, dict(args or {}))
+        except Exception as exc:  # noqa: BLE001 - every error goes back, as its kind
+            raise rpc_error(exc) from None
 
     def _route_platform(self, to: str, op: str, args: Dict[str, Any], wait: float) -> Any:
         """(I5b) AgentAPI's `route`: `op` of the instance `to`'s platform, through the router -- refused plainly where

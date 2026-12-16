@@ -28,7 +28,8 @@ that holds, drives and starts it again (registry.py's `_runner`).
                             server's only instance, has no other to ask
     ask_by(send), ask(to, call, args)
                             (2026-12-15) the same for what this agent service asks of another instance's agent
-                            service about one of its agents (AgentAPI's routed calls: `send`, ...)
+                            service about one of its agents (AgentAPI's routed calls: `send`, ...; DELIVER, an
+                            agent's message typed there, its sender read there)
 
 An instance is a Lighthouse of the server (step 42's split: a home whose data.json names the server's folder); a whole home
 is its own server's only instance. The first instance -- the one registered first, `first_seen` -- is the one whose
@@ -45,6 +46,7 @@ from galaxia.agents import db
 from galaxia.core import home as homes
 from galaxia.core.db import changes
 from galaxia.core.db.client import UpstreamDown
+from galaxia.core.router import launch
 
 TABLE = "instances"
 
@@ -316,6 +318,11 @@ def route(to: str, op: str, args: Dict[str, Any], wait: float) -> Any:
 
 Ask = Callable[[str, str, Dict[str, Any]], Any]
 _ask: Optional[Ask] = None
+#: (2026-12-15) The `ask` that types an agent's message (`lighthouse agents send`) into an agent of that instance's,
+#: {actor, agent, ref, with, group, alone, text}: coordination's `_send_there`, answered there by its `deliver_routed`
+#: (the agent service's `_routed`), which reads who asks and whom it reaches from the home's records -- not an AgentAPI
+#: call, as AgentAPI's `send` carries no agent's Sender. The router checks it as a launch (router 1.3: launch.py's).
+DELIVER = launch.DELIVER
 
 
 def ask_by(send: Optional[Ask]) -> None:

@@ -1,4 +1,6 @@
-"""Authorize cross-instance launches using the data server's current replica scope."""
+"""Authorize cross-instance launches using the data server's current replica scope -- and (router 1.3) an agent's
+message to another instance's agent (`deliver`: the agent service's instances.DELIVER), checked as a launch is: both
+connections verified, the receiving agent's group held by both clients' replicas."""
 
 from typing import Any, Dict, Optional
 
@@ -8,6 +10,10 @@ from galaxia.utils import rpc
 from galaxia.utils.rpc.interface import compatible
 
 AUTH_VERSION = "1.2"
+#: (2026-12-15) The agent service's instances.DELIVER: {group, alone, ...} at its top level, not under `args`; the
+#: router that checks it (its `call`), and a receiver's link that asks it to have (link.py's `_serve`), 1.3 or later.
+DELIVER = "deliver"
+DELIVER_VERSION = "1.3"
 GROUP_KEYS = {
     "agents.create": "gatherer",
     "agents.stageImages": "gatherer",
@@ -17,6 +23,8 @@ GROUP_KEYS = {
 
 
 def group_key(op: str, args: Any) -> Optional[str]:
+    if op == DELIVER:
+        return "group"
     if op != "platform" or not isinstance(args, dict):
         return None
     operation = args.get("op")
@@ -24,7 +32,12 @@ def group_key(op: str, args: Any) -> Optional[str]:
 
 
 def require_server(op: str, args: Any, version: str) -> None:
-    if group_key(op, args) is not None and not compatible(version, AUTH_VERSION):
+    if group_key(op, args) is None:
+        return
+    if op == DELIVER:
+        if not compatible(version, DELIVER_VERSION):
+            raise rpc.Unavailable("Update the data server before messaging an agent on another Lighthouse client.")
+    elif not compatible(version, AUTH_VERSION):
         raise rpc.Unavailable("Update the data server before launching on another Lighthouse client.")
 
 
@@ -41,18 +54,23 @@ def allows(copies: Dict[str, Dict[str, Any]], instance: str, bound: Optional[str
     return groups is None or (not alone and group in groups)
 
 
-def authorize(folder: Optional[str], sender: rpc.Link, receiver: rpc.Link, key: str, args: Any) -> None:
-    body = args.get("args")
+def authorize(folder: Optional[str], sender: rpc.Link, receiver: rpc.Link, key: str, args: Any,
+              op: str = "platform") -> None:
+    message = op == DELIVER
+    body = args if message else args.get("args") if isinstance(args, dict) else None
     group = body.get(key) if isinstance(body, dict) else None
-    if not isinstance(group, str) or not group.strip():
-        raise rpc.Error("Choose a group for this launch.", kind="launch_forbidden")
+    if not isinstance(body, dict) or not isinstance(group, str) or not group.strip():
+        raise rpc.Error("This message names no group." if message else "Choose a group for this launch.",
+                        kind="launch_forbidden")
     try:
         copies = copy_config.copies(folder) if folder else None
     except ValueError:
         copies = None
     if copies is None:
-        raise rpc.Error("The data server could not verify launch permissions.", kind="launch_forbidden")
+        raise rpc.Error("The data server could not verify " + ("this message's" if message else "launch") +
+                        " permissions.", kind="launch_forbidden")
     for link in (sender, receiver):
         if not allows(copies, link.data["instance"], link.data.get("launch_binding"), group.strip(),
                       bool(body.get("alone"))):
-            raise rpc.Error("Choose a group shared with both Lighthouse clients.", kind="launch_forbidden")
+            raise rpc.Error("The agent's group is not shared with both Lighthouse clients." if message
+                            else "Choose a group shared with both Lighthouse clients.", kind="launch_forbidden")

@@ -104,6 +104,23 @@ class RouterTest(unittest.TestCase):
                 self.assertEqual(header.get("error"), "unavailable")
         self.assertEqual(self.seen, [])
 
+    def test_an_agents_message_needs_a_router_that_checks_it_at_both_ends(self):
+        """(router 1.3) An agent's message to another instance's agent (`deliver`) is checked as a launch is: a router
+        older than 1.3 passes it unchecked, so the sending link never sends it there, and a receiving link refuses one
+        such a router forwards."""
+        self.server.stop(0.2)
+        self.serve("1.2")
+        self.assertTrue(until(lambda: all(l.connected for l in self.links.values())
+                              and set(self.router.joined) == {"id-a", "id-b"}))
+        self.seen.clear()
+        args = {"actor": "x", "agent": "y", "ref": "y", "with": [], "group": "g", "alone": False, "text": "hi"}
+        with self.assertRaisesRegex(rpc.Unavailable, "Update the data server before messaging an agent"):
+            self.links["a"].call("id-b", "deliver", args)
+        header, _ = self.router.joined["id-b"].link.call(
+            "serve", rpc.frames.dumps({"from": "id-a", "op": "deliver", "args": args}), 2)
+        self.assertEqual(header.get("error"), "unavailable")
+        self.assertEqual(self.seen, [])
+
     def test_an_instance_not_connected_is_refused_at_once(self):
         self.router.started -= GRACE                                         # (a router up longer than the grace)
         t = time.monotonic()
@@ -301,6 +318,28 @@ class ReplicaLaunchTest(unittest.TestCase):
         self.assertForbidden("a", "vm", group="g", alone=True)
         self.list_copies({self.COPY: {"name": "no scope said"}})
         self.assertForbidden("a", "vm", group="g")
+        self.assertEqual([s[0] for s in self.seen], ["vm", "a"])
+
+    def deliver(self, frm, to, group="g", alone=False):
+        return self.links[frm].call(f"id-{to}", "deliver", {"actor": "x", "agent": "y", "ref": "y", "with": [],
+                                                            "group": group, "alone": alone, "text": "hi"})
+
+    def test_an_agents_message_is_bounded_by_the_replicas_groups_as_a_launch(self):
+        """(router 1.3) `deliver`: its group -- the receiving agent's -- held by both ends' replicas, as a launch's; a
+        message naming no group, or (an agent on its own's) `alone` to a client of some groups, refused; a replica no
+        longer listed sends nothing."""
+        self.list_copies({self.COPY: {"scope": {"groups": ["g"]}}})
+        self.assertEqual(self.deliver("a", "vm"), {"by": "vm"})
+        self.assertEqual(self.deliver("vm", "a"), {"by": "a"})
+        for frm, to, kw in (("a", "vm", {"group": "h"}), ("vm", "a", {"group": "h"}), ("a", "vm", {"alone": True}),
+                            ("vm", "a", {"group": ""})):
+            with self.subTest(frm=frm, **kw), self.assertRaises(rpc.Error) as denied:
+                self.deliver(frm, to, **kw)
+            self.assertEqual(denied.exception.kind, "launch_forbidden", denied.exception)
+        self.list_copies({self.OTHER: {"scope": "whole"}})
+        with self.assertRaises(rpc.Error) as denied:
+            self.deliver("vm", "a")
+        self.assertEqual(denied.exception.kind, "launch_forbidden")
         self.assertEqual([s[0] for s in self.seen], ["vm", "a"])
 
     def test_a_replica_no_longer_listed_cannot_launch(self):

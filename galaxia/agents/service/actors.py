@@ -304,10 +304,15 @@ class Coordination:
             raise reaching.CoordinationError(reaching.none_over(sc, []))
         if to.id == sc.me.id:
             raise reaching.CoordinationError("that is you")
-        said = self.reacher.sender(sc)
-        got = self._deliver(to.group or sc.g, to, messaging.envelope(said, text), messaging.sender_of(said, text))
+        there = _runs_there(to.id)
+        if there is not None:                    # (2026-12-15) another instance's agent: typed there, checked again
+            took = self._send_there(sc, there, to, ref, with_, text)
+        else:
+            said = self.reacher.sender(sc)
+            took = sent_to(self._deliver(to.group or sc.g, to, messaging.envelope(said, text),
+                                         messaging.sender_of(said, text)))
         self._keep(sc.g, sc.me.id, "send", to, text)
-        return {"sent": True, "to": listing.as_shown(to, sc.me), "session": sent_to(got)}
+        return {"sent": True, "to": listing.as_shown(to, sc.me), "session": took}
 
     def new(self, actor: str, text: str, cwd: Optional[str] = None, harness: Optional[str] = None,
             model: Optional[str] = None, like: Optional[str] = None, name: Optional[str] = None,
@@ -696,11 +701,88 @@ class Coordination:
                 self.delivered[to.id] = self.delivered[sid] = time.time()
             return got
         except NotAtBox as exc:
-            who = ("the coordinator agent" + (f" over {to.over}" if to.over else "")) if to.coordinator \
-                else f"actor {to.id[:8]}"
-            raise NotAtBox(f"not delivered: {who}'s terminal shows a dialog or a question, or holds something "
-                                    f"typed there and not sent (the user may be at it). Nothing was typed; try again "
-                                    f"in a while.", exc.box) from None
+            raise _not_at_box(to, exc.box) from None
+
+    def _send_there(self, sc: "reaching.Reach", there: str, to: HomeAgent, ref: str, with_: List[str],
+                    text: str) -> Dict[str, Any]:
+        """(2026-12-15) `send`'s message to `to`, an agent the Lighthouse instance `there` runs: asked of that
+        instance's agent service through the server's router (instances.py's DELIVER; the router lets it through as it
+        lets a launch, `to`'s group shared with both instances' copies), which checks it all again from the home's
+        records -- who asks, whom that reaches, that it runs `to` (`deliver_routed`) -- then types it, who it is from
+        kept beside it -> how its session took it there (`sent_to`'s, checked). Nothing is kept here, nor taken as
+        delivered, but what that instance confirmed: NotAtBox where its message box there cannot take it;
+        CoordinationError where the instance is not reached, refused it or answered what is no delivery's -- its words
+        in it (whether anything was typed, where that is not known); its instance removed from the server, refused
+        plainly, nothing asked."""
+        from galaxia.agents.execution.runtime import agents as rows, instances
+        from galaxia.utils import rpc
+        if rows.gone(to.id):                     # (step 45: its instance removed -- nothing runs it to message)
+            raise reaching.CoordinationError(instances.REMOVED.format(agent=to.id[:8]))
+        where = str((instances.get(there) or {}).get("name") or there[:8])
+        who = "the coordinator agent" if to.coordinator else f"agent {to.id[:8]}"
+        group = to.group or sc.g
+        alias = (ref or "").strip().lower() in messaging.ALIASES
+        args = {"actor": sc.me.id, "agent": to.id, "ref": "coordinator" if alias else to.id, "with": list(with_),
+                "group": group, "alone": _alone(group), "text": text}
+        try:
+            got = instances.ask(there, instances.DELIVER, args)
+        except (AgentAPIError, rpc.Error) as exc:
+            details: Dict[str, Any] = dict(cast(Dict[str, Any], getattr(exc, "details", None) or {}))
+            if details.get("box"):
+                raise _not_at_box(to, str(details["box"])) from None
+            raise reaching.CoordinationError(f"{who} runs on the Lighthouse instance {where}, which did not confirm "
+                                             f"this message ({exc})") from None
+        took = _took(got)
+        if took is None:
+            raise reaching.CoordinationError(f"{who} runs on the Lighthouse instance {where}, which did not confirm "
+                                             f"this message (its answer was not a delivery's)")
+        with self.lock:
+            self.delivered[to.id] = time.time()
+        return took
+
+    def deliver_routed(self, frm: str, args: Dict[str, Any]) -> Dict[str, Any]:
+        """(2026-12-15) A message the Lighthouse instance `frm` (as the server's router named it) asks this instance to
+        type into one of its agents (its `_send_there`: instances.py's DELIVER) -> how its session took it (`sent_to`).
+        Nothing of who sends it, or whom, is taken from the ask but ids: the asker -- an agent `frm` runs -- what it
+        reaches, whom its `ref` names there (the coordinator agent alias as `send` takes it, with `with`) and who it is
+        from are read here from the home's records, as `send` reads them; the agent so found must be the one asked of
+        (`agent`), in the group asked for (what the router checked), and run by this instance -- never taken in
+        (`adopt`). CoordinationError, nothing typed, else; NotAtBox while its message box cannot take it."""
+        from galaxia.agents.execution.runtime import agents as rows
+
+        def refused(why: str) -> reaching.CoordinationError:
+            return reaching.CoordinationError(f"not delivered: {why}. Nothing was typed.")
+        actor, agent = str(args.get("actor") or "").strip(), str(args.get("agent") or "").strip()
+        ref, group = str(args.get("ref") or "").strip(), str(args.get("group") or "")
+        raw: Any = args.get("with") or []
+        with_ = [str(w).strip() for w in cast(List[Any], raw) if str(w or "").strip()] if isinstance(raw, list) else []
+        text = _message(str(args.get("text") or ""))
+        if not frm or not actor or not agent:
+            raise refused("the message names no sending instance, agent or receiver")
+        sc = self.reacher.reach(actor)           # who asks, and whom it reaches: the home's records, not the ask's
+        if rows.instance_of(sc.me.id) != frm:
+            raise refused(f"agent {sc.me.id[:8]} does not run on the Lighthouse instance that sent this")
+        alias = ref.lower() in messaging.ALIASES
+        if not alias and ref != agent:
+            raise refused(f"the message names {ref[:8] or 'no agent'}, not agent {agent[:8]}")
+        if not alias and with_:
+            raise refused("--with goes with `coordinator`")
+        to = self.reacher.nearest(sc, with_) if alias else self.reacher.find(sc.g, ref, sc.agents)
+        if to is None or to.id != agent or to.id == sc.me.id:
+            raise refused(f"agent {agent[:8]} is not whom agent {sc.me.id[:8]} reaches with that")
+        row = to.agent
+        if row is None or rows.own_instance is None or rows.instance_of(to.id) != rows.own_instance:
+            raise refused(f"agent {agent[:8]} is not run by this Lighthouse instance")
+        if group != (to.group or sc.g) or bool(args.get("alone")) != _alone(group):
+            raise refused(f"agent {agent[:8]} is not in the group the message was checked for")
+        said = self.reacher.sender(sc)
+        rules = harnesses.get(row.harness or to.harness)
+        fullscreen = bool(rules is None or rules.fullscreen)       # its screen, as the page opens a terminal
+        got = self.started.send(row.id, messaging.envelope(said, text), fullscreen=fullscreen,
+                                sender=messaging.sender_of(said, text))
+        with self.lock:
+            self.delivered[to.id] = self.delivered[row.id] = time.time()
+        return sent_to(got)
 
     def _keep(self, group: GroupId, sender: str, kind: str, to: HomeAgent, text: str) -> None:
         self.runtime.record(group, sender, [{"type": ACTOR_MESSAGE, "id": f"{ACTOR_MESSAGE}:{uuid.uuid4().hex}",
@@ -784,6 +866,28 @@ class Coordination:
         self.stop.set()
         if self.thread is not None and self.thread is not threading.current_thread():
             self.thread.join(STOP_WAIT)
+
+
+def _not_at_box(to: HomeAgent, box: str) -> NotAtBox:
+    """The refusal of a message the actor `to`'s terminal cannot take now (its message box `box`), said to the sender
+    as what it can do about it."""
+    who = ("the coordinator agent" + (f" over {to.over}" if to.over else "")) if to.coordinator \
+        else f"actor {to.id[:8]}"
+    return NotAtBox(f"not delivered: {who}'s terminal shows a dialog or a question, or holds something typed there and "
+                    f"not sent (the user may be at it). Nothing was typed; try again in a while.", box)
+
+
+def _took(got: Any) -> Optional[Dict[str, Any]]:
+    """(2026-12-15) How another instance's agent took a message (its `deliver_routed`'s answer: `sent_to`'s), checked:
+    {status, terminal, and what it waits for, if it does}; None for anything else."""
+    if not isinstance(got, dict):
+        return None
+    took = cast(Dict[str, Any], got)
+    status, terminal, waits = took.get("status"), took.get("terminal"), took.get("waits")
+    if set(took) - {"status", "terminal", "waits"} or not isinstance(status, str) or not status \
+            or not isinstance(terminal, bool) or ("waits" in took and waits not in (WAITS_TERMINAL, WAITS_TURN)):
+        return None
+    return {"status": status, "terminal": terminal, **({"waits": waits} if "waits" in took else {})}
 
 
 def _message(text: Optional[str]) -> str:

@@ -7,6 +7,7 @@ listed down meanwhile; one instance stopped, its agent listed not running and a 
 up again; then (step 45) removed: its agents closed or discarded from the other, nothing else of them. Every folder the
 test's own, never the user's home."""
 
+import json
 import os
 import shutil
 import sys
@@ -89,6 +90,71 @@ class TwoInstancesTest(unittest.TestCase):
                                 for s in self.bed.stub("b")), 30)
         self.assertTrue(got, self.bed.stub("b")[-5:])
 
+    def as_agent(self, name, agent, call, args):
+        """AgentAPI's `call` of `name`'s agent service, made as its agent `agent` (as the galaxia app's actors_* tools
+        pass an agent's `lighthouse agents` on): its answer, or {"error", "message"}. Never an application's link."""
+        from galaxia.agents.protocols import agent_api
+        from galaxia.core import home as homes
+        from galaxia.utils import rpc
+        link = rpc.Client(homes.agents_socket(self.bed.homes[name]), interface=agent_api.INTERFACE,
+                          version=agent_api.VERSION, caller="platform", timeout=60.0, reconnect=False, name="test-agent")
+        try:
+            return link.call(call, {**args, "actor": agent})
+        except rpc.Error as exc:
+            return {"error": exc.kind, "message": str(exc)}
+        finally:
+            link.close()
+
+    def delivered(self, channel):
+        """Who each message delivered to `channel` is from: the `delivered` records' senders, in order."""
+        rows = self.bed.db("log").execute(
+            "SELECT e.payload_json FROM events e JOIN event_types t USING (event_type_id) WHERE t.name = 'delivered' "
+            "AND e.p_channel = ? ORDER BY e.row_id", (channel,)).fetchall()
+        return [json.loads(r[0]).get("sender") or {} for r in rows]
+
+    def test_2b_an_agents_message_to_the_others_agent_is_typed_there_as_its_both_ways(self):
+        """(2026-12-15) `lighthouse agents send` across instances, both ways: a's agent to b's and b's to a's -- each
+        typed by the instance that runs the receiver (through the router), kept there as the sender's message (its
+        `delivered` record names the sending agent), never as the user's."""
+        a1, b1 = self.made[("a", "g1")], self.made[("b", "g1")]
+        for name, me, to, text in (("a", a1, b1, "from a's agent"), ("b", b1, a1, "from b's agent")):
+            got = self.as_agent(name, me, "actors_send", {"ref": to, "text": text, "with_actors": []})
+            self.assertNotIn("error", got, got)
+            self.assertTrue(got["sent"], got)
+            other = "b" if name == "a" else "a"
+            typed = until(lambda: any(text in str(s.get("message", "")) + str(s.get("typed", ""))
+                                      for s in self.bed.stub(other)), 30)
+            self.assertTrue(typed, self.bed.stub(other)[-5:])
+            self.assertFalse(any(text in str(s.get("message", "")) + str(s.get("typed", "")) for s in self.bed.stub(name)))
+            senders = until(lambda: [x for x in self.delivered(to) if x.get("text") == text], 20)
+            self.assertEqual([(x.get("from"), x.get("id")) for x in senders], [("actor", me)])
+
+    def test_2c_the_coordinator_agent_over_both_instances_agents_and_its_alias(self):
+        """(2026-12-15) A folder holding an agent of each instance, its coordinator agent run by a: b's agent reaches it
+        with `coordinator`, the message typed on a as from b's agent; the coordinator agent reaches b's agent by its
+        id, typed on b as from it."""
+        bed, a1, b1 = self.bed, self.made[("a", "g1")], self.made[("b", "g1")]
+        made = bed.call("a", "tree.make", {"name": "Both instances"})
+        folder = (made.get("value") or made).get("made")
+        self.assertTrue(str(folder).startswith("folder:"), made)
+        self.assertNotIn("error", bed.call("a", "tree.move", {"to": folder, "items": [a1, b1], "group": "g1"}))
+        started = bed.call("a", "agents.coordinator", {"over": folder})
+        crew = (started.get("value") or started).get("session_id")
+        self.assertTrue(crew, started)
+        over = until(lambda: crew in str(self.as_agent("b", b1, "actors_coordinators", {})), 30)
+        self.assertTrue(over, self.as_agent("b", b1, "actors_coordinators", {}))
+        for name, me, ref, to, text in (("b", b1, "coordinator", crew, "b's agent asks the coordinator"),
+                                        ("a", crew, b1, b1, "the coordinator answers b's agent")):
+            got = self.as_agent(name, me, "actors_send", {"ref": ref, "text": text, "with_actors": []})
+            self.assertNotIn("error", got, got)
+            self.assertEqual((got["sent"], got["to"]["id"]), (True, to), got)
+            other = "b" if name == "a" else "a"
+            self.assertTrue(until(lambda: any(text in str(s.get("message", "")) + str(s.get("typed", ""))
+                                              for s in bed.stub(other)), 30), bed.stub(other)[-5:])
+            senders = until(lambda: [x for x in self.delivered(to) if x.get("text") == text], 20)
+            self.assertEqual([x.get("id") for x in senders], [me])
+            self.assertEqual(senders[0].get("from"), "coordinator" if me == crew else "actor")
+
     def test_3_a_setting_changed_on_one_is_the_others(self):
         self.assertNotIn("error", self.bed.call("a", "config.model", {"model": "claude-code/haiku"}))
         path = os.path.join(self.bed.homes["b"], "config.toml")
@@ -118,6 +184,11 @@ class TwoInstancesTest(unittest.TestCase):
         refused = self.send("a", channel, "while b is stopped")
         self.assertIn("error", refused)
         self.assertRegex(refused.get("message", ""), r"\bb\b.*(not running|stopped|not connected)")
+        told = self.as_agent("a", self.made[("a", "g1")], "actors_send", {"ref": channel, "text": "while b is stopped",
+                                                                         "with_actors": []})
+        self.assertEqual(told.get("error"), "refused", told)             # (2026-12-15) an agent's too: plainly, never sent
+        self.assertRegex(told["message"], rf"agent {channel[:8]} runs on the Lighthouse instance b, which did not "
+                                          r"confirm this message \(.*(not running|stopped|not connected)")
         self.bed.start("b")
         self.assertTrue(until(lambda: (self.bed.listed("a", channel) or {}).get("instance", {}).get("up") is True, 30))
 

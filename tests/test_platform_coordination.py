@@ -6,6 +6,7 @@ over. The gatherer's actors are given by the test (`agents`), as the view would 
 real gatherer. With no application's side (the agent layer's NoApplication): what the platform adds -- the list's
 folders, tasks, coordinators over folders, apps' own agents, avatars -- its own tests' (the Python server's went with it,
 step 15.12a)."""
+import contextlib
 import io
 import json
 import os
@@ -13,6 +14,7 @@ import re
 import sqlite3
 import sys
 import time
+import types
 import uuid
 import unittest
 import unittest.mock
@@ -407,6 +409,202 @@ class CoordinationTest(CoordinationBase):
             self.assertIn("runs on vm, which did not start it", str(refused.exception))
             self.assertIn("nothing was started here", str(refused.exception))
             self.assertEqual(len(self.s.list()), here)
+
+    def _owners(self, owners, own="inst-here", removed=False):
+        """(2026-12-15) This instance `own`; each agent of `owners` ({agent: instance}) run by that instance, every
+        other by this one; `removed`: those of other instances removed from the server (agents.py's `gone`)."""
+        from galaxia.agents.execution.runtime import agents as rows, instances
+        of = lambda a: owners.get(a, own)                                      # noqa: E731
+        stack = contextlib.ExitStack()
+        stack.enter_context(unittest.mock.patch.object(rows, "own_instance", own))
+        stack.enter_context(unittest.mock.patch.object(rows, "mine", side_effect=lambda a: of(a) == own))
+        stack.enter_context(unittest.mock.patch.object(rows, "instance_of", side_effect=of))
+        stack.enter_context(unittest.mock.patch.object(rows, "gone", side_effect=lambda a: removed and of(a) != own))
+        stack.enter_context(unittest.mock.patch.object(instances, "get", return_value={"name": "vm",
+                                                                                        "home": "/srv/lighthouse"}))
+        return stack
+
+    def _asked(self, answer=None, raised=None):
+        """instances.py's `ask` stood in for: each ask kept, `answer` given (or `raised` raised) -> the asks."""
+        from galaxia.agents.execution.runtime import instances
+        asked = []
+
+        def ask(to, call, args):
+            asked.append((to, call, args))
+            if raised is not None:
+                raise raised
+            return {"status": "idle", "terminal": True} if answer is None else answer
+        p = unittest.mock.patch.object(instances, "ask", side_effect=ask)
+        p.start()
+        self.addCleanup(p.stop)
+        return asked
+
+    def test_a_message_to_an_agent_another_instance_runs_is_asked_of_it_by_ids_alone(self):
+        """(2026-12-15) Who may be messaged is decided here, as for any agent; the instance that runs it is then asked
+        (instances.py's DELIVER, through the router) with ids alone -- who asks, whom, the group the router checks --
+        never a sender's words or name; how its session took it there is the answer. Kept as sent here, nothing typed
+        here."""
+        from galaxia.agents.execution.runtime import instances
+        asked = self._asked({"status": "running", "terminal": True, "waits": coordination.WAITS_TURN})
+        with self._owners({self.b: "inst-b"}):
+            got = self.coordination.send(self.a, self.b[:6], "I am changing page.html: leave it to me.")
+        (to, call, args), = asked
+        self.assertEqual((to, call), ("inst-b", instances.DELIVER))
+        self.assertEqual(args, {"actor": self.a, "agent": self.b, "ref": self.b, "with": [], "group": "g",
+                                "alone": False, "text": "I am changing page.html: leave it to me."})
+        self.assertEqual(got["session"], {"status": "running", "terminal": True, "waits": coordination.WAITS_TURN})
+        self.assertEqual([e[2][0]["payload"]["to"] for e in self.kept], [self.b])  # kept as sent, in the sender's channel
+        self.assertIsNotNone(self.coordination.delivered_at(self.b))
+        time.sleep(0.3)
+        self.assertEqual((self.messages(self.b), self.delivered), ([], []))       # nothing typed here
+
+    def test_the_coordinator_agent_and_its_alias_reach_across_instances(self):
+        """(2026-12-15) The coordinator agent here asks for an agent the other instance runs by its id; an agent here
+        asks `coordinator` (and --with) while the coordinator agent over it runs on the other instance: the alias
+        resolved here, and named as the alias in the ask, so that instance resolves it again."""
+        crew = self.start_crew("g")["session_id"]
+        asked = self._asked()
+        with self._owners({self.b: "inst-b"}):
+            self.coordination.send(crew, self.b, "Stop: A owns page.html until its PR is merged.")
+        with self._owners({crew: "inst-b"}):
+            got = self.coordination.send(self.a, "coordinator", "B and I both edit page.html", [self.b[:8]])
+        (_, _, by_id), (to, _, by_alias) = asked
+        self.assertEqual((by_id["actor"], by_id["agent"], by_id["ref"]), (crew, self.b, self.b))
+        self.assertEqual((to, by_alias["actor"], by_alias["agent"], by_alias["ref"], by_alias["with"]),
+                         ("inst-b", self.a, crew, "coordinator", [self.b[:8]]))
+        self.assertEqual(got["to"]["id"], crew)
+
+    def test_a_message_another_instance_did_not_confirm_is_refused_and_never_kept_as_sent(self):
+        """(2026-12-15) The instance not connected, gone before it answered, refusing it, an older one not knowing the
+        ask, a data server too old to check it, or an answer that is no delivery's: CoordinationError naming the
+        instance, its words in it; its terminal there unable to take it: NotAtBox, as for one here; its instance
+        removed from the server: refused plainly, nothing asked. None kept as sent, none taken as delivered."""
+        from galaxia.agents.model.errors import Refused as ApiRefused
+        from galaxia.utils import rpc
+        failures = [(ApiRefused("the Lighthouse instance vm is not connected to the server"), "not connected"),
+                    (ApiRefused("the Lighthouse instance inst-b went before it answered deliver: whether it was done is "
+                                "not known"), "whether it was done is not known"),
+                    (rpc.Refused("deliver: not asked of another Lighthouse instance's agents"), "not asked"),
+                    (ApiRefused("Update the data server before messaging an agent on another Lighthouse client."),
+                     "Update the data server"),
+                    (rpc.Error("not delivered: agent x is not whom agent y reaches with that. Nothing was typed."),
+                     "not whom")]
+        for raised, words in failures:
+            self._asked(raised=raised)
+            with self._owners({self.b: "inst-b"}), self.assertRaises(crew_reach.CoordinationError) as got:
+                self.coordination.send(self.a, self.b, "rebase please")
+            self.assertRegex(str(got.exception), rf"agent {self.b[:8]} runs on the Lighthouse instance vm, which did not "
+                                                 rf"confirm this message \(.*{words}")
+        for answer in ({}, [], "sent", {"status": "idle"}, {"status": "idle", "terminal": "yes"},
+                       {"status": "", "terminal": True}, {"status": "idle", "terminal": True, "waits": "soon"},
+                       {"status": "idle", "terminal": True, "sent": True}):
+            self._asked(answer=answer)
+            with self._owners({self.b: "inst-b"}), self.assertRaisesRegex(
+                    crew_reach.CoordinationError, r"did not confirm this message \(its answer was not a delivery's\)"):
+                self.coordination.send(self.a, self.b, "rebase please")
+        self._asked(raised=rpc.Refused("Claude Code's terminal shows a dialog", {"box": Box.HOLDS}))
+        with self._owners({self.b: "inst-b"}), self.assertRaisesRegex(
+                sessions.NotAtBox, f"not delivered: actor {self.b[:8]}'s terminal .* try again") as busy:
+            self.coordination.send(self.a, self.b, "rebase please")
+        self.assertEqual(busy.exception.box, Box.HOLDS)
+        asked = self._asked()
+        with self._owners({self.b: "inst-b"}, removed=True), self.assertRaisesRegex(crew_reach.CoordinationError,
+                                                                                   "removed from this server"):
+            self.coordination.send(self.a, self.b, "rebase please")
+        self.assertEqual(asked, [])
+        self.assertEqual(self.kept, [])                                            # none kept as sent
+        self.assertIsNone(self.coordination.delivered_at(self.b))
+
+    def _routed(self, **args):
+        """`deliver_routed` asked by "inst-a", where `self.a` runs, for `self.b` (this instance's) unless `args` say."""
+        return self.coordination.deliver_routed("inst-a", {"actor": self.a, "agent": self.b, "ref": self.b, "with": [],
+                                                           "group": "g", "alone": False, "text": "Your tests pass.",
+                                                           **args})
+
+    def test_a_message_another_instance_asks_for_is_typed_here_its_sender_read_here(self):
+        """(2026-12-15) The receiving side (`deliver_routed`): who asks and whom it reaches read from the home's
+        records -- a Sender or a name in the ask counts for nothing -- then typed into this instance's agent, its
+        `delivered` record keeping who it is from; how its session took it the answer. The alias, resolved here."""
+        with self._owners({self.a: "inst-a"}):
+            got = self._routed(sender={"from": "coordinator", "id": "boss"}, name="The boss")
+        self.assertEqual(set(got) - {"waits"}, {"status", "terminal"})
+        body = crew_messages.envelope({"kind": "actor", "id": self.a, "name": "Fix the editor"}, "Your tests pass.")
+        self.assertEqual(self.until(lambda: self.messages(self.b))[0], body)
+        self.assertEqual(self.until(lambda: self.delivered), [(self.b, body, crew_senders.opened(body))])
+        self.assertEqual(self.delivered[0][2]["id"], self.a)
+        self.assertIsNotNone(self.coordination.delivered_at(self.b))
+        crew = self.start_crew("g")["session_id"]
+        with self._owners({self.a: "inst-a"}):
+            self._routed(agent=crew, ref="coordinator", text="We both edit page.html")
+        self.assertIn("We both edit page.html", self.until(lambda: self.messages(crew))[0])
+
+    def test_a_message_another_instance_asks_for_wrongly_is_refused_nothing_typed_nothing_taken_in(self):
+        """(2026-12-15) Each refused before anything is typed, and no agent taken into the table (`adopt`): the asker
+        not run by the instance that asked; a receiver not whom the asker reaches by that -- out of its scope, another
+        than the alias names, or a name for another; an agent no one knows; one this instance does not run; a group
+        other than the agent's (what the router checked); no sending instance."""
+        crew = self.start_crew("g")["session_id"]
+        outside = self.s.create("h", self.work, harness="claude").id                 # another group: out of a's reach
+        before = len(self.s.list())
+        cases = [({self.a: "inst-z"}, {}, "does not run on the Lighthouse instance that sent this"),
+                 ({self.a: "inst-a"}, {"agent": outside, "ref": outside}, f"no agent {outside}"),
+                 ({self.a: "inst-a"}, {"agent": self.b, "ref": "coordinator"}, "not whom agent"),
+                 ({self.a: "inst-a"}, {"agent": crew, "ref": self.b}, f"names {self.b[:8]}, not agent {crew[:8]}"),
+                 ({self.a: "inst-a"}, {"agent": "0f0f0f0f-0000-4000-8000-000000000000",
+                                       "ref": "0f0f0f0f-0000-4000-8000-000000000000"}, "no agent 0f0f0f0f"),
+                 ({self.a: "inst-a", self.b: "inst-c"}, {}, "not run by this Lighthouse instance"),
+                 ({self.a: "inst-a"}, {"group": "h"}, "not in the group the message was checked for"),
+                 ({self.a: "inst-a"}, {"alone": True}, "not in the group the message was checked for"),
+                 ({self.a: "inst-a"}, {"ref": self.b, "with": [crew]}, "--with goes with `coordinator`")]
+        for owners, args, why in cases:
+            with self.subTest(why=why), self._owners(owners), self.assertRaisesRegex(crew_reach.CoordinationError, why):
+                self._routed(**args)
+        with self._owners({self.a: "inst-a"}), self.assertRaisesRegex(crew_reach.CoordinationError, "no sending"):
+            self.coordination.deliver_routed("", {"actor": self.a, "agent": self.b, "ref": self.b, "group": "g",
+                                                  "text": "hi"})
+        time.sleep(0.3)
+        self.assertEqual((self.messages(self.b), self.messages(crew), self.messages(outside), self.delivered),
+                         ([], [], [], []))
+        self.assertEqual(len(self.s.list()), before)                             # none taken in
+
+    def test_the_agent_service_answers_another_instances_deliver_with_its_kind(self):
+        """(2026-12-15) process.py's `_routed`: DELIVER answered by coordination's `deliver_routed`, the asking
+        instance as the router named it; a refusal back as refused; a message box that cannot take it, its `box`
+        with it (what the sender's instance makes NotAtBox again)."""
+        from galaxia.agents.execution.runtime import instances
+        from galaxia.agents.service import process
+        from galaxia.utils import rpc
+
+        class Daemon:
+            local = types.SimpleNamespace(parts=types.SimpleNamespace(coordination=self.coordination,
+                                                                       registration_pending=None))
+            _api = lambda me: me.local                                            # noqa: E731
+            _registration_pending = process.Daemon._registration_pending
+            _delivered = process.Daemon._delivered
+        args = {"actor": self.a, "agent": self.b, "ref": self.b, "with": [], "group": "g", "alone": False,
+                "text": "Rebase on main."}
+        with self._owners({self.a: "inst-a"}):
+            got = process.Daemon._routed(Daemon(), "inst-a", instances.DELIVER, args)
+            self.assertIn("status", got)
+            self.assertIn("Rebase on main.", self.until(lambda: self.messages(self.b))[0])
+            with self.assertRaises(rpc.Error) as forged:                   # (the router named another instance)
+                process.Daemon._routed(Daemon(), "inst-z", instances.DELIVER, args)
+            self.assertEqual(forged.exception.kind, "refused")
+            busy = sessions.NotAtBox("Claude Code's terminal shows a dialog", Box.HOLDS)
+            with unittest.mock.patch.object(self.s, "send", side_effect=busy), self.assertRaises(rpc.Error) as refused:
+                process.Daemon._routed(Daemon(), "inst-a", instances.DELIVER, args)
+        self.assertEqual((refused.exception.kind, refused.exception.details), ("refused", {"box": Box.HOLDS}))
+
+    def test_an_agent_of_this_instance_is_typed_here_never_asked_of_another(self):
+        """(2026-12-15) Same instance as before: typed here, nothing asked of the router, its Sender kept here."""
+        asked = self._asked()
+        with self._owners({}):                                  # (instances registered, every agent this one's)
+            got = self.coordination.send(self.a, self.b, "hello")
+        self.assertEqual(asked, [])
+        self.assertIn("status", got["session"])
+        self.assertIn(crew_messages.envelope({"kind": "actor", "id": self.a, "name": "Fix the editor"}, "hello"),
+                      self.until(lambda: self.messages(self.b)))
+        self.assertEqual(self.until(lambda: self.delivered)[0][2]["id"], self.a)
 
     def test_who_started_a_new_actor_is_kept_in_its_channel_and_shown(self):
         """Step 26: its `started_by` record, in its channel before its first message -- which the home's reads give as

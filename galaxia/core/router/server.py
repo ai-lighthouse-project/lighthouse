@@ -211,7 +211,7 @@ class Router:
         link = self._link_of(to)
         group = launch.group_key(op, args)
         if group is not None:
-            launch.authorize(self.folder, request.link, link, group, args)
+            launch.authorize(self.folder, request.link, link, group, args, op)
         try:
             header, body = link.call("serve", rpc.frames.dumps({"from": frm, "op": op, "args": args or {}}),
                                      max(0.1, float(wait)))
