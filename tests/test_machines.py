@@ -212,7 +212,7 @@ class StandInTest(Home):
             fh.write("x")
         got = self.machines.listing("vm", nested)
         self.assertEqual(got["folders"], ["build"])
-        self.assertEqual(got["dir"], os.path.realpath(nested))
+        self.assertEqual(got["dir"], os.path.abspath(nested))   # (the folder as asked, a full path: never resolved)
         # the default: the machine's own user home folder (here, this runner's own, read only), as the machine says it
         home = self.machines.listing("vm")
         self.assertEqual(home["dir"], os.path.realpath(os.path.expanduser("~")))

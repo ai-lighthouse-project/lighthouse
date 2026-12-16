@@ -38,8 +38,19 @@ class ListDirTest(unittest.TestCase):
         got = listdir.list_dir(self.root)
         self.assertEqual(got["folders"], ["alpha", "beta", "gamma"])
         self.assertFalse(got["more"])
-        self.assertEqual(got["dir"], os.path.realpath(self.root))
+        self.assertEqual(got["dir"], os.path.abspath(self.root))   # (the folder as asked, a full path: never resolved)
         self.assertEqual(got["home"], os.path.expanduser("~"))
+
+    def test_a_folder_reached_through_a_link_is_said_as_asked(self):
+        """`dir` is the path the start box browsed, made full -- not resolved: a folder picked through a link (macOS's
+        /tmp, a home on another volume) is picked as the user reached it."""
+        link = os.path.join(tempfile.mkdtemp(prefix="gx-listdir-link-"), "to-root")
+        self.addCleanup(shutil.rmtree, os.path.dirname(link), True)
+        os.symlink(self.root, link)
+        got = listdir.list_dir(link)
+        self.assertEqual(got["dir"], link)
+        self.assertEqual(got["folders"], ["alpha", "beta", "gamma"])
+        self.assertTrue(os.path.samefile(got["dir"], self.root))
 
     def test_more_past_the_limit(self):
         with unittest.mock.patch.object(listdir, "LIMIT", 2):
@@ -164,10 +175,10 @@ class RealSupervisorListingTest(unittest.TestCase):
         # (the supervisor's own folders are there too: they are folders of that machine's home)
         self.assertLessEqual({"notes", "work"}, set(got["got"]["folders"]))
         self.assertNotIn("README.md", got["got"]["folders"])
-        self.assertEqual(got["got"]["dir"], os.path.realpath(self.home))
+        self.assertEqual(got["got"]["dir"], os.path.abspath(self.home))   # (as asked, a full path: never resolved)
         nested = self.list_there(proj)["got"]
         self.assertEqual(nested["folders"], ["build"])       # (the hidden .cache and the file left out)
-        self.assertEqual(nested["dir"], os.path.realpath(proj))
+        self.assertEqual(nested["dir"], os.path.abspath(proj))
 
     def test_a_folder_that_is_not_there_is_said_by_the_program(self):
         got = self.list_there(os.path.join(self.home, "absent"))
