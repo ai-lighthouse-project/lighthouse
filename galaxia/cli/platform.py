@@ -315,7 +315,7 @@ def old_rule_lines(home: str) -> List[str]:
 
 def show_home() -> int:
     from galaxia.agents.service import where
-    print(f"{where.home()}\tGalaxia's home")
+    print(f"{where.home()}\tLighthouse's home")
     return 0
 
 

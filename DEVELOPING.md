@@ -15,14 +15,15 @@ node build.mjs                                                 # installs the fr
 
 ## Run Lighthouse on a scratch home
 
-Your own home, `~/.galaxia`, holds your real agents and their history. Work on a scratch home instead:
+Your own home holds your real agents and their history. It is `~/.lighthouse`, or `~/.galaxia` if you installed
+Lighthouse before it was renamed; `lighthouse home` prints it. Work on a scratch home instead:
 
 ```sh
-.venv/bin/galaxia --home /tmp/scratch-home start --port 4700
-.venv/bin/galaxia --home /tmp/scratch-home stop --all
+.venv/bin/lighthouse --home /tmp/scratch-home start --port 4700
+.venv/bin/lighthouse --home /tmp/scratch-home stop --all
 ```
 
-Set `GALAXIA_STUB_HARNESS=1` to run a stub in place of every coding agent.
+Set `LIGHTHOUSE_STUB_HARNESS=1` to run a stub in place of every coding agent.
 
 ## Tests
 
@@ -44,20 +45,21 @@ The Python suite never runs on your own home. To run only the tests a change can
 `.github/workflows/tests.yml` runs the tests a pull request can affect, on Linux, and every test once a week. Each
 app repository's CI checks Lighthouse out with a read-only deploy key (the secret `GALAXIA_DEPLOY_KEY`).
 
-### Run the data server at boot on Linux
+## Run the data server at boot on Linux
 
 Use the data server's folder for the service. The command owns the data supervisor
 for as long as the service runs. The Lighthouse client has its own supervisor.
 
-For a user systemd service, save this as `~/.config/systemd/user/galaxia-data.service`.
-Adjust the absolute paths to the installed checkout and the data server's folder.
+For a user systemd service, save this as `~/.config/systemd/user/lighthouse-data.service`.
+Adjust the absolute paths to the installed checkout and the data server's folder (`~/.lighthouse-server`, or
+`~/.galaxia-server` on a home from before the rename).
 
     [Unit]
     Description=Lighthouse data server
 
     [Service]
     Type=exec
-    ExecStart=%h/galaxia/.venv/bin/galaxia server run --folder %h/.galaxia-server
+    ExecStart=%h/lighthouse/.venv/bin/lighthouse server run --folder %h/.lighthouse-server
     Restart=on-failure
     RestartSec=3s
     KillMode=mixed
@@ -67,5 +69,5 @@ Adjust the absolute paths to the installed checkout and the data server's folder
     WantedBy=default.target
 
 If the data supervisor is already running, stop it before enabling the service so
-systemd can take ownership. Enable the service with `systemctl --user enable --now galaxia-data.service`. Enable linger for the account with `loginctl enable-linger`
-if the service should start at boot before the user signs in. Use `systemctl --user status galaxia-data.service` to check it and `journalctl --user -u galaxia-data.service` to see its output.
+systemd can take ownership. Enable the service with `systemctl --user enable --now lighthouse-data.service`. Enable linger for the account with `loginctl enable-linger`
+if the service should start at boot before the user signs in. Use `systemctl --user status lighthouse-data.service` to check it and `journalctl --user -u lighthouse-data.service` to see its output.
