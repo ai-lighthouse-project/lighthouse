@@ -1,11 +1,12 @@
 // A NEW AGENT'S LINE in a "+" menu, drawn as a new tab draws its line (apps/launcher): "Agent" -- what starts it, the
-// avatar it is given with the harness picked at its corner -- and under it its choices, a chip each, the one open its
-// box under them: Group (step 35: the group it starts in, its place's to begin with -- marked "this folder's" -- then
+// avatar it is given with the harness picked at its corner -- and beside it its choices, each its mark alone (what it
+// says on hover, and in its name), a click opening its drop-down under the line: Group (step 35: the group it starts in, its place's to begin with -- marked "this folder's" -- then
 // every group by its title, "On its own" and "New group…", a name box), Where (the machine it runs on and the folder
 // there, one box: @galaxia/ui's WhereBox -- this Lighthouse first, then each Lighthouse it may run on (the agent itself
 // runs there, in the folder picked there), then each machine its commands alone may run on (`cmd:<name>`: the agent
 // stays here, its commands' executor opens in the folder picked there) -- Browse… walking the machine picked), and its
-// harness (the default first: Settings -> General's); and Start. Choosing "Agent", Start, or Enter in the folder's box
+// harness (the default first: Settings -> General's) -- Start at the foot of the one open. Choosing "Agent", Start, or
+// Enter in the folder's box
 // starts it on what they say -- untouched, as the line's defaults -- never asking again after. A line with no folder
 // to pick (an app's, step 27.3: its own mark, its Runs on alone; the coordinator agent's: its harness alone) has those
 // chips alone. Drawn alike in the menu's popup page (popup/menu.tsx) and in place in a card (Menus.tsx), each giving
@@ -37,7 +38,6 @@ const ICON = {
   machine:
     "M2.75 2.75h10.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1zM5.5 13.75h5M8 11.25v2.5",
   dir: "M2.75 2.75h10.5a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM4.75 6.25 6.75 8l-2 1.75M8.5 10h2.75",
-  caret: "M4.5 6.25 8 9.75l3.5-3.5",
 };
 const Html = ({ html }: { html: string }) => (
   <span className="al-mk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
@@ -47,21 +47,20 @@ const said = (i: InstancePick): string => (i.trouble ? `${i.label} · ${i.troubl
 
 type Open = "" | "group" | "where" | "runs" | "harness";
 
-/** A choice of the line: its mark and value, its box a click away (`open`); one with nothing to choose, drawn alone. */
+/** A choice of the line: its mark alone -- what it is and its value its name, said on hover -- its drop-down a click
+ * away (`open`); one with nothing to choose, drawn all the same, a click opening nothing. */
 function Chip({
   name,
   value,
   mark,
   open,
   toggle,
-  title,
 }: {
   name: string;
   value: string;
   mark: ReactNode;
   open: boolean | null;
   toggle: () => void;
-  title: string;
 }) {
   return (
     <button
@@ -69,13 +68,13 @@ function Chip({
       className="al-chip"
       aria-label={`${name}: ${value}`}
       aria-expanded={open === null ? undefined : open}
+      aria-haspopup={open === null ? undefined : "true"}
       disabled={open === null}
-      title={title}
+      title={`${name}: ${value}`}
       onClick={toggle}
     >
       {mark}
       <span className="al-val">{value}</span>
-      {open === null ? null : <StrokeIcon d={ICON.caret} size={12} />}
     </button>
   );
 }
@@ -209,61 +208,54 @@ export function AgentLine({
 
   return (
     <div className="agent-line" role="group" aria-label={text}>
-      <button type="button" role="menuitem" {...button} onClick={start}>
-        {face}
-        <span className="nm">{text}</span>
-      </button>
-      <div className="al-chips">
-        {groups.length ? (
-          <Chip
-            name="Group"
-            value={groupSaid}
-            mark={<StrokeIcon d={ICON.group} size={14} />}
-            open={open === "group"}
-            toggle={toggle("group")}
-            title="The group it starts in: the agents of a group share context"
-          />
-        ) : null}
-        {where ? (
-          <Chip
-            name="Where"
-            value={
-              (at.machine === LOCAL ? shown : `${choice?.label ?? "Unavailable"} · ${shown}`) +
-              (commandsOn
-                ? ` · its commands on ${said(others.find((o) => o.value === commandsOn) ?? { value: commandsOn, label: commandsOn, trouble: "" })}`
-                : "")
-            }
-            mark={<StrokeIcon d={at.machine === LOCAL ? ICON.dir : ICON.machine} size={14} />}
-            open={open === "where"}
-            toggle={toggle("where")}
-            title="Where it works: the machine it runs on and the folder there"
-          />
-        ) : null}
-        {runs.length ? (
-          <Chip
-            name="Runs on"
-            value={run ? run.label : at.machine}
-            mark={<StrokeIcon d={ICON.machine} size={14} />}
-            open={open === "runs"}
-            toggle={toggle("runs")}
-            title="The Lighthouse client it runs on"
-          />
-        ) : null}
-        {picks.harnesses.length ? (
-          <Chip
-            name={hName}
-            value={hSaid}
-            mark={<Html html={harnessMark(harness)} />}
-            open={picks.harnesses.length > 1 ? open === "harness" : null}
-            toggle={toggle("harness")}
-            title="The harness it runs on"
-          />
-        ) : null}
-        {groups.length || where || runs.length ? (
-          <button type="button" className="al-go" onClick={start}>
-            Start
-          </button>
-        ) : null}
+      <div className="al-row">
+        <button type="button" role="menuitem" {...button} onClick={start}>
+          {face}
+          <span className="nm">{text}</span>
+        </button>
+        <div className="al-chips">
+          {groups.length ? (
+            <Chip
+              name="Group"
+              value={groupSaid}
+              mark={<StrokeIcon d={ICON.group} size={14} />}
+              open={open === "group"}
+              toggle={toggle("group")}
+            />
+          ) : null}
+          {where ? (
+            <Chip
+              name="Where"
+              value={
+                (at.machine === LOCAL ? shown : `${choice?.label ?? "Unavailable"} · ${shown}`) +
+                (commandsOn
+                  ? ` · its commands on ${said(others.find((o) => o.value === commandsOn) ?? { value: commandsOn, label: commandsOn, trouble: "" })}`
+                  : "")
+              }
+              mark={<StrokeIcon d={at.machine === LOCAL ? ICON.dir : ICON.machine} size={14} />}
+              open={open === "where"}
+              toggle={toggle("where")}
+            />
+          ) : null}
+          {runs.length ? (
+            <Chip
+              name="Runs on"
+              value={run ? run.label : at.machine}
+              mark={<StrokeIcon d={ICON.machine} size={14} />}
+              open={open === "runs"}
+              toggle={toggle("runs")}
+            />
+          ) : null}
+          {picks.harnesses.length ? (
+            <Chip
+              name={hName}
+              value={hSaid}
+              mark={<Html html={harnessMark(harness)} />}
+              open={picks.harnesses.length > 1 ? open === "harness" : null}
+              toggle={toggle("harness")}
+            />
+          ) : null}
+        </div>
       </div>
       {note ? <span className="at">{note}</span> : null}
       {open === "group" ? (
@@ -363,6 +355,13 @@ export function AgentLine({
             }}
             options={picks.harnesses.map((h) => ({ value: h.value, text: h.label, mark: <Html html={h.html} /> }))}
           />
+        </div>
+      ) : null}
+      {open ? (
+        <div className="al-foot">
+          <button type="button" className="al-go" onClick={start}>
+            Start
+          </button>
         </div>
       ) : null}
     </div>

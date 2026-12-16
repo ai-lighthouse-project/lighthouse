@@ -1,6 +1,7 @@
-// A "+" line (AgentLine.tsx), drawn as a new tab draws its line: one click starts on the line's defaults; its chips --
-// its group, where it works (the machine and the folder there, one box), its harness -- each shown only where there is
-// something to say, their boxes under them, and what they pick carried to the start, never asked again.
+// A "+" line (AgentLine.tsx), drawn as a new tab draws its line: one click starts on the line's defaults; its choices --
+// its group, where it works (the machine and the folder there, one box), its harness -- each its mark alone beside it,
+// shown only where there is something to say, a click opening its drop-down, and what they pick carried to the start,
+// never asked again.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentLine, type ListOn } from "./AgentLine";
@@ -56,8 +57,16 @@ describe("a new agent's line", () => {
     expect(chip("Group")).toBeNull(); // (no groups offered: no chip)
     fireEvent.click(agent());
     expect(go).toHaveBeenCalledWith({ harness: "claude", machine: "local" });
+    // each choice its mark alone, what it says its name and its tip; Start at the foot of the one open
+    expect(chip("Where")!.getAttribute("title")).toBe("Where: ~/demo");
+    expect(chip("Where")!.getAttribute("aria-haspopup")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    fireEvent.click(chip("Where")!);
+    expect(chip("Where")!.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "local" });
+    fireEvent.click(chip("Where")!);
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
   });
 
   it("puts the machine and the folder in one box: another Lighthouse runs it in the folder picked there, at once", () => {
