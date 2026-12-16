@@ -145,7 +145,11 @@ describe("the Sidebar's and the Launcher's Browse: a folder listing, and no chan
         ["machines.remove", { name: "vm" }],
         ["machines.port", { machine: "vm", port: 80 }],
       ] as const) {
-        await assert.rejects(gate.serve(panel, call, args, { side: "panel" }), (e: AppError) => kindOf(e) === "refused", call);
+        await assert.rejects(
+          gate.serve(panel, call, args, { side: "panel" }),
+          (e: AppError) => kindOf(e) === "refused",
+          call,
+        );
       }
       assert.deepEqual(seen, ["vm"], "only the listing reached its part: nothing added, removed or reached");
     });

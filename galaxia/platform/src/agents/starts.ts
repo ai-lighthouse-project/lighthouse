@@ -65,16 +65,24 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
   const commandsFolderIn = truthy(body.commands_folder) ? asText(body.commands_folder).trim() : null;
   const commandsNamedIn = truthy(body.commands_on) ? asText(body.commands_on).trim() : "";
   if (commandsFolderIn !== null) {
-    if (!commandsNamedIn) throw new ArgumentError("commands_folder: a folder for the commands' executor, with commands_on naming its machine");
-    if (!fullPath(commandsFolderIn)) throw new ArgumentError(`${commandsFolderIn}: a full path there, please (/... or ~/...)`);
+    if (!commandsNamedIn)
+      throw new ArgumentError(
+        "commands_folder: a folder for the commands' executor, with commands_on naming its machine",
+      );
+    if (!fullPath(commandsFolderIn))
+      throw new ArgumentError(`${commandsFolderIn}: a full path there, please (/... or ~/...)`);
     if (commandsNamedIn === LOCAL)
-      throw new ArgumentError("commands_folder: its commands run at the agent's own folder here (commands_on local): name another machine, or drop it");
+      throw new ArgumentError(
+        "commands_folder: its commands run at the agent's own folder here (commands_on local): name another machine, or drop it",
+      );
   }
   // a launch another Lighthouse takes (the shared peer discriminator: `galaxia:<id>`) runs its commands there: refused
   // here, before the peer callback is ever invoked
   const machineIn = truthy(body.machine) ? asText(body.machine).trim() : "";
   if (commandsFolderIn !== null && machineIn.startsWith(PEER_PREFIX))
-    throw new ArgumentError("commands_folder: a launch on another Lighthouse runs its commands there -- drop commands_folder");
+    throw new ArgumentError(
+      "commands_folder: a launch on another Lighthouse runs its commands there -- drop commands_folder",
+    );
   const peer = await parts.launchAgentThere?.(launch);
   if (peer) return peer;
   const named = truthy(body.machine) ? asText(body.machine).trim() : "";
@@ -136,10 +144,10 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
       commandsFolder !== null
         ? commandsFolder // (1.28: the folder the start box's Browse… picked, there)
         : client && commandsOn === machine
-        ? asText(row.cwd) // (where its run is: the folder the client resolved)
-        : client
-          ? lastPartOn(here || asText(row.cwd)) // (34b: its run on a client, its commands on another instance)
-          : (folder ?? lastPartOn(asText(row.cwd)));
+          ? asText(row.cwd) // (where its run is: the folder the client resolved)
+          : client
+            ? lastPartOn(here || asText(row.cwd)) // (34b: its run on a client, its commands on another instance)
+            : (folder ?? lastPartOn(asText(row.cwd)));
     await openThere(parts, row, commandsOn, at);
   } catch (err) {
     await parts.agents.call("discard", { agent: started.agent }).catch(() => {}); // (never started: nothing kept)

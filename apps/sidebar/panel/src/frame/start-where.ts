@@ -99,7 +99,3 @@ export function startDir(picked: string | undefined, typed: string, local: strin
 
 /** The picker of a "+" line's start: none where the line runs it on another Lighthouse, else where its commands run. */
 export const linePicker = (where: StartWhere) => (whereOf(where).machine ? NO_PICKER : pickerFor(where.commands));
-
-/** An app box's machine: the one its box picked (none picked, the app's own); This Mac clears a remote one. */
-export const appMachine = (picked: string | undefined, own: string | undefined): string | undefined =>
-  picked === undefined ? own : remoteMachine(picked);

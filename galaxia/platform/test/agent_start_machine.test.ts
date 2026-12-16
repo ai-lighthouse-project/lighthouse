@@ -228,10 +228,16 @@ describe("agents.create on a machine picked", () => {
     // without commands_on, or with a folder that is not a full path: refused before anything starts
     const n = specs().length;
     await assert.rejects(create({ commands_folder: "/srv/x" }), { status: 400, message: /commands_folder/ });
-    await assert.rejects(create({ commands_on: "vm", commands_folder: "relative/x" }), { status: 400, message: /full path/ });
+    await assert.rejects(create({ commands_on: "vm", commands_folder: "relative/x" }), {
+      status: 400,
+      message: /full path/,
+    });
     assert.equal(specs().length, n);
     // commands_on This Mac: its commands are at the agent's own folder, so a folder for them is refused, not dropped
-    await assert.rejects(create({ commands_on: "local", commands_folder: "/srv/x" }), { status: 400, message: /commands_on local/ });
+    await assert.rejects(create({ commands_on: "local", commands_folder: "/srv/x" }), {
+      status: 400,
+      message: /commands_on local/,
+    });
     assert.equal(specs().length, n);
   });
 

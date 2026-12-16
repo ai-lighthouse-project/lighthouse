@@ -13,16 +13,7 @@
 // a time, so a box opened from a menu's item takes the menu's place. From the hover card (its page's press), each hangs
 // where the card did, the card gone as it opens.
 import { tildePath } from "@galaxia/ui/highlight";
-import {
-  createArgs,
-  pickedWhere,
-  linePicker,
-  appMachine,
-  startDir,
-  whereOf,
-  whereWords,
-  type StartWhere,
-} from "./start-where";
+import { createArgs, pickedWhere, linePicker, startDir, whereOf, whereWords, type StartWhere } from "./start-where";
 import {
   APP_START,
   byLabel,
@@ -62,7 +53,7 @@ import { folderOn, machinePicks, onMachine, onWords, type AppOpening } from "./a
 import { appMarkImg, appNamed, appsFound } from "./apps";
 import { galaxia } from "./features";
 import { appsOnlyKey } from "./shown";
-import { browseFor } from "./browse";
+import { browseFor, browseFrom } from "./browse";
 import type { Adding, PopWhat, StartBox } from "./start-types";
 
 export { agentItems, crewItems, nextFace, rowPop };
@@ -494,17 +485,19 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         label: "Folder",
         placeholder: useAppDefaults ? "Browser app workspace" : "~/writing/my-paper",
         dir,
-        picks: folderPicks(foldersOf(of, homeDir()), dir),
+        // (another Lighthouse's start: its folders are not this one's -- no suggestions, no Browse…, as the agent box)
+        picks: remote ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
-        ...linePicker({ commands: opening.machine }), // (an app's machine: the one its box picks, peers none)
+        // (the app's machine is picked once, by its line's Runs on -- no picker here: its agent runs on this one, in the
+        // folder typed, so Browse… walks this machine's folders)
+        browse: remote ? "" : browseFrom(undefined),
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
         ask: useAppDefaults ? "" : "Which folder?",
         error: "",
       },
-      // (an app's machine is where it runs: the typed folder is its folder there, as the box's own start)
-      go: (h, at, m) => startWithApp(g.name, at, app.name, h, { ...opening, machine: appMachine(m, opening.machine) }),
+      go: (h, at) => startWithApp(g.name, at, app.name, h, opening),
     },
   };
 }

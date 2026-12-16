@@ -201,7 +201,9 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
 const listFolders = listVia((dir, root) => galaxia().docs.listing(dir, root));
 /** The same on `machine` (none, or This Mac: listFolders; another: machines.listing, its folders only, nothing placed). */
 const listFoldersOn = (machine?: string | null): ListFolders =>
-  !machine || machine === LOCAL ? listFolders : listingVia((dir) => galaxia().system.machines.listing(machine, { dir }));
+  !machine || machine === LOCAL
+    ? listFolders
+    : listingVia((dir) => galaxia().system.machines.listing(machine, { dir }));
 
 /** "Directory": its chip, and its box a click away -- the directory typed, the ones the place's actors work in a click
  * away, Browse…: this machine's folders walked (none for a start on another machine); Use, or Enter, takes it. */

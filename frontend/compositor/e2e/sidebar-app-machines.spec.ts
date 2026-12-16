@@ -15,12 +15,21 @@ test("the Apps menu with a start group (step 27.3): the instance picked in each 
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
+  const listed: string[] = []; // (what a box's Browse… listed, and where)
   await sidebarAs(page, {
     home: startable("/work/demo", ["claude"], (home) => {
       home.start_group = GATHERER;
       home.machines = [machine("local"), { ...machine("mac"), client: true }, machine("vm")];
     }),
     answers: {
+      "docs.listing": (a) => {
+        listed.push(`here ${String(a.dir)}`);
+        return { dir: String(a.dir), entries: [{ name: "api", dir: true }] };
+      },
+      "machines.listing": (a) => {
+        listed.push(`${String(a.name)} ${String(a.dir)}`);
+        return { dir: String(a.dir), home: "~", folders: [], more: false };
+      },
       "apps.open": (a) => {
         asked.push(a);
         return { id: "app-1" };
@@ -58,10 +67,52 @@ test("the Apps menu with a start group (step 27.3): the instance picked in each 
   await scribe.getByRole("menuitem").click();
   const box = sideBox(page);
   await expect(box.locator(".head")).toHaveText("New Scribe · on mac");
+  // (the app's machine was picked once, by Runs on: no second picker in its box. Its agent runs here, in its group's
+  // folder, so Browse… walks this machine's folders -- never mac's)
+  await expect(box.getByRole("combobox")).toHaveCount(0);
+  await expect(box.getByRole("textbox", { name: "Folder" })).toHaveValue("/work/demo");
+  await box.getByRole("button", { name: "Browse…" }).click();
+  await expect(box.getByRole("group", { name: "Browse folders" }).locator(".b-dir")).toHaveText(["api"]);
+  expect(listed).toEqual(["here /work/demo"]);
   await box.locator("button.go").first().click();
   await expect
     .poll(() => asked.at(-1))
     .toEqual({ app: "scribe", group: GATHERER, cwd: "/work/demo", harness: "claude", machine: "mac" });
+});
+
+// (step 43) An app with an agent of its own started on another Lighthouse of this server: its agent runs there, so its
+// box offers none of this one's folders -- no suggestions, no Browse… -- and starts from ~ there, as the agent box does.
+test("an app with an agent of its own started on another Lighthouse: its box starts from ~ there, none of this one's folders offered", async ({
+  page,
+}) => {
+  const asked: Record<string, unknown>[] = [];
+  await sidebarAs(page, {
+    home: startable("/work/demo", ["claude"], (home) => {
+      home.start_group = GATHERER;
+      home.launch_instances = [{ id: "peer", name: "Remote client", machine: "vm", up: true }];
+    }),
+    answers: {
+      "apps.start": (a) => {
+        asked.push(a);
+        return { instance: { id: "app-2" }, session: { session_id: CLAUDE_CHANNEL, gatherer: GATHERER } };
+      },
+    },
+  });
+  await openSidebar(page);
+  await openAppsMenu(page);
+  const scribe = sideMenu(page).getByRole("group", { name: "Scribe…", exact: true });
+  await moreOf(page, "Scribe…").click();
+  await scribe.getByRole("combobox", { name: "Runs on", exact: true }).selectOption("galaxia:peer");
+  await scribe.getByRole("menuitem").click();
+  const box = sideBox(page);
+  await expect(box.getByRole("textbox", { name: "Folder" })).toHaveValue("~");
+  await expect(box.getByRole("combobox")).toHaveCount(0);
+  await expect(box.getByRole("button", { name: "Browse…" })).toHaveCount(0);
+  await expect(box.locator(".folders")).toHaveCount(0);
+  await box.locator("button.go").first().click();
+  await expect
+    .poll(() => asked.at(-1))
+    .toEqual({ app: "scribe", group: GATHERER, cwd: "~", harness: "claude", machine: "galaxia:peer" });
 });
 
 test("the list head's + app lines (step 31) keep the instance picked in each one's '…': an app on its own opened or started there", async ({
