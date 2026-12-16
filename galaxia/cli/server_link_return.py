@@ -13,7 +13,7 @@ from . import server, server_clients
 
 # A move's state as the machines service reads it too (galaxia/core/machines/server_moves.py): named here as before.
 from galaxia.core.machines.server_moves import (  # noqa: E402,F401
-    RETURN_FILE, _peer, forward_plan, from_mac as _from_mac, link_status as status,
+    RETURN_FILE, _peer, forward_plan, call_authority as _call_authority, link_status as status,
 )
 
 
@@ -60,7 +60,7 @@ def _paused(folder: str, plan: dict[str, Any]) -> dict[str, Any]:
 
 
 def on_authority(home: str, folder: str, action: str, args: dict[str, Any]) -> dict[str, Any]:
-    """Fixed operations launched through the existing Mac-to-VM command transport."""
+    """Fixed operations launched through the existing client-to-server command transport."""
     forward = args["forward"]
     with server._switch_lock(folder):
         pair = _check_forward(home, folder, forward)
@@ -83,7 +83,7 @@ def on_authority(home: str, folder: str, action: str, args: dict[str, Any]) -> d
             return {"plan": expected, "phase": write_gate.read_state(folder)[0]}
         plan = args["plan"]
         if action == "return-stage":
-            # The source independently checks the roster before accepting what was staged on the Mac.
+            # The source independently checks the roster before accepting what was staged on the client.
             base = {key: value for key, value in plan.items() if key not in ("former", "acknowledged")}
             if "acknowledged" in expected:
                 if expected != plan:
@@ -137,10 +137,10 @@ def switch(folder: str, forward: dict[str, Any]) -> None:
         pair = forward["former"]["move_link"]
         anchor = pair["anchor"]
         server.move_step("Preparing the route to this client")
-        plan = _from_mac(forward, "draft")
+        plan = _call_authority(forward, "draft")
         if "acknowledged" not in plan:
             plan = server_clients._stage(anchor["home"], folder, plan)
-            _from_mac(forward, "stage", plan=plan)
+            _call_authority(forward, "stage", plan=plan)
         if plan.get("complete"):
             write_gate.save_json(folder, RETURN_FILE, plan)
             return
@@ -151,17 +151,17 @@ def switch(folder: str, forward: dict[str, Any]) -> None:
             remote.check_replica_routes(folder, plan["move"], plan["acknowledged"])
             try:
                 server.move_step("Pausing source writes and syncing the final changes")
-                frozen = _from_mac(forward, "pause", plan=plan)
+                frozen = _call_authority(forward, "pause", plan=plan)
                 if not frozen["fenced"]:
                     deadline = time.monotonic() + 15.0
                     while not server_move.caught_up(folder, frozen["positions"]):
                         if time.monotonic() >= deadline:
                             raise TimeoutError("the local replica did not catch up before the switch deadline")
                         time.sleep(0.1)
-                    _from_mac(forward, "fence", plan=plan, positions=frozen["positions"])
+                    _call_authority(forward, "fence", plan=plan, positions=frozen["positions"])
             except (OSError, ValueError, rpc.Error, server.ServerError) as exc:
                 try:
-                    recovery = _from_mac(forward, "resume-if-paused", plan=plan)
+                    recovery = _call_authority(forward, "resume-if-paused", plan=plan)
                 except (OSError, ValueError, rpc.Error, server.ServerError) as recovery_error:
                     raise server.ServerError(
                         f"{exc}. Could not confirm recovery of source writes ({recovery_error}). "
@@ -175,11 +175,11 @@ def switch(folder: str, forward: dict[str, Any]) -> None:
         server.move_step("Starting the data server on this client")
         server_clients.on_client(anchor["home"], "promote", plan)
         server.move_step("Reconnecting the former server")
-        _from_mac(forward, "finish", plan=plan)
+        _call_authority(forward, "finish", plan=plan)
         write_gate.save_json(folder, RETURN_FILE, dict(plan, complete=True))
 
 
 def abort(folder: str, forward: dict[str, Any]) -> None:
     with server._switch_lock(folder):
-        plan = _from_mac(forward, "draft")
-        _from_mac(forward, "abort", plan=plan)
+        plan = _call_authority(forward, "draft")
+        _call_authority(forward, "abort", plan=plan)

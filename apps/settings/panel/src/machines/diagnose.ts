@@ -4,7 +4,7 @@
 // [[messages]] kind "diagnose": Settings' words, not the user's): what Lighthouse knows of the machine and its link, what
 // the actor may fix here, what it asks the user first, and what only the user can do. The store starts it (store.ts's
 // diagnose); this says what it is told and where it runs.
-import { kindOf, nameOf, when } from "./model";
+import { homeMachine, kindOf, nameOf, when } from "./model";
 import { LOCAL, type Machine } from "./types";
 
 /** Settings' kind of message the brief is (its app.toml's [[messages]]) */
@@ -19,7 +19,7 @@ export interface HomeRead {
 }
 
 /** Where its actor starts: the group it runs under -- the latest active, as the list head's "+" picks one for an actor
- * on its own when none is shown -- and the folder it works in: Lighthouse's home folder (`galaxia`, This Mac's `home`),
+ * on its own when none is shown -- and the folder it works in: Lighthouse's home folder (`galaxia`, the home machine's `home`),
  * where its logs are -- its harness asks to trust a folder once, the user's home folder on every start (Claude Code's
  * rule) -- else the user's. null: none can start on its own here (a home of a database per group, or no group yet). */
 export function startOf(home: HomeRead, galaxia: string | null = null): { group: string; cwd: string } | null {
@@ -32,7 +32,7 @@ export function startOf(home: HomeRead, galaxia: string | null = null): { group:
 /** The message's data, as its kind's `line` names it ("Diagnose {machine}"). */
 export const fieldsOf = (m: Machine): Record<string, string> => ({ machine: m.name, kind: m.kind || "" });
 
-/** Its link's log here: the home's logs/machines/<name>.log (the home's folder, This Mac's `home`). */
+/** Its link's log here: the home's logs/machines/<name>.log (the home's folder, the home machine's `home`). */
 export function logOf(m: Machine, all: Machine[]): string | null {
   const home = all.find((x) => x.name === LOCAL)?.home;
   return home ? `${home}/logs/machines/${m.name}.log` : null;
@@ -53,8 +53,12 @@ export function brief(m: Machine, all: Machine[], now = new Date()): string {
     m.hint ? `- Lighthouse's guess at the cause: ${m.hint}` : "",
     log ? `- Its link's whole log: ${log}` : "",
   ].filter(Boolean);
+  // (where Lighthouse runs, and the actor with it: "this Mac", or what the home calls its machine -- never assumed a
+  // Mac; and the tool its reach runs, whatever it is: ssh, gcloud, docker or another)
+  const here = homeMachine(all);
+  const side = `${here}'s side: network and DNS, ${m.reach[0] ? `\`${m.reach[0]}\` and ` : ""}the logins and keys it uses.`;
   return [
-    `Lighthouse can't reach the machine "${nameOf(m)}". Find out what's wrong with the machine or with this Mac's link ` +
+    `Lighthouse can't reach the machine "${nameOf(m)}". Find out what's wrong with the machine or with ${here}'s link ` +
       "to it, and fix it.",
     "",
     "What Lighthouse knows:",
@@ -63,9 +67,9 @@ export function brief(m: Machine, all: Machine[], now = new Date()): string {
     "How to work:",
     reach
       ? `- Run its reach yourself with a harmless command to see what fails, e.g. \`${reach} --version\`, and check ` +
-        "this Mac's side: network and DNS, gcloud or ssh, the keys it uses."
-      : "- Check this Mac's side: network and DNS, gcloud or ssh, the keys it uses.",
-    "- Fix what you can on this Mac, and tell me what you changed.",
+        side
+      : `- Check ${side}`,
+    `- Fix what you can on ${here}, and tell me what you changed.`,
     `- When you think it's fixed, run \`lighthouse machines retry ${m.name}\`: it tries the link at once and says ` +
       "whether it came up. `lighthouse machines` shows every machine's state.",
     "- If the cause is a bug in Lighthouse's own code, tell me what and where. Don't edit Lighthouse's code.",

@@ -877,7 +877,7 @@ class RegisteredOneWayMove(Remote):
             job = machines.starting("switch-move", store.LOCAL, "this-client")
             self.assertIn("this-client", job["command"])
 
-        from_mac = server_link_return._from_mac
+        call_authority = server_link_return._call_authority
 
         def drop_return_reply(operation, *, keep_link_down=False, run_operation=True):
             errors = StringIO()
@@ -885,16 +885,16 @@ class RegisteredOneWayMove(Remote):
             def drop(forward_plan, action, **args):
                 if action == operation:
                     if run_operation:
-                        from_mac(forward_plan, action, **args)
+                        call_authority(forward_plan, action, **args)
                         phase = "paused" if operation == "pause" else "fenced"
                         self.assertEqual(write_gate.read_state(self.data), (phase, args["plan"]["move"]))
                         assert_write_fenced(vm)
                     raise server.ServerError(f"lost {action} reply")
                 if keep_link_down and action == "resume-if-paused":
                     raise server.ServerError("simulated return link outage")
-                return from_mac(forward_plan, action, **args)
+                return call_authority(forward_plan, action, **args)
 
-            with patch.object(server_link_return, "_from_mac", side_effect=drop), redirect_stderr(errors):
+            with patch.object(server_link_return, "_call_authority", side_effect=drop), redirect_stderr(errors):
                 self.assertEqual(call("switch", "this-client"), 1)
             self.assertIn(f"lost {operation} reply", errors.getvalue())
             return errors.getvalue()
@@ -913,10 +913,10 @@ class RegisteredOneWayMove(Remote):
         self.assertIn("lighthouse server abort-switch this-client", error)
         self.assertEqual(write_gate.read_state(self.data), ("paused", returning["move"]))
         stale = dict(returning, move="f" * 32)
-        self.assertFalse(from_mac(forward, "resume-if-paused", plan=stale)["resumed"])
+        self.assertFalse(call_authority(forward, "resume-if-paused", plan=stale)["resumed"])
         wrong_epoch = dict(returning, prior="f" * 32)
         with self.assertRaisesRegex(server.ServerError, "does not match the reserved move"):
-            from_mac(forward, "resume-if-paused", plan=wrong_epoch)
+            call_authority(forward, "resume-if-paused", plan=wrong_epoch)
         self.assertEqual(write_gate.read_state(self.data), ("paused", returning["move"]))
         self.assertTrue(server.return_status(self.srv)["can_resume"])
         self.assertEqual(call("abort-switch", "this-client"), 0)

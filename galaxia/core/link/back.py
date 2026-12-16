@@ -1,11 +1,11 @@
 """Commands run on a link's near end's machine for its far end's (DESIGN.md, "Step 27", 27.3): a home on a server
-reaching the Mac whose link is onto it -- which it cannot reach itself -- back over that link. Standard library alone
-(with channels.py).
+reaching the machine whose link is onto it (a laptop behind a NAT, say) -- which it cannot reach itself -- back over
+that link. Standard library alone (with channels.py).
 
 THE WAY BACK. The far end (attach.py, on the server) listens on its folder's run/back.sock (0600); each connection is a
 channel it opens over the link ("back"), which the near end's machines service answers on its own machine with a
 Runner -- only while the user lends that machine to it (galaxia/core/machines/service.py), refused otherwise. So the
-server's home lists the Mac as a machine of the "command" kind whose reach is this module's client:
+server's home lists that machine as one of the "command" kind whose reach is this module's client:
 
     <python> -m galaxia.core.link.back <its far end's run/back.sock> python3
 

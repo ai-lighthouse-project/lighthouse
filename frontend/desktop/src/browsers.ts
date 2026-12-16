@@ -88,6 +88,9 @@ export type Dialog = { type: string; message: string; default: string };
  * (`profiles`: partitionOf). */
 export type Places = { pagePreload: string; downloads: (app: string) => string; permissions: string; profiles: string };
 
+/** The user's own computer, as a site's ask names it: "Mac" on a Mac, else "computer". */
+const DEVICE = process.platform === "darwin" ? "Mac" : "computer";
+
 // Sites' permission asks (Electron grants every one unless told): asked of the user, once per site, as Chrome does;
 // those Chrome grants unasked, granted; the rest refused.
 const ASKED: Record<string, string> = {
@@ -102,8 +105,8 @@ const ASKED: Record<string, string> = {
   "storage-access": "use cookies and site data from other sites",
   "top-level-storage-access": "use cookies and site data from other sites",
   "speaker-selection": "choose your speakers",
-  openExternal: "open an app on your Mac",
-  fileSystem: "edit files on your Mac",
+  openExternal: `open an app on your ${DEVICE}`,
+  fileSystem: `edit files on your ${DEVICE}`,
 };
 const GRANTED = new Set(["clipboard-sanitized-write", "pointerLock", "background-sync"]);
 
@@ -284,7 +287,7 @@ export class Pages {
     let what = ASKED[permission];
     if (permission === "openExternal" && external) {
       try {
-        what = `open ${new URL(external).protocol.replace(/:$/, "")} links in an app on your Mac`;
+        what = `open ${new URL(external).protocol.replace(/:$/, "")} links in an app on your ${DEVICE}`;
       } catch {
         // (as asked)
       }

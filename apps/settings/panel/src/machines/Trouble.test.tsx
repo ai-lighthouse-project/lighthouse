@@ -131,6 +131,28 @@ describe("the rules", () => {
     expect(text).toContain("stop or delete anything on the machine itself");
     expect(text).toContain("touch my credentials");
     expect(text).toContain("`! <command>`");
+    // (where Lighthouse runs as the home calls it -- none said here: This Mac -- and the tool its reach runs)
+    expect(text).toContain("or with this Mac's link to it");
+    expect(text).toContain("check this Mac's side: network and DNS, `gcloud` and the logins and keys it uses.");
+    expect(text).toContain("- Fix what you can on this Mac,");
+  });
+
+  it("names where Lighthouse runs as its home does -- a Linux home its host -- and the reach's own tool", () => {
+    const all = machinesOf([{ ...LISTED[0], label: "build-box" }, LISTED[1], LISTED[2]], [{ ...DOWN, hint: null }]);
+    const ssh = machinesOf(
+      [
+        { ...LISTED[0], label: "build-box" },
+        { ...LISTED[1], reach: ["ssh", "vm", "python3"] },
+      ],
+      [],
+    );
+    const text = brief(all[1], all);
+    expect(text).toContain("or with build-box's link to it");
+    expect(text).toContain("- Fix what you can on build-box,");
+    expect(text).not.toMatch(/\bMac\b/);
+    expect(brief(ssh[1], ssh)).toContain(
+      "check build-box's side: network and DNS, `ssh` and the logins and keys it uses.",
+    );
   });
 });
 

@@ -25,7 +25,6 @@ machine only if adding the machine made it. What it made it keeps (made.py). `ma
 import os
 import posixpath
 import secrets
-import sys
 import threading
 import time
 import traceback
@@ -34,6 +33,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 from galaxia.utils import rpc
 
 from . import copying, kinds as K, runner as run, store
+from .causes import HERE
 from .made import Made
 
 #: seconds a container's image may take to come and start
@@ -48,8 +48,6 @@ ASK_WAIT = 3600
 CHOICES = ("into", "other", "skip")
 #: whether a path is there, as `sh -c` says it (the path its $1): "there", else nothing
 THERE = 'if [ -e "$1" ]; then echo there; fi'
-#: the home's own machine, in words
-HERE = "this Mac" if sys.platform == "darwin" else "this machine"
 
 
 class Job:

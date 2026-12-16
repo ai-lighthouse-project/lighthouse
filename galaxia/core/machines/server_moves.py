@@ -162,7 +162,8 @@ def _peer(forward: Dict[str, Any]) -> Dict[str, Any]:
     return forward["roster"]["instances"][forward["target"]]
 
 
-def from_mac(forward: Dict[str, Any], action: str, **args: Any) -> Dict[str, Any]:
+def call_authority(forward: Dict[str, Any], action: str, **args: Any) -> Dict[str, Any]:
+    """A return's step `action` asked of the current authority, over the link this client holds to it."""
     return call_client(_peer(forward), "return-" + action, dict(
         source=forward["source"], build=forward["build"], forward=forward, **args))
 
@@ -176,7 +177,7 @@ def link_status(folder: str, forward: Dict[str, Any]) -> Dict[str, Any]:
     if returned.get("prior") == forward["move"] and returned.get("complete"):
         return {"ready": False, "why": "This client already hosts the data server."}
     try:
-        status = from_mac(forward, "status")
+        status = call_authority(forward, "status")
         plan = status["plan"]
         phase, move = write_gate.read_state(folder)
         ready = (phase, move) in (("staged", plan["move"]), ("open", plan["move"])) or (

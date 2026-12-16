@@ -1227,7 +1227,7 @@ class Remote:
                            [record["code"], record["home"], route["source"], action, json.dumps(route)],
                            servers.START_WAIT)
         if not ran.ok:
-            raise RemoteError(f"the VM return could not {action}: {servers._said(ran)}")
+            raise RemoteError(f"the server's return could not {action}: {servers._said(ran)}")
 
     def _forget(self, instance: str) -> Optional[Dict[str, Any]]:
         """Its row in the server's instances dropped (`instances`: Instances) -> the row, None where there was none or it

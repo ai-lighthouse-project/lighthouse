@@ -764,22 +764,22 @@ def switch_to_local(folder: str) -> None:
         record = next((row for row in remotes.kept(folder).values() if row.get("copy") == prior), None)
         outgoing = endpoints.data_route(folder)
         if record is None or outgoing is None:
-            raise ServerError("the VM's machine route is missing")
+            raise ServerError("the route to the current server's machine is missing")
         with _data_supervisor(folder) as (supervisor, env):
             _ensure_source_route(folder, supervisor, env)
             paths = endpoints.data_socket_paths(folder)
-            # This return uses the already configured, outgoing VM link.
+            # This return uses the already configured, outgoing link to the current server.
             export = homes.socket_path(folder, "return-connection.sock")
             if plan is None:
                 assert role is not None
                 with write_gate.connect(folder, socket=paths["control"]) as source:
                     state = source.call("status")
                     if (state["phase"], state["move"]) != ("open", prior):
-                        raise ServerError("the VM is not authoritative for the expected move")
+                        raise ServerError("the current server is not authoritative for the expected move")
                     source.call("require_copy", {"copy": role["copy"], "folder": role["server"]})
                     copies = source.call("return_copies", {"copy": role["copy"], "move": prior})
                     if copies:
-                        raise ServerError("these replicas need a route to the Mac before returning: "
+                        raise ServerError("these replicas need a route to this client before returning: "
                                           + ", ".join(sorted(copies)))
                 plan = {"prior": prior, "move": uuid.uuid4().hex, "link": outgoing["machine"],
                         "copy": str(record["copy"]), "source": str(role["server"]), "destination": folder}
@@ -805,7 +805,7 @@ def switch_to_local(folder: str) -> None:
                 finally:
                     listener.close()
             if not ensure(folder):
-                raise ServerError("the Mac data services did not start")
+                raise ServerError("this client's data services did not start")
             with write_gate.connect(folder) as replacement:
                 replacement.call("require_copy", {"copy": plan["copy"], "folder": folder})
             restarted = services.restart(service.server_declared(), folder, supervisor, env, folder)
@@ -834,7 +834,7 @@ def abort_local_switch(folder: str) -> None:
 
 
 def finish_return_source(folder: str, route: Dict[str, str]) -> None:
-    """Turn the former VM authority into a replica, keeping its data supervisor."""
+    """Turn the former authority (this server) into a replica, keeping its data supervisor."""
     import json
 
     from galaxia.core import services
@@ -846,7 +846,7 @@ def finish_return_source(folder: str, route: Dict[str, str]) -> None:
 
     phase, move = write_gate.read_state(folder)
     if (phase, move) != ("fenced", route["move"]) or endpoints.return_route(folder) != route:
-        raise ServerError("the VM is not fenced for this return")
+        raise ServerError("this server is not fenced for this return")
     with _data_supervisor(folder) as (client, env):
         role = copy.role(folder)
         if role is None:
@@ -864,14 +864,14 @@ def finish_return_source(folder: str, route: Dict[str, str]) -> None:
             positions = frozen["positions"]
             route_control = endpoints.data_socket_paths(folder)["control"]
             if rpc.ping(route_control, timeout=write_gate.HOLD) is None:
-                raise ServerError("the Mac's return route did not reconnect")
+                raise ServerError("the return route to the new server did not reconnect")
             for declared in [supervised.router_declared(), *reversed(supervised.server_declared())]:
                 services.stop(declared, client)
             with write_gate.connect(folder, socket=route_control) as replacement:
                 server_move.reuse_as_copy(folder, replacement, route["destination"], route["copy"], move, positions)
         else:
             if (role["server"], role["copy"]) != (route["destination"], route["copy"]):
-                raise ServerError("the VM is already a different replica")
+                raise ServerError("this server is already a different replica")
         endpoints.activate_data(folder)
         result = services.ensure(copy.declared(), folder, client, env, folder, wait=write_gate.HOLD)
         if not result.answers:

@@ -290,7 +290,7 @@ def _server_sockets(data, mux, sockets):
 
 
 def _serve_return(home, mux):
-    """Carry the replacement's sockets to the former server over the Mac's link."""
+    """Carry the replacement's sockets to the former server over this client's link."""
     with open(os.path.join(home, RETURN_ROUTE), encoding="utf-8") as marker:
         config = json.load(marker)
     with open(os.path.join(home, ROLE_FILE), encoding="utf-8") as marker:

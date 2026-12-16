@@ -86,6 +86,23 @@ class HintTest(unittest.TestCase):
                             ("Error response from daemon: No such container: sbx-7", "container is gone")):
             self.assertIn(part, causes.hint(words) or "", words)
 
+    def test_gcloud_s_causes_only_for_gcloud_s_words(self):
+        # (a container's or an SSH server's trouble is no gcloud VM's: its words name neither gcloud nor its servers)
+        stopped = "Error response from daemon: Container 3f2a9c is not running"
+        self.assertIn("container is stopped", causes.hint(stopped) or "")
+        self.assertNotIn("VM", causes.hint(stopped) or "")
+        self.assertIsNone(causes.hint("bash: line 1: /home/u/.galaxia-node/bin/start: was not found"))
+        self.assertIsNone(causes.hint("urllib3.exceptions.NameResolutionError: Failed to resolve 'example.org'"))
+        self.assertIn("cannot find that VM", causes.hint(
+            "ERROR: (gcloud.compute.ssh) Could not fetch resource:\n - The resource "
+            "'projects/p/zones/z/instances/vm' was not found") or "")
+
+    def test_this_machine_said_as_where_lighthouse_runs(self):
+        here = "this Mac" if sys.platform == "darwin" else "this machine"
+        self.assertEqual(causes.HERE, here)
+        self.assertIn(f"refused {here}'s SSH key", causes.hint("Permission denied (publickey).") or "")
+        self.assertTrue((causes.hint(NO_DNS) or "").startswith(here[0].upper() + here[1:]))
+
     def test_by_how_it_ended_too(self):
         self.assertIn("gcloud is not installed",
                       causes.hint("", "its reach did not start: [Errno 2] No such file or directory: 'gcloud'"))
