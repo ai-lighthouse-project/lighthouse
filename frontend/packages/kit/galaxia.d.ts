@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.28: within a major version only additions. */
-export type GalaxiaProtocol = "1.28";
+/** Protocol 1.29: within a major version only additions. */
+export type GalaxiaProtocol = "1.29";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
@@ -367,6 +367,8 @@ export interface Galaxia {
     machines(): Promise<unknown[]>;
     /** (Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23 (capability `docs`) */
     move(machine: string, options?: { folder?: string; view?: string }): Promise<JSONObject>;
+    /** what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line, 120 characters at most; "": none, its app's label shown -- which names it in the Dock's menu and the list, under the user's name for it where they gave one; and `detail`, a line more that says which it is (a Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or "": its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is said by that one. 1.29 */
+    retitle(title: string, options?: { detail?: string }): Promise<void>;
   };
   readonly badges: {
     /** one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until set again or taken off, or the instance closes. 1.4 */

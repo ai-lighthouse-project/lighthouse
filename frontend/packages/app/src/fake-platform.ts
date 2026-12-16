@@ -441,6 +441,10 @@ export class FakePlatform {
     this.closed.push(inst.id);
     return null;
   }
+  /** (1.29) What the instance shows now, its app's word: its title and a line more, as the platform keeps them. */
+  _instances_retitle(inst: Instance, { title, detail }: Args) {
+    return this.instances.set(inst.id, { ...inst, title: String(title ?? ""), detail } as Instance) && null;
+  }
   _data_folder() {
     if (!this.#data)
       this.#own.push((this.#data = fs.mkdtempSync(path.join(os.tmpdir(), `galaxia-${this.name}-data-`))));

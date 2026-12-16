@@ -298,6 +298,9 @@ export interface AppInstances extends InstancesSeen {
   machinesOf(i: Instance): MachineChoice[];
   adopt(name: string, group: string, id: string, folder: string | null, channel: string): Promise<Instance>;
   rename(group: string, id: string, name: unknown, by?: string): Promise<Instance>;
+  /** (1.29) what instance `id` shows now, said by its app: its title and a line more, kept while it runs (null: none
+   * open here) */
+  retitle(id: string, title: unknown, detail?: unknown): Instance | null;
   sleep(group: string, id: string): Promise<void>;
   attachedTo(group: string, channel: string): Promise<Instance[]>;
   moved(group: string, id: string): Promise<string | null>;

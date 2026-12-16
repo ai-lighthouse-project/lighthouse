@@ -54,6 +54,7 @@ export const app = (g: string, id: string, more: Partial<AppItem> = {}): AppItem
   app: appListedOf("notepad", { label: "Notepad" }),
   id,
   title: "",
+  detail: "",
   name: "",
   folder: null,
   group: g,

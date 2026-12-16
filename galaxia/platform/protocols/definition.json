@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.28",
+  "protocol": "1.29",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -29,7 +29,8 @@
     "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
     "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)",
     "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse",
-    "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine"
+    "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine",
+    "1.29": "instances.retitle: an app says what an instance shows now -- its title, which names it in the Dock's menu and the list, and a line under it there (a Browser's page and its address) -- as that changes"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -702,6 +703,15 @@
       "stream": false,
       "since": "1.23",
       "doc": "(Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23"
+    },
+    "instances.retitle": {
+      "where": "both",
+      "params": {"title": "string", "detail?": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.29",
+      "doc": "what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line, 120 characters at most; \"\": none, its app's label shown -- which names it in the Dock's menu and the list, under the user's name for it where they gave one; and `detail`, a line more that says which it is (a Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or \"\": its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is said by that one. 1.29"
     },
     "badges.set": {
       "where": "both",

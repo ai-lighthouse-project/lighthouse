@@ -431,6 +431,16 @@ class HereInstances(parts.Part):
         instance opened. 1.23 (capability `docs`)"""
         return self._call("instances.move", {"machine": machine, "folder": folder, "view": view})
 
+    def retitle(self, title: str, detail: Optional[str] = None) -> None:
+        """what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line,
+        120 characters at most; "": none, its app's label shown -- which names it in the Dock's menu and the list,
+        under the user's name for it where they gave one; and `detail`, a line more that says which it is (a
+        Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or "":
+        its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave
+        is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is
+        said by that one. 1.29"""
+        return self._call("instances.retitle", {"title": title, "detail": detail})
+
 
 class HereMachines(parts.Part):
     _part = "machines"

@@ -5,8 +5,8 @@
 // stale. Not edited by hand.
 import type { CallDef, HandlerDef, TypedCall } from "./definition.ts";
 
-/** Protocol 1.28: within a major version only additions. */
-export const PROTOCOL = "1.28";
+/** Protocol 1.29: within a major version only additions. */
+export const PROTOCOL = "1.29";
 /** Each call a panel makes. */
 export const CALLS: Readonly<Record<string, CallDef>> = {
   "agents.attached": { where: "both", params: [], capability: null, stream: false },
@@ -106,6 +106,7 @@ export const CALLS: Readonly<Record<string, CallDef>> = {
   "instances.close": { where: "both", params: [], capability: null, stream: false },
   "instances.machines": { where: "both", params: [], capability: "docs", stream: false },
   "instances.move": { where: "both", params: ["machine", "folder?", "view?"], capability: "docs", stream: false },
+  "instances.retitle": { where: "both", params: ["title", "detail?"], capability: null, stream: false },
   "badges.set": { where: "both", params: ["badge", "channel", "value?", "tip?"], capability: null, stream: false },
   "status.set": { where: "both", params: ["item", "text?", "tip?"], capability: null, stream: false },
   "ui.drag": { where: "panel", params: ["item", "x", "y"], capability: null, stream: false },
@@ -867,6 +868,13 @@ export const TYPED: Readonly<{
       params: { machine: "string", "folder?": "string", "view?": "string" },
       returns: "object",
       capability: "docs",
+      stream: false,
+    },
+    "instances.retitle": {
+      where: "both",
+      params: { title: "string", "detail?": "string" },
+      returns: "null",
+      capability: null,
       stream: false,
     },
     "badges.set": {

@@ -44,6 +44,9 @@ export interface Instance {
   machine?: string;
   /** (step 25) the agent whose own it is (an executor opened for it as it started), by its channel; none, no one's */
   agent?: string;
+  /** (1.29) a line more its app says of what it shows (a Browser's page's address): the Dock's menu's, under its
+   * title, in place of its folder. Kept while it runs, never recorded: none, its folder there */
+  detail?: string;
 }
 
 /** What relationships/ asks of apps/ for an instance as it opens, closes, sleeps, moves and is attached (apps/' Host,

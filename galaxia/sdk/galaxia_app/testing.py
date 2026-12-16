@@ -29,6 +29,8 @@ What it records, as the app made each call:
     sent        [(channel, text)]: agents.send; `answered`, `interrupted`, `started` the same for theirs;
                 `agents_closed` (1.19), the channels agents.close closed
     closed      [instance id]: the instances the app ended itself (instances.close), or closed (apps.close)
+    instances   {instance id: Instance}: the open ones, each its title as the app last said it (1.29: instances.retitle)
+    details     {instance id: its line more}: what the app last said under its title (1.29: instances.retitle's detail)
     badges      {(instance id, badge, channel): {value, tip}}: badges.set's, as they are now (1.4; taken off: gone)
     guarded     {path: why}: (1.6) what edits.check answers of an agent's edit of a file -- set by the test
     status      {item: {text, tip}}: status.set's, as they are now (1.4; hidden: gone)
@@ -122,6 +124,7 @@ class FakePlatform:
         self.lock = threading.RLock()
         self.changed = threading.Condition(self.lock)
         self.instances: Dict[str, Instance] = {}
+        self.details: Dict[str, str] = {}             # (1.29) by instance id: instances.retitle's detail, last said
         self.attached: Dict[str, List[str]] = {}
         self.own: Dict[str, List[str]] = {}          # (1.18) by instance id: its own agents, agents.list's `own`
         self.calls: List[Tuple[str, dict]] = []
@@ -630,6 +633,18 @@ class FakePlatform:
         self.close_instance(inst)
         with self.lock:
             self.closed.append(inst.id)
+
+    def _instances_retitle(self, inst, args, _):
+        """(1.29) What the instance shows now, its app's word: its title and a line more under it (`details`), kept as
+        the platform keeps them (each one line: the title 120 characters at most, the line 200)."""
+        title = " ".join(str(args.get("title") or "").split())[:120]
+        detail = " ".join(str(args.get("detail") or "").split())[:200]
+        with self.lock:
+            now = self.instances.get(inst.id)
+            if now is None:
+                raise NotFound(f"{inst.id}: not open")
+            self.instances[inst.id] = Instance(**{**now.to_dict(), "title": title})
+            self.details[inst.id] = detail
 
     def _data_home(self, inst, args, _):
         if self.home is None:

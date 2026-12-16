@@ -141,6 +141,39 @@ test("one dock icon lists and opens either app instance", async ({ page, request
   );
 });
 
+// (1.29: instances.retitle) what an instance shows now -- a Browser's page, its address under it in place of its folder --
+// names its row in the Dock's menu, so the user can tell which instance shows what
+test("an instance's row in its Dock menu says what its app says it shows now", async ({ page, request }) => {
+  for (const name of ["first", "second"]) {
+    const response = await request.post("/api/apps/open", {
+      data: { app: "notepad", gatherer: GATHERER, folder: "/w/" + name },
+    });
+    expect(response.ok()).toBe(true);
+  }
+  await open(page);
+  const notepad = side(page).getByRole("button", { name: "Open Notepad", exact: true });
+  await notepad.click({ button: "right" });
+  await expect(menuItem(page, "first")).toBeVisible(); // as each opened: the title its app gave, its folder's name
+  await menuItem(page, "second").click();
+  await expect(appPane(page, "notepad").frameLocator("iframe").locator("#notes")).toBeAttached();
+  type Kit = { notes?: { instances: { retitle(title: string, o?: { detail?: string }): Promise<unknown> } } };
+  // (the shown pane's own frame, its kit connected: another of the app's frames may come first in the page's list)
+  const frame = (await appPane(page, "notepad").filter({ visible: true }).locator("iframe").elementHandle())!;
+  const shown = (await frame.contentFrame())!;
+  await expect.poll(() => shown.evaluate(() => typeof (window as Kit).notes?.instances?.retitle)).toBe("function");
+  await shown.evaluate(() => (window as Kit).notes!.instances.retitle("Example Domain", { detail: "example.com" }));
+  // a menu is made as it opens: one opened before the home with the new title reached the Sidebar (a few ms after
+  // the call is answered) says the old one till it is opened again
+  await expect(async () => {
+    if (await sideMenu(page).isVisible()) await page.keyboard.press("Escape"); // (a right-click opens, never shuts)
+    await notepad.click({ button: "right" });
+    await expect(menuItem(page, "Example Domain")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
+  await expect(menuItem(page, "Example Domain").locator(".at")).toHaveText("example.com"); // not its folder
+  await expect(menuItem(page, "first").locator(".at")).toHaveCount(0); // (none said: as before, named by its folder)
+  await expect(menuItem(page, "second")).toHaveCount(0);
+});
+
 test("Close All in an app's Dock menu closes every instance of it", async ({ page, request }) => {
   for (const name of ["first", "second"]) {
     const response = await request.post("/api/apps/open", {

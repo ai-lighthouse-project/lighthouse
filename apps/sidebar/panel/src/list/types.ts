@@ -37,6 +37,9 @@ export interface AppItem {
   app: AppManifest;
   id: string;
   title: string;
+  /** (1.29) a line more its app says of what it shows (a Browser's page's address; "": none), under its title in the
+   * Dock's menu in place of its folder */
+  detail: string;
   /** the user's name for it ("": none) */
   name: string;
   folder: string | null;

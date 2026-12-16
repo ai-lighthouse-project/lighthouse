@@ -296,6 +296,18 @@ export class Answers {
         return null;
       },
       "instances.machines": (c) => this.d.instances.machinesOf(files(c)),
+      // (1.29) what the calling instance shows now, its app's word: of an instance held here (one another Lighthouse
+      // instance opened is said there, where its backend runs)
+      "instances.retitle": (c, a) => {
+        const i = c.instance as Bound | undefined;
+        if (!i) throw new AppError("which instance?", 400);
+        const { title, detail } = (a ?? {}) as Row;
+        if (typeof title !== "string") throw new AppError("instances.retitle: say its title, a string", 400);
+        if (detail != null && typeof detail !== "string")
+          throw new AppError("instances.retitle: its detail, a string (or none)", 400);
+        if (!this.d.instances.retitle(i.id, title, detail)) throw new AppError(`${i.id}: not open here`, 404);
+        return null;
+      },
       "instances.move": async (c, a) => {
         const i = files(c);
         const row = (a ?? {}) as Row;

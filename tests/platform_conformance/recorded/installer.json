@@ -1918,7 +1918,7 @@
     "status": 400,
     "type": "application/json",
     "body": {
-     "error": "Notepad is written for Lighthouse's app protocol 9.0, and this Lighthouse speaks 1.28: a different major version. Update Lighthouse to run it."
+     "error": "Notepad is written for Lighthouse's app protocol 9.0, and this Lighthouse speaks 1.29: a different major version. Update Lighthouse to run it."
     }
    }
   ],

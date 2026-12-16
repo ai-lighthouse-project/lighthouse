@@ -158,7 +158,7 @@ export function dockMenu(entry: DockApp): MenuInfo {
     const { peer } = appPeerOf(item.inst);
     const note = [
       peer ? peerSaid(peer).text : null,
-      folder,
+      item.detail || folder, // (1.29) what its app says it shows -- a Browser's page's address -- else its folder
       status?.[1],
       notified && status?.[0] !== "notified" ? "Unread notification" : null,
     ]

@@ -52,6 +52,7 @@ import type { Manifest } from "@galaxia/protocol";
 import { AppError } from "../interfaces/dispatch.ts";
 import { folderOf, homeStored, instanceDict, instanceKey, instanceOf, LOCAL, movedTo } from "./instance_keys.ts";
 import { moveInstance, Serial, viewOf } from "./instance_moves.ts";
+import { retitler } from "./instance_titles.ts";
 import { cut, oneLine } from "../shared/text.ts";
 import { isoNow } from "../shared/clock.ts";
 import type { Store } from "../shared/store.ts";
@@ -365,6 +366,9 @@ export class Instances implements AppInstances {
     this.ring(i);
     return i;
   }
+
+  /** (1.29) What instance `id` shows now, its app's word (instance_titles.ts) -> it; null: none open here. */
+  retitle = retitler(this.byId, (g) => this.hooks.told(g));
 
   /** The instance moved from group `group` to `to`, with its task's or folder's actors (groups.ts): listed, reached
    * by its agents and heard by its group's there from now on (`app_regrouped`) -> it, moved. */

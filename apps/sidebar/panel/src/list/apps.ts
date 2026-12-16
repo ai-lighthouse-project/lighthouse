@@ -141,7 +141,16 @@ export function appsFollowHome(home: PageHome): void {
 function appOf(i: Instance, gname: string): AppItem | null {
   const app = L.appHost.named(i.app);
   return app && hasPanel(app)
-    ? { app, id: i.id, title: i.title || "", name: i.name || "", folder: i.folder || null, group: gname, inst: i }
+    ? {
+        app,
+        id: i.id,
+        title: i.title || "",
+        detail: i.detail || "",
+        name: i.name || "",
+        folder: i.folder || null,
+        group: gname,
+        inst: i,
+      }
     : null;
 }
 export const gathererApps = (gname: string): AppItem[] =>

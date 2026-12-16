@@ -17,6 +17,7 @@ import type { AgentCalls } from "../interfaces/services.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { Galaxias } from "./galaxias.ts";
 import { instanceDict, instanceOf, movedTo } from "./instance_keys.ts";
+import { saidMore } from "./instance_titles.ts";
 
 /** A record of the host's, as AgentAPI's `app_events` gives it. */
 export interface Followed {
@@ -254,7 +255,7 @@ export function homeInstances(ins: AppInstances) {
         ins.all().map((i) => {
           const there = ins.elsewhere?.(i.id) ?? null;
           const on = there ? { elsewhere: { name: there.name, home: there.home, up: there.up } } : {};
-          return [i.id, { ...instanceDict(i), attached: ins.agentsOf(i.id), ...on }];
+          return [i.id, { ...instanceDict(i), ...saidMore(i), attached: ins.agentsOf(i.id), ...on }];
         }),
       );
     },

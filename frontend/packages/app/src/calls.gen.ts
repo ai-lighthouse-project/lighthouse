@@ -9,8 +9,8 @@ import type { GalaxiaStream } from "@galaxia/protocol";
 
 export type JSONObject = Record<string, unknown>;
 
-/** Protocol 1.27: within a major version only additions. */
-export const PROTOCOL = "1.27";
+/** Protocol 1.29: within a major version only additions. */
+export const PROTOCOL = "1.29";
 /** The media type of a stream of frames (a request answered with Response.stream). */
 export const FRAMES = "application/vnd.galaxia.frames";
 /** The calls of the unbound object: the app's own, not one instance's. */
@@ -185,6 +185,8 @@ export interface HereInstances {
   machines(): Promise<unknown[]>;
   /** (Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23 (capability `docs`) */
   move(machine: string, options?: { folder?: string; view?: string }): Promise<JSONObject>;
+  /** what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line, 120 characters at most; "": none, its app's label shown -- which names it in the Dock's menu and the list, under the user's name for it where they gave one; and `detail`, a line more that says which it is (a Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or "": its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is said by that one. 1.29 */
+  retitle(title: string, options?: { detail?: string }): Promise<void>;
 }
 
 /** The calls bound to one instance (`galaxia.at(instance)`): `machines.*`. */
@@ -512,7 +514,7 @@ export interface SystemAgents {
   storedEvents(rows: unknown[], options?: { group?: string }): Promise<JSONObject>;
   /** one event, as the transcript shows it, in parts: {row_id, type, parts} (capability `chat`) */
   eventParts(row: number, options?: { group?: string }): Promise<JSONObject>;
-  /** a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid) (capability `organize`) */
+  /** a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). (1.28) `commands_folder`: the folder there its commands' executor opens at, with `commands_on` (a full path there, `~/...`; none: `~/<cwd's last part>`), placed there first. Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid) (capability `organize`) */
   create(
     group: string,
     options?: {
@@ -524,6 +526,7 @@ export interface SystemAgents {
       machine?: string;
       folder?: string;
       commands_on?: string;
+      commands_folder?: string;
       initial_folder?: string;
     },
   ): Promise<JSONObject>;
@@ -728,6 +731,8 @@ export interface SystemMachines {
   use(name: string): Promise<JSONObject>;
   /** (step 34) machine `name` no longer used as a client of this home: nothing new is placed there; what runs there runs on -> it (capability `manage_apps`) */
   unuse(name: string): Promise<JSONObject>;
+  /** (step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there (capability `organize`) */
+  listing(name: string, options?: { dir?: string }): Promise<JSONObject>;
   /** (step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them (capability `manage_apps`) */
   folders(name: string, options?: { folders?: unknown[] }): Promise<unknown[]>;
   /** (step 34) what starting it would run, running nothing, for the user's confirmation: `what` server (a new one on `machine`, its home `folder`), found (the server found stopped at `path`), client (this machine a client of the server found at `path`, in `folder`) -> {what, machine, folder, port, command} (capability `manage_apps`) */

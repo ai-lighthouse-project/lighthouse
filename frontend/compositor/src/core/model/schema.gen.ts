@@ -686,6 +686,8 @@ export interface components {
       machine?: string;
       elsewhere?: { name: string; up: boolean | null };
       title: string;
+      /** @description (1.29) a line more its app says of what it shows (a Browser's page's address), while it runs */
+      detail?: string;
       data: {
         [key: string]: unknown;
       };

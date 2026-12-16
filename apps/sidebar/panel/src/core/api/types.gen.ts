@@ -1877,6 +1877,8 @@ export interface components {
       machine?: string;
       /** @description (step 25) the one agent's whose own it is (its channel): an agent's own executor */
       agent?: string;
+      /** @description (1.29) a line more its app says of what it shows (a Browser's page's address), while it runs */
+      detail?: string;
     };
     /**
      * Item
@@ -2030,6 +2032,8 @@ export interface components {
       machine?: string;
       /** @description (step 25) the one agent's whose own it is (its channel): an agent's own executor */
       agent?: string;
+      /** @description (1.29) a line more its app says of what it shows (a Browser's page's address), while it runs */
+      detail?: string;
       /** @description (step 43, I5b) the Lighthouse instance of this server that opened it, and alone runs it, where it is another: its name, its folder, whether it is up (false: not running; null: not known) */
       elsewhere?: {
         name: string;
