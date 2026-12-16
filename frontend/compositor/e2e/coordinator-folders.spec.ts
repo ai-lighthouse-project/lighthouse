@@ -125,11 +125,13 @@ test('a folder with none starts one over itself from its "+" menu, on the harnes
   await folderLine(page).locator("button.new-actor").click();
   await expect(plusItems(page).first()).toHaveText("Agent");
   await expect(plusItems(page).nth(1)).toHaveText("Coordinator agent"); // after the new agent's line
-  const harness = sideMenu(page).getByRole("combobox", { name: "Coordinator agent's harness" });
-  await expect(harness.locator("option")).toHaveText(["Claude Code", "Codex"]);
   const line = sideMenu(page).getByRole("group", { name: "Coordinator agent" });
-  await expect(line.locator(".more-pick")).toHaveCount(0); // it runs here: no instance to pick (34b: no "…")
-  await harness.selectOption("codex");
+  // its harness its line's one choice, a click from its drop-down; it runs here: no Where to pick
+  const harness = line.getByRole("button", { name: /^Coordinator agent's harness: / });
+  await harness.click();
+  await expect(line.locator(".al-opt .nm")).toHaveText(["Claude Code", "Codex"]);
+  await expect(line.getByRole("button", { name: /^Where: / })).toHaveCount(0);
+  await line.getByRole("radio", { name: "Codex" }).click();
   await line.getByRole("menuitem").click();
   await expect.poll(() => asked.length).toBe(1);
   expect(asked[0]).toMatchObject({ over: `folder:${EDITOR}`, harness: "codex" });
@@ -158,9 +160,10 @@ test('the list head\'s "+" starts one over everything from its menu, after an ag
   await plus.click();
   await expect(plusItems(page).nth(0)).toHaveText("Agent"); // as a folder's "+" (then the apps)
   await expect(plusItems(page).nth(1)).toHaveText("Coordinator agent");
-  const harness = sideMenu(page).getByRole("combobox", { name: "Coordinator agent's harness" });
-  await harness.selectOption("codex");
-  await sideMenu(page).getByRole("group", { name: "Coordinator agent" }).getByRole("menuitem").click();
+  const line = sideMenu(page).getByRole("group", { name: "Coordinator agent" });
+  await line.getByRole("button", { name: /^Coordinator agent's harness: / }).click();
+  await line.getByRole("radio", { name: "Codex" }).click();
+  await line.getByRole("menuitem").click();
   await expect.poll(() => asked.length).toBe(1);
   expect(asked[0]).toMatchObject({ over: "all", harness: "codex" });
 });

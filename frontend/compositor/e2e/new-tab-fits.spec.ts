@@ -1,6 +1,7 @@
 // A NEW TAB's page in sight whole (the Launcher's: apps/launcher, the new_tab slot): its frame fills the tab's box --
 // not an iframe's own 300px, centred in it -- and what it draws lies inside that frame: its message box and line, the
-// apps under them, the hint, each drop-down and the directory's box, at the window sizes where they were cut off (the
+// apps under them, the hint, each drop-down and Where's box (the machine, the folder there and its picks), at the window
+// sizes where they were cut off (the
 // tests' own, the desktop app's first window, a short one, the list widened to leave the work area narrow). What is
 // taller than the frame scrolls: the page, a long drop-down. At a phone's width, where the work area is not placed and
 // no new tab's page is drawn, none is left drawn from a wider window either, cut short under what is shown.
@@ -17,8 +18,9 @@ type Group = { name: string; agents: Agent[]; [k: string]: unknown };
 type Home = Record<string, unknown> & { gatherers: Group[] };
 
 /** The home the Launcher follows, made longer: `groups` more groups (each a line of the In drop-down), and demo's
- * actors in five directories (the directory box's five picks); `apps` apps to open under the box. Claude Code and
- * Codex running, whatever the machine has (CI: neither), so the On drop-down is there with two lines. */
+ * actors in five directories (Where's box's five picks); `apps` apps to open under the box. Claude Code and Codex
+ * running, whatever the machine has (CI: neither), so the On drop-down is there with two lines; another Lighthouse of
+ * the server, so Where's box has its Machine drop-down too. */
 async function longHome(page: Page, opts: { groups?: number; apps?: number } = {}) {
   await launcherAs(page, {
     home: (h) => {
@@ -35,6 +37,7 @@ async function longHome(page: Page, opts: { groups?: number; apps?: number } = {
       }));
       for (let i = 1; i <= (opts.groups || 0); i++)
         home.gatherers.push({ ...demo, name: `group-${String(i).padStart(2, "0")}`, agents: [] });
+      home.launch_instances = [{ id: "peer", name: "A second Lighthouse", machine: "a-build-machine", up: true }];
       return home;
     },
     answers:
@@ -119,7 +122,7 @@ async function menuOutside(page: Page, sel: string): Promise<string[]> {
       !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
     )
       out.push(`${scroller.scrollHeight}px of it in ${scroller.clientHeight}px, not scrolling`);
-    for (const line of m.querySelectorAll("button, input")) {
+    for (const line of m.querySelectorAll("button, input, select")) {
       line.scrollIntoView({ block: "nearest" });
       inFrame(
         `its "${(line as HTMLElement).innerText || (line as HTMLInputElement).value}"`,
@@ -130,16 +133,20 @@ async function menuOutside(page: Page, sel: string): Promise<string[]> {
   });
 }
 
-/** Each drop-down and the directory's box, opened in turn: inside the frame. */
+/** Each drop-down and Where's box, opened in turn: inside the frame. */
 async function menusInside(page: Page) {
   for (const [chip, sel] of [
     ["in", ".nt-menu[role=menu]"],
-    ["dir", ".pop-box"],
+    ["where", ".pop-box"],
     ["on", ".nt-menu[role=menu]"],
   ]) {
     await launcher(page).locator(`.nt-chip[data-pop="nt:${chip}"]`).click();
     await expect(launcher(page).locator(sel)).toBeVisible();
-    if (chip === "dir") await expect(launcher(page).locator(`${sel} .folders button`)).toHaveCount(5);
+    if (chip === "where") {
+      // (this Lighthouse's folders a click away, and the Machine drop-down: this one, and the other Lighthouse)
+      await expect(launcher(page).locator(`${sel} .folders button`)).toHaveCount(5);
+      await expect(launcher(page).locator(`${sel} select[aria-label="Machine"] option`)).toHaveCount(2);
+    }
     expect(await menuOutside(page, sel), `the ${chip} chip's`).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(launcher(page).locator(sel)).toHaveCount(0);
@@ -158,7 +165,7 @@ for (const [what, size] of [
     await menusInside(page);
   });
 
-test("in a short window, each drop-down and the directory's box stay inside the frame, a long one scrolling", async ({
+test("in a short window, each drop-down and Where's box stay inside the frame, a long one scrolling", async ({
   page,
 }) => {
   await longHome(page, { groups: 24 });
