@@ -2,7 +2,7 @@
 // Launcher's own manifest, first party): drawn from the home it follows and the new tab the page tells it; Enter starts
 // an actor where its line says -- filed, shown in the tab, sent what was typed -- or says why not; an app opened in the
 // tab, or started with its agent; where the next new tab starts.
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { failure } from "@galaxia/protocol";
 import { useLauncher } from "./store";
@@ -28,7 +28,7 @@ describe("a new tab's page", () => {
     tab({ draft: "half a thought" });
     await act(async () => {}); // (the apps read)
     expect(box().value).toBe("half a thought");
-    expect([chip("in"), chip("group"), chip("dir"), chip("on")]).toEqual([
+    expect([chip("in"), chip("group"), chip("where"), chip("on")]).toEqual([
       "Top of the list",
       "demo",
       "~/demo",
@@ -114,7 +114,7 @@ describe("a new tab's page", () => {
     expect(screen.getByRole("button", { name: "Attach image" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^In\s?Top of the list$/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Group\s?demo$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Directory\s?~\/demo$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Where\s?~\/demo$/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^On\s?Claude Code/ })).toBeTruthy();
     fireEvent.change(box(), { target: { value: " Look at the parser " } });
     expect(go.disabled).toBe(false);
@@ -206,8 +206,8 @@ describe("a new tab's page", () => {
     homeIs(home({ gatherers: [demo, home().gatherers[1]] }));
     tab();
     await act(() => new Promise((r) => setTimeout(r, 5))); // (its box given the keyboard as the tab came: before)
-    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:dir"]')!);
-    const dialog = await screen.findByRole("dialog", { name: "Working directory" });
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:where"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Where it works" });
     const input = screen.getByRole("textbox", { name: "Working directory" }) as HTMLInputElement;
     expect(input.value).toBe("~/demo");
     expect([...dialog.querySelectorAll(".folders button")].map((b) => b.getAttribute("title"))).toEqual([
@@ -219,14 +219,14 @@ describe("a new tab's page", () => {
     expect(dialog.querySelector(".err")!.textContent).toBe("Which directory?"); // nothing typed: asked
     fireEvent.click(dialog.querySelector(".folders button[title='~/demo/sub']")!);
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(chip("dir")).toBe("~/demo/sub");
-    expect(screen.queryByRole("dialog", { name: "Working directory" })).toBeNull();
+    expect(chip("where")).toBe("~/demo/sub");
+    expect(screen.queryByRole("dialog", { name: "Where it works" })).toBeNull();
     fireEvent.change(box(), { target: { value: "here" } });
     await enter();
     expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo/sub", harness: "claude" }]);
   });
 
-  it("browses this machine's folders from its Directory box: a click goes into one, putting it in the box", async () => {
+  it("browses this machine's folders from its Where box: a click goes into one, putting it in the box", async () => {
     const disk: Record<string, string[]> = { "/h/demo": ["api", "web"], "/h/demo/web": [] };
     fake.answers["docs.listing"] = (a: Record<string, unknown>) => ({
       dir: a.dir,
@@ -235,8 +235,8 @@ describe("a new tab's page", () => {
     homeIs(home());
     tab();
     await act(() => new Promise((r) => setTimeout(r, 5)));
-    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:dir"]')!);
-    const dialog = await screen.findByRole("dialog", { name: "Working directory" });
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:where"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Where it works" });
     const input = screen.getByRole("textbox", { name: "Working directory" }) as HTMLInputElement;
     fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
     const browse = await screen.findByRole("group", { name: "Browse folders" });
@@ -247,7 +247,7 @@ describe("a new tab's page", () => {
     await screen.findByText("No folders in it");
     expect(input.value).toBe("~/demo/web");
     fireEvent.click(screen.getByRole("button", { name: "Use" }));
-    expect(chip("dir")).toBe("~/demo/web");
+    expect(chip("where")).toBe("~/demo/web");
     expect(dialog.isConnected).toBe(false);
   });
 
@@ -260,21 +260,21 @@ describe("a new tab's page", () => {
     const homeWith = (latest: string) => home({ gatherers: [demo(latest), home().gatherers[1]] });
     homeIs(homeWith("a"));
     tab();
-    expect(chip("dir")).toBe("~/demo");
+    expect(chip("where")).toBe("~/demo");
     fireEvent.change(box(), { target: { value: "typing" } });
     homeIs(homeWith("b")); // b at work: the group's latest active actor now
     fireEvent.change(box(), { target: { value: "typing on" } });
-    expect(chip("dir")).toBe("~/demo"); // as it was suggested
+    expect(chip("where")).toBe("~/demo"); // as it was suggested
     await enter();
     expect(fake.made("agents.create")).toEqual([{ group: "demo", cwd: "~/demo", harness: "claude" }]);
     tab({ tab: "t2" }); // a new tab: the place's directory as it is now
-    expect(chip("dir")).toBe("~/demo/sub");
+    expect(chip("where")).toBe("~/demo/sub");
     homeIs(homeWith("a"));
-    expect(chip("dir")).toBe("~/demo/sub");
+    expect(chip("where")).toBe("~/demo/sub");
     act(() => useLauncher.setState({ place: { folder: null, group: "side" }, cwd: null })); // (another place)
-    expect(chip("dir")).toBe("~/side");
+    expect(chip("where")).toBe("~/side");
     act(() => useLauncher.setState({ place: { folder: null, group: "demo" }, cwd: null }));
-    expect(chip("dir")).toBe("~/demo"); // another place, then this one again: taken anew
+    expect(chip("where")).toBe("~/demo"); // another place, then this one again: taken anew
   });
 
   it("starts one on its own, on the home's one database: filed in no folder", async () => {
@@ -323,7 +323,7 @@ describe("a new tab's page", () => {
     expect(fake.made("ui.link")).toEqual([{ href: "ag://settings/apps" }]);
   });
 
-  it("starts agents and apps on the selected same-server client", async () => {
+  it("starts agents and apps on the selected same-server client, in the folder picked there", async () => {
     const machine = "galaxia:peer";
     homeIs(
       home({
@@ -335,34 +335,99 @@ describe("a new tab's page", () => {
       }),
     );
     tab();
-    await act(async () => {});
-    expect(chip("machine")).toBe("First Lighthouse · mac"); // (this client, by its alias and machine as any other)
-    fireEvent.keyDown(document.querySelector('.nt-chip[data-pop="nt:machine"]')!, { key: "Enter" });
-    expect(screen.getByRole("menuitem", { name: "First Lighthouse · mac" })).toBeTruthy();
-    const offline = screen.getByRole("menuitem", { name: /Offline client/ });
-    expect(offline.hasAttribute("data-disabled")).toBe(true);
-    fireEvent.click(screen.getByRole("menuitem", { name: /Second Lighthouse/ }));
-    expect(chip("machine")).toBe("Second Lighthouse · vm");
-    expect(chip("dir")).toBe("~");
+    await act(() => new Promise((r) => setTimeout(r, 5))); // (its box given the keyboard as the tab came: before)
+    expect(chip("where")).toBe("~/demo"); // (this client's own folder: no machine said)
+    expect(screen.getByRole("button", { name: /^Where\s?~\/demo$/ })).toBeTruthy();
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:where"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Where it works" });
+    const pick = within(dialog).getByRole("combobox", { name: "Machine" }) as HTMLSelectElement;
+    // this client first, by its alias and machine as any other; one not running offered, said so, not to be picked
+    expect([...pick.options].map((o) => [o.text, o.disabled])).toEqual([
+      ["First Lighthouse · mac", false],
+      ["Second Lighthouse · vm", false],
+      ["Offline client · elsewhere · not running", true],
+    ]);
+    fireEvent.change(pick, { target: { value: machine } });
+    const input = within(dialog).getByRole("textbox", { name: "Working directory" }) as HTMLInputElement;
+    expect(input.value).toBe("~"); // (its folders are not this one's: from its home)
+    expect(dialog.querySelector(".folders")).toBeNull(); // (nor the folders this one's agents work in)
+    fireEvent.change(input, { target: { value: "~/work/api" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(chip("where")).toBe("Second Lighthouse · vm · ~/work/api");
+    expect(dialog.isConnected).toBe(false);
 
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Notepad" })));
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Browser" })));
     fireEvent.change(box(), { target: { value: "Look at this project" } });
     await enter();
 
-    expect(fake.made("apps.open")).toEqual([{ app: "notepad", group: "demo", machine, folder: "~" }]);
-    expect(fake.made("apps.start")).toEqual([{ app: "browser", group: "demo", machine, harness: "claude" }]);
-    expect(fake.made("agents.create")).toEqual([{ group: "demo", machine, cwd: "~", harness: "claude" }]);
+    expect(fake.made("apps.open")).toEqual([{ app: "notepad", group: "demo", machine, folder: "~/work/api" }]);
+    expect(fake.made("apps.start")).toEqual([
+      { app: "browser", group: "demo", machine, harness: "claude", cwd: "~/work/api" },
+    ]);
+    expect(fake.made("agents.create")).toEqual([{ group: "demo", machine, cwd: "~/work/api", harness: "claude" }]);
+  });
+
+  it("browses the folders of the machine picked under Where: another Lighthouse's for the start's group, a commands machine's, this one's", async () => {
+    const disk: Record<string, string[]> = { "/h/demo": ["api"], "/home/u": ["proj", "srv"], "/home/u/proj": [] };
+    fake.answers["docs.listing"] = (a: Record<string, unknown>) => ({
+      dir: a.dir,
+      entries: (disk[String(a.dir)] ?? []).map((name) => ({ name, dir: true })),
+    });
+    fake.answers["machines.listing"] = (a: Record<string, unknown>) => {
+      const dir = a.dir === "~" ? "/home/u" : String(a.dir);
+      return { dir, home: "/home/u", folders: disk[dir] ?? [], more: false };
+    };
+    homeIs(
+      home({
+        machines: [{ name: "vm1", state: "reachable", used: true }],
+        launch_instances: [{ id: "peer", name: "Second Lighthouse", machine: "vm", up: true }],
+      }),
+    );
+    tab();
+    await act(() => new Promise((r) => setTimeout(r, 5)));
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:where"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Where it works" });
+    const pick = within(dialog).getByRole("combobox", { name: "Machine" });
+    const input = within(dialog).getByRole("textbox", { name: "Working directory" }) as HTMLInputElement;
+    const browse = async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: "Browse…" }));
+      return within(dialog).findByRole("group", { name: "Browse folders" });
+    };
+
+    fireEvent.change(pick, { target: { value: "galaxia:peer" } });
+    await browse();
+    await within(dialog).findByText("proj");
+    expect(fake.made("machines.listing")).toEqual([{ name: "galaxia:peer", dir: "~", group: "demo" }]);
+    fireEvent.click(within(dialog).getByText("proj"));
+    await within(dialog).findByText("No folders in it");
+    expect(input.value).toBe("/home/u/proj");
+
+    fireEvent.change(pick, { target: { value: "vm1" } }); // (its own folder: from its home, the peer's kept for it)
+    expect(input.value).toBe("~");
+    await browse();
+    await within(dialog).findByText("srv");
+    expect(fake.made("machines.listing").at(-1)).toEqual({ name: "vm1", dir: "~" }); // (no group: not a launch)
+
+    fireEvent.change(pick, { target: { value: "galaxia:peer" } });
+    expect(input.value).toBe("/home/u/proj");
+    fireEvent.change(pick, { target: { value: "local" } });
+    expect(input.value).toBe("~/demo");
+    await browse();
+    await within(dialog).findByText("api");
+    expect(fake.made("docs.listing")).toEqual([{ dir: "/h/demo", root: "/" }]);
   });
 
   it("(1.28) runs a SSH or backend machine's commands there: the agent starts here, in its own folder, its commands in the folder picked there", async () => {
     fake.answers["apps.list"] = { apps: [{ name: "notepad", label: "Notepad" }] };
     homeIs(home({ machines: [{ name: "vm1", state: "reachable", used: true }] }));
     tab();
-    await act(async () => {});
-    fireEvent.keyDown(document.querySelector('.nt-chip[data-pop="nt:machine"]')!, { key: "Enter" });
-    fireEvent.click(screen.getByRole("menuitem", { name: /vm1 · commands/ }));
-    expect(chip("dir")).toBe("~"); // the folder there, from its home
+    await act(() => new Promise((r) => setTimeout(r, 5)));
+    fireEvent.click(document.querySelector('.nt-chip[data-pop="nt:where"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Where it works" });
+    fireEvent.change(within(dialog).getByRole("combobox", { name: "Machine" }), { target: { value: "vm1" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Use" }));
+    expect(chip("where")).toBe("vm1 · commands · ~"); // the folder there, from its home
     // no app opens on a commands machine: its folder is not one of this Lighthouse
     expect(screen.getByRole("button", { name: "Notepad" }).hasAttribute("disabled")).toBe(true);
     fireEvent.change(box(), { target: { value: "Check the build" } });

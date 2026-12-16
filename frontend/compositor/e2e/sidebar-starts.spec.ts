@@ -31,13 +31,17 @@ import {
   CLAUDE_CHANNEL,
   hungAlike,
   machine,
+  chipValue,
+  lineChip,
+  lineOf,
+  lineOption,
+  lineOptions,
+  lineStart,
   menuItem,
-  moreOf,
-  options,
-  pick,
   settled,
   startable,
-  startWith,
+  whereFolder,
+  whereMachine,
   type Group,
 } from "./sidebar-starts-kit";
 import { appOrigin, chat, expect, homeAs, oneProcess, panelMenu, PASS, Refusal, test } from "./test";
@@ -94,14 +98,18 @@ test("a folder's + in the Sidebar: its Agent starts one there on the default har
     const entries = sideMenu(page).locator("[role=menuitem] .nm");
     await expect(entries.first()).toHaveText("Agent");
     await expect(entries.filter({ hasNotText: /^(Agent|Coordinator agent.*)$/ })).toHaveCount(0);
-    // on its line, its harness (the default picked) -- no line of its own for it; (34b) where it runs in its "…" form,
-    // and no row there with this Lighthouse alone to run on
-    await expect(pick(page, "Harness")).toHaveValue("claude");
-    await expect(options(page, "Harness")).toHaveText(["Claude Code", "Codex"]);
-    await moreOf(page).click();
-    await expect(startWith(page).getByRole("combobox")).toHaveText([/./]); // (its Group alone)
-    await expect(pick(page, "Runs on")).toHaveCount(0);
-    await expect(pick(page, "Its commands on")).toHaveCount(0);
+    // under its line, its chips as a new tab's: its group, where it works -- the folder its newest agent works in --
+    // and its harness (the default picked), no line of its own for it; no machine to pick with this Lighthouse alone
+    await expect(chipValue(page, "Group")).toHaveText(GATHERER);
+    await expect(chipValue(page, "Where")).toHaveText("/work/demo");
+    await expect(chipValue(page, "Harness")).toHaveText("Claude Code");
+    await lineChip(page, "Harness").click();
+    await expect(lineOptions(page)).toHaveText(["Claude Code", "Codex"]);
+    await lineChip(page, "Harness").click();
+    await lineChip(page, "Where").click();
+    await expect(whereFolder(page)).toHaveValue("/work/demo");
+    await expect(whereMachine(page)).toHaveCount(0);
+    await lineChip(page, "Where").click();
     await expect(menuItem(page, "on Codex")).toHaveCount(0);
     // its face: the avatar the group's next actor is given (the home's next_avatar), the harness picked at its corner
     const face = menuItem(page, "Agent").locator(".nx img");
@@ -139,7 +147,7 @@ test("a folder's + in the Sidebar: its Agent starts one there on the default har
   }
 });
 
-test("the + menu's Agent line: its harness drop-down on the home's default -- Settings' [start] harness -- and (34b) in its '…' where it runs and where its commands run, by instance", async ({
+test("the + menu's Agent line: its harness on the home's default -- Settings' [start] harness -- and its Where: the machine it runs on, or its commands alone, and the folder there, by instance", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
@@ -166,58 +174,72 @@ test("the + menu's Agent line: its harness drop-down on the home's default -- Se
   await row.hover();
   await row.locator("button.new-actor").click();
   await expect(menuItem(page, "Agent")).toHaveCount(1);
-  await expect(pick(page, "Harness")).toHaveValue("codex"); // (the default first)
-  await expect(options(page, "Harness")).toHaveText(["Codex", "Claude Code"]);
-  await expect(pick(page, "Runs on")).toHaveCount(0); // (in its "…" form, not on the line)
-  await moreOf(page).click();
-  // where it runs: this Lighthouse, or a full client (mac); where its commands run: any instance, backend-only ones too
-  await expect(pick(page, "Runs on")).toHaveValue("local");
-  await expect(options(page, "Runs on")).toHaveText(["This Lighthouse", "mac · a full client"]); // (34c: not nowin)
-  await expect(pick(page, "Its commands on")).toHaveValue("");
-  await expect(options(page, "Its commands on")).toHaveText([
-    "Same as it runs on",
+  await expect(chipValue(page, "Harness")).toHaveText("Codex"); // (the default first)
+  await lineChip(page, "Harness").click();
+  await expect(lineOptions(page)).toHaveText(["Codex", "Claude Code"]);
+  await expect(whereMachine(page)).toHaveCount(0); // (in Where's box: the machine and the folder there, one box)
+  await lineChip(page, "Where").click();
+  // where it works: this Lighthouse, or a full client it runs on (mac); then any machine its commands alone may run on,
+  // backend-only ones too -- each by instance, one with something wrong in reaching it said so, not to be picked
+  await expect(whereMachine(page)).toHaveValue("local");
+  await expect(whereMachine(page).locator("option")).toHaveText([
     "This Lighthouse",
-    "vm · a backend-only client",
-    "box · a backend-only client · unreachable",
-    "mac · a full client",
-    "nowin · a full client, no window", // (34c: its commands may run there all the same)
+    "mac · a full client", // (34c: not nowin)
+    "vm · commands",
+    "box · commands · unreachable",
+    "mac · commands",
+    "nowin · commands", // (34c: its commands may run there all the same)
   ]);
+  await expect(whereMachine(page).locator("option:disabled")).toHaveText(["box · commands · unreachable"]);
   // the default: Codex, on this Lighthouse -- no instance named
   await menuItem(page, "Agent").click();
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/demo", harness: "codex" }]);
-  // its run here, its commands on vm: commands_on alone (the platform puts its folder at ~/<its last part> there)
+  // its run here, its commands on vm: commands_on alone (the platform puts its folder at ~/<its last part> there, as
+  // Where says it)
   await row.hover();
   await row.locator("button.new-actor").click();
-  await pick(page, "Harness").selectOption("claude");
-  await moreOf(page).click();
-  await pick(page, "Its commands on").selectOption("vm");
-  await expect(sidePopup(page)).toHaveCount(1); // (picking starts nothing: "Agent", or the form's Start, does)
+  await lineChip(page, "Harness").click();
+  await lineOption(page, "Claude Code").click();
+  await lineChip(page, "Where").click();
+  await whereMachine(page).selectOption("cmd:vm");
+  await expect(whereFolder(page)).toHaveValue("~/demo");
+  await expect(chipValue(page, "Where")).toHaveText("vm · commands · ~/demo");
+  await expect(sidePopup(page)).toHaveCount(1); // (picking starts nothing: "Agent", Start or Enter does)
   expect(asked).toHaveLength(1);
   await menuItem(page, "Agent").click();
   await expect
     .poll(() => asked.at(-1))
     .toEqual({ group: GATHERER, cwd: "/work/demo", harness: "claude", commands_on: "vm" });
-  // run on mac, a full client -- what may come of it said under the row -- its commands here: both named
+  // its commands on vm in a folder picked there: the agent here, its commands' executor at it
   await row.hover();
   await row.locator("button.new-actor").click();
-  await moreOf(page).click();
-  await pick(page, "Runs on").selectOption("mac");
-  await expect(startWith(page)).toContainText("Refused at start if mac's window onto this Lighthouse has stopped");
-  await pick(page, "Its commands on").selectOption("local");
-  await startWith(page).getByRole("button", { name: "Start" }).click();
+  await lineChip(page, "Where").click();
+  await whereMachine(page).selectOption("cmd:vm");
+  await whereFolder(page).fill("/srv/build");
+  await whereFolder(page).press("Enter");
   await expect
     .poll(() => asked.at(-1))
     .toEqual({
       group: GATHERER,
       cwd: "/work/demo",
       harness: "codex",
-      machine: "mac",
-      folder: "~/demo",
-      commands_on: "local",
+      commands_on: "vm",
+      commands_folder: "/srv/build",
     });
+  // run on mac, a full client -- what may come of it said under the box -- in the folder there its Where says
+  await row.hover();
+  await row.locator("button.new-actor").click();
+  await lineChip(page, "Where").click();
+  await whereMachine(page).selectOption("mac");
+  await expect(lineOf(page)).toContainText("Refused at start if mac's window onto this Lighthouse has stopped");
+  await expect(whereFolder(page)).toHaveValue("~/demo");
+  await lineStart(page).click();
+  await expect
+    .poll(() => asked.at(-1))
+    .toEqual({ group: GATHERER, cwd: "/work/demo", harness: "codex", machine: "mac", folder: "~/demo" });
 });
 
-test("the rail's card starts a new agent: its harness picked from a drop-down where the card was, its directory asked in a box there if it fails", async ({
+test("the rail's card starts a new agent: its harness picked from its line's chip where the card was, its directory asked in a box there if it fails", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
@@ -252,7 +274,8 @@ test("the rail's card starts a new agent: its harness picked from a drop-down wh
     frame = (await page.locator(SIDE).boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(frame.x + frame.width); // beside the rail, not over it
   expect(hungAlike(menu, at)).toBe(true);
-  await pick(page, "Harness").selectOption("codex");
+  await lineChip(page, "Harness").click();
+  await lineOption(page, "Codex").click();
   await menuItem(page, "Agent").click();
   // started in the directory its newest actor works in; that failing, a box asks for one there, saying why
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/demo", harness: "codex" }]);
@@ -332,7 +355,7 @@ test("a start box's Browse…: this machine's folders, a click going into one an
   await expect(sidePopup(page)).toHaveCount(0); // started: closed
 });
 
-test("with no directory known, the + menu's Agent opens the list's form for a new agent -- its harnesses' buttons, no app's: Enter starts the one chosen", async ({
+test("with no directory known, the + menu's Agent asks for one in its Where, in the menu -- no form after: Enter there starts it", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
@@ -350,32 +373,20 @@ test("with no directory known, the + menu's Agent opens the list's form for a ne
   const row = folderLine(page, GATHERER);
   await row.hover();
   await row.locator("button.new-actor").click();
+  await expect(chipValue(page, "Where")).toHaveText("Choose a folder");
   await menuItem(page, "Agent").click();
-  const form = side(page).locator("form.newform");
-  await expect(form).toBeVisible();
-  await expect(form.locator(".desc")).toHaveText(`New agent in ${GATHERER}`);
-  await expect(form.locator("button.primary")).toContainText("Claude Code"); // the one chosen: Enter's
-  // an actor's start alone: Browse… beside its directory, Cancel and a button for each harness -- not Scribe, which
-  // starts with an agent of its own (the menu's own line, opening its box); each fits in the form
-  await expect(form.locator("button")).toHaveText(["Browse…", "Cancel", /Claude Code/]);
-  await expect(form.locator(".app-mark")).toHaveCount(0);
-  expect(await form.evaluate((f) => f.scrollWidth <= f.clientWidth && f.scrollHeight <= f.clientHeight)).toBe(true);
-  const input = form.locator("input[name=cwd]");
-  await expect(input).toBeFocused();
-  await input.fill("/work/fresh");
-  await input.press("Enter");
+  // nothing started: its Where's box open, its folder's box given the keys -- the list's form never opened
+  await expect(whereFolder(page)).toBeFocused();
+  await expect(whereFolder(page)).toHaveValue("");
+  await expect(side(page).locator("form.newform")).toHaveCount(0);
+  expect(asked).toEqual([]);
+  await whereFolder(page).fill("/work/fresh");
+  await whereFolder(page).press("Enter");
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/fresh", harness: "claude" }]);
-  await expect(form).toHaveCount(0); // started: gone
+  await expect(sidePopup(page)).toHaveCount(0); // started: closed
+  await expect(side(page).locator("form.newform")).toHaveCount(0);
   const own = await groupFolder(page);
   await expect.poll(() => held.made("layout.set_start")).toEqual([{ place: { folder: own } }]);
-  // Cancel takes it away, nothing started
-  await row.hover();
-  await row.locator("button.new-actor").click();
-  await menuItem(page, "Agent").click();
-  await expect(form).toBeVisible();
-  await form.getByRole("button", { name: "Cancel" }).click();
-  await expect(form).toHaveCount(0);
-  expect(asked).toHaveLength(1);
 });
 
 test("an app with an agent of its own started from Apps: its box in the menu's place, then its panel above, its agent below, one task", async ({

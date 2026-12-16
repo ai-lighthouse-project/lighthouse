@@ -52,22 +52,47 @@
 .row-menu button.small { padding-top: 1px; padding-bottom: 3px; }
 .row-menu button.small > :is(svg, .badge) { width: 12px; height: 12px; justify-self: center; }
 .row-menu button.small .nm { font-weight: 400; font-size: var(--fs-meta); color: var(--ink-2); }
-/* a new agent's line (AgentLine.tsx): "Agent", then its harness and its machine drop-downs on the same line, a note under
-   them all */
-.row-menu .agent-line { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 1px 4px; }
-.row-menu .agent-line.one-pick > button[role="menuitem"] { grid-column: 1 / 3; } /* no harness to pick (an app's): its "…" alone after it */
-.row-menu .agent-line .more-pick { grid-column: 3; padding: 0 6px; border: 1px solid var(--ring); border-radius: 5px; background: none; color: inherit; cursor: pointer; }
-.row-menu .agent-line .more-pick[aria-expanded="true"] { background: var(--hover, rgba(127, 127, 127, 0.12)); }
-/* (step 35, 34b) its "…" form: a row each -- its label, its drop-down -- under the line */
-.row-menu .agent-line .start-more { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 3px 6px; padding: 2px 8px 4px 34px; }
-.row-menu .start-more .sm-row { display: contents; }
-.row-menu .start-more .sm-lbl { color: var(--muted); font-size: var(--fs-meta); }
-.row-menu .start-more .sm-note { grid-column: 2; color: var(--muted); font-size: var(--fs-meta); line-height: 1.35; }
-.row-menu .start-more .sm-go { display: block; grid-column: 1 / -1; justify-self: end; }
-.row-menu .agent-line .at { grid-column: 1 / -1; padding: 0 8px 3px 34px; color: var(--muted); font-size: var(--fs-meta); line-height: 1.35; }
-.row-menu .agent-line .pick { width: 100%; min-width: 0; padding: 2px 4px; border: 1px solid var(--ring); border-radius: 5px;
-  background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-meta); cursor: pointer; }
-.row-menu .agent-line .pick:focus-visible { outline: 2px solid var(--s1); outline-offset: 0; }
+/* a new agent's line (AgentLine.tsx), as a new tab draws its line: "Agent", then under it its chips -- its group, where
+   it works, its harness -- and Start; the box of the chip open under them, set in as they are; a note under them all */
+.row-menu .agent-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; min-width: 0; }
+.row-menu .agent-line .al-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; padding: 0 6px 4px 32px; }
+.row-menu .agent-line .al-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; padding: 2px 7px;
+  border: 1px solid var(--ring); border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-meta); line-height: 1.3; }
+.row-menu .agent-line .al-chip:hover:not(:disabled), .row-menu .agent-line .al-chip:focus-visible,
+.row-menu .agent-line .al-chip[aria-expanded="true"] { background: var(--wash); color: var(--ink); outline: none; }
+.row-menu .agent-line .al-chip:disabled { cursor: default; }
+.row-menu .agent-line .al-chip > svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.row-menu .agent-line .al-chip .al-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-menu .agent-line .al-mk { display: inline-flex; flex: none; }
+.row-menu .agent-line .al-mk :is(svg, .badge, img) { width: 14px; height: 14px; display: block; }
+.row-menu .agent-line .al-go { display: block; margin-left: auto; padding: 2px 10px; border: 1px solid var(--s1); border-radius: 999px;
+  background: var(--s1); color: #fff; font: inherit; font-size: var(--fs-meta); font-weight: 600; line-height: 1.3; }
+.row-menu .agent-line .al-go:hover, .row-menu .agent-line .al-go:focus-visible { background: var(--s1); filter: brightness(1.08); outline: none; }
+.row-menu .agent-line .at { padding: 0 8px 3px 32px; color: var(--muted); font-size: var(--fs-meta); line-height: 1.35; }
+/* the open chip's box: its choices, or Where's (@galaxia/ui's WhereBox: the machine, the folder and its Browse…, the
+   folders its agents work in) */
+.row-menu .agent-line .al-box { display: grid; gap: 6px; min-width: 0; margin: 0 4px 4px 32px; padding: 6px; border: 1px solid var(--grid);
+  border-radius: 6px; font-size: var(--fs-meta); color: var(--ink-2); }
+.row-menu .agent-line .al-box > .note { color: var(--muted); line-height: 1.35; }
+.row-menu .agent-line .al-opts { display: grid; gap: 1px; min-width: 0; }
+.row-menu .agent-line .al-opt { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 6px; border-radius: 4px; font-size: var(--fs-meta); }
+.row-menu .agent-line .al-opt .nm { font-weight: 400; }
+.row-menu .agent-line .al-opt[aria-checked="true"] { background: var(--wash); box-shadow: inset 2px 0 0 var(--s1); }
+.row-menu .agent-line .al-opt[aria-checked="true"] .nm { font-weight: 600; }
+.row-menu .agent-line .al-opt .note { margin-left: auto; color: var(--muted); font-size: var(--fs-label); white-space: nowrap; }
+.row-menu .agent-line .al-opt:disabled { opacity: 0.5; cursor: default; }
+.row-menu .agent-line :is(.al-name, .where-box label) { display: grid; gap: 3px; min-width: 0; }
+.row-menu .agent-line :is(.al-name input, .where-box input, .where-box select) { width: 100%; box-sizing: border-box; min-width: 0;
+  padding: 3px 6px; border: 1px solid var(--grid); border-radius: 5px; background: var(--page); color: var(--ink);
+  font: var(--fs-meta)/1.4 var(--mono, ui-monospace, monospace); }
+.row-menu .agent-line .where-box select { font-family: inherit; }
+.row-menu .agent-line .where-box { display: grid; gap: 6px; min-width: 0; }
+.row-menu .agent-line .where-box .browse-btn { display: block; padding: 3px 8px; border: 1px solid var(--grid); border-radius: 5px; font-size: var(--fs-meta); }
+.row-menu .agent-line .where-box .folders { display: grid; gap: 1px; min-width: 0; }
+.row-menu .agent-line .where-box .folders .lbl { color: var(--muted); font-size: var(--fs-label); }
+.row-menu .agent-line .where-box .folders button { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 3px 6px; }
+.row-menu .agent-line .where-box .folders button .at { grid-column: 2; padding: 0; white-space: nowrap; }
+.row-menu .agent-line .where-box .browse .b-list { max-height: 180px; }
 button.primary { background: var(--s1); border-color: var(--s1); color: #fff; }
 button.primary:hover { filter: brightness(1.06); background: var(--s1); }
 button:disabled { opacity: .5; cursor: default; }

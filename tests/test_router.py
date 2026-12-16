@@ -121,6 +121,23 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(header.get("error"), "unavailable")
         self.assertEqual(self.seen, [])
 
+    def test_a_peers_folders_need_a_router_that_checks_the_browse_at_both_ends(self):
+        """(router 1.4) A start box's Browse… of another instance's folders (`machines.listing`) is checked as a launch
+        is: a router older than 1.4 passes it unchecked, so the asking link never sends it, and a receiving link refuses
+        one such a router forwards."""
+        self.server.stop(0.2)
+        self.serve("1.3")
+        self.assertTrue(until(lambda: all(l.connected for l in self.links.values())
+                              and set(self.router.joined) == {"id-a", "id-b"}))
+        self.seen.clear()
+        args = {"op": "machines.listing", "args": {"group": "g", "dir": "~"}}
+        with self.assertRaisesRegex(rpc.Unavailable, "Update the data server before browsing"):
+            self.links["a"].call("id-b", "platform", args)
+        header, _ = self.router.joined["id-b"].link.call(
+            "serve", rpc.frames.dumps({"from": "id-a", "op": "platform", "args": args}), 2)
+        self.assertEqual(header.get("error"), "unavailable")
+        self.assertEqual(self.seen, [])
+
     def test_an_instance_not_connected_is_refused_at_once(self):
         self.router.started -= GRACE                                         # (a router up longer than the grace)
         t = time.monotonic()
@@ -281,7 +298,7 @@ class ReplicaLaunchTest(unittest.TestCase):
                                       said=lambda text: None).start()
 
     def launch(self, frm, to, group="g", alone=False, op="agents.create"):
-        key = "group" if op == "apps.start" else "gatherer"
+        key = "group" if op in ("apps.start", "machines.listing") else "gatherer"
         return self.links[frm].call(f"id-{to}", "platform", {"op": op, "args": {key: group, "alone": alone}})
 
     def assertForbidden(self, frm, to, **kw):
@@ -303,11 +320,11 @@ class ReplicaLaunchTest(unittest.TestCase):
         return sock
 
     def test_a_full_client_over_a_replica_launches_both_ways(self):
-        for op in ("agents.create", "agents.stageImages", "apps.open", "apps.start"):
+        for op in ("agents.create", "agents.stageImages", "apps.open", "apps.start", "machines.listing"):
             with self.subTest(op=op):
                 self.assertEqual(self.launch("a", "vm", op=op), {"by": "vm"})
                 self.assertEqual(self.launch("vm", "a", op=op), {"by": "a"})
-        self.assertEqual(len(self.seen), 8)
+        self.assertEqual(len(self.seen), 10)
 
     def test_the_replicas_groups_bound_the_full_client_over_it(self):
         self.list_copies({self.COPY: {"scope": {"groups": ["g"]}}})
@@ -318,6 +335,19 @@ class ReplicaLaunchTest(unittest.TestCase):
         self.assertForbidden("a", "vm", group="g", alone=True)
         self.list_copies({self.COPY: {"name": "no scope said"}})
         self.assertForbidden("a", "vm", group="g")
+        self.assertEqual([s[0] for s in self.seen], ["vm", "a"])
+
+    def test_the_replicas_groups_bound_a_browse_of_its_folders(self):
+        """(router 1.4) Browse… of another instance's folders is bounded as a launch in the start's group: a group the
+        replica does not hold, none said, or on its own over a replica of some groups, refused before either side
+        lists anything."""
+        self.list_copies({self.COPY: {"scope": {"groups": ["g"]}}})
+        self.assertEqual(self.launch("a", "vm", group="g", op="machines.listing"), {"by": "vm"})
+        self.assertEqual(self.launch("vm", "a", group="g", op="machines.listing"), {"by": "a"})
+        for frm, to, kw in (("a", "vm", {"group": "h"}), ("vm", "a", {"group": "h"}), ("a", "vm", {"alone": True}),
+                            ("a", "vm", {"group": ""})):
+            with self.subTest(frm=frm, **kw):
+                self.assertForbidden(frm, to, op="machines.listing", **kw)
         self.assertEqual([s[0] for s in self.seen], ["vm", "a"])
 
     def deliver(self, frm, to, group="g", alone=False):

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Html } from "../page/PageNode";
 import { AgentLine } from "./AgentLine";
+import { listFoldersOn } from "./listing";
 import type { ListHost, MenuInfo, StartMenu } from "./host";
 import { focusBack, menuWire, openMenu } from "./menu-popup";
 import { rowPop, watchPop } from "./start-popup";
@@ -148,7 +149,9 @@ function MenuHere({ host, trigger, children, menu, opening, closed }: MenuProps)
     if (back) button.current?.focus();
   };
   const keys = (ev: KeyboardEvent<HTMLDivElement>) => {
-    if (ev.target instanceof HTMLSelectElement) return; // (a drop-down's keys its own: arrows pick in it)
+    // (a drop-down's keys its own, arrows picking in it; a box's, typed in it -- but Esc, the menu's)
+    const box = ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLInputElement;
+    if (box && ev.key !== "Escape") return;
     const items = [...(list.current?.querySelectorAll<HTMLElement>("[role=menuitem]") || [])];
     const at = items.indexOf(document.activeElement as HTMLElement);
     const go = (i: number) => items[(i + items.length) % items.length]?.focus();
@@ -205,6 +208,7 @@ function MenuHere({ host, trigger, children, menu, opening, closed }: MenuProps)
                   shut(false);
                   if (button.current) it.run(button.current, picked);
                 }}
+                list={(dir, machine, scope) => listFoldersOn(machine, scope)(dir)}
               />
             ) : it.acts?.length ? (
               <div key={`${i}:${it.text}`} className="menu-line">

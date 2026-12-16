@@ -1,6 +1,7 @@
 """Authorize cross-instance launches using the data server's current replica scope -- and (router 1.3) an agent's
 message to another instance's agent (`deliver`: the agent service's instances.DELIVER), checked as a launch is: both
-connections verified, the receiving agent's group held by both clients' replicas."""
+connections verified, the receiving agent's group held by both clients' replicas; (router 1.4) so is a start box's
+Browse… on another instance (`machines.listing`: its folders read there, for a start in its `group`)."""
 
 from typing import Any, Dict, Optional
 
@@ -14,11 +15,17 @@ AUTH_VERSION = "1.2"
 #: router that checks it (its `call`), and a receiver's link that asks it to have (link.py's `_serve`), 1.3 or later.
 DELIVER = "deliver"
 DELIVER_VERSION = "1.3"
+#: (2026-12-16) A start box's Browse… on another instance: its folders read there (the platform's machines.listing, as
+#: PeerLaunch asks it), checked as a launch in the group the start is for -- by a router, and at a receiver's link, of
+#: 1.4 or later, an older router passing it unchecked.
+LISTING = "machines.listing"
+LISTING_VERSION = "1.4"
 GROUP_KEYS = {
     "agents.create": "gatherer",
     "agents.stageImages": "gatherer",
     "apps.open": "gatherer",
     "apps.start": "group",
+    LISTING: "group",
 }
 
 
@@ -37,6 +44,9 @@ def require_server(op: str, args: Any, version: str) -> None:
     if op == DELIVER:
         if not compatible(version, DELIVER_VERSION):
             raise rpc.Unavailable("Update the data server before messaging an agent on another Lighthouse client.")
+    elif isinstance(args, dict) and args.get("op") == LISTING:
+        if not compatible(version, LISTING_VERSION):
+            raise rpc.Unavailable("Update the data server before browsing another Lighthouse client's folders.")
     elif not compatible(version, AUTH_VERSION):
         raise rpc.Unavailable("Update the data server before launching on another Lighthouse client.")
 

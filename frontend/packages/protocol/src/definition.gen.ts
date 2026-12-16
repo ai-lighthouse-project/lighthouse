@@ -5,8 +5,8 @@
 // stale. Not edited by hand.
 import type { CallDef, HandlerDef, TypedCall } from "./definition.ts";
 
-/** Protocol 1.29: within a major version only additions. */
-export const PROTOCOL = "1.29";
+/** Protocol 1.30: within a major version only additions. */
+export const PROTOCOL = "1.30";
 /** Each call a panel makes. */
 export const CALLS: Readonly<Record<string, CallDef>> = {
   "agents.attached": { where: "both", params: [], capability: null, stream: false },
@@ -496,7 +496,12 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
   "machines.instances": { where: "both", params: [], capability: "manage_apps", stream: false },
   "machines.use": { where: "both", params: ["name"], capability: "manage_apps", stream: false },
   "machines.unuse": { where: "both", params: ["name"], capability: "manage_apps", stream: false },
-  "machines.listing": { where: "both", params: ["name", "dir?"], capability: "organize", stream: false },
+  "machines.listing": {
+    where: "both",
+    params: ["name", "dir?", "group?", "alone?"],
+    capability: "organize",
+    stream: false,
+  },
   "machines.folders": { where: "both", params: ["name", "folders?"], capability: "manage_apps", stream: false },
   "machines.starting": {
     where: "both",
@@ -1942,7 +1947,7 @@ export const TYPED: Readonly<{
     },
     "machines.listing": {
       where: "both",
-      params: { name: "string", "dir?": "string" },
+      params: { name: "string", "dir?": "string", "group?": "string", "alone?": "boolean" },
       returns: "object",
       capability: "organize",
       stream: false,

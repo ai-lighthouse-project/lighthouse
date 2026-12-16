@@ -1,13 +1,15 @@
 // A NEW TAB's page (the Launcher's panel, the screen's new_tab slot), drawn as chat apps draw a new chat: a question, the
 // message box under it, as the tab's draft left it, in focus; in the box, its line -- attach an image, In (the list's top,
-// or a folder: where it is filed), Group (the group it starts in, or on its own), Run on, each its mark alone, said on
-// hover; Directory and On (a harness), their marks and values; send -- each choice's drop-down or box a click away;
+// or a folder: where it is filed), Group (the group it starts in, or on its own), each its mark alone, said on hover;
+// Where (the machine it runs on and the folder there, one box: @galaxia/ui's WhereBox) and On (a harness), their marks
+// and values; send -- each choice's drop-down or box a click away;
 // why nothing started; the apps to open here instead, a tile each, and "Apps…". What it does is actions.ts's;
 // where things start, where.ts's.
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
-import { FolderBrowser, listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
+import { listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
+import { WhereBox, type Where, type WhereChoice } from "@galaxia/ui/WhereBox";
 import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
 import { LOCAL, machinesOffered } from "@galaxia/ui/home/executors";
 import { ago } from "@galaxia/ui/format";
@@ -19,7 +21,6 @@ import {
   groupSaid,
   groupTitle,
   harnessLabel,
-  lastPart,
   noHarness,
   opensWithAgent,
   placeName,
@@ -29,6 +30,7 @@ import {
   type Place,
   type StartActor,
 } from "@galaxia/ui/start-rules";
+import type { LauncherHome } from "./store";
 import { Chip } from "./Chip";
 import { MenuChip, type Item } from "./MenuChip";
 import { FilesPicker } from "./FilesPicker";
@@ -38,7 +40,18 @@ import { manageApps, openApp } from "./actions";
 import { ICONS } from "./icons";
 import { focusBox, MessageBox } from "./MessageBox";
 import { useLauncher, type AppFound, type LauncherState } from "./store";
-import { aloneOk, cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, placeGroup, placeOf } from "./where";
+import {
+  aloneOk,
+  cwdOf,
+  groupOf,
+  groupOfStart,
+  harnessOf,
+  harnesses,
+  keep,
+  localDirOf,
+  placeGroup,
+  placeOf,
+} from "./where";
 import { ALONE } from "@galaxia/ui/home/folder-groups";
 
 export function Launcher() {
@@ -87,22 +100,12 @@ function HarnessMark({ h }: { h: string | null }) {
   );
 }
 
-/** In, Group, Run on, Directory, On: a chip each -- the first three their marks alone. */
+/** In, Group, Where, On: a chip each -- the first two their marks alone. */
 function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   if (s.busy) return <span className="nt-busy">{s.busy}</span>;
   const home = s.home!,
     hs = harnesses(s),
-    h = harnessOf(s),
-    cwd = cwdOf(s, p);
-  const machines = peerLaunches(home);
-  // (1.28) the SSH and backend machines this home reaches, whose commands a start runs there (the agent stays here)
-  const commands = machinesOffered(home, ago).filter((m) => m.name !== LOCAL && !peerLaunch(m.name));
-  const selected = machines.find((choice) => choice.name === s.machine);
-  const onCommands = commands.find((choice) => choice.name === s.commandsOn);
-  // a peer run and a commands machine are apart: the one picked clears the other, the folder there starts at ~
-  const chooseMachine = (machine: string | null) => () =>
-    useLauncher.setState({ machine, commandsOn: null, cwd: machine ? "~" : null });
-  const chooseCommands = (name: string) => () => useLauncher.setState({ machine: null, commandsOn: name, cwd: "~" });
+    h = harnessOf(s);
   const inTitle = `Filed in ${placeName(home, p)}`;
   const at = (q: Place) => (p && q.folder === p.folder ? "chosen" : "");
   const pick = (q: Place) => () => {
@@ -131,41 +134,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
         <span className="val">{placeName(home, p)}</span>
       </MenuChip>
       <GroupChip s={s} p={p} />
-      {machines.length || commands.length || s.machine || s.commandsOn ? (
-        <MenuChip
-          onClose={focusBox}
-          pop="nt:machine"
-          label="Run on"
-          mark={<StrokeIcon d={ICONS.machine} size={16} />}
-          tip={`Runs on ${selected?.label ?? onCommands?.label ?? (s.machine ? "a Lighthouse that is unavailable" : thisInstanceLabel(home))}`}
-          bare={!s.machine && !s.commandsOn}
-          head="Run on"
-          items={[
-            { mark: null, text: thisInstanceLabel(home), run: chooseMachine(null) },
-            ...machines.map(({ name, label, trouble }) => ({
-              mark: null,
-              text: label,
-              note: trouble,
-              disabled: !!trouble,
-              run: chooseMachine(name),
-            })),
-            ...commands.map(({ name, label, trouble }) => ({
-              mark: null,
-              text: `${label} · commands`,
-              note: trouble,
-              disabled: !!trouble,
-              run: chooseCommands(name),
-            })),
-          ]}
-        >
-          <span className="val">
-            {selected?.label ??
-              onCommands?.label ??
-              (s.machine || s.commandsOn ? "Unavailable" : thisInstanceLabel(home))}
-          </span>
-        </MenuChip>
-      ) : null}
-      <DirChip s={s} p={p} cwd={cwd} />
+      <WhereChip s={s} p={p} />
       {hs.length ? (
         <MenuChip
           onClose={focusBox}
@@ -197,26 +166,44 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   );
 }
 
-/** A folder's folders, as the Directory box's Browse… shows them (docs.listing): on This Mac. */
+/** A folder's folders, as Browse… shows them (docs.listing): on This Mac. */
 const listFolders = listVia((dir, root) => galaxia().docs.listing(dir, root));
-/** The same on `machine` (none, or This Mac: listFolders; another: machines.listing, its folders only, nothing placed). */
-const listFoldersOn = (machine?: string | null): ListFolders =>
-  !machine || machine === LOCAL
-    ? listFolders
-    : listingVia((dir) => galaxia().system.machines.listing(machine, { dir }));
 
-/** "Directory": its chip, and its box a click away -- the directory typed, the ones the place's actors work in a click
- * away, Browse…: this machine's folders walked (none for a start on another machine); Use, or Enter, takes it. */
-function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string }) {
+/** Where a start may run, as Where's Machine offers it: this Lighthouse first, then each other Lighthouse of this server
+ * (the agent itself runs there), then (1.28) each SSH or backend machine this home reaches (`· commands`: the agent
+ * stays here, its commands run there) -- each what is wrong with reaching it now. */
+function whereChoices(home: LauncherHome): WhereChoice[] {
+  const commands = machinesOffered(home, ago).filter((m) => m.name !== LOCAL && !peerLaunch(m.name));
+  return [
+    { value: LOCAL, label: thisInstanceLabel(home) },
+    ...peerLaunches(home).map(({ name, label, trouble }) => ({ value: name, label, trouble })),
+    ...commands.map(({ name, label, trouble }) => ({ value: name, label: `${label} · commands`, trouble })),
+  ];
+}
+/** The machine Where says now: another Lighthouse's run, a commands machine, else this Lighthouse. */
+const machineOf = (s: LauncherState): string => s.machine ?? s.commandsOn ?? LOCAL;
+/** The tab's choices for a machine picked under Where: another Lighthouse runs the agent; any other machine runs its
+ * commands alone (the two never both); this Lighthouse, neither. */
+const picked = (m: string): Pick<LauncherState, "machine" | "commandsOn"> =>
+  m === LOCAL
+    ? { machine: null, commandsOn: null }
+    : peerLaunch(m)
+      ? { machine: m, commandsOn: null }
+      : { machine: null, commandsOn: m };
+
+/** "Where": its chip -- the machine it runs on (but for this Lighthouse) and the folder there -- and its box a click away
+ * (@galaxia/ui's WhereBox): the machine picked, the folder typed, the folders the place's agents work in a click away
+ * (this Lighthouse's), Browse…: the folders of the machine picked walked (another Lighthouse's listed there, for a start
+ * in the group this one starts in: router-checked as a launch); Use, or Enter, takes both. */
+function WhereChip({ s, p }: { s: LauncherState; p: Place | null }) {
   const [open, setOpen] = useState(false);
   const home = s.home!;
-  const alone = groupOfStart(s, p) === ALONE;
-  const g: { agents: StartActor[] } | null =
-    p && !s.commandsOn && (!s.machine || s.machine === LOCAL) && !peerLaunch(s.machine ?? undefined)
-      ? alone
-        ? everyActor(home)
-        : groupOf(s, p)
-      : null;
+  const cwd = cwdOf(s, p),
+    machine = machineOf(s);
+  const choices = whereChoices(home);
+  const on = choices.find((c) => c.value === machine);
+  const where = machine === LOCAL ? "" : (on?.label ?? "Unavailable");
+  const shown = shortDir(cwd) || "Choose one";
   return (
     <Popover.Root
       open={open}
@@ -227,13 +214,16 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
     >
       <Popover.Trigger asChild disabled={!p}>
         <Chip
-          pop="nt:dir"
-          label="Directory"
-          mark={<StrokeIcon d={ICONS.dir} size={16} />}
-          tip={cwd ? `Working directory: ${cwd}` : "Choose a working directory"}
+          pop="nt:where"
+          label="Where"
+          mark={<StrokeIcon d={machine === LOCAL ? ICONS.dir : ICONS.machine} size={16} />}
+          tip={
+            (where ? `Runs on ${where}` : `Runs on ${thisInstanceLabel(home)}`) +
+            (cwd ? ` · in ${cwd}` : " · choose a working directory")
+          }
           on={!!p}
         >
-          <span className="val dir">{shortDir(cwd) || "Choose one"}</span>
+          <span className="val dir">{where ? `${where} · ${shown}` : shown}</span>
         </Chip>
       </Popover.Trigger>
       <Popover.Portal>
@@ -245,7 +235,7 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
           collisionPadding={8}
           onOpenAutoFocus={(ev) => {
             ev.preventDefault();
-            const input = (ev.currentTarget as HTMLElement | null)?.querySelector("input");
+            const input = (ev.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>(".dir-field input");
             if (!input) return;
             input.focus({ preventScroll: true });
             input.setSelectionRange(input.value.length, input.value.length);
@@ -256,15 +246,13 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
             focusBox();
           }}
         >
-          <DirBox
-            dir={cwd}
-            g={g}
-            alone={alone}
-            home={home.home_dir}
-            browse={s.commandsOn ? "~" : peerLaunch(s.machine ?? undefined) ? "" : home.home_dir || ""}
-            machine={s.commandsOn ?? undefined}
-            onUse={(v) => {
-              useLauncher.setState({ cwd: v });
+          <WherePop
+            s={s}
+            p={p}
+            choices={choices}
+            start={{ machine, dir: cwd }}
+            onUse={(w) => {
+              useLauncher.setState({ ...picked(w.machine), cwd: w.dir });
               setOpen(false);
             }}
           />
@@ -274,98 +262,65 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
   );
 }
 
-function DirBox(props: {
-  dir: string;
-  g: { agents: StartActor[] } | null;
-  alone: boolean;
-  home: string | undefined;
-  /** Browse…'s home folder ("": none) */
-  browse: string;
-  /** the machine the start runs on (none: This Mac), whose folders Browse… walks */
-  machine?: string;
-  onUse: (dir: string) => void;
+function WherePop({
+  s,
+  p,
+  choices,
+  start,
+  onUse,
+}: {
+  s: LauncherState;
+  p: Place | null;
+  choices: WhereChoice[];
+  start: Where;
+  onUse: (w: Where) => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(props.dir);
+  const home = s.home!;
+  const [w, setW] = useState(start);
   const [err, setErr] = useState("");
-  const [browsing, setBrowsing] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const alone = groupOfStart(s, p) === ALONE;
+  // the folders the place's agents work in (this Lighthouse's alone: never a suggestion for another machine)
+  const g: { agents: StartActor[] } | null = p ? (alone ? everyActor(home) : groupOf(s, p)) : null;
+  // the group a start here goes in: another Lighthouse's folders are listed for it (as its launch is checked)
+  const group = groupOf(s, p)?.name;
   const use = () => {
-    const v = value.trim();
-    if (!v) {
+    const dir = w.dir.trim();
+    if (!dir) {
       setErr("Which directory?");
       input.current?.focus();
       return;
     }
-    props.onUse(v);
+    onUse({ machine: w.machine, dir });
   };
-  const folders = props.g ? folderPicks(foldersOf(props.g, props.home), props.dir) : [];
   return (
-    <div className="start-box" role="dialog" aria-label="Working directory">
-      <div className="head">Working directory</div>
-      <div className="dir-field">
-        <label>
-          Path
-          <input
-            ref={input}
-            type="text"
-            value={value}
-            spellCheck={false}
-            aria-label="Working directory"
-            placeholder="~/projects/my-project"
-            onChange={(ev) => {
-              setValue(ev.target.value);
-              setErr("");
-            }}
-            onKeyDown={(ev) => {
-              if (ev.key !== "Enter") return;
-              ev.preventDefault();
-              use();
-            }}
-          />
-        </label>
-        {props.browse ? (
-          <button
-            type="button"
-            className="browse-btn"
-            aria-expanded={browsing}
-            title="Pick a folder on this machine"
-            onClick={() => setBrowsing(!browsing)}
-          >
-            Browse…
-          </button>
-        ) : null}
-      </div>
-      {browsing && props.browse ? (
-        <FolderBrowser
-          from={value}
-          home={props.browse}
-          list={listFoldersOn(props.machine)}
-          onPick={(d) => {
-            setValue(d);
-            setErr("");
-          }}
-        />
-      ) : null}
-      {folders.length ? (
-        <div className="folders">
-          <div className="lbl">{props.alone ? "Where agents work" : "Where its agents work"}</div>
-          {folders.map((d) => (
-            <button
-              key={d}
-              type="button"
-              title={d}
-              onClick={() => {
-                setValue(d);
-                setErr("");
-                input.current?.focus();
-              }}
-            >
-              <span className="nm">{lastPart(d)}</span>
-              <span className="at">{d}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
+    <div className="start-box" role="dialog" aria-label="Where it works">
+      <div className="head">Where it works</div>
+      <WhereBox
+        choices={choices}
+        value={w}
+        onChange={(next) => {
+          setW(next);
+          setErr("");
+        }}
+        dirOn={(m) => (m === LOCAL ? localDirOf(s, p) : "~")}
+        homeOn={(m) => (m === LOCAL ? home.home_dir || "" : "~")}
+        listOn={(m): ListFolders =>
+          m === LOCAL
+            ? listFolders
+            : listingVia((dir) =>
+                galaxia().system.machines.listing(m, {
+                  dir,
+                  ...(peerLaunch(m) && group ? { group, ...(alone ? { alone: true } : {}) } : {}),
+                }),
+              )
+        }
+        picksOn={(m) => (m === LOCAL && g ? folderPicks(foldersOf(g, home.home_dir), w.dir) : [])}
+        picksLabel={alone ? "Where agents work" : "Where its agents work"}
+        onEnter={use}
+        inputRef={input}
+        label="Working directory"
+      />
       <div className="on">
         <button type="button" className="go" onClick={use}>
           Use

@@ -2,12 +2,14 @@
 // popup of the Sidebar's own ("menu", the manifest's [panel] popups): the panel's page again in a frame the page places
 // below the button it hangs from, outside the Sidebar's frame, which is only as wide as the list's column (a menu in it
 // would be cut off at its edge). Its items drawn from what is handed it here (MenuWire), the one chosen handed back (its
-// index) and run here as the list's own menus ran it, given the button. Closed as the page closes a popup -- Esc, a press
+// index) and run here as the list's own menus ran it, given the button; a new agent's line's Browse… asking here for a
+// folder's folders (StartBoxList: answered by listing.ts). Closed as the page closes a popup -- Esc, a press
 // away -- or here, by a press on its button again, or once the item chosen has run. One at a time: another popup of
 // the Sidebar's (a menu, the hover card) opened closes it.
 import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
 import { galaxia } from "../frame/features";
-import type { AgentPicked, ItemWire, MenuSaid, MenuWire } from "./card-wire";
+import type { AgentPicked, ItemWire, MenuSaid, MenuWire, StartBoxList } from "./card-wire";
+import { answerList } from "./listing";
 import type { MenuInfo } from "./host";
 
 /** The menu's width (the list's drop-downs': 250 to 380 wide by what they say -- a popup's is set as it opens). */
@@ -99,6 +101,8 @@ export function openMenu(
         if (over) return got.close();
         got.onClose((why) => finish(String(why || "closed")));
         got.onMessage((m) => {
+          const asks = m as Partial<StartBoxList>; // (a line's Where's Browse…: a folder's folders asked here)
+          if (asks.list && typeof asks.list === "object") return answerList(got, asks.list);
           const said = m as MenuSaid;
           if (typeof said.chose !== "number") return;
           finish("chose");

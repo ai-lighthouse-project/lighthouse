@@ -1,12 +1,22 @@
 // (step 27.3) Where an app opens, picked in the Sidebar's "+": each app's line of the menu has the Lighthouse instance it
-// opens on picked in its "…" form's Runs on (step 34b: by instance) -- This Lighthouse first, then the instances it may
+// opens on picked in its Runs on chip (step 34b: by instance) -- This Lighthouse first, then the instances it may
 // run on -- where the home lists one besides its own, as the Agent line has (sidebar-starts.spec.ts). An app opened alone goes to apps.open with that machine and no folder
 // (the home's are not there); one with an agent of its own carries the pick into its start box and on to apps.start.
 // (32.4a) An app with a panel -- Notepad's, Scribe's -- is offered only where the platform runs: this server and its full
 // clients ("mac", a client of this home), never a backend-only client ("vm", reached by the server).
 import { GATHERER } from "./home";
-import { openSidebar, side, sideBox, sideMenu, sidebarAs, openAppsMenu } from "./sidebar";
-import { CLAUDE_CHANNEL, machine, moreOf, startable, startWith } from "./sidebar-starts-kit";
+import { openSidebar, side, sideBox, sidebarAs, openAppsMenu } from "./sidebar";
+import {
+  CLAUDE_CHANNEL,
+  chipValue,
+  lineChip,
+  lineOf,
+  lineOption,
+  lineOptions,
+  lineStart,
+  machine,
+  startable,
+} from "./sidebar-starts-kit";
 import { expect, oneProcess, test } from "./test";
 
 oneProcess(); // (Esc in a popup of the Sidebar's, which closes it: e2e/test.ts)
@@ -42,28 +52,28 @@ test("the Apps menu with a start group (step 27.3): the instance picked in each 
   });
   await openSidebar(page);
   await openAppsMenu(page);
-  const line = sideMenu(page).getByRole("group", { name: "Notepad", exact: true });
-  const where = line.getByRole("combobox", { name: "Runs on", exact: true });
-  await expect(line.getByRole("combobox")).toHaveCount(0); // (an app picks no harness, and where it runs in its "…")
-  await moreOf(page, "Notepad").click();
-  await expect(where).toHaveValue("local");
-  await expect(where.locator("option")).toHaveText(["This Lighthouse", "mac · a full client"]);
-  await expect(line.getByRole("combobox", { name: "Its commands on" })).toHaveCount(0); // (an agent's alone)
+  const line = lineOf(page, "Notepad");
+  // (an app picks no harness and no folder: where it runs alone, its chip)
+  await expect(lineChip(page, "Harness", "Notepad")).toHaveCount(0);
+  await expect(lineChip(page, "Where", "Notepad")).toHaveCount(0);
+  await expect(chipValue(page, "Runs on", "Notepad")).toHaveText("This Lighthouse");
+  await lineChip(page, "Runs on", "Notepad").click();
+  await expect(lineOptions(page, "Notepad")).toHaveText(["This Lighthouse", "mac · a full client"]);
   // on This Lighthouse, as before: no machine named
   await line.getByRole("menuitem").click();
   await expect.poll(() => asked).toEqual([{ app: "notepad", group: GATHERER, folder: "/work/demo" }]);
   // on mac, a full client: (32.4c) Notepad works in a folder (per-folder), so the one an agent there would -- ~/<its
   // last part>, made there by the platform -- never the home's
   await openAppsMenu(page);
-  await moreOf(page, "Notepad").click();
-  await where.selectOption("mac");
-  await startWith(page).getByRole("button", { name: "Start" }).click();
+  await lineChip(page, "Runs on", "Notepad").click();
+  await lineOption(page, "mac · a full client", "Notepad").click();
+  await lineStart(page, "Notepad").click();
   await expect.poll(() => asked.at(-1)).toEqual({ app: "notepad", group: GATHERER, folder: "~/demo", machine: "mac" });
   // an app with an agent of its own: the instance picked in its "…", then its box -- the app there, its agent here
   await openAppsMenu(page);
-  const scribe = sideMenu(page).getByRole("group", { name: "Scribe…", exact: true });
-  await moreOf(page, "Scribe…").click();
-  await scribe.getByRole("combobox", { name: "Runs on", exact: true }).selectOption("mac");
+  const scribe = lineOf(page, "Scribe…");
+  await lineChip(page, "Runs on", "Scribe…").click();
+  await lineOption(page, "mac · a full client", "Scribe…").click();
   await scribe.getByRole("menuitem").click();
   const box = sideBox(page);
   await expect(box.locator(".head")).toHaveText("New Scribe · on mac");
@@ -81,17 +91,23 @@ test("the Apps menu with a start group (step 27.3): the instance picked in each 
 });
 
 // (step 43) An app with an agent of its own started on another Lighthouse of this server: its agent runs there, so its
-// box offers none of this one's folders -- no suggestions, no Browse… -- and starts from ~ there, as the agent box does.
-test("an app with an agent of its own started on another Lighthouse: its box starts from ~ there, none of this one's folders offered", async ({
+// box offers none of this one's folders -- no suggestions -- and starts from ~ there, as the agent box does; (1.30) its
+// Browse… walks that Lighthouse's own folders, listed there for the start's group.
+test("an app with an agent of its own started on another Lighthouse: its box starts from ~ there, browsing its folders, none of this one's offered", async ({
   page,
 }) => {
   const asked: Record<string, unknown>[] = [];
+  const listed: Record<string, unknown>[] = [];
   await sidebarAs(page, {
     home: startable("/work/demo", ["claude"], (home) => {
       home.start_group = GATHERER;
       home.launch_instances = [{ id: "peer", name: "Remote client", machine: "vm", up: true }];
     }),
     answers: {
+      "machines.listing": (a) => {
+        listed.push(a);
+        return { dir: "/home/vm", home: "/home/vm", folders: ["proj"], more: false };
+      },
       "apps.start": (a) => {
         asked.push(a);
         return { instance: { id: "app-2" }, session: { session_id: CLAUDE_CHANNEL, gatherer: GATHERER } };
@@ -100,15 +116,17 @@ test("an app with an agent of its own started on another Lighthouse: its box sta
   });
   await openSidebar(page);
   await openAppsMenu(page);
-  const scribe = sideMenu(page).getByRole("group", { name: "Scribe…", exact: true });
-  await moreOf(page, "Scribe…").click();
-  await scribe.getByRole("combobox", { name: "Runs on", exact: true }).selectOption("galaxia:peer");
+  const scribe = lineOf(page, "Scribe…");
+  await lineChip(page, "Runs on", "Scribe…").click();
+  await lineOption(page, "Remote client · vm", "Scribe…").click();
   await scribe.getByRole("menuitem").click();
   const box = sideBox(page);
   await expect(box.getByRole("textbox", { name: "Folder" })).toHaveValue("~");
   await expect(box.getByRole("combobox")).toHaveCount(0);
-  await expect(box.getByRole("button", { name: "Browse…" })).toHaveCount(0);
   await expect(box.locator(".folders")).toHaveCount(0);
+  await box.getByRole("button", { name: "Browse…" }).click();
+  await expect(box.getByRole("group", { name: "Browse folders" }).locator(".b-dir")).toHaveText(["proj"]);
+  expect(listed).toEqual([{ name: "galaxia:peer", dir: "~", group: GATHERER }]);
   await box.locator("button.go").first().click();
   await expect
     .poll(() => asked.at(-1))
@@ -141,20 +159,19 @@ test("the list head's + app lines (step 31) keep the instance picked in each one
   await openSidebar(page);
   const plus = side(page).getByRole("button", { name: "New app", exact: true });
   await plus.click();
-  const line = sideMenu(page).getByRole("group", { name: "Notepad", exact: true });
-  const where = line.getByRole("combobox", { name: "Runs on", exact: true });
-  await moreOf(page, "Notepad").click();
-  await expect(where.locator("option")).toHaveText(["This Lighthouse", "mac · a full client"]); // as a group's "+" has it
-  await where.selectOption("mac");
+  const line = lineOf(page, "Notepad");
+  await lineChip(page, "Runs on", "Notepad").click();
+  await expect(lineOptions(page, "Notepad")).toHaveText(["This Lighthouse", "mac · a full client"]); // as a group's "+"
+  await lineOption(page, "mac · a full client", "Notepad").click();
   await line.getByRole("menuitem").click();
   // on its own, on mac: (32.4c) the folder an agent there would work in
   await expect
     .poll(() => asked.at(-1))
     .toEqual({ app: "notepad", group: GATHERER, folder: "~/demo", machine: "mac", alone: true });
   await plus.click();
-  const scribe = sideMenu(page).getByRole("group", { name: "Scribe…", exact: true });
-  await moreOf(page, "Scribe…").click();
-  await scribe.getByRole("combobox", { name: "Runs on", exact: true }).selectOption("mac");
+  const scribe = lineOf(page, "Scribe…");
+  await lineChip(page, "Runs on", "Scribe…").click();
+  await lineOption(page, "mac · a full client", "Scribe…").click();
   await scribe.getByRole("menuitem").click();
   const box = sideBox(page);
   await expect(box.locator(".head")).toHaveText("New Scribe on its own · on mac");

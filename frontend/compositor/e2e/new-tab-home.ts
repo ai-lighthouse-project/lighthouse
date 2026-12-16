@@ -1,7 +1,7 @@
 // What new-tab.spec.ts's tests share: the page on a Mac with a home of both harnesses and a folder in the test group's,
 // the calls a start makes kept; and the New Tab's own parts -- its box, its chips, its menus' items.
 import type { Page } from "@playwright/test";
-import { homeStill, pageHomeRouted } from "./test";
+import { expect, homeStill, pageHomeRouted } from "./test";
 import { CLAUDE, GATHERER } from "./home";
 import { launcher, launcherAs, newTabBox } from "./launcher";
 import { withViews } from "./list-tree";
@@ -17,10 +17,20 @@ export const FOLDER = { id: 7, name: "fixes", closed: null };
 export const tabs = (page: Page) => page.locator(".lay-tabs:visible .lay-tab");
 export const page_ = newTabBox;
 export const box = (page: Page) => launcher(page).getByRole("textbox", { name: "Message a new agent" });
-export const chip = (page: Page, which: "in" | "group" | "dir" | "on") =>
+export const chip = (page: Page, which: "in" | "group" | "where" | "on") =>
   launcher(page).locator(`.nt-chip[data-pop="nt:${which}"] .val`);
-export const chipButton = (page: Page, which: "in" | "group" | "dir" | "on") =>
+export const chipButton = (page: Page, which: "in" | "group" | "where" | "on") =>
   launcher(page).locator(`.nt-chip[data-pop="nt:${which}"]`);
+/** Where's box opened (its chip), the machine `machine` picked in it (a Machine's value: "local", a commands machine's
+ * name, another Lighthouse's `galaxia:<id>`) and, with `dir`, that folder typed -- then Use. */
+export async function pickWhere(page: Page, machine: string, dir?: string) {
+  await chipButton(page, "where").click();
+  const where = launcher(page).getByRole("dialog", { name: "Where it works" });
+  await where.getByRole("combobox", { name: "Machine" }).selectOption(machine);
+  if (dir !== undefined) await where.getByRole("textbox", { name: "Working directory" }).fill(dir);
+  await where.getByRole("button", { name: "Use" }).click();
+  await expect(where).toHaveCount(0);
+}
 export const row = (page: Page, text: string) =>
   side(page).locator("#agents .agent:not([data-of-app])", { hasText: text });
 export const menuItem = (page: Page, text: string) =>

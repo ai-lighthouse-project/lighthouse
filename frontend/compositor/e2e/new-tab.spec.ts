@@ -19,6 +19,7 @@ import {
   menuItem,
   newTabHome,
   page_,
+  pickWhere,
   row,
   tabs,
   type Home,
@@ -94,8 +95,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
     await chipButton(page, "group").click();
     await menuItem(page, "another").click();
     await expect(chip(page, "group")).toHaveText("another");
-    await launcher(page).locator('.nt-chip[data-pop="nt:machine"]').click();
-    await menuItem(page, "Remote client · vm").click();
+    await pickWhere(page, "galaxia:peer");
 
     const draft = "Read [Image: /origin/uploads/draft-shot.png]";
     await box(page).fill(draft);
@@ -142,7 +142,7 @@ test("+ opens a new tab: Enter starts an agent where its line says, what was typ
   // nothing started yet: at the list's top, in the group of the actor last shown
   await expect(chip(page, "in")).toHaveText("Top of the list");
   await expect(chip(page, "group")).toHaveText(GATHERER);
-  await expect(chip(page, "dir")).toHaveText("/work/demo"); // its latest active actor's
+  await expect(chip(page, "where")).toHaveText("/work/demo"); // its latest active actor's
   await expect(chip(page, "on")).toHaveText("Claude Code");
   await expect(launcher(page).locator(".nt-app", { hasText: "Notepad" })).toBeVisible();
   await chipButton(page, "group").click();

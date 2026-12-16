@@ -197,6 +197,7 @@ export async function build(o: {
   // (step 43, I5b) the Lighthouse instances of the server, and whose each app instance is: what another asks answered
   const galaxias = galaxiasFor(agents, apps, () => void changes.ring(null, "list"), o.say ?? say);
   const launch = new PeerLaunch(galaxias, agents, (host) => machines.named(host));
+  machines.listsWith(launch); // (router 1.4: Browse… of another Lighthouse's folders, and this one's for another)
   const refreshApps = (): Promise<void> | undefined => places.instances.follow?.();
   const places: Relationships = new Relationships({
     store,

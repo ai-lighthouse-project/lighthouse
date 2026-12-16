@@ -1,5 +1,5 @@
 // What the Sidebar's start tests share (sidebar-starts.spec.ts, sidebar-head-plus.spec.ts, sidebar-app-machines.spec.ts):
-// a home as they make it startable, the "+" menu's items, drop-downs and "…" forms as they find them, a popup's place, a
+// a home as they make it startable, the "+" menu's items, its lines' chips and their boxes as they find them, a popup's place, a
 // machine as Settings -> Machines lists it, and what the platform's home read calls this machine.
 import os from "node:os";
 import type { Page } from "@playwright/test";
@@ -47,17 +47,27 @@ export const menuItem = (page: Page, text: string) =>
   sideMenu(page)
     .getByRole("menuitem")
     .filter({ has: popupPage(page).locator(".nm", { hasText: new RegExp(`^${text}$`) }) });
-/** A drop-down of a new agent's line of a "+" menu ("Harness"), or (step 34b) of a line's "…" form: the Lighthouse it
- * runs on ("Runs on"), the one its commands run on ("Its commands on"). */
-export type PickName = "Harness" | "Runs on" | "Its commands on";
-export const pick = (page: Page, name: PickName) => sideMenu(page).getByRole("combobox", { name, exact: true });
-/** A drop-down's options, as said. */
-export const options = (page: Page, name: PickName) => pick(page, name).locator("option");
-/** (step 34b) The "…" of a "+" menu's line (`text`: "Agent", an app's label), which opens its form. */
-export const moreOf = (page: Page, text = "Agent") =>
-  sideMenu(page).getByRole("group", { name: text, exact: true }).getByRole("button", { name: "More: where it starts" });
-/** (step 34b) The form a line's "…" opened, and its Start. */
-export const startWith = (page: Page) => sideMenu(page).getByRole("group", { name: "Start with" });
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A line of a "+" menu (`text`: "Agent", "Coordinator agent", an app's label). */
+export const lineOf = (page: Page, text = "Agent") => sideMenu(page).getByRole("group", { name: text, exact: true });
+/** A chip of a line (list/AgentLine.tsx: "Group", "Where", "Harness", an app's "Runs on"), its box a click away. */
+export const lineChip = (page: Page, name: string, text = "Agent") =>
+  lineOf(page, text).getByRole("button", { name: new RegExp(`^${esc(name)}: `) });
+/** What a chip of a line says (its value: not its mark's own words, a harness's badge's title). */
+export const chipValue = (page: Page, name: string, text = "Agent") => lineChip(page, name, text).locator(".al-val");
+/** The choices of a line's open chip (its group, its harness, an app's Runs on), as said. */
+export const lineOptions = (page: Page, text = "Agent") => lineOf(page, text).locator(".al-opt .nm");
+/** A choice of a line's open chip, by what it says. */
+export const lineOption = (page: Page, said: string, text = "Agent") =>
+  lineOf(page, text)
+    .locator(".al-opt")
+    .filter({ has: popupPage(page).locator(".nm", { hasText: new RegExp(`^${esc(said)}$`) }) });
+/** Where's Machine drop-down and Folder box on a line (Where's chip clicked first). */
+export const whereMachine = (page: Page, text = "Agent") =>
+  lineOf(page, text).getByRole("combobox", { name: "Machine" });
+export const whereFolder = (page: Page, text = "Agent") => lineOf(page, text).getByRole("textbox", { name: "Folder" });
+/** A line's Start. */
+export const lineStart = (page: Page, text = "Agent") => lineOf(page, text).getByRole("button", { name: "Start" });
 /** A machine of Settings -> Machines, as the home lists it (machines.list's). */
 export const machine = (name: string, state = "reachable") => ({
   name,

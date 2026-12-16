@@ -1,15 +1,18 @@
 // A menu's own page (list/menu-popup.ts): the Sidebar's popup "menu", this app's page again in a frame the page places
 // below the button it hangs from. No connection of its own: its heading and items come from the panel that opened it
 // (MenuWire), the one chosen goes back (its index; a new agent's line, with what its harness and machine drop-downs say:
-// list/AgentLine.tsx) -- the panel runs it. Its keys its own as it opens (the page asked for them): the first item in
-// focus, arrows, Home and End between them (a drop-down in focus keeps them, to pick in it), a letter to the next item it
-// starts, Enter or Space choosing; Esc is the page's, which closes it.
+// list/AgentLine.tsx) -- the panel runs it; a line's Where's Browse… asks the panel for a folder's folders (StartBoxList,
+// answered StartBoxListed). Its keys its own as it opens (the page asked for them): the first item in focus, arrows,
+// Home and End between them (a box or a drop-down in focus keeps them, to type or pick in it), a letter to the next item
+// it starts, Enter or Space choosing; Esc is the page's, which closes it.
 import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
 import { createElement, Fragment } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import type { MenuSaid, MenuWire } from "../list/card-wire";
-import { AgentLine } from "../list/AgentLine";
+import type { Listed } from "@galaxia/ui/FolderBrowser";
+import { LOCAL } from "@galaxia/ui/home/executors";
+import type { MenuSaid, MenuWire, StartBoxList, StartBoxListed } from "../list/card-wire";
+import { AgentLine, type ListOn } from "../list/AgentLine";
 import { takeKeys } from "./keys";
 
 const h = createElement;
@@ -24,7 +27,8 @@ export function startMenu(popup: GalaxiaPopupSelf): void {
   const chose = (i: number) => popup.post({ chose: i } satisfies MenuSaid);
   const items = () => [...node.querySelectorAll<HTMLElement>("[role=menuitem]")];
   node.addEventListener("keydown", (ev) => {
-    if (ev.target instanceof HTMLSelectElement) return; // (a drop-down's keys its own: arrows pick in it)
+    // (a drop-down's keys its own, arrows picking in it; a box's, typed in it)
+    if (ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLInputElement) return;
     const all = items(),
       at = all.indexOf(document.activeElement as HTMLElement);
     const go = (i: number) => all[(i + all.length) % all.length]?.focus();
@@ -41,8 +45,27 @@ export function startMenu(popup: GalaxiaPopupSelf): void {
     } else return;
     ev.preventDefault();
   });
+  // Browse…'s listings, asked of the panel and answered by their number
+  const waiting = new Map<number, { ok: (got: Listed) => void; no: (e: Error) => void }>();
+  let asks = 0;
+  const list: ListOn = (dir, machine, scope) =>
+    new Promise<Listed>((ok, no) => {
+      const ask = ++asks;
+      waiting.set(ask, { ok, no });
+      popup.post({
+        list: { n: ask, dir, ...(machine !== LOCAL ? { machine } : {}), ...(scope ?? {}) },
+      } satisfies StartBoxList);
+    });
   let first = true;
   popup.onMessage((m) => {
+    const listed = (m as Partial<StartBoxListed> | null)?.listed;
+    if (listed && typeof listed === "object") {
+      const asked = waiting.get(listed.n);
+      waiting.delete(listed.n);
+      if (listed.got) asked?.ok(listed.got);
+      else asked?.no(new Error(listed.error || "not listed"));
+      return;
+    }
     const w = m as MenuWire;
     node.setAttribute("aria-label", w.head);
     const kids = [
@@ -63,6 +86,7 @@ export function startMenu(popup: GalaxiaPopupSelf): void {
                 note: it.note,
                 button: { tabIndex: -1, onPointerMove: (ev) => ev.currentTarget.focus() },
                 go: (picked) => popup.post({ chose: i, picked } satisfies MenuSaid),
+                list,
               })
             : (() => {
                 const main = h(

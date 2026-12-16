@@ -44,10 +44,28 @@ export interface AgentPicks {
   face?: string;
   /** (step 27.3) a line with no harness to pick -- an app's, its "Runs on" alone -- its mark, as HTML */
   mark?: string;
-  /** (step 35) the groups its "…" form offers -- each its name ("self:" on its own, "new:" a new one) and title -- and
-   * the one picked to begin with, its place's (none: no Group row) */
+  /** (step 35) the groups its Group offers -- each its name ("self:" on its own, "new:" a new one) and title -- and
+   * the one picked to begin with, its place's (none: no Group chip) */
   groups?: { value: string; label: string }[];
   group?: string;
+  /** (2026-12-16) where it works, its Where chip (none: no folder to pick -- an app's line, the coordinator agent's) */
+  where?: WherePicks;
+}
+/** A new agent's Where (list/AgentLine.tsx, @galaxia/ui's WhereBox): the machines it may work on -- this Lighthouse
+ * first, then each Lighthouse it may run on, then each machine its commands alone may run on (`cmd:<name>`) -- and,
+ * by each one's value, the folder it starts at there (`dir`, this Lighthouse's, as said: the place's latest; `dirs`,
+ * any other's), Browse…'s home folder there (`homes`, "" none) and the machine machines.listing names for it (`on`);
+ * the folders its group's agents work in, a click away on this Lighthouse (`picks`, what they are called); and the
+ * group a start on its own runs under (`under`: another Lighthouse's folders listed for it). */
+export interface WherePicks {
+  choices: InstancePick[];
+  dir: string;
+  dirs: Record<string, string>;
+  homes: Record<string, string>;
+  on: Record<string, string>;
+  picks: string[];
+  picksLabel: string;
+  under: string;
 }
 /** What was picked on that line as it was chosen. */
 export interface AgentPicked {
@@ -59,6 +77,9 @@ export interface AgentPicked {
   /** (step 35) the group it starts in ("self:" on its own, "new:" a new one named `newGroup`); none: its place's */
   group?: string;
   newGroup?: string;
+  /** (2026-12-16) the folder its Where says, where not the line's own to begin with: there (on This Lighthouse, or the
+   * Lighthouse it runs on), or the one its commands' executor opens at (on the machine its commands run on) */
+  dir?: string;
 }
 
 /** An item of a menu, drawn: its mark (else its icon) as the panel built it, what it says, a note under it, set in by
@@ -134,6 +155,9 @@ export interface StartBoxWire {
   machines?: StartBoxMachine[];
   /** each machine's home folder there, for its Browse… (none: none to browse there) */
   homes?: Record<string, string>;
+  /** (2026-12-16) the group a start on another Lighthouse is for (`alone`: on its own, run under it): its folders are
+   * listed there for it, as its launch is checked */
+  scope?: { group: string; alone?: boolean };
   runOn: string;
   hs: { value: string; name: string; html: string }[];
   enter: string;
@@ -155,10 +179,12 @@ export interface StartBoxMachine {
 /** (1.28) `folder`: on `machine`, the folder its commands' executor opens at -- the one Browse… picked there (none: the
  * machine's own default, the folder the directory box names). */
 export type StartBoxSaid = { go: { harness: string; dir: string; machine?: string; folder?: string } };
-/** A start box's Browse… asking the panel for a folder's folders (a popup has no connection of its own): its ask's
- * number, the folder (a full path), the machine it is on (none: This Mac); and the panel's answer, by that number --
- * the folders, or why not. */
-export type StartBoxList = { list: { n: number; dir: string; machine?: string } };
+/** A start box's Browse… (or a "+" line's Where's) asking the panel for a folder's folders (a popup has no connection of
+ * its own): its ask's number, the folder (a full path), the machine it is on (none: This Mac) -- another Lighthouse's
+ * for a start in `group` (`alone`: on its own) --; and the panel's answer, by that number: the folders, or why not. */
+export type StartBoxList = {
+  list: { n: number; dir: string; machine?: string; group?: string; alone?: boolean };
+};
 export type StartBoxListed = { listed: { n: number; got?: Listed; error?: string } };
 /** (step 25.3) The picker of where an agent's executor runs, in the start box's popup (@galaxia/ui's ExecutorPicker):
  * what it offers (its machines, This Mac first -- each its name as said, what is wrong with reaching it ("" none), the

@@ -40,9 +40,10 @@ function inView(id: number, tries = 60): void {
 }
 
 // ---- an actor on its own from its start (groups.py's `start_alone`), where the start group is on its own: the list
-// head's "+" beside its folder button, a folder's "+" in look and use (Menus.tsx's StartPlus): its menu's "Agent" line,
-// the harness and the machine picked on it, opens the box (frame/starts.ts's railNewBox, `alone`) asking the directory it
-// works in -- the latest active actor's to start with. It runs under a group of the home's (ag runs every session in
+// head's "+" beside its folder button, a folder's "+" in look and use (Menus.tsx's StartPlus): its menu's "Agent" line
+// starts it as the line says -- the harness, the machine and the folder its Where picked (the latest active actor's to
+// start with) -- the box (frame/starts.ts's railNewBox, `alone`) asking only where it can't (frame/starts.ts's
+// aloneStart). It runs under a group of the home's (ag runs every session in
 // one): the shown actor's, else the latest active -- and shares with no one. Only on the home's one database, as every
 // group of one.
 // its pop-up's key (Head.tsx's ALONE_NEW), and what `state.starting` names while it starts: no group's (a name holds no
@@ -72,13 +73,20 @@ export function aloneMenu(section: StartSection): StartMenu | null {
   const head = `${label} outside every group`;
   const lone: MenuItem[] =
     !apps && under
-      ? P.agentItems(hs, null, P.nextFace(null)).map(({ h, ...it }) => ({
+      ? P.agentItems(hs, "Shares context with no group.", P.nextFace(null), {
+          cwd: P.startCwd(everyActor()),
+          of: everyActor(),
+          under: under.name,
+          alone: true,
+        }).map(({ h, ...it }) => ({
           ...it,
           run: (button: HTMLElement, picked?: AgentPicked) =>
-            P.openPop(
+            P.aloneStart(
+              under,
+              hs,
+              { ...picked, harness: picked?.harness || h, machine: picked?.machine || "local" },
               key,
               button,
-              P.railNewBox(under, hs, picked?.harness || h, P.startCwd(everyActor()), "", true, picked),
             ),
         }))
       : [];

@@ -36,6 +36,7 @@ import * as LG from "../list/groups";
 import { CTX } from "../list/list";
 import * as S from "./shown";
 import * as ST from "./starts";
+import { aloneStart } from "./start-in-group";
 
 /** What the Sidebar hands the page of a press: the keys held, as layout.show takes them. */
 export const keysOf = (ev: AnyEvent | Record<string, never> | null | undefined) => {
@@ -157,6 +158,7 @@ const panes: PanesPart = {
   startSession: (gname, cwd, harness, join, where) => ST.startSession(gname, cwd, harness, join, false, where),
   startable: ST.startable,
   agentItems: ST.agentItems,
+  aloneStart,
   crewItems: ST.crewItems,
   aloneStarts: ST.aloneStarts,
   nextFace: ST.nextFace,

@@ -49,9 +49,9 @@ describe("the list's form for a new agent", () => {
     expect(form.querySelector(".app-mark")).toBeNull();
     expect(form.querySelector<HTMLButtonElement>("button.primary")?.value).toBe("claude");
     expect(form.querySelector(".desc")?.textContent).toBe("New agent in test · on gcpt");
-    // a start on another Lighthouse of this server: its folders are not this one's, none to browse
+    // a start on another Lighthouse of this server: its own folders browsed (listed there, for a start in this group)
     state.adding = { gatherer: "test", harness: "claude", machine: "galaxia:c2" } as typeof state.adding;
-    expect(newForm().querySelector(".browse-btn")).toBeNull();
+    expect(newForm().querySelector(".browse-btn")).not.toBeNull();
   });
 
   it("(34b) offers where it runs (this server, its full clients) apart from where its commands run (any), by instance", () => {

@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // GalaxiaStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.29: within a major version only additions. */
-export type GalaxiaProtocol = "1.29";
+/** Protocol 1.30: within a major version only additions. */
+export type GalaxiaProtocol = "1.30";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */

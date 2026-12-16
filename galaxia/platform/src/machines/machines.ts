@@ -53,6 +53,7 @@ import { AppError } from "../interfaces/dispatch.ts";
 import { LOCAL, notClient, type MachineSeen, type MachinesOffered } from "../interfaces/machines.ts";
 import type { MachinesCalls, PortForwarding, SupervisorCalls } from "../interfaces/services.ts";
 import { Home } from "../shared/home_folder.ts";
+import { PEER_PREFIX as PEER } from "../shared/peer_launch.ts";
 import { connect, disconnect, type WindowsParts } from "./windows.ts";
 
 export const PART = "machines";
@@ -111,6 +112,25 @@ export class Machines implements MachinesOffered {
   private following: { cancel(): void } | null = null;
   /** the home's own machine's label (ownLabel's), read as the platform starts */
   private label: string;
+
+  /** (2026-12-16) machines.listing of another Lighthouse of this server's (`name` its `galaxia:<id>`): asked of it, for a
+   * start in `group` (main.ts's: PeerLaunch's, which the server's router checks as a launch) -- none set: refused. */
+  peerListing: (args: Row) => Promise<unknown> = () =>
+    Promise.reject(new AppError("Another Lighthouse's folders can't be listed here.", 503));
+
+  /** (router 1.4) A start box's Browse… of another Lighthouse of this server's folders, asked of it through `launch`
+   * (PeerLaunch: the server's router checking it as a launch in the start's group); and this one's own, asked by
+   * another, listed here -- folders only, nothing placed or kept. */
+  listsWith(launch: {
+    ask(op: "machines.listing", input: Row): Promise<Row | null>;
+    serve(op: "machines.listing", start: (input: Row) => Promise<unknown>): void;
+  }): void {
+    this.peerListing = ({ name, ...args }) => launch.ask("machines.listing", { ...args, machine: name });
+    const here = this.answers()["machines.listing"];
+    launch.serve("machines.listing", async (body) =>
+      here(null as never, { name: LOCAL, ...(typeof body.dir === "string" ? { dir: body.dir } : {}) }),
+    );
+  }
 
   constructor(parts: MachinesParts) {
     this.p = parts;
@@ -363,7 +383,11 @@ export class Machines implements MachinesOffered {
       "machines.use": async (_c, a) => this.relisted(String(a.name), await service("use", { name: a.name })),
       "machines.unuse": async (_c, a) => this.relisted(String(a.name), await service("unuse", { name: a.name })),
       "machines.folders": (_c, a) => service("folders", { name: a.name, ...given(a, "folders") }),
-      "machines.listing": (_c, a) => service("listing", { name: a.name, ...given(a, "dir") }),
+      // (2026-12-16) another Lighthouse of this server's (`galaxia:<id>`): its own folders, asked of it (peerListing)
+      "machines.listing": (_c, a) =>
+        String(a.name).startsWith(PEER)
+          ? this.peerListing(given(a, "name", "dir", "group", "alone"))
+          : service("listing", { name: a.name, ...given(a, "dir") }),
       "machines.starting": (_c, a) =>
         service("starting", { what: a.what, machine: a.machine, ...given(a, "path", "folder", "port", "client") }),
       "machines.start": (_c, a) =>

@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.29",
+  "protocol": "1.30",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -30,7 +30,8 @@
     "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)",
     "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse",
     "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine",
-    "1.29": "instances.retitle: an app says what an instance shows now -- its title, which names it in the Dock's menu and the list, and a line under it there (a Browser's page and its address) -- as that changes"
+    "1.29": "instances.retitle: an app says what an instance shows now -- its title, which names it in the Dock's menu and the list, and a line under it there (a Browser's page and its address) -- as that changes",
+    "1.30": "machines.listing of another Lighthouse instance of this server (`name` its `galaxia:<id>`, as agents.create's `machine` names it): its folders listed there, for a start in `group` (`alone`: on its own, run under it) -- checked by the data server's router as a launch in that group (router 1.4)"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -2141,11 +2142,11 @@
     },
     "machines.listing": {
       "where": "both",
-      "params": {"name": "string", "dir?": "string"},
+      "params": {"name": "string", "dir?": "string", "group?": "string", "alone?": "boolean"},
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there"
+      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there. (1.30) `name` another Lighthouse instance of this server (`galaxia:<id>`, as agents.create's `machine`): its own folders, listed there for a start in `group` (`alone`: one on its own, run under it) -- the data server's router checking it as a launch in that group (launch_forbidden: a group not shared with both; unavailable: that instance not running, or a data server older than router 1.4)"
     },
     "machines.folders": {
       "where": "both",

@@ -13,6 +13,7 @@ import { createRoot } from "react-dom/client";
 import { ExecutorPicker } from "@galaxia/ui/ExecutorPicker";
 import { FolderBrowser, type Listed } from "@galaxia/ui/FolderBrowser";
 import { LOCAL } from "@galaxia/ui/home/executors";
+import { peerLaunch } from "@galaxia/ui/home/instances";
 import { lastPart } from "@galaxia/ui/start-rules";
 import type {
   ExecutorBoxSaid,
@@ -38,7 +39,7 @@ function Box({
   w: StartBoxWire;
   told: StartBoxTold;
   go: (said: StartBoxSaid) => void;
-  list: (dir: string, machine: string) => Promise<Listed>;
+  list: (dir: string, machine: string, scope?: StartBoxWire["scope"]) => Promise<Listed>;
 }) {
   // the machine the start runs on, picked here with its folder (none: the one the box starts on, This Mac first)
   const [machine, setMachine] = useState(w.machine || LOCAL);
@@ -138,7 +139,7 @@ function Box({
           key={machine}
           from={value}
           home={home}
-          list={(d) => list(d, machine)}
+          list={(d) => list(d, machine, w.scope)}
           onPick={(d) => {
             setValue(d);
             setErr("");
@@ -187,11 +188,13 @@ export function startBox(popup: GalaxiaPopupSelf): void {
   const go = (said: StartBoxSaid | ExecutorBoxSaid) => popup.post(said);
   // Browse…'s listings, asked of the panel and answered by their number
   const waiting = new Map<number, { ok: (got: Listed) => void; no: (e: Error) => void }>();
-  const list = (dir: string, machine: string) =>
+  const list = (dir: string, machine: string, scope?: StartBoxWire["scope"]) =>
     new Promise<Listed>((ok, no) => {
       const ask = ++asks;
       waiting.set(ask, { ok, no });
-      popup.post({ list: { n: ask, dir, ...(machine !== LOCAL ? { machine } : {}) } } satisfies StartBoxList);
+      // (another Lighthouse's folders: listed there for the start's group)
+      const peer = peerLaunch(machine) && scope ? scope : {};
+      popup.post({ list: { n: ask, dir, ...(machine !== LOCAL ? { machine } : {}), ...peer } } satisfies StartBoxList);
     });
   popup.onMessage((m) => {
     const listed = (m as Partial<StartBoxListed> | null)?.listed;

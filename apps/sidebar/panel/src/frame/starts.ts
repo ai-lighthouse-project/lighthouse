@@ -13,7 +13,17 @@
 // a time, so a box opened from a menu's item takes the menu's place. From the hover card (its page's press), each hangs
 // where the card did, the card gone as it opens.
 import { tildePath } from "@galaxia/ui/highlight";
-import { createArgs, pickedWhere, linePicker, startDir, whereOf, whereWords, type StartWhere } from "./start-where";
+import {
+  createArgs,
+  linePicker,
+  peerBrowse,
+  pickedStart,
+  pickedWhere,
+  startDir,
+  whereOf,
+  whereWords,
+  type StartWhere,
+} from "./start-where";
 import {
   APP_START,
   byLabel,
@@ -46,7 +56,7 @@ import { el } from "../page/dom";
 import { harnessBadge, harnessName } from "../page/harness";
 import { ICONS, strokeIcon } from "../page/icons";
 import { state } from "../page/state";
-import { agentItems, choices, crewItems, nextFace, pickedOr } from "./agent-line";
+import { agentItems, choices, crewItems, nextFace, pickedOr, type StartAt } from "./agent-line";
 import { crewLines, inGroupLine, placeKept } from "./start-in-group";
 import { peerLaunch } from "@galaxia/ui/home/instances";
 import { folderOn, machinePicks, onMachine, onWords, type AppOpening } from "./app-machines";
@@ -245,12 +255,24 @@ async function openAppTab(gname: string, name: string, folder: string | null, op
   else await shown(g, `app:${inst.id}`).catch((e: unknown) => say(`${app.label}: ${said(e)}`));
 }
 
-/** A new actor in `g` on `harness` (where it runs and runs its commands: `where`) in its latest directory -- or, with
- * none (or starting there failed), the list's form for it, in sight, asking. */
-async function addSession(g: Gatherer, harness: string, where: StartWhere = {}): Promise<unknown> {
-  const remote = peerLaunch(where.machine),
-    cwd = remote ? "~" : startCwd(g);
-  if (!remote && harness && cwd) {
+/** Where a "+" line of `g` works to begin with (its Where): its latest directory, the folders its agents work in. */
+const atOf = (g: Gatherer): StartAt => ({
+  cwd: startCwd(g),
+  of: g as unknown as StartAt["of"],
+  under: g.name,
+});
+
+/** A new actor in `g` as its "+" line says (`p`: its harness, where it runs and runs its commands, the folder its Where
+ * says; none said: its latest directory) -- or, with none (or starting there failed), the list's form for it, in sight,
+ * asking. */
+async function addSession(g: Gatherer, p: AgentPicked): Promise<unknown> {
+  const harness = p.harness;
+  const chosen = pickedStart(p, startCwd(g));
+  // (another Lighthouse's run with no folder said there: its home there, asked)
+  const asks = peerLaunch(chosen.where.machine) && p.dir === undefined;
+  const cwd = asks ? "~" : chosen.cwd,
+    where = chosen.where;
+  if (!asks && harness && cwd) {
     try {
       return await startSession(g.name, cwd, harness, null, false, where);
     } catch (e) {
@@ -329,8 +351,8 @@ export function startMenu(
   const items = apps
     ? moreStarts(g, hs, key)
     : [
-        ...agentItems(hs, null, nextFace(g)).map((item) =>
-          inGroupLine(item, g, folder, (p) => addSession(g, p.harness, whereOf(p))),
+        ...agentItems(hs, null, nextFace(g), atOf(g)).map((item) =>
+          inGroupLine(item, g, folder, (p) => addSession(g, p)),
         ),
         ...crewLines(g, folder, over, hs),
       ];
@@ -339,7 +361,8 @@ export function startMenu(
   const head = `${action} in ${place}`;
   const label = folder ? head : action;
   const title = items.length ? `${head}${dir ? ` · ${dir}` : ""}` : apps ? "No apps available" : noHarness();
-  return { key, busy, off: !!state.starting || !items.length, title, label, head, sub: dir, items };
+  // (an agent's folder is its line's Where's to say: under the head, an app's alone)
+  return { key, busy, off: !!state.starting || !items.length, title, label, head, sub: apps ? dir : null, items };
 }
 
 // A folder card's "+ actor" starts in the folder's group and asks for a working directory if needed.
@@ -386,31 +409,22 @@ export function cardStartPress(g: Gatherer, f: Folder | null, at: HungFrom): voi
     openPop(key, at, {
       menu: {
         head: `New agent in ${f ? place : titleOf(g)}`,
-        items: agentItems(hs, null, nextFace(g)).map(({ h, ...it }) => ({
+        items: agentItems(hs, null, nextFace(g), atOf(g)).map(({ h, ...it }) => ({
           ...it,
-          run: (_b: HTMLElement, picked?: AgentPicked) => {
-            const p = pickedOr(h, picked);
-            void railStart(g, p.harness, key, at, whereOf(p));
-          },
+          run: (_b: HTMLElement, picked?: AgentPicked) => void railStart(g, pickedOr(h, picked), key, at),
         })),
         title: dir,
-        sub: dir,
       },
     });
-  else void railStart(g, hs[0], key, at);
+  else void railStart(g, pickedOr(hs[0]), key, at);
 }
-/** A new actor of `g` on `harness` (where it runs and runs its commands: `where`), from a card's "+ actor": starting it
- * failing, the box asks for the directory, hung where the card's button was (the card's place; its button, if it is
- * still there). */
-async function railStart(
-  g: Gatherer,
-  harness: string,
-  key: string,
-  at: HungFrom,
-  where: StartWhere = {},
-): Promise<void> {
-  const cwd = startCwd(g);
-  if (peerLaunch(where.machine)) {
+/** A new actor of `g` as a card's "+ actor" line says (`p`: its harness, where it runs and runs its commands, the folder
+ * its Where says; none said: its latest directory): starting it failing, the box asks for the directory, hung where the
+ * card's button was (the card's place; its button, if it is still there). */
+async function railStart(g: Gatherer, p: AgentPicked, key: string, at: HungFrom): Promise<void> {
+  const harness = p.harness;
+  const { cwd, where } = pickedStart(p, startCwd(g));
+  if (peerLaunch(where.machine) && p.dir === undefined) {
     openPop(key, at, railNewBox(g, startable(), harness, "~", "", false, where));
     return;
   }
@@ -455,6 +469,8 @@ export function railNewBox(
         picks: peerLaunch(where.machine) ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
         ...linePicker(where),
+        // (another Lighthouse's run: its own folders browsed, listed there for this start's group)
+        ...peerBrowse(where.machine, g?.name || "", alone),
         runOn: "Run on",
         hs: harnessButtons(hs),
         enter: harness,
@@ -485,12 +501,14 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         label: "Folder",
         placeholder: useAppDefaults ? "Browser app workspace" : "~/writing/my-paper",
         dir,
-        // (another Lighthouse's start: its folders are not this one's -- no suggestions, no Browse…, as the agent box)
+        // (another Lighthouse's start: its folders are not this one's -- no suggestions; its own browsed, listed there
+        // for this start's group)
         picks: remote ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
         // (the app's machine is picked once, by its line's Runs on -- no picker here: its agent runs on this one, in the
-        // folder typed, so Browse… walks this machine's folders)
+        // folder typed, so Browse… walks this machine's folders; on another Lighthouse, both there: its folders)
         browse: remote ? "" : browseFrom(undefined),
+        ...peerBrowse(opening.machine, g.name, alone),
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
@@ -517,7 +535,8 @@ export function newForm(): HTMLFormElement {
     spellcheck: "false",
   }) as HTMLInputElement;
   const err = el("div", { class: "err", role: "alert", text: adding.error || (hs.length ? "" : noHarness()) });
-  const browse = browseFor(cwd, adding.machine, () => (err.textContent = ""));
+  // (another Lighthouse's folders: listed there for a start in this group, as its launch is checked)
+  const browse = browseFor(cwd, adding.machine, () => (err.textContent = ""), { group: fixed });
   const starts = hs.map((h) =>
     el(
       "button",

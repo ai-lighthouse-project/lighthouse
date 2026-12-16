@@ -2,7 +2,8 @@
 // group, on its own, or a new group made first -- filed where the "+" was all the same (the list's startIn: starts.ts's
 // startSession files it), whatever group it is in.
 import { nodeOf } from "@galaxia/ui/home/list";
-import { startCwd } from "@galaxia/ui/start-rules";
+import { everyActor, startCwd } from "@galaxia/ui/start-rules";
+import { peerLaunch } from "@galaxia/ui/home/instances";
 import { as } from "../list/calls";
 import type { AgentPicked } from "../list/card-wire";
 import { L } from "../list/link";
@@ -13,17 +14,18 @@ import { folderById, startIn } from "../list/folders";
 import { crewItems, groupPicks, pickedOr, type agentItems } from "./agent-line";
 import { state } from "../page/state";
 import { galaxia } from "./features";
-import { startSession } from "./starts";
+import { pickedStart } from "./start-where";
+import { openPop, railNewBox, startSession } from "./starts";
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
 const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
 const sys = () => galaxia.system;
 
 /** (Step 35) A new actor from a "+" (in `folder`; none: the list's top) started in another group than its place gives --
- * `group` ("self:" on its own; "new:" a new group named `named`, made first) -- in `g`'s latest directory, filed where
- * the "+" was. */
+ * `group` ("self:" on its own; "new:" a new group named `named`, made first) -- in the folder its Where says (none
+ * said: `g`'s latest directory), filed where the "+" was. */
 export async function startInGroup(g: Gatherer, p: AgentPicked, group: string, named = "") {
-  const cwd = startCwd(g);
+  const { cwd, where } = pickedStart(p, startCwd(g)); // (the folder its Where says, else `g`'s latest)
   try {
     let into = group;
     if (group === "new:") {
@@ -32,7 +34,7 @@ export async function startInGroup(g: Gatherer, p: AgentPicked, group: string, n
       into = made.slice("group:".length);
     }
     const alone = into === "self:";
-    await startSession(alone ? g.name : into, cwd, p.harness, null, alone, p);
+    await startSession(alone ? g.name : into, cwd, p.harness, null, alone, where);
     void L.data.loadHome();
   } catch (e) {
     say(`Not started: ${said(e)}`);
@@ -80,3 +82,20 @@ export function placeKept(gname: string, alone: boolean): Record<string, unknown
     : { folder, group };
 }
 /** This browser's start pick set (the page's: layout.set_start). */
+
+/** The list head's "+" Agent line, for an actor on its own run under `under`: started as the line says (`p`: its
+ * harness, where it runs and runs its commands, the folder its Where says; none said: the latest active actor's of any)
+ * -- the box, hung from `button`, asking only where there is no folder to start in or starting there failed. */
+export function aloneStart(under: Gatherer, hs: string[], p: AgentPicked, key: string, button: HTMLElement): void {
+  const { cwd, where } = pickedStart(
+    p,
+    startCwd(everyActor(state.home as unknown as Parameters<typeof everyActor>[0])),
+  );
+  const box = (dir: string, why = "") => openPop(key, button, railNewBox(under, hs, p.harness, dir, why, true, where));
+  if (peerLaunch(where.machine) && p.dir === undefined) return box("~");
+  if (!cwd) return box("");
+  startSession(under.name, cwd, p.harness, null, true, where).catch((e: unknown) => {
+    if (button.isConnected) box(cwd, said(e));
+    else say(`Not started: ${said(e)}`);
+  });
+}

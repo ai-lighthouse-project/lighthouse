@@ -5,7 +5,7 @@
 // dragged's task) is read as it is now; what the list reads of each is typed here, and nothing else (checked there).
 import type { AppPane as CoreAppPane, Pane } from "../page/types";
 import type { StartWhere } from "../frame/start-where";
-import type { AgentPicks } from "./card-wire";
+import type { AgentPicked, AgentPicks } from "./card-wire";
 import type { AnyEvent, MenuItem, StartMenu, StartSection } from "./host";
 import type { HungFrom } from "./menu-popup";
 import type { Actor, AppItem, AppManifest, Folder, Gatherer, ListHome } from "./types";
@@ -141,12 +141,17 @@ export interface PanesPart {
     where?: StartWhere,
   ): Promise<unknown>;
   startable(): string[];
-  /** "Agent" of a "+", its harness and machine drop-downs beside it (frame/starts.ts's `agentItems`) */
+  /** "Agent" of a "+", its harness and where it works (`at`: its Where's folder to begin with, the agents whose folders
+   * are a click away, the group it starts in) under it (frame/starts.ts's `agentItems`) */
   agentItems(
     hs: string[],
     note?: string | null,
     face?: string | null,
+    at?: { cwd: string; of: { agents: Actor[] }; under: string; alone?: boolean } | null,
   ): { h: string; mark: Node; text: string; note?: string; picks: AgentPicks }[];
+  /** the list head's "+" Agent line chosen: an actor on its own run under `under`, started as the line says -- a box
+   * hung from `button` asking only where it can't (frame/starts.ts's `aloneStart`) */
+  aloneStart(under: Gatherer, hs: string[], p: AgentPicked, key: string, button: HTMLElement): void;
   /** "Coordinator agent" of a "+", over `node` (`g` none: everything), while it has none open (frame/agent-line.ts's
    * `crewItems`) */
   crewItems(g: Gatherer | null, node: string, hs: string[]): MenuItem[];

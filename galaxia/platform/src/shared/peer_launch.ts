@@ -1,10 +1,13 @@
-// Launches on another Lighthouse of this data server use its platform and local start handlers.
+// Launches on another Lighthouse of this data server use its platform and local start handlers -- and (router 1.4) a start
+// box's Browse… of its folders (machines.listing), checked by the data server's router as a launch in the start's group.
 import { AppError } from "../interfaces/dispatch.ts";
 import type { AgentCalls } from "../interfaces/services.ts";
 import { setTimeout as delay } from "node:timers/promises";
 
 type Row = Record<string, unknown>;
-type Operation = "agents.create" | "agents.stageImages" | "apps.open" | "apps.start";
+type Operation = "agents.create" | "agents.stageImages" | "apps.open" | "apps.start" | "machines.listing";
+/** The operations whose group is said as `group` (the others': `gatherer`) -- as the router's launch.GROUP_KEYS. */
+const GROUP_SAID: readonly Operation[] = ["apps.start", "machines.listing"];
 
 const GROUP_READY_MS = 5_000;
 const GROUP_RETRY_MS = 100;
@@ -87,7 +90,7 @@ export class PeerLaunch {
       // The data server verifies both peers and their group before routing a launch.
       if (!from) throw new AppError("The launch did not come from another Lighthouse client.", 403);
       if (input.machine || input.commands_on) throw new AppError("Choose one Lighthouse for this launch.");
-      const key = operation === "apps.start" ? "group" : "gatherer";
+      const key = GROUP_SAID.includes(operation) ? "group" : "gatherer";
       const group = String(input[key] ?? "").trim();
       await this.waitForGroup(group);
       const result = await start({ ...input, [key]: group }, from);

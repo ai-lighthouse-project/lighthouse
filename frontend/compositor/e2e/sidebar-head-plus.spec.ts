@@ -1,17 +1,27 @@
 // The list head's "+" (the Sidebar's, as a folder's "+" is -- sidebar-starts.spec.ts): what starts at the list's top
 // gets the home's start group (step 35); with none of the home's groups that (the test home's, "default"), on the home's
-// one database its menu's Agent opens a box for an actor on its own and its Coordinator agent one over everything; its
+// one database its menu's Agent starts an actor on its own -- where its line's Where says, nothing asked after -- and its
+// Coordinator agent one over everything; its
 // apps after its agents, each on its own -- one with no agent opened in a group of one of its own, one with an agent of
 // its own started there with it -- each listed at the list's top, on its own. With the start group one of the home's
 // groups, the "+" is that group's: its Agent starts one in it, at the list's top.
 import { CLAUDE, GATHERER } from "./home";
 import { folderLine, openSidebar, side, sideBox, sideMenu, sidePopup, sidebarAs, sidebarHeld, SIDE } from "./sidebar";
-import { menuItem, moreOf, options, pick, startable, type Group, type Home } from "./sidebar-starts-kit";
+import {
+  chipValue,
+  lineChip,
+  lineOf,
+  lineOptions,
+  menuItem,
+  startable,
+  type Group,
+  type Home,
+} from "./sidebar-starts-kit";
 import { expect, homeAs, oneProcess, test } from "./test";
 
 oneProcess(); // (Esc in a popup of the Sidebar's, which closes it: e2e/test.ts)
 
-test("on the home's one database, with no start group among its groups, the Sidebar's head + is a folder's: its menu's Agent opens a box for an agent on its own, its Coordinator agent one over everything", async ({
+test("on the home's one database, with no start group among its groups, the Sidebar's head + is a folder's: its menu's Agent starts an agent on its own at once, its Coordinator agent one over everything", async ({
   page,
 }) => {
   const started = "a1012e00-0000-4000-8000-0000000000f3";
@@ -56,27 +66,22 @@ test("on the home's one database, with no start group among its groups, the Side
     "src",
     /\/avatars\/[a-z0-9_-]+\/[a-z0-9_-]+\.svg\?frame=hexagon$/,
   );
-  await expect(options(page, "Harness")).toHaveText(["Claude Code", "Codex"]);
-  // (34b) nothing besides this Lighthouse to run on, and no group to pick for one on its own: no "…", no row
-  await expect(moreOf(page)).toHaveCount(0);
-  await expect(pick(page, "Runs on")).toHaveCount(0);
-  await menuItem(page, "Agent").click(); // the box asks the directory first, as with no directory known
-  const box = sideBox(page);
-  await expect(box.locator(".head")).toHaveText("New agent on its own");
-  await expect(box).toHaveClass(/alone-box/);
-  await expect(box.getByRole("textbox", { name: "Working directory" })).toHaveValue("/work/demo");
-  await expect(box.locator("button.go")).toHaveCount(2); // each harness that runs here
-  await expect(box.locator("button.go").nth(0)).toContainText("Claude Code");
-  await expect(box.locator("button.go").nth(1)).toContainText("Codex");
-  await expect(box.locator(".note")).toHaveText(["Shares context with no group."]);
+  await lineChip(page, "Harness").click();
+  await expect(lineOptions(page)).toHaveText(["Claude Code", "Codex"]);
+  // nothing besides this Lighthouse to run on, and no group to pick for one on its own: its folder alone, no Group --
+  // and what being on its own comes to, said under it
+  await expect(lineChip(page, "Group")).toHaveCount(0);
+  await expect(chipValue(page, "Where")).toHaveText("/work/demo"); // (the latest active actor's)
+  await expect(lineOf(page).locator(".at")).toHaveText("Shares context with no group.");
   const frame = (await page.locator(SIDE).boundingBox())!,
     b = (await plus.boundingBox())!,
     at = (await sidePopup(page).boundingBox())!;
   expect(at.y).toBeGreaterThanOrEqual(b.y + b.height); // below its button
   expect(at.x + at.width).toBeGreaterThan(frame.x + frame.width); // past the column's edge
   await expect(plus).toHaveAttribute("aria-expanded", "true");
-  await box.locator("button.go", { hasText: "Claude Code" }).click();
+  await menuItem(page, "Agent").click(); // started at once, where its Where says: no box after
   await expect.poll(() => asked).toEqual([{ group: GATHERER, cwd: "/work/demo", harness: "claude", alone: true }]);
+  await expect(sideBox(page)).toHaveCount(0);
   await expect(sidePopup(page)).toHaveCount(0); // started: closed
   await expect(plus).toHaveAttribute("aria-expanded", "false");
   // (kept as where it started: the list's top, on its own -- not what the top gives, the start group)

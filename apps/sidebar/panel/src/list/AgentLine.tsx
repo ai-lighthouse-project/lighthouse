@@ -1,16 +1,115 @@
+// A NEW AGENT'S LINE in a "+" menu, drawn as a new tab draws its line (apps/launcher): "Agent" -- what starts it, the
+// avatar it is given with the harness picked at its corner -- and under it its choices, a chip each, the one open its
+// box under them: Group (step 35: the group it starts in, its place's to begin with -- marked "this folder's" -- then
+// every group by its title, "On its own" and "New group…", a name box), Where (the machine it runs on and the folder
+// there, one box: @galaxia/ui's WhereBox -- this Lighthouse first, then each Lighthouse it may run on (the agent itself
+// runs there, in the folder picked there), then each machine its commands alone may run on (`cmd:<name>`: the agent
+// stays here, its commands' executor opens in the folder picked there) -- Browse… walking the machine picked), and its
+// harness (the default first: Settings -> General's); and Start. Choosing "Agent", Start, or Enter in the folder's box
+// starts it on what they say -- untouched, as the line's defaults -- never asking again after. A line with no folder
+// to pick (an app's, step 27.3: its own mark, its Runs on alone; the coordinator agent's: its harness alone) has those
+// chips alone. Drawn alike in the menu's popup page (popup/menu.tsx) and in place in a card (Menus.tsx), each giving
+// what lists a machine's folders (`list`: none, no Browse…). An instance with something wrong in reaching it says so
+// beside its name, and is not to be picked; the platform says why, if it can't be used.
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { Listed } from "@galaxia/ui/FolderBrowser";
+import { LOCAL } from "@galaxia/ui/home/executors";
 import { peerLaunch } from "@galaxia/ui/home/instances";
-// A NEW AGENT'S LINE in a "+" menu: "Agent" -- what starts it, the mark of the harness picked beside it -- and, on the
-// same line, the harness it runs on (the default first: Settings -> General's), showing the one picked to begin with,
-// and a "…" opening its form (StartMore.tsx: its group, (step 34b) the Lighthouse instance it runs on and the one its
-// commands run on), where the form has anything to pick. Choosing "Agent" (or the form's Start) starts it on what they
-// say; untouched, as the line's defaults. Drawn alike in the menu's popup page (popup/menu.tsx) and in place in a card
-// (Menus.tsx). A line with no harness to pick (step 27.3: an app's) has its own mark and its "…" alone. An instance with
-// something wrong in reaching it says so beside its name, as in the executor picker (@galaxia/ui's ExecutorPicker);
-// the platform says why, if it can't be used.
-import type { ButtonHTMLAttributes } from "react";
-import { useState } from "react";
-import type { AgentPicked, AgentPicks } from "./card-wire";
-import { hasMore, NEW_GROUP, SAME, StartMore } from "./StartMore";
+import { StrokeIcon } from "@galaxia/ui/Icon";
+import { WhereBox } from "@galaxia/ui/WhereBox";
+import type { AgentPicked, AgentPicks, InstancePick } from "./card-wire";
+
+export const ALONE = "self:";
+export const NEW_GROUP = "new:";
+/** A Where choice whose commands alone run there (its value `cmd:<machine>`): the agent itself stays here. */
+export const COMMANDS = "cmd:";
+
+/** What lists a folder's folders on `machine` (a machines.listing name: `local`, a machine, another Lighthouse's
+ * `galaxia:<id>` -- that one's for a start in `scope`'s group, as its launch is checked). */
+export type ListOn = (dir: string, machine: string, scope?: { group: string; alone?: boolean }) => Promise<Listed>;
+
+const ICON = {
+  group:
+    "M5.75 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM10.25 3.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5zM2.5 12.5c0-1.9 1.4-3.25 3.25-3.25S9 10.6 9 12.5M7 12.5c0-1.9 1.4-3.25 3.25-3.25s3.25 1.35 3.25 3.25",
+  machine:
+    "M2.75 2.75h10.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1zM5.5 13.75h5M8 11.25v2.5",
+  dir: "M2.75 2.75h10.5a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM4.75 6.25 6.75 8l-2 1.75M8.5 10h2.75",
+  caret: "M4.5 6.25 8 9.75l3.5-3.5",
+};
+const Html = ({ html }: { html: string }) => (
+  <span className="al-mk" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
+);
+/** An instance as a choice says it: what is wrong with reaching it after it. */
+const said = (i: InstancePick): string => (i.trouble ? `${i.label} · ${i.trouble}` : i.label);
+
+type Open = "" | "group" | "where" | "runs" | "harness";
+
+/** A choice of the line: its mark and value, its box a click away (`open`); one with nothing to choose, drawn alone. */
+function Chip({
+  name,
+  value,
+  mark,
+  open,
+  toggle,
+  title,
+}: {
+  name: string;
+  value: string;
+  mark: ReactNode;
+  open: boolean | null;
+  toggle: () => void;
+  title: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="al-chip"
+      aria-label={`${name}: ${value}`}
+      aria-expanded={open === null ? undefined : open}
+      disabled={open === null}
+      title={title}
+      onClick={toggle}
+    >
+      {mark}
+      <span className="al-val">{value}</span>
+      {open === null ? null : <StrokeIcon d={ICON.caret} size={12} />}
+    </button>
+  );
+}
+
+/** A box's choices, one picked (`at`): each a button, the picked one marked. */
+function Options({
+  label,
+  options,
+  at,
+  pick,
+}: {
+  label: string;
+  options: { value: string; text: string; note?: string; mark?: ReactNode; off?: boolean }[];
+  at: string;
+  pick: (value: string) => void;
+}) {
+  return (
+    <div className="al-opts" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === at}
+          disabled={o.off && o.value !== at}
+          className="al-opt"
+          onClick={() => pick(o.value)}
+        >
+          {o.mark ?? null}
+          <span className="nm">{o.text}</span>
+          {o.note ? <span className="note">{o.note}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function AgentLine({
   picks,
@@ -18,6 +117,7 @@ export function AgentLine({
   note,
   button,
   go,
+  list,
 }: {
   picks: AgentPicks;
   text: string;
@@ -25,91 +125,199 @@ export function AgentLine({
   /** more for its button (the popup's: its tab stop, the pointer giving it the focus) */
   button?: ButtonHTMLAttributes<HTMLButtonElement>;
   go: (picked: AgentPicked) => void;
+  /** what lists a machine's folders, for Browse… (none: none) */
+  list?: ListOn;
 }) {
+  const where = picks.where;
   const [harness, setHarness] = useState(picks.harness);
-  const [machine, setMachine] = useState(picks.machine);
-  const [commands, setCommands] = useState(SAME); // (step 34b) its commands where it runs, to begin with
-  const [more, setMore] = useState(false); // (step 35) its "…" form open
+  const [at, setAt] = useState({ machine: where ? LOCAL : picks.machine, dir: where?.dir ?? "" });
   const [group, setGroup] = useState(picks.group ?? "");
   const [newName, setNewName] = useState("");
-  const peer = peerLaunch(machine);
+  const [open, setOpen] = useState<Open>("");
+  const input = useRef<HTMLInputElement>(null);
+  const toggle = (which: Open) => () => setOpen(open === which ? "" : which);
+
+  const cmd = at.machine.startsWith(COMMANDS) ? at.machine.slice(COMMANDS.length) : null;
+  /** The folder a machine starts at, nothing typed for it: the place's here, else the one the platform would give it
+   * there (where.dirs'). */
+  const dirOn = (m: string) => (m === LOCAL ? (where?.dir ?? "") : (where?.dirs[m] ?? "~"));
+  const dir = at.dir.trim();
   const picked = (): AgentPicked => ({
     harness,
-    machine,
-    ...(!peer && commands !== SAME && commands !== machine ? { commands } : {}),
+    machine: cmd ? LOCAL : at.machine,
+    ...(cmd ? { commands: cmd } : {}),
+    // the folder said where it is not the one the start would get anyway (here, the place's; on a full client or a
+    // commands machine, the one the platform gives it there) -- always on another Lighthouse, whose start has none
+    ...(where && (peerLaunch(at.machine) || dir !== dirOn(at.machine)) ? { dir } : {}),
     ...(picks.group !== undefined && group !== picks.group
       ? { group, ...(group === NEW_GROUP ? { newGroup: newName.trim() } : {}) }
       : {}),
   });
-  const mark = picks.harnesses.length
-    ? (picks.harnesses.find((h) => h.value === harness) || picks.harnesses[0])?.html || ""
-    : picks.mark || "";
-  const one = !picks.harnesses.length; // (its "…" alone beside it: an app's)
+  /** Started on what the line says -- a folder, or a new group's name, still to say: its box open, asking. */
+  const start = () => {
+    if (where && !dir) {
+      setOpen("where");
+      requestAnimationFrame(() => input.current?.focus());
+      return;
+    }
+    if (group === NEW_GROUP && !newName.trim()) return setOpen("group");
+    go(picked());
+  };
+
+  const harnessMark = (h: string) =>
+    (picks.harnesses.find((x) => x.value === h) || picks.harnesses[0])?.html || picks.mark || "";
   // the avatar the new agent is given, the harness picked at its corner (as the list draws an actor); else its mark
   const face = picks.face ? (
     <span className="mk nx">
       <img src={picks.face} alt="" draggable="false" />
-      <span className="nx-badge" dangerouslySetInnerHTML={{ __html: mark }} />
+      <span className="nx-badge" dangerouslySetInnerHTML={{ __html: harnessMark(harness) }} />
     </span>
   ) : (
-    <span className="mk" style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: mark }} />
+    <span className="mk" style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: harnessMark(harness) }} />
   );
+
+  const groups = picks.groups ?? [];
+  const groupSaid =
+    group === NEW_GROUP
+      ? newName.trim() || "New group"
+      : (groups.find((g) => g.value === group)?.label ?? (group === ALONE ? "On its own" : group));
+  // (a start in a group listing another Lighthouse's folders: the one picked, else the one it runs under)
+  const scope =
+    group && group !== ALONE && group !== NEW_GROUP
+      ? { group }
+      : { group: where?.under ?? "", ...(group === ALONE ? { alone: true } : {}) };
+  const choice = where?.choices.find((c) => c.value === at.machine);
+  const runs = !where && picks.machines.length > 1 ? picks.machines : [];
+  const run = runs.find((i) => i.value === at.machine);
+  const shown = dir || "Choose a folder";
+  const hName = picks.harnessLabel || "Harness";
+  const hSaid = picks.harnesses.find((h) => h.value === harness)?.label ?? harness;
+
   return (
-    <div className={"agent-line" + (one ? " one-pick" : "")} role="group" aria-label={text}>
-      <button type="button" role="menuitem" {...button} onClick={() => go(picked())}>
+    <div className="agent-line" role="group" aria-label={text}>
+      <button type="button" role="menuitem" {...button} onClick={start}>
         {face}
         <span className="nm">{text}</span>
       </button>
-      {picks.harnesses.length ? (
-        <select
-          className="pick harness-pick"
-          aria-label={picks.harnessLabel || "Harness"}
-          title="The harness it runs on"
-          value={harness}
-          onChange={(ev) => setHarness(ev.target.value)}
-        >
-          {picks.harnesses.map((h) => (
-            <option key={h.value} value={h.value}>
-              {h.label}
-            </option>
-          ))}
-        </select>
-      ) : null}
-      {hasMore(picks) ? (
-        <button
-          type="button"
-          className="more-pick"
-          aria-label="More: where it starts"
-          aria-expanded={more ? "true" : "false"}
-          title={`More: ${[
-            picks.groups?.length ? "its group" : "",
-            picks.machines.length > 1 ? "where it runs" : "",
-            (picks.commands?.length ?? 0) > 1 ? "where its commands run" : "",
-          ]
-            .filter(Boolean)
-            .join(", ")}`}
-          onClick={() => setMore(!more)}
-        >
-          …
-        </button>
-      ) : null}
+      <div className="al-chips">
+        {groups.length ? (
+          <Chip
+            name="Group"
+            value={groupSaid}
+            mark={<StrokeIcon d={ICON.group} size={14} />}
+            open={open === "group"}
+            toggle={toggle("group")}
+            title="The group it starts in: the agents of a group share context"
+          />
+        ) : null}
+        {where ? (
+          <Chip
+            name="Where"
+            value={at.machine === LOCAL ? shown : `${choice?.label ?? "Unavailable"} · ${shown}`}
+            mark={<StrokeIcon d={at.machine === LOCAL ? ICON.dir : ICON.machine} size={14} />}
+            open={open === "where"}
+            toggle={toggle("where")}
+            title="Where it works: the machine it runs on and the folder there"
+          />
+        ) : null}
+        {runs.length ? (
+          <Chip
+            name="Runs on"
+            value={run ? run.label : at.machine}
+            mark={<StrokeIcon d={ICON.machine} size={14} />}
+            open={open === "runs"}
+            toggle={toggle("runs")}
+            title="The Lighthouse client it runs on"
+          />
+        ) : null}
+        {picks.harnesses.length ? (
+          <Chip
+            name={hName}
+            value={hSaid}
+            mark={<Html html={harnessMark(harness)} />}
+            open={picks.harnesses.length > 1 ? open === "harness" : null}
+            toggle={toggle("harness")}
+            title="The harness it runs on"
+          />
+        ) : null}
+        {groups.length || where || runs.length ? (
+          <button type="button" className="al-go" onClick={start}>
+            Start
+          </button>
+        ) : null}
+      </div>
       {note ? <span className="at">{note}</span> : null}
-      {more ? (
-        <StartMore
-          picks={peer ? { ...picks, commands: undefined } : picks}
-          group={group}
-          setGroup={setGroup}
-          newName={newName}
-          setNewName={setNewName}
-          machine={machine}
-          setMachine={(next) => {
-            setMachine(next);
-            if (peerLaunch(next)) setCommands(SAME);
-          }}
-          commands={commands}
-          setCommands={setCommands}
-          go={() => go(picked())}
-        />
+      {open === "group" ? (
+        <div className="al-box">
+          <Options
+            label="Group"
+            at={group}
+            pick={setGroup}
+            options={groups.map((g) => ({
+              value: g.value,
+              text: g.label,
+              note: g.value === picks.group ? "this folder's" : undefined,
+            }))}
+          />
+          {group === NEW_GROUP ? (
+            <label className="al-name">
+              Name
+              <input
+                aria-label="The new group's name"
+                placeholder="New group"
+                value={newName}
+                spellCheck={false}
+                autoFocus
+                onChange={(ev) => setNewName(ev.target.value)}
+                onKeyDown={(ev) => {
+                  if (ev.key !== "Enter") return;
+                  ev.preventDefault();
+                  start();
+                }}
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+      {open === "where" && where ? (
+        <div className="al-box">
+          <WhereBox
+            choices={where.choices}
+            value={at}
+            onChange={setAt}
+            dirOn={dirOn}
+            homeOn={(m) => (list ? (where.homes[m] ?? "") : "")}
+            listOn={(m) => (dir) => list!(dir, where.on[m] ?? m, peerLaunch(m) ? scope : undefined)}
+            picksOn={(m) => (m === LOCAL ? where.picks : [])}
+            picksLabel={where.picksLabel}
+            onEnter={start}
+            inputRef={input}
+          />
+          {choice?.note ? <span className="note">{choice.note}</span> : null}
+        </div>
+      ) : null}
+      {open === "runs" ? (
+        <div className="al-box">
+          <Options
+            label="Runs on"
+            at={at.machine}
+            pick={(m) => setAt({ machine: m, dir: "" })}
+            options={runs.map((i) => ({ value: i.value, text: said(i), note: i.note, off: !!i.trouble }))}
+          />
+        </div>
+      ) : null}
+      {open === "harness" ? (
+        <div className="al-box">
+          <Options
+            label={hName}
+            at={harness}
+            pick={(h) => {
+              setHarness(h);
+              setOpen("");
+            }}
+            options={picks.harnesses.map((h) => ({ value: h.value, text: h.label, mark: <Html html={h.html} /> }))}
+          />
+        </div>
       ) : null}
     </div>
   );

@@ -170,7 +170,7 @@ body {
   min-width: 0;
 }
 .nt-chip .val.dir {
-  max-width: 260px;
+  max-width: 320px;
   font:
     var(--fs-meta) ui-monospace,
     SFMono-Regular,
@@ -536,8 +536,18 @@ body {
 .start-box .err:empty {
   display: none;
 }
-/* THE DIRECTORY BOX'S BROWSE…: beside its directory, the folders of this machine under it (@galaxia/ui's
-   FolderBrowser), as the Sidebar's start boxes draw it -- ↑ and the folder shown, its folders a click away each */
+/* WHERE'S BOX (@galaxia/ui's WhereBox): the machine, the folder there and its Browse…, the folders its agents work in */
+.where-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.where-box select {
+  font-family: inherit;
+}
+/* ITS BROWSE…: beside its folder, the folders of the machine picked under it (@galaxia/ui's FolderBrowser), as the
+   Sidebar's start boxes draw it -- ↑ and the folder shown, its folders a click away each */
 .dir-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
