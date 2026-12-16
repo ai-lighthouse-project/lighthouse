@@ -3006,6 +3006,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -3765,6 +3766,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -5586,6 +5588,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -6345,6 +6348,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -6406,7 +6410,7 @@
   [
    "the page's hello",
    {
-    "protocol": "1.27",
+    "protocol": "1.28",
     "calls": [
      "access.usable",
      "actors.call_as",

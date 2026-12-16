@@ -3,7 +3,7 @@
   [
    "notepad's hello",
    {
-    "protocol": "1.27",
+    "protocol": "1.28",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -46,6 +46,7 @@
      "instances.move",
      "machines.add",
      "machines.list",
+     "machines.listing",
      "machines.port",
      "machines.remove",
      "notices.clear",
@@ -62,7 +63,7 @@
   [
    "shelf's hello",
    {
-    "protocol": "1.27",
+    "protocol": "1.28",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -105,6 +106,7 @@
      "instances.move",
      "machines.add",
      "machines.list",
+     "machines.listing",
      "machines.port",
      "machines.remove",
      "notices.clear",
@@ -995,6 +997,10 @@
      "<id:1>: no such instance of notepad in g"
     ],
     "machines.list": [
+     "not_found",
+     "<id:1>: no such instance of notepad in g"
+    ],
+    "machines.listing": [
      "not_found",
      "<id:1>: no such instance of notepad in g"
     ],

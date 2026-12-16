@@ -2654,6 +2654,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -3413,6 +3414,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -5842,6 +5844,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -6601,6 +6604,7 @@
         "notify": false,
         "message_actors": false,
         "context": false,
+        "machines": true,
         "chat": true,
         "home": true,
         "organize": true,
@@ -8506,17 +8510,17 @@
     "type": "application/json",
     "body": {
      "9": {
-      "<uuid:5>": 100,
-      "<uuid:6>": 200
+      "<uuid:6>": 200,
+      "<uuid:5>": 100
      },
      "10": {
       "<uuid:3>": 100,
       "<uuid:4>": 200
      },
      "g": {
+      "<uuid:2>": 200,
       "c1": "<time>",
-      "<uuid:1>": 100,
-      "<uuid:2>": 200
+      "<uuid:1>": 100
      }
     }
    }
