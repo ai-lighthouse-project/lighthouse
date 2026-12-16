@@ -16,14 +16,14 @@
 
 ## What is Lighthouse
 
-Lighthouse is a platform where AI agents work with you across apps such as Notes, a browser, Slack, a LaTeX
-editor, or an app you build yourself. Lighthouse captures your interactions with apps and agents across tasks.
-The [Actor-Gatherer framework](https://ai-lighthouse-project.github.io/posts/actor-gatherer/) uses that history to
-give each agent the context it needs for its task.
+Lighthouse is a platform where AI agents work with you across different apps, including Notes, a browser, Slack, a LaTeX
+editor, or an app you build yourself. Lighthouse captures your interactions with apps and agents across tasks, and uses
+the [Actor-Gatherer context management policy](https://ai-lighthouse-project.github.io/posts/actor-gatherer/) to
+give each agent the context it needs for its task. Lighthouse:
 
 - **Gives agents the overall context** from what you asked other agents, what they did, and what you did yourself
-  across apps. You can state a requirement once and carry it across tasks.
-- **Provides agents as a service for apps.** An app can use persistent agents that already know your context,
+  across apps. It ensures you only state a requirement at most once.
+- **Provides agents as a service for apps.** An app can use persistent agents that already know user's context,
   without running agents or managing context itself.
 - **Runs on existing harnesses** including Claude Code, Codex, Antigravity, OpenCode and Pi.
 
