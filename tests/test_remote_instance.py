@@ -172,7 +172,7 @@ class RemoteInstanceTest(unittest.TestCase):
                     self.assertEqual(db.execute("SELECT instance, cwd FROM sessions WHERE session_id = ?",
                                                 (channel,)).fetchall(), [(peer["id"], folder)])
 
-    def test_1c_filtered_peer_can_launch_only_in_shared_groups(self):
+    def test_1c_filtered_peer_can_launch_and_browse_only_in_shared_groups(self):
         a = self.bed.homes["a"]
         vm = self.bed.homes["vm"]
         copies = C.copies(self.bed.server)
@@ -197,6 +197,18 @@ class RemoteInstanceTest(unittest.TestCase):
             denied_create = self.bed.call("vm", "agents.create", {**launch, "group": "launch-claude"})
             self.assertEqual(denied_create.get("error"), "launch_forbidden", denied_create)
             self.assertEqual(db.execute("SELECT count(*) FROM sessions").fetchone()[0], before)
+        # (router 1.4) a start box's Browse… of the other's folders, checked as a launch in the start's group: each way
+        # for a group the replica holds; refused for one it does not, and for a start on its own -- before either lists
+        vm_id = homes.home_id(vm)
+        for frm, to, folder in (("vm", a_id, os.path.join(a, "work")), ("a", vm_id, os.path.join(vm, "work"))):
+            with self.subTest(frm=frm):
+                asked = {"name": f"galaxia:{to}", "dir": folder}
+                listed = self.bed.call(frm, "machines.listing", {**asked, "group": "g"})
+                self.assertIn("value", listed, listed)
+                self.assertEqual(os.path.realpath(listed["value"]["dir"]), os.path.realpath(folder))
+                for scope in ({"group": "launch-claude"}, {"group": "g", "alone": True}, {}):
+                    refused = self.bed.call(frm, "machines.listing", {**asked, **scope})
+                    self.assertEqual(refused.get("error"), "launch_forbidden", (scope, refused))
 
     def test_2_messages_both_ways_through_the_router_over_the_link(self):
         self.assertNotIn("error", self.send("a", self.made["vm"], "from a's page"))

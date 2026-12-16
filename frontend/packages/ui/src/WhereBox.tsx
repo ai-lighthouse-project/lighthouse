@@ -3,9 +3,10 @@
 // runs; a machine its commands alone run on) -- and the folder there, typed, picked from the folders its group's agents
 // work in, or walked to with Browse… (FolderBrowser) on the machine picked. Each machine keeps the folder typed for it
 // while the box is open: a path of one machine is never put on another; one not typed yet starts at the one the box
-// gives it (`dirOn`). What lists a machine's folders is the one that draws it's to give (`listOn`); each one that draws
+// gives it (`dirOn`); a folder Browse… went into on a machine no longer picked (its listing late) is never put on the
+// one picked now. What lists a machine's folders is the one that draws it's to give (`listOn`); each one that draws
 // it styles it (`.where-box`, and FolderBrowser's `.browse`). Enter in the folder's box is the drawer's (`onEnter`).
-import { useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { FolderBrowser, type ListFolders } from "./FolderBrowser";
 
 /** A machine the box offers: its value (what the drawer starts it by), how it is said, what is wrong with reaching it
@@ -58,6 +59,11 @@ export function WhereBox({
   const typed = useRef<Record<string, string>>({});
   const [browsing, setBrowsing] = useState(false);
   const { machine, dir } = value;
+  // the machine picked now: a folder Browse… went into on another, its listing late, picks nothing
+  const now = useRef(machine);
+  useLayoutEffect(() => {
+    now.current = machine;
+  }, [machine]);
   const home = homeOn(machine);
   const picks = picksOn?.(machine) ?? [];
   const pickMachine = (next: string) => {
@@ -116,7 +122,9 @@ export function WhereBox({
           from={dir}
           home={home}
           list={listOn(machine)}
-          onPick={(d) => onChange({ machine, dir: d })}
+          onPick={(d) => {
+            if (now.current === machine) onChange({ machine, dir: d });
+          }}
         />
       ) : null}
       {picks.length ? (

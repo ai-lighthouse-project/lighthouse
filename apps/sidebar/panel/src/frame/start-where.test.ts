@@ -44,6 +44,15 @@ describe('a "+" line\'s Where (2026-12-16)', () => {
     expect(createArgs(before.where, before.cwd)).toEqual({ machine: "mac", folder: "~/demo" });
   });
 
+  it("keeps a full client's commands where its Where says, apart from its folder there (34b's payload)", () => {
+    const here = pickedStart({ machine: "mac", commands: "local" }, local);
+    expect(here.cwd).toBe(local);
+    expect(createArgs(here.where, here.cwd)).toEqual({ machine: "mac", folder: "~/demo", commands_on: "local" });
+    const there = pickedStart({ machine: "mac", commands: "vm", dir: "~/elsewhere" }, local);
+    expect(there.cwd).toBe(local);
+    expect(createArgs(there.where, there.cwd)).toEqual({ machine: "mac", folder: "~/elsewhere", commands_on: "vm" });
+  });
+
   it("takes a folder typed here as the one it starts in; none said, the place's", () => {
     expect(pickedStart({ machine: "local", dir: "~/demo/sub" }, local)).toEqual({ cwd: "~/demo/sub", where: {} });
     expect(pickedStart({ machine: "local" }, local)).toEqual({ cwd: local, where: {} });

@@ -137,6 +137,89 @@ describe("a new agent's line", () => {
     expect(go).toHaveBeenCalledWith({ harness: "claude", machine: "galaxia:p2", dir: "/home/u/proj", group: "self:" });
   });
 
+  it("keeps a full client's own choice of where its commands run, inside Where: this Lighthouse, or any other", () => {
+    const vmCmd = { value: "vm", label: "vm · a backend-only client", trouble: "" };
+    const go = line(picks({ where: where(), commands: [here, mac, vmCmd] }));
+    fireEvent.click(chip("Where")!);
+    expect(screen.queryByRole("combobox", { name: "Its commands on" })).toBeNull(); // (here: its commands here)
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "mac" } });
+    const commands = screen.getByRole("combobox", { name: "Its commands on" }) as HTMLSelectElement;
+    expect([...commands.options].map((o) => o.text)).toEqual([
+      "Same as it runs on",
+      "This Lighthouse",
+      "mac · a full client",
+      "vm · a backend-only client",
+    ]);
+    expect(commands.value).toBe("");
+    fireEvent.change(commands, { target: { value: "local" } });
+    expect(chip("Where")!.textContent).toBe("mac · a full client · ~/demo · its commands on This Lighthouse");
+    fireEvent.click(agent()); // (its folder there as the platform gives it: not sent)
+    expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "mac", commands: "local" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Folder" }), { target: { value: "~/elsewhere" } });
+    fireEvent.change(commands, { target: { value: "vm" } });
+    fireEvent.click(agent());
+    expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "mac", commands: "vm", dir: "~/elsewhere" });
+    fireEvent.change(commands, { target: { value: "mac" } }); // (where it runs: as "same")
+    fireEvent.click(agent());
+    expect(go).toHaveBeenLastCalledWith({ harness: "claude", machine: "mac", dir: "~/elsewhere" });
+    // another machine picked: its commands where it runs again, and no such choice for another Lighthouse or a
+    // commands machine
+    fireEvent.change(commands, { target: { value: "local" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "galaxia:p2" } });
+    expect(screen.queryByRole("combobox", { name: "Its commands on" })).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "mac" } });
+    expect((screen.getByRole("combobox", { name: "Its commands on" }) as HTMLSelectElement).value).toBe("");
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "cmd:box" } });
+    expect(screen.queryByRole("combobox", { name: "Its commands on" })).toBeNull();
+  });
+
+  it("browses another Lighthouse for a line on its own from the first (the list head's) as on its own", async () => {
+    const list = vi.fn<ListOn>(async (dir) => ({ dir: dir === "~" ? "/home/u" : dir, folders: [], more: false }));
+    line(picks({ where: where({ alone: true }) }), list);
+    fireEvent.click(chip("Where")!);
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "galaxia:p2" } });
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Browse…" })));
+    expect(list).toHaveBeenCalledWith("~", "galaxia:p2", { group: "demo", alone: true });
+  });
+
+  it("offers no Browse of another Lighthouse for a new group, which shares none yet: said so, its folder typed", async () => {
+    const list = vi.fn<ListOn>(async (dir) => ({ dir, folders: [], more: false }));
+    const go = line(
+      picks({
+        where: where(),
+        groups: [
+          { value: "demo", label: "Demo" },
+          { value: "new:", label: "New group…" },
+        ],
+        group: "demo",
+      }),
+      list,
+    );
+    fireEvent.click(chip("Group")!);
+    fireEvent.click(screen.getByRole("radio", { name: /New group/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: "The new group's name" }), { target: { value: "Fresh" } });
+    fireEvent.click(chip("Where")!);
+    expect(screen.getByRole("button", { name: "Browse…" })).toBeTruthy(); // (this Lighthouse's: as ever)
+    fireEvent.change(screen.getByRole("combobox", { name: "Machine" }), { target: { value: "galaxia:p2" } });
+    expect(screen.queryByRole("button", { name: "Browse…" })).toBeNull();
+    expect(document.body.textContent).toContain("a new group shares none yet");
+    fireEvent.change(screen.getByRole("textbox", { name: "Folder" }), { target: { value: "~/work" } });
+    fireEvent.click(agent());
+    expect(go).toHaveBeenCalledWith({
+      harness: "claude",
+      machine: "galaxia:p2",
+      dir: "~/work",
+      group: "new:",
+      newGroup: "Fresh",
+    });
+    // an existing group picked again: its Browse back
+    fireEvent.click(chip("Group")!);
+    fireEvent.click(screen.getByRole("radio", { name: /Demo/ }));
+    fireEvent.click(chip("Where")!);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Browse…" })));
+    expect(list).toHaveBeenCalledWith("~/work", "galaxia:p2", { group: "demo" });
+  });
+
   it("asks for a folder where none is known: its box opened, nothing started", () => {
     const go = line(picks({ where: where({ dir: "" }) }));
     expect(chip("Where")!.textContent).toBe("Choose a folder");

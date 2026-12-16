@@ -113,6 +113,7 @@ export function wherePicks(at: StartAt): WherePicks {
     picks: folderPicks(foldersOf(at.of, homeDir), dir),
     picksLabel: at.alone ? "Where agents work" : "Where its agents work",
     under: at.under,
+    ...(at.alone ? { alone: true } : {}),
   };
 }
 

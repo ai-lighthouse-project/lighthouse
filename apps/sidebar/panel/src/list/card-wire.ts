@@ -56,7 +56,8 @@ export interface AgentPicks {
  * by each one's value, the folder it starts at there (`dir`, this Lighthouse's, as said: the place's latest; `dirs`,
  * any other's), Browse…'s home folder there (`homes`, "" none) and the machine machines.listing names for it (`on`);
  * the folders its group's agents work in, a click away on this Lighthouse (`picks`, what they are called); and the
- * group a start on its own runs under (`under`: another Lighthouse's folders listed for it). */
+ * group a start on its own runs under (`under`: another Lighthouse's folders listed for it; `alone`, a line whose start is
+ * on its own from the first: listed for that). */
 export interface WherePicks {
   choices: InstancePick[];
   dir: string;
@@ -66,6 +67,8 @@ export interface WherePicks {
   picks: string[];
   picksLabel: string;
   under: string;
+  /** a line on its own from the first (the list head's): its start on its own, run under `under` */
+  alone?: boolean;
 }
 /** What was picked on that line as it was chosen. */
 export interface AgentPicked {

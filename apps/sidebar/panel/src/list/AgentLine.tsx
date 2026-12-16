@@ -22,6 +22,8 @@ import type { AgentPicked, AgentPicks, InstancePick } from "./card-wire";
 
 export const ALONE = "self:";
 export const NEW_GROUP = "new:";
+/** (a full client's) "Its commands on"'s first choice: where it runs */
+export const SAME = "";
 /** A Where choice whose commands alone run there (its value `cmd:<machine>`): the agent itself stays here. */
 export const COMMANDS = "cmd:";
 
@@ -132,12 +134,18 @@ export function AgentLine({
   const [harness, setHarness] = useState(picks.harness);
   const [at, setAt] = useState({ machine: where ? LOCAL : picks.machine, dir: where?.dir ?? "" });
   const [group, setGroup] = useState(picks.group ?? "");
+  const [commands, setCommands] = useState(SAME); // (a full client's run: its commands where it runs, to begin with)
   const [newName, setNewName] = useState("");
   const [open, setOpen] = useState<Open>("");
   const input = useRef<HTMLInputElement>(null);
   const toggle = (which: Open) => () => setOpen(open === which ? "" : which);
 
   const cmd = at.machine.startsWith(COMMANDS) ? at.machine.slice(COMMANDS.length) : null;
+  // a full client it runs on (neither this Lighthouse, another of its server's, nor its commands alone): its commands
+  // where it runs, or (34b) on any instance this home uses -- this Lighthouse, a backend-only client
+  const fullClient = !!where && !cmd && at.machine !== LOCAL && !peerLaunch(at.machine);
+  const others = fullClient ? (picks.commands ?? []) : [];
+  const commandsOn = fullClient && commands !== SAME && commands !== at.machine ? commands : null;
   /** The folder a machine starts at, nothing typed for it: the place's here, else the one the platform would give it
    * there (where.dirs'). */
   const dirOn = (m: string) => (m === LOCAL ? (where?.dir ?? "") : (where?.dirs[m] ?? "~"));
@@ -145,7 +153,7 @@ export function AgentLine({
   const picked = (): AgentPicked => ({
     harness,
     machine: cmd ? LOCAL : at.machine,
-    ...(cmd ? { commands: cmd } : {}),
+    ...(cmd ? { commands: cmd } : commandsOn ? { commands: commandsOn } : {}),
     // the folder said where it is not the one the start would get anyway (here, the place's; on a full client or a
     // commands machine, the one the platform gives it there) -- always on another Lighthouse, whose start has none
     ...(where && (peerLaunch(at.machine) || dir !== dirOn(at.machine)) ? { dir } : {}),
@@ -181,11 +189,17 @@ export function AgentLine({
     group === NEW_GROUP
       ? newName.trim() || "New group"
       : (groups.find((g) => g.value === group)?.label ?? (group === ALONE ? "On its own" : group));
-  // (a start in a group listing another Lighthouse's folders: the one picked, else the one it runs under)
+  // The group its start goes in, another Lighthouse's folders listed for it as that start's launch is checked: the one
+  // picked (its place's to begin with), else -- on its own: picked so, or a line on its own from the first (the list
+  // head's) -- the one it runs under, said on its own. A new group: none to list them for, it shares none yet.
+  const alone = group === ALONE || (!group && !!where?.alone);
   const scope =
-    group && group !== ALONE && group !== NEW_GROUP
-      ? { group }
-      : { group: where?.under ?? "", ...(group === ALONE ? { alone: true } : {}) };
+    group === NEW_GROUP
+      ? null
+      : group && group !== ALONE
+        ? { group }
+        : { group: where?.under ?? "", ...(alone ? { alone: true } : {}) };
+  const browsable = (m: string) => !!list && (!peerLaunch(m) || !!scope);
   const choice = where?.choices.find((c) => c.value === at.machine);
   const runs = !where && picks.machines.length > 1 ? picks.machines : [];
   const run = runs.find((i) => i.value === at.machine);
@@ -213,7 +227,12 @@ export function AgentLine({
         {where ? (
           <Chip
             name="Where"
-            value={at.machine === LOCAL ? shown : `${choice?.label ?? "Unavailable"} · ${shown}`}
+            value={
+              (at.machine === LOCAL ? shown : `${choice?.label ?? "Unavailable"} · ${shown}`) +
+              (commandsOn
+                ? ` · its commands on ${said(others.find((o) => o.value === commandsOn) ?? { value: commandsOn, label: commandsOn, trouble: "" })}`
+                : "")
+            }
             mark={<StrokeIcon d={at.machine === LOCAL ? ICON.dir : ICON.machine} size={14} />}
             open={open === "where"}
             toggle={toggle("where")}
@@ -284,16 +303,43 @@ export function AgentLine({
           <WhereBox
             choices={where.choices}
             value={at}
-            onChange={setAt}
+            onChange={(next) => {
+              if (next.machine !== at.machine) setCommands(SAME); // (a full client's commands: where it runs again)
+              setAt(next);
+            }}
             dirOn={dirOn}
-            homeOn={(m) => (list ? (where.homes[m] ?? "") : "")}
-            listOn={(m) => (dir) => list!(dir, where.on[m] ?? m, peerLaunch(m) ? scope : undefined)}
+            homeOn={(m) => (browsable(m) ? (where.homes[m] ?? "") : "")}
+            listOn={(m) => (dir) => list!(dir, where.on[m] ?? m, peerLaunch(m) ? (scope ?? undefined) : undefined)}
             picksOn={(m) => (m === LOCAL ? where.picks : [])}
             picksLabel={where.picksLabel}
             onEnter={start}
             inputRef={input}
           />
+          {others.length ? (
+            <label className="al-name">
+              Its commands on
+              <select
+                aria-label="Its commands on"
+                title="Where its commands and edits run"
+                value={commands}
+                onChange={(ev) => setCommands(ev.target.value)}
+              >
+                <option value={SAME}>Same as it runs on</option>
+                {others.map((i) => (
+                  <option key={i.value} value={i.value} disabled={!!i.trouble && i.value !== commands}>
+                    {said(i)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {choice?.note ? <span className="note">{choice.note}</span> : null}
+          {list && peerLaunch(at.machine) && !scope ? (
+            <span className="note">
+              Browse lists another Lighthouse&apos;s folders for a group it shares: a new group shares none yet. Type
+              the folder there, or pick an existing group to browse.
+            </span>
+          ) : null}
         </div>
       ) : null}
       {open === "runs" ? (

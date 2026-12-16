@@ -95,6 +95,13 @@ export function FolderBrowser({
   const asked = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const tilde = (p: string) => tildePath(p, home);
+  // gone (closed, or its box's machine switched): what is still on its way picks nothing, shows nothing
+  useEffect(
+    () => () => {
+      asked.current += 1;
+    },
+    [],
+  );
 
   // opened: the folder the box says, else the nearest above it there is, else the home folder -- picking none
   useEffect(() => {

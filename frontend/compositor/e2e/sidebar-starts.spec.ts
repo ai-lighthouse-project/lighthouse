@@ -226,17 +226,47 @@ test("the + menu's Agent line: its harness on the home's default -- Settings' [s
       commands_on: "vm",
       commands_folder: "/srv/build",
     });
-  // run on mac, a full client -- what may come of it said under the box -- in the folder there its Where says
+  // run on mac, a full client -- what may come of it said under the box -- its commands here: both named, its folder
+  // there as the platform gives it
+  await row.hover();
+  await row.locator("button.new-actor").click();
+  await lineChip(page, "Where").click();
+  await expect(lineOf(page).getByRole("combobox", { name: "Its commands on" })).toHaveCount(0); // (a full client's)
+  await whereMachine(page).selectOption("mac");
+  await expect(lineOf(page)).toContainText("Refused at start if mac's window onto this Lighthouse has stopped");
+  await expect(whereFolder(page)).toHaveValue("~/demo");
+  const commandsOn = lineOf(page).getByRole("combobox", { name: "Its commands on" });
+  await expect(commandsOn).toHaveValue("");
+  await expect(commandsOn.locator("option")).toHaveText([
+    "Same as it runs on",
+    "This Lighthouse",
+    "vm · a backend-only client",
+    "box · a backend-only client · unreachable",
+    "mac · a full client",
+    "nowin · a full client, no window", // (34c: its commands may run there all the same)
+  ]);
+  await commandsOn.selectOption("local");
+  await lineStart(page).click();
+  await expect
+    .poll(() => asked.at(-1))
+    .toEqual({
+      group: GATHERER,
+      cwd: "/work/demo",
+      harness: "codex",
+      machine: "mac",
+      folder: "~/demo",
+      commands_on: "local",
+    });
+  // run on mac in a folder picked there, its commands where it runs
   await row.hover();
   await row.locator("button.new-actor").click();
   await lineChip(page, "Where").click();
   await whereMachine(page).selectOption("mac");
-  await expect(lineOf(page)).toContainText("Refused at start if mac's window onto this Lighthouse has stopped");
-  await expect(whereFolder(page)).toHaveValue("~/demo");
+  await whereFolder(page).fill("~/elsewhere");
   await lineStart(page).click();
   await expect
     .poll(() => asked.at(-1))
-    .toEqual({ group: GATHERER, cwd: "/work/demo", harness: "codex", machine: "mac", folder: "~/demo" });
+    .toEqual({ group: GATHERER, cwd: "/work/demo", harness: "codex", machine: "mac", folder: "~/elsewhere" });
 });
 
 test("the rail's card starts a new agent: its harness picked from its line's chip where the card was, its directory asked in a box there if it fails", async ({
