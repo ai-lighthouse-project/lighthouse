@@ -34,7 +34,8 @@ FAKE_CLAUDE = textwrap.dedent("""\
         sys.exit(1)
     with open(os.environ["FAKE_CLAUDE_LOG"], "a") as fh:
         fh.write(json.dumps({"pid": os.getpid(), "argv": sys.argv[1:], "base_url": os.environ.get("ANTHROPIC_BASE_URL"),
-                             "pythonpath": os.environ.get("PYTHONPATH", "")}) + "\\n")
+                             "pythonpath": os.environ.get("PYTHONPATH", ""),
+                             "no_color": os.environ.get("NO_COLOR")}) + "\\n")
     os.write(1, b"fake claude ready\\r\\n")
     while os.read(0, 1024) not in (b"", b"\\x04"):
         pass
@@ -146,7 +147,9 @@ class RuntimeLaunchTest(Home):
         def serving(servers, hook, upstream, port, dry_run, looped, *a, **k):
             started.append((hook, upstream, port))
             return "http://127.0.0.1:9", True
-        with unittest.mock.patch.object(HookServers, "serving", serving):
+        with unittest.mock.patch.object(HookServers, "serving", serving), unittest.mock.patch.dict(
+            os.environ, {"NO_COLOR": "1"}
+        ):
             sid = self.s.create("g", self.work, harness="claude").id
             self.s.terminal(sid, 100, 30)
             until(lambda: "fake claude ready" in self.screen(sid))
@@ -156,6 +159,7 @@ class RuntimeLaunchTest(Home):
         self.assertIn(f"/h/g/r/{pid}/", run["base_url"])                    # the run's id: that process
         self.assertIn(f"--session-id {sid}", " ".join(run["argv"]))
         self.assertTrue(run["pythonpath"].endswith(launching.PYLIB), run["pythonpath"])
+        self.assertIsNone(run["no_color"])
         self.assertEqual(started, [(harnesses.get("claude").hook, "https://api.anthropic.com", 4113)])
         with open(sessions.log_path(sid)) as fh:
             log = fh.read()

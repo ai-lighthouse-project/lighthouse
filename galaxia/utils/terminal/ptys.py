@@ -32,10 +32,10 @@ except ImportError:
     AVAILABLE = False
 
 READ_SIZE = 65536                       # the most read of what it printed at once
-#: The platform's own terminal's variables (where it was started), not those of the page's terminal: left out of what
-#: runs in one.
+#: The platform's own terminal's variables, left out of the page's terminal. The harness's composer uses faint
+#: styling to distinguish its placeholder from typed text, so the platform's NO_COLOR must not carry over.
 OUTER_TERMINAL = ("TMUX", "TMUX_PANE", "STY", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERM_SESSION_ID", "WINDOWID",
-                  "VTE_VERSION", "KITTY_WINDOW_ID", "WEZTERM_PANE", "ITERM_SESSION_ID")
+                  "VTE_VERSION", "KITTY_WINDOW_ID", "WEZTERM_PANE", "ITERM_SESSION_ID", "NO_COLOR")
 
 #: What `after` answers: the bytes, where they end, whether they start further back than asked (all that is kept: a
 #: reader starts over), and the process's exit code (None while it runs).
