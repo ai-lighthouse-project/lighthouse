@@ -1146,15 +1146,22 @@ class SystemMachines(parts.Part):
         there runs on -> it (capability `manage_apps`)"""
         return self._call("machines.unuse", {"name": name})
 
-    def listing(self, name: str, dir: Optional[str] = None, group: Optional[str] = None,
-                alone: Optional[bool] = None) -> Dict[str, Any]:
+    def listing(
+        self,
+        name: str,
+        dir: Optional[str] = None,
+        group: Optional[str] = None,
+        alone: Optional[bool] = None,
+    ) -> Dict[str, Any]:
         """(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one),
         folders only, for a start box's Browse… -- listed there by a program run once on it through its
         supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no
         machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not
         answer; invalid: `dir` is not a folder there. (1.30) `name` another Lighthouse instance of this server
-        (`galaxia:<id>`): its own folders, listed there for a start in `group` (`alone`: on its own), checked by the
-        data server's router as a launch in that group (capability `organize`)"""
+        (`galaxia:<id>`, as agents.create's `machine`): its own folders, listed there for a start in `group`
+        (`alone`: one on its own, run under it) -- the data server's router checking it as a launch in that group
+        (launch_forbidden: a group not shared with both; unavailable: that instance not running, or a data server
+        older than router 1.4) (capability `organize`)"""
         return self._call("machines.listing", {"name": name, "dir": dir, "group": group, "alone": alone})
 
     def folders(self, name: str, folders: Optional[List[Any]] = None) -> List[Any]:
