@@ -10,7 +10,8 @@
 // key (the list's "+" says it is expanded by it). Its Browse… asks here for a folder's folders (StartBoxList), the
 // popup having no connection of its own: answered from docs.listing (StartBoxListed).
 import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
-import { listVia } from "@galaxia/ui/FolderBrowser";
+import { listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
+import { LOCAL } from "@galaxia/ui/home/executors";
 import { galaxia } from "../frame/features";
 import type {
   ExecutorBoxSaid,
@@ -31,12 +32,16 @@ export const rowPop: { key: string; el: HTMLElement | null } = { key: "", el: nu
 
 let shown: { key: string; close: () => void } | null = null;
 
-/** A folder's folders, as a start box's Browse… shows them (the Sidebar's docs.listing). */
+/** A folder's folders on This Mac, as a start box's Browse… shows them (the Sidebar's docs.listing). */
 export const listFolders = listVia((dir, root) => galaxia.docs.listing(dir, root));
+/** A folder's folders on `machine` (none, or This Mac: listFolders; another: the platform's machines.listing, its folders
+ * only, nothing placed there) -- what a start box's Browse… walks on the machine it starts on. */
+export const listFoldersOn = (machine?: string): ListFolders =>
+  !machine || machine === LOCAL ? listFolders : listingVia((dir) => galaxia.machines.listing(machine, { dir }));
 /** A start box's ask for a folder's folders answered in it. */
-function answerList(popup: GalaxiaPopup, { n, dir }: StartBoxList["list"]): void {
+function answerList(popup: GalaxiaPopup, { n, dir, machine }: StartBoxList["list"]): void {
   const tell = (listed: StartBoxListed["listed"]) => popup.post({ listed } satisfies StartBoxListed);
-  listFolders(String(dir)).then(
+  listFoldersOn(machine)(String(dir)).then(
     (got) => tell({ n, got }),
     (e: unknown) => tell({ n, error: String((e as Error)?.message || e) }),
   );

@@ -129,6 +129,9 @@ export interface StartBoxWire {
   picks: string[];
   picksLabel: string;
   browse: string;
+  /** the machine the box starts on (none: This Mac), and the machines its picker offers (none: no picker) */
+  machine?: string;
+  machines?: StartBoxMachine[];
   runOn: string;
   hs: { value: string; name: string; html: string }[];
   enter: string;
@@ -141,10 +144,19 @@ export interface StartBoxTold {
   error: string;
 }
 /** What the reader did in a start box: a harness chosen (Enter: the box's own), the directory typed. */
-export type StartBoxSaid = { go: { harness: string; dir: string } };
+/** A start box's machine picker's choice: a machine as machines.list offers it (its name, label, what is wrong reaching it). */
+export interface StartBoxMachine {
+  value: string;
+  label: string;
+  trouble: string;
+}
+/** (1.28) `folder`: on `machine`, the folder its commands' executor opens at -- the one Browse… picked there (none: the
+ * machine's own default, the folder the directory box names). */
+export type StartBoxSaid = { go: { harness: string; dir: string; machine?: string; folder?: string } };
 /** A start box's Browse… asking the panel for a folder's folders (a popup has no connection of its own): its ask's
- * number, the folder (a full path); and the panel's answer, by that number -- the folders, or why not. */
-export type StartBoxList = { list: { n: number; dir: string } };
+ * number, the folder (a full path), the machine it is on (none: This Mac); and the panel's answer, by that number --
+ * the folders, or why not. */
+export type StartBoxList = { list: { n: number; dir: string; machine?: string } };
 export type StartBoxListed = { listed: { n: number; got?: Listed; error?: string } };
 /** (step 25.3) The picker of where an agent's executor runs, in the start box's popup (@galaxia/ui's ExecutorPicker):
  * what it offers (its machines, This Mac first -- each its name as said, what is wrong with reaching it ("" none), the

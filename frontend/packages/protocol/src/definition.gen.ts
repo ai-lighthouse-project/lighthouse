@@ -5,8 +5,8 @@
 // stale. Not edited by hand.
 import type { CallDef, HandlerDef, TypedCall } from "./definition.ts";
 
-/** Protocol 1.27: within a major version only additions. */
-export const PROTOCOL = "1.27";
+/** Protocol 1.28: within a major version only additions. */
+export const PROTOCOL = "1.28";
 /** Each call a panel makes. */
 export const CALLS: Readonly<Record<string, CallDef>> = {
   "agents.attached": { where: "both", params: [], capability: null, stream: false },
@@ -110,6 +110,7 @@ export const CALLS: Readonly<Record<string, CallDef>> = {
   "status.set": { where: "both", params: ["item", "text?", "tip?"], capability: null, stream: false },
   "ui.drag": { where: "panel", params: ["item", "x", "y"], capability: null, stream: false },
   "machines.list": { where: "both", params: [], capability: "machines", stream: false },
+  "machines.listing": { where: "both", params: ["name", "dir?"], capability: "machines", stream: false },
   "machines.add": { where: "both", params: ["name", "reach", "home?"], capability: "machines", stream: false },
   "machines.remove": { where: "both", params: ["name"], capability: "machines", stream: false },
   "machines.port": { where: "both", params: ["port", "machine?"], capability: "machines", stream: false },
@@ -345,6 +346,7 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
       "machine?",
       "folder?",
       "commands_on?",
+      "commands_folder?",
       "initial_folder?",
     ],
     capability: "organize",
@@ -896,6 +898,13 @@ export const TYPED: Readonly<{
       stream: false,
     },
     "machines.list": { where: "both", params: {}, returns: "array", capability: "machines", stream: false },
+    "machines.listing": {
+      where: "both",
+      params: { name: "string", "dir?": "string" },
+      returns: "object",
+      capability: "machines",
+      stream: false,
+    },
     "machines.add": {
       where: "both",
       params: { name: "string", reach: "array", "home?": "string" },
@@ -1369,6 +1378,7 @@ export const TYPED: Readonly<{
         "machine?": "string",
         "folder?": "string",
         "commands_on?": "string",
+        "commands_folder?": "string",
         "initial_folder?": "string",
       },
       returns: "object",

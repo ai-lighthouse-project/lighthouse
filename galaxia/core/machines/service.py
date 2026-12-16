@@ -82,12 +82,18 @@ from galaxia.core.services import Service as Declared
 from galaxia.core.services import process
 from galaxia.utils import rpc
 
-from . import bundle, causes, found, remote, starts, store
+from . import bundle, causes, found, listdir, remote, starts, store
 from . import servers
 from .jobs import Jobs
 from .made import Made
 from .runner import Runner
 from .servers import Servers
+
+
+def _listdir_source() -> str:
+    """listdir.py as it is, run on a machine by its supervisor (found.py's way: the file's own text)."""
+    with open(listdir.__file__, encoding="utf-8") as fh:
+        return fh.read()
 
 NAME = "machines"                   # its name in the supervisor
 SERVER_NAME = "server-machines"     # (1.9, step 45) its name in a server's folder's supervisor (`server_declared`)
@@ -692,6 +698,41 @@ class Machines:
             return first
         more = self._look(entries, wanted)
         return [found.with_followed(a, b, wanted) for a, b in zip(first, more)]
+
+    def listing(self, name: str, dir: Optional[str] = None) -> Dict[str, Any]:
+        """(step 35) The folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), as
+        listdir.list_dir says them -> {dir, home, folders, more}. Reading only: no executor placed there, nothing kept.
+        NotFound where `name` is not listed; Unavailable where its link is down or it does not answer; Invalid where
+        `dir` is not a folder there."""
+        if name == store.LOCAL:
+            try:
+                return listdir.list_dir(dir or "")
+            except OSError as exc:
+                raise rpc.Invalid(str(exc)) from None
+        with self.lock:
+            m = self.machines.get(name)
+        if m is None:
+            raise rpc.NotFound(f"no machine {name} is listed")
+        st = m.current()
+        if st.get("state") != "reachable":
+            raise rpc.Unavailable(f"{name} is {st.get('state')}" + (f": {st['why']}" if st.get("why") else ""))
+        try:
+            sup = self._sup(name)
+        except Exception as exc:  # noqa: BLE001 - said
+            raise rpc.Unavailable(f"couldn't reach {name}'s supervisor: {exc}") from None
+        try:
+            out = found._once(sup, ["python3", "-I", "-c", _listdir_source(), json.dumps({"dir": dir or ""})],
+                              "listdir", found.WAIT)
+            got = json.loads(out.strip().splitlines()[-1])
+        except (RuntimeError, ValueError, IndexError, OSError) as exc:
+            raise rpc.Unavailable(f"couldn't list {name}: {exc}") from None
+        except Exception as exc:  # noqa: BLE001 - the supervisor's own errors, said
+            raise rpc.Unavailable(f"couldn't list {name}: {exc}") from None
+        finally:
+            sup.close()
+        if "error" in got:
+            raise rpc.Invalid(str(got["error"]))
+        return got["got"]
 
     def _look(self, entries: List[store.Entry], folders: Optional[List[str]]) -> List[Dict[str, Any]]:
         """One look at each machine: its own Lighthouse folders, or `folders` on every one."""

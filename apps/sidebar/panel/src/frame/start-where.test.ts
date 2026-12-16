@@ -1,31 +1,23 @@
+// A remote pick in a start box: the agent starts here, its commands' executor at the folder picked there (commands_folder),
+// and This Mac's pick is the start as it was.
 import { describe, expect, it } from "vitest";
-import { createArgs, whereOf, whereWords } from "./start-where";
+import { createArgs, pickedWhere, remoteMachine, startDir } from "./start-where";
 
-describe("where a new agent runs (step 34b)", () => {
-  it("keeps only what differs from the defaults: this home, its commands where it runs", () => {
-    expect(whereOf(undefined)).toEqual({});
-    expect(whereOf({ machine: "local" })).toEqual({});
-    expect(whereOf({ machine: "local", commands: "local" })).toEqual({});
-    expect(whereOf({ machine: "mac", commands: "mac" })).toEqual({ machine: "mac" });
-    expect(whereOf({ machine: "mac", commands: "local" })).toEqual({ machine: "mac", commands: "local" });
-    expect(whereOf({ machine: "local", commands: "box" })).toEqual({ commands: "box" });
+describe("a start box's remote pick", () => {
+  it("is a remote machine only when it is not This Mac", () => {
+    expect(remoteMachine("local")).toBeUndefined();
+    expect(remoteMachine(undefined)).toBeUndefined();
+    expect(remoteMachine("vm")).toBe("vm");
   });
 
-  it("asks agents.create for its run on a full client at its folder's last part, its commands apart", () => {
-    expect(createArgs({}, "/w/proj")).toEqual({});
-    expect(createArgs({ machine: "mac" }, "/w/proj/")).toEqual({ machine: "mac", folder: "~/proj" });
-    expect(createArgs({ commands: "box" }, "/w/proj")).toEqual({ commands_on: "box" });
-    expect(createArgs({ machine: "mac", commands: "local" }, "/w/proj")).toEqual({
-      machine: "mac",
-      folder: "~/proj",
-      commands_on: "local",
-    });
+  it("keeps the agent local and gives the typed folder to its commands on a remote pick", () => {
+    expect(startDir("vm", "/srv/proj", "/Users/me")).toBe("/Users/me");
+    expect(startDir("local", "/Users/me/proj", "/Users/me")).toBe("/Users/me/proj");
   });
 
-  it("says it by instance in a box's head", () => {
-    expect(whereWords({})).toBe("");
-    expect(whereWords({ machine: "mac" })).toBe(" · on mac");
-    expect(whereWords({ commands: "box" })).toBe(" · its commands on box");
-    expect(whereWords({ machine: "mac", commands: "local" })).toBe(" · on mac · its commands on This Lighthouse");
+  it("sends the commands machine with the folder picked there, and nothing for This Mac", () => {
+    const remote = pickedWhere("vm", "/srv/proj", {});
+    expect(createArgs(remote, "/Users/me")).toEqual({ commands_on: "vm", commands_folder: "/srv/proj" });
+    expect(createArgs(pickedWhere("local", "/x", {}), "/Users/me")).toEqual({});
   });
 });

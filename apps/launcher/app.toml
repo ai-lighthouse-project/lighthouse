@@ -27,3 +27,4 @@ layout = true          # what was started shown (layout.show); the tab it draws,
                        # layout.set_draft, layout.set_start)
 notifications = true   # a note over the page (notify.say)
 docs = true            # docs.listing: the Directory box's Browse… -- the folders of a folder here
+machines = true          # machines.listing: a Browse… on another machine (its folders, folders only)

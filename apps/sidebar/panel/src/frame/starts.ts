@@ -13,7 +13,16 @@
 // a time, so a box opened from a menu's item takes the menu's place. From the hover card (its page's press), each hangs
 // where the card did, the card gone as it opens.
 import { tildePath } from "@galaxia/ui/highlight";
-import { createArgs, whereOf, whereWords, type StartWhere } from "./start-where";
+import {
+  createArgs,
+  pickedWhere,
+  pickerWire,
+  remoteMachine,
+  startDir,
+  whereOf,
+  whereWords,
+  type StartWhere,
+} from "./start-where";
 import {
   APP_START,
   byLabel,
@@ -30,7 +39,7 @@ import {
 } from "@galaxia/ui/start-rules";
 import { aimStart, fileStarted, fileStartedTask, startIn } from "../list/folders";
 import { ALONE_APP_NEW, ALONE_NEW } from "../list/Head";
-import type { MenuInfo, MenuItem, StartMenu, StartSection } from "../list/host";
+import type { MenuItem, StartMenu, StartSection } from "../list/host";
 import { L, snap } from "../list/link";
 import { CTX, renderAgents, titleOf } from "../list/list";
 import { startOf } from "../list/folder-groups";
@@ -41,7 +50,7 @@ import { listMode, setListMode } from "../list/modes";
 import { closeBox, openBox, popOpen, rowPop } from "../list/start-popup";
 import { selectApp } from "../list/task-acts";
 import type { AppManifest, Folder, Gatherer } from "../list/types";
-import type { AgentPicked, ExecutorBoxSaid, StartBoxSaid, StartBoxWire } from "../list/card-wire";
+import type { AgentPicked, ExecutorBoxSaid, StartBoxSaid } from "../list/card-wire";
 import { el } from "../page/dom";
 import { harnessBadge, harnessName } from "../page/harness";
 import { ICONS, strokeIcon } from "../page/icons";
@@ -51,31 +60,12 @@ import { crewLines, inGroupLine, placeKept } from "./start-in-group";
 import { peerLaunch } from "@galaxia/ui/home/instances";
 import { folderOn, machinePicks, onMachine, onWords, type AppOpening } from "./app-machines";
 import { appMarkImg, appNamed, appsFound } from "./apps";
-import { browseFor, browseFrom } from "./browse";
 import { galaxia } from "./features";
 import { appsOnlyKey } from "./shown";
+import { browseFor } from "./browse";
+import type { Adding, PopWhat, StartBox } from "./start-types";
 
 export { agentItems, crewItems, nextFace, rowPop };
-
-/** The form for a new actor under the line of the folder it starts in (state.adding; `folder` null: the list's top): its
- * group, the directory, the harness, where it runs and runs its commands (34b; none: this home), why not. */
-interface Adding {
-  gatherer: string;
-  folder: number | null;
-  cwd?: string;
-  harness?: string;
-  /** (34b) where it runs, and where its commands run (StartWhere's) */
-  machine?: string;
-  commands?: string;
-  error?: string;
-}
-/** A box a start asks first: what it draws, and what a harness chosen starts (thrown: why not, said in it). */
-interface StartBox {
-  wire: StartBoxWire;
-  go(harness: string, dir: string): Promise<unknown>;
-}
-/** What a start button opens: a menu, or a box. */
-type PopWhat = { menu: MenuInfo } | { box: StartBox };
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
 const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
@@ -115,7 +105,7 @@ export function openPop(key: string, at: HungFrom, what: PopWhat): void {
   if ("box" in what) {
     const box = what.box;
     const go = (s: StartBoxSaid | ExecutorBoxSaid) =>
-      "go" in s ? box.go(String(s.go.harness), String(s.go.dir).trim()) : Promise.resolve();
+      "go" in s ? box.go(String(s.go.harness), String(s.go.dir).trim(), s.go.machine, s.go.folder) : Promise.resolve();
     openBox(key, at, box.wire, go, (why) => say(`Not started: ${why}`));
     return;
   }
@@ -473,14 +463,15 @@ export function railNewBox(
         dir,
         picks: peerLaunch(where.machine) ? [] : folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
-        browse: browseFrom(where.machine),
+        ...pickerWire(where.commands || where.machine, where.machine),
         runOn: "Run on",
         hs: harnessButtons(hs),
         enter: harness,
         ask: "Which directory?",
         error,
       },
-      go: (h, at) => startSession(g?.name || "", at, h, null, alone, where),
+      go: (h, at, m, f) =>
+        startSession(g?.name || "", startDir(m, at, state.home?.cwd || ""), h, null, alone, pickedWhere(m, f, where)),
     },
   };
 }
@@ -505,14 +496,16 @@ function appStartBox(g: Gatherer, hs: string[], app: AppManifest, opening: AppOp
         dir,
         picks: folderPicks(foldersOf(of, homeDir()), dir),
         picksLabel: alone ? "Where agents work" : "Where its agents work",
-        browse: browseFrom(opening.machine),
+        ...pickerWire(opening.machine, opening.machine),
         runOn: "Run its agent on",
         hs: harnessButtons(hs),
         enter: hs[0],
         ask: useAppDefaults ? "" : "Which folder?",
         error: "",
       },
-      go: (h, at) => startWithApp(g.name, at, app.name, h, opening),
+      // (an app's machine is where it runs: the typed folder is its folder there, as the box's own start)
+      go: (h, at, m) =>
+        startWithApp(g.name, at, app.name, h, { ...opening, machine: remoteMachine(m) ?? opening.machine }),
     },
   };
 }

@@ -564,6 +564,7 @@ class SystemAgents(parts.Part):
         machine: Optional[str] = None,
         folder: Optional[str] = None,
         commands_on: Optional[str] = None,
+        commands_folder: Optional[str] = None,
         initial_folder: Optional[str] = None,
     ) -> Dict[str, Any]:
         """a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its
@@ -578,9 +579,11 @@ class SystemAgents(parts.Part):
         `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}),
         which agents.send messages. Refused, nothing started there instead: a client that can't take it (another
         harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on`
-        beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for
-        a harness with no machine part, or its executor not opened there (the machine unreachable or not listed:
-        gone), a folder that is not a full path (invalid) (capability `organize`)"""
+        beside a `machine` that is no full client (invalid). (1.28) `commands_folder`: the folder there its
+        commands' executor opens at, with `commands_on` (a full path there, `~/...`; none: `~/<cwd's last part>`),
+        placed there first. Refused, the new agent forgotten: a machine named for a harness with no machine part,
+        or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a
+        full path (invalid) (capability `organize`)"""
         return self._call("agents.create", {
             "group": group,
             "cwd": cwd,
@@ -591,6 +594,7 @@ class SystemAgents(parts.Part):
             "machine": machine,
             "folder": folder,
             "commands_on": commands_on,
+            "commands_folder": commands_folder,
             "initial_folder": initial_folder,
         })
 

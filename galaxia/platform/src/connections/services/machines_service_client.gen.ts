@@ -1,11 +1,11 @@
-// machines 1.10's client and types: GENERATED from galaxia/core/machines/machines.json by
+// machines 1.11's client and types: GENERATED from galaxia/core/machines/machines.json by
 // `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
 import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../../../utils/rpc/client.ts";
 
 export const INTERFACE = "machines";
-export const VERSION = "1.10";
+export const VERSION = "1.11";
 
 /** a machine, as machines.json lists it */
 export interface Machine {
@@ -188,6 +188,18 @@ export interface Server {
 	window: boolean | null;
 }
 
+/** (1.11, step 35) a folder's folders on a machine, as listdir.py lists them */
+export interface Listing {
+	/** the folder listed, a full path there */
+	dir: string;
+	/** its user's home folder there */
+	home: string;
+	/** its folders' names, in order; hidden ones (".name") left out */
+	folders: string[];
+	/** whether there were more folders than one listing gives */
+	more: boolean;
+}
+
 /** (1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each folder
  * it could not read or found nothing in, and why
  */
@@ -340,6 +352,12 @@ export interface UnuseArgs {
 export interface FoldersArgs {
 	name: string;
 	folders?: string[] | null;
+}
+
+/** listing's arguments. */
+export interface ListingArgs {
+	name: string;
+	dir?: string | null;
 }
 
 /** starting's arguments. */
@@ -527,6 +545,15 @@ export class MachinesClient {
 	 */
 	folders(args: FoldersArgs, options: CallOptions = {}): Promise<string[]> {
 		return this.rpc.call("folders", args, options) as Promise<string[]>;
+	}
+
+	/** (1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's Browse…
+	 * -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in this
+	 * process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed;
+	 * unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there.
+	 */
+	listing(args: ListingArgs, options: CallOptions = {}): Promise<Listing> {
+		return this.rpc.call("listing", args, options) as Promise<Listing>;
 	}
 
 	/** (1.7, DESIGN.md "Step 34") What starting it would run, running nothing -- for the user's confirmation: {what,

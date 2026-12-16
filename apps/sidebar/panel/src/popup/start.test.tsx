@@ -164,3 +164,40 @@ describe("the executor picker", () => {
     expect(p.posted).toHaveLength(1);
   });
 });
+
+it("(1.28) a remote machine picked: Browse lists its folders, and the start sends the machine and the folder there", async () => {
+  const p = popupOf();
+  startBox(p.self);
+  const wire: StartBoxWire = {
+    title: "New agent",
+    alone: false,
+    label: "Working directory",
+    placeholder: "~/projects/my-project",
+    dir: "/Users/me/work",
+    picks: [],
+    picksLabel: "Where its agents work",
+    browse: "/Users/me",
+    machine: "local",
+    machines: [
+      { value: "local", label: "This Mac", trouble: "" },
+      { value: "vm", label: "vm", trouble: "" },
+    ],
+    runOn: "Run on",
+    hs: [{ value: "claude", name: "Claude Code", html: "" }],
+    enter: "claude",
+    ask: "",
+    error: "",
+  };
+  p.say(wire);
+  // on This Mac, the start carries no machine or folder: as before
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({ go: { harness: "claude", dir: "/Users/me/work" } });
+  // a remote machine: the picker changes it, Browse lists on it, and the start names it with its folder
+  fireEvent.change(document.querySelector("select")!, { target: { value: "vm" } });
+  fireEvent.click(document.querySelector(".browse-btn")!);
+  expect(p.posted.at(-1)).toEqual({ list: { n: 1, dir: "/Users/me/work", machine: "vm" } });
+  fireEvent.click(document.querySelector("button.go")!);
+  expect(p.posted.at(-1)).toEqual({
+    go: { harness: "claude", dir: "/Users/me/work", machine: "vm", folder: "/Users/me/work" },
+  });
+});

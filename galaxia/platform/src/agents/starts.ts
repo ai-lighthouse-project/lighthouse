@@ -54,7 +54,8 @@ export function executorOpening(agent: string): Promise<void> | undefined {
  * its executor there. (Step 34b) `commands_on`, the "+"'s "Its commands on" where it is not where the agent runs: its
  * executor on that instance -- this home's own (`local`) at `cwd` here, another at `~/<cwd's last part>` there (placed
  * first) -- its run where `machine` says (a full client), else here; beside a `machine` that is no full client,
- * refused before anything starts: that `machine` names where its commands run already. */
+ * refused before anything starts: that `machine` names where its commands run already. (1.28) `commands_folder`: the
+ * folder there its commands' executor opens at (a full path there), with `commands_on`; none: as before. */
 export async function start(parts: AgentsParts, body: Row, fromLauncher = false): Promise<unknown> {
   const { initial_folder, ...launch } = body;
   const peer = await parts.launchAgentThere?.(launch);
@@ -67,6 +68,12 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
   const here = truthy(body.cwd) ? asText(body.cwd) : "";
   const client = machine !== null && !!parts.isClient?.(machine); // (its run there too)
   const commandsNamed = truthy(body.commands_on) ? asText(body.commands_on).trim() : "";
+  // (1.28) the folder there its commands' executor opens at, with `commands_on` -- the one a start box's Browse… picked
+  const commandsFolder = truthy(body.commands_folder) ? asText(body.commands_folder).trim() : null;
+  if (commandsFolder !== null && !commandsNamed)
+    throw new ArgumentError("commands_folder: a folder for the commands' executor, with commands_on naming its machine");
+  if (commandsFolder !== null && !fullPath(commandsFolder))
+    throw new ArgumentError(`${commandsFolder}: a full path there, please (/... or ~/...)`);
   if (commandsNamed && machine !== null && !client)
     throw new ArgumentError(
       `${machine} is a backend-only client: an agent runs on this Lighthouse or a full client, and only its commands ` +
@@ -113,7 +120,9 @@ export async function start(parts: AgentsParts, body: Row, fromLauncher = false)
     if (started.machine !== true)
       throw new ArgumentError(`${asText(row.harness) || "its harness"} runs its commands on this machine only`);
     const at =
-      client && commandsOn === machine
+      commandsFolder !== null
+        ? commandsFolder // (1.28: the folder the start box's Browse… picked, there)
+        : client && commandsOn === machine
         ? asText(row.cwd) // (where its run is: the folder the client resolved)
         : client
           ? lastPartOn(here || asText(row.cwd)) // (34b: its run on a client, its commands on another instance)

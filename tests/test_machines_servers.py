@@ -817,7 +817,7 @@ class InterfaceTest(unittest.TestCase):
         ops = {op for op in dir(machines_client.Client) if not op.startswith("_")}
         self.assertTrue({"serve", "unserve", "servers", "lend", "unlend", "retry", "join", "instances", "use", "unuse",
                          "folders"} <= ops)
-        self.assertEqual(machines_client.VERSION, "1.10")
+        self.assertEqual(machines_client.VERSION, "1.11")
 
 
 if __name__ == "__main__":

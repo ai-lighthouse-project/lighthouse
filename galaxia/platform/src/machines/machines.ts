@@ -363,6 +363,7 @@ export class Machines implements MachinesOffered {
       "machines.use": async (_c, a) => this.relisted(String(a.name), await service("use", { name: a.name })),
       "machines.unuse": async (_c, a) => this.relisted(String(a.name), await service("unuse", { name: a.name })),
       "machines.folders": (_c, a) => service("folders", { name: a.name, ...given(a, "folders") }),
+      "machines.listing": (_c, a) => service("listing", { name: a.name, ...given(a, "dir") }),
       "machines.starting": (_c, a) =>
         service("starting", { what: a.what, machine: a.machine, ...given(a, "path", "folder", "port", "client") }),
       "machines.start": (_c, a) =>

@@ -30,6 +30,20 @@ export function fullPath(typed: string, home: string): string {
 export const parentOf = (dir: string): string => dir.replace(/\/[^/]*$/, "") || "/";
 const joined = (dir: string, name: string): string => (dir === "/" ? `/${name}` : `${dir}/${name}`);
 
+/** A ListFolders by the platform's machines.listing (step 35: another machine's folders, folders only, put in
+ * `{dir, home, folders, more}` as the machine says them): `listing` asks it for one folder. */
+export const listingVia =
+  (listing: (dir: string) => Promise<unknown>): ListFolders =>
+  async (dir) => {
+    const got = (await listing(dir)) as { dir?: unknown; folders?: unknown; more?: unknown } | null;
+    if (!got || !Array.isArray(got.folders)) throw new Error(`${dir}: no listing`);
+    return {
+      dir: typeof got.dir === "string" ? got.dir : dir,
+      folders: got.folders.map((f) => String(f)),
+      more: !!got.more,
+    };
+  };
+
 /** A ListFolders by the platform's docs.listing (`listing`: galaxia.docs.listing, or what asks it): the folders of
  * `dir`, every entry read under "/" -- folders alone, hidden ones left out. */
 export const listVia =

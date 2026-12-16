@@ -11,7 +11,8 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ExecutorPicker } from "@galaxia/ui/ExecutorPicker";
-import { FolderBrowser, type Listed, type ListFolders } from "@galaxia/ui/FolderBrowser";
+import { FolderBrowser, type Listed } from "@galaxia/ui/FolderBrowser";
+import { LOCAL } from "@galaxia/ui/home/executors";
 import { lastPart } from "@galaxia/ui/start-rules";
 import type {
   ExecutorBoxSaid,
@@ -37,10 +38,15 @@ function Box({
   w: StartBoxWire;
   told: StartBoxTold;
   go: (said: StartBoxSaid) => void;
-  list: ListFolders;
+  list: (dir: string, machine: string) => Promise<Listed>;
 }) {
   const [value, setValue] = useState(w.dir);
+  // the machine the start runs on, picked here with its folder (none: the one the box starts on, This Mac first)
+  const [machine, setMachine] = useState(w.machine || LOCAL);
   const [browsing, setBrowsing] = useState(false);
+  // a machine another Lighthouse of this server: its folders are not this one's, so none to browse; this machine's
+  // home is the box's own (w.browse); another machine's, from its own home folder there ("~")
+  const home = machine === (w.machine || LOCAL) ? w.browse : machine.startsWith("galaxia:") ? "" : "~";
   // what it says: what it asked (no directory typed), else why the panel's last try failed -- till something is typed
   const [asked, setAsked] = useState("");
   const [cleared, setCleared] = useState<StartBoxTold | null>(null);
@@ -57,7 +63,9 @@ function Box({
       input.current?.focus();
       return;
     }
-    go({ go: { harness, dir } });
+    // on another machine, the directory is the folder there: its commands' executor opens at it (commands_folder)
+    const remote = machine !== LOCAL;
+    go({ go: { harness, dir, ...(remote ? { machine, folder: dir } : {}) } });
   };
   const pick = (d: string) => {
     flushSync(() => {
@@ -71,6 +79,25 @@ function Box({
     <>
       <div className="head">{w.title}</div>
       {w.alone ? <div className="note">Shares context with no group.</div> : null}
+      {w.machines && w.machines.length > 1 ? (
+        <label className="machine-field">
+          Machine
+          <select
+            value={machine}
+            aria-label="Machine"
+            onChange={(ev) => {
+              setMachine(ev.target.value);
+              setBrowsing(false);
+            }}
+          >
+            {w.machines.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.trouble ? `${m.label} · ${m.trouble}` : m.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <div className="dir-field">
         <label>
           {w.label}
@@ -92,7 +119,7 @@ function Box({
             }}
           />
         </label>
-        {w.browse ? (
+        {home ? (
           <button
             type="button"
             className="browse-btn"
@@ -104,18 +131,19 @@ function Box({
           </button>
         ) : null}
       </div>
-      {browsing && w.browse ? (
+      {browsing && home ? (
         <FolderBrowser
+          key={machine}
           from={value}
-          home={w.browse}
-          list={list}
+          home={home}
+          list={(d) => list(d, machine)}
           onPick={(d) => {
             setValue(d);
             setErr("");
           }}
         />
       ) : null}
-      {w.picks.length ? (
+      {w.picks.length && machine === (w.machine || LOCAL) ? (
         <div className="folders">
           <div className="lbl">{w.picksLabel}</div>
           {w.picks.map((d) => (
@@ -157,11 +185,11 @@ export function startBox(popup: GalaxiaPopupSelf): void {
   const go = (said: StartBoxSaid | ExecutorBoxSaid) => popup.post(said);
   // Browse…'s listings, asked of the panel and answered by their number
   const waiting = new Map<number, { ok: (got: Listed) => void; no: (e: Error) => void }>();
-  const list: ListFolders = (dir) =>
-    new Promise((ok, no) => {
+  const list = (dir: string, machine: string) =>
+    new Promise<Listed>((ok, no) => {
       const ask = ++asks;
       waiting.set(ask, { ok, no });
-      popup.post({ list: { n: ask, dir } } satisfies StartBoxList);
+      popup.post({ list: { n: ask, dir, ...(machine !== LOCAL ? { machine } : {}) } } satisfies StartBoxList);
     });
   popup.onMessage((m) => {
     const listed = (m as Partial<StartBoxListed> | null)?.listed;

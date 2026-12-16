@@ -1,4 +1,4 @@
-"""machines 1.10's clients and types: GENERATED from galaxia/core/machines/machines.json by `python -m
+"""machines 1.11's clients and types: GENERATED from galaxia/core/machines/machines.json by `python -m
 galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
@@ -18,7 +18,7 @@ from galaxia.utils import rpc
 from galaxia.utils.rpc import aio
 
 INTERFACE = "machines"
-VERSION = "1.10"
+VERSION = "1.11"
 
 #: A JSON number as it came, whole or not (json.dumps writes each as it is: 0 is not 0.0)
 Number = Union[int, float]
@@ -198,6 +198,18 @@ class Server(TypedDict):
     """(1.8) false: lent with no window onto that home's page (`lend`'s `window`)"""
 
 
+class Listing(TypedDict):
+    """(1.11, step 35) a folder's folders on a machine, as listdir.py lists them"""
+    dir: str
+    """the folder listed, a full path there"""
+    home: str
+    """its user's home folder there"""
+    folders: List[str]
+    """its folders' names, in order; hidden ones (".name") left out"""
+    more: bool
+    """whether there were more folders than one listing gives"""
+
+
 class Found(TypedDict):
     """(1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each
     folder it could not read or found nothing in, and why"""
@@ -342,6 +354,13 @@ class Handlers(Protocol):
     def folders(self, name: str, folders: Optional[Sequence[str]] = None) -> List[str]:
         """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
         or said ([]: the defaults again) -> them. not_found: it is not listed."""
+        ...
+
+    def listing(self, name: str, dir: Optional[str] = None) -> Listing:
+        """(1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's
+        Browse… -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in
+        this process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed;
+        unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there."""
         ...
 
     def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
@@ -499,6 +518,13 @@ class Client:
         """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
         or said ([]: the defaults again) -> them. not_found: it is not listed."""
         return cast(List[str], self.rpc.call("folders", {"name": name, "folders": folders}, timeout=timeout))
+
+    def listing(self, name: str, dir: Optional[str] = None, *, timeout: Optional[float] = None) -> Listing:
+        """(1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's
+        Browse… -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in
+        this process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed;
+        unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there."""
+        return cast(Listing, self.rpc.call("listing", {"name": name, "dir": dir}, timeout=timeout))
 
     def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
                  port: Optional[int] = None, client: Optional[Dict[str, Any]] = None, *, timeout: Optional[float] = None
@@ -662,6 +688,13 @@ class AsyncClient:
         """(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null),
         or said ([]: the defaults again) -> them. not_found: it is not listed."""
         return cast(List[str], await self.rpc.call("folders", {"name": name, "folders": folders}, timeout=timeout))
+
+    async def listing(self, name: str, dir: Optional[str] = None, *, timeout: Optional[float] = None) -> Listing:
+        """(1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's
+        Browse… -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in
+        this process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed;
+        unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there."""
+        return cast(Listing, await self.rpc.call("listing", {"name": name, "dir": dir}, timeout=timeout))
 
     async def starting(self, what: str, machine: str, path: Optional[str] = None, folder: Optional[str] = None,
                        port: Optional[int] = None, client: Optional[Dict[str, Any]] = None, *,

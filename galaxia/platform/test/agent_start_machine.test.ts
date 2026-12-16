@@ -201,4 +201,34 @@ describe("agents.create on a machine picked", () => {
     });
     assert.equal(specs().length, n);
   });
+
+  it("(1.28) commands_folder: its commands' executor opens at the folder picked there, not the last part of its folder", async () => {
+    const { p, asked, where } = parts(() => true);
+    const layer = p.agents.call;
+    p.agents.call = async (op: string, args: Row = {}) => {
+      if (op === "session" && asked.some(([o, a]) => o === "start" && (a.spec as Row).machine === "mac1"))
+        return { session_id: args.agent, gatherer: "g", cwd: "/Users/u/proj", harness: "claude", machine: "mac1" };
+      return layer(op, args);
+    };
+    p.isClient = () => false;
+    p.place = async () => undefined;
+    p.ownExecutor = async (_row: Row, at?: { machine?: string | null; folder?: string | null }) => {
+      where.push(at);
+      return { id: "x1" };
+    };
+    const create = createFromSidebar(p);
+    const specs = () => asked.filter(([op]) => op === "start").map(([, a]) => a.spec as Row);
+    // its commands on another machine, at the folder the start box's Browse… picked there
+    await create({ commands_on: "vm", commands_folder: "/srv/work/proj" });
+    assert.deepEqual(where.at(-1), { machine: "vm", folder: "/srv/work/proj" });
+    await create({ commands_on: "vm", commands_folder: "~/work/proj" });
+    assert.deepEqual(where.at(-1), { machine: "vm", folder: "~/work/proj" });
+    // its folder here is untouched: the agent runs where it was started
+    assert.equal(specs().at(-1)?.cwd, "/w/proj");
+    // without commands_on, or with a folder that is not a full path: refused before anything starts
+    const n = specs().length;
+    await assert.rejects(create({ commands_folder: "/srv/x" }), { status: 400, message: /commands_folder/ });
+    await assert.rejects(create({ commands_on: "vm", commands_folder: "relative/x" }), { status: 400, message: /full path/ });
+    assert.equal(specs().length, n);
+  });
 });

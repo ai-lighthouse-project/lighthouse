@@ -7,8 +7,9 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
 import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
-import { FolderBrowser, listVia } from "@galaxia/ui/FolderBrowser";
+import { FolderBrowser, listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
 import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
+import { LOCAL } from "@galaxia/ui/home/executors";
 import {
   byLabel,
   everyActor,
@@ -178,8 +179,11 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
   );
 }
 
-/** A folder's folders, as the Directory box's Browse… shows them (docs.listing). */
+/** A folder's folders, as the Directory box's Browse… shows them (docs.listing): on This Mac. */
 const listFolders = listVia((dir, root) => galaxia().docs.listing(dir, root));
+/** The same on `machine` (none, or This Mac: listFolders; another: machines.listing, its folders only, nothing placed). */
+const listFoldersOn = (machine?: string | null): ListFolders =>
+  !machine || machine === LOCAL ? listFolders : listingVia((dir) => galaxia().machines.listing(machine, { dir }));
 
 /** "Directory": its chip, and its box a click away -- the directory typed, the ones the place's actors work in a click
  * away, Browse…: this machine's folders walked (none for a start on another machine); Use, or Enter, takes it. */
@@ -188,7 +192,11 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
   const home = s.home!;
   const alone = groupOfStart(s, p) === ALONE;
   const g: { agents: StartActor[] } | null =
-    p && !peerLaunch(s.machine ?? undefined) ? (alone ? everyActor(home) : groupOf(s, p)) : null;
+    p && (!s.machine || s.machine === LOCAL) && !peerLaunch(s.machine ?? undefined)
+      ? alone
+        ? everyActor(home)
+        : groupOf(s, p)
+      : null;
   return (
     <Popover.Root
       open={open}
@@ -233,7 +241,10 @@ function DirChip({ s, p, cwd }: { s: LauncherState; p: Place | null; cwd: string
             g={g}
             alone={alone}
             home={home.home_dir}
-            browse={peerLaunch(s.machine ?? undefined) ? "" : home.home_dir || ""}
+            browse={
+              peerLaunch(s.machine ?? undefined) ? "" : s.machine && s.machine !== LOCAL ? "~" : home.home_dir || ""
+            }
+            machine={s.machine ?? undefined}
             onUse={(v) => {
               useLauncher.setState({ cwd: v });
               setOpen(false);
@@ -252,6 +263,8 @@ function DirBox(props: {
   home: string | undefined;
   /** Browse…'s home folder ("": none) */
   browse: string;
+  /** the machine the start runs on (none: This Mac), whose folders Browse… walks */
+  machine?: string;
   onUse: (dir: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -308,7 +321,7 @@ function DirBox(props: {
         <FolderBrowser
           from={value}
           home={props.browse}
-          list={listFolders}
+          list={listFoldersOn(props.machine)}
           onPick={(d) => {
             setValue(d);
             setErr("");

@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.27",
+  "protocol": "1.28",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -28,7 +28,8 @@
     "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)",
     "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
     "1.26": "a manifest's protocol version may be given as `lighthouse`, the name of `galaxia` since the rename to Lighthouse: either key, or both naming the same version (RENAME.md, stage C1)",
-    "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse"
+    "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse",
+    "1.28": "machines.listing: a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine"
   },
   "frames": "application/vnd.galaxia.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -749,6 +750,16 @@
       "unbound": true,
       "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
     },
+    "machines.listing": {
+      "where": "both",
+      "params": {"name": "string", "dir?": "string"},
+      "returns": "object",
+      "capability": "machines",
+      "stream": false,
+      "since": "1.28",
+      "unbound": true,
+      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there"
+    },
     "machines.add": {
       "where": "both",
       "params": {"name": "string", "reach": "array", "home?": "string"},
@@ -1466,12 +1477,13 @@
         "machine?": "string",
         "folder?": "string",
         "commands_on?": "string",
+        "commands_folder?": "string",
         "initial_folder?": "string"
       },
       "returns": "object",
       "capability": "organize",
       "stream": false,
-      "doc": "a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid)"
+      "doc": "a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). (1.28) `commands_folder`: the folder there its commands' executor opens at, with `commands_on` (a full path there, `~/...`; none: `~/<cwd's last part>`), placed there first. Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid)"
     },
     "agents.told": {
       "where": "backend",

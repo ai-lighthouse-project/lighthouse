@@ -1,6 +1,6 @@
 {
  "interface": "machines",
- "version": "1.10",
+ "version": "1.11",
  "doc": "The machines service (galaxia/core/machines/service.py): the machines other than the home, as <home>/machines.json lists them, and a link kept up to each (DESIGN.md, \"Step 23\", 5). A machine's supervisor is reached at run/machines/<name>/supervisor.sock (core's home.py's `machine_socket`), through its link, as the client one is of the home's supervisor. The home itself is `local`, never listed. Machines added and removed by kind (1.1; DESIGN.md, \"Step 25\", 1): a server over SSH, a gcloud VM, a container, any command that runs Python there -- each add and remove a job of steps a caller follows (`jobs`) and answers where it asks (`answer`); what it made kept in <home>/machines_made.json (jobs.py, made.py). A Lighthouse home started on a machine listed (1.2; DESIGN.md, \"Step 27\", 1): serve, unserve, servers -- each kept in <home>/servers.json (servers.py). This machine lent to such a home, and taken back (1.3; \"Step 27\", 27.3): lend, unlend -- the home there reaching it the way back, over its link (galaxia/core/link/back.py), and running commands here as this machine's user. A machine's trouble said (1.4; DESIGN.md, \"Step 25\", 1, \"Trouble\"): its State's `said`, `hint` and `next`, and `retry`, its link tried again at once. Clients (1.5; DESIGN.md, \"Step 32\", 32.1): a home running on a machine joined (`join`), for this machine to be its client; each machine listed said to be a client that dialed in or not (`dialed`). Lighthouse instances found (1.7; DESIGN.md, \"Step 34\"): each machine's Lighthouse folders (`folders`) looked through, reading only (probe.py): `instances`; and whether this home uses a machine as a client of its own (`used`, `use`, `unuse`): a machine added by kind or by `lighthouse machines add` is not, until the user says so. A server's Lighthouse instance on another machine (1.9; DESIGN.md, step 45): listed in the server's folder alone (`add`'s `instance`), its link carrying the server's database, log and router to it (galaxia/core/link/attach.py), and nothing else: never used, lent, served, or looked through.",
  "types": {
   "Machine": {
@@ -111,6 +111,15 @@
     {"name": "lent", "type": {"optional": "string"}, "doc": "(1.3) the name this machine is listed by in that home while it is lent to it; null: not lent"},
     {"name": "joined", "type": {"optional": "boolean"}, "doc": "(1.5) whether this machine joined that home (one already running there), not started it: never stopped from here"},
     {"name": "window", "type": {"optional": "boolean"}, "doc": "(1.8) false: lent with no window onto that home's page (`lend`'s `window`)"}
+   ]
+  },
+  "Listing": {
+   "doc": "(1.11, step 35) a folder's folders on a machine, as listdir.py lists them",
+   "fields": [
+    {"name": "dir", "type": "string", "doc": "the folder listed, a full path there"},
+    {"name": "home", "type": "string", "doc": "its user's home folder there"},
+    {"name": "folders", "type": {"list": "string"}, "doc": "its folders' names, in order; hidden ones (\".name\") left out"},
+    {"name": "more", "type": "boolean", "doc": "whether there were more folders than one listing gives"}
    ]
   },
   "Found": {
@@ -283,6 +292,13 @@
    "params": [{"name": "name", "type": "string"}, {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null}],
    "returns": {"list": "string"},
    "errors": ["not_found"],
+   "ordered": false
+  },
+  "listing": {
+   "doc": "(1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's Browse… -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in this process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed; unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there.",
+   "params": [{"name": "name", "type": "string"}, {"name": "dir", "type": {"optional": "string"}, "default": null}],
+   "returns": "Listing",
+   "errors": ["invalid", "not_found", "unavailable"],
    "ordered": false
   },
   "starting": {
