@@ -259,16 +259,21 @@ class PickTest(SessionsBase):
         with self.screens(menu(), menu(cursor=1)):
             sent = typed_asks.answer(self.s, sid, self.ask(), {"pick": 1})
             self.assertEqual((sent.call, sent.summary), (self.ask()["id"], "Skip"))
-            self.until(lambda: self.typed() == [DOWN, ENTER])
+            self.until(lambda: "".join(self.typed()) == DOWN + ENTER)
         self.assertFalse(self.term(sid).restart)
 
     def test_no_enter_where_its_cursor_is_not_on_it(self):
         sid = self.started()
-        with self.screens(menu(), menu(cursor=0)), mock.patch.object(terminal, "DENY_SECONDS", 0.3):
+        term = self.term(sid)
+        with (
+            self.screens(menu(), menu(cursor=0)),
+            mock.patch.object(terminal, "DENY_SECONDS", 0.3),
+            mock.patch.object(term, "write", wraps=term.write) as write,
+        ):
             typed_asks.answer(self.s, sid, self.ask(), {"pick": 2})
-            self.until(lambda: len(self.typed()) == 2)
-            time.sleep(0.8)
-            self.assertEqual(self.typed(), [DOWN, DOWN])
+            self.until(lambda: not term.answering)
+            self.assertEqual(write.call_args_list, [mock.call(DOWN.encode()), mock.call(DOWN.encode())])
+        self.until(lambda: "".join(self.typed()) == DOWN + DOWN)
 
     def test_refused(self):
         sid = self.started()

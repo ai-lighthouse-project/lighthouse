@@ -401,10 +401,15 @@ class TypedTest(SessionsBase):
     def test_each_key_on_its_own_and_the_answer_kept(self):
         sid = self.started()
         a = dict(ask(COLOR, PETS), at=time.time())                                       # asked in this terminal
-        sent = typed_asks.answer(self.s, sid, a, {"answers": [{"options": [1]}, {"options": [0, 2]}]})
+        term = self.term(sid)
+        keys = ["2", "1", "3", "\t", "1"]
+        with unittest.mock.patch.object(term, "write", wraps=term.write) as write:
+            sent = typed_asks.answer(self.s, sid, a, {"answers": [{"options": [1]}, {"options": [0, 2]}]})
+            self.until(lambda: not term.answering)
+            self.assertEqual(write.call_args_list, [unittest.mock.call(key.encode()) for key in keys])
         self.assertEqual((sent.call, sent.expect), ("toolu_1", ['"Which color?"="Blue"', '"Which pets?"="Cat, Fish"']))
-        self.until(lambda: len(self.typed()) == 5)
-        self.assertEqual(self.typed(), ["2", "1", "3", "\t", "1"])                       # five reads: one key each
+        # The fake terminal can read several writes in one chunk.
+        self.until(lambda: "".join(self.typed()) == "".join(keys))
         self.assertEqual(self.session(sid)["answer"], sent.said())
 
     def test_refused_once_something_was_typed_since_it_asked(self):
