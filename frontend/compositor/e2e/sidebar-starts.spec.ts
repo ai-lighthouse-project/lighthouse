@@ -100,7 +100,7 @@ test("a folder's + in the Sidebar: its Agent starts one there on the default har
     await expect(entries.filter({ hasNotText: /^(Agent|Coordinator agent.*)$/ })).toHaveCount(0);
     // under its line, its chips as a new tab's: its group, where it works -- the folder its newest agent works in --
     // and its harness (the default picked), no line of its own for it; no machine to pick with this Lighthouse alone
-    await expect(chipValue(page, "Group")).toHaveText(GATHERER);
+    await expect(chipValue(page, "Context Group")).toHaveText(GATHERER);
     await expect(chipValue(page, "Where")).toHaveText("/work/demo");
     await expect(chipValue(page, "Harness")).toHaveText("Claude Code");
     await lineChip(page, "Harness").click();

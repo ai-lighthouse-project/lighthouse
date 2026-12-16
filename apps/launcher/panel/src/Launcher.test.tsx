@@ -124,7 +124,7 @@ describe("a new tab's page", () => {
     // tip's words, drawn on hover, no part of its name
     expect(screen.getByRole("button", { name: "Attach image" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^In\s?Top of the list$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Group\s?demo$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Context Group\s?demo$/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Where\s?~\/demo$/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^On\s?Claude Code/ })).toBeTruthy();
     fireEvent.change(box(), { target: { value: " Look at the parser " } });
@@ -291,7 +291,7 @@ describe("a new tab's page", () => {
   it("starts one on its own, on the home's one database: filed in no folder", async () => {
     homeIs(home({ merged: true }));
     tab();
-    act(() => useLauncher.setState({ group: "self:" })); // (picked under Group)
+    act(() => useLauncher.setState({ group: "self:" })); // (picked under Context Group)
     expect([chip("in"), chip("group")]).toEqual(["Top of the list", "On its own"]);
     expect((document.querySelector(".nt-app") as HTMLButtonElement).disabled).toBe(true); // apps open in a group
     fireEvent.change(box(), { target: { value: "Something of its own" } });

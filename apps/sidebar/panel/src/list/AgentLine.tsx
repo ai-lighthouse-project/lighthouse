@@ -216,7 +216,7 @@ export function AgentLine({
         <div className="al-chips">
           {groups.length ? (
             <Chip
-              name="Group"
+              name="Context Group"
               value={groupSaid}
               mark={<StrokeIcon d={ICON.group} size={14} />}
               open={open === "group"}
@@ -260,8 +260,9 @@ export function AgentLine({
       {note ? <span className="at">{note}</span> : null}
       {open === "group" ? (
         <div className="al-box">
+          <div className="al-head">Context Group:</div>
           <Options
-            label="Group"
+            label="Context Group"
             at={group}
             pick={setGroup}
             options={groups.map((g) => ({

@@ -342,7 +342,7 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
   const fileMachines = s.home ? filesMachinesOffered(s.home) : [];
   const apps = s.apps.filter((a) => !a.failed).sort(byLabel); // (a group's "+ ⋯" order)
   const why = alone
-    ? "Apps open in a group. Pick one under Group."
+    ? "Apps open in a group. Pick one under Context Group."
     : !p
       ? "Make a group first"
       : s.commandsOn
@@ -431,15 +431,15 @@ function GroupChip({ s, p }: { s: LauncherState; p: Place | null }) {
     <MenuChip
       onClose={focusBox}
       pop="nt:group"
-      label="Group"
+      label="Context Group"
       mark={<StrokeIcon d={now === ALONE ? ICONS.agent : ICONS.group} size={16} />}
       tip={
         now === ALONE
           ? "On its own: shares context with no group"
-          : `Group ${named(now ?? def)}: shares context with its agents`
+          : `Context Group: ${named(now ?? def)} · shares context with its agents`
       }
       bare
-      head="Starts in"
+      head="Context Group:"
       items={items}
     >
       <span className="val">{named(now ?? def)}</span>

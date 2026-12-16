@@ -191,7 +191,7 @@
 .agent-own :is(.own-row, .own-app) .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-own .lbl { color: var(--muted); }
 .agent-own .own-apps > .lbl { margin: 6px 0 1px; }
-.agent-own .own-row:is(.harness, .runs-on) .lbl { flex: none; }
+.agent-own .own-row:is(.harness, .runs-on, .group) .lbl { flex: none; }
 .agent-own .own-row .trouble { flex: none; color: var(--warning); font-size: var(--fs-label); }
 /* (25.5) an executor that is not the agent's own: whose it is ("its task's", "not its own yet"), small */
 .agent-own .own-row .via { flex: none; color: var(--muted); font-size: var(--fs-label); }

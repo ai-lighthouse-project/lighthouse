@@ -393,7 +393,7 @@ describe("the agent's own section (step 25.4)", () => {
   it("(step 35) says its group and who else is in it; Change… lists the others and on its own, each saying what changes", () => {
     const node = drawnGroup({ regroup: vi.fn() });
     const row = groupRow(node)!;
-    expect(row.querySelector(".lbl")!.textContent).toBe("Group");
+    expect(row.querySelector(".lbl")!.textContent).toBe("Context Group:");
     expect(row.querySelector(".nm")!.textContent).toBe("Demo");
     expect(row.querySelector(".via")!.textContent).toBe("with 1 agent"); // (c2: not itself, the closed, the coordinator)
     fireEvent.click(row.querySelector("button.change")!);

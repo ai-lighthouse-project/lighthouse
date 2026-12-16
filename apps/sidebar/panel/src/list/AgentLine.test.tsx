@@ -54,7 +54,7 @@ describe("a new agent's line", () => {
     const go = line(picks({ where: where() }));
     expect(chip("Where")!.textContent).toBe("~/demo");
     expect(chip("Harness")!.textContent).toBe("Claude Code");
-    expect(chip("Group")).toBeNull(); // (no groups offered: no chip)
+    expect(chip("Context Group")).toBeNull(); // (no groups offered: no chip)
     fireEvent.click(agent());
     expect(go).toHaveBeenCalledWith({ harness: "claude", machine: "local" });
     // each choice its mark alone, what it says its name and its tip; Start at the foot of the one open
@@ -132,7 +132,7 @@ describe("a new agent's line", () => {
     await act(async () => void fireEvent.click(await screen.findByText("proj")));
     expect((screen.getByRole("textbox", { name: "Folder" }) as HTMLInputElement).value).toBe("/home/u/proj");
     // on its own: listed for the group it runs under
-    fireEvent.click(chip("Group")!);
+    fireEvent.click(chip("Context Group")!);
     fireEvent.click(screen.getByRole("radio", { name: /On its own/ }));
     fireEvent.click(chip("Where")!);
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Browse…" })));
@@ -204,7 +204,7 @@ describe("a new agent's line", () => {
       }),
       list,
     );
-    fireEvent.click(chip("Group")!);
+    fireEvent.click(chip("Context Group")!);
     fireEvent.click(screen.getByRole("radio", { name: /New group/ }));
     fireEvent.change(screen.getByRole("textbox", { name: "The new group's name" }), { target: { value: "Fresh" } });
     fireEvent.click(chip("Where")!);
@@ -222,7 +222,7 @@ describe("a new agent's line", () => {
       newGroup: "Fresh",
     });
     // an existing group picked again: its Browse back
-    fireEvent.click(chip("Group")!);
+    fireEvent.click(chip("Context Group")!);
     fireEvent.click(screen.getByRole("radio", { name: /Demo/ }));
     fireEvent.click(chip("Where")!);
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Browse…" })));
@@ -249,15 +249,15 @@ describe("a new agent's line", () => {
         group: "demo",
       }),
     );
-    expect(chip("Group")!.textContent).toBe("Demo");
-    fireEvent.click(chip("Group")!);
-    const groups = screen.getByRole("radiogroup", { name: "Group" });
+    expect(chip("Context Group")!.textContent).toBe("Demo");
+    fireEvent.click(chip("Context Group")!);
+    const groups = screen.getByRole("radiogroup", { name: "Context Group" });
     expect(within(groups).getByRole("radio", { name: /Demo/ }).textContent).toContain("this folder's");
     fireEvent.click(within(groups).getByRole("radio", { name: /New group/ }));
     fireEvent.click(agent());
     expect(go).not.toHaveBeenCalled(); // (no name yet)
     fireEvent.change(screen.getByRole("textbox", { name: "The new group's name" }), { target: { value: "Fresh" } });
-    expect(chip("Group")!.textContent).toBe("Fresh");
+    expect(chip("Context Group")!.textContent).toBe("Fresh");
     fireEvent.click(chip("Harness")!);
     fireEvent.click(screen.getByRole("radio", { name: "Codex" }));
     expect(chip("Harness")!.textContent).toBe("Codex");

@@ -79,11 +79,13 @@ export function GroupRow({ feed, host, name }: { feed: DetailsFeed; host: Detail
         className="own-row group"
         data-group={gname}
         title={
-          alone ? "On its own: shares context with no one" : `Group ${titleOf(now)}: shares context with its agents`
+          alone
+            ? "On its own: shares context with no one"
+            : `Context Group: ${titleOf(now)} · shares context with its agents`
         }
       >
         <StrokeIcon d={alone ? ICONS.alone : ICONS.group} size={14} />
-        <span className="lbl">Group</span>
+        <span className="lbl">Context Group:</span>
         <span className="nm">{alone ? "On its own" : titleOf(now)}</span>
         {alone ? null : <span className="via">{shares ? `with ${actors(shares)}` : "no one else yet"}</span>}
         {host.regroup && choices.length ? (
@@ -101,7 +103,7 @@ export function GroupRow({ feed, host, name }: { feed: DetailsFeed; host: Detail
         <div
           className="executor-box group-box"
           role="group"
-          aria-label="Its group"
+          aria-label="Its context group"
           onKeyDown={(ev) => {
             if (ev.key !== "Escape") return;
             ev.preventDefault(); // (the box closed, not Details)

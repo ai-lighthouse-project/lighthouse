@@ -78,6 +78,7 @@
 .row-menu .agent-line .al-box { display: grid; gap: 6px; min-width: 0; margin: 0 4px 4px 32px; padding: 6px; border: 1px solid var(--grid);
   border-radius: 6px; font-size: var(--fs-meta); color: var(--ink-2); }
 .row-menu .agent-line .al-box > .note { color: var(--muted); line-height: 1.35; }
+.row-menu .agent-line .al-box > .al-head { color: var(--muted); font-size: var(--fs-label); padding: 0 2px; }
 .row-menu .agent-line .al-opts { display: grid; gap: 1px; min-width: 0; }
 .row-menu .agent-line .al-opt { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 6px; border-radius: 4px; font-size: var(--fs-meta); }
 .row-menu .agent-line .al-opt .nm { font-weight: 400; }

@@ -70,7 +70,7 @@ test("on the home's one database, with no start group among its groups, the Side
   await expect(lineOptions(page)).toHaveText(["Claude Code", "Codex"]);
   // nothing besides this Lighthouse to run on, and no group to pick for one on its own: its folder alone, no Group --
   // and what being on its own comes to, said under it
-  await expect(lineChip(page, "Group")).toHaveCount(0);
+  await expect(lineChip(page, "Context Group")).toHaveCount(0);
   await expect(chipValue(page, "Where")).toHaveText("/work/demo"); // (the latest active actor's)
   await expect(lineOf(page).locator(".at")).toHaveText("Shares context with no group.");
   const frame = (await page.locator(SIDE).boundingBox())!,

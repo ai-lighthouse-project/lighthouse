@@ -198,7 +198,7 @@ test("(step 35) Details' Group row: its group; Change… offers the others and o
   await chat(page).locator("#controls .details-btn").last().click();
   const section = chat(page).locator(".drawer .agent-own");
   const row = section.locator(".own-row.group");
-  await expect(row.locator(".lbl")).toHaveText("Group");
+  await expect(row.locator(".lbl")).toHaveText("Context Group:");
   await expect(row.locator(".nm")).toHaveText(GATHERER);
   await row.getByRole("button", { name: "Change…" }).click();
   const box = section.locator(".group-box");

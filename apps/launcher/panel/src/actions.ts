@@ -105,12 +105,14 @@ export async function send(): Promise<void> {
   if (!p || !g)
     return set({
       error: alone
-        ? "Pick a group under Group: none to run an agent on its own under."
+        ? "Pick a group under Context Group: there is none to run an agent on its own under."
         : "Make a group first in Manage groups.",
     });
   if (!h)
     return set({
-      error: alone ? "No harness here can start an agent on its own. Pick a group under Group." : noHarness(home),
+      error: alone
+        ? "No harness here can start an agent on its own. Pick a group under Context Group."
+        : noHarness(home),
     });
   if (!cwd) return set({ error: "Which directory? Choose one under Directory." });
   // (1.28) a commands machine picked: the agent starts in a folder here, its commands in `cwd` on that machine
