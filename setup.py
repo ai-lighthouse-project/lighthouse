@@ -84,12 +84,18 @@ class Build(build):
 
 class BuildPy(build_py):
     """build_py, and apps/ copied into the package (module doc): all of it, as it is in the checkout, but what a run
-    or a build left there."""
+    or a build left there; and the apps' contract as data, into galaxia_interface's own copy (module doc)."""
 
     def run(self):
         super().run()
+        if getattr(self, "editable_mode", False):
+            return
+        protocols = os.path.join(ROOT, "galaxia", "platform", "protocols")
+        if os.path.isfile(os.path.join(protocols, "definition.json")):
+            shutil.copytree(protocols, os.path.join(self.build_lib, "galaxia_interface", "data"), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         shipped = os.path.join(ROOT, "apps")
-        if getattr(self, "editable_mode", False) or not os.path.isdir(shipped):
+        if not os.path.isdir(shipped):
             return
         shutil.copytree(shipped, os.path.join(self.build_lib, "galaxia", "platform", "apps"),
                         dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "node_modules"))
