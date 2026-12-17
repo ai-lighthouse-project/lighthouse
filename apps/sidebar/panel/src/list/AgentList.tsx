@@ -27,7 +27,7 @@ export function AgentList() {
       ) : null}
       <SectionHead host={host} folded={model.agentsFolded} />
       {model.adding ? <NewForm host={host} at={host.formAt()} /> : null}
-      {model.empty && !model.agentsFolded ? <div className="servers">{model.empty}</div> : null}
+      {model.empty && !model.agentsFolded ? <div className="servers list-empty">{model.empty}</div> : null}
       <Kids host={host} kids={model.tasks} />
       <Kids host={host} kids={model.top} />
       {!model.agentsFolded && model.hidden.length ? <Hidden host={host} hidden={model.hidden} /> : null}

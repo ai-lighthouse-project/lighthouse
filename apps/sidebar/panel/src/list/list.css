@@ -371,7 +371,10 @@ button.list-part:focus-visible { outline: 2px solid var(--axis); outline-offset:
 .apps-part { padding-bottom: 2px; }
 .app-dock { --dock-tile: 44px; --dock-mark: 30px;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 2px 8px 5px; }
-.dock-heading { padding-inline: 6px; }
+/* (a tester's feedback: "Apps" was at the list's very edge) its name where the rows' folds start, the list's left inset */
+.dock-heading { padding-inline: 12px 6px; }
+/* no agent in the list: said where a group's name is, not at the list's edge */
+.list-empty { padding: 2px 12px 8px 26px; }
 .dock-entry { position: relative; }
 .app-dock :is(.dock-app, .dock-add) { position: relative; display: grid; place-items: center; flex: none;
   width: var(--dock-tile); height: var(--dock-tile); padding: 0; border: 0; border-radius: 7px; background: transparent;
