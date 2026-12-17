@@ -112,6 +112,56 @@ test("an open app joins the dock, stays after closing and reload, and launches f
   await expect(pin).toHaveCount(0);
 });
 
+test("a pinned app with none open starts in a folder of this Lighthouse, never one another instance's agent works in", async ({
+  page,
+  request,
+}) => {
+  const current = await request.post("/api/apps/open", {
+    data: { app: "notepad", gatherer: GATHERER, folder: "/w/pinned-elsewhere" },
+  });
+  expect(current.ok()).toBe(true);
+  // the group's agents: one here, and -- active later -- one another Lighthouse instance of the server runs, in a folder
+  // of its own machine (its `instance`, which the home gives only such an agent)
+  const routed = await sidebarAs(page, {
+    home: (home) => {
+      const groups = home.gatherers as { name: string; agents: Record<string, unknown>[] }[];
+      const g = groups.find((x) => x.name === GATHERER)!;
+      const [here] = g.agents;
+      here.cwd = "/w/here";
+      here.last = 5;
+      g.agents.push({
+        ...here,
+        channel: "0f0e0d0c-0b0a-4908-8706-050403020100",
+        name: "Elsewhere",
+        cwd: "/Users/someone/work",
+        last: 9,
+        instance: { name: "laptop", home: "/Users/someone/.lighthouse", up: true },
+      });
+      return home;
+    },
+    answers: { "apps.open": () => PASS },
+  });
+  await open(page);
+  const pin = side(page).getByRole("group", { name: "App Dock", exact: true }).getByRole("button", {
+    name: "Open Notepad",
+    exact: true,
+  });
+  const pane = appPane(page, "notepad");
+  // (the Dock's: opened, then closed -- it stays, with none open)
+  await pin.click();
+  await expect(pane).toBeVisible();
+  await pane.locator(".app-x").click();
+  await expect(pane).toHaveCount(0);
+  await expect(pin).not.toHaveAttribute("data-open", "true");
+  await homeStill(page);
+  await pin.click();
+  await expect(pane).toBeVisible();
+  const opens = routed.calls.filter((call) => call.call === "apps.open");
+  expect(opens).toHaveLength(1);
+  expect(opens[0].args).toMatchObject({ app: "notepad", folder: "/w/here" });
+  expect(opens[0].args.machine ?? null).toBeNull();
+});
+
 test("one dock icon lists and opens either app instance", async ({ page, request }) => {
   const opened = await Promise.all(
     ["first", "second"].map(async (name) => {

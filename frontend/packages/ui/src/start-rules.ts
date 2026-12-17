@@ -27,8 +27,9 @@ export const APP_START = "app:";
 /** An actor's directory: its own, else (a session started here, before any call names one) its session's. */
 export const cwdOf = (a: StartActor): string => a.cwd || a.session?.cwd || "";
 /** (32.3d1) Whether an actor runs on the home -- its directory one here -- not on a client of it (its session's
- * `machine`), whose directory is a path there. */
-export const onHome = (a: StartActor): boolean => !a.session?.machine;
+ * `machine`), nor on another Lighthouse instance of its server (its `instance`, which the home gives only an agent
+ * another instance runs): either's directory is a path there. */
+export const onHome = (a: StartActor): boolean => !a.session?.machine && !a.instance;
 /** Where a gatherer's new actor starts: the directory of its most recently active actor that has one here ("": none) --
  * a client's actor's is a path there (a pick of that client takes its last part: @lighthouse/ui's folderNamedOn). */
 export const startCwd = (g: { agents: StartActor[] }): string => {

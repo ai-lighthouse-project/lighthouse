@@ -58,6 +58,13 @@ describe("directories", () => {
     expect(foldersOf(g, "/h")).toEqual(["~/a"]);
     expect(startCwd({ agents: [there] })).toBe(""); // (none here: the form asks)
   });
+  it("never an agent's another Lighthouse instance runs: its directory is a path on that instance's machine", () => {
+    const peer = { ...actor("p", "/Users/u/work", 9), instance: { name: "laptop", home: "/Users/u/.lighthouse" } };
+    const g = { agents: [actor("a", "/h/a", 5), peer] };
+    expect(startCwd(g)).toBe("/h/a");
+    expect(foldersOf(g, "/h")).toEqual(["~/a"]);
+    expect(startCwd({ agents: [peer] })).toBe(""); // (none here: the form asks)
+  });
   it("the folders its agents work in, newest first, each once, from the home folder; up to five a click away", () => {
     const g = { agents: [actor("a", "/h/x", 1), actor("b", "/h/y", 3), actor("c", "/h/x", 2)] };
     expect(foldersOf(g, "/h")).toEqual(["~/y", "~/x"]);
