@@ -37,6 +37,7 @@ export function start(): void {
     apps
       .load()
       .then(() => {
+        apps.watchReach(); // (github issue 1: the apps' origins out of this browser's reach, said, not left blank)
         restoreChatWhileLoading();
         return layout.restoreAppPanes();
       })

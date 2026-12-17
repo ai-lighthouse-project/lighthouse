@@ -272,6 +272,7 @@ export async function build(o: {
     testControl: o.testControl,
     appApi: there.appApi(ownApi),
     connected: listed.connected, // (step 28, C4b) their panels' origins, their files asked of them
+    moved: () => void changes.ring(null, "list"), // (relay_tunnel.ts: an app's port moved, its origin another)
     native: (send) => {
       // the desktop app's link handed to the apps that ask `native_view`, once their backends are up
       let take: ((text: string | null) => void) | null = null;

@@ -31,6 +31,10 @@ first, else LIGHTHOUSE_HOME, else ~/.lighthouse (~/.galaxia on a home from befor
     lighthouse client [list] | connect SERVER [--as NAME] [--home DIR] REACH... | stop SERVER
                                            this machine a client of the Lighthouse home on SERVER (no home here): what it
                                            places here runs here, its page shown here (galaxia/cli/client.py)
+    lighthouse relay [PAGE] [--no-move]    a Lighthouse on another machine opened here with only its page's port
+                                           forwarded (PAGE: http://localhost:4200): each app's port listened on here,
+                                           passed through the page's (galaxia/cli/relay.py); where Lighthouse isn't
+                                           installed here, `curl -s PAGE/relay.py | python3 -` does the same
     lighthouse attach --link [--home DIR]  a link's far end on this machine, on standard input and output (what
                                            another machine's home reaches this one by: galaxia/core/link)
     lighthouse agents ...                  from an agent's shell or yours: the other agents, and how to message them

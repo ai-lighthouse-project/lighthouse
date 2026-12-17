@@ -366,3 +366,42 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* (reach.tsx) The apps' origins out of this browser's reach: what to run here, over the page below its top bar. */
+.apps-unreached {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  width: min(640px, calc(100vw - 32px));
+  padding: 14px 40px 14px 16px;
+  border: 1px solid var(--critical);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-ui);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.apps-unreached p {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.apps-unreached-command {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.apps-unreached code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--wash);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.apps-unreached-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}

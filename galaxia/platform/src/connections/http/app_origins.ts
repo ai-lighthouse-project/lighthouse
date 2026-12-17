@@ -67,6 +67,25 @@ export const BLANK = {
   body: "<!doctype html><meta charset=utf-8><title></title>\n",
 } as const;
 
+/** (github issue 1) Whose an origin is: on the page's origin and on each app's, {lighthouse: this platform's own word,
+ * made as it starts} -- so the page knows an app's origin that answers it as this platform's, not another program that
+ * has its port where the browser is (features/apps/reach.tsx), and the relay knows a port taken where it runs as this
+ * very platform's (galaxia/cli/relay.py). On an app's origin it is read across origins by the platform's own page
+ * alone (CORS: its Origin given back where it is one of the page's, else nothing), never kept. */
+export const WHOSE = "/_galaxia/whose";
+
+/** An app's origin's answer to WHOSE (above): `lighthouse`, readable by the page's origins on `platformPort`. */
+export function whose(lighthouse: string, origin: string | undefined, platformPort: number): Res {
+  const page = [`http://127.0.0.1:${platformPort}`, `http://localhost:${platformPort}`];
+  const allowed: Record<string, string> =
+    origin && page.includes(origin) ? { "access-control-allow-origin": origin } : {};
+  return send(200, JSON.stringify({ lighthouse }), "application/json", "no-store", {
+    vary: "origin",
+    "x-content-type-options": "nosniff",
+    ...allowed,
+  });
+}
+
 /** An app's answers framed by the platform's own page, or by its own, and read as what they say they are; each an
  * agent cluster of its origin's own (`_framed`). */
 export function framed(platformPort: number): Record<string, string> {

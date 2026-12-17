@@ -107,6 +107,18 @@ lighthouse stop --all                                       # stops everything, 
 lighthouse update                                           # says what will change and restart, then updates
 ```
 
+If Lighthouse runs on another machine (over SSH, or in VS Code's Remote-SSH) and you forward only its page's port, run
+the relay on your own machine too. Each app's panel is on a port of its own there, and the relay passes them through the
+page's port:
+
+```bash
+ssh -L 4200:127.0.0.1:4200 my-server                        # or VS Code's port forwarding of 4200
+lighthouse relay http://localhost:4200                      # on your machine, while you use the page
+curl -s http://localhost:4200/relay.py | python3 - http://localhost:4200   # the same, without Lighthouse installed
+```
+
+The page says so, with these commands, when it can't reach its apps.
+
 For more details, run `lighthouse --help` or see
 [The `lighthouse` command](https://ai-lighthouse-project.github.io/docs/cli/) in the docs.
 

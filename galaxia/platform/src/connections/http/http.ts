@@ -11,8 +11,10 @@
 //
 //   new Http(o); await front.start() -> its address; front.listenApps(names); front.listenConnected(name);
 //   front.close()
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import http from "node:http";
+import nodePath from "node:path";
 import type { Duplex } from "node:stream";
 import type { Manifest } from "@galaxia/protocol";
 import { WebSocketServer, type WebSocket } from "ws";
@@ -22,10 +24,10 @@ import type { InstalledApps } from "../../interfaces/installer.ts";
 import type { MachinesOffered } from "../../interfaces/machines.ts";
 import type { Built } from "../../shared/build_paths.ts";
 import type { Home } from "../../shared/home_folder.ts";
-import { dumps, failure, HttpError, send, unavailable } from "../../shared/http_answers.ts";
+import { answer, dumps, failure, HttpError, send, unavailable } from "../../shared/http_answers.ts";
 import { desktopLink, NO_NATIVE_LINK, type NativeLink } from "./desktop_link.ts";
 import { addPageFiles } from "./page_files.ts";
-import { APP_MAX_BODY, framed, panelFiles, plain, typeOf } from "./app_origins.ts";
+import { APP_MAX_BODY, framed, panelFiles, plain, typeOf, whose, WHOSE } from "./app_origins.ts";
 import { MAX_BODY, namedHere, ownPageSocket, refusal } from "./own_page.ts";
 import { HOST, listenOn, Ports } from "./app_ports.ts";
 import { firstValues, Router } from "./router.ts";
@@ -33,6 +35,8 @@ import { HeadlessDisk } from "../../shared/remote_files_disk.ts";
 import { serveFile, serveRanges } from "./file_ranges.ts";
 import { FilesThere } from "./files_there.ts";
 import { follow, SocketTransport } from "./socket_frames.ts";
+import { addRelay, asksTunnel, fromHere, tunnel } from "./relay_tunnel.ts";
+import { Underway, Upgraded } from "./lifecycle.ts";
 
 /** (37.3a) ms an answer being written as the front closes is given to finish, before its connection is closed */
 export const CLOSE_GRACE = 1500;
@@ -73,6 +77,8 @@ export interface HttpOptions {
     manifests(): Map<string, Manifest>;
     panelFile(name: string, path: string): Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
   };
+  /** (relay_tunnel.ts) an app moved to another port, its origin another: the apps listed again */
+  moved?: () => void;
 }
 
 export class Http implements Routes {
@@ -86,7 +92,16 @@ export class Http implements Routes {
     perMessageDeflate: false,
     maxPayload: APP_MAX_BODY * 2,
   });
-  private servers: http.Server[] = [];
+  /** every server it listens with, each until it has closed (`server`): what the front closing closes */
+  private readonly servers: http.Server[] = [];
+  /** (relay_tunnel.ts) the relays' tunnels open now: ended as the front closes */
+  private readonly tunnels = new Set<Duplex>();
+  /** (lifecycle.ts) each app's port's upgraded sockets, ended as a move retires that port */
+  private readonly upgraded = new Upgraded();
+  /** (lifecycle.ts) its start, the apps' ports' binds and the moves under way, the front closing once they end */
+  private readonly underway = new Underway();
+  /** (app_origins.ts's WHOSE) this platform's own word, made as it starts: its page's and its apps' origins say it */
+  readonly lighthouse = randomBytes(12).toString("hex");
   /** the address it listens on, as a request's Host may name it */
   listening = "";
   port = 0;
@@ -98,6 +113,31 @@ export class Http implements Routes {
     this.filesThere = new FilesThere(() => o.machines);
     this.headlessDisk = new HeadlessDisk(() => o.machines);
     addPageFiles(this.router, o.built, o.installed);
+    addRelay(this.router, {
+      port: () => this.port,
+      apps: () => [...this.ports.names].map(([port, key]): [string, number] => [key, port]),
+      move: (port, avoid) => this.move(port, avoid),
+      script: nodePath.join(o.built.root, "galaxia", "cli", "relay.py"),
+      lighthouse: this.lighthouse,
+    });
+    this.router.add("GET", WHOSE, () => answer({ lighthouse: this.lighthouse }), "front");
+  }
+
+  /** (relay_tunnel.ts) The app at `port` moved to another port, none of `avoid` -> its new one (null: no app's): its
+   * old port's listener closed, its HTTP connections (app_ports.ts) and its upgraded sockets with it (lifecycle.ts)
+   * -- its panels' connections there, no other's -- and the apps listed again, its panels on their new origin. None
+   * once the front is closing. */
+  move(port: number, avoid: number[] = []): Promise<number | null> {
+    if (this.underway.closing) return Promise.reject(new Error("the front is closing: no move"));
+    const moved = this.ports
+      .move(port, () => this.server(), avoid)
+      .then((now) => {
+        if (now === null) return null;
+        this.upgraded.end(port);
+        this.o.moved?.();
+        return now;
+      });
+    return this.underway.track(moved);
   }
 
   /** (32.4c) An op of the shared files of an instance on machine `machine`, asked of its window (files_there.ts). */
@@ -116,7 +156,11 @@ export class Http implements Routes {
 
   /** Listening on its own port, and each found app's: its address (http://host:port). The routes no part registered
    * that the Python server answers, "not here yet", after every part's own. */
-  async start(): Promise<string> {
+  start(): Promise<string> {
+    return this.underway.track(this.startNow());
+  }
+
+  private async startNow(): Promise<string> {
     this.port = await listenOn(this.server(), this.o.port, this.o.host);
     const host = this.o.host;
     this.listening = host;
@@ -130,7 +174,8 @@ export class Http implements Routes {
 
   /** A port listened on for each app of `names` that has none yet (ports.ts). */
   listenApps(names: Iterable<string>): Promise<string[]> {
-    return this.ports.listen(names, () => this.server());
+    if (this.underway.closing) return Promise.resolve([]); // (none once the front is closing)
+    return this.underway.track(this.ports.listen(names, () => this.server()));
   }
 
   /** (C4b) The port of connected app `name`, under its own key (CONNECTED_PORT), listened on if it has none yet. */
@@ -153,19 +198,27 @@ export class Http implements Routes {
     return { app, m: installed.has(app) ? null : (this.o.connected?.manifests().get(app) ?? null), connected: true };
   }
 
-  /** Stopped listening: (37.3a) an answer still being made or written given `graceMs` to finish, every connection
-   * closed the moment none is (at once where none is: no wait for nothing), or once `graceMs` is out. */
+  /** Stopped listening: its start, binds and moves under way let end first (so what they listen with is closed too),
+   * then (37.3a) an answer still being made or written given `graceMs` to finish, every connection closed the moment
+   * none is (at once where none is: no wait for nothing), or once `graceMs` is out. Asked again: the same close. */
   /** (37.3a) answers being made or written now (`request`); told as each is (`madeOne`) once the front closes */
   private making = 0;
   private madeOne: () => void = () => undefined;
 
   close(graceMs = CLOSE_GRACE): Promise<void> {
+    return this.underway.close(() => this.closeNow(graceMs));
+  }
+
+  private closeNow(graceMs: number): Promise<void> {
     for (const ws of this.wss.clients) ws.terminate();
-    const closed = Promise.all(this.servers.map((s) => new Promise<void>((resolve) => s.close(() => resolve())))).then(
+    for (const t of this.tunnels) t.destroy();
+    this.upgraded.endAll(); // (those not yet a WebSocket too)
+    const servers = [...this.servers];
+    const closed = Promise.all(servers.map((s) => new Promise<void>((resolve) => s.close(() => resolve())))).then(
       () => undefined,
     );
     const all = () => {
-      for (const s of this.servers) s.closeAllConnections();
+      for (const s of servers) s.closeAllConnections();
     };
     if (this.making === 0) all();
     else {
@@ -191,6 +244,12 @@ export class Http implements Routes {
     s.on("upgrade", (req, socket, head) => this.upgrade(req, socket, head));
     s.on("clientError", (_err, socket) => socket.destroy());
     this.servers.push(s);
+    // (held till it has closed, then let go of: a move's retired listener, those it passed over or could not keep, a
+    // kept port found taken -- never one still binding)
+    s.once("close", () => {
+      const at = this.servers.indexOf(s);
+      if (at >= 0) this.servers.splice(at, 1);
+    });
     return s;
   }
 
@@ -395,6 +454,7 @@ export class Http implements Routes {
       });
     }
     req.resume();
+    if (path === WHOSE && method === "GET") return whose(this.lighthouse, headers.origin, this.port);
     if (connected && method === "GET" && !path.startsWith("/_galaxia/")) return this.connectedPanel(app, path);
     return panelFiles(m, method, path, this.o.built.kit, this.port);
   }
@@ -417,6 +477,16 @@ export class Http implements Routes {
       socket.write("HTTP/1.1 403 Forbidden\r\nconnection: close\r\ncontent-length: 0\r\n\r\n");
       socket.destroy();
     };
+    if (!key && asksTunnel(path, headers)) {
+      // (relay_tunnel.ts) a relay's tunnel: on the page's port, from this machine (a forwarded port's end), from no
+      // page, to this host as named, to an app's port or the page's -- nothing else
+      const to = Number(query.get("port"));
+      const page = to === this.port;
+      if (req.socket.localPort !== this.port || !fromHere(req.socket.remoteAddress)) return refuse();
+      if (headers.origin || !namedHere(headers.host, this.listening)) return refuse();
+      if (!page && !this.ports.nameAt(to)) return refuse();
+      return tunnel(socket, head, page ? this.pageHost() : HOST, to, this.tunnels);
+    }
     if (key) {
       // an app's panel's own connection: on its port, to this host as named, from its own origin, naming an instance
       // of that app open in its group -- or none, an agent pane's (an app whose panels are agent panes)
@@ -424,6 +494,7 @@ export class Http implements Routes {
       if (!m || path !== PATH || !namedHere(headers.host, this.listening) || headers.origin !== this.ports.origin(key))
         return refuse();
       const name = hostOf(headers.host) || "127.0.0.1";
+      this.upgraded.hold(req.socket.localPort ?? 0, socket); // (ended if a move retires this port)
       const accept = (instance: Bound | null) =>
         this.wss.handleUpgrade(req, socket, head, (ws) => {
           const t = new SocketTransport(ws);
@@ -475,6 +546,12 @@ export class Http implements Routes {
       return;
     }
     refuse();
+  }
+
+  /** Where this host's page is connected to here: the address it listens on (any: 127.0.0.1). */
+  private pageHost(): string {
+    const host = this.o.host;
+    return ["", "0.0.0.0", "::"].includes(host) ? "127.0.0.1" : host;
   }
 
   /** Whether `app`'s panels are agent panes: its manifest's `[panel] slot` is "agent", and it is first party. */
