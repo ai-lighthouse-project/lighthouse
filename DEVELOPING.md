@@ -2,7 +2,7 @@
 
 This page is for working on Lighthouse itself. To use Lighthouse, start with the [README](README.md). The full guide,
 with the repository's layout, the build's options and what each CI job runs, is
-[Developing Lighthouse](https://ai-lighthouse-project.github.io/docs/developers/developing-galaxia/) in the docs.
+[Developing Lighthouse](https://ai-lighthouse-project.github.io/docs/developers/developing-lighthouse/) in the docs.
 
 ## Set up a checkout
 

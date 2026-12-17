@@ -16039,7 +16039,9 @@ superseding "not now" above): one name each, no alias kept.
   -node, -standby), the platform's database lighthouse.db, identifiers and comments; then the lockfile and every
   generated file written again. Kept: the public addresses published under the old name (the blog post posts/galaxia/,
   the docs page developing-galaxia/), the old organization's name galaxia-hq, this section, the rename's scripts, and
-  the migration's name.
+  the migration's name. Later (2026-12-17) the site's addresses lost the old name too: the blog post is posts/lighthouse/
+  and the docs pages developing-lighthouse/, inside-lighthouse/ and lighthouses-own-apps/, with no page left at the old
+  addresses; the script renames them since.
 - **By hand**: C1's second names gone -- LIGHTHOUSE_<X> read as GALAXIA_<X>, the folder of before taken while it is
   one (own_folder and its copies: one name each), names_now.ts (a launch's tools, skills and words told by one name:
   lighthouse_exec ..., lighthouse-<key>), a program's second object, the `galaxia` command and its agents' script, the

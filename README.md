@@ -87,7 +87,7 @@ On first start, Lighthouse installs its [apps](#apps) in the background. Open a 
 </p>
 
 
-Try the [interactive Lighthouse walkthrough from the blog post](https://ai-lighthouse-project.github.io/posts/galaxia/figures/apps-mockup.html?v=2).
+Try the [interactive Lighthouse walkthrough from the blog post](https://ai-lighthouse-project.github.io/posts/lighthouse/figures/apps-mockup.html?v=2).
 
 You can also start an agent from a terminal. It works in the current folder, and your terminal is attached to it:
 
@@ -181,7 +181,7 @@ Lighthouse has two layers:
   agent's context from that log with [Actor-Gatherer](https://ai-lighthouse-project.github.io/posts/actor-gatherer/).
 
 Because agents persist across apps, several apps can work with the same agent. The
-[blog post](https://ai-lighthouse-project.github.io/posts/galaxia/) describes the design in more detail.
+[blog post](https://ai-lighthouse-project.github.io/posts/lighthouse/) describes the design in more detail.
 
 ## Extending Lighthouse
 

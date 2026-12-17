@@ -53,7 +53,7 @@ class RenamedTest(unittest.TestCase):
     def test_what_it_keeps_is_the_old_name_s_on_purpose(self):
         r = rename_c2()
         self.assertEqual(r.renamed("https://ai-lighthouse-project.github.io/posts/galaxia/ galaxia-hq"),
-                         "https://ai-lighthouse-project.github.io/posts/galaxia/ galaxia-hq")
+                         "https://ai-lighthouse-project.github.io/posts/lighthouse/ galaxia-hq")   # (the site's too)
         self.assertEqual(r.renamed("import galaxia_app; GALAXIA_HOME; FakeGalaxia; @galaxia/ui; ~/.galaxia-server"),
                          "import lighthouse_app; LIGHTHOUSE_HOME; FakeLighthouse; @lighthouse/ui; ~/.lighthouse-server")
 

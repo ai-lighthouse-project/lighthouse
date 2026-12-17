@@ -11,8 +11,7 @@ changes nothing). Then it writes the lockfile and every generated file again, an
    (@lighthouse/*), the app id (lighthouse), the settings (LIGHTHOUSE_*), the headers (X-Lighthouse-*), the page's
    routes (/_lighthouse/...), the sockets, the folders' names (.lighthouse, .lighthouse-server, ...), identifiers
    (FakeLighthouse, LighthouseError, ...), comments and docs.
-   Left as they are (KEPT): the historical public addresses that keep the old name on purpose (the blog post
-   posts/galaxia/, the docs page developing-galaxia/), the old organization's name galaxia-hq (its redirects), DESIGN.md's
+   Left as they are (KEPT): the old organization's name galaxia-hq (its redirects), DESIGN.md's
    own section on the rename, the rename's own scripts (tools/rename/: their patterns name the old name) and the files
    that read what the old names left behind (KEEP_FILES: the one-time migration of a home and its tests).
 
@@ -40,15 +39,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = {"galaxia": "lighthouse", "Galaxia": "Lighthouse", "GALAXIA": "LIGHTHOUSE"}
 WORD = re.compile("galaxia|Galaxia|GALAXIA")
 
-#: what keeps the old name on purpose, wherever it is: the public addresses of before (the blog post and the docs page
-#: published under the old name, still served there), the old GitHub organization (galaxia-hq: its redirects; a
+#: what keeps the old name on purpose, wherever it is: the old GitHub organization (galaxia-hq: its redirects; a
 #: shields.io badge's galaxia--hq), the title of DESIGN.md's section on the rename, and the migration's name (the
 #: command `lighthouse migrate-galaxia`, its module), each naming the old name on purpose; a line marked "(stored
 #: before the rename)", whole: a reader of what was stored before it (a message's or a transcript's words); and, run in
 #: an app's repository, the GitHub secret its CI checks Lighthouse out with (GALAXIA_DEPLOY_KEY: a name in each
 #: repository's settings, not renamed)
 KEPT = re.compile(r"(?m)^.*\(stored before the rename\).*$"
-                  r"|ai-lighthouse-project\.github\.io/(?:posts/galaxia|docs/developers/developing-galaxia)"
                   r"|galaxia-?-hq|Lighthouse, not Galaxia|migrate[-_]galaxia|GALAXIA_DEPLOY_KEY")
 
 #: files left as they are, by their paths after the pass: they read or name what the old names left behind on purpose
