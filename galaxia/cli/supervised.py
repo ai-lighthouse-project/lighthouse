@@ -114,7 +114,7 @@ def ts_problem(build: bool = True) -> Optional[str]:
 
 
 def say(text: str) -> None:
-    print(f"galaxia: {text}", file=sys.stderr, flush=True)
+    print(f"lighthouse: {text}", file=sys.stderr, flush=True)
 
 
 def foreground(rest: List[str]) -> bool:

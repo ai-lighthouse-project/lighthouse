@@ -178,7 +178,7 @@ class UnreadableDataJsonTest(unittest.TestCase):
                     self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
                     lines = got.stderr.strip().splitlines()
                     self.assertEqual(len(lines), 1, got.stderr)
-                    self.assertTrue(lines[0].startswith(f"galaxia: {path} "), lines[0])
+                    self.assertTrue(lines[0].startswith(f"lighthouse: {path} "), lines[0])
                     self.assertIn(said, lines[0])
                     self.assertNotIn("Traceback", got.stdout + got.stderr)
                     self.assertEqual(os.listdir(self.home), [homes.DATA_FILE])     # (nothing made in the home)

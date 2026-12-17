@@ -175,7 +175,7 @@ class CommandTest(Base):
     def test_no_home_said_refused_nothing_made_or_reached(self):
         got = self.run_galaxia("client", "connect", "srv", self.ssh, "srv", "python3")
         self.assertEqual(got.returncode, 1, got)
-        self.assertIn(f"galaxia: {self.own} is the user's own Lighthouse folder", got.stderr)
+        self.assertIn(f"lighthouse: {self.own} is the user's own Lighthouse folder", got.stderr)
         self.assertEqual(self.made_there(), [], "nothing made in the user's home")
         self.assertFalse(os.path.exists(self.reached), "the server's machine never reached")
 
@@ -184,7 +184,7 @@ class CommandTest(Base):
         os.makedirs(home)
         got = self.run_galaxia("client", "connect", "srv", self.ssh, "srv", "python3", GALAXIA_HOME=home)
         self.assertEqual(got.returncode, 1, got)
-        self.assertIn(f"galaxia: {self.clients} is the user's own Lighthouse folder", got.stderr)
+        self.assertIn(f"lighthouse: {self.clients} is the user's own Lighthouse folder", got.stderr)
         self.assertEqual(self.made_there(), [])
         self.assertFalse(os.path.exists(self.reached))
 

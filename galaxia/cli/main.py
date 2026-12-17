@@ -25,7 +25,7 @@ class AgError(Exception):
 
 
 def say(msg: str) -> None:
-    print(f"galaxia: {msg}", file=sys.stderr)
+    print(f"lighthouse: {msg}", file=sys.stderr)
 
 
 def parse(argv: List[str]):
@@ -292,12 +292,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:                                                  # command reads or reaches it: core/home.py's `refused`)
             homes.refused(os.path.abspath(os.path.expanduser(home)) if home else homes.galaxia_home())
         except homes.UsersHome as exc:
-            print(f"galaxia: {exc}", file=sys.stderr)
+            print(f"lighthouse: {exc}", file=sys.stderr)
             return 1
         try:                                                  # (step 42: a split home's data.json said plainly, in
             homes.data(os.path.abspath(os.path.expanduser(home)) if home else homes.galaxia_home())   # one line,
         except homes.DataUnreadable as exc:                   # before any command -- restart, status -- trips on it)
-            print(f"galaxia: {exc}", file=sys.stderr)
+            print(f"lighthouse: {exc}", file=sys.stderr)
             return 1
     if home:
         # `--home DIR` decided here, once, before any command reads a home: for what this process starts and reads
@@ -362,10 +362,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             settings = config.load()
             group = opts["gatherer"] or settings["defaults"].get("gatherer") or config.DEFAULT_GROUP
             agent = attach.start(cmd, args, None if group == PER_SESSION else group, os.getcwd())
-            print(f"galaxia: {cmd} started: {agent}, in group {group}", file=sys.stderr)
+            print(f"lighthouse: {cmd} started: {agent}, in group {group}", file=sys.stderr)
             return attach.attach(agent, settings["defaults"]["detach_key"])
     except (AgError, config.ConfigError, homes.UsersHome, homes.DataUnreadable) as exc:
-        print(f"galaxia: {exc}", file=sys.stderr)
+        print(f"lighthouse: {exc}", file=sys.stderr)
         return 1
     return platform._error(f"no command {cmd!r} (lighthouse --help)")
 

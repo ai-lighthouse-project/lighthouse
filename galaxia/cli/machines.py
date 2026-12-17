@@ -36,7 +36,7 @@ from galaxia.core.machines import store
 
 
 def say(text: str) -> None:
-    print(f"galaxia: {text}", file=sys.stderr, flush=True)
+    print(f"lighthouse: {text}", file=sys.stderr, flush=True)
 
 
 def _home() -> str:

@@ -332,7 +332,7 @@ class Options(WithPlugins):
         self.add_harness("echo")
         code, out, err = self.run_ag("--dry-run", "echo", "hi")
         self.assertEqual(code, 0, err)
-        self.assertIn("galaxia: echo set up\ngalaxia: group default", err)
+        self.assertIn("lighthouse: echo set up\nlighthouse: group default", err)
         quiet = self.run_ag("--dry-run", "--quiet", "echo", "hi")
         self.assertEqual(quiet[:2], (0, out))
         self.assertNotIn("set up", quiet[2])

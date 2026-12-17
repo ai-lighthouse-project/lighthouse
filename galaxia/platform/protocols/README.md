@@ -168,7 +168,7 @@ speaks first (its hello); the server answers with its own, then either side asks
 
 **A connected app** (1.7; DESIGN.md, step 28). A process Lighthouse did not start connects to it: a WebSocket to
 `/apps/connect` on the platform's address -- the one given, else `GALAXIA_URL`, else `url` in
-`$GALAXIA_HOME/run/address.json` (GALAXIA_HOME set: that home's alone), else in `~/.galaxia/run/address.json` (the
+`$GALAXIA_HOME/run/address.json` (GALAXIA_HOME set: that home's alone), else in `~/.lighthouse/run/address.json` (the
 platform writes it as it starts, and takes it away as it stops) -- with no Origin (one with an Origin, a page's, is
 refused) and a Host naming the platform. The socket carries the protocol's messages as a panel's does: a text frame
 each, its bytes the next frame, binary. The app speaks first, its hello carrying, beside `protocol`, `app` and
@@ -382,7 +382,7 @@ no schema says:
 - (1.14) `exact_tool_names = true`: agents see each of its tools by its name as written, not `<app>_<name>` -- the
   platform's own tools as an app's (the galaxia app: `apps_list`, `platform_ls`, `actors_save`), whose names agents
   already call. Only a first party app may: installing refuses any other, and the platform finds broken, saying which
-  name, one a name of whose is one of the platform's own tools (`galaxia_exec`, an agent call), another app's tool's as
+  name, one a name of whose is one of the platform's own tools (`lighthouse_exec`, or `galaxia_exec` for agents launched before the rename), another app's tool's as
   agents see it, another such app's, or starts with another app's name and `_`. A name as written is 64 characters at
   most.
 - (1.15) A tool's `waits`: the name of its number argument saying how many seconds it may wait (the galaxia app's
@@ -560,7 +560,7 @@ item of kind `actor` -- may name it either way, both only alike. The system tier
 platform keeps only while the call is answered. The system capability `coordinate`'s calls -- `agents.told`,
 `access.usable`, `tools.call_as`, `tree.ls`, `actors.list_op` -- each name that id, and act for the agent whose call it
 is: never for one the app names, never with an id of another app's call, never once the call is answered (`refused`).
-`tools.call_as` routes and checks the tool as the agent's own, and refuses `galaxia_exec` and the asking app's own
+`tools.call_as` routes and checks the tool as the agent's own, and refuses `lighthouse_exec` and `galaxia_exec` and the asking app's own
 tools. What the agent may use, reach and file stays the platform's to decide; the app says it in its tools' words.
 
 **(1.15) Coordinating for an agent, and grants.** `actors.call_as` makes one of the agent calls send, new, close, wait,

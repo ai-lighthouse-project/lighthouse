@@ -77,7 +77,7 @@ from galaxia.core.machines.server_moves import (  # noqa: E402,F401
 
 
 def say(text: str) -> None:
-    print(f"galaxia: {text}", file=sys.stderr, flush=True)
+    print(f"lighthouse: {text}", file=sys.stderr, flush=True)
 
 
 def folder_of(home: str, given: Optional[str] = None) -> str:

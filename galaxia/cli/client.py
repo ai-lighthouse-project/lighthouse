@@ -59,7 +59,7 @@ def _ours(server: str) -> _Said:
 
 
 def say(text: str) -> None:
-    print(f"galaxia: {text}", file=sys.stderr, flush=True)
+    print(f"lighthouse: {text}", file=sys.stderr, flush=True)
 
 
 def listed(under: Optional[str] = None) -> int:

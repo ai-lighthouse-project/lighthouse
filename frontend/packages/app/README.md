@@ -90,7 +90,7 @@ const galaxia = await connect({ group: "research" }); // its manifest: ./app.tom
 ```
 
 - **Where Lighthouse is:** `url`, else `GALAXIA_URL`, else the home's `run/address.json` (`$GALAXIA_HOME`'s if set, else
-  `~/.galaxia`'s), read again each time it connects.
+  `~/.lighthouse`'s), read again each time it connects.
 - **Who it is:** its folder's `app.toml` (`manifest`: the data, a file or a folder; or `GALAXIA_MANIFEST`), its group
   (`group`, `GALAXIA_GROUP`), the folder of the list its window is filed in as it first opens (`place`,
   `GALAXIA_PLACE`), and (1.8) whether it has a window of its own (`window`) and how Lighthouse starts it (`launch: true`:

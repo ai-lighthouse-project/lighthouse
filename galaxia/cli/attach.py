@@ -180,7 +180,7 @@ def attach(agent: str, detach: Optional[str] = None, api=None) -> int:
                 return
 
     how = "Ctrl-\\ detaches" if keys.on else "closing this terminal detaches"
-    print(f"galaxia: attached to {agent}; {how} (the agent goes on running)", file=sys.stderr)
+    print(f"lighthouse: attached to {agent}; {how} (the agent goes on running)", file=sys.stderr)
     for sig in (signal.SIGHUP, signal.SIGTERM):           # the terminal closed: detach, the agent goes on
         signal.signal(sig, lambda *_: done.set())
     signal.signal(signal.SIGWINCH, resize)
@@ -207,7 +207,7 @@ def attach(agent: str, detach: Optional[str] = None, api=None) -> int:
         if saved is not None:
             termios.tcsetattr(stdin, termios.TCSADRAIN, saved)
     try:
-        print(f"\r\ngalaxia: detached from {agent}; it goes on running (lighthouse attach {agent})", file=sys.stderr)
+        print(f"\r\nlighthouse: detached from {agent}; it goes on running (lighthouse attach {agent})", file=sys.stderr)
     except OSError:                                       # (the terminal gone: no one to tell)
         pass
     return 0

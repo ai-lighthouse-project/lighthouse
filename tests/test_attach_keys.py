@@ -212,8 +212,8 @@ class AttachTest(unittest.TestCase):
         code, typed, said = self.run_attach([b"hello", b"\x1b[A", b"ok\r\x1c", b"never\r"])
         self.assertEqual(code, 0)
         self.assertEqual(b"".join(typed), b"hello\x1b[Aok\r")
-        self.assertIn("galaxia: attached to a1; Ctrl-\\ detaches (the agent goes on running)", said)
-        self.assertIn("galaxia: detached from a1; it goes on running (lighthouse attach a1)", said)
+        self.assertIn("lighthouse: attached to a1; Ctrl-\\ detaches (the agent goes on running)", said)
+        self.assertIn("lighthouse: detached from a1; it goes on running (lighthouse attach a1)", said)
 
     def test_esc_alone_reaches_the_agent_once_nothing_follows(self):
         code, typed, _ = self.run_attach([b"\x1b", b"x"])
@@ -234,7 +234,7 @@ class AttachTest(unittest.TestCase):
     def test_none_every_key_goes_to_the_agent_and_closing_detaches(self):
         code, typed, said = self.run_attach([b"a\x1c", b"\x1b[92;5u", b"b"], detach="none")
         self.assertEqual((code, b"".join(typed)), (0, b"a\x1c\x1b[92;5ub"))
-        self.assertIn("galaxia: attached to a1; closing this terminal detaches (the agent goes on running)", said)
+        self.assertIn("lighthouse: attached to a1; closing this terminal detaches (the agent goes on running)", said)
 
 
 if __name__ == "__main__":

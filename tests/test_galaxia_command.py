@@ -50,7 +50,7 @@ class HelpTest(unittest.TestCase):
         self.assertIn("the platform", galaxia("stop", "--help").stdout)
         self.assertIn("platform", galaxia("restart", "--help").stdout)
         got = galaxia("nonesuch")
-        self.assertEqual((got.returncode, got.stderr.split(":")[0]), (2, "galaxia"))
+        self.assertEqual((got.returncode, got.stderr.split(":")[0]), (2, "lighthouse"))
 
 
 class ShownTest(unittest.TestCase):
@@ -186,7 +186,7 @@ class OnAHomeTest(HomeBase):
         self.assertEqual(got.returncode, 1)
         self.assertIn("platform:      not running", got.stdout)
         got = galaxia("stop")
-        self.assertEqual((got.returncode, got.stderr.strip()), (0, f"galaxia: no platform runs on {self.home}"))
+        self.assertEqual((got.returncode, got.stderr.strip()), (0, f"lighthouse: no platform runs on {self.home}"))
         got = galaxia("actors", "--as", "c1")
         self.assertEqual(got.returncode, 1)
         self.assertIn(f"no platform runs on {self.home}", got.stderr)

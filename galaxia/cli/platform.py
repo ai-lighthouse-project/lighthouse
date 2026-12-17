@@ -189,18 +189,18 @@ def stop(everything: bool = False) -> int:
         return code
     if everything and agent_service.running(where.home()):
         pid = agent_service.stop(where.home())
-        print(f"galaxia: stopped the agent daemon (pid {pid}): its agents ended", file=sys.stderr)
+        print(f"lighthouse: stopped the agent daemon (pid {pid}): its agents ended", file=sys.stderr)
     old, problem = platform()
     if problem:
         return _error(problem)
     if not old:
-        print(f"galaxia: no platform runs on {where.home()}", file=sys.stderr)
+        print(f"lighthouse: no platform runs on {where.home()}", file=sys.stderr)
         return 0
     said = restart.stop(old["pid"])
     if said:
         return _error(said)
     daemon = agent_service.running(where.home())
-    print(f"galaxia: stopped the platform at {old['url']} (pid {old['pid']})"
+    print(f"lighthouse: stopped the platform at {old['url']} (pid {old['pid']})"
           + (f"; its agents go on running in the home's agent daemon (pid {daemon})" if daemon else ""),
           file=sys.stderr)
     return 0
@@ -404,7 +404,7 @@ def _help(command: Optional[str] = None) -> str:
 
 
 def _error(said: str) -> int:
-    print(f"galaxia: {said}", file=sys.stderr)
+    print(f"lighthouse: {said}", file=sys.stderr)
     return 1 if not said.startswith("no command") else 2
 
 

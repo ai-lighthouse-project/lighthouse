@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "galaxia"
 version = "0.1.0"
-description = "Running coding agents, and the applications around them, on top of ag."
+description = "Running coding agents, and the applications around them, on top of Lighthouse."
 readme = "README.md"
 authors = [{ name = "Sepanta Zeighami" }]
 license = "MIT"

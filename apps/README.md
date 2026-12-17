@@ -37,7 +37,7 @@ pane, Chat's). Every home has them (the installer's `finding.SHIPPED`, on its se
 uninstalled; those of the screen's own places are kept out of what the reader opens and what agents are given (the app
 host's `offered`).
 
-An app any home may install or not belongs in a repository of its own (github.com/ai-lighthouse-project/galaxia-<app>), listed by
+An app any home may install or not belongs in a repository of its own (github.com/ai-lighthouse-project/lighthouse-<app>), listed by
 Lighthouse's index (`galaxia/platform/index.toml`), never here. A test that needs a first party app puts its
 folder in one `GALAXIA_FIRST_PARTY_APPS` names, never here.
 
