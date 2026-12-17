@@ -14183,9 +14183,22 @@ answer on a schedule of its own.
 
 **Links**: `ag://<app>/<path>[?instance=<id>][#<part>]` (the interface's links.py; the page's `features/apps/links.ts`),
 of the forms an app's `[[links]]` lists, told to agents with its instructions and handed back ready by its tools. Chat
-draws one with the app's mark; a click opens the app's panel there -- the instance the link names, else the writing
-agent's task's, else one shown, else one of the group's -- and hands it the link; a file's path is a link to the app
-whose form says `paths = true` (Files). A click is only the user looking: no tool called, no event.
+draws one with the app's mark; a click opens the app's panel there and hands it the link; a file's path is a link to the
+app whose form says `paths = true` (Files). A click is only the user looking: no tool called, no event.
+**Which instance a link an agent wrote opens** (2026-12-16): only the one it says. Each names its instance,
+`?instance=<id>` -- the id apps_mine gives -- or asks for a new one on a machine, `?new=1&machine=<machine>`: `local`
+(the Lighthouse the agent runs on, not the reader's), a Lighthouse of the server by its name (apps_mine's "on
+<name>"), or a machine the reader's Lighthouse reaches. `new=1` opens there under the app's instance policy, as
+apps.open does: an app of one per folder (or checkout, or repository) gives the one open for that folder on that very
+machine -- an instance is its machine's, so two Lighthouses on one machine share it -- and never one on another
+machine. A link naming neither, a new one with no machine, both an instance and a machine, or a new one of an app of
+one instance per group (Notes) opens nothing, and the page says why; an instance closed, or on a Lighthouse not
+reachable, likewise. Nothing is guessed, because the agent knows which instance it used and the page does not: where
+the reader's Lighthouse and the agent's differ, or the group has more than one instance of an app, a guess can open a
+different instance than the one the agent read from, without showing it. Agents are told so with each app's links
+(links.py's `told`) and with the apps' own words (agents/told.ts).
+Any other link -- an app panel's, a Dock action's, a command's answer's, a file's path -- opens the instance it names,
+else the writing agent's task's, else one shown, else one of the group's.
 **Opening an app or drafting an agent from a link.** A bare `ag://<app>` shows the usual instance or opens one under
 the app's instance policy. Adding `?new=1` skips the existing-instance selection. A destination can be an app link
 path or, for an app that declares `open-url`, a percent-encoded `url` query value. An agent can call `apps_open`

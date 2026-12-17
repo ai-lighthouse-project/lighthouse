@@ -40,7 +40,10 @@ export const ABOUT =
   "and platform_ls (the platform's folders, agents and apps, walked like a directory). Your harness " +
   "may show these tools, and the apps', with a prefix for this server (mcp__ag-apps__apps_list). To point the user " +
   'to an app -- "sign in in this Browser" -- link it in your reply, `[its name](ag://<app>?instance=<its id>)`, ' +
-  "the link apps_mine and platform_ls give each instance: a click shows it. A folder of the list likewise, " +
+  "the link apps_mine and platform_ls give each instance: a click shows it. Every link you write to an app, or to " +
+  "something in one, names its instance so (`?instance=<its id>`, before any #), or asks for a new one on a machine " +
+  "(`?new=1&machine=<machine>`: `local`, where you run, or a Lighthouse or machine by its name): a click on a link " +
+  "that names neither opens nothing. A folder of the list likewise, " +
   "`[its name](ag://platform/folder/<its path>)`, the link agents_folders and platform_ls give each folder.";
 export const CLI =
   "Run them in your shell, where they reach the platform on this machine: `lighthouse apps list`, `lighthouse apps help <app>`, " +

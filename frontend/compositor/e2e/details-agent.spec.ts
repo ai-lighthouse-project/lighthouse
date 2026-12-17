@@ -79,7 +79,7 @@ test("Details starts with the agent: its harness, its executor moved from there,
     .locator("#pane-here")
     .evaluate((here) => {
       const ag = (window as unknown as { agChat: { ui: { markdown: (t: string) => HTMLElement } } }).agChat;
-      const box = ag.ui.markdown("[note 1](ag://notepad/note/1)");
+      const box = ag.ui.markdown("[note 1](ag://notepad/note/1?new=1&machine=local)");
       box.id = "said-pad";
       Object.assign(box.style, { position: "absolute", left: "40px", top: "60px", zIndex: "50" });
       here.append(box);

@@ -357,6 +357,9 @@ no schema says:
   the older keys `offer` (`always`: access `group`; `attached`: `task`) and `agent.start` (`agent.offered`) read as the
   new ones; a setting's `default`: `""`, false, or a choice's first.
 - (1.27) `remote_links` controls links clicked in an agent conversation when the agent runs on another Lighthouse.
+  Since 2026-12-16 it applies only to links Lighthouse makes there (a web page's link clicked in the agent's pane):
+  an `ag://` link the agent wrote opens only the instance it names, or a new one on the machine it names
+  (`?new=1&machine=<machine>`), whatever the app declares.
   `"agent-first"` prefers the agent's Lighthouse and falls back to the reader's for links without an instance.
   A link naming an instance opens that instance or reports that it is closed or unreachable.
   `"local-new"` requires `instances = "many"` and opens a new instance owned by

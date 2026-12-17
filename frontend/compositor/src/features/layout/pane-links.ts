@@ -27,7 +27,7 @@ import { key } from "../../core/model/keys";
 import { paneNote } from "./heads";
 import { frames, snap, state, gathererNamed } from "./common";
 import { googleConsent, webLink } from "./link-rules";
-import { openRemoteLinkApp, requireReachableLinkInstance } from "./link-destination";
+import { openRemoteLinkApp, requireReachableLinkInstance, writtenLinkInstance } from "./link-destination";
 import { selectAppPane, selectedTask, taskKey } from "./open";
 import { instOf, showAppPanel } from "./app-panels";
 import { cwdOf } from "@galaxia/ui/start-rules";
@@ -118,7 +118,7 @@ function webPageAsked(url: string): boolean {
  * something in an app: opened there; a file's path: in an app that shows files). */
 function openLink(gname: string, c: string | null, url: string): boolean {
   if (appLink(url)) {
-    openAppLink(gname, c, url).catch((e: Error) => paneNote(e.message));
+    openAppLink(gname, c, url, {}, null, true).catch((e: Error) => paneNote(e.message));
     return true;
   }
   if (fileLink(url)) {
@@ -197,7 +197,10 @@ export function openLinkHere(href: string): void {
 // instance's folder and item) -- opened in the app: its panel shown, selected, and handed the link (its `link` handler:
 // its galaxia.links.onOpen), which takes it there. An empty path shows the app's panel. `new=1` asks to open an
 // instance under the app's own instance policy. An optional `url` uses its open-url intent, instead of a link path.
-// THE INSTANCE, the first of:
+// A LINK AN AGENT WROTE (`written`: one clicked in its pane, openLink's) opens only where it says: the instance it names,
+// or (`new=1&machine=<name>`) a new one on that machine -- link-destination.ts's writtenLinkInstance. One that says
+// neither, or a new one with no machine, opens nothing, saying why: none of the steps below is tried for it.
+// THE INSTANCE (any other link: a panel's, a Dock action's, a command's answer's, a file's path), the first of:
 //   1. the one the link names, if it is still open in the gatherer;
 //   2. for an actor's link, one of its task's (one attached to it: the one whose panel shows, of several);
 //   3. one whose panel is shown;
@@ -218,6 +221,7 @@ export async function openAppLink(
   href: string,
   from: { folder?: string | null; item?: string; machine?: string | null } = {},
   how: LinksOpen | null = null,
+  written = false,
 ): Promise<void> {
   const h = appLinks.parseHref(href);
   if (!h) throw new Error(`Not a link to anything in an app: ${href}`);
@@ -258,6 +262,20 @@ export async function openAppLink(
   const hand = url ? { intent: LINK_INTENT, data: { url } } : linked ? { intent: "link", data: linked } : null;
   const shown = (id: string) => frames.apps.find((q) => !q.held && q.instance.id === id);
   const elsewhere = (id: string) => H.appTaskOf(id) !== null && taskKey(gname, H.appItem(id)) !== here;
+  if (written && a) {
+    // (a link actor `a` wrote: the instance it names, or a new one on the machine it names -- nothing else tried)
+    const path = linked && isFilePlace ? `/${linked.values.path.replace(/^\/+/, "")}` : null;
+    if (path && /(?:^|\/)\.\.?(?:\/|$)/.test(path))
+      throw new Error(`${app.label}: a link names its file by its whole path`);
+    const at = path && !h.instance ? (isFile ? path.slice(0, path.lastIndexOf("/")) || "/" : path) : null;
+    const machineSaid = query.get("machine");
+    const { instance, fresh } = await writtenLinkInstance(app, gname, a, h.instance, make, machineSaid, at);
+    // (an instance on another machine reads only the folder it was opened on -- underFolder's doc)
+    if (path && h.instance && placeOf(instance) !== LOCAL && !underFolder(path, instance.folder))
+      throw new Error(`${app.label}: that one (${h.instance}) does not include ${path}`);
+    await shownHanded(gname, app, instance, fresh, how ?? linksOpen(app), hand, elsewhere(instance.id));
+    return;
+  }
   if (a?.instance && !localNew && !isFilePlace) {
     const { instance, fresh } = await openRemoteLinkApp(app, gname, a, h.instance, make, shown, elsewhere);
     await shownHanded(gname, app, instance, fresh, how ?? linksOpen(app), hand, elsewhere(instance.id));

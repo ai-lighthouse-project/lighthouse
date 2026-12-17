@@ -194,11 +194,24 @@ export function linksTold(m: Linked): string {
   if (!m.links.length) return "";
   const lines = [
     `Links: whenever you refer to one of these in a reply (or in another app), link it -- ` +
-      `\`[its name](ag://${m.name}/${m.links[0].form})\`, in one of these forms -- so the user opens it in ` +
-      `${m.label} with a click, rather than looking for it:`,
+      `\`[its name](ag://${m.name}/${m.links[0].form}?instance=<its id>)\`, in one of these forms -- so the user ` +
+      `opens it in ${m.label} with a click, rather than looking for it:`,
     ...m.links.map((k) => `- \`ag://${m.name}/${k.form}\`` + (k.about ? `: ${k.about}` : "")),
   ];
-  if (m.instances !== "one")
-    lines.push(`Attached to more than one ${m.label}, add \`?instance=<its id>\` before any #.`);
+  const unit = ({ "per-folder": "folder", "per-checkout": "checkout", "per-repository": "repository" } as const)[
+    m.instances as "per-folder" | "per-checkout" | "per-repository"
+  ] as string | undefined;
+  const machine = "`local` (where you run), or a Lighthouse or machine by its name";
+  const fresh =
+    m.instances === "many"
+      ? ` For a new ${m.label} instead, \`?new=1&machine=<machine>\`: ${machine}.`
+      : unit
+        ? ` For one on a machine instead, \`?new=1&machine=<machine>\`: ${machine} -- a new ${m.label}, or the one ` +
+          `open there for that ${unit} (${m.label} keeps one per ${unit}).`
+        : "";
+  lines.push(
+    `Each link names its ${m.label}: \`?instance=<its id>\` before any #, the id apps_mine gives.${fresh} ` +
+      `A link that names neither opens nothing.`,
+  );
   return lines.join("\n");
 }

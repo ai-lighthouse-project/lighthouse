@@ -85,8 +85,18 @@ describe("links", () => {
     assert.equal(
       linksTold(m),
       "Links: whenever you refer to one of these in a reply (or in another app), link it -- " +
-        "`[its name](ag://notes/page/<id>)`, in one of these forms -- so the user opens it in Notes with a click, " +
-        "rather than looking for it:\n- `ag://notes/page/<id>`: a page",
+        "`[its name](ag://notes/page/<id>?instance=<its id>)`, in one of these forms -- so the user opens it in " +
+        "Notes with a click, rather than looking for it:\n- `ag://notes/page/<id>`: a page\n" +
+        "Each link names its Notes: `?instance=<its id>` before any #, the id apps_mine gives. " +
+        "A link that names neither opens nothing.",
+    );
+    assert.match(
+      linksTold({ ...m, label: "Browser", instances: "many" }),
+      /the id apps_mine gives\. For a new Browser instead, `\?new=1&machine=<machine>`: `local` \(where you run\), or a Lighthouse or machine by its name\. A link that names neither opens nothing\.$/,
+    );
+    assert.match(
+      linksTold({ ...m, label: "Notepad", instances: "per-folder" }),
+      /the id apps_mine gives\. For one on a machine instead, `\?new=1&machine=<machine>`: `local` \(where you run\), or a Lighthouse or machine by its name -- a new Notepad, or the one open there for that folder \(Notepad keeps one per folder\)\. A link that names neither opens nothing\.$/,
     );
     assert.equal(linksTold({ ...m, links: [] }), "");
   });

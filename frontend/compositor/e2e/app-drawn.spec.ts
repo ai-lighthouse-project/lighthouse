@@ -74,7 +74,7 @@ test("an app's panel is not seen till it says it is drawn, then at once", async 
     await route.continue();
   });
   await openActor(page, CLAUDE);
-  await linkClicked(page, "said-d1", "[note 1](ag://notepad/note/1)");
+  await linkClicked(page, "said-d1", "[note 1](ag://notepad/note/1?new=1&machine=local)");
   const pane = appPane(page, "notepad");
   await expect(pane).toHaveCount(1);
   await expect(pane).toHaveClass(/\bdrawing\b/);
@@ -98,7 +98,7 @@ test("an app's panel that never says it is drawn is seen anyway, 1.5 s on", asyn
     }),
   );
   await openActor(page, CLAUDE);
-  await linkClicked(page, "said-d2", "[note 2](ag://notepad/note/2)");
+  await linkClicked(page, "said-d2", "[note 2](ag://notepad/note/2?new=1&machine=local)");
   const pane = appPane(page, "notepad");
   await expect(pane).toHaveCount(1);
   const from = Date.now();

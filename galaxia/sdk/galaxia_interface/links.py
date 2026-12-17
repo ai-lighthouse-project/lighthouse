@@ -184,9 +184,14 @@ def told(m) -> str:
     if not m.links:
         return ""
     lines = [f"Links: whenever you refer to one of these in a reply (or in another app), link it -- "
-             f"`[its name](ag://{m.name}/{m.links[0].form})`, in one of these forms -- so the user opens it in "
-             f"{m.label} with a click, rather than looking for it:"]
+             f"`[its name](ag://{m.name}/{m.links[0].form}?instance=<its id>)`, in one of these forms -- so the user "
+             f"opens it in {m.label} with a click, rather than looking for it:"]
     lines += [f"- `ag://{m.name}/{k.form}`" + (f": {k.about}" if k.about else "") for k in m.links]
-    if m.instances != "one":
-        lines.append(f"Attached to more than one {m.label}, add `?instance=<its id>` before any #.")
+    unit = {"per-folder": "folder", "per-checkout": "checkout", "per-repository": "repository"}.get(m.instances)
+    machine = "`local` (where you run), or a Lighthouse or machine by its name"
+    new = (f" For a new {m.label} instead, `?new=1&machine=<machine>`: {machine}." if m.instances == "many" else
+           f" For one on a machine instead, `?new=1&machine=<machine>`: {machine} -- a new {m.label}, or the one "
+           f"open there for that {unit} ({m.label} keeps one per {unit})." if unit else "")
+    lines.append(f"Each link names its {m.label}: `?instance=<its id>` before any #, the id apps_mine gives.{new} "
+                 f"A link that names neither opens nothing.")
     return "\n".join(lines)

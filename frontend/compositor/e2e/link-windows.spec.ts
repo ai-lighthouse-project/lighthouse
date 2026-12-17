@@ -111,9 +111,21 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
 }) => {
   const app = await desktopWindows(page);
   const notepad = appPane(page, "notepad").filter({ visible: true });
+  // the group's Notepad, which each link names (an agent's link opens only the instance it names)
+  const got = await page.request.get(`/api/apps?gatherer=${GATHERER}`);
+  const open = ((await got.json()) as { instances: { id: string; app: string }[] }).instances.find(
+    (i) => i.app === "notepad",
+  );
+  const pad =
+    open?.id ??
+    (
+      (await (await page.request.post("/api/apps/open", { data: { app: "notepad", gatherer: GATHERER } })).json()) as {
+        id: string;
+      }
+    ).id;
   try {
     await openActor(page, CLAUDE);
-    await (await says(page, "said-t1", "[note 3](ag://notepad/note/3)")).click();
+    await (await says(page, "said-t1", `[note 3](ag://notepad/note/3?instance=${pad})`)).click();
     await expect(notepad).toHaveCount(1);
     await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"3"}');
     await expect(page.locator("#pane-here")).toBeVisible(); // above the actor, as before
@@ -124,7 +136,7 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
     await linksOpen(page, "notepad", "window");
     await page.reload();
     await openActor(page, CLAUDE);
-    await (await says(page, "said-t2", "[note 4](ag://notepad/note/4)")).click();
+    await (await says(page, "said-t2", `[note 4](ag://notepad/note/4?instance=${pad})`)).click();
     await expect.poll(async () => (await app.asked()).length).toBe(1);
     const [{ spec }] = await app.asked();
     expect(spec).toMatchObject({ kind: "item", app: "notepad" });
@@ -135,7 +147,7 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
     await page.reload();
     await openActor(page, CLAUDE);
     await expect(tabs(page)).toHaveCount(1);
-    await (await says(page, "said-t3", "[note 5](ag://notepad/note/5)")).click();
+    await (await says(page, "said-t3", `[note 5](ag://notepad/note/5?instance=${pad})`)).click();
     await expect(tabs(page)).toHaveCount(2); // a tab of its own, shown
     await expect(notepad).toHaveCount(1);
     await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"5"}');
@@ -161,7 +173,7 @@ test("chosen a new window, the agent's own Scribe shown above it takes a link th
   await linksOpen(page, "scribe", "window");
   try {
     await openActor(page, CLAUDE);
-    await (await says(page, "said-s1", `[line 2](ag://scribe/file${file}#L2)`)).click();
+    await (await says(page, "said-s1", `[line 2](ag://scribe/file${file}?instance=${mine}#L2)`)).click();
     await expect(appPane(page, "scribe").filter({ visible: true })).toHaveCount(1);
     await expect(appPanel(page, "scribe").locator("#opened")).toHaveText(
       `link file/<path...> ${JSON.stringify({ path: file.slice(1) })} L2`,
@@ -172,7 +184,7 @@ test("chosen a new window, the agent's own Scribe shown above it takes a link th
       .evaluate(() => void (window as unknown as { scribe: { ui: { close: () => Promise<void> } } }).scribe.ui.close())
       .catch(() => {}); // (its frame gone as it closes)
     await expect(appPane(page, "scribe").filter({ visible: true })).toHaveCount(0);
-    await (await says(page, "said-s2", `[line 1](ag://scribe/file${file}#L1)`)).click();
+    await (await says(page, "said-s2", `[line 1](ag://scribe/file${file}?instance=${mine}#L1)`)).click();
     await expect.poll(async () => (await app.asked()).length).toBe(1);
     const [{ spec }] = await app.asked();
     expect(spec).toMatchObject({ kind: "item", item: `app:${mine}`, app: "scribe", shut: CLAUDE_CHANNEL });

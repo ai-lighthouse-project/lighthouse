@@ -265,7 +265,11 @@ describe("the manifest's helpers", () => {
     assert.deepEqual(linkOf(notes, "page/a%20b")?.[1], { id: "a b" });
     assert.equal(linkOf(notes, "nothing/here"), null);
     assert.match(told(notes), /^Use notes_add to keep a note\.\n\nLinks: whenever you refer/);
-    assert.match(told(notes), /Attached to more than one Notes, add `\?instance=<its id>` before any #\.$/);
+    assert.match(
+      told(notes),
+      /Each link names its Notes: `\?instance=<its id>` before any #, the id apps_mine gives\./,
+    );
+    assert.match(told(notes), /A link that names neither opens nothing\.$/);
   });
 
   it("says why a platform can't run it, by its galaxia", () => {

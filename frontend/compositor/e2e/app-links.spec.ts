@@ -1,7 +1,9 @@
-// Links to things in apps (DESIGN.md, "Apps: the platform"): an agent's `[words](ag://<app>/<path>)`, drawn as Chat draws
-// a message (@galaxia/ui's md.ts) with its app's mark, and opened by a click in the app's panel above the actor (features/layout/panes.js's
-// openAppLink), which is handed the link (its galaxia.links.onOpen). The test app is Notepad (tests/apps/notepad/),
-// whose [[links]] take `note/<n>`. Its instance is left open, as apps.spec.ts leaves it; its panel closed. And a
+// Links to things in apps (DESIGN.md, "Apps: the platform"): an agent's `[words](ag://<app>/<path>?instance=<id>)`, drawn
+// as Chat draws a message (@galaxia/ui's md.ts) with its app's mark, and opened by a click in the app's panel above the
+// actor (features/layout/pane-links.ts's openAppLink), which is handed the link (its galaxia.links.onOpen) -- in the
+// instance the link names, or a new one on the machine it names (`?new=1&machine=<name>`), and in no other. The test app
+// is Notepad (tests/apps/notepad/), whose [[links]] take `note/<n>`: the group's (padOf), left open, as apps.spec.ts
+// leaves it; its panel closed. And a
 // message's picture of a file and a path in its code, drawn from the agent's machine (@galaxia/ui's file-refs.ts), and
 // a file's path opened on the machine the agent's executor is on.
 import fs from "node:fs";
@@ -20,11 +22,19 @@ const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 const CODEX_CHANNEL = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 const beside = process.platform === "darwin" ? "Meta" : "Control";
 const notepad = (page: Page) => page.locator("#top-row > .app-pane[data-app=notepad]");
+/** The group's Notepad (in no task, no agent attached): the one open, else one opened -- its id, for a link to name. */
+async function padOf(page: Page): Promise<string> {
+  const [open] = await instances(page, "notepad");
+  if (open) return open;
+  const opened = await page.request.post("/api/apps/open", { data: { app: "notepad", gatherer: GATHERER } });
+  return ((await opened.json()) as { id: string }).id;
+}
 const notepadFrame = (page: Page) => appFrame(page, "notepad")!;
 
 test("a link to something in an app opens its panel above the agent, handed the link", async ({ page }) => {
+  const pad = await padOf(page);
   await openActor(page, CLAUDE);
-  const link = await says(page, "said-1", "Kept as [note 3](ag://notepad/note/3#line%202).");
+  const link = await says(page, "said-1", `Kept as [note 3](ag://notepad/note/3?instance=${pad}#line%202).`);
   await expect(link).toHaveClass(/ag-link/);
   await expect(link).toHaveAttribute("data-app", "notepad");
   expect(await link.evaluate((a) => getComputedStyle(a, "::before").backgroundImage)).toContain(
@@ -48,8 +58,9 @@ test("a link to something in an app opens its panel above the agent, handed the 
 });
 
 test("a link to an app is never the browser's to open, whatever key is held", async ({ page }) => {
+  const pad = await padOf(page);
   await openActor(page, CLAUDE);
-  const link = await says(page, "said-2", "See [note 4](ag://notepad/note/4).");
+  const link = await says(page, "said-2", `See [note 4](ag://notepad/note/4?instance=${pad}).`);
   const pages = page.context().pages().length;
   await link.click({ modifiers: [beside] });
   await expect(notepad(page).frameLocator("iframe").locator("#intent")).toHaveText('link note/<n> {"n":"4"}');
@@ -60,8 +71,9 @@ test("a link to an app is never the browser's to open, whatever key is held", as
 test("a panel's link to Google's OAuth consent (galaxia.ui.link) opens in no app: the panel's own to open (29.6)", async ({
   page,
 }) => {
+  const pad = await padOf(page);
   await openActor(page, CLAUDE);
-  await (await says(page, "said-g", "[note 5](ag://notepad/note/5)")).click(); // (Notepad's panel shown)
+  await (await says(page, "said-g", `[note 5](ag://notepad/note/5?instance=${pad})`)).click(); // (its panel shown)
   await expect(notepad(page).frameLocator("iframe").locator("#intent")).toHaveText('link note/<n> {"n":"5"}');
   const pages = page.context().pages().length;
   const said = await notepadFrame(page).evaluate(
@@ -88,7 +100,7 @@ test("a link to no place an app lists, or to no app, opens nothing and says why"
   expect(page.url()).not.toContain("ag:");
 });
 
-test("a link to a file in an app of the agent's task opens it in the agent's own, at its line", async ({ page }) => {
+test("a link to a file opens it in the instance it names, at its line", async ({ page }) => {
   const { repo } = project();
   const other = path.join(repo, "notes.txt");
   fs.writeFileSync(other, "one\ntwo\nthree\n");
@@ -98,7 +110,7 @@ test("a link to a file in an app of the agent's task opens it in the agent's own
   });
   const mine = ((await opened.json()) as { id: string }).id;
   await openActor(page, CLAUDE);
-  await (await says(page, "said-5", `See [line 2](ag://scribe/file${other}#L2).`)).click();
+  await (await says(page, "said-5", `See [line 2](ag://scribe/file${other}?instance=${mine}#L2).`)).click();
   const shown = appPane(page, "scribe").filter({ visible: true });
   await expect(shown).toHaveCount(1);
   await expect(appPane(page, "scribe")).toHaveCount(1); // and no other, out of sight
@@ -116,39 +128,6 @@ async function instances(page: Page, app: string): Promise<string[]> {
     .filter((i) => i.app === app)
     .map((i) => i.id);
 }
-
-test("bare app links reuse an instance and a fresh link hands its web address to a different instance", async ({
-  page,
-}) => {
-  await openActor(page, CLAUDE);
-  const link = await says(page, "bare-app", "Open ag://scribe.");
-  await expect(link).toHaveAttribute("href", "ag://scribe");
-  await link.click();
-  await expect(appPane(page, "scribe")).toHaveCount(1);
-  const [original] = await instances(page, "scribe");
-  expect(original).toBeTruthy();
-  await closePanel(page, appPane(page, "scribe"));
-  await link.click();
-  await expect(appPane(page, "scribe")).toHaveCount(1);
-  expect(await instances(page, "scribe")).toEqual([original]);
-  await closePanel(page, appPane(page, "scribe"));
-
-  const url = "https://example.org/docs?a=one&b=two#section";
-  const start = await says(page, "fresh-app", `[Open a new Scribe](ag://scribe?new=1&url=${encodeURIComponent(url)})`);
-  await start.click();
-  await expect(appPanel(page, "scribe").locator("#opened")).toHaveText(`open-url ${url}`);
-  const opened = await instances(page, "scribe");
-  expect(opened).toHaveLength(2);
-  const fresh = opened.find((id) => id !== original);
-  await expect(appPane(page, "scribe").locator("iframe")).toHaveAttribute("src", new RegExp(`instance=${fresh}`));
-  await closePanel(page, appPane(page, "scribe"));
-
-  const exact = await says(page, "exact-app", `[Original Scribe](ag://scribe?instance=${original})`);
-  await exact.click();
-  await expect(appPane(page, "scribe").locator("iframe")).toHaveAttribute("src", new RegExp(`instance=${original}`));
-  await expect(appPanel(page, "scribe").locator("#opened")).toHaveText("");
-  for (const id of opened) await page.request.post("/api/apps/close", { data: { gatherer: GATHERER, instance: id } });
-});
 
 test("an agent launch link opens the Launcher with its prompt still a draft", async ({ page }) => {
   await openActor(page, CLAUDE);
@@ -219,13 +198,15 @@ test("a link to a folder, or a path to one, opens it in the app that takes folde
   await (await says(page, "said-f1", `[keep.txt](${keep})`)).click();
   await expect(handed).toHaveText(`link file/<path...> ${JSON.stringify({ path: keep.slice(1) })}`);
   // the folder form
-  await (await says(page, "said-f2", `[notes](ag://shelf/folder${notes})`)).click();
+  await (await says(page, "said-f2", `[notes](ag://shelf/folder${notes}?instance=${shelf})`)).click();
   await expect(handed).toHaveText(`link folder/<path...> ${JSON.stringify({ path: notes.slice(1) })}`);
   // a path an agent wrote, to a folder: handed as a path (the app sees what is there), not opened as anything else
   await (await says(page, "said-f3", `In [lib/](${lib}/).`)).click();
   await expect(handed).toHaveText(`link file/<path...> ${JSON.stringify({ path: lib.slice(1) })}`);
   // a folder outside the one it shows: the same
-  await (await says(page, "said-f4", `[inner](ag://shelf/folder${path.join(outside, "inner")})`)).click();
+  await (
+    await says(page, "said-f4", `[inner](ag://shelf/folder${path.join(outside, "inner")}?instance=${shelf})`)
+  ).click();
   await expect(handed).toHaveText(
     `link folder/<path...> ${JSON.stringify({ path: path.join(outside, "inner").slice(1) })}`,
   );
@@ -290,7 +271,11 @@ test("a file's path from an agent whose executor is on another machine opens in 
   // the agent's own executor, on machine vm1 at a folder from its user's home there
   await homeAs(page, (home) => ({
     ...home,
-    machines: [...((home.machines as unknown[]) || []), { name: "offline", client: true, state: "unreachable" }],
+    machines: [
+      ...((home.machines as unknown[]) || []),
+      { name: "vm2", state: "reachable" },
+      { name: "offline", client: true, state: "unreachable" },
+    ],
     instances: {
       ...((home.instances as Record<string, unknown>) || {}),
       "ex-vm1": {
@@ -331,22 +316,23 @@ test("a file's path from an agent whose executor is on another machine opens in 
   expect(asked.made("apps.open").filter((a) => a.app === "shelf")).toEqual([
     expect.objectContaining({ app: "shelf", folder: "/home/me/proj", machine: "vm1" }),
   ]);
-  await (await says(page, "said-m2", "[relative](ag://shelf/file/./src/a.py#L3)")).click();
+  // an app link the agent wrote names its file by its whole path, and the instance -- or a new one's machine
   const shelfOpens = () => asked.made("apps.open").filter((args) => args.app === "shelf");
-  await expect.poll(() => shelfOpens().length).toBe(2);
-  expect(shelfOpens()[1]).toMatchObject({ machine: "vm1", folder: "/home/me/proj" });
-  await (await says(page, "said-m3", "[pinned](ag://shelf/file/srv/other/a.py?machine=vm2#L3)")).click();
-  await expect(page.locator(".pane-note").filter({ hasText: "Shelf: not placed on vm2" })).toBeVisible();
-  expect(shelfOpens()[2]).toMatchObject({ machine: "vm2", folder: "/srv/other" });
-  await (
-    await says(page, "said-m4", `[wrong instance](ag://shelf/file/srv/other/a.py?machine=vm2&instance=${here})`)
-  ).click();
+  await (await says(page, "said-m2", "[relative](ag://shelf/file/./src/a.py?new=1&machine=vm2#L3)")).click();
   await expect(
-    page.locator(".pane-note").filter({ hasText: "instance is on a different machine than vm2" }),
+    page.locator(".pane-note").filter({ hasText: "Shelf: a link names its file by its whole path" }),
   ).toBeVisible();
-  await (await says(page, "said-m5", "[offline](ag://shelf/file/srv/other/a.py?machine=offline)")).click();
+  await (await says(page, "said-m3", "[pinned](ag://shelf/file/srv/other/a.py?new=1&machine=vm2#L3)")).click();
+  await expect(page.locator(".pane-note").filter({ hasText: "Shelf: not placed on vm2" })).toBeVisible();
+  await expect.poll(() => shelfOpens().length).toBe(2);
+  expect(shelfOpens()[1]).toMatchObject({ machine: "vm2", folder: "/srv/other" });
+  await (await says(page, "said-m4", `[both](ag://shelf/file/srv/other/a.py?machine=vm2&instance=${here})`)).click();
+  await expect(
+    page.locator(".pane-note").filter({ hasText: "a link names its instance, or a new one's machine -- not both" }),
+  ).toBeVisible();
+  await (await says(page, "said-m5", "[offline](ag://shelf/file/srv/other/a.py?new=1&machine=offline)")).click();
   await expect(page.locator(".pane-note").filter({ hasText: "Shelf: offline is unreachable" })).toBeVisible();
-  expect(shelfOpens()).toHaveLength(3);
+  expect(shelfOpens()).toHaveLength(2);
   await expect(appPane(page, "shelf").filter({ visible: true })).toHaveCount(0); // neither opens the local instance
   await page.request.post("/api/apps/close", { data: { gatherer: GATHERER, instance: here } });
 });
@@ -366,7 +352,7 @@ test("a link to an app another task holds shows that task, as the app's row woul
   const pad = ((await opened.json()) as { id: string }).id;
   await openActor(page, CLAUDE);
   await expect(notepad(page)).toHaveCount(0); // Codex's, not Claude's
-  await (await says(page, "said-9", "In [note 2](ag://notepad/note/2).")).click();
+  await (await says(page, "said-9", `In [note 2](ag://notepad/note/2?instance=${pad}).`)).click();
   await expect(
     side(page).locator("#agents .agent:not([data-of-app]):has(> .a-main[aria-current=true])", { hasText: CODEX }),
   ).toHaveCount(1);
@@ -428,7 +414,7 @@ test("a link to no agent here opens nothing and says so; a panel's link to an ag
   await expect(page.locator(".pane-note")).toHaveText("No agent deadbeef00 here");
   await expect(current(page, CLAUDE)).toHaveCount(1);
   // from a panel (galaxia.ui.link), as a click on it in a message
-  await (await says(page, "said-a5", "[note 1](ag://notepad/note/1)")).click();
+  await (await says(page, "said-a5", `[note 1](ag://notepad/note/1?instance=${await padOf(page)})`)).click();
   await expect(notepad(page).frameLocator("iframe").locator("#intent")).toHaveText('link note/<n> {"n":"1"}');
   await notepadFrame(page).evaluate(
     (c) =>

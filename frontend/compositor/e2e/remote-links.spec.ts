@@ -4,6 +4,7 @@ import { appsListedAs, expect, fakePanelSocket, galaxiaAs, homeRouted, homeStill
 import type { Page } from "@playwright/test";
 
 const PEER = "test-peer";
+const READER = "test-reader"; // the reader's Lighthouse, by its name
 const FOLDER = "/vm/work/agent";
 const URL = "https://example.com/docs";
 const LOCAL = "0123456789abcdef";
@@ -17,6 +18,7 @@ async function remoteAgent(page: Page, up = true) {
     actor.cwd = FOLDER;
     actor.instance = { name: PEER, home: "/vm", up };
     home.launch_instances = [{ id: PEER, name: PEER, machine: "vm", up }];
+    home.this_instance = { id: "reader", name: READER, machine: "laptop" };
     home.machines = [...(home.machines ?? []), { name: "vm", state: "reachable" }];
     return home;
   });
@@ -55,7 +57,7 @@ test("a remote agent's web link opens a fresh local Browser without its folder",
   expect(asked.made("apps.open").filter((a) => a.app === "scribe")).toEqual([{ app: "scribe", group: GATHERER }]);
 });
 
-test("the Browser's local-new policy overrides a named instance in a remote link", async ({ page }) => {
+test("a remote agent's link naming an instance opens it, whatever the app's remote_links says", async ({ page }) => {
   await remoteAgent(page);
   await appsListedAs(page, (got, group) => {
     got.apps.find((app: { name: string }) => app.name === "scribe").remote_links = "local-new";
@@ -65,30 +67,41 @@ test("the Browser's local-new policy overrides a named instance in a remote link
   const asked = await galaxiaAs(page, {
     "apps.open": (args) => (args.app === "scribe" ? instance("scribe", LOCAL) : PASS),
   });
-  await fakePanelSocket(page, LOCAL);
+  await fakePanelSocket(page, REMOTE);
   await page.route("**/api/open?**", (route) => route.fulfill({ json: { done: URL } }));
   await openActor(page, CLAUDE);
   const href = `ag://scribe/?instance=${REMOTE}&url=${encodeURIComponent(URL)}`;
   await (await says(page, "remote-browser-named", `[Docs](${href})`)).click();
+  await expect(page.locator(`.app-pane[data-app=scribe] iframe[src*="instance=${REMOTE}"]`)).toBeVisible();
   await expect(appPanel(page, "scribe").locator("#opened")).toContainText(URL);
-  expect(asked.made("apps.open").filter((a) => a.app === "scribe")).toEqual([{ app: "scribe", group: GATHERER }]);
+  expect(asked.made("apps.open").filter((a) => a.app === "scribe")).toEqual([]);
 });
 
-for (const phase of ["open", "launch", "offline", "disconnect"] as const) {
-  test(`a remote agent's app link selects the correct instance (${phase})`, async ({ page }) => {
+test("a remote agent's link naming no instance opens nothing: not one on its Lighthouse, not one here", async ({
+  page,
+}) => {
+  await remoteAgent(page);
+  await openApp(page, { data: { app: "notepad", gatherer: GATHERER, folder: "/" } });
+  const asked = await galaxiaAs(page, {});
+  await openActor(page, CLAUDE);
+  await (await says(page, "remote-app", "[Note](ag://notepad/note/12)")).click();
+  await expect(page.locator(".pane-note")).toHaveText(
+    "Notepad: the link names no instance (?instance=<id>) and asks for no new one (?new=1&machine=<machine>)",
+  );
+  await expect(page.locator(".app-pane[data-app=notepad]")).toHaveCount(0);
+  expect(asked.made("apps.open").filter((a) => a.app === "notepad")).toEqual([]);
+});
+
+for (const phase of ["launch", "offline", "disconnect"] as const) {
+  test(`a remote agent's link to a new one on \`local\` opens it on the agent's Lighthouse (${phase})`, async ({
+    page,
+  }) => {
     const up = phase !== "offline";
-    const launch = phase === "launch" || phase === "disconnect";
     await remoteAgent(page, up);
-    const here = await openApp(page, { data: { app: "notepad", gatherer: GATHERER, folder: "/" } });
-    const local = ((await here.json()) as { id: string }).id;
     const there = await openApp(page, { data: { app: "notepad", gatherer: GATHERER, folder: FOLDER } });
     const remote = ((await there.json()) as { id: string }).id;
     await appsListedAs(page, (got, group) => {
-      if (group) {
-        got.instances = got.instances
-          .filter((i: { id: string }) => !launch || i.id !== remote)
-          .map((i: { id: string }) => (i.id === remote ? { ...i, elsewhere: { name: PEER, up } } : i));
-      }
+      if (group) got.instances = got.instances.filter((i: { id: string }) => i.id !== remote); // (not listed yet)
       return got;
     });
     const asked = await galaxiaAs(page, {
@@ -98,17 +111,33 @@ for (const phase of ["open", "launch", "offline", "disconnect"] as const) {
         return { ...instance("notepad", remote), folder: FOLDER };
       },
     });
-    const target = phase === "open" || phase === "launch" ? remote : local;
     await openActor(page, CLAUDE);
-    await (await says(page, "remote-app", "[Note](ag://notepad/note/12)")).click();
-    const panel = page.locator(`.app-pane[data-app=notepad] iframe[src*="instance=${target}"]`);
-    await expect(panel).toBeVisible();
-    await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"12"}');
-    expect(asked.made("apps.open").filter((a) => a.app === "notepad")).toEqual(
-      launch ? [{ app: "notepad", group: GATHERER, folder: FOLDER, machine: `galaxia:${PEER}` }] : [],
+    await (await says(page, "remote-new", "[Note](ag://notepad/note/12?new=1&machine=local)")).click();
+    const opens = () => asked.made("apps.open").filter((a) => a.app === "notepad");
+    if (phase === "launch") {
+      await expect(page.locator(`.app-pane[data-app=notepad] iframe[src*="instance=${remote}"]`)).toBeVisible();
+      await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"12"}');
+      expect(opens()).toEqual([{ app: "notepad", group: GATHERER, folder: FOLDER, machine: `galaxia:${PEER}` }]);
+      return;
+    }
+    await expect(page.locator(".pane-note")).toContainText(
+      phase === "offline" ? `Notepad: ${PEER} is not running` : "The peer disconnected",
     );
+    await expect(page.locator(".app-pane[data-app=notepad]")).toHaveCount(0); // nothing else opened instead
+    expect(opens()).toHaveLength(phase === "offline" ? 0 : 1);
   });
 }
+
+test("a remote agent's link to a new one on the reader's Lighthouse opens it here, at the home", async ({ page }) => {
+  await remoteAgent(page);
+  const asked = await galaxiaAs(page, {});
+  await openActor(page, CLAUDE);
+  await (await says(page, "reader-new", `[Note](ag://notepad/note/3?new=1&machine=${READER})`)).click();
+  await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"3"}');
+  expect(asked.made("apps.open").filter((a) => a.app === "notepad")).toEqual([
+    { app: "notepad", group: GATHERER, folder: "~" },
+  ]);
+});
 
 for (const phase of ["reachable", "closed", "offline"] as const) {
   test(`a remote agent's named app link preserves its target (${phase})`, async ({ page }) => {

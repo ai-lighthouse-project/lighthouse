@@ -185,6 +185,23 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
                                         (session["session_id"],)).fetchone(), (peer["id"],))
         self.assertEqual(self.listed("b")[app["id"]]["elsewhere"]["name"], "a")
 
+    def test_2e_a_folders_open_one_is_its_machines_whichever_lighthouse_asks(self):
+        """(2026-12-16: an agent's `?new=1&machine=<machine>` link is apps.open on that machine) An app of one per
+        folder asked for on a Lighthouse, at a folder it has one open at: that one, as its policy says, asked again the
+        same; asked for at that folder by another Lighthouse of the group on the same machine (both of the bed's are):
+        that same one -- an instance is its machine's (instances_there.ts's `here`), so neither makes a second."""
+        peer = next(p for p in self.bed.get("b", "/api/home")["launch_instances"] if p["name"] == "a")
+        work = os.path.join(self.bed.homes["a"], "work")
+        on_a = {"app": "probe", "group": GROUP, "folder": work, "machine": "galaxia:" + peer["id"]}
+        first = self.bed.call("b", "apps.open", on_a)["value"]
+        self.assertEqual(self.bed.call("b", "apps.open", on_a)["value"]["id"], first["id"])
+        mine = self.bed.call("b", "apps.open", {"app": "probe", "group": GROUP, "folder": work})
+        self.assertIn("value", mine, mine)
+        self.assertEqual(mine["value"]["id"], first["id"])
+        self.assertEqual(self.listed("b")[first["id"]]["elsewhere"]["name"], "a")
+        self.assertEqual([i for i in self.listed("a").values() if i.get("folder") == work and i["id"] != first["id"]],
+                         [])
+
     def test_3_a_name_given_on_b_is_as_the_last_written_on_both(self):
         self.bed.call("b", "apps.rename", {"group": GROUP, "id": self.probe, "name": "from b"})
         self.assertTrue(until(lambda: self.listed("a")[self.probe]["name"] == "from b", 15))
