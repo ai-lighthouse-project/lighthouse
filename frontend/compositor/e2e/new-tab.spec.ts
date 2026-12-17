@@ -9,6 +9,7 @@ import { appFrame, chat, expect, lighthouseHeld, lighthouseRouted, PASS, test } 
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { launcher } from "./launcher";
 import { panelRouted } from "./panel-as";
+import { settings } from "./settings-app";
 import { side } from "./sidebar";
 import {
   FOLDER,
@@ -428,7 +429,7 @@ test("a new tab's app opens in it, in the group its line says", async ({ page })
   await expect(tabs(page).nth(1)).toHaveAttribute("aria-selected", "true");
 });
 
-test("a new tab's page is one frame, never loaded again: the same after Settings' page has had its box", async ({
+test("a new tab's page is one frame, never loaded again: the same after Settings' dialog has shown over it", async ({
   page,
 }) => {
   await newTabHome(page);
@@ -437,9 +438,12 @@ test("a new tab's page is one frame, never loaded again: the same after Settings
   await expect(box(page)).toBeFocused();
   const frame = appFrame(page, "launcher")!;
   await frame.evaluate(() => Object.assign(window, { kept: "the same document" }));
-  await launcher(page).locator(".nt-app.manage").click(); // the apps installed: Settings' Apps, in this tab
-  await expect(page.locator(".work > .lay-empty.st:not([hidden]) > .settings-pane:not([hidden])")).toBeVisible();
-  await expect(page.locator(".work > .lay-empty > .app-pane[data-app=launcher]")).toBeHidden(); // kept in its box
+  await launcher(page).locator(".nt-app.manage").click(); // the apps installed: Settings' Apps, in its dialog
+  await expect(page.locator(".settings-dialog > .settings-box > .settings-pane:not([hidden])")).toBeVisible();
+  await expect(page.locator(".work > .lay-empty > .app-pane[data-app=launcher]")).toBeVisible(); // under it, as it was
+  await expect(settings(page).locator("#part-apps")).toBeVisible();
+  await page.keyboard.press("Escape"); // (in Settings' frame, handed the page)
+  await expect(page.locator(".settings-dialog")).toBeHidden();
   await page.locator(".lay-tab-add").click();
   await expect(box(page)).toBeFocused();
   expect(await frame.evaluate(() => (window as unknown as { kept?: string }).kept)).toBe("the same document");

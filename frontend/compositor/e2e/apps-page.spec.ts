@@ -189,14 +189,15 @@ async function fromSettings(page: Page) {
   await expect(appsPage(page)).toBeVisible();
 }
 
-test("the menu's Manage apps opens Settings' Apps in a tab of its own: every app, what agents get, its details", async ({
+test("the menu's Manage apps opens Settings' Apps in its dialog: every app, what agents get, its details", async ({
   page,
 }) => {
   const state = await appsHome(page);
   await open(page);
   await fromSettings(page);
   await expect(page.locator("#about")).toBeHidden(); // the menu closed
-  await expect(page.locator(".lay-tabs:visible .lay-tab[aria-selected=true] .lay-name")).toHaveText("Settings");
+  await expect(page.locator(".settings-dialog")).toBeVisible(); // over the page, in no tab
+  await expect(tabNames(page).filter({ hasText: /^Settings$/ })).toHaveCount(0);
   await expect(settings(page).locator("#nav-apps")).toHaveAttribute("aria-selected", "true");
   const browser = appRow(page, "browser");
   await expect(browser).toContainText("Every agent of a group");
@@ -277,7 +278,7 @@ test("the executor's details choose no executor for every agent: each agent is s
   await expect(side.locator(".ap-every-agent")).toHaveCount(0);
 });
 
-test("a new tab's Apps… opens Settings' Apps in that tab, and opening it again shows that tab, not a second", async ({
+test("a new tab's Apps… opens Settings' Apps over the page, the tab as it was; opened again, the same dialog", async ({
   page,
 }) => {
   await appsHome(page);
@@ -286,10 +287,11 @@ test("a new tab's Apps… opens Settings' Apps in that tab, and opening it again
   const names = await tabNames(page).allTextContents();
   await launcher(page).locator(".nt-app.manage").click(); // (the Launcher's: its link to the apps)
   await expect(appsPage(page)).toBeVisible();
-  await expect(tabNames(page)).toHaveText([...names.slice(0, -1), "Settings"]); // the new tab became it
-  await page.locator(".lay-tab-add:visible").click();
+  await expect(tabNames(page)).toHaveText(names); // the new tab left a new tab
+  await page.keyboard.press("Escape"); // (closed: Esc in Settings' frame, handed the page)
+  await expect(settingsPane(page)).toBeHidden();
   await fromSettings(page);
-  await expect(tabNames(page).filter({ hasText: /^Settings$/ })).toHaveCount(1);
+  await expect(tabNames(page)).toHaveText(names);
   await expect(settingsPane(page)).toHaveCount(1);
 });
 
@@ -419,8 +421,9 @@ test("an app's details open it: put in the group at work last, then shown as a c
     .getByRole("button", { name: /^Open (a )?Notepad$/ })
     .click();
   const pane = page.locator("#top-row > .app-pane[data-app=notepad]");
-  await expect(pane).toBeVisible(); // in a tab of its own, Settings' left
+  await expect(pane).toBeVisible(); // in a tab of its own, Settings' dialog closed
   await expect(settingsPane(page)).toBeHidden();
+  await expect(page.locator(".settings-dialog")).toBeHidden();
   await expect(page.locator(".lay-tabs:visible .lay-tab[aria-selected=true]")).not.toContainText("Settings");
   await expect(appsPage(page).locator(".ap-note")).toHaveCount(0); // nothing said: opened
   const src = new URL((await pane.locator("iframe").getAttribute("src")) || "").searchParams;

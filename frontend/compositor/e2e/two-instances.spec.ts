@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { popupPage } from "./sidebar";
+import { closeUnasked } from "./settings-app";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const PY = process.env.LIGHTHOUSE_PYTHON || path.join(ROOT, ".venv", "bin", "python");
@@ -56,6 +57,7 @@ test.afterAll(async () => {
 /** Open the app from its dock entry and return its panel and dock button. */
 async function opened(page: Page, url: string, instance: string) {
   await page.goto(`${url}/`);
+  await closeUnasked(page); // (the bed's homes have no model set: Settings opened over the page)
   const side = page.frameLocator("#slot-side iframe");
   const dock = side.locator(`.dock-entry[data-instance="${instance}"]`).getByRole("button", { name: "Open Notepad" });
   await expect(dock).toBeVisible({ timeout: 60_000 });

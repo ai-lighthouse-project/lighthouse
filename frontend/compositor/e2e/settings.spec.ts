@@ -115,12 +115,12 @@ test("ag's settings in its panel: the model, the harnesses, config.toml; opened 
   await expect(file).toHaveValue(/claude-code\/sonnet/);
   await settings(page).getByRole("button", { name: "Cancel" }).click();
   await expect(file).toBeHidden();
-  await page.locator(".lay-tab-add:visible").click(); // another tab shown
+  const tabs = page.locator(".lay-tabs:visible .lay-tab");
+  const names = await tabs.allTextContents();
+  await settingsPane(page).locator(".app-x").click(); // its dialog closed
   await expect(settingsPane(page)).toBeHidden();
   await openSettings(page);
-  const tabs = page.locator(".lay-tabs:visible .lay-tab");
-  await expect(tabs.filter({ hasText: /^Settings$/ })).toHaveCount(1); // its tab shown again, not another
-  await expect(tabs.and(page.locator("[aria-selected=true]"))).toHaveText("Settings");
-  await expect(settingsPane(page)).toHaveCount(1);
+  await expect(tabs).toHaveText(names); // over the page: no tab of its own
+  await expect(settingsPane(page)).toHaveCount(1); // the same panel
   await expect(settings(page).locator("#cfg-model-name")).toHaveValue("claude-code/sonnet");
 });

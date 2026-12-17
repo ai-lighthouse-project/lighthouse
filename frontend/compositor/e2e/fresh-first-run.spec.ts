@@ -17,8 +17,8 @@ test("a fresh home, given its start group, with no model opens Settings at the m
   await page.clock.setFixedTime(new Date(NOW * 1000));
   await page.goto("/");
   await expect(settingsPane(page)).toBeVisible({ timeout: 30_000 });
-  const tab = page.locator(".lay-tabs:visible .lay-tab[aria-selected=true]");
-  await expect(tab).toContainText("Settings"); // its tab, a page of the platform's
+  await expect(page.locator(".settings-dialog")).toBeVisible(); // its dialog, over the page
+  await expect(page.locator(".lay-tabs:visible .lay-tab")).not.toContainText(["Settings"]);
   const model = settings(page).locator("#cfg-model-name");
   await expect(model).toBeVisible();
   await expect(model).toBeFocused(); // at the model: its box

@@ -119,25 +119,43 @@
   color: var(--muted);
   font-size: var(--fs-ui);
 }
-/* SETTINGS' PAGE (settings-page.ts): its frame in the box of a tab showing nothing, the whole of it, as the new tab's
-   slot is -- kept there, hidden while another page shows */
-.work.placed > .lay-empty.st:not([hidden]) {
-  padding: 0;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  overflow: hidden;
-  border-style: solid;
-  border-color: var(--ring);
+/* SETTINGS' DIALOG (settings-page.ts, a tester's feedback): over the page, the page dimmed around it and left as it was -- a
+   box in the middle of the window, Settings' pane the whole of it, its × at the box's corner, near what it closes */
+.settings-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
 }
-.lay-empty > .settings-pane {
+.settings-dialog[hidden] {
+  display: none;
+}
+.settings-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+.settings-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(940px, calc(100vw - 48px));
+  height: min(800px, calc(100vh - 64px));
+  overflow: hidden;
+  border: 1px solid var(--ring);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+}
+.settings-box > .settings-pane {
   flex: 1 1 auto;
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
-.lay-empty > .settings-pane[hidden] {
+.settings-box > .settings-pane[hidden] {
   display: none;
 }
 .settings-pane > :is(.app-min, .app-more) {

@@ -170,9 +170,9 @@ test("the page's frames stay where they are as a new tab, Settings and the Monit
   await page.locator(".lay-tab-add").click(); // a new tab: the Launcher's page
   await expect(page.locator(".lay-empty > .app-pane[data-app=launcher]:not([hidden])")).toHaveCount(1);
   await tabs(page).nth(0).click();
-  await openSettings(page); // Settings in a tab of its own
+  await openSettings(page); // Settings in its dialog, over the page
   await expect(settingsPane(page)).toBeVisible();
-  await tabs(page).nth(0).click();
+  await page.mouse.click(4, 300); // a press outside its box: closed
   await expect(settingsPane(page)).toBeHidden();
   await page.locator(".lay-tab-add").click(); // a new tab again: the Launcher's frame shown where it was kept
   await expect(page.locator(".lay-empty > .app-pane[data-app=launcher]:not([hidden])")).toHaveCount(1);

@@ -20,7 +20,7 @@
 import * as prefs from "../../core/prefs";
 import { useLayout } from "../../core/store/layout";
 import { snap, state } from "./common";
-import { drawSettingsPage, keepIn, SETTINGS } from "./settings-page";
+import { SETTINGS } from "./settings-page";
 import { newTabNow, newTabSlot } from "./slots";
 import { workPlacer } from "./work-area";
 
@@ -187,17 +187,28 @@ export function launcherStarted(frame: HTMLIFrameElement): void {
   placeNewTab(free);
 }
 
-/** A tab showing nothing (`tab`, its id), drawn into the work area's box for one (`into`): Settings' page, for the tab
- * showing it (settings-page.ts); else the Launcher's frame, given the keyboard (`keys`: not when the reader has put it
- * elsewhere since: placeNewTab) -- each frame put in the box once and kept there, hidden while the other shows (a frame
- * moved loads its page again: settings-page.ts's `keepIn`). */
+/** `el` shown in the box of a tab showing nothing: the frames kept in it -- the new tab's page's (the Launcher's, a
+ * slot's pane: slots.ts), the frame host's, made there -- hidden but `el`, never moved (moving a frame loads it anew);
+ * the rest of what the box held removed, `el` put in it if it is none of them (a note of the page's). */
+export function keepIn(into: HTMLElement, el: HTMLElement): void {
+  const kept = (c: Element) => c.classList.contains("slot-pane");
+  for (const c of [...into.children]) if (c !== el && !kept(c)) c.remove();
+  if (el.parentElement !== into && !kept(el)) into.append(el);
+  for (const c of [...into.children]) if (kept(c)) (c as HTMLElement).hidden = c !== el;
+}
+
+/** A tab showing nothing (`tab`, its id), drawn into the work area's box for one (`into`): the Launcher's frame, given
+ * the keyboard (`keys`: not when the reader has put it elsewhere since: placeNewTab) -- put in the box once and kept
+ * there (a frame moved loads its page again: `keepIn`). A tab kept from before Settings was a dialog, showing its page
+ * (settings-page.ts): closed, as its × would. */
 export function drawNewTab(into: HTMLElement, tab: string, keys = true): void {
   if (snap() || !workPlacer) return;
   box = into;
   if (workPlacer.tabs.shownTab().page === SETTINGS) {
     drawnFor = "";
     tell();
-    return drawSettingsPage(into); // Settings' tab
+    void workPlacer.tabs.closePage(SETTINGS);
+    return;
   }
   into.classList.remove("ap", "st");
   const slotted = newTabSlot(); // (1.4: the app in the new_tab slot, the Launcher: slots.ts)

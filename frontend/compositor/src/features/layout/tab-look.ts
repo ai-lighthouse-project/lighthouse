@@ -11,7 +11,8 @@ export interface State {
 /** The marks, the most pressing first: what waits on the reader (a question, an error, an app's notification, a turn
  * done since they looked) before what is at work (a turn, in the background). A task's mark, its items' most pressing. */
 export const MARKS = ["asking", "error", "notified", "finished", "working", "background"];
-/** The pages a tab can show (Tab's `page`), by the name its tab is given. */
+/** The pages a tab can show (Tab's `page`), by the name its tab is given -- Settings' a tab kept from before it was a
+ * dialog (settings-page.ts), closed as it shows (new-tab.ts). */
 export const PAGES: Record<string, string> = { settings: "Settings", apps: "Apps" };
 const rank = (m: string): number => (MARKS.includes(m) ? MARKS.indexOf(m) : MARKS.length);
 /** The most pressing of these states (none marked: the first, its word only). */

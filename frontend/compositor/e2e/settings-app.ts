@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 import { expect } from "./test";
 
 /** Settings' panel, as the work area shows it. */
-export const settingsPane = (page: Page) => page.locator(".lay-empty > .app-pane[data-app=settings]");
+export const settingsPane = (page: Page) => page.locator(".settings-box > .app-pane[data-app=settings]");
 /** Its page, in its frame. */
 export const settings = (page: Page) => settingsPane(page).frameLocator("iframe");
 
@@ -18,4 +18,12 @@ export async function openSettings(page: Page, via: "open-settings" | "manage-ap
   const part = via === "manage-apps" ? "#part-apps" : "#part-general";
   await expect(settings(page).locator(part)).toBeVisible();
   await expect(page.locator("#about")).toBeHidden(); // the menu closed
+}
+
+/** Settings, opened unasked over a page whose home has no model set (a test bed's), closed by a press outside its
+ * dialog -- the page under it the test's to use. */
+export async function closeUnasked(page: Page) {
+  await expect(page.locator(".settings-dialog")).toBeVisible({ timeout: 60_000 });
+  await page.mouse.click(4, 200);
+  await expect(page.locator(".settings-dialog")).toBeHidden();
 }

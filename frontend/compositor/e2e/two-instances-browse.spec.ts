@@ -10,6 +10,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { side, sideBox, sidePopup } from "./sidebar";
 import { lineChip, lineOf, whereFolder, whereMachine } from "./sidebar-starts-kit";
+import { closeUnasked } from "./settings-app";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const PY = process.env.LIGHTHOUSE_PYTHON || path.join(ROOT, ".venv", "bin", "python");
@@ -72,6 +73,7 @@ test("b's Sidebar + starts an agent on a in a folder browsed on a: one menu, not
   const before = new Set((await agentsOf(s.b)).map((a) => a.channel));
 
   await page.goto(`${s.b}/`);
+  await closeUnasked(page); // (the bed's homes have no model set: Settings opened over the page)
   // (the list's top: its "+", the list head's, starts in the home's start group -- as a folder's "+" in look and use)
   const plus = side(page).getByRole("button", { name: "New agent", exact: true });
   await expect(plus).toBeVisible({ timeout: 60_000 });

@@ -1,20 +1,19 @@
-// SETTINGS' PAGE: Settings (apps/settings, the first party app), the home's own -- its instance in no group (the server's
-// app_host.py HOME), so a home with no group has it -- shown in a tab of its own as a page of the platform's
-// (tabs.ts's openPage("settings"), named after it: tab-look.ts's PAGES), its panel's frame in the work area's box for a
-// tab showing nothing. The frame is made as Settings is first opened -- made in that box at once (the frame host's),
-// hidden, so it loads while its tab is drawn -- and kept there, hidden while another tab shows, never moved (`keepIn`:
-// what else the box draws is put beside it); its × closes Settings' tab. A link to a place in it (`ag://settings/<where>`) is handed to
-// its panel as any app link is.
+// SETTINGS' DIALOG: Settings (apps/settings, the first party app), the home's own -- its instance in no group (the
+// server's app_host.py HOME), so a home with no group has it -- shown over the page in a dialog of its own (a tester's
+// feedback: in a tab of its own it took the whole window, its × at the far right): a box in the middle of the window,
+// the page dimmed around it and left as it was, whatever tab it shows. Its × (the pane's), Esc -- on the page, or in Settings'
+// frame, whose kit hands the page an Esc it leaves alone -- or a press outside the box closes it. Its panel's frame is
+// made in that box as Settings is first opened (the frame host's), and kept there -- hidden while the dialog is closed,
+// never moved: moving a frame loads it anew. A link to a place in it (`ag://settings/<where>`) is handed to its panel as
+// any app link is.
 //
 // Ahead of a first open, as the logo's menu opens (`settingsAhead`, features/apps/settings-app.ts): its instance opened
 // -- no frame made -- so the open itself asks the server nothing.
 import { frameHooks } from "./app-hooks";
-import { snap } from "./common";
-import { workPlacer } from "./work-area";
+import { newPanel, snap } from "./common";
 import type { AppFrame, Instance } from "./types";
 import * as appHost from "../apps/host";
 import * as appLinks from "../apps/links";
-import { newPanel } from "./common";
 
 export const SETTINGS = "settings";
 let pane: AppFrame | null = null;
@@ -31,7 +30,31 @@ export function settingsAhead(): Promise<Instance | null> {
   return ahead || Promise.resolve(null);
 }
 
-/** Its panel's frame, made once. */
+/** The dialog -- a backdrop and its box, in the page's root -- made once, closed. */
+let dialog: { root: HTMLElement; box: HTMLElement } | null = null;
+function dialogMade(): { root: HTMLElement; box: HTMLElement } {
+  if (dialog) return dialog;
+  const root = document.createElement("div");
+  root.className = "settings-dialog";
+  root.hidden = true;
+  const backdrop = document.createElement("div");
+  backdrop.className = "settings-backdrop";
+  backdrop.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault(); // (the page under it given no press, nor the focus)
+    void closeSettings();
+  });
+  const box = document.createElement("div");
+  box.className = "settings-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Settings");
+  root.append(backdrop, box);
+  document.body.append(root);
+  dialog = { root, box };
+  return dialog;
+}
+
+/** Its panel's frame, made once, in the dialog's box. */
 function frame(): Promise<AppFrame> {
   if (pane) return Promise.resolve(pane);
   making ||= (async () => {
@@ -40,10 +63,8 @@ function frame(): Promise<AppFrame> {
       throw new Error(`Settings ${app ? "failed to start" : "isn't loaded yet"}: reload the page.`);
     const inst = await settingsAhead();
     if (!inst) throw new Error("Settings couldn't be opened: reload the page.");
-    if (!workPlacer) throw new Error("Settings: the work area isn't placed yet: reload the page.");
-    // made in the box for a tab showing nothing, hidden -- its frame loading at once, as its tab is drawn -- and kept
-    // there (the frame host's)
-    const p = newPanel(app, inst, { ...frameHooks(), close: () => void closeSettings() }, workPlacer.empty, {
+    // made in the dialog's box, hidden -- its frame loading at once -- and kept there (the frame host's)
+    const p = newPanel(app, inst, { ...frameHooks(), close: () => void closeSettings() }, dialogMade().box, {
       className: "settings-pane",
       hidden: true,
     });
@@ -53,11 +74,34 @@ function frame(): Promise<AppFrame> {
   return making;
 }
 
-/** Settings shown -- its tab, else a tab of its own -- and handed `href` (a link to a place in it). */
+/** Whether the dialog shows now. */
+export const settingsShown = (): boolean => !!dialog && !dialog.root.hidden;
+
+/** What had the focus as the dialog opened: given it back as it closes, if it is still on the page. */
+let before: HTMLElement | null = null;
+
+/** Esc while the dialog shows: it closed, nothing else of the page's told (its menus, its panes). */
+function onKey(ev: KeyboardEvent): void {
+  if (ev.key !== "Escape" || ev.defaultPrevented || !settingsShown()) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  void closeSettings();
+}
+
+/** Settings shown -- the dialog opened, if it was closed -- and handed `href` (a link to a place in it). */
 export async function showSettings(href: string): Promise<void> {
-  if (snap() || !workPlacer) return;
+  if (snap()) return;
   const p = await frame();
-  await workPlacer.tabs.openPage(SETTINGS); // (its box drawn: drawSettingsPage)
+  const d = dialogMade();
+  if (d.root.hidden) {
+    before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    d.root.hidden = false;
+    window.addEventListener("keydown", onKey, true);
+  }
+  if (p.node.hidden) {
+    p.node.hidden = false;
+    p.shownAgain(); // (a theme picked while it was out of sight)
+  }
   const app = appHost.named(SETTINGS)!;
   const h = appLinks.parseHref(href),
     m = h && appLinks.matchPath(app.links, h.path);
@@ -65,29 +109,14 @@ export async function showSettings(href: string): Promise<void> {
   p.frame.focus();
 }
 
-/** The box of a tab showing nothing, drawn as Settings' page (the tab's page is "settings"): its frame shown there. */
-export function drawSettingsPage(box: HTMLElement): void {
-  box.classList.remove("nt", "slotted");
-  box.classList.add("st");
-  if (pane) return keepIn(box, pane.node);
-  void frame().then((p) => {
-    if (workPlacer?.tabs.shownTab().page === SETTINGS) keepIn(box, p.node);
-  });
-}
-
-/** `el` shown in the box of a tab showing nothing: the frames kept in it -- Settings', the new tab's page's (the
- * Launcher's, a slot's pane: slots.ts), the frame host's, made there -- hidden but `el`, never moved (moving a frame
- * loads it anew); the rest of what the box held removed, `el` put in it if it is none of them (a note of the page's). */
-export function keepIn(box: HTMLElement, el: HTMLElement): void {
-  const kept = (c: Element) => c === pane?.node || c.classList.contains("slot-pane");
-  for (const c of [...box.children]) if (c !== el && !kept(c)) c.remove();
-  if (el.parentElement !== box && !kept(el)) box.append(el);
-  const settingsWas = pane ? pane.node.hidden : false;
-  for (const c of [...box.children]) if (kept(c)) (c as HTMLElement).hidden = c !== el;
-  if (pane && el === pane.node && settingsWas) pane.shownAgain(); // (a theme picked while it was out of sight)
-}
-
-/** Settings' tab closed (its ×): its frame stays, hidden, for the next open. */
-async function closeSettings(): Promise<void> {
-  await workPlacer?.tabs.closePage(SETTINGS);
+/** The dialog closed (its ×, Esc, a press outside it): its frame stays, hidden, for the next open; the focus given back
+ * to what had it before. */
+export async function closeSettings(): Promise<void> {
+  if (!dialog || dialog.root.hidden) return;
+  dialog.root.hidden = true;
+  if (pane) pane.node.hidden = true;
+  window.removeEventListener("keydown", onKey, true);
+  const was = before;
+  before = null;
+  if (was && was.isConnected) was.focus();
 }

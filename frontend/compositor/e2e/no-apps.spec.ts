@@ -79,7 +79,7 @@ test("the group's menu offers no app, and Settings' Apps shows none installed bu
   const own = apps.locator('.ap-row[data-app="settings"]');
   await own.locator(".ap-more").click();
   await expect(settings(page).getByRole("menuitem")).toHaveText(["Details"]);
-  await expect(page.locator(".lay-tabs:visible .lay-tab[aria-selected=true] .lay-name")).toHaveText("Settings");
+  await expect(page.locator(".settings-dialog")).toBeVisible(); // over the page, in no tab
 });
 
 test("a new tab and the agents' panes, with no app", async ({ page }) => {

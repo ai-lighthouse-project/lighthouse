@@ -177,7 +177,7 @@ test("no frame's element is moved, put in another parent or made again while its
   await tabs(page).nth(0).click();
   await openSettings(page);
   await expect(settingsPane(page)).toBeVisible();
-  await tabs(page).nth(0).click();
+  await page.keyboard.press("Escape"); // its dialog closed
   await expect(settingsPane(page)).toBeHidden();
   await page.locator(".lay-tab-add").click();
   await expect(page.locator(".lay-empty > .app-pane[data-app=launcher]:not([hidden])")).toHaveCount(1);

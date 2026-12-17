@@ -13,7 +13,7 @@ import * as lifecycle from "./lifecycle";
 import { panelMenuAt } from "./moves";
 import * as newTab from "./new-tab";
 import * as paneLinks from "./pane-links";
-import { settingsAhead, showSettings } from "./settings-page";
+import { closeSettings, settingsAhead, showSettings } from "./settings-page";
 import * as panes from "./panes";
 import * as seen from "./seen";
 import * as shown from "./shown";
@@ -45,6 +45,7 @@ export const layout = {
   restoreAppPanes: late(() => panes.restoreAppPanes),
   appClosed: late(() => panes.appClosed),
   showSettings: late(() => showSettings),
+  closeSettings: late(() => closeSettings),
   settingsAhead: late(() => settingsAhead),
   placeSlots: late(() => slots.placeSlots),
   overlayApps: late(() => slots.overlayApps),
