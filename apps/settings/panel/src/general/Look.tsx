@@ -1,6 +1,7 @@
 // The page's look, as Settings picks it: the theme (the system's, light or dark) and how an actor at work is drawn
 // (acting out what it does, or simple) -- through `lighthouse.system.config.look`, the page's own to answer (kept in its
 // browser): read as it is drawn, each pick set at once, the buttons pressed as the page answers.
+import { InfoMark } from "@lighthouse/ui/InfoMark";
 import { useEffect, useState } from "react";
 import { lighthouse } from "../lighthouse";
 
@@ -77,7 +78,13 @@ export function Look() {
         />
       </div>
       <div className="about-row">
-        <h4>Avatar at work</h4>
+        <h4>
+          Avatar at work
+          <InfoMark>
+            How an agent's avatar is drawn in its pane while it works. <b>Acting</b>: it acts out what it is doing:
+            reading, writing, running a command. <b>Simple</b>: small, with one animation.
+          </InfoMark>
+        </h4>
         <Picks
           id="avatar-mode"
           label="Avatar at work"

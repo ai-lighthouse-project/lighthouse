@@ -5,6 +5,7 @@
 // groups' and apps' managers; at its foot, whether it is live and the home it shows. Each button does what the module
 // whose it is set in the store (its `acts`); its parts keep the ids the page's tests and the reader's own views know
 // them by.
+import { InfoMark } from "@lighthouse/ui/InfoMark";
 import { liveState, useChrome } from "../core/store/chrome";
 import { Leave } from "../features/notify/Leave";
 import { X } from "./Chrome";
@@ -76,14 +77,28 @@ function Picks() {
     <section className="about-sec">
       <h4 className="about-h">This page</h4>
       <div className="about-row">
-        <h4>Chat's earlier turns</h4>
+        <h4>
+          Chat's earlier turns
+          <InfoMark>
+            How an agent's pane shows the turns before its latest one. <b>Messages only</b>: your messages alone, each
+            one clicked to show the agent's replies. <b>Whole</b>: every turn with its replies.
+          </InfoMark>
+        </h4>
         <div className="views" id="chat-earlier" role="group" aria-label="Chat's earlier turns">
           {earlierButton("messages", "Your messages only · click one to show the replies", "Messages only")}
           {earlierButton("whole", "With the agent's replies · click a message to fold them", "Whole")}
         </div>
       </div>
       <div className="about-row col">
-        <h4>Notifications</h4>
+        <h4>
+          Notifications
+          <InfoMark>
+            What Lighthouse tells you of in the screen's corner. <b>Agents too</b>: also an agent waiting for your
+            answer, or stopped on an error; <b>Apps only</b>: only what apps notify you of. <b>On this computer too</b>:
+            also your computer's own notification while Lighthouse isn't in front; <b>In the platform only</b>: only in
+            Lighthouse.
+          </InfoMark>
+        </h4>
         <div
           className="views"
           id="notify-actors"

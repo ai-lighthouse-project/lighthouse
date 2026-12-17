@@ -13,6 +13,7 @@
     "./highlight": "./src/highlight/index.ts",
     "./Code": "./src/Code.tsx",
     "./Icon": "./src/Icon.tsx",
+    "./InfoMark": "./src/InfoMark.tsx",
     "./ExecutorPicker": "./src/ExecutorPicker.tsx",
     "./FolderBrowser": "./src/FolderBrowser.tsx",
     "./WhereBox": "./src/WhereBox.tsx",

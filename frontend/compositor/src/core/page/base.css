@@ -66,8 +66,19 @@ body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-bod
 .about .about-sec.opt:not(:has(> div:not([hidden]))) { display: none; }   /* Groups and apps: only once either is offered */
 .about .about-h { margin: 0; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
 .about h4:not(.about-h) { margin: 0; font-size: var(--fs-meta); text-transform: none; letter-spacing: 0; color: var(--ink-2); font-weight: 600; }
-.about .about-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.about .about-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .about .about-row.col { display: grid; justify-items: start; gap: 6px; }
+/* what a setting does (@lighthouse/ui's InfoMark, a tester's feedback): an "i" after its name, its words in a box under its
+   row as the pointer rests on it or it is focused -- at once, as wide as the row, over the rows after it */
+.info-mark { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; padding: 0; vertical-align: -2px;
+  border: 1px solid var(--ring); border-radius: 50%; background: none; color: var(--muted); font: italic 600 10px/1 Georgia, serif; cursor: help; }
+.info-mark:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--muted); }
+.info-box { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 4; padding: 8px 10px; border: 1px solid var(--ring);
+  border-radius: 8px; background: var(--surface); box-shadow: 0 6px 18px rgba(0,0,0,.14); color: var(--ink-2); font-size: var(--fs-meta);
+  font-weight: 400; line-height: 1.45; text-transform: none; letter-spacing: 0; }
+.about .about-row.col .info-box { top: 24px; }   /* (a row of its name over its choices: just under the name) */
+.info-box b { color: var(--ink); font-weight: 600; }
+.info-mark-wrap:is(:hover, :focus-within) > .info-box { display: block; }
 /* a choice of a few, side by side (Settings' theme, avatar, Chat's earlier turns, notifications): the one picked pressed,
    as an agent pane's views are (Chat's own) */
 .views { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; padding: 2px; gap: 2px; }

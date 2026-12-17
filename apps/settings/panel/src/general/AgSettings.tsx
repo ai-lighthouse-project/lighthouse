@@ -1,6 +1,7 @@
 // Lighthouse's settings, Settings' General: the Gatherer's model, a new group's defaults, the harnesses it runs,
 // config.toml itself in a dialog over the panel. The markup and its classes are those the page's own settings had (the
 // compositor's #cfg), so it reads as it did.
+import { InfoMark } from "@lighthouse/ui/InfoMark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Settings } from "./types";
@@ -58,7 +59,13 @@ export function AgSettings({ closePanel }: AgSettingsProps) {
         <DefaultsForm key={`d${rev}`} s={s} />
       </details>
       <div>
-        <h4>Harnesses</h4>
+        <h4>
+          Harnesses
+          <InfoMark>
+            The coding agents Lighthouse runs your agents in (Claude Code, Codex, ...), each added once it first runs.
+            <b> New agents run on</b>: the one + Agent and a new tab start; each + offers the others too.
+          </InfoMark>
+        </h4>
         <StartHarness s={s} />
         <Harnesses s={s} />
       </div>
@@ -173,7 +180,14 @@ function ModelForm({ s, closePanel }: { s: Settings; closePanel?: () => void }) 
         })
       }
     >
-      <h4>Gatherer model</h4>
+      <h4>
+        Gatherer model
+        <InfoMark>
+          The model Lighthouse calls for its own work, not your agents': mainly to sum up each agent's history in tasks,
+          so the agents of a group know what the others did. <b>claude-code/...</b> and <b>codex/...</b> run on those
+          tools' own logins; any other name is a LiteLLM provider/model, with its API key.
+        </InfoMark>
+      </h4>
       <div className="row">
         <ModelInput value={model} onChange={setModel} />
         <button type="submit" disabled={busy}>
