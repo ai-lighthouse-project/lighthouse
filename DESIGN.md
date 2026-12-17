@@ -1629,10 +1629,11 @@ store.py's, read once, written as one opens, is named, closes), so no group's me
 agent is attached to it (`agents.attach`, `/api/apps/attach`: refused) and no event of it kept; an app not first party
 never has one (`apps.open` refuses it, 403). The page opens Settings so -- in a dialog over the page (a tester's feedback:
 in a tab of its own, as it was first, it took the whole window, its × at the far right): `features/layout/
-settings-page.ts`, a box in the middle of the window, the page dimmed around it and left as it was, its frame made in
-that box at its first open and kept there, hidden while the dialog is closed; its ×, Esc (its kit hands the page an Esc
-it leaves alone) or a press outside the box closes it, and what Settings shows (`layout.show`) closes it first; a tab
-kept from when it was a page is closed as it shows. Its instance is opened as the logo's menu opens (no frame made till
+settings-page.ts`, the browser's own modal dialog (a <dialog> shown with showModal: the page under it inert, Tab kept
+in it): a box in the middle of the window, the page dimmed around it and left as it was, its frame made in that box at
+its first open and kept there, hidden while the dialog is closed; its ×, Esc (its kit hands the page an Esc it leaves
+alone) or a press outside the box closes it, and what Settings shows (`layout.show`) closes it first; the new tab under
+it never takes the keyboard while it shows; a tab kept from when it was a page is closed as it shows. Its instance is opened as the logo's menu opens (no frame made till
 it is opened) -- and the slots' apps (slots.ts). A home with
 no model set opens Settings at the model's box as it starts, no group needed (the browser tests' first run:
 `e2e/fresh-first-run.spec.ts`, a platform of its own on an empty home, `serve.py --empty`). The app manager opens an
