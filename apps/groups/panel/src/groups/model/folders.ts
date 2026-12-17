@@ -1,10 +1,10 @@
 // (Step 35) MANAGE GROUPS' FOLDERS: each folder of the list, in the list's order (its tree from the top, each level by
-// place: @galaxia/ui's kidFolders), with the group its "+" starts new actors and apps in -- its own setting, or its
+// place: @lighthouse/ui's kidFolders), with the group its "+" starts new actors and apps in -- its own setting, or its
 // parent's (none set) -- and the list's top's, the home's start group, read only. A folder's setting changes what starts
 // in it from then on, and moves no one; "Put everything in it in…" puts each actor and app window filed in it, or in a
 // folder in it, in one group (tree.set_group's `move`), each staying where it is filed -- asked first (ask.ts), these
 // words saying who changes group, from which, and that nothing moves in the list.
-import { ALONE, startGroupOf, topGroup } from "@galaxia/ui/home/folder-groups";
+import { ALONE, startGroupOf, topGroup } from "@lighthouse/ui/home/folder-groups";
 import * as H from "./home";
 import { mvCount, type PlanApp, type Words } from "./words";
 import type { Ctx, Gatherer } from "./types";

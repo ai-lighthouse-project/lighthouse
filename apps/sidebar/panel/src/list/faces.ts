@@ -1,9 +1,9 @@
 // The small faces the list draws and the old page's modules use as nodes (a pane's head, a notification, a message
 // between actors): an app's mark and face, an actor's face with no badge, a terminal's mark, a coordinator agent's
 // face. The list's own views draw them through their host (Html), the same nodes. An actor's picture is named by
-// @galaxia/ui's `avatarSrc`, in its frame: a coordinator agent's (a lead's too) in a hexagon.
-import { avatarSrc as pictureOf } from "@galaxia/ui/stage/model";
-import { galaxia } from "../frame/features";
+// @lighthouse/ui's `avatarSrc`, in its frame: a coordinator agent's (a lead's too) in a hexagon.
+import { avatarSrc as pictureOf } from "@lighthouse/ui/stage/model";
+import { lighthouse } from "../frame/features";
 import { L } from "./link";
 import { appTitle } from "./tasks";
 import type { Actor, AppItem } from "./types";
@@ -16,7 +16,7 @@ function make(tag: string, attrs: Record<string, string | null | undefined>, ...
   return n;
 }
 // (from the platform's own origin: the Sidebar's frame is on its app's)
-const markSrc = (o: AppItem) => `${galaxia.origin}/apps/mark/${encodeURIComponent(o.app.name)}.svg`;
+const markSrc = (o: AppItem) => `${lighthouse.origin}/apps/mark/${encodeURIComponent(o.app.name)}.svg`;
 const icon = (name: string, size: number) => L.helpers.strokeIcon(L.helpers.ICONS[name], size);
 
 /** An app's mark: small, beside a task's faces. */

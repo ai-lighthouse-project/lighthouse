@@ -1,4 +1,4 @@
-"""The relay as it is launched (relays.py: `python -m galaxia.agents.execution.model_calls.relay --hook ...`): run
+"""The relay as it is launched (relays.py: `python -m lighthouse.agents.execution.model_calls.relay --hook ...`): run
 so, its file is `__main__`, and a hook importing the package's relay (Claude Code's hook: its Answer) would get a
 second copy of the module, whose Answer the relay does not know -- its answer failing (TypeError, a 500) where the
 hook answers itself. The relay runs the package's own module (relay.py's `__main__` block), so there is one copy
@@ -29,15 +29,15 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents.execution.model_calls.relays import SERVER  # noqa: E402
+from lighthouse.agents.execution.model_calls.relays import SERVER  # noqa: E402
 
 #: The hook the relay loads (`--hook launched_hook:Hook`, its folder and the tests' on `--path`): Claude Code's own,
 #: its context a stand-in, the session's claim held by process 4242, the harness's process known (peer.py reads it on
 #: Linux alone).
 HOOK = """
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag
-from galaxia.agents.execution.runtime import claims
-from galaxia.utils.processes import peer
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag
+from lighthouse.agents.execution.runtime import claims
+from lighthouse.utils.processes import peer
 from context_lines import Requests, Typed
 
 
@@ -98,7 +98,7 @@ class LaunchedTest(unittest.TestCase):
         cls.port, dead = free_port(), free_port()
         cls.log = open(os.path.join(cls.dir.name, "relay.log"), "w+b")
         env = {**os.environ, "PYTHONPATH": ROOT}
-        env.pop("GALAXIA_SUPERVISOR", None)
+        env.pop("LIGHTHOUSE_SUPERVISOR", None)
         cls.proc = subprocess.Popen(
             [sys.executable, "-m", SERVER, "--hook", "launched_hook:Hook", "--path", TESTS, "--path", cls.dir.name,
              "--port", str(cls.port), "--upstream", f"http://127.0.0.1:{dead}"],

@@ -13,8 +13,8 @@ build/
 dist/
 # the platform's built front end (frontend/): the page and the panel kit it serves apps' panels, made by `node build.mjs`,
 # shipped in the package
-galaxia/platform/static/
-galaxia/platform/panel_kit/
+lighthouse/platform/static/
+lighthouse/platform/panel_kit/
 # Playwright's runs (frontend/compositor/e2e)
 frontend/compositor/test-results/
 frontend/compositor/playwright-report/

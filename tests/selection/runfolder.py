@@ -28,7 +28,7 @@ from typing import Dict, List, Optional, Tuple
 PREFIX = "gxt."
 LOCK = ".run.lock"
 #: The system's temporary folder as it was before the run's: what the run's own folder is told apart from.
-ROOT_ENV = "GALAXIA_TESTS_TMP_ROOT"
+ROOT_ENV = "LIGHTHOUSE_TESTS_TMP_ROOT"
 #: A folder made this recently with no lock in it yet is not swept (its run between making it and locking it).
 YOUNG = 30.0
 

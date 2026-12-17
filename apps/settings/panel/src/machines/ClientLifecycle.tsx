@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useClientGroups } from "./ClientGroups";
-import { Asking, field } from "./GalaxiaActions";
-import type { InstanceRow } from "./galaxias";
+import { Asking, field } from "./LighthouseActions";
+import type { InstanceRow } from "./lighthouses";
 import { homeMachine, nameOf, reachable } from "./model";
 import type { StartAsk } from "./store";
 import { LOCAL, type Machine, type RegisteredClient } from "./types";
@@ -40,7 +40,7 @@ export function AddClientGroups({ client, all }: { client: RegisteredClient & { 
 
 export function DirectClientUpgrade({ machine, data, all }: { machine: string; data: string; all: Machine[] }) {
   const [open, setOpen] = useState(false);
-  const [folder, setFolder] = useState("~/.galaxia-clients/" + machine + "-full");
+  const [folder, setFolder] = useState("~/.lighthouse-clients/" + machine + "-full");
   const sharing = useClientGroups(true);
   const available = all.some((m) => m.name === machine && direct(m));
   if (!available) return null;
@@ -127,7 +127,7 @@ export function FullClientForm({
     </label>
   ) : null;
   if (directData) {
-    const directFolder = folder || "~/.galaxia-clients/" + picked.name + "-full";
+    const directFolder = folder || "~/.lighthouse-clients/" + picked.name + "-full";
     return (
       <Asking
         label={label}
@@ -168,7 +168,7 @@ export function FullClientForm({
   }
   const clientName = name || picked.name + "-full";
   const folderName = sharing.selected ? clientName : alias;
-  const clientFolder = folder || (folderName ? "~/.galaxia-clients/" + folderName : "");
+  const clientFolder = folder || (folderName ? "~/.lighthouse-clients/" + folderName : "");
   const endpoint = server.here ? homeMachine(all) : server.machine;
   return (
     <Asking

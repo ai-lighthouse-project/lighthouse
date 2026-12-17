@@ -1,5 +1,5 @@
 """One process per session: execution records which process has each session open (agents.db's `claims`, claimed by
-its launcher and by each call: galaxia/agents/execution/runtime/claims.py, since step 22.5b), refuses a second one -- a
+its launcher and by each call: lighthouse/agents/execution/runtime/claims.py, since step 22.5b), refuses a second one -- a
 launch, a call after /resume -- and the platform's chat messages any closed Claude Code session, letting it go after
 each turn."""
 import asyncio
@@ -17,17 +17,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from context_lines import Typed  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.execution.runtime import claims  # noqa: E402
-from galaxia.utils.processes.recorded import identity  # noqa: E402
-from galaxia.agents.execution.harnesses.launching import LaunchError  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.launcher import session_args  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.execution.runtime import claims  # noqa: E402
+from lighthouse.utils.processes.recorded import identity  # noqa: E402
+from lighthouse.agents.execution.harnesses.launching import LaunchError  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.launcher import session_args  # noqa: E402
 from context_lines import Requests  # noqa: E402
-from galaxia.agents.execution.model_calls.relay import Answer  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.execution.model_calls.relay import Answer  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
 from test_platform import HomeBase  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
@@ -98,7 +98,7 @@ class ClaimTest(HomeBase):
         self.assertIsNone(child.poll())
 
     def test_a_refusal_names_the_holder_and_what_to_do(self):
-        from galaxia.agents.execution.harnesses import launching
+        from lighthouse.agents.execution.harnesses import launching
         child, other = sleeper()
         self.addCleanup(child.kill)
         with unittest.mock.patch.object(claims, "told", return_value=True):
@@ -109,7 +109,7 @@ class ClaimTest(HomeBase):
         for words in (f"session s1 is already open in another process: {child.pid} (", "time.sleep(30)", "since ",
                       "Close it there, or go on in that one"):
             self.assertIn(words, said)
-        with unittest.mock.patch("galaxia.utils.processes.recorded.command", return_value=(
+        with unittest.mock.patch("lighthouse.utils.processes.recorded.command", return_value=(
                 '/Users/u/.local/share/claude/versions/2.1.340/claude-code-binary --model haiku --mcp-config '
                 '{"mcpServers": {"ag-apps": {"type": "http", "alwaysLoad": true, "timeout": 900000}}} --allowedTools=' +
                 ",".join(["mcp__ag-apps__x"] * 9) + ' --resume 0b9e7a52-61b1-4c9b-9a3e-5d2f3a1c7e10')):
@@ -120,8 +120,8 @@ class ClaimTest(HomeBase):
         """(32.3c2b) A client's node -- its server's services carried there -- keeps no claims: a run there is held by
         its client's supervisor, and the node has no database service to keep them in. A launch there claims nothing,
         at once (it waited for one, then failed: 2026-12-09)."""
-        from galaxia.agents.execution.harnesses import launching
-        from galaxia.core import home as homes
+        from lighthouse.agents.execution.harnesses import launching
+        from lighthouse.core import home as homes
         node = tempfile.mkdtemp(prefix="gx-node-")
         self.addCleanup(__import__("shutil").rmtree, node, True)
         os.makedirs(os.path.join(node, homes.RUN, homes.SERVER_RUN))
@@ -138,7 +138,7 @@ class ClaimTest(HomeBase):
 
     def owing(self):
         """The home's claims owed (session_sync.py's `owe_claim`) kept in a file of the test's, as a copy keeps them."""
-        from galaxia.agents.execution.runtime import session_sync
+        from lighthouse.agents.execution.runtime import session_sync
         owed = os.path.join(self.tmp.name, "session-sync", "pending.db")
         patch = unittest.mock.patch.object(session_sync, "path", return_value=__import__("pathlib").Path(owed))
         patch.start()
@@ -150,8 +150,8 @@ class ClaimTest(HomeBase):
         platform's launch -- a new agent's, a resumed one's: the same claim of a known session -- goes on and says so,
         its claim owed; nothing is recorded meanwhile. launching.launch says which a launch is: a terminal's run is
         the one given a token (`lighthouse <harness>`)."""
-        from galaxia.agents.execution.harnesses import launching
-        from galaxia.core.db.client import UpstreamDown
+        from lighthouse.agents.execution.harnesses import launching
+        from lighthouse.core.db.client import UpstreamDown
         session_sync = self.owing()
         me = identity(os.getpid())
         with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("the server is not reached")):
@@ -164,7 +164,7 @@ class ClaimTest(HomeBase):
             self.assertEqual(sorted(conn.execute("SELECT session, pid, started FROM owed_claims")),
                              [("new-agent", me["pid"], me["started"]), ("resumed-agent", me["pid"], me["started"])])
         asked = []
-        with unittest.mock.patch.dict(os.environ, {"GALAXIA_STUB_HARNESS": "1"}), \
+        with unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_STUB_HARNESS": "1"}), \
                 unittest.mock.patch.object(launching, "claim", side_effect=lambda *a, **k: asked.append(k)):
             for token in (False, True):
                 run = launching.Run([], [], dict(os.environ), "g", self.tmp.name, False, channel=SID, pid=os.getpid())
@@ -176,8 +176,8 @@ class ClaimTest(HomeBase):
         process opens a session the platform may have open; the refusal says to use Chat or wait. Any other failure
         stays as it is."""
         import sqlite3
-        from galaxia.agents.execution.harnesses import launching
-        from galaxia.core.db.client import UpstreamDown
+        from lighthouse.agents.execution.harnesses import launching
+        from lighthouse.core.db.client import UpstreamDown
         self.owing()
         with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("the server is not reached")):
             with self.assertRaises(LaunchError) as refused:
@@ -195,8 +195,8 @@ class ClaimTest(HomeBase):
         """A process the platform opened offline holds nothing on the server. At its next hold the claim it owes is
         made -- where no row is, or the row's holder has ended -- then held; never over another process that runs:
         then False, taken over (no longer owed). A process that owes none is as before: False, it never had it."""
-        from galaxia.core.db.client import UpstreamDown
-        from galaxia.agents.execution.harnesses import launching
+        from lighthouse.core.db.client import UpstreamDown
+        from lighthouse.agents.execution.harnesses import launching
         session_sync = self.owing()
         me = identity(os.getpid())
 
@@ -232,8 +232,8 @@ class ClaimTest(HomeBase):
         upload worker's payment, then the platform's next hold, find it held by a process that runs and does not yield:
         False -- taken over, as when a terminal takes over an idle agent today (the runner's queue handled as then) --
         and the terminal is never signalled."""
-        from galaxia.core.db.client import UpstreamDown
-        from galaxia.agents.execution.harnesses import launching
+        from lighthouse.core.db.client import UpstreamDown
+        from lighthouse.agents.execution.harnesses import launching
         session_sync = self.owing()
         me = identity(os.getpid())
         with unittest.mock.patch.object(claims, "claim", side_effect=UpstreamDown("not reached")):
@@ -270,7 +270,7 @@ class ClaimTest(HomeBase):
         """Execution's table, in agents.db (step 22.5b); the context side has none, and its interface no `claim`."""
         import json
         import sqlite3
-        from galaxia.agents import db
+        from lighthouse.agents import db
         claims.claim("s1", identity(os.getpid()), "launcher")
         with db.reading() as conn:
             self.assertEqual([r[0] for r in conn.execute("SELECT session FROM claims")], ["s1"])
@@ -278,13 +278,13 @@ class ClaimTest(HomeBase):
         self.addCleanup(conn.close)
         self.assertIsNone(conn.execute("SELECT name FROM sqlite_master WHERE name = '_open'").fetchone())
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(root, "galaxia", "agents", "protocols", "context.json"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "lighthouse", "agents", "protocols", "context.json"), encoding="utf-8") as fh:
             self.assertNotIn("claim", json.load(fh)["ops"])
 
     def test_the_runtime_s_hold_and_launcher_s_claim(self):
         """What the runtime says between a platform agent's turns (sessions.py's `hold`) and what a launch claims
         (launching.py's `claim`), on execution's claims, each told the home's change feed."""
-        from galaxia.agents.execution.harnesses import launching
+        from lighthouse.agents.execution.harnesses import launching
         child, other = sleeper()
         self.addCleanup(child.kill)
         told = []
@@ -385,7 +385,7 @@ class HookRefusalTest(unittest.TestCase):
         self.assertEqual(client.asked, [])                               # nothing stored, no context asked
 
     def test_on_a_client_s_node_nothing_is_claimed(self):
-        from galaxia.core import home as homes
+        from lighthouse.core import home as homes
         node = tempfile.mkdtemp(prefix="gx-node-")
         self.addCleanup(__import__("shutil").rmtree, node, True)
         os.makedirs(os.path.join(node, homes.RUN, homes.SERVER_RUN))
@@ -407,8 +407,8 @@ class HookRefusalTest(unittest.TestCase):
 
 class ChattableTest(unittest.TestCase):
     def test_the_rule(self):
-        from galaxia.agents.knowledge.agents.home_reads import AgentRead, HolderRead
-        from galaxia.agents.knowledge.agents.records import Entry
+        from lighthouse.agents.knowledge.agents.home_reads import AgentRead, HolderRead
+        from lighthouse.agents.knowledge.agents.records import Entry
 
         def chattable(**read):
             return view_status.chattable(Entry(read=AgentRead(channel="c", **read)))

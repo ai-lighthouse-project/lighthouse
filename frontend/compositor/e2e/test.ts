@@ -1,7 +1,7 @@
-// What the browser tests share: Lighthouse's Playwright helpers, shipped with it for apps' tests too (galaxia/testing/
+// What the browser tests share: Lighthouse's Playwright helpers, shipped with it for apps' tests too (lighthouse/testing/
 // e2e/test.ts: `test` with its checks, the apps' origins, a panel's faked connection, an app's panel's menu, the engines'
 // skips, one process for a file's frames...), and, the platform's own tests' alone, the page's home and its own
-// connection changed on their way (chatAs, homeAs, homeStill, galaxiaAs, galaxiaHeld, galaxiaRouted).
+// connection changed on their way (chatAs, homeAs, homeStill, lighthouseAs, lighthouseHeld, lighthouseRouted).
 import type { Frame, FrameLocator, Locator, Page } from "@playwright/test";
 import {
   againItems,
@@ -16,14 +16,14 @@ import {
   type PageHome,
   type Routed,
   type StreamAs,
-} from "../../../galaxia/testing/e2e/test";
-import { applyHomePatch } from "@galaxia/protocol";
+} from "../../../lighthouse/testing/e2e/test";
+import { applyHomePatch } from "@lighthouse/protocol";
 import type { HomeChange } from "../src/core/model/types";
 
-export * from "../../../galaxia/testing/e2e/test";
+export * from "../../../lighthouse/testing/e2e/test";
 import { panelRouted } from "./panel-as";
 import { startPlatform, type HomeKind, type Platform } from "./platforms";
-import { patched, type Patch } from "@galaxia/turns/patch";
+import { patched, type Patch } from "@lighthouse/turns/patch";
 
 /** Lighthouse's shipped `test`, each worker on a platform of its own (platforms.ts): started as the worker starts, on a
  * fresh home of the project's kind (`homeKind`, playwright.config.ts), at ports of its own, and stopped with it --
@@ -55,7 +55,7 @@ export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platf
         .split(",")
         .some((n) => n === call || (n === `${call}@group` && typeof args.group === "string" && !!args.group));
     const own = process.env.E2E_LATE || "";
-    if (own) await galaxiaHeld(page, (call, args) => held(own, call, args) && ms);
+    if (own) await lighthouseHeld(page, (call, args) => held(own, call, args) && ms);
     const side = process.env.E2E_LATE_SIDE || "";
     if (side)
       (await panelRouted(page, "sidebar")).takers.push((call: string, args: Args, go: CallGo) => {
@@ -85,7 +85,7 @@ export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platf
 });
 
 // What Chat follows of each actor comes on its panel's own connection -- every agent pane is Chat's panel (apps/chat), in
-// a frame of its own, each with its connection (/_galaxia/ws?gatherer=&instance=: an agent pane's, bound to no
+// a frame of its own, each with its connection (/_lighthouse/ws?gatherer=&instance=: an agent pane's, bound to no
 // instance) -- the system tier's agents.view: its items {actor} (the actor as the home lists it), {harnesses},
 // {detail} -- and Chat's backend's view of its conversation (`chat/<agent>/watch`: frames over the same connection,
 // requests.stream), which the routes here name as agents.view's {chat} items (`{channel, group}` its args), as they
@@ -94,9 +94,9 @@ export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platf
 // and the History view's outline, search, export and model runs, its backend's too (`history/outline`, `search`,
 // `export`, `complete`: named here the calls history.outline ... history.complete, as they were before its backend made
 // them -- their args the request's query, or its body);
-// the page's own connection carries its home (home.watch: pageHomeRouted, homeAs). One route of those connections for a page (`galaxiaRouted`: each
-// agent pane's, with the same takers as the page's own /_galaxia/ws, which Lighthouse's shipped helpers route --
-// galaxia/testing/e2e/connection.ts's pageRouted, which fakePanelSocket adds to too), which each helper below
+// the page's own connection carries its home (home.watch: pageHomeRouted, homeAs). One route of those connections for a page (`lighthouseRouted`: each
+// agent pane's, with the same takers as the page's own /_lighthouse/ws, which Lighthouse's shipped helpers route --
+// lighthouse/testing/e2e/connection.ts's pageRouted, which fakePanelSocket adds to too), which each helper below
 // adds to: calls taken here (answered, held, passed on later), items changed on their way (dropped, sent later),
 // answers changed on their way back.
 //
@@ -104,10 +104,10 @@ export const test = shipped.extend<object, { homeKind: HomeKind; platform: Platf
 
 /** The routed connections of a page (connection.ts's Routed): the page's own and each agent pane's, one set of takers,
  * changes and replies. */
-export type GalaxiaRouted = Routed;
+export type LighthouseRouted = Routed;
 
 /** What the routes take beside the page's own: each agent pane's connection (Chat's panel's: bound to no instance). */
-const AGENT_PANES = /\/_galaxia\/ws\?gatherer=&instance=$/;
+const AGENT_PANES = /\/_lighthouse\/ws\?gatherer=&instance=$/;
 /** Chat's backend's view of an agent, as its panel follows it: requests.stream's path. */
 const CHAT_WATCH = /^chat\/([^/]+)\/watch$/;
 /** Its backend's view, followed as agents.view's {chat} items: their channel and group; its frames as those items, and
@@ -116,7 +116,7 @@ const chatWatch = (call: string, args: Args): StreamAs | null => {
   const watch = call === "requests.stream" ? CHAT_WATCH.exec(String(args.path ?? "")) : null;
   if (!watch) return null;
   const group = String(((args.query as Args | undefined) || {}).group ?? "");
-  // its frames a view whole, then patches on it (@galaxia/turns' patch.ts, step 36's 3a): each made the view whole
+  // its frames a view whole, then patches on it (@lighthouse/turns' patch.ts, step 36's 3a): each made the view whole
   // here, so a test sees, and changes, whole views -- and its pane is sent them whole
   let last: Item | null = null;
   return {
@@ -132,16 +132,16 @@ const chatWatch = (call: string, args: Args): StreamAs | null => {
     wrap: (item) => ("chat" in item ? { head: { view: item.chat }, data: null } : item),
   };
 };
-const routes = new WeakMap<Page, Promise<GalaxiaRouted>>();
+const routes = new WeakMap<Page, Promise<LighthouseRouted>>();
 
 /** The agent panes' connections and the page's own (Lighthouse's shipped pageRouted) routed through the test: once for the
  * page, each helper adding to it. */
-export function galaxiaRouted(page: Page): Promise<GalaxiaRouted> {
+export function lighthouseRouted(page: Page): Promise<LighthouseRouted> {
   const had = routes.get(page);
   if (had) return had;
   const made = (async () => {
     const r = await pageRouted(page);
-    // a turn's files, Chat's backend's over HTTP (its panel's galaxia.request): named here the call agents.files
+    // a turn's files, Chat's backend's over HTTP (its panel's lighthouse.request): named here the call agents.files
     await page.route(/\/api\/chat\/[^/?]+\/files(?:\?|$)/, async (route) => {
       const u = new URL(route.request().url());
       const q = u.searchParams;
@@ -213,7 +213,7 @@ export async function chatAs(
   page: Page,
   change: (view: Record<string, unknown>, args: Args) => Record<string, unknown>,
 ) {
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   r.changes.push((call, args, item) =>
     call === "agents.view" && item.chat && typeof item.chat === "object"
       ? { ...item, chat: change(item.chat as Record<string, unknown>, args) }
@@ -222,14 +222,14 @@ export async function chatAs(
   return { again: () => againItems(r, "agents.view", "chat") };
 }
 
-/** What a function of galaxiaAs's answers returns to pass its call on to the platform after all. */
+/** What a function of lighthouseAs's answers returns to pass its call on to the platform after all. */
 export const PASS = Symbol("passed on");
 
-/** The page's own connection (/_galaxia/ws: its `galaxia`, core/galaxia/galaxia.ts) passed through to the server, but each
+/** The page's own connection (/_lighthouse/ws: its `lighthouse`, core/lighthouse/lighthouse.ts) passed through to the server, but each
  * call `answers` names (as the definition does: "agents.interrupt") answered here -- fn(args) -> its value, or PASS:
  * passed on after all; thrown, refused (a Refusal: by its kind) -- and every call's args kept, in order (`made(call)`). */
-export async function galaxiaAs(page: Page, answers: Record<string, (args: Args) => unknown>) {
-  const r = await galaxiaRouted(page);
+export async function lighthouseAs(page: Page, answers: Record<string, (args: Args) => unknown>) {
+  const r = await lighthouseRouted(page);
   r.calls.push((call, args, go) => {
     if (!(call in answers)) return false;
     let value: unknown;
@@ -249,8 +249,11 @@ export async function galaxiaAs(page: Page, answers: Record<string, (args: Args)
 /** Calls the page makes on its own connection (agents.files, ...) held while `held(call, args)` says so: never passed
  * on, never answered -- a load held up, as one whose answer never comes -- or, a number, passed on that many ms later;
  * a promise, once it settles. */
-export async function galaxiaHeld(page: Page, held: (call: string, args: Args) => boolean | number | Promise<unknown>) {
-  const r = await galaxiaRouted(page);
+export async function lighthouseHeld(
+  page: Page,
+  held: (call: string, args: Args) => boolean | number | Promise<unknown>,
+) {
+  const r = await lighthouseRouted(page);
   r.calls.push((call, args, go) => {
     const hold = held(call, args);
     if (typeof hold === "number") setTimeout(() => go.pass(), hold);
@@ -262,8 +265,8 @@ export async function galaxiaHeld(page: Page, held: (call: string, args: Args) =
 
 /** Each item of a stream of the page's own connection that `dropped(call, item)` says dropped on its way: never sent
  * to the page. */
-export async function galaxiaDropped(page: Page, dropped: (call: string, item: Item) => boolean): Promise<void> {
-  const r = await galaxiaRouted(page);
+export async function lighthouseDropped(page: Page, dropped: (call: string, item: Item) => boolean): Promise<void> {
+  const r = await lighthouseRouted(page);
   r.changes.push((call, _args, item) => (dropped(call, item) ? null : item));
 }
 
@@ -320,8 +323,8 @@ export async function listedAs(
   page: Page,
   change: (home: Record<string, unknown>) => Record<string, unknown>,
   home: () => Record<string, unknown> | undefined = () => undefined,
-): Promise<GalaxiaRouted> {
-  const r = await galaxiaRouted(page);
+): Promise<LighthouseRouted> {
+  const r = await lighthouseRouted(page);
   let known: { info?: unknown; default?: unknown } = {}; // the harnesses' facts as the platform sent them last
   r.changes.push((call, args, item) => {
     if (call !== "agents.view" || !(item.actor || item.harnesses)) return item;

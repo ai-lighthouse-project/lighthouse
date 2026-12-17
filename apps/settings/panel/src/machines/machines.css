@@ -1,5 +1,5 @@
 /* SETTINGS' MACHINES (store.ts, MachinesPage.tsx): one column -- the head and its Add, the form that adds one, what is
-   being done, then the machines, This Mac first -- on the theme's colours (@galaxia/tokens), as the Apps page's. */
+   being done, then the machines, This Mac first -- on the theme's colours (@lighthouse/tokens), as the Apps page's. */
 .st-machines {
   flex: 1;
   min-height: 0;
@@ -38,10 +38,10 @@
   font-size: var(--fs-meta);
 }
 /* Server groups and their client rows. */
-.mc-galaxias {
+.mc-lighthouses {
   grid-template-columns: minmax(0, 1fr);
 }
-.mc-galaxias .mc-head {
+.mc-lighthouses .mc-head {
   flex-wrap: wrap;
 }
 .mc-servers {
@@ -63,18 +63,18 @@
   border-color: var(--s1);
   box-shadow: inset 3px 0 var(--s1);
 }
-.mc-galaxia {
+.mc-lighthouse {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
 }
-.mc-galaxia h2 {
+.mc-lighthouse h2 {
   margin: 0;
   font-size: var(--fs-ui);
   font-weight: 600;
 }
-.mc-server.mc-this .mc-galaxia .mc-tag {
+.mc-server.mc-this .mc-lighthouse .mc-tag {
   border-color: var(--s1);
   color: var(--s1);
 }
@@ -131,7 +131,7 @@
 .mc-server .mc-line > .mc-actions > .mc-btns {
   margin-left: 0;
 }
-.mc-galaxias .mc-ask {
+.mc-lighthouses .mc-ask {
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
@@ -145,15 +145,15 @@
   order: 1;
   margin-top: 4px;
 }
-.mc-galaxias .mc-ask .mc-btn {
+.mc-lighthouses .mc-ask .mc-btn {
   margin-left: 0;
 }
-.mc-galaxias .mc-ask input,
-.mc-galaxias .mc-ask select {
+.mc-lighthouses .mc-ask input,
+.mc-lighthouses .mc-ask select {
   max-width: 100%;
   min-width: 0;
 }
-.mc-galaxias .mc-confirm > span {
+.mc-lighthouses .mc-confirm > span {
   flex-basis: 100%;
 }
 .mc-client-setup {
@@ -279,7 +279,7 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-/* (step 34) Galaxias' head: Look again beside Start a new server; the folders looked through; each row's actions at its
+/* (step 34) Lighthouses' head: Look again beside Start a new server; the folders looked through; each row's actions at its
    right; a form of a start's fields, and what it runs, said before Start */
 .mc-again {
   margin-left: 0;

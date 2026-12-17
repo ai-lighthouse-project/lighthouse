@@ -38,7 +38,7 @@ OWN = {"BASH", "BASHOPTS", "BASHPID", "BASH_ALIASES", "BASH_ARGC", "BASH_ARGV", 
        "PIPESTATUS", "PPID", "PWD", "RANDOM", "SECONDS", "SHELLOPTS", "SHLVL", "SRANDOM", "UID", "_"}
 #: What a shell says of its state, each part tagged, NUL-separated (the login shell's, and a probe's).
 DUMP = r"""for __v in $(builtin compgen -v); do
-  case " $GALAXIA_SHELL_OWN " in *" $__v "*) continue;; esac
+  case " $LIGHTHOUSE_SHELL_OWN " in *" $__v "*) continue;; esac
   __d=$(builtin declare -p "$__v" 2>/dev/null) || continue
   __f=${__d#declare }; __f=${__f%% *}
   case "$__f" in *r*) continue;; esac
@@ -56,7 +56,7 @@ builtin printf 'UMASK\0%s\0' "$(builtin umask)"
 builtin printf 'LIMITS\0%s\0' "$(builtin ulimit -a)"
 """
 #: The variable DUMP reads OWN from, in its environment alone (never the command's).
-OWN_VAR = "GALAXIA_SHELL_OWN"
+OWN_VAR = "LIGHTHOUSE_SHELL_OWN"
 
 
 def _said(stdout: bytes) -> Optional[Dict[str, object]]:

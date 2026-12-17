@@ -17,8 +17,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.machines import listdir, service, store  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core.machines import listdir, service, store  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 
 def _tree(root):
@@ -116,7 +116,7 @@ class ServiceListingTest(unittest.TestCase):
         sup = unittest.mock.Mock()
         answer = json.dumps({"got": {"dir": "/srv", "home": "/home/u", "folders": ["a"], "more": False}})
         with unittest.mock.patch.object(self.svc, "_sup", return_value=sup), \
-                unittest.mock.patch("galaxia.core.machines.found._once", return_value=answer + "\n") as once:
+                unittest.mock.patch("lighthouse.core.machines.found._once", return_value=answer + "\n") as once:
             got = self.svc.listing("box", "/srv")
         self.assertEqual(got["folders"], ["a"])
         argv = once.call_args.args[1]
@@ -129,7 +129,7 @@ class ServiceListingTest(unittest.TestCase):
         m.current.return_value = {"state": "reachable"}
         self.svc.machines = {"box": m}
         with unittest.mock.patch.object(self.svc, "_sup", return_value=unittest.mock.Mock()), \
-                unittest.mock.patch("galaxia.core.machines.found._once",
+                unittest.mock.patch("lighthouse.core.machines.found._once",
                                     return_value=json.dumps({"error": "/x: not a folder"}) + "\n"):
             with self.assertRaises(rpc.Invalid):
                 self.svc.listing("box", "/x")
@@ -141,7 +141,7 @@ class RealSupervisorListingTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from galaxia.core.clients import supervisor as sv
+        from lighthouse.core.clients import supervisor as sv
         cls.tmp = tempfile.mkdtemp(prefix="gx-listing-sup-")
         cls.home = os.path.join(cls.tmp, "h")
         os.makedirs(cls.home)
@@ -160,7 +160,7 @@ class RealSupervisorListingTest(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def list_there(self, dir_):
-        from galaxia.core.machines import found
+        from lighthouse.core.machines import found
         out = found._once(self.owner, ["python3", "-I", "-c", service._listdir_source(),
                                        json.dumps({"dir": dir_})], "listdir")
         return json.loads(out.strip().splitlines()[-1])

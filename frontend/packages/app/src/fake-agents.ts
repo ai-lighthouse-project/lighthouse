@@ -1,7 +1,7 @@
 // The fake platform's agents, as the platform keeps them (fake-platform.ts's FakePlatform): an agent's state, a new
 // agent started (agents.start), and (1.19) one of the instance's own closed (agents.close) -- each a FakePlatform
 // method's body, kept here so that the fake's file stays one reader's size.
-import { failure, type Incoming } from "@galaxia/protocol";
+import { failure, type Incoming } from "@lighthouse/protocol";
 import type { Instance } from "./answers.ts";
 import type { FakePlatform } from "./fake-platform.ts";
 import { firstParty } from "./manifest.ts";

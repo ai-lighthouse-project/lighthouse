@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/app-monitor-backend",
+  "name": "@lighthouse/app-monitor-backend",
   "private": true,
-  "description": "The Monitor's backend (apps/monitor; DESIGN.md, step 15, section 3: the platform's home.monitor until then): each actor's card -- its latest turn made small: what it was asked, what it is doing now, its newest calls, what it said last, how many files it worked on of each kind -- of the turns @galaxia/turns makes of its events, kept in the Monitor's data folder, answered to its panel's requests. Built (build.mjs) into one file, dist/backend.mjs, which its manifest's command runs on Node",
+  "description": "The Monitor's backend (apps/monitor; DESIGN.md, step 15, section 3: the platform's home.monitor until then): each actor's card -- its latest turn made small: what it was asked, what it is doing now, its newest calls, what it said last, how many files it worked on of each kind -- of the turns @lighthouse/turns makes of its events, kept in the Monitor's data folder, answered to its panel's requests. Built (build.mjs) into one file, dist/backend.mjs, which its manifest's command runs on Node",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -11,8 +11,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@galaxia/app": "workspace:*",
-    "@galaxia/turns": "workspace:*"
+    "@lighthouse/app": "workspace:*",
+    "@lighthouse/turns": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

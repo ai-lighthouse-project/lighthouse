@@ -1,0 +1,330 @@
+{
+ "interface": "machines",
+ "version": "1.11",
+ "doc": "The machines service (lighthouse/core/machines/service.py): the machines other than the home, as <home>/machines.json lists them, and a link kept up to each (DESIGN.md, \"Step 23\", 5). A machine's supervisor is reached at run/machines/<name>/supervisor.sock (core's home.py's `machine_socket`), through its link, as the client one is of the home's supervisor. The home itself is `local`, never listed. Machines added and removed by kind (1.1; DESIGN.md, \"Step 25\", 1): a server over SSH, a gcloud VM, a container, any command that runs Python there -- each add and remove a job of steps a caller follows (`jobs`) and answers where it asks (`answer`); what it made kept in <home>/machines_made.json (jobs.py, made.py). A Lighthouse home started on a machine listed (1.2; DESIGN.md, \"Step 27\", 1): serve, unserve, servers -- each kept in <home>/servers.json (servers.py). This machine lent to such a home, and taken back (1.3; \"Step 27\", 27.3): lend, unlend -- the home there reaching it the way back, over its link (lighthouse/core/link/back.py), and running commands here as this machine's user. A machine's trouble said (1.4; DESIGN.md, \"Step 25\", 1, \"Trouble\"): its State's `said`, `hint` and `next`, and `retry`, its link tried again at once. Clients (1.5; DESIGN.md, \"Step 32\", 32.1): a home running on a machine joined (`join`), for this machine to be its client; each machine listed said to be a client that dialed in or not (`dialed`). Lighthouse instances found (1.7; DESIGN.md, \"Step 34\"): each machine's Lighthouse folders (`folders`) looked through, reading only (probe.py): `instances`; and whether this home uses a machine as a client of its own (`used`, `use`, `unuse`): a machine added by kind or by `lighthouse machines add` is not, until the user says so. A server's Lighthouse instance on another machine (1.9; DESIGN.md, step 45): listed in the server's folder alone (`add`'s `instance`), its link carrying the server's database, log and router to it (lighthouse/core/link/attach.py), and nothing else: never used, lent, served, or looked through.",
+ "types": {
+  "Machine": {
+   "doc": "a machine, as machines.json lists it",
+   "fields": [
+    {"name": "name", "type": "string", "doc": "its name: letters, digits, '.', '_', '-' (not 'local')"},
+    {"name": "reach", "type": {"list": "string"}, "doc": "the command that runs a Python 3 on it, its program to follow: [\"ssh\", \"vm\", \"python3\"], [\"ssh\", \"vm\", \"docker\", \"exec\", \"-i\", \"sbx-7\", \"python3\"] (a trailing \"-\" dropped)"},
+    {"name": "home", "type": "string", "doc": "its Lighthouse folder there (~ its user's home): the bundle, its supervisor's run/ and logs/"},
+    {"name": "dialed", "type": {"optional": "boolean"}, "doc": "(1.5) whether it is a client that dialed in -- reached the way back over its own link (lighthouse/core/link/back.py), as `lighthouse client connect` lists it -- not one this home reaches itself (as `list` says it)"},
+    {"name": "client", "type": {"optional": "boolean"}, "doc": "(1.6) whether it is a client of this home: one that joined it (`lighthouse client connect`: a Lighthouse of its own there, with its window and endpoints), where an agent's run can be placed (step 32.3d1) -- not a machine lent to it (step 27.3), nor one it reaches itself, though both may be dialed"},
+    {"name": "used", "type": {"optional": "boolean"}, "doc": "(1.7) whether this home uses it as a client of its own: places agents' commands and apps there. Absent: yes (a machine listed before 1.7, or one that joined or was lent); a machine added by kind or by `lighthouse machines add` is not until `use`"},
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "doc": "(1.7) its Lighthouse folders, looked through for instances (`instances`); absent: ~/.lighthouse, ~/.lighthouse-clients, ~/.lighthouse-node*"},
+    {"name": "window", "type": {"optional": "boolean"}, "doc": "(1.8) false: a client that joined with no window onto this home's page (`lighthouse client connect --no-window`), where an agent's run can't be placed; absent: one with a window, or no client"},
+    {"name": "instance", "type": {"optional": "boolean"}, "doc": "(1.9) true: a Lighthouse instance of this server's on that machine, `home` its home there -- its link's far end serves the server's database, log and router in its data folder there; never a client (`used` false). Listed only in a server's folder"}
+   ]
+  },
+  "Reach": {
+   "doc": "how a machine is reached now",
+   "enum": [
+    {"value": "connecting", "doc": "its first link not made yet"},
+    {"value": "reachable", "doc": "its link up"},
+    {"value": "unreachable", "doc": "its link down, tried again with backoff"}
+   ]
+  },
+  "State": {
+   "doc": "a machine as its link is now",
+   "fields": [
+    {"name": "name", "type": "string"},
+    {"name": "state", "type": "Reach"},
+    {"name": "since", "type": "number", "doc": "since when (time.time())"},
+    {"name": "why", "type": {"optional": "string"}, "doc": "why it is unreachable: how its last link ended, or its last try failed"},
+    {"name": "tries", "type": "integer", "doc": "links tried since the service started"},
+    {"name": "pid", "type": {"optional": "integer"}, "doc": "its supervisor's pid there (its last link's)"},
+    {"name": "started", "type": {"optional": "boolean"}, "doc": "whether its last link started its supervisor"},
+    {"name": "version", "type": {"optional": "string"}, "doc": "the bundle its far end runs"},
+    {"name": "sent", "type": {"optional": "boolean"}, "doc": "whether its last link sent the bundle (it had not that version)"},
+    {"name": "python", "type": {"optional": {"list": "integer"}}, "doc": "its Python's version"},
+    {"name": "there", "type": {"optional": "string"}, "doc": "its Lighthouse folder's real path there"},
+    {"name": "machine", "type": {"optional": "string"}, "doc": "its host name, as it says"},
+    {"name": "said", "type": {"optional": "string"}, "doc": "(1.4) what its reach wrote during its last failed try, the lines worth showing (causes.py: at most 8, 600 characters; what looks like a secret cut out); none while reachable"},
+    {"name": "hint", "type": {"optional": "string"}, "doc": "(1.4) the cause of its last failed try in plain words, and what to do, where its words name one known (causes.py); none else"},
+    {"name": "next", "type": {"optional": "number"}, "doc": "(1.4) when its link is tried next (time.time()), waiting out its backoff; none while a try is on, or it is reachable"}
+,
+    {"name": "relisted", "type": {"optional": "boolean"}, "doc": "(1.7) told once its entry changed (`use`, `unuse`): the list read again"}
+   ]
+  },
+  "Step": {
+   "doc": "a step of a job",
+   "fields": [
+    {"name": "text", "type": "string", "doc": "what it does, in words"},
+    {"name": "state", "type": "string", "doc": "doing, done or failed"},
+    {"name": "said", "type": "string", "doc": "what came of it, in words ('' for nothing yet)"}
+   ]
+  },
+  "Asking": {
+   "doc": "what a job asks, waiting for its answer (`answer`): `folder` is there already on `machine`, where `source` (a folder of the home's machine) was to be copied",
+   "fields": [
+    {"name": "id", "type": "string", "doc": "this question's own"},
+    {"name": "kind", "type": "string", "doc": "folder_there"},
+    {"name": "folder", "type": "string", "doc": "the path there that is there already"},
+    {"name": "machine", "type": "string"},
+    {"name": "source", "type": "string", "doc": "the folder to be copied"}
+   ]
+  },
+  "Job": {
+   "doc": "an add or a remove, as it goes",
+   "fields": [
+    {"name": "id", "type": "string"},
+    {"name": "what", "type": "string", "doc": "add or remove"},
+    {"name": "machine", "type": "string", "doc": "the machine's name"},
+    {"name": "title", "type": "string", "doc": "what it does, in words: \"Adding vm\""},
+    {"name": "state", "type": "string", "doc": "running, done or failed"},
+    {"name": "error", "type": "string", "doc": "why it failed ('' for none)"},
+    {"name": "steps", "type": {"list": "Step"}},
+    {"name": "started", "type": "number", "doc": "when (time.time())"},
+    {"name": "ended", "type": {"optional": "number"}},
+    {"name": "result", "type": "object", "doc": "an add's: {machine, folder} -- the folder copied in, else the home folder there"},
+    {"name": "asking", "type": {"optional": "Asking"}, "doc": "what it asks now, waiting"}
+   ]
+  },
+  "Details": {
+   "doc": "what is known of a machine: each one listed, and each added by kind and not listed (an add cut off, or listed no more)",
+   "fields": [
+    {"name": "name", "type": "string"},
+    {"name": "listed", "type": "boolean", "doc": "whether machines.json lists it"},
+    {"name": "made", "type": "boolean", "doc": "whether it was added by kind (`create`): `delete` removes it, and what adding it made"},
+    {"name": "kind", "type": {"optional": "string"}, "doc": "ssh, gcloud, container or command (one added by kind)"},
+    {"name": "python", "type": {"optional": "string"}, "doc": "its Python's version: \"3.11.2\""},
+    {"name": "hostname", "type": {"optional": "string"}, "doc": "its host name, as it says"},
+    {"name": "home_dir", "type": {"optional": "string"}, "doc": "its user's home folder there"},
+    {"name": "made_home", "type": {"optional": "boolean"}, "doc": "whether adding it made Lighthouse's folder there (removing it deletes that folder only then)"},
+    {"name": "added", "type": {"optional": "number"}, "doc": "when it was added by kind"},
+    {"name": "container", "type": {"optional": "object"}, "doc": "the container started for it: {name, host, image}"},
+    {"name": "copied", "type": {"optional": "object"}, "doc": "the folder copied in: {from, to, how, files, bytes}"}
+   ]
+  },
+  "Server": {
+   "doc": "a Lighthouse home started on a machine (1.2; servers.py), as <home>/servers.json keeps it",
+   "fields": [
+    {"name": "machine", "type": "string"},
+    {"name": "state", "type": "string", "doc": "running (its platform answers), stopped (it does not) or unreachable (the machine is not, or could not be asked)"},
+    {"name": "code", "type": {"optional": "string"}, "doc": "where Lighthouse was copied there"},
+    {"name": "home", "type": {"optional": "string"}, "doc": "its home there, as said (~/.lighthouse)"},
+    {"name": "port", "type": {"optional": "integer"}, "doc": "its platform's port there"},
+    {"name": "address", "type": {"optional": "string"}, "doc": "its platform's address there, as its run/address.json said it: http://127.0.0.1:<port>"},
+    {"name": "started", "type": {"optional": "number"}, "doc": "when it was started"},
+    {"name": "commit", "type": {"optional": "string"}, "doc": "the commit of the checkout copied there"},
+    {"name": "lent", "type": {"optional": "string"}, "doc": "(1.3) the name this machine is listed by in that home while it is lent to it; null: not lent"},
+    {"name": "joined", "type": {"optional": "boolean"}, "doc": "(1.5) whether this machine joined that home (one already running there), not started it: never stopped from here"},
+    {"name": "window", "type": {"optional": "boolean"}, "doc": "(1.8) false: lent with no window onto that home's page (`lend`'s `window`)"}
+   ]
+  },
+  "Listing": {
+   "doc": "(1.11, step 35) a folder's folders on a machine, as listdir.py lists them",
+   "fields": [
+    {"name": "dir", "type": "string", "doc": "the folder listed, a full path there"},
+    {"name": "home", "type": "string", "doc": "its user's home folder there"},
+    {"name": "folders", "type": {"list": "string"}, "doc": "its folders' names, in order; hidden ones (\".name\") left out"},
+    {"name": "more", "type": "boolean", "doc": "whether there were more folders than one listing gives"}
+   ]
+  },
+  "Found": {
+   "doc": "(1.7) a machine's Lighthouse folders looked through (probe.py, reading only): the instances in them, and each folder it could not read or found nothing in, and why",
+   "fields": [
+    {"name": "machine", "type": "string", "doc": "the machine: `local` for this home's own"},
+    {"name": "folders", "type": {"list": "string"}, "doc": "the folders looked through"},
+    {"name": "host", "type": {"optional": "string"}, "doc": "its host's name, as it says it"},
+    {"name": "user", "type": {"optional": "string"}, "doc": "the user it was read as"},
+    {"name": "found", "type": {"list": "object"}, "doc": "each instance: {kind: server | client | node, path, running, ...} (probe.py's); a server this home: `this`; a node this home's: `mine`"},
+    {"name": "said", "type": {"list": "object"}, "doc": "each folder it could not read or found nothing in: {folder, why}"},
+    {"name": "error", "type": {"optional": "string"}, "doc": "why the machine could not be looked at now (unreachable, no python3 there, no answer in time): found and said empty"}
+   ]
+  }
+ },
+ "ops": {
+  "add": {
+   "doc": "A machine listed and a link kept up to it from now on. Refused: a name not one, or taken, or a reach not a command.",
+   "params": [
+    {"name": "name", "type": "string"},
+    {"name": "reach", "type": {"list": "string"}},
+    {"name": "home", "type": "string", "default": "~/.lighthouse-node"},
+    {"name": "client", "type": "boolean", "default": false, "doc": "(1.6) listed as a client of this home (Machine's `client`): as a client's join lists it"},
+    {"name": "used", "type": {"optional": "boolean"}, "default": null, "doc": "(1.7) whether this home uses it as a client of its own (Machine's `used`); null: not said -- a client, as before 1.7"},
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Lighthouse folders (Machine's `folders`)"},
+    {"name": "window", "type": {"optional": "boolean"}, "default": null, "doc": "(1.8) false: a client with no window onto this home's page (Machine's `window`)"},
+    {"name": "instance", "type": "boolean", "default": false, "doc": "(1.9) a Lighthouse instance of this server's (Machine's `instance`): refused unless this home is a server's folder, or with `client`"}
+   ],
+   "returns": "Machine",
+   "errors": ["refused"]
+  },
+  "remove": {
+   "doc": "A machine no longer listed: its link closed, its socket on the home removed. What runs in its supervisor there runs on. Whether there was one.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "boolean"
+  },
+  "list": {
+   "doc": "The machines listed, as machines.json says.",
+   "params": [],
+   "returns": {"list": "Machine"},
+   "ordered": false
+  },
+  "state": {
+   "doc": "Each machine's link as it is now (`name`: that one's alone; not_found where it is not listed).",
+   "params": [{"name": "name", "type": {"optional": "string"}, "default": null}],
+   "returns": {"list": "State"},
+   "errors": ["not_found"],
+   "ordered": false
+  },
+  "watch": {
+   "doc": "Each machine's State, then each again as it changes (a machine removed: its last State, `unreachable`, its `why` saying so), until the watcher hangs up.",
+   "params": [],
+   "returns": "State",
+   "feed": true,
+   "ordered": false
+  },
+  "create": {
+   "doc": "A machine added by kind, as a job: a container started first (kind container, on `fields.on`: local or a machine listed), Python tested there (3.9 or newer), the folder `folder` of the home's machine copied in (to `to`, else <its home folder there>/<its name>; something there already: the job asks first -- `answer`), then the machine listed and its link watched coming up. `fields`, each kind's: ssh {host, user?, key?, port?}, gcloud {zone, instance, project}, container {image?, on?}, command {command}. Invalid: a name taken or not one, a kind or field not one, a folder not there.",
+   "params": [
+    {"name": "name", "type": "string"},
+    {"name": "kind", "type": "string"},
+    {"name": "fields", "type": "object", "default": {}},
+    {"name": "folder", "type": {"optional": "string"}, "default": null},
+    {"name": "to", "type": {"optional": "string"}, "default": null},
+    {"name": "home", "type": "string", "default": "~/.lighthouse-node"},
+    {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null, "doc": "(1.7) its Lighthouse folders (Machine's `folders`); it is added as no client of this home (`used` false: the user's, 2026-12-07)"}
+   ],
+   "returns": "Job",
+   "errors": ["invalid", "refused"],
+   "ordered": false
+  },
+  "delete": {
+   "doc": "A machine added by kind removed, as a job: taken off the list, its container deleted (only one started for it, still carrying its label) -- or, where adding it made Lighthouse's folder there, Lighthouse stopped there and that folder deleted; a folder copied onto a server stays. Refused: one not added by kind (`remove` takes it off the list); not_found: no such machine.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "Job",
+   "errors": ["refused", "not_found"],
+   "ordered": false
+  },
+  "jobs": {
+   "doc": "Each job running, and each ended in the last ten minutes, oldest first.",
+   "params": [],
+   "returns": {"list": "Job"},
+   "ordered": false
+  },
+  "answer": {
+   "doc": "The answer to what job `job` asks now: `choice` into (copy into the folder there), other (into `folder`, a full path there: asked again if that is there too) or skip (no copy) -> the job. not_found: it asks nothing now.",
+   "params": [
+    {"name": "job", "type": "string"},
+    {"name": "choice", "type": "string"},
+    {"name": "folder", "type": {"optional": "string"}, "default": null}
+   ],
+   "returns": "Job",
+   "errors": ["invalid", "not_found"],
+   "ordered": false
+  },
+  "details": {
+   "doc": "What is known of each machine listed, and of each added by kind and not listed.",
+   "params": [],
+   "returns": {"list": "Details"},
+   "ordered": false
+  },
+  "serve": {
+   "doc": "A Lighthouse home started on machine `name` (1.2; DESIGN.md, \"Step 27\", 1), as a job: Node (22.13 or newer) and Python (3.11 or newer) checked there, this machine's Lighthouse checkout copied in (to `to`, else <its home folder there>/lighthouse; something there already: the job asks first, as an add's copy does -- `answer`), installed and built there, and its home `home` started (`lighthouse --home <home> start --port <port>`); kept in <home>/servers.json. Invalid: a home, port or folder not one, or Lighthouse here not a checkout. not_found: no such machine.",
+   "params": [
+    {"name": "name", "type": "string"},
+    {"name": "home", "type": {"optional": "string"}, "default": null},
+    {"name": "port", "type": {"optional": "integer"}, "default": null},
+    {"name": "to", "type": {"optional": "string"}, "default": null}
+   ],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  },
+  "unserve": {
+   "doc": "The Lighthouse home started on machine `name` stopped (`lighthouse --home <home> stop --all` there), as a job; its record dropped, its folders left there. not_found: none was started there.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  },
+  "servers": {
+   "doc": "Each Lighthouse home started on a machine, with whether its platform answers now (asked there, the answer kept 20 s).",
+   "params": [],
+   "returns": {"list": "Server"},
+   "ordered": false
+  },
+  "lend": {
+   "doc": "(1.3) This machine lent to the Lighthouse home started on machine `name`, as a job: from now on the way back over that machine's link is answered (each a command run here, as this machine's user), and that home lists this machine as `named` (default: what this home calls its machine, else its host name), its Lighthouse folder here <home>/windows/<name>/node; done once that home reaches it. Invalid: the machine not reachable now, or `named` not a name, or that home lists another machine by it. not_found: no home was started there.",
+   "params": [{"name": "name", "type": "string"}, {"name": "named", "type": {"optional": "string"}, "default": null}, {"name": "window", "type": {"optional": "boolean"}, "default": null, "doc": "(1.8) false: this machine has no window onto that home's page (`lighthouse client connect --no-window`), and that home lists it so where its lighthouse knows how"}],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  },
+  "join": {
+   "doc": "(1.5) The Lighthouse home already running on machine `name` (its folder there `home`, ~/.lighthouse by default) joined, as a job, for this machine to be its client (`lighthouse client connect`): its address read there, its code folder found (`code`, else what its own agents/bin/lighthouse runs, else ~/lighthouse), and kept as joined -- lending then works as for a home started from here; a joined home is never stopped from here. Invalid: this machine, a path not full, or a home started from here kept there already. not_found: no such machine.",
+   "params": [{"name": "name", "type": "string"}, {"name": "home", "type": {"optional": "string"}, "default": null}, {"name": "code", "type": {"optional": "string"}, "default": null}],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  },
+  "retry": {
+   "doc": "(1.4) Machine `name`'s link tried again at once, where it is down and waits out its backoff -- its backoff from its first again; one being tried, or up: nothing done. Its State as it was asked; not_found where it is not listed.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "State",
+   "errors": ["not_found"],
+   "ordered": false
+  },
+  "instances": {
+   "doc": "(1.7) The Lighthouse instances on each machine: its Lighthouse folders looked through, reading only -- this home's own machine here, each other one reachable over its link, a program its supervisor there runs once (python3 there); this home's own folders, and its clients' folder, looked through here too. One that can't be looked at now says why (Found's `error`).",
+   "params": [],
+   "returns": {"list": "Found"},
+   "ordered": false
+  },
+  "use": {
+   "doc": "(1.7) Machine `name` used by this home as a client of its own from now on (Machine's `used`): the user's 'Start a client here'; its folder there marked so (node.json). not_found: it is not listed.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "Machine",
+   "errors": ["not_found"],
+   "ordered": false
+  },
+  "unuse": {
+   "doc": "(1.7) Machine `name` no longer used by this home as a client (what runs there runs on; nothing new is placed there); its folder there marked so. not_found: it is not listed.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "Machine",
+   "errors": ["not_found"],
+   "ordered": false
+  },
+  "folders": {
+   "doc": "(1.7) Machine `name`'s Lighthouse folders (`local`: this home's own machine's): as they are (`folders` null), or said ([]: the defaults again) -> them. not_found: it is not listed.",
+   "params": [{"name": "name", "type": "string"}, {"name": "folders", "type": {"optional": {"list": "string"}}, "default": null}],
+   "returns": {"list": "string"},
+   "errors": ["not_found"],
+   "ordered": false
+  },
+  "listing": {
+   "doc": "(1.11, step 35) Machine `name`'s folders in `dir` (none: its home folder), folders only, for a start box's Browse… -- listed there as listdir.py says them, by a program run once on it through its supervisor (`local`: in this process); nothing placed there, nothing kept. -> {dir, home, folders, more}. not_found: it is not listed; unavailable: its link is down, or it does not answer; invalid: `dir` is not a folder there.",
+   "params": [{"name": "name", "type": "string"}, {"name": "dir", "type": {"optional": "string"}, "default": null}],
+   "returns": "Listing",
+   "errors": ["invalid", "not_found", "unavailable"],
+   "ordered": false
+  },
+  "starting": {
+   "doc": "(1.7, DESIGN.md \"Step 34\") What starting it would run, running nothing -- for the user's confirmation: {what, machine, folder, port, command}. `what`: server (a new server on `machine` -- here, a home at `folder` started from this checkout; another, step 27's serve, its home `folder`), found (the server found stopped at `path` on `machine`, started by its own lighthouse), client (this machine a client of the server found running at `path` on `machine`, in `folder`: `lighthouse client connect --folder`). Invalid: why it can't (a folder holding another Lighthouse, a port in use here). not_found: no such machine.",
+   "params": [{"name": "what", "type": "string"}, {"name": "machine", "type": "string"}, {"name": "path", "type": {"optional": "string"}, "default": null}, {"name": "folder", "type": {"optional": "string"}, "default": null}, {"name": "port", "type": {"optional": "integer"}, "default": null}, {"name": "client", "type": {"optional": "object"}, "default": null}],
+   "returns": "object",
+   "errors": ["invalid", "not_found"],
+   "ordered": false
+  },
+  "start": {
+   "doc": "(1.7) It started (`starting`'s), as a job -- only ever the user's click, once confirmed; never from a look (`instances`). (1.10) Also runs the reviewed client lifecycle jobs.",
+   "params": [{"name": "what", "type": "string"}, {"name": "machine", "type": "string"}, {"name": "path", "type": {"optional": "string"}, "default": null}, {"name": "folder", "type": {"optional": "string"}, "default": null}, {"name": "port", "type": {"optional": "integer"}, "default": null}, {"name": "client", "type": {"optional": "object"}, "default": null}],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  },
+  "unlend": {
+   "doc": "(1.3) This machine taken back from the Lighthouse home on machine `name`: at once, each command the way back runs here for it ended and new ones refused; then, as a job, the machine it lists removed there (where lending listed it) and the supervisor of its folder here stopped, with what it ran. not_found: this machine is not lent to it.",
+   "params": [{"name": "name", "type": "string"}],
+   "returns": "Job",
+   "errors": ["invalid", "not_found", "refused"],
+   "ordered": false
+  }
+ },
+ "generated": {
+  "python": "machines_client.py",
+  "typescript": [{"file": "../../platform/src/connections/services/machines_service_client.gen.ts"}]
+ }
+}

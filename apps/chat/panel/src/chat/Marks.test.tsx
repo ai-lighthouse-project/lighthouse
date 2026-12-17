@@ -3,7 +3,7 @@
 // marks; an actor with no picture its dot.
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { actorOf, gathererOf, homeOf, replyOf, sentMessageOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, AT, showEveryKind, testPage, turn } from "./testing";
 import type { Actor, Turn } from "./types";
 

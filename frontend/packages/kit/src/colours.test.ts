@@ -1,8 +1,8 @@
-// The colours the platform gives a panel (@galaxia/tokens' PANEL_COLOURS: kit.css's, and what the page hands it as its
+// The colours the platform gives a panel (@lighthouse/tokens' PANEL_COLOURS: kit.css's, and what the page hands it as its
 // theme changes) are its own, light and dark. (That a panel reads none it is not given -- one left out falls back to the
 // panel's light value, and stays light in the dark theme -- is each panel's own tests': Lighthouse comes with no app, and
 // lighthouse-fileedit checks its panel's against kit.css.)
-import { DARK, declared, LIGHT, PANEL_COLOURS, PANEL_DARK } from "@galaxia/tokens";
+import { DARK, declared, LIGHT, PANEL_COLOURS, PANEL_DARK } from "@lighthouse/tokens";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

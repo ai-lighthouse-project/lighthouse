@@ -18,15 +18,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
-from galaxia.core.log import query, schema as log_schema, service as log_service  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
+from lighthouse.core.log import query, schema as log_schema, service as log_service  # noqa: E402
 
 
 def start_service(home: str) -> subprocess.Popen:
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", log_client.ENV)}
     env["PYTHONPATH"] = ROOT
-    p = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.core.log.service", "--home", home], cwd=ROOT, env=env,
+    p = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.core.log.service", "--home", home], cwd=ROOT, env=env,
                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if not log_client.wait_for(homes.log_socket(home), 10):
         p.kill()
@@ -201,9 +201,9 @@ class ReadSchemaTest(unittest.TestCase):
             self.assertEqual([r[1] for r in conn.execute(f"PRAGMA table_info({table})")], columns)
         self.assertEqual(described["mutable"]["events"], ["tokens", "counted"])
         self.assertEqual(described["property_prefix"], "p_")
-        from galaxia.agents.context.interface import property_column
+        from lighthouse.agents.context.interface import property_column
         self.assertEqual(property_column("channel"), log_schema.column("channel"))    # ag's rule is the schema's
-        from galaxia.agents.context.store import operations
+        from lighthouse.agents.context.store import operations
         self.assertEqual(operations.KEPT, log_schema.KEPT)
 
     def test_two_connections_making_a_new_file_s_index_at_once_make_it_once(self):
@@ -243,7 +243,7 @@ class ReadSchemaTest(unittest.TestCase):
         """Each conversation's events with an id, in the order stored, with their types: over the identifying
         properties as `events_id` is, made again as they change; a file from before it gets it from `create` (what
         the log service runs on its first commit)."""
-        from galaxia.core.log import store
+        from lighthouse.core.log import store
         conn = sqlite3.connect(":memory:", isolation_level=None)
         self.addCleanup(conn.close)
         log_schema.create(conn)
@@ -268,7 +268,7 @@ class ReadSchemaTest(unittest.TestCase):
 
 class QueryTest(unittest.TestCase):
     def test_history_identity_checks_are_batched_per_channel(self):
-        from galaxia.core.log import store
+        from lighthouse.core.log import store
         conn = sqlite3.connect(":memory:")
         self.addCleanup(conn.close)
         log_schema.create(conn)
@@ -297,7 +297,7 @@ class QueryTest(unittest.TestCase):
     def test_rows_by_type_property_and_order(self):
         conn = sqlite3.connect(":memory:")
         log_schema.create(conn)
-        from galaxia.core.log import store
+        from lighthouse.core.log import store
         ids = store.declare(conn, [{"name": "a", "properties": [{"name": "channel"}]}, {"name": "b"}])
         sp = store.spec(conn)
         for i, (t, ch) in enumerate([("a", "c1"), ("b", None), ("a", "c2"), ("a", "c1")]):

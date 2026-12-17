@@ -1,4 +1,4 @@
-"""Notepad's own tests: its backend's setup(galaxia) given galaxia_app's fake Lighthouse's object, as its program gives it
+"""Notepad's own tests: its backend's setup(lighthouse) given lighthouse_app's fake Lighthouse's object, as its program gives it
 connect()'s -- imported by its package's name (notepad.backend), as from this folder (`python -m unittest discover -s
 tests`) or anywhere after `pip install -e .`, with no sys.path of its own."""
 
@@ -6,7 +6,7 @@ import os
 import time
 import unittest
 
-from galaxia_app.testing import FakeGalaxia
+from lighthouse_app.testing import FakeLighthouse
 
 from notepad.backend import setup
 
@@ -15,7 +15,7 @@ FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # its a
 
 class NotepadTest(unittest.TestCase):
     def setUp(self):
-        self.fake = FakeGalaxia(setup, folder=FOLDER)
+        self.fake = FakeLighthouse(setup, folder=FOLDER)
         self.addCleanup(self.fake.close)
         self.inst = self.fake.open(folder=FOLDER)
 
@@ -55,7 +55,7 @@ class NotepadTest(unittest.TestCase):
         self.assertEqual(self.fake.request(self.inst, "GET", "count").json(), {"notes": 1, "panels": 0})
 
     def test_a_reminder_waits_as_the_user_set_it(self):
-        self.assertEqual(self.fake.galaxia.settings.get(), {"remind_after": "5", "tell_agents": True})
+        self.assertEqual(self.fake.lighthouse.settings.get(), {"remind_after": "5", "tell_agents": True})
         self.assertEqual(self.fake.json(self.inst, "POST", "remind", {"text": "x"}), (200, {"in": 5.0}))
         self.fake.set_settings(remind_after="30")
         self.assertEqual(self.fake.json(self.inst, "POST", "remind", {"text": "x"}), (200, {"in": 30.0}))

@@ -7,10 +7,10 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../core/api/query";
 import type { Home } from "../core/api/types";
-import { clock, compact, plural, span } from "@galaxia/ui/format";
+import { clock, compact, plural, span } from "@lighthouse/ui/format";
 import { harnessLabel } from "../core/model/harness";
-import { Markdown } from "@galaxia/ui/Markdown";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { Markdown } from "@lighthouse/ui/Markdown";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { extractsKey, type Rec } from "./data";
 import { SaveTo, saversOf } from "./Save";
 import {

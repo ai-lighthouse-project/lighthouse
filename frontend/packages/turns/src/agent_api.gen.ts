@@ -1,5 +1,5 @@
-// agent_api 11.14's types, as its answers carry them in JSON: GENERATED from galaxia/agents/protocols/agent_api.json
-// by `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
+// agent_api 11.14's types, as its answers carry them in JSON: GENERATED from lighthouse/agents/protocols/agent_api.json
+// by `python -m lighthouse.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 // Each record an interface of its fields: one that may be left out optional (`?`), one that may be null
 // `| null`; an enum its values; a union of records its members, each naming itself by its `tag`.
 
@@ -391,7 +391,7 @@ export interface Read {
 
 /** A text of an event a page sent once (`events`' `spans`): sent empty at its `path` in the event of row `row` (keys and
  * indexes, as a Cut's), its value the event's longest string's -- at `within` -- from `start` to `end`, in UTF-16 code
- * units (a JavaScript string's: @galaxia/turns' spans.ts puts it back).
+ * units (a JavaScript string's: @lighthouse/turns' spans.ts puts it back).
  */
 export interface Span {
   row: number;
@@ -1349,7 +1349,7 @@ export interface Part {
   took?: unknown;
   said?: PartSaid;
   label?: string;
-  /** a shell command's: the files it says it changes (galaxia/utils/files' `says_writes`), read from no directory --
+  /** a shell command's: the files it says it changes (lighthouse/utils/files' `says_writes`), read from no directory --
    * each as the command names it, a relative one from where it runs; none where it says none
    */
   writes?: string[];
@@ -1676,7 +1676,7 @@ export interface Saving {
   version?: string;
 }
 
-/** An agent that changed a file lately (`writers`; galaxia/utils/files/who.py's): its group, id, when, how (created,
+/** An agent that changed a file lately (`writers`; lighthouse/utils/files/who.py's): its group, id, when, how (created,
  * modified, deleted) -- its latest change of the file.
  */
 export interface Writer {
@@ -1686,13 +1686,13 @@ export interface Writer {
   how: string;
 }
 
-/** The app an agent is the own agent of, as `galaxia actors` names it. */
+/** The app an agent is the own agent of, as `lighthouse actors` names it. */
 export interface AppShown {
   name: string;
   label: string;
 }
 
-/** An agent as `galaxia actors` shows it (coordination's reach.py `shown`): its id, name, status, harness, directory,
+/** An agent as `lighthouse actors` shows it (coordination's reach.py `shown`): its id, name, status, harness, directory,
  * what it was asked, its recap, when last active, whether it is the asker, a coordinator agent, the agent that started
  * it and, one started so, whether the user touched it; where its group's saved ones are read, whether it is saved and
  * its folder (the platform's to fill); an app's own agent's app (and, its older form, `<app>: true`); the group it is
@@ -1741,7 +1741,7 @@ export interface ActorShown {
   [key: string]: unknown;
 }
 
-/** An app that starts an agent of its own (`galaxia actors apps`). */
+/** An app that starts an agent of its own (`lighthouse actors apps`). */
 export interface AppStarter {
   name: string;
   label: string;
@@ -1805,7 +1805,7 @@ export interface Attached {
 }
 
 /** Who a message an agent was given is from, where another agent sent it, a watch's news told it, an app sent its own
- * message or a prompt the agent scheduled for itself fired (galaxia/agents/model/sender.py): `from` "actor",
+ * message or a prompt the agent scheduled for itself fired (lighthouse/agents/model/sender.py): `from` "actor",
  * "coordinator", "update" (a watch's news), "app" or "schedule" (a prompt it scheduled, which its harness sends as the
  * user's: Claude Code's ScheduleWakeup, CronCreate, a /loop's); the sender's `id` (a coordinator agent's None where it
  * named none; news: the actor watched; an app's: its name; a schedule's: its task's), an actor's `name`, a coordinator
@@ -1863,9 +1863,9 @@ export interface Said {
   line?: string;
 }
 
-/** `galaxia actors list`: the asker's group (`gatherer`), its id (`you`), the node a coordinator agent is over (`node`),
- * the actors (each with whether it is saved and its folder), the coordinator agents over it (`over`, the nearest
- * first), how many closed ones are not listed.
+/** `lighthouse actors list`: the asker's group (`gatherer`), its id (`you`), the node a coordinator agent is over
+ * (`node`), the actors (each with whether it is saved and its folder), the coordinator agents over it (`over`, the
+ * nearest first), how many closed ones are not listed.
  */
 export interface ActorsListed {
   gatherer: string;
@@ -1876,7 +1876,7 @@ export interface ActorsListed {
   closed: number;
 }
 
-/** `galaxia actors coordinators`: the asker's id, its node, the coordinator agents over it (the nearest first) and, a
+/** `lighthouse actors coordinators`: the asker's id, its node, the coordinator agents over it (the nearest first) and, a
  * coordinator agent's, those under it.
  */
 export interface CoordinatorsShown {
@@ -1886,22 +1886,22 @@ export interface CoordinatorsShown {
   under: ActorShown[];
 }
 
-/** `galaxia actors who`: the file's path, and the actors that changed it lately, the latest first (one of another group
- * by its id and group alone: `other`).
+/** `lighthouse actors who`: the file's path, and the actors that changed it lately, the latest first (one of another
+ * group by its id and group alone: `other`).
  */
 export interface WhoChanged {
   path: string;
   actors: ActorShown[];
 }
 
-/** `galaxia actors send`: sent, to whom, and how its session took it. */
+/** `lighthouse actors send`: sent, to whom, and how its session took it. */
 export interface ActorMessaged {
   sent: boolean;
   to: ActorShown;
   session: SentTo;
 }
 
-/** `galaxia actors new`: started, the actor (with whether it is saved and its folder, where it was put in one), the
+/** `lighthouse actors new`: started, the actor (with whether it is saved and its folder, where it was put in one), the
  * asker's words as a lead (a subagent's start that made it one), an app's agent's app ({name, label, key, root}; and
  * its older form, `<app>:` {key, root}).
  */
@@ -1916,7 +1916,7 @@ export interface ActorStarted {
   [key: string]: unknown;
 }
 
-/** `galaxia actors apps`: the apps that start an agent of their own. */
+/** `lighthouse actors apps`: the apps that start an agent of their own. */
 export interface AppsOffered {
   apps: AppStarter[];
 }
@@ -1932,7 +1932,7 @@ export interface ActorWaited {
   reply: string | null;
 }
 
-/** `galaxia actors wait`: each actor waited on, in the order named. */
+/** `lighthouse actors wait`: each actor waited on, in the order named. */
 export interface ActorsWaited {
   actors: ActorWaited[];
   /** (10.31) why it ended before its time with an actor not done: its agent service stopping gracefully (the wait ended
@@ -1941,8 +1941,8 @@ export interface ActorsWaited {
   cut?: string;
 }
 
-/** `galaxia actors close`: whether the actor was closed now, or is to be once its turn is over (`pending`: the asker's
- * own), and the actor.
+/** `lighthouse actors close`: whether the actor was closed now, or is to be once its turn is over (`pending`: the
+ * asker's own), and the actor.
  */
 export interface ActorClosed {
   closed: boolean;
@@ -1964,7 +1964,7 @@ export interface Reach {
   over: string[];
 }
 
-/** A turn's start, as Chat's view starts its turns (`events`' `openings`; galaxia/agents/knowledge/history/drawn.py):
+/** A turn's start, as Chat's view starts its turns (`events`' `openings`; lighthouse/agents/knowledge/history/drawn.py):
  * the row of the message that starts it, when it was stored, its words (whole: what Chat draws of a turn it holds by
  * its message alone, and matches the sends with -- step 36's (B)), their kind (the harness's rules': "user", a command
  * typed...), and -- one not none's (the session's first, another's; an app's carrying the user's words) -- who it is
@@ -2036,7 +2036,7 @@ export interface SubagentsHandedOver {
 /** (11.4, step 43 I5b) A Lighthouse instance of the server, as the agent service knows it (the instances table) and the
  * router says it is up.
  */
-export interface GalaxiaInstance {
+export interface LighthouseInstance {
   /** its id (its home's id.json) */
   id: string;
   /** its name */
@@ -2054,7 +2054,7 @@ export interface GalaxiaInstance {
 /** (11.4, step 43 I5b) The Lighthouse instances of this home's server: which this one is, which is the first (the one
  * whose apps and agents were there before instances were kept), and each.
  */
-export interface GalaxiaInstances {
+export interface LighthouseInstances {
   /** this instance's id (null: not registered yet) */
   own: string | null;
   /** the first instance's id */
@@ -2063,5 +2063,5 @@ export interface GalaxiaInstances {
    */
   split: boolean;
   /** every instance, the first first */
-  instances: GalaxiaInstance[];
+  instances: LighthouseInstance[];
 }

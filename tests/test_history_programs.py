@@ -1,6 +1,6 @@
-"""A galaxia_exec program's run as the history reader pairs it with its call (DESIGN.md, "Step 33", 7;
-galaxia/agents/knowledge/history/programs.py, events.py's `_read`): the platform's records of it (exec_call, exec_ended:
-galaxia/platform/src/agents/exec.ts, whose own test is galaxia/platform/test/exec.test.ts) read at the call's result --
+"""A lighthouse_exec program's run as the history reader pairs it with its call (DESIGN.md, "Step 33", 7;
+lighthouse/agents/knowledge/history/programs.py, events.py's `_read`): the platform's records of it (exec_call, exec_ended:
+lighthouse/platform/src/agents/exec.ts, whose own test is lighthouse/platform/test/exec.test.ts) read at the call's result --
 its calls, each with its own result, as a Codex script's are, in Chat's commands (its backend: chat_backend.py), each
 saying which program it is of (its row: its line, its code, what it printed); its chat_say calls commands in their
 place, and the agent's messages, after them all, once, not again where the agent repeats one itself. Direct native slots can identify a run. Legacy rows and Code Mode wrappers retain their own outputs."""
@@ -14,14 +14,14 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.knowledge.history import events, programs, turn_files
-from galaxia.agents.model.agent import GroupId
-from galaxia.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE
+from lighthouse.agents.knowledge.history import events, programs, turn_files
+from lighthouse.agents.model.agent import GroupId
+from lighthouse.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE
 import chat_backend  # noqa: E402
 import test_platform_files as files_test  # noqa: E402 - its group of a test's own, its events
 
-EXEC = "mcp__ag-apps__galaxia_exec"
-CODE = "n = galaxia.machine.run(command='grep -c TODO a.py')['output']\ngalaxia.app('notes').add(page='TODOs', markdown=n)\nprint(n)"
+EXEC = "mcp__ag-apps__lighthouse_exec"
+CODE = "n = lighthouse.machine.run(command='grep -c TODO a.py')['output']\nlighthouse.app('notes').add(page='TODOs', markdown=n)\nprint(n)"
 
 
 def run_records(run, code, calls, ok=True):
@@ -134,11 +134,11 @@ class ProgramsTest(unittest.TestCase):
                          [("lines", 3), ("lines", 7)])                       # its record's, by its id
 
     def test_a_program_a_codex_script_runs_is_its_calls_there(self):
-        # a Codex agent calls galaxia_exec from its code-mode script (its own commands refused under the switch): the
-        # program's calls in the galaxia_exec call's place among the script's, each its own row, its galaxia.say the
+        # a Codex agent calls lighthouse_exec from its code-mode script (its own commands refused under the switch): the
+        # program's calls in the lighthouse_exec call's place among the script's, each its own row, its lighthouse.say the
         # agent's message, the executor's record of a call paired with its row by `<run>:<n>`
         source = ("await tools.mcp__ag_apps__chat_say({text:\"Counting.\", type:\"progress_update\"});\n"
-                  f"const r = await tools.mcp__ag_apps__galaxia_exec({{code: {json.dumps(CODE)}}});\ntext(r);\n")
+                  f"const r = await tools.mcp__ag_apps__lighthouse_exec({{code: {json.dumps(CODE)}}});\ntext(r);\n")
         printed = json.dumps({"content": [{"type": "text", "text": "2\n"}], "isError": False})
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count the TODOs"),
                  *run_records("r1", CODE, [say("Two to find.", PERSISTENT_MESSAGE), grep(), notes()]),
@@ -162,9 +162,9 @@ class ProgramsTest(unittest.TestCase):
                 if p["kind"] == "text" and p.get("message_type")]
         self.assertCountEqual(said, [("Counting.", PROGRESS_UPDATE), ("Two to find.", PERSISTENT_MESSAGE)])
 
-    def test_a_program_by_its_name_since_the_rename_is_one_too(self):
-        # (RENAME.md, stage C1) an agent launched since the rename to Lighthouse calls lighthouse_exec -- by name (Claude
-        # Code's MCP tool) and from Codex's code-mode script -- read as galaxia_exec is: its program's calls in its place
+    def test_a_program_by_its_mcp_name_and_from_codex_s_code_mode_is_one_too(self):
+        # an agent calls lighthouse_exec by its MCP name (Claude Code's tool) and from Codex's code-mode script: its
+        # program's calls in its place
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                  files_test.call("x1", "mcp__ag-apps__lighthouse_exec", {"code": CODE}),
                  *native_records(RUN_ONE, "x1", CODE, [grep(), notes()]),
@@ -184,7 +184,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual([c["program"]["id"] for c in got[:-1]], ["r3"] * 2)
 
     def test_a_command_s_description_is_its_line_as_bash_s_is_in_a_program_and_in_a_codex_script_s(self):
-        # galaxia.machine.run(..., description=...): the user's (exec.ts's DESCRIBED), kept in its record's input, never
+        # lighthouse.machine.run(..., description=...): the user's (exec.ts's DESCRIBED), kept in its record's input, never
         # the executor's: its view's description and Chat's line for it, as Bash's -- a Claude Code program's and one a
         # Codex script runs (events.py's _programs_in) alike; a command given none, or an empty one, its own line
         described = {**grep(), "input": {"command": "grep -c TODO a.py", "description": "Count the TODOs"}}
@@ -197,7 +197,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual(got[0]["call"]["view"]["description"], "Count the TODOs")
         self.assertNotIn("description", got[1]["call"]["view"])
         self.assertEqual([c["text"] for c in got], ["Count the TODOs", "grep -c TODO a.py", "notes_add"])
-        source = f"const r = await tools.mcp__ag_apps__galaxia_exec({{code: {json.dumps(CODE)}}});\ntext(r);\n"
+        source = f"const r = await tools.mcp__ag_apps__lighthouse_exec({{code: {json.dumps(CODE)}}});\ntext(r);\n"
         printed = json.dumps({"content": [{"type": "text", "text": "2\n"}], "isError": False})
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count the TODOs"),
                  *run_records("r2", CODE, [described, notes()]),
@@ -227,7 +227,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual(got[2]["call"]["view"]["command"], "set -e\ngit status --short\ngit diff --stat")
 
     def test_an_edit_is_shown_as_its_files_edit_each_replacement_its_own_as_replace_s_one_is(self):
-        # galaxia.machine.edit(path, [(old, new), {old, new, all}]): as its record keeps what the program gave (JSON:
+        # lighthouse.machine.edit(path, [(old, new), {old, new, all}]): as its record keeps what the program gave (JSON:
         # a tuple a list), each pair an edit of the view; replace's its one
         edit = {"tool": "executor_edit", "kind": "machine", "short": "edit", "ok": True, "output": "{}",
                 "input": {"path": "/w/a.py", "edits": [["a", "b"], {"old": "c", "new": "d", "all": True}, "junk"]}}
@@ -247,9 +247,9 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual((got[0]["call"]["view"]["shape"], got[0]["call"]["view"]["path"]), ("edit", "/w/a.py"))
 
     def test_a_program_s_description_is_its_line_while_it_runs_and_after_its_calls_rows_their_own(self):
-        # galaxia_exec(code, description): the user's (the platform's told.ts) -- the program's line (calls.py's
+        # lighthouse_exec(code, description): the user's (the platform's told.ts) -- the program's line (calls.py's
         # `label`: the turn's last action, Chat's running line and its collapsed commands), while it runs and once its
-        # calls are known, in place of "ag-apps · galaxia_exec" and of its calls' lines joined; its calls still each
+        # calls are known, in place of "ag-apps · lighthouse_exec" and of its calls' lines joined; its calls still each
         # its own row in Chat's commands. One given none, or only spaces, keeps today's line.
         said = {"code": CODE, "description": "Count the\n TODOs  in a.py"}
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
@@ -273,15 +273,15 @@ class ProgramsTest(unittest.TestCase):
         for channel, given in (("p16", none), ("p17", blank)):                          # (running: none known yet)
             self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
                      files_test.call("x1", EXEC, given), channel=channel)
-            self.assertEqual(self.call_part(channel, "x1")["label"], "ag-apps · galaxia_exec")
+            self.assertEqual(self.call_part(channel, "x1")["label"], "ag-apps · lighthouse_exec")
 
     def test_a_program_s_description_a_codex_script_runs_is_its_place_in_the_script_s_line(self):
-        # a Codex agent's galaxia_exec, from its code-mode script (events.py's _programs_in): the script's line its
+        # a Codex agent's lighthouse_exec, from its code-mode script (events.py's _programs_in): the script's line its
         # calls' lines, a described program's its description in place of its calls' (its calls each still its own
         # row); a script whose programs were given none, today's line -- its programs' calls' lines
         def script(given):
             return ("await tools.mcp__ag_apps__chat_say({text:\"Counting.\", type:\"progress_update\"});\n"
-                    f"const r = await tools.mcp__ag_apps__galaxia_exec({json.dumps(given)});\ntext(r);\n")
+                    f"const r = await tools.mcp__ag_apps__lighthouse_exec({json.dumps(given)});\ntext(r);\n")
         printed = json.dumps({"content": [{"type": "text", "text": "2\n"}], "isError": False})
         lines = {}
         for channel, given in (("p18", {"code": CODE, "description": "Count the TODOs"}), ("p19", {"code": CODE})):
@@ -302,7 +302,7 @@ class ProgramsTest(unittest.TestCase):
 
     def test_codex_programs_keep_their_description_when_the_code_is_assembled_in_javascript(self):
         source = ('const command = "grep -c TODO a.py";\n'
-                  'await tools.mcp__ag_apps__galaxia_exec({code: `print(${JSON.stringify(command)})`,'
+                  'await tools.mcp__ag_apps__lighthouse_exec({code: `print(${JSON.stringify(command)})`,'
                   ' description: "Count the TODOs"});')
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count"),
                  ("tool_call", {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}),
@@ -312,7 +312,7 @@ class ProgramsTest(unittest.TestCase):
 
     def test_codex_raw_python_template_recovers_its_recorded_commands(self):
         code = r"print('two\r\n')"
-        source = ('await tools.mcp__ag_apps__galaxia_exec({'
+        source = ('await tools.mcp__ag_apps__lighthouse_exec({'
                   f'code: String.raw`{code}`, description: "Count the TODOs"' '});')
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count"),
                  *run_records("r1", code, [grep()]),
@@ -326,7 +326,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertIn("Script completed", wrapper["output"])
 
     def test_codex_runtime_programs_show_before_the_transcript_and_keep_parallel_runs_distinct(self):
-        source = ('await Promise.all(names.map(name => tools.mcp__ag_apps__galaxia_exec('
+        source = ('await Promise.all(names.map(name => tools.mcp__ag_apps__lighthouse_exec('
                   '{code: programs[name], description: names[name]})));')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
         channel = "live-codex"
@@ -371,7 +371,7 @@ class ProgramsTest(unittest.TestCase):
     def test_a_codex_program_that_answers_before_its_first_command_keeps_the_wrapper_output(self):
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec",
                 "input": ('const program = String.raw`print(2)`; const label = "Start counting";'
-                          'const got = await tools.mcp__ag_apps__galaxia_exec({code: program, description: label});'
+                          'const got = await tools.mcp__ag_apps__lighthouse_exec({code: program, description: label});'
                           'text(got.content);')}
         result = {"type": "custom_tool_call_output", "call_id": "x1", "output": "Script completed"}
         channel = "early-codex"
@@ -398,7 +398,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual([(r["text"], r["after"]) for r in turn["replies"] if r["kind"] == "text"], [("Started.", 2)])
 
     def test_a_codex_wrapper_keeps_its_printed_result_with_a_trailing_newline(self):
-        source = ('const r=await tools.mcp__ag_apps__galaxia_exec({'
+        source = ('const r=await tools.mcp__ag_apps__lighthouse_exec({'
                   'description:"Count the TODOs",code:`print(2)`});text(r.content);\n')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
         channel = "codex-trailing-newline"
@@ -424,10 +424,10 @@ class ProgramsTest(unittest.TestCase):
 
     def test_a_codex_wrapper_with_interpolated_code_uses_the_recorded_descriptions(self):
         source = ('const cmd = "grep -c TODO a.py";\n'
-                  'const r = await tools.mcp__ag_apps__galaxia_exec({description: "Find TODOs",'
-                  'code: `print(galaxia.machine.run(${JSON.stringify(cmd)}, description="Count TODOs"))`});\n'
+                  'const r = await tools.mcp__ag_apps__lighthouse_exec({description: "Find TODOs",'
+                  'code: `print(lighthouse.machine.run(${JSON.stringify(cmd)}, description="Count TODOs"))`});\n'
                   'text(r.content)\n')
-        code = 'print(galaxia.machine.run("grep -c TODO a.py", description="Count TODOs"))'
+        code = 'print(lighthouse.machine.run("grep -c TODO a.py", description="Count TODOs"))'
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
         channel = "codex-interpolation"
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), files_test.asked("count"),
@@ -455,7 +455,7 @@ class ProgramsTest(unittest.TestCase):
 
     def test_a_yielded_codex_wrapper_stays_visible_when_the_runtime_start_arrives_late(self):
         source = ('const command = "grep -c TODO a.py";\n'
-                  'const r = await tools.mcp__ag_apps__galaxia_exec({description: "Find TODOs",'
+                  'const r = await tools.mcp__ag_apps__lighthouse_exec({description: "Find TODOs",'
                   'code: `print(${JSON.stringify(command)})`}); text(r.content);')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
         yielded = {"type": "custom_tool_call_output", "call_id": "x1",
@@ -841,7 +841,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertEqual(self.drawn(far, cold=True)[-2:], [("call", "w1"), ("result", "w1", self.completed("2\n"))])
 
     def test_a_late_program_does_not_match_an_earlier_codex_binding(self):
-        source = ('const r = await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"});'
+        source = ('const r = await tools.mcp__ag_apps__lighthouse_exec({code: "print(2)"});'
                   'text(r.content);')
         call = {"type": "custom_tool_call", "call_id": "old", "name": "exec", "input": source}
         channel = "codex-rebound"
@@ -857,7 +857,7 @@ class ProgramsTest(unittest.TestCase):
         self.assertNotIn("parent", runtime)
 
     def test_a_mixed_codex_script_keeps_its_other_tool_and_wrapper_result(self):
-        source = ('await tools.mcp__ag_apps__galaxia_exec({code: program, description: label});'
+        source = ('await tools.mcp__ag_apps__lighthouse_exec({code: program, description: label});'
                   'await tools.exec_command({cmd: "pwd"});')
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
         channel = "mixed-codex"
@@ -877,14 +877,14 @@ class ProgramsTest(unittest.TestCase):
 
     def test_a_codex_wrapper_keeps_the_output_of_an_unrecognized_tool(self):
         sources = [
-            'const command = tools.exec_command; await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"});'
+            'const command = tools.exec_command; await tools.mcp__ag_apps__lighthouse_exec({code: "print(2)"});'
             'const result = await command({cmd: "pwd"}); text(result.output);',
-            'await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"});'
+            'await tools.mcp__ag_apps__lighthouse_exec({code: "print(2)"});'
             'const result = await tools["exec_command"]({cmd: "pwd"}); text(result.output);',
             'const cwd = `${(await tools["exec_command"]({cmd: "pwd"})).output}`;'
-            'await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"}); text(cwd);',
+            'await tools.mcp__ag_apps__lighthouse_exec({code: "print(2)"}); text(cwd);',
             'const cmd = "pwd";'
-            'await tools.mcp__ag_apps__galaxia_exec({'
+            'await tools.mcp__ag_apps__lighthouse_exec({'
             'code: `print(${(await tools["exec_command"]({cmd})).output})`});',
         ]
         for n, source in enumerate(sources):
@@ -892,9 +892,9 @@ class ProgramsTest(unittest.TestCase):
                 self.check_codex_wrapper_output(f"hidden-tool-{n}", source, "/work/codex")
 
     def test_a_codex_wrapper_keeps_a_refusal_without_a_runtime_start(self):
-        source = ('await tools.mcp__ag_apps__galaxia_exec({code: "print(2)"});'
-                  'const result = await tools.mcp__ag_apps__galaxia_exec({code: ""}); text(result.content);')
-        self.check_codex_wrapper_output("refused", source, "galaxia_exec: `code`, the Python program to run")
+        source = ('await tools.mcp__ag_apps__lighthouse_exec({code: "print(2)"});'
+                  'const result = await tools.mcp__ag_apps__lighthouse_exec({code: ""}); text(result.content);')
+        self.check_codex_wrapper_output("refused", source, "lighthouse_exec: `code`, the Python program to run")
 
     def check_codex_wrapper_output(self, channel, source, output):
         call = {"type": "custom_tool_call", "call_id": "x1", "name": "exec", "input": source}
@@ -1001,7 +1001,7 @@ class ProgramsTest(unittest.TestCase):
     def test_its_run_is_read_back_from_its_result_not_through_every_row_of_a_long_session(self):
         # its run a few rows before its result, found reading those alone however long the session before them: read
         # through the channel's own index for a span of rows, a lookup read every row the channel has (80 ms on a
-        # session of 45,000 rows, two for each galaxia_exec call a page holds -- a long session's first read in Chat)
+        # session of 45,000 rows, two for each lighthouse_exec call a page holds -- a long session's first read in Chat)
         def steps(channel):
             conn = sqlite3.connect(self.db)
             row, n = self.result_row(conn, channel, "x1"), [0]
@@ -1042,7 +1042,7 @@ class ProgramsTest(unittest.TestCase):
         self.add(*run_records("theirs", CODE, [grep("9\n"), notes()]), channel="other")   # (between its call and result)
         self.add(files_test.result("x1", "(no output)"), channel="p3")
         got = chat_backend.files("g", "p3", cwd="/w")["commands"]
-        self.assertEqual([(c["text"], c["output"]) for c in got], [("ag-apps · galaxia_exec", "(no output)")])
+        self.assertEqual([(c["text"], c["output"]) for c in got], [("ag-apps · lighthouse_exec", "(no output)")])
 
     def test_its_say_is_the_agents_message_at_its_result_once_not_again_when_the_agent_repeats_it(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count the TODOs"),
@@ -1070,9 +1070,9 @@ class ProgramsTest(unittest.TestCase):
                          ["chat_say: Counting the TODOs.", "grep -c TODO a.py", "chat_say: Two found."])
 
     def test_a_say_the_platform_refused_is_a_failed_command_and_no_message(self):
-        # galaxia.say where the platform has no chat_say (Chat not installed: "no such tool"): the program's command,
+        # lighthouse.say where the platform has no chat_say (Chat not installed: "no such tool"): the program's command,
         # failed, in its place -- never the agent's message, which no one was shown
-        refused = {**say("Counted."), "ok": False, "output": "chat_say: no such tool of the apps installed (galaxia)"}
+        refused = {**say("Counted."), "ok": False, "output": "chat_say: no such tool of the apps installed (lighthouse)"}
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
                  *native_records(RUN_ONE, "x1", CODE, [grep(), refused], ok=False), files_test.call("x1", EXEC, {"code": CODE}),
                  files_test.result("x1", "Traceback ...", True), files_test.said("Done."),
@@ -1086,9 +1086,10 @@ class ProgramsTest(unittest.TestCase):
     def test_a_program_with_no_run_recorded_is_its_call_alone(self):
         self.add(("model_call", {"kind": "turn", "harness": "claude"}), files_test.asked("count"),
                  files_test.call("x1", EXEC, {"code": CODE}), files_test.result("x1", "refused"), channel="p5")
-        self.assertEqual([(c["text"], c["output"]) for c in self.commands("p5")], [("ag-apps · galaxia_exec", "refused")])
-        self.assertTrue(programs.is_program("mcp__ag-apps__galaxia_exec") and programs.is_program("ag-apps/galaxia_exec"))
-        self.assertFalse(programs.is_program("galaxia_exec_x") or programs.is_program("Bash"))
+        self.assertEqual([(c["text"], c["output"]) for c in self.commands("p5")], [("ag-apps · lighthouse_exec", "refused")])
+        self.assertTrue(programs.is_program("mcp__ag-apps__lighthouse_exec") and programs.is_program("ag-apps/lighthouse_exec"))
+        self.assertTrue(programs.is_program("mcp__ag-apps__galaxia_exec"))  # (stored before the rename)
+        self.assertFalse(programs.is_program("lighthouse_exec_x") or programs.is_program("Bash"))
 
 
 if __name__ == "__main__":

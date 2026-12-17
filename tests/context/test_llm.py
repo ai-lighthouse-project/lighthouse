@@ -1,4 +1,4 @@
-"""The LLM the policies call (`galaxia.agents.context.models.LiteLLMClient`), and how the
+"""The LLM the policies call (`lighthouse.agents.context.models.LiteLLMClient`), and how the
 home builds it from [context.model]. litellm is replaced by a fake: no call
 leaves the machine."""
 
@@ -17,11 +17,11 @@ import io  # noqa: E402
 import tomllib  # noqa: E402
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.building import ConfigError, Home, set_keys  # noqa: E402
-from galaxia.cli.config import main as home_cli  # noqa: E402
-from galaxia.agents.context.models import CLIClient, LiteLLMClient  # noqa: E402
+from lighthouse.agents.context.building import ConfigError, Home, set_keys  # noqa: E402
+from lighthouse.cli.config import main as home_cli  # noqa: E402
+from lighthouse.agents.context.models import CLIClient, LiteLLMClient  # noqa: E402
 
-ENV = ("GALAXIA_LLM_URL", "GALAXIA_LLM_KEY", "GALAXIA_LLM_MODEL", "LITELLM_KEY", "MY_KEY")
+ENV = ("LIGHTHOUSE_LLM_URL", "LIGHTHOUSE_LLM_KEY", "LIGHTHOUSE_LLM_MODEL", "LITELLM_KEY", "MY_KEY")
 
 
 def fake_litellm(answer="hi", error=None):
@@ -137,7 +137,7 @@ class HomeLLMTest(unittest.TestCase):
                          ("http://127.0.0.1:4011/v1", "lk", "openai/gemini-3.8-flash"))
 
     def test_the_environment_overrides(self):
-        os.environ.update(GALAXIA_LLM_URL="http://x/v1/", GALAXIA_LLM_KEY="k", GALAXIA_LLM_MODEL="openai/gpt-5")
+        os.environ.update(LIGHTHOUSE_LLM_URL="http://x/v1/", LIGHTHOUSE_LLM_KEY="k", LIGHTHOUSE_LLM_MODEL="openai/gpt-5")
         c = self.home('model = "gemini/gemini-3.8-flash"\n').llm()
         self.assertEqual((c.model, c.api_base, c.api_key), ("openai/gpt-5", "http://x/v1", "k"))
 
@@ -173,8 +173,8 @@ class ModelCommandTest(unittest.TestCase):
 
     def run_cli(self, *args) -> str:
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.root}), contextlib.redirect_stdout(out):
-            with mock.patch("galaxia.cli.config.context_home", lambda: Home(self.root)):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.root}), contextlib.redirect_stdout(out):
+            with mock.patch("lighthouse.cli.config.context_home", lambda: Home(self.root)):
                 self.assertEqual(home_cli(["model", *args]), 0)
         return out.getvalue()
 
@@ -230,7 +230,7 @@ class ModelCommandTest(unittest.TestCase):
 FAKE_CLAUDE = """#!/usr/bin/env python3
 import json, os, sys
 rec = {"argv": sys.argv[1:], "stdin": sys.stdin.read(), "cwd": os.getcwd(),
-       "env": {k: os.environ.get(k) for k in ("GALAXIA_HOME", "ANTHROPIC_BASE_URL", "KEEP_ME")}}
+       "env": {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", "ANTHROPIC_BASE_URL", "KEEP_ME")}}
 open(os.environ["FAKE_RECORD"], "w").write(json.dumps(rec))
 if os.environ.get("FAKE_FAIL"):
     print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "rate limited"}))
@@ -333,7 +333,7 @@ class CLIClientTest(unittest.TestCase):
             self.assertEqual(text, "codex says hi")
             self.assertEqual(len(sdk.started), 1)                                   # one Codex, kept
             self.assertEqual(sdk.started[0]["codex_bin"], os.path.join(self.bin, "codex"))
-            self.assertNotIn("GALAXIA_HOME", sdk.started[0]["env"])
+            self.assertNotIn("LIGHTHOUSE_HOME", sdk.started[0]["env"])
             thread = sdk.threads[0]
             self.assertEqual((thread["base_instructions"], thread["model"], thread["ephemeral"],
                               thread["sandbox"], thread["approval_mode"]),
@@ -358,13 +358,13 @@ class CLIClientTest(unittest.TestCase):
         self.assertIn("pip install openai-codex", self.log()["error"])
 
     def test_ag_s_environment_does_not_reach_the_cli(self):
-        from galaxia.core import home as homes
+        from lighthouse.core import home as homes
         os.makedirs(homes.hook_records(self.home))
         with open(os.path.join(homes.hook_records(self.home), "4113.json"), "w") as fh:
             json.dump({"port": 4113, "pid": 1, "upstream": "https://api.anthropic.com"}, fh)
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home, "ANTHROPIC_BASE_URL": "http://127.0.0.1:4113/h/x"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home, "ANTHROPIC_BASE_URL": "http://127.0.0.1:4113/h/x"}):
             self.client().complete("p", model="claude-code/sonnet", effort="", timeout=30, purpose="rank")
-        self.assertEqual(self.sent()["env"], {"GALAXIA_HOME": None, "ANTHROPIC_BASE_URL": None, "KEEP_ME": "yes"})
+        self.assertEqual(self.sent()["env"], {"LIGHTHOUSE_HOME": None, "ANTHROPIC_BASE_URL": None, "KEEP_ME": "yes"})
         with mock.patch.dict(os.environ, {"ANTHROPIC_BASE_URL": "https://gateway.example/v1"}):    # not ag's: kept
             self.assertEqual(self.client().environment()["ANTHROPIC_BASE_URL"], "https://gateway.example/v1")
 
@@ -390,10 +390,10 @@ class CLIClientTest(unittest.TestCase):
 
     def test_policies_llm_may_name_any_implementation(self):
         with open(os.path.join(self.tmp.name, "config.toml"), "w") as fh:
-            fh.write('[context.model]\nmodel = "m"\nclass = "galaxia.agents.context.models:CLIClient"\n')
+            fh.write('[context.model]\nmodel = "m"\nclass = "lighthouse.agents.context.models:CLIClient"\n')
         self.assertIsInstance(Home(self.tmp.name).llm(), CLIClient)
         with open(os.path.join(self.tmp.name, "config.toml"), "w") as fh:
-            fh.write('[context.model]\nmodel = "m"\nclass = "galaxia.agents.context.models:NoSuchClient"\n')
+            fh.write('[context.model]\nmodel = "m"\nclass = "lighthouse.agents.context.models:NoSuchClient"\n')
         with self.assertRaises(ConfigError):
             Home(self.tmp.name).llm()
 

@@ -5,7 +5,7 @@
 // ends -- across the platform's own restart, the page's connection coming back to the new platform -- the page loaded
 // again once Lighthouse runs on the new code. The App draws it (app/Update.tsx).
 import { create } from "zustand";
-import { galaxia } from "../../core/features/galaxia";
+import { lighthouse } from "../../core/features/lighthouse";
 
 export interface Commit {
   commit: string;
@@ -64,7 +64,7 @@ export interface PlanApp {
   commit: string;
   open: number;
 }
-/** (32.2c) a client on this machine an update restarts (galaxia/core/machines/client.py's `stale`) */
+/** (32.2c) a client on this machine an update restarts (lighthouse/core/machines/client.py's `stale`) */
 export interface PlanClient {
   server: string;
   /** its processes restarted, in order: "machines", "endpoints-<server>", "window-<server>" */
@@ -74,7 +74,7 @@ export interface PlanClient {
   why: string;
   closes: string;
 }
-/** (step 43, I6) another Lighthouse instance of this home's server on this machine (galaxia/cli/update.py's
+/** (step 43, I6) another Lighthouse instance of this home's server on this machine (lighthouse/cli/update.py's
  * `instances_plan`): one running from this checkout (`same`) is restarted as this one is -- stopped and started again
  * too in a full restart, its agents ending; one from another checkout is named, never restarted (its own update's) */
 export interface PlanInstance {
@@ -98,7 +98,7 @@ export interface OldRuleRun {
   why: string;
   since: string;
 }
-/** update.plan's answer (galaxia/cli/update.py's `plan`, the platform's additions) */
+/** update.plan's answer (lighthouse/cli/update.py's `plan`, the platform's additions) */
 export interface Plan {
   can: boolean;
   why_not: string | null;
@@ -200,7 +200,7 @@ export async function ask(): Promise<void> {
   useUpdate.setState({ asking: true, error: "", check: null });
   let plan: Plan;
   try {
-    plan = (await galaxia.system.update.plan()) as unknown as Plan;
+    plan = (await lighthouse.system.update.plan()) as unknown as Plan;
   } catch (err) {
     useUpdate.setState({ asking: false, error: `Couldn't check for updates: ${said(err)}` });
     return;
@@ -214,7 +214,9 @@ export async function ask(): Promise<void> {
   if (!plan.can || plan.up_to_date) return;
   useUpdate.setState({ check: "asking" });
   try {
-    const withTests = (await galaxia.system.update.plan({ tests: true })) as unknown as Plan & { check: Check | null };
+    const withTests = (await lighthouse.system.update.plan({ tests: true })) as unknown as Plan & {
+      check: Check | null;
+    };
     if (useUpdate.getState().plan?.target?.commit === withTests.target?.commit)
       useUpdate.setState({ check: withTests.check ?? null });
   } catch {
@@ -226,7 +228,7 @@ export async function ask(): Promise<void> {
 export async function peek(): Promise<void> {
   if (useUpdate.getState().following) return;
   try {
-    const p = (await galaxia.system.update.progress()) as unknown as Progress | null;
+    const p = (await lighthouse.system.update.progress()) as unknown as Progress | null;
     if (p?.state === "running") {
       useUpdate.setState({ open: true });
       follow(p);
@@ -246,15 +248,16 @@ export function tick(name: string, on: boolean): void {
 export async function start(force: boolean): Promise<void> {
   const { plan, ticked } = useUpdate.getState();
   if (!plan) return;
-  const galaxiaToo = plan.can && !plan.up_to_date;
+  const lighthouseToo = plan.can && !plan.up_to_date;
   const server = serverNeedsUpdate(plan);
-  const to = (galaxiaToo ? plan.target : plan.live)?.commit;
+  const to = (lighthouseToo ? plan.target : plan.live)?.commit;
   const apps = plan.apps.filter((a) => ticked[a.name]).map((a) => a.name);
   const backends = plan.backends.length + plan.stops.length;
-  if (plan.server_update?.state === "blocked" || !to || (!galaxiaToo && !server && !apps.length && !backends)) return;
+  if (plan.server_update?.state === "blocked" || !to || (!lighthouseToo && !server && !apps.length && !backends))
+    return;
   useUpdate.setState({ starting: true, error: "" });
   try {
-    const got = (await galaxia.system.update.start(to, { force, apps })) as unknown as {
+    const got = (await lighthouse.system.update.start(to, { force, apps })) as unknown as {
       started: boolean;
       why?: string;
     };
@@ -262,7 +265,7 @@ export async function start(force: boolean): Promise<void> {
       useUpdate.setState({ starting: false, error: `Not started: ${got.why ?? "it said no more"}` });
       return;
     }
-    const p = (await galaxia.system.update.progress()) as unknown as Progress | null;
+    const p = (await lighthouse.system.update.progress()) as unknown as Progress | null;
     useUpdate.setState({ starting: false });
     follow(p);
   } catch (err) {
@@ -286,7 +289,7 @@ export function follow(p: Progress | null): void {
     timer = null;
     let now: Progress | null;
     try {
-      now = (await galaxia.system.update.progress()) as unknown as Progress | null;
+      now = (await lighthouse.system.update.progress()) as unknown as Progress | null;
     } catch {
       again(); // (the platform restarting)
       return;

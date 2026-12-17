@@ -1,4 +1,4 @@
-// A GALAXIA INSTANCE'S NAME (DESIGN.md "Step 34"): this home -- "This Lighthouse", its machine's name `local` -- or a
+// A LIGHTHOUSE INSTANCE'S NAME (DESIGN.md "Step 34"): this home -- "This Lighthouse", its machine's name `local` -- or a
 // client of it by its name, its kind the detail after it (instances.ts's offers, executors.ts's picker). Apart from
 // both, so each imports it and neither the other. Only the home's machines as the home read lists them.
 import type { Schemas } from "./types";
@@ -13,7 +13,7 @@ type Home = {
 };
 
 /** What this home is called where an instance is meant. */
-export const THIS_GALAXIA = "This Lighthouse";
+export const THIS_LIGHTHOUSE = "This Lighthouse";
 
 /** An instance's kind: this home (the server), a full client, or a backend-only one. */
 export type InstanceKind = "server" | "full client" | "backend-only client";
@@ -31,7 +31,7 @@ export function kindOf(home: Home | null | undefined, name: string | null | unde
 
 /** Instance `name` as said: This Lighthouse for this home's own, any other by its name. */
 export const instanceName = (name: string | null | undefined): string =>
-  !name || name === LOCAL ? THIS_GALAXIA : name;
+  !name || name === LOCAL ? THIS_LIGHTHOUSE : name;
 
 /** A client as a pick says it: its alias, then its machine's name as its description ("mac-full · laptop-1"; the machine
  * left out where it is not known, or is the alias itself). */
@@ -41,7 +41,7 @@ export const aliasOn = (alias: string, machine: string | null | undefined): stri
 /** This home's own instance as a pick says it: where its server lists it as a client (the home read's
  * `this_instance`), by its alias and machine as any other client is; a whole home's own, This Lighthouse. */
 export const thisInstanceLabel = (home: Home | null | undefined): string =>
-  home?.this_instance?.name ? aliasOn(home.this_instance.name, home.this_instance.machine) : THIS_GALAXIA;
+  home?.this_instance?.name ? aliasOn(home.this_instance.name, home.this_instance.machine) : THIS_LIGHTHOUSE;
 
 /** Instance `name` with its kind after it -- "This Lighthouse", "mac-client · a full client", "box · a backend-only
  * client" -- as a pick offers it. */

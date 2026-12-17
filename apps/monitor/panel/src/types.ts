@@ -1,8 +1,8 @@
 // What the Monitor reads of the home (home.watch's, of the fields it follows: home.ts's TOPICS): the server's own types,
-// generated from its schema (@galaxia/ui's home/types.gen.ts, named by @galaxia/ui/home/types' Schemas) -- each actor
+// generated from its schema (@lighthouse/ui's home/types.gen.ts, named by @lighthouse/ui/home/types' Schemas) -- each actor
 // given its key (home.ts) -- and of an actor's latest turn (its backend's `cards`: backend/src/cards.ts's `card`).
-import type { Folder, Schemas } from "@galaxia/ui/home/types";
-import type { Work } from "@galaxia/ui/stage/model";
+import type { Folder, Schemas } from "@lighthouse/ui/home/types";
+import type { Work } from "@lighthouse/ui/stage/model";
 
 /** A session the platform started or keeps (sessions.py's). */
 export type Session = Schemas["Session"];

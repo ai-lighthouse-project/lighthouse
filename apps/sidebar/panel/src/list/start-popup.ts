@@ -9,8 +9,8 @@
 // popup (Esc, a press away), or here: its button pressed again, or started. `rowPop`: what is open, by its button's
 // key (the list's "+" says it is expanded by it). Its Browse… asks here for a folder's folders (StartBoxList), the
 // popup having no connection of its own: answered from docs.listing (StartBoxListed).
-import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
-import { galaxia } from "../frame/features";
+import type { LighthousePopup } from "@lighthouse/kit/lighthouse";
+import { lighthouse } from "../frame/features";
 import type {
   ExecutorBoxSaid,
   ExecutorBoxWire,
@@ -70,7 +70,7 @@ export function openBox(
   shown?.close();
   const button = buttonOf(at),
     hung = hungAt(at);
-  let popup: GalaxiaPopup | null = null,
+  let popup: LighthousePopup | null = null,
     over = false,
     busy = false;
   const finish = (why: string) => {
@@ -86,7 +86,7 @@ export function openBox(
   shown = me;
   popOpen(key, button);
   const tell = (t: StartBoxTold) => popup?.post(t);
-  galaxia.ui
+  lighthouse.ui
     .popup("start", { anchor: hung.anchor, place: hung.place, width: BOX_WIDTH, height: [60, 640], close: "press" })
     .then(
       (got) => {

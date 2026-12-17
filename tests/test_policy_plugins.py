@@ -1,8 +1,8 @@
 """Policies stay pluggable without a change to Lighthouse's code (DESIGN.md, "Step 21: ag's code into the agent layer, the
-plan": "Proved by a test"): a policy that is not in the `galaxia` package -- once a file in the home's plugins/, once a
+plan": "Proved by a test"): a policy that is not in the `lighthouse` package -- once a file in the home's plugins/, once a
 package installed apart (pip, into a folder of its own) -- chosen only through the settings (config.toml's
 [context.policies.<name>], a group's `policy`), builds a model call's context end to end: the home's log service and
-context service running (a worker of it, galaxia/agents/context/service.py), a model call's request sent over
+context service running (a worker of it, lighthouse/agents/context/service.py), a model call's request sent over
 run/context.sock as a hook sends it (its interface's generated client), its context the policy's (newest first: no
 built-in policy reads so).
 
@@ -26,21 +26,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context import service as context_service  # noqa: E402
-from galaxia.agents.context.interface import Policy  # noqa: E402
-from galaxia.agents.context.interface.actor_guide import ACTOR_GUIDE, GUIDE  # noqa: E402
-from galaxia.agents.protocols import context_client  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.agents.context import service as context_service  # noqa: E402
+from lighthouse.agents.context.interface import Policy  # noqa: E402
+from lighthouse.agents.context.interface.actor_guide import ACTOR_GUIDE, GUIDE  # noqa: E402
+from lighthouse.agents.protocols import context_client  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 PY = sys.executable
 
 #: A policy of the user's own: the interface alone, nothing else of Lighthouse's (the standard event types and what every
 #: agent is told of the others, the interface's).
 POLICY = textwrap.dedent('''
-    from galaxia.agents.context.interface import Context, Policy, Ref
-    from galaxia.agents.context.interface.actor_guide import ACTOR_GUIDE, GUIDE
-    from galaxia.agents.context.interface.event_types import EVENT_TYPES
+    from lighthouse.agents.context.interface import Context, Policy, Ref
+    from lighthouse.agents.context.interface.actor_guide import ACTOR_GUIDE, GUIDE
+    from lighthouse.agents.context.interface.event_types import EVENT_TYPES
 
 
     class NewestFirst(Policy):
@@ -121,13 +121,13 @@ class PluggedPolicyTest(unittest.TestCase):
         for group, policy in (("p", "from_plugins"), ("q", "from_a_package"), ("r", "other_requests")):
             with open(os.path.join(self.home, "groups", f"{group}.toml"), "w") as fh:
                 fh.write(f'policy = "{policy}"\ncontext_sources = []\n')
-        self.saved = {k: os.environ.get(k) for k in ("GALAXIA_HOME", context_service.ENV)}
+        self.saved = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", context_service.ENV)}
         self.addCleanup(self.restore)
-        env = dict(os.environ, GALAXIA_HOME=self.home, PYTHONPATH=os.pathsep.join([ROOT, self.site]))
+        env = dict(os.environ, LIGHTHOUSE_HOME=self.home, PYTHONPATH=os.pathsep.join([ROOT, self.site]))
         env.pop(context_service.ENV, None)
         self.procs = []
-        from galaxia.core.clients import log as log_client
-        self.spawn([PY, "-P", "-m", "galaxia.core.log.service", "--home", self.home], env, "log")
+        from lighthouse.core.clients import log as log_client
+        self.spawn([PY, "-P", "-m", "lighthouse.core.log.service", "--home", self.home], env, "log")
         self.assertTrue(log_client.wait_for(homes.log_socket(self.home), 20), "the log service did not answer")
         self.path = homes.context_socket(self.home)
         self.spawn([PY, "-P", "-m", context_service.RUN, "--home", self.home, "--socket", self.path], env, "context")
@@ -205,13 +205,13 @@ class PluggedPolicyTest(unittest.TestCase):
         (coordinator.md, its scope's words filled in) comes with its harness's own instructions on every run, as the
         agent layer launches it (the runtime handed service/guide.py's `instructions`), none of it the policy's; and its
         context, the policy's, opens with what every agent is told of the others, as any agent's does."""
-        from galaxia.agents.execution import harnesses
-        from galaxia.agents.model.agent import COORDINATOR, Agent
-        from galaxia.agents.execution.runtime import launch
-        from galaxia.agents.service import guide
+        from lighthouse.agents.execution import harnesses
+        from lighthouse.agents.model.agent import COORDINATOR, Agent
+        from lighthouse.agents.execution.runtime import launch
+        from lighthouse.agents.service import guide
         coordinator = Agent(id="c0ffee00-1", group="p", harness="claude", cwd=self.tmp, permission_mode="default",
                             created_at="2026-12-02T00:00:00Z", role=COORDINATOR)
-        with unittest.mock.patch.multiple(homes, HOME=self.home, GALAXIA=self.home):
+        with unittest.mock.patch.multiple(homes, HOME=self.home, LIGHTHOUSE=self.home):
             told = launch.instructions(coordinator, guide.instructions)
         assert told is not None
         self.assertIn('# You are a coordinator agent, over the folder "p"', told)
@@ -223,11 +223,11 @@ class PluggedPolicyTest(unittest.TestCase):
         self.assertEqual(guide_of(self.rewrite("p", coordinator.id)[0]),
                          {"type": "ag", "name": GUIDE, "text": ACTOR_GUIDE})
 
-    def test_galaxia_s_context_code_names_no_policy(self):
+    def test_lighthouse_s_context_code_names_no_policy(self):
         """Nothing in the context side (the manager, the service and its ops) imports a policy by name: it loads the one
         the settings name (tests/test_layers.py holds the built-in policy to the interface)."""
         import ast
-        top = os.path.join(ROOT, "galaxia", "agents", "context")
+        top = os.path.join(ROOT, "lighthouse", "agents", "context")
         found = []
         for folder, dirs, files in os.walk(top):
             dirs[:] = [d for d in dirs if d not in ("__pycache__", "policies")]
@@ -239,7 +239,7 @@ class PluggedPolicyTest(unittest.TestCase):
                         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                             [node.module or ""] if isinstance(node, ast.ImportFrom) else []
                         found += [(os.path.relpath(path, ROOT), m) for m in mods
-                                  if m.startswith("galaxia.agents.context.policies")]
+                                  if m.startswith("lighthouse.agents.context.policies")]
         self.assertEqual(found, [])
 
 
@@ -247,9 +247,9 @@ class BuiltInGuideTest(unittest.TestCase):
     def test_the_built_in_policy_gives_it_at_the_end_of_its_own_guide(self):
         """The built-in's guide, the first item of its every context: its own words on what it adds, then the
         interface's text as it is -- then, given the database, where the full history is."""
-        from galaxia.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
-        from galaxia.agents.context.policies.proactive_context_manager.prompts import CONTEXT_GUIDE, DB_HINT
-        from galaxia.agents.context.policies.proactive_context_manager.read.sections import guide
+        from lighthouse.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
+        from lighthouse.agents.context.policies.proactive_context_manager.prompts import CONTEXT_GUIDE, DB_HINT
+        from lighthouse.agents.context.policies.proactive_context_manager.read.sections import guide
         config = ProactiveContextManagerConfig()
         self.assertEqual(guide(config, None), CONTEXT_GUIDE + "\n\n" + ACTOR_GUIDE)
         self.assertEqual(guide(config, "/h/log.db"), CONTEXT_GUIDE + "\n\n" + ACTOR_GUIDE

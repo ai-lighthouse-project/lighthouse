@@ -1,16 +1,16 @@
-// What is around Notifications in its frame (frame.ts), on the panel kit's FakeGalaxia as Notifications' own (its
+// What is around Notifications in its frame (frame.ts), on the panel kit's FakeLighthouse as Notifications' own (its
 // manifest's capabilities, first party): what the page shows followed, and again after it ends; a notification
 // opened, an actor shown, the computer's notification and its click, a word said, the reader's choices, the panel's
 // height asked with its margin.
 import { act } from "@testing-library/react";
-import { FakeGalaxia } from "@galaxia/kit/testing";
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
+import type { LighthouseFirstParty } from "@lighthouse/kit/lighthouse-system";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { frameHost, heedOf, MARGIN } from "./frame";
 import { usePops } from "./Pops";
 
 const fakeOf = () =>
-  new FakeGalaxia({
+  new FakeLighthouse({
     manifest: {
       name: "notifications",
       label: "Notifications",
@@ -37,7 +37,7 @@ describe("Notifications in its frame", () => {
     vi.useFakeTimers();
     try {
       const fake = fakeOf();
-      const host = frameHost(fake.galaxia as unknown as GalaxiaFirstParty, document.createElement("div"), () =>
+      const host = frameHost(fake.lighthouse as unknown as LighthouseFirstParty, document.createElement("div"), () =>
         heedOf({}),
       );
       const told: unknown[] = [];
@@ -56,7 +56,7 @@ describe("Notifications in its frame", () => {
 
   it("opens what it is about, says on the computer and in the page, through the system tier", async () => {
     const fake = fakeOf();
-    const host = frameHost(fake.galaxia as unknown as GalaxiaFirstParty, document.createElement("div"), () =>
+    const host = frameHost(fake.lighthouse as unknown as LighthouseFirstParty, document.createElement("div"), () =>
       heedOf({ actors: false }),
     );
     expect(host.heed()).toEqual({ actors: false, system: true });
@@ -78,7 +78,7 @@ describe("Notifications in its frame", () => {
 
   it("asks for the pop-ups' height and its margin; none: 0", async () => {
     const fake = fakeOf();
-    const host = frameHost(fake.galaxia as unknown as GalaxiaFirstParty, document.createElement("div"), () =>
+    const host = frameHost(fake.lighthouse as unknown as LighthouseFirstParty, document.createElement("div"), () =>
       heedOf({}),
     );
     host.pops.sized!(130);

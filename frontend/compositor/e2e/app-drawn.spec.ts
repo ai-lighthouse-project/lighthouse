@@ -69,7 +69,7 @@ test("an app's panel is not seen till it says it is drawn, then at once", async 
   const origin = await originOf(page, "notepad");
   let release = () => {};
   const held = new Promise<void>((r) => (release = r));
-  await page.route(`${origin}/_galaxia/galaxia.js`, async (route) => {
+  await page.route(`${origin}/_lighthouse/lighthouse.js`, async (route) => {
     await held; // (its kit held back: the panel not connected, so not drawn)
     await route.continue();
   });
@@ -90,11 +90,11 @@ test("an app's panel is not seen till it says it is drawn, then at once", async 
 
 test("an app's panel that never says it is drawn is seen anyway, 1.5 s on", async ({ page }) => {
   const origin = await originOf(page, "notepad");
-  await page.route(`${origin}/_galaxia/galaxia.js`, (route) =>
+  await page.route(`${origin}/_lighthouse/lighthouse.js`, (route) =>
     // (a kit whose connect never answers: never connected, never drawn)
     route.fulfill({
       contentType: "text/javascript",
-      body: "window.Galaxia = { connect: () => new Promise(() => {}) };",
+      body: "window.Lighthouse = { connect: () => new Promise(() => {}) };",
     }),
   );
   await openActor(page, CLAUDE);

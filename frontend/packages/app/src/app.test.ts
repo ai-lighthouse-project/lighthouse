@@ -7,18 +7,18 @@ import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import {
   Busy,
-  GalaxiaError,
+  LighthouseError,
   Invalid,
   NotFound,
   Refused,
   Response,
   ToolResult,
-  type Galaxia,
-  type GalaxiaEvent,
+  type Lighthouse,
+  type LighthouseEvent,
 } from "./index.ts";
 import { system } from "./system.ts";
 import { callerOf } from "./answers.ts";
-import { FakeGalaxia, manifestOf } from "./testing.ts";
+import { FakeLighthouse, manifestOf } from "./testing.ts";
 
 const MANIFEST = manifestOf({
   name: "probe",
@@ -47,42 +47,42 @@ const until = async (test: () => boolean, ms = 3000) => {
 };
 
 describe("an app's backend on the fake Lighthouse", () => {
-  let fake: FakeGalaxia;
+  let fake: FakeLighthouse;
   const seen: { panels: string[]; settings: unknown[]; kept: string[]; closed: string[] } = {
     panels: [],
     settings: [],
     kept: [],
     closed: [],
   };
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-app-test-"));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-app-test-"));
 
-  function setup(galaxia: Galaxia) {
-    galaxia.instances.onOpen((here) => ({ title: path.basename(here.instance.folder || "") || "Probe" }));
-    galaxia.instances.onClose((here) => void seen.closed.push(here.instance.id));
-    galaxia.tools.handle("keep", async (here, args, caller) => {
+  function setup(lighthouse: Lighthouse) {
+    lighthouse.instances.onOpen((here) => ({ title: path.basename(here.instance.folder || "") || "Probe" }));
+    lighthouse.instances.onClose((here) => void seen.closed.push(here.instance.id));
+    lighthouse.tools.handle("keep", async (here, args, caller) => {
       await here.events.insert([
         { type: "probe.kept", payload: { text: args.text }, properties: { by: caller.agent || "user" } },
       ]);
       await here.panels.tell({ said: `kept: ${String(args.text)}` });
       return `kept: ${String(args.text)}`;
     });
-    galaxia.tools.handle("fail", async (here, args) => {
+    lighthouse.tools.handle("fail", async (here, args) => {
       if (args.how === "busy") throw new Busy("its terminal is busy");
       if (args.how === "error") return ToolResult.error("no such note");
       return here.agents.send("someone", "hi"); // not attached, no message_actors: refused
     });
-    galaxia.agents.onAttached(async (here, agent) => {
+    lighthouse.agents.onAttached(async (here, agent) => {
       await here.agents.tell(`hello ${agent}`, { agent, author: "the probe" });
     });
-    galaxia.panels.onOpen((_, panel) => void seen.panels.push(panel));
-    galaxia.settings.onChange((s) => void seen.settings.push(s));
-    galaxia.requests.get("notes/<n>", (_here, query, { n }) => ({ n: Number(n), q: query }));
-    galaxia.requests.post("upload", (_here, body: Uint8Array) => ({ size: body.length }), { raw: true });
-    galaxia.requests.post("remind", (_here, body: { after?: number }, _v, request) => {
+    lighthouse.panels.onOpen((_, panel) => void seen.panels.push(panel));
+    lighthouse.settings.onChange((s) => void seen.settings.push(s));
+    lighthouse.requests.get("notes/<n>", (_here, query, { n }) => ({ n: Number(n), q: query }));
+    lighthouse.requests.post("upload", (_here, body: Uint8Array) => ({ size: body.length }), { raw: true });
+    lighthouse.requests.post("remind", (_here, body: { after?: number }, _v, request) => {
       if (typeof body.after !== "number" || body.after < 0) throw new Invalid("after: seconds");
       return { in: body.after, panel: request.panel };
     });
-    galaxia.requests.get("frames", () =>
+    lighthouse.requests.get("frames", () =>
       Response.stream(
         (function* () {
           yield [{ n: 0 }, new Uint8Array([0])];
@@ -91,35 +91,35 @@ describe("an app's backend on the fake Lighthouse", () => {
         })(),
       ),
     );
-    galaxia.requests.get("ticks", () =>
+    lighthouse.requests.get("ticks", () =>
       Response.events(
         (async function* () {
           for (let i = 0; i < 3; i++) yield ["tick", { n: i }] as [string, unknown];
         })(),
       ),
     );
-    galaxia.requests.get("export", async (here) => {
+    lighthouse.requests.get("export", async (here) => {
       const file = path.join(await here.data.folder(), `${here.instance.id}.md`);
       fs.writeFileSync(file, "- milk\n");
       return Response.fileAt(file, { mediaType: "text/markdown", filename: "notes.md" });
     });
-    galaxia.requests.get("peek", (_here, query) => Response.fileAt(query.path));
-    galaxia.requests.handle((_here, request) => (request.path === "plain" ? "as text" : null));
-    galaxia.events.on(["probe.kept"], (_here, e: GalaxiaEvent) => void seen.kept.push(String(e.payload.text)));
-    galaxia.edits.guard((_here, p) => (p.endsWith(".probe") ? "the probe holds it" : null));
-    galaxia.schedules.on("tidy", (due) => (due > 0 ? 60 : null));
-    galaxia.commands.handle("tidy", async (target) => {
-      await galaxia.status.set("kept", { text: "tidied", tip: `on ${String(target.point)}` });
+    lighthouse.requests.get("peek", (_here, query) => Response.fileAt(query.path));
+    lighthouse.requests.handle((_here, request) => (request.path === "plain" ? "as text" : null));
+    lighthouse.events.on(["probe.kept"], (_here, e: LighthouseEvent) => void seen.kept.push(String(e.payload.text)));
+    lighthouse.edits.guard((_here, p) => (p.endsWith(".probe") ? "the probe holds it" : null));
+    lighthouse.schedules.on("tidy", (due) => (due > 0 ? 60 : null));
+    lighthouse.commands.handle("tidy", async (target) => {
+      await lighthouse.status.set("kept", { text: "tidied", tip: `on ${String(target.point)}` });
       return { tidied: target.point };
     });
-    galaxia.commands.handle("sum", (target) => ({ summed: target.channel }));
-    galaxia.native.onLink((link) => (text) => {
+    lighthouse.commands.handle("sum", (target) => ({ summed: target.channel }));
+    lighthouse.native.onLink((link) => (text) => {
       if (text !== null) link.send(`echo: ${text}`);
     });
   }
 
   before(async () => {
-    fake = await FakeGalaxia.start(setup, { manifest: { ...MANIFEST, folder } });
+    fake = await FakeLighthouse.start(setup, { manifest: { ...MANIFEST, folder } });
   });
   after(async () => {
     await fake.close();
@@ -156,7 +156,7 @@ describe("an app's backend on the fake Lighthouse", () => {
     const inst = await fake.open();
     await fake.attach(inst, "c1");
     await fake.attach(inst, "c2");
-    const here = fake.galaxia.at(inst);
+    const here = fake.lighthouse.at(inst);
     const told = () => fake.rows.filter((r) => r.type === "context_stream").map((r) => r.properties.channel);
     const before = told().length;
     await here.agents.tell("a", { agent: "c2" });
@@ -167,7 +167,7 @@ describe("an app's backend on the fake Lighthouse", () => {
     assert.equal(told().length, before + 2); // (nothing told: never every attached one)
     for (const o of [{ agent: "" }, { agent: "c1", channel: "c2" }]) {
       assert.throws(() => here.events.on(["probe.kept"], () => {}, o as never), /agent/);
-      assert.throws(() => fake.galaxia.events.on(["probe.kept"], () => {}, o as never), /agent/);
+      assert.throws(() => fake.lighthouse.events.on(["probe.kept"], () => {}, o as never), /agent/);
     }
     here.events.on(["probe.kept"], () => {}, { agent: "c1" }).close();
     await assert.rejects(here.events.read(["probe.kept"], { agent: "" } as never), /agent: an agent's id/);
@@ -182,7 +182,7 @@ describe("an app's backend on the fake Lighthouse", () => {
     await fake.attach(inst, "c1");
     await fake.attach(inst, "c2", true); // (as its [[agents]] are made)
     const own = async () => {
-      const rows = (await fake.galaxia.at(inst).agents.list()) as { channel: string; own: boolean }[];
+      const rows = (await fake.lighthouse.at(inst).agents.list()) as { channel: string; own: boolean }[];
       return Object.fromEntries(rows.map((r) => [r.channel, r.own]));
     };
     assert.deepEqual(await own(), { c1: false, c2: true });
@@ -236,7 +236,7 @@ describe("an app's backend on the fake Lighthouse", () => {
   });
 
   it("tells its settings' changes, guards its files, runs its schedules, takes a native link", async () => {
-    assert.deepEqual(await fake.galaxia.settings.get(), { after: "5", loud: false });
+    assert.deepEqual(await fake.lighthouse.settings.get(), { after: "5", loud: false });
     await fake.setSettings({ after: "30" });
     assert.deepEqual(seen.settings.at(-1), { after: "30", loud: false });
     await assert.rejects(fake.setSettings({ after: "7" }), (e: { kind?: string }) => e.kind === "invalid");
@@ -263,7 +263,7 @@ describe("an app's backend on the fake Lighthouse", () => {
     await assert.rejects(fake.command("sum"), (e: { kind?: string }) => e.kind === "refused"); // not in the palette
     const inst = await fake.open();
     await fake.attach(inst, "c1");
-    const here = fake.galaxia.at(inst);
+    const here = fake.lighthouse.at(inst);
     await here.badges.set("notes", "c1", { value: "3", tip: "3 notes" });
     assert.deepEqual(fake.badges.get(`${inst.id} notes c1`), { value: "3", tip: "3 notes" });
     await here.badges.set("notes", "c1");
@@ -274,7 +274,7 @@ describe("an app's backend on the fake Lighthouse", () => {
   });
 
   it("is the object of the definition's calls: bound, unbound, the system tier refused to it", async () => {
-    const g = fake.galaxia;
+    const g = fake.lighthouse;
     assert.equal(g.app, "probe");
     assert.equal(g.label, "Probe");
     assert.ok(g.has("agents.interrupt") && g.has("docs.clearZone") && !g.has("agents.view"));
@@ -303,7 +303,7 @@ describe("an app's backend on the fake Lighthouse", () => {
       [new Refused("x"), "refused"],
       [new NotFound("x"), "not_found"],
     ] as const) {
-      assert.ok(e instanceof GalaxiaError);
+      assert.ok(e instanceof LighthouseError);
       assert.equal(e.kind, kind);
     }
     assert.ok(new Busy("x") instanceof Refused);
@@ -313,27 +313,27 @@ describe("an app's backend on the fake Lighthouse", () => {
 describe("connect() in a process an app started", () => {
   it("refuses, saying how to test it: a child of an app's is no app of its own (step 28)", async () => {
     const { connect } = await import("./index.ts");
-    process.env.GALAXIA_APP_PARENT = "plain";
+    process.env.LIGHTHOUSE_APP_PARENT = "plain";
     try {
       await assert.rejects(connect(), (e: { kind?: string }) => e.kind === "not_started");
     } finally {
-      delete process.env.GALAXIA_APP_PARENT;
+      delete process.env.LIGHTHOUSE_APP_PARENT;
     }
   });
 });
 
 describe("one of Lighthouse's own apps", () => {
   it("makes the system tier's calls, which its hello lists", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-first-party-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-first-party-"));
     const folder = path.join(root, "pane");
     fs.mkdirSync(folder);
     fs.writeFileSync(path.join(folder, "app.toml"), 'name = "pane"\nlabel = "Pane"\n[capabilities]\nchat = true\n');
-    process.env.GALAXIA_FIRST_PARTY_APPS = root;
+    process.env.LIGHTHOUSE_FIRST_PARTY_APPS = root;
     try {
-      const fake = await FakeGalaxia.start(() => {}, { folder });
-      assert.ok(fake.galaxia.has("agents.view") && fake.galaxia.has("system.agents.terminal"));
+      const fake = await FakeLighthouse.start(() => {}, { folder });
+      assert.ok(fake.lighthouse.has("agents.view") && fake.lighthouse.has("system.agents.terminal"));
       fake.pane.setView("c1", { turns: 1 });
-      const here = fake.galaxia.at(await fake.open());
+      const here = fake.lighthouse.at(await fake.open());
       const view = system.at(here).agents.view("c1");
       const it = view[Symbol.asyncIterator]();
       assert.deepEqual((await it.next()).value, { chat: { turns: 1 } });
@@ -343,22 +343,22 @@ describe("one of Lighthouse's own apps", () => {
         queued: false,
         terminal: false,
       });
-      assert.ok(!fake.galaxia.has("home.watch")); // (the shell's: not asked)
+      assert.ok(!fake.lighthouse.has("home.watch")); // (the shell's: not asked)
       await assert.rejects(system.at(here).home.read(), Refused);
       // bound to no instance (its panels bound to none: Chat's), the agent's group named
       fake.platform.answers["agents.events"] = (a: Record<string, unknown>) => ({ asked: a });
-      assert.deepEqual(await system.of(fake.galaxia).agents.events("c1", { group: "g", limit: 2 }), {
+      assert.deepEqual(await system.of(fake.lighthouse).agents.events("c1", { group: "g", limit: 2 }), {
         asked: { channel: "c1", group: "g", limit: 2 },
       });
       assert.equal(fake.platform.calls.at(-1)?.args.instance, undefined);
       await fake.close();
     } finally {
-      delete process.env.GALAXIA_FIRST_PARTY_APPS;
+      delete process.env.LIGHTHOUSE_FIRST_PARTY_APPS;
     }
   });
 
   it("makes the shell's: the home read and followed, a stream told what is pushed, apps listed and closed", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-first-party-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-first-party-"));
     const folder = path.join(root, "side");
     fs.mkdirSync(folder);
     const caps = ["home", "organize", "layout", "config", "manage_apps", "notifications"];
@@ -366,12 +366,12 @@ describe("one of Lighthouse's own apps", () => {
       path.join(folder, "app.toml"),
       `name = "side"\nlabel = "Side"\n[capabilities]\n${caps.map((c) => `${c} = true`).join("\n")}\n`,
     );
-    process.env.GALAXIA_FIRST_PARTY_APPS = root;
+    process.env.LIGHTHOUSE_FIRST_PARTY_APPS = root;
     try {
-      const fake = await FakeGalaxia.start(() => {}, { folder });
-      assert.ok(fake.galaxia.has("home.watch") && !fake.galaxia.has("layout.show")); // (the page's: no backend's)
+      const fake = await FakeLighthouse.start(() => {}, { folder });
+      assert.ok(fake.lighthouse.has("home.watch") && !fake.lighthouse.has("layout.show")); // (the page's: no backend's)
       const inst = await fake.open();
-      const shell = system.at(fake.galaxia.at(inst));
+      const shell = system.at(fake.lighthouse.at(inst));
       assert.deepEqual((await shell.home.read({ topics: ["gatherers"] })) as unknown, { gatherers: [], now: 0 });
       const watch = shell.home.watch({ topics: ["gatherers"] });
       const items = watch[Symbol.asyncIterator]();
@@ -400,7 +400,7 @@ describe("one of Lighthouse's own apps", () => {
       assert.deepEqual(await shell.tree.move("group:h", { items: ["c1"], group: "g", plan: true }), {});
       await fake.close();
     } finally {
-      delete process.env.GALAXIA_FIRST_PARTY_APPS;
+      delete process.env.LIGHTHOUSE_FIRST_PARTY_APPS;
     }
   });
 });

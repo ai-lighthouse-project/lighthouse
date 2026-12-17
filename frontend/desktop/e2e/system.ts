@@ -1,5 +1,5 @@
 // The platform's system tier, called as its page calls it -- on the page's own connection, by the harness's
-// galaxia/testing/system.py -- for what no route of the platform answers (DESIGN.md, "Step 15", choice 6):
+// lighthouse/testing/system.py -- for what no route of the platform answers (DESIGN.md, "Step 15", choice 6):
 // here, an app started with an agent of its own (apps.start).
 import { execFileSync } from "node:child_process";
 
@@ -15,7 +15,7 @@ export function systemCall(
 ): Record<string, unknown> {
   const out = execFileSync(
     python,
-    ["-m", "galaxia.testing.system", "--port", String(port), call, JSON.stringify(args)],
+    ["-m", "lighthouse.testing.system", "--port", String(port), call, JSON.stringify(args)],
     { cwd, env, encoding: "utf8" },
   );
   return JSON.parse(out) as Record<string, unknown>;

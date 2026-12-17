@@ -1,10 +1,10 @@
-// The Launcher's page (Launcher.tsx, actions.ts, where.ts) on a fake Lighthouse (@galaxia/kit/testing's FakeGalaxia: the
+// The Launcher's page (Launcher.tsx, actions.ts, where.ts) on a fake Lighthouse (@lighthouse/kit/testing's FakeLighthouse: the
 // Launcher's own manifest, first party): drawn from the home it follows and the new tab the page tells it; Enter starts
 // an actor where its line says -- filed, shown in the tab, sent what was typed -- or says why not; an app opened in the
 // tab, or started with its agent; where the next new tab starts.
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { failure } from "@galaxia/protocol";
+import { failure } from "@lighthouse/protocol";
 import { useLauncher } from "./store";
 import {
   NEW,
@@ -335,7 +335,7 @@ describe("a new tab's page", () => {
   });
 
   it("starts agents and apps on the selected same-server client, in the folder picked there", async () => {
-    const machine = "galaxia:peer";
+    const machine = "lighthouse:peer";
     homeIs(
       home({
         this_instance: { id: "me", name: "First Lighthouse", machine: "mac" },
@@ -406,10 +406,10 @@ describe("a new tab's page", () => {
       return within(dialog).findByRole("group", { name: "Browse folders" });
     };
 
-    fireEvent.change(pick, { target: { value: "galaxia:peer" } });
+    fireEvent.change(pick, { target: { value: "lighthouse:peer" } });
     await browse();
     await within(dialog).findByText("proj");
-    expect(fake.made("machines.listing")).toEqual([{ name: "galaxia:peer", dir: "~", group: "demo" }]);
+    expect(fake.made("machines.listing")).toEqual([{ name: "lighthouse:peer", dir: "~", group: "demo" }]);
     fireEvent.click(within(dialog).getByText("proj"));
     await within(dialog).findByText("No folders in it");
     expect(input.value).toBe("/home/u/proj");
@@ -420,7 +420,7 @@ describe("a new tab's page", () => {
     await within(dialog).findByText("srv");
     expect(fake.made("machines.listing").at(-1)).toEqual({ name: "vm1", dir: "~" }); // (no group: not a launch)
 
-    fireEvent.change(pick, { target: { value: "galaxia:peer" } });
+    fireEvent.change(pick, { target: { value: "lighthouse:peer" } });
     expect(input.value).toBe("/home/u/proj");
     fireEvent.change(pick, { target: { value: "local" } });
     expect(input.value).toBe("~/demo");

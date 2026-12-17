@@ -3,7 +3,7 @@ the server holds -- the machine a local stand-in (its reach this Python, as test
 home a folder of the test's own whose data.json names its data folder, relative to it. A scratch server's folder runs
 its log service (the database service in its process), db-watch and router; its machines service lists the machine as
 an instance. Then, through the far end's sockets in the instance's data folder (core/home.py's upstream_db_socket,
-upstream_log_socket, router_socket): the database service reads and writes galaxia.db, the write seen in the server's
+upstream_log_socket, router_socket): the database service reads and writes lighthouse.db, the write seen in the server's
 file; the log service stores an event; the router joined as an instance would join it, calls passed both ways. A channel
 to the server from a machine not listed as an instance is refused, and to anything but those three; with the link
 killed, clients are told plainly at once (DbDown, LogDown, the router's link down), never left waiting, and the sockets
@@ -31,19 +31,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import server, supervised  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.db import client as db_client  # noqa: E402
-from galaxia.core.db import changes, copy, server_move, write_gate  # noqa: E402
-from galaxia.core.link import attach  # noqa: E402
-from galaxia.core.machines import endpoints, machines_client, remote, service, store  # noqa: E402
-from galaxia.core.router.link import RouterLink  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.cli import server, supervised  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.db import client as db_client  # noqa: E402
+from lighthouse.core.db import changes, copy, server_move, write_gate  # noqa: E402
+from lighthouse.core.link import attach  # noqa: E402
+from lighthouse.core.machines import endpoints, machines_client, remote, service, store  # noqa: E402
+from lighthouse.core.router.link import RouterLink  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 PY = sys.executable
-ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+ENV = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
 
 
 def until(test, wait=30.0):
@@ -110,8 +110,8 @@ class SocketRuleTest(unittest.TestCase):
         self.assertEqual(homes.upstream_db_socket(short), os.path.join(short, "d", "run", "upstream", "db.sock"))
         far = homes.upstream_db_socket(long_)                       # (too long: one file in the temporary folder)
         self.assertEqual(os.path.dirname(far), tempfile.gettempdir())
-        self.assertRegex(os.path.basename(far), r"^galaxia-[0-9a-f]{16}-upstream-db\.sock$")
-        self.assertRegex(os.path.basename(homes.router_socket(long_)), r"^galaxia-[0-9a-f]{16}-router\.sock$")
+        self.assertRegex(os.path.basename(far), r"^lighthouse-[0-9a-f]{16}-upstream-db\.sock$")
+        self.assertRegex(os.path.basename(homes.router_socket(long_)), r"^lighthouse-[0-9a-f]{16}-router\.sock$")
 
     def test_the_data_folder_as_core_home_reads_it(self):
         tmp = os.path.realpath(tempfile.mkdtemp(prefix="gx-rs-"))
@@ -140,8 +140,8 @@ class StoreTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, home, True)
         self.assertEqual(store.instances(home), [])
         self.assertFalse(os.path.exists(homes.machines_file(home) + ".lock"), "nothing made by a look")
-        entry = store.add(home, "vm", ["ssh", "vm", "python3"], "~/.galaxia-vm", instance=True, used=True)
-        self.assertEqual(entry, {"name": "vm", "reach": ["ssh", "vm", "python3"], "home": "~/.galaxia-vm",
+        entry = store.add(home, "vm", ["ssh", "vm", "python3"], "~/.lighthouse-vm", instance=True, used=True)
+        self.assertEqual(entry, {"name": "vm", "reach": ["ssh", "vm", "python3"], "home": "~/.lighthouse-vm",
                                  "instance": True})
         store.add(home, "box", ["ssh", "box", "python3"])
         self.assertEqual([e["name"] for e in store.instances(home)], ["vm"])
@@ -219,7 +219,7 @@ class PreparedStandbyLink(Remote):
         code = os.path.join(self.tmp, "code")
         os.makedirs(os.path.join(code, ".venv", "bin"))
         os.symlink(PY, os.path.join(code, ".venv", "bin", "python"))
-        os.symlink(os.path.join(ROOT, "galaxia"), os.path.join(code, "galaxia"))
+        os.symlink(os.path.join(ROOT, "lighthouse"), os.path.join(code, "lighthouse"))
         remote._keep(self.srv, {"name": "standby", "standby": True, "link": "vm", "machine": "vm",
                                 "copy": "standby1", "home": self.inst, "reach": [PY, "-"],
                                 "code": code, "scope": "whole"})
@@ -296,7 +296,7 @@ class PreparedStandbyLink(Remote):
         self.assertTrue(until(lambda: machines.state("remote")[0]["state"] == "reachable", 15))
         replica_service = copy.serve(replica, threading.Event(), wait_ready=20)
         self.closing.append(replica_service.stop)
-        replica_path = os.path.join(replica_data, "galaxia.db")
+        replica_path = os.path.join(replica_data, "lighthouse.db")
         with self.assertRaisesRegex(server.ServerError, "no staged route.*remote"):
             server.switch_standby(self.srv, "standby")
         operation = server.remote(self.srv)
@@ -375,11 +375,11 @@ class PreparedStandbyLink(Remote):
         self.assertTrue(until(lambda: "  replication:   caught up at the time of the check"
                               in server.moved_status(self.srv)[1], 10))
 
-        local_path = os.path.join(self.srv, "galaxia.db")
+        local_path = os.path.join(self.srv, "lighthouse.db")
         with db_client.connect(local_path, socket=homes.db_socket(self.srv), isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'after switch')")
         for folder in (self.srv, self.data):
-            path = os.path.join(folder, "galaxia.db")
+            path = os.path.join(folder, "lighthouse.db")
             with db_client.connect(path, socket=homes.db_socket(folder), read_only=True) as reader:
                 names = reader.execute("SELECT name FROM folders ORDER BY id").fetchall()
                 self.assertEqual(names, [("replica rejoined",), ("after switch",)])
@@ -396,7 +396,7 @@ class PreparedStandbyLink(Remote):
         self.assertEqual(rejoined.call("new-side", "probe", {"side": "rejoined"}).get("by"), "new-side")
         with db_client.connect(local_path, socket=homes.db_socket(second), isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'after reconnect')")
-        with db_client.connect(os.path.join(self.data, "galaxia.db"), socket=homes.db_socket(self.data),
+        with db_client.connect(os.path.join(self.data, "lighthouse.db"), socket=homes.db_socket(self.data),
                                read_only=True) as reader:
             self.assertEqual(reader.execute("SELECT name FROM folders ORDER BY id DESC LIMIT 1").fetchone(),
                              ("after reconnect",))
@@ -443,7 +443,7 @@ class PreparedStandbyLink(Remote):
         code = os.path.join(self.tmp, "code")
         os.makedirs(os.path.join(code, ".venv", "bin"))
         os.symlink(PY, os.path.join(code, ".venv", "bin", "python"))
-        os.symlink(os.path.join(ROOT, "galaxia"), os.path.join(code, "galaxia"))
+        os.symlink(os.path.join(ROOT, "lighthouse"), os.path.join(code, "lighthouse"))
         remote._keep(self.srv, {"name": "standby", "standby": True, "link": "vm", "machine": "vm",
                                 "copy": "standby1", "home": self.inst, "reach": [PY, "-"],
                                 "code": code, "scope": "whole"})
@@ -473,7 +473,7 @@ class PreparedStandbyLink(Remote):
         vm = self.router_link(homes.router_socket(vm_home), "vm-client", [])
         vm_data_pid = sv.running(self.data)
         self.assertNotEqual(vm_data_pid, vm_client.pid)
-        local_path = os.path.join(self.srv, "galaxia.db")
+        local_path = os.path.join(self.srv, "lighthouse.db")
         with db_client.connect(local_path, home=self.tmp, isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'after forward move')")
         settings = service.Machines(self.tmp)
@@ -521,7 +521,7 @@ class PreparedStandbyLink(Remote):
         self.assertEqual(sv.running(vm_home), vm_client.pid)
         self.assertTrue(until(lambda: local.connected and vm.connected, 20))
         self.assertEqual(vm.call("old-side", "probe", {"side": "vm"}).get("by"), "old-side")
-        with db_client.connect(os.path.join(self.data, "galaxia.db"), socket=homes.db_socket(vm_home),
+        with db_client.connect(os.path.join(self.data, "lighthouse.db"), socket=homes.db_socket(vm_home),
                                isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'after return')")
             self.assertEqual(writer.execute("SELECT name FROM folders ORDER BY id DESC LIMIT 2").fetchall(),
@@ -559,7 +559,7 @@ class PreparedStandbyLink(Remote):
         self.assertEqual(write_gate.read_state(self.srv), ("fenced", "standby2"))
         self.assertEqual(write_gate.read_state(next_data), ("open", "standby2"))
         self.assertEqual(write_gate.read_state(self.data), ("fenced", returned))
-        with db_client.connect(os.path.join(next_data, "galaxia.db"), socket=homes.db_socket(next_home),
+        with db_client.connect(os.path.join(next_data, "lighthouse.db"), socket=homes.db_socket(next_home),
                                isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'second forward')")
         self.assertTrue(settings.starting("move-status", store.LOCAL, path="this-client")["ready"])
@@ -577,7 +577,7 @@ class PreparedStandbyLink(Remote):
         self.assertEqual(write_gate.read_state(self.srv), ("open", second_return["move"]))
         self.assertEqual(write_gate.read_state(next_data), ("fenced", second_return["move"]))
         self.assertEqual(write_gate.read_state(self.data), ("fenced", returned))
-        with db_client.connect(os.path.join(next_data, "galaxia.db"), socket=homes.db_socket(next_home),
+        with db_client.connect(os.path.join(next_data, "lighthouse.db"), socket=homes.db_socket(next_home),
                                isolation_level=None) as writer:
             writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'second return')")
             self.assertEqual(writer.execute("SELECT name FROM folders ORDER BY id DESC LIMIT 1").fetchone(),
@@ -591,7 +591,7 @@ class PreparedStandbyLink(Remote):
 
 class ExistingClientMove(Remote):
     def test_moves_onward_and_back_without_restarting_clients_or_losing_peer_routes(self):
-        from galaxia.cli import server_clients
+        from lighthouse.cli import server_clients
         from test_db_copy_service import CopyBed
 
         self.server = self.srv
@@ -653,7 +653,7 @@ sys.exit(child.wait())
             return server.main([action, name, "--home", client_home])
 
         def write(client_home, text):
-            db_path = os.path.join(homes.data(client_home), "galaxia.db")
+            db_path = os.path.join(homes.data(client_home), "lighthouse.db")
             with db_client.connect(db_path, socket=homes.db_socket(client_home), isolation_level=None) as writer:
                 writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', ?)", (text,))
                 self.assertEqual(writer.execute("SELECT name FROM folders ORDER BY id DESC LIMIT 1").fetchone(), (text,))
@@ -751,8 +751,8 @@ class RegisteredOneWayMove(Remote):
         from contextlib import closing, redirect_stderr
         from io import StringIO
 
-        from galaxia.cli import server_clients, server_link_return
-        from galaxia.core.machines import move_link
+        from lighthouse.cli import server_clients, server_link_return
+        from lighthouse.core.machines import move_link
         from test_db_copy_service import CopyBed
 
         self.server = self.srv
@@ -795,14 +795,14 @@ class RegisteredOneWayMove(Remote):
             return server.main([action, name, "--home", home])
 
         def write(home, text):
-            data = os.path.join(homes.data(home), "galaxia.db")
+            data = os.path.join(homes.data(home), "lighthouse.db")
             with closing(db_client.connect(data, socket=homes.db_socket(home), isolation_level=None)) as conn:
                 conn.execute("INSERT INTO folders(group_name, name) VALUES ('g', ?)", (text,))
                 self.assertEqual(conn.execute("SELECT name FROM folders ORDER BY id DESC LIMIT 1").fetchone(),
                                  (text,))
 
         def assert_write_fenced(home):
-            data = os.path.join(homes.data(home), "galaxia.db")
+            data = os.path.join(homes.data(home), "lighthouse.db")
             with patch.object(db_client, "MOVE_WAIT", 0):
                 with self.assertRaisesRegex(sqlite3.OperationalError, "paused for a move"):
                     with closing(db_client.connect(data, socket=homes.db_socket(home), isolation_level=None)) as conn:
@@ -985,7 +985,7 @@ class OutgoingServerLink(Remote):
         endpoints.activate_data(self.inst)
         self.assertEqual(os.readlink(homes.upstream_db_socket(self.inst)), paths["db"])
 
-        db = os.path.join(self.srv, "galaxia.db")
+        db = os.path.join(self.srv, "lighthouse.db")
         conn = db_client.connect(db, socket=homes.upstream_db_socket(self.inst))
         self.closing.append(conn.close)
         self.assertEqual(conn.execute("SELECT 42").fetchone()[0], 42)
@@ -1044,7 +1044,7 @@ class LinkTest(Remote):
         self.assertEqual([(e["name"], e["instance"], e["used"]) for e in listed], [("vm", True, False)])
 
     def test_the_database_service_through_the_link(self):
-        db = os.path.join(self.srv, "galaxia.db")
+        db = os.path.join(self.srv, "lighthouse.db")
         conn = db_client.connect(db, socket=self.sockets()["db"], name="r1-test")
         self.closing.append(conn.close)
         conn.execute("CREATE TABLE IF NOT EXISTS r1_probe (k TEXT PRIMARY KEY, v TEXT)")
@@ -1102,15 +1102,15 @@ class LinkTest(Remote):
                  "serve": lambda: self.machines.serve("vm")}[refused]()
         # (its server's socket not answering: refused in plain words)
         with server.connected(self.srv) as (client, _env):
-            from galaxia.core.router import server as router
-            from galaxia.core import services
+            from lighthouse.core.router import server as router
+            from lighthouse.core import services
             services.stop(router.declared(), client)
         with self.assertRaises(OSError) as caught:
             self.vm.back({"server": "router"})
         self.assertIn("the server's router does not answer at", caught.exception.strerror)
 
     def test_the_link_killed_clients_told_at_once_then_it_works_again(self):
-        db = os.path.join(self.srv, "galaxia.db")
+        db = os.path.join(self.srv, "lighthouse.db")
         socks = self.sockets()
         conn = db_client.connect(db, socket=socks["db"], name="r1-test")
         self.closing.append(conn.close)
@@ -1204,8 +1204,8 @@ class ServerMachinesTest(Remote):
         finally:
             client.close()
 
-    def galaxia(self, home, *args):
-        return subprocess.run([PY, "-P", "-m", "galaxia.cli", "--home", home, *args], cwd=self.tmp,
+    def lighthouse(self, home, *args):
+        return subprocess.run([PY, "-P", "-m", "lighthouse.cli", "--home", home, *args], cwd=self.tmp,
                               capture_output=True, text=True, timeout=180, env=dict(ENV, PYTHONPATH=ROOT))
 
     def machines(self):
@@ -1224,7 +1224,7 @@ class ServerMachinesTest(Remote):
         held = self.held(self.srv)
         argv = subprocess.run(["ps", "-o", "command=", "-p", str(held[service.SERVER_NAME]["pid"])],
                               capture_output=True, text=True).stdout.split()
-        self.assertEqual(argv[argv.index("-m") + 1], "galaxia.core.machines.service")
+        self.assertEqual(argv[argv.index("-m") + 1], "lighthouse.core.machines.service")
         self.assertEqual(argv[argv.index("--home") + 1], self.srv)
         client = self.machines()
         self.assertTrue(until(lambda: client.state("vm")[0]["state"] == "reachable", 60), client.state("vm"))
@@ -1235,10 +1235,10 @@ class ServerMachinesTest(Remote):
         home = os.path.join(self.tmp, "h")                              # (an instance on this machine: its server's)
         os.makedirs(home)
         homes.point_data(home, self.srv)
-        got = self.galaxia(home, "server", "status")
+        got = self.lighthouse(home, "server", "status")
         self.assertRegex(got.stdout, r"machines:\s+server-machines  pid \d+  running")
         before = held[service.SERVER_NAME]["pid"]
-        got = self.galaxia(home, "restart", "--server-machines")
+        got = self.lighthouse(home, "restart", "--server-machines")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("the server's machines service runs again", got.stderr)
         self.assertNotEqual(self.held(self.srv)[service.SERVER_NAME]["pid"], before)
@@ -1249,7 +1249,7 @@ class ServerMachinesTest(Remote):
             said = fh.read()
         self.assertEqual(said.count("vm: the link to the Lighthouse instance there is up"), 2, said[-3000:])
         before = {n: p["pid"] for n, p in self.held(self.srv).items()}   # (named on the server's folder: its own)
-        got = self.galaxia(self.srv, "restart", "--server-machines", "--router")
+        got = self.lighthouse(self.srv, "restart", "--server-machines", "--router")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("the server's router runs again", got.stderr)
         self.assertIn("the server's machines service runs again", got.stderr)
@@ -1263,7 +1263,7 @@ class ServerMachinesTest(Remote):
         self.assertEqual([e.service for e in got], ["log", "db-watch", "router"])
         self.assertEqual(set(self.held(self.srv)), {"log", "db-watch", "router"})
         self.assertTrue(until(lambda: not os.path.exists(homes.upstream_db_socket(self.inst)), 20))
-        got = self.galaxia(home, "restart", "--server-machines")
+        got = self.lighthouse(home, "restart", "--server-machines")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("lists no Lighthouse instance on another machine", got.stderr)
 

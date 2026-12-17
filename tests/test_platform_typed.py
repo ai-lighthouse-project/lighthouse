@@ -1,6 +1,6 @@
 """What the user writes to Claude Code while it works (agent_records.py's `typed` and `meanwhile`): read from the queue Claude
 Code writes to its own record of the session the moment it changes -- which ag's hook follows, recording what it says
-as events (galaxia.agents.execution.harnesses.claude.facts's Record; ag's session_files.py, played here by followed.py) -- long before ag stores the
+as events (lighthouse.agents.execution.harnesses.claude.facts's Record; ag's session_files.py, played here by followed.py) -- long before ag stores the
 message with the turn's next call; and in the Chat view, part of the turn it was written in."""
 import json
 import os
@@ -15,14 +15,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_backend  # noqa: E402
-from galaxia.agents.model.records import Typed  # noqa: E402
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.history import reads as view_reads
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model.records import Typed  # noqa: E402
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.history import reads as view_reads
+from lighthouse.core import home as platform_home  # noqa: E402
 from followed import Followed, insert, schema  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import record as claude_rules_record
-from galaxia.agents.execution.harnesses.claude import transcript as claude_rules_transcript
-from galaxia.agents.execution.harnesses.base import Follower, follow  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import record as claude_rules_record
+from lighthouse.agents.execution.harnesses.claude import transcript as claude_rules_transcript
+from lighthouse.agents.execution.harnesses.base import Follower, follow  # noqa: E402
 from test_platform_files import asked, call, note, result, said  # noqa: E402
 
 SESSION = "0e1d2c3b-0000-4000-8000-000000000002"

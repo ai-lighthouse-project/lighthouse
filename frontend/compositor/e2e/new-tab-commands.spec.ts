@@ -111,11 +111,11 @@ test("a SSH machine's commands run there, picked in Browse: the agent here, its 
   await page.getByRole("button", { name: "New tab", exact: true }).click();
   await expect(box(page)).toBeVisible();
   await chipButton(page, "where").click();
-  await where.getByRole("combobox", { name: "Machine" }).selectOption("galaxia:peer");
+  await where.getByRole("combobox", { name: "Machine" }).selectOption("lighthouse:peer");
   await expect(where.locator(".folders")).toHaveCount(0); // (this Lighthouse's agents' folders are never the peer's)
   await where.getByRole("button", { name: "Browse…" }).click();
   await expect(browse.locator(".b-dir")).toHaveText(["work", "notes"]);
-  expect(listed.at(-1)).toEqual({ name: "galaxia:peer", dir: "~", group: "demo" });
+  expect(listed.at(-1)).toEqual({ name: "lighthouse:peer", dir: "~", group: "demo" });
   await browse.getByRole("listitem").filter({ hasText: "work" }).click();
   await expect(browse.locator(".b-dir")).toHaveText(["proj"]);
   await where.getByRole("button", { name: "Use" }).click();
@@ -124,7 +124,7 @@ test("a SSH machine's commands run there, picked in Browse: the agent here, its 
   await box(page).press("Enter");
   await expect.poll(() => asked.filter((x) => x.path === "sessions").length).toBe(3);
   const peer = asked.filter((x) => x.path === "sessions")[2].body;
-  expect(peer.machine).toBe("galaxia:peer");
+  expect(peer.machine).toBe("lighthouse:peer");
   expect(peer.cwd).toBe(`${REMOTE_HOME}/work`);
   expect(peer.commands_on).toBeUndefined();
   expect(peer.commands_folder).toBeUndefined();

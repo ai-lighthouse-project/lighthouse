@@ -2,9 +2,9 @@
 // the rows -- one tree from the list's top (step 35) -- each drawn where the model puts it, by its key, so a row stays
 // the same element from one draw to the next.
 import type { DragEvent, KeyboardEvent, MouseEvent } from "react";
-import { plural } from "@galaxia/ui/format";
-import { key } from "@galaxia/ui/home/keys";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import { plural } from "@lighthouse/ui/format";
+import { key } from "@lighthouse/ui/home/keys";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import type { ListHost } from "./host";
 import { AskClose, FoldMark, FolderBox, StateChips, useFilled } from "./Parts";
 import { CLOSED_PAGE, type FoldNode, type FolderNode, type Node } from "./rows";

@@ -3,7 +3,7 @@
 // calls (calls.ts's, as a panel's `ui` calls are); checked as
 // the platform checks every call (an app of Lighthouse's own, asking the call's capability); answered by the features it is
 // of, through the page's core.
-import { SYSTEM } from "@galaxia/protocol";
+import { SYSTEM } from "@lighthouse/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { layout } from "../layout/provide";
 import { notify } from "../notify/provide";
@@ -165,16 +165,20 @@ describe("the page's answers to the system tier's calls of the page's", () => {
     try {
       // in a browser: a page on 127.0.0.1 alone, in a new tab; the desktop app's window asked for, said
       expect(
-        await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "browser", url: "http://127.0.0.1:4300" }),
+        await SHELL["layout.open_lighthouse"](p, { folder: "/g", where: "browser", url: "http://127.0.0.1:4300" }),
       ).toEqual({ opened: true });
       expect(opened).toEqual([["http://127.0.0.1:4300", "_blank", "noopener"]]);
       for (const url of ["http://10.0.0.5:4200", "https://example.com", "javascript:alert(1)", ""])
-        expect(await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "browser", url }), url).toEqual({
+        expect(await SHELL["layout.open_lighthouse"](p, { folder: "/g", where: "browser", url }), url).toEqual({
           opened: false,
           why: "not a Lighthouse page this machine serves",
         });
       expect(
-        (await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "desktop", url: "http://127.0.0.1:4300" })) as {
+        (await SHELL["layout.open_lighthouse"](p, {
+          folder: "/g",
+          where: "desktop",
+          url: "http://127.0.0.1:4300",
+        })) as {
           opened: boolean;
         },
       ).toMatchObject({ opened: false });
@@ -182,9 +186,9 @@ describe("the page's answers to the system tier's calls of the page's", () => {
       // in the desktop app: the folder handed to it (it reads the address there), nothing opened by the page
       const asked: unknown[] = [];
       (window as unknown as { agApp: unknown }).agApp = {
-        openGalaxia: async (f: string, w: string) => (asked.push([f, w]), { opened: true }),
+        openLighthouse: async (f: string, w: string) => (asked.push([f, w]), { opened: true }),
       };
-      expect(await SHELL["layout.open_galaxia"](p, { folder: "/g", where: "desktop", url: "http://x" })).toEqual({
+      expect(await SHELL["layout.open_lighthouse"](p, { folder: "/g", where: "desktop", url: "http://x" })).toEqual({
         opened: true,
       });
       expect(asked).toEqual([["/g", "desktop"]]);

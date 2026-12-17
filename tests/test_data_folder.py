@@ -15,9 +15,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
-from galaxia.core.db import client as db  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
+from lighthouse.core.db import client as db  # noqa: E402
 
 
 class DataFolderTest(unittest.TestCase):
@@ -53,7 +53,7 @@ class DataFolderTest(unittest.TestCase):
         self.assertEqual(homes.db_socket(h), homes.socket_path(s, "db.sock"))
         self.assertEqual(homes.log_lock(h), os.path.join(s, "run", "log.lock"))
         # what the instance keeps of its own stays in it
-        self.assertEqual(homes.agents_socket(h), homes.socket_path(h, "galaxia.sock"))
+        self.assertEqual(homes.agents_socket(h), homes.socket_path(h, "lighthouse.sock"))
         self.assertEqual(homes.supervisor_socket(h), homes.socket_path(h, "supervisor.sock"))
         self.assertEqual(homes.context_socket(h), homes.socket_path(h, "context.sock"))
         # the server's own folder is whole to itself
@@ -117,11 +117,11 @@ class InstanceServicesTest(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
         os.environ.pop(db.ENV, None)
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
         env["PYTHONPATH"] = ROOT
         self.out = open(os.path.join(self.tmp.name, "service.log"), "w")
         self.addCleanup(self.out.close)
-        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.core.log.service", "--home", self.home],
+        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.core.log.service", "--home", self.home],
                                      cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=self.out,
                                      stderr=subprocess.STDOUT)
         self.addCleanup(self._stop)
@@ -147,13 +147,13 @@ class InstanceServicesTest(unittest.TestCase):
         finally:
             conn.close()
         self.assertTrue(os.path.exists(os.path.join(self.server, "agents", "agents.db")))
-        for name in ("log.db", "galaxia.db", os.path.join("agents", "agents.db"), os.path.join("agents", "context.db"),
+        for name in ("log.db", "lighthouse.db", os.path.join("agents", "agents.db"), os.path.join("agents", "context.db"),
                      os.path.join("run", homes.LOG_LOCK)):
             self.assertFalse(os.path.exists(os.path.join(self.home, name)), f"{name} made in the instance")
 
 
 class UnreadableDataJsonTest(unittest.TestCase):
-    """An instance's data.json that can't be read, said by the `galaxia` command in one line -- its path and what is
+    """An instance's data.json that can't be read, said by the `lighthouse` command in one line -- its path and what is
     wrong -- before any command trips on it (cli/main.py): no traceback, nothing made in the home."""
 
     def setUp(self):
@@ -161,7 +161,7 @@ class UnreadableDataJsonTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.home = os.path.join(self.tmp.name, "h")
         os.makedirs(self.home)
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
         self.env["PYTHONPATH"] = ROOT
 
     def test_restart_and_status_say_it_in_one_line(self):
@@ -173,7 +173,7 @@ class UnreadableDataJsonTest(unittest.TestCase):
                 f.write(text)
             for command in (["status"], ["restart"], ["server", "status"]):
                 with self.subTest(text=text, command=command):
-                    got = subprocess.run([sys.executable, "-P", "-m", "galaxia.cli", "--home", self.home, *command],
+                    got = subprocess.run([sys.executable, "-P", "-m", "lighthouse.cli", "--home", self.home, *command],
                                          cwd=self.tmp.name, env=self.env, capture_output=True, text=True, timeout=60)
                     self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
                     lines = got.stderr.strip().splitlines()

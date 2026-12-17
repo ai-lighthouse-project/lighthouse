@@ -1,4 +1,4 @@
-"""AgentAPI through JSON (galaxia/agents/protocols/loopback.py): each call's arguments and answer go as JSON, as over
+"""AgentAPI through JSON (lighthouse/agents/protocols/loopback.py): each call's arguments and answer go as JSON, as over
 the agent layer's socket -- values made again by their declared types, errors by their kind, a feed's items one by one
 -- and nothing of the agent side is reached through it: the boundary holds nothing live."""
 
@@ -14,14 +14,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.protocols.agent_api import Handlers as AgentAPI, Ring, Scope, Sent, StartSpec, Started
-from galaxia.agents.model.errors import AgentAPIError, Invalid, NotFound, Refused
-from galaxia.agents.protocols import loopback
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
-from galaxia.agents.service.handlers.rings import RingsHub  # noqa: E402
-from galaxia.agents.service.handlers.testing import local, parts as agent_parts, version as agent_version  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home
+from lighthouse.agents.protocols.agent_api import Handlers as AgentAPI, Ring, Scope, Sent, StartSpec, Started
+from lighthouse.agents.model.errors import AgentAPIError, Invalid, NotFound, Refused
+from lighthouse.agents.protocols import loopback
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
+from lighthouse.agents.service.handlers.rings import RingsHub  # noqa: E402
+from lighthouse.agents.service.handlers.testing import local, parts as agent_parts, version as agent_version  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
 from session_rows import listed, listed_all  # noqa: E402
 
 
@@ -63,8 +63,8 @@ class LoopbackTest(unittest.TestCase):
         for live in ("parts", "hub", "settled", "_version"):
             with self.subTest(live), self.assertRaises(AttributeError):
                 getattr(self.api, live)
-        from galaxia.agents.service.client import SocketAgentAPI
-        from galaxia.agents.protocols.agent_api import Client
+        from lighthouse.agents.service.client import SocketAgentAPI
+        from lighthouse.agents.protocols.agent_api import Client
         for kind in (loopback.Loopback, SocketAgentAPI):            # each the generated call, none its own words --
             own = {n for n in loopback.CALLS if getattr(kind, n) is not getattr(Client, n)}
             self.assertEqual(own, set() if kind is loopback.Loopback else {"rings", "serve_at", "shutdown"})
@@ -85,7 +85,7 @@ class LoopbackTest(unittest.TestCase):
 
     def test_insert_is_no_call_since_step_19(self):
         """(The platform declares an app's types to the log service, and writes its events there, itself:
-        galaxia/platform/src/apps/event_writes.ts.)"""
+        lighthouse/platform/src/apps/event_writes.ts.)"""
         self.assertFalse(hasattr(self.api, "insert"))
 
     def test_bytes_go_as_base64(self):
@@ -131,7 +131,7 @@ class LoopbackTest(unittest.TestCase):
         self.assertEqual(list(rings), [])
 
     def test_a_feed_too_far_behind_starts_from_everything_changed(self):
-        with mock.patch("galaxia.agents.service.handlers.rings.KEPT", 2):
+        with mock.patch("lighthouse.agents.service.handlers.rings.KEPT", 2):
             hub = RingsHub()
         api = loopback.Loopback(LocalAgentAPI(AgentParts(sessions=None, hub=hub)))
         for _ in range(4):

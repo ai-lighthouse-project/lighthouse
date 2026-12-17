@@ -3,13 +3,13 @@
 // layout.follow: features/apps/shell-calls.ts), and what the page's own parts do the same way (a notification opened,
 // a link to an app, a tab of a task shown). An item as the page keys it: an actor by its channel, an app's instance
 // "app:<id>", a task of several "t<n>".
-import { listViews } from "@galaxia/ui/home/list";
-import { failure } from "@galaxia/protocol";
+import { listViews } from "@lighthouse/ui/home/list";
+import { failure } from "@lighthouse/protocol";
 import type { GroupsChange, Keys } from "../../core/features";
 import { markSeen } from "./seen";
 import { key, parse as parseKey, taskNumber } from "../../core/model/keys";
 import { appInfo, appItem, appTaskOf, isAppItem, readApps, taskActors, taskLead, APP_ITEM } from "./home";
-import { itemTaskOf } from "@galaxia/ui/home/tasks";
+import { itemTaskOf } from "@lighthouse/ui/home/tasks";
 import { CTX } from "./home";
 import { frames, isAt, renderAgents, snap, state } from "./common";
 import * as P from "./panes";

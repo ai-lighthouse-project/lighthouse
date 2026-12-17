@@ -1,5 +1,5 @@
 """Whether a session is still going: the hook server finds the harness's process on the other end
-of each call's connection (galaxia/utils/processes/peer.py), ag keeps it with the call's read (`_reads.pid`,
+of each call's connection (lighthouse/utils/processes/peer.py), ag keeps it with the call's read (`_reads.pid`,
 `pid_started`), and the platform asks whether that process still runs and whether its turn is
 over -- RUNNING, IDLE, or CLOSED."""
 import os
@@ -12,15 +12,15 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.utils.processes import peer, recorded  # noqa: E402
-from galaxia.agents.model.state import StatusCode  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.utils.processes import peer, recorded  # noqa: E402
+from lighthouse.agents.model.state import StatusCode  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 from channels import ch  # noqa: E402
 from scripted import agent, user  # noqa: E402
 from test_platform import HomeBase  # noqa: E402
@@ -29,7 +29,7 @@ from replies import answered, insert, turn  # noqa: E402
 from session_rows import listed, listed_all  # noqa: E402
 from test_state_step import event  # noqa: E402
 
-#: Where the process can be told: Linux (/proc), macOS (its kernel: galaxia/utils/processes/darwin.py, 2026-12-09).
+#: Where the process can be told: Linux (/proc), macOS (its kernel: lighthouse/utils/processes/darwin.py, 2026-12-09).
 TOLD = sys.platform.startswith("linux") or sys.platform == "darwin"
 
 
@@ -80,7 +80,7 @@ class PeerTest(unittest.TestCase):
 
 
 class StatusTest(unittest.TestCase):
-    """The rule, as the reducer has it (galaxia/agents/knowledge/state/step.py), with what a read sees of the
+    """The rule, as the reducer has it (lighthouse/agents/knowledge/state/step.py), with what a read sees of the
     process."""
 
     @staticmethod

@@ -1,4 +1,4 @@
-"""The hook server (`galaxia/agents/execution/model_calls/relay.py`): an HTTP server that
+"""The hook server (`lighthouse/agents/execution/model_calls/relay.py`): an HTTP server that
 calls a given hook on every request and relays. It knows nothing of any
 harness, so it is checked here with a hook for a made-up API whose body is
 `{"messages": [...]}`: what reaches the upstream, what comes back, and that a
@@ -22,7 +22,7 @@ except ImportError:
     web = None
 
 if web is not None:
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 STREAM = b"data: one\n\ndata: two\n\n"
 
@@ -65,7 +65,7 @@ class ToyHook:
 
 class RouteOfTest(unittest.TestCase):
     def test_the_url_s_label(self):
-        route_of = __import__("galaxia.agents.execution.model_calls.relay", fromlist=["route_of"]).route_of if web else None
+        route_of = __import__("lighthouse.agents.execution.model_calls.relay", fromlist=["route_of"]).route_of if web else None
         if route_of is None:
             self.skipTest("the hook server needs aiohttp")
         self.assertEqual(route_of("/h/demo/v1/responses"), ("demo", "/v1/responses"))
@@ -76,7 +76,7 @@ class RouteOfTest(unittest.TestCase):
         self.assertEqual(route_of("/sx/demo/v1"), (None, "/sx/demo/v1"))
 
     def test_the_url_s_run(self):
-        run_of = __import__("galaxia.agents.execution.model_calls.relay", fromlist=["run_of"]).run_of if web else None
+        run_of = __import__("lighthouse.agents.execution.model_calls.relay", fromlist=["run_of"]).run_of if web else None
         if run_of is None:
             self.skipTest("the hook server needs aiohttp")
         self.assertEqual(run_of("/r/4242/l/100/v1/responses"), ("4242", "/l/100/v1/responses"))
@@ -84,7 +84,7 @@ class RouteOfTest(unittest.TestCase):
         self.assertEqual(run_of("/r/bad run/v1"), (None, "/r/bad run/v1"))
 
     def test_the_url_s_channel_for_the_run_s_own_session(self):
-        actor_of = __import__("galaxia.agents.execution.model_calls.relay", fromlist=["actor_of"]).actor_of if web else None
+        actor_of = __import__("lighthouse.agents.execution.model_calls.relay", fromlist=["actor_of"]).actor_of if web else None
         if actor_of is None:
             self.skipTest("the hook server needs aiohttp")
         self.assertEqual(actor_of("/a/3f2c-9d/l/100/v1/responses"), ("3f2c-9d", "/l/100/v1/responses"))
@@ -92,10 +92,10 @@ class RouteOfTest(unittest.TestCase):
         self.assertEqual(actor_of("/a/bad id/v1"), (None, "/a/bad id/v1"))
 
     def test_the_url_s_config_folder(self):
-        server = __import__("galaxia.agents.execution.model_calls.relay", fromlist=["config_of"]) if web else None
+        server = __import__("lighthouse.agents.execution.model_calls.relay", fromlist=["config_of"]) if web else None
         if server is None:
             self.skipTest("the hook server needs aiohttp")
-        from galaxia.agents.execution.model_calls.relays import config_part
+        from lighthouse.agents.execution.model_calls.relays import config_part
         part = config_part("/Users/me/my claude")
         self.assertRegex(part, r"^/c/[A-Za-z0-9_-]+$")                              # a URL's part, no padding
         self.assertEqual(server.config_of(part + "/l/100/v1/messages"), ("/Users/me/my claude", "/l/100/v1/messages"))
@@ -152,7 +152,7 @@ class HookServerTest(unittest.IsolatedAsyncioTestCase):
     async def test_each_request_names_the_process_that_sent_it(self):
         await self.client.post("/v1/chat", json={"model": "m", "messages": ["hi"]})
         await self.client.post("/v1/chat", json={"model": "m", "messages": ["again"]})
-        from galaxia.utils.processes import recorded
+        from lighthouse.utils.processes import recorded
         if not (sys.platform.startswith("linux") or sys.platform == "darwin"):
             self.skipTest("neither Linux nor macOS: the process cannot be told")
         me = recorded.identity(os.getpid())                     # the test's client is this process
@@ -206,9 +206,9 @@ class HookServerTest(unittest.IsolatedAsyncioTestCase):
     async def test_the_managed_claude_session_is_given_to_the_hook_and_stripped(self):
         from unittest.mock import patch
         from urllib.parse import urlsplit
-        from galaxia.agents.execution.harnesses import get
-        from galaxia.agents.execution.harnesses.claude import launcher
-        from galaxia.agents.execution.harnesses.launching import Run
+        from lighthouse.agents.execution.harnesses import get
+        from lighthouse.agents.execution.harnesses.claude import launcher
+        from lighthouse.agents.execution.harnesses.launching import Run
 
         native = "d117c328-62d5-4aa7-8cda-fdae31b89580"
         env = {"CLAUDE_CONFIG_DIR": "/tmp/claude home"}
@@ -227,7 +227,7 @@ class HookServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.received[-1][1], "/v1/chat")
 
     async def test_the_config_folder_is_given_to_the_hook_and_stripped(self):
-        from galaxia.agents.execution.model_calls.relays import config_part
+        from lighthouse.agents.execution.model_calls.relays import config_part
         await self.client.post(f"/h/demo/r/4242{config_part('/tmp/codex home')}/l/1000/v1/chat", json={"messages": ["x"]})
         seen = self.hook.seen[-1]
         self.assertEqual((seen.run, seen.config, seen.limit, seen.path), ("4242", "/tmp/codex home", 1000, "/v1/chat"))
@@ -795,7 +795,7 @@ class ModelTraceTest(unittest.IsolatedAsyncioTestCase):
 
 class StreamedOfTest(unittest.TestCase):
     def test_the_parts_complete_so_far(self):
-        from galaxia.agents.execution.model_calls.trace import streamed_of
+        from lighthouse.agents.execution.model_calls.trace import streamed_of
         cut = ANTHROPIC[:ANTHROPIC.index(b'"content_block_stop", "index": 1')]
         self.assertEqual(streamed_of(cut), {"response_id": "msg_1",
                                             "output_items": [{"type": "text", "text": "Writing it."}]})
@@ -808,12 +808,12 @@ class LoadHookTest(unittest.TestCase):
     def test_a_hook_or_a_class_built_with_the_options(self):
         if web is None:
             self.skipTest("the hook server needs aiohttp")
-        hook = hook_server.load_hook("galaxia.agents.execution.harnesses.codex.hook:CodexHook", {"cwd": "/w"})
+        hook = hook_server.load_hook("lighthouse.agents.execution.harnesses.codex.hook:CodexHook", {"cwd": "/w"})
         self.assertEqual(hook.cwd, "/w")
-        self.assertIs(hook_server.load_hook("galaxia.agents.execution.harnesses.codex.hook:is_model_call", {}),
-                      __import__("galaxia.agents.execution.harnesses.codex.hook", fromlist=["x"]).is_model_call)
+        self.assertIs(hook_server.load_hook("lighthouse.agents.execution.harnesses.codex.hook:is_model_call", {}),
+                      __import__("lighthouse.agents.execution.harnesses.codex.hook", fromlist=["x"]).is_model_call)
         with self.assertRaises(ValueError):
-            hook_server.load_hook("galaxia.agents.execution.harnesses.codex.hook:is_model_call", {"cwd": "/w"})
+            hook_server.load_hook("lighthouse.agents.execution.harnesses.codex.hook:is_model_call", {"cwd": "/w"})
 
 
 if __name__ == "__main__":

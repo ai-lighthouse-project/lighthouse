@@ -1,17 +1,17 @@
 // Chat's panel: the agent pane, in a frame of its own on the app's origin (apps/chat; DESIGN.md, "The end", step 4c).
-// Connected first (the panel kit's `galaxia`, /_galaxia/galaxia.js: bound to no instance -- the agent slot's), then its
+// Connected first (the panel kit's `lighthouse`, /_lighthouse/lighthouse.js: bound to no instance -- the agent slot's), then its
 // parts filled (core/features/: what each does for the others) and its hosts linked (frame/link.ts: what Chat and its
 // views take of what is around them), each part started as the page started them, its one React root drawn, and what
 // the page tells it followed (frame/ui.ts: ui.pane -- the agent it shows -- the theme, its mode, the actors).
-import "@galaxia/ui/old-keys"; // first: the keys this browser kept under the old name moved, before any is read
+import "@lighthouse/ui/old-keys"; // first: the keys this browser kept under the old name moved, before any is read
 import "./styles";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import type { GalaxiaGlobal } from "@galaxia/kit/galaxia";
-import { startClocks } from "@galaxia/ui/clocks";
-import { setAvatarOrigin } from "@galaxia/ui/stage/model";
-import { markdown, replyBlocksFrom, setMarkOrigin } from "@galaxia/ui/md";
-import { galaxia, provide, type PanelGalaxia } from "./core/features";
+import type { LighthouseGlobal } from "@lighthouse/kit/lighthouse";
+import { startClocks } from "@lighthouse/ui/clocks";
+import { setAvatarOrigin } from "@lighthouse/ui/stage/model";
+import { markdown, replyBlocksFrom, setMarkOrigin } from "@lighthouse/ui/md";
+import { lighthouse, provide, type PanelLighthouse } from "./core/features";
 import { Mounts } from "./core/ui/mounts";
 import { provideChat } from "./chat/provide";
 import { harnessFacts } from "./chat/harnesses";
@@ -33,7 +33,7 @@ import { startPopup } from "./chat/mini/popup";
 
 declare global {
   interface Window {
-    Galaxia?: GalaxiaGlobal;
+    Lighthouse?: LighthouseGlobal;
   }
 }
 
@@ -49,8 +49,8 @@ async function bootPopup(): Promise<void> {
   node.setAttribute("role", "dialog");
   node.setAttribute("aria-label", "The conversation");
   document.body.prepend(node);
-  const g = (await window.Galaxia!.connect()) as PanelGalaxia;
-  provide(galaxia, g);
+  const g = (await window.Lighthouse!.connect()) as PanelLighthouse;
+  provide(lighthouse, g);
   linkChat(); // (what the card draws with: the icons, the words)
   g.ui.theme((t) => {
     if (t) document.documentElement.dataset.theme = String((t as { mode?: string }).mode || "dark");
@@ -73,8 +73,8 @@ async function boot(): Promise<void> {
   window.agChat = agChat;
   const root = createRoot(document.getElementById("app")!);
   flushSync(() => root.render(<Mounts />));
-  const g = (await window.Galaxia!.connect()) as PanelGalaxia;
-  provide(galaxia, g);
+  const g = (await window.Lighthouse!.connect()) as PanelLighthouse;
+  provide(lighthouse, g);
   provideShell();
   provideChat();
   provideDetails();

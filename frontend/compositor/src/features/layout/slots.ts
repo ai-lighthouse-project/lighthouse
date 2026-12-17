@@ -18,8 +18,8 @@
 // the frame host (core/ui/FrameHost.tsx) and kept there: never moved, as no panel's frame is -- the new tab's made in
 // the work area's box for a tab showing nothing as it is placed (loaded and connected before the first new tab, as a
 // rule), and kept there: hidden while another tab is shown, or Settings' page.
-import { firstLine } from "@galaxia/ui/format";
-import { galaxia } from "../../core/features";
+import { firstLine } from "@lighthouse/ui/format";
+import { lighthouse } from "../../core/features";
 import { frameHooks } from "./app-hooks";
 import { snap } from "./common";
 import { launcherStarted, placeNewTab } from "./new-tab";
@@ -199,7 +199,7 @@ function placeWaiting(name?: string): Promise<void> {
 // moment after, as that process starts: a row pressed in the list, its box opened, in the page's first second or two,
 // as the places out of sight load (above). Then the keyboard goes back to the page itself as the process gets to it,
 // and what had it in the list loses it (its focused element cleared: a box or a menu there closes). So each app placed
-// later has a page of no script on its origin -- the platform's blank one, /_galaxia/blank.html (application_layer/
+// later has a page of no script on its origin -- the platform's blank one, /_lighthouse/blank.html (application_layer/
 // server/api/apps.py's BLANK_PATH) -- loaded at once in a frame of its own out of sight, before the reader can press
 // anything there: its process started then, idle, so it takes the keyboard's word at once; the app's panel, when it
 // comes, loads in a process that knows where the keyboard is, and takes nothing. The blank frame is taken away once
@@ -207,7 +207,7 @@ function placeWaiting(name?: string): Promise<void> {
 // have them: nothing taken, the blank frame harmless.)
 /** Each app waiting to be placed's blank frame on its origin, by its name, till its panel has started. */
 const reserved = new Map<string, Held>();
-const BLANK_PATH = "/_galaxia/blank.html";
+const BLANK_PATH = "/_lighthouse/blank.html";
 function reserve(app: AppManifest): void {
   if (reserved.has(app.name) || !app.origin) return;
   reserved.set(
@@ -245,9 +245,9 @@ const waitingOverlay = (name?: string) =>
 async function place(slot: Slot, app: AppManifest): Promise<void> {
   let instance;
   try {
-    // the home's own, through the page's galaxia (the system tier's apps.open): the compositor's, not the reader's route,
+    // the home's own, through the page's lighthouse (the system tier's apps.open): the compositor's, not the reader's route,
     // so what the page opens for its own places is not among the opens a test or an app follows
-    instance = (await galaxia.system.apps.open(app.name, "")) as unknown as Instance;
+    instance = (await lighthouse.system.apps.open(app.name, "")) as unknown as Instance;
   } catch (e) {
     console.warn(`${app.label}: its ${slot} slot not opened: ${firstLine(String((e as Error).message || e), 200)}`);
     document.documentElement.toggleAttribute(`data-slot-${slot}`, inSlot(slot).length > 0);
@@ -345,7 +345,7 @@ export function placeSideAtStart(): void {
       const same = !!now && placed.get(now.name) === early && JSON.stringify(now) === JSON.stringify(kept.app);
       vouch(same);
       if (!same || !now) return unplace(early);
-      const instance = (await galaxia.system.apps.open(now.name, "")) as unknown as Instance;
+      const instance = (await lighthouse.system.apps.open(now.name, "")) as unknown as Instance;
       if (instance.id === kept.instance.id) return keepSide(now, instance);
       unplace(early);
       put("side", now, instance);

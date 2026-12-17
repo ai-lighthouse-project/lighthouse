@@ -1,13 +1,13 @@
 // The panels' kit: what every app's panel builds its page with, the same in each -- served by the host at
-// /_galaxia/kit.js (application_layer/server/api/apps.py's KIT_FILES), part of the apps' contract, versioned with the
-// protocol, its types kit.d.ts (/_galaxia/kit.d.ts) -- and loaded before the panel's own script, as
+// /_lighthouse/kit.js (application_layer/server/api/apps.py's KIT_FILES), part of the apps' contract, versioned with the
+// protocol, its types kit.d.ts (/_lighthouse/kit.d.ts) -- and loaded before the panel's own script, as
 // `window.agKit`. Plain script, no module: a panel loads it with a <script> tag, as it does the panel kit
-// (/_galaxia/galaxia.js).
+// (/_lighthouse/lighthouse.js).
 //
 //   agKit.el(tag, attrs, ...kids)   an element: each attribute set (below), each child appended -- nodes as they are,
 //                                   anything else as its text; arrays flattened; null, undefined and false left out
 //   agKit.ago(t)                    how long ago the time `t` was (seconds): "45s ago", "3m ago", "2h ago", "4d ago",
-//                                   "never" for none -- as the platform says it (@galaxia/ui's format.ts)
+//                                   "never" for none -- as the platform says it (@lighthouse/ui's format.ts)
 //   agKit.patch(box, kids)          box's children made `kids` (nodes, or a fragment's), each child of box that is the
 //                                   same as one of them (its markup) kept in its place of that one: a list drawn anew,
 //                                   only what changed in it replaced -- a selection, an image loaded, a menu's place in

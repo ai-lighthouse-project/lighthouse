@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(TESTS))
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.interface import policy_schema  # noqa: E402
-from galaxia.agents.context.store import owner, owner_incoming, owner_scope  # noqa: E402
+from lighthouse.agents.context.interface import policy_schema  # noqa: E402
+from lighthouse.agents.context.store import owner, owner_incoming, owner_scope  # noqa: E402
 
 TABLES = ("tasks", "_builds", "_boundaries", "cleaned_messages")
 

@@ -1,8 +1,8 @@
-// Python's ways with text, as @galaxia/turns' text.ts keeps them for Chat's backend's view (chat_view.py's, data.py's):
+// Python's ways with text, as @lighthouse/turns' text.ts keeps them for Chat's backend's view (chat_view.py's, data.py's):
 // a string's length and its first n characters in code points, Python's whitespace, data.py's `_said` and `_clip`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { clip, pyLen, pySlice, said, words } from "@galaxia/turns/text";
+import { clip, pyLen, pySlice, said, words } from "@lighthouse/turns/text";
 
 describe("Python's ways with text", () => {
   it("counts and cuts in code points, splits on Python's whitespace", () => {

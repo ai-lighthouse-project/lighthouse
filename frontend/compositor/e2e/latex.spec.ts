@@ -1,4 +1,4 @@
-// LaTeX in a message (@galaxia/ui's tex.ts), in the built page: drawn as Chat draws a message (@galaxia/ui's md.ts), its math shown
+// LaTeX in a message (@lighthouse/ui's tex.ts), in the built page: drawn as Chat draws a message (@lighthouse/ui's md.ts), its math shown
 // as written until KaTeX -- a part of the build of its own -- has loaded, then typeset with KaTeX's own fonts and styles.
 import type { Page } from "@playwright/test";
 import { chat, expect, test } from "./test";

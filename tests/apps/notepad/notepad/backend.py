@@ -1,5 +1,5 @@
-"""Notepad's backend: a plain program, run as its manifest says (`python -m notepad.backend`) -- `setup(galaxia)`
-registers what it answers on the `galaxia` object (connect()'s, or a test's FakeGalaxia's), then `galaxia.run()`
+"""Notepad's backend: a plain program, run as its manifest says (`python -m notepad.backend`) -- `setup(lighthouse)`
+registers what it answers on the `lighthouse` object (connect()'s, or a test's FakeLighthouse's), then `lighthouse.run()`
 serves it until the platform closes the connection.
 
 - its tool `add` keeps a note as an event, and tells the open panels;
@@ -17,11 +17,11 @@ import os
 import threading
 import time
 
-from galaxia_app import GalaxiaError, Invalid, Response, ToolResult, connect
+from lighthouse_app import LighthouseError, Invalid, Response, ToolResult, connect
 
 
-def setup(galaxia):
-    """Notepad's handlers, registered on `galaxia`."""
+def setup(lighthouse):
+    """Notepad's handlers, registered on `lighthouse`."""
     panels = {}                                       # an instance's id -> its panels open
     last_add = {}                                     # an instance's id -> who made its last `add` (`told`)
     settings = {}                                     # its settings, read once, then as the user changes them
@@ -31,17 +31,17 @@ def setup(galaxia):
 
     def setting(name):
         if not settings:
-            settings.update(galaxia.settings.get())
+            settings.update(lighthouse.settings.get())
         return settings.get(name)
 
-    @galaxia.instances.on_open
+    @lighthouse.instances.on_open
     def opened(here, args):
         name = (here.instance.folder or "").rstrip("/").rsplit("/", 1)[-1]
         return {"title": name or "Notepad"}
 
     # -- its agents
 
-    @galaxia.tools.handle("add")
+    @lighthouse.tools.handle("add")
     def add(here, args, caller):
         text = str(args.get("text") or "").strip()
         if not text:
@@ -52,39 +52,39 @@ def setup(galaxia):
         here.panels.tell({"said": f"kept: {text}"})
         return f"kept: {text}"
 
-    @galaxia.agents.on_attached
+    @lighthouse.agents.on_attached
     def attached(here, channel):
         held = notes(here)
         here.agents.tell("The notepad is empty." if not held else "The notepad holds: " + "; ".join(held),
                          channel=channel, author="the notepad")
         here.panels.tell({"agents": here.agents.attached()})
 
-    @galaxia.agents.on_detached
+    @lighthouse.agents.on_detached
     def detached(here, channel):
         here.panels.tell({"agents": here.agents.attached()})
 
     # -- its panels, and its settings
 
-    @galaxia.panels.on_open
+    @lighthouse.panels.on_open
     def panel_opened(here, panel):
         panels.setdefault(here.instance.id, set()).add(panel)
 
-    @galaxia.panels.on_close
+    @lighthouse.panels.on_close
     def panel_closed(here, panel):
         panels.get(here.instance.id, set()).discard(panel)
 
-    @galaxia.settings.on_change
+    @lighthouse.settings.on_change
     def settings_changed(now):
         settings.clear()
         settings.update(now)
 
     # -- its panel's requests
 
-    @galaxia.requests.get("count")
+    @lighthouse.requests.get("count")
     def count(here, query):
         return {"notes": len(notes(here)), "panels": len(panels.get(here.instance.id, ()))}
 
-    @galaxia.requests.post("remind")
+    @lighthouse.requests.post("remind")
     def remind(here, body, request):
         """{after?, text?} in its body -- or its query, as a link asks -- a notification after `after` seconds (the
         user's setting, by default)."""
@@ -96,37 +96,37 @@ def setup(galaxia):
             try:
                 here.notices.send("A reminder from your notepad", text or "You asked to be reminded.",
                                   show=["ag", "system"], where={"note": text})
-            except GalaxiaError:                          # its instance closed meanwhile
+            except LighthouseError:                          # its instance closed meanwhile
                 pass
         timer = threading.Timer(after, ring)
         timer.daemon = True                               # (none keeps its process from ending)
         timer.start()
         return {"in": after}
 
-    @galaxia.requests.get("ticks")
+    @lighthouse.requests.get("ticks")
     def tick(here, query):
         return Response.events(ticks(_number(query, "n", 3, 0, 50)))
 
-    @galaxia.requests.get("frames")
+    @lighthouse.requests.get("frames")
     def framed(here, query):
         return Response.stream(frames(_number(query, "n", 3, 0, 50)))
 
-    @galaxia.requests.get("export")
+    @lighthouse.requests.get("export")
     def export(here, query):
-        path = os.path.join(galaxia.data.folder(), f"{here.instance.id}.md")
+        path = os.path.join(lighthouse.data.folder(), f"{here.instance.id}.md")
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("".join(f"- {n}\n" for n in notes(here)))
         return Response.file_at(path, "text/markdown; charset=utf-8", "notes.md", download=bool(query.get("dl")))
 
-    @galaxia.requests.get("peek")
+    @lighthouse.requests.get("peek")
     def peek(here, query):
         return Response.file_at(str(query.get("path") or ""))
 
-    @galaxia.requests.get("told")
+    @lighthouse.requests.get("told")
     def told(here, query, request):
         """What the platform tells it: the panel this request comes from (None: none of the instance's open panels),
         the caller of the instance's last `add` ({channel, panel}), and the home it runs on (data.home)."""
-        return {"panel": request.panel, "last_add": last_add.get(here.instance.id), "home": galaxia.data.home()}
+        return {"panel": request.panel, "last_add": last_add.get(here.instance.id), "home": lighthouse.data.home()}
 
 
 def _number(given, key, default, least, most):
@@ -153,6 +153,6 @@ def frames(n):
 
 
 if __name__ == "__main__":
-    galaxia = connect()
-    setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    setup(lighthouse)
+    lighthouse.run()

@@ -1,7 +1,7 @@
 // What the Details panel's cards show, worked out apart from drawing it: a context as the model got it, a run of one
 // kind at a time with the items the type filter lets through (contextRows); how a context or all calls divide, by kind
 // and by part (entry, placed, divide); the latest context with what the next call will carry (withPending).
-import { full } from "@galaxia/ui/format";
+import { full } from "@lighthouse/ui/format";
 import {
   GATHERER,
   GROUP_ORDER,

@@ -11,7 +11,7 @@ actor the platform does not run refused (-32001, 404); a tool of an instance the
 result, not a protocol error; a body not JSON, params not an object, a message not JSON-RPC 2.0, a batch. The tools for
 the apps themselves -- apps_list, apps_help, apps_mine, apps_call, platform_ls -- and a group's app opened for the
 agent's folder on first use, a task's app refused with where one is, several to choose from. `lighthouse apps`'s routes
-and their refusals; the `galaxia` command and agapps run as an agent runs them. What each harness's agent is given at
+and their refusals; the `lighthouse` command and agapps run as an agent runs them. What each harness's agent is given at
 launch (codex, Claude Code, Antigravity -- the stub's arguments): the apps' server, or how to reach the apps without
 one; an app's own agent its app's instructions and the edit guard. The first message typed once its tools are listed
 (the agent layer told each listing). A group's app with any number of instances (Shelf) is opened once for an agent's
@@ -36,7 +36,7 @@ KEEP = ("cache-control",)
 
 
 def _actor(s, harness: str = "codex", **opts) -> str:
-    """An actor the platform runs (MCP serves those alone): one made now, as an actor's `galaxia actors new` makes
+    """An actor the platform runs (MCP serves those alone): one made now, as an actor's `lighthouse actors new` makes
     one."""
     return s.actor_new("hello", harness=harness, cwd=s.work, **opts)["actor"]["id"]
 
@@ -54,10 +54,8 @@ def _text(got) -> str:
     return ("(an error) " if result.get("isError") else "") + said
 
 
-#: The query a run launched now gives its MCP server (the agent layer's launch.py NAMES_QUERY): its tools' names now;
-#: and the one a run launched between "Agent, not actor" and the rename to Lighthouse gave it.
+#: The query a run launched now gives its MCP server (the agent layer's launch.py NAMES_QUERY): its tools' names now.
 NOW = "?tool_names=lighthouse"
-BEFORE_LIGHTHOUSE = "?tool_names=agents"
 
 def _replay(s, actor: str, harness: str) -> None:
     """Each request `harness` sent an actor's server, sent again as it came, to `actor`'s: what each was answered."""
@@ -230,7 +228,7 @@ def scenario_an_agent_opens_an_app_instance(s):
     assert _call(s, actor, "apps_open", {"app": "settings"}).startswith("(an error)")
 
 
-def scenario_galaxia_apps_for_an_agent(s):
+def scenario_lighthouse_apps_for_an_agent(s):
     """/api/apps/agent (`lighthouse apps` of an actor), /api/apps/agent/call (a tool), their refusals;
     /api/apps/requests."""
     c1 = _actor(s)
@@ -267,7 +265,7 @@ def _quietly(s, method: str, path: str, body: bytes):
         return r.status, {}
 
 
-def scenario_the_galaxia_command_and_agapps(s):
+def scenario_the_lighthouse_command_and_agapps(s):
     """`lighthouse apps list|help|mine|call` and `lighthouse ls` (`lighthouse tasks`, its older name) in an actor's shell;
     agapps from its Python."""
     c1 = _actor(s)
@@ -343,7 +341,7 @@ def _claude_launch(s, launch) -> list:
     assert manifest == {"name": "lighthouse"}, manifest
     directory = plugin / "skills"
     names = parse_qs(url.query)["app_skills"][0].split(",")
-    expected = {"cli", "coordination", "app-galaxia", "app-notepad", "app-scribe", "app-shelf"}
+    expected = {"cli", "coordination", "app-lighthouse", "app-notepad", "app-scribe", "app-shelf"}
     if has_chat:
         expected.add("app-chat")
     assert set(names) == expected, names
@@ -360,7 +358,7 @@ def _claude_launch(s, launch) -> list:
 
 def scenario_what_an_agent_is_given_at_launch(s):
     """The stub's arguments for a codex, a Claude Code and an Antigravity actor (no MCP server: how to reach the apps
-    from its shell instead); Scribe's own agent (`galaxia actors new --scribe`: the agent service asks the platform
+    from its shell instead); Scribe's own agent (`lighthouse actors new --scribe`: the agent service asks the platform
     back to start it, `application.start_app_agent`) on Claude Code and on codex: its app's instructions, the edit
     guard on its own edits; what `lighthouse apps` lists for it."""
     for harness in ("codex", "claude", "antigravity"):
@@ -389,7 +387,7 @@ def scenario_what_an_agent_is_given_at_launch(s):
 def scenario_its_first_message_waits_for_its_tools(s):
     """A Claude Code actor's first message typed once its MCP server has listed its tools: the agent layer told of
     the listing (its `listed`), not waiting out its TOOLS_WAIT."""
-    from galaxia.core import home as homes
+    from lighthouse.core import home as homes
     actor = _actor(s, "claude")
     s.saw("launched", s.launched(actor) is not None)
     listing = next(r for r in REQUESTS["claude"]["requests"] if '"tools/list"' in r["body"])
@@ -442,34 +440,6 @@ def scenario_a_run_launched_before_the_rename(s):
         for name in ("actors_show", "agents_show"):
             message = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                        "params": {"name": name, "arguments": {"ref": c1}}}
-            said.append(json.dumps(_quietly(s, "POST", f"/mcp/{c1}{query}", json.dumps(message).encode())[1],
-                                   sort_keys=True))
-    s.saw("by either name, launched before or now: one answer", len(set(said)) == 1 and '"isError": false' in said[0])
-
-
-def scenario_a_run_launched_before_lighthouse(s):
-    """(RENAME.md, stage C1) A run launched before the rename to Lighthouse -- its server's URL with `tool_names=agents`
-    -- is listed the program tools by their names then, galaxia_exec ..., and told `galaxia`; one launched now
-    (`tool_names=lighthouse`), lighthouse_exec ..., told `lighthouse`. Either name, from either, the same call made as
-    the same actor: the same answer."""
-    c1 = _actor(s)
-    listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
-    hello = {"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}
-    before = s.mcp(c1, listing, label="tools/list, launched before Lighthouse", query=BEFORE_LIGHTHOUSE)
-    now = s.mcp(c1, listing, label="tools/list, launched now")
-    s.saw("launched before Lighthouse: the program tools' names",
-          [n for n in _tools(before) if n.endswith(("_exec", "_running", "_kill", "_output"))])
-    s.saw("launched now: the program tools' names",
-          [n for n in _tools(now) if n.endswith(("_exec", "_running", "_kill", "_output"))])
-    words = {}
-    for label, query in (("before", BEFORE_LIGHTHOUSE), ("now", NOW)):
-        said = json.dumps(s.mcp(c1, hello, label=f"initialize, launched {label}", query=query))
-        words[label] = ("galaxia_exec" in said, "lighthouse_exec" in said)
-    s.saw("told: (galaxia_exec, lighthouse_exec) named, before and now", words)
-    said = []
-    for query in (BEFORE_LIGHTHOUSE, NOW):
-        for name in ("galaxia_running", "lighthouse_running"):
-            message = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": name, "arguments": {}}}
             said.append(json.dumps(_quietly(s, "POST", f"/mcp/{c1}{query}", json.dumps(message).encode())[1],
                                    sort_keys=True))
     s.saw("by either name, launched before or now: one answer", len(set(said)) == 1 and '"isError": false' in said[0])

@@ -4,7 +4,7 @@
 // to a home started there only once asked, and taken back.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { fakeGalaxia } from "../testing";
+import { fakeLighthouse } from "../testing";
 import { MachinesPage } from "./MachinesPage";
 import { createArgs, homeMachine, kindOf, machinesOf, missing, nameOf, stateOf } from "./model";
 import { showing, useMachines } from "./store";
@@ -15,16 +15,16 @@ const LISTED: Listed[] = [
   {
     name: "vm",
     reach: ["gcloud", "compute", "ssh", "vm", "python3"],
-    home: "~/.galaxia-node",
+    home: "~/.lighthouse-node",
     state: "reachable",
     since: 1_700_000_000,
     why: null,
-    there: "/home/u/.galaxia-node",
+    there: "/home/u/.lighthouse-node",
   },
   {
     name: "box",
     reach: ["ssh", "box", "python3"],
-    home: "~/.galaxia-node",
+    home: "~/.lighthouse-node",
     state: "unreachable",
     since: 1_700_000_000,
     why: "ssh: connect to host box port 22: Connection refused",
@@ -68,7 +68,7 @@ const DETAILS: Details[] = [
     home_dir: "/root",
     made_home: true,
     added: 1_700_000_000,
-    container: { name: "galaxia-c1", host: "vm", image: "python:3.11-slim" },
+    container: { name: "lighthouse-c1", host: "vm", image: "python:3.11-slim" },
     copied: { from: "/work/p", to: "/root/p", how: "git", files: 4, bytes: 52 },
   },
 ];
@@ -91,7 +91,7 @@ const RUNNING: Job = {
 };
 
 function page(answers: Record<string, unknown> = {}) {
-  const fake = fakeGalaxia({
+  const fake = fakeLighthouse({
     "machines.list": LISTED,
     "machines.details": DETAILS,
     "machines.jobs": [],
@@ -101,7 +101,7 @@ function page(answers: Record<string, unknown> = {}) {
   return fake;
 }
 const settle = () => act(async () => new Promise((r) => setTimeout(r, 0)));
-const made = (fake: ReturnType<typeof fakeGalaxia>, call: string) => fake.made(call);
+const made = (fake: ReturnType<typeof fakeLighthouse>, call: string) => fake.made(call);
 
 beforeEach(() =>
   useMachines.setState({ machines: null, jobs: [], servers: {}, error: "", adding: false, opened: null }),
@@ -259,7 +259,7 @@ describe("the page", () => {
   it("(step 32.1) shows a client that dialed in as one: no reach, no home to start there, how it leaves", async () => {
     const mac1: Listed = {
       name: "mac1",
-      reach: ["/g/.venv/bin/python", "-m", "galaxia.core.link.back", "/far/run/back.sock", "python3"],
+      reach: ["/g/.venv/bin/python", "-m", "lighthouse.core.link.back", "/far/run/back.sock", "python3"],
       home: "/c/windows/srv/node",
       state: "reachable",
       since: 1_700_000_000,
@@ -271,11 +271,11 @@ describe("the page", () => {
     await settle();
     const row = document.querySelector<HTMLElement>('.mc-row[data-machine="mac1"]')!;
     expect(row.querySelector(".mc-kind")!.textContent).toBe("a client that connected here");
-    expect(row.textContent).not.toContain("galaxia.core.link.back");
+    expect(row.textContent).not.toContain("lighthouse.core.link.back");
     expect(detailsIn(row)).toContainEqual(["To disconnect it", "on that machine, run lighthouse client stop"]);
-    // (step 34) no server or client started on any machine here: Galaxias' (the user's, 2026-12-07)
+    // (step 34) no server or client started on any machine here: Lighthouses' (the user's, 2026-12-07)
     const buttons = [...document.querySelectorAll(".mc-row button")].map((b) => b.textContent || "");
-    expect(buttons.filter((t) => /server|client|galaxia/i.test(t))).toEqual([]);
+    expect(buttons.filter((t) => /server|client|lighthouse/i.test(t))).toEqual([]);
   });
 
   it("(step 27) a platform without the homes' call shows the machines all the same", async () => {

@@ -20,7 +20,7 @@ import tempfile
 from dataclasses import dataclass
 from typing import List, Optional
 
-from galaxia_app import Invalid, Refused
+from lighthouse_app import Invalid, Refused
 
 #: The temporary folders: the system's (TMPDIR's), and /tmp.
 TEMPORARY = (tempfile.gettempdir(), "/tmp")

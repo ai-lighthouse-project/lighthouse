@@ -1,8 +1,8 @@
-"""The database service (DESIGN.md, step 38; galaxia/core/db/): the Python client read and written as sqlite3's
+"""The database service (DESIGN.md, step 38; lighthouse/core/db/): the Python client read and written as sqlite3's
 connections are; the write lock taken in turn; an idle write transaction rolled back only where it should be; a write
 never applied twice when its answer is lost (the service killed between a commit and its answer); the client told
 plainly while the service is down, and working again once it is back; processes that open the files themselves beside
-it; a client that hangs up mid-transaction; the change feed. The platform's client: galaxia/platform/test/
+it; a client that hangs up mid-transaction; the change feed. The platform's client: lighthouse/platform/test/
 db_client.test.ts."""
 
 import os
@@ -21,15 +21,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
-from galaxia.core.db import client as db  # noqa: E402
-from galaxia.core.db import server as db_server  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
+from lighthouse.core.db import client as db  # noqa: E402
+from lighthouse.core.db import server as db_server  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 
 def _env(extra=None):
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
     env["PYTHONPATH"] = ROOT
     env.update(extra or {})
     return env
@@ -37,7 +37,7 @@ def _env(extra=None):
 
 def own_service(test):
     """`test`'s clients find the service by its home, as a home's processes do -- not the suite's (_suite_home/db.py),
-    which GALAXIA_DB_SOCKET names for the rest of the suite."""
+    which LIGHTHOUSE_DB_SOCKET names for the rest of the suite."""
     patch = mock.patch.dict(os.environ)
     patch.start()
     test.addCleanup(patch.stop)
@@ -47,7 +47,7 @@ def own_service(test):
 def start_service(home, extra=None):
     """The home's log service, and with it the database service, in a process of its own."""
     log = open(os.path.join(home, f"service-{time.monotonic_ns()}.log"), "w")
-    p = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.core.log.service", "--home", home], cwd=ROOT,
+    p = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.core.log.service", "--home", home], cwd=ROOT,
                          env=_env(extra), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
     if not db.wait_for(homes.db_socket(home), 15):
         p.kill()
@@ -64,7 +64,7 @@ class InProcess(unittest.TestCase):
         self.stopping = threading.Event()
         self.running = db_server.start(self.home, self.stopping)
         self.addCleanup(self.running.stop)
-        self.path = os.path.join(self.home, "galaxia.db")
+        self.path = os.path.join(self.home, "lighthouse.db")
         c = self.connect(isolation_level=None)
         c.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT, b BLOB)")
         c.close()
@@ -218,7 +218,7 @@ class AsSqlite3Test(InProcess):
     def test_an_overlay_session_writes_copies_and_never_the_file(self):
         """(db 1.1) A session opened `overlay`: read only, a statement writing a table writes a copy of it in the
         session's temp schema (its rows, indexes and triggers with it) -- read from then on in its place -- and nothing
-        of the file is written; the copies go with the session. (galaxia/core/db/overlay.py; the context side's
+        of the file is written; the copies go with the session. (lighthouse/core/db/overlay.py; the context side's
         side calls: agents/context/store/overlay.py.)"""
         w = self.connect(isolation_level=None)
         w.execute("INSERT INTO t (name) VALUES ('kept')")
@@ -427,7 +427,7 @@ class TurnsTest(InProcess):
         self.assertEqual((self.count("name = 'slow'"), self.count("name = 'after'")), (1, 1))
 
     def test_a_client_that_hangs_up_mid_transaction_lets_go_at_once(self):
-        script = ("import sys, time; sys.path.insert(0, sys.argv[1]); from galaxia.core.db import client as db; "
+        script = ("import sys, time; sys.path.insert(0, sys.argv[1]); from lighthouse.core.db import client as db; "
                   "c = db.connect(sys.argv[2], isolation_level=None, socket=sys.argv[3]); "
                   "c.execute('BEGIN IMMEDIATE'); c.execute(\"INSERT INTO t (name) VALUES ('crashed')\"); "
                   "print('held', flush=True); time.sleep(60)")
@@ -500,7 +500,7 @@ class BesideOlderCodeTest(InProcess):
     def test_backup_and_check(self):
         c = self.connect(isolation_level=None)
         c.execute("INSERT INTO t (name) VALUES ('kept')")
-        to = os.path.join(self.home, "galaxia.db.v9-backup")
+        to = os.path.join(self.home, "lighthouse.db.v9-backup")
         self.assertGreater(db.backup(self.path, to)["pages"], 0)
         self.assertEqual(sqlite3.connect(to).execute("SELECT name FROM t").fetchall(), [("kept",)])
         self.assertEqual(db.check(self.path), {"ok": True, "problems": []})
@@ -646,7 +646,7 @@ class BesideTheLogTest(unittest.TestCase):
         self.out = os.path.join(self.home, "service.log")
         log = open(self.out, "w")
         self.addCleanup(log.close)
-        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.core.log.service", "--home", self.home],
+        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.core.log.service", "--home", self.home],
                                      cwd=ROOT, env=_env(), stdin=subprocess.DEVNULL, stdout=log,
                                      stderr=subprocess.STDOUT)
         self.assertTrue(log_client.wait_for(homes.log_socket(self.home), 15), "no log service")
@@ -676,10 +676,10 @@ class BesideTheLogTest(unittest.TestCase):
         self.assertIn("the database service could not start", self._said())
         self.assertIsNone(self.proc.poll())
         with self.assertRaises(db.DbDown):
-            db.connect(os.path.join(self.home, "galaxia.db"), socket=sock)
+            db.connect(os.path.join(self.home, "lighthouse.db"), socket=sock)
         shutil.rmtree(sock)                             # (out of the way: tried again within DB_RETRY seconds)
         self.assertTrue(db.wait_for(sock, db_server.DB_RETRY + 10), "the database service never started")
-        c = db.connect(os.path.join(self.home, "galaxia.db"), isolation_level=None, socket=sock)
+        c = db.connect(os.path.join(self.home, "lighthouse.db"), isolation_level=None, socket=sock)
         c.execute("CREATE TABLE t (x)")
         c.execute("INSERT INTO t VALUES (1)")
         self.assertEqual(c.execute("SELECT x FROM t").fetchall(), [(1,)])
@@ -691,7 +691,7 @@ class BesideTheLogTest(unittest.TestCase):
         self._log_service()
         sock = homes.db_socket(self.home)
         self.assertTrue(db.wait_for(sock, 15))
-        path = os.path.join(self.home, "galaxia.db")
+        path = os.path.join(self.home, "lighthouse.db")
         raw = rpc.Client(sock, interface=db.INTERFACE, version=db.VERSION)
         try:
             sid = raw.call("open", {"db": path, "write": True, "attach": [], "long": "", "timeout": 2.0,

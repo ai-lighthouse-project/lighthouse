@@ -1,5 +1,5 @@
 import { act } from "@testing-library/react";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 import { openingOf, replyOf } from "../core/api/testing";
 import { takeLiveReply } from "./LiveReply";
@@ -60,7 +60,7 @@ describe("live replies", () => {
     } finally {
       act(() => {
         takeLiveReply(page.feed.key, null);
-        setChatStyle("Galaxia");
+        setChatStyle("Lighthouse");
       });
     }
   });

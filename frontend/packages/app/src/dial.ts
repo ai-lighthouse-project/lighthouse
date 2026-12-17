@@ -1,52 +1,41 @@
-// (DESIGN.md, step 28) A connected app's way to Lighthouse, as galaxia_app's dial.py is a Python one's: where Lighthouse is,
+// (DESIGN.md, step 28) A connected app's way to Lighthouse, as lighthouse_app's dial.py is a Python one's: where Lighthouse is,
 // what the app says it is, and a WebSocket to `/apps/connect` carrying the protocol's messages (a text message each, its
 // bytes the next one, binary) -- a PipeLike the Session runs over as over a pipe.
 //
-//   address(url)          `url`, else GALAXIA_URL, else `url` in $GALAXIA_HOME/run/address.json (GALAXIA_HOME set: that
-//                         home's alone), else in ~/.galaxia/run/address.json; null: none found
-//   manifestData(given)   its app.toml's data: `given` (the data, an app.toml or its folder), else GALAXIA_MANIFEST's,
+//   address(url)          `url`, else LIGHTHOUSE_URL, else `url` in $LIGHTHOUSE_HOME/run/address.json (LIGHTHOUSE_HOME set: that
+//                         home's alone), else in ~/.lighthouse/run/address.json; null: none found
+//   manifestData(given)   its app.toml's data: `given` (the data, an app.toml or its folder), else LIGHTHOUSE_MANIFEST's,
 //                         else ./app.toml
 //   manifestFolder(given) the folder that app.toml is in (`given` the data: the current one)
 //   panelFile(folder, data, path)  (C4b) the answer to `panel_file`: the file of its panel `path` names (`/` its
 //                         entry), under its panel's folder alone -- {status, headers, body}
 //   openSocket(address)   the socket, open -> a SocketPipe; rejected: Lighthouse not reached, or it refused
 //   closedPipe(why)       a pipe of no connection: the session's before it first connects
-import { failure, pack, unpack, type Message } from "@galaxia/protocol";
+import { failure, pack, unpack, type Message } from "@lighthouse/protocol";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "smol-toml";
-import { GalaxiaError } from "./errors.ts";
+import { LighthouseError } from "./errors.ts";
 import type { PipeLike } from "./pipe.ts";
 
 export const PATH = "/apps/connect";
-export const URL_ENV = "GALAXIA_URL";
-export const HOME_ENV = "GALAXIA_HOME";
-export const MANIFEST_ENV = "GALAXIA_MANIFEST";
-export const GROUP_ENV = "GALAXIA_GROUP";
-export const PLACE_ENV = "GALAXIA_PLACE";
+export const URL_ENV = "LIGHTHOUSE_URL";
+export const HOME_ENV = "LIGHTHOUSE_HOME";
+export const MANIFEST_ENV = "LIGHTHOUSE_MANIFEST";
+export const GROUP_ENV = "LIGHTHOUSE_GROUP";
+export const PLACE_ENV = "LIGHTHOUSE_PLACE";
 /** what a process an app runs inherits: the app's name -- a child of an app's is no app of its own */
-export const CHILD_ENV = "GALAXIA_APP_PARENT";
+export const CHILD_ENV = "LIGHTHOUSE_APP_PARENT";
 /** ms before connecting again, its connection lost: the first, the most */
 export const AGAIN = [1000, 30_000];
 
-/** A setting by its name (GALAXIA_<X>), else by its name since the rename to Lighthouse (LIGHTHOUSE_<X>): Lighthouse
- * starts an app with the GALAXIA_ names; the new ones are for an app run by hand. */
-export const setting = (name: string): string | undefined =>
-  process.env[name] || process.env["LIGHTHOUSE_" + name.slice("GALAXIA_".length)] || undefined;
+/** A setting by its name (LIGHTHOUSE_<X>), as Lighthouse starts an app with it, or as one run by hand is given it. */
+export const setting = (name: string): string | undefined => process.env[name] || undefined;
 
-/** Lighthouse's home: GALAXIA_HOME (LIGHTHOUSE_HOME), else ~/.galaxia where that is a folder of its own -- the user's
- * from before the rename -- else ~/.lighthouse (as Lighthouse's core takes it). */
+/** Lighthouse's home: LIGHTHOUSE_HOME, else ~/.lighthouse (as Lighthouse's core takes it). */
 export function homeOf(): string {
-  const named = setting(HOME_ENV);
-  if (named) return named;
-  const old = path.join(os.homedir(), ".galaxia");
-  try {
-    if (fs.lstatSync(old).isDirectory()) return old;
-  } catch {
-    // none there: its name now
-  }
-  return path.join(os.homedir(), ".lighthouse");
+  return setting(HOME_ENV) || path.join(os.homedir(), ".lighthouse");
 }
 
 /** Where Lighthouse is (module doc). */
@@ -62,7 +51,7 @@ export function address(url?: string | null): string | null {
   }
 }
 
-/** The app's app.toml's data (module doc). GalaxiaError "invalid": none, or not TOML. */
+/** The app's app.toml's data (module doc). LighthouseError "invalid": none, or not TOML. */
 export function manifestData(given?: string | Record<string, unknown> | null): Record<string, unknown> {
   if (given && typeof given === "object") return { ...given };
   const where = String(given || process.env[MANIFEST_ENV] || process.cwd());
@@ -76,7 +65,7 @@ export function manifestData(given?: string | Record<string, unknown> | null): R
   try {
     text = fs.readFileSync(file, "utf8");
   } catch {
-    throw new GalaxiaError(
+    throw new LighthouseError(
       `no app.toml to say who this app is (${file}): run it in its folder, or give connect() its manifest (or ${MANIFEST_ENV})`,
       "invalid",
     );
@@ -84,7 +73,7 @@ export function manifestData(given?: string | Record<string, unknown> | null): R
   try {
     return parse(text) as Record<string, unknown>;
   } catch (e) {
-    throw new GalaxiaError(`${file}: ${(e as Error).message}`, "invalid");
+    throw new LighthouseError(`${file}: ${(e as Error).message}`, "invalid");
   }
 }
 
@@ -125,7 +114,7 @@ const PANEL_MEDIA: Readonly<Record<string, string>> = {
   ".wasm": "application/wasm",
 };
 
-/** (step 28, C4b) The answer to the platform's `panel_file` (galaxia_app's dial.panel_file): the file `urlPath` names
+/** (step 28, C4b) The answer to the platform's `panel_file` (lighthouse_app's dial.panel_file): the file `urlPath` names
  * (`/`: its [panel] entry) under its panel's folder -- the entry's, in `folder` -- {status, headers, body}. Nothing
  * outside that folder: no `..`, no absolute path, no link out (each resolved first, then held to the folder); else, or
  * none, 404. */

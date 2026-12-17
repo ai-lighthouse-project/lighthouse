@@ -7,7 +7,7 @@ apps/organize.py's calls; api/home.py's and api/sessions.py's routes; `platform_
 Rules held: a folder made, renamed, filed into, moved, deleted -- one tree, no group a place in it (step 35's untie);
 a group named as a place refused; a refusal answered {error} 400; tasks: items added to a task, renamed, taken out; an
 instance opened (one per folder for an app with one), named, attached (its agent put in its task), detached, closed;
-`lighthouse groups` read and changed by name, each change said; a move's and a merge's plan; `galaxia actors`' folder
+`lighthouse groups` read and changed by name, each change said; a move's and a merge's plan; `lighthouse actors`' folder
 operations; `platform_ls` walked as an agent walks it. A folder closed (its actors closed, those not run here said) and
 reopened; a task's actors moved to another group together, the task with them; a folder's actors put in a new group
 and that group merged back, nothing in the list moving; an actor on its own and back. (Step 35) A folder's group
@@ -73,12 +73,12 @@ def scenario_a_folder_closed_and_reopened(s):
 
 
 def _actors(s, actor, op, args=None, label=None):
-    """`galaxia actors <op>` of a list's folders, as the command asks it since step 37.2 (session.py's `actors`)."""
+    """`lighthouse actors <op>` of a list's folders, as the command asks it since step 37.2 (session.py's `actors`)."""
     return s.list_op(actor, op, args, label)
 
 
-def scenario_galaxia_actors_of_an_actor(s):
-    """`galaxia actors` of an actor started here: a folder made with its path, actors moved into it, saved into a
+def scenario_lighthouse_actors_of_an_actor(s):
+    """`lighthouse actors` of an actor started here: a folder made with its path, actors moved into it, saved into a
     folder (made if new), unsaved, a folder renamed, moved to the top, deleted; the folders after; mistakes."""
     _, made = s.http("POST", "/api/sessions", {"gatherer": "g", "cwd": s.work, "harness": "codex"})
     me = (made or {}).get("session_id")
@@ -146,8 +146,8 @@ def scenario_an_instance_s_place(s):
     s.http("POST", "/api/apps/attach", {"gatherer": "g", "instance": "0" * 16, "channel": "c1"}, label="no such instance")
 
 
-def scenario_galaxia_actors_and_platform_ls(s):
-    """`galaxia actors` of an actor the platform started (the galaxia app's actors_<op>): folders, a folder made and an
+def scenario_lighthouse_actors_and_platform_ls(s):
+    """`lighthouse actors` of an actor the platform started (the lighthouse app's actors_<op>): folders, a folder made and an
     actor moved into it, saved, a mistake; one not started here; `platform_ls` as it walks it."""
     _, made = s.http("POST", "/api/sessions", {"gatherer": "g", "cwd": s.work, "harness": "codex"})
     me = (made or {}).get("session_id")

@@ -5,10 +5,10 @@
 // meanwhile (a folder opened round it) -- or a drop anywhere. A folder held over for DROP_OPEN_MS opens. The rail's
 // actors are dragged so too, onto its names (modes.ts's railDragged: the folders it leaves out shown while one is).
 import { ITEM_DRAG, ITEM_TYPE } from "../frame/contributions";
-import { key } from "@galaxia/ui/home/keys";
+import { key } from "@lighthouse/ui/home/keys";
 import { cardHide } from "./hover-card";
 import * as DR from "./drag-rules";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import { fileItems, moveFolder } from "./folders";
 import type { AnyDrag } from "./host";
 import { L } from "./link";

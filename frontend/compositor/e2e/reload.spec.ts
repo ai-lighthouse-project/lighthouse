@@ -5,7 +5,7 @@
 // till its last two lines have come (apps/chat's chat/files-view.ts's linesDue), not its strip drawn without them, which
 // grows as they come and moves the line above it -- unless its files can't be loaded: its strip then, with none.
 import type { Page } from "@playwright/test";
-import { chat, chatDocument, expect, galaxiaHeld, galaxiaRouted, test } from "./test";
+import { chat, chatDocument, expect, lighthouseHeld, lighthouseRouted, test } from "./test";
 import { CLAUDE, open } from "./home";
 import { addNotepad } from "./task-home";
 import { side } from "./sidebar";
@@ -47,7 +47,7 @@ test("a reload says Loading… till the home has come, then the agent it showed 
   await open(page);
   await row(page, CLAUDE).click();
   await expect(chat(page).locator("#panes .fl-grid")).toBeVisible();
-  await galaxiaHeld(page, (call) => call === "home.watch" && 1500); // the home slow to come, as a big one is
+  await lighthouseHeld(page, (call) => call === "home.watch" && 1500); // the home slow to come, as a big one is
   await page.addInitScript(WATCH);
   await page.reload();
   await expect(chat(page).locator("#main .empty")).toHaveText("Loading…");
@@ -62,7 +62,7 @@ test("an agent shown for the first time is drawn as its view comes, its files st
   page,
 }) => {
   let slow = false; // (the page's connection routed as it opens: before the page is)
-  await galaxiaHeld(page, (call) => slow && call === "agents.files" && 30_000); // (its files held past the test)
+  await lighthouseHeld(page, (call) => slow && call === "agents.files" && 30_000); // (its files held past the test)
   await open(page); // a fresh page shows Codex by itself: its files loaded
   await expect(chat(page).locator("#panes .fl-grid")).toBeVisible();
   slow = true;
@@ -84,7 +84,7 @@ const lines = (page: Page) => strip(page).locator(".mini-hist .mh-row");
  * (each let go by `free`), or, with `never`, its files refused and its views dropped for good. */
 async function minimizedClaude(page: Page, never = false) {
   const hold = { on: false, held: [] as (() => void)[] };
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   r.calls.push((call, args, go) => {
     if (!hold.on || call !== "agents.files" || args.channel !== CLAUDE_CHANNEL) return false;
     if (never) go.refuse("refused", "held");

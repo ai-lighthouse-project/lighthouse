@@ -22,7 +22,7 @@ export const chip = (page: Page, which: "in" | "group" | "where" | "on") =>
 export const chipButton = (page: Page, which: "in" | "group" | "where" | "on") =>
   launcher(page).locator(`.nt-chip[data-pop="nt:${which}"]`);
 /** Where's box opened (its chip), the machine `machine` picked in it (a Machine's value: "local", a commands machine's
- * name, another Lighthouse's `galaxia:<id>`) and, with `dir`, that folder typed -- then Use. */
+ * name, another Lighthouse's `lighthouse:<id>`) and, with `dir`, that folder typed -- then Use. */
 export async function pickWhere(page: Page, machine: string, dir?: string) {
   await chipButton(page, "where").click();
   const where = launcher(page).getByRole("dialog", { name: "Where it works" });

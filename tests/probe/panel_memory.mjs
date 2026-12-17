@@ -54,11 +54,11 @@ async function open(url) {
     return { browser, page };
   }
   const home = (await (await fetch(url + "api/home")).json()).home;
-  const env = { ...process.env, GALAXIA_APPS_INDEX: "" };
+  const env = { ...process.env, LIGHTHOUSE_APPS_INDEX: "" };
   for (const k of [
-    "GALAXIA_AGENT",
-    "GALAXIA_PLATFORM",
-    "GALAXIA_STUB_HARNESS",
+    "LIGHTHOUSE_AGENT",
+    "LIGHTHOUSE_PLATFORM",
+    "LIGHTHOUSE_STUB_HARNESS",
     "ANTHROPIC_BASE_URL",
   ])
     delete env[k];

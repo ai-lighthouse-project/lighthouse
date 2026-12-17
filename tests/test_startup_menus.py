@@ -12,23 +12,23 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import AnswerError  # noqa: E402
-from galaxia.agents.execution.harnesses.base import at_option, menu_of  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.terminal import MENU_FOOT as CLAUDE_FOOT  # noqa: E402
-from galaxia.utils.terminal.screen import Screen  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import AnswerError  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import at_option, menu_of  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.terminal import MENU_FOOT as CLAUDE_FOOT  # noqa: E402
+from lighthouse.utils.terminal.screen import Screen  # noqa: E402
 import chat_backend  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import terminal  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import terminal  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 import typed_asks  # noqa: E402
 from session_rows import listed, listed_all  # noqa: E402
 
-FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "galaxia", "agents", "execution", "harnesses")
+FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lighthouse", "agents", "execution", "harnesses")
 UP, DOWN, ENTER = "\x1b[A", "\x1b[B", "\r"
 
 

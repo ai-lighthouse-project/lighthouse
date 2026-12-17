@@ -1,6 +1,6 @@
 // What the History view asks of what is around it -- the page today, Chat's frame once it moves there (DESIGN.md, "The
 // end", step 4c) -- through this one narrow interface, which the page fills (app/links/views.ts). Its data it reaches
-// through the page's `galaxia` alone (data.ts, store.ts); what it draws with is its own and @galaxia/ui's. Each method
+// through the page's `lighthouse` alone (data.ts, store.ts); what it draws with is its own and @lighthouse/ui's. Each method
 // says what it becomes in a frame:
 //
 //   shown()     whether a pane shows History where it can be seen: Chat's own (its view), with the panel's

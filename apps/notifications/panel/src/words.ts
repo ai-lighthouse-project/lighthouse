@@ -2,10 +2,10 @@
 // a group by the reader's name for it, an actor by its name or what it was last asked, an app instance by the user's
 // name for it or its kind and what it shows -- read from the home and the apps found, and the faces from the platform's
 // own origin (`origin`: an avatar, an app's mark) or the home's harnesses (a harness's mark).
-import { askedFrom } from "@galaxia/ui/asked";
-import { askedOf } from "@galaxia/ui/envelope";
-import { firstLine } from "@galaxia/ui/format";
-import { avatarUrl, frameOf } from "@galaxia/ui/stage/model";
+import { askedFrom } from "@lighthouse/ui/asked";
+import { askedOf } from "@lighthouse/ui/envelope";
+import { firstLine } from "@lighthouse/ui/format";
+import { avatarUrl, frameOf } from "@lighthouse/ui/stage/model";
 import type { Want } from "./want";
 import type { Actor, AppFound, Ask, Group, Home, Instance } from "./types";
 

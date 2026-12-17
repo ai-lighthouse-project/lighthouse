@@ -1,4 +1,4 @@
-// The context events' shapes (galaxia_interface's events.py; the interface's README, "What agents are told: the context
+// The context events' shapes (lighthouse_interface's events.py; the interface's README, "What agents are told: the context
 // types"): ag's insert shape, its timestamp and text filled in as ag's builders fill them.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

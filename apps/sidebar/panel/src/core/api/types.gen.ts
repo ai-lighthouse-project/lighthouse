@@ -203,7 +203,7 @@ export interface paths {
     put?: never;
     /**
      * Manage Groups
-     * @description `lighthouse groups` (galaxia/cli/groups.py): the home's groups read, or changed by name, each change said first -- and only
+     * @description `lighthouse groups` (lighthouse/cli/groups.py): the home's groups read, or changed by name, each change said first -- and only
      *     said, `dry_run` (folders/manage.py) -> {said: [lines], done, ...}.
      */
     post: operations["manage_groups_api_groups_manage_post"];
@@ -275,7 +275,7 @@ export interface paths {
      *     and every KEEPALIVE seconds a comment, or `home` if the time alone changed it (Running/Idle). `also` (JSON
      *     [[G2, C2], ...]): the page's other actors, its other panes, each sent the same way as `actor` {gatherer, channel,
      *     agent}: one stream for all a page shows, as a browser keeps few open. `agent` false (`agent=0`): no `agent`, nor an
-     *     actor's -- the page follows each agent's detail through its `galaxia` (agents.view: the Details view's), not read
+     *     actor's -- the page follows each agent's detail through its `lighthouse` (agents.view: the Details view's), not read
      *     twice: the home alone, no `actor` (the page's own).
      */
     get: operations["stream_api_stream_get"];
@@ -1007,7 +1007,7 @@ export interface components {
     };
     /**
      * AppListed
-     * @description An app found, as the host lists it (/api/apps): its manifest (galaxia_interface's `to_dict`), its panel's origin
+     * @description An app found, as the host lists it (/api/apps): its manifest (lighthouse_interface's `to_dict`), its panel's origin
      *     and folder, whether the reader opens it with an agent of its own, why its backend failed (None: it didn't), and what
      *     "+" on an actor or a task does with it as chosen.
      */
@@ -1035,7 +1035,7 @@ export interface components {
       tools: components["schemas"]["ToolListed"][];
       handles: components["schemas"]["Handles"][];
       links: components["schemas"]["LinkForm"][];
-      dock_actions?: import("@galaxia/protocol").DockAction[];
+      dock_actions?: import("@lighthouse/protocol").DockAction[];
       /**
        * @description (an app with schedules) its work while none of its instances is open: not kept, kept and running, or kept and
        *     stopped by the reader until it is next opened
@@ -1308,7 +1308,7 @@ export interface components {
       name: string;
       label: string;
       description?: string;
-      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
+      /** @description where it is: "home" (installed), "path" (LIGHTHOUSE_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
       origin?: string;
       kind?: string;
       source?: string;
@@ -1659,7 +1659,7 @@ export interface components {
     /**
      * Home
      * @description The home (/api/home, and the stream's `home`): every gatherer and its actors, what the reader keeps of them, what
-     *     each harness is; and what a new session starts from here (`Server.read_home`). A snapshot's home (`galaxia
+     *     each harness is; and what a new session starts from here (`Server.read_home`). A snapshot's home (`lighthouse
      *     --out`: data.snapshot) is data.home()'s alone: none of read_home's fields (`app_groups` on).
      */
     Home: {
@@ -1726,7 +1726,7 @@ export interface components {
     };
     /**
      * HomeChange
-     * @description A record of the home changed (galaxia/platform/src/overview/patch.ts), named by its kind and id -- the keys on the way to it
+     * @description A record of the home changed (lighthouse/platform/src/overview/patch.ts), named by its kind and id -- the keys on the way to it
      *     from the home: an agent's, its group's name and its channel -- with `set` and `unset` (some of its own fields, new
      *     or changed, and gone), `put` (the record whole) or `delete`.
      */
@@ -1898,7 +1898,7 @@ export interface components {
     };
     /**
      * LinkForm
-     * @description The paths of `ag://<app>/...` links an app's panel opens (galaxia_interface's links.py); `paths`, a file's path
+     * @description The paths of `ag://<app>/...` links an app's panel opens (lighthouse_interface's links.py); `paths`, a file's path
      *     an agent writes with no app named opens in it.
      */
     LinkForm: {
@@ -2106,7 +2106,7 @@ export interface components {
       said?: components["schemas"]["PartSaid"];
       label?: string;
       /**
-       * @description a shell command's: the files it says it changes (galaxia/utils/files' `says_writes`), read from no directory --
+       * @description a shell command's: the files it says it changes (lighthouse/utils/files' `says_writes`), read from no directory --
        *     each as the command names it, a relative one from where it runs; none where it says none
        */
       writes?: string[];
@@ -2224,7 +2224,7 @@ export interface components {
     };
     /**
      * Sender
-     * @description Who a message an agent was given is from, where another agent sent it, a watch's news told it or an app sent its own message (galaxia/agents/model/sender.py): `from` "actor", "coordinator", "update" (a watch's news) or "app"; the sender's `id` (a coordinator agent's None where it named none; news: the actor watched; an app's: its name), an actor's `name`, a coordinator agent's `over` (its scope's label), news' `how` and `watch`, an app's `kind` (which of the messages its manifest declares it is), `fields` (that message's data) and `by_user` (whether its words are the user's own, which the app carries: else the app's own), the message's own words (`text`). As the runtime recorded it as it delivered the message; one delivered before step 22.4b, as its envelope says.
+     * @description Who a message an agent was given is from, where another agent sent it, a watch's news told it or an app sent its own message (lighthouse/agents/model/sender.py): `from` "actor", "coordinator", "update" (a watch's news) or "app"; the sender's `id` (a coordinator agent's None where it named none; news: the actor watched; an app's: its name), an actor's `name`, a coordinator agent's `over` (its scope's label), news' `how` and `watch`, an app's `kind` (which of the messages its manifest declares it is), `fields` (that message's data) and `by_user` (whether its words are the user's own, which the app carries: else the app's own), the message's own words (`text`). As the runtime recorded it as it delivered the message; one delivered before step 22.4b, as its envelope says.
      */
     Sender: {
       from: string;
@@ -2240,7 +2240,7 @@ export interface components {
     };
     /**
      * SentMessage
-     * @description A message the actor sent another (files.py's `sent`: `galaxia actors send`, or a new actor started with it).
+     * @description A message the actor sent another (files.py's `sent`: `lighthouse actors send`, or a new actor started with it).
      */
     SentMessage: {
       text: string;

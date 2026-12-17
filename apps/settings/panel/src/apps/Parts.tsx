@@ -1,19 +1,19 @@
 // The Apps page's small parts: an app's mark, a token count in words, a line of what is known of an app.
 import { Fragment, type ReactNode } from "react";
-import { galaxia } from "../galaxia";
+import { lighthouse } from "../lighthouse";
 import { aboutTokens, BIG } from "./said";
 import type { CatalogApp } from "./types";
 
 const HUES = ["#2a78d6", "#1baf7a", "#6250d6", "#c4502d", "#c98500", "#d55181", "#0a7489"];
 
-/** An app's mark: its own (its manifest's `mark`, served by the platform on its own origin: `galaxia.origin`), else
+/** An app's mark: its own (its manifest's `mark`, served by the platform on its own origin: `lighthouse.origin`), else
  * its initial on a colour of its own. */
 export function Mark({ app, size }: { app: CatalogApp; size: number }) {
   if (app.mark && app.origin !== "index" && app.origin !== "staged")
     return (
       <img
         className="ap-mark"
-        src={`${galaxia().origin}/apps/mark/${encodeURIComponent(app.name)}.svg`}
+        src={`${lighthouse().origin}/apps/mark/${encodeURIComponent(app.name)}.svg`}
         alt=""
         width={size}
         height={size}

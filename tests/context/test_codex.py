@@ -8,8 +8,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as back  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as back  # noqa: E402
 
 USER_MESSAGE, AGENT_MESSAGE, TOOL_CALL, TOOL_OUTPUT, CONTEXT = (
     "user_message", "agent_message", "tool_call", "tool_output", "context")
@@ -63,7 +63,7 @@ class ClassifyTest(unittest.TestCase):
         self.check("not a dict", CONTEXT)
 
     def test_the_adaptor_emits_only_what_it_declares(self):
-        from galaxia.agents.execution.harnesses.codex.adaptor import CodexAdaptor
+        from lighthouse.agents.execution.harnesses.codex.adaptor import CodexAdaptor
         items = [msg("user", "hi"), msg("developer", "rules"), {"type": "function_call", "call_id": "c", "name": "x"},
                  {"type": "function_call_output", "call_id": "c", "output": "ok"}, {"type": "something_new"},
                  msg("robot", "?"), {}]
@@ -163,17 +163,17 @@ class ToMessagesTest(unittest.TestCase):
         a = msg("user", "q", id="u1")
         context = [{"type": "user_message", "id": "u1", "payload": a},
                    {"type": "ag", "name": "environment_update", "text": "File x changed."}]
-        saved = os.environ.get("GALAXIA_CODEX_ROLE")
-        os.environ["GALAXIA_CODEX_ROLE"] = "user"
+        saved = os.environ.get("LIGHTHOUSE_CODEX_ROLE")
+        os.environ["LIGHTHOUSE_CODEX_ROLE"] = "user"
         try:
             self.assertEqual(back.to_messages(context),
                              [a, {"type": "message", "role": "user", "content": [{"type": "input_text", "text":
                                   "<contextual_information>\nFile x changed.\n</contextual_information>"}]}])
         finally:
             if saved is None:
-                os.environ.pop("GALAXIA_CODEX_ROLE")
+                os.environ.pop("LIGHTHOUSE_CODEX_ROLE")
             else:
-                os.environ["GALAXIA_CODEX_ROLE"] = saved
+                os.environ["LIGHTHOUSE_CODEX_ROLE"] = saved
 
     def test_switched_codex_renders_only_live_configuration(self):
         def tools(id, names):

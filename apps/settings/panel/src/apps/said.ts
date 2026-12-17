@@ -28,7 +28,7 @@ function short(url: string): string {
 const first = (t: string): string => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 /** Whether `a` comes with Lighthouse (first party: apps/, never uninstalled). */
-export const shipped = (a: CatalogApp): boolean => a.origin === "galaxia";
+export const shipped = (a: CatalogApp): boolean => a.origin === "lighthouse";
 
 /** (step 28) Whether `a` connected to Lighthouse rather than being installed: forgotten, not uninstalled. */
 export const connected = (a: CatalogApp): boolean => a.origin === "connected";
@@ -60,7 +60,7 @@ export const said = {
   where(a: CatalogApp): string {
     if (shipped(a)) return "Comes with Lighthouse";
     if (connected(a)) return "Connected";
-    if (a.origin === "path") return "GALAXIA_APPS_PATH";
+    if (a.origin === "path") return "LIGHTHOUSE_APPS_PATH";
     if (a.kind === "git" || a.origin === "index") return short(a.source || "");
     return "From a folder";
   },
@@ -69,7 +69,7 @@ export const said = {
     const v = a.version ? `version ${a.version} · ` : "";
     if (shipped(a)) return `${v}comes with Lighthouse`;
     if (connected(a)) return `${v}connected to Lighthouse · ${a.running ? "running" : "not running now"}`;
-    if (a.origin === "path") return `${v}in GALAXIA_APPS_PATH`;
+    if (a.origin === "path") return `${v}in LIGHTHOUSE_APPS_PATH`;
     return `${v}from ${a.source || "a folder"}`;
   },
   /** A phrase as a sentence. */
@@ -94,7 +94,7 @@ export const said = {
   upToDate(a: CatalogApp): string {
     if (shipped(a)) return "Updated with Lighthouse.";
     if (connected(a)) return "Updates itself.";
-    if (a.origin === "path") return "Updated in GALAXIA_APPS_PATH.";
+    if (a.origin === "path") return "Updated in LIGHTHOUSE_APPS_PATH.";
     if (a.kind === "git") return `Up to date${a.commit ? ` (${a.commit.slice(0, 7)})` : ""}.`;
     return "Install it again to update.";
   },

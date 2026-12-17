@@ -1,8 +1,8 @@
 // An image a call's result holds (an agent's screenshot, a picture it read), as stored in its event: agents.image,
-// through the page's `galaxia` (bytes, its media type), shown from a URL of the browser's own (a Blob's) -- not the page's
+// through the page's `lighthouse` (bytes, its media type), shown from a URL of the browser's own (a Blob's) -- not the page's
 // /api/image -- made once for each and kept while the page is, the oldest let go of past KEPT_IMAGES.
 import { useEffect, useState } from "react";
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 
 /** How many images' URLs are kept. */
 export const KEPT_IMAGES = 64;
@@ -14,7 +14,7 @@ export function imageUrl(gatherer: string, row: number, call: string): Promise<s
   const k = `${gatherer}\u0000${row}\u0000${call}`;
   let url = urls.get(k);
   if (!url) {
-    url = galaxia.system.agents.image(row, call, { group: gatherer }).then((got) => {
+    url = lighthouse.system.agents.image(row, call, { group: gatherer }).then((got) => {
       const { type, data } = got as { type: string; data: Uint8Array };
       return URL.createObjectURL(new Blob([data as BlobPart], { type }));
     });

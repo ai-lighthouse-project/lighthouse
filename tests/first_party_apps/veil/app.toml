@@ -3,7 +3,7 @@ name = "veil"
 label = "Veil"
 version = "1"
 description = "the overlay slot's test app"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/index.html"

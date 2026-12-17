@@ -1,4 +1,4 @@
-"""The database service keeping copies (DESIGN.md, step 45, R2; galaxia/core/db/server.py's COPIES, changes.py): its
+"""The database service keeping copies (DESIGN.md, step 45, R2; lighthouse/core/db/server.py's COPIES, changes.py): its
 databases record what changes only while the server's copies.json lists a copy; a copy made from a snapshot sent in
 pieces, then kept by `changes`, is the database row for row; a copy not listed is refused; an in-place VACUUM is
 refused while copies are kept; the recording taken away once none is listed."""
@@ -20,13 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.db import changes as C  # noqa: E402
-from galaxia.core.db import client as db  # noqa: E402
-from galaxia.core.db import server as db_server  # noqa: E402
-from galaxia.core.log import schema as log_schema  # noqa: E402
-from galaxia.core.log import store as log_store  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.db import changes as C  # noqa: E402
+from lighthouse.core.db import client as db  # noqa: E402
+from lighthouse.core.db import server as db_server  # noqa: E402
+from lighthouse.core.log import schema as log_schema  # noqa: E402
+from lighthouse.core.log import store as log_store  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 from test_db_service import own_service  # noqa: E402
 
@@ -67,10 +67,10 @@ class Base(unittest.TestCase):
         for p in (mock.patch.object(db_server, "COPIES_TICK", 0.1),):
             p.start()
             self.addCleanup(p.stop)
-        self.galaxia = os.path.join(self.home, "galaxia.db")
+        self.lighthouse = os.path.join(self.home, "lighthouse.db")
         self.agents = homes.agents_db(self.home)
         self.log = homes.log_db(self.home)
-        for path, sql in ((self.galaxia, "CREATE TABLE folders (id INTEGER PRIMARY KEY, group_name TEXT, name TEXT)"),
+        for path, sql in ((self.lighthouse, "CREATE TABLE folders (id INTEGER PRIMARY KEY, group_name TEXT, name TEXT)"),
                           (self.agents, "CREATE TABLE sessions (session_id TEXT PRIMARY KEY, group_name TEXT)")):
             c = sqlite3.connect(path)
             c.execute("PRAGMA journal_mode=WAL")
@@ -134,28 +134,28 @@ class Base(unittest.TestCase):
 class Copies(Base):
     def test_nothing_recorded_until_a_copy_is_listed_and_then_kept(self):
         time.sleep(0.3)
-        for p in (self.galaxia, self.agents, self.log):
+        for p in (self.lighthouse, self.agents, self.log):
             self.assertFalse(self.recorded(p), p)
         with self.assertRaises(rpc.Refused):
-            self.raw.call("changes", {"db": self.galaxia, "copy": "vm1", "since": {}})
+            self.raw.call("changes", {"db": self.lighthouse, "copy": "vm1", "since": {}})
         self.list_copy("vm1")
-        self.assertTrue(_wait(lambda: all(self.recorded(p) for p in (self.galaxia, self.agents, self.log))))
+        self.assertTrue(_wait(lambda: all(self.recorded(p) for p in (self.lighthouse, self.agents, self.log))))
         # written through the service, and by a process of its own on the file
-        w = db.connect(self.galaxia, isolation_level=None)
+        w = db.connect(self.lighthouse, isolation_level=None)
         self.addCleanup(w.close)
         w.execute("INSERT INTO folders(group_name, name) VALUES ('g1', 'a'), ('g2', 'b')")
-        cp = self.fetch(self.galaxia, "vm1", os.path.join(tempfile.mkdtemp(dir=self.home), "g.db"))
-        self.assertEqual(_tables(cp_path := cp.execute("PRAGMA database_list").fetchone()[2]), _tables(self.galaxia))
+        cp = self.fetch(self.lighthouse, "vm1", os.path.join(tempfile.mkdtemp(dir=self.home), "g.db"))
+        self.assertEqual(_tables(cp_path := cp.execute("PRAGMA database_list").fetchone()[2]), _tables(self.lighthouse))
         w.execute("UPDATE folders SET name = 'A' WHERE name = 'a'")
         w.execute("DELETE FROM folders WHERE name = 'b'")
-        own = sqlite3.connect(self.galaxia, isolation_level=None)
+        own = sqlite3.connect(self.lighthouse, isolation_level=None)
         own.execute("INSERT INTO folders(name) VALUES ('by another process')")
         own.execute("CREATE TABLE later (k TEXT PRIMARY KEY, v)")
         own.close()
-        self.assertTrue(_wait(lambda: "later" in self._triggered(self.galaxia)))    # (seen as the schema moved)
+        self.assertTrue(_wait(lambda: "later" in self._triggered(self.lighthouse)))    # (seen as the schema moved)
         w.execute("INSERT INTO later VALUES ('x', 1)")
-        self.follow(self.galaxia, "vm1", cp)
-        self.assertEqual(_tables(cp_path), _tables(self.galaxia))
+        self.follow(self.lighthouse, "vm1", cp)
+        self.assertEqual(_tables(cp_path), _tables(self.lighthouse))
 
     def _triggered(self, path):
         c = sqlite3.connect(path)
@@ -186,11 +186,11 @@ class Copies(Base):
 
     def test_a_copy_not_listed_refused_and_vacuum_refused_while_kept(self):
         self.list_copy("vm1")
-        self.assertTrue(_wait(lambda: self.recorded(self.galaxia)))
+        self.assertTrue(_wait(lambda: self.recorded(self.lighthouse)))
         with self.assertRaises(rpc.Refused) as e:
-            self.raw.call("snapshot", {"db": self.galaxia, "copy": "someone-else"})
+            self.raw.call("snapshot", {"db": self.lighthouse, "copy": "someone-else"})
         self.assertIn("server add --on", e.exception.message)
-        w = db.connect(self.galaxia, isolation_level=None)
+        w = db.connect(self.lighthouse, isolation_level=None)
         self.addCleanup(w.close)
         with self.assertRaises(sqlite3.OperationalError) as e2:
             w.execute("VACUUM")
@@ -200,7 +200,7 @@ class Copies(Base):
         self.assertTrue(os.path.exists(into))
 
     def test_recording_taken_away_once_no_copy_is_listed(self):
-        before = {p: self._schema(p) for p in (self.galaxia, self.agents, self.log)}
+        before = {p: self._schema(p) for p in (self.lighthouse, self.agents, self.log)}
         self.list_copy("vm1")
         self.assertTrue(_wait(lambda: all(self.recorded(p) for p in before)))
         os.unlink(os.path.join(self.home, C.COPIES_FILE))
@@ -292,7 +292,7 @@ class ByGroup(Base):
 
     def copies(self):
         self.cp = {}
-        for path in (self.log, self.context, self.agents, self.galaxia):
+        for path in (self.log, self.context, self.agents, self.lighthouse):
             self.cp[path] = self.fetch(path, "vm1", os.path.join(tempfile.mkdtemp(dir=self.home),
                                                                  os.path.basename(path)))
 
@@ -377,7 +377,7 @@ class ByGroup(Base):
         self.assertTrue(got["fresh"], got)
         self.assertIn("left the copy's groups", got["why"])
         self.list_copy_scoped("vm1", ["g1", "g2"])
-        got = self.raw.call("changes", {"db": self.galaxia, "copy": "vm1", "since": C.held(self.cp[self.galaxia]),
+        got = self.raw.call("changes", {"db": self.lighthouse, "copy": "vm1", "since": C.held(self.cp[self.lighthouse]),
                                         "compress": False})
         self.assertTrue(got["fresh"], got)
         self.assertIn("scope changed", got["why"])

@@ -1,18 +1,18 @@
 // A NEW TAB's page (the Launcher's panel, the screen's new_tab slot), drawn as chat apps draw a new chat: a question, the
 // message box under it, as the tab's draft left it, in focus; in the box, its line -- attach an image, In (the list's top,
 // or a folder: where it is filed), Group (the group it starts in, or on its own), each its mark alone, said on hover;
-// Where (the machine it runs on and the folder there, one box: @galaxia/ui's WhereBox) and On (a harness), their marks
+// Where (the machine it runs on and the folder there, one box: @lighthouse/ui's WhereBox) and On (a harness), their marks
 // and values; send -- each choice's drop-down or box a click away;
 // why nothing started; the apps to open here instead, a tile each, and "Apps…". What it does is actions.ts's;
 // where things start, where.ts's.
 import * as Popover from "@radix-ui/react-popover";
 import { useLayoutEffect, useRef, useState } from "react";
-import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
-import { listingVia, listVia, type ListFolders } from "@galaxia/ui/FolderBrowser";
-import { WhereBox, type Where, type WhereChoice } from "@galaxia/ui/WhereBox";
-import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@galaxia/ui/home/instances";
-import { LOCAL, machinesOffered } from "@galaxia/ui/home/executors";
-import { ago } from "@galaxia/ui/format";
+import { GlyphIcon, StrokeIcon } from "@lighthouse/ui/Icon";
+import { listingVia, listVia, type ListFolders } from "@lighthouse/ui/FolderBrowser";
+import { WhereBox, type Where, type WhereChoice } from "@lighthouse/ui/WhereBox";
+import { filesMachinesOffered, peerLaunch, peerLaunches, thisInstanceLabel } from "@lighthouse/ui/home/instances";
+import { LOCAL, machinesOffered } from "@lighthouse/ui/home/executors";
+import { ago } from "@lighthouse/ui/format";
 import {
   byLabel,
   everyActor,
@@ -29,12 +29,12 @@ import {
   tooledOf,
   type Place,
   type StartActor,
-} from "@galaxia/ui/start-rules";
+} from "@lighthouse/ui/start-rules";
 import type { LauncherHome } from "./store";
 import { Chip } from "./Chip";
 import { MenuChip, type Item } from "./MenuChip";
 import { FilesPicker } from "./FilesPicker";
-import { galaxia } from "./galaxia";
+import { lighthouse } from "./lighthouse";
 import { readLaunchOptions } from "./home";
 import { manageApps, openApp } from "./actions";
 import { ICONS } from "./icons";
@@ -52,7 +52,7 @@ import {
   placeGroup,
   placeOf,
 } from "./where";
-import { ALONE } from "@galaxia/ui/home/folder-groups";
+import { ALONE } from "@lighthouse/ui/home/folder-groups";
 
 export function Launcher() {
   const s = useLauncher();
@@ -167,7 +167,7 @@ function Line({ s, p }: { s: LauncherState; p: Place | null }) {
 }
 
 /** A folder's folders, as Browse… shows them (docs.listing): on This Mac. */
-const listFolders = listVia((dir, root) => galaxia().docs.listing(dir, root));
+const listFolders = listVia((dir, root) => lighthouse().docs.listing(dir, root));
 
 /** Where a start may run, as Where's Machine offers it: this Lighthouse first, then each other Lighthouse of this server
  * (the agent itself runs there), then (1.28) each SSH or backend machine this home reaches (`· commands`: the agent
@@ -192,7 +192,7 @@ const picked = (m: string): Pick<LauncherState, "machine" | "commandsOn"> =>
       : { machine: null, commandsOn: m };
 
 /** "Where": its chip -- the machine it runs on (but for this Lighthouse) and the folder there -- and its box a click away
- * (@galaxia/ui's WhereBox): the machine picked, the folder typed, the folders the place's agents work in a click away
+ * (@lighthouse/ui's WhereBox): the machine picked, the folder typed, the folders the place's agents work in a click away
  * (this Lighthouse's), Browse…: the folders of the machine picked walked (another Lighthouse's listed there, for a start
  * in the group this one starts in: router-checked as a launch); Use, or Enter, takes both. */
 function WhereChip({ s, p }: { s: LauncherState; p: Place | null }) {
@@ -309,7 +309,7 @@ function WherePop({
           m === LOCAL
             ? listFolders
             : listingVia((dir) =>
-                galaxia().system.machines.listing(m, {
+                lighthouse().system.machines.listing(m, {
                   dir,
                   ...(peerLaunch(m) && group ? { group, ...(alone ? { alone: true } : {}) } : {}),
                 }),
@@ -352,7 +352,7 @@ function Apps({ s, p }: { s: LauncherState; p: Place | null }) {
     a.mark ? (
       <img
         className="app-mark"
-        src={`${galaxia().origin}/apps/mark/${encodeURIComponent(a.name)}.svg`}
+        src={`${lighthouse().origin}/apps/mark/${encodeURIComponent(a.name)}.svg`}
         alt=""
         draggable={false}
       />

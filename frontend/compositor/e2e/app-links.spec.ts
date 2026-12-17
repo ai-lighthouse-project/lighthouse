@@ -1,22 +1,22 @@
 // Links to things in apps (DESIGN.md, "Apps: the platform"): an agent's `[words](ag://<app>/<path>?instance=<id>)`, drawn
-// as Chat draws a message (@galaxia/ui's md.ts) with its app's mark, and opened by a click in the app's panel above the
-// actor (features/layout/pane-links.ts's openAppLink), which is handed the link (its galaxia.links.onOpen) -- in the
+// as Chat draws a message (@lighthouse/ui's md.ts) with its app's mark, and opened by a click in the app's panel above the
+// actor (features/layout/pane-links.ts's openAppLink), which is handed the link (its lighthouse.links.onOpen) -- in the
 // instance the link names, or a new one on the machine it names (`?new=1&machine=<name>`), and in no other. The test app
 // is Notepad (tests/apps/notepad/), whose [[links]] take `note/<n>`: the group's (padOf), left open, as apps.spec.ts
 // leaves it; its panel closed. And a
-// message's picture of a file and a path in its code, drawn from the agent's machine (@galaxia/ui's file-refs.ts), and
+// message's picture of a file and a path in its code, drawn from the agent's machine (@lighthouse/ui's file-refs.ts), and
 // a file's path opened on the machine the agent's executor is on.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { appFrame, chat, closePanel, expect, galaxiaAs, homeAs, openApp, PASS, test } from "./test";
+import { appFrame, chat, closePanel, expect, lighthouseAs, homeAs, openApp, PASS, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, openActor } from "./home";
 import { appPane, appPanel, project, says } from "./app-home";
 import { pointerOffList, side } from "./sidebar";
 import { groupFolder, newFolder } from "./folder-tree";
 import { launcher } from "./launcher";
-import { treeCall } from "../../../galaxia/testing/e2e/tree";
+import { treeCall } from "../../../lighthouse/testing/e2e/tree";
 
 const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 const CODEX_CHANNEL = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
@@ -46,7 +46,7 @@ test("a link to something in an app opens its panel above the agent, handed the 
   await expect(panel.locator("#intent")).toHaveText('link note/<n> {"n":"3"} line 2');
   await expect(panel.locator("#agents")).toHaveText("none"); // a click attaches no agent
   await expect(page.locator("#pane-here")).toBeVisible(); // the actor still below it
-  // another app's link, opened by the panel (galaxia.ui.link), as a click on it would: here, its own
+  // another app's link, opened by the panel (lighthouse.ui.link), as a click on it would: here, its own
   await notepadFrame(page).evaluate(() =>
     (window as unknown as { notes: { ui: { link: (h: string) => Promise<unknown> } } }).notes.ui.link(
       "ag://notepad/note/7",
@@ -68,7 +68,7 @@ test("a link to an app is never the browser's to open, whatever key is held", as
   await closePanel(page, notepad(page));
 });
 
-test("a panel's link to Google's OAuth consent (galaxia.ui.link) opens in no app: the panel's own to open (29.6)", async ({
+test("a panel's link to Google's OAuth consent (lighthouse.ui.link) opens in no app: the panel's own to open (29.6)", async ({
   page,
 }) => {
   const pad = await padOf(page);
@@ -291,7 +291,7 @@ test("a file's path from an agent whose executor is on another machine opens in 
       },
     },
   }));
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     // what vm1 makes of the executor's folder and the path (its `~`, a relative path from that folder)
     "agents.paths": (args) => ({
       machine: "vm1",
@@ -367,7 +367,7 @@ test("a link to an app another task holds shows that task, as the app's row woul
   expect(await instances(page, "notepad")).toEqual([pad]);
 });
 
-// LINKS TO ACTORS (`ag://actors/<id>`, @galaxia/protocol's links.ts; and an actor's id a message names bare: @galaxia/ui's
+// LINKS TO ACTORS (`ag://actors/<id>`, @lighthouse/protocol's links.ts; and an actor's id a message names bare: @lighthouse/ui's
 // actor-links.ts): drawn with the actor's avatar, its name for words that are only its id, and its name on hover; and
 // shown by a click as a click on its row in the list shows it (features/layout/pane-links.ts's openActorLink),
 // whichever pane or panel it is in.
@@ -413,7 +413,7 @@ test("a link to no agent here opens nothing and says so; a panel's link to an ag
   await none.click();
   await expect(page.locator(".pane-note")).toHaveText("No agent deadbeef00 here");
   await expect(current(page, CLAUDE)).toHaveCount(1);
-  // from a panel (galaxia.ui.link), as a click on it in a message
+  // from a panel (lighthouse.ui.link), as a click on it in a message
   await (await says(page, "said-a5", `[note 1](ag://notepad/note/1?instance=${await padOf(page)})`)).click();
   await expect(notepad(page).frameLocator("iframe").locator("#intent")).toHaveText('link note/<n> {"n":"1"}');
   await notepadFrame(page).evaluate(
@@ -428,7 +428,7 @@ test("a link to no agent here opens nothing and says so; a panel's link to an ag
   if (await notepad(page).count()) await closePanel(page, notepad(page));
 });
 
-// LINKS TO A FOLDER OF THE LIST (`ag://platform/folder/<path>`, @galaxia/protocol's links.ts): drawn with a folder (md.ts's
+// LINKS TO A FOLDER OF THE LIST (`ag://platform/folder/<path>`, @lighthouse/protocol's links.ts): drawn with a folder (md.ts's
 // FOLDER_MARK), and shown by a click as a click on the folder shows it -- opened, with the folders it is in, brought into
 // view and marked a moment (pane-links.ts's openFolderLink -> layout.watch's open_folders -> the Sidebar's openFollowed).
 test("a link to a folder of the list opens it and the folders it is in, brought into view; one not there says so", async ({

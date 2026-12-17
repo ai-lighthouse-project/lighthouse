@@ -4,7 +4,7 @@
 // opened call by call.
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { backendAnswers, commandOf, fakeGalaxia, sourceOf, turnFileOf } from "../core/api/testing";
+import { backendAnswers, commandOf, fakeLighthouse, sourceOf, turnFileOf } from "../core/api/testing";
 import { filesClient } from "./files";
 import { Below } from "./Below";
 import { ChatContext, type Chat } from "./context";
@@ -153,7 +153,7 @@ describe("a command among a turn's messages", () => {
 
   it("drawn by its kind alone, has its line fetched; opened with its line alone, has the rest of it fetched", async () => {
     const asked: Record<string, unknown>[] = [];
-    backendAnswers(fakeGalaxia(), {
+    backendAnswers(fakeLighthouse(), {
       files: (_channel, q) => {
         asked.push(q);
         return q.part === "one"
@@ -201,7 +201,7 @@ describe("a command among a turn's messages", () => {
   });
 });
 
-describe("a galaxia_exec program among a turn's messages", () => {
+describe("a lighthouse_exec program among a turn's messages", () => {
   const r = (text: string, after: number) => ({ kind: "text", text, after }) as Reply;
   const prog = (n: number, over: Partial<NonNullable<Command["program"]>> = {}) => ({
     id: "x1",
@@ -221,7 +221,7 @@ describe("a galaxia_exec program among a turn's messages", () => {
   const said = (x: Step) =>
     "c" in x ? x.c.text : "g" in x ? `${x.g.text}: ${x.cs.map((y) => y.c.text).join(", ")}` : x.r.text;
 
-  it("is a step of its own, its commands under it -- its galaxia.say among them -- its messages after them all", () => {
+  it("is a step of its own, its commands under it -- its lighthouse.say among them -- its messages after them all", () => {
     const steps = stepsOf(
       [
         [r("Counting.", 4), 0],
@@ -298,7 +298,7 @@ describe("a galaxia_exec program among a turn's messages", () => {
 
   it("opened before its first command is whole, has that command fetched whole", async () => {
     const asked: Record<string, unknown>[] = [];
-    backendAnswers(fakeGalaxia(), {
+    backendAnswers(fakeLighthouse(), {
       files: (_channel, q) => {
         asked.push(q);
         return q.part === "one"
@@ -412,7 +412,7 @@ describe("a file opened", () => {
   });
 
   it("fetches its calls' lines as it opens, the turn's list having left them out", async () => {
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     const asked: unknown[] = [];
     fake.answers.request = (args: Record<string, unknown>) => {
       asked.push([args.path, (args.options as { query?: unknown } | undefined)?.query]);

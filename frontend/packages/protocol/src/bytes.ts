@@ -1,6 +1,6 @@
 // The bytes in a message (a "bytes" parameter or item: a Yjs update), as the protocol carries them: the message's JSON,
 // each byte array in it {"$bytes": [offset, length]} into the one blob sent after it, the message saying how long that
-// is ("bytes"). As galaxia_interface's protocol.py has it.
+// is ("bytes"). As lighthouse_interface's protocol.py has it.
 
 export const BYTES = "$bytes";
 

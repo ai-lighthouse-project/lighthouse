@@ -1,9 +1,9 @@
-// The Monitor's panel on a fake Lighthouse (@galaxia/kit/testing): the home it follows (home.watch, its fields alone; its
+// The Monitor's panel on a fake Lighthouse (@lighthouse/kit/testing): the home it follows (home.watch, its fields alone; its
 // changes made into it; one that doesn't fit, the stream opened again), each card's turn read once the card is in sight
 // (its backend's `cards`), the actor shown and those open marked (layout.watch), a card pressed (the overlay closed, the actor
 // shown with the keys held; refused, said), the look's actor at work.
-import { failure } from "@galaxia/protocol";
-import { FakeGalaxia } from "@galaxia/kit/testing";
+import { failure } from "@lighthouse/protocol";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
 import { fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MonitorApp } from "./app";
@@ -23,7 +23,7 @@ class SeeAll {
 }
 
 let box: HTMLElement;
-let fake: FakeGalaxia;
+let fake: FakeLighthouse;
 let app: MonitorApp;
 const MANIFEST = {
   name: "monitor",
@@ -50,14 +50,14 @@ beforeEach(() => {
   observed.length = 0;
   box = document.createElement("div");
   document.body.append(box);
-  fake = new FakeGalaxia({ manifest: MANIFEST, firstParty: true });
+  fake = new FakeLighthouse({ manifest: MANIFEST, firstParty: true });
   fake.answers.request = ({ path, body }: { path: string; body: { actors: string[][] } }) => {
     if (path !== "cards") throw new Error(`${path}: not the Monitor's`);
     return {
       actors: body.actors.map(([g, c]) => ({ gatherer: g, channel: c, turns: 2, said: `${c} done`, calls: 3 })),
     };
   };
-  app = new MonitorApp(fake.galaxia, box);
+  app = new MonitorApp(fake.lighthouse, box);
   app.start();
 });
 afterEach(() => {

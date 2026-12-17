@@ -1,4 +1,4 @@
-"""The runtime's runners (galaxia/agents/execution/runtime/runner.py): a runner per session, each with its own lock, its commands run
+"""The runtime's runners (lighthouse/agents/execution/runtime/runner.py): a runner per session, each with its own lock, its commands run
 in order on its own thread, handed to it by the registry (registry.py) -- so two sessions' commands run at once, and one
 session's slow step (a terminal waiting for its message box) holds up its own commands only: not another session's, nor
 the list. A fake ag runs each agent (test_platform_sessions.py's); no real agent runs."""
@@ -14,16 +14,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.agents.execution.runtime import registry, runner, sessions  # noqa: E402
-from galaxia.agents.knowledge.agents.agents import session_of  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.agents.execution.runtime import registry, runner, sessions  # noqa: E402
+from lighthouse.agents.knowledge.agents.agents import session_of  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
 
 class QuestionCancellationTest(unittest.TestCase):
     def test_refused_question_cancellation_neither_queues_esc_nor_records_input(self):
         from io import StringIO
-        from galaxia.agents.execution.runtime.drivers.terminal import Terminal
+        from lighthouse.agents.execution.runtime.drivers.terminal import Terminal
 
         for case, message in (
                 ("busy", "busy"), ("startup", "has not started"),
@@ -118,7 +118,7 @@ class SideBySideTest(RunnersBase):
         self.until(lambda: "\x1b[200~first\x1b[201~\r" in self.typed())
 
     def test_question_cancellation_refuses_a_busy_runner_instead_of_waiting_for_its_next_turn(self):
-        from galaxia.agents.model.ask import QUESTION, Asked
+        from lighthouse.agents.model.ask import QUESTION, Asked
 
         sid = self.opened()
         ask = Asked("q1", QUESTION, "claude", at=time.time())
@@ -136,8 +136,8 @@ class SideBySideTest(RunnersBase):
             cancel.assert_not_called()
 
     def test_question_cancellation_checks_input_kept_before_a_reattach(self):
-        from galaxia.agents.knowledge.agents import agent_records
-        from galaxia.agents.model.ask import QUESTION, Asked
+        from lighthouse.agents.knowledge.agents import agent_records
+        from lighthouse.agents.model.ask import QUESTION, Asked
 
         sid = self.opened()
         at = time.time()

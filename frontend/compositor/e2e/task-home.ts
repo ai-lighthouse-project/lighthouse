@@ -2,7 +2,7 @@
 // of its own, and the ways those tests reach a task -- its row, its card. (DESIGN.md step 44) A task is an app with its
 // own agents, which only the app makes; the page has no "+" to make one. A test makes one as the Python harness's
 // in_task does: the platform's control route /_test/attach (on a test's platform alone: serve.py's
-// GALAXIA_SERVE_TEST_CONTROL, set by platforms.ts) puts an agent with an app's instance as the app puts its own.
+// LIGHTHOUSE_SERVE_TEST_CONTROL, set by platforms.ts) puts an agent with an app's instance as the app puts its own.
 import type { Locator, Page } from "@playwright/test";
 import { expect, homeStill, listedAs, pageHomeRouted } from "./test";
 import { GATHERER } from "./home";

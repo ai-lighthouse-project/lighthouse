@@ -623,7 +623,7 @@
    }
   ]
  ],
- "galaxia_actors_of_an_actor": [
+ "lighthouse_actors_of_an_actor": [
   [
    "POST /api/sessions",
    {
@@ -663,7 +663,7 @@
    }
   ],
   [
-   "galaxia actors folder",
+   "lighthouse actors folder",
    {
     "status": 200,
     "answer": {
@@ -779,7 +779,7 @@
    }
   ],
   [
-   "galaxia actors move",
+   "lighthouse actors move",
    {
     "status": 200,
     "answer": {
@@ -808,7 +808,7 @@
    }
   ],
   [
-   "galaxia actors save",
+   "lighthouse actors save",
    {
     "status": 200,
     "answer": {
@@ -834,7 +834,7 @@
    }
   ],
   [
-   "galaxia actors unsave",
+   "lighthouse actors unsave",
    {
     "status": 200,
     "answer": {
@@ -860,7 +860,7 @@
    }
   ],
   [
-   "galaxia actors folder",
+   "lighthouse actors folder",
    {
     "status": 200,
     "answer": {
@@ -986,7 +986,7 @@
    }
   ],
   [
-   "galaxia actors folder",
+   "lighthouse actors folder",
    {
     "status": 200,
     "answer": {
@@ -1112,7 +1112,7 @@
    }
   ],
   [
-   "galaxia actors folder",
+   "lighthouse actors folder",
    {
     "status": 200,
     "answer": {
@@ -1345,7 +1345,7 @@
    "no such do",
    {
     "status": 200,
-    "answer": "`galaxia actors folder` new, rename, move, split or delete?",
+    "answer": "`lighthouse actors folder` new, rename, move, split or delete?",
     "isError": true
    }
   ],
@@ -3504,7 +3504,153 @@
        "failed": null
       },
       {
-       "name": "galaxia",
+       "name": "groups",
+       "label": "Groups",
+       "version": "<version>",
+       "description": "who shares context with whom: merge, split and move groups",
+       "instances": "one",
+       "access": "task",
+       "on_task": "join",
+       "exact_tool_names": false,
+       "instructions": "",
+       "agent": {
+        "offered": false,
+        "name": "{app} · {folder}"
+       },
+       "asked": {
+        "when": "<time>",
+        "pattern": "",
+        "otherwise": ""
+       },
+       "messages": [],
+       "mark": false,
+       "backend": {
+        "python": null,
+        "command": []
+       },
+       "panel": "panel/dist/index.html",
+       "compact": false,
+       "popups": [],
+       "tools": [],
+       "events": [],
+       "pollers": [],
+       "handles": [],
+       "links": [],
+       "replaces": [],
+       "folded": "",
+       "schedules": [],
+       "settings": [],
+       "slot": "overlay",
+       "commands": [],
+       "menus": [],
+       "badges": [],
+       "status": [],
+       "capabilities": {
+        "native_view": false,
+        "reads": [],
+        "files": false,
+        "commands": false,
+        "message_agents": false,
+        "transcript": false,
+        "edit_guard": false,
+        "docs": false,
+        "actors": false,
+        "notify": false,
+        "message_actors": false,
+        "context": false,
+        "chat": false,
+        "home": true,
+        "organize": true,
+        "regroup": true,
+        "layout": true,
+        "config": false,
+        "manage_apps": false,
+        "notifications": true,
+        "coordinate": false,
+        "contributions": false
+       },
+       "origin": "http://127.0.0.1:<port:4>",
+       "folder": "<repo>/apps/groups",
+       "opens_with_agent": false,
+       "links_open": "here",
+       "first_party": true,
+       "failed": null
+      },
+      {
+       "name": "launcher",
+       "label": "Launcher",
+       "version": "<version>",
+       "description": "a new tab: start an agent or open an app",
+       "instances": "one",
+       "access": "task",
+       "on_task": "join",
+       "exact_tool_names": false,
+       "instructions": "",
+       "agent": {
+        "offered": false,
+        "name": "{app} · {folder}"
+       },
+       "asked": {
+        "when": "<time>",
+        "pattern": "",
+        "otherwise": ""
+       },
+       "messages": [],
+       "mark": false,
+       "backend": {
+        "python": null,
+        "command": []
+       },
+       "panel": "panel/dist/index.html",
+       "compact": false,
+       "popups": [],
+       "tools": [],
+       "events": [],
+       "pollers": [],
+       "handles": [],
+       "links": [],
+       "replaces": [],
+       "folded": "",
+       "schedules": [],
+       "settings": [],
+       "slot": "new_tab",
+       "commands": [],
+       "menus": [],
+       "badges": [],
+       "status": [],
+       "capabilities": {
+        "native_view": false,
+        "reads": [],
+        "files": false,
+        "commands": false,
+        "message_agents": false,
+        "transcript": false,
+        "edit_guard": false,
+        "docs": true,
+        "actors": false,
+        "notify": false,
+        "message_actors": false,
+        "context": false,
+        "chat": true,
+        "home": true,
+        "organize": true,
+        "regroup": false,
+        "layout": true,
+        "config": false,
+        "manage_apps": false,
+        "notifications": true,
+        "coordinate": false,
+        "contributions": false
+       },
+       "origin": "http://127.0.0.1:<port:5>",
+       "folder": "<repo>/apps/launcher",
+       "opens_with_agent": false,
+       "links_open": "here",
+       "first_party": true,
+       "failed": null
+      },
+      {
+       "name": "lighthouse",
        "label": "Lighthouse",
        "version": "<version>",
        "description": "Lighthouse's own tools: apps, the list, filing and saving agents",
@@ -3519,7 +3665,7 @@
        },
        "asked": {
         "when": "<time>",
-        "pattern": "^(?=\\(From galaxia_exec: [^)]*\\)\\s*([\\s\\S]*)$)\\(From galaxia_exec: ([^)]*)\\)",
+        "pattern": "^(?=\\(From lighthouse_exec: [^)]*\\)\\s*([\\s\\S]*)$)\\(From lighthouse_exec: ([^)]*)\\)",
         "otherwise": "A program's end"
        },
        "messages": [
@@ -4093,154 +4239,8 @@
         "coordinate": true,
         "contributions": false
        },
-       "origin": "http://127.0.0.1:<port:4>",
-       "folder": "<repo>/apps/galaxia",
-       "opens_with_agent": false,
-       "links_open": "here",
-       "first_party": true,
-       "failed": null
-      },
-      {
-       "name": "groups",
-       "label": "Groups",
-       "version": "<version>",
-       "description": "who shares context with whom: merge, split and move groups",
-       "instances": "one",
-       "access": "task",
-       "on_task": "join",
-       "exact_tool_names": false,
-       "instructions": "",
-       "agent": {
-        "offered": false,
-        "name": "{app} · {folder}"
-       },
-       "asked": {
-        "when": "<time>",
-        "pattern": "",
-        "otherwise": ""
-       },
-       "messages": [],
-       "mark": false,
-       "backend": {
-        "python": null,
-        "command": []
-       },
-       "panel": "panel/dist/index.html",
-       "compact": false,
-       "popups": [],
-       "tools": [],
-       "events": [],
-       "pollers": [],
-       "handles": [],
-       "links": [],
-       "replaces": [],
-       "folded": "",
-       "schedules": [],
-       "settings": [],
-       "slot": "overlay",
-       "commands": [],
-       "menus": [],
-       "badges": [],
-       "status": [],
-       "capabilities": {
-        "native_view": false,
-        "reads": [],
-        "files": false,
-        "commands": false,
-        "message_agents": false,
-        "transcript": false,
-        "edit_guard": false,
-        "docs": false,
-        "actors": false,
-        "notify": false,
-        "message_actors": false,
-        "context": false,
-        "chat": false,
-        "home": true,
-        "organize": true,
-        "regroup": true,
-        "layout": true,
-        "config": false,
-        "manage_apps": false,
-        "notifications": true,
-        "coordinate": false,
-        "contributions": false
-       },
-       "origin": "http://127.0.0.1:<port:5>",
-       "folder": "<repo>/apps/groups",
-       "opens_with_agent": false,
-       "links_open": "here",
-       "first_party": true,
-       "failed": null
-      },
-      {
-       "name": "launcher",
-       "label": "Launcher",
-       "version": "<version>",
-       "description": "a new tab: start an agent or open an app",
-       "instances": "one",
-       "access": "task",
-       "on_task": "join",
-       "exact_tool_names": false,
-       "instructions": "",
-       "agent": {
-        "offered": false,
-        "name": "{app} · {folder}"
-       },
-       "asked": {
-        "when": "<time>",
-        "pattern": "",
-        "otherwise": ""
-       },
-       "messages": [],
-       "mark": false,
-       "backend": {
-        "python": null,
-        "command": []
-       },
-       "panel": "panel/dist/index.html",
-       "compact": false,
-       "popups": [],
-       "tools": [],
-       "events": [],
-       "pollers": [],
-       "handles": [],
-       "links": [],
-       "replaces": [],
-       "folded": "",
-       "schedules": [],
-       "settings": [],
-       "slot": "new_tab",
-       "commands": [],
-       "menus": [],
-       "badges": [],
-       "status": [],
-       "capabilities": {
-        "native_view": false,
-        "reads": [],
-        "files": false,
-        "commands": false,
-        "message_agents": false,
-        "transcript": false,
-        "edit_guard": false,
-        "docs": true,
-        "actors": false,
-        "notify": false,
-        "message_actors": false,
-        "context": false,
-        "chat": true,
-        "home": true,
-        "organize": true,
-        "regroup": false,
-        "layout": true,
-        "config": false,
-        "manage_apps": false,
-        "notifications": true,
-        "coordinate": false,
-        "contributions": false
-       },
        "origin": "http://127.0.0.1:<port:6>",
-       "folder": "<repo>/apps/launcher",
+       "folder": "<repo>/apps/lighthouse",
        "opens_with_agent": false,
        "links_open": "here",
        "first_party": true,
@@ -4596,7 +4596,7 @@
         "command": [
          "python",
          "-m",
-         "galaxia_scribe.backend"
+         "lighthouse_scribe.backend"
         ]
        },
        "panel": "panel/index.html",
@@ -5081,7 +5081,7 @@
    }
   ]
  ],
- "galaxia_actors_and_platform_ls": [
+ "lighthouse_actors_and_platform_ls": [
   [
    "POST /api/sessions",
    {
@@ -5121,7 +5121,7 @@
    }
   ],
   [
-   "galaxia actors folders",
+   "lighthouse actors folders",
    {
     "status": 200,
     "answer": {
@@ -5243,15 +5243,15 @@
    }
   ],
   [
-   "galaxia actors folder",
+   "lighthouse actors folder",
    {
     "status": 200,
-    "answer": "which folder? Give its path, as `galaxia actors folders` lists it",
+    "answer": "which folder? Give its path, as `lighthouse actors folders` lists it",
     "isError": true
    }
   ],
   [
-   "galaxia actors move",
+   "lighthouse actors move",
    {
     "status": 200,
     "answer": "which agents? Name one or more",
@@ -5259,7 +5259,7 @@
    }
   ],
   [
-   "galaxia actors save",
+   "lighthouse actors save",
    {
     "status": 200,
     "answer": "which agent? Give its id (`lighthouse agents` lists them), or `coordinator` for the coordinator agent over you",
@@ -5270,7 +5270,7 @@
    "no such op",
    {
     "status": 200,
-    "answer": "actors_nope: no such tool of the apps installed (beacon, chat, galaxia, notepad, scribe, shelf)",
+    "answer": "actors_nope: no such tool of the apps installed (beacon, chat, lighthouse, notepad, scribe, shelf)",
     "isError": true
    }
   ],

@@ -1,14 +1,14 @@
-// What the panel follows once it has connected (main.tsx, or a test with a fake's `galaxia`): the home (home.ts), the
+// What the panel follows once it has connected (main.tsx, or a test with a fake's `lighthouse`): the home (home.ts), the
 // apps found (read again as each new tab comes in sight: an app installed meanwhile), and the new tab the page has it
 // draw (layout.new_tab: with this browser's start pick) -> what stops them.
-import { setGalaxia, type PanelGalaxia } from "./galaxia";
+import { setLighthouse, type PanelLighthouse } from "./lighthouse";
 import { readApps, readLaunchOptions } from "./home";
 import { focusBox } from "./MessageBox";
 import { tabTold, useLauncher, type NewTab } from "./store";
 import { movedOnce, takeDir } from "./where";
 
-export function start(g: PanelGalaxia): () => void {
-  setGalaxia(g);
+export function start(g: PanelLighthouse): () => void {
+  setLighthouse(g);
   const stopDir = useLauncher.subscribe(takeDir); // (the directory suggested: taken once for each place)
   void readLaunchOptions();
   void readApps();

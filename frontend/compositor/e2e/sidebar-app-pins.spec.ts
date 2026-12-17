@@ -3,7 +3,7 @@ import { GATHERER, open } from "./home";
 import { menuItem, startable } from "./sidebar-starts-kit";
 import { panelRouted } from "./panel-as";
 import { side, sidebarAs, sideBox, sideMenu } from "./sidebar";
-import { expect, galaxiaRouted, homeStill, oneProcess, PASS, test } from "./test";
+import { expect, lighthouseRouted, homeStill, oneProcess, PASS, test } from "./test";
 
 oneProcess();
 
@@ -210,7 +210,7 @@ test("Close All on an app kept running when closed leaves one instance in the ba
     const got = value as { apps?: { name: string }[] };
     return { ...got, apps: (got.apps || []).map((a) => (a.name === "notepad" ? { ...a, background: "running" } : a)) };
   };
-  (await galaxiaRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
+  (await lighthouseRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
   (await panelRouted(page, "sidebar")).replies.push((call, _args, value) =>
     call === "apps.list" ? kept(value) : value,
   );
@@ -277,7 +277,7 @@ test("an app kept running when closed goes to the background as its last window 
     const got = value as { apps?: { name: string }[] };
     return { ...got, apps: (got.apps || []).map((a) => (a.name === "notepad" ? { ...a, ...state } : a)) };
   };
-  (await galaxiaRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
+  (await lighthouseRouted(page)).replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
   const routed = await panelRouted(page, "sidebar");
   routed.replies.push((call, _args, value) => (call === "apps.list" ? kept(value) : value));
   routed.answers["apps.background"] = (args) => {

@@ -1,4 +1,4 @@
-"""What the reader feels of the Monitor (DESIGN.md, "The end", step 8: the Monitor ported to the page's `galaxia`, then
+"""What the reader feels of the Monitor (DESIGN.md, "The end", step 8: the Monitor ported to the page's `lighthouse`, then
 a first party app in the overlay slot), measured in Chrome on two checkouts side by side -- each its own platform on
 the browser tests' home (tests/web_home.py --serve: the Claude Code and Codex actors of recorded sessions), its page as
 that checkout built it -- a round of each in turn, from a fresh page load: the Monitor opened from the top bar (its
@@ -24,8 +24,8 @@ W = os.path.dirname(os.path.dirname(HERE))
 
 def serve(checkout: str, port: int) -> subprocess.Popen:
     """`checkout`'s platform on the browser tests' home at `port`, until stopped."""
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT")}
-    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "galaxia/sdk")])
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT")}
+    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "lighthouse/sdk")])
     proc = subprocess.Popen([sys.executable, os.path.join(checkout, "tests/web_home.py"), "--serve", str(port)],
                             cwd=checkout, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)

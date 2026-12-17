@@ -85,7 +85,7 @@ describe("a message an answer of the agent's ended with", () => {
     } as Part;
     const evs = [
       ev(1, "user_message", [user("Count them.")]),
-      ev(2, "tool_call", [call("p1", "mcp__ag-apps__galaxia_exec")]),
+      ev(2, "tool_call", [call("p1", "mcp__ag-apps__lighthouse_exec")]),
       ev(3, "tool_output", [program, result("p1")]),
       ev(4, "user_message", [user("wrapped", actor)]),
       ev(5, "agent_message", [reply("Done.")]),

@@ -19,7 +19,7 @@ harness resumed: CLAUDE_CONFIG_DIR and CODEX_HOME a scratch folder's) -- and its
                   home's fields (its topics), apps.list, the app catalog, the agents' requests, ag's settings
     each group    its apps and instances (GET /api/apps?gatherer=), its events after row 0 (light), its tasks
     each agent    (the sample) its state, detail, transcript, history, a page of its events, its tasks
-    each agent the platform runs (the sample's)  `platform_ls` at the top and `galaxia actors folders`
+    each agent the platform runs (the sample's)  `platform_ls` at the top and `lighthouse actors folders`
 
 Each answer normalised (normalise.py) and timed -> <out>/<platform>-<n>.jsonl ({key, kind, seconds, answer}); then
 compared, the first run with each other one -> <out>/compare.txt: the keys whose answers differ, where, and each kind's
@@ -98,7 +98,7 @@ def reads(d: Any, page: Any, agents: Any, rounds: int) -> Iterator[Read]:
         if here:
             yield f"agent/{c}/platform_ls", "platform_ls", lambda c=c: d.post(
                 "/api/apps/agent/call", {"actor": c, "tool": "platform_ls", "args": {"path": ""}})
-            yield f"agent/{c}/actors", "galaxia actors folders", \
+            yield f"agent/{c}/actors", "lighthouse actors folders", \
                 lambda c=c: d.post("/api/apps/agent/call", {"actor": c, "tool": "actors_folders", "args": {}})
 
 
@@ -111,7 +111,7 @@ class _Page:
 
     def _open(self) -> Any:
         if self.s is None:
-            from galaxia.testing.system import System
+            from lighthouse.testing.system import System
             self.s = System(self.port, self.url, timeout=300)
         return self.s
 
@@ -169,23 +169,23 @@ def sample(home: dict, n: Optional[int]) -> List[Tuple[str, str, bool]]:
 
 def side(snapshot: str, out: str, platform: str, n: int, agents: Optional[int], rounds: int) -> str:
     """One server on a clone of its own (module doc): its reads written to <out>/<platform>-<n>.jsonl -> that path."""
-    from galaxia.testing import Platform
+    from lighthouse.testing import Platform
     home = clone(snapshot, os.path.join(out, f"home-{platform}-{n}"))
     scratch = os.path.join(out, f"scratch-{platform}-{n}")
     os.makedirs(scratch, exist_ok=True)
-    keep = {k: os.environ.get(k) for k in ("GALAXIA_HOME", "GALAXIA_TEST_SERVER", "GALAXIA_STUB_HARNESS",
-                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GALAXIA_APPS_INDEX")}
-    os.environ.update({"GALAXIA_HOME": home, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": "",
+    keep = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", "LIGHTHOUSE_TEST_SERVER", "LIGHTHOUSE_STUB_HARNESS",
+                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "LIGHTHOUSE_APPS_INDEX")}
+    os.environ.update({"LIGHTHOUSE_HOME": home, "LIGHTHOUSE_STUB_HARNESS": "1", "LIGHTHOUSE_APPS_INDEX": "",
                        "CLAUDE_CONFIG_DIR": os.path.join(scratch, "claude"), "CODEX_HOME": os.path.join(scratch, "codex")})
-    for k in ("GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_LOG_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_SUPERVISOR",
-              "GALAXIA_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
+    for k in ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_LOG_SOCKET", "LIGHTHOUSE_CONTEXT_SOCKET", "LIGHTHOUSE_SUPERVISOR",
+              "LIGHTHOUSE_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
         os.environ.pop(k, None)
     command = PLATFORMS[platform]
     if command:
         import shlex
-        os.environ["GALAXIA_TEST_SERVER"] = shlex.join(command)
+        os.environ["LIGHTHOUSE_TEST_SERVER"] = shlex.join(command)
     else:
-        os.environ.pop("GALAXIA_TEST_SERVER", None)
+        os.environ.pop("LIGHTHOUSE_TEST_SERVER", None)
     path = os.path.join(out, f"{platform}-{n}.jsonl")
     started = time.time()
     d = Platform(live_updates=False, home=home)

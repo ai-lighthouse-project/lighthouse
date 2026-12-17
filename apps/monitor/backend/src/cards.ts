@@ -1,7 +1,7 @@
 // THE MONITOR'S CARDS (the platform's monitor.py and home.monitor until step 15: DESIGN.md, step 15, section 3): what
 // each actor is doing, for the Monitor's full-screen view of them all -- of its latest turn, what it was asked, what it
 // is doing now, its newest calls, what it said last, and how many files it worked on of each kind: a turn's files and
-// commands as @galaxia/turns makes them (keep.ts's `files`), made small. The files in a temporary folder, and a
+// commands as @lighthouse/turns makes them (keep.ts's `files`), made small. The files in a temporary folder, and a
 // search's hits, are not counted, as the Chat view leaves them out of its tree until asked. Each card is what
 // monitor.py made of the same turn, key for key: its text counted and cut in code points, its whitespace Python's.
 //
@@ -9,8 +9,8 @@
 //   cards(turns, wanted)   a card for each [group, channel, cwd] wanted, MAX_ACTORS at most, in their order: each with
 //                          its gatherer and channel; one that could not be read, with its `error`
 //   wanted(actors)         the actors asked for ([[group, channel, cwd?], ...]), or Invalid
-import { Invalid } from "@galaxia/app";
-import { pyLen, pySlice, rstrip } from "@galaxia/turns/text";
+import { Invalid } from "@lighthouse/app";
+import { pyLen, pySlice, rstrip } from "@lighthouse/turns/text";
 
 /** The most of a turn's newest calls given. */
 export const STEPS = 4;
@@ -26,7 +26,7 @@ export const COUNTED = ["read", "edit", "write", "delete"] as const;
 
 type Obj = Record<string, unknown>;
 
-/** Where an actor's turn's files and commands are read: @galaxia/turns' Chats (its `files`). */
+/** Where an actor's turn's files and commands are read: @lighthouse/turns' Chats (its `files`). */
 export interface Turns {
   files(agent: string, group: string, turn: number | null, cwd: string): Promise<Obj>;
 }

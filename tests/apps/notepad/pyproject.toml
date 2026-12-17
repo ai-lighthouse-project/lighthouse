@@ -1,13 +1,13 @@
 # Notepad as a Python package: its modules are notepad.*, its manifest's command names them
 # (`python -m notepad.backend`), and its tests import them by that name -- from this folder, or
-# anywhere once `pip install -e .` has installed it. galaxia_app is not a dependency here: Lighthouse gives an app its own
+# anywhere once `pip install -e .` has installed it. lighthouse_app is not a dependency here: Lighthouse gives an app its own
 # copy (on its Python's path, or installed in the app's environment).
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "galaxia-notepad"
+name = "lighthouse-notepad"
 version = "1"
 description = "a notepad you and your agents share: Lighthouse's test app"
 requires-python = ">=3.11"

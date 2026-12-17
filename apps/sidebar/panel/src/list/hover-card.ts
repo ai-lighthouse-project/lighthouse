@@ -8,7 +8,7 @@
 // card is said again from the new data, at the actor's new place. A pointer at rest brings up no card for what was drawn
 // under it since (`pointer`: a task an app joined, its row in the actor's place) until it moves. Where there is no
 // hovering (a touch screen), the actor's title says it instead.
-import { parse as parseKey } from "@galaxia/ui/home/keys";
+import { parse as parseKey } from "@lighthouse/ui/home/keys";
 import { appInfo } from "./apps";
 import { cardShut, cardShown, cardState, showCard } from "./card-popup";
 import type { CardEdit, CardHost, CardWhat } from "./CardParts";
@@ -34,7 +34,7 @@ import { itemNamed, nameItem } from "./naming";
 import { boxShown } from "./start-popup";
 import { isAppItem, APP_ITEM } from "./task-acts";
 import { actorTitle, appTitle, taskById, taskName } from "./tasks";
-import { executorOf } from "@galaxia/ui/home/executors";
+import { executorOf } from "@lighthouse/ui/home/executors";
 import { appNamed } from "../frame/apps";
 import { openExecutorBox } from "../frame/executors";
 

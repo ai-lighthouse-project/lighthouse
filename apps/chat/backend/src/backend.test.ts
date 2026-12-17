@@ -1,4 +1,4 @@
-// Chat's backend's own tests: its setup(galaxia) given @galaxia/app's fake Lighthouse's object, as its program gives it
+// Chat's backend's own tests: its setup(lighthouse) given @lighthouse/app's fake Lighthouse's object, as its program gives it
 // connect()'s -- its panel's routes for History's records (tests/test_platform_history.py's RecordRoutesTest, the
 // server's routes these replace) and the reader's own views (the page's /api/views, /views/<name>).
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
+import { FakeLighthouse } from "@lighthouse/app/testing";
 import { setup } from "./backend.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
@@ -21,10 +21,10 @@ const write = (file: string, text: string) => {
 
 describe("Chat's backend", () => {
   let tmp: string, home: string, data: string;
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   /** Its backend connected to a fake platform on the test's home and data folder. */
   const start = async () => {
-    const fake = await FakeGalaxia.start((g) => setup(g, { owner: OWNER, alive: (pid) => pid === OWNER }), {
+    const fake = await FakeLighthouse.start((g) => setup(g, { owner: OWNER, alive: (pid) => pid === OWNER }), {
       folder: FOLDER,
       home,
       data,
@@ -35,7 +35,7 @@ describe("Chat's backend", () => {
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "chat-backend-"));
     home = path.join(tmp, "home");
-    data = path.join(home, "galaxia", "apps", "chat", "data");
+    data = path.join(home, "lighthouse", "apps", "chat", "data");
     fs.mkdirSync(home);
   });
   afterEach(async () => {

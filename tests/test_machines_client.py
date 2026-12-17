@@ -1,4 +1,4 @@
-"""Clients (DESIGN.md, "Step 32", 32.1; galaxia/core/machines/client.py, galaxia/cli/client.py): a client's folder
+"""Clients (DESIGN.md, "Step 32", 32.1; lighthouse/core/machines/client.py, lighthouse/cli/client.py): a client's folder
 and mark; its window as the platform's machines/windows.ts starts one; a machine said to be a client that dialed in
 (the way back its reach); `lighthouse client connect`'s words; and the whole of it end to end on this machine -- a home
 (the server) and a client of it, the client's link to the server's "machine" through a stand-in for ssh: the client's
@@ -22,11 +22,11 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import client as cli  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.machines import client as C, machines_client, service, store  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.cli import client as cli  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.machines import client as C, machines_client, service, store  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 from test_machines import Home, until  # noqa: E402
 
 
@@ -34,7 +34,7 @@ class DirectUpgradeTest(unittest.TestCase):
     def test_selected_groups_use_a_distinct_scoped_start(self):
         with tempfile.TemporaryDirectory() as source:
             store.add(source, "vm", ["ssh", "vm", "python3"])
-            target = {"machine": "vm", "home": "/remote/standby", "code": "/remote/galaxia", "copy": "move"}
+            target = {"machine": "vm", "home": "/remote/standby", "code": "/remote/lighthouse", "copy": "move"}
             data = "/remote/standby/data"
             machines = service.Machines(source)
             self.addCleanup(machines.close)
@@ -48,11 +48,11 @@ class DirectUpgradeTest(unittest.TestCase):
             self.assertIn("groups default, papers", plan["command"])
 
     def test_retires_backend_only_after_the_remote_start_succeeds(self):
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
 
         with tempfile.TemporaryDirectory() as source:
             store.add(source, "vm", ["ssh", "vm", "python3"])
-            target = {"machine": "vm", "home": "/remote/standby", "code": "/remote/galaxia", "copy": "move"}
+            target = {"machine": "vm", "home": "/remote/standby", "code": "/remote/lighthouse", "copy": "move"}
             data, folder = "/remote/standby/data", "~/client"
             machines = service.Machines(source)
             self.addCleanup(machines.close)
@@ -85,7 +85,7 @@ class FolderTest(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="gx-cl-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
-    def test_clients_live_where_galaxia_clients_says_each_marked(self):
+    def test_clients_live_where_lighthouse_clients_says_each_marked(self):
         with unittest.mock.patch.dict(os.environ, {C.ENV: self.tmp}):
             self.assertEqual(C.folder_of("vm"), os.path.join(self.tmp, "vm"))
             self.assertEqual(C.clients(), [])
@@ -94,7 +94,7 @@ class FolderTest(unittest.TestCase):
             C.put_mark(os.path.join(self.tmp, "vm"), "vm", "mac1")
             got = C.clients()
         self.assertEqual([(c["server"], c["as"], c["running"], c["page"]) for c in got], [("vm", "mac1", False, None)])
-        self.assertEqual(C.there_of("mac1"), "~/.galaxia-node-mac1")
+        self.assertEqual(C.there_of("mac1"), "~/.lighthouse-node-mac1")
 
     def test_its_window_is_started_as_the_platform_starts_one(self):
         folder = os.path.join(self.tmp, "vm")
@@ -133,7 +133,7 @@ class CarriedTest(unittest.TestCase):
         self.assertEqual(C.carries(None, True), (True, True))
 
     def test_a_node_s_carried_sockets_are_where_its_endpoints_serve_them(self):
-        from galaxia.core.machines import endpoints
+        from lighthouse.core.machines import endpoints
         node = os.path.join(self.tmp, "node")
         self.assertEqual(homes.carried_socket(node, "context"), endpoints.endpoint_path(node, "context"))
         self.assertFalse(homes.carried(node))
@@ -149,12 +149,12 @@ class CarriedTest(unittest.TestCase):
     def test_a_relay_on_a_node_takes_its_carried_context_service(self):
         node = os.path.join(self.tmp, "node")
         carried = homes.carried_socket(node, "context")
-        named = homes.context_socket_named({"GALAXIA_HOME": node, homes.CONTEXT_ENV: carried})
+        named = homes.context_socket_named({"LIGHTHOUSE_HOME": node, homes.CONTEXT_ENV: carried})
         self.assertEqual(named, carried)
         own = homes.context_socket(node)
-        self.assertEqual(homes.context_socket_named({"GALAXIA_HOME": node, homes.CONTEXT_ENV: own}), own)
+        self.assertEqual(homes.context_socket_named({"LIGHTHOUSE_HOME": node, homes.CONTEXT_ENV: own}), own)
         other = homes.carried_socket(os.path.join(self.tmp, "other"), "context")
-        self.assertIsNone(homes.context_socket_named({"GALAXIA_HOME": node, homes.CONTEXT_ENV: other}),
+        self.assertIsNone(homes.context_socket_named({"LIGHTHOUSE_HOME": node, homes.CONTEXT_ENV: other}),
                           "never another node's")
 
 
@@ -165,15 +165,15 @@ class PythonScriptTest(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="gx-pyscript-")
         self.addCleanup(shutil.rmtree, tmp, True)
         path = C.write_python(tmp, "srv")
-        self.assertEqual(path, os.path.join(C.node_folder(tmp, "srv"), "run", "bin", "galaxia-python"))
+        self.assertEqual(path, os.path.join(C.node_folder(tmp, "srv"), "run", "bin", "lighthouse-python"))
         self.assertEqual(os.stat(path).st_mode & 0o777, 0o700)
-        got = subprocess.run([path, "-c", "import galaxia, os, sys; print(os.path.dirname(os.path.dirname("
-                              "os.path.abspath(galaxia.__file__)))); print(sys.executable)"],
+        got = subprocess.run([path, "-c", "import lighthouse, os, sys; print(os.path.dirname(os.path.dirname("
+                              "os.path.abspath(lighthouse.__file__)))); print(sys.executable)"],
                              capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": "/elsewhere"},
                              timeout=60)
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertEqual(got.stdout.split("\n")[:2], [C.CHECKOUT, sys.executable])
-        for name in ("lighthouse", "galaxia"):              # (its name before the rename, too)
+        for name in C.COMMANDS:
             command = os.path.join(os.path.dirname(path), name)
             self.assertEqual(os.stat(command).st_mode & 0o777, 0o755, f"`{name}` beside it, for a run here")
             got = subprocess.run([command, "--help"], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"},
@@ -182,17 +182,17 @@ class PythonScriptTest(unittest.TestCase):
 
     def test_a_python_without_the_agent_layer_s_packages_is_said(self):
         self.assertIsNone(C.agent_layer_missing(), "this checkout's own venv has them")
-        with unittest.mock.patch.object(C, "AGENT_NEEDS", ("galaxia_no_such_module",)):
+        with unittest.mock.patch.object(C, "AGENT_NEEDS", ("lighthouse_no_such_module",)):
             why = C.agent_layer_missing()
-        self.assertIn("galaxia_no_such_module", why or "")
+        self.assertIn("lighthouse_no_such_module", why or "")
         self.assertIn("pip install -e .", why or "")
 
 
 class DialedTest(unittest.TestCase):
     def test_a_machine_reached_the_way_back_is_a_client_that_dialed_in(self):
-        back = {"name": "mac1", "reach": ["/g/.venv/bin/python", "-m", "galaxia.core.link.back", "/s", "python3"],
+        back = {"name": "mac1", "reach": ["/g/.venv/bin/python", "-m", "lighthouse.core.link.back", "/s", "python3"],
                 "home": "/n"}
-        ssh = {"name": "vm", "reach": ["ssh", "vm", "python3"], "home": "~/.galaxia-node"}
+        ssh = {"name": "vm", "reach": ["ssh", "vm", "python3"], "home": "~/.lighthouse-node"}
         self.assertEqual([store.dialed(back), store.dialed(ssh)], [True, False])
         tmp = tempfile.mkdtemp(prefix="gx-cl-")
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -217,7 +217,7 @@ class OtherCodeTest(unittest.TestCase):
     it again: said in plain words, with what starts it again, never rpc's Mismatch and its traceback."""
 
     def test_a_mismatch_is_said_plainly_with_what_starts_it_again(self):
-        from galaxia.cli import machines as cli_machines
+        from lighthouse.cli import machines as cli_machines
         said = ("the server at /c/srv/run/machines.sock (pid 98006) serves machines 1.5, its client speaks "
                 f"{machines_client.VERSION}: they refuse each other")
         with unittest.mock.patch.object(sv, "running", return_value={"pid": 1}), \
@@ -234,8 +234,8 @@ class OtherCodeTest(unittest.TestCase):
             self.assertIn("the home /h runs other code", str(got.exception))
             self.assertIn("`lighthouse restart --machines`", str(got.exception))
 
-    def test_galaxia_client_says_it_in_one_line(self):
-        from galaxia.cli import machines as cli_machines
+    def test_lighthouse_client_says_it_in_one_line(self):
+        from lighthouse.cli import machines as cli_machines
         lines = []
         with unittest.mock.patch.object(cli, "stop", side_effect=cli_machines.OtherCode("the client of srv runs other "
                                                                                        "code than this command")), \
@@ -250,12 +250,12 @@ class StaleTest(unittest.TestCase):
     where the supervisor's own code did or its commit is not known -- a log service there left alone."""
 
     def setUp(self):
-        from galaxia.core import restarts as R
+        from lighthouse.core import restarts as R
         self.target = C.commit_of(ROOT)
         self.parts = R.parts_at(ROOT, self.target)
         self.got = {"server": "vm", "as": "mac1", "commit": "a" * 40}
         self.ran = os.path.realpath(ROOT)
-        self.files = ["galaxia/core/machines/service.py"]
+        self.files = ["lighthouse/core/machines/service.py"]
 
         class Owner:
             def list(self):
@@ -276,7 +276,7 @@ class StaleTest(unittest.TestCase):
     def test_the_machines_service_s_code_restarts_it_its_endpoints_and_its_window(self):
         got = self.stale()
         self.assertEqual((got["server"], got["restarts"], got["full"], got["why"]),
-                         ("vm", ["machines", "endpoints-vm", "window-vm"], "", "galaxia/core/machines/service.py"))
+                         ("vm", ["machines", "endpoints-vm", "window-vm"], "", "lighthouse/core/machines/service.py"))
         self.assertIn("its link to vm reconnects", got["closes"])
         self.assertIn("vm keeps listing this machine", got["closes"])
 
@@ -287,7 +287,7 @@ class StaleTest(unittest.TestCase):
         self.assertNotIn("link", got["closes"])
 
     def test_the_supervisor_s_code_restarts_the_whole_client(self):
-        self.files = ["galaxia/core/supervisor/supervisor.py"]
+        self.files = ["lighthouse/core/supervisor/supervisor.py"]
         got = self.stale()
         self.assertEqual((got["restarts"], got["full"]), (["machines", "endpoints-vm", "window-vm"], self.files[0]))
         self.assertTrue(got["closes"].startswith("Its supervisor starts again"))
@@ -307,7 +307,7 @@ class StaleTest(unittest.TestCase):
         self.got["commit"] = "a" * 40
         self.files = []
         self.assertIsNone(self.stale())
-        self.files = ["galaxia/core/machines/service.py"]
+        self.files = ["lighthouse/core/machines/service.py"]
         self.ran = "/another/checkout"
         self.assertIsNone(self.stale())
         self.ran = None                                      # (its supervisor doesn't run)
@@ -332,8 +332,8 @@ class EndToEndTest(Home):
     """A home here (the server: its supervisor, its machines service started by the `lighthouse machines` it is told
     through) and a client of it, its link to the server's "machine" through FAKE_SSH -- no window (no platform). Each
     `lighthouse client` call names the test's own home and clients' folder; and the user's home (HOME) is a folder of the
-    test's own, checked untouched as it ends: a home some process falls back to (`~/.galaxia` there: the join's, where
-    none is said; `~/.galaxia-clients`) is never the user's own."""
+    test's own, checked untouched as it ends: a home some process falls back to (`~/.lighthouse` there: the join's, where
+    none is said; `~/.lighthouse-clients`) is never the user's own."""
 
     def setUp(self):
         super().setUp()
@@ -355,8 +355,8 @@ class EndToEndTest(Home):
         with open(os.path.join(self.home, "run", "address.json"), "w") as fh:
             json.dump({"url": "http://127.0.0.1:4999", "pid": os.getpid()}, fh)
         python = self.code_there()
-        with open(os.path.join(self.home, "agents", "bin", "galaxia"), "w") as fh:
-            fh.write(f"#!/bin/sh\nexec {python} -P -m galaxia.cli \"$@\"\n")
+        with open(os.path.join(self.home, "agents", "bin", "lighthouse"), "w") as fh:
+            fh.write(f"#!/bin/sh\nexec {python} -P -m lighthouse.cli \"$@\"\n")
         patched = unittest.mock.patch.dict(os.environ, {C.ENV: self.clients})
         patched.start()
         self.addCleanup(patched.stop)
@@ -364,20 +364,20 @@ class EndToEndTest(Home):
 
     def tearDown(self):
         # (before what runs stops: no Lighthouse folder in it, whatever ran -- the system's own, Library/, may be)
-        fell_back = sorted(n for n in os.listdir(self.user) if n.startswith(".galaxia"))
+        fell_back = sorted(n for n in os.listdir(self.user) if n.startswith(".lighthouse"))
         super().tearDown()
-        self.assertEqual(fell_back, [], "a process of the test fell back to a home under HOME (~/.galaxia, "
-                         "~/.galaxia-clients): it would have been the user's own")
+        self.assertEqual(fell_back, [], "a process of the test fell back to a home under HOME (~/.lighthouse, "
+                         "~/.lighthouse-clients): it would have been the user's own")
 
     def code_there(self) -> str:
-        """The server's Lighthouse, as the join finds it from its home's agents/bin/galaxia (<code>/.venv/bin/python,
-        <code>/.venv/bin/galaxia): a folder of this test's own standing in -- each running this test's Python, with
+        """The server's Lighthouse, as the join finds it from its home's agents/bin/lighthouse (<code>/.venv/bin/python,
+        <code>/.venv/bin/lighthouse): a folder of this test's own standing in -- each running this test's Python, with
         Lighthouse as it imports here (a checkout's .venv on a Mac; on CI, the runner's own Python, which has no .venv) ->
         its python."""
         code = os.path.join(self.tmp, "code")
         bin_ = os.path.join(code, ".venv", "bin")
         os.makedirs(bin_, exist_ok=True)
-        for name, run in (("python", ""), ("galaxia", " -P -m galaxia.cli")):
+        for name, run in (("python", ""), ("lighthouse", " -P -m lighthouse.cli")):
             with open(os.path.join(bin_, name), "w") as fh:
                 fh.write(f"#!/bin/sh\nexec {sys.executable}{run} \"$@\"\n")
             os.chmod(os.path.join(bin_, name), 0o755)
@@ -395,7 +395,7 @@ class EndToEndTest(Home):
 
     def server(self):
         """The server's machines service, started as its own `lighthouse machines` starts it where it does not run."""
-        from galaxia.cli import machines
+        from lighthouse.cli import machines
         client = machines.service(self.home)
         self.assertIsNotNone(client)
         self.closing.append(client.rpc.close)
@@ -454,7 +454,7 @@ class EndToEndTest(Home):
     def test_disconnect_reports_when_server_cleanup_cannot_be_confirmed(self):
         from contextlib import redirect_stdout
         from io import StringIO
-        from galaxia.cli import machines
+        from lighthouse.cli import machines
 
         self.assertEqual(cli.connect("srv", [self.ssh, "srv", "python3"], "mac1", self.home, None, self.far,
                                      window=False), 0)
@@ -477,7 +477,7 @@ class EndToEndTest(Home):
                      'words = shlex.split(" ".join(sys.argv[2:]))\n'
                      'if words[:2] == ["sh", "-c"] and "managing a full client" in words[2]:\n'
                      f' os.environ["HOME"] = {self.user!r}\n'
-                     f' os.environ["GALAXIA_CLIENTS"] = {self.clients!r}\n'
+                     f' os.environ["LIGHTHOUSE_CLIENTS"] = {self.clients!r}\n'
                      f' os.execv("/bin/sh", ["sh", "-c", {client_command!r}, "sh", *words[4:]])\n'
                      'os.execv("/bin/sh", ["sh", "-c", " ".join(sys.argv[2:])])\n')
         os.chmod(transport, 0o755)
@@ -516,7 +516,7 @@ class EndToEndTest(Home):
         return server, old, folder, finished()
 
     def test_upgrade_keeps_running_backend_work_until_it_finishes(self):
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
 
         # Use the real connect CLI and link. A synthetic window process writes its own address.
         shim = os.path.join(self.tmp, "window_fixture.py")
@@ -527,7 +527,7 @@ class EndToEndTest(Home):
                      "time.sleep(120)\n")
         wrapper = os.path.join(self.tmp, "connect_fixture.py")
         with open(wrapper, "w", encoding="utf-8") as fh:
-            fh.write("import sys\nfrom galaxia.cli import client\nfrom galaxia.core.machines import client as C\n"
+            fh.write("import sys\nfrom lighthouse.cli import client\nfrom lighthouse.core.machines import client as C\n"
                      "window = C.window\n"
                      "C.window = lambda folder, server, port: window(folder, server, port, [sys.executable, "
                      + repr(shim) + "])\n"
@@ -589,7 +589,7 @@ class EndToEndTest(Home):
 
     def test_endpoints_carry_the_server_s_services_end_with_the_link_and_come_back_with_it(self):
         import stat
-        from galaxia.core.machines import endpoints
+        from lighthouse.core.machines import endpoints
         self.echo(homes.context_socket(self.home))
         self.echo(homes.agents_socket(self.home))
         code = cli.connect("srv", [self.ssh, "srv", "python3"], "mac1", self.home, None, self.far, window=False,
@@ -640,7 +640,7 @@ class EndToEndTest(Home):
     def test_endpoints_by_default_and_none_once_the_user_says_none(self):
         """(32.3c2) The link is trusted (the user's decision): a client serves its server's services at endpoints
         unless the user says none, which is kept -- a connect again with neither flag leaves them off."""
-        from galaxia.core.machines import endpoints
+        from lighthouse.core.machines import endpoints
         self.echo(homes.context_socket(self.home))
         self.echo(homes.agents_socket(self.home))
         code = cli.connect("srv", [self.ssh, "srv", "python3"], "mac1", self.home, None, self.far, window=False)
@@ -662,7 +662,7 @@ class EndToEndTest(Home):
         # left nor taken back: the server lists this machine throughout; both links reconnect; the endpoints carry
         # again; what the server runs here (its supervisor for it) keeps running
         import threading
-        from galaxia.core.machines import endpoints
+        from lighthouse.core.machines import endpoints
         self.echo(homes.context_socket(self.home))
         self.echo(homes.agents_socket(self.home))
         code = cli.connect("srv", [self.ssh, "srv", "python3"], "mac1", self.home, None, self.far, window=False,
@@ -718,7 +718,7 @@ class EndToEndTest(Home):
         # what changed alone: a change of the machines service's code -- it and the endpoints, its supervisor kept
         before, sup = pids(), sv.running(folder)
         C.mark_commit(folder, "0" * 40)
-        with unittest.mock.patch.object(C, "_changed", lambda repo, a, b: ["galaxia/core/machines/service.py"]):
+        with unittest.mock.patch.object(C, "_changed", lambda repo, a, b: ["lighthouse/core/machines/service.py"]):
             self.assertEqual(cli.restart(["srv"], True), 0)
         after = pids()
         self.assertEqual(sv.running(folder), sup)
@@ -738,7 +738,7 @@ class EndToEndTest(Home):
         self.assertTrue(all(listed), "the server listed this machine throughout")
 
     def test_a_name_the_server_lists_for_another_machine_is_refused(self):
-        self.server().add("mac1", ["ssh", "mac1", "python3"], "~/.galaxia-node")
+        self.server().add("mac1", ["ssh", "mac1", "python3"], "~/.lighthouse-node")
         code = cli.connect("srv", [self.ssh, "srv", "python3"], "mac1", self.home, None, self.far, window=False)
         self.assertEqual(code, 1)
         here = machines_client.connect(homes.machines_socket(os.path.join(self.clients, "srv")))

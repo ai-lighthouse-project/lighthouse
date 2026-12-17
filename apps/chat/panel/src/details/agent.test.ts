@@ -1,8 +1,8 @@
-// What Details draws from, followed through the page's `galaxia` (agent.ts): each actor's detail on agents.view, its
+// What Details draws from, followed through the page's `lighthouse` (agent.ts): each actor's detail on agents.view, its
 // detail alone, handed on as it comes; let go of once no pane shows it; followed again after the connection goes.
-import { failure } from "@galaxia/protocol";
+import { failure } from "@lighthouse/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { agentOf as anAgent, fakeGalaxia } from "../core/api/testing";
+import { agentOf as anAgent, fakeLighthouse } from "../core/api/testing";
 import { key } from "../core/model/keys";
 import { agentOf, followAgents, followedNow, stopFollowing } from "./agent";
 
@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe("the agent's detail, followed", () => {
   it("follows each agent shown, its detail alone, and hands each on as it comes", async () => {
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     const took: [string, unknown][] = [];
     followAgents([ONE, TWO], (actor, agent) => took.push([actor, agent]));
     expect(fake.made("agents.view")).toEqual([
@@ -36,7 +36,7 @@ describe("the agent's detail, followed", () => {
   });
 
   it("lets go of those no pane shows now, and follows one asked for at once", async () => {
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     followAgents([ONE, TWO], () => {});
     followAgents([TWO], () => {});
     expect(fake.streams("agents.view")[0].closed).toBe(true);
@@ -50,7 +50,7 @@ describe("the agent's detail, followed", () => {
 
   it("is followed again a second after the connection goes, and says why it is refused", async () => {
     vi.useFakeTimers();
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     const took: unknown[] = [];
     followAgents([ONE], (_, agent) => took.push(agent));
     const waiting = agentOf(ONE);

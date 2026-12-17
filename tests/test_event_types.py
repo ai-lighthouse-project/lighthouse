@@ -1,5 +1,5 @@
 """The agent layer's event types, one catalog (DESIGN.md, "Step 20c": the agent layer owns the event types):
-galaxia/agents/model/event_types.py names every type and property; the adaptors, the hooks, the runtime, the reducer,
+lighthouse/agents/model/event_types.py names every type and property; the adaptors, the hooks, the runtime, the reducer,
 the view and the built-in policy name them from there, never again by their words; the policy interface re-exports it;
 pi's and opencode's TypeScript import a copy generated from it; and the built-in policy declares what it reads."""
 
@@ -12,16 +12,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model import event_types  # noqa: E402
+from lighthouse.agents.model import event_types  # noqa: E402
 
-CATALOG = os.path.join("galaxia", "agents", "model", "event_types.py")
-GENERATED = os.path.join(ROOT, "galaxia", "agents", "execution", "harnesses", "event_types.gen.ts")
+CATALOG = os.path.join("lighthouse", "agents", "model", "event_types.py")
+GENERATED = os.path.join(ROOT, "lighthouse", "agents", "execution", "harnesses", "event_types.gen.ts")
 #: What may say a catalog name's words itself (a utility, which imports nothing of Lighthouse): none now.
 SAYS_ITS_OWN: set = set()
 
 
 def _sources():
-    for top in ("galaxia", "ag"):
+    for top in ("lighthouse", "ag"):
         for folder, dirs, files in os.walk(os.path.join(ROOT, top)):
             dirs[:] = [d for d in dirs if d not in ("__pycache__", "node_modules")]
             for name in files:
@@ -34,7 +34,7 @@ class CatalogTest(unittest.TestCase):
     def test_the_typescript_copy_is_the_catalog_s(self):
         with open(GENERATED, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), event_types.typescript(),
-                             "stale: python -m galaxia.agents.model.event_types --ts > galaxia/agents/execution/harnesses/event_types.gen.ts")
+                             "stale: python -m lighthouse.agents.model.event_types --ts > lighthouse/agents/execution/harnesses/event_types.gen.ts")
 
     def test_no_module_declares_a_catalog_name_again(self):
         """`GROUP = "group"` at a module's top outside the catalog: a second definition of the catalog's GROUP."""
@@ -64,19 +64,19 @@ class CatalogTest(unittest.TestCase):
         self.assertFalse(event_types.is_record("user_message") or event_types.is_record("environment_update"))
 
     def test_the_policy_interface_re_exports_it(self):
-        from galaxia.agents.context.interface import event_types as reexported
+        from lighthouse.agents.context.interface import event_types as reexported
         for name in ("USER_MESSAGE", "TOOL_CALL", "CHANNEL", "ACTION", "ACTION_EDIT", "GROUP", "ROLE", "RECORDS"):
             self.assertIs(getattr(reexported, name), getattr(event_types, name))
 
     def test_the_adaptors_make_the_conversation_s_types(self):
-        from galaxia.agents.execution.harnesses.agy import adaptor as agy
-        from galaxia.agents.execution.harnesses.claude import adaptor as claude
-        from galaxia.agents.execution.harnesses.codex import adaptor as codex
+        from lighthouse.agents.execution.harnesses.agy import adaptor as agy
+        from lighthouse.agents.execution.harnesses.claude import adaptor as claude
+        from lighthouse.agents.execution.harnesses.codex import adaptor as codex
         for module in (claude, codex, agy):
             self.assertEqual(module.OUTPUTS, event_types.CONVERSATION)
 
     def test_the_built_in_policy_takes_catalog_types_and_declares_what_it_reads(self):
-        from galaxia.agents.context.policies.proactive_context_manager.policy import ProactiveContextManager
+        from lighthouse.agents.context.policies.proactive_context_manager.policy import ProactiveContextManager
         known = set(event_types.CONVERSATION + event_types.TOLD)
         self.assertLessEqual({t.name for t in ProactiveContextManager.event_types}, known)
         self.assertEqual(ProactiveContextManager.reads, (event_types.GROUP, event_types.ROLE, event_types.DELIVERED))
@@ -85,7 +85,7 @@ class CatalogTest(unittest.TestCase):
     def test_the_built_in_policy_imports_no_harness(self):
         """Its edit tools come from the `action` property the adaptors write (DESIGN.md, "Step 20c")."""
         found = []
-        top = os.path.join(ROOT, "galaxia", "agents", "context", "policies")
+        top = os.path.join(ROOT, "lighthouse", "agents", "context", "policies")
         for folder, dirs, files in os.walk(top):
             dirs[:] = [d for d in dirs if d != "__pycache__"]
             for name in files:
@@ -98,8 +98,8 @@ class CatalogTest(unittest.TestCase):
                     modules = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                         [node.module or ""] if isinstance(node, ast.ImportFrom) else []
                     found += [f"{os.path.relpath(path, ROOT)}: {m}" for m in modules
-                              if m.startswith("galaxia.agents") and not m.startswith(("galaxia.agents.model",
-                                                                                      "galaxia.agents.context"))]
+                              if m.startswith("lighthouse.agents") and not m.startswith(("lighthouse.agents.model",
+                                                                                      "lighthouse.agents.context"))]
         self.assertEqual(found, [])
 
 
@@ -107,7 +107,7 @@ class EditActionTest(unittest.TestCase):
     """A harness's editing tool, told by its `action` property (the adaptors'), not by its name."""
 
     def test_a_call_marked_edit_writes_the_file_its_path_names(self):
-        from galaxia.agents.context.policies.proactive_context_manager.read.external_events import is_file_written
+        from lighthouse.agents.context.policies.proactive_context_manager.read.external_events import is_file_written
         for text in ('Edit({"file_path": "a.csv", "old_string": "x"})', 'write_file({"Path": "a.csv"})',
                      'edit({"path": "a.csv"})', 'write({"filePath": "a.csv"})', 'NotebookEdit({"notebook_path": "a.csv"})'):
             self.assertTrue(is_file_written(text, "a.csv", None, event_types.ACTION_EDIT), text)

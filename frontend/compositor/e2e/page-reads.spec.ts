@@ -1,4 +1,4 @@
-// What the page reads of the platform, and how: its home followed on its own connection (/_galaxia/ws: home.watch, the
+// What the page reads of the platform, and how: its home followed on its own connection (/_lighthouse/ws: home.watch, the
 // one connection the page holds), the apps on it too (apps.list), no route of its own read for either (/api/home,
 // /api/stream, /api/ws, /api/apps) -- so it holds none of the six connections a browser keeps open to the platform, and
 // a second tab gets its requests answered.
@@ -27,7 +27,7 @@ test("the page follows its home and lists the apps on its own connection, and re
   page.on("websocket", (ws) => {
     const u = new URL(ws.url());
     sockets.push(u.pathname + u.search);
-    if (u.pathname === "/_galaxia/ws" && !u.search)
+    if (u.pathname === "/_lighthouse/ws" && !u.search)
       ws.on("framesent", (f) => {
         const m = typeof f.payload === "string" ? (JSON.parse(f.payload) as { id?: number; call?: string }) : null;
         if (m?.call) asked.push(`${m.id} ${m.call}`);
@@ -37,7 +37,7 @@ test("the page follows its home and lists the apps on its own connection, and re
   await expect(page.locator("#about-btn")).toHaveAttribute("title", /^Settings · Live/); // (its state, said on the logo)
   expect(asked.some((a) => a.endsWith(" home.watch"))).toBe(true);
   expect(asked.some((a) => a.endsWith(" apps.list"))).toBe(true); // (the apps found)
-  expect(sockets.filter((s) => s === "/_galaxia/ws")).toHaveLength(1); // one connection of its own
+  expect(sockets.filter((s) => s === "/_lighthouse/ws")).toHaveLength(1); // one connection of its own
   expect(sockets).not.toContain("/api/ws");
   expect(routes).toEqual([]);
 });

@@ -1,6 +1,6 @@
 """gate/: every call of the apps' contract checked once and handed to the part that answers it, whatever the
 transport (application_layer/server/apps/calls.py's `serve`, `kind_of`; apps/capabilities.py's `check`;
-apps/compositor.py's principal; galaxia_interface's capabilities.py and the definition's errors; api/panel_socket.py's
+apps/compositor.py's principal; lighthouse_interface's capabilities.py and the definition's errors; api/panel_socket.py's
 ProtocolSocket: hello, replies, streams, cancels).
 
 Rules held: a hello says the protocol and the calls its caller may make -- the page's (the compositor's: the system
@@ -50,7 +50,7 @@ def scenario_an_instance_of_another_app(s):
     mine, other = s.d.open("notepad", "g", s.work), s.d.open("scribe", "g", s.work)
     p = s.panel("notepad", mine)
     s.panel_call(p, "instances.close", {"instance": {"id": other.id, "gatherer": "g"}}, label="another app's instance")
-    from galaxia.testing import until
+    from lighthouse.testing import until
     until(lambda: "notepad" not in [i.app for i in s.d.instances("g")], 10)   # (closed as its backend is told)
     s.saw("open after", sorted(i.app for i in s.d.instances("g")))
 

@@ -1,4 +1,4 @@
-// WHERE SOMETHING RUNS, BY GALAXIA INSTANCE (DESIGN.md "Step 34"): every agent and app instance runs on a Lighthouse
+// WHERE SOMETHING RUNS, BY LIGHTHOUSE INSTANCE (DESIGN.md "Step 34"): every agent and app instance runs on a Lighthouse
 // instance -- this home (the server: "This Lighthouse"), or a client of it, full (one that joined it, with a Lighthouse of its
 // own there: machines.list's `client`) or backend-only (a machine it reaches, its commands and panel-less apps alone)
 // -- named by its name, its kind the detail after it. And what a new agent's "+" offers (step 34b): where it runs (this
@@ -12,7 +12,7 @@ export {
   instanceLabel,
   instanceName,
   kindOf,
-  THIS_GALAXIA,
+  THIS_LIGHTHOUSE,
   thisInstanceLabel,
   windowed,
   type InstanceKind,
@@ -24,23 +24,23 @@ type Home = {
   this_instance?: HomeView["this_instance"];
 };
 
-export const peerLaunch = (machine: string | undefined): boolean => !!machine?.startsWith("galaxia:");
+export const peerLaunch = (machine: string | undefined): boolean => !!machine?.startsWith("lighthouse:");
 
 /** (step 43) Where the files of this server's other Lighthouse client called `name` are, as this home opens Files on them
  * -- an agent of it runs there (its `instance`), or it opened an app instance (its `elsewhere`): its "local" is its own
  * machine, never this one's. The machine of this home's it runs on (the home's `machines`, by name or as said: a
- * client on this machine is "local"), whose files this home reads itself; else the client (`galaxia:<id>`), Files
+ * client on this machine is "local"), whose files this home reads itself; else the client (`lighthouse:<id>`), Files
  * opened through it; null: no client of this server's now. */
 export function peerFilesOn(home: Home, name: string | null | undefined): string | null {
   const peer = name ? (home.launch_instances ?? []).find((p) => p.name === name) : undefined;
   if (!peer) return null;
   const on = (home.machines ?? []).find((m) => m.name === peer.machine || m.label === peer.machine);
-  return on ? on.name : `galaxia:${peer.id}`;
+  return on ? on.name : `lighthouse:${peer.id}`;
 }
 
 export function peerLaunches(home: Home): InstanceOffered[] {
   return (home.launch_instances ?? []).map((peer) => ({
-    name: `galaxia:${peer.id}`,
+    name: `lighthouse:${peer.id}`,
     label: aliasOn(peer.name, peer.machine),
     trouble: peer.up === true ? "" : peer.up === false ? "not running" : "connecting",
     kind: "same-server client",

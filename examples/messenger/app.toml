@@ -8,7 +8,7 @@ version = "1"
 description = "a simple messaging app in a window of its own: channels and direct messages, with your agents in them"
 instances = "one"
 access = "group"
-galaxia = "1.24"
+lighthouse = "1.24"
 instructions = """Messenger is the user's messaging app: a program of its own, outside Lighthouse, in a window of its own.
 It has channels (#general, and those the user makes) and a direct conversation between the user and each agent. When
 the user writes to you there, the message reaches you starting "(Messenger · direct)" or "(Messenger · #<channel>)".

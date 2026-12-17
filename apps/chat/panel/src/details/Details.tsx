@@ -5,11 +5,11 @@
 // of its own: the pane head's Details button (pressed while it is open) closes it, as Esc does.
 import type { ReactNode } from "react";
 import { failed } from "../core/api/types";
-import { ago, clock, compact, full, plural, span, usd } from "@galaxia/ui/format";
+import { ago, clock, compact, full, plural, span, usd } from "@lighthouse/ui/format";
 import { canChat, runnableNames } from "../core/model/harness";
 import { INLINE, NOT_COUNTED, uncounted } from "../core/model/items";
 import { parse } from "../core/model/keys";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { ArtifactList } from "../chat/artifacts/ArtifactList";
 import { AgentSection } from "./Own";
 import { ContextCard, SizeCard, type CallsOf } from "./Context";

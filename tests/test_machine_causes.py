@@ -1,4 +1,4 @@
-"""What a machine's failed link says, made plain (galaxia/core/machines/causes.py; DESIGN.md, "Step 25", 1,
+"""What a machine's failed link says, made plain (lighthouse/core/machines/causes.py; DESIGN.md, "Step 25", 1,
 "Trouble"): the lines of a try's words kept, from the first that says what went wrong, capped, what looks like a secret
 cut out and a path kept; the cause named in plain words -- gcloud's lapsed login, and its failed name lookup, which also
 says "a problem refreshing your current auth tokens", told apart."""
@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.machines import causes  # noqa: E402
+from lighthouse.core.machines import causes  # noqa: E402
 
 LAPSED = """attach 4112: starting
 ERROR: (gcloud.compute.ssh) There was a problem refreshing your current auth tokens: Reauthentication failed. cannot prompt during non-interactive execution.
@@ -91,7 +91,7 @@ class HintTest(unittest.TestCase):
         stopped = "Error response from daemon: Container 3f2a9c is not running"
         self.assertIn("container is stopped", causes.hint(stopped) or "")
         self.assertNotIn("VM", causes.hint(stopped) or "")
-        self.assertIsNone(causes.hint("bash: line 1: /home/u/.galaxia-node/bin/start: was not found"))
+        self.assertIsNone(causes.hint("bash: line 1: /home/u/.lighthouse-node/bin/start: was not found"))
         self.assertIsNone(causes.hint("urllib3.exceptions.NameResolutionError: Failed to resolve 'example.org'"))
         self.assertIn("cannot find that VM", causes.hint(
             "ERROR: (gcloud.compute.ssh) Could not fetch resource:\n - The resource "

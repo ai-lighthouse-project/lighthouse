@@ -7,7 +7,7 @@
 // (the pane resized: what it holds laid out anew), where it was out of sight, and under reduced motion. Other turns: as
 // they are.
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { holdAgain } from "@galaxia/ui/lists";
+import { holdAgain } from "@lighthouse/ui/lists";
 import { keepEnd } from "./follow";
 
 export const EASE_MS = 220;

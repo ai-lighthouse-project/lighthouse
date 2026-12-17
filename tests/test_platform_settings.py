@@ -1,4 +1,4 @@
-"""ag's settings (galaxia/agents/execution/runtime/config.py): config.toml read, a new gatherer's defaults and the file
+"""ag's settings (lighthouse/agents/execution/runtime/config.py): config.toml read, a new gatherer's defaults and the file
 itself written with its comments kept. Its model is set through AgentAPI, by the real `ag model`
 (test_local_api_settings.py). (The system tier's config.* that do it, Settings' calls: the platform's tests.)"""
 
@@ -10,10 +10,10 @@ import unittest
 import unittest.mock
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.runtime import config
-from galaxia.agents.knowledge import feed
-from galaxia.core import home
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI
+from lighthouse.agents.execution.runtime import config
+from lighthouse.agents.knowledge import feed
+from lighthouse.core import home
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,7 +23,7 @@ class SettingsBase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.home = os.path.join(self.tmp.name, "home")
         os.makedirs(self.home)
-        self.patches = [unittest.mock.patch.multiple(home, HOME=self.home, GALAXIA=self.home),   # (one home: both its names)
+        self.patches = [unittest.mock.patch.multiple(home, HOME=self.home, LIGHTHOUSE=self.home),   # (one home: both its names)
                         unittest.mock.patch.dict(os.environ, {"PYTHONPATH": REPO})]
         for p in self.patches:
             p.start()

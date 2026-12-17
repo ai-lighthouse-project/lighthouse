@@ -1,8 +1,8 @@
 // Memo's program: what its manifest's command runs, built (build.mjs) into dist/backend.mjs. Connected over its stdin
 // and stdout, its handlers registered, served until the platform closes the connection.
-import { connect } from "@galaxia/app";
+import { connect } from "@lighthouse/app";
 import { setup } from "./backend.ts";
 
-const galaxia = await connect(); // the hello; every later connect() gives the same object
-setup(galaxia);
-await galaxia.run(); // served until the platform closes the connection; what follows is the program's cleanup
+const lighthouse = await connect(); // the hello; every later connect() gives the same object
+setup(lighthouse);
+await lighthouse.run(); // served until the platform closes the connection; what follows is the program's cleanup

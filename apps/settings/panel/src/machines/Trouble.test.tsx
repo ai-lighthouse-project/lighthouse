@@ -5,7 +5,7 @@
 // the home can't start one on its own.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { fakeGalaxia } from "../testing";
+import { fakeLighthouse } from "../testing";
 import { brief, DIAGNOSE, startOf } from "./diagnose";
 import { MachinesPage } from "./MachinesPage";
 import { machinesOf, nextSaid, troubled } from "./model";
@@ -21,7 +21,7 @@ const LISTED: Listed[] = [
   {
     name: "vm",
     reach: ["gcloud", "compute", "ssh", "--zone", "z", "vm", "--project", "p", "--quiet", "--", "python3"],
-    home: "~/.galaxia-node",
+    home: "~/.lighthouse-node",
     state: "unreachable",
     since: NOW,
     why: "its far end did not start: its pipe closed (its reach ended: 1)",
@@ -65,7 +65,7 @@ const HOME = {
 };
 
 function page(answers: Record<string, unknown> = {}) {
-  const fake = fakeGalaxia({
+  const fake = fakeLighthouse({
     "machines.list": LISTED,
     "machines.details": [DOWN],
     "machines.jobs": [],

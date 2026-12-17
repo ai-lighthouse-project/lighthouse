@@ -1,13 +1,13 @@
 // THE HOME FOLLOWED: the system tier's home.watch on the page's own connection, as every first party panel follows it
-// (@galaxia/kit/home's followHome) -- the home whole first, then each change made into it; asked whole again where a
+// (@lighthouse/kit/home's followHome) -- the home whole first, then each change made into it; asked whole again where a
 // change doesn't fit it; followed again a second after the platform ends it (restarting) -- asked as the page's script
 // starts, where it asked GET /api/home before. (Not from the page's head, as the Sidebar asks its own: asked there, the
 // home is read while the server still serves the page's script, and the first draw came ~3 ms later -- DESIGN.md, step
 // 12's phase 3.) Each home handed to the page as a copy of its own (core/store/home.ts). The home alone: what an actor's
 // pane shows -- its conversation (Chat's backend's), what ag recorded of its calls (agents.view) -- Chat's panel follows
 // itself (apps/chat), so the follow is the same whichever actors the panes show. Stopped while paused.
-import { followHome, type HomeFollow, type Watching } from "@galaxia/kit/home";
-import { galaxia } from "../../core/features";
+import { followHome, type HomeFollow, type Watching } from "@lighthouse/kit/home";
+import { lighthouse } from "../../core/features";
 import { HomeCopies } from "../../core/store";
 import { SNAPSHOT, state } from "../../core/page/state";
 import { appWindowHere } from "../../core/page/window";
@@ -34,7 +34,7 @@ export function connect(fresh = false): void {
   const copies = new HomeCopies();
   came = false;
   first = true; // (the page's first, or the first since it was paused)
-  const mine = followHome<PageHome>(galaxia as unknown as Watching, null, (home) => take(copies.copy(home)));
+  const mine = followHome<PageHome>(lighthouse as unknown as Watching, null, (home) => take(copies.copy(home)));
   follow = mine;
   state.stream = {
     get readyState() {

@@ -1,4 +1,4 @@
-import { chat, expect, galaxiaRouted, homeAs, test } from "./test";
+import { chat, expect, lighthouseRouted, homeAs, test } from "./test";
 import { CLAUDE, CODEX, openActor } from "./home";
 import { side } from "./sidebar";
 
@@ -18,7 +18,7 @@ test("shows only this agent's pending send before its first Chat view and reconc
           });
     return home;
   });
-  const routed = await galaxiaRouted(page);
+  const routed = await lighthouseRouted(page);
   let showView: (() => void) | undefined;
   let cid: string | undefined;
   routed.calls.push((call, args, go) => {

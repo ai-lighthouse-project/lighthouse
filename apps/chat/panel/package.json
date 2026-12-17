@@ -1,5 +1,5 @@
 {
-  "name": "@galaxia/app-chat",
+  "name": "@lighthouse/app-chat",
   "private": true,
   "description": "Chat's panel (apps/chat, a first party app): every agent's pane -- Chat, and the pane's other views (Terminal, History, Messages, the Transcript, Details) -- built (vite) into dist/, which its manifest's [panel] entry names and the server serves on the app's own origin",
   "type": "module",
@@ -25,11 +25,11 @@
     "vitest": "~5.0.5"
   },
   "dependencies": {
-    "@galaxia/kit": "workspace:*",
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*",
-    "@galaxia/turns": "workspace:*",
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/kit": "workspace:*",
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*",
+    "@lighthouse/turns": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-radio-group": "^1.3.8",
     "@tanstack/react-query": "^5.108.0",

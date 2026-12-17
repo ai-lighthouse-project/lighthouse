@@ -4,7 +4,7 @@
 import type { MouseEvent, KeyboardEvent, DragEvent } from "react";
 import type { BadgeShown, Offered } from "../frame/contributions";
 import type { AgentPicked, AgentPicks } from "./card-wire";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import type { DockApp } from "./app-pins";
 import type { TaskRow } from "./rows";
 import type { Actor, AppItem, AppManifest, Folder, Gatherer } from "./types";
@@ -81,7 +81,7 @@ export interface PageParts {
   besideKey: string;
   harnessName(h: string | null | undefined): string;
   ago(t: number | null | undefined): string;
-  /** where an actor's face is: its avatar in its frame (a coordinator agent's in a hexagon: @galaxia/ui's stage/model.ts
+  /** where an actor's face is: its avatar in its frame (a coordinator agent's in a hexagon: @lighthouse/ui's stage/model.ts
    * `avatarSrc`), or a snapshot's own copy; null, none */
   avatarSrc(a: Actor | null | undefined): string | null;
   /** a harness's mark, for an actor with no avatar */

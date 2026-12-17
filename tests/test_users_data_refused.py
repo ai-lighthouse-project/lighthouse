@@ -1,10 +1,10 @@
-"""Under tests a home's data in the user's own Lighthouse folder is refused (galaxia/core/home.py's UNDER TESTS): the slip
-it stops (2026-12-10) -- a rehearsal copied ~/.galaxia to a scratch home and ran it with galaxia.testing.Platform; its
-data.json still named ~/.galaxia-server, so its services wrote the user's live agents.db and started a router under the
-user's own server's supervisor. Replayed with HOME a folder of the test's own, its .galaxia-server the user's stood in
+"""Under tests a home's data in the user's own Lighthouse folder is refused (lighthouse/core/home.py's UNDER TESTS): the slip
+it stops (2026-12-10) -- a rehearsal copied ~/.lighthouse to a scratch home and ran it with lighthouse.testing.Platform; its
+data.json still named ~/.lighthouse-server, so its services wrote the user's live agents.db and started a router under the
+user's own server's supervisor. Replayed with HOME a folder of the test's own, its .lighthouse-server the user's stood in
 for: the scratch home's data refused, said with data.json's path and the folder it names; its sockets -- the
 supervisor's, the database service's, the log's, the router's -- refused; a socket a variable names there refused;
-galaxia.testing.Platform marks what it starts as under tests and refuses such a home before anything starts; nothing
+lighthouse.testing.Platform marks what it starts as under tests and refuses such a home before anything starts; nothing
 is made in the stand-in. A home whose data is a test's own, and the user's own where a test means it, kept."""
 
 import json
@@ -20,10 +20,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.db import client as db  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.db import client as db  # noqa: E402
 
 
 class DataRefusedTest(unittest.TestCase):
@@ -31,15 +31,15 @@ class DataRefusedTest(unittest.TestCase):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="gx-ud-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.user = os.path.join(self.tmp, "user")
-        self.server = os.path.join(self.user, ".galaxia-server")          # the user's server, stood in for
+        self.server = os.path.join(self.user, ".lighthouse-server")          # the user's server, stood in for
         os.makedirs(os.path.join(self.server, "run"))
         homes.mark_server(self.server)
         env = unittest.mock.patch.dict(os.environ, {"HOME": self.user, homes.TESTING_ENV: "1"})
         env.start()
         self.addCleanup(env.stop)
-        for k in (homes.DEFAULT_HOME_ENV, db.ENV, log_client.ENV, "GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN"):
+        for k in (homes.DEFAULT_HOME_ENV, db.ENV, log_client.ENV, "LIGHTHOUSE_SUPERVISOR", "LIGHTHOUSE_SUPERVISOR_TOKEN"):
             os.environ.pop(k, None)
-        self.copy = os.path.join(self.tmp, "rehearsal", "home")              # a scratch copy of ~/.galaxia
+        self.copy = os.path.join(self.tmp, "rehearsal", "home")              # a scratch copy of ~/.lighthouse
         os.makedirs(self.copy)
         with open(os.path.join(self.copy, homes.DATA_FILE), "w") as f:
             json.dump({"folder": self.server}, f)
@@ -68,8 +68,8 @@ class DataRefusedTest(unittest.TestCase):
         with self.assertRaises(homes.UsersHome):
             log_client.socket_of({log_client.ENV: os.path.join(self.server, "run", "log.sock")})
         with self.assertRaises(sv.UsersHome):
-            sv.supervised({"GALAXIA_SUPERVISOR": os.path.join(self.server, "run", "supervisor.sock"),
-                           "GALAXIA_SUPERVISOR_TOKEN": "t"})
+            sv.supervised({"LIGHTHOUSE_SUPERVISOR": os.path.join(self.server, "run", "supervisor.sock"),
+                           "LIGHTHOUSE_SUPERVISOR_TOKEN": "t"})
         with self.assertRaises(sv.UsersHome):
             sv.connect(self.server, token="t")           # (dialed: refused before it is reached)
         with self.assertRaises(sv.UsersHome):
@@ -93,11 +93,11 @@ class DataRefusedTest(unittest.TestCase):
         self.assertEqual(sv.refused(os.path.join(mine, "run", "supervisor.sock")),
                          os.path.join(mine, "run", "supervisor.sock"))
 
-    def test_the_slip_replayed_galaxia_testing_platform_refuses_it_before_anything_starts(self):
-        """In a process of its own, as the rehearsal ran it: no GX_TESTING set by the caller, GALAXIA_* stripped."""
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_", "GX_"))}
+    def test_the_slip_replayed_lighthouse_testing_platform_refuses_it_before_anything_starts(self):
+        """In a process of its own, as the rehearsal ran it: no GX_TESTING set by the caller, LIGHTHOUSE_* stripped."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_", "GX_"))}
         env.update(HOME=self.user, PYTHONPATH=ROOT)
-        script = ("import sys\nfrom galaxia.testing.platform import Platform\n"
+        script = ("import sys\nfrom lighthouse.testing.platform import Platform\n"
                   "try:\n    Platform(home=sys.argv[1])\nexcept Exception as e:\n    print('REFUSED', e)\n"
                   "else:\n    print('STARTED')\n")
         out = subprocess.run([sys.executable, "-c", script, self.copy], env=env, cwd=ROOT, capture_output=True,
@@ -110,30 +110,30 @@ class DataRefusedTest(unittest.TestCase):
 
     def test_update_plan_refused_in_one_line_and_given_a_clients_folder_of_its_own(self):
         """(2026-12-10, the conformance gate's update.plan) `lighthouse update --plan` under tests with no clients' folder
-        of its own reads the user's ~/.galaxia-clients: refused, in one line naming GX_TESTING_DEFAULT_HOME -- not a
+        of its own reads the user's ~/.lighthouse-clients: refused, in one line naming GX_TESTING_DEFAULT_HOME -- not a
         traceback, whose source line showed {DEFAULT_HOME_ENV} -- and with one of its own, a plan."""
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_", "GX_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_", "GX_"))}
         env.update(HOME=self.user, PYTHONPATH=ROOT, GX_TESTING="1")
         mine = os.path.join(self.tmp, "home")
-        cmd = [sys.executable, "-m", "galaxia.cli.update", "--home", mine, "--plan", "--json", "--no-fetch"]
+        cmd = [sys.executable, "-m", "lighthouse.cli.update", "--home", mine, "--plan", "--json", "--no-fetch"]
         out = subprocess.run(cmd, env=env, cwd=ROOT, capture_output=True, text=True, timeout=120)
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
         self.assertNotIn("Traceback", out.stderr)
         self.assertEqual(len(out.stderr.strip().splitlines()), 1, out.stderr)
-        self.assertIn(homes.own_folder(".galaxia-clients", self.user), out.stderr)   # (here: ~/.lighthouse-clients)
+        self.assertIn(homes.own_folder(".lighthouse-clients", self.user), out.stderr)   # (here: ~/.lighthouse-clients)
         self.assertIn("GX_TESTING_DEFAULT_HOME=1", out.stderr)
-        env["GALAXIA_CLIENTS"] = os.path.join(self.tmp, "clients")
+        env["LIGHTHOUSE_CLIENTS"] = os.path.join(self.tmp, "clients")
         out = subprocess.run(cmd, env=env, cwd=ROOT, capture_output=True, text=True, timeout=120)
         self.assertNotIn("is the user's own", out.stderr)
         self.assertNotIn("Traceback", out.stderr)
 
-    def test_galaxia_testing_platform_gives_a_clients_folder_of_its_own(self):
-        from galaxia.testing import platform as tp
+    def test_lighthouse_testing_platform_gives_a_clients_folder_of_its_own(self):
+        from lighthouse.testing import platform as tp
         own = os.path.join(self.tmp, "srv-dir")
         with unittest.mock.patch.dict(os.environ):
             os.environ.pop(tp.CLIENTS_ENV, None)                    # (the suite's own: not what this asks)
             self.assertEqual(tp._clients_folder(own), os.path.join(own, "clients"))
-        with unittest.mock.patch.dict(os.environ, {tp.CLIENTS_ENV: os.path.join(self.user, ".galaxia-clients")}):
+        with unittest.mock.patch.dict(os.environ, {tp.CLIENTS_ENV: os.path.join(self.user, ".lighthouse-clients")}):
             self.assertEqual(tp._clients_folder(own), os.path.join(own, "clients"))      # (the user's: never)
         with unittest.mock.patch.dict(os.environ, {tp.CLIENTS_ENV: os.path.join(self.tmp, "c")}):
             self.assertEqual(tp._clients_folder(own), os.path.join(self.tmp, "c"))

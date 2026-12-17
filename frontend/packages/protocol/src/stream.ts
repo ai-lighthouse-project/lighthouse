@@ -1,9 +1,9 @@
-// A call answered by a stream: its items as they come, until either side ends it (a GalaxiaStream, galaxia.d.ts).
+// A call answered by a stream: its items as they come, until either side ends it (a LighthouseStream, lighthouse.d.ts).
 
 /** A call's answer that comes as a stream of items, until either side ends it. */
-export interface GalaxiaStream<T> extends AsyncIterable<T> {
+export interface LighthouseStream<T> extends AsyncIterable<T> {
   /** Each item, as it comes, given to `fn` too. */
-  on(fn: (item: T) => void): GalaxiaStream<T>;
+  on(fn: (item: T) => void): LighthouseStream<T>;
   /** Ended from this side. */
   close(): void;
   /** Settled once it has ended, either side ending it; with why the other side ended it, if it failed. */
@@ -25,7 +25,7 @@ export const raiseApart = (e: unknown): void => {
 };
 
 /** A stream, its items given by `start`'s `item` until its `end`: to each listener (`on`), and to each `for await`. */
-export function makeStream<T>(start: StreamStart<T>): GalaxiaStream<T> {
+export function makeStream<T>(start: StreamStart<T>): LighthouseStream<T> {
   const each = new Set<(v: T) => void>();
   const queues = new Set<{ items: T[]; wake: (() => void) | null }>();
   let ended = false,
@@ -35,7 +35,7 @@ export function makeStream<T>(start: StreamStart<T>): GalaxiaStream<T> {
     settle = resolve;
   });
   let stop: (() => void) | null = null;
-  const s: GalaxiaStream<T> = {
+  const s: LighthouseStream<T> = {
     on(fn) {
       if (typeof fn === "function") each.add(fn);
       return s;
@@ -101,7 +101,7 @@ export function makeStream<T>(start: StreamStart<T>): GalaxiaStream<T> {
 /** A stream as makeStream makes one, but what comes before anything reads it -- its items, its end -- held for the
  * first that does (`on`, or a `for await`): a stream handed over a little after it opened (a promise's continuation)
  * loses none of it. */
-export function makeHeldStream<T>(start: StreamStart<T>): GalaxiaStream<T> {
+export function makeHeldStream<T>(start: StreamStart<T>): LighthouseStream<T> {
   const held: T[] = [];
   let read = false,
     ended: { error: Error | null } | null = null,
@@ -126,7 +126,7 @@ export function makeHeldStream<T>(start: StreamStart<T>): GalaxiaStream<T> {
     for (const v of held.splice(0)) give(v);
     if (ended) finish(ended.error);
   };
-  const out: GalaxiaStream<T> = {
+  const out: LighthouseStream<T> = {
     on(fn) {
       s.on(fn);
       flush();

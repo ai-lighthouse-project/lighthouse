@@ -5,7 +5,7 @@ import * as DR from "./drag-rules";
 import * as FE from "./folder-edits";
 import { everySeen } from "./seen-model";
 import { actor, app, ctxOf, gatherer } from "./testing";
-import type { ListTree, ListTree as Tree } from "@galaxia/ui/home/list";
+import type { ListTree, ListTree as Tree } from "@lighthouse/ui/home/list";
 
 const drag = (more: Partial<DR.Drag>): DR.Drag => ({ g: "g", cs: null, folder: null, ...more });
 

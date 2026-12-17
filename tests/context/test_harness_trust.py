@@ -13,8 +13,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.launcher import trust_folder  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.launcher import trust_folder  # noqa: E402
 
 TRUSTED = {"hasTrustDialogAccepted": True}
 

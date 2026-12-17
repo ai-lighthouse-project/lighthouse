@@ -46,7 +46,7 @@ describe("a message written twice", () => {
   });
 
   it("shows a program's message once where the agent's own chat_say repeats it, and keeps its own repeats", () => {
-    // a galaxia_exec program's galaxia.say: at its result, by no call of the agent's own (knowledge's events.py)
+    // a lighthouse_exec program's lighthouse.say: at its result, by no call of the agent's own (knowledge's events.py)
     const own = (text: string, id: string): Part => ({ ...reply(text, "persistent_message"), id }) as Part;
     const evs = [
       ev(1, "user_message", [asked("Count them.")]),

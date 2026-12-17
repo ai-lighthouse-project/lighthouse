@@ -156,8 +156,8 @@ You can build apps of your own, in two ways:
   context of everything else you do in Lighthouse. The app doesn't run agents or manage their context itself:
 
   ```python
-  from galaxia_app import connect
-  galaxia = connect(group="research")                    # its app.toml from the folder it runs in
+  from lighthouse_app import connect
+  lighthouse = connect(group="research")                    # its app.toml from the folder it runs in
   ```
 
   For a whole example, see [Messenger](examples/messenger/): a messaging app with its own page, where you write to
@@ -191,8 +191,8 @@ You can:
   TypeScript and a panel built on Lighthouse's panel kit,
 - [add a harness](https://ai-lighthouse-project.github.io/docs/developers/harnesses/), so Lighthouse can run another coding agent,
 - write your own context policy, which decides what each agent's context holds. The built-in one is
-  [`proactive_context_manager`](galaxia/agents/context/policies/proactive_context_manager/), and the interface a
-  policy implements is in [`galaxia/agents/context/interface/`](galaxia/agents/context/interface/).
+  [`proactive_context_manager`](lighthouse/agents/context/policies/proactive_context_manager/), and the interface a
+  policy implements is in [`lighthouse/agents/context/interface/`](lighthouse/agents/context/interface/).
 
 See [For developers](https://ai-lighthouse-project.github.io/docs/#for-developers) in the docs.
 

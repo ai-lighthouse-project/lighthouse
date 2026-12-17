@@ -1,7 +1,7 @@
-// The panel kit's popups (protocol 1.3: galaxia.ui.popup): a panel's side -- each popup it has open, and the pointer on
-// its anchor -- and a popup's own page's side -- opened by the page, its height told as it changes (galaxia.js's
+// The panel kit's popups (protocol 1.3: lighthouse.ui.popup): a panel's side -- each popup it has open, and the pointer on
+// its anchor -- and a popup's own page's side -- opened by the page, its height told as it changes (lighthouse.js's
 // "POPUPS").
-import { raiseApart } from "@galaxia/protocol";
+import { raiseApart } from "@lighthouse/protocol";
 import { call, post, POPUP } from "./page.js";
 
 /** A port's messages to `fns`, each registered; those that came before the first was, held for it. */
@@ -41,13 +41,13 @@ function portEnd(port) {
 const popups = new Map();
 const pointer = { x: -1, y: -1, in: false };
 const inRect = (r, x, y) => !!r && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
-/** galaxia.ui.popup: the page asked, its answer a handle (GalaxiaPopup) on the port it hands this panel. */
+/** lighthouse.ui.popup: the page asked, its answer a handle (LighthousePopup) on the port it hands this panel. */
 export async function openPopup(name, opts) {
   const o = opts || {};
   if (typeof name !== "string" || !name)
-    throw new TypeError("galaxia.ui.popup: its name, one of the manifest's [panel] popups");
+    throw new TypeError("lighthouse.ui.popup: its name, one of the manifest's [panel] popups");
   if (o.close !== undefined && o.close !== "hover" && o.close !== "press")
-    throw new TypeError('galaxia.ui.popup: close "press" (the default) or "hover"');
+    throw new TypeError('lighthouse.ui.popup: close "press" (the default) or "hover"');
   const anchor = o.anchor
     ? { x: +o.anchor.x || 0, y: +o.anchor.y || 0, w: +o.anchor.w || 0, h: +o.anchor.h || 0 }
     : null;

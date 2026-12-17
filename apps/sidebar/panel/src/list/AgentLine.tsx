@@ -2,7 +2,7 @@
 // avatar it is given with the harness picked at its corner -- and beside it its choices, each its mark alone (what it
 // says on hover, and in its name), a click opening its drop-down under the line: Group (step 35: the group it starts in, its place's to begin with -- marked "this folder's" -- then
 // every group by its title, "On its own" and "New group…", a name box), Where (the machine it runs on and the folder
-// there, one box: @galaxia/ui's WhereBox -- this Lighthouse first, then each Lighthouse it may run on (the agent itself
+// there, one box: @lighthouse/ui's WhereBox -- this Lighthouse first, then each Lighthouse it may run on (the agent itself
 // runs there, in the folder picked there), then each machine its commands alone may run on (`cmd:<name>`: the agent
 // stays here, its commands' executor opens in the folder picked there) -- Browse… walking the machine picked), and its
 // harness (the default first: Settings -> General's) -- Start at the foot of the one open. Choosing "Agent", Start, or
@@ -14,11 +14,11 @@
 // beside its name, and is not to be picked; the platform says why, if it can't be used.
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useRef, useState } from "react";
-import type { Listed } from "@galaxia/ui/FolderBrowser";
-import { LOCAL } from "@galaxia/ui/home/executors";
-import { peerLaunch } from "@galaxia/ui/home/instances";
-import { StrokeIcon } from "@galaxia/ui/Icon";
-import { WhereBox } from "@galaxia/ui/WhereBox";
+import type { Listed } from "@lighthouse/ui/FolderBrowser";
+import { LOCAL } from "@lighthouse/ui/home/executors";
+import { peerLaunch } from "@lighthouse/ui/home/instances";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
+import { WhereBox } from "@lighthouse/ui/WhereBox";
 import type { AgentPicked, AgentPicks, InstancePick } from "./card-wire";
 
 export const ALONE = "self:";
@@ -29,7 +29,7 @@ export const SAME = "";
 export const COMMANDS = "cmd:";
 
 /** What lists a folder's folders on `machine` (a machines.listing name: `local`, a machine, another Lighthouse's
- * `galaxia:<id>` -- that one's for a start in `scope`'s group, as its launch is checked). */
+ * `lighthouse:<id>` -- that one's for a start in `scope`'s group, as its launch is checked). */
 export type ListOn = (dir: string, machine: string, scope?: { group: string; alone?: boolean }) => Promise<Listed>;
 
 const ICON = {

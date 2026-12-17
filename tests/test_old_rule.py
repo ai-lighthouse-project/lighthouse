@@ -40,14 +40,14 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents import db  # noqa: E402
-from galaxia.agents.execution.harnesses import launching  # noqa: E402
-from galaxia.agents.execution.harnesses.launching import Launch, Run  # noqa: E402
-from galaxia.agents.execution.runtime import agents, old_rule, run_tokens  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.protocols import agent_api  # noqa: E402
-from galaxia.agents.service import callers  # noqa: E402
-from galaxia.utils import run_token  # noqa: E402
+from lighthouse.agents import db  # noqa: E402
+from lighthouse.agents.execution.harnesses import launching  # noqa: E402
+from lighthouse.agents.execution.harnesses.launching import Launch, Run  # noqa: E402
+from lighthouse.agents.execution.runtime import agents, old_rule, run_tokens  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.protocols import agent_api  # noqa: E402
+from lighthouse.agents.service import callers  # noqa: E402
+from lighthouse.utils import run_token  # noqa: E402
 from test_run_tokens import HomeBase, made  # noqa: E402
 
 
@@ -135,7 +135,7 @@ class Stand:
 
         def terminal(agent, cols, rows, fullscreen):
             if self.terminal_fails:
-                from galaxia.agents.execution.runtime.errors import SessionError
+                from lighthouse.agents.execution.runtime.errors import SessionError
                 raise SessionError(self.terminal_fails)
             self.done.append(("terminal", agent, cols, rows, fullscreen))
         return old_rule.Due(held=lambda a: self.runs.get(a), status=lambda g, a: self.status.get(a),
@@ -283,7 +283,7 @@ class TakenTest(HomeBase):
     """The agent service lists them as it first starts (process.py's `_old_rule`)."""
 
     def test_the_agent_service_lists_them_once(self):
-        from galaxia.agents.service import process as agent_daemon
+        from lighthouse.agents.service import process as agent_daemon
         now = time.time()
         home = {"gatherers": [{"name": "g", "agents": [
             {"channel": "old", "status": "idle", "last": now},
@@ -315,11 +315,11 @@ class TakenTest(HomeBase):
 class ListedTest(HomeBase):
     """`lighthouse status`'s lines, as the home's agent service answers AgentAPI's `old_rule` (served as it serves it)."""
 
-    def test_galaxia_status_says_them_as_the_agent_service_answers_them(self):
-        from galaxia.agents.service import process as agent_daemon
-        from galaxia.agents.service.handlers.agents import AgentsCalls
-        from galaxia.cli import platform as cli
-        from galaxia.core import home as homes
+    def test_lighthouse_status_says_them_as_the_agent_service_answers_them(self):
+        from lighthouse.agents.service import process as agent_daemon
+        from lighthouse.agents.service.handlers.agents import AgentsCalls
+        from lighthouse.cli import platform as cli
+        from lighthouse.core import home as homes
         path = os.path.join(self.tmp.name, "a.sock")
         with mock.patch.object(homes, "agents_socket", lambda _home: path):
             self.assertEqual(cli.old_rule_lines(self.tmp.name), [], "no agent service: nothing said, none started")
@@ -367,14 +367,14 @@ class ShellTest(HomeBase):
     def test_a_session_its_arguments_name_is_given_a_token(self):
         h = _Launcher()
         out = self.tokened(h, self.run_of(["--session-id", "s-1"]))
-        self.assertEqual(out.env["GALAXIA_AGENT"], "s-1")
+        self.assertEqual(out.env["LIGHTHOUSE_AGENT"], "s-1")
         self.assertEqual(run_tokens.check("s-1", out.env[run_token.VAR]), "s-1")
         self.assertEqual(len(h.launched), 1, "launched once")
 
     def test_a_new_session_is_named_first(self):
         h = _Launcher()
         out = self.tokened(h, self.run_of(["--model", "haiku"]))
-        own = out.env["GALAXIA_AGENT"]
+        own = out.env["LIGHTHOUSE_AGENT"]
         self.assertEqual(h.launched[-1][0], ["--session-id", own, "--model", "haiku"])
         self.assertEqual(run_tokens.agent_of(out.env[run_token.VAR]), own)
 
@@ -384,7 +384,7 @@ class ShellTest(HomeBase):
         out = self.tokened(h, run)
         self.assertTrue(run.channel)
         self.assertEqual(h.launched[-1], ([], run.channel))
-        self.assertEqual(out.env["GALAXIA_AGENT"], run.channel)
+        self.assertEqual(out.env["LIGHTHOUSE_AGENT"], run.channel)
         self.assertEqual(run_tokens.agent_of(out.env[run_token.VAR]), run.channel)
 
     def test_one_that_can_t_be_named_runs_with_no_token_and_says_so(self):
@@ -393,14 +393,14 @@ class ShellTest(HomeBase):
         self.assertIn("can't be told one), so its run has no run token", out.warnings[-1])
 
     def test_claude_code_is_told_a_new_session_s_id_and_nothing_where_its_arguments_name_one(self):
-        from galaxia.agents.execution.harnesses.claude.launcher import ClaudeLauncher
+        from lighthouse.agents.execution.harnesses.claude.launcher import ClaudeLauncher
         c = ClaudeLauncher()
         env, cwd = {"HOME": self.tmp.name, "CLAUDE_CONFIG_DIR": self.tmp.name}, self.tmp.name
         old = "0b1c2d3e-0000-4000-8000-000000000000"
         self.assertEqual(c.named_session(["-p", "hi"], "s-9", env, cwd), ["--session-id", "s-9", "-p", "hi"])
         self.assertEqual(c.named_session(["--resume", old, "--fork-session"], "s-9", env, cwd),
                          ["--session-id", "s-9", "--resume", old, "--fork-session"], "a fork: kept under the id given")
-        from galaxia.agents.execution.harnesses.claude.launcher import session_args
+        from lighthouse.agents.execution.harnesses.claude.launcher import session_args
         self.assertEqual(session_args(["--resume", old, "--fork-session", "--session-id", "s-2"], env, cwd)[1], "s-2")
         for named in (["--session-id", "s-1"], ["--resume", old], ["--resume", old, "--fork-session", "--session-id",
                                                                    "s-2"], ["--resume"]):
@@ -430,7 +430,7 @@ class RestartTest(unittest.TestCase):
                     inner.term(sid).ready = True
                 before = {sid: inner.term(sid).pid for sid in (lead, sub, busy)}
                 import json
-                from galaxia.agents.execution import harnesses
+                from lighthouse.agents.execution import harnesses
                 for sid in (lead, sub, busy):                          # Claude Code's record of each: it has run
                     record = os.path.join(inner.claude, "projects", harnesses.claude.record.project_key(inner.work),
                                           sid + ".jsonl")
@@ -455,7 +455,7 @@ class RestartTest(unittest.TestCase):
                 inner.assertEqual([r["agent"] for r in old_rule.rows()], [busy])
                 inner.assertEqual(agents.get(lead).role, "coordinator", "its role kept")
                 inner.assertEqual({lead, sub, busy} <= {a.id for a in agents.every()}, True, "the same agents")
-                from galaxia.agents.execution.runtime import sessions
+                from lighthouse.agents.execution.runtime import sessions
                 for sid in (lead, sub):
                     with open(sessions.log_path(sid)) as fh:
                         launched = [line for line in fh if " launched " in line]
@@ -471,7 +471,7 @@ class RestartTest(unittest.TestCase):
         after it is started again: read as started READY_SECONDS on (runner.py's `run_now` reads it again), not
         "starting" -- so started again, and off the list once followed. Nothing set by hand."""
         from test_platform_sessions import SessionsBase
-        from galaxia.agents.execution.runtime.drivers import terminal
+        from lighthouse.agents.execution.runtime.drivers import terminal
 
         class Case(SessionsBase):
             def runTest(inner):
@@ -485,7 +485,7 @@ class RestartTest(unittest.TestCase):
                 inner.until(lambda: s.run_now(sid)["ready"])          # its box drawn, quiet since: started
                 before = inner.term(sid).pid
                 import json
-                from galaxia.agents.execution import harnesses
+                from lighthouse.agents.execution import harnesses
                 record = os.path.join(inner.claude, "projects", harnesses.claude.record.project_key(inner.work),
                                       sid + ".jsonl")
                 os.makedirs(os.path.dirname(record), exist_ok=True)
@@ -526,17 +526,17 @@ class StoredTest(HomeBase):
     def registered(self, agent: str, token: Optional[str] = None) -> None:
         """`agent`'s registration as its launch wrote it: before 32.3b1 with its token, before 32.2b with none."""
         import json
-        from galaxia.agents.execution.harnesses import executor
-        from galaxia.agents.execution.harnesses.executor import Machine
+        from lighthouse.agents.execution.harnesses import executor
+        from lighthouse.agents.execution.harnesses.executor import Machine
         path = executor._path(self.tmp.name, agent)
         os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
-        env = {"GALAXIA_AGENT": agent, **({run_token.VAR: token} if token else {})}
+        env = {"LIGHTHOUSE_AGENT": agent, **({run_token.VAR: token} if token else {})}
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(Machine(agent=agent, url=f"http://127.0.0.1:9/mcp/{agent}", prefix="executor_",
                               cwd=self.tmp.name, harness="claude", env=env).as_dict(), fh)
 
     def daemon(self, live: List[str]):
-        from galaxia.agents.service import process as agent_daemon
+        from lighthouse.agents.service import process as agent_daemon
 
         class Execution:
             @staticmethod
@@ -552,7 +552,7 @@ class StoredTest(HomeBase):
         return agent_daemon, daemon
 
     def test_the_agent_service_lists_the_live_ones_once_and_takes_the_rest_s_token_out(self):
-        from galaxia.agents.execution.harnesses import executor
+        from lighthouse.agents.execution.harnesses import executor
         self.registered("a1", self.a1)                # live: listed
         self.registered("cx", self.cx)                # no run of it live: its token taken out at once
         self.registered("old")                        # from before run tokens: 32.3a's
@@ -575,8 +575,8 @@ class StoredTest(HomeBase):
     def test_a_home_from_before_run_tokens_lists_none(self):
         """A home never updated past 32.2b: no run has a token, no registration holds one. 32.3a lists every live run,
         32.3c0 none; and their launches under 32.3a's restart write no token either."""
-        from galaxia.agents.execution.harnesses import executor
-        from galaxia.agents.execution.harnesses.executor import Machine
+        from lighthouse.agents.execution.harnesses import executor
+        from lighthouse.agents.execution.harnesses.executor import Machine
         with db.transaction(run_tokens.TABLE) as conn:
             conn.execute(f"DELETE FROM {run_tokens.TABLE}")
         for agent in ("a1", "cx", "old"):
@@ -636,6 +636,6 @@ class StoredTest(HomeBase):
         self.assertFalse(old_rule.take_stored({"cx": "g"}))
         self.assertEqual([r["agent"] for r in old_rule.rows()], ["a1"])
 
-    def test_galaxia_status_and_the_update_card_say_it(self):
-        from galaxia.cli import platform as cli_platform
+    def test_lighthouse_status_and_the_update_card_say_it(self):
+        from lighthouse.cli import platform as cli_platform
         self.assertIn(old_rule.STORED, cli_platform.OLD_RULE_SAID)

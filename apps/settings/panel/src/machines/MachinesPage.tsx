@@ -2,7 +2,7 @@
 // each one added: its kind, whether it is connected and since when, its Python, the folder copied in -- adding one (a
 // server over SSH, a gcloud VM, a container, any command; a folder of this Mac copied in), and removing one Lighthouse
 // added (with what adding it made; (step 34) one added otherwise, no longer reached, nothing on it taken away). (Step 34, the user's) Only the
-// machines and how to reach them: what runs on them -- servers, clients -- is Settings -> Galaxias'. What the machines service does is a job of steps, shown as it goes, and what a job
+// machines and how to reach them: what runs on them -- servers, clients -- is Settings -> Lighthouses'. What the machines service does is a job of steps, shown as it goes, and what a job
 // asks is answered here; a machine that is down says what failed, with Try again and Diagnose (Trouble.tsx). Its state
 // is the store's (store.ts).
 import { Fragment, useEffect, useState, type ReactNode } from "react";
@@ -213,7 +213,7 @@ function AddForm({ machines }: { machines: Machine[] }) {
         <summary>More</summary>
         <div className="mc-fields">
           {field("to", "Copy it to", { optional: true, placeholder: "a full path there (your home folder there)" })}
-          {field("home", "Lighthouse's folder there", { optional: true, placeholder: "~/.galaxia-node" })}
+          {field("home", "Lighthouse's folder there", { optional: true, placeholder: "~/.lighthouse-node" })}
         </div>
       </details>
       <p className="mc-quiet">

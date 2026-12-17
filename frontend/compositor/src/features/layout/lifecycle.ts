@@ -1,5 +1,5 @@
-import { closeHow } from "@galaxia/ui/home/status";
-import { galaxia } from "../../core/features/galaxia";
+import { closeHow } from "@lighthouse/ui/home/status";
+import { lighthouse } from "../../core/features/lighthouse";
 import { parse as parseKey } from "../../core/model/keys";
 import * as appHost from "../apps/host";
 import { drawAppClosing, instanceClosed } from "./app-panels";
@@ -57,7 +57,7 @@ export function drawPaneActions(pane: Pane): void {
 
 async function endAgent(actor: Actor): Promise<void> {
   const action = how(actor);
-  if (action) await galaxia.system.agents[action](actor.session!.session_id);
+  if (action) await lighthouse.system.agents[action](actor.session!.session_id);
 }
 
 /** Close an agent's session. Its pane goes at once, as Minimize removes it, and the session stops behind it: that takes
@@ -105,10 +105,10 @@ export function endApp(group: string, instance: string): Promise<void> {
   const pending = closingApps.get(instance);
   if (pending) return pending;
   const request = Promise.resolve()
-    .then(() => galaxia.system.apps.close(group, instance))
+    .then(() => lighthouse.system.apps.close(group, instance))
     .catch(async (error: unknown) => {
       // Another window may have closed it, or the server may have closed it before losing the reply.
-      const home = (await galaxia.system.home.read({ topics: ["instances"] }).catch(() => null)) as Pick<
+      const home = (await lighthouse.system.home.read({ topics: ["instances"] }).catch(() => null)) as Pick<
         PageHome,
         "instances"
       > | null;

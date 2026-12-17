@@ -4,7 +4,7 @@ name = "dock"
 label = "Dock"
 version = "1"
 description = "a first party panel that takes drops"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/index.html"

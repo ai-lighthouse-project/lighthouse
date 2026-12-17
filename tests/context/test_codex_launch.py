@@ -1,4 +1,4 @@
-"""codex's launcher (galaxia/agents/execution/harnesses/codex/launcher.py): the provider codex would use and where
+"""codex's launcher (lighthouse/agents/execution/harnesses/codex/launcher.py): the provider codex would use and where
 it relays, what codex is started with -- and nothing codex reads written --
 and the hook servers it starts."""
 
@@ -8,10 +8,10 @@ import unittest
 from unittest import mock
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses
-from galaxia.agents.execution.harnesses.codex import launcher as codex
-from galaxia.agents.execution.model_calls.relays import HookServers, _listening, config_part
-from galaxia.agents.execution.harnesses.launching import LaunchError
+from lighthouse.agents.execution import harnesses
+from lighthouse.agents.execution.harnesses.codex import launcher as codex
+from lighthouse.agents.execution.model_calls.relays import HookServers, _listening, config_part
+from lighthouse.agents.execution.harnesses.launching import LaunchError
 from cli_home import Home
 
 
@@ -76,7 +76,7 @@ class Plan(Home):
     def test_a_profile_in_its_command_is_read_and_no_second_one_is_given(self):
         # ([harnesses.codex] command = ["codex", "-p", "work"]: codex takes one -p -- "the argument '--profile' cannot
         # be used multiple times" -- so its MCP servers stay -c there)
-        from galaxia.agents.execution.harnesses.launching import Run
+        from lighthouse.agents.execution.harnesses.launching import Run
         self.codex_config(GEMINI)
         self.profile("work", WORK)
         self.assertEqual(codex.plan([], {}, dict(os.environ), ["-p", "work"]).provider, "azure")
@@ -98,7 +98,7 @@ class Plan(Home):
                          ["codex", "-c", "x=1", "--no-daemon"])
         self.assertEqual(got.argv.count("-p"), 1)
         self.assertIn('mcp_servers.a.url="http://x/"', got.argv)
-        self.assertFalse(os.path.exists(os.path.join(self.codex_home, "galaxia-4321.config.toml")))
+        self.assertFalse(os.path.exists(os.path.join(self.codex_home, "lighthouse-4321.config.toml")))
 
     def test_a_legacy_profile_is_refused_in_codex_s_words(self):
         env = dict(os.environ)
@@ -204,7 +204,7 @@ class Plan(Home):
 
     def test_a_run_names_itself_in_the_url_and_a_dry_run_does_not(self):
         from unittest import mock
-        from galaxia.agents.execution.harnesses.launching import Run
+        from lighthouse.agents.execution.harnesses.launching import Run
         self.codex_config(GEMINI)
         h = harnesses.get("codex")
 
@@ -249,7 +249,7 @@ class Plan(Home):
         self.assertEqual(code, 0, err)
         self.assertIn(f'model_providers.gemini.base_url="http://127.0.0.1:4013/h/demo{config_part(self.codex_home)}/l/244800/v1"', out)
         self.assertIn("model_auto_compact_token_limit=1000000000000000", out)
-        self.assertNotIn("GALAXIA_GROUP", out)                                              # the URL carries it
+        self.assertNotIn("LIGHTHOUSE_GROUP", out)                                              # the URL carries it
         self.assertEqual(self.read(path), before)
         self.assertEqual(os.listdir(self.codex_home), ["config.toml"])
         with open(os.path.join(self.home, "config.toml")) as fh:                       # ag's own, in its home
@@ -259,7 +259,7 @@ class Plan(Home):
 
 
 SERVERS = ["-c", 'mcp_servers.ag-apps.url="http://127.0.0.1:4200/mcp/a1"', "-c", "mcp_servers.ag-apps.tool_timeout_sec=900",
-           "-c", 'mcp_servers.ag-apps.bearer_token_env_var="GALAXIA_RUN_TOKEN"',
+           "-c", 'mcp_servers.ag-apps.bearer_token_env_var="LIGHTHOUSE_RUN_TOKEN"',
            "-c", 'mcp_servers.ag-apps.tools.actors_list.approval_mode="approve"']
 
 
@@ -285,7 +285,7 @@ class ServersFile(Home):
         args = [*SERVERS, "-m", "gpt-x", "--config=mcp_servers.other.url=\"http://127.0.0.1:4200/mcp/a1/o\"",
                 "-c", 'developer_instructions="hi"', "resume", "019a0000-0000-7000-8000-000000000000"]
         out, profile, notes = codex.servers_file(args, self.codex_home, os.getpid())
-        self.assertEqual(profile, f"galaxia-{os.getpid()}")
+        self.assertEqual(profile, f"lighthouse-{os.getpid()}")
         self.assertEqual(out, ["-m", "gpt-x", "-c", 'developer_instructions="hi"', "resume",
                                "019a0000-0000-7000-8000-000000000000"])
         path = self.file(profile)
@@ -294,7 +294,7 @@ class ServersFile(Home):
             got = tomllib.load(fh)
         self.assertEqual(got, {"mcp_servers": {
             "ag-apps": {"url": "http://127.0.0.1:4200/mcp/a1", "tool_timeout_sec": 900,
-                        "bearer_token_env_var": "GALAXIA_RUN_TOKEN",
+                        "bearer_token_env_var": "LIGHTHOUSE_RUN_TOKEN",
                         "tools": {"actors_list": {"approval_mode": "approve"}}},
             "other": {"url": "http://127.0.0.1:4200/mcp/a1/o"}}})
         self.assertTrue(codex._as_written(path))
@@ -342,23 +342,23 @@ class ServersFile(Home):
         mine, gone, edited, alive = os.getpid(), dead_pid(), dead_pid(), os.getppid()
         for pid in (gone, edited, alive):
             codex.servers_file([*SERVERS], self.codex_home, pid)
-        with open(self.file(f"galaxia-{edited}"), "a") as fh:     # codex saved its reader's theme to it (-p's file)
+        with open(self.file(f"lighthouse-{edited}"), "a") as fh:     # codex saved its reader's theme to it (-p's file)
             fh.write('[tui]\ntheme = "dracula"\n')
-        others = ["config.toml", "work.config.toml", "galaxia-x.config.toml", f"galaxia-{gone}.config.toml.bak"]
+        others = ["config.toml", "work.config.toml", "lighthouse-x.config.toml", f"lighthouse-{gone}.config.toml.bak"]
         for name in others:
             with open(os.path.join(self.codex_home, name), "w") as fh:
                 fh.write("")
         _, profile, notes = codex.servers_file([*SERVERS], self.codex_home, mine)
         left = sorted(os.listdir(self.codex_home))
-        self.assertNotIn(f"galaxia-{gone}.config.toml", left, "an ended run's, as written: removed")
-        self.assertIn(f"galaxia-{edited}.config.toml", left, "one codex saved settings to: kept")
-        self.assertIn(f"galaxia-{alive}.config.toml", left, "a run still going: kept")
-        self.assertIn(f"galaxia-{mine}.config.toml", left)
+        self.assertNotIn(f"lighthouse-{gone}.config.toml", left, "an ended run's, as written: removed")
+        self.assertIn(f"lighthouse-{edited}.config.toml", left, "one codex saved settings to: kept")
+        self.assertIn(f"lighthouse-{alive}.config.toml", left, "a run still going: kept")
+        self.assertIn(f"lighthouse-{mine}.config.toml", left)
         for name in others:
-            self.assertIn(name, left, "only galaxia-<pid>.config.toml files are ever pruned")
+            self.assertIn(name, left, "only lighthouse-<pid>.config.toml files are ever pruned")
         said = [n for n in notes if "codex saved settings" in n]
         self.assertEqual(len(said), 1)
-        self.assertIn(self.file(f"galaxia-{edited}"), said[0])
+        self.assertIn(self.file(f"lighthouse-{edited}"), said[0])
         self.assertIn(os.path.join(self.codex_home, "config.toml"), said[0])
 
     def profile(self, pid, extra=""):
@@ -367,9 +367,9 @@ class ServersFile(Home):
         import tempfile
         with tempfile.TemporaryDirectory() as other:
             codex.servers_file([*SERVERS], other, os.getpid())
-            with open(os.path.join(other, f"galaxia-{os.getpid()}.config.toml")) as fh:
+            with open(os.path.join(other, f"lighthouse-{os.getpid()}.config.toml")) as fh:
                 text = fh.read()
-        with open(self.file(f"galaxia-{pid}"), "w") as fh:
+        with open(self.file(f"lighthouse-{pid}"), "w") as fh:
             fh.write(text + extra)
 
     def test_codex_s_own_new_model_counter_is_no_saved_setting(self):
@@ -381,10 +381,10 @@ class ServersFile(Home):
         self.profile(chosen, 'model = "gpt-6.2-sol"\n\n[tui.model_availability_nux]\n"gpt-6.1-sol" = 1\n')
         notes = codex.prune(self.codex_home)
         left = os.listdir(self.codex_home)
-        self.assertNotIn(f"galaxia-{counted}.config.toml", left)
-        self.assertIn(f"galaxia-{chosen}.config.toml", left)
+        self.assertNotIn(f"lighthouse-{counted}.config.toml", left)
+        self.assertIn(f"lighthouse-{chosen}.config.toml", left)
         self.assertEqual(len(notes), 1)
-        self.assertIn(f"galaxia-{chosen}", notes[0])
+        self.assertIn(f"lighthouse-{chosen}", notes[0])
 
     def test_the_agent_service_s_start_sweeps_ended_runs_profiles_and_nothing_else(self):
         """`sweep`, as the agent service starts: CODEX_HOME's ended runs' profiles removed (as written, or with codex's
@@ -395,14 +395,14 @@ class ServersFile(Home):
         self.profile(chosen, 'model_reasoning_effort = "high"\n')
         self.profile(alive)
         others = {"config.toml": 'model = "x"\n', "auth.json": "{}", "work.config.toml": "",
-                  f"galaxia-{gone}.config.toml.bak": ""}
+                  f"lighthouse-{gone}.config.toml.bak": ""}
         for name, text in others.items():
             with open(os.path.join(self.codex_home, name), "w") as fh:
                 fh.write(text)
         removed, kept = codex.sweep({"CODEX_HOME": self.codex_home})
         left = sorted(os.listdir(self.codex_home))
         self.assertEqual(removed, 2)
-        self.assertEqual(left, sorted([*others, f"galaxia-{chosen}.config.toml", f"galaxia-{alive}.config.toml"]))
+        self.assertEqual(left, sorted([*others, f"lighthouse-{chosen}.config.toml", f"lighthouse-{alive}.config.toml"]))
         self.assertEqual(len(kept), 1)
         for name, text in others.items():
             with open(os.path.join(self.codex_home, name)) as fh:
@@ -413,8 +413,8 @@ class ServersFile(Home):
         """runtime/launch.py's `upkeep` (the agent service's start) runs codex's `at_service_start` -- its sweep -- and
         says what it did; nothing where the stub stands in for every harness."""
         from unittest import mock
-        from galaxia.agents.execution.harnesses import stub
-        from galaxia.agents.execution.runtime import launch
+        from lighthouse.agents.execution.harnesses import stub
+        from lighthouse.agents.execution.runtime import launch
         for stubbed, said in ((False, ["codex's per-run profiles: 3 of ended runs removed; 1 kept, holding settings "
                                        "codex saved"]), (True, [])):
             with mock.patch.object(stub, "on", return_value=stubbed), \
@@ -425,16 +425,16 @@ class ServersFile(Home):
     def test_a_file_of_its_pid_codex_saved_to_is_kept(self):
         pid = os.getpid()
         codex.servers_file([*SERVERS], self.codex_home, pid)
-        with open(self.file(f"galaxia-{pid}"), "a") as fh:
+        with open(self.file(f"lighthouse-{pid}"), "a") as fh:
             fh.write('model = "gpt-y"\n')
-        before = self.read(self.file(f"galaxia-{pid}"))
+        before = self.read(self.file(f"lighthouse-{pid}"))
         out, profile, notes = codex.servers_file([*SERVERS], self.codex_home, pid)    # (its pid an earlier run's)
         self.assertEqual((out, profile), (SERVERS, None))
-        self.assertEqual(self.read(self.file(f"galaxia-{pid}")), before)
+        self.assertEqual(self.read(self.file(f"lighthouse-{pid}")), before)
         self.assertTrue(any("holds settings codex saved" in n for n in notes), notes)
 
     def test_launch_gives_the_profile_and_no_servers_as_c(self):
-        from galaxia.agents.execution.harnesses.launching import Run
+        from lighthouse.agents.execution.harnesses.launching import Run
         self.codex_config(GEMINI)
         h = harnesses.get("codex")
 
@@ -447,11 +447,11 @@ class ServersFile(Home):
         with mock.patch.object(codex, "HookServers", Servers):
             got = codex.launch(h, Run([*SERVERS, "resume", "t"], ["codex"], dict(os.environ), "demo", "/w", pid=4321),
                                dict(h.defaults), self.home)
-        self.assertEqual(got.argv[got.argv.index("-p") + 1], "galaxia-4321")
+        self.assertEqual(got.argv[got.argv.index("-p") + 1], "lighthouse-4321")
         self.assertLess(got.argv.index("-p"), got.argv.index("resume"), "before its subcommand")
         self.assertFalse([a for a in got.argv if a.startswith("mcp_servers")])
-        self.assertTrue(os.path.exists(self.file("galaxia-4321")))
-        self.assertTrue(any("galaxia-4321.config.toml" in n for n in got.notes))
+        self.assertTrue(os.path.exists(self.file("lighthouse-4321")))
+        self.assertTrue(any("lighthouse-4321.config.toml" in n for n in got.notes))
 
     def codex_config(self, text: str) -> str:
         path = os.path.join(self.codex_home, "config.toml")
@@ -464,7 +464,7 @@ class Lifecycle(Home):
     def test_one_started_with_another_adaptor_is_not_shared(self):
         port = 46000 + os.getpid() % 1000
         setup, servers = harnesses.get("codex").hook, HookServers(self.home)
-        mine = {"adaptor": "galaxia.agents.execution.harnesses.codex.adaptor:CodexAdaptor"}
+        mine = {"adaptor": "lighthouse.agents.execution.harnesses.codex.adaptor:CodexAdaptor"}
         server = servers.start(setup, "http://127.0.0.1:9", port, options=mine)
         self.addCleanup(servers.stop, server)
         self.assertEqual(server.options, mine)
@@ -521,7 +521,7 @@ class Lifecycle(Home):
         older = os.path.join(servers.directory, "2.json")
         with open(older, "w", encoding="utf-8") as fh:
             json.dump({"port": 2, "pid": os.getpid(), "upstream": "http://127.0.0.1:9",
-                       "setup": "galaxia.agents.context.calls.harnesses.codex.setup.setup"}, fh)
+                       "setup": "lighthouse.agents.context.calls.harnesses.codex.setup.setup"}, fh)
         self.addCleanup(lambda: os.path.exists(older) and os.remove(older))
         self.assertEqual([line.split()[2] for line in h.status({}, self.home)], [f":{server.port}"])
         self.assertEqual(h.stop({}, self.home), [f"stopped the hook server :{server.port} (-> http://127.0.0.1:9)"])

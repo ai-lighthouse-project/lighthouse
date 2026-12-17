@@ -56,7 +56,7 @@ export async function raise(page: Page, kind: string, data: Record<string, unkno
 export const appPane = (page: Page, app: string) => page.locator(`#top-row > .app-pane[data-app=${app}]`);
 export const appPanel = (page: Page, app: string) => appPane(page, app).frameLocator("iframe");
 
-/** A message's words in the actor's pane, drawn as Chat draws them (@galaxia/ui's md.ts, in Chat's panel: its frame):
+/** A message's words in the actor's pane, drawn as Chat draws them (@lighthouse/ui's md.ts, in Chat's panel: its frame):
  * its link. */
 export async function says(page: Page, id: string, md: string) {
   await chat(page)

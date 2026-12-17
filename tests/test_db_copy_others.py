@@ -1,4 +1,4 @@
-"""A copy by group holds nothing of another group's (DESIGN.md, step 45; galaxia/core/db/scope.py): the user's VM made an
+"""A copy by group holds nothing of another group's (DESIGN.md, step 45; lighthouse/core/db/scope.py): the user's VM made an
 instance of their server copying one group alone, 2026-12-10, where a copy of one group still carried every group's app
 titles and folders, plain folders' names, grants and settings files. Here a server's databases hold group g's and group
 other's things side by side -- the tree's nodes and items, grants, coordinators' and leads' rows, apps' own agents, the
@@ -19,8 +19,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import log as log_client  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import log as log_client  # noqa: E402
 
 from test_db_copy_service import CopyBed, _wait  # noqa: E402
 
@@ -29,7 +29,7 @@ CH_O = "b1b1b1b1-0000-4000-8000-0000000000bb"          # other's agent
 CH_O2 = "b2b2b2b2-0000-4000-8000-0000000000cc"         # other's other agent
 APP_G, APP_O = "notes:aaaa111122223333", "notes:bbbb444455556666"
 
-GALAXIA = """
+LIGHTHOUSE = """
 CREATE TABLE nodes (id TEXT PRIMARY KEY, kind TEXT NOT NULL, parent TEXT, name TEXT NOT NULL DEFAULT '', hidden TEXT,
     closed TEXT, at TEXT NOT NULL, changed REAL, grp TEXT, pos INTEGER);
 CREATE TABLE items (item TEXT PRIMARY KEY, node TEXT NOT NULL, at TEXT NOT NULL);
@@ -53,11 +53,11 @@ INSERT INTO items (item, node, at) VALUES ('a0a0a0a0-0000-4000-8000-00000000000a
     ('b1b1b1b1-0000-4000-8000-0000000000bb', 'folder:3', '0'), ('notes:aaaa111122223333', 'folder:1', '0'),
     ('notes:bbbb444455556666', 'folder:2', '0'), ('b2b2b2b2-0000-4000-8000-0000000000cc', 'folder:1', '0');
 INSERT INTO grants (token_hash, app, act, asker, target, source, minted_at) VALUES
-    ('gs-token-hash', 'galaxia', 'tell_end', 'a0a0a0a0-0000-4000-8000-00000000000a',
+    ('gs-token-hash', 'lighthouse', 'tell_end', 'a0a0a0a0-0000-4000-8000-00000000000a',
      'a0a0a0a0-0000-4000-8000-00000000000a', 'call', 0),
-    ('OTHER-TOKEN-HASH', 'galaxia', 'tell_end', 'b1b1b1b1-0000-4000-8000-0000000000bb',
+    ('OTHER-TOKEN-HASH', 'lighthouse', 'tell_end', 'b1b1b1b1-0000-4000-8000-0000000000bb',
      'b2b2b2b2-0000-4000-8000-0000000000cc', 'call', 0),
-    ('OTHER-CROSS-HASH', 'galaxia', 'tell_end', 'a0a0a0a0-0000-4000-8000-00000000000a',
+    ('OTHER-CROSS-HASH', 'lighthouse', 'tell_end', 'a0a0a0a0-0000-4000-8000-00000000000a',
      'b1b1b1b1-0000-4000-8000-0000000000bb', 'call', 0);
 INSERT INTO coordinator_over VALUES ('b1b1b1b1-0000-4000-8000-0000000000bb', 'folder:2');
 INSERT INTO lead_folders VALUES (7, 'b1b1b1b1-0000-4000-8000-0000000000bb', '0');
@@ -86,7 +86,7 @@ class NothingOfAnotherGroup(CopyBed):
 
     def make_databases(self):
         super().make_databases()
-        for rel, sql in (("galaxia.db", GALAXIA), ("agents/agents.db", AGENTS)):
+        for rel, sql in (("lighthouse.db", LIGHTHOUSE), ("agents/agents.db", AGENTS)):
             c = sqlite3.connect(os.path.join(self.server, rel))
             c.executescript(sql)
             c.commit()
@@ -155,7 +155,7 @@ class NothingOfAnotherGroup(CopyBed):
 
     def test_the_copy_holds_none_of_another_groups_words_ids_or_names_and_all_of_its_own(self):
         got = self.bytes_here()
-        self.assertTrue({"log.db", "galaxia.db", os.path.join("agents", "agents.db")} <= set(got), sorted(got))
+        self.assertTrue({"log.db", "lighthouse.db", os.path.join("agents", "agents.db")} <= set(got), sorted(got))
         every = b"".join(got.values())
         for word in (b"OTHER", CH_O.encode(), CH_O2.encode(), b"bbbb444455556666"):
             where = [p for p, b in got.items() if word in b]
@@ -189,7 +189,7 @@ class NothingOfAnotherGroup(CopyBed):
         # another group's things written meanwhile never come
         there.execute("INSERT INTO items (item, node, at) VALUES ('notes:OTHERLATER0000000', 'folder:2', '1')")
         there.execute("INSERT INTO grants (token_hash, app, act, asker, target, source, minted_at) VALUES "
-                      "('OTHER-LATER-HASH', 'galaxia', 'tell_end', ?, ?, 'call', 1)", (CH_O, CH_O))
+                      "('OTHER-LATER-HASH', 'lighthouse', 'tell_end', ?, ?, 'call', 1)", (CH_O, CH_O))
         # a plain folder no longer holding anything of g's goes with its next change; g's own root, renamed, follows
         there.execute("UPDATE nodes SET name = 'emptied of gs' WHERE id = 'folder:4'")
         there.execute("UPDATE nodes SET name = 'g, renamed' WHERE id = 'folder:1'")

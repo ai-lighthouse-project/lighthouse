@@ -78,7 +78,7 @@ _PATHS = {"home": [], "group": ["gatherers"], "agent": ["gatherers", "agents"], 
 
 
 def _applied(home: dict, changes: list) -> dict:
-    """`home` with a patch's `changes` made, as the page makes them (@galaxia/protocol's applyHomePatch: the changes
+    """`home` with a patch's `changes` made, as the page makes them (@lighthouse/protocol's applyHomePatch: the changes
     taken as the platform made them, unchecked)."""
     top: dict = {"change": None, "under": {}}
     for c in changes:
@@ -258,7 +258,7 @@ _KEYED = ("saved", "nodes", "items", "seen")
 
 
 def _actors_in_made_order(said, order):
-    """`galaxia actors folders`' answer, each level's actors in `order` (their channels' places in it): it lists them
+    """`lighthouse actors folders`' answer, each level's actors in `order` (their channels' places in it): it lists them
     the latest first, and two of a group made a moment apart are as late as each other only if their starts fell in
     one second (kept to the second) -- else the second one first, by where a second's turn fell."""
     def level(v):
@@ -304,7 +304,7 @@ def scenario_groups_and_an_instance_named_as_numbers(s):
         for k in range(2):
             if group == "9" and k:
                 # ... and "9"'s two in two seconds, always: a loaded machine's start does that by chance, and every
-                # listing of them that is by start alone (`galaxia actors folders`' latest first) then flipped; each is
+                # listing of them that is by start alone (`lighthouse actors folders`' latest first) then flipped; each is
                 # read in the order they were made (2026-12-09)
                 time.sleep(1.05 - time.time() % 1)
             _, got = s.http("POST", "/api/sessions", {"gatherer": group, "cwd": s.work, "harness": "codex"})
@@ -366,5 +366,5 @@ def scenario_groups_and_an_instance_named_as_numbers(s):
         s.saw(label, [status, _ordered(got)])
     path, body = "/api/apps/agent/call", {"actor": me, "tool": "actors_folders", "args": {}}   # (actors_folders: 37.2)
     status, got, _ = s.d.ask("POST", path, body, headers=s.carried(path, body))
-    s.saw("galaxia actors folders", {"status": status, **_actors_in_made_order(answered(got), made_order)})
+    s.saw("lighthouse actors folders", {"status": status, **_actors_in_made_order(answered(got), made_order)})
     s.saw("GET /api/apps?gatherer=10", _ordered(_but_apps(s.d.get("/api/apps?gatherer=10"), made_order)))

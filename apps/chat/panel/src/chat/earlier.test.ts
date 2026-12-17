@@ -1,9 +1,9 @@
 // A long conversation's earlier turns: the view carries its latest alone (`turns_from`), the rest are stubs until
-// fetched (Chat's backend's view of them, `chat/<agent>?from=&to=`, through the page's `galaxia`, played by a fake) -- a page at a time, once each, then kept and
+// fetched (Chat's backend's view of them, `chat/<agent>?from=&to=`, through the page's `lighthouse`, played by a fake) -- a page at a time, once each, then kept and
 // put in their place in every view of the actor after.
-import type { FakeGalaxia } from "@galaxia/kit/testing";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { backendAnswers, fakeGalaxia, turnOf } from "../core/api/testing";
+import { backendAnswers, fakeLighthouse, turnOf } from "../core/api/testing";
 import {
   PAGE,
   fetchEarlier,
@@ -22,14 +22,14 @@ import type { Turn } from "./types";
 const turn = (n: number): Turn => turnOf(n, { text: `t${n}`, row_id: 10 * n, end: n });
 const all = Array.from({ length: 100 }, (_, n) => turn(n));
 
-let fake: FakeGalaxia, asked: Record<string, unknown>[], came: string[];
+let fake: FakeLighthouse, asked: Record<string, unknown>[], came: string[];
 
 beforeEach(() => {
   forgetEarlier();
   asked = [];
   came = [];
   onEarlier((actor) => came.push(actor));
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
   backendAnswers(fake, {
     view: (channel, query) => {
       asked.push({ channel, ...query });

@@ -1,11 +1,11 @@
 // How an app's manifest is read (manifest-parse.ts, manifest-tables.ts): the Python's _Reader -- each key taken as
 // its type, else refused saying where (`<file>: <key>: <why>`, as manifest.py words it) -- and what reading one needs
 // besides: a key's place in a table, a value as the manifest keeps it, a path in the app's folder and a file's text
-// there, read through `Files` (the disk's: @galaxia/protocol/node).
+// there, read through `Files` (the disk's: @lighthouse/protocol/node).
 import { ManifestError, type Backend } from "./manifest.ts";
 import { commonpath, isAbs, join, pyRepr, pyType, strRepr, type Numbers } from "./py.ts";
 
-/** How the files a manifest names are read from its folder, where the Python reads the disk: @galaxia/protocol/node's
+/** How the files a manifest names are read from its folder, where the Python reads the disk: @lighthouse/protocol/node's
  * NODE_FILES, or a test's own. */
 export interface Files {
   /** os.path.realpath(path): absolute, each symbolic link in it resolved, as far as the path is there */

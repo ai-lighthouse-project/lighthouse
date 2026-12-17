@@ -5,7 +5,7 @@
 // across origins by this page alone, CORS) and taken for this Lighthouse's only where it says the word this page's own
 // origin says -- an answer of anything else on that port where the browser is (another program's: no CORS, or another
 // word) is not -- and where any is not, a notice over the page saying which and what makes them reachable: the relay,
-// run here (galaxia/cli/relay.py: `lighthouse relay`, or the copy this Lighthouse serves, for a machine without
+// run here (lighthouse/cli/relay.py: `lighthouse relay`, or the copy this Lighthouse serves, for a machine without
 // Lighthouse), which also moves an app whose port another program has here. Asked again a few seconds after each ask
 // ends, each time of the apps as they are listed then (one the relay moved: its new origin); once every one is this
 // Lighthouse's -- or more are than at first, and no more after a few asks (the rest the relay said it could not reach)
@@ -14,7 +14,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { hold, PAGE } from "../../core/ui/FrameHost";
 
-const WHOSE = "/_galaxia/whose";
+const WHOSE = "/_lighthouse/whose";
 /** ms between an ask's end and the next, while the notice shows */
 export const AGAIN_MS = 3000;
 /** ms an ask is given */

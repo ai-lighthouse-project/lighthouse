@@ -1,5 +1,5 @@
 """What an agent made for the user to look at, as the agent layer reads it in its messages
-(galaxia/agents/knowledge/history/artifacts.py): each source a finder -- claude.ai's artifacts, by the answers of the
+(lighthouse/agents/knowledge/history/artifacts.py): each source a finder -- claude.ai's artifacts, by the answers of the
 artifacts MCP server's tools, of the built-in tool before it and of the docs server, whatever the harness or the MCP
 prefix; a ```html block an agent's reply draws live, and only one that draws -- and `_read` putting them on the parts
 that say them, as `artifacts`. The html blocks' cases are the ones Chat's markdown is held to
@@ -13,9 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.knowledge.history import artifacts  # noqa: E402
-from galaxia.agents.knowledge.history import events  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.knowledge.history import artifacts  # noqa: E402
+from lighthouse.agents.knowledge.history import events  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
 
 #: Claude Code's rules: what its own Artifact tool published is its harness's to read (its class's `published`).
 CLAUDE = harnesses.get("claude")

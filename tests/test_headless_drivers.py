@@ -1,4 +1,4 @@
-"""Running a harness headless through its Driver (galaxia/agents/execution/harnesses/driver.py; DESIGN.md, "Headless
+"""Running a harness headless through its Driver (lighthouse/agents/execution/harnesses/driver.py; DESIGN.md, "Headless
 drivers"): Claude Code's stream-json control protocol (StreamDriver) and codex's app server (AppServerDriver) -- fed
 the lines each writes, and played back against what each wrote when the installed one was driven (headless_runs/:
 Claude Code 2.1.336 and codex 0.169.1, recorded through these drivers, paths and ids made plain). No process runs."""
@@ -11,13 +11,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import contract  # noqa: E402
-from galaxia.agents.execution.harnesses import driver as drive  # noqa: E402
-from galaxia.agents.execution.harnesses.base import AnswerError  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.driver import DENIED  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.launcher import DRIVER_ARGS  # noqa: E402
-from galaxia.agents.execution.harnesses.codex.terminal import IMPLEMENT  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import contract  # noqa: E402
+from lighthouse.agents.execution.harnesses import driver as drive  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import AnswerError  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.driver import DENIED  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.launcher import DRIVER_ARGS  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex.terminal import IMPLEMENT  # noqa: E402
 
 RUNS = os.path.join(HERE, "headless_runs")
 
@@ -374,7 +374,7 @@ class EscKeptTest(unittest.TestCase):
     TERMINAL = "claude-cli/2.1.336 (external, cli)"
 
     def test_a_run_with_no_terminal_keeps_it(self):
-        from galaxia.agents.execution.harnesses.claude.hook import keeps_on_esc
+        from lighthouse.agents.execution.harnesses.claude.hook import keeps_on_esc
         self.assertTrue(keeps_on_esc({"User-Agent": self.HEADLESS}))
         self.assertFalse(keeps_on_esc({"user-agent": self.TERMINAL}))
         self.assertFalse(keeps_on_esc({}))
@@ -382,9 +382,9 @@ class EscKeptTest(unittest.TestCase):
     def test_its_hook_withdraws_for_its_terminal_alone(self):
         import asyncio
         import unittest.mock
-        from galaxia.agents.execution.harnesses.claude import hook as claude_hook
-        from galaxia.agents.execution.model_calls.hook import ProxyHook
-        from galaxia.agents.execution.model_calls.turn import HUNG_UP
+        from lighthouse.agents.execution.harnesses.claude import hook as claude_hook
+        from lighthouse.agents.execution.model_calls.hook import ProxyHook
+        from lighthouse.agents.execution.model_calls.turn import HUNG_UP
         h = claude_hook.ClaudeHook.__new__(claude_hook.ClaudeHook)
         h.harness_ended = unittest.mock.AsyncMock(return_value=False)
         h.log, h.context = (lambda *_: None), None

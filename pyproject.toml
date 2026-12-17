@@ -3,7 +3,8 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "galaxia"
+# (the distribution's name: "lighthouse" on PyPI is another project's, its import package `lighthouse` too)
+name = "ai-lighthouse"
 version = "0.1.0"
 description = "Running coding agents, and the applications around them, on top of Lighthouse."
 readme = "README.md"
@@ -19,16 +20,16 @@ classifiers = [
 ]
 dependencies = [
     # ag, the context manager the agent layer runs agents with, and the harnesses' classes: packages of this
-    # distribution (ag/ since step 16, galaxia/ since step 17); what they need is named here
+    # distribution (ag/ since step 16, lighthouse/ since step 17); what they need is named here
     "aiohttp>=3.9",          # ag's hook server (Codex, Claude Code)
     "backports.zstd>=1.0; python_version < '3.14'",   # for aiohttp: Codex on a ChatGPT login sends zstd requests
-    "tiktoken>=0.7",         # counting tokens (ag; galaxia/agents/knowledge/history/reads.py)
+    "tiktoken>=0.7",         # counting tokens (ag; lighthouse/agents/knowledge/history/reads.py)
     "litellm>=1.60",         # every LLM call ag's policies make, to any provider; what a model call cost, by its
-                             # model's price (galaxia/agents/knowledge/history/reads.py)
+                             # model's price (lighthouse/agents/knowledge/history/reads.py)
     "openai-codex>=0.163",   # codex/<model> as the context model, on your Codex login (ag's CLIClient); once the
                              # `codex` extra, now installed always: a machine without it refused every session
     "wsproto>=1.2",          # the test harness's connections to a platform, as a page's and a panel's
-                             # (galaxia/testing/panel.py: Panel, System), which app repositories test with
+                             # (lighthouse/testing/panel.py: Panel, System), which app repositories test with
 ]
 
 [project.optional-dependencies]
@@ -44,8 +45,7 @@ dev = [                          # what the checks need: the agent layer's types
 Source = "https://github.com/ai-lighthouse-project/lighthouse"
 
 [project.scripts]
-lighthouse = "galaxia.cli.main:main"   # Lighthouse's one command: the platform (start, stop, restart, status), its clients (agents, apps, tasks, groups), config, a harness attached
-galaxia = "galaxia.cli.main:main"      # the same command by its name before the rename to Lighthouse, kept
+lighthouse = "lighthouse.cli.main:main"   # Lighthouse's one command: the platform (start, stop, restart, status), its clients (agents, apps, tasks, groups), config, a harness attached
 
 
 [tool.pyright]
@@ -53,74 +53,74 @@ galaxia = "galaxia.cli.main:main"      # the same command by its name before the
 # with the `dev` extra's pyright: each part once it passes domain types alone, `strict` where the part allows (the
 # rest: pyright's standard checks). A part's exceptions are said in its files (`# pyright: ...`).
 pythonVersion = "3.11"
-include = ["galaxia/agents/model", "galaxia/agents/db.py", "galaxia/agents/log.py", "galaxia/agents/organization",
-           "galaxia/agents/knowledge", "galaxia/agents/service",
-           "galaxia/agents/execution/runtime", "galaxia/agents/context/service.py", "galaxia/agents/context/ops.py",
-           "galaxia/agents/context/feed.py", "galaxia/agents/context/history.py", "galaxia/agents/context/jobs.py",
-           "galaxia/agents/execution/model_calls/reach.py", "galaxia/agents/context/sources",
-           "galaxia/agents/settings", "galaxia/agents/protocols",
-           "galaxia/utils/rpc", "galaxia/utils/imports.py",
-           "galaxia/core/services", "galaxia/core/db"]
-strict = ["galaxia/agents/model", "galaxia/agents/db.py", "galaxia/agents/log.py", "galaxia/agents/organization",
-          "galaxia/agents/knowledge", "galaxia/agents/service",
-          "galaxia/agents/settings", "galaxia/agents/execution/runtime", "galaxia/agents/context/service.py",
-          "galaxia/agents/context/ops.py", "galaxia/agents/context/feed.py", "galaxia/agents/context/history.py",
-          "galaxia/agents/context/jobs.py",
-          "galaxia/agents/execution/model_calls/reach.py", "galaxia/agents/context/sources", "galaxia/agents/protocols",
-          "galaxia/utils/rpc", "galaxia/utils/imports.py",
-          "galaxia/core/services", "galaxia/core/db"]
-extraPaths = ["galaxia/sdk"]
+include = ["lighthouse/agents/model", "lighthouse/agents/db.py", "lighthouse/agents/log.py", "lighthouse/agents/organization",
+           "lighthouse/agents/knowledge", "lighthouse/agents/service",
+           "lighthouse/agents/execution/runtime", "lighthouse/agents/context/service.py", "lighthouse/agents/context/ops.py",
+           "lighthouse/agents/context/feed.py", "lighthouse/agents/context/history.py", "lighthouse/agents/context/jobs.py",
+           "lighthouse/agents/execution/model_calls/reach.py", "lighthouse/agents/context/sources",
+           "lighthouse/agents/settings", "lighthouse/agents/protocols",
+           "lighthouse/utils/rpc", "lighthouse/utils/imports.py",
+           "lighthouse/core/services", "lighthouse/core/db"]
+strict = ["lighthouse/agents/model", "lighthouse/agents/db.py", "lighthouse/agents/log.py", "lighthouse/agents/organization",
+          "lighthouse/agents/knowledge", "lighthouse/agents/service",
+          "lighthouse/agents/settings", "lighthouse/agents/execution/runtime", "lighthouse/agents/context/service.py",
+          "lighthouse/agents/context/ops.py", "lighthouse/agents/context/feed.py", "lighthouse/agents/context/history.py",
+          "lighthouse/agents/context/jobs.py",
+          "lighthouse/agents/execution/model_calls/reach.py", "lighthouse/agents/context/sources", "lighthouse/agents/protocols",
+          "lighthouse/utils/rpc", "lighthouse/utils/imports.py",
+          "lighthouse/core/services", "lighthouse/core/db"]
+extraPaths = ["lighthouse/sdk"]
 
-[tool.galaxia.types.standard]
+[tool.lighthouse.types.standard]
 # The parts [tool.pyright] checks with its standard checks, not strict: each with why (tests/test_types.py). None now:
 # every part is checked strict (step 20c's phase 4, finished after step 21).
 
 [tool.setuptools.packages.find]
-# galaxia_interface, the contract between Lighthouse and its apps, and galaxia_app, the library apps are written with, are
-# packages of their own, the SDK's (galaxia/sdk/, with its own pyproject.toml): installed beside the rest as
-# `galaxia_interface` and `galaxia_app`, found in their folder -- a wheel and an editable install map each to this
-# checkout's copy (setuptools fills package-dir from `where`), and a run from source finds them by galaxia/__init__.py,
+# lighthouse_interface, the contract between Lighthouse and its apps, and lighthouse_app, the library apps are written with, are
+# packages of their own, the SDK's (lighthouse/sdk/, with its own pyproject.toml): installed beside the rest as
+# `lighthouse_interface` and `lighthouse_app`, found in their folder -- a wheel and an editable install map each to this
+# checkout's copy (setuptools fills package-dir from `where`), and a run from source finds them by lighthouse/__init__.py,
 # which puts the folder first on sys.path
-where = [".", "galaxia/sdk"]
-# (ag and galaxia by name: "ag*" would take more than ag)
-include = ["ag", "ag.*", "galaxia", "galaxia.*", "application_layer", "application_layer.*",
-           "galaxia_interface", "galaxia_interface.*", "galaxia_app", "galaxia_app.*"]
+where = [".", "lighthouse/sdk"]
+# (ag and lighthouse by name: "ag*" would take more than ag)
+include = ["ag", "ag.*", "lighthouse", "lighthouse.*", "application_layer", "application_layer.*",
+           "lighthouse_interface", "lighthouse_interface.*", "lighthouse_app", "lighthouse_app.*"]
 # not shipped as packages: the sources a bundled page is built from (src/: the shared file editor's); the SDK's folder
-# as a package of galaxia's (its packages are `galaxia_interface` and `galaxia_app`); and the platform's folders (no
-# Python: what of them a wheel carries is galaxia's package-data, below). Lighthouse comes with no app but its first party
-# ones -- apps/, no package: setup.py's build copies it into the wheel's galaxia/platform/apps/ (MANIFEST.in puts it in
-# an sdist) -- and a home installs those it starts with from git (galaxia/platform/index.toml, below)
-exclude = ["*.src", "*.src.*", "galaxia.sdk", "galaxia.sdk.*", "galaxia.platform.*"]
+# as a package of lighthouse's (its packages are `lighthouse_interface` and `lighthouse_app`); and the platform's folders (no
+# Python: what of them a wheel carries is lighthouse's package-data, below). Lighthouse comes with no app but its first party
+# ones -- apps/, no package: setup.py's build copies it into the wheel's lighthouse/platform/apps/ (MANIFEST.in puts it in
+# an sdist) -- and a home installs those it starts with from git (lighthouse/platform/index.toml, below)
+exclude = ["*.src", "*.src.*", "lighthouse.sdk", "lighthouse.sdk.*", "lighthouse.platform.*"]
 
 [tool.setuptools.package-data]
 # what runs from the installed package besides Python: ag's command and the harness-side code the TypeScript plugins
 # import; each harness's mark, and Pi's and OpenCode's TypeScript plugins, and the event types' copy they import
-"galaxia.agents.execution.model_calls" = ["*.ts"]
-"galaxia.agents.protocols" = ["*.json", "*.ts"]
-"galaxia.core.log" = ["*.json"]
-"galaxia.core.machines" = ["*.json"]
-"galaxia.agents.execution.harnesses" = ["*/mark.svg", "*/*.ts", "*.ts", "DESIGN.md"]
+"lighthouse.agents.execution.model_calls" = ["*.ts"]
+"lighthouse.agents.protocols" = ["*.json", "*.ts"]
+"lighthouse.core.log" = ["*.json"]
+"lighthouse.core.machines" = ["*.json"]
+"lighthouse.agents.execution.harnesses" = ["*/mark.svg", "*/*.ts", "*.ts", "DESIGN.md"]
 # Claude Code's CLAUDE_CODE_SHELL_PREFIX for an agent with an executor: a command typed with ! sent to it (step 23)
-"galaxia.agents.execution.harnesses.claude" = ["bang_prefix.sh"]
-# what a coordinator agent is told (galaxia/agents/service/coordinator.md) (AgentAPI as data is the contracts':
-# galaxia/agents/protocols/agent_api.json, read at run time by api/declared.py)
-# the contract as data, in galaxia_interface's own copy (data/: setup.py's build copies galaxia/platform/protocols/ in)
-galaxia_interface = ["data/*.json", "data/vectors/*.json", "data/README.md"]
-"galaxia.agents.service" = ["coordinator.md"]
-# what file tracking leaves out or marks: the one list (galaxia/utils/files/rules.json)
-"galaxia.utils.files" = ["rules.json"]
-# the request protocol's TypeScript client, which a plugin imports by its path (galaxia/utils/rpc/client.ts)
-"galaxia.utils.rpc" = ["*.ts"]
-# the harness apps test themselves with (galaxia/testing/README.md): its Playwright helpers, its panel lint,
+"lighthouse.agents.execution.harnesses.claude" = ["bang_prefix.sh"]
+# what a coordinator agent is told (lighthouse/agents/service/coordinator.md) (AgentAPI as data is the contracts':
+# lighthouse/agents/protocols/agent_api.json, read at run time by api/declared.py)
+# the contract as data, in lighthouse_interface's own copy (data/: setup.py's build copies lighthouse/platform/protocols/ in)
+lighthouse_interface = ["data/*.json", "data/vectors/*.json", "data/README.md"]
+"lighthouse.agents.service" = ["coordinator.md"]
+# what file tracking leaves out or marks: the one list (lighthouse/utils/files/rules.json)
+"lighthouse.utils.files" = ["rules.json"]
+# the request protocol's TypeScript client, which a plugin imports by its path (lighthouse/utils/rpc/client.ts)
+"lighthouse.utils.rpc" = ["*.ts"]
+# the harness apps test themselves with (lighthouse/testing/README.md): its Playwright helpers, its panel lint,
 # and the recorded sessions its homes are built from
-"galaxia.testing" = ["README.md", "e2e/*.ts", "e2e/package.json", "lint_panels.mjs",
+"lighthouse.testing" = ["README.md", "e2e/*.ts", "e2e/package.json", "lint_panels.mjs",
                      "fixtures/harnesses/*/*/conversation.json"]
-# the platform (galaxia/platform/): its bundle, run on Node (dist/platform.mjs, built by build.mjs); the page and the panel
+# the platform (lighthouse/platform/): its bundle, run on Node (dist/platform.mjs, built by build.mjs); the page and the panel
 # kit it serves apps' panels (static/ and panel_kit/, both built from frontend/ by build.mjs), with what the build puts
 # beside the page -- the vendored scripts, its actors' avatars and what they say, its icons as an app and its manifest;
-# and Lighthouse's index of apps (index.toml); and what a galaxia_exec program runs (exec/: its library and its watcher).
-# (The apps' contract as data, protocols/, is built into the bundle; a wheel carries it once, as galaxia_interface's
+# and Lighthouse's index of apps (index.toml); and what a lighthouse_exec program runs (exec/: its library and its watcher).
+# (The apps' contract as data, protocols/, is built into the bundle; a wheel carries it once, as lighthouse_interface's
 # copy, above.)
-"galaxia" = ["platform/dist/platform.mjs", "platform/index.toml", "platform/static/*", "platform/static/assets/*",
+"lighthouse" = ["platform/dist/platform.mjs", "platform/index.toml", "platform/static/*", "platform/static/assets/*",
              "platform/static/vendor/*", "platform/static/icons/*", "platform/static/avatars/hello.toml",
              "platform/static/avatars/*/*.svg", "platform/panel_kit/*", "platform/exec/*.py"]

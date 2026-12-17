@@ -1,9 +1,9 @@
 // A turn's steps as Chat lays them out: the messages it shows whole, and what folds between them -- what the turn keeps
-// of its messages (galaxia/agents/model/message_types.py's `kept`). Every persistent message the agent gave (its
+// of its messages (lighthouse/agents/model/message_types.py's `kept`). Every persistent message the agent gave (its
 // `message_type`, knowledge's parts.py: persistent_message -- what the user needs even if they didn't care how it did
 // its work; a chat_say call's, or a marker's of old) is shown whole where it came, while its turn is, and so is its last
 // message where that gave no type: its reply, which is persistent -- and so is every other message that gave no type and
-// that an answer of its ended with (`ends_turn`, @galaxia/turns' heads.ts: its reply then, before a message not the
+// that an answer of its ended with (`ends_turn`, @lighthouse/turns' heads.ts: its reply then, before a message not the
 // user's started it working again in the same turn -- another agent's, a notice, a watch's news). Its progress updates,
 // any other message that gave no type (an agent that wrote it plain, or one started before chat_say), thoughts and
 // commands fold between them; a turn
@@ -12,7 +12,7 @@
 // at work, or a progress update last); the steps before any earlier message shown whole all fold, behind a + of their
 // own drawn where they came, before that message (Turn.tsx): "+X other messages, m1, +Y other messages, m2, ...". A
 // turn folded (by itself, a click, "Collapse all") is folded whole, these with it.
-import { PERSISTENT_MESSAGE } from "@galaxia/ui/message-types";
+import { PERSISTENT_MESSAGE } from "@lighthouse/ui/message-types";
 import type { Step } from "./TurnFiles";
 
 /** The steps a turn keeps shown at its end, outside its +. */

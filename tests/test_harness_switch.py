@@ -7,22 +7,22 @@ from unittest import mock
 import _suite_home  # noqa: F401
 from test_harness_launch import until
 from test_local_api_agents import AgentsBase
-from galaxia.agents import db
-from galaxia.agents.context.interface import Ref
-from galaxia.agents.context.interface.policy import Context
-from galaxia.agents.context.response import as_events
-from galaxia.agents.execution import handoff
-from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor, Continuity
-from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
-from galaxia.agents.execution.harnesses.claude.transcript import REQUEST_CLASS_HEADER, SESSION_HEADER
-from galaxia.agents.execution.harnesses.codex.adaptor import CodexAdaptor
-from galaxia.agents.execution.harnesses.codex.hook import CodexHook
-from galaxia.agents.execution.harnesses.records import reply_end, reply_parts
-from galaxia.agents.execution.model_calls.relay import Request
-from galaxia.agents.execution.runtime import sessions
-from galaxia.agents.execution.runtime.errors import SessionError
-from galaxia.agents.model import harness_history
-from galaxia.agents.organization import members
+from lighthouse.agents import db
+from lighthouse.agents.context.interface import Ref
+from lighthouse.agents.context.interface.policy import Context
+from lighthouse.agents.context.response import as_events
+from lighthouse.agents.execution import handoff
+from lighthouse.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor, Continuity
+from lighthouse.agents.execution.harnesses.claude.hook import ClaudeHook
+from lighthouse.agents.execution.harnesses.claude.transcript import REQUEST_CLASS_HEADER, SESSION_HEADER
+from lighthouse.agents.execution.harnesses.codex.adaptor import CodexAdaptor
+from lighthouse.agents.execution.harnesses.codex.hook import CodexHook
+from lighthouse.agents.execution.harnesses.records import reply_end, reply_parts
+from lighthouse.agents.execution.model_calls.relay import Request
+from lighthouse.agents.execution.runtime import sessions
+from lighthouse.agents.execution.runtime.errors import SessionError
+from lighthouse.agents.model import harness_history
+from lighthouse.agents.organization import members
 
 
 class HarnessSwitchTest(AgentsBase):

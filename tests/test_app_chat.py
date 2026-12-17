@@ -1,4 +1,4 @@
-"""Chat's backend (apps/chat/backend: TypeScript, on @galaxia/app), built as such an app's is -- one file,
+"""Chat's backend (apps/chat/backend: TypeScript, on @lighthouse/app), built as such an app's is -- one file,
 backend/dist/backend.mjs, its manifest's command `node backend/dist/backend.mjs` -- passes the conformance check, and
 runs in a platform from the repository's apps/ (a source checkout's): its panel's routes answered for History's records
 and the reader's own chat views, kept in its data folder -- and a record running marked the platform's (the process
@@ -15,9 +15,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia.testing import Platform, HomeBase  # noqa: E402
-from galaxia_app import conformance  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse.testing import Platform, HomeBase  # noqa: E402
+from lighthouse_app import conformance  # noqa: E402
 from node_apps import CHAT, CHAT_BACKEND, built  # noqa: E402
 
 COMMAND = ["node", "backend/dist/backend.mjs"]
@@ -36,7 +36,7 @@ class ConformanceTest(unittest.TestCase):
         got = conformance.check(COMMAND, CHAT)
         self.assertTrue(all(passed for _, passed, _ in got), got)
         self.assertEqual([name for name, _, _ in got][:2], ["hello", "open"])
-        self.assertIn("@galaxia/app", got[0][2])
+        self.assertIn("@lighthouse/app", got[0][2])
 
 
 class InAPlatformTest(HomeBase):
@@ -91,7 +91,7 @@ class InAPlatformTest(HomeBase):
         while the revision belongs to Chat's running projection. A turn range uses the same source and revision.
         The projection is kept in its data folder, with a turn's files beside it."""
         import chat_backend
-        from galaxia.agents.knowledge.history import events
+        from lighthouse.agents.knowledge.history import events
 
         for channel in ("c1", "c2"):
             with self.subTest(channel):

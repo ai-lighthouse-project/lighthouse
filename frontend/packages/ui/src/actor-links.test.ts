@@ -134,11 +134,11 @@ describe("an agent's id named bare", () => {
 
   it("keeps its id in a longer span of code, a command copied saying the id still", () => {
     be([{ channel: PARSER, name: "Parser fixes" }]);
-    const box = markdown("Run `galaxia actors send 8a8c9673 hi` to ask it.");
+    const box = markdown("Run `lighthouse actors send 8a8c9673 hi` to ask it.");
     const a = box.querySelector("code a.ag-actor") as HTMLAnchorElement;
     expect(a.textContent).toBe("8a8c9673");
     expect(a.title).toBe("Parser fixes · 8a8c9673");
-    expect(box.querySelector("code")?.textContent).toBe("galaxia actors send 8a8c9673 hi");
+    expect(box.querySelector("code")?.textContent).toBe("lighthouse actors send 8a8c9673 hi");
   });
 
   it("shows its words again once the agent is no longer known, and its id where it has no name", () => {
@@ -158,7 +158,9 @@ describe("an agent's id named bare", () => {
 
   it("is left as words in a block of code, and in a link already", () => {
     be([{ channel: PARSER, name: "Parser fixes" }]);
-    const box = markdown("```\ngalaxia actors send 8a8c9673 hi\n```\n\n[see 8a8c9673](https://example.org/8a8c9673)");
+    const box = markdown(
+      "```\nlighthouse actors send 8a8c9673 hi\n```\n\n[see 8a8c9673](https://example.org/8a8c9673)",
+    );
     expect(box.querySelectorAll("a.ag-actor")).toHaveLength(0);
   });
 

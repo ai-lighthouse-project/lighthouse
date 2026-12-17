@@ -1,4 +1,4 @@
-// A shell command read into its simple commands, as galaxia/utils/files/shell.py's `simple_commands` reads one (ported
+// A shell command read into its simple commands, as lighthouse/utils/files/shell.py's `simple_commands` reads one (ported
 // for the kind of work a call does: work.ts's `doing`) -- each its words and its redirections, a heredoc's body standing
 // as its text -- by Python's shlex (posix, its punctuation `;&|<>`, split at whitespace, no comments), ported here
 // (`shlex`). Read, not run. Python's classes of characters as its `re` has them (Unicode 15.1, Python 3.13): `\w` a letter,

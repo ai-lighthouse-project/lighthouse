@@ -1,4 +1,4 @@
-"""Who a message an agent was given is from (step 22.4b; galaxia/agents/knowledge/history/senders.py): the runtime's
+"""Who a message an agent was given is from (step 22.4b; lighthouse/agents/knowledge/history/senders.py): the runtime's
 `delivered` record of it, read as data -- in an agent's events (its first part of the user's words' `sender`), in what a
 list says it was last asked (`senders_of`) -- and, for a message delivered before there was a record, its envelope read
 back, the agent layer's one reader of it."""
@@ -11,12 +11,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.core.log import writer  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.knowledge.history import drawn, events, senders  # noqa: E402
-from galaxia.agents.model import sender as model_sender  # noqa: E402
-from galaxia.agents.service import messages  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.core.log import writer  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.knowledge.history import drawn, events, senders  # noqa: E402
+from lighthouse.agents.model import sender as model_sender  # noqa: E402
+from lighthouse.agents.service import messages  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
 ACTOR = {"kind": "actor", "id": "1a2b3c4d-0000", "name": "Fix it"}
@@ -35,7 +35,7 @@ class SendersTest(SessionsBase):
         self.sent = messages.envelope(ACTOR, "Take x.py.")
         self.news = messages.update(*WATCH)
         self.recorded = {**messages.sender_of(ACTOR, "Take x.py."), "name": "As recorded"}   # (not what it says)
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:1", "payload": {"text": self.sent, "sender": self.recorded}},
             user(1, self.sent),                                          # delivered now: its record says who from
             user(2, messages.envelope({"kind": "coordinator", "id": "c0ffee00-1", "over": "g/Figures"}, "Wait.")),
@@ -78,7 +78,7 @@ class SendersTest(SessionsBase):
         """Step 26: a delivery's `cid` and the `chat_stored` record of it (the row its message was stored as) say who
         it is from, whatever the harness made of its words -- here a paste's tags round them."""
         sent = messages.envelope(ACTOR, "Take y.py.")
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:5", "payload": {"text": sent, "sender": self.recorded,
                                                                      "cid": "chat:5"}},
             user(5, f'<pasted_content id="p5">\n{sent}\n</pasted_content>')], {"channel": "b1"})
@@ -87,7 +87,7 @@ class SendersTest(SessionsBase):
             row = conn.execute("SELECT max(row_id) FROM events WHERE event_id = 'user_message:5'").fetchone()[0]
         finally:
             conn.close()
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "chat_stored", "id": f"chat_stored:chat:5:{row}", "payload": {"cid": "chat:5", "row": row}}],
             {"channel": "b1"})
         got = [next((p.get("sender") for p in e["parts"] if p.get("sender")), None) for e in self.page()]
@@ -104,7 +104,7 @@ class SendersTest(SessionsBase):
         context policy, which reads every delivered message so."""
         note = "(From the executor: background command) Background command \"make\" completed (exit code 0)."
         given = model_sender.app("executor", "command_ended", {"command": "make", "code": 0}, note)
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:6", "payload": {"text": note, "sender": given}},
             user(6, note)], {"channel": "b1"})
         got = [next((p.get("sender") for p in e["parts"] if p.get("sender")), None) for e in self.page()]
@@ -122,7 +122,7 @@ class SendersTest(SessionsBase):
         carried = model_sender.app("notes", "line", {"words": words}, words, by_user=True)
         note = "(From the executor: background command) Background command \"make\" completed (exit code 0)."
         given = model_sender.app("executor", "command_ended", {"command": "make", "code": 0}, note)
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:7", "payload": {"text": words, "sender": carried}},
             {"type": "delivered", "id": "delivered:8", "payload": {"text": note, "sender": given}},
             user(7, words), user(8, note), user(9, self.news)], {"channel": "b1"})
@@ -143,7 +143,7 @@ class SendersTest(SessionsBase):
         other time is the user's own ("Continue", typed); `deliveries`, by words alone, never has it."""
         now = time.time()
         fired = model_sender.scheduled("e4bd6ede", "Continue")
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:10", "payload": {"text": "Continue", "sender": fired, "at": now}},
             user(10, "Continue"),                                         # as it fired: the schedule's
             {"type": "delivered", "id": "delivered:11", "payload": {"text": "Go on", "sender": model_sender.scheduled(
@@ -174,7 +174,7 @@ class SendersTest(SessionsBase):
                   "to the coordinator and ask to push. " * 3).strip()
         cut = prompt[:senders.FIRED_CUT]
         fired = model_sender.scheduled("7b3175cd", cut)
-        writer.insert(platform_home.galaxia(), "g", [
+        writer.insert(platform_home.lighthouse(), "g", [
             {"type": "delivered", "id": "delivered:12", "payload": {"text": cut, "sender": fired, "at": now}},
             user(12, prompt),                                             # as it fired: the schedule's
             {"type": "delivered", "id": "delivered:13", "payload": {"text": "Go on", "sender": model_sender.scheduled(

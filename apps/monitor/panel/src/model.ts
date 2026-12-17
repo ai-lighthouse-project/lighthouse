@@ -3,8 +3,8 @@
 // last -- and in each, a card for each actor; Saved's under a heading for each folder. What a card shows of its actor's
 // turn is read (its backend's `cards`: backend/src/cards.ts) for the cards in sight (app.ts's): `got`, by key. Each card has a signature
 // of all it shows, so the view draws it again only when that changes (Monitor.tsx).
-import { plural } from "@galaxia/ui/format";
-import { folderOrder, listViews } from "@galaxia/ui/home/list";
+import { plural } from "@lighthouse/ui/format";
+import { folderOrder, listViews } from "@lighthouse/ui/home/list";
 import {
   folderOf,
   folderPath,

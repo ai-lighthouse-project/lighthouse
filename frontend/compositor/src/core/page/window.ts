@@ -31,7 +31,7 @@ export const quietHere = (): boolean => front.other || (!front.here && windowSpe
 
 /** The type a tab's drag carries for another window of the app's (29.3: features/layout/windows.ts's tabWindows):
  * {origin, spec} -- the platform's, and the tab as a window's spec (its tasks' records with it). */
-export const TAB_TYPE = "application/x-galaxia-window-tab";
+export const TAB_TYPE = "application/x-lighthouse-window-tab";
 
 /** This window closed: by the desktop app (its preload's agApp.closeWindow), else as a page closes its own window. */
 export function closeThisWindow(): void {

@@ -1,26 +1,26 @@
-// An app's backend, written with the `galaxia` object: a plain program that connects, registers its handlers on the
+// An app's backend, written with the `lighthouse` object: a plain program that connects, registers its handlers on the
 // object, and runs -- over its stdin and stdout, as the platform starts it (its manifest's command: `node <its built
-// file>`). As galaxia_app's app.py is a Python one's.
+// file>`). As lighthouse_app's app.py is a Python one's.
 //
-//   const galaxia = await connect();      the hello; every later connect() gives the same object
-//   setup(galaxia);                       its handlers registered (a test gives FakeGalaxia's object to the same)
-//   await galaxia.run();                  served until the platform closes the connection; then its cleanup
+//   const lighthouse = await connect();      the hello; every later connect() gives the same object
+//   setup(lighthouse);                       its handlers registered (a test gives FakeLighthouse's object to the same)
+//   await lighthouse.run();                  served until the platform closes the connection; then its cleanup
 //
-// A process the platform starts is marked (GALAXIA_APP): importing @galaxia/app there takes the protocol's stdin and
+// A process the platform starts is marked (LIGHTHOUSE_APP): importing @lighthouse/app there takes the protocol's stdin and
 // stdout at once (stdio.ts), so what is printed lands in its log; its children inherit neither the pipes nor the mark,
 // and their connect() rejects (kind "not_started": no app of their own) -- unless one is another app, its own manifest
 // another's (a program run from the Terminal's shell). (Step 28) Any other process connects to the
 // Lighthouse it finds (dial.ts), saying who it is, and runs: connected again each time it is lost, its handlers kept;
-// meanwhile its calls fail "gone" and `galaxia.connected` says so. Its [[schedules]] run on its own clock (clock.ts).
-import { compatible, type Message } from "@galaxia/protocol";
+// meanwhile its calls fail "gone" and `lighthouse.connected` says so. Its [[schedules]] run on its own clock (clock.ts).
+import { compatible, type Message } from "@lighthouse/protocol";
 import type { Readable, Writable } from "node:stream";
 import { PROTOCOL } from "./calls.gen.ts";
-import { GalaxiaError, Invalid, Refused } from "./errors.ts";
-import { makeGalaxia, makeHere } from "./object.ts";
+import { LighthouseError, Invalid, Refused } from "./errors.ts";
+import { makeLighthouse, makeHere } from "./object.ts";
 import { Pipe } from "./pipe.ts";
 import { Session } from "./session.ts";
 import { heldClock, NAME_ENV, startedName, takeStdio } from "./stdio.ts";
-import type { Galaxia } from "./types.ts";
+import type { Lighthouse } from "./types.ts";
 import { Clock, clockFile, schedulesOf } from "./clock.ts";
 import {
   address,
@@ -36,14 +36,14 @@ import {
 
 export const VERSION = "0.1.0";
 /** What its hello says it is. */
-export const LIBRARY = `@galaxia/app ${VERSION}`;
+export const LIBRARY = `@lighthouse/app ${VERSION}`;
 
 /** Why a side speaking `mine` can't work with one speaking `theirs`, in the words both sides say; null: they can. */
 export function refusal(mine: string, theirs: unknown, who: string, me: string): string | null {
   if (theirs && compatible(mine, theirs)) return null;
   return (
     `${who} speaks Lighthouse's app protocol ${String(theirs || "(none)")} and ${me} speaks ${mine}: a different major ` +
-    `version, so they refuse each other. Update whichever is older (the platform, or the app's @galaxia/app).`
+    `version, so they refuse each other. Update whichever is older (the platform, or the app's @lighthouse/app).`
   );
 }
 
@@ -55,7 +55,7 @@ export async function connectOver(input: Readable, output: Writable, name: strin
   const mine = { protocol: PROTOCOL, app: name, library: LIBRARY, reattach: true };
   pipe.send({ hello: mine });
   const first: Message | null = await pipe.first();
-  if (!first) throw new GalaxiaError(`${name}: Lighthouse ended before saying hello (${pipe.why})`, "gone");
+  if (!first) throw new LighthouseError(`${name}: Lighthouse ended before saying hello (${pipe.why})`, "gone");
   const hello = first.hello as Record<string, unknown> | undefined;
   if (!hello || typeof hello !== "object") {
     pipe.close("its first message was not a hello");
@@ -70,23 +70,23 @@ export async function connectOver(input: Readable, output: Writable, name: strin
     refusal(PROTOCOL, theirs.protocol, "Lighthouse", name),
   );
   session.makeHere = (i) => makeHere(session, i);
-  session.galaxia = makeGalaxia(session);
+  session.lighthouse = makeLighthouse(session);
   return session;
 }
 
-let connected: Promise<Galaxia> | null = null;
+let connected: Promise<Lighthouse> | null = null;
 
-/** (step 28) Where an app Lighthouse did not start connects, and what it says of itself: as galaxia_app's connect(). */
+/** (step 28) Where an app Lighthouse did not start connects, and what it says of itself: as lighthouse_app's connect(). */
 export interface ConnectOptions {
-  /** Lighthouse's address (none: GALAXIA_URL, else the home's run/address.json) */
+  /** Lighthouse's address (none: LIGHTHOUSE_URL, else the home's run/address.json) */
   url?: string;
-  /** its manifest: the data, an app.toml or its folder (none: GALAXIA_MANIFEST, else ./app.toml) */
+  /** its manifest: the data, an app.toml or its folder (none: LIGHTHOUSE_MANIFEST, else ./app.toml) */
   manifest?: string | Record<string, unknown>;
-  /** its instance's group (none: GALAXIA_GROUP, else [start] group, else "default") */
+  /** its instance's group (none: LIGHTHOUSE_GROUP, else [start] group, else "default") */
   group?: string;
   /** its instance's folder, an app opened per folder */
   folder?: string;
-  /** the folder of the list its window is filed in as it first opens (none: GALAXIA_PLACE) */
+  /** the folder of the list its window is filed in as it first opens (none: LIGHTHOUSE_PLACE) */
   place?: string;
   /** (1.8) it has a window of its own: true, or {bundle, url} */
   window?: boolean | { bundle?: string; url?: string };
@@ -94,12 +94,12 @@ export interface ConnectOptions {
   launch?: boolean | { command: string[]; cwd?: string; env?: Record<string, string> };
 }
 
-/** This process's `galaxia` object: the first call says hello to the platform; every later one gives the same object.
- * Its handlers are served once the program says `galaxia.run()`. A process the platform started says hello over its
+/** This process's `lighthouse` object: the first call says hello to the platform; every later one gives the same object.
+ * Its handlers are served once the program says `lighthouse.run()`. A process the platform started says hello over its
  * stdin and stdout -- the platform refusing it (another major): said on stderr, and the process ends (exit status 3);
  * its input ending before its hello: exit status 1. (Step 28) Any other connects to the Lighthouse it finds (the module's
- * doc; `options`). Rejected (kind "not_started"): a process an app started (GALAXIA_APP_PARENT). */
-export function connect(options: ConnectOptions = {}): Promise<Galaxia> {
+ * doc; `options`). Rejected (kind "not_started"): a process an app started (LIGHTHOUSE_APP_PARENT). */
+export function connect(options: ConnectOptions = {}): Promise<Lighthouse> {
   connected ||= (async () => {
     const name = startedName();
     if (!name && process.env[CHILD_ENV]) return dialed({ ...options, manifest: ownManifest(options.manifest) });
@@ -107,7 +107,7 @@ export function connect(options: ConnectOptions = {}): Promise<Galaxia> {
     const { input, output } = takeStdio();
     heldClock();
     try {
-      return (await connectOver(input, output, name)).galaxia;
+      return (await connectOver(input, output, name)).lighthouse;
     } catch (e) {
       console.error(`${name}: ${(e as Error).message}`);
       process.exit(e instanceof Refused ? 3 : 1);
@@ -117,7 +117,7 @@ export function connect(options: ConnectOptions = {}): Promise<Galaxia> {
 }
 
 /** (step 28) A child of an app's process: its manifest's data, where it is an app of its own -- not its parent's, nor
- * none (a helper the app runs, which would connect as the app); else GalaxiaError "not_started". Another app's program
+ * none (a helper the app runs, which would connect as the app); else LighthouseError "not_started". Another app's program
  * run from one (typed in the Terminal's shell, an agent's command through the Executor) is its own, and connects. */
 function ownManifest(given: ConnectOptions["manifest"]): Record<string, unknown> {
   const parent = String(process.env[CHILD_ENV]);
@@ -128,17 +128,17 @@ function ownManifest(given: ConnectOptions["manifest"]): Record<string, unknown>
     // (none: refused below)
   }
   if (!data.name || String(data.name) === parent)
-    throw new GalaxiaError(
+    throw new LighthouseError(
       `not started by Lighthouse: a process ${parent} started is no app of its own (test an app with ` +
-        "@galaxia/app/testing's FakeGalaxia)",
+        "@lighthouse/app/testing's FakeLighthouse)",
       "not_started",
     );
   return data;
 }
 
-/** (step 28) The `galaxia` object of an app Lighthouse did not start (connect's): its manifest read, connected to the
+/** (step 28) The `lighthouse` object of an app Lighthouse did not start (connect's): its manifest read, connected to the
  * Lighthouse it finds -- or not yet: it runs without one -- and connected again each time it is lost. */
-async function dialed(o: ConnectOptions): Promise<Galaxia> {
+async function dialed(o: ConnectOptions): Promise<Lighthouse> {
   const data = manifestData(o.manifest);
   const name = String(data.name || "");
   if (!name) throw new Invalid("its manifest names no app (`name`)");
@@ -163,13 +163,13 @@ async function dialed(o: ConnectOptions): Promise<Galaxia> {
   session.redials = true;
   session.panel = [manifestFolder(o.manifest), data];
   session.makeHere = (i) => makeHere(session, i);
-  session.galaxia = makeGalaxia(session);
+  session.lighthouse = makeLighthouse(session);
   try {
     session.clock = new Clock(
       schedulesOf(data),
       (schedule, due) => {
         const fn = session.handlers.scheduled.get(schedule);
-        if (!fn) throw new Error(`no handler for its schedule ${JSON.stringify(schedule)} (galaxia.schedules.on)`);
+        if (!fn) throw new Error(`no handler for its schedule ${JSON.stringify(schedule)} (lighthouse.schedules.on)`);
         return (fn as (due: number) => unknown)(due);
       },
       clockFile(name),
@@ -183,7 +183,7 @@ async function dialed(o: ConnectOptions): Promise<Galaxia> {
     const where = address(o.url);
     if (!where) {
       say(
-        "no Lighthouse found (no run/address.json in $GALAXIA_HOME or ~/.galaxia, no GALAXIA_URL): running without it",
+        "no Lighthouse found (no run/address.json in $LIGHTHOUSE_HOME or ~/.lighthouse, no LIGHTHOUSE_URL): running without it",
       );
       return false;
     }
@@ -247,7 +247,7 @@ async function dialed(o: ConnectOptions): Promise<Galaxia> {
       if (!(await once())) wait = Math.min(wait * 2, AGAIN[1]);
     }
   })();
-  return session.galaxia;
+  return session.lighthouse;
 }
 
 // In a process the platform started, the protocol's pipes are taken as the SDK is first imported (the module's doc).

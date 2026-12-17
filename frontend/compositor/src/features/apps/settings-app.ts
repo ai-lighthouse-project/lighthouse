@@ -7,7 +7,7 @@
 // Settings installing or uninstalling one or not. Opened unasked -- no model set, an agent's request -- only in the
 // app's main window: a window of its own (step 29) was opened for something else, which it shows in front; "No model
 // set" by its logo says it there too.
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 import { home, layout } from "../layout/provide";
 import { shell } from "../layout/shell";
 import { SNAPSHOT } from "../../core/page/state";
@@ -48,19 +48,19 @@ export function homeCame(requests: readonly { id: string }[]): void {
   void appHost.loaded().then(() => openSettings(`request/${encodeURIComponent(r.id)}`));
 }
 
-// "No model set" -- in config.toml or for this platform (GALAXIA_LLM_MODEL): every Gatherer call fails until one is -- on the
+// "No model set" -- in config.toml or for this platform (LIGHTHOUSE_LLM_MODEL): every Gatherer call fails until one is -- on the
 // logo, read as the page starts and each time its menu opens or the page comes back in front (Settings, in a frame,
 // may have set it); and, as the page starts with none, Settings opened at the model's box (a home with no group too).
 let modelAsked = false;
 async function modelFlag(first = false): Promise<void> {
   let s: { llm?: { model?: string }; env?: Record<string, string> } | null;
   try {
-    s = (await galaxia.system.config.read()) as typeof s;
+    s = (await lighthouse.system.config.read()) as typeof s;
   } catch {
     return;
   }
   if (!s) return; // (none read: nothing said)
-  const unset = !(s.llm && s.llm.model) && !(s.env || {}).GALAXIA_LLM_MODEL;
+  const unset = !(s.llm && s.llm.model) && !(s.env || {}).LIGHTHOUSE_LLM_MODEL;
   if (useChrome.getState().noModel !== unset) useChrome.setState({ noModel: unset }); // ("No model set": app/Live.tsx)
   if (first && unset && !modelAsked && !windowSpecHere) {
     // (a window of its own: not opened there, the main window's to open -- module doc)

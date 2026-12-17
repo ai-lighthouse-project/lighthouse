@@ -4,11 +4,11 @@
 // ExecutorRow); its apps, each selected by one -- each with its own close (an actor no bookmark: it goes with its app);
 // an app's own, its pencil and ×; their notifications, each opening its app where it says.
 import { Fragment } from "react";
-import { plural } from "@galaxia/ui/format";
-import { LOCAL } from "@galaxia/ui/home/executors";
-import { instanceName } from "@galaxia/ui/home/instances";
-import { appItem, key, taskId } from "@galaxia/ui/home/keys";
-import { frameOf } from "@galaxia/ui/stage/model";
+import { plural } from "@lighthouse/ui/format";
+import { LOCAL } from "@lighthouse/ui/home/executors";
+import { instanceName } from "@lighthouse/ui/home/instances";
+import { appItem, key, taskId } from "@lighthouse/ui/home/keys";
+import { frameOf } from "@lighthouse/ui/stage/model";
 import { Html } from "../page/PageNode";
 import {
   CardAct,

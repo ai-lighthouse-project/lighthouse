@@ -2,7 +2,7 @@
 // asks before it does anything, then says what it did; an app opened from its details; an agent's request answered.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia } from "../testing";
+import { fakeLighthouse } from "../testing";
 import { AppsPage } from "./AppsPage";
 import { Dialogs } from "./Dialogs";
 import { reload, useCatalog } from "./store";
@@ -37,7 +37,7 @@ const CATALOG: Catalog = {
       panel: true,
       schedules: [],
       open: { demo: 3, other: 1 },
-      data: { path: "/home/u/.galaxia/apps/browser/data", bytes: 7_340_032, there: true },
+      data: { path: "/home/u/.lighthouse/apps/browser/data", bytes: 7_340_032, there: true },
       failed: null,
     },
   ],
@@ -53,15 +53,15 @@ const CATALOG: Catalog = {
       default: false,
       state: "",
       error: "",
-      data: { path: "/home/u/.galaxia/apps/pager/data", bytes: 0, there: false },
+      data: { path: "/home/u/.lighthouse/apps/pager/data", bytes: 0, there: false },
     },
   ],
   broken: [{ name: "bad", folder: "/home/u/apps/bad", error: "no manifest", origin: "home" }],
   found: { added: [], gone: [], changed: [] },
 };
 
-/** The panel's `galaxia` (a fake), its calls answered as `answers` says (a value, or fn(args) -> it), each kept. */
-const answering = (answers: Record<string, unknown>) => fakeGalaxia(answers);
+/** The panel's `lighthouse` (a fake), its calls answered as `answers` says (a value, or fn(args) -> it), each kept. */
+const answering = (answers: Record<string, unknown>) => fakeLighthouse(answers);
 
 beforeAll(() => {
   // what Radix's menus need of a browser that jsdom lacks
@@ -138,7 +138,7 @@ describe("the Apps page", () => {
       running: false,
       panel: false,
       open: { demo: 1 },
-      data: { path: "/home/u/.galaxia/apps/memo/data", bytes: 0, there: false },
+      data: { path: "/home/u/.lighthouse/apps/memo/data", bytes: 0, there: false },
     };
     const fake = answering({
       "apps.catalog": { ...CATALOG, installed: [...CATALOG.installed, memo] },
@@ -155,7 +155,7 @@ describe("the Apps page", () => {
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Forget" })));
     expect(fake.made("apps.uninstall")).toEqual([{ name: "memo", data: false }]);
     expect(screen.getByRole("status").textContent).toBe(
-      "Forgot Memo. Its data is kept in /home/u/.galaxia/apps/memo/data.",
+      "Forgot Memo. Its data is kept in /home/u/.lighthouse/apps/memo/data.",
     );
   });
 

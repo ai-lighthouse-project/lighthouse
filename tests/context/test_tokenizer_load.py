@@ -1,4 +1,4 @@
-"""The token counter's encoding, loaded without holding up a count (galaxia/agents/context/models/tokenizer.py): a
+"""The token counter's encoding, loaded without holding up a count (lighthouse/agents/context/models/tokenizer.py): a
 load that hangs -- a download on a network that does not answer -- costs the first counts LOAD_WAIT at most, once, and
 they count approximately until it is there; a load that failed is tried again later, by a count that does not wait; and
 only the encoding's own regular file is reused from tiktoken's temporary folder, never a link or another file."""
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.models import tokenizer  # noqa: E402
+from lighthouse.agents.context.models import tokenizer  # noqa: E402
 
 
 class Encoder:

@@ -1,5 +1,5 @@
 """What the reader feels of Notifications (DESIGN.md, "The end", step 6: what wants the reader, its pop-ups, ported to
-the `galaxia` interface, then moved into a first party app drawn in the screen's corner), measured in Chrome on
+the `lighthouse` interface, then moved into a first party app drawn in the screen's corner), measured in Chrome on
 checkouts side by side -- each its own platform on the browser tests' home (tests/web_home.py --serve: the test apps
 installed, Notepad among them), its page as that checkout built it -- a round of each in turn, from a fresh page load:
 Notifications ready (the page's start to its first home taken), an app's notification sent to its pop-up drawn, and

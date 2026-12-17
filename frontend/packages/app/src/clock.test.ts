@@ -8,7 +8,7 @@ import { Response } from "./answers.ts";
 import { Clock, GRACE, RETRY_MIN, RETRY_ON_ERROR, schedulesOf } from "./clock.ts";
 import { fileBytes } from "./session.ts";
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-clock-"));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-clock-"));
 
 describe("a connected app's clock", () => {
   it("runs a schedule from its next time, once each time it is due, and keeps what it ran", async () => {

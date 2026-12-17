@@ -3,10 +3,10 @@
 // the actor the list has selected, this browser's start pick), what is typed, the choices made on this tab's page (none: as they start), why
 // nothing started, and what it is doing.
 import { create } from "zustand";
-import type { Place, StartApp, StartHome } from "@galaxia/ui/start-rules";
+import type { Place, StartApp, StartHome } from "@lighthouse/ui/start-rules";
 
 /** The home as the Launcher follows it (home.watch's topics: home.ts's TOPICS): the server's (generated, through
- * @galaxia/ui's start rules), its groups always, the rest as followed -- the open instances of apps among them. */
+ * @lighthouse/ui's start rules), its groups always, the rest as followed -- the open instances of apps among them. */
 export type LauncherHome = StartHome;
 
 /** An app found, as apps.list lists it (the server's AppListed, as far as it is known). */

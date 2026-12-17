@@ -68,10 +68,10 @@ class Plan:
             "context": " ".join(t.run for t in ctx if t.id != "ctx:ts"),
             "context_ts": "yes" if any(t.id == "ctx:ts" for t in ctx) else "",
             "context_os": json.dumps(["ubuntu-latest", "macos-latest"] if self.full and self.macos else ["ubuntu-latest"]),
-            "node": " ".join(n for n in node if n != "@galaxia/desktop"),
+            "node": " ".join(n for n in node if n != "@lighthouse/desktop"),
             "checks": " ".join(t.id.split(":", 1)[1] for t in self.chosen("checks")),
-            "frontend": "yes" if [n for n in node if n != "@galaxia/desktop"] or self.chosen("checks") else "",
-            "desktop": "yes" if "@galaxia/desktop" in node else "",
+            "frontend": "yes" if [n for n in node if n != "@lighthouse/desktop"] or self.chosen("checks") else "",
+            "desktop": "yes" if "@lighthouse/desktop" in node else "",
             # the browser tests on the TypeScript platform: the spec files (or every one: "all") and the engines, as
             # scripts/e2e.mjs takes them (a full run names none: every engine's projects, in one run)
             "browser": ("all" if len(specs) == len(self.every("playwright")) else " ".join(specs)) if specs else "",

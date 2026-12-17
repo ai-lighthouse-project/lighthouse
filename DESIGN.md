@@ -14,7 +14,7 @@ into the agent layer and core ("Steps 16-21: one repo, the plan").
 One name for each concept of the agent layer (step 20c: the inventory's glossary, the user's decisions of 2026-11-30).
 Code, internal docs and AgentAPI use these words, and what the user and agents see does too ("agent" in the Sidebar,
 Chat and `lighthouse agents` since "Agent, not actor"; "gatherer" in the settings, folders, columns, variables and flags
-step 21's home move renames). A term's type, where it has one, is the model's (galaxia/agents/model/agent.py): `AgentId`, `GroupId` (plain
+step 21's home move renames). A term's type, where it has one, is the model's (lighthouse/agents/model/agent.py): `AgentId`, `GroupId` (plain
 `str`), `HarnessName` (a NewType of `str`), `Role` and `RunPhase` (str enums, their words what the store, the log and
 AgentAPI's wire say: step 21's harness type cleanup).
 
@@ -29,7 +29,7 @@ AgentAPI's wire say: step 21's harness type cleanup).
 | **role** (`Role`) | What an agent is for besides its messages: coordinator (`Role.COORDINATOR`), or none (None). | (an attachment in `role`) |
 | **scope** | Whom a coordinator coordinates: all, groups, agents, and the platform's label for it. | over, node (the platform's) |
 | **attachment** | The platform's: an app instance an agent may use (its task's, or its group's), and the one an app's own agent was started for. The agent layer has none. | role JSON, app/key |
-| **watch** | An agent's request to be told when another stops working (`galaxia actors when`). | when |
+| **watch** | An agent's request to be told when another stops working (`lighthouse actors when`). | when |
 | **event** | One row of the log, read: its row, type, time, agent, payload, text, properties. | row, entry, item (as rows) |
 | **record** | An event that is not the conversation: a hook's, a harness's record's, the runtime's, coordination's, the platform's. | fact (but a harness's record's: `Facts`) |
 | **event type** / **property** | A declared kind of event (the agent layer's catalog, `model/event_types.py`), and a value it carries (`p_<name>`). | type_id (outside the store and the policy interface) |
@@ -142,7 +142,7 @@ with no word (each recorded process asked at every read; those seen running watc
 once one has ended); a turn gone stale (the reducer's, rung at its due time: `wake_at`, as before); an actor moved
 (its group's members read with each read, placement.py's, as before). The index keeps a snapshot in agent.db
 (`home_index`, `home_index_channels`) while the layer serves, so a restart reads only what came after it; its first
-build on a home is one pass over the log. `GALAXIA_HOME_INDEX_CHECK=1` compares every answer with the SQL read
+build on a home is one pass over the log. `LIGHTHOUSE_HOME_INDEX_CHECK=1` compares every answer with the SQL read
 (`data._agents`), which one-off reads (`home()` with no `Kept`: a snapshot, a command) still use.
 
 What else a read did once per group or per session, as a home grows in groups, sessions and apps (home-read, measured
@@ -174,14 +174,14 @@ start.
 
 `application_layer/` holds the platform's server (`server/`: its routes, the apps' host, the tool gateway, the page it
 serves), the installer (`installer/`: finding, installing and updating apps, each app's own environment, Lighthouse's
-index, a home's first run), the interface -- `interface/`, `galaxia_interface`: the contract between Lighthouse and its
+index, a home's first run), the interface -- `interface/`, `lighthouse_interface`: the contract between Lighthouse and its
 apps as data, with its test vectors and the Python both sides share ("Apps: the contract") -- what apps are written with
--- `sdk/`, `galaxia_app`, the library an app in its own process is written with (each its own package and pyproject,
-standard library only: the `galaxia` object, carried over the app's stdin and stdout), and the panel kit the server
+-- `sdk/`, `lighthouse_app`, the library an app in its own process is written with (each its own package and pyproject,
+standard library only: the `lighthouse` object, carried over the app's stdin and stdout), and the panel kit the server
 serves every panel (`frontend/packages/kit`'s build, in `server/panel_kit/`) -- and `testing/`, what an app's repository
 tests itself with; the page is `frontend/compositor/`. Lighthouse ships only its first party apps (`apps/` at the
 repository's root, none yet: "Apps: the contract"); the apps a home starts with (Files, Notes, the Browser, the LaTeX
-editor, DocWriter, Paper news, Slack, Terminal) are repositories of their own (github.com/ai-lighthouse-project/galaxia-<app>),
+editor, DocWriter, Paper news, Slack, Terminal) are repositories of their own (github.com/ai-lighthouse-project/lighthouse-<app>),
 listed by Lighthouse's index (`installer/index.toml`) and installed from git by a home's first run
 (`installer/first_run.py`) into Lighthouse's home, `<home>/apps/`; the file editor Files and the LaTeX editor build on is a library of its own (lighthouse-fileedit, its
 Python package with its panel's code inside, which an app's backend serves its panel: "The end"). How apps run in it:
@@ -195,8 +195,8 @@ Python package with its panel's code inside, which an app's backend serves its p
 | `apps` | The apps: host, catalog, schedules, notices, live docs, the gateway (`/mcp`); each app's backend a process of its own, its calls checked by its capabilities in one place (`server/apps/`); plain shells are the Terminal app's (an app like any other) | `app_host.py`, `app_*.py`, `apps/`, `livedocs.py`, `tool_gateway.py`, `access.py`, `mcp.py` |
 | `agents` | The only caller of `AgentAPI`: the client, the contributions every agent is started with, the feeds into `views`, the terminal relay | New |
 
-What the application keeps is its own, at the top of Lighthouse's home (`server/galaxia_home.py`: the home's layout), apart
-from ag's home in it (`<home>/ag/`): `server/store.py` keeps its database there, `galaxia.db`, and its files are
+What the application keeps is its own, at the top of Lighthouse's home (`server/lighthouse_home.py`: the home's layout), apart
+from ag's home in it (`<home>/ag/`): `server/store.py` keeps its database there, `lighthouse.db`, and its files are
 beside it (step 13a, "The end"; "As built (Lighthouse's own home)"). A change reaches the screen in one path: the agent layer's feed arrives
 at `agents`, `views` recompute the records it affects, and the server's sync hub sends a patch to the pages subscribed
 to that topic.
@@ -210,11 +210,11 @@ calls go as JSON lines over `~/.ag/agent.sock`.
 |---|---|
 | Agents | `start`, `send`, `stop`, `answer`, `dismiss_notice`, `close`, `reopen`, `discard`, `rename`; `agents`, `state`, `agent_now`, `detail`, `harnesses`, `models`; `run_of` (32.2b: whose run a call's token is); `old_rule` (32.3a: the runs still on the old rule); `switch_harness` |
 | An agent's terminal | `open_terminal`, `type`, `resize`, `output` |
-| What agents ask of one another | `actors_list`, `actors_coordinators`, `actors_show`, `actors_who`, `actors_send`, `actors_new`, `actors_apps`, `actors_wait`, `actors_close`; `actors_reach`, `actors_find` -- the platform's alone since 11.0 (37.3c), each made as the agent it names: the galaxia app's actors_* tools pass the first nine through (coordinate's actors.call_as), as an agent's galaxia actors reaches them; and, for the galaxia app's watches and subagents (step 37.3a, 10.31), `watch_look`, `watch_tell`, `subagents_look`, `watches_handover`, `watches_handed`, (10.35) `subagents_handover` -- the agent service's own look and telling, nothing kept here (the three handovers go in 12.0) |
+| What agents ask of one another | `actors_list`, `actors_coordinators`, `actors_show`, `actors_who`, `actors_send`, `actors_new`, `actors_apps`, `actors_wait`, `actors_close`; `actors_reach`, `actors_find` -- the platform's alone since 11.0 (37.3c), each made as the agent it names: the lighthouse app's actors_* tools pass the first nine through (coordinate's actors.call_as), as an agent's lighthouse actors reaches them; and, for the lighthouse app's watches and subagents (step 37.3a, 10.31), `watch_look`, `watch_tell`, `subagents_look`, `watches_handover`, `watches_handed`, (10.35) `subagents_handover` -- the agent service's own look and telling, nothing kept here (the three handovers go in 12.0) |
 | Organization | `make_group`, `rename_group`, `merge_groups`, `split_group`, `move`; `set_scope`, `scopes`, `covering`, `set_role`. A coordinator is `start` with `role="coordinator"`, then whom it coordinates `set_scope` (step 19b, phase 4: the list's folders are the platform's); a running agent made one, or ordinary again, `set_role` (step 26). |
 | History | `events`, `event_body`, `event`, `transcript`, `read`, `group_events`, `tasks`, `find`, `picked_events`, `turn_files`, `turn_file`, `turn_counts`, `image`, `build`, `complete`, `save_for_harness` |
 | Apps' events | `app_events` |
-| Settings, identity | `config`, `set_model`, `set_defaults`, `save_config`, `whoami`, `contribute`; `galaxia_instances`, `route` (step 43 I5b: the server's Lighthouse instances, and what one's platform asks of another's, through the router) |
+| Settings, identity | `config`, `set_model`, `set_defaults`, `save_config`, `whoami`, `contribute`; `lighthouse_instances`, `route` (step 43 I5b: the server's Lighthouse instances, and what one's platform asks of another's, through the router) |
 | Feeds | `changes(since)`, `new_events(after)`, `output(terminal)`, `live_replies` (the latest transient reply text of an agent as it grows) |
 
 - Every command answers `v`, the version at which its effect appears in `changes`. The application layer passes it on
@@ -241,7 +241,7 @@ calls go as JSON lines over `~/.ag/agent.sock`.
   application.py's types, errors.py, the services' interfaces, and DESIGN.md's tables (this one, the transitional
   calls', the boundary's). Enough for a client in another language: a TypeScript one comes with step 15.
 - `loopback.py` sends every call through `json.dumps` and `json.loads` to a `LocalAgentAPI`, in one process; the
-  Python server used it with `GALAXIA_AGENT_API=loopback` (the agent layer's tests do, since step 15.12a deleted that
+  Python server used it with `LIGHTHOUSE_AGENT_API=loopback` (the agent layer's tests do, since step 15.12a deleted that
   server). A feed answers an iterator of JSON-safe items.
 - `client.py` sends them over the home's daemon's socket ("The socket", below): how the platform reaches its agents
   by default ("The switch").
@@ -289,8 +289,8 @@ step; "now" what changed.
 | `sessions`, `session` | (agent) | [dict], dict: a session's row | yes | |
 | `home_records` | group, agents | [dict] | yes | |
 | `put_away` | agent, unused_since | bool | yes | |
-| `actors_op` | actor, op, body: dict | dict | yes | gone, step 22.4b (AgentAPI 9): `galaxia actors`' calls each its own, below |
-| `actors_reach`, `actors_find` | ref, ownable; actor | `Reach`, `ActorShown` | new | step 22.4b: whom an agent reaches, and the agent a name names for it -- what the platform asks for its own `galaxia actors folders`, `folder`, `move`, `save`, `unsave`, `alone`, as the platform for the agent (`actor`); the rest of `galaxia actors` is the agent's own calls (`actors_list`, ...: "What agents ask of one another", above), made of the agent service by the command itself, which the platform's /api/actors/<op> passes on for one release |
+| `actors_op` | actor, op, body: dict | dict | yes | gone, step 22.4b (AgentAPI 9): `lighthouse actors`' calls each its own, below |
+| `actors_reach`, `actors_find` | ref, ownable; actor | `Reach`, `ActorShown` | new | step 22.4b: whom an agent reaches, and the agent a name names for it -- what the platform asks for its own `lighthouse actors folders`, `folder`, `move`, `save`, `unsave`, `alone`, as the platform for the agent (`actor`); the rest of `lighthouse actors` is the agent's own calls (`actors_list`, ...: "What agents ask of one another", above), made of the agent service by the command itself, which the platform's /api/actors/<op> passes on for one release |
 | `read_by_kind`, `agent_history`, `event_parts` | a read's id, agent and rows, or a row; group | dict | yes | |
 | `stored_events` | group, rows | [dict] | yes | |
 | `job`, `stop_job` | job's id; wait | dict, nothing | yes | |
@@ -299,7 +299,7 @@ step; "now" what changed.
 | `runs_under`, `has_calls`, `group_names` | group, or agent and group | text, bool, [text] | yes | |
 | `set_role(agent, role)` | agent, role | `v` | yes | step 26 (AgentAPI 10.4): a running agent made a coordinator agent (a lead) or ordinary again. The transitional one of that name went at step 20c phase 5 (AgentAPI 7): an app's own agent is the platform's to record, the agent layer's role coordinator or none |
 | `writers` | directories, since | {path: [dict]} | yes | |
-| `has_log`, `merged` | group, or nothing | bool | new | gone, step 19: the home's paths, core's (galaxia/core/home.py's `log_db`), read by the platform itself; before, step 13a: what the apps' host read of ag's files itself (home_kit's `db_path`, `merged`): whether a group has its log yet, to write its records held till then; whether the home's groups are in its one database, to name a context event's group |
+| `has_log`, `merged` | group, or nothing | bool | new | gone, step 19: the home's paths, core's (lighthouse/core/home.py's `log_db`), read by the platform itself; before, step 13a: what the apps' host read of ag's files itself (home_kit's `db_path`, `merged`): whether a group has its log yet, to write its records held till then; whether the home's groups are in its one database, to name a context event's group |
 | `start_watching`, `serve_at`, `listening`, `shutdown` | (url) | nothing, text | yes | `shutdown` also ends every feed |
 | `home_agents` | app_record_types | dict | yes | read with no change of groups half made; names due typed as it reads |
 | `start_options`, `snapshot` | (app_record_types) | dict | yes | |
@@ -340,7 +340,7 @@ three ways, which the agents' branches shared, is the live documents' own again:
 
 `agent_layer/api/wire.py`: JSON lines over the Unix socket `<home>/agent.sock` (mode 0600), both ways on one
 connection -- but for a home whose real path is too long for a socket's (AF_UNIX's 104 bytes on macOS, 108 on Linux),
-whose socket is `galaxia-<hash of that path>.sock` in the temporary folder (`wire.paths`, which the daemon and every
+whose socket is `lighthouse-<hash of that path>.sock` in the temporary folder (`wire.paths`, which the daemon and every
 application of the home find it by, however each spells the home's path). Either side asks the other:
 
 | Message | What it is |
@@ -384,7 +384,7 @@ back; when it goes, the one before it.
 
 ## The daemon
 
-`python -m galaxia.agents.service --home H` (`galaxia/agents/service.py`, `agent_layer/daemon.py` until step 18): the
+`python -m lighthouse.agents.service --home H` (`lighthouse/agents/service.py`, `agent_layer/daemon.py` until step 18): the
 agent layer in its own process, the agent service. It builds the agent side (`side.py`'s `build`) with the callbacks
 over the socket, follows ag (`start_watching`), and serves AgentAPI on `<home>/agent.sock`. Under the supervisor
 (`lighthouse start`, since step 18: "As built (step 18)", under "Steps 16-21") its agents' processes and terminals are the
@@ -393,13 +393,13 @@ none), it holds them itself, so that a platform's restart ends none.
 
 - **Started** by the supervisor (`lighthouse start`), or, alone, by a platform not run by one (`client.py`) when it
   connects and none runs: detached, in a session of its own, its output in its log, so it outlives the platform. Its
-  arguments: `--no-live-updates` for a platform served without them. By hand: `python -m galaxia.agents.service --home H`.
+  arguments: `--no-live-updates` for a platform served without them. By hand: `python -m lighthouse.agents.service --home H`.
 - **One per home**: it holds `<home>/agent-daemon.lock` (flock) while it runs and writes its pid in
   `<home>/agent-daemon.pid`. Another started for the home exits at once (`ALREADY_RUNS`), saying which runs; two
   platforms starting at once share the one that took the lock.
 - **Logs** to `<home>/logs/agent-daemon.log`: what it does (connections, refusals, calls back with no application) and
   its output and errors.
-- **Stops** on SIGTERM (SIGINT, SIGHUP), or `python -m galaxia.agents.service --home H --stop`, which sends it and waits;
+- **Stops** on SIGTERM (SIGINT, SIGHUP), or `python -m lighthouse.agents.service --home H --stop`, which sends it and waits;
   also when its socket or its lock is gone (its home removed, or another daemon in its place). Stopping, it closes its connections
   and shuts the agent side down -- every agent's process ended, as the platform's end did before -- and removes its
   socket and pid file. The platform's end does not stop it: the client's `shutdown` ends only its connection.
@@ -414,19 +414,19 @@ none runs, unless its home was removed), registers again, and its `rings` say ev
 every page's home again. A call
 made meanwhile waits `CONNECT_WAIT` for it, then is refused; one in flight when it ended is refused (`wire.Lost`).
 
-**The switch.** The platform (`galaxia`; the TypeScript one since step 15.11, the only one since 15.12a) reaches its
+**The switch.** The platform (`lighthouse`; the TypeScript one since step 15.11, the only one since 15.12a) reaches its
 agents over the home's agent service, so a platform restarted leaves them running. (The Python server took
-`GALAXIA_AGENT_API` -- `in-process`, the agent layer inside its process; `loopback`, the same through JSON -- for its
+`LIGHTHOUSE_AGENT_API` -- `in-process`, the agent layer inside its process; `loopback`, the same through JSON -- for its
 tests; the TypeScript platform refuses both. The agent layer's client keeps the modes for its own tests.)
 
-`GALAXIA_DAEMON_STOPS_WITH_PLATFORM=1` makes a test's daemon stop with its platform: as one closes, when no other
+`LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM=1` makes a test's daemon stop with its platform: as one closes, when no other
 connection is left (its `leave`), or `ALONE_GRACE` seconds after the last connection went, for a platform killed
 without saying it leaves. The test suite in socket mode and the browser tests run with it, so each daemon ends with
 its scratch home.
 
 **After a pull.** The daemon runs the code it started with, and outlives the platform: a restarted platform runs the
 new code, its agents' side the old, until the agent service is started again -- under the supervisor `lighthouse restart
---agents`, its agents going on; alone, stopped (`python -m galaxia.agents.service --home H --stop`, which ends its
+--agents`, its agents going on; alone, stopped (`python -m lighthouse.agents.service --home H --stop`, which ends its
 agents) and started again by the next platform. A change of the protocol between them (`PROTOCOL_VERSION`) makes the
 two refuse each other, saying so.
 
@@ -462,7 +462,7 @@ Next, one step each, in this order. Each step keeps every Playwright spec, scree
    Details. Today each of those is a mount of its own. Second, because about half of the mounts
    (cards, frames, heads, minimized lines, Details) and all of the "kept drawn off the page" rules are
    per pane, and because `patch()` and `keepingPlace()` exist only to keep React's nodes in hand-drawn DOM. Chat's link
-   to the page goes with it. A view of the reader's own (`<home>/galaxia/views/`) keeps building nodes; the pane puts
+   to the page goes with it. A view of the reader's own (`<home>/lighthouse/views/`) keeps building nodes; the pane puts
    them in place (`compat/`).
 3. **The list's column** (`features/list/list.ts`'s `renderAgents`, `modes.ts`, `hover-card.ts`, `drag.ts`,
    `pick-bar.tsx`). The list, rail, monitor and hover card are React already; only the code that decides when to draw
@@ -535,7 +535,7 @@ generated files, the builds), 81 browser test files of the page, 6 of the deskto
   platform's agents part, the runtime, the stub harness, the service); groups' and folders' tests `platform.places` and
   `agents.organization`; a conformance scenario its part of the platform and `@stack` (the command, the supervisor,
   the services, the agent service, the platform's frame). A test crossing parts is tagged with each. A Python test importing the
-  harness (galaxia.testing) starts a platform: `@stack` besides its imports.
+  harness (lighthouse.testing) starts a platform: `@stack` besides its imports.
 - **Always**: the whole repository's rules (tests/test_layers.py, tests/context/test_layout.py, test_agent_parts, the
   map's own test) run on any change but docs.
 - **Every test module on a home of its own**: each imports the suite's guard (tests/_suite_home) at its top, before
@@ -545,7 +545,7 @@ generated files, the builds), 81 browser test files of the page, 6 of the deskto
 - **Every test module closes what it opens**: the guard counts the files each module leaves open as its tests end, and
   fails one leaving more than 8 (tests/_suite_home/files.py) -- a whole run in one process holds what every module
   leaves, and stopped at a Mac's 2,560 when each test home's connections stayed open on the test's thread (2,776 over
-  the suite: `connection.release()` in tearDown, as galaxia/testing's HomeBase does). The `pyrun` command raises its
+  the suite: `connection.release()` in tearDown, as lighthouse/testing's HomeBase does). The `pyrun` command raises its
   own limit to 10,240 besides, as a backstop.
 
 ### What a change selects
@@ -553,7 +553,7 @@ generated files, the builds), 81 browser test files of the page, 6 of the deskto
 | A change to | selects |
 |---|---|
 | docs (`*.md`) alone | nothing -- but a test that reads one (`[docs] checked_by`: DESIGN.md's AgentAPI section, test_agent_api) |
-| the shared base: the CI workflow, the lockfile, pyproject.toml, build.mjs, the harness (galaxia/testing), lint and format configuration, the selection and the quarantine | every test |
+| the shared base: the CI workflow, the lockfile, pyproject.toml, build.mjs, the harness (lighthouse/testing), lint and format configuration, the selection and the quarantine | every test |
 | a suite's runner (playwright.config.ts, scripts/e2e.mjs, e2e/test.ts) | that suite's every test |
 | a test's own file (a test module, a spec, a package's `*.test.ts`, a spec's screenshots) | that test |
 | a test helper (a module of tests/, an e2e helper) | the tests importing it, those `[[support]]` names, else those whose files name its folder; a removed helper no test names: nothing |
@@ -587,8 +587,8 @@ tests left their folders in the system's temporary folder: 371,394 entries, 8.6 
 
 **The example app's browser tests** (the `app-e2e` suite: tests/apps/notepad/e2e/, Notepad laid out as an app's own
 repository is, and run as one runs its own -- its playwright.config.ts starting a platform of the installed Lighthouse,
-GALAXIA_PYTHON's, on the harness's test home with the app installed, galaxia/testing/README.md): `run` runs them from
-the app's folder in Chromium, GALAXIA_PYTHON the run's Python and GALAXIA_E2E_PORT a free port, after the build, their
+LIGHTHOUSE_PYTHON's, on the harness's test home with the app installed, lighthouse/testing/README.md): `run` runs them from
+the app's folder in Chromium, LIGHTHOUSE_PYTHON the run's Python and LIGHTHOUSE_E2E_PORT a free port, after the build, their
 report judged with the quarantine (`python -m tests.selection run --suite app-e2e`); CI's browser job, in a step of
 its own after the page's, when the plan selects them (its `app_e2e` list), in Chromium in every run, judged apart.
 Their Playwright is the workspace's: tests/apps/notepad is a package of the pnpm workspace (pnpm-workspace.yaml, the
@@ -634,7 +634,7 @@ everything (the replay below), about 27 minutes here (the Python suite about 14,
 and the repository's checks 4, the TypeScript platform's Python tests 3, the rest 2: estimated).
 
 **Settings' Update** (the logo's menu, its top right; 2026-12-04, the user's choices) does the same from the page, as
-`lighthouse update` (galaxia/cli/update.py) does from a terminal -- the update script's rules in the repository. Pressed,
+`lighthouse update` (lighthouse/cli/update.py) does from a terminal -- the update script's rules in the repository. Pressed,
 it asks the platform's `update.plan` (the system tier's, `manage_apps`: the command's `--plan`, run as a job) and
 shows: the commits, folded; what restarts and what that closes -- decided from the target's own map of parts (a
 service restarts when a changed file is in a part it runs or depends on, so a contract's change restarts both sides
@@ -645,7 +645,7 @@ by the map) not the target's, or older than an earlier update's build -- and eac
 the go-live check's size (`--plan --tests`); the apps from git with a newer commit, each ticked, with its open
 panels. **Update** runs the go-live check first; **Update without the tests** is `--force`. The update itself
 (`update.start`, `--start`) runs in a session of its own, outside the supervisor's process groups, so it outlives the
-restarts it makes -- in a full restart, the supervisor's own: `lighthouse stop --all` on the old code, then `galaxia
+restarts it makes -- in a full restart, the supervisor's own: `lighthouse stop --all` on the old code, then `lighthouse
 start` where the platform listened. A failure before anything restarted puts the checkout back and builds it again.
 Its steps are kept in <home>/run/update.json (`update.progress`, read each second across the platform's restart),
 its output in <home>/logs/update-<time>.log; the page loads itself again once Lighthouse runs on the new code. Run on
@@ -657,7 +657,7 @@ README change through the go-live check (0 tests selected, its worktree readied,
 
 `tests/quarantine.toml`: a test that fails without a change to blame -- each with why and the day -- still runs, but
 its failure fails no job; the job's summary lists how each quarantined test did. The map's test checks each entry
-names a test there is. Seeded (2026-12-03): test_galaxia_supervised's platform switch (about 1 run in 20), the agents
+names a test there is. Seeded (2026-12-03): test_lighthouse_supervised's platform switch (about 1 run in 20), the agents
 part of the conformance suite on the Python job, test_platform's `--out` command test (CI only), Manage groups' keys
 test (groups-app.spec, in combined runs), the desktop app's tab opened while its pane shows something else -- the
 first three gone with the Python server (15.12a), and with them an entry's `platform` (one platform runs every test);
@@ -683,16 +683,16 @@ that moved every part), the share of each suite a commit's change selects:
 | all tests | 55% | 66% | 100% | 0 | 63 |
 
 63 select everything: 32 a change to the shared base (the harness 10, the workflow 7, pyproject.toml 5, the lockfile
-3, ...), 31 files that are no longer there (step 22's ag/, agent_layer/, galaxia/agents/api/: no part maps a path gone).
+3, ...), 31 files that are no longer there (step 22's ag/, agent_layer/, lighthouse/agents/api/: no part maps a path gone).
 The other 137 select 35% of the tests (median 31%, p90 77%). No commit selects nothing: a docs change selects the test
 reading DESIGN.md. The page's browser tests are the least divisible: every one loads the compositor, the Sidebar and
-the platform's frame, so a change to any of them -- or to `@galaxia/ui`, `kit`, `tokens`, `protocol` under them, or
+the platform's frame, so a change to any of them -- or to `@lighthouse/ui`, `kit`, `tokens`, `protocol` under them, or
 `utils/rpc` under the link -- selects all 80.
 
 Ten deliberate breaks, each in a scratch commit (2026-12-03), and the selected tests alone run, nearest first: each
 break failed one of them -- the agent layer's organization (the conformance suite's places part), the platform's
-places (@galaxia/platform's tests), Chat's backend, the Sidebar's panel, @galaxia/protocol, the compositor (each its
-package's unit tests), galaxia/utils/files (test_file_activity), core's home (test_services), agent_api.json
+places (@lighthouse/platform's tests), Chat's backend, the Sidebar's panel, @lighthouse/protocol, the compositor (each its
+package's unit tests), lighthouse/utils/files (test_file_activity), core's home (test_services), agent_api.json
 (test_agent_api), the Python server's titles (test_application_store).
 
 Billed minutes (estimated from the selections, each job's tests counted evenly; GitHub rounds each job up):
@@ -720,7 +720,7 @@ The browser tests' minutes are estimates since they run in parallel workers (2 o
 
 Each stage keeps everything working and the test suites passing.
 
-0. **Copy.** This repository from `actor-gatherer`, with its history; packaged as `galaxia`; this design; layer checks.
+0. **Copy.** This repository from `actor-gatherer`, with its history; packaged as `lighthouse`; this design; layer checks.
 1. **AgentAPI.** Its types and calls in `agent_layer/api`, and an in-process implementation that delegates to today's
    code. During the move, `agent_layer/api/local/` is the one part allowed to import `ag_dashboard`.
 2. **The application layer calls agents only through AgentAPI**, one area at a time.
@@ -748,10 +748,10 @@ Each stage keeps everything working and the test suites passing.
    "Moving the page to React", above.
 7. **The daemon.** The agent layer in its own process, behind `~/.ag/agent.sock`. Restarting the platform then stops
    no agent. First, in one process, the boundary made ready for the socket ("The boundary"): every call works through
-   JSON (`agent_layer/api/loopback.py`, which the platform uses with `GALAXIA_AGENT_API=loopback`), and nothing live
+   JSON (`agent_layer/api/loopback.py`, which the platform uses with `LIGHTHOUSE_AGENT_API=loopback`), and nothing live
    crosses -- the application keeps its own hub, rung by the agent layer's `rings`. Then the socket and the daemon
    ("The socket", "The daemon"), with the contributions and the application's side called back over it: opt-in with
-   `GALAXIA_AGENT_API=socket`. Then the live documents' calls by path, carried the same way; then socket mode the
+   `LIGHTHOUSE_AGENT_API=socket`. Then the live documents' calls by path, carried the same way; then socket mode the
    default for the platform ("The switch"). Not done: the daemon supervising ag's hook servers (ag's launcher still
    starts them), and `ag actors` reaching the daemon (it reaches the platform, whose `actors_op` asks it): stage 8's.
 8. **ag out.** `ag/` and `harness_kit/` deleted from this repository: a dependency, their own repository
@@ -777,13 +777,13 @@ Each stage keeps everything working and the test suites passing.
    package.json is now the workspace's alone. And where ag finds the platform outside an agent (no AG_PLATFORM):
    Lighthouse's platform keeps its address in its own folder (step 13a), so `ag actors` (`ag/cli/actors.py`'s
    `platform_url`, by `config.py`'s `dashboard_address` (gone since), and AG_PLATFORM's help there) and agapps
-   (`ag/cli/pylib/agapps.py`'s `platform`, its doc) read `<home>/galaxia/address.json`, not `dashboard/address.json`
+   (`ag/cli/pylib/agapps.py`'s `platform`, its doc) read `<home>/lighthouse/address.json`, not `dashboard/address.json`
    (actor-gatherer's); `ag home merge`'s check that nothing uses the home (`ag/ag_harness/store/merge.py`'s
    `busy`) reads both, as either actor-gatherer or Lighthouse may run on a shared home. (Step F, the agent layer's data in its own folder
    of the home, changed nothing of ag: it reads none of what moved.) And, at ag's v0.2.0, made in its repository for
    Lighthouse's own home: where a platform serving a home names itself, `<home>/platform.json` (`ag/ag_harness/platform.py`:
    `serving`, `stopped`, `named`, `running`), which `ag actors` (`platform_url`), agapps and `ag home merge`'s `busy`
-   read instead of `galaxia/address.json` and `dashboard/address.json` (config.py's `dashboard_address` gone, ag's words
+   read instead of `lighthouse/address.json` and `dashboard/address.json` (config.py's `dashboard_address` gone, ag's words
    for none found no longer pointing at `ag dashboard`); and `migrate.READER`, its patterns of actor-gatherer's
    own commands, removed, `migrate.reader()` kept. And, at ag's v0.3.0, the rename ("The rename", below): its words
    the platform's, not a dashboard's -- `ag/cli/actors.py`'s `platform_url` and PLATFORM_VAR, AG_PLATFORM;
@@ -794,58 +794,58 @@ Each stage keeps everything working and the test suites passing.
 
 ### Apps: plan
 
-After stage 7, everything around agents becomes an app, written against one interface (`galaxia_app`), each in its
+After stage 7, everything around agents becomes an app, written against one interface (`lighthouse_app`), each in its
 own process. In order; each step keeps everything working and the suites passing:
 
-A. **The protocol and the library.** The `galaxia` object defined once (`application_layer/galaxia_app/galaxia_app/
+A. **The protocol and the library.** The `lighthouse` object defined once (`application_layer/lighthouse_app/lighthouse_app/
    definition.py`), carried over each app's stdin and stdout (JSON lines, raw bytes, streams); the library apps
    import; the platform running every app as its own process, checking each call's capability in one place;
    versions guarded by a schema test; the test app `notepad` on it.
-B. **The panel's side.** `Galaxia.connect()` with the same calls; each app's panel on a port of its own (not
+B. **The panel's side.** `Lighthouse.connect()` with the same calls; each app's panel on a port of its own (not
    `<name>.localhost`, which Safari can't reach), talking to the server directly over one WebSocket on that origin --
    the same messages as the backend's stdin and stdout, the same dispatcher and capability check -- and to the
-   platform's page only for `galaxia.ui`, what acts on the page itself; the browser tests in Chromium, Firefox and
+   platform's page only for `lighthouse.ui`, what acts on the page itself; the browser tests in Chromium, Firefox and
    WebKit.
 C. **The seven apps onto the library** (Browser, DocWriter, Files, LaTeX, Notes, Paper news, Slack), each with its tests
    -- Python and browser -- in its own folder, using the test Lighthouse and a browser-test harness Lighthouse ships; the
    host's own tests on `notepad`; the host naming no app. **Done** (2026-11-25), in two passes: each app moved onto the
-   library as it was (its backend a process of its own, its panel on `Galaxia.connect()`, its tests in its folder, run
+   library as it was (its backend a process of its own, its panel on `Lighthouse.connect()`, its tests in its folder, run
    by CI's `apps` job); then the platform pass, protocol 1.2 ("Apps: the contract", below) -- the backend a plain
-   program, routes, `events.on`, settings, panels' own connections, `galaxia.request` / `stream` / `url` -- with its app
+   program, routes, `events.on`, settings, panels' own connections, `lighthouse.request` / `stream` / `url` -- with its app
    step, each app a package on 1.2's calls, after which what 1.2 replaced was removed. Done first, so each app's move is
    about it alone: what a process app needed that the in-process ones had (a file served from disk, `Response.file_at`;
    an editor seat of the shared files per connection; `ui.request_focus`: protocol 1.1); the host naming no app, and
    running with none (`tests/test_platform_apps.py`; a platform with no app in the browser tests, `no-apps.spec.ts`);
    the host's tests on the test apps (`tests/apps/`: Notepad, Scribe, an app that starts an agent, Shelf, an app of the
-   group's); the harness (`galaxia/testing/`, its README) and the app author's guide
-   (`application_layer/galaxia_app/README.md`). The browser tests run on two platforms: the host's, with the test apps
+   group's); the harness (`lighthouse/testing/`, its README) and the app author's guide
+   (`application_layer/lighthouse_app/README.md`). The browser tests run on two platforms: the host's, with the test apps
    alone, and the apps' own specs', with the seven too, until each leaves with its specs.
-D. **Each app its own repository** (`galaxia-<app>`, from its folder with its history), its tests passing against an
+D. **Each app its own repository** (`lighthouse-<app>`, from its folder with its history), its tests passing against an
    installed Lighthouse. Each folder stands alone (2026-11-25): its Node packages its own (`package.json`,
    `pnpm-lock.yaml`), its CI (`.github/workflows/tests.yml`: Lighthouse checked out with a read-only deploy key, the
-   secret `GALAXIA_DEPLOY_KEY`; without it the run says so and stops, passing), a README; split out with `git subtree
+   secret `LIGHTHOUSE_DEPLOY_KEY`; without it the run says so and stops, passing), a README; split out with `git subtree
    split --prefix=ag_apps/<app>`, each split's tests passing from a clone of its own.
 E. **Lighthouse's index lists them; a new home installs them on its first run.** `ag_apps/` leaves this repository.
-   **Done** (2026-11-25). A home's apps are installed in Lighthouse's own folder of it, `<home>/galaxia/apps/<name>/`, each
+   **Done** (2026-11-25). A home's apps are installed in Lighthouse's own folder of it, `<home>/lighthouse/apps/<name>/`, each
    with its data folder (`data/`), its process's log and its agent's folder: `<home>/apps/` is actor-gatherer's, whose
    platform on a shared home finds its own apps there and lets one there take over its own of the same name -- and
    Lighthouse's data/ and agent/ were its paths too. An app's data folder, the first time it is asked for, takes over a copy
    of what it kept in `<home>/apps/<name>/data` (copied, never moved: actor-gatherer's goes on using its own). The index,
-   `galaxia/platform/index.toml`, lists the seven from their repositories, each `default`; `galaxia` on a
-   home without its mark (`<home>/galaxia/first_run.json`) installs the defaults from git in the background, the
+   `lighthouse/platform/index.toml`, lists the seven from their repositories, each `default`; `lighthouse` on a
+   home without its mark (`<home>/lighthouse/first_run.json`) installs the defaults from git in the background, the
    platform usable at once, the Apps page showing each waiting, installing, or failed with why (no network, no access to
    a private repository) with a Retry; the mark is written once every default was tried, so an app uninstalled after is
-   not installed again. `GALAXIA_APPS_INDEX` names another index ("" none): Lighthouse's tests, its test harness and its
+   not installed again. `LIGHTHOUSE_APPS_INDEX` names another index ("" none): Lighthouse's tests, its test harness and its
    browser tests read none, and its first run's test installs the test apps from file:// repositories. Gone with
    `ag_apps/`: the built-in apps and their mechanism (`BUILTIN`, `restore`, config.toml's `[apps] removed`, the "comes
    with ag" refusal), `slack_sdk` in the platform extra, CI's `apps` job (each repository runs its own). The harness
    gives an app's own tests what they reached into the platform for (`d.data_folder`, `d.in_task`, `d.schedules`,
-   `d.adopt_actors`), and the panel lint (`python -m galaxia.testing.lint_panels`).
+   `d.adopt_actors`), and the panel lint (`python -m lighthouse.testing.lint_panels`).
 F. **A database for each layer.** `dashboard.db` split: the agent layer's tables in its own file, the application's in
    its own; `home_kit/` gone. (Built with step 13 but for `home_kit/`: "Step 13a as built", "Step F as built".)
 G. **Chat as an app.** The agent's conversation view -- Chat, with its turns, its message box, questions and
    permissions answered, pasted files, its files and commands -- an app like any other, opened for an agent as a
-   pane is now. What it needs of `galaxia` beyond today's calls: an agent's turns as Chat shows them, as they change
+   pane is now. What it needs of `lighthouse` beyond today's calls: an agent's turns as Chat shows them, as they change
    (today's `chat_view` stream); the agent's terminal (its output and keys); uploads; renaming, closing, reopening
    and discarding an agent. These come as calls of the definition, each behind a capability (`chat`) only a first
    party app may ask. Then the page itself holds no agent view of its own: panes are apps. Built ahead of it, so
@@ -873,8 +873,8 @@ G. **Chat as an app.** The agent's conversation view -- Chat, with its turns, it
       the page's extracts use too). The page is unchanged.
    2. **The Chat app** (`apps/chat/`): its panel on those calls, and a small backend of its own for
       what only Chat keeps, which moves into it then: the History view's extract records (`server/extracts.py`,
-      `/api/history/extract`, `save`, `delete`, `<home>/galaxia/extracts/`) and the reader's own chat views
-      (`/api/views`, `/views/<name>`, `<home>/galaxia/views/`). The hot path -- the view, send, Esc, the terminal,
+      `/api/history/extract`, `save`, `delete`, `<home>/lighthouse/extracts/`) and the reader's own chat views
+      (`/api/views`, `/views/<name>`, `<home>/lighthouse/views/`). The hot path -- the view, send, Esc, the terminal,
       the files -- goes panel to platform to agent layer, never through its backend.
    3. **The page's own pane gone**: an agent's pane is the Chat app's panel.
 H. **The app manager as an app.** The Apps page -- what is installed, installing, updating, uninstalling, what each
@@ -888,10 +888,10 @@ list, the layout of panes and tabs, and the frames apps draw in.
 ### The end: Lighthouse as a platform, a compositor and apps
 
 Decided 2026-11-25. Every piece of UI is either the compositor or an app; both reach the application layer only through
-the `galaxia` interface. The application layer is the platform and nothing else.
+the `lighthouse` interface. The application layer is the platform and nothing else.
 
 **The interface, two tiers.** The *public contract* (protocol 1.x: additions only, each minor recorded in
-tests/galaxia_schema) is what any app may use, with the capabilities the user approves at install. The *system tier* is
+tests/lighthouse_schema) is what any app may use, with the capabilities the user approves at install. The *system tier* is
 for first-party apps alone (shipped in `apps/`), versioned with Lighthouse itself -- it may change in any commit, since
 its only users are built and tested here: `chat`, `home`, `organize`, `layout`, `config`, `manage_apps`,
 `notifications` (not `notify`, the public capability of an app's own notices). A
@@ -935,20 +935,20 @@ contribution points of their own (not until a need shows).
 **Apps elsewhere:** lighthouse-browser, -docwriter, -files, -latex, -notes, -paper-news, -slack, -terminal (each its own
 repository, installed on a home's first run, from the index); lighthouse-fileedit, the file editor Files and LaTeX build
 on (a library: its Python package and its panel), at a pinned version. Lighthouse keeps the primitives it is built on:
-live shared documents (`galaxia.docs`), the edit guard, files served (`Response.file_at`).
+live shared documents (`lighthouse.docs`), the edit guard, files served (`Response.file_at`).
 
 As built (step 2e): lighthouse-fileedit (github.com/ai-lighthouse-project/lighthouse-fileedit, private) is the Python package
-`galaxia_fileedit` -- `FileEdit(galaxia, ...)`, importing only `galaxia_app` and `galaxia_interface`, neither a
+`lighthouse_fileedit` -- `FileEdit(lighthouse, ...)`, importing only `lighthouse_app` and `lighthouse_interface`, neither a
 dependency (an app is given Lighthouse's copies) -- with its panel's code inside it as package data (`panel/`: the ES
 modules, the stylesheets, CodeMirror and Yjs bundled, pdf.js's viewer; their build in `panel-src/`, Lighthouse's
-highlighter taken from a Lighthouse checkout), its tests (Python, on FakeGalaxia and the test harness's platform, and
+highlighter taken from a Lighthouse checkout), its tests (Python, on FakeLighthouse and the test harness's platform, and
 Playwright in three engines on its test app Filer) and its CI. An app serves the editor's panel itself: `FileEdit`
 registers the route `fileedit/<path...>`, answering `Response.file_at` under the package's folder (a root: the app asks
-`docs`), so a panel loads `/api/fileedit/...` from its own origin; Lighthouse serves no `/_galaxia/fileedit/` and no
+`docs`), so a panel loads `/api/fileedit/...` from its own origin; Lighthouse serves no `/_lighthouse/fileedit/` and no
 pdf.js. Files and LaTeX name it in their pyproject's dependencies, a git URL at a tag (`lighthouse-fileedit @
 git+https://github.com/ai-lighthouse-project/lighthouse-fileedit@v0.1.0`): installed into the app's own environment as it is
 installed (installer/venvs.py), with the user's git access, as the app itself was fetched; their CI reaches the private
-repository with a deploy key of its own (the secret GALAXIA_FILEEDIT_DEPLOY_KEY), git's `url.insteadOf` turning that URL
+repository with a deploy key of its own (the secret LIGHTHOUSE_FILEEDIT_DEPLOY_KEY), git's `url.insteadOf` turning that URL
 into SSH for pip. The panel lint follows a library its backend serves where it is installed (`--served URL=FOLDER`)
 and lints one in its own repository (`--modules FOLDER`). Lighthouse's tests of the primitives are on its test app Shelf
 (`docs` over a panel's connection, `file_at` under a root).
@@ -958,12 +958,12 @@ and lints one in its own repository (`--modules FOLDER`). Lighthouse's tests of 
 ```
 agent_layer/          agents and their context (the ag package beneath)
 application_layer/    the platform only
-  interface/          galaxia_interface: the contract as data (data/: the definition of both tiers, the manifest's
+  interface/          lighthouse_interface: the contract as data (data/: the definition of both tiers, the manifest's
                       JSON Schema, the capabilities, the error kinds) and the test vectors any implementation passes
                       (vectors/); the Python both sides share: the wire's codecs, frames, links, schedules, events,
                       the manifest's reader and the capability check; its README the specification
-  sdk/                galaxia_app: what Python apps are written with -- connect()/run(), typed calls (generated),
-                      helpers, FakeGalaxia, conformance; the moved modules re-exported under their old names
+  sdk/                lighthouse_app: what Python apps are written with -- connect()/run(), typed calls (generated),
+                      helpers, FakeLighthouse, conformance; the moved modules re-exported under their old names
   installer/          installing apps: finding, git, each app's environment, the index, first run
   server/             the running platform: app processes, the one capability check, panels' connections, services
                       (instances, tasks, access, schedules, settings, notices, live documents, the edit guard, apps
@@ -976,8 +976,8 @@ frontend/             browser code that is no app's
   packages/ui/        Markdown, highlighting, the avatar stage, icons, live times
   packages/tokens/    the theme as CSS variables, terminal colours too: one source for the compositor, first-party
                       panels and kit.css
-  packages/kit/       the panel kit: galaxia.js, kit.js, kit.css, public and system types
-  packages/app/       @galaxia/app: what an app's backend in TypeScript is written with (Node), as sdk/ a Python one's
+  packages/kit/       the panel kit: lighthouse.js, kit.js, kit.css, public and system types
+  packages/app/       @lighthouse/app: what an app's backend in TypeScript is written with (Node), as sdk/ a Python one's
 apps/                 first-party apps: chat, sidebar, monitor, groups, launcher, notifications, settings
 tests/
 ```
@@ -990,14 +990,14 @@ fails).
 | # | Step | Result |
 |---|---|---|
 | 1 | Merge the agent-branch removal, the panel modes (public 1.3: compact form, popups, any panel minimizes) and Chat's step 1 (the system tier, `chat`, `instances.close`); the page's plain shells removed (Terminal is an app, a default) | 1.3 public done; the system tier exists |
-| 2 | The restructure, one mechanical pass: `dashboard` (the server's package's name then) -> `server`; `galaxia_app` -> `interface` + `sdk`; `app_kit` dissolved (installer, the kit to `frontend/packages/kit`, its internals to `server`, its aliases deleted, its design doc merged here); `fileedit` out to lighthouse-fileedit (Files and LaTeX on it; Lighthouse's tests on a test app of the primitives); `frontend/` packages and the boundary lint; `apps/`. And, for the server's port (step 15): the test harness black-box (the server a process of its own, reached only over HTTP and the protocol, a test-only control endpoint for what tests need: time and schedules, actors adopted, an app's data folder), the app repositories off `d.host`; the interface as data (the calls and handlers of both tiers, the manifest's JSON Schema, the capability table, the error kinds, the frames' format), Python and TypeScript generated from it; one TypeScript workspace at the repository's root, the protocol's core a package that runs in Node as in a browser | the structure above, but for what moves later; any server passes or fails the same tests |
-| 3 | An in-page `galaxia` client (the generated client over the page's connection) and a JavaScript FakeGalaxia; the Terminal view ported (as built: below) | a feature ported to the interface before it moves into a frame |
+| 2 | The restructure, one mechanical pass: `dashboard` (the server's package's name then) -> `server`; `lighthouse_app` -> `interface` + `sdk`; `app_kit` dissolved (installer, the kit to `frontend/packages/kit`, its internals to `server`, its aliases deleted, its design doc merged here); `fileedit` out to lighthouse-fileedit (Files and LaTeX on it; Lighthouse's tests on a test app of the primitives); `frontend/` packages and the boundary lint; `apps/`. And, for the server's port (step 15): the test harness black-box (the server a process of its own, reached only over HTTP and the protocol, a test-only control endpoint for what tests need: time and schedules, actors adopted, an app's data folder), the app repositories off `d.host`; the interface as data (the calls and handlers of both tiers, the manifest's JSON Schema, the capability table, the error kinds, the frames' format), Python and TypeScript generated from it; one TypeScript workspace at the repository's root, the protocol's core a package that runs in Node as in a browser | the structure above, but for what moves later; any server passes or fails the same tests |
+| 3 | An in-page `lighthouse` client (the generated client over the page's connection) and a JavaScript FakeLighthouse; the Terminal view ported (as built: below) | a feature ported to the interface before it moves into a frame |
 | 4 | Chat (step G): ported, then a panel and a small backend -- in TypeScript, on a Node SDK for app backends sharing the protocol's core -- measured (switching agents, a pane's first open, typing, Esc, focus across the frame, memory with four panes), switched | `apps/chat/`; the page's agent pane gone |
 | 5 | The system tier grows: `home`, `organize`, `layout`, `config`, `manage_apps`, `notifications`; slots; `ui.drag`; a panel's streams over its WebSocket (not HTTP: the browser's six connections to an origin); contributions (commands, menus, badges, status) in the public contract, at Lighthouse's contribution points, the compositor's drawn by it and a command palette | what the shell's apps need; an app present on the shared screen without a panel |
 | 6-11 | Notifications, Settings (with the app manager: step H), Monitor, Launcher, Groups, Sidebar: each ported, framed, switched | `apps/` whole |
 | 11b | Chat's view in Chat (decided 2026-11-28; after the user's switch to Lighthouse, before 12): the agent layer knows no conversation, only events. AgentAPI lets an app query an agent's events (after a cursor, by type, a range of rows; large bodies such as a command's output fetched on their own) beside what is the agent's and not an event (its status as the home lists it, the runtime's queue for its terminal, what its terminal shows). Chat takes the agent's status from there, the one the home lists (follow.py's states, as_read), and keeps no reducer of its own: today chat_view.py replays the reducer itself, from its own read and its own look at the process, so Chat and the Sidebar, Monitor and Notifications can disagree for a moment; Chat adds only its own (a send shown before it is stored, a turn Esc took back). Chat's TypeScript backend makes from them everything Chat shows: turns, files and commands, bubbles, messages sent mid-turn, sends shown before stored, the window of latest turns, the reader's chat views; kept from a cursor, and on disk, as the agent layer keeps them now. agent_layer/log's chat_view.py and the turn-building of files.py leave the agent layer; a long session's pane, cold and warm, on a copy of the user's real data, no slower. In three phases: "Step 11b: the plan", below | the agent layer's log is events and queries over them; Chat owns its view |
 | 12 | The compositor's cleanup: one layout store, frames that never move, React chrome; the glue and `core/api` gone; the home read through `home.watch` | `frontend/compositor/` as above |
-| 13 | A database for each layer (step F), and Lighthouse's data in `<home>/galaxia/`: dashboard.db split; app_settings.json, app_schedules.json and desktop-token, still shared with actor-gatherer, moved; no `home_kit` in the application layer; AgentAPI described as data, its clients (Python now, TypeScript for step 15) generated | nothing shared with actor-gatherer; the server's port unblocked |
+| 13 | A database for each layer (step F), and Lighthouse's data in `<home>/lighthouse/`: dashboard.db split; app_settings.json, app_schedules.json and desktop-token, still shared with actor-gatherer, moved; no `home_kit` in the application layer; AgentAPI described as data, its clients (Python now, TypeScript for step 15) generated | nothing shared with actor-gatherer; the server's port unblocked |
 | 14 | ag out (stage 8): ag and harness_kit a dependency, a repository of their own (github.com/szeighami/ag: actor-gatherer's, with their history); the changes listed in stage 8 carried there; ag knowing nothing of Lighthouse but where its address is (as built: below) | Lighthouse holds only its own code |
 | 15 | The server in TypeScript (decided 2026-11-25): the platform's one process -- HTTP and WebSocket, app processes, the protocol and the capability check, panels' connections, instances, tasks, access, services, live documents (Yjs: the update format the browser and pycrdt share), the tool gateway (MCP's TypeScript SDK), the system tier, the home stream, what the reader keeps, the installer -- built beside the Python one until it passes every black-box suite (Playwright, conformance, the harness, the app repositories' own), then in its place. Stays Python: the agent layer, its daemon, ag, harness_kit, the Python app SDK and its harness | one language for Lighthouse's own code but the agent layer |
 | 16 | One repo (decided 2026-11-28; the plan: "Steps 16-21: one repo, the plan" below): ag and harness_kit back in, with their history, from github.com/szeighami/ag -- undoing step 14's dependency; ag's tests their own CI job; the `ag` command kept until 21 | no ag dependency |
@@ -1005,10 +1005,10 @@ fails).
 | 18 | The supervisor (core: processes, agents' terminals as rings), the agent service apart from it and reattaching with a redraw, one context server per home on `run/context.sock` (the TypeScript plugins on it), hook servers supervised, exit when the home disappears, the copied-home switch (as built: "As built (step 18)", under "Steps 16-21") | every process owned |
 | 19 | The log service, on the existing database: every event write through it (insert, insert_at, withdraw / revive, record_counts, declaring), group commit, `follow` for the doorbell, the platform's insert path, the read schema declared, the 14 files' SQL in its raw queries or the query library; AgentAPI keeps `events` (as built: "As built (step 19, the log service)", under "Steps 16-21") | one writer of events |
 | 19b | The agent layer restructured, and folders out of it (decided 2026-11-29; the plan: "Step 19b: the agent layer restructured, the plan" below): typed records (`model`), its tables' owners (`store`), `runtime`, `state`, `coordination`, `context`, and a VIEW, the one place information about agents leaves the layer, with AgentAPI over the view and the operations; no cycles between its parts; groups and coordinators' scopes, the list's folders the platform's; the History view's layout to Chat | the agent layer modular, and nothing in it designed for apps |
-| 20 | `galaxia/utils/`, the plain libraries of no layer, first (decided 2026-11-29; the plan: "Utilities: `galaxia/utils/`, the plan" below); `context_source` (protocol 1.5) and pollers removed; FILE ACTIVITY an app: `apps/file_activity/` (no panel, hosted by the supervisor) records `file_touched` from agents' calls and folders and is the `files_changed` context source, its records read through the agents' view; `galaxia/utils/files/` a library (a tool call's files, `rules.json`) | pollers an app kind; nothing of files in the agent layer |
+| 20 | `lighthouse/utils/`, the plain libraries of no layer, first (decided 2026-11-29; the plan: "Utilities: `lighthouse/utils/`, the plan" below); `context_source` (protocol 1.5) and pollers removed; FILE ACTIVITY an app: `apps/file_activity/` (no panel, hosted by the supervisor) records `file_touched` from agents' calls and folders and is the `files_changed` context source, its records read through the agents' view; `lighthouse/utils/files/` a library (a tool call's files, `rules.json`) | pollers an app kind; nothing of files in the agent layer |
 | 20b | `state/` the reducer alone (decided 2026-11-30; the plan: "Step 20b: `state/` the reducer alone, the plan" below): `state/records.py` to `store/`, `state/live.py`'s hub to `view/feed.py`, `view/replay.py` to `state/`; moves, nothing rewritten (as built: "As built (step 20b)", in its plan below -- `view/replay.py` left in the view: it lists the home as the view does) | `state/` works out what each agent is doing, `view/` publishes it |
 | 20c | The agent layer's data model (decided 2026-11-30, revised after its inventory with the user's three decisions; the plan: "Step 20c: the agent layer's data model, the plan" below): the agent layer owns the event types; the policy interface unchanged; "group" in code; the harness one plugin (`info` and six parts); `model/` the domain, the store returning it, no dicts past it, pyright; wire types typed and generated; settings read in one place | each concept defined once |
-| 21 | Commands, environment and the home move, as one release: `galaxia` only (`ag` gone), `GALAXIA_*`, settings as in the plan's 3.11, the split into `log.db` and `agents/context.db` with the attach, the overlay's change, the context side's feed, AG'S CODE INTO `galaxia/agents/context/` and `ag/` gone (decided 2026-11-30; the plan: "Step 21: ag's code into the agent layer, the plan" below), the one-time move (a script outside the repo), szeighami/ag archived (as built, on the branch `step21`: "As built (step 21)", in its plan below) | one repo, one command, no `ag/` |
+| 21 | Commands, environment and the home move, as one release: `lighthouse` only (`ag` gone), `LIGHTHOUSE_*`, settings as in the plan's 3.11, the split into `log.db` and `agents/context.db` with the attach, the overlay's change, the context side's feed, AG'S CODE INTO `lighthouse/agents/context/` and `ag/` gone (decided 2026-11-30; the plan: "Step 21: ag's code into the agent layer, the plan" below), the one-time move (a script outside the repo), szeighami/ag archived (as built, on the branch `step21`: "As built (step 21)", in its plan below) | one repo, one command, no `ag/` |
 | 22 | The agent layer by its parts (decided 2026-12-02; the plan: "Step 22: the agent layer by its parts, the plan" below): `utils/rpc` (one request protocol) and `core/services` (declared services, pools, jobs) under every service; four parts -- execution, context, organization, knowledge -- with one API in front (`service/`, for the platform and agents alike) and every contract between them in `protocols/`; the hook relay and the model-call path in execution, the context service a pool of 4; the context audit's moves, splits and fixes (as built: the "As built" paragraphs under its plan below; done 2026-12-02, live with one full restart, full-restart-22.sh) | a part per job, a declared contract per link, no process code outside core |
 
 Steps 16-21 (the one-repo plan, approved by the user on 2026-11-28) run in order, each its own restart but 16 and 17 together. Step 12 ran beside them, and was finished after step 21's release (its phase 6's frame host, landed 2026-12-02); step 15 comes after both, and ports only the application layer (core and the agent layer stay Python). Step 22 (decided 2026-12-02) comes before 15: 15's TypeScript platform uses its declared protocols and their generated TypeScript clients. The plan's choices (its section 7) are the user's: each is asked before the step that needs it -- 6 (who holds agents' terminals) before 18; 1, 5 and 7 before 21.
@@ -1033,7 +1033,7 @@ them), then its own:
 - *The apps' pollers*, which ag found by importing the installer's `finding`: an entry point group of ag's,
   `ag.pollers` (`ag/ag_harness/home`'s POLLER_SOURCES), each a function of the home's folder giving
   {owner: {"<owner>.<name>": a catalog entry}}, asked each time a gatherer's pollers are read (loaded once a process).
-  Lighthouse's pyproject.toml gives one, `galaxia = application_layer.installer.finding:ag_pollers`: an installed app's
+  Lighthouse's pyproject.toml gives one, `lighthouse = application_layer.installer.finding:ag_pollers`: an installed app's
   pollers run in every gatherer where Lighthouse is installed beside ag (an install, editable or not, registers it; a
   checkout on PYTHONPATH alone does not) -- tests/test_app_pollers.py.
 - *READER*, which named Lighthouse's processes: any reader of ag's databases says it is one, `migrate.reader(home)`
@@ -1045,14 +1045,14 @@ them), then its own:
   test_preamble's), harness_kit's import check of `ag` alone, the suite on a home of its own (tests/_suite_home), its
   pyproject.toml, README and CI (the Python suite and tests/ts on Linux and macOS).
 
-What ag still knew of Lighthouse: where its address is, `<home>/galaxia/address.json`, which `ag actors` (`apps`, `tasks`,
+What ag still knew of Lighthouse: where its address is, `<home>/lighthouse/address.json`, which `ag actors` (`apps`, `tasks`,
 `groups`) and agapps read outside an agent (config.py's `dashboard_address`) and `ag home merge`'s `busy` reads beside
 actor-gatherer's `dashboard/address.json` -- since Lighthouse's own home, ag's `<home>/platform.json` instead ("As built
 (Lighthouse's own home)"); AG_PLATFORM, by that name,
 and the routes those commands ask (`/api/actors`, `/api/apps/agent`, `/api/groups/manage`); words of its texts ("the
-platform"). **Here**: `galaxia`, the console script, is the server's main (`python -m application_layer.server` as
-before; `ag-dashboard`, its name then, gone), which the desktop app starts (`galaxia --no-open --port N`); a restart is `python -m
-application_layer.server.restart` until `galaxia` has subcommands (since Lighthouse's own home: `lighthouse restart`, and the
+platform"). **Here**: `lighthouse`, the console script, is the server's main (`python -m application_layer.server` as
+before; `ag-dashboard`, its name then, gone), which the desktop app starts (`lighthouse --no-open --port N`); a restart is `python -m
+application_layer.server.restart` until `lighthouse` has subcommands (since Lighthouse's own home: `lighthouse restart`, and the
 desktop app starts `lighthouse start --no-open --port N`). The tests that moved are gone; the helpers Lighthouse's
 took from ag's test_core.py and test_server.py are tests/scripted.py; test_layers.py and test_platform_apps.py read
 ag's files where it is installed; the probe (tests/probe/probe.py) writes a harness's fixtures into a clone of ag
@@ -1066,24 +1066,24 @@ As built (Lighthouse's own ag): **the ag Lighthouse runs is its own Python's**, 
 PATH's, said once in the log with its version and folder. An agent gets the same (`agent_env`):
 `<home>/agent_layer/bin/`, holding a script `ag` alone (not the venv's bin: its python and pip), first on its PATH, and
 no folder holding another ag (a checkout, an `agapps`) on its PYTHONPATH; with AG_COMMAND set, neither changes. A
-running daemon, and a hook server it started, keep the ag they started with until stopped. `galaxia actors|tasks|groups`
+running daemon, and a hook server it started, keep the ag they started with until stopped. `lighthouse actors|tasks|groups`
 and the daemon (client.py's `start_daemon`) run with -P too, as the test harness runs ag, its server and its daemon.
-Tests: tests/test_runtime_ag.py, test_daemon.py's OwnAgTest, test_galaxia_command.py.
+Tests: tests/test_runtime_ag.py, test_daemon.py's OwnAgTest, test_lighthouse_command.py.
 
-As built (Lighthouse's own home): **Lighthouse has a home of its own** -- GALAXIA_HOME, else `~/.galaxia`, or `galaxia
+As built (Lighthouse's own home): **Lighthouse has a home of its own** -- LIGHTHOUSE_HOME, else `~/.lighthouse`, or `lighthouse
 --home DIR` (`agent_layer.api.where`: `home()`, `ag_home()`, `point_at`; home_kit's home.py) -- apart from the user's
 own ag (AG_HOME, `~/.ag`), which Lighthouse never reads (tests/test_suite_home.py checks its code for a read of either),
 and from actor-gatherer's. **ag's home is inside it, `<home>/ag/`**: AG_HOME of every agent Lighthouse starts (and
-GALAXIA_HOME, so `ag` and `galaxia` in an agent's shell find the platform's home), of the platform's own processes
+LIGHTHOUSE_HOME, so `ag` and `lighthouse` in an agent's shell find the platform's home), of the platform's own processes
 (the server sets both as it starts: its apps' processes, a Terminal's shell), and what the agent layer reads of ag's
-files. What was in `<home>/galaxia/` is at the top of Lighthouse's home, laid out (`server/galaxia_home.py`'s docstring,
+files. What was in `<home>/lighthouse/` is at the top of Lighthouse's home, laid out (`server/lighthouse_home.py`'s docstring,
 the one place it is written):
 
 ```
-<home>/                 GALAXIA_HOME, else ~/.galaxia
+<home>/                 LIGHTHOUSE_HOME, else ~/.lighthouse
   ag/                   ag's home: the groups' databases, config.toml, listeners/, hook_server/, logs/, readers/,
                         platform.json (where this platform listens, as ag reads it: below)
-  galaxia.db            the reader's records (store.py)
+  lighthouse.db            the reader's records (store.py)
   app_settings.json, app_schedules.json, app_ports.json, desktop-token, uploads/, test_schedules.json
   address.json          where the platform that last started here listens: {url, pid, host, cwd}
   logs/                 restart.log, desktop.log, agent-daemon.log
@@ -1102,32 +1102,32 @@ as it starts serving -- beside its own address.json, with live updates, as befor
 (`where.serving`, `where.stopped`, ag's code run by the agent layer's shared `where`, as `reading` is). ag's
 `migrate.READER`, the commands that told actor-gatherer as a reader on a shared home, is gone: a reader says
 so (`migrate.reader`). The home record's `home` (`/api/home`, data.home) is Lighthouse's home, which the desktop app and
-`galaxia_home.serves` compare; the desktop app finds it as `galaxia` does (GALAXIA_HOME, else `~/.galaxia`) and starts
+`lighthouse_home.serves` compare; the desktop app finds it as `lighthouse` does (LIGHTHOUSE_HOME, else `~/.lighthouse`) and starts
 the platform with it. An app's poller source (`finding.ag_pollers`) is called by ag with ag's home: Lighthouse's apps when
 that is a Lighthouse home's `ag/`, none for any other. **Nothing is imported from older places** (the user's own data is
-moved by hand, outside Lighthouse): galaxia_home's and home_kit/own.py's `copy_once` and their marks (`copied.json`), both
+moved by hand, outside Lighthouse): lighthouse_home's and home_kit/own.py's `copy_once` and their marks (`copied.json`), both
 stores' `copy_in` and the table hooks only the copy ran (`made`: folders.py's from saved.py's folders; `copied`: its
 numbering apart), the installer's `took_over` of `<home>/apps/<name>/data`, the desktop app's profile copy
 (`desktop-copied.json`), Chat's backend's copy of `extracts/` and `views/` (copied.ts) -- and their tests, the byte for
 byte checks of actor-gatherer's files with them: separate homes keep them apart. Kept: each store's own schema steps (a
 column added since, MIGRATIONS), which are a database's own, not an import. The suite runs on scratch homes for both
-GALAXIA_HOME and AG_HOME (tests/_suite_home; ag's then that home's `ag/`), as does the test harness
-(`galaxia/testing`: HomeBase's `self.home` Lighthouse's, `self.ag_home` ag's in it; Platform serves
-GALAXIA_HOME's).
+LIGHTHOUSE_HOME and AG_HOME (tests/_suite_home; ag's then that home's `ag/`), as does the test harness
+(`lighthouse/testing`: HomeBase's `self.home` Lighthouse's, `self.ag_home` ag's in it; Platform serves
+LIGHTHOUSE_HOME's).
 
-**`galaxia`, one command** (`application_layer/cli`, the console script; its help says "platform"): `lighthouse [start]`
+**`lighthouse`, one command** (`application_layer/cli`, the console script; its help says "platform"): `lighthouse [start]`
 the server (`python -m application_layer.server`, which `start` runs; the desktop app starts it as `lighthouse start
 --no-open --port N`); `lighthouse stop`, `restart`, `status`, the platform this home's address.json names (`restart` is
 restart.py's, `python -m application_layer.server.restart` its worker alone now; `stop` the SIGTERM a restart sends, its
 agents left running in the home's daemon; `status` the platform's address and process and the daemon's, exit 1 for
 none); `lighthouse apps list | install | uninstall | update` through the running platform's Apps page routes, as ag's `ag
-apps` client does them (`list` its `list --all`; each said and asked first, `--yes` not); `galaxia actors | tasks |
+apps` client does them (`list` its `list --all`; each said and asked first, `--yes` not); `lighthouse actors | tasks |
 groups ...` ag's own commands (`python -m ag.cli`) with AG_HOME this home's `ag/` and AG_PLATFORM the platform's
 address, so they work from a terminal outside an agent (`--as <actor>`); `lighthouse home` Lighthouse's home and ag's. `--home
 DIR` goes before the command (or among start's, stop's, restart's, status's, home's own). With no platform running, the
-commands that need one say so and run nothing (tests/test_galaxia_command.py).
+commands that need one say so and run nothing (tests/test_lighthouse_command.py).
 
-As built (step 3): **the page's own connection** is a WebSocket from the page to its own origin's `/_galaxia/ws`
+As built (step 3): **the page's own connection** is a WebSocket from the page to its own origin's `/_lighthouse/ws`
 (application_layer/server/api/page_socket.py), carrying the messages a panel's does: panel_socket.py's connection is
 split into `ProtocolSocket` (the protocol: hellos, a message's bytes after it, calls served in threads by calls.py's
 `serve`) and `PanelSocket` (an instance's); `PageSocket` is the page's. Its calls are the **compositor's**
@@ -1137,17 +1137,17 @@ one -- making the system tier's calls and the public calls that need no instance
 the one capability check; any other is refused as none it makes (404). Checked as the page's stream socket is
 (`own_page`: from the page's origin, to this host as named). The pane's calls work with no instance: the agent's group
 named, else its session's; `agents.terminal` at 0 x 0 leaves the terminal's size as it is (a view not drawn yet). The
-test harness opens it as `Panel.page(d)`. **The client** (frontend/compositor/src/core/api/galaxia.ts) is built from
-the protocol package and the definition's tables as the kit's is: `@galaxia/protocol` now holds the `Connection` (the
+test harness opens it as `Panel.page(d)`. **The client** (frontend/compositor/src/core/api/lighthouse.ts) is built from
+the protocol package and the definition's tables as the kit's is: `@lighthouse/protocol` now holds the `Connection` (the
 WebSocket, its hellos and bytes, opened again 1 s, 2, 4 ... 10 s after it goes; a call made while it opens waits for
 it), `bindCall`/`bindParts` (the object from the tables), the kit's own `follow` and `tell`, and the capability check in
 TypeScript (`capabilities.ts`, passing the interface's vectors; gen-kit.mjs generates `TYPED`, every call of both tiers
-with its parameters' types) -- the kit's galaxia.js is built on the same. It is typed `PageGalaxia`, a part of a first
-party panel's `GalaxiaFirstParty` (the system tier, `agents.harnesses`), handed to features through the registry
-(core/features/galaxia.ts, filled as the page starts; `window.agPage.galaxia`). **The fake**: `@galaxia/kit/testing`'s
-`FakeGalaxia` (the kit's README), an in-memory `galaxia` for a panel's and a ported feature's unit tests -- each call
+with its parameters' types) -- the kit's lighthouse.js is built on the same. It is typed `PageLighthouse`, a part of a first
+party panel's `LighthouseFirstParty` (the system tier, `agents.harnesses`), handed to features through the registry
+(core/features/lighthouse.ts, filled as the page starts; `window.agPage.lighthouse`). **The fake**: `@lighthouse/kit/testing`'s
+`FakeLighthouse` (the kit's README), an in-memory `lighthouse` for a panel's and a ported feature's unit tests -- each call
 checked by the same check, answered by the test's answers or defaults, recorded; streams the test pushes into; handlers
-driven; the connection dropped and opened again -- and the compositor's tests' `fakeGalaxia()` (core/api/testing.ts),
+driven; the connection dropped and opened again -- and the compositor's tests' `fakeLighthouse()` (core/api/testing.ts),
 the fake as the server plays the compositor. **The Terminal view** (features/terminal/term.ts) reaches its terminal
 through it alone: `agents.terminal` (opened at its fitted size and followed: what is kept first, drawn anew where it
 starts over), `agents.type` (bytes, as typed, a call at a time), `agents.resize`, listened to again a second after the
@@ -1156,7 +1156,7 @@ way in Chrome): keystroke to echo 2.2 -> 1.6 ms median (p95 4.0 -> 2.7), 1.3 -> 
 throughput 2.1-2.4 MB/s either way, bounded by the pty. The old routes (POST /api/terminal, its input and resize, GET
 /api/terminal) stay, for tests/probe's drivers and the Python suite's, until Chat's step 4 removes them.
 
-As built (step 4a, the Chat view): **Chat reaches the server through the page's `galaxia` alone**
+As built (step 4a, the Chat view): **Chat reaches the server through the page's `lighthouse` alone**
 (frontend/compositor/src/features/chat/). It follows each actor a pane shows itself (watch.ts): `agents.view` with
 `actor` -- its conversation (`chat`), the actor as the home lists it (`actor`: its session, state, what it asks, what Esc
 took back; the system call's new part, read from the same home read the page's stream makes: the host's `home_view`) and
@@ -1189,7 +1189,7 @@ member saying what it becomes when Chat is a frame -- three parts:
 | | `say` (the status line) | `notify.say` (system tier, `notifications`: step 5) |
 | | `earlierTurns` (a setting), `avatarMode` (the look) | `settings.get` (Chat's own), `ui.theme` (its `avatar`) |
 | | `actors` (who a message between actors names) | `ui.actors` (every group's, for a coordinator: to add) |
-| | `icons`, `statusOf`, `turnStatus`, `crewFace`, `envelope` | @galaxia/ui's (the Sidebar's words and faces the same) |
+| | `icons`, `statusOf`, `turnStatus`, `crewFace`, `envelope` | @lighthouse/ui's (the Sidebar's words and faces the same) |
 | | `appWords` (an app's own message block) | the app's contribution (step 5) |
 | | `fitBox`, `topShown` | Chat's own (the frame has no page head) |
 | the agent pane's other views | `platformCommand`, `setDetails`, `detailsTip`, `historyOpened`, `terminalOpens`, `PermissionCall`, `callTitle`, `feeds`, `otherViews`, `reader` | the same app's code (apps/chat): no call |
@@ -1205,26 +1205,26 @@ ms, to one shown before 5.8 -> 5.6 ms; a sent message drawn 8.4 -> 5.9 ms, in th
 
 **Step 13a as built** (2026-11-25): Lighthouse's data its own, and no `home_kit` in the application layer.
 
-- *Where it is.* Everything the application keeps is in Lighthouse's folder of the home, `<home>/galaxia/`
-  (`server/galaxia_home.py`): `galaxia.db`, its own database (`server/store.py`: the tables `saved`, `seen`,
+- *Where it is.* Everything the application keeps is in Lighthouse's folder of the home, `<home>/lighthouse/`
+  (`server/lighthouse_home.py`): `lighthouse.db`, its own database (`server/store.py`: the tables `saved`, `seen`,
   `avatars`, `tasks`, `tasked`, `tasks_grouped`, `hiding`, `titles`, each declared by the module that keeps it and made
   at its first write; the schema's version in the file, `PRAGMA user_version`, and `MIGRATIONS` by version, none yet);
   `app_settings.json`, `app_schedules.json`, `app_ports.json`, `desktop-token`, `extracts/`, `views/`, `uploads/`,
   `address.json` (what `python -m application_layer.server.restart` restarts), `logs/restart.log`, `test_schedules.json`; and, as
-  before, `apps/` and `first_run.json`. The desktop app reads its token there, logs to `galaxia/logs/desktop.log`, and
-  saves an app's downloads in its data folder, `galaxia/apps/<app>/data/downloads` (`<home>/apps/`, actor-gatherer's,
+  before, `apps/` and `first_run.json`. The desktop app reads its token there, logs to `lighthouse/logs/desktop.log`, and
+  saves an app's downloads in its data folder, `lighthouse/apps/<app>/data/downloads` (`<home>/apps/`, actor-gatherer's,
   before).
 - *Copied once.* The first time Lighthouse runs on a home that is there -- a platform as it starts, before anything of
-  the application's is read; `galaxia --out` -- what it kept before in actor-gatherer's places is copied in:
+  the application's is read; `lighthouse --out` -- what it kept before in actor-gatherer's places is copied in:
   `dashboard.db`'s eight tables of the application's (the columns both have; `tasks`' sequence carried on, its ids
   never used again), and `dashboard/`'s `app_settings.json`, `app_schedules.json`, `app_ports.json`, `extracts/`,
-  `views/` -- each that Lighthouse's folder has not; then the mark, `galaxia/copied.json`, so it is never done again, by
+  `views/` -- each that Lighthouse's folder has not; then the mark, `lighthouse/copied.json`, so it is never done again, by
   any process (a read never copies). Copied, never moved nor changed: actor-gatherer goes on with its own
-  (tests/test_galaxia_home.py: its files byte for byte after Lighthouse's first run and use). Not copied: the desktop
+  (tests/test_lighthouse_home.py: its files byte for byte after Lighthouse's first run and use). Not copied: the desktop
   token (made anew), uploads (messages name them where they are), the address, logs.
 - *The address.* `<home>/dashboard/address.json` is actor-gatherer's (its `ag dashboard restart`, its `ag actors` run
   outside an agent): Lighthouse no longer writes it, and keeps its own. The agents Lighthouse runs are told its address
-  (AG_PLATFORM); where AG_PLATFORM is unset, Lighthouse's copy of ag reads Lighthouse's, `galaxia/address.json` (`ag
+  (AG_PLATFORM); where AG_PLATFORM is unset, Lighthouse's copy of ag reads Lighthouse's, `lighthouse/address.json` (`ag
   actors`, agapps, `ag home merge`'s check that the home is not in use), never actor-gatherer's: listed in stage 8.
 - *What crosses.* The home is the agent layer's: `agent_layer.api.where` (shared code) says which, `--home` points the
   agent layer of the process at one, and the application's folder is under it. What the application read itself of
@@ -1252,14 +1252,14 @@ nothing of Lighthouse's shared with actor-gatherer.
   `chat` too, `[platform]` since 2026-11-28), `listeners/`, `hook_server/`, `logs/llm/`, `logs/gatherers/`. Lighthouse's own already, left where they are:
   the daemon's `agent.sock`, `agent-daemon.lock`, `agent-daemon.pid` and `logs/agent-daemon.log` (actor-gatherer has no
   daemon; its lock moved, a daemon of before and one of now could run on a home at once).
-- *Where it is.* The agent layer's own folder, `<home>/galaxia/agent_layer/` (`home_kit/own.py`): `agent.db`, its
+- *Where it is.* The agent layer's own folder, `<home>/lighthouse/agent_layer/` (`home_kit/own.py`): `agent.db`, its
   database (`home_kit/store.py`, its tables as before), `gatherer_agent.md` (`coordination.instructions`),
   `logs/<session>.log` (`sessions.log_path`), and `copied.json`. In Lighthouse's folder, so that all Lighthouse keeps of a
   home is one folder, apart from ag's and actor-gatherer's; a folder of its own there, so that whose it is is one rule:
   the application never opens it. Only home_kit names it, which the application never imports, and no module of the
   application names the folder or its database (tests/test_layers.py).
 - *Copied once*, by the agent layer's own code, as its side is built (`side.build`: in the platform's process or the
-  daemon's), before anything of it is read; and for `galaxia --out` (`local.alone(starting=True)`). `dashboard.db`
+  daemon's), before anything of it is read; and for `lighthouse --out` (`local.alone(starting=True)`). `dashboard.db`
   read once, read-only, into a file aside (`VACUUM INTO`: a consistent copy whatever actor-gatherer writes meanwhile),
   every table not the agent layer's dropped from it -- the application's, actor-gatherer's own (its branches) -- then
   put in place (`store.copy_in`): each table as it was, its rows, its indexes, its sequence, its columns of before (one
@@ -1269,12 +1269,12 @@ nothing of Lighthouse's shared with actor-gatherer.
   longer kept). Then the mark, under a lock held across processes (flock), so that a platform's agent layer and the
   daemon starting at once copy it once. A copy that fails is said and tried again by the next process, as 13a's (the
   agent layer writing its database meanwhile, the next copies what it does not have). Never moved nor changed:
-  tests/test_galaxia_home.py checks actor-gatherer's files byte for byte -- `dashboard.db` whole now, `dashboard/`,
+  tests/test_lighthouse_home.py checks actor-gatherer's files byte for byte -- `dashboard.db` whole now, `dashboard/`,
   `logs/dashboard/`, `desktop/` -- after the application's first run and use, the agent layer's (sessions made,
   messaged, discarded; folders, folders of groups, merges) and with the daemon and an in-process agent layer starting
   at once and a platform using the daemon's.
-- *The desktop app's profile*: `<home>/galaxia/desktop/` (`frontend/desktop/src/profile.ts`), copied by the app as it
-  starts, before Electron opens it, once: its mark `galaxia/desktop-copied.json`, its lock `galaxia/.desktop-copying`
+- *The desktop app's profile*: `<home>/lighthouse/desktop/` (`frontend/desktop/src/profile.ts`), copied by the app as it
+  starts, before Electron opens it, once: its mark `lighthouse/desktop-copied.json`, its lock `lighthouse/.desktop-copying`
   (made exclusively, naming its holder: Node has no flock). Not copied: its caches, and Electron's `Singleton*` files,
   which name the process holding the profile (copied, the app would take actor-gatherer's running one for its own first
   instance, and quit). Electron's one-instance lock is the profile's, so the two apps on one home no longer exclude
@@ -1360,25 +1360,25 @@ data.
   alone): a daemon of the code before and a platform of this refuse each other, saying so.
 - ag's copy and harness_kit unchanged.
 
-As built (step 4b, first half): **a Node SDK for an app's backend**, `@galaxia/app` (`frontend/packages/app/`, in the
-workspace's packages: built on `@galaxia/protocol` beside it, linted and checked with them; its README the guide,
-following the Python one's examples). `connect()` takes the process's stdin and stdout as `@galaxia/app` is first
-imported in a process the platform started (GALAXIA_APP, taken out of its environment): the protocol's pipes held on
+As built (step 4b, first half): **a Node SDK for an app's backend**, `@lighthouse/app` (`frontend/packages/app/`, in the
+workspace's packages: built on `@lighthouse/protocol` beside it, linted and checked with them; its README the guide,
+following the Python one's examples). `connect()` takes the process's stdin and stdout as `@lighthouse/app` is first
+imported in a process the platform started (LIGHTHOUSE_APP, taken out of its environment): the protocol's pipes held on
 descriptors of their own (`/dev/fd`, close-on-exec), descriptor 1 reopened as the log (stderr's), 0 as /dev/null -- so
 `console.log` and a child given the process's stdout write to the log, and no child inherits the pipes -- and its clock
-held back by GALAXIA_CLOCK_BEHIND. The hellos, then the protocol's `Peer` over a `Pipe` (lines and their bytes as the
-interface's wire vectors pin them). The object is the definition's: `galaxia.at(instance)`'s calls and the unbound
+held back by LIGHTHOUSE_CLOCK_BEHIND. The hellos, then the protocol's `Peer` over a `Pipe` (lines and their bytes as the
+interface's wire vectors pin them). The object is the definition's: `lighthouse.at(instance)`'s calls and the unbound
 object's typed from it (`src/calls.gen.ts`, generated by `scripts/gen-app.mjs`, `pnpm check:app`), named and bound as
-the panel's (`bindCall`), each failure a GalaxiaError of its kind's class (`Busy` a `Refused`); the system tier apart,
-`@galaxia/app/system`'s `system.at(here)`; the registrations camelCase (`tools.handle`, `instances.onOpen`,
+the panel's (`bindCall`), each failure a LighthouseError of its kind's class (`Busy` a `Refused`); the system tier apart,
+`@lighthouse/app/system`'s `system.at(here)`; the registrations camelCase (`tools.handle`, `instances.onOpen`,
 `requests.get/post/route/handle` with `Response.json/fileAt/stream/events/chunks`, `events.on`, ...); `run()` resolves
 as the platform closes the connection. The protocol's `Peer` now answers with streams too (`Streamed`: a request's
 frames, the desktop link), takes the asker's own items on them (`Incoming.upstream`: `protocol.echo`), cancels and
 events, and asks for a value-or-stream (`request`, its stream held for its first reader) -- what a server in TypeScript
-(step 15) needs as well. **Its fake**: `@galaxia/app/testing`'s `FakeGalaxia` -- the app connected over the protocol,
+(step 15) needs as well. **Its fake**: `@lighthouse/app/testing`'s `FakeLighthouse` -- the app connected over the protocol,
 through in-memory pipes, to a fake platform answering every call of both tiers, each checked by the protocol's
-capability check, its app.toml read (smol-toml) -- as galaxia_app.testing's. **A TypeScript app runs as one built
-file**: its build bundles its program with `@galaxia/app` and every other dependency into one ES module, its manifest's
+capability check, its app.toml read (smol-toml) -- as lighthouse_app.testing's. **A TypeScript app runs as one built
+file**: its build bundles its program with `@lighthouse/app` and every other dependency into one ES module, its manifest's
 command `node dist/backend.mjs`, run on the Node on PATH; installing it installs nothing (its `node_modules` are not
 copied: `installing.NOT_COPIED`), unlike a Python app's environment -- no npm, install scripts or network at install,
 and what runs is what its tests ran. **Memo** (`tests/apps/memo/`, a workspace package) is Notepad's backend ported:
@@ -1388,7 +1388,7 @@ and `frontend/compositor/e2e/app-node.spec.ts`; Lighthouse's tests build it firs
 its declarations) for apps in repositories of their own; Chat's backend on it (step 4's second half).
 
 As built (step 4a, the pane's other views): **History, Details, Messages and the Transcript** reach the server through
-the page's `galaxia` alone. The Transcript's feed is `agents.transcript`; Messages' `agents.history`; Details'
+the page's `lighthouse` alone. The Transcript's feed is `agents.transcript`; Messages' `agents.history`; Details'
 `agents.context`, and the agent's detail followed through `agents.view` with `chat` false (its detail alone, a
 parameter added to the system tier: what Chat shows is not read for it) for each actor the panes show
 (features/details/agent.ts), handed to the panes as the page's stream's `agent` was -- which the page no longer asks
@@ -1412,26 +1412,26 @@ follow starts once the picked actor's Chat has come and been drawn (or 400 ms on
 before the agent: started at once, it read the detail beside Chat and the first open was 48 -> 62 ms.
 
 As built (step 4c, Chat's backend): **what only Chat keeps, in a backend of its own** (`apps/chat/backend/`, a package
-of the workspace on `@galaxia/app`, laid out as Memo is; `apps/chat/app.toml`'s `[backend] command = ["node",
-"backend/dist/backend.mjs"]`), in Chat's data folder, `<home>/galaxia/apps/chat/data/`: the History view's records
+of the workspace on `@lighthouse/app`, laid out as Memo is; `apps/chat/app.toml`'s `[backend] command = ["node",
+"backend/dist/backend.mjs"]`), in Chat's data folder, `<home>/lighthouse/apps/chat/data/`: the History view's records
 (`records/<id>.json`; records.ts, extracts.py's keeping: list, get, put, delete -- a record put running marked its
 platform's, the process that started the backend, and listed failed once that one is gone or the model's time is past)
-and the reader's own chat views (`views/*.js`, where a reader now puts one; views.ts). What `<home>/galaxia/extracts/`
+and the reader's own chat views (`views/*.js`, where a reader now puts one; views.ts). What `<home>/lighthouse/extracts/`
 and `views/` held is copied in the first time either is read, once (`copied.json`), never moved (copied.ts). Its
 panel's routes, none needing an instance: GET `records?group=G`, GET and DELETE `records/<id>`, POST `records`
-{record}; GET `views`, GET `views/<name>` (the script, text/javascript, for a `<script src>` at `galaxia.url`). The
+{record}; GET `views`, GET `views/<name>` (the script, text/javascript, for a `<script src>` at `lighthouse.url`). The
 model's run, the memories' check and the saving where a harness reads it stay the History view's own (4a: the system
-tier): the backend asks Lighthouse for nothing but its data folder and the home. Tested by its own tests (FakeGalaxia:
+tier): the backend asks Lighthouse for nothing but its data folder and the home. Tested by its own tests (FakeLighthouse:
 extracts.py's record cases, the routes, the views, the copy), the conformance check, and a platform running it from
 apps/ (`tests/test_app_chat.py`). **Built with the front end**, by page_build.py (`--filter ./apps/**`: each
-`apps/<name>/backend/` package's `build`, its `dist/backend.mjs` part of what `wrong()` checks), so `galaxia` in a
+`apps/<name>/backend/` package's `build`, its `dist/backend.mjs` part of what `wrong()` checks), so `lighthouse` in a
 checkout builds it when it is missing or older than its source, and a wheel's build before it copies apps/ into the
 package (MANIFEST.in keeps its node_modules out of an sdist); Lighthouse's tests build it as they build Memo
 (`tests/node_apps.py`'s `CHAT_BACKEND`, `scripts/e2e.mjs`, `tests/web_home.py`). There because a first party app is
 versioned and tested with Lighthouse: its build is the front end's -- one workspace, lockfile and Node -- at the two moments
 a checkout or a wheel needs the page built; nothing is built as an app is installed, and nothing built is kept in git.
 The server's routes (`/api/extracts`, `/api/history/record`, `extract`, `delete`, `save`; `/api/views`,
-`/views/<name>`), extracts.py and galaxia_home.py's views stay, marked, until Chat's frame points its hosts at the
+`/views/<name>`), extracts.py and lighthouse_home.py's views stay, marked, until Chat's frame points its hosts at the
 backend (the switch); then they go.
 
 As built (step 5a, its interface): **the system tier's calls of the shell's apps**, in the definition, each in place of
@@ -1454,16 +1454,16 @@ actor renamed, closed, discarded: `agents.*`), the Launcher too (its first messa
 
 As built (step 4c, Chat's panel and the switch): **every agent pane is Chat's panel.** Chat is Lighthouse's first first
 party app, `apps/chat/` (shipped in `apps/`, found by the installer last -- `finding.SHIPPED`, so no app of its name
-takes it over -- never uninstalled: `origin` "galaxia"; an app in a slot of the screen's own -- 1.4's `[panel] slot`,
+takes it over -- never uninstalled: `origin` "lighthouse"; an app in a slot of the screen's own -- 1.4's `[panel] slot`,
 "agent" added to its places -- is the page's own part, not an app the reader opens nor one agents are given: /api/apps
 lists it with its `slot`, the page apart from the apps it opens (host.ts's `slotted`), and the Apps page, the menus and
 the agents' tools leave it out, app_host's `offered`): its manifest (`app.toml`: its panel, its setting `earlier_turns`,
-`chat`) and its panel (`panel/`, a package of the workspace, `@galaxia/app-chat`: Vite into `panel/dist/`, which
+`chat`) and its panel (`panel/`, a package of the workspace, `@lighthouse/app-chat`: Vite into `panel/dist/`, which
 page_build builds with the page and the wheel ships; linted and tested with the workspace; its types of the server's
 answers generated beside the page's). The panel is the pane the page drew: Chat, Terminal, History, Messages, the
 Transcript and Details, carried out of the compositor (`frontend/compositor/src/features/{chat,
 details,history,transcript,terminal}` gone) with the frame they now draw in (`panel/src/frame/`: one pane, its head, its
-draws, its minimized form, its links), on the panel kit's `galaxia` and @galaxia/{kit,ui,tokens,protocol} alone. *How it
+draws, its minimized form, its links), on the panel kit's `lighthouse` and @lighthouse/{kit,ui,tokens,protocol} alone. *How it
 fits the instance/task/layout model:* the pane stays the layout's item -- its actor (`group\0channel`) in its task, tab
 and arrangement, its view kept with it -- and the frame is the pane's: one for each pane (the page's own pane's too,
 aimed at the actor the list picks, not made anew), a panel of the app whose manifest's `[panel] slot` is "agent" (a
@@ -1496,12 +1496,12 @@ wrote drawn with its mark). `say`, a short note in the page, is the system tier'
 harness, coordinator, and `attached`: in a task with the app, which ui.pane's `apps` says -- and runs a pick with
 commands.run, given {point, channel, group} alone. *Chat's backend* (`apps/chat/backend`, step 4c's other half) keeps
 what only Chat keeps, which its panel asks of it, naming no instance: History's records (`records`, `records/<id>`) and
-the reader's own views (`views`; a view's script `galaxia.url("views/<name>")`, from Chat's origin). The page: its
+the reader's own views (`views`; a view's script `lighthouse.url("views/<name>")`, from Chat's origin). The page: its
 stream the home alone, opened once (no longer at each pick); with no Chat found (its panel not built) or in a snapshot
 (no server), the pane says so -- a snapshot keeps the list alone. Removed with the pane: its code, POST /api/upload;
 with Chat's backend in its place, the records' routes and module (/api/extracts, /api/history/record, extract, delete,
-save: extracts.py, models.py's Extract) and the views' (/api/views, /views/<name>: galaxia_home.py's view_names) -- what
-<home>/galaxia/ kept of them stays, copied from actor-gatherer's folder as before, for Chat's backend to copy on once.
+save: extracts.py, models.py's Extract) and the views' (/api/views, /views/<name>: lighthouse_home.py's view_names) -- what
+<home>/lighthouse/ kept of them stays, copied from actor-gatherer's folder as before, for Chat's backend to copy on once.
 The routes the pane alone read (/api/agent, context, event, files, files/changes, history, image, outline, read, search,
 terminal and its input and resize, transcript, answer) are kept for the Python suite, compare_servers and the probes,
 which drive them, till those move onto the system calls. Measured (tests/probe: the page's own pane and Chat's panel on
@@ -1561,22 +1561,22 @@ home and each change to the fields followed (sync/topics.py), from those shared 
 costs a filter. *`apps.watch` is kept* beside the home's instances: its word comes as the host tells it, not after a
 read of the whole home, and says who closed an instance -- a group's merge, whose move shows the panel anew -- which
 the home, where it is gone either way, cannot. *The page's own* (`where` panel) go from a frame to the page by
-postMessage as `ui` does: the kit routes them (a stream as one of the page's: @galaxia/protocol's `PageCalls.stream`,
+postMessage as `ui` does: the kit routes them (a stream as one of the page's: @lighthouse/protocol's `PageCalls.stream`,
 `_close` from the panel's side), the page's hello lists those an app may make, the page checks each by the one check
 (the server's listing of apps now says `first_party`) and answers it through its core (features/apps/shell-calls.ts:
 the layout's `shown`, followed by its store's changes and the page's focus and sight; the list's `showItem` and
 `closeItem`, a row's click and ×; notify's `openNotice`, a new part of the core). *A panel's streams of frames* go over
 its own connection where its hello lists `requests.stream` (the connection's own call: each frame an item), so
-`galaxia.stream` holds none of the six connections a browser keeps to an origin -- a frame between its calls', no longer
-apart from them -- and *the panel's hello says the platform's origin* (`galaxia.origin`, for an avatar's or a mark's
+`lighthouse.stream` holds none of the six connections a browser keeps to an origin -- a frame between its calls', no longer
+apart from them -- and *the panel's hello says the platform's origin* (`lighthouse.origin`, for an avatar's or a mark's
 <img>). Both are additions to the panel's side of the contract, unversioned yet: the next minor's `added` names them.
 
 As built (step H, Settings): **Settings is the first party app** `apps/settings` -- its manifest (`instances = "one"`,
 `access = "group"`, `on_task = "no"`, the default panel slot; [[links]] `general`, `model`, `apps`, `apps/<name>`,
 `request/<id>`; capabilities `config`, `manage_apps`, `notifications`, and `organize`, `layout` for an app opened from
-its details) and its panel, a package of the workspace (`apps/settings/panel`: React, zustand, Radix; @galaxia/kit, ui,
+its details) and its panel, a package of the workspace (`apps/settings/panel`: React, zustand, Radix; @lighthouse/kit, ui,
 tokens and protocol alone), built into `panel/dist/` with the page (page_build's `panels()`, beside its `backends()`),
-linted, typechecked and tested with the workspace (its unit tests on @galaxia/kit/testing's FakeGalaxia). Two parts:
+linted, typechecked and tested with the workspace (its unit tests on @lighthouse/kit/testing's FakeLighthouse). Two parts:
 General -- the page's look (`config.look`: the theme, the avatar at work) and ag's settings (`config.read`, `model`,
 `defaults`, `save`: the model, a new group's defaults, the harnesses, config.toml in a dialog) -- and Apps, the app
 manager (`apps.*`), its install view's list of what an app may do and gives agents a component of its own
@@ -1588,7 +1588,7 @@ one check): what the routes answered, `apps.catalog` listing the agents' request
 the same `manage_apps.choose`. Removed, Settings' alone: `/api/settings` (and `model`, `defaults`, `file`),
 `/api/apps/updates`, POST `/api/apps/requests/<id>`, `/api/apps/install`'s `retry`; kept for `ag apps` and the harness:
 the catalog, stage, install, discard, uninstall, GET requests, `/api/apps/settings`. **Shipped:** the installer finds
-`apps/` last (`finding.SHIPPED`: none taken over by an app of the same name; origin "galaxia"), never uninstalls one;
+`apps/` last (`finding.SHIPPED`: none taken over by an app of the same name; origin "lighthouse"), never uninstalls one;
 the apps listing says `first_party`, which the page keeps out of its menus of apps (a group's "+ ⋯", a new tab's "Or
 open", a task's "+") and its list's and rail's rows; agents are told of a first party app only if it gives them
 something (tool_gateway's `on`: a tool, instructions). **The page:** its own Settings and Apps page go
@@ -1646,11 +1646,11 @@ workspace, built by Vite into `dist/` with the page -- page_build's `panels`, it
 panel is -- linted and tested with it): the page's monitor carried (`Monitor.tsx`, `model.ts`) with
 the list's rules it reads (`rules.ts`: an actor's status and the list's group of it, saved, a group hidden or named, the
 folder an actor is filed in, what the reader has seen -- the same as the list's, from the home it follows), the stage's
-and the monitor's styles as the page had them; on `@galaxia/kit`, `ui`, `tokens` and `protocol` alone. The home's patch
-applier is `@galaxia/protocol`'s now (`applyHomePatch`: the page's `core/api/home-patch.ts` its re-export, its tests
+and the monitor's styles as the page had them; on `@lighthouse/kit`, `ui`, `tokens` and `protocol` alone. The home's patch
+applier is `@lighthouse/protocol`'s now (`applyHomePatch`: the page's `core/api/home-patch.ts` its re-export, its tests
 the server's cases still), shared by whatever follows `home.watch`; the avatars' origin (`setAvatarOrigin`) and an
-agent's words (`@galaxia/ui/words`: what a turn's file was to it, a background task's kind, a permission's verb) are
-`@galaxia/ui`'s, as Chat's. The panel draws as the home changes, in sight or not, so it opens as it is; a card's
+agent's words (`@lighthouse/ui/words`: what a turn's file was to it, a background task's kind, a permission's verb) are
+`@lighthouse/ui`'s, as Chat's. The panel draws as the home changes, in sight or not, so it opens as it is; a card's
 turn is read once the card is in sight (an IntersectionObserver: a frame out of sight has none), again when its actor
 changes, at most every second; each column's fold kept in its own origin's storage; the look's actor at work told it
 with the theme (`ui.theme`'s `avatar`, which the page gives an app of Lighthouse's own as it gives an agent pane:
@@ -1672,7 +1672,7 @@ none of the home's then, which the browser tests that count a group's instances 
 for the overlay's "Open <app>" alone (each has its way in: the Monitor's, the top bar's button), so it is not on every
 page. The browser tests drive the Monitor's frame (list.spec: opened, its cards and their turns, closed by its button
 and by Esc from the frame, a card picked showing its actor and marked the next time), its unit tests the panel's
-(Monitor.test, model.test, app.test on `@galaxia/kit/testing`'s FakeGalaxia).
+(Monitor.test, model.test, app.test on `@lighthouse/kit/testing`'s FakeLighthouse).
 
 Measured (tests/probe/monitor_speed.py: two checkouts' platforms on the browser tests' home in Chrome, a round of each in
 turn, 12 rounds, medians (p90), ms; the press, or the request sent, to the first frame showing it where the Monitor
@@ -1688,15 +1688,15 @@ frame more (input comes at a frame's start, a frame's message to the page after 
 a frame after it is shown), as Chat's own frame does.
 
 As built (step 6, Notifications): **what wants the reader is a first party app** (`apps/notifications/`: its manifest and
-its panel, no backend), drawn in the screen's corner. *Ported first*, in the page, onto its `galaxia` (step 1's commit):
+its panel, no backend), drawn in the screen's corner. *Ported first*, in the page, onto its `lighthouse` (step 1's commit):
 it follows the home itself -- `home.watch` of the fields it reads (the groups, their actors and apps' notices, titles,
 seen, instances, the harnesses, `apps_version`), each patch made into it with `applyHomePatch`, now
-`@galaxia/protocol`'s (`home-patch.ts`, the page's `core/api/home-patch.ts` naming it) -- reads the apps found
+`@lighthouse/protocol`'s (`home-patch.ts`, the page's `core/api/home-patch.ts` naming it) -- reads the apps found
 (`apps.list`: their labels and marks) and what apps offer on a notification (`contributions.watch`: the point `notice`,
 run with `commands.run`), and asks what is around it of a host (`notify.ts`'s NotifyHost: what the page shows, the
 reader's choices, a notification opened, an actor shown, the computer's notification, a word said, where the pop-ups
-draw); its words and faces from the home (`words.ts`; @galaxia/ui's `asked.ts`, moved from the page). *The panel*
-(`apps/notifications/panel/`, a package of the workspace: Vite, React, on @galaxia/kit, ui, tokens and protocol alone)
+draw); its words and faces from the home (`words.ts`; @lighthouse/ui's `asked.ts`, moved from the page). *The panel*
+(`apps/notifications/panel/`, a package of the workspace: Vite, React, on @lighthouse/kit, ui, tokens and protocol alone)
 is that code, its host the frame's (`frame.ts`): `layout.watch` (followed again a second after it ends), `notify.open`
 (the app's panel shown, handed where it said), `layout.show` (an actor), `notify.system` (closed once clicked),
 `notify.say`, `ui.compact_height` (the pop-ups' height and a margin for their shadows; 0, none). An app's notification
@@ -1715,7 +1715,7 @@ finds it). *What stays in the page* (`features/notify/page.ts`): its answers (`n
 `notify.system`, `notify.leave`, `notify.say`), the list's dismissal (a card's ×: `notify.settle` now, POST
 /api/apps/notices/settle left the tests' way), the choices' buttons and the leave; the pop-ups, `want.ts` and the
 heeding are gone from it. The corner's instance is the home's own, as the Monitor's is (`apps.open(app, "")`),
-opened through the page's galaxia (the system tier's `apps.open`, not POST /api/apps/open: what the page opens for its
+opened through the page's lighthouse (the system tier's `apps.open`, not POST /api/apps/open: what the page opens for its
 own places is not among the opens a test or an app follows). Measured (tests/probe/notify_speed.py: each checkout's
 platform on the browser tests' home, Chrome, 15 rounds each in turn, medians (p90), ms): main before step 6, the port
 and the frame -- Notifications ready after a page load (the page's: its list drawn from the first home; the frame: its
@@ -1734,7 +1734,7 @@ palette, closed by Esc, a press beside it or its × (`ui.close`). *Ported first,
 first commit): every change through Lighthouse's calls -- `groups.move_plan`, `move`, `merge_plan`, `merge`, `own`,
 `split`, `alone`, `place`, `create`; `folders.create`, `move`, `file` -- the home and the page through one host
 (groups/host.ts), then moved as it was into the panel (apps/groups/panel/src/groups/), its host the frame's
-(frame.ts): the calls `galaxia.system`'s, the home `home.watch` followed (the fields it reads alone; whole, then its
+(frame.ts): the calls `lighthouse.system`'s, the home `home.watch` followed (the fields it reads alone; whole, then its
 changes made into it -- the page's home-patch.ts, copied -- one that does not fit, or a change of its own, the home
 asked whole again), the apps' manifests `apps.list` (read again as `apps_version` moves), a group's apps the home's
 `instances`, what was done `notify.say`. Its own copies of what it reads of the list's rules and words (groups/model/:
@@ -1773,11 +1773,11 @@ place; folders.*; tasks.add, out, rename; agents.save, rename, close, discard; a
 browser tests taking its calls on the page's own connection (e2e/list-calls.ts) -- but a group's open apps, read
 through the page's apps host (its /api/apps?gatherer=, which the app repositories' browser tests fake an instance by,
 and the layout knows a group's instances from; apps.list of the group in the Sidebar's frame). **The home's
-rules are one module**, `@galaxia/ui/home/*` -- keys, session, types, status, tree (folders), groups, tasks, drags --
+rules are one module**, `@lighthouse/ui/home/*` -- keys, session, types, status, tree (folders), groups, tasks, drags --
 generic over the caller's group and app (what a rule hands back is the caller's own; an actor's status by its key, or by
 its group's name where its home gave none): the list re-exports them, the page's core/model/keys and session are them,
 and Groups' model/home.ts and rules.ts (its forks) are gone for them. **The home is followed one way**,
-`@galaxia/kit/home`'s followHome (whole, then each change made into it with applyHomePatch, each actor keyed; a change
+`@lighthouse/kit/home`'s followHome (whole, then each change made into it with applyHomePatch, each actor keyed; a change
 that does not fit asked whole again at once, the stream ended a second later; again(), stop()): Groups, the Monitor and
 Notifications follow with it, and the Sidebar. (The Monitor's rules.ts is a fork of the list's rules too, left.)
 **`apps/sidebar`**: its manifest (`[panel] slot = "side"`, compact: its mode "compact" the rail; capabilities home,
@@ -1820,8 +1820,8 @@ page answered only once the apps found say it is the app kept, its manifest the 
 till then a frame of whatever has that origin now, another home's app, is told nothing); its instance opened again the
 one it was bound to, else put anew bound to that one; not the app kept, taken away and placed as the apps found say
 (e2e/sidebar-start.spec.ts). **Connected, and its home asked, from its panel's head** (apps/sidebar/panel/index.html:
-Galaxia.connect and home.watch of src/frame/topics.ts's fields, which vite.config.ts writes in, while the panel's script
-still loads), the follower adopting that stream (`@galaxia/kit/home`'s followHome `adopt`: an EarlyWatch, its items so
+Lighthouse.connect and home.watch of src/frame/topics.ts's fields, which vite.config.ts writes in, while the panel's script
+still loads), the follower adopting that stream (`@lighthouse/kit/home`'s followHome `adopt`: an EarlyWatch, its items so
 far first). **The rail and the card chunks of their own** (modes-mount.tsx's loadRail, loadCard: once the list is first
 drawn, the rail at once where it starts folded; 459 KB -> 317 KB and a shared 117 KB). Radix's menus stay in the first
 chunk. Measured (tests/probe/sidebar_speed.py --only-first, now each round a browser that loaded the page before -- its
@@ -1845,7 +1845,7 @@ panel kit's connect opening its socket as it says hello to the page, and resolvi
 
 As built (each panel's start, after step 11's first draw; tests/probe/panel_start_speed.py, busy_app.py): three
 changes to what every panel pays as the page loads. **The panel kit's connect pipelined** (frontend/packages/kit's
-galaxia.js): its own connection opened as it says hello to the page, connected once both hellos are in, the page told
+lighthouse.js): its own connection opened as it says hello to the page, connected once both hellos are in, the page told
 the connection's id (`_ready`) and not waited for; the page's hello refused or never answered, the connection closed
 (another made for a later connect). **Each app's panel in a process of its own**: every answer of an app's origin says
 `Origin-Agent-Cluster: ?1` (api/apps.py's `_framed`) -- every app's origin is 127.0.0.1's site whatever its port, so
@@ -1872,7 +1872,7 @@ has it -- none known, the page's own (Blink's FocusController); it is told which
 frame comes (crbug.com/802156's fix). So a press in the list in the page's first second or two, as one of these
 loaded, put the keyboard in the Sidebar's frame and lost it again a moment later: the row not in focus, a box or menu
 opened there closed (every time, with that process busy as it starts: e2e/focus-on-load.spec.ts). Now each app placed
-later has the platform's blank page on its origin (`/_galaxia/blank.html`: no script, framed as the app's own pages)
+later has the platform's blank page on its origin (`/_lighthouse/blank.html`: no script, framed as the app's own pages)
 loaded at once in a frame out of sight, before anything can be pressed, and taken away once its panel has started: its
 panel joins a process that knows where the keyboard is. No panel's own script took it (none calls focus() as it
 starts). **A new tab's Launcher** the same way: a frame focused before its page has come has a claim on the keyboard
@@ -1927,7 +1927,7 @@ items, channel, label}; "sidebar.folder", "sidebar.groups"), which the page carr
 hooks' `carry`, the side slot's app's: layout/moves.ts's carriedRowDrag, played over the page as a pane's head is --
 the work area offering its task beside the ones shown, work-area.ts reading carriedRow() as it reads the list's drag).
 Onto a tab: nothing, as a row of the page's own list (only a task's card head goes into a tab). The page's drags onto
-it -- an actor's pane by its head (moves.ts's carried(): ITEM_TYPE "actor"), a screen tab (tabs.ts: "galaxia.tab"
+it -- an actor's pane by its head (moves.ts's carried(): ITEM_TYPE "actor"), a screen tab (tabs.ts: "lighthouse.tab"
 {tab, label, tasks}) -- are the side slot's panel's alone (ITEM_DRAG "side": its frame alone let through), given to
 its drop handler, which plays them over the frame as the list's own drag of those items (drag.ts's carriedIn), so a
 folder's line or a gatherer's row takes them as it takes a row -- new: the page's own list takes neither. Measured
@@ -1940,7 +1940,7 @@ actor's Chat 29.8 -> 30.7, its row marked 13.6 -> 12.7; a change arriving 61 -> 
 unfold 15.4 -> 14.0.
 
 As built (step 11, the Sidebar's start pieces and its snapshot; not switched): **what starts things is the Sidebar's**
-(frame/starts.ts, on `@galaxia/ui/start-rules` as the Launcher's are): a group's and a folder's "+" (an actor on each
+(frame/starts.ts, on `@lighthouse/ui/start-rules` as the Launcher's are): a group's and a folder's "+" (an actor on each
 harness that runs here, then the apps -- an app with an agent of its own "…", its box first), the hover card's "+ actor"
 and "+ ⋯", the list head's "+" for an actor on its own, the list's form for a new actor (where no directory is known, or
 starting there failed), and what starts each -- agents.create (added to a task: its join), apps.start, apps.open. What
@@ -1956,7 +1956,7 @@ they open. **A snapshot's list is the Sidebar's**: the panel's snapshot build (`
 src/snapshot.ts, one script and one stylesheet, no chunks -- a page standing alone has no server to load one from) is
 carried inside it (server.py's side_snapshot: SNAPSHOT.side; page_build counts it among the panels' builds), and its
 frame made of it (srcdoc, the page's own origin) in the list's column (slots.ts's placeSnapshotSide, the side slot's as
-a live panel's), connected to **the kit's fake galaxia** (`@galaxia/kit/snapshot`'s snapshotConnect: FakeGalaxia fed the
+a live panel's), connected to **the kit's fake lighthouse** (`@lighthouse/kit/snapshot`'s snapshotConnect: FakeLighthouse fed the
 snapshot's home, every call whose `where` is "panel" asked of the page's SnapshotHost, features/apps/snapshot-side.ts --
 layout.watch, show, close, notify.say as shell-calls.ts answers a panel's, the theme, its shape, the keys -- and its
 popups placed as a panel's are, a frame of the build kept waiting as a live page keeps one); the frame reads the
@@ -1968,7 +1968,7 @@ ms (the probe's hover to the card shown; the snapshot's popup itself ~25 ms of i
 KB (the start pieces). The screenshot of a snapshot the same (its list head's two buttons where a framed list has them).
 
 As built (step 11's switch, in progress: the frame the default; the page's list not yet removed): **the layout reads
-the page's own home by the home's rules** (features/layout/home.ts: `@galaxia/ui/home` over state.home and a group's
+the page's own home by the home's rules** (features/layout/home.ts: `@lighthouse/ui/home` over state.home and a group's
 open apps, group-apps.ts -- what the read state is kept once for the page, core/model/home-read.ts), not the list: a
 task's members, lead, apps and name, an app's place and state, an item shown, closed and followed (items.ts: the system
 tier's layout.show, layout.close, layout.follow are the layout's), the top bar's counts and what else of the page reads
@@ -1977,7 +1977,7 @@ page's, opened at a point of the asking frame: the system tier's new `layout.pan
 Sidebar's app rows and its task card's, the card's point moved into the panel's by where the page placed it); a task's
 "+" app items are shown by layout.show. **The Sidebar's frame is the list everywhere** (slots.ts's sideFramed(); the
 "platform" projects' server too: its test Dock is a panel app now), the browser tests driving it through Lighthouse's shipped
-helpers (galaxia/testing/e2e/sidebar.ts; a popup counted once placed and grown in -- popups.ts takes `grow`
+helpers (lighthouse/testing/e2e/sidebar.ts; a popup counted once placed and grown in -- popups.ts takes `grow`
 off once grown) and the platform's own (e2e/panel-as.ts's panelRouted: one route of a panel's connection a page, which
 homeAs, homeRouted, listCalls, listAppsAs and appsFoundAs add to). The drop of a Chat pane by its head, or of a screen
 tab, onto a folder or a group in the Sidebar files that actor there: **the Sidebar's own addition** (the page's list
@@ -2008,7 +2008,7 @@ no drag), for every drag of the Sidebar's -- Playwright's dragTo is too quick fo
 up; groupsHome changes the Sidebar's home too and sends it again once one of Groups' calls is answered; panelRouted's
 `still` and `anew()` (the Sidebar's home held, as a test holds the page's stream, then followed anew); a test that
 fakes the apps found, a group's apps or a link's app fakes them for the Sidebar too. `oneProcess()` is shipped with
-Lighthouse's helpers (galaxia/testing/e2e/test.ts) for apps' own tests, and called by 22 spec files, each of
+Lighthouse's helpers (lighthouse/testing/e2e/test.ts) for apps' own tests, and called by 22 spec files, each of
 which fails with every app's origin a process of its own: the pointer going from the page into the Sidebar's frame or
 its popups, a drag's moves passing over the page's covers while the Sidebar's drag lasts, or main's nine; nine files
 that had it pass without it and run as shipped. One check stays engine-bound: in WebKit, chat-frame-page's press is
@@ -2126,7 +2126,7 @@ Three phases, each its own branch, each merged before the next starts.
   row), a turn's files and commands by its range with `preview` None; the reader's chat views as now.
 - Checked by: a comparison run, event for event, of chat_view.view and the backend's view -- every recorded run of
   tests/chat_replay.py step by step, the long synthetic session as it grows, and the real copy -- each difference
-  found fixed or listed; the backend's own tests (FakeGalaxia).
+  found fixed or listed; the backend's own tests (FakeLighthouse).
 
 **Phase 3, the switch and the removal.**
 - Chat's panel takes its view from its backend, and its status from `agents.now`; agents.turns and agents.files the
@@ -2146,7 +2146,7 @@ read by the type's index where cheaper, and its harness taken from its own newes
 the read (typing.get_type_hints for each of thousands: types.py's `_record`, worked out once a class). What the
 home's records gained for it: `state` on every agent, and `box` on the session's row; the protocol is not bumped (an
 older daemon has neither: AgentNow takes the code of the status word). Tests: tests/test_agent_events.py (the log's,
-AgentAPI's through JSON), test_galaxia_pane.py's (the system tier's on a live platform). Measured on a copy of the
+AgentAPI's through JSON), test_lighthouse_pane.py's (the system tier's on a live platform). Measured on a copy of the
 user's home (`sqlite3 -readonly .backup`, 3.4 GB, 760k rows; session c66d4911: 94k rows, 193 messages, its latest 24
 turns 17k rows of which 80% file touches, model calls and task activity, 37 MB of the 42 MB), its newest 2,000 rows
 held back and stored again 200 at a time for the follow-ups; the reads alone in a process of their own, a loaded
@@ -2180,7 +2180,7 @@ a second after it changes (64 kept, 32 in memory; one unasked 120 s has its stre
 events' parts say what the harness's rules say of them (events.py's `_read`: a call's `label` and `doing`, a result's
 `spawned`, a `reply_part`'s parts, a user message stored before ag kept its kind and words read by its harness's rules),
 AgentNow its `harness` and that harness's `esc_takes_back` and `queue_ends_with_process` (the home record's `state`);
-and **a first party app's backend makes system calls bound to no instance** (calls.py's `serve`; `system.of(galaxia)`
+and **a first party app's backend makes system calls bound to no instance** (calls.py's `serve`; `system.of(lighthouse)`
 in both SDKs): Chat's panels are bound to none, so its backend had no instance to bind agents.events to. **Checked**,
 the two views the same JSON (`version` aside, each its own): tests/chat_backend.py runs the backend in Node
 (view/driver.ts) beside chat_view.view on one database, its pages answered by events.py through EventPage, agents.now
@@ -2189,7 +2189,7 @@ made as the home makes it of chat_view's own replay; tests/test_chat_backend.py,
 filled, read back from what was written: 8,760 moments, none different) and a long made-up session as it grows;
 every view test_chat_view, test_chat_runs and test_chat_long make, made by the backend too (3,846, none different);
 five long sessions' shapes, up to 70k rows and 360 turns, 25-60 points each as they grow (203, none); test_app_chat's,
-in a platform, through the system tier unbound; chat.test.ts (FakeGalaxia: the routes, the watch, a restart reading on
+in a platform, through the system tier unbound; chat.test.ts (FakeLighthouse: the routes, the watch, a restart reading on
 from its cursor). On the copy of the user's home: session c66d4911 (96.6k rows), its newest 3,000 rows held back and
 stored again 150 at a time, and its earlier turns 40 at a time: 28 of 29 views the same; every one of its 997
 sessions as it stands, first read and filled: 1,993 of 1,994. **Different on purpose**: a first read's view before its earlier turns
@@ -2231,7 +2231,7 @@ again and stored again with the time it was first stored (a second, Pending copy
 each send before it types or queues it (`chat_sending` {cid, text, at}, waited for once; {cid, failed} where it could
 not be sent): on the user's log, 9% of messages were stored before their `chat_sent`. The call that stores a user's
 message, or stores it again, links it to the oldest send of its words not linked yet and not failed, in the log
-beside it (`chat_stored` {cid, row}: galaxia/agents/context/sends.py, from ops.py's `stored`); Chat's view takes the
+beside it (`chat_stored` {cid, row}: lighthouse/agents/context/sends.py, from ops.py's `stored`); Chat's view takes the
 links first (frontend/packages/turns/src/sends.ts), and words and times only for a message none names (stored before
 links, or typed in the terminal). Both are records: never the conversation, the reducer's or Chat's.
 
@@ -2265,7 +2265,7 @@ files.py (test_platform_files, test_chat_long, test_app_chat and ten more: 321, 
 reuses call ids across turns, where files.py showed the session's last result of an id; 4 test_chat_long's, an edit
 placed by lines read more than KNOWN_TURNS turns before it); on the copy of the user's home, every turn of 60
 sessions picked at random (242) and the latest 12 of the 6 longest (72): none different. **The switch**: watch.ts
-follows each actor shown by Chat's backend's `chat/<agent>/watch` (frames now: galaxia.stream over the panel's own
+follows each actor shown by Chat's backend's `chat/<agent>/watch` (frames now: lighthouse.stream over the panel's own
 connection, requests.stream serving an agent pane's panel bound to no instance) beside agents.view for the actor,
 the harnesses' facts and its detail; earlier.ts asks `chat/<agent>?from=&to=`, files.ts `chat/<agent>/files`. What the
 platform answers of a turn besides Chat's panel it asks Chat's backend through the app host, bound to no instance
@@ -2286,7 +2286,7 @@ the view read fresh (test_chat_backend.py); those of chat_view's and files.py's 
 (tests/chat_backend.py's `view`, `of`, `files`, `changes`, a `Host` for the platform's asks); the unit checks of
 chat_view's `_took` and `_stop_on` and of work.py's `summary` and `ok` are the backend's own tests (esc.test.ts,
 work.test.ts); test_chat_long.py is test_data_long.py, data.py's checks alone. **The restart**: Chat's backend
-started with the platform (`galaxia`'s, and the e2e's: `serve(warm=)`), the home read once then; what it keeps of an
+started with the platform (`lighthouse`'s, and the e2e's: `serve(warm=)`), the home read once then; what it keeps of an
 agent written in a lighter form (its earlier turns but the latest WINDOW by their messages alone, as a first read's
 bare carry: `bareBefore`), read again from the events only once an earlier turn is asked for, all who ask waiting on
 that one read; as it starts it reads back the latest WARM (8) views it kept and follows them from their cursors, their
@@ -2376,12 +2376,12 @@ of unit tests beside):
   /api/apps?gatherer= (the apps found, a group's instances: features/apps/found.ts, host.ts's refresh, the layout's
   group-apps.ts through the host), POST /api/apps/open (found.ts), /api/apps/handle (host.ts: a handler's call handed
   to a panel), /api/apps/stream (host.ts: an instance's word), /api/apps/settings (notify/page.ts: the notifications'
-  choices; page/look.ts: Chat's earlier turns). galaxia.ts is the page's own connection (/_galaxia/ws), the right way,
+  choices; page/look.ts: Chat's earlier turns). lighthouse.ts is the page's own connection (/_lighthouse/ws), the right way,
   which the system tier answers -- and which already has a call for every route above (home.watch, apps.list,
   apps.open, apps.handle, apps.watch, apps.choose). testing.ts is the unit tests' fake of it, and makers of the
   server's answers (26 of them, Chat's turns and History's items, no test's now); types.gen.ts the server's whole
   schema, of which the page reads the home's and the apps' types (43 of the 60 names types.ts gives it, Chat's,
-  History's and the Transcript's, are no one's now); home-patch.ts a re-export of @galaxia/protocol's; query.ts the
+  History's and the Transcript's, are no one's now); home-patch.ts a re-export of @lighthouse/protocol's; query.ts the
   unused client.
 - *The layout's stores: three, and module state.* (1) `shadow` (shadow.ts's LayoutStore over model.ts's Layout): the
   screen tabs, the tab shown, each task's record (what it was left with, its arrangement, its own tabs), the panes and
@@ -2427,13 +2427,13 @@ lowers risk: what nothing reaches first, then what moves a route, then what move
    (`apps.choose`). Then stream.ts carries the home alone. Lighthouse's shipped test helpers fake the apps found, a
    group's apps and an open on the page's connection; the app repositories' tests that faked /api/apps?gatherer= or
    POST /api/apps/open move onto them (a commit each, for the coordinator to push).
-3. **The home through home.watch.** The page follows its home as every first party panel does (@galaxia/kit/home's
+3. **The home through home.watch.** The page follows its home as every first party panel does (@lighthouse/kit/home's
    followHome on the page's own connection), asked from index.html's head as the Sidebar's is, so the first draw waits
    on no more than GET /api/home did; Pause the follow stopped. /api/ws's multiplexer and its EventSource fallback go
    (the route stays for the platform's other clients and tests). The shipped helpers fake the page's home on its
    connection; the Browser's, the LaTeX editor's and Notes' tests move onto them.
-4. **core/api gone.** galaxia.ts and its fake to core/galaxia/; the types the page reads (the home's, the apps') from
-   the schema to core/model, the rest of types.gen.ts gone; home-patch.ts's re-export gone (@galaxia/protocol's).
+4. **core/api gone.** lighthouse.ts and its fake to core/lighthouse/; the types the page reads (the home's, the apps') from
+   the schema to core/model, the rest of types.gen.ts gone; home-patch.ts's re-export gone (@lighthouse/protocol's).
 5. **One layout store.** shadow's Layout, the panes' state (what each pane shows, its view, its size: not its nodes)
    and the page's selection in one zustand store, core/store/layout.ts, its actions the model's rules (model.ts,
    plan.ts, tree.ts are pure); the nodes and frames kept by the frame host by their item's key, never by the store.
@@ -2495,7 +2495,7 @@ group's instances (`apps.list`: four spec files and lighthouse-browser's e2e/bro
 Both fake the page's own connection where they faked a route, and two routes of one WebSocket do not compose (each
 helper's own routeWebSocket): first, one router of it in the shipped helpers, as panel-as.ts's panelRouted is a panel's
 (calls taken, answered, items changed), which fakePanelSocket, a fake of the opens and of a group's apps, and the
-compositor's own galaxiaRouted all add to. Measured (main 239e126a -> phase 2's head, as phase 1's; two runs of the first draw, 9 and 15 rounds, the
+compositor's own lighthouseRouted all add to. Measured (main 239e126a -> phase 2's head, as phase 1's; two runs of the first draw, 9 and 15 rounds, the
 machine's load 3-8): the tab bar 71.7 -> 69.8 and 68.6 -> 68.2 ms, the Sidebar's rows 116.0 -> 112.8 and 116.3 ->
 113.4, Chat's pane 205 -> 209 and 203 -> 209 (a load as the page is) and 189 -> 203 and 190 -> 204 (the second load,
 ?sidebar) -- each load's Chat drawn in one frame or the next (~187 or ~207 ms, so a median of 9 or 15 is either: of
@@ -2512,11 +2512,11 @@ The apps found and a group's open instances, the agents attached to each and its
 (features/apps/found.ts, the host's refresh: in place of GET /api/apps and /api/apps?gatherer=), and an instance opened
 by `apps.open` (in place of POST /api/apps/open; a folder, a channel, `reuse` sent only where given). The routes stay
 (the harness's, the tests' own requests, other clients). **One route of the page's connection for a test**, shipped:
-galaxia/testing/e2e/connection.ts's `pageRouted` -- calls taken (answered, refused, held, passed on later or
+lighthouse/testing/e2e/connection.ts's `pageRouted` -- calls taken (answered, refused, held, passed on later or
 with arguments of their own), streams' items changed on their way, answers changed on their way back -- which Lighthouse's
 `test` sets before each test runs (a helper called once the page is open takes the connection it has), and which
 `fakePanelSocket`, `opensAs` (the page's opens) and `appsListedAs` (its lists of the apps) add to; the compositor's
-galaxiaRouted routes the agent panes' connections (Chat's) through the same takers. The browser tests that faked or
+lighthouseRouted routes the agent panes' connections (Chat's) through the same takers. The browser tests that faked or
 held those requests take the calls (links.spec, list-calls.ts, apps.spec, layout-tabs, layout-min, layout-move,
 sidebar-start, groups-task-apps); the app repositories' (lighthouse-files' and lighthouse-latex's openFile, lighthouse-browser's
 browserActors) through the shipped helpers where the Lighthouse installed has them, their old routes otherwise. Measured
@@ -2528,7 +2528,7 @@ Monitor 18.5 -> 31.7 (one frame or the next again: 16-19 or 31-33 ms, 6 of 9 bas
 the branch's); every shipped panel open 387.4 -> 388.5 MB, 10 renderers.
 
 As built (step 12, phase 3): **the home followed on the page's own connection.** The page follows its home as every
-first party panel does -- @galaxia/kit/home's followHome of `home.watch` (features/page/stream.ts) -- in place of GET
+first party panel does -- @lighthouse/kit/home's followHome of `home.watch` (features/page/stream.ts) -- in place of GET
 /api/home and /api/stream?agent=0 on the /api/ws multiplexer, and reads it now, where it can't wait for the follow (a
 task or an actor made a moment ago, a change of groups followed, a reader's pick while paused), by `home.read`. Each
 home is handed to the page as a copy of its own (core/store/home.ts's HomeCopies: the page changes what it takes; what
@@ -2547,7 +2547,7 @@ the head; B the head's connection and hello alone; D none from the head; 9 round
 ?sidebar, 117.3 / 119.9 / 119.0 / 113.9, Chat's pane 205.9 / 204.1 / 208.8 / 208.4 (one frame or the next) -- D built.
 **The tests**: Lighthouse's shipped helpers fake the page's home on its connection -- connection.ts's pageHome /
 pageHomeAs: home.watch's homes and home.read's answers passed through a test's changes (a change of the platform's to
-one made into the home held, by @galaxia/protocol's applyHomePatch where a test has it, else the platform's home now
+one made into the home held, by @lighthouse/protocol's applyHomePatch where a test has it, else the platform's home now
 sent whole in its place), held still from its first where a test says so (each watch's first home alone, as a load
 reads it) -- in place of routing /api/home and aborting /api/stream; streamsAsRequests is gone, streamHome waits for
 the page's first home.watch item. The compositor's homeAs, homeRouted and homeStill sit on it (22 spec files moved,
@@ -2562,11 +2562,11 @@ Sidebar's rows 145.4 -> 142.5, Chat's pane 273 -> 270 (base 71-109, phase 3 74-1
 that tells them apart). The desktop app's e2e passed whole (browser.spec's 701 and 803 among them, the user's app not
 in front this time).
 
-As built (step 12, phase 4): **core/api gone.** The page's connection and its fake are core/galaxia/ (galaxia.ts,
+As built (step 12, phase 4): **core/api gone.** The page's connection and its fake are core/lighthouse/ (lighthouse.ts,
 testing.ts); the types the page reads of the server's schema core/model/types.ts, over core/model/schema.gen.ts -- the
 schemas those name and what they refer to, alone (1,005 lines; types.gen.ts had the whole schema, 4,691), which
 scripts/gen-types.mjs prunes for the page (PAGE_READS) and writes whole for Chat's panel and the Sidebar as before, CI
-checking all three; home-patch.ts's re-export gone (the page and its tests import @galaxia/protocol's), its test on the
+checking all three; home-patch.ts's re-export gone (the page and its tests import @lighthouse/protocol's), its test on the
 server's cases moved to the protocol package with the cases (frontend/packages/protocol/src/home-patch.test.ts and
 fixtures/, which tests/test_sync_patch.py writes); client.ts, which nothing called after phase 3, gone. Nothing the
 page does changed: its built script is the same size to the byte (851,519) as main's. Measured all the same (main
@@ -2626,7 +2626,7 @@ feature asks of another went through core/features/ (a part each, typed there, f
 started); each feature exports its part now (features/layout/provide.ts's `layout` and `home`, shell.ts's `shell`, the
 apps', the notifications', the contributions'), each a late call of its own modules, imported where called -- the unit
 tests that stood in for a part mock its module. core/features/ keeps the shapes the features share and the page's
-`galaxia` (the page's connection, filled as it starts). **The boundary lint**: the compositor's own modules
+`lighthouse` (the page's connection, filled as it starts). **The boundary lint**: the compositor's own modules
 (src/features/) are one element, which imports one another; core/ still imports none of them. core/page/helpers.ts
 (the barrel the layout read the page's helpers through) gone; **features/page gone**: what was left of the old page's
 own drawing -- the home read and the page drawn from it, its look, its start, its home followed, a pane's view and
@@ -2874,7 +2874,7 @@ Approved by the user on 2026-11-28 (revision 4 of the plan, written from a desig
 ##### 2. What the user decided
 
 - **One repo:** ag and harness_kit back into Lighthouse; szeighami/ag archived.
-- **`galaxia` is the only command.**
+- **`lighthouse` is the only command.**
 - **One supervisor runs every process.**
 - **Agents are a built-in service,** following app rules, but not an installable app.
 - **`lighthouse <harness>`** attaches your terminal to an agent that Lighthouse runs.
@@ -2887,7 +2887,7 @@ Approved by the user on 2026-11-28 (revision 4 of the plan, written from a desig
 ###### 3.1 Layers
 
 ```
- galaxia (the command): the only code that knows every layer; at start it has the supervisor run them
+ lighthouse (the command): the only code that knows every layer; at start it has the supervisor run them
  application layer  (platform + apps)       Python now, TypeScript after step 15
         │  AgentAPI: agent operations, and agents' conversations as the agent layer reads them
         ▼
@@ -2904,9 +2904,9 @@ Approved by the user on 2026-11-28 (revision 4 of the plan, written from a desig
 | **application** (the platform, today's `application_layer` kept where it is, plus apps) | What do you see, and which apps are there? | how a harness launches, how a context is built, a harness's format |
 
 **Rules:**
-- **core** imports nothing of the other two, and the **supervisor** (core's, `galaxia/core/supervisor/`, run as a script
+- **core** imports nothing of the other two, and the **supervisor** (core's, `lighthouse/core/supervisor/`, run as a script
   by its path and never imported, so nothing of core is loaded in it) imports nothing of Lighthouse but its
-  standard-library-only utilities (`galaxia/utils/`, step 20: "Utilities: `galaxia/utils/`, the plan"). A utility
+  standard-library-only utilities (`lighthouse/utils/`, step 20: "Utilities: `lighthouse/utils/`, the plan"). A utility
   belongs to no layer and imports none.
 - **Both layers reach core the same way:** the supervisor's socket, the log service's socket, and core's query library
   for direct reads.
@@ -2964,7 +2964,7 @@ read stops checkpoints. It's Python today; TypeScript can read SQLite directly t
 **The home's paths:** handed to each process at start.
 
 **Who reads how:**
-- **Light readers use the log service's `query` and `follow`:** apps' own events (`galaxia_app`'s `events.*`), the
+- **Light readers use the log service's `query` and `follow`:** apps' own events (`lighthouse_app`'s `events.*`), the
   agent service's state reducer, and the platform's own records.
 - **Heavy readers read directly.** A policy is a plugin that runs its own SQL on every call. An API over a socket would
   either take arbitrary SQL, which is SQLite over a pipe, or rewrite the policy interface.
@@ -2979,7 +2979,7 @@ request's newest messages couldn't be stored, and the harness's own messages go 
 |---|---|---|---|---|
 | supervisor | core | every process below; agents' terminals | `lighthouse start`, or `lighthouse <harness>` | `lighthouse stop`, or its home disappears |
 | log service (**New**) | core | `log.db`'s writer, raw queries, `follow` | `lighthouse start`, through the supervisor | restarted if it dies |
-| agent service (**New** as its own process) | agents | runtime, state, coordination; AgentAPI on `run/galaxia.sock`; `agents.db`'s writer; the feed of `agents/context.db`'s changes | `lighthouse start`, through the supervisor | restarted if it dies; agents keep running |
+| agent service (**New** as its own process) | agents | runtime, state, coordination; AgentAPI on `run/lighthouse.sock`; `agents.db`'s writer; the feed of `agents/context.db`'s changes | `lighthouse start`, through the supervisor | restarted if it dies; agents keep running |
 | context server, one per home (**New**) | agents | the context manager on `run/context.sock`; `agents/context.db`'s writer | the agent service, through the supervisor | restarted if it dies |
 | hook servers (claude, codex, agy) | agents | the proxy, the adaptor, file records, the OS watcher | the agent service, through the supervisor | restarted if it dies |
 | agents | (harnesses) | Claude Code, Codex, agy, pi, opencode | the runtime, through the supervisor | exit or stop |
@@ -3001,17 +3001,17 @@ request's newest messages couldn't be stored, and the harness's own messages go 
 | context server | `agents/context.db`; events through the log service | `log.db` directly, attached read-only to its own database |
 | agent service | `agents.db`; runtime facts through the log service | `log.db` and `agents/context.db` directly, for AgentAPI's `events` (harness parts, labels, file readings, model calls); the log service's `follow` for state |
 | hook servers | nothing directly: `file_touched` through the context server | — |
-| web server | `galaxia.db`; its records and apps' events (after its capability check) through the log service | **agents' conversations through AgentAPI** (Chat, History); apps' own events through the log service |
+| web server | `lighthouse.db`; its records and apps' events (after its capability check) through the log service | **agents' conversations through AgentAPI** (Chat, History); apps' own events through the log service |
 | supervisor | nothing | nothing |
 | apps, `context_source`s, harnesses | nothing directly | nothing directly |
 
 ###### 3.4 Code layout
 
 ```
-galaxia/
+lighthouse/
   core/
-    supervisor/      processes, terminals' rings; run as a script by its path, imports nothing of galaxia but its two
-                     standard-library utilities (step 21 moved it here from galaxia/supervisor/)
+    supervisor/      processes, terminals' rings; run as a script by its path, imports nothing of lighthouse but its two
+                     standard-library utilities (step 21 moved it here from lighthouse/supervisor/)
     log/             the store's events part: events, types, properties, _withdrawn, counts; the log service
                      (group commit, feeds, schema upgrades, the migration reader); the query library; the read schema
     home.py          the home's layout
@@ -3031,10 +3031,10 @@ galaxia/
     history/         AgentAPI's events, event_body, watch_events, now (11b's agent_layer/log/events.py, data.py's parts)
     runtime/         drivers (the terminal driver against the supervisor's rings), queues, resume
     state/ coordination/ api/ service.py db.py (agents.db)
-  cli/               the `galaxia` command
+  cli/               the `lighthouse` command
 application_layer/   unchanged until step 15
 apps/                first-party apps, plus files_changed
-galaxia_app/         the SDK; adds ContextSource
+lighthouse_app/         the SDK; adds ContextSource
 frontend/
 ```
 
@@ -3124,7 +3124,7 @@ As in revision 3:
 
 Turns stay in Chat's backend.
 
-###### 3.8 Data on disk (`~/.galaxia`)
+###### 3.8 Data on disk (`~/.lighthouse`)
 
 | Today | After |
 |---|---|
@@ -3134,15 +3134,15 @@ Turns stay in Chat's backend.
 | `agent_layer/agent.db` | `agents/agents.db` |
 | `agent_layer/chat_kept` (269 MB, an orphan since 11b) | delete |
 | `agent_layer/logs`, `ag/logs` | `agents/logs/`; core's logs in `logs/` |
-| `galaxia.db`, `apps/`, `desktop/`, `uploads/`, `logs/`, `app_*.json`, `first_run.json` | unchanged |
-| sockets, pid and lock files, `address.json`, `desktop-token`, `ag/{hook_server,listeners,readers,runs,platform.json}` | `run/`: `supervisor.sock`, `log.sock`, `galaxia.sock`, `context.sock`; `platform.json` gone |
+| `lighthouse.db`, `apps/`, `desktop/`, `uploads/`, `logs/`, `app_*.json`, `first_run.json` | unchanged |
+| sockets, pid and lock files, `address.json`, `desktop-token`, `ag/{hook_server,listeners,readers,runs,platform.json}` | `run/`: `supervisor.sock`, `log.sock`, `lighthouse.sock`, `context.sock`; `platform.json` gone |
 
 ###### 3.9 Commands and environment
 
 - **Commands:** `lighthouse [start] [--no-open] [--port]`, `stop`, `status`, `lighthouse <harness> …`, `lighthouse attach <id>`,
-  `galaxia actors|groups …`, `lighthouse apps|tasks …`, `lighthouse config …`.
-- **Environment:** `AG_*` becomes `GALAXIA_*`.
-- **Codex:** keep the instruction to run `galaxia actors` with `sandbox_permissions require_escalated`, and check
+  `lighthouse actors|groups …`, `lighthouse apps|tasks …`, `lighthouse config …`.
+- **Environment:** `AG_*` becomes `LIGHTHOUSE_*`.
+- **Codex:** keep the instruction to run `lighthouse actors` with `sandbox_permissions require_escalated`, and check
   whether its sandbox blocks Unix sockets too.
 
 ###### 3.10 Interfaces: what stays the same, what changes
@@ -3150,7 +3150,7 @@ Turns stay in Chat's backend.
 **Stays:**
 - AgentAPI's agent operations and its conversation reads (`events`, `event_body`, `watch_events`, `now`), so Chat and the
   `chat` capability are untouched;
-- the app protocol and `galaxia_app`'s calls;
+- the app protocol and `lighthouse_app`'s calls;
 - the manifest, except for pollers;
 - the proxy that harnesses call through;
 - the context server's messages;
@@ -3163,9 +3163,9 @@ Turns stay in Chat's backend.
 | Interface | Change | Who's affected |
 |---|---|---|
 | AgentAPI | `insert` and the home's paths leave it: inserts go to the log service, paths are handed at start | the platform's insert path (apps' `events.insert`, its own records) |
-| The log service's API, the read schema, the supervisor's API | **New**, versioned, with generated clients | the platform, the agent service, the context server, `galaxia` |
-| The `ag` command, `AG_*` variables | become `galaxia`, `GALAXIA_*` | agents, scripts, the desktop app |
-| Python module paths | become `galaxia.…` | two class paths in `config.toml`, anyone's own policy |
+| The log service's API, the read schema, the supervisor's API | **New**, versioned, with generated clients | the platform, the agent service, the context server, `lighthouse` |
+| The `ag` command, `AG_*` variables | become `lighthouse`, `LIGHTHOUSE_*` | agents, scripts, the desktop app |
+| Python module paths | become `lighthouse.…` | two class paths in `config.toml`, anyone's own policy |
 | Pollers | removed; `[context_source]` and `ContextSource` added in protocol 1.5 | nothing in use but `file_changes` |
 | `config.defaults` | loses `pollers` | the Settings app |
 | Context server transport | `run/context.sock`, same messages, inserts batched per request | the hook servers, `ag_client.py`, `ag_client.ts` |
@@ -3182,7 +3182,7 @@ Turns stay in Chat's backend.
 | each harness class's `defaults` (its `launcher.py`; `ag/cli/harnesses.toml` before step 17) | each harness's shipped defaults, under its section |
 
 **Who reads them** (step 20c, phase 6): `config.toml` and every `gatherer.toml` are opened, parsed and written by
-`galaxia/agents/context/settings/` alone (`files.py` its one opener; tests/test_settings_files.py holds it so) -- ag's
+`lighthouse/agents/context/settings/` alone (`files.py` its one opener; tests/test_settings_files.py holds it so) -- ag's
 home, `ag`'s own settings, the launch path and the registry, the runtime (trust, chat, the harnesses a start offers),
 AgentAPI's `config` and its writes, the context sources, coordination, the view and the store each ask it. The context's
 settings (a group's, the policies, the context model) are typed there (`context.py`), the agent layer's own (`[platform]`,
@@ -3204,9 +3204,9 @@ AgentAPI's `config` only (`from_config`), as before.
 | each harness | `[harnesses.<h>]`, options only (`command`, `upstream`, `port`, `log_dir`, `trace_root`, `system_messages`, `env`, pi's and opencode's timeouts and compaction); no launcher or adaptor class paths; the user's own harness as `class = "plugins/x.py:X"` | agent layer |
 | `harnesses.toml` | each harness class's defaults, in code | agent layer |
 | `gatherer.toml` | `groups/<g>.toml`: `policy` (fixed once read), `options`, `context_sources` | agent layer |
-| environment | `GALAXIA_HOME`, `GALAXIA_LLM_MODEL` / `_URL` / `_KEY`; internal ones removed or passed by the supervisor (`AG_ACTOR` becomes `GALAXIA_AGENT`) | agent layer, core |
+| environment | `LIGHTHOUSE_HOME`, `LIGHTHOUSE_LLM_MODEL` / `_URL` / `_KEY`; internal ones removed or passed by the supervisor (`AG_ACTOR` becomes `LIGHTHOUSE_AGENT`) | agent layer, core |
 | the platform's settings | unchanged; `from_config` reads `config.toml` through AgentAPI's `config` | platform |
-| core | nothing to set: paths from `GALAXIA_HOME`, sockets in `run/` | core |
+| core | nothing to set: paths from `LIGHTHOUSE_HOME`, sockets in `run/` | core |
 
 **How settings are set:**
 - **The files are the source of truth,** hand-editable. Writes keep comments and other lines.
@@ -3348,22 +3348,22 @@ harness_kit/DESIGN.md's, ag_tests' docstrings and its guard's message).
 - *Packaging*: pyproject.toml names no ag; `ag`, `ag.*`, `harness_kit` and `harness_kit.*` are packages of Lighthouse's
   distribution (named, not `ag*`: ag_tests/ would be found as a namespace package), with ag's package data; ag's
   dependencies are Lighthouse's (aiohttp, backports.zstd, watchdog on macOS, beside tiktoken and litellm), the `codex`
-  extra `openai-codex`; the console scripts are `galaxia` and `ag` (until step 21). The entry point `ag.pollers` stays
+  extra `openai-codex`; the console scripts are `lighthouse` and `ag` (until step 21). The entry point `ag.pollers` stays
   how ag finds the apps' pollers (until step 20). The root package.json is pi's manifest again, as before step 14 (pi's
   launcher installs the folder that holds ag/); the lockfile is unchanged.
 - *Which ag runs* is as before, this Python's own (`own_ag`), now Lighthouse's: `own_ag` says the distribution that
-  installed it ("galaxia") and its version, not `version("ag")`; and an agent's PYTHONPATH keeps the folder that holds
+  installed it ("lighthouse") and its version, not `version("ag")`; and an agent's PYTHONPATH keeps the folder that holds
   this very ag -- Lighthouse's checkout, installed editable, which the daemon puts first -- which `_another_ag` took for
   another ag's checkout once the checkout held ag/ (tests/test_runtime_ag.py). Checked editable and as a wheel: the
   daemon's `ag_command`, an agent's `ag` (its PATH's first, `<home>/agent_layer/bin/ag`) and what its Python imports,
-  and `galaxia actors` all run the repository's ag (the wheel's, installed).
+  and `lighthouse actors` all run the repository's ag (the wheel's, installed).
 - *CI* fetches nothing over SSH: no deploy key of ag's (the secret AG_DEPLOY_KEY is left, unused), here or in the eight
-  app repositories' workflows, which check Lighthouse out with GALAXIA_DEPLOY_KEY alone.
+  app repositories' workflows, which check Lighthouse out with LIGHTHOUSE_DEPLOY_KEY alone.
 - *An environment that had ag installed apart* (Lighthouse's venv: an editable szeighami/ag) uninstalls it before
   Lighthouse is installed again: both would provide `ag`, and the separate one's editable finder comes first.
 
 As built (step 17, harness classes): **one folder and one class per harness, and one launch path.**
-`galaxia/agents/harnesses/` (a new top-level package, `galaxia`, which the code moves into from here on) holds a folder
+`lighthouse/agents/harnesses/` (a new top-level package, `lighthouse`, which the code moves into from here on) holds a folder
 per harness -- `claude/`, `codex/`, `agy/` (the harness keeps its name, "antigravity", in every record and setting),
 `pi/`, `opencode/` -- and `stub/`; beside them what they share: the registry (`__init__.py`: HARNESSES, `get`,
 `register`, `runnable`, harness_kit's), `base.py`, `screen.py`, `shell.py`, `processes.py`, `hook_servers.py` and
@@ -3381,7 +3381,7 @@ per harness -- `claude/`, `codex/`, `agy/` (the harness keeps its name, "antigra
   agent_layer/log/readings.py leaves out of a session's work (HARNESS_FOLDERS), as before.
 - *One launch path* (`launching.launch`): the class -- a built-in harness's by its name, a harness of the user's own
   by its section's `class = "file.py:Class"` (relative to the home) or "module:Class"; in its place the stub where
-  GALAXIA_STUB_HARNESS is set -- its settings ([cli.harnesses.<h>] over its defaults), the contract (what the policy
+  LIGHTHOUSE_STUB_HARNESS is set -- its settings ([cli.harnesses.<h>] over its defaults), the contract (what the policy
   takes against the adaptor's and pollers' outputs, in-process: ag's `contract`), the environment (the harness's
   `env`, AG_HOME, ag/cli/pylib on PYTHONPATH), the class's launch (its hook server found or started: one per harness
   kind and upstream, on its port, recorded by its `hook` now, not the `setup` module it ran), again in the channel a
@@ -3404,11 +3404,11 @@ per harness -- `claude/`, `codex/`, `agy/` (the harness keeps its name, "antigra
   process of its own until step 18 gives the context server its socket: the context code's command line on this
   Python, `python -P -m ag.ag_harness.home build|complete|model` (launch.py's `home_command`), not `ag home ...`.
   AG_COMMAND and `ag_command` are gone; an agent's own `ag` (its PATH's first) is as before.
-- *The stub* (`stub/`): GALAXIA_STUB_HARNESS=1 (or a command line: a test's own stand-in) puts the stub in every
+- *The stub* (`stub/`): LIGHTHOUSE_STUB_HARNESS=1 (or a command line: a test's own stand-in) puts the stub in every
   harness's place, in the runtime and in `ag <harness>` alike -- the harness's class for everything but its launch,
-  which runs the stand-in (`stub/stand_in.py`: says what it was given on $GALAXIA_STUB_LOG, draws its harness's box,
+  which runs the stand-in (`stub/stand_in.py`: says what it was given on $LIGHTHOUSE_STUB_LOG, draws its harness's box,
   echoes what is typed, answers a headless message) as `<stand-in> --gatherer G [--channel C] <harness> <args>`:
-  no harness, no hook server, no probe, no contract, no claim. The tests' homes (galaxia/testing's
+  no harness, no hook server, no probe, no contract, no claim. The tests' homes (lighthouse/testing's
   Platform and serve, tests/web_home.py, the desktop app's tests) set it; a dry run on a copied home sets it in place
   of the stand-in AG_COMMAND it set before; as AG_COMMAND did, it leaves an agent's environment the platform's (no ag
   of this Python's own put first on its PATH: launch.py's `agent_env`). AG_COMMAND is read only to refuse: where it is set and the stub is not on,
@@ -3447,7 +3447,7 @@ per harness -- `claude/`, `codex/`, `agy/` (the harness keeps its name, "antigra
 As built (step 18, the supervisor): **every process of a home is the supervisor's, and the agent service restarts
 without ending an agent.**
 
-- *The supervisor* (`galaxia/supervisor/supervisor.py`; `galaxia/core/supervisor/` since step 21): run as a script
+- *The supervisor* (`lighthouse/supervisor/supervisor.py`; `lighthouse/core/supervisor/` since step 21): run as a script
   (`python -I -S`), the standard library alone (tests/test_layers.py holds it to that), one per home
   (run/supervisor.lock), one thread -- a selector over its socket, each terminal's and ring pipe's output and a
   self-pipe for SIGCHLD and its signals. It runs processes from specs:
@@ -3463,18 +3463,18 @@ without ending an agent.**
   stop order, its socket and token removed -- on `shutdown` (the owner's), SIGTERM, SIGINT or SIGHUP, its home folder
   gone or made again (its inode), its socket unlinked or replaced, or, with --watch-stdin (a test's), its standard input
   closed. Its protocol: JSON lines, raw bytes after a line that says `bytes` (its module doc). Tokens: run/
-  supervisor.token is the owner's (the `galaxia` command's); a process started with `client` is given one of its own
-  (GALAXIA_SUPERVISOR_TOKEN, beside GALAXIA_SUPERVISOR) and reaches only what it started; every process is told
-  GALAXIA_SUPERVISOR_PID, its lifeline (galaxia/core/lifeline.py: one whose parent is no longer the supervisor ends --
+  supervisor.token is the owner's (the `lighthouse` command's); a process started with `client` is given one of its own
+  (LIGHTHOUSE_SUPERVISOR_TOKEN, beside LIGHTHOUSE_SUPERVISOR) and reaches only what it started; every process is told
+  LIGHTHOUSE_SUPERVISOR_PID, its lifeline (lighthouse/core/lifeline.py: one whose parent is no longer the supervisor ends --
   the agent service, the web server, the context server and the hook servers watch it). In a home marked as a copy it
-  puts GALAXIA_STUB_HARNESS=1 in every process it starts, whatever the spec says but a stand-in command of its own.
-- *Core* (`galaxia/core/`): home.py (run/ and its sockets -- a temporary file for a home whose path is too long for one,
+  puts LIGHTHOUSE_STUB_HARNESS=1 in every process it starts, whatever the spec says but a stand-in command of its own.
+- *Core* (`lighthouse/core/`): home.py (run/ and its sockets -- a temporary file for a home whose path is too long for one,
   named by a hash of its real path -- the copy mark, the home a process's environment names), clients/supervisor.py
   (the client: one connection, requests side by side; `running`, `start`, `connect`, `supervised`; `use`/`current`, the
-  client this process holds its agents through), lifeline.py. The application layer imports galaxia.core and nothing
-  else of galaxia; core imports nothing of the layers; the supervisor nothing of Lighthouse (tests/test_layers.py).
-- *The agent service* (`galaxia/agents/service.py`, agent_layer/daemon.py moved with `git mv`: `python -m
-  galaxia.agents.service`). Started by the supervisor with a token of its own, it starts every agent's process through
+  client this process holds its agents through), lifeline.py. The application layer imports lighthouse.core and nothing
+  else of lighthouse; core imports nothing of the layers; the supervisor nothing of Lighthouse (tests/test_layers.py).
+- *The agent service* (`lighthouse/agents/service.py`, agent_layer/daemon.py moved with `git mv`: `python -m
+  lighthouse.agents.service`). Started by the supervisor with a token of its own, it starts every agent's process through
   it (agent_layer/runtime/drivers/held.py: `HeldTerminal`, the terminal driver's Terminal on a `Held` pty -- ptys.Pty's
   IO over the supervisor's socket -- and `HeldProc`, a headless agent's process: Popen's part the headless driver uses,
   its stdout's lines from its ring, where it has read to kept in its labels), each labelled {kind, session, gatherer,
@@ -3491,14 +3491,14 @@ without ending an agent.**
   recorded as its reader records one; a session the supervisor holds nothing for is stopped and kept, as before.
   Queued messages: the harness's are its own (Claude Code's, in its record: `message_queued`); the runtime's queue of
   a headless agent's messages waiting for its turn's end is not kept across a restart (there is none in terminal mode,
-  the user's). Under the supervisor it ignores GALAXIA_DAEMON_STOPS_WITH_PLATFORM (the supervisor ends everything with a
+  the user's). Under the supervisor it ignores LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM (the supervisor ends everything with a
   test's web server), and ends once the supervisor's connection is gone. Alone -- a test's daemon, or one a platform
   starts where it finds none -- it holds its agents itself, as before.
 - *The platform's side* (agent_layer/api/client.py): the supervisor's web server (`--agents supervised`) waits for its
   agent service and never starts one; a read (READS, the calls that only read) whose connection ends before it is
   answered is asked again on the next, up to three times, so a stream -- a terminal's output, Chat's pages of events,
   an agent's now -- goes on through an agent service's restart; a call that changes something is not asked twice.
-- *One context server per home* (galaxia/agents/context/server.py, `python -P -m galaxia.agents.context.server --home H`:
+- *One context server per home* (lighthouse/agents/context/server.py, `python -P -m lighthouse.agents.context.server --home H`:
   started by the agent service through the supervisor, restarted if it dies) on run/context.sock: ag's messages, each
   line routed as it came -- the clients write id, op and group first, the router puts an id of its own in place and
   never parses a history -- to a worker of its group (ag's server over stdio, in a session of its own, started on the
@@ -3507,10 +3507,10 @@ without ending an agent.**
   lane, with no process-wide lock, and groups build in processes of their own: in one interpreter, four groups calling
   at once took 117-135 ms a call where one alone took 9-10 ms (Python's lock with SQLite's connections in one process:
   twice the CPU spent; ag's server shared by groups, as a hook server's per-gatherer clients avoided); through the
-  router, 10-14 ms. The agent layer's `build` (agent_layer/log/history.py) asks it (galaxia/agents/context/client.py)
+  router, 10-14 ms. The agent layer's `build` (agent_layer/log/history.py) asks it (lighthouse/agents/context/client.py)
   where the agent service runs one, else `ag home build` as before; `ag home complete` and `model` stay processes of
   their own (a job is stopped alone). ag's server gained the ops `build` and `gap`.
-- *Its clients* (ag/integrations/tools/ag_connection/ag_client.py and .ts): where GALAXIA_CONTEXT_SOCKET names it (the
+- *Its clients* (ag/integrations/tools/ag_connection/ag_client.py and .ts): where LIGHTHOUSE_CONTEXT_SOCKET names it (the
   agent service's environment, so its launches' and their hook servers'), they connect there -- on first use, again
   once the connection has ended -- else start a server of their own over stdio, as before (ag's tests; ag outside
   Lighthouse). A server not there answers {"error"} within CONNECT_WAIT (1 s); one gone answers each request waiting
@@ -3519,21 +3519,21 @@ without ending an agent.**
   `_reads` row whose manager is "gap", with no context and no item, the stays as they were -- what the read before made
   goes on). Under Bun 1.2.23 (opencode's runtime; a scratch check, Bun is in no CI): node:net's `createConnection({path})`
   connects, is answered, a cut and its gap told, no server refused in 5 ms.
-- *Hook servers supervised* (galaxia/agents/harnesses/hook_servers.py): where the launching process holds its processes
+- *Hook servers supervised* (lighthouse/agents/harnesses/hook_servers.py): where the launching process holds its processes
   through the supervisor (the agent service), a hook server is the supervisor's -- `hook-<port>`, restarted if it dies,
   one per harness kind and upstream as before -- its record naming it (`supervised`), its pid written by the hook
-  server itself as it starts again (GALAXIA_HOOK_RECORD), found while its port answers, stopped through the supervisor
+  server itself as it starts again (LIGHTHOUSE_HOOK_RECORD), found while its port answers, stopped through the supervisor
   alone (`ag stop` outside it says so).
-- *The copied-home switch*: `copy.json` in Lighthouse's home (galaxia/core/home.py's COPY_MARK; what it holds is the copy's
-  own note, e.g. what it is a copy of): the supervisor puts GALAXIA_STUB_HARNESS=1 in what it starts, the agent service
+- *The copied-home switch*: `copy.json` in Lighthouse's home (lighthouse/core/home.py's COPY_MARK; what it holds is the copy's
+  own note, e.g. what it is a copy of): the supervisor puts LIGHTHOUSE_STUB_HARNESS=1 in what it starts, the agent service
   in its own environment, and the stub class stands in for every harness wherever the home is a copy (stub's `on`: the
-  home GALAXIA_HOME names, or the one holding AG_HOME), whatever the variable says.
-- *`galaxia`* (application_layer/cli/supervised.py): `lighthouse start` starts the home's supervisor unless one runs
+  home LIGHTHOUSE_HOME names, or the one holding AG_HOME), whatever the variable says.
+- *`lighthouse`* (application_layer/cli/supervised.py): `lighthouse start` starts the home's supervisor unless one runs
   (detached; logs/supervisor.log), then the agent service (`agents`: client, restart always, stop order -1, its log
   logs/agent-daemon.log as before) and the web server (`web`: `--agents supervised`, restart always -- with
-  GALAXIA_DAEMON_STOPS_WITH_PLATFORM, never and `ends_all`; logs/platform.log) unless they run, and returns once the
+  LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM, never and `ends_all`; logs/platform.log) unless they run, and returns once the
   platform answers; a test's server (--port 0, --ready-file, --watch-stdin, --test-control, another --agents,
-  GALAXIA_AGENT_API) and the one-offs (--out, --routes, --openapi) run in its own process, as before. It refuses where
+  LIGHTHOUSE_AGENT_API) and the one-offs (--out, --routes, --openapi) run in its own process, as before. It refuses where
   an agent daemon runs for the home outside a supervisor (stopping that one ends its agents). `lighthouse stop` stops the
   web server, the agents left running; `--all` everything (the supervisor's shutdown). `lighthouse restart` restarts the
   web server alone, on its host, port and options (`--host`, `--port` move it), as update-platform.sh relies on;
@@ -3542,9 +3542,9 @@ without ending an agent.**
   returns once the platform answers (platform.ts's `waitFor`).
 - *Files*: none moved -- the agent service's socket, pid and lock files, address.json and the rest stay where they are
   until step 21 moves the home. New, in run/ (0700): supervisor.sock, supervisor.pid, supervisor.lock,
-  supervisor.token, context.sock; new logs: supervisor.log, platform.log (the web server's output, which `galaxia
+  supervisor.token, context.sock; new logs: supervisor.log, platform.log (the web server's output, which `lighthouse
   start` printed before), context-server.log, context/<group>.log.
-- *Tests*: tests/test_supervisor.py, tests/test_galaxia_supervised.py (the platform under the supervisor end to end:
+- *Tests*: tests/test_supervisor.py, tests/test_lighthouse_supervised.py (the platform under the supervisor end to end:
   the agent service restarted under a terminal and under a headless agent, an end while it was away, the web server
   restarted alone, stop and stop --all, a copied home), tests/test_context_server.py, ag_tests/test_ag_client_socket.py,
   ag_tests/ts/ag_client.test.ts. A test's supervisor ends with the test (its standard input the test's pipe, its group
@@ -3553,7 +3553,7 @@ without ending an agent.**
 - *Measured* on scratch homes as `lighthouse start` runs them (scratchpad's one-repo-18/measure/: before, bb59ce69's platform
   starting its agent daemon; after, the supervisor), the stub but where said, on an M-series Mac shared with other test
   runs (load 6-15; medians of warm rounds, two or three runs each):
-  - keystroke to echo in the Terminal view (the page's galaxia, agents.type to agents.terminal, in Chrome, 150 keys):
+  - keystroke to echo in the Terminal view (the page's lighthouse, agents.type to agents.terminal, in Chrome, 150 keys):
     1.6 / 1.5 ms before, 1.6 / 1.5 ms after (p90 4.2 / 2.3 -> 2.7 / 2.2); through the supervisor alone, 0.36 ms;
   - an actor's start to a usable pane (POST /api/sessions and /api/terminal answered): 14-20 ms before, 15-29 ms
     after; timed in its parts: the terminal spawned 1.8 -> 2.0 ms, launched 6.9 -> 4.3 ms, the stand-in running 64.0 ->
@@ -3580,8 +3580,8 @@ As built (step 19, the log service): **every event write of a Lighthouse home go
 service**, on the existing database files (the home's one, ag/context.db; a group's own where a home has none yet:
 core's home.py `log_db`) until step 21 makes them one log.db.
 
-- *The log service* (`galaxia/core/log/service.py`, `python -P -m galaxia.core.log.service --home H`): core's, the
-  standard library and galaxia.core alone, one per home (run/log.lock), on run/log.sock (0600; core's home.py
+- *The log service* (`lighthouse/core/log/service.py`, `python -P -m lighthouse.core.log.service --home H`): core's, the
+  standard library and lighthouse.core alone, one per home (run/log.lock), on run/log.sock (0600; core's home.py
   `log_socket`). Its protocol (version 1, the module's doc): JSON lines, requests side by side, each `{"id", "op"}`
   answered by id -- `open` (a file's events side made or upgraded: the schema upgrades of events are here now),
   `declare` (types and their properties: each new property a column of events and, in the same transaction, of the
@@ -3613,18 +3613,18 @@ core's home.py `log_db`) until step 21 makes them one log.db.
   (`record_real_tokens`, and `record_counts`' made items, preamble and left-out parts), a session claimed ("open"),
   the policy's `notify_changed` (builds, tasks, boundary checks) and the Gatherer's model calls ("llm") -- and for any
   writer with no log service (below); the 5 s file check stays beside both.
-- *Who writes through it*: ag's store (`ag/ag_harness/store/log.py`): where GALAXIA_LOG_SOCKET names the log service
+- *Who writes through it*: ag's store (`ag/ag_harness/store/log.py`): where LIGHTHOUSE_LOG_SOCKET names the log service
   of the home ag's is in, every event write of ag's -- `insert` (the manager's `insert_events`: ag's server's `insert`
   and `rewrite` send a request's events in ONE request, each checked here first and only those not stored serialized
   and counted, as before), `insert_at` / `bulk_load` (`bulk`), `withdraw`, `record_counts`' events part (its made
   items', preamble's and reads' parts stay ag's, in its own transaction), declaring (`register_types`: no request at
   all where every type is declared as it says already -- the manager's init on every request asked nothing), and the
   events side's creation and upgrades (`open`, asked only where the file lacks it). The events side's code is core's
-  (`galaxia/core/log/store.py`, `schema.py`), and ag on its own -- no log service named, ag's tests -- runs the same
+  (`lighthouse/core/log/store.py`, `schema.py`), and ag on its own -- no log service named, ag's tests -- runs the same
   code on its own connection, as before, the doorbell rung. The context server names the socket for its workers
   whatever spec it was started with; the agent service names it in its environment for what it starts (the context
   server, the hook servers, the harnesses, the context code's commands) and for its own writes. **Writes by group**
-  (`galaxia/core/log/writes.py`, core's: the types declared once a process for each database, then the events with
+  (`lighthouse/core/log/writes.py`, core's: the types declared once a process for each database, then the events with
   `add_types` -- a type not declared is, with what its events carry; a property an event carries of its own is
   declared on its type, one the request gives all its events is not, as ag's `events_of` had it -- NoLog for a group
   with no database, LOG_DOWN while the service is down; with no service for the home, the file written by the log's
@@ -3647,14 +3647,14 @@ core's home.py `log_db`) until step 21 makes them one log.db.
   answers a call whose events it could not store `{"error"}` with no context -- built from nothing, the harness's own
   messages sent, said in the group's log; a poll's events are skipped. The agent service's writes try again; the
   platform's are held and tried again.
-- *The read schema* (`galaxia/core/log/schema.py`, version 1, `describe()` as data): `events (row_id, inserted_at,
+- *The read schema* (`lighthouse/core/log/schema.py`, version 1, `describe()` as data): `events (row_id, inserted_at,
   event_id, event_type_id, payload_json, tokens, text, counted, p_<property>...)`, `event_types (event_type_id, name,
   created_at)`, `event_type_properties (event_type_id, name, required, identifies)`, `_withdrawn (row_id, withdrawn_at,
   read_id)`; the rules: a declared property is the column p_<name>; identity, an event_id with the identifying
   properties (ifnull'd) is one event (the unique index events_id); kept, a withdrawn row is in no read (KEPT); what
   can change, `tokens` and `counted` (and a `_withdrawn` row, deleted as its event is sent again); `tokens` where the
   writer counted none (an app's record), its characters over 4. `check(conn)` says what a file lacks.
-- *The query library* (`galaxia/core/log/query.py`): direct read-only reads against it -- a connection (mode=ro),
+- *The query library* (`lighthouse/core/log/query.py`): direct read-only reads against it -- a connection (mode=ro),
   columns, type ids and names, the newest row, a row's fields, rows by type, property and order (the service's
   `query`), the withdrawn, counts. Of the 14 agent_layer files' SQL on events, what is the schema's own mechanics
   moved onto it (each type-id and type-name lookup, the newest row, the columns: data.py, events.py, files.py,
@@ -3670,7 +3670,7 @@ core's home.py `log_db`) until step 21 makes them one log.db.
   service's `follow` for each commit's new, revived, withdrawn and counted rows (its writer's tag, the rows' properties:
   the channel), its `query` and `body` where a socket is enough. The model calls are the read log's, the context
   side's: read directly until step 21 attaches it.
-- *Live update* (no supervisor restart; agents go on): the new `galaxia` command starts the log service through the
+- *Live update* (no supervisor restart; agents go on): the new `lighthouse` command starts the log service through the
   supervisor's owner token before it restarts anything, so `lighthouse restart --agents --context --hooks --web` (in that
   order, one command) applies the step: the log service, then the agent service (it follows the service), the context
   server (its workers write through it), the hook servers, the web server (AgentAPI's protocol 4 on both sides: the
@@ -3726,7 +3726,7 @@ As built (step 20b):
   already gave it (`as agent_records`), apart from the model's `records.py` (Agent, Attachment, Watch) and the store's
   `log.py` (the records' types) -- and `state/live.py` -> `view/feed.py` whole: the Hub, the streams' Watch, the
   LogFollower, ag's doorbell Listener and the Fallback (the last two go in step 21), `wake_at`, `watch_processes`.
-  Every importer (galaxia/, tests/; none in ag/, application_layer/ or the scripts) and every path written as text
+  Every importer (lighthouse/, tests/; none in ag/, application_layer/ or the scripts) and every path written as text
   updated; the packages' docstrings say where each is. The server's schema says "view/feed.py" where it said
   "live.py", so its generated types were written again (the page's, Chat's and the Sidebar's: comments only -- and
   those that had gone stale with phase 5's words since, so `check:types` passes again).
@@ -3746,7 +3746,7 @@ As built (step 20b):
   539 agents, 3.7 GB log; watches disarmed, the stand-in AG_COMMAND), the two platforms served at once on clones of
   the copy (19b-5's live_check.py, with each agent's status kept): every agent's status as the home lists it (539:
   closed 519, idle 20), its `ag actors list --all` and `coordinators` (539), and GET /api/home -- identical, but the
-  home's own path (each run's clone). The replay tool on each (`python -m galaxia.agents.view.replay`): 539 agents
+  home's own path (each run's clone). The replay tool on each (`python -m lighthouse.agents.view.replay`): 539 agents
   listed and replayed the same, the snapshot's 1,012 states as a replay from the start says, in both.
 - *Checked*: the Python suite (1,938 tests, the new rule with them) as on origin/main -- but test_platform_scopes,
   which fails now and then under load on origin/main too (2 of 20 runs there, 4 of 20 here, the same kind: an
@@ -3768,7 +3768,7 @@ As built (step 20b):
 #### Step 20c: the agent layer's data model, the plan
 
 Decided by the user on 2026-11-30 and revised the same day after its first phase, the inventory (`concepts.md` in
-`galaxia-plans/`, beside the repo: 31 concepts of the agent layer and ag, 28 with more than one definition, 17 with
+`lighthouse-plans/`, beside the repo: 31 concepts of the agent layer and ag, 28 with more than one definition, 17 with
 more than one source of truth), with the user's three decisions below. After step 20b, before step 21 (whose move of ag
 lands on what this unifies).
 
@@ -3797,11 +3797,11 @@ sets and three doorbells.
 3. **"group" in code** wherever "gatherer" means a group (520 identifiers in the agent layer, 461 in ag); its other
    meanings (the context model, a coordinator) take the glossary's words. The policy interface's public names stay
    (decision 2). What lies outside code -- the 14 tables' `gatherer` columns, `gatherers/` and `gatherer.toml`, `AG_*`
-   variables, command flags -- is renamed in step 21, with the home move and the `galaxia` command, not here. The words
-   the user sees stay ("actor" in the Sidebar, Chat and `galaxia actors`).
+   variables, command flags -- is renamed in step 21, with the home move and the `lighthouse` command, not here. The words
+   the user sees stay ("actor" in the Sidebar, Chat and `lighthouse actors`).
 
 **The harness, defined.** A harness is a kind of agent program Lighthouse runs (Claude Code, Codex, Antigravity, pi,
-opencode). Each is one package, `galaxia/agents/harnesses/<h>/`, exporting one `HarnessPlugin`: `info` and six parts,
+opencode). Each is one package, `lighthouse/agents/harnesses/<h>/`, exporting one `HarnessPlugin`: `info` and six parts,
 each a `Protocol` in `harnesses/contract.py`, versioned like the policy interface.
 
 | Part | What it answers | Used by |
@@ -3840,7 +3840,7 @@ each a `Protocol` in `harnesses/contract.py`, versioned like the policy interfac
   `tool_output` and `menu_up/down/enter` become private.
 - **The reducer** is given `HarnessInfo` by its follower, which `service.py` hands a lookup, so `state/` stops
   importing harnesses (20b's listed exception). The `state/` rule allows core (`tail.py`'s log queries).
-- **The built-in policy** stops importing `galaxia.agents.harnesses`: its edit tools come from the `action` property
+- **The built-in policy** stops importing `lighthouse.agents.harnesses`: its edit tools come from the `action` property
   the adaptors already write.
 - **One description:** AgentAPI's `Harness`, the view's `harness_info` dict, the platform's `HarnessInfo` and Chat's
   TypeScript become `info` and the wire type generated from it.
@@ -3856,7 +3856,7 @@ each a `Protocol` in `harnesses/contract.py`, versioned like the policy interfac
   one answer, the store's.
 - **The store returns domain types only.** `store/home.py` and `own.py` go to core's home paths, `placement.py` to the
   view (a cache of it).
-- **No dicts past the store.** pyright runs on `galaxia/agents/` as a test, on each part once it is converted, strict at
+- **No dicts past the store.** pyright runs on `lighthouse/agents/` as a test, on each part once it is converted, strict at
   the end.
 - **Wire types:** first typed (`session`, `sessions`, `home_records`, `detail`, `agent_now`, the history calls,
   `Event.parts`) and `ActorState` and `AgentNow` merged; then generated from `agent_api.json` into `api/`, the view
@@ -3887,12 +3887,12 @@ use*: the agents an app instance's tools are open to -- the app host's `app_atta
 agents an instance; and access itself is the platform's already, checked at every tool call (`access.py`'s `why`: the
 same task, a group-wide app, or the group's coordinator; `tool_gateway.py`, `app_host.call`). (2) *Started for*: an app's
 own agent (DocWriter's, Paper news's picker), at most one an instance -- today the agent layer's, the store's `role`
-JSON `{"app", "key"}`, used only to label the agent in `galaxia actors` (`reach.py`'s `app_of`) and to re-point it when
+JSON `{"app", "key"}`, used only to label the agent in `lighthouse actors` (`reach.py`'s `app_of`) and to re-point it when
 groups merge and one group's instance is closed for the other's (`coordination/groups.py`'s `_give_roles`). (2) is
 something the agent layer keeps for apps, against the rule that nothing in it is designed for apps, so it moves:
 - the app host records an instance's own agent (beside its attachments), and the re-pointing on a merge is its own,
   where it already closes the folded instance (`app_regrouped`, `_folds`);
-- `galaxia actors` gets an agent's app label from the platform, as it gets folders (19b);
+- `lighthouse actors` gets an agent's app label from the platform, as it gets folders (19b);
 - the agent layer keeps `role` as coordinator or none: `Agent.attached`, `model/roles.py`'s attachment, `StartSpec`'s
   role naming an app, `runtime/registry.py`'s attach and the store's role JSON go; old rows' role JSON is read once,
   by the home move (step 21), into the app host's records;
@@ -3923,7 +3923,7 @@ As built (step 20c, phase 1: the glossary, "group" in code, the event type catal
   instructions `coordination/coordinator.md` -- `gatherer_agent.md` beside it a link to it, for an agent service started
   before the update (it reads that name for each coordinator's run until the restart; deleted at step 21), and the
   home's own copy keeps its name (`<home>/agent_layer/gatherer_agent.md`: step 21's move).
-- *The event type catalog*, `galaxia/agents/model/event_types.py`: the conversation's types, what an agent is told,
+- *The event type catalog*, `lighthouse/agents/model/event_types.py`: the conversation's types, what an agent is told,
   the hooks' records, the harness's facts, the runtime's facts and actions, coordination's records, the platform's and
   the app host's, every record (RECORDS, in the order the store's SQL had them) and every property, with ACTION_EDIT.
   Named from there by the adaptors (claude, codex, agy: OUTPUTS is CONVERSATION), the hooks' records (records.py's
@@ -3933,9 +3933,9 @@ As built (step 20c, phase 1: the glossary, "group" in code, the event type catal
   parallel_sessions.py). The policy interface re-exports it, `ag.ag_interface.event_types`, and gains one optional
   declaration, `Policy.reads` (the records a policy reads besides its own types; the built-in's: group, role): its
   shapes -- Event, Row, EventType, Property, TypeIds -- unchanged. pi's and opencode's TypeScript import
-  `harnesses/event_types.gen.ts`, generated (`python -m galaxia.agents.model.event_types --ts`), and so does ag's
+  `harnesses/event_types.gen.ts`, generated (`python -m lighthouse.agents.model.event_types --ts`), and so does ag's
   `adaptor.ts`. tests/test_event_types.py: the copy current, no module's top naming a catalog type again (but
-  `galaxia/utils/files/mentions.py`: a utility imports nothing of Lighthouse), the records every type but the
+  `lighthouse/utils/files/mentions.py`: a utility imports nothing of Lighthouse), the records every type but the
   conversation's and what is told, the built-in policy's types the catalog's and its imports none of a harness.
 - *The built-in policy imports no harness*: a call of a harness's editing tool is one whose `action` property is
   `ACTION_EDIT`, as its adaptor read it by its harness's rules; its path argument by the editing tools' keys
@@ -3971,7 +3971,7 @@ As built (step 20c, phase 1: the glossary, "group" in code, the event type catal
 
 As built (step 20c, phase 2: model/ the domain, one source each):
 
-- *The domain, a module per concept* (`galaxia/agents/model/`): agent.py (AgentId, Agent, Attachment, Driver, the
+- *The domain, a module per concept* (`lighthouse/agents/model/`): agent.py (AgentId, Agent, Attachment, Driver, the
   coordinator's role, the variables that tell an agent's shell its agent and platform, DEFAULT_HARNESS and
   `harness_or_default`), group.py (Group, ALONE), scope.py, watch.py, event.py (Event, NewEvent), state.py (the
   reducer's AgentState and its Memory -- 36 named fields, a snapshot's JSON keys unchanged -- StatusCode, Ask, Failing,
@@ -3986,7 +3986,7 @@ As built (step 20c, phase 2: model/ the domain, one source each):
 - *One source each.* An agent by its id: the store's `agents.named` (a whole id or the id it was started under among
   the sessions, then a whole id among the groups' agents, only then a start: phase 1's rule), which `Reacher.asker` and
   the watches use, and `agents.aliases` (an id it was started under) for the scopes. The default harness: the model's
-  `harness_or_default`, read by every place that had a fallback of its own. The home's paths: `galaxia/core/home.py`
+  `harness_or_default`, read by every place that had a fallback of its own. The home's paths: `lighthouse/core/home.py`
   (the store's home.py and own.py merged; the agent layer's folder and database, the coordinator's instructions
   file). Placement -- which group an agent is shown in -- is the view's (view/placement.py), coordination reading the
   store's groups (`store/groups.py`'s `now`, `members_in`). AgentAPI's `Task` is `BackgroundTask` (the definition's
@@ -4077,7 +4077,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 1, pyright and m
 - *The store's functions annotated* (its connections, a fact (type, payload), a row as `rows_of` keeps it).
 - *A fix with it*: the log's identity index (core/log/schema.py's `events_index`) is checked and made under the
   write lock -- in the caller's transaction, else one of its own (BEGIN IMMEDIATE). ag on its own (no log service
-  named: a process without GALAXIA_LOG_SOCKET) made it outside any transaction, its check, DROP and CREATE each a
+  named: a process without LIGHTHOUSE_LOG_SOCKET) made it outside any transaction, its check, DROP and CREATE each a
   statement of its own, so a writer that made it between them (writes.py's, or the log service's) had ag's CREATE
   fail "index events_id already exists" -- in the suite, test_platform_actions' new group's first action (its
   writer's thread) beside the test's own `manager.init`. In a home under the supervisor every agent-layer process
@@ -4153,7 +4153,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 2, the runtime's
   echoing; the restart (1.22 s) kept the supervisor and the agent's process; the sessions, the ten agents' reach and the
   Sidebar's home the same; a page's stream told of a new agent in 0.04-0.05 s; the edit guard by its old path
   refusing as asked. An old process, the new tree swapped in under it, launches every harness as before the swap and
-  imports every module of galaxia/agents it had not loaded.
+  imports every module of lighthouse/agents it had not loaded.
 
 As built (step 20c, phase 4: no dicts past the store -- landing 3, state, the runtime and the edges; the coordinator's role record):
 
@@ -4176,7 +4176,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 3, state, the ru
   terminal's `bind` returns itself (Self), so a runner's terminal is a Terminal either way.
 - *pyright*: state/ strict (the Memory's nested records -- calls, asks, tasks, queue, session, turn -- still dicts, the
   snapshot's JSON, read through typed locals); runtime/, context/, api/local/ and service.py standard, each in
-  `[tool.pyright]` and its reason in pyproject.toml's `[tool.galaxia.types.standard]` (tests/test_types.py: a part
+  `[tool.pyright]` and its reason in pyproject.toml's `[tool.lighthouse.types.standard]` (tests/test_types.py: a part
   checked is strict or says why). Strict on them would be, at this landing: runtime 398 errors, context ~490, api/local
   81 (most of them the view's untyped reads it answers), service.py ~130 -- the runtime's from the harnesses' and the
   supervisor's JSON, read where they are used.
@@ -4215,7 +4215,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 3, state, the ru
   echoing; the restart (1.29 s) kept the supervisor and the agent's process, its terminal echoing and resized; the
   sessions, the agents' reach and the Sidebar's home the same; a page's stream told of a new agent in 0.04-0.09 s; the
   edit guard by its old path refusing as asked. An old process, the new tree swapped in under it, launches every
-  harness as before the swap and imports every module of galaxia/agents it had not loaded (the new model/ask.py and
+  harness as before the swap and imports every module of lighthouse/agents it had not loaded (the new model/ask.py and
   model/job.py among them).
 - *Not done: the rest of phase 4*, each a landing as these (the plan above, what is left of it):
   - agent_records' answers typed (its replies, the answers given, what the user typed, the reads withdrawn, what Esc
@@ -4304,7 +4304,7 @@ As built (step 20c, phase 5: part A, the wire typed, no shape changed):
   own order. store/ stays strict.
 - *Found as it was built*: the test of a process ending with no word (test_platform_live's KeptTest) patches the
   utility's `recorded.alive`; home_reads.py at first took the function once, as it loaded, and so asked the real one --
-  the home's index and the SQL read then disagreed (the suite's CHECK mode, GALAXIA_HOME_INDEX_CHECK, caught it):
+  the home's index and the SQL read then disagreed (the suite's CHECK mode, LIGHTHOUSE_HOME_INDEX_CHECK, caught it):
   asked as it is now, at each call. And `with_started` looked each session's record up by scanning its group's records
   (a session's -- 539 of them -- times its group's agents, now through a property): a lookup by id now, made once a
   group.
@@ -4343,7 +4343,7 @@ As built (step 20c, phase 5: part B, attachments the platform's):
   the Messenger's `start` for an app's own `start_agent`); StartSpec carries no role for it.
 - *What reads it*: the page, which shows such an agent by its role {"app", "key"} as before -- the platform says it now,
   in the home's records and their sessions (views/home.py's `assembled`: `in_home`) and in the sessions its routes give
-  (`said`); `galaxia actors`, which names it by its app (folders/actors.py's `labelled`, wherever an actor's view is in
+  (`said`); `lighthouse actors`, which names it by its app (folders/actors.py's `labelled`, wherever an actor's view is in
   an answer: `app` {name, label} and the older `<app>: true`), as it names folders; a move between groups, which takes
   an app's own agent with its instance and the instance with it (the agent layer's Groups reads it of the application's
   side: AppInstance's `own_agents`, a field added with its default, so the wire takes it both ways); and a merge or a
@@ -4366,10 +4366,10 @@ As built (step 20c, phase 5: part B, attachments the platform's):
 - *Access unchanged*: an app's own agent uses its instance through its task or its group (access.py's `why`), never a
   role; tests/test_app_host_served.py's OwnAgentsTest: an agent kept by its row's columns and one kept by an older role
   JSON, taken in at the platform's start, attached, in their app's task (Scribe) or using the group's (Shelf), shown by
-  their roles in the home, and no record taken twice; `galaxia actors` naming one by its app. A merge with a folded
+  their roles in the home, and no record taken twice; `lighthouse actors` naming one by its app. A merge with a folded
   instance re-points its own agent (tests/test_coordination_application.py's RealSideTest, test_platform_groups's
   GroupAppsTest).
-- *Found as it was built*: the test harness's `adopt_actors` (galaxia/testing: POST /_test/adopt), which the
+- *Found as it was built*: the test harness's `adopt_actors` (lighthouse/testing: POST /_test/adopt), which the
   app repositories' tests call with an older actor's row and its role JSON (DocWriter's, the Browser's): it takes each
   row's role in as the platform's start does, so their tests pass unchanged (run here against this tree: DocWriter's
   adopt test and the Browser's hosted tests, 17 OK).
@@ -4457,12 +4457,12 @@ As built (step 20c, phase 5: part C, first landing -- the copies replaced by wha
     the wire; tests/test_layers.py: the view and api/local alone import the wire.
   - *The wire's leftovers gone with the bump*: the transitional `set_role` (an app's role is the platform's) and the
     notices' `own_agents`; AgentAPI's Harness and the HarnessInfo record one description (phase 3's left item).
-  - *The other front-end packages' copies*: @galaxia/ui's home/types.ts (the Monitor's, the Launcher's), the Groups
+  - *The other front-end packages' copies*: @lighthouse/ui's home/types.ts (the Monitor's, the Launcher's), the Groups
     panel's model/types.ts -- each a hand-written subset of the home -- replaced by types.gen.ts copies (gen-types.mjs's
     OUTS), their fixtures given the generated shapes.
   - *App repositories and the SDK*: nothing of theirs reads a shape this phase changed -- they read the platform's
     `ui.actors` (Notes: an actor's `status`, `role` "coordinator", `asking.questions` / `said`, `recap.at`), `agents.*`
-    of the app protocol (`attached`, `send`, `start`), never AgentAPI; galaxia_app's `agents.state` answer is
+    of the app protocol (`attached`, `send`, `start`), never AgentAPI; lighthouse_app's `agents.state` answer is
     ActorState's shape, which the merge above keeps for apps.
 
 As built (step 20c, phase 5: part C, second landing -- every wire type generated, the doing side naming none):
@@ -4492,7 +4492,7 @@ As built (step 20c, phase 5: part C, second landing -- every wire type generated
   same names, field for field. Tests that wire the platform's side into the agent layer's parts by hand give it as
   the parts take it (ApplicationPort).
 - *Found as it was built*: a process of the older tree that loads a module of the new at the update (an old process
-  with the tree swapped in under it, importing every module of galaxia/agents it had not loaded) found two names the
+  with the tree swapped in under it, importing every module of lighthouse/agents it had not loaded) found two names the
   new modules import at their top that the old loaded ones lack -- the client's Ring, the replay tool's `says`: each
   named where it is used.
 - *The same as before*, old (part C's first landing, origin/main 5b94cfc3) against new, on a new read-only copy of the
@@ -4522,7 +4522,7 @@ As built (step 20c, phase 5: part C, second landing -- every wire type generated
   the supervisor and the agent's process, its terminal echoing and resized; the home unanswered 0.4 s; the sessions,
   the ten agents' reach and the Sidebar's home the same; a page's stream told of a new agent in 0.05 s; the edit guard
   by its old path refusing as asked; the page's Sidebar and Chat as before. An old process, the new tree swapped in
-  under it, launches every harness as before and imports every module of galaxia/agents it had not loaded.
+  under it, launches every harness as before and imports every module of lighthouse/agents it had not loaded.
 
 As built (step 20c, phase 5: part C, third landing -- AgentAPI 7: an agent's state one type):
 
@@ -4548,13 +4548,13 @@ As built (step 20c, phase 5: part C, third landing -- AgentAPI 7: an agent's sta
   group-change notices' `own_agents` (the app host points an instance's own agents itself).
 - *Not done*: AgentAPI's Harness and the home's HarnessInfo as one description (phase 3's left item) -- it adds fields
   to the home's `harness_info` or to `harnesses`' answer, the page's and apps' shapes: a later protocol's.
-- *update-platform.sh* (galaxia-switch, beside the checkout): a change of AgentAPI's protocol between the checkout and
+- *update-platform.sh* (lighthouse-switch, beside the checkout): a change of AgentAPI's protocol between the checkout and
   where it goes (agent_api.json's `protocol`) is refused without --agents (or --all-services), as only the platform
   would restart and refuse the old agent service; with it, `lighthouse restart --agents ... --web` in the CLI's order (the
   agent service first), then "Reload the page, and the desktop window". Its list of the agent side's files is
-  galaxia/agents, galaxia/core, galaxia/utils, ag and agent_layer now (it named the layout before step 17's); and a
-  rehearsal points it at a scratch checkout, home and port (GALAXIA_UPDATE_CHECKOUT, GALAXIA_UPDATE_HOME,
-  GALAXIA_UPDATE_PORT).
+  lighthouse/agents, lighthouse/core, lighthouse/utils, ag and agent_layer now (it named the layout before step 17's); and a
+  rehearsal points it at a scratch checkout, home and port (LIGHTHOUSE_UPDATE_CHECKOUT, LIGHTHOUSE_UPDATE_HOME,
+  LIGHTHOUSE_UPDATE_PORT).
 - *Found as it was built*: api/types.py, generated, imported the model's `new_list` and `new_dict` -- names an agent
   service of 209f05d5 (the live platform's) has not loaded, so a module of the new tree importing it in the window
   before the restart failed: it imports Base alone now, its empty lists and dicts `list` and `dict`.
@@ -4601,19 +4601,19 @@ As built (step 20c, phase 5: part C, third landing -- AgentAPI 7: an agent's sta
 
 As built (step 20c, phase 5: part C, fourth landing -- the front end's copies of the home, the server's types):
 
-- *@galaxia/ui's own copy of the server's schema*: home/types.gen.ts, gen-types.mjs's HOME_READS (the home and an app
+- *@lighthouse/ui's own copy of the server's schema*: home/types.gen.ts, gen-types.mjs's HOME_READS (the home and an app
   found, `Home` and `AppListed`, with what they refer to), checked by `pnpm check:types` and CI with the page's, Chat's
   panel's and the Sidebar's. Its home rules' types are of it (home/types.ts: `Schemas`, and Actor, Group, Home, Session,
   Folder, Tree, Task, Tasks, Place, AppManifest -- each as far as a caller has it, its channel or its groups always, a
   field's type always the server's); so are its start rules' (StartHome, StartGroup, StartActor, StartFolder, StartApp),
   the stage's StageActor and the session rules' SessionLike. Builders of whole records for tests:
-  @galaxia/ui/home/testing (actorOf, gathererOf, sessionOf, harnessInfoOf, appListedOf, openInstanceOf).
+  @lighthouse/ui/home/testing (actorOf, gathererOf, sessionOf, harnessInfoOf, appListedOf, openInstanceOf).
 - *The panels' copies replaced*: Groups (model/types.ts: the server's Actor, Gatherer, Session, OpenInstance; its home
   the fields it follows, frame.ts's TOPICS), the Monitor (types.ts: its actors with their keys, its home its TOPICS),
   the Launcher (store.ts: its home the start rules', an app found AppListed) and Notifications (types.ts: AskView,
   Notice, AppNotices, OpenInstance; its home its TOPICS) -- each a hand-written subset before; Chat's panel's
   SessionLike its own copy's Session. Their tests' fixtures give the generated shapes. Left as they are: the sync
-  protocol's HomeChange (@galaxia/protocol's: a record's change of any kind, the patch format itself) and each view's
+  protocol's HomeChange (@lighthouse/protocol's: a record's change of any kind, the patch format itself) and each view's
   own models (the Sidebar's rows, Chat's ActorChat), which are no copies of the server's.
 - *Found as it was built*: the generated TypeScript of Chat's backend (agent_api.gen.ts, part C's first landing) is over
   ESLint's max-lines, so `pnpm lint` failed on origin/main: a generated file runs as long as its data (as frontend/'s
@@ -4621,7 +4621,7 @@ As built (step 20c, phase 5: part C, fourth landing -- the front end's copies of
 - *The same as before*: every built page and panel byte for byte the same as origin/main's (the page, its panel kit,
   Chat's panel and backend, the Sidebar's, Groups', the Monitor's, the Launcher's, Notifications', Settings'); the
   typechecks of every front-end package clean, their unit tests as before (the page 226, Chat's panel 214, the Sidebar
-  64, @galaxia/ui 95, Groups 15, the Monitor 15, the Launcher 8, Notifications 13, Settings 14; Chat's backend 35),
+  64, @lighthouse/ui 95, Groups 15, the Monitor 15, the Launcher 8, Notifications 13, Settings 14; Chat's backend 35),
   `pnpm lint` clean (it failed on origin/main: above), `pnpm check:types` current; the Chromium specs of Chat, the
   Sidebar, Groups, the Launcher, Notifications, app agents and groups' apps (21 files) 96 of 96. No Python changes: the
   agent layer and the platform as the landing before.
@@ -4629,7 +4629,7 @@ As built (step 20c, phase 5: part C, fourth landing -- the front end's copies of
 
 As built (step 20c, phase 6: settings read in one place):
 
-- *Where*: `galaxia/agents/context/settings/`, where step 21 puts the context's settings (ag's home moves into it) --
+- *Where*: `lighthouse/agents/context/settings/`, where step 21 puts the context's settings (ag's home moves into it) --
   a group's settings and the policies are most of both files. Its `files.py` is the one module that opens
   `config.toml` and a group's `gatherer.toml` -- reads, parses, writes (`harnesses.toml` named there too, a file no
   longer: the harnesses' shipped defaults are each class's `defaults` since step 17); `context.py` types the
@@ -4648,7 +4648,7 @@ As built (step 20c, phase 6: settings read in one place):
     (`load`, `ensure`'s `[cli]`), the launch path (`entries`: also the registry's, the service's config problems, the
     models' environment), AgentAPI's settings (runtime/config.py's `read`, `set_defaults`, `save_text`), the runtime's
     trust (launch.py's `trusts_folders`), chat mode and the harnesses a start offers (sessions.py's `chat_mode`,
-    `available`), the test harness (galaxia/testing/home.py, through ag's home).
+    `available`), the test harness (lighthouse/testing/home.py, through ag's home).
   - `gatherer.toml`, 6 readers or writers (one a scan of its lines) -> by `files.py` alone: ag's home (`group`,
     `write_group`, `new_group`) and its `gatherers` listing, the context sources (found.py's `group_config`; `on_in`
     takes GroupSettings, or the file's table), coordination's copy on a split (`make_group_from`), the view's policy
@@ -4732,7 +4732,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 5, after step 21
 - *The five parts left at pyright's standard checks*, each brought to strict in a commit of its own -- the runtime
   (344 errors under strict before), the context side's router, client and sources (464), the view (2,321), the
   agent service's wiring, service.py (94), and the local AgentAPI, api/local (56) -- so `[tool.pyright]` checks every
-  part strict and `[tool.galaxia.types.standard]` is empty. No file of a part says `# pyright: standard`; the
+  part strict and `[tool.lighthouse.types.standard]` is empty. No file of a part says `# pyright: standard`; the
   narrow exceptions are said on their lines (`# pyright: ignore[<rule>]`, each with its reason): a module's switch
   set as the service starts (actions.py's ENABLED, home_index.py's KEEP, launch.py's PLATFORM, the view's harness
   info read once) and a look inside another class kept as it was (the agent side's `_version`, the context
@@ -4741,7 +4741,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 5, after step 21
   agent layer (the harness contract's parts -- a dialog, a menu, an ask, a choice, a headless event, a save's plan
   JSON objects, a screen a Screen, a launch Run -> Launch --; the store's, core's query library's, the wire's, the
   log service's, the file library's readings) and at the call where it is a library the supervisor imports
-  (galaxia/utils/terminal and galaxia/utils/processes: `ptys.spawn`, recorded's `alive` and `identity`,
+  (lighthouse/utils/terminal and lighthouse/utils/processes: `ptys.spawn`, recorded's `alive` and `identity`,
   `processes.running`), so that a change of those files, which takes a full restart, is none of this. A JSON value
   read as an object or a list through model/plain.py's `as_object` / `as_list` and the checks `is_object` / `is_list`
   (an isinstance, read by the checks as Dict[str, Any] / List[Any]: TypeGuard), and NO_OBJECT, an empty object read only,
@@ -4772,7 +4772,7 @@ As built (step 20c, phase 4: no dicts past the store -- landing 5, after step 21
 - *The same as before*: AgentAPI's answers, every read call's (wire_answers.py, the clock held), on a fresh copy of
   the live home in step 21's layout (VACUUM INTO and APFS clones, watches disarmed, a clone a run): origin/main
   849d6e54 against this landing -- every read call's answer as the wire carries it, 6,166 answers (968 MB): each agent's session, covering, now, state,
-  records, has_calls, `galaxia actors list` and `coordinators` (541 agents), each group's events, tasks, finds and app
+  records, has_calls, `lighthouse actors list` and `coordinators` (541 agents), each group's events, tasks, finds and app
   events, the home with and without app records, 40 sessions' detail, events, transcript, history, bodies, parts and
   reads, the settings, the plans -- byte for byte the same (each run's clone's path aside), the 92 refusals among
   them the same. A capture of the runtime's and the context side's commits alone, cut short at 3,855 answers by a
@@ -4799,15 +4799,15 @@ As built (step 20c, phase 4: no dicts past the store -- landing 5, after step 21
   typing's TypeGuard in place of typing_extensions' TypeIs (the model imports the standard library alone:
   tests/test_layers.py) -- the same code at run time; the suites ran on the commits as they landed.
 - *Live update*: `update-platform.sh --all-services` (the agent service, the context server, the hook servers), agents
-  kept running: no change of AgentAPI's protocol, of the supervisor or the libraries it imports (galaxia/utils/
-  terminal, galaxia/utils/processes untouched), of the page or the panels. The log service's module changed in
+  kept running: no change of AgentAPI's protocol, of the supervisor or the libraries it imports (lighthouse/utils/
+  terminal, lighthouse/utils/processes untouched), of the page or the panels. The log service's module changed in
   annotations alone: it need not restart. The policy's guide changed by one word (ag -> Lighthouse), so every agent's
   next model call after the context server's restart sends a guide that differs: once, as at step 21.
 
 #### Step 21: ag's code into the agent layer, the plan
 
 Decided by the user on 2026-11-30, part of step 21's release. The agreed layout (19b) has the context server, the
-manager, the policies, the LLM calls and tokenizers and the hook server in `galaxia/agents/context/`; until now no step
+manager, the policies, the LLM calls and tokenizers and the hook server in `lighthouse/agents/context/`; until now no step
 moved them, as `ag` was kept largely as it is. They move here, as renames: the code unchanged, `ag/` gone.
 
 **Where each part goes:**
@@ -4834,13 +4834,13 @@ moved them, as `ag` was kept largely as it is. They move here, as renames: the c
 - Deleted: both doorbells (`ag/ag_tools/notify.py`, `ag/ag_harness/store/notify.py`; step 21 replaces them with the
   log service's feed), `ag_orchestrator/migrate.py` (a one-time copy of old tables; the home move makes it needless),
   `ag/ag_pollers/` (step 20).
-- `ag/cli/` -> `galaxia/cli/`, the `galaxia` command: `galaxia actors`, `groups`, `apps` and the rest. `agapps`, agents'
+- `ag/cli/` -> `lighthouse/cli/`, the `lighthouse` command: `lighthouse actors`, `groups`, `apps` and the rest. `agapps`, agents'
   Python library for apps, keeps its import name and moves with it.
 
 **How:**
 1. One commit of renames only (`git mv`, so `git log --follow` keeps each file's history), the imports rewritten by
    a script from a mapping table (about 130 files: ag's own, the agent layer's few, the tests'). The platform imports
-   nothing of ag; it only runs `python -m ag.cli`, which becomes the `galaxia` command's own.
+   nothing of ag; it only runs `python -m ag.cli`, which becomes the `lighthouse` command's own.
 2. In the same commit, module paths written as text: the launch commands of the context worker
    (`-m ag.ag_harness.server`), the hook servers (`-m ag.integrations.tools.hook_server.hook_server`) and `ag.cli`, and
    the TypeScript imports in pi's and opencode's plugins.
@@ -4853,7 +4853,7 @@ moved them, as `ag` was kept largely as it is. They move here, as renames: the c
 - `config.toml` names the policy by module path (`class = "ag.ag_policies.proactive_context_manager:..."`): the home
   move's one-time script rewrites it, with the other settings it moves.
 - The `ag` command goes (as step 21 had it). Agents' instructions come from the new code: from their first call after
-  the update they say `galaxia actors`. The user's own terminals' `ag` (actor-gatherer's) is not touched.
+  the update they say `lighthouse actors`. The user's own terminals' `ag` (actor-gatherer's) is not touched.
 
 **Policies stay pluggable, as in ag** (the user's requirement): a new context management policy is plugged in
 without changing Lighthouse's code.
@@ -4870,7 +4870,7 @@ without changing Lighthouse's code.
   `context/interface/`, its policies' shared tools (`context/policies/tools/`) and its declared packages; nothing in
   `context/` (the manager, the worker, the router) imports a policy by name, it loads the one settings name.
   `tests/test_layers.py` enforces both.
-- *Proved by a test:* a policy that is not in the `galaxia` package, once as a file in a scratch home's `plugins/`
+- *Proved by a test:* a policy that is not in the `lighthouse` package, once as a file in a scratch home's `plugins/`
   and once as a separately installed package, chosen only through settings, builds a model call's context end to end.
 - *Changed while agents run:* a policy or its options changed applies with `lighthouse restart --context`, as now.
 - A policy written against `ag.ag_interface` changes one import line; none exists outside the repo.
@@ -4885,7 +4885,7 @@ running agents start these modules by path.
 the home move rehearsed on a copy of the home before it is run on the user's.
 
 As built (step 21, on the branch `step21`: not on main -- the release takes a full restart and the home move, done
-by galaxia-switch/step21-switch.sh, beside the checkout):
+by lighthouse-switch/step21-switch.sh, beside the checkout):
 
 - *The commits*, renames first, alone: (1) e11d0549, ag's code moved by `git mv` from one mapping table (178 files),
   its imports and module paths rewritten by a tool -- ag/ag_interface -> context/interface/, ag_harness/manager.py ->
@@ -4893,23 +4893,23 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   context/store/ (ag_harness/__main__.py its __main__.py), ag_harness/home/ -> context/home/, ag_policies/ ->
   context/policies/, ag_tools/llm, tokenizers -> context/llm, tokenizers, ag_tools/imports.py, log.py ->
   context/imports.py, diagnostics.py, integrations/tools/hook_server -> context/hook_server/, ag_connection ->
-  context/client/ (beside client.py, its __init__.py), ag_orchestrator -> context/calls/, ag/cli -> galaxia/cli/
+  context/client/ (beside client.py, its __init__.py), ag_orchestrator -> context/calls/, ag/cli -> lighthouse/cli/
   (application_layer/cli its platform.py and supervised.py), ag_tests/ -> tests/context/ (one suite: a package of it,
   its helpers by name, its folder on the path after tests/'); (2) 68f044d6, what is not context management out:
   calls/records.py and session_files.py to harnesses/ (they run in the hook servers, beside each harness's hook, and
   read each harness's format: the plan's "runtime/ (recording it)" is the hook's, not the runtime's), calls/migrate.py
   and runtime/migrating.py deleted, agent_layer/ and gatherer_agent.md deleted, the hook classes ClaudeHook, CodexHook,
-  AntigravityHook; (3) 899aa002, the home laid out as step 21's (below); (4) a6f12266, the `galaxia` command alone, the
+  AntigravityHook; (3) 899aa002, the home laid out as step 21's (below); (4) a6f12266, the `lighthouse` command alone, the
   settings' sections renamed, the flags, the policy plug-in test; (5) 9664a754, messages from before read as before
   (found by the rehearsal), the layers' rules and the tests.
 - *The home* (3.8): config.toml, groups/<group>.toml, plugins/ at its top; log.db (the log: events, event_types,
   event_type_properties, _withdrawn) and agents/ (agents.db, context.db, coordinator.md, logs/ -- each group's in
-  logs/groups/, the hook servers', llm/ --, bin/galaxia); run/ (supervisor.*, log.sock, galaxia.sock -- AgentAPI's, was
-  agent.sock --, agents.lock and agents.pid, context.sock, address.json -- the platform's, by which `galaxia actors`,
+  logs/groups/, the hook servers', llm/ --, bin/lighthouse); run/ (supervisor.*, log.sock, lighthouse.sock -- AgentAPI's, was
+  agent.sock --, agents.lock and agents.pid, context.sock, address.json -- the platform's, by which `lighthouse actors`,
   agapps and the platform's commands find it: platform.json gone --, desktop-token, hook_servers/, readers/,
-  runs/<harness>/). GALAXIA_HOME is the one home variable: the context side's home (ag's <home>/ag) is Lighthouse's.
+  runs/<harness>/). LIGHTHOUSE_HOME is the one home variable: the context side's home (ag's <home>/ag) is Lighthouse's.
 - *The split and the attach*: the context side's connection opens agents/context.db and ATTACHes log.db as `log` --
-  read only where the log service writes it (GALAXIA_LOG_SOCKET of the home: a transaction of the context side then
+  read only where the log service writes it (LIGHTHOUSE_LOG_SOCKET of the home: a transaction of the context side then
   takes no lock of the log: measured, a BEGIN IMMEDIATE over a read-write attach held the log's write lock), read and
   written where none runs (a test's home, the context code's own commands). Its SQL runs unchanged; what is MADE of the
   log's tables is made in its schema by name (core/log/schema.py's `where`: CREATE INDEX resolves to main otherwise).
@@ -4931,12 +4931,12 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   (view/feed.py's ContextFollower, again every second while none answers). Both doorbells deleted (context/notify.py,
   store/notify.py) and core's (core/log/doorbell.py); the fallback watches the call log's folder alone (the log
   service's `follow` tells of every event). The LLM clients take `home` for it (was `listeners`).
-- *The command* (3.9): `galaxia` alone (galaxia/cli/main.py's `main`): start, stop, restart, status, home; actors, apps,
-  tasks, groups in this process (GALAXIA_PLATFORM an agent's, else run/address.json's); `lighthouse config` and its
+- *The command* (3.9): `lighthouse` alone (lighthouse/cli/main.py's `main`): start, stop, restart, status, home; actors, apps,
+  tasks, groups in this process (LIGHTHOUSE_PLATFORM an agent's, else run/address.json's); `lighthouse config` and its
   list | groups | show | new | model; `lighthouse <harness> [--group G] [what to ask]` and `lighthouse attach <agent>`
-  (galaxia/cli/attach.py: AgentAPI's start, then type / output_after / resize; closing the terminal detaches, the agent
+  (lighthouse/cli/attach.py: AgentAPI's start, then type / output_after / resize; closing the terminal detaches, the agent
   goes on). Choice 4, Ctrl-\ to detach, made after: the fifth worker's, below. The `ag` console script is gone; an
-  agent's PATH has agents/bin/galaxia first; what agents are told says `galaxia actors|apps|tasks` -- from their first
+  agent's PATH has agents/bin/lighthouse first; what agents are told says `lighthouse actors|apps|tasks` -- from their first
   call after the update: the policy's guide is the only item of a model call's context that differs old to new
   (below).
 - *The settings* (3.11), read from their new names (the KEYS tables map nothing now): [context] policy, [context.model],
@@ -4944,8 +4944,8 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   context_sources (no pollers: a group's file lists its context sources), [start] group, [harnesses.<name>], [agents].
   AgentAPI's `config` answers in its shape as before (its `pollers` a new group's context sources): no wire changed,
   no protocol bump, the Settings app unchanged.
-- *Environment and flags*: AG_* -> GALAXIA_* (AG_ACTOR GALAXIA_AGENT, AG_GATHERER GALAXIA_GROUP, AG_CODEX_AG_ROLE
-  GALAXIA_CODEX_ROLE, the rest by name; AG_HOME gone: tests/test_suite_home.py holds that nothing reads it); --gatherer
+- *Environment and flags*: AG_* -> LIGHTHOUSE_* (AG_ACTOR LIGHTHOUSE_AGENT, AG_GATHERER LIGHTHOUSE_GROUP, AG_CODEX_AG_ROLE
+  LIGHTHOUSE_CODEX_ROLE, the rest by name; AG_HOME gone: tests/test_suite_home.py holds that nothing reads it); --gatherer
   is --group (the command, the context code's contract, the background worker, the stub).
 - *Policies pluggable* (the user's requirement): tests/test_policy_plugins.py -- a policy outside the package, once a
   file in a scratch home's plugins/ and once a package pip-installed apart (a wheel), named only in config.toml and a
@@ -4959,12 +4959,12 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   as on main, the tooling safe; what is still left below.
   - *The Python suite*: 3,240 tests, the same results as origin/main's (failures only the known load flakes, each
     passing alone). The tests now speak step 21's names (--group, [start]/[harnesses]/[context]/[groups], the agent's
-    own `galaxia`, agents/logs/, run/) and its one log: a channel's `group` record is its first row; a group with no
+    own `lighthouse`, agents/logs/, run/) and its one log: a channel's `group` record is its first row; a group with no
     records reads the log (no "no database for gatherer"); a home with no log is where a write is refused; the tests'
     two databases read as tests/joined.py opens them; ag's in-terminal launch through the command's `run_here`.
     tests/test_settings_files.py: the old readers on the settings as they were (tests/settings_before.py: main's own
     templates, a group's gatherer.toml as ag wrote it) against the new readers on the same settings as the home move
-    rewrites them (its output kept there as data; GALAXIA_HOME_MOVE naming move.py checks it against the script);
+    rewrites them (its output kept there as data; LIGHTHOUSE_HOME_MOVE naming move.py checks it against the script);
     the old values said in step 21's names first, what still differs listed with why (MOVED_EXPECTED).
   - *Faults the tests found, fixed*: (1) the context side never wrote through the log service -- its `service()`
     compared the service's socket with the one of the home's parent folder (ag's home was <home>/ag), took itself for
@@ -4972,8 +4972,8 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     the user's whole home folder for Lighthouse's (the view's `ags` passed the home's parent): every change under it was
     no call's unless a call said it wrote the file; (3) a declare through the log service made the read log's index
     before the context side's tables had the new property's column ("no such column: p_channel" on a new home): the
-    properties followed first (schema.follow); (4) `galaxia --group G <harness>` took G for the command; (5) the
-    context model's CLI client kept GALAXIA_* (it dropped AG_* alone); (6) the agent service's fallback no longer
+    properties followed first (schema.follow); (4) `lighthouse --group G <harness>` took G for the command; (5) the
+    context model's CLI client kept LIGHTHOUSE_* (it dropped AG_* alone); (6) the agent service's fallback no longer
     watched the home's databases, which the context side's feed counts on for a change no one told: log.db and
     agents/context.db, with their -wal, compared again; (7) the settings view offered no context source and
     set_defaults took any name: those there are offered, an unknown one refused, as an unknown poller was; (8) the
@@ -4989,16 +4989,16 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     of the 40 sessions on the live home's copy, old code on the old layout then new on the moved one, alternately, the
     machine shared (load 4.4): 15.99, 14.93, 14.88, 14.53 s -> 14.23, 14.06, 14.67, 14.57 s.
   - *The apps*: lighthouse-latex (its instructions and its refusal name `lighthouse apps call ...`, and `ag apps call` on an
-    older platform; runs.py keeps GALAXIA_AGENT/PLATFORM and AG_ACTOR/PLATFORM from a build, which gets
-    GALAXIA_PREVIEW_* beside AG_PREVIEW_*), lighthouse-terminal (GALAXIA_AGENT/PLATFORM dropped beside AG_*; its test of
-    the homes for either platform), lighthouse-slack (GALAXIA_SLACK_* tokens first, AG_SLACK_* else; "Lighthouse connects"),
-    every README (`lighthouse apps install`, GALAXIA_APPS_PATH): each works on the old platform and the new (their tests
+    older platform; runs.py keeps LIGHTHOUSE_AGENT/PLATFORM and AG_ACTOR/PLATFORM from a build, which gets
+    LIGHTHOUSE_PREVIEW_* beside AG_PREVIEW_*), lighthouse-terminal (LIGHTHOUSE_AGENT/PLATFORM dropped beside AG_*; its test of
+    the homes for either platform), lighthouse-slack (LIGHTHOUSE_SLACK_* tokens first, AG_SLACK_* else; "Lighthouse connects"),
+    every README (`lighthouse apps install`, LIGHTHOUSE_APPS_PATH): each works on the old platform and the new (their tests
     on both), on each repository's main; step21-switch.sh updates every app installed from git once the new platform
     answers (`lighthouse apps update <app> --yes`).
   - *The tooling*: the scratch scripts of p4b/, p5/, p5c/, p6/, step20c/ (76) source scratchpad/guard.sh first: the
-    shell's AG_*/GALAXIA_* dropped, the homes a scratch one's (`guard_home` refuses the live ones), every process the
+    shell's AG_*/LIGHTHOUSE_* dropped, the homes a scratch one's (`guard_home` refuses the live ones), every process the
     script started -- marked in its environment, or its folder in its command line -- stopped on any exit (a trap).
-    step21-switch.sh and update-platform.sh name the home outright (GALAXIA_HOME=<the home>, never the shell's);
+    step21-switch.sh and update-platform.sh name the home outright (LIGHTHOUSE_HOME=<the home>, never the shell's);
     the switch stops the platform it started if it fails after; update-platform.sh updates a home laid out as before
     step 21 as before (it refused it), to anything but step 21's commit. move.py: no ANALYZE; the settings checked as
     UTF-8 TOML before anything changes; a group file listing its context sources keeps them (its pollers dropped: a
@@ -5007,18 +5007,18 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   - *The other suites*: AgentAPI's conformance (test_agent_api, test_loopback), the harnesses' conformance, Chat's
     replay tests: in the Python suite, passing; Chat's backend's tests (node), the TypeScript plugins' tests, every
     package's typecheck, lint, format and unit tests: passing (the desktop app's test of homeOf, which the rename had
-    made name GALAXIA_HOME twice, mended); the Chromium specs of Chat, the Sidebar, Groups, the Monitor, the Launcher,
+    made name LIGHTHOUSE_HOME twice, mended); the Chromium specs of Chat, the Sidebar, Groups, the Monitor, the Launcher,
     the new tab and the app agents: 89 of 89 (groups-nested's long-idle group made from the demo group kept its
     `changed`, which the one log gives it: mended); the eight apps' repositories against the branch: Python, Notes'
     vitest and every browser test passing (LaTeX's editor.spec.ts:45 failed under load in two engines, and passes
     alone, as on main).
   - *Rehearsed again* (scratchpad s21b/rehearse.sh, guarded): a fresh copy of the live home, the live checkout's
     commit (209f05d5) on it with two stub agents in terminals, then step21-switch.sh itself on a local clone
-    (GALAXIA_SWITCH_*: --to c784af24) and its --back. The switch: the platform down 19 s, all 44 s (the move 2 s; every
+    (LIGHTHOUSE_SWITCH_*: --to c784af24) and its --back. The switch: the platform down 19 s, all 44 s (the move 2 s; every
     app updated to its newest commit: latex c017622, terminal 7aac90d, slack 9d5a0af, ...); back: down 12 s. Old
     against new: every agent's status 541 of 541, reach 541 of 541, Chat's view of the 40 sessions 40 of 40, the
     context side's tables the same, events the same but the two agents' ends; a model call's context the same for 4
-    of 10 groups, the others but the policy's guide (the log's file, `galaxia actors`); the home the same but the
+    of 10 groups, the others but the policy's guide (the log's file, `lighthouse actors`); the home the same but the
     apps' version (updated), the two agents' end, and four groups' policy (None -> proactive_context_manager: the old
     code wrote their files while it ran -- old against the way back differs the same). Old against back: the same.
     Seconds, old / new / back: the home 0.08 / 0.06 / 0.07, status 0.07 / 0.05 / 0.05, reach of 541 agents 381 / 383
@@ -5026,9 +5026,9 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     platform up in 22 s; an agent of before messaged after the switch: its terminal again at once. Nothing left
     running, the copies deleted.
   - *The `gatherer` columns, and the list's folders out of agents.db* (the release's third worker, on the same branch;
-    the "Left" item before): no migration code -- step 21's one-time home move does both (galaxia-switch/home-move/
+    the "Left" item before): no migration code -- step 21's one-time home move does both (lighthouse-switch/home-move/
     move.py, its steps 2b and 2c), so they go into this release.
-    - *Renamed* `gatherer` -> `group_name`: agents.db's sessions, watches, merged_groups; galaxia.db's avatars, hiding,
+    - *Renamed* `gatherer` -> `group_name`: agents.db's sessions, watches, merged_groups; lighthouse.db's avatars, hiding,
       saved, seen, tasked, tasks, tasks_grouped, titles -- 67 SQL literals in 13 modules (a tool that reads the code's
       string tokens, each change looked at), the stores' GROUP_COLUMN rule and their move, merge and discard
       statements, the model's names for the columns (store/agents.py's COLUMNS and NAMES, watches.py's COLUMNS), and
@@ -5062,37 +5062,37 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
       by agents.db's inode.
     - *The home move* (move.py, a .bak beside it): step 2b, the list's folders -- each item's latest of the log's
       records, as kept.py read them (its `_read`, ported; a home whose folders were never copied into its records first
-      given them, as `copy_in` did), agents.db's folders above groups as they are -- written into galaxia.db, read back
+      given them, as `copy_in` did), agents.db's folders above groups as they are -- written into lighthouse.db, read back
       as step 21's kept.py reads them and compared with what the old one read (refused if they differ, or if the
       highest folder id is not kept), then agents.db's folder tables dropped; step 2c, the columns renamed (ALTER TABLE
       ... RENAME COLUMN), counted before and after on both files (refused unless none `gatherer` is left). The dry run
       says both: what kept.py read (`kept_read` in its report), the rows it would carry, the columns before and after.
-      Also: the environment variables a setting names, under step 21's names (AG_LLM_MODEL -> GALAXIA_LLM_MODEL, ...:
+      Also: the environment variables a setting names, under step 21's names (AG_LLM_MODEL -> LIGHTHOUSE_LLM_MODEL, ...:
       the live config's comments name three).
-    - *The supervisor under core* (the user's decision, 2026-12-01): `git mv galaxia/supervisor galaxia/core/supervisor`
-      in a commit of its own; core's client starts it by its new path (SUPERVISOR, from galaxia/core/), and run as a
+    - *The supervisor under core* (the user's decision, 2026-12-01): `git mv lighthouse/supervisor lighthouse/core/supervisor`
+      in a commit of its own; core's client starts it by its new path (SUPERVISOR, from lighthouse/core/), and run as a
       script it finds the checkout's root a folder further up. Still run as a script (`python -I -S`), never imported:
-      galaxia/core/__init__.py imports nothing, so none of core is loaded in it. tests/test_layers.py: its rule walks
+      lighthouse/core/__init__.py imports nothing, so none of core is loaded in it. tests/test_layers.py: its rule walks
       the new folder; nothing imports it; core's package file imports nothing; run as core's client runs it, it loads of
-      Lighthouse only its two utilities' packages. update-platform.sh's full-restart paths name galaxia/core/supervisor
-      (and the old place, and galaxia/utils/processes, which it imports too); step21-switch.sh checks the commit has it
-      and, once the platform answers, that the supervisor runs from galaxia/core/supervisor/supervisor.py. The switch
+      Lighthouse only its two utilities' packages. update-platform.sh's full-restart paths name lighthouse/core/supervisor
+      (and the old place, and lighthouse/utils/processes, which it imports too); step21-switch.sh checks the commit has it
+      and, once the platform answers, that the supervisor runs from lighthouse/core/supervisor/supervisor.py. The switch
       is a full restart: nothing more is asked of the user. (restart.sh, step 18's, pinned to a commit before step 21,
       is left as it is.)
     - *The apps drop the old platform's names* (the user's decision, 2026-12-01): each of the eight apps' repositories
-      has a `step21` branch, one commit fast-forward of its main, that names `galaxia` and GALAXIA_* alone; main stays
+      has a `step21` branch, one commit fast-forward of its main, that names `lighthouse` and LIGHTHOUSE_* alone; main stays
       on the commit that takes both names until the switch, as the old platform installs main's newest at any time (the
       Apps page, `lighthouse apps update`, update-platform.sh --apps). step21-switch.sh (6b): checked first, in its dry
       run too (`gh auth status`; each repository's step21 the commit it names, its main the one before or step21
       already, step21 ahead of it); once the new platform answers, each main fast-forwarded to its step21 (`gh api -X
       PATCH .../git/refs/heads/main -f sha=<step21> -F force=false`), then the installed apps updated; on --back, each
       main at step21 reset to its both-names commit (force=true). Only on the user's own home: a rehearsal (a
-      GALAXIA_SWITCH_HOME, or a copy) leaves GitHub alone and installs the step21 branches from local clones its
+      LIGHTHOUSE_SWITCH_HOME, or a copy) leaves GitHub alone and installs the step21 branches from local clones its
       home's install records name. move.py renames nothing of the apps: Slack's tokens are in its data
       (credentials.json), carried as they are.
     - *Checked*: the Python suite (3,238 tests before the supervisor's move: WatchTest, the sandbox's, and two load
       flakes, each passing alone; 3,239 after it: WatchTest alone); test_layers, test_types and test_settings_files with
-      GALAXIA_HOME_MOVE naming move.py; the Chromium specs of Chat, the Sidebar, Groups and folders (folders,
+      LIGHTHOUSE_HOME_MOVE naming move.py; the Chromium specs of Chat, the Sidebar, Groups and folders (folders,
       folder-close, gatherer-folders, coordinator-folders, groups-*), the list, the tasks and the app agents: 129 of
       131 -- gatherer-folders.spec.ts:24 (a group's row draggable on a fresh home: `merged`, always so on step 21's one
       log, where the spec expects nothing to drag it into) and list.spec.ts:53 (the head's buttons' gap, 80 for 8)
@@ -5100,18 +5100,18 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     - *The tooling*: the test servers left running from the first worker's runs (five, 03:52-04:06) came from
       scratchpad s21/run-py.sh, which set no mark and no trap and left TMPDIR the system's (a run cut short left its
       tests' platforms and log services behind, their homes in /var/folders): it runs s21b/run-py.sh now, which marks
-      every process of a run and stops them all at its end; that runner keeps GALAXIA_HOME_MOVE for the settings test.
+      every process of a run and stops them all at its end; that runner keeps LIGHTHOUSE_HOME_MOVE for the settings test.
     - *Rehearsed again* (scratchpad s21c/rehearse.sh, guarded: every process naming the rehearsal's folder stopped,
       the copies deleted): a fresh copy of the live home, the live checkout's commit -- 9eacadaf now, the user's
       checkout having moved on from 209f05d5 -- with two stub agents in terminals, then step21-switch.sh (--to
       4bee8f40) and its --back, the apps installed from bare clones of their step21 branches (GitHub left alone).
-      The switch: the move 6.1 s (the split 5.6 s), the supervisor started from galaxia/core/supervisor/, every app
+      The switch: the move 6.1 s (the split 5.6 s), the supervisor started from lighthouse/core/supervisor/, every app
       updated to its step21 commit; the platform down 56 s, all 91 s; back: down 23 s. The machine was shared (load
       6-8: other test runs), so the seconds are slower than the last rehearsal's throughout, old and new alike.
       Old against new: the list's folders the same (9 folders in 3 groups, the highest id 10, 100 filed, 3 apps'
       instances at their groups' tops, 5 coordinator agents over none of their own, 1 scope); what kept.py reads the
-      same, the old code's of the records and step 21's of galaxia.db, and the move's own reading (dry run and run)
-      the same as the old kept.py's; the columns 2 -> 0 (agents.db: sessions, watches) and 8 -> 0 (galaxia.db);
+      same, the old code's of the records and step 21's of lighthouse.db, and the move's own reading (dry run and run)
+      the same as the old kept.py's; the columns 2 -> 0 (agents.db: sessions, watches) and 8 -> 0 (lighthouse.db);
       every agent's status 541 of 541, reach 541 of 541, Chat's view of the 40 sessions 40 of 40, the context side's
       tables the same, events the same but the two agents' ends; the settings the same but the pollers' names (3.11:
       file_changes -> file_activity); a model call's context the same for 4 of 10 groups, the others but the policy's
@@ -5179,7 +5179,7 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     - *The wire, old against new* (the branch before this change, dae54685, and after it, 57e2214f), on a fresh
       read-only copy of the live home moved to step 21's layout by move.py (VACUUM INTO and APFS clones, watches
       disarmed, an APFS clone each, the clock held as each call runs): every read call's answer as the wire carries it
-      (json.dumps of `plain`) -- 6,240 answers, 968 MB: each agent's session, covering, now, state, records, `galaxia
+      (json.dumps of `plain`) -- 6,240 answers, 968 MB: each agent's session, covering, now, state, records, `lighthouse
       actors list` and `coordinators`; each group's events, tasks, finds, app events; the home with and without app
       records; 40 sessions' detail, events, transcript, history, bodies, parts, reads -- byte for byte the same, but 27
       sessions' `kept`, the time each run's own platform marked an agent the live home ran kept as it started (the noise
@@ -5199,7 +5199,7 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     ci-flaky-tests knows), passing 8 of 8 run again in the image; the whole job again on the fixes (f87cb9e1): 3,243
     tests OK (3 skipped). *context*: Ubuntu 1,248 tests OK and the TypeScript plugins' 52; macOS the same (1 skipped).
     *frontend*: gen_types failed -- Chat's and the Sidebar's types.gen.ts stale on the branch since step 21's command
-    rename (the routes' docs say `galaxia actors`, `lighthouse apps`, `lighthouse groups`): generated again, then every step
+    rename (the routes' docs say `lighthouse actors`, `lighthouse apps`, `lighthouse groups`): generated again, then every step
     OK (types, kit, app SDK, typecheck, lint, format, unit tests, build, panels' lint), and again after main's last
     merge. *desktop*: OK. *browser* (Chromium, Firefox, WebKit, one after the other): 353 / 351 / 351 passed, failing
     gatherer-folders.spec and list.spec in all three (the coordinator agent's buttons, which CI's runners, no harness on
@@ -5217,27 +5217,27 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     of the 40 sessions 40 of 40, the context side's tables the same, the list's folders the same (9 folders in 3 groups,
     100 filed, 5 coordinator agents, 1 scope; what kept.py reads, old and new, and the move's own reading, dry run and
     run, the same), the columns 2 -> 0 and 8 -> 0; reach 541 of 542 -- the one the first agent asked, a stub of the
-    rehearsal's in the largest group, its first `galaxia actors list` after the platform started timing out (the
+    rehearsal's in the largest group, its first `lighthouse actors list` after the platform started timing out (the
     collector's 60 s) under the machine's load, and timing out the same way on the way back, on the old code: no change
     of the reach, which AgentAPI's answers above show byte for byte; events the same but the two agents' ends; the
     settings the same but the pollers' names (file_changes -> file_activity); a model call's context the same for 3 of
-    10 groups, the others but the policy's guide (the log's file, `galaxia actors`); the home the same but the apps'
+    10 groups, the others but the policy's guide (the log's file, `lighthouse actors`); the home the same but the apps'
     version, the two agents' ends and four groups' policy (None -> proactive_context_manager), as both rehearsals before
     found. Old against back: the same (contexts 10 of 10, Chat 40 of 40, settings, folders, context tables) but the two
     agents' ends, the four groups' policy and that timeout. Seconds, old / new / back (the machine shared with CI's
     browser and Python jobs in Docker and the AgentAPI comparison): the home 0.09 / 0.11 / 0.56, status 0.05 / 0.07 /
     0.07, reach of 542 agents 962 / 1,624 / 927, contexts of 10 groups 305 / 352 / 109, Chat's 40 views 68 / 93 / 45 --
-    `galaxia actors`' answers through AgentAPI, timed side by side above on the same copy, 0.835 / 0.825 s each
+    `lighthouse actors`' answers through AgentAPI, timed side by side above on the same copy, 0.835 / 0.825 s each
     (median), old / new. Nothing left running, the copies deleted.
 - *The release's fifth worker* (on the same branch):
-  - *The harnesses' old launch modules deleted*: galaxia/agents/harnesses/<h>/launch.py, all five, which step 20c kept
+  - *The harnesses' old launch modules deleted*: lighthouse/agents/harnesses/<h>/launch.py, all five, which step 20c kept
     as they were for an agent service of before to import in the window before its restart -- dead since (step 21 is a
     full restart), claude's and agy's importing a facts module that is gone, nothing importing any. What named them
     now names launcher.py (each harness's package doc, its hook's and launching.py's, harnesses/DESIGN.md) or nothing:
     tests/context/test_layout.py's PARTS (so a folder holding one again fails its check) and its test of each
     harness's launcher (`test_every_harness_has_its_launcher_alone`), test_settings_files.py's NOT_THE_HOMES (codex's
     old module named Codex's config.toml). pyproject.toml's package data, test_layers.py and the update scripts in
-    galaxia-switch/ named none of them.
+    lighthouse-switch/ named none of them.
   - *What the user sees says Lighthouse, not ag* (the user's decision: the app is "Lighthouse"): the logo's menu -- its
     heading over the hook servers "Lighthouse" (was "ag", drawn AG), "The look, the model Lighthouse uses and its settings,
     the apps" (was "ag's model and settings") --; Settings' General -- its heading "Lighthouse", "All of Lighthouse's
@@ -5253,8 +5253,8 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     built ("A Lighthouse wheel comes with it built"). Left as they are: what is no text a user sees (`ag://` links, the
     --ag-* CSS names, data-ag-theme, agKit/agPage, the ag-theme events, the panel messages' `ag` field, a notice's
     `show: ["ag"]`, the context's group key "ag's sections" the page labels "Summarized history"), comments and the
-    code's own docs; and the `galaxia` command's own words (its help, usage.py, the config template's comments, some
-    messages: about 24 strings in galaxia/cli/ still said `ag`: renamed after the release, below), which are the command's, not the page's. The screenshots
+    code's own docs; and the `lighthouse` command's own words (its help, usage.py, the config template's comments, some
+    messages: about 24 strings in lighthouse/cli/ still said `ag`: renamed after the release, below), which are the command's, not the page's. The screenshots
     showing them written again, on macOS (Chrome; no harness on PATH, as CI's runners) and on Linux (Playwright's
     v1.64.1-noble image, as CI): settings.spec's menu and settings, views.spec's details -- each looked at.
   - *Is step 21 slower than the live version? Measured interleaved, and one cause fixed.* The fourth worker's rehearsal
@@ -5296,7 +5296,7 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     clones and processes deleted at the end.
   - *The detach key* (choice 4, the user's decision of 2026-12-01: Ctrl-\, as dtach and abduco -- the tools closest
     to `lighthouse attach`, which attach and detach alone; neither Claude Code nor Codex binds it, where tmux's Ctrl-b and
-    docker's Ctrl-p are keys those agents use). galaxia/cli/attach.py's Keys reads what is typed for it as it comes: the
+    docker's Ctrl-p are keys those agents use). lighthouse/cli/attach.py's Keys reads what is typed for it as it comes: the
     byte 0x1c, the kitty keyboard protocol's CSI 92;5u (its event type pressed or repeated, its alternates and text
     allowed for, Caps and Num Lock aside) and xterm's modifyOtherKeys CSI 27;5;92~ -- an agent's own screen can switch
     the user's terminal into either through its output, so the byte alone is not enough; a sequence split across reads
@@ -5305,8 +5305,8 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     Before, in raw mode (ISIG off), Ctrl-\ never quit, as the module doc said: it went on to the agent. A setting
     through the one settings package: `[start] detach_key`, "ctrl-\\" (the default; DETACH_KEYS in model/settings.py,
     StartSettings' `detach_key`) or "none" (every key the agent's; closing the terminal still detaches), any other
-    value a ConfigError naming both; the template galaxia writes says it, commented. On attaching, one line on stderr:
-    `galaxia: attached to <agent>; Ctrl-\ detaches (the agent goes on running)`. Found on the way, and fixed: attach
+    value a ConfigError naming both; the template lighthouse writes says it, commented. On attaching, one line on stderr:
+    `lighthouse: attached to <agent>; Ctrl-\ detaches (the agent goes on running)`. Found on the way, and fixed: attach
     typed, resized and read by the agent's id and never opened its terminal, so `lighthouse <harness>` failed at once
     ("the session has no terminal open": the agent started has none until it is opened) and `lighthouse attach` of an
     agent with none the same; it opens it now (`open_terminal`, started where it has none, as the page's terminal view
@@ -5319,40 +5319,40 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
     branch: `lighthouse claude` in a pty held by a script -- attached, typed into (the stand-in echoed it), Ctrl-\ as the
     byte: detached (exit 0, its line), the agent `terminal` still; `lighthouse attach <agent>` again, Ctrl-\ as CSI 92;5u:
     detached, the agent running; attached once more and the pty closed: the client gone, the agent running still.
-- *After the release, on main: the `galaxia` command's own words* (the fifth worker's leftover). What the command says
+- *After the release, on main: the `lighthouse` command's own words* (the fifth worker's leftover). What the command says
   -- `lighthouse --help` (usage.py's commands, in the command's words: `lighthouse config groups | show | new | model`,
   `lighthouse status / stop`, `lighthouse attach`; ag's `ag gatherers`, `ag show`, `ag home path`, `ag status / ag stop
   [--force]` gone from it), the per-command help (platform.py's: "Lighthouse's home", the client commands on "this home"),
   `lighthouse config` ("group:", no "gatherer:"), `lighthouse config list | groups | show | new` (context/home/__main__.py:
   "context sources" for pollers, "group" for gatherer, its usage named `lighthouse config`), the errors and notes
-  (main.py's `galaxia:` prefix -- was `ag:` --, "group G exists with policy ...", "a group's name may hold ...",
+  (main.py's `lighthouse:` prefix -- was `ag:` --, "group G exists with policy ...", "a group's name may hold ...",
   "--group ." for "--gatherer .", a launch's "no LLM model set: ... `lighthouse config model ...`" -- was `ag model` --,
-  "use --group", "is a galaxia command"; context/home's "group G: no ...", "A group keeps its policy", "the context
+  "use --group", "is a lighthouse command"; context/home's "group G: no ...", "A group keeps its policy", "the context
   model ... runs through OpenAI's Codex SDK"), `lighthouse apps` ("this actor's group", "comes with Lighthouse", "Lighthouse's
   index", "Lighthouse doesn't sandbox it"), the config template's comments a new home gets ("The harnesses Lighthouse can
   run"; the contract check said as it is now: the adaptor's types against the group's policy), and config.py's
-  ENVIRONMENT (its descriptions in Lighthouse's words, and the ten GALAXIA_* variables read that it did not list: the
+  ENVIRONMENT (its descriptions in Lighthouse's words, and the ten LIGHTHOUSE_* variables read that it did not list: the
   context test's check of them had looked for AG_* since step 21, so held nothing). What agents are told: the policy's
   guide said "ag sends it to the coordinator agent" (now "Lighthouse sends it": the guide's one `ag`; its "the gatherer"
   for the context manager is the policy's own word, kept -- a change there is the guide's whole text again for every
   agent, and its history messages', PARALLEL_MESSAGE's, which a change would make differ from what agents were shown);
-  coordination's refusals that `galaxia actors move | alone | folder` hand agents ("Lighthouse couldn't make the move",
+  coordination's refusals that `lighthouse actors move | alone | folder` hand agents ("Lighthouse couldn't make the move",
   "Lighthouse didn't move ...", "Lighthouse did not take it"); agapps' doc (`help(agapps)`: run/address.json, "Lighthouse puts
   this file's folder on PYTHONPATH"). No `ag actors` or `ag apps` was left in coordinator.md, the guide, the
-  platform's MCP instructions or `galaxia actors`' answers. Left, each not text a reader sees or not the command's:
+  platform's MCP instructions or `lighthouse actors`' answers. Left, each not text a reader sees or not the command's:
   the code's docs and comments; the policy interface's names; flags (`--poller`, `--no-pollers`) and the home
   CLI's subcommand `gatherers` (`lighthouse config groups` names it); the runtime's `ag: <error>` a failed launch writes
   in an agent's terminal (sessions.py reads its log by that prefix: why it ended), pi's status words, the hook's and
   the worker's log lines, unreachable refusals (`run \`ag home merge\` first`: the home is always merged since step 21),
   AgentAPI's and the routes' docs (the wire's definition, generated into the front end's types). A test of the
-  context suite that failed on main since the detach key (test_layout's: galaxia/cli/config.py imports the model's
+  context suite that failed on main since the detach key (test_layout's: lighthouse/cli/config.py imports the model's
   settings, DEFAULT_DETACH_KEY) allows the model's settings beside the context's.
-- *The home move* (galaxia-switch/home-move/move.py, outside the repository; section 5): checks (stopped, the migration
+- *The home move* (lighthouse-switch/home-move/move.py, outside the repository; section 5): checks (stopped, the migration
   reader done: _migrated "records" and "stays"), the split (the context side's 16 tables, their view and triggers copied
   into agents/context.db with their sqlite_sequence, rows counted both sides, then dropped from the file, which becomes
   log.db; the four old tables dropped; ANALYZE both; no VACUUM), agents.db (caches keyed by old paths dropped; an app's
-  own agent taken into galaxia.db's own_agents, `over` into coordinator_over; the columns over, app, app_instance
-  dropped), the list's folders into galaxia.db and the `gatherer` columns renamed (steps 2b and 2c, above), the files
+  own agent taken into lighthouse.db's own_agents, `over` into coordinator_over; the columns over, app, app_instance
+  dropped), the list's folders into lighthouse.db and the `gatherer` columns renamed (steps 2b and 2c, above), the files
   (above; the settings files' times kept), config.toml rewritten line by line (the harnesses' env carried as written:
   choice 7; the built-in policy's class path dropped; [pollers] -> [groups] context_sources), the leftovers deleted
   (chat_kept, the per-group databases: choice 5). Its dry run on the live home, read only: 7.6 s; ag/context.db
@@ -5366,7 +5366,7 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   and coordinators 541 of 541 (after the old wording's fix); Chat's view of the 40 sessions 40 of 40 (but the view's
   version: the log's high water, two events on); the context side's tables' rows the same; events the same but the two
   agents' ends (session_state); a model call's context, for each group with a conversation (7), the same but one item --
-  the policy's guide, which names the log's file and `galaxia actors`; the settings the same but what 3.11 renames
+  the policy's guide, which names the log's file and `lighthouse actors`; the settings the same but what 3.11 renames
   (a group's pollers ["file_changes"] are its context sources ["file_activity"], the source they already turned on);
   the home the same but the two agents' end. Way back: status, reach, settings, Chat's views, the context side's tables
   the same as before the switch.
@@ -5383,10 +5383,10 @@ by galaxia-switch/step21-switch.sh, beside the checkout):
   move to stays) stays -- the move needs it run first, and nothing deletes it; the plan's 3.8 has address.json and
   desktop-token in run/: done, so the desktop app must be built again (step21-switch.sh does) to find its token.
 
-#### Utilities: `galaxia/utils/`, the plan (step 20, its first part)
+#### Utilities: `lighthouse/utils/`, the plan (step 20, its first part)
 
-Decided by the user on 2026-11-29. **`galaxia/utils/` holds Lighthouse's plain libraries:** code of no layer, that any
-layer may use. It supersedes step 20's `galaxia/files/` (now `galaxia/utils/files/`) and the one-repo plan's 3.4
+Decided by the user on 2026-11-29. **`lighthouse/utils/` holds Lighthouse's plain libraries:** code of no layer, that any
+layer may use. It supersedes step 20's `lighthouse/files/` (now `lighthouse/utils/files/`) and the one-repo plan's 3.4
 `agents/files/`.
 
 **The rule** (`tests/test_layers.py`): a utility imports nothing of Lighthouse but other utilities, and knows nothing of
@@ -5395,7 +5395,7 @@ layer and the platform may import one; a utility imports none of them. A module 
 by more than one part; one with a single user stays with it until a second appears.
 
 ```
-galaxia/utils/
+lighthouse/utils/
   files/       a tool call's files: shell.py (shell commands: sed -i, heredocs, git mv, ...), patches and edits, git's
                own changes told apart, watch.py (the OS's change notices: FSEvents on macOS, inotify on Linux),
                rules.json (what is left out or marked). For apps/file_activity/ (step 20)
@@ -5410,9 +5410,9 @@ galaxia/utils/
 
 | Today | To |
 |---|---|
-| `galaxia/agents/harnesses/shell.py`, ag's `file_touches/watch.py`, the library half of step 20's file work | `utils/files/` |
-| `galaxia/agents/harnesses/screen.py`, `galaxia/agents/runtime/ptys.py`, the supervisor's own `pty.fork` and resize | `utils/terminal/` |
-| `galaxia/agents/harnesses/processes.py` (in the agent layer only so ag and the platform could share it: ag imports it from there), `agents/store/home.py`'s `alive` and `process_alive`, ag's `store/processes.py` and `store/merge.py`'s `_alive`, the hook server's `peer.py`, the platform's `galaxia_home.alive` | `utils/processes/`: the liveness check, written out three times, and the recorded-process check, three times, become one each |
+| `lighthouse/agents/harnesses/shell.py`, ag's `file_touches/watch.py`, the library half of step 20's file work | `utils/files/` |
+| `lighthouse/agents/harnesses/screen.py`, `lighthouse/agents/runtime/ptys.py`, the supervisor's own `pty.fork` and resize | `utils/terminal/` |
+| `lighthouse/agents/harnesses/processes.py` (in the agent layer only so ag and the platform could share it: ag imports it from there), `agents/store/home.py`'s `alive` and `process_alive`, ag's `store/processes.py` and `store/merge.py`'s `_alive`, the hook server's `peer.py`, the platform's `lighthouse_home.alive` | `utils/processes/`: the liveness check, written out three times, and the recorded-process check, three times, become one each |
 | `ag/ag_tools/stamped.py` and `ag/integrations/tools/hook_server/stamped.py`, two identical copies (the hook server may not import the context manager) | `utils/logstamp.py` |
 
 **Left where they are:** the tokenizers and ag's LLM clients (they implement context management's own interfaces:
@@ -5426,14 +5426,14 @@ lighthouse-fileedit (a repo of its own: apps outside this one install it). TypeS
 putting its checkout's root on `sys.path` itself, and `tests/test_layers.py` holds those two utilities to the standard
 library. The cost, accepted: a change to either is a change of the supervisor's, live only at a full restart, which
 ends every agent; `update-platform.sh` warns on a pull that brings one, as it does for the supervisor's folder
-(`galaxia/core/supervisor/` since step 21).
+(`lighthouse/core/supervisor/` since step 21).
 
-**Order:** step 20 starts with it, after 19b's phase 6, whose strict layering test names `galaxia/utils/` as the
+**Order:** step 20 starts with it, after 19b's phase 6, whose strict layering test names `lighthouse/utils/` as the
 package of no layer: the moves with `git mv`, then the copies merged into one each with their tests, then the file
 activity app on `utils/files/`. Checked: the moved modules' tests, the layering test, the Python suite; measured no
 slower: a terminal's output reaching the page, a tool call's files worked out.
 
-As built (step 20, its first part: `galaxia/utils/`; the file activity app and `context_source`, its second part,
+As built (step 20, its first part: `lighthouse/utils/`; the file activity app and `context_source`, its second part,
 wait on the user's two choices):
 
 - *Moved* (`git mv`, the code unchanged, every importer with it): `harnesses/shell.py` and ag's
@@ -5445,11 +5445,11 @@ wait on the user's two choices):
   import nothing (the supervisor's import of `utils.terminal.ptys` loads it and the standard library alone).
   watchdog, `watch.py`'s on macOS, was declared already (pyproject.toml; its comment names the new place).
 - *Whether a pid runs*, `processes.running(pid, another_user=True)`, for its five copies (`store/home.py`'s `alive`,
-  `hook_servers.py`'s `_alive`, the agent service's `_another_runs`, `galaxia_home.alive`, ag's `merge.py`'s
-  `_alive`). Where they differed: a pid of 0 or less is no process for every caller (`galaxia_home`'s rule; os.kill
+  `hook_servers.py`'s `_alive`, the agent service's `_another_runs`, `lighthouse_home.alive`, ag's `merge.py`'s
+  `_alive`). Where they differed: a pid of 0 or less is no process for every caller (`lighthouse_home`'s rule; os.kill
   takes it for a process group, 0 the caller's own, which runs, so the others said True); another user's process
   runs (True), but for ag's home merge, which asks what of the home's own runs (`another_user=False`, merge's copy's
-  False); on Windows the process is opened and its exit code read for every caller (`running`'s) -- `galaxia_home`
+  False); on Windows the process is opened and its exit code read for every caller (`running`'s) -- `lighthouse_home`
   took any pid to run there (its callers, the platform's restart, signal SIGKILL, which Windows has not), and merge's
   `os.kill(pid, 0)` was CTRL_C_EVENT there, a Ctrl-C to a console's process group, not a question.
 - *Whether a process is still the one recorded*, `recorded.identity(pid)` and `recorded.alive(pid, started,
@@ -5472,7 +5472,7 @@ wait on the user's two choices):
   path, `-m ag.cli`, `-m ag.ag_harness.server`, `-m ag.ag_harness.home`, the hook server's `-m
   ag.integrations.tools.hook_server.hook_server`, the hooks and MCP over HTTP). Deleted once the live platform has run
   this update's restart (step 20's second part at the latest).
-- *tests/test_layers.py*: the platform may import `galaxia.utils`; a utility's third-party imports are pyproject.toml's
+- *tests/test_layers.py*: the platform may import `lighthouse.utils`; a utility's third-party imports are pyproject.toml's
   dependencies; nothing imports a forwarder (FORWARDERS), relative imports too. ag_tests/test_layout.py: a harness's
   launch may import a utility. New tests: tests/test_utils_processes.py (both checks, each copy's answers, on this OS and
   against a /proc laid out by the test).
@@ -5480,7 +5480,7 @@ wait on the user's two choices):
   view's alone) stays until a second user; `watch.py`'s thread names ("ag-inotify") and its reader, ag's
   `file_touches/`, as they were.
 - *Checked*: the Python suite (1,892 tests) the same as origin/main's in the same environment -- the five own-ag tests
-  (test_runtime_ag, test_galaxia_command) that need Lighthouse installed in the running Python fail on both there, and
+  (test_runtime_ag, test_lighthouse_command) that need Lighthouse installed in the running Python fail on both there, and
   pass on both installed; ag_tests 1,360 OK and its TypeScript tests 50 OK (test_harness_kit's rule of what the
   harnesses import, found by the whole run, takes the utilities in); the supervisor's tests and a supervisor run as
   the platform runs it, from a checkout and from an installed-like site-packages, a process in its terminal sized,
@@ -5505,21 +5505,21 @@ wait on the user's two choices):
 
 As built (step 20, its second part, phase 1: the `context_source` protocol, dormant -- no app has a source yet):
 
-- *The app protocol 1.5* (galaxia/platform/protocols since 15.12b: definition.json's `protocol` and `added`, its record
-  tests/galaxia_schema/1.5.json, the kit's and the Node SDK's generated constant): the manifest's `[context_source]`
+- *The app protocol 1.5* (lighthouse/platform/protocols since 15.12b: definition.json's `protocol` and `added`, its record
+  tests/lighthouse_schema/1.5.json, the kit's and the Node SDK's generated constant): the manifest's `[context_source]`
   -- `entry` ("module:Class" in the app's folder), `outputs`, `before_call` (true), `texts`, `watches`, `default`
   ("off"; "on" counts for a first party app alone) -- checked against the app's capabilities (`context` for any
   output, `transcript` for `texts`, `reads` naming each watched type; vectors/manifest.json's cases); the interface
   README's "Context sources". A panel or backend of 1.4 runs on as it was: nothing of theirs changed.
-- *The SDK* (galaxia/sdk/galaxia_app/context_source.py): `ContextSource` (`started`, `before_call(call)`,
-  `watched(events)`, `stopping`; `self.galaxia.events.insert(events, group)`, `.query`, `.log`, `.data`), `Call`
+- *The SDK* (lighthouse/sdk/lighthouse_app/context_source.py): `ContextSource` (`started`, `before_call(call)`,
+  `watched(events)`, `stopping`; `self.lighthouse.events.insert(events, group)`, `.query`, `.log`, `.data`), `Call`
   (group, agent, conversation, folder, since, texts, reset, asked, mark), `NeedReset`, `run`; `python -m
-  galaxia_app.context_source --folder F --entry M:C --socket S --name N`, its token in GALAXIA_SOURCE_TOKEN. It serves
+  lighthouse_app.context_source --folder F --entry M:C --socket S --name N`, its token in LIGHTHOUSE_SOURCE_TOKEN. It serves
   a Unix socket (lines of JSON, requests side by side, `hello {token, role}` first): role "ask" (a worker's
   `before_call`), role "host" (the agent service's `watched`, `ping`, `stop`; up the same connection the source's
   `events.insert`, `events.query`, `log`, ids "s<n>"). What it has taken of its watches is kept in its data folder
   (`watched.json`: {database: row}), told in its `hello`'s answer.
-- *The host* (galaxia/agents/context/sources/: the agent layer's, no import of the platform): `found.py` reads the
+- *The host* (lighthouse/agents/context/sources/: the agent layer's, no import of the platform): `found.py` reads the
   apps' manifests itself (AG_APPS_PATH, <home>/apps, the repository's apps/) and runs a first party app's source only
   (another's waits for the platform's grant: step 21's Apps page); a group has the first party sources whose
   `default` is "on" unless its gatherer.toml lists `context_sources` (or `pollers = []`: a group made with none).
@@ -5527,7 +5527,7 @@ As built (step 20, its second part, phase 1: the `context_source` protocol, dorm
   (restart "always"), started through the client the agent service already holds its agents through -- the
   supervisor's code unchanged, protocol 1 -- taken back by an agent service started again (its record in run/,
   run/source-<app>.json, 0600: socket, token, what it asks, off and why); its host connection; its watches read
-  through the view (galaxia/agents/view/watched.py: the log's rows of the watched types after a cursor, each as
+  through the view (lighthouse/agents/view/watched.py: the log's rows of the watched types after a cursor, each as
   AgentAPI's events read it -- parts through the harness's class, a reply's piece as the event it will be, the
   agent's folder and harness, a script call's own calls with their results) and handed in batches of 500 from where
   it says it has taken them (a restart catches up at most 200,000 rows back; a first run from now); its inserts
@@ -5560,7 +5560,7 @@ As built (step 20, its second part, phase 1: the `context_source` protocol, dorm
 As built (step 20, its second part, phase 2: FILE ACTIVITY an app -- it records what agents' calls did to files, and is
 `files_changed`; the hooks record none):
 
-- *The library* (galaxia/utils/files/): `touches.py` -- ag's file_touches/check.py moved, its code unchanged but for its
+- *The library* (lighthouse/utils/files/): `touches.py` -- ag's file_touches/check.py moved, its code unchanged but for its
   own ToolCall (built from the view's plain parts: `ToolCall.of`), Shape and Action, and `ags`, now rules.json's --
   and `record(touch)`, the `file_touched` event (its id "file_touched:<call>:<how>:<path>", as the hook's);
   `mentions.py`, the change notices' rules (ag's file poller's: the names a text holds, an existing file under the
@@ -5635,13 +5635,13 @@ As built (step 20, its second part, phase 3: pollers removed, nothing about file
   default (found.py's `on_in`) -- so `ag --poller`, `ag home new`, the Settings app's checkboxes and config.defaults
   keep working, with no class loaded; the manifest's [[pollers]] read and run by nothing, so a 1.x manifest stays
   valid. tests/file_poller_before.py keeps ag's file poller as it was, the reference files_changed is checked against.
-- *Nothing about files in the agent layer*: what a call's words say of files is the library's -- galaxia/utils/files/
+- *Nothing about files in the agent layer*: what a call's words say of files is the library's -- lighthouse/utils/files/
   readings.py (`call_reading`, `result_reading`, `says_writes`, `temporary`, `ags`, `git_tree`, TOUCH_ID: view/
   calls.py's file half, moved, a script's split by its harness's rules handed in) and who.py (who changed which
   files lately: view/files.py's rules, moved) -- the view reads the app's records and the calls' parts, hands them to
   the library, and puts each call's line (`label`) back in. `ags` (Chat leaves a change there out unless the call
   says it writes it) is rules.json's: Lighthouse's home -- the store's, all of it, not ag's alone -- ~/.claude, ~/.codex.
-  tests/test_layers.py's AgentFilesTest: the agent layer (ag/, galaxia/agents/) imports of galaxia.utils.files only
+  tests/test_layers.py's AgentFilesTest: the agent layer (ag/, lighthouse/agents/) imports of lighthouse.utils.files only
   readings and who in its view and shell in its view and harnesses (a call's line and kind; codex's scripts); no
   class is a Poller, no function builds one; `file_touched` is named only where records are read (the view, the
   store's list, ag's records' list) -- ag's copy of an older gatherer's `_touches` (migrate.py) the one exception,
@@ -5668,8 +5668,8 @@ As built (step 20, its second part, phase 3: pollers removed, nothing about file
   Files view as Chat's backend reads it (AgentAPI's `events` in each session's folder: every call's and result's
   `files`, every touch's `reading`), the 40 sessions with most records, 123,749 events: the same but 826 touches of
   files in ~/.claude (755 modified, 68 created, 3 deleted), whose `reading` now says `ags` -- the user's choice 2:
-  Chat no longer shows them as the call's unless it says it writes the file (live, files in ~/.galaxia outside ag/
-  too); `writers` -- the Files app's "changed lately", LaTeX's who-changed, `galaxia actors who`'s list -- for the 60
+  Chat no longer shows them as the call's unless it says it writes the file (live, files in ~/.lighthouse outside ag/
+  too); `writers` -- the Files app's "changed lately", LaTeX's who-changed, `lighthouse actors who`'s list -- for the 60
   folders with most changes and their parents, over the last 10 minutes, hour, day and week of the copy: 240 asks,
   69 with writers (29,256 entries), the same. *Notices on replayed sessions* (the replays above, on this tree: the
   source alone, no poller): every notice on the same turn as origin/main's poller gave it, every record the same.
@@ -5718,7 +5718,7 @@ one-repo plan's 3.4 and 3.7 where they differ: there is no `agents/files/` and n
 ##### The structure after
 
 ```
-galaxia/agents/
+lighthouse/agents/
   model/         Agent, Group, Scope, Watch, AgentState, errors: typed records, no I/O
   store/         the agent layer's own tables (agents, scopes, watches), one owner each, typed in and out
   harnesses/<h>/ one class per harness (step 17)
@@ -5752,7 +5752,7 @@ imports `view`; nothing imports `api`; only `service.py` wires.
 
 - The view only reads; it changes nothing.
 - AgentAPI's reads are exactly the view's functions. The platform -- and through it every app -- learns about agents
-  only there; so do `galaxia actors list | show | who`.
+  only there; so do `lighthouse actors list | show | who`.
 - General facts only: turns and bubbles, the History view's layout, avatars and folders are apps' and the
   platform's. AgentAPI keeps `events`, `event_body`, `watch_events` (answered by the view), so Chat reads as it does.
 
@@ -5760,7 +5760,7 @@ imports `view`; nothing imports `api`; only `service.py` wires.
 
 Agents learn of one another two ways. **Shared context** -- the context manager puts the group's other sessions into
 each agent's context (their history, the requests made in parallel, file-change notices) -- is `context/`'s.
-**Coordination** is the active way, `galaxia actors` in an agent's shell:
+**Coordination** is the active way, `lighthouse actors` in an agent's shell:
 
 - `list`, `show`, `who`, the coordinators over you: reads, from the view.
 - `send <id>` (and `send coordinator --with <ids>`, to the nearest scope over them all), `new` (an agent started with
@@ -5833,7 +5833,7 @@ organises agents: the platform's own, with no tie to the agent layer.
 
 ###### Folders: the platform after
 
-- **Folders are the platform's,** in its own database (`galaxia.db`): the tree above and in groups, which agent is
+- **Folders are the platform's,** in its own database (`lighthouse.db`): the tree above and in groups, which agent is
   filed where, and which coordinator agent is over which folder.
 - **The Sidebar does not change:** the system tier's `organize` calls keep their shape, answered by the platform
   itself instead of passed to AgentAPI. `ag actors folders | folder | move | save` are answered by the platform too.
@@ -5850,7 +5850,7 @@ organises agents: the platform's own, with no tie to the agent layer.
 
 ###### Data, tests
 
-- No migration code: step 21's one-time home move carries the folder tables from `agents.db` to `galaxia.db`, and
+- No migration code: step 21's one-time home move carries the folder tables from `agents.db` to `lighthouse.db`, and
   `sessions.over` into the platform's record of which coordinator agent is over which folder. The platform sets
   every scope at its first start.
 - Tests, black-box through the Sidebar and `ag actors`: the nearest coordinator, `--with`, the wider one; scopes
@@ -5862,9 +5862,9 @@ organises agents: the platform's own, with no tie to the agent layer.
 | Today | To |
 |---|---|
 | `log/history.py`, the History view's data laid out to look through and pick from | Chat's backend |
-| `coordination/folders.py`, `gatherer_folders.py`, `placement.py`, the list's drag rules, `galaxia actors folders \| folder \| move \| save` | the platform |
+| `coordination/folders.py`, `gatherer_folders.py`, `placement.py`, the list's drag rules, `lighthouse actors folders \| folder \| move \| save` | the platform |
 | today's home snapshot's page fields | the platform, on `view/home.py` |
-| `log/files.py`, the file half of `log/readings.py`, `log/git_found.py`, ag's `file_touches/` and `file_changes` poller | `apps/file_activity/` on `galaxia/utils/files/` (step 20) |
+| `log/files.py`, the file half of `log/readings.py`, `log/git_found.py`, ag's `file_touches/` and `file_changes` poller | `apps/file_activity/` on `lighthouse/utils/files/` (step 20) |
 | `log/writer.py`, `log/tail.py` | core's log service (step 19) |
 | `log/data.py`, `log/home_index.py`, `log/events.py`, `log/work.py` | split: `store`, `state`, `view` |
 
@@ -5879,7 +5879,7 @@ Each phase lands green, with no change anyone sees:
 6. `service.py`'s wiring; the layering test strict. Done (below, as built).
 
 Checked black-box: AgentAPI against its data description; Chat's replay tests (identical views); the browser tests;
-the Sidebar's and `galaxia actors`' tests; measured, no slower: the home read, Chat's first open and its updates, an
+the Sidebar's and `lighthouse actors`' tests; measured, no slower: the home read, Chat's first open and its updates, an
 agent's start.
 
 ##### TODO: what is not enforced (kept as it is for now, the user's decision)
@@ -5887,7 +5887,7 @@ agent's start.
 - **Who asks is not proven.** `ag actors` takes the asker from the session variable in its environment (or `--as`),
   so a process can name another actor -- a coordinator agent included -- and act with its reach.
 - **Reach is checked in `ag actors` alone.** The platform's routes behind it answer any process on this machine, and
-  an agent runs as the user: it can run `galaxia` and `ag` itself, stop processes, and change any file the user can.
+  an agent runs as the user: it can run `lighthouse` and `ag` itself, stop processes, and change any file the user can.
 - **A scope bounds whom a coordinator lists and messages (`send`, `when`), not everything it does.** Checked in phase
   4: `ag actors new` starts an actor in the coordinator agent's own group -- one above groups, in a group its scope
   covers whole -- and `--folder` names a folder under its node; but `ag actors move <id>... --group <g>` and `ag
@@ -5897,23 +5897,23 @@ agent's start.
 - **Who calls an app is not proven either.** The tool gateway takes the caller from the address it gave the agent at
   launch (`/mcp/<its id>`), and access (`access.py`: same task, a group-wide app, the group's coordinator) is checked
   for that id: a process that knows another agent's id -- a coordinator's included -- can call as it.
-  *To do later (the user, 2026-12-01)*: prove who is calling, at the tool gateway and for `galaxia actors` alike --
+  *To do later (the user, 2026-12-01)*: prove who is calling, at the tool gateway and for `lighthouse actors` alike --
   a secret per agent, made at its start, given to it at launch (the MCP server's header, an environment variable for
   the command) and checked at every call; or the kernel's word on which process opened the connection
-  (`galaxia/utils/processes`), matched to the agent's process tree. To weigh: what each costs per call, what it proves
+  (`lighthouse/utils/processes`), matched to the agent's process tree. To weigh: what each costs per call, what it proves
   against (another agent, mistaken or misled, naming an id; not a program running as the user, which can read what the
   user's processes hold), and headless agents and agents' child processes.
 
 As built (step 19b, phases 1-2: the model and the store):
 
-- *The model* (`galaxia/agents/model/`, the standard library alone; tests/test_layers.py: it imports nothing else):
+- *The model* (`lighthouse/agents/model/`, the standard library alone; tests/test_layers.py: it imports nothing else):
   AgentAPI's types, errors, roles, contributions and the application's side moved out of `api` with `git mv`
   (types.py, errors.py, roles.py, contributions.py, application.py), and records.py, new: `Agent`, `Attachment`,
   `Watch`. The runtime, state and coordination import them there, so no part imports `api` any more (the cycles
   runtime <-> api, state <-> api, coordination <-> api gone); `agent_layer.api` names them for the application, which
-  imports nothing else of galaxia's agents; calls.py is generated against the model; ACTOR_VAR and PLATFORM_VAR are
+  imports nothing else of lighthouse's agents; calls.py is generated against the model; ACTOR_VAR and PLATFORM_VAR are
   the model's.
-- *The store* (`galaxia/agents/store/`): home_kit moved there whole (db.py, home.py, own.py; its ptys.py the runtime's)
+- *The store* (`lighthouse/agents/store/`): home_kit moved there whole (db.py, home.py, own.py; its ptys.py the runtime's)
   and the agent layer's own tables each with one owner, typed in and out: agents.py (the `sessions` table: add, get,
   every, change, attach, set_over, left_running, discard -- the SQL of sessions.py, registry.py, runner.py, groups.py
   and coordination.py on it, gone from them), watches.py (coordination's watches), merged.py (runtime/merges.py). The
@@ -5950,14 +5950,14 @@ As built (step 19b, phases 1-2: the model and the store):
 
 As built (step 19b, phase 3 begun: the view):
 
-- *The agent layer is galaxia/agents/ whole*: its parts moved there with `git mv` in a commit of renames alone --
-  api, runtime, state, coordination, log (what is left of it) -- every import and path made `galaxia.agents.*`'s. The
-  application imports `galaxia.agents.api` (AgentAPI) and `galaxia.core` alone (tests/test_layers.py). agent_layer/
+- *The agent layer is lighthouse/agents/ whole*: its parts moved there with `git mv` in a commit of renames alone --
+  api, runtime, state, coordination, log (what is left of it) -- every import and path made `lighthouse.agents.*`'s. The
+  application imports `lighthouse.agents.api` (AgentAPI) and `lighthouse.core` alone (tests/test_layers.py). agent_layer/
   holds one script, runtime/edit_guard.py: the Claude Code agents launched before this run it by that path before
   every edit (their --settings name it), and a path that ran nothing would refuse every edit (Python's exit 2 is a
-  hook's refusal); it runs the guard where it is now, galaxia/agents/runtime/edit_guard.py. Delete it once no agent
+  hook's refusal); it runs the guard where it is now, lighthouse/agents/runtime/edit_guard.py. Delete it once no agent
   launched before 19b runs (step 21 at the latest).
-- *The view* (`galaxia/agents/view/`): agents.py (the sessions, the groups, what an agent can run on), status.py (the
+- *The view* (`lighthouse/agents/view/`): agents.py (the sessions, the groups, what an agent can run on), status.py (the
   reducer's state, the feed of changes, an agent's now), events.py (log/events.py's pages and bodies, and AgentAPI's
   reads of events: apps' records, the rows picked whole, the model calls of the read log), parts.py (one event in
   parts), calls.py (log/readings.py: a call's label, its kind, its files) with work.py, files.py (log/files.py: who
@@ -5967,7 +5967,7 @@ As built (step 19b, phase 3 begun: the view):
   (`outline`, `search`, `history_text`), still its own until it moves to Chat's backend, and the folders' (phase 4).
   A name typed into a terminal once the home's read shows its turn over is the api's, apart from the read.
 - *Live update*: the same one command, `lighthouse restart --agents --context --hooks --web`, the supervisor unchanged
-  (its specs name galaxia.agents.service and galaxia.agents.context.server, which did not move); AgentAPI's protocol
+  (its specs name lighthouse.agents.service and lighthouse.agents.context.server, which did not move); AgentAPI's protocol
   stays 4. A pull leaves agent_layer/'s and home_kit/'s `__pycache__` folders behind: harmless, nothing imports them.
   Rehearsed (step19b/rehearse/out3a.json): the supervisor and the agent's process the same, its terminal echoing, the
   edit guard run by its old path refusing as the platform said.
@@ -5999,21 +5999,21 @@ As built (step 19b, phase 3b: the History view's layout to Chat's backend):
   `py.ts` text as Python wrote it -- lengths and slices by code points, Python's whitespace, `{:,}`, f-strings,
   json.dumps(ensure_ascii=False, indent=1) -- so each is what it was, character for character. Its routes: GET
   `history/outline`, `history/search`, POST `history/export`, `history/complete`, which Chat's panel asks
-  (`galaxia.request`) for what it asked the system tier's history.outline, search, export and complete; its tests
+  (`lighthouse.request`) for what it asked the system tier's history.outline, search, export and complete; its tests
   (`src/history.test.ts`), and `driver.ts`, which tests/chat_history.py drives to hold it to a database through the
   agent layer's reads as the platform answers them (tests/test_platform_history.py).
 - *AgentAPI* loses `outline`, `search` and `history_text`; `complete(group, prompt, instruction, purpose, agent)` takes
   the prompt Chat's backend made and the agent it is put to too (one agent's rows), and a job says {id, group, purpose,
   agent, prompt_tokens, running, model, output, error, finished}. `build`, `job` and `stop_job` stay:
-  `context/builds.py` and `runtime/jobs.py`, history.py's, moved. `galaxia/agents/log/history.py` is gone. The
+  `context/builds.py` and `runtime/jobs.py`, history.py's, moved. `lighthouse/agents/log/history.py` is gone. The
   platform's own routes `/api/outline`, `/api/search` and `/api/history/export` are gone with it (no page has read
   them since Chat became an app), and models.py's `Outline` and `Search` (Chat's panel types its backend's answers
   itself); `/api/event` and `/api/history/build` stay, answered by `event_parts` and `build`. The e2e helpers name the
   backend's routes as the calls they were (frontend/compositor/e2e/test.ts), so the specs answer them as before.
 - *Protocols*: AgentAPI's 4 -> 5. The app protocol stays 1.4: only the system tier changed, which the interface
   versions with Lighthouse itself, free to change in any commit and never in the public schema (README.md, "The
-  definition"). Generated again from the definition: the kit's (definition.gen.ts, galaxia-system.d.ts), the Node
-  SDK's (calls.gen.ts), galaxia_app's system.py, and of models.py, Chat's and the Sidebar's types.gen.ts.
+  definition"). Generated again from the definition: the kit's (definition.gen.ts, lighthouse-system.d.ts), the Node
+  SDK's (calls.gen.ts), lighthouse_app's system.py, and of models.py, Chat's and the Sidebar's types.gen.ts.
 - *The same as before*, old (origin/main's history.py, in-process) against new (Chat's backend in Node, of the view's
   reads through the system tier's answers), every outline page, search, export and prompt compared exactly
   (scratchpad 19b-3b/identity/): on tests/web_home.py's home (91 cases; 172 with it merged into one database with a
@@ -6073,7 +6073,7 @@ As built (step 19b, phase 4: folders out, scopes in):
   started over a node: AgentAPI's `start`, then the node kept and its scope set; `follow`: every coordinator agent's
   scope worked out from the tree and set where it differs -- one over a node gone stopped, once -- after every change
   and, on a thread of its own, at each start), `calls.py` (the Sidebar's organize calls: `group_change`,
-  `folder_change`, `groups_folder_change`, the shapes they always had), `actors.py` (`galaxia actors folders | folder
+  `folder_change`, `groups_folder_change`, the shapes they always had), `actors.py` (`lighthouse actors folders | folder
   | move | save | unsave | alone`, and `new --folder`; the rest passed to AgentAPI's `actors_op`, `list` and `show`
   given their folders), `manage.py` (`ag groups`), `home.py` (the one join: the home's `folders`,
   `gatherer_folders`, `places` and each coordinator's `over`, in views/home.py's `assembled`). Each change is made
@@ -6085,7 +6085,7 @@ As built (step 19b, phase 4: folders out, scopes in):
   records (read through core's query library, written through core's log service); agent.db's `gatherer_folders`
   and `gatherers_filed` (and, in a home with a database per group, `folders` and `filed`), and `sessions.over`,
   through its own connection, a column of the agent layer's table that the agent layer neither reads nor writes.
-  **Step 21 moves** into galaxia.db: `folders`, `filed`, `gatherer_folders`, `gatherers_filed` as they are; the
+  **Step 21 moves** into lighthouse.db: `folders`, `filed`, `gatherer_folders`, `gatherers_filed` as they are; the
   `folder`/`filed` records and the `group` records' `folder` field as rows of `folders` and `filed` (each item's
   latest); `sessions.over` as the platform's record of which coordinator agent is over which folder; then kept.py
   goes, and agents.db's `over` column with it. No migration code now: the platform sets every scope at its start.
@@ -6141,9 +6141,9 @@ As built (step 19b, phase 5: log/data.py split by concern, coordination split by
   model calls -- `agent`, `read`, `context`, `history`, the read log's sums, the Gatherer's calls), `events.py`
   (`transcript`), `parts.py` (`parts`). The rest of `log/`: `tail.py` to `state/`, `git_found.py` to the store
   (the cache table it keeps, its one owner: step 20 moves it with the files' readings), `writer.py` to core
-  (`galaxia/core/log/writer.py`, given Lighthouse's home per call: `insert(home, group, ...)`, `put(home, ...)`; the
-  agent layer's callers give `store.home.galaxia()`). The replay tool `python -m galaxia.agents.state.replay` is the
-  view's now (`python -m galaxia.agents.view.replay`): it reads the home as the view lists it.
+  (`lighthouse/core/log/writer.py`, given Lighthouse's home per call: `insert(home, group, ...)`, `put(home, ...)`; the
+  agent layer's callers give `store.home.lighthouse()`). The replay tool `python -m lighthouse.agents.state.replay` is the
+  view's now (`python -m lighthouse.agents.view.replay`): it reads the home as the view lists it.
 - *Coordination split by direction.* `coordination/coordination.py` (1,173 lines) gone: `reach.py` (who an agent
   reaches -- the asker found, its group's agents, the coordinator agents over and under it, the agent a reference
   names: the Reacher every answer starts from; an agent as `ag actors` shows it), `actors.py` (the actions: `send`,
@@ -6183,7 +6183,7 @@ As built (step 19b, phase 5: log/data.py split by concern, coordination split by
   index read again each newest read's sizes where nothing tells it would let every read use it -- a change of its
   own, not made here.
 - *Live update*: `lighthouse restart --agents --context --hooks --web`, the supervisor unchanged; AgentAPI's protocol stays
-  6 (the definition's words only: "data.py's" made the modules'). A pull leaves `galaxia/agents/log/`'s
+  6 (the definition's words only: "data.py's" made the modules'). A pull leaves `lighthouse/agents/log/`'s
   `__pycache__` behind: harmless, nothing imports it. Rehearsed with phase 6 (below).
 
 As built (step 19b, phase 6: the service's wiring, the layering test strict):
@@ -6207,15 +6207,15 @@ As built (step 19b, phase 6: the service's wiring, the layering test strict):
 - *tests/test_layers.py strict* (AgentPartsTest): no cycle between runtime, state, coordination and context (the
   graph now: coordination -> runtime -> state -> store, context -> runtime; the view and AgentAPI over them); the
   doing side (model, store, harnesses, runtime, state, coordination, context) imports neither the view nor AgentAPI;
-  every module of galaxia/agents/ in one of the parts or service.py; the parts (Sessions, Coordination, RingsHub,
+  every module of lighthouse/agents/ in one of the parts or service.py; the parts (Sessions, Coordination, RingsHub,
   Kept, CallLog, Follower, Listener, Fallback, LogFollower, Records) made in service.py alone (listed: the replay
   tool's own follower, AgentAPI-over-nothing's own for `state`); no module but service.py sets another module's
   attribute (listed: the replay tool's read-only guard); the list's folders named nowhere (listed: the log's `folder`
   and `filed` record types, read as no conversation until step 21 moves them out of the log, and the `folder` field
   `ag actors` gives each actor, None here, the platform's to fill). Nothing imports AgentAPI but service.py (as
-  before), the model imports the standard library alone (as before). And galaxia/utils/ (step 20's first part, not
+  before), the model imports the standard library alone (as before). And lighthouse/utils/ (step 20's first part, not
   made yet: an absent package passes): a utility imports nothing of Lighthouse but other utilities; the supervisor of
-  Lighthouse only galaxia.utils.terminal and galaxia.utils.processes, which import the standard library alone. Nothing
+  Lighthouse only lighthouse.utils.terminal and lighthouse.utils.processes, which import the standard library alone. Nothing
   moved there: step 20 moves harnesses/shell.py, screen.py, processes.py, runtime/ptys.py, file_touches/watch.py and
   the stamped.py copies, each still where it was.
 - *The same as before*, old (origin/main bdbca740) against new (phases 5-6), on the read-only copy of the live home
@@ -6238,7 +6238,7 @@ As built (step 19b, phase 6: the service's wiring, the layering test strict):
   the live checkout has it (bdbca740) started on a scratch merged home -- two groups, folders in a group, a folder of
   both, coordinator agents over a folder in each group, a group, the folder of groups and everything, made with the
   Sidebar's own calls -- and an agent in a terminal; the tree replaced in place by phases 5-6 (rsync as a pull does:
-  `galaxia/agents/log/`'s `__pycache__` left behind, harmless) and only the one restart run (1.3 s): the supervisor and
+  `lighthouse/agents/log/`'s `__pycache__` left behind, harmless) and only the one restart run (1.3 s): the supervisor and
   the agent's process the same, its terminal echoing, the sessions the same, AgentAPI 6 on both sides, all ten agents'
   reach and the coordinator agents over and under them the same 2.2 s after the restart began, the home as the Sidebar
   reads it the same, the edit guard run by its old path (agent_layer/runtime/edit_guard.py) refusing as the platform
@@ -6246,7 +6246,7 @@ As built (step 19b, phase 6: the service's wiring, the layering test strict):
 
 #### Step 22: the agent layer by its parts, the plan
 
-Decided by the user on 2026-12-02, after an audit of `galaxia/agents/context/` (all 98 files, 16,384 lines, read one by
+Decided by the user on 2026-12-02, after an audit of `lighthouse/agents/context/` (all 98 files, 16,384 lines, read one by
 one; the report: https://claude.ai/artifact/DRGmYej2yxRiZdLHDPsTRP) and the design talk that followed. It supersedes
 step 19b's structure where they differ: `state/`, `view/`, `coordination/`, `store/` and `api/` go. The agent layer
 becomes four parts, each owning its data and touching no other's code, one API in front of them, and declared
@@ -6267,20 +6267,20 @@ hand-written protocols.
   The context side is ~2,100 lines of process and socket code around a few hundred lines of operations.
 - **No contracts inside the agent service:** `coordination/` and `view/` import the runtime's internal `sessions` in 10
   files; `state/` and `view/` are one thing split in two (only `view/` and `api/` use `state/`); `coordination/` mixes
-  rules about groups with what agents ask of each other; `galaxia actors` goes out to the platform and back in
-  (AgentAPI's opaque `actors_op`); a message's envelope is parsed back out of its text in three places (`galaxia
+  rules about groups with what agents ask of each other; `lighthouse actors` goes out to the platform and back in
+  (AgentAPI's opaque `actors_op`); a message's envelope is parsed back out of its text in three places (`lighthouse
   actors show`, Chat's backend in TypeScript, the built-in policy's `unshared_openings`).
 - **A policy of one's own loses three things the built-in has:** the actor and coordinator guide (in the built-in's
   prompts), tasks and builds in Chat's History view (the view reads the built-in's tables by SQL), and the standard
   event types (defined in the built-in, so a plugin imports it).
 - **Bugs the audit found:** a gap in the read log locked every group's policy (fixed, a9b5460f); the context worker
   starts build jobs one folder short of the repo's root (`worker/jobs.py` `_REPO`, saved by PYTHONPATH); a fresh home's
-  `context.db` keeps the old read-log layout (`store/migrate.py` is reached by no `galaxia` command).
+  `context.db` keeps the old read-log layout (`store/migrate.py` is reached by no `lighthouse` command).
 
 ##### The structure after
 
 ```
-galaxia/
+lighthouse/
   utils/rpc/            ONE request protocol: framing, server (with lanes), client (Python + TypeScript), declared
                         interfaces and their generated clients. Standard library only
   core/services/        declared services, worker pools and jobs, run through the supervisor: the one `ensure`
@@ -6343,7 +6343,7 @@ galaxia/
 
 | Link | Kind | Contract |
 |---|---|---|
-| the platform, and agents' `galaxia actors` -> the agent service | between processes | `protocols/agent_api.json` |
+| the platform, and agents' `lighthouse actors` -> the agent service | between processes | `protocols/agent_api.json` |
 | hooks and plugins, knowledge, the agent service's jobs -> the context service | between processes | `protocols/context.json` |
 | every part -> the log service | between processes | core's log protocol |
 | organization's records -> context, knowledge; execution's records -> knowledge | through the log | the event catalog, `model/` |
@@ -6360,11 +6360,11 @@ knowledge's for the home read.
 ##### One API, two kinds of caller
 
 Every call is declared once in `agent_api.json`, with who may make it: the platform, every call; an agent, the calls
-`galaxia actors` offers (list, show, who, send, start with a first message, coordinators, when, watches, unwatch),
-limited to whom `organization/` says it reaches, its messages wrapped in the envelope. `actors_op` goes. `galaxia
+`lighthouse actors` offers (list, show, who, send, start with a first message, coordinators, when, watches, unwatch),
+limited to whom `organization/` says it reaches, its messages wrapped in the envelope. `actors_op` goes. `lighthouse
 actors` is a thin command over the generated client, straight to the agent service: no platform in between (an app's
 own agent is still started by the platform, through the callback the agent service already has). Delivery records who
-a message is from as properties of the event (`from`, `kind`: an actor's message, a watch's news): Chat, `galaxia
+a message is from as properties of the event (`from`, `kind`: an actor's message, a watch's news): Chat, `lighthouse
 actors show` and policies read those, and the envelope is only what the receiving model reads. Who is calling is
 checked in one place, so the not-enforced TODO (step 19b) has one place to close.
 
@@ -6406,8 +6406,8 @@ checked in one place, so the not-enforced TODO (step 19b) has one place to close
 
 How an avatar acts a call out (`view/work.py`) to Chat; the page's stream hub (`view/feed.py`) and which group each
 app sits in (`view/placement.py`'s app half) to the platform; which files git commands changed (`store/git_found.py`)
-to the file activity app; the `lighthouse config` commands to `galaxia/cli/config.py`, in-process; the replay tool to a
-developer tool; the `module:attr` loader (five copies) to `galaxia/utils/imports.py`.
+to the file activity app; the `lighthouse config` commands to `lighthouse/cli/config.py`, in-process; the replay tool to a
+developer tool; the `module:attr` loader (five copies) to `lighthouse/utils/imports.py`.
 
 ##### Not changed
 
@@ -6428,7 +6428,7 @@ no slower, measured old and new interleaved.
 | 22.2 | Context onto them: `protocols/context.json` and its clients; `context/service.py`, `ops.py`, `jobs.py`; the pool; jobs through the supervisor; `tasks` and `reads`. The front takes today's lines too, for one release (plugins inside running agents, relays started before) | the same context for every call on a copy of the home; per-call time with 1, 4 and 8 groups at once, and 160 KB and 1.6 MB histories, no slower | `--all-services` |
 | 22.3 | The log service and the agent service onto them; `agent_api.json` to `protocols/`; the five `ensure`s gone; `lighthouse start` and `status` from the declared list; the context model's jobs as context's `complete` | AgentAPI's answers byte-identical; Chat's views the same; no slower | `--all-services` |
 | 22.4a | The parts, a restructure: the interfaces in `protocols/`; `organization/`, `knowledge/`, `service/`; `store/`, `state/`, `view/`, `coordination/`, `api/` gone (but AgentAPI's names for the application); the layer rules strict, each exception left named | the same, and every agent's reach the same | `--all-services`, with forwarders for any path a running agent uses |
-| 22.4b | One API for agents: `actors_op` gone, `galaxia actors` straight to the agent service, per-caller permissions, delivery's sender as the event's properties, the envelope read nowhere | the same, and every agent's reach the same | `--all-services` |
+| 22.4b | One API for agents: `actors_op` gone, `lighthouse actors` straight to the agent service, per-caller permissions, delivery's sender as the event's properties, the envelope read nowhere | the same, and every agent's reach the same | `--all-services` |
 | 22.4c | What leaves the layer, out: view/work.py to Chat, the stream hub and placement's app half to the platform, git_found.py to the file activity app, the replay tool, the `module:attr` loader to utils | the same | `--all-services` |
 | 22.5 | `execution/`: `runtime/` and `harnesses/` under it, `model_calls/` (the relay, the hook's split, `calls/` moved, one provider counter); `context/` imports nothing of execution (done: 22.5a, 22.5b) | the same contexts and records; the relay's per-call time | a full restart (the relay's and runtime's module paths), with 22.6's if it needs one |
 | 22.6 | Context's own: `settings/` out, claims to execution, the sources' host as declared services, `building.py`, store split (events, reads, connection), toolkit and the built-in's `read/`/`build/`, `models/`, the policy-contract gaps (standard event types in `model/`, the actor guide out of the built-in to `service/` for every policy, History's tasks through `tasks`), dead code, leftover names (the wire's `gatherer` key taken beside `group` for one release) (done: the policies' part, the context internals, the rest with 22.5b) | the same contexts; a policy outside the package, from settings alone, gets the guide and shows its tasks | `--all-services`, or the full restart |
@@ -6444,14 +6444,14 @@ one API for the platform and agents; the context pool at 4 workers, a setting; `
 `calls/`: tool calls); the parts named execution, context, organization, knowledge; context sources' protocol and the
 supervisor left on their own for now.
 
-Decided by the user after 22.2-22.4a (2026-12-02): **the context pool stays at 4 workers** by default -- eight groups calling at the same moment wait about 40 ms more a call (67 against 25 ms), small beside a model call; a home that minds sets `[context] workers`. **The context model's calls (Chat's History view: summarize, a skill, a memory) become context's `complete` job in 22.6**, run through the supervisor like a build, each job's output in its own log under `logs/jobs/`; the agent service's `galaxia.agents.context.home complete` process goes with it.
+Decided by the user after 22.2-22.4a (2026-12-02): **the context pool stays at 4 workers** by default -- eight groups calling at the same moment wait about 40 ms more a call (67 against 25 ms), small beside a model call; a home that minds sets `[context] workers`. **The context model's calls (Chat's History view: summarize, a skill, a memory) become context's `complete` job in 22.6**, run through the supervisor like a build, each job's output in its own log under `logs/jobs/`; the agent service's `lighthouse.agents.context.home complete` process goes with it.
 
 ##### As built (22.0)
 
 Landed 2026-12-02, live with `--context`. A policy's job (`context/worker/jobs.py`) runs from the checkout's root --
-`ag_client.REPO`; jobs.py's own copy was a folder short (galaxia/agents/) and the home's, which it put on the job's
-sys.path too, two (galaxia/): both gone -- that root first on its PYTHONPATH, with `-P`: a job started with no
-PYTHONPATH runs this checkout's galaxia, not whichever is installed, and no folder of galaxia/agents/ is a top-level
+`ag_client.REPO`; jobs.py's own copy was a folder short (lighthouse/agents/) and the home's, which it put on the job's
+sys.path too, two (lighthouse/): both gone -- that root first on its PYTHONPATH, with `-P`: a job started with no
+PYTHONPATH runs this checkout's lighthouse, not whichever is installed, and no folder of lighthouse/agents/ is a top-level
 name. `schema.create` makes the read log as stays from the start (`_stays`, `_contexts`, the `_read_items` view and its
 trigger; no `_read_items` table, no `_made_folded`, no insert trigger on the view); a file from before -- any home made
 since step 21 but the user's, which the home move had moved -- is moved as it is opened (`schema.to_stays`, under the
@@ -6463,7 +6463,7 @@ before the move of 2026-11-01 (every stay ended at their last read) keep their n
 
 ##### As built (22.1)
 
-`galaxia/utils/rpc/` and `galaxia/core/services/`, nothing using them yet (22.2 and 22.3 move the services onto them).
+`lighthouse/utils/rpc/` and `lighthouse/core/services/`, nothing using them yet (22.2 and 22.3 move the services onto them).
 
 - **`utils/rpc`** (the standard library alone; tests/test_layers.py: nothing of Lighthouse but itself). `frames.py`: a
   header line of JSON, then its `bytes` raw bytes; a request `{"id", "op", "key"?, "lane"?, "tell"?, "bytes"?}` + its
@@ -6498,7 +6498,7 @@ before the move of 2026-11-01 (every stay ended at their last read) keep their n
   checker is rpc's own copy: a utility imports nothing of the agent layer; definition.py can use it in 22.3), and per
   op `key`/`lane` (the parameters the headers are made of), `feed`, `tell`, `ordered`, `errors`, `callers`; its own
   faults each said at load (a required parameter after one with a default, a key that is not text, ...). `generate.py`
-  (`python -m galaxia.utils.rpc.generate <interface.json> [--check]`, its outputs where the interface's "generated"
+  (`python -m lighthouse.utils.rpc.generate <interface.json> [--check]`, its outputs where the interface's "generated"
   says): Python -- TypedDicts for records (JSON objects as they come: no conversion), Literals for enums, a Handlers
   Protocol, the error classes, a typed Client and AsyncClient -- and TypeScript (types, each op's arguments, a client
   class over client.ts); tests/test_rpc.py runs `--check` on every interface of the tree.
@@ -6507,7 +6507,7 @@ before the move of 2026-11-01 (every stay ended at their last read) keep their n
   placed by core's rule for paths too long (`socket_path`, the same as home.py's private `_socket`: one function in
   22.3) -- `Pool(workers, key, idle)` (`key`: the header's field routed by, "key"), `Job(name, run, log)`.
   `running.py`: `spec` made once (the environment less the supervisor's own variables, this checkout first on
-  PYTHONPATH, GALAXIA_HOME, `python -P -m <run> --home H --socket S`, the home as its folder, its log in logs/, labels
+  PYTHONPATH, LIGHTHOUSE_HOME, `python -P -m <run> --home H --socket S`, the home as its folder, its log in logs/, labels
   `process: service|worker|job` beside the service's own `kind`); `ensure` (started unless it runs, waited for until
   a ping answers; one that ends before it answers said so, with its log); `start_all` in the order of `needs` (one
   whose need does not answer not started; a need undeclared or a circle refused); `stop` (a pool's front, then its
@@ -6529,7 +6529,7 @@ before the move of 2026-11-01 (every stay ended at their last read) keep their n
   from other runs): the pool's cost per request is 0.07-0.12 ms for a small one (0.16-0.20 ms direct, 0.24-0.32
   through the pool), 0.17-0.33 ms for a 160 KB body there and back (1.2-1.6 ms direct), 2.2-4.0 ms for 1.6 MB (12-13
   ms direct, nearly all of it JSON) -- 0.7-1.3 ms a MB through the front; a ping 0.06-0.13 ms direct and through the
-  front alike. Today's context router measured the same way beside it (galaxia/agents/context/server.py, a stand-in
+  front alike. Today's context router measured the same way beside it (lighthouse/agents/context/server.py, a stand-in
   worker over stdio echoing the line): 0.21-0.27 ms small, 1.25-1.96 ms at 160 KB, 12.6-18.4 ms at 1.6 MB (4-6 ms a MB,
   as step 18 found), its ping 0.06-0.13 ms -- so the pool is two to six times cheaper than the router it replaces, and
   end to end a 1.6 MB call through the pool took 14-17 ms against the router's 27-36.
@@ -6551,7 +6551,7 @@ before the move of 2026-11-01 (every stay ended at their last read) keep their n
 
 Landed 2026-12-02, live with `--all-services` (below). The context service runs on `utils/rpc` and `core/services`.
 
-- **The interface**, protocols/'s first file: `galaxia/agents/protocols/context.json`, context 1.0, its clients
+- **The interface**, protocols/'s first file: `lighthouse/agents/protocols/context.json`, context 1.0, its clients
   generated beside it (`context_client.py`: types, the Handlers Protocol, Client, AsyncClient; `context_client.ts`),
   tests/test_rpc.py's `--check` holding them to it. Its ops are every live one, keyed by the group (`group`, the wire's
   `gatherer` of before taken by legacy.py alone): rewrite, context, compaction, read, latest, locate, insert, withdraw,
@@ -6599,7 +6599,7 @@ Landed 2026-12-02, live with `--all-services` (below). The context service runs 
   the same workers' lanes, and each answer made a line (its id put in); `ping`, `follow` and `changed` of before in
   their own shapes. Forwarders, nothing importing them: `server.py` (the router's spec, should a supervisor start it
   again before the agent service replaces it: the service in one process, frames and lines), `worker/` (the router's
-  workers, `-m galaxia.agents.context.worker`: lines over stdio) and `worker/jobs.py` (an old worker's jobs).
+  workers, `-m lighthouse.agents.context.worker`: lines over stdio) and `worker/jobs.py` (an old worker's jobs).
   tests/context_before/ keeps the clients of before, verbatim, which tests/test_context_service.py drives against
   the service.
 - **Core and rpc**, generic: `Pool.front` (a service's own front); a pooled service's workers get supervisor tokens
@@ -6681,13 +6681,13 @@ same.
 Landed 2026-12-02, live with `--all-services` (below). The log service and the agent service run on `utils/rpc` and
 `core/services`; every process of a home is declared, and `lighthouse start`, `status` and `restart` work from the list.
 
-- **One `socket_path`**: core/home.py's, public (`socket_path(home, name)`: run/<name>, or galaxia-<hash>-<stem>.sock in
+- **One `socket_path`**: core/home.py's, public (`socket_path(home, name)`: run/<name>, or lighthouse-<hash>-<stem>.sock in
   the temporary folder where that is too long); core/services' is it, named.
-- **The log service** (galaxia/core/log/service.py): its interface `galaxia/core/log/log.json` (log 2.0; its client
+- **The log service** (lighthouse/core/log/service.py): its interface `lighthouse/core/log/log.json` (log 2.0; its client
   generated beside it, log_client.py): open, declare, insert, withdraw, counts, body, query, follow (a feed), stats --
   its words, its refusals' words and its group commit as before. Its process is its own (not process.main): it listens,
   and tells each connection apart by its first line -- a hello is rpc's (the server adopts it), anything else is a
-  client of before (JSON lines, log 1: `galaxia/core/log/legacy.py`, for one release, answered by the same service in
+  client of before (JSON lines, log 1: `lighthouse/core/log/legacy.py`, for one release, answered by the same service in
   its own lines, `ping`, `stats` and `follow` too). A write is an "inline" op (rpc's addition: run on its connection's
   reading thread as it is read) that hands its request to its database's writing thread and returns `later`: the
   thread that commits answers it (`Request.answer`, `fail`) -- no thread between, as before. Its arguments are its own
@@ -6696,7 +6696,7 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   follow, ping, wait_for, LogDown, LogRefused) is over rpc's client; a server of before that refuses its hello is
   LogDown, so a writer tries again; `follow` is told each change on its connection's reading thread (Link's `answers`),
   no thread between.
-- **AgentAPI's definition** moved (git mv) to `galaxia/agents/protocols/agent_api.json` in utils/rpc's interface format,
+- **AgentAPI's definition** moved (git mv) to `lighthouse/agents/protocols/agent_api.json` in utils/rpc's interface format,
   version 8.0 (protocol 7 before): its calls the interface's ops (`served`: false, `group`, `transitional` kept), the
   agent service's own ops beside them (group "service": `attach`, `leave`, `version`, and `listed`, a tell keyed by its
   url, the contributions' event of before), its services the interface's `callbacks` (contributions, application: each
@@ -6713,9 +6713,9 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   `api/declared.py` reads each call's Python shape off them (what the loopback, the agent service and the call backs
   type values by); the Pydantic config of its records is the platform's (models.py). tests/test_agent_api.py holds the
   data to rpc's Interface and the generated files to the data (`--check`); tests/test_layers.py lets the application
-  import the contract (galaxia.agents.protocols) beside AgentAPI.
-- **The agent service** (galaxia/agents/service.py) serves agent_api.json with rpc's server once it is built, on the
-  home's run/galaxia.sock: each AgentAPI call through `_call` -- its arguments named as declared (unknown: Invalid) and
+  import the contract (lighthouse.agents.protocols) beside AgentAPI.
+- **The agent service** (lighthouse/agents/service.py) serves agent_api.json with rpc's server once it is built, on the
+  home's run/lighthouse.sock: each AgentAPI call through `_call` -- its arguments named as declared (unknown: Invalid) and
   made their types again, unchecked otherwise as before (`check_args=False`), its answer plain (a feed's items each as
   it comes; cancelled, or its client gone, at its next item), an AgentAPIError its kind, message and details, any other
   error the kind "error" -- and its own ops. A connection's hello says its caller ("platform") and the services it
@@ -6738,7 +6738,7 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   of the process's own), `cwd`, `answers` ("rpc", "socket", "port:<n>", "none") and `more` (the supervisor's spec's
   other keys); `restart(service)` (the supervisor's restart with the declaration's spec, waited for until it answers;
   a pool stopped and ensured).
-- **`lighthouse start, status, restart`** (galaxia/cli/supervised.py): `declared(home)` -- log; agents and context, each
+- **`lighthouse start, status, restart`** (lighthouse/cli/supervised.py): `declared(home)` -- log; agents and context, each
   needing log; web, needing agents (the platform's, `answers` "none": `_answers` looks that it is this home's) -- started
   in the order of `needs` (`start_all`: one of before replaced); `status` lists every declared service (one not
   running "absent"), the context pool's workers with the keys each holds and its requests in flight, the jobs running,
@@ -6750,9 +6750,9 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
 - **What survives the update**: the supervisor (untouched), the agents' processes (harnesses, their plugins: no client
   of the log or agent service), and, for the seconds of the update, the processes of before -- the agent service,
   the context workers, the platform, a job -- which write the log with the client of before: hence legacy.py. No module
-  path a running process can start moved (the specs a supervisor holds name galaxia.core.log.service,
-  galaxia.agents.service, galaxia.agents.context.legacy and .service, application_layer.server,
-  galaxia.agents.context.hook_server.hook_server, galaxia_app.context_source, galaxia.agents.context.jobs): no
+  path a running process can start moved (the specs a supervisor holds name lighthouse.core.log.service,
+  lighthouse.agents.service, lighthouse.agents.context.legacy and .service, application_layer.server,
+  lighthouse.agents.context.hook_server.hook_server, lighthouse_app.context_source, lighthouse.agents.context.jobs): no
   forwarder. A platform of before cannot talk to the agent service of now (and the other way): `--agents --web`
   restart both.
 - **rpc, made quicker on the way** (each measured against the protocols of before; every service gains): a body is
@@ -6762,7 +6762,7 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   without `realpath` (each request of before paid it).
 - **The same answers**, on a copy of the user's home (VACUUM INTO and APFS clones, watches disarmed, the stub, one
   clone a side): AgentAPI's read calls as step 21's capture asked them -- each agent's session, covering, agent_now,
-  has_calls, state and records, `galaxia actors list` and `coordinators` of each (546 agents), each group's events,
+  has_calls, state and records, `lighthouse actors list` and `coordinators` of each (546 agents), each group's events,
   tasks, finds, runs and app events, the home with and without the app records, 40 sessions' detail, events,
   transcript, history, bodies, parts, stored and picked events and reads, the settings, the plans -- asked of the
   platform's own client of the agent service over its socket, the service alone on the clone and its clock held while
@@ -6805,7 +6805,7 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   test_rpc.py (inline ops answered later, ops not served, arguments unchecked, a client refusing a server of another
   major, calls back declared), test_daemon.py (the socket's errors by kind, feeds and their cancel, a lost connection,
   calls back with and without an application, versions that differ refused both ways), test_agent_api.py (the data
-  held to rpc's Interface, the generated files to the data), test_galaxia_supervised.py, test_layers.py; pyright strict
+  held to rpc's Interface, the generated files to the data), test_lighthouse_supervised.py, test_layers.py; pyright strict
   as before. The Python suite as CI runs it, 3,016 tests: all pass but WatchTest (FSEvents in the tool's sandbox:
   failing the same on origin/main here) and one of test_platform's CommandTest a run (its home removed while a process
   it started still writes: "Directory not empty", a test of its own each run, each passing alone); the context suite,
@@ -6817,13 +6817,13 @@ Landed 2026-12-02, live with `--all-services` (below). The log service and the a
   needs the new path and its `version` (the change is given with this landing's report), else it does not see the
   change and does not insist on --agents. Reload the page and the desktop window after.
 - **Not done here**: the context model's jobs as context's `complete` (the phase table's last item): the agent
-  service's `complete` still runs `galaxia.agents.context.home complete` as a process of its own, left to 22.4/22.6.
+  service's `complete` still runs `lighthouse.agents.context.home complete` as a process of its own, left to 22.4/22.6.
   `legacy.py` (the log's) goes with the context's after a release.
 
 ##### As built (22.4a)
 
 The plan's 22.4 is three phases: **22.4a** the restructure (this: no change of behaviour), **22.4b** one API for agents
-(`actors_op` gone, `galaxia actors` straight to the agent service, per-caller permissions, a message's sender as the
+(`actors_op` gone, `lighthouse actors` straight to the agent service, per-caller permissions, a message's sender as the
 event's properties, the envelope read nowhere), **22.4c** what leaves the agent layer (view/work.py to Chat, the stream
 hub and placement's app half to the platform, git_found.py to the file activity app, the replay tool, the `module:attr`
 loader to utils). Landed 2026-12-02, live with `--all-services` (below).
@@ -6840,8 +6840,8 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
   | view/events.py, group.py, parts.py, calls.py, files.py, reads.py, tasks.py, work.py, watched.py; store/git_found.py | knowledge/history/ (the same names; work.py, git_found.py leave in 22.4c, watched.py for context/sources/ in 22.6) |
   | view/feed.py | knowledge/feed.py (the platform's in 22.4c) |
   | store/agents.py (table `sessions`) | runtime/agents.py: execution's (runtime/ and harnesses/ are execution until 22.5) |
-  | store/db.py, store/log.py | db.py, log.py at galaxia/agents/: shared (below) |
-  | service.py, api/daemon.py, api/environment.py, api/where.py | service/process.py (+ `__main__.py`: `python -m galaxia.agents.service` as every supervisor's spec names it), files.py, environment.py, where.py |
+  | store/db.py, store/log.py | db.py, log.py at lighthouse/agents/: shared (below) |
+  | service.py, api/daemon.py, api/environment.py, api/where.py | service/process.py (+ `__main__.py`: `python -m lighthouse.agents.service` as every supervisor's spec names it), files.py, environment.py, where.py |
   | api/local/* | service/handlers/* (the same names) |
   | coordination/actors.py, messages.py, watches.py + store/watches.py, coordinator.md; view/actors.py, terminal.py, replay.py | service/actors.py, messages.py, watches.py (with its table: `add_watch`, `waiting_watches`, `drop_watch`, `mark_watch`), coordinator.md; listing.py, terminal.py, replay.py; + guide.py (the text a coordinator agent is told: coordinator.md filled with organization's `told`) |
   | api/client.py, declared.py, callbacks.py, loopback.py | protocols/agent_client.py, declared.py, callbacks.py, loopback.py |
@@ -6863,7 +6863,7 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
   (its defaults passed on changed the call a fake took). pyright cannot hold a looked-up table to its Protocol:
   tests/test_agent_parts.py does (every call there, nothing more, each taking the parameters declared). The handlers
   reach the parts through service/handlers/parts.py's AgentParts (`execution`, `runtime`, `organization`, `knowledge`,
-  `given()`); so do `galaxia actors`' actions (actors.py's Coordination: `runtime=`, `organization=`; listing.py and
+  `given()`); so do `lighthouse actors`' actions (actors.py's Coordination: `runtime=`, `organization=`; listing.py and
   watches.py) -- service/ imports any part, but calls them through these.
 - **What organization and knowledge no longer import of the runtime**: an agent's harness defaulted and an agent named
   by its id (`harness_of`, `aliases`, `named`) are model/agent.py's; SHOWN_SECONDS and what an answer became
@@ -6882,13 +6882,13 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
   knowledge's caches, `git_read` knowledge's until 22.4c, `watches` the service's) and `log.py` (the log's words: the
   record types, the channel's column, the SQL every reader of the log uses) are shared modules beside model/ -- every
   part reads the log, and knowledge/agents/log.py would have made organization, execution and context import knowledge;
-  `galaxia.agents.api` stays the application's names (it imports only them and the contracts), each module of it
+  `lighthouse.agents.api` stays the application's names (it imports only them and the contracts), each module of it
   naming the agent layer's own; the platform's client (protocols/agent_client.py) still finds and starts the agent
   service (service/files.py) and, in-process, builds the agent side (service/handlers): named, for 22.4b; History's
   tasks and the read log are read in-process as before (context/history.py's SQL), not asked of the context service:
   the same answers by construction, where the service would add a round trip and the answer's JSON (up to megabytes) to
   each -- 22.6, with History's tasks through `tasks`. Nothing needed a forwarder for a running process: no module path a
-  supervisor's spec names moved (`galaxia.agents.service` is a package with `__main__` now), and the edit guard's path
+  supervisor's spec names moved (`lighthouse.agents.service` is a package with `__main__` now), and the edit guard's path
   (runtime/edit_guard.py) is where it was.
 - **The rules** (tests/test_layers.py): a part -- organization, knowledge, execution (runtime/, harnesses/), context --
   imports of the agent layer only model/, protocols/, the settings (context/settings/ until 22.6), db.py, log.py and
@@ -6902,7 +6902,7 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
 - **The same answers**, on a copy of the user's home (22.3's tools: VACUUM INTO and APFS clones, watches disarmed, the
   stub, one clone a side; each side's agent service alone on its clone, its clock held while each call ran, the
   platform's own client of it over its socket): origin/main 9f3797bb against this change, every call 22.3 asked --
-  each agent's session, covering, agent_now, has_calls, state and records, `galaxia actors list` and `coordinators` of
+  each agent's session, covering, agent_now, has_calls, state and records, `lighthouse actors list` and `coordinators` of
   each (546 agents), each group's events, tasks, finds, runs and app events, the home with and without the app
   records, 40 sessions' detail, events, transcript, history, bodies, parts, stored and picked events and reads, the
   settings, the plans -- and every agent's `list` (not all) and `show` of itself besides: 7,238 answers, 987 MB, byte
@@ -6919,8 +6919,8 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
   | agent_now (one agent; the same rounds) | 7.56 / 7.51 / 6.80 / 6.56 ms | 6.78 / 8.69 / 7.36 / 6.81 ms |
   | a page of 200 events (~445 KB; the same rounds) | 23.1 / 22.9 / 22.6 / 25.2 ms | 21.8 / 23.4 / 23.4 / 21.8 ms |
   | a small call (scopes; the same rounds) | 2.58 / 2.47 / 2.49 / 2.53 ms | 2.38 / 2.74 / 2.48 / 2.37 ms |
-  | `galaxia actors list` (all) of an agent of the largest group, no follower (each read replays its group's states; 60 a round, 3 rounds) | 4.11 / 4.17 / 4.82 s | 4.18 / 4.39 / 4.18 s |
-  | `galaxia actors coordinators`, the same | 4.19 / 5.07 / 5.15 s | 4.58 / 4.09 / 4.12 s |
+  | `lighthouse actors list` (all) of an agent of the largest group, no follower (each read replays its group's states; 60 a round, 3 rounds) | 4.11 / 4.17 / 4.82 s | 4.18 / 4.39 / 4.18 s |
+  | `lighthouse actors coordinators`, the same | 4.19 / 5.07 / 5.15 s | 4.58 / 4.09 / 4.12 s |
   | the same calls in the answers' capture (both sides at once, states replayed once): list / coordinators / show | 0.564 / 0.557 / 0.579 s | 0.561 / 0.558 / 0.581 s |
   | the agent service's whole answer to `sessions` in-process (the call, made plain, its keys checked, framed) | 5.18 / 5.34 ms | 5.24 / 5.31 ms |
 
@@ -6934,13 +6934,13 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
   service, agent service, context front and 4 workers, File activity's context source, a hook relay, the platform, a
   stub agent in a terminal -- and a log writer of before (JSON lines) every 0.2 s throughout; the tree replaced by this
   change's commits and, before any restart, main's processes asked as the page and the agents ask them -- the home read,
-  a key typed into the agent's terminal and echoed, `galaxia actors list` and `coordinators` from the agent's own
+  a key typed into the agent's terminal and echoed, `lighthouse actors list` and `coordinators` from the agent's own
   environment, the sessions -- every one answered from what it had loaded (as while update-platform.sh builds the page);
   then `lighthouse restart --agents --context --hooks --web` from it (2.7-3.1 s): the supervisor and the agent's process
   the same, its terminal echoing; every module path the supervisor's processes were started by (`-m`: the log service,
-  `galaxia.agents.service`, context's service and legacy, the relay, the source, the platform) found in the new tree,
-  before the restart and after; the edit guard's path the same; `galaxia actors list` and `coordinators` answering the
-  same; an event stored after through the context service; the writer of before's 45-47 inserts, none failed; `galaxia
+  `lighthouse.agents.service`, context's service and legacy, the relay, the source, the platform) found in the new tree,
+  before the restart and after; the edit guard's path the same; `lighthouse actors list` and `coordinators` answering the
+  same; an event stored after through the context service; the writer of before's 45-47 inserts, none failed; `lighthouse
   status` listing every service as declared.
 - **Tests**: tests/test_layers.py (the rules above, 34), tests/test_agent_parts.py (each interface held to what satisfies
   it; a patched call is the one made); the tests that reached the old paths reach the new (a group change's records
@@ -6958,7 +6958,7 @@ loader to utils). Landed 2026-12-02, live with `--all-services` (below).
 
 ##### As built (22.4b)
 
-Landed 2026-12-02, live with `--all-services` (below). One API for the platform and for agents: `galaxia actors` asks
+Landed 2026-12-02, live with `--all-services` (below). One API for the platform and for agents: `lighthouse actors` asks
 the agent service itself, each op its own call, answered as the agent that asks; who a message is from is recorded as
 it is delivered, and read as data.
 
@@ -6977,9 +6977,9 @@ it is delivered, and read as data.
   refused, "an agent asks as itself" -- the platform's, the `actor` it names. Whom an agent may list, show or message
   is organization's reach, as before: the refusals are today's words. Who the caller is stays as its hello says it
   (step 19b's TODO), and this is its one place.
-- **`galaxia actors`** (galaxia/cli/actors.py) connects to the home's agent service (core's home.py `agents_socket` of
-  GALAXIA_HOME, else ~/.galaxia: every agent since step 21 has GALAXIA_HOME, GALAXIA_AGENT and GALAXIA_PLATFORM)
-  over the generated client, its hello `agent:<id>` (the id as before: the harness's session, else GALAXIA_AGENT,
+- **`lighthouse actors`** (lighthouse/cli/actors.py) connects to the home's agent service (core's home.py `agents_socket` of
+  LIGHTHOUSE_HOME, else ~/.lighthouse: every agent since step 21 has LIGHTHOUSE_HOME, LIGHTHOUSE_AGENT and LIGHTHOUSE_PLATFORM)
+  over the generated client, its hello `agent:<id>` (the id as before: the harness's session, else LIGHTHOUSE_AGENT,
   else `--as`), and calls the op. Its text is printed as before, by the same function, of the same answers. The
   list's folders are the platform's (DESIGN.md, "Folders out"): `save`, `unsave`, `folders`, `folder`, `move`,
   `alone` still ask the platform (POST /api/actors/<op>), which asks the agent layer `actors_reach`/`actors_find` for
@@ -7000,7 +7000,7 @@ it is delivered, and read as data.
   nothing (a `--folder` then refused), `placed` waits for the next platform.
 - **The platform's /api/actors/<op>** answers its own ops, and passes the agent layer's on -- each its own call, made as
   the platform for `actor`, the older `{<app>: true}` and `--branch`/`--approve` refused as before -- for one release:
-  a `galaxia` of before (and the tests' own clients) asked them there. Delete it with legacy.py's.
+  a `lighthouse` of before (and the tests' own clients) asked them there. Delete it with legacy.py's.
 - **Who a message is from** (decided here: a record beside the message, not a property of the harness's own event).
   The user-message event is the harness's hook's, made of the model call's request; the hook knows nothing of who
   typed what (pi's and opencode's in the agent's own process), and the relay restarts on its own. So the runtime, as
@@ -7014,7 +7014,7 @@ it is delivered, and read as data.
     `opened` and patterns moved here), used for a message with no record (delivered before step 22.4b);
     `deliveries`, `sender`, `senders_of`. An events page gives each user message's first part of the user's words
     its `sender` (AgentAPI's Part: a field added), and Knowledge's `senders(group, asked)` the home's `asked`'s.
-  - `galaxia actors`: `list`'s and `show`'s "(from ...)" and a watch's "It was asked:" from the sender
+  - `lighthouse actors`: `list`'s and `show`'s "(from ...)" and a watch's "It was asked:" from the sender
     (messages.py's `unwrapped(text, sender)`), never the words.
   - Chat: its backend's store keeps each user message's `sender`, its turns, the messages written while one ran, the
     opening and what waits carry it (`delivered` records by cid and words for one not stored yet: view/senders.ts),
@@ -7029,18 +7029,18 @@ it is delivered, and read as data.
     took 15 ms a read; kept, 0.06 ms).
   The envelope's words -- what the receiving model reads -- are messages.py's as before; `sender_of` and `news` say
   what each says, which tests hold to knowledge's reading of it. Left reading words: the Sidebar's list line of what
-  an actor was last asked (@galaxia/ui's envelope.ts on the home's `last_user_message`), outside this step's readers.
+  an actor was last asked (@lighthouse/ui's envelope.ts on the home's `last_user_message`), outside this step's readers.
 - **The platform's client is the service's** (service/client.py, from protocols/agent_client.py: it finds the agent
   service, starts it and, in-process, builds its handlers): protocols/ imports the model alone, CLIENT_STILL_IMPORTS
-  gone. `galaxia.agents.api.client` names it as before. An in-process platform (the tests') serves its agent layer on
-  the home's socket for its agents' `galaxia actors` with process.py's `serve_here`.
+  gone. `lighthouse.agents.api.client` names it as before. An in-process platform (the tests') serves its agent layer on
+  the home's socket for its agents' `lighthouse actors` with process.py's `serve_here`.
 - **Knowledge's reads of the records** are kept too, by the log's file (senders.py's KEPT): a page reads the records
   stored since the last (read whole each page: 5 ms a page with 889 of them in the user's 3.7 GB log; kept, within
   the noise).
 - **The same output**, on a copy of the user's home (22.3's tools: VACUUM INTO and APFS clones, watches disarmed, the
   stub; one clone a side; each side's own agent service, its clock held, its platform in the driver's process with its
   routes served -- origin/main da2e0465 against this change):
-  - `galaxia actors` run as each agent from its own environment (GALAXIA_AGENT, GALAXIA_PLATFORM, GALAXIA_HOME), by each
+  - `lighthouse actors` run as each agent from its own environment (LIGHTHOUSE_AGENT, LIGHTHOUSE_PLATFORM, LIGHTHOUSE_HOME), by each
     tree's own command (main() in-process, its clock held): `list` of all 546 agents, and of 40 sampled agents
     `coordinators`, `show` (itself, another, `coordinator`), `--all`, `who` (two files), `apps`, `watches`, `folders`,
     the --json of `list`, `coordinators`, `show`, `apps`, `watches`, and the refusals (an actor named that is not
@@ -7068,9 +7068,9 @@ it is delivered, and read as data.
 
   | what | old | new |
   |---|---|---|
-  | `galaxia actors` in-process, each case of the 1,506 above (both sides at once, states replayed once) | 621.5 ms | 608.5 ms |
+  | `lighthouse actors` in-process, each case of the 1,506 above (both sides at once, states replayed once) | 621.5 ms | 608.5 ms |
   | ... `list` of the 546 agents | 635.5 ms | 619.5 ms |
-  | `galaxia actors list`, as a shell runs it (a process each; old through the platform, new straight), an agent of a small group (6 rounds) | 1.75 s | 1.55 s |
+  | `lighthouse actors list`, as a shell runs it (a process each; old through the platform, new straight), an agent of a small group (6 rounds) | 1.75 s | 1.55 s |
   | ... `coordinators` / `show` itself | 0.89 / 0.79 s | 0.81 / 0.69 s |
   | ... an agent of the largest group (no follower: each read replays the group's states) | 20.9 / 22.8 / 31.3 s | 21.2 / 22.2 / 20.8 s |
   | the home read in-process (home_agents with the app records, 5 a side, side by side) | 56.1 s | 56.5 s |
@@ -7087,7 +7087,7 @@ it is delivered, and read as data.
   the largest group each read is the group's states replayed (as 22.4a measured), the same either way.
 - **The update rehearsed** on a scratch home (22.4a's tools): main running (089d18ba: 22.4c's first part and 22.6's context internals in) --
   supervisor, log service, agent service, context front and 4 workers, the platform -- with two stub agents in
-  terminals; the first one's shell (its environment as the runtime gives it) ran `galaxia actors list`,
+  terminals; the first one's shell (its environment as the runtime gives it) ran `lighthouse actors list`,
   `coordinators`, `--json list` and `send` (to the second) before, with the tree replaced by this change's commits but
   main's processes running (the new command refused by the agent service of AgentAPI 8, through the platform of
   before), and after `lighthouse restart --agents --context --hooks --web` from the new tree (2.5 s): every one exit 0,
@@ -7104,7 +7104,7 @@ it is delivered, and read as data.
   `unshared_openings` empty), tests/test_platform_coordination.py (every delivery's record what its envelope says; the
   command straight to the agent layer -- an in-process platform's served at the home's socket -- through the platform
   for an agent service of before; a sandbox said at once; none answering), Chat's panel (a message drawn from its
-  sender, never its words), test_layers.py (protocols/ the model alone; `galaxia actors` may import the contract and
+  sender, never its words), test_layers.py (protocols/ the model alone; `lighthouse actors` may import the contract and
   utils). The Python suite as CI runs it: 3,037 tests, all pass but WatchTest (FSEvents in the tool's sandbox, as on
   main) and, at load 12, tests that wait on a timer (each passing alone); the context suite's 949; the TypeScript
   plugins' 46; every front-end package's typecheck, lint, formatting, tests and build (Chat's backend 35, its panel
@@ -7112,7 +7112,7 @@ it is delivered, and read as data.
   AgentAPI's docs naming knowledge's modules); pyright strict, 0 errors.
 - **Live**: `update-platform.sh --all-services`, as the script stands: AgentAPI's major changes (8 to 9) and a module of
   the agent service moves (protocols/agent_client.py), so it insists on --agents; the agent service and the platform
-  restart together. Until then -- the page built after the checkout moves -- agents' `galaxia actors` is the new command
+  restart together. Until then -- the page built after the checkout moves -- agents' `lighthouse actors` is the new command
   against the old agent service, which refuses it: it asks the platform of before, as rehearsed. Chat's kept views are
   read again once (its FORMAT), each agent's first open after the update a cold read. The supervisor and every
   agent's process go on. Reload the page and the desktop window after.
@@ -7124,7 +7124,7 @@ Three of the things that leave the agent layer, out; no change of behaviour. Lan
 platform) is its second part.
 
 - **Which files git commands changed** -- the cache of it (agents.db's `git_read`, `git_found`), what a process holds
-  of it, its rules -- is galaxia/utils/files/git_found.py (git mv from knowledge/history/), a plain library that knows
+  of it, its rules -- is lighthouse/utils/files/git_found.py (git mv from knowledge/history/), a plain library that knows
   neither the log nor agents: `git(db, top, find, mark, kept)` gives what is held of the database `db`, else what is
   kept of it (`load`), read on by the reader's `find` from the row it was read up to, what it found kept with the rest
   (`save`); `Kept` is the reader's database (`reading`, `writing(timeout)`), the two tables made in it at their first
@@ -7135,17 +7135,17 @@ platform) is its second part.
   who.py the file records -- and gives agents.db as where it is kept (calls.py's KEPT, db.py's openers and timeouts).
   The tables keep their names, columns and keys, so the live home's rows are read as they are; db.py no longer
   declares them (OWNERS, TABLES) and says whose they are. tests/test_layers.py: knowledge's history/ may import
-  galaxia.utils.files.git_found (FILES_READ_BY). *Not the file activity app*, as the plan had it: the one reader is
-  AgentAPI's `events` with a session's directory (a file touch's `reading`: Chat's Files view, `galaxia actors show`'s
+  lighthouse.utils.files.git_found (FILES_READ_BY). *Not the file activity app*, as the plan had it: the one reader is
+  AgentAPI's `events` with a session's directory (a file touch's `reading`: Chat's Files view, `lighthouse actors show`'s
   files changed), answered in the agent service's process; the app is a context source, a process of its own whose
   protocol has no call the agent service could ask, and for the app to work it out would be to record it -- the
   records, and with them `events`' answers, would change: a change of behaviour, for a later step if wanted. *Nor the
-  log's reading with it*: a utility knows nothing of the log (galaxia/utils/'s rule), so that SQL stayed knowledge's.
+  log's reading with it*: a utility knows nothing of the log (lighthouse/utils/'s rule), so that SQL stayed knowledge's.
 - **The replay tool** is a developer's tool, tests/probe/replay.py (git mv from service/): `python tests/probe/replay.py
-  [--home H] [--group G] [--show N]`, this checkout's galaxia first on sys.path; tests/test_state_follow.py's ReplayTest
+  [--home H] [--group G] [--show N]`, this checkout's lighthouse first on sys.path; tests/test_state_follow.py's ReplayTest
   imports it from there, and tests/test_layers.py's three exceptions for it (its own follower; its read-only guard's
   patches of the store and of sqlite3.connect) are gone.
-- **The `module:attr` loader** is galaxia/utils/imports.py (git mv of context/imports.py; standard library only):
+- **The `module:attr` loader** is lighthouse/utils/imports.py (git mv of context/imports.py; standard library only):
   `split(spec, last)` ("module", "attr", at the first colon or the last), `load(spec, paths, last)` (the module
   imported, each path first on sys.path, the attribute read off it), `module(target, folder, name, keep)` (a dotted
   name imported, or a .py file run as a module of its own, put in sys.modules first with `keep`), `file_path`,
@@ -7158,7 +7158,7 @@ platform) is its second part.
   settings/context.py's `class_of`, whose package imports of Lighthouse the model alone, test_settings_files), the hook
   relay's `load_hook` (context/hook_server/: its paths put first the other way round, the last of them first),
   context/calls/adaptor.py's `load_adaptor`, and the application's: a context source's class (the SDK's
-  galaxia_app.context_source `load`, a package of its own) and an app's backend (application_layer/server/app_host.py's
+  lighthouse_app.context_source `load`, a package of its own) and an app's backend (application_layer/server/app_host.py's
   `_import`, a package made of the app's folder). service/__init__.py's list still names the replay tool there (22.4b's
   file at the time).
 - **The same**, on clones of a copy of the user's home (22.3's tools: each side's agent service alone on its clone,
@@ -7167,7 +7167,7 @@ platform) is its second part.
   the harnesses' classes -- the harnesses, the start options, the settings, the sessions, the models, the home, and of
   80 channels (the 20 with the most touches, 40 at random, 20 where git changed files) every touch, 2,000 a page with
   its session's directory (89,214 touches: 13,945 with git's changes beside them, 48,142 in work trees git made), the
-  first 200 events with that directory, and `galaxia actors show` of itself; `writers` of every session's directory --
+  first 200 events with that directory, and `lighthouse actors show` of itself; `writers` of every session's directory --
   272 answers, 111 MB, byte for byte the same (but `kept`, the moment each run's own agent service marked a session it
   found, as 22.3 compared it). The live home's kept rows read by each tree's code: the same 68,033 (2,615 calls, 65,168
   files changed, 250 work trees, read up to row 843,455). Its git tables emptied, the whole log read again by each
@@ -7184,7 +7184,7 @@ platform) is its second part.
   test_layout.py; the replay tool itself, old and new on a clone of the copy (`--group`): the same lines, nothing
   written. The Python suite as CI runs it, 3,023 tests: all pass but WatchTest (FSEvents in the tool's sandbox) and the
   25 that need the page and panels built (`page_build`, which CI runs first; failing the same on origin/main's tree
-  unbuilt); pyright strict, 0 errors over 160 files (galaxia/utils/imports.py and files/git_found.py checked now;
+  unbuilt); pyright strict, 0 errors over 160 files (lighthouse/utils/imports.py and files/git_found.py checked now;
   service/replay.py and knowledge's git_found.py no longer in the agent layer).
 - **Live**: `update-platform.sh --all-services` (the agent service at least: knowledge's reading and launching.py are
   what it loaded), or at the next update -- no answer changes meanwhile. No module path a supervisor's spec names
@@ -7201,7 +7201,7 @@ group each app instance sits in, to the platform. Chat's views and the page the 
 
 - **The kind of work a call does is Chat's backend's** (knowledge/history/work.py gone): apps/chat/backend/src/view/
   work.ts's `doing(action, view, writes)` -- work.py's, ported -- and shell.ts, the shell reading it needs ported from
-  galaxia/utils/files/shell.py: `simpleCommands` (`simple_commands`: heredocs taken out, a line at a time, the fd of
+  lighthouse/utils/files/shell.py: `simpleCommands` (`simple_commands`: heredocs taken out, a line at a time, the fd of
   `2>` dropped, kept by command) and `shlex` (Python's shlex, posix, punctuation `;&|<>`, split at whitespace, no
   comments: its state machine as CPython 3.13 has it -- a quote not closed, a backslash at the end, null), Python's
   classes of characters said as its `re` has them (`\w` a letter, a number or `_`; `\s` Python's 29; `str.isdigit`
@@ -7230,7 +7230,7 @@ group each app instance sits in, to the platform. Chat's views and the page the 
   home.py's grouping of app records by placement. The platform reads its apps' notifications and where each sits
   itself -- app_notices.py's Kept, from the host's records through AgentAPI's `app_events` -- as its server already
   did between reads; now for a home read whole too (views/home.py's `notices_of`: a home with no server's Kept, the
-  tests', `galaxia --out`'s snapshot). A group's log was read -- where the page lists its apps -- by the home's log
+  tests', `lighthouse --out`'s snapshot). A group's log was read -- where the page lists its apps -- by the home's log
   being there and the group not refused (app_notices.py's `logs_read`: the marker `app_records` was), its `apps`
   beside its agents where `app_records` was. *The data*: the placements are the app host's records (`app_opened`,
   `app_regrouped`) in the log, which the platform writes and its host has always read itself (app_host.py's `_load`):
@@ -7314,7 +7314,7 @@ group each app instance sits in, to the platform. Chat's views and the page the 
   of the agent service goes (knowledge/history/work.py), so it insists on --agents; the agent service and the platform
   restart together, Chat's backend with the platform, its new build the page build's. Until then (the page built after
   the checkout moves) the agent service, the platform and Chat's backend of before answer from what they loaded; an
-  agent's `galaxia actors` -- the command of 10 -- is refused by the agent service of 9 and asks the platform of before,
+  agent's `lighthouse actors` -- the command of 10 -- is refused by the agent service of 9 and asks the platform of before,
   as 22.4b's did across 8. Chat's kept views stay (FORMAT unchanged): their calls' `doing`, the agent layer's of
   before, is the kind Chat's backend works out now. The placements are where they were: nothing to move. The
   supervisor and every agent's process go on. Reload the page and the desktop window after. (The update was not
@@ -7342,30 +7342,30 @@ sources/, policies/.
   operation by one name, for the callers that take the store whole: the context sources, the claims' callers
   (launching, the runtime), a policy of one's own (a plugin may import it, as the home's tests' does) and the tests;
   `schema.connect` and `schema.connection` answer through connection.py for the claims' callers. Gone, nothing
-  calling them: the store's command line (`python -m galaxia.agents.context.store`), `read`, `raw_texts`,
+  calling them: the store's command line (`python -m lighthouse.agents.context.store`), `read`, `raw_texts`,
   `polled_at`/`mark_polled`, `last_inserted_at` (and the manager's, and `Manager.read_events`), `PREFIX`.
 - **`models/`** (llm/ and tokenizers/): the context model's clients (LiteLLMClient, CLIClient, CallLog) and the token
   counter (Tiktoken, models/tokenizer.py); the LiteLLM tokenizer, which no setting or code selected, gone. The user's
   home names no module of either (its config.toml and groups/ name no class; no plugin): no forwarder.
 - **`building.py`** (home/__init__.py): making a group's manager -- its policy, the context model, the token counter --
-  from the home's settings (Home, `home`, `manager`; FACTORY `galaxia.agents.context.building:manager`, what a
+  from the home's settings (Home, `home`, `manager`; FACTORY `lighthouse.agents.context.building:manager`, what a
   policy's job gets its policy from), the launch's contract (`contract`, from home's command line), the context model
   asked once (`Home.complete`) and its settings as shown (`Home.model_said`); `at(root)`, a Home with the context
   side's paths at it for a command of another process's home. Gone: LAYOUT, PollerSpec, `_value`, `_section`,
   `_available`.
-- **`lighthouse config`** path, list, groups (`gatherers` its other name), show, new, model: galaxia/cli/config.py, in the
-  command's own process -- `python -m galaxia.agents.context.home` was started for each; `lighthouse <harness> --group G
+- **`lighthouse config`** path, list, groups (`gatherers` its other name), show, new, model: lighthouse/cli/config.py, in the
+  command's own process -- `python -m lighthouse.agents.context.home` was started for each; `lighthouse <harness> --group G
   --policy P` makes or checks its group in-process too (main.py's `prepare_group` read `show`'s output back before).
   tests/context/test_layout.py lets the command import building.py alone of the context side.
 - **The context model's calls as context's `complete` job** (context.json 1.1, its clients generated): the op asks the
   model once -- prompt, system, purpose, effort, `seconds`, and `properties` and `job`, what the call is put to -- as
-  a Job of the context service's own (service.py's JOBS: `context-complete`, `python -P -m galaxia.agents.context.jobs
+  a Job of the context service's own (service.py's JOBS: `context-complete`, `python -P -m lighthouse.agents.context.jobs
   complete --request FILE --answer FILE`), through the supervisor (`run_job`: `lighthouse status` lists it; its output in
   logs/jobs/context-complete.log, as a build's), else a process of its own; waited for, and stopped -- the
   supervisor's stop, to its process group, the model's CLI with it -- when its caller hangs up or cancels (rpc's
   `stopped()`) or its time and a minute more are over; its answer {text, model, error}. The request and the answer
   are files of a private folder, removed after (a prompt is a whole history: not for an argv). Not ordered: a call of
-  minutes holds up no read. The job names itself on its call's record as `home complete` did (GALAXIA_JOB: the
+  minutes holds up no read. The job names itself on its call's record as `home complete` did (LIGHTHOUSE_JOB: the
   group, the purpose, the caller's job id, the agent's channel), so History's costs read it the same. Its caller, the
   agent service's history jobs (runtime/jobs.py), asks it over a connection of its own per job, and `stop_job` hangs
   that one up -- the service stops the job, the model's CLI with it; `home complete` is gone (a History summarize end
@@ -7374,13 +7374,13 @@ sources/, policies/.
 - **Leftover names**: `gatherer_id` is `group` inside the context side (the store, the manager's own calls, jobs,
   paths) -- the contract's kept (ContextManager's and the interface's parameters, the store's `gatherer`, a job's
   `--group`); ag in docstrings, the CLI client's temporary folders and a plugin file's module name
-  (`galaxia_plugins.<stem>` in sys.modules; building.py's `_load` is still one of 22.4c's copies to fold into
+  (`lighthouse_plugins.<stem>` in sys.modules; building.py's `_load` is still one of 22.4c's copies to fold into
   utils/imports.py). Stored names, the wire's `gatherer`, the
-  log's tags' and GALAXIA_JOB's `gatherer`, and the words an answer or a model reads ("no database for gatherer",
+  log's tags' and LIGHTHOUSE_JOB's `gatherer`, and the words an answer or a model reads ("no database for gatherer",
   the History view's labels, the guide) are as they were.
-- **Forwarders**, for one release: `galaxia.agents.context.home` (a policy's job started by a context worker of before
+- **Forwarders**, for one release: `lighthouse.agents.context.home` (a policy's job started by a context worker of before
   names `home:manager`; an agent service of before imports its names) and its command line, `python -m
-  galaxia.agents.context.home`: build and model, which the runtime runs (launch.py's `home_command`), and
+  lighthouse.agents.context.home`: build and model, which the runtime runs (launch.py's `home_command`), and
   the test harness's insert, claim and hold.
 - **The same contexts**, on clones of a copy of the user's home (APFS clones, one a side, the home's own path in the
   context -- the guide names its log -- taken as one): each of the 476 channels' last call at the limit it stated, as
@@ -7404,7 +7404,7 @@ sources/, policies/.
   of the best, 0.995 at the median -- and the 60 read and logged as `read_logged` logs them -- best of six summed
   21.48 / 21.62 s, medians summed 24.95 / 25.43 s, per call 0.998 (each round's total: old 30.1 / 26.8 / 24.3 / 25.3
   / 27.0 / 31.4 s, new 29.0 / 27.2 / 23.4 / 24.8 / 29.6 / 38.1 s, the last under a burst of other work). The code a
-  call runs is the same code, moved; a function looked up in another module costs what it did in its own. `galaxia
+  call runs is the same code, moved; a function looked up in another module costs what it did in its own. `lighthouse
   config`'s 37 commands took 123 s against 159 (two thirds of it `groups`' look through the 3.5 GB log, the same in
   each), a Python started for each command no longer.
 - **The `complete` job** end to end (tests/test_context_service.py's CompleteTest, under a scratch supervisor, a
@@ -7420,21 +7420,21 @@ sources/, policies/.
 - **Live**: `update-platform.sh --all-services` -- the context service (context.json 1.1: a client of 1.0 is served,
   a 1.1 client refused by a service of before) and the agent service with it; the supervisor and every agent's
   process go on. Until the restart, the processes of before answer from what they loaded, a policy's job they start
-  finds `galaxia.agents.context.home:manager`, and the agent service's `home build|model` run as before (its `home
+  finds `lighthouse.agents.context.home:manager`, and the agent service's `home build|model` run as before (its `home
   complete`, a History summary asked in those seconds, refused: ask it again after).
 
 ##### As built (22.5a, the model-call path)
 
 22.5 is two batches: **22.5a** (this) the path every model call takes, out of context/ into
-galaxia/agents/execution/model_calls/, live with `--all-services` (no full restart); **22.5b** runtime/ and harnesses/
+lighthouse/agents/execution/model_calls/, live with `--all-services` (no full restart); **22.5b** runtime/ and harnesses/
 under execution/, with what launching and the runtime still import of context and knowledge (the full restart the
 table names, with 22.6's if it needs one). Landed 2026-12-02.
 
 - **The layout** (git mv, a renames-only commit first):
 
-  | before | after: galaxia/agents/execution/model_calls/ |
+  | before | after: lighthouse/agents/execution/model_calls/ |
   |---|---|
-  | context/hook_server/hook_server.py, trace.py | relay.py (`python -m galaxia.agents.execution.model_calls.relay`), trace.py |
+  | context/hook_server/hook_server.py, trace.py | relay.py (`python -m lighthouse.agents.execution.model_calls.relay`), trace.py |
   | harnesses/hook_servers.py | relays.py: what starts a relay (HookServers, `declared`, `declare_again`; REPO its own, as the harnesses' launchers import it) |
   | context/calls/proxy_hook.py | hook.py: ProxyHook, the hooks' base -- what is recorded of each call (the call, its answer's parts and end, a failure, asks and tasks, permission reports, the harness's record followed, `channel_of`, `process_ended`) |
   | proxy_hook.py's context part; call_ag.py's request-state helpers | turn.py: Turns, ProxyHook's mixin -- `turn` (the read; from COUNT_FROM of the budget counted exactly and read again if over), `count`, `kept`, `sending`, `counting`, `hung_up`, `measured`; `keep_read`, `read_of`, `report_measured`, `keep_stored`, `report_withdrawn`, READ, STORED, HUNG_UP (the relay's 499, a copy: the relay imports nothing of its hooks) |
@@ -7445,7 +7445,7 @@ table names, with 22.6's if it needs one). Landed 2026-12-02.
 
   context/calls/ and context/client/ are gone (the last of ag_client's: protocol.ts); context/hook_server/ holds the
   relay's forwarder alone. The two `module:attr` loader copies 22.4c left in these files (relay.py's `load_hook`,
-  adaptor.py's `load_adaptor`) moved as they were, free now to fold into galaxia/utils/imports.py.
+  adaptor.py's `load_adaptor`) moved as they were, free now to fold into lighthouse/utils/imports.py.
 - **One counter.** counting.py's machinery, once -- asking an endpoint (`target`, `ask`; one that cannot count, or a
   model it does not know, not asked again), counting a call's new steps, the context manager's own items and the
   preamble in the background after it is sent (`start`, `count_call`, `counts`, `counted` sent), exactly before it
@@ -7464,7 +7464,7 @@ table names, with 22.6's if it needs one). Landed 2026-12-02.
 - **Context is asked, never imported.** reach.py found the home's context service, where none was named, through the
   service's own declaration (`socket_for`, which ensured it). Now `running_at`: the socket core's home.py puts it at,
   where the home's supervisor runs and something answers there, looked for again every 30 s while none does. The agent
-  service ensures the context service as it starts and the supervisor starts it again, so a relay started by `galaxia
+  service ensures the context service as it starts and the supervisor starts it again, so a relay started by `lighthouse
   <harness>` from a shell finds it as before; it no longer starts one itself.
 - **The rules** (tests/test_layers.py): execution is execution/, runtime/ and harnesses/ (PARTS); the 24 exceptions
   named for this phase are gone -- context and the harnesses' hooks and adaptors import each other in none -- and
@@ -7473,8 +7473,8 @@ table names, with 22.6's if it needs one). Landed 2026-12-02.
   under execution/ or harnesses/ imports from context/. The relay's forwarder is FORWARDERS' (nothing imports it, it
   imports the relay) and the part rule passes it by. tests/context/test_layout.py's harness side is model_calls/ (no
   longer context's calls/, client/, hook_server/). 26 exceptions are left, each named with its phase (22.5b, 22.6).
-- **Forwarders, and why** -- one: galaxia/agents/context/hook_server/hook_server.py runs the relay, for one release.
-  Every relay a supervisor runs was started by `-m galaxia.agents.context.hook_server.hook_server`, and its supervisor
+- **Forwarders, and why** -- one: lighthouse/agents/context/hook_server/hook_server.py runs the relay, for one release.
+  Every relay a supervisor runs was started by `-m lighthouse.agents.context.hook_server.hook_server`, and its supervisor
   starts it again by that spec should it end before `lighthouse restart --hooks` declares it anew (which rebuilds the
   command line from the relay's labels and the new module); and an agent service of before, still running while
   update-platform.sh builds the page, starts a new relay by that module. None for the rest: nothing running names
@@ -7522,7 +7522,7 @@ table names, with 22.6's if it needs one). Landed 2026-12-02.
   answered -- and a relay started by main's code still loaded, the tree replaced (its SERVER the old module): it ran,
   through the forwarder, and answered; then `lighthouse restart --agents --context --hooks --web` from it (3.4 s): the
   supervisor and the agent's process the same, its terminal echoing before and after; both relays declared again from
-  their labels, each now `-m galaxia.agents.execution.model_calls.relay`; every module path the supervisor's processes
+  their labels, each now `-m lighthouse.agents.execution.model_calls.relay`; every module path the supervisor's processes
   run by found in the new tree, before the restart and after; codex's calls through the relay, 59 of them, each answered
   but those three -- 5 of 5 during the restart, 20 of 20 after; pi's plugin of before answered every call before and
   after (28 of 28, 23 of 23), but 3 in the second the context pool changed hands (none: the harness's own messages, as
@@ -7532,7 +7532,7 @@ table names, with 22.6's if it needs one). Landed 2026-12-02.
   test_harness_kit.py (the harness side's place), test_context_service.py (the plugin client of now by its path); the
   tests that reached the old modules reach the new; test_counting.py and the counting tests of codex and agy as they
   were. The Python suite as CI runs it (on main after 22.4b and 22.6 landed), 3,039 tests: all pass but two under the
-  load that pass alone (test_platform's CommandTest, a known one; test_galaxia_supervised's File activity source not yet
+  load that pass alone (test_platform's CommandTest, a known one; test_lighthouse_supervised's File activity source not yet
   started) -- and WatchTest, FSEvents in the tool's sandbox, failing in one run of three; the context suite, 947 OK; the
   TypeScript plugins' 46; pyright strict, 0 errors over 164 files.
 - **Live**: `update-platform.sh --all-services` (`lighthouse restart --agents --context --hooks --web`): the agent service
@@ -7572,12 +7572,12 @@ the same, byte for byte. And the policies' copy of the `module:attr` loader is u
   (messages.py's GUIDE, the interface's now), at the same place: the same text in the same item, so no running agent's
   context or prompt cache sees a change. A group's options that set `gatherer_guide` still replace the whole guide.
 - **The loader**: building.py's `_load` puts plugins/ first on sys.path with `imports.on_path`, and runs a policy's (or
-  the context model's) file with `imports.module(path, name="galaxia_plugins.<stem>", keep=True, file=True)` --
+  the context model's) file with `imports.module(path, name="lighthouse_plugins.<stem>", keep=True, file=True)` --
   `file`, new: the path loaded as a file whatever its ending (a compiled .pyc in plugins/, as the copy loaded it), where
   `module` alone decides by ".py" for its other callers. A `module` setting is imported as before
   (`importlib.import_module`: imports.module would take a name ending ".py" for a file). settings/context.py's
   `class_of` keeps its own split: the settings import of Lighthouse the model alone (test_settings_files). The plugins'
-  module prefix, `galaxia_plugins.<stem>`, the same.
+  module prefix, `lighthouse_plugins.<stem>`, the same.
 - **The same contexts**, on clones of a copy of the user's home (one APFS clone a run; the home's own path in the
   context -- the guide names its log -- taken as one), origin/main e18670d2 against this change: every channel's last
   call at the limit it stated, as `Manager.context_only` reads it -- 476 calls, the four coordinator agents' channels
@@ -7608,7 +7608,7 @@ the same, byte for byte. And the policies' copy of the `module:attr` loader is u
   interface's text, then the database hint. test_platform_coordination.py reads what every actor is told from the
   model's text (the built-in's guide ending with it); test_platform_apps.py's TOLD holds model/actor_guide.py (no app
   named in what agents are told). The context suite, 947 OK; test_policy_plugins, test_layers,
-  test_platform_coordination, test_platform_apps, test_settings_files, test_context_service, test_galaxia_home,
+  test_platform_coordination, test_platform_apps, test_settings_files, test_context_service, test_lighthouse_home,
   test_harness_launch, test_agent_parts, test_rpc: 201 OK; pyright strict, 0 errors over 165 files.
 - **Found, not fixed**: since step 21 a home's groups share one context.db, and `Home.manager`'s check that a group
   keeps its policy (`locked_policy`) reads the latest read of the whole database, any group's. A manager is made for
@@ -7633,7 +7633,7 @@ The step's last batch, live with one full restart (every agent and the superviso
 full-restart-22.sh). Landed 2026-12-02, the last of step 22: built on e22fee97 and checked there (below), then made
 again on main once 22.6's guide for every policy, each group's own policy lock and 22.4c's rest had landed (AgentAPI
 10.x there) -- the moves by the same script over the newer files, main's side kept where both changed a place
-(context.db's `_group_policies` in the store's schema, building.py's loader already folded, `galaxia actors`' version
+(context.db's `_group_policies` in the store's schema, building.py's loader already folded, `lighthouse actors`' version
 test at AgentAPI 10).
 
 - **The layout** (git mv, a renames-only commit first, then every reference -- both made by a script, run again on the
@@ -7643,11 +7643,11 @@ test at AgentAPI 10).
 
   | before | after |
   |---|---|
-  | galaxia/agents/runtime/ | galaxia/agents/execution/runtime/ |
-  | galaxia/agents/harnesses/ (with pi's and opencode's TypeScript, event_types.gen.ts) | galaxia/agents/execution/harnesses/ |
-  | galaxia/agents/context/settings/ | galaxia/agents/settings/ (the layer's settings: every part reads them) |
-  | galaxia/agents/context/store/claims.py, context.db's `_open` | galaxia/agents/execution/runtime/claims.py, agents.db's `claims` |
-  | galaxia/agents/api/ (AgentAPI's names alone) | gone: the application imports the contract, the model and the service's client side |
+  | lighthouse/agents/runtime/ | lighthouse/agents/execution/runtime/ |
+  | lighthouse/agents/harnesses/ (with pi's and opencode's TypeScript, event_types.gen.ts) | lighthouse/agents/execution/harnesses/ |
+  | lighthouse/agents/context/settings/ | lighthouse/agents/settings/ (the layer's settings: every part reads them) |
+  | lighthouse/agents/context/store/claims.py, context.db's `_open` | lighthouse/agents/execution/runtime/claims.py, agents.db's `claims` |
+  | lighthouse/agents/api/ (AgentAPI's names alone) | gone: the application imports the contract, the model and the service's client side |
 
   What a launch writes into a harness's settings follows (the edit guard's path in Claude Code's `--settings`, pi's
   and opencode's plugin, package.json's pi extension), each written anew at each launch; pyproject's pyright paths and
@@ -7663,7 +7663,7 @@ test at AgentAPI 10).
   `_open`, read by nothing.
   **On macOS too (2026-12-09, the coordinator agent's, at the user's request).** Until then a Mac could tell no
   process (no /proc), so nothing was claimed there: two processes could drive one Claude Code session, and the home
-  never saw a session's process end. galaxia/utils/processes/darwin.py asks macOS's kernel, in the process, through
+  never saw a session's process end. lighthouse/utils/processes/darwin.py asks macOS's kernel, in the process, through
   ctypes: a process's start from sysctl's kinfo_proc (p_starttime, to the microsecond: `started` "<s>.<us>", stamped
   at its fork and never changed after, so a later process given its pid -- after a reboot too -- is not taken for it),
   and the user's process holding a TCP connection's client end from libproc (each process's sockets, as peer.py scans
@@ -7694,13 +7694,13 @@ test at AgentAPI 10).
   taking the JSON lines of before: the front is core's again), context/server.py and worker/, context/hook_server/
   (the relay's old place), context/home/'s forwarded names (its command line stays: the runtime's build and model,
   the test harness's insert), core/log/legacy.py (the log service's lines of before), the platform's passing on of the
-  agent layer's `galaxia actors` ops (/api/actors/<op> answers the list's folders' alone) and the command's fallback to
+  agent layer's `lighthouse actors` ops (/api/actors/<op> answers the list's folders' alone) and the command's fallback to
   it for AgentAPI 8, `gatherer` beside `group` in the context interface's Opened, policies/tools/ (no home's plugin
-  named it) and the built-in's `groups`, the relays of before step 22.3 (their records, GALAXIA_HOME_RECORD), and
-  galaxia/agents/api/. Kept: what reads old data (senders.py's envelope reader for messages before step 22.4b, the
+  named it) and the built-in's `groups`, the relays of before step 22.3 (their records, LIGHTHOUSE_HOME_RECORD), and
+  lighthouse/agents/api/. Kept: what reads old data (senders.py's envelope reader for messages before step 22.4b, the
   policy's fallback to openings), the policy interface's aliases, stored names. tests/context_before/ and
   tests/log_before/ gone with what they tested; the tests' own way of asking the ops in lines is tests/context_lines.py.
-- **One loader**: the relay's `load_hook` and the adaptor contract's `load_adaptor` are galaxia/utils/imports.py's
+- **One loader**: the relay's `load_hook` and the adaptor contract's `load_adaptor` are lighthouse/utils/imports.py's
   `load` (building.py's `_load`, the policies' loader, was folded by 22.6's guide batch: `module`'s `file`). Not
   folded: the app host's `_import` (it makes an app's folder a package of a private name, so two apps' modules of one
   name never meet; `load` puts a folder on sys.path) and the SDK's context_source `load` (a package of its own).
@@ -7726,7 +7726,7 @@ test at AgentAPI 10).
   arguments. (The rehearsal's stub agent had none of the three, so `--session-id`, as before.)
 - **The same**, e22fee97 against this change, on clones of the shared read-only snapshot of the user's home (each tree
   its own clone: its path, and the `kept` mark each comparison's platform put on the agents it found running, taken as
-  one): every read call of AgentAPI over the agent service's socket, 6,003 answers, 977 MB, byte for byte; `galaxia
+  one): every read call of AgentAPI over the agent service's socket, 6,003 answers, 977 MB, byte for byte; `lighthouse
   actors` -- every agent's `list`, and for 40 of them every other op that only reads and the refusals -- 1,507 cases,
   exit code, output and errors the same; Chat's views of 40 sessions, the same; the model calls replayed through each
   tree's relay and hooks (old, new, old again: 8 channels of Claude Code, codex and agy, three turns each, a 529, an
@@ -7741,7 +7741,7 @@ test at AgentAPI 10).
   ring 2.64 / 2.68 ms. In-process on clones, four rounds interleaved: the platform's listing of the sessions 5.1 /
   5.0 ms (median), Chat's 40 views 154 / 149 ms a view, the home read 41 / 29 s (9 to 88 s either side: the load);
   the reducer over the whole log (840,160 events, 1,028 agents), best of three a process, six rounds: 7.31 / 7.38 s.
-  `galaxia actors`' 1,507 cases 717 / 709 s. The model-call replay's per-call medians: Claude Code 390 and 435 ms old
+  `lighthouse actors`' 1,507 cases 717 / 709 s. The model-call replay's per-call medians: Claude Code 390 and 435 ms old
   (its two runs), 397 new; agy 3.32 and 3.50 / 3.12 s; codex 3.07 and 4.09 / 3.29 s. The contexts: the 476 calls
   2,241 / 2,237 s, the 60 logged 28.9 / 28.7 s.
 - **The full restart rehearsed** on a scratch home and a scratch checkout with a venv of its own: e22fee97 running
@@ -7752,7 +7752,7 @@ test at AgentAPI 10).
   the old code, the fast-forward, pip install -e, pnpm install (a fresh checkout has no node_modules), the page and
   the shipped apps built, `lighthouse start` -- then the new supervisor, every service and worker run by a module path in
   the new tree, events stored (log.db's newest row 201 -> 218), the page answering, the agent it recorded reopened
-  (its terminal echoing), and a relay started on `-m galaxia.agents.execution.model_calls.relay`, codex's calls
+  (its terminal echoing), and a relay started on `-m lighthouse.agents.execution.model_calls.relay`, codex's calls
   through it answered 9 of 9. `--check` on the user's home changes nothing, and refuses until main is this batch's.
 - **Tests**: the Python suite as CI runs it, 3,037 tests: all pass but test_platform's CommandTest page test under the
   load (passing alone, a known one) and WatchTest (FSEvents in the tool's sandbox: failing the same on e22fee97); the
@@ -7761,7 +7761,7 @@ test at AgentAPI 10).
   checks as CI's frontend and desktop jobs run them, 12 of 12.
 - **Again on the final main** (cc59ebb7, after 22.4c's rest): no name of a moved or removed module left but in
   history's words; tests/test_layers.py, the platform's, the local API's, the agent parts', the harnesses', the
-  `galaxia` command's and app SDK's, the context service's and the policy plugins' tests, 1,201: all pass but one
+  `lighthouse` command's and app SDK's, the context service's and the policy plugins' tests, 1,201: all pass but one
   terminal test's wait under the load (passing alone); the context suite, 952 OK; the TypeScript plugins' 46; Chat's
   backend and panel typechecked, its backend's 39 tests; the page's types generated again, no change; pyright
   strict, 0 errors over 156 files. cc59ebb7 against this change on the snapshot's clones: 488 read calls of AgentAPI
@@ -7772,13 +7772,13 @@ test at AgentAPI 10).
 
 #### Step 15: the platform in TypeScript, the plan
 
-**Approved by the user on 2026-12-03, with every choice as recommended in "Open choices" below** (node:http + ws and a small router; node:sqlite; MCP ported by hand on the SDK's types; the eleven parts; exported TypeScript types in place of OpenAPI; test-only routes dropped in 15.0; new platform behaviour FROZEN from 15.0 to 15.11 -- bugs fixed in both servers; the live-docs merge a library with SequenceMatcher ported exactly; Python app environments by an SDK command; in-process Python backends refused; Node 22 LTS; the whole platform switched at once, the Python one kept a release; contract data in galaxia/platform/protocols/, the SDK in galaxia/sdk/, the harness in galaxia/testing/ with a one-release forwarder). Checks per phase scale to its risk: black-box suites and the conformance suite are the proof; full home-copy comparisons at 15.10.
+**Approved by the user on 2026-12-03, with every choice as recommended in "Open choices" below** (node:http + ws and a small router; node:sqlite; MCP ported by hand on the SDK's types; the eleven parts; exported TypeScript types in place of OpenAPI; test-only routes dropped in 15.0; new platform behaviour FROZEN from 15.0 to 15.11 -- bugs fixed in both servers; the live-docs merge a library with SequenceMatcher ported exactly; Python app environments by an SDK command; in-process Python backends refused; Node 22 LTS; the whole platform switched at once, the Python one kept a release; contract data in lighthouse/platform/protocols/, the SDK in lighthouse/sdk/, the harness in lighthouse/testing/ with a one-release forwarder). Checks per phase scale to its risk: black-box suites and the conformance suite are the proof; full home-copy comparisons at 15.10.
 
 Drafted 2026-12-02 on main at e46446e8, step 22 done; nothing built yet. The plan table's row 15 says what (the
 platform's one process in TypeScript, built beside the Python one until it passes every black-box suite, then in its
 place). This is how -- and, as step 22 did for the agent layer, a restructure on the way: the platform by its parts,
 each with one job and its own data, declared interfaces between them, import rules a test holds; what is not the
-platform out of it; and `application_layer/` moved into `galaxia/` (decided 2026-12-01), once. For the user to approve
+platform out of it; and `application_layer/` moved into `lighthouse/` (decided 2026-12-01), once. For the user to approve
 or change before any building; its choices are section 9.
 
 ##### Summary
@@ -7786,7 +7786,7 @@ or change before any building; its choices are section 9.
 - **What moves.** `application_layer/server/` (20,355 lines of Python; 18,535 run, the rest a developer's drawing
   tool; about 12,000 of code once docstrings and comments are set aside), `application_layer/installer/` (796), and
   the parts of the interface's Python the server alone needs (the manifest's reader, links, schedules, events: 1,466)
-  become one TypeScript program, `galaxia/platform/` (`@galaxia/platform`), bundled into one file and run on Node, as
+  become one TypeScript program, `lighthouse/platform/` (`@lighthouse/platform`), bundled into one file and run on Node, as
   Chat's backend already is. Estimated 19,000-22,000 lines of TypeScript with its comments.
 - **Restructured, not only ported.** Today: 43 modules flat in `server/` beside `api/` (16), `apps/` (12), `folders/`
   (12), `sync/` (5), `views/` (2); 24 of them in one import cycle; parts wired by module globals set at start; one
@@ -7799,14 +7799,14 @@ or change before any building; its choices are section 9.
 - **What leaves the platform** (section 3): the Monitor's cards to the Monitor app; Chat's turn-making a library (the
   platform asks Chat's backend for its own answers today); the live documents' merge a library, the platform keeping
   only the service around it; the page's assets (scripts, avatars, icons) to `frontend/`; the build to a Node script;
-  an unsupervised restart to the `galaxia` command; a Python app's environment to the Python SDK.
-- **The repository after** (section 4): `galaxia/` holds everything of Lighthouse's -- `core/`, `utils/`, `agents/`,
-  `cli/` (Python), `platform/` (TypeScript), with the apps' contract as data in `galaxia/platform/protocols/` (as
-  `galaxia/agents/protocols/` holds the agent layer's), the Python app SDK in `galaxia/sdk/` (still installable alone),
-  the test harness in `galaxia/testing/`; `application_layer/` gone. The TypeScript platform is built in its place from
+  an unsupervised restart to the `lighthouse` command; a Python app's environment to the Python SDK.
+- **The repository after** (section 4): `lighthouse/` holds everything of Lighthouse's -- `core/`, `utils/`, `agents/`,
+  `cli/` (Python), `platform/` (TypeScript), with the apps' contract as data in `lighthouse/platform/protocols/` (as
+  `lighthouse/agents/protocols/` holds the agent layer's), the Python app SDK in `lighthouse/sdk/` (still installable alone),
+  the test harness in `lighthouse/testing/`; `application_layer/` gone. The TypeScript platform is built in its place from
   the start; the rest moves in the last phase, by script, with the Python server's removal.
-- **What stays Python**: the agent layer and its services, core, the `galaxia` command, the Python app SDK
-  (`galaxia_app`, `galaxia_interface`) and the test harness. The platform reaches the agent service through the client
+- **What stays Python**: the agent layer and its services, core, the `lighthouse` command, the Python app SDK
+  (`lighthouse_app`, `lighthouse_interface`) and the test harness. The platform reaches the agent service through the client
   generated from `agent_api.json` over `utils/rpc`'s `client.ts`, and the log service through the one from `log.json`,
   as step 22 prepared. No AgentAPI change is needed, so no phase restarts the agent service.
 - **The stack** (choices 1-4): Node 22 LTS (22.13 or newer); `node:http` and `ws` with a small router of our own, no
@@ -7839,11 +7839,11 @@ or change before any building; its choices are section 9.
 |---|---|---|---|---|
 | `__main__.py`, `server.py`, `app.py`, `api/common.py` | 1,096 / 753 | The flags; the Server wiring every part (module globals and the host's attributes); uvicorn; `OwnPage` (the query's first values, a read only to this host as named, a write only from the platform's own page as JSON, body limits, 501); errors as the page reads them; SSE | the supervisor (lifeline), every part | front; `main.ts` |
 | `api/page.py`, `page_build.py`, `static/`, `vendor/`, `icons/`, `avatars/`, `examples/`, `server.page` | 346 / 221 + assets | The page and its build, scripts the panels copy, avatars and app marks, the PWA manifest; `--out` (the page with a snapshot) | the build's output | front (files); the rest leaves (section 3) |
-| `galaxia/agents/service/client.py` (the agent layer's, used by the platform), `application_side.py`, `hub.py`'s AgentChanges | 498 / 348, 244 / 157 | AgentAPI over run/galaxia.sock: hello as "platform" with its services, `attach`, reconnect, reads asked again, `rings` across connections; the platform's answers to the 18 calls back (`application.*`: titles, saved, tasks, apps, marks, place, placed, groups_changed, ...; `contributions.launch`, `listed`) | the agent service | link (the answers: places, reader, apps, gateway) |
+| `lighthouse/agents/service/client.py` (the agent layer's, used by the platform), `application_side.py`, `hub.py`'s AgentChanges | 498 / 348, 244 / 157 | AgentAPI over run/lighthouse.sock: hello as "platform" with its services, `attach`, reconnect, reads asked again, `rings` across connections; the platform's answers to the 18 calls back (`application.*`: titles, saved, tasks, apps, marks, place, placed, groups_changed, ...; `contributions.launch`, `listed`) | the agent service | link (the answers: places, reader, apps, gateway) |
 | `events_log.py` (core's `writes.py`), `hub.py`'s LogChanges | 14 + 155 / 118 | An app's events and the host's records written by group; each commit's events followed | the log service | link |
-| `store.py`, `galaxia_home.py` | 382 / 225 | galaxia.db: tables declared once with what a move, merge or discard does to their rows, `user_version` 1, BEGIN IMMEDIATE; the home's layout | galaxia.db | shared (`store`, `home`) |
-| `saved.py`, `seen.py`, `hiding.py`, `avatars.py` | 501 / 324 | What the reader keeps; saved agents put away when unused (`Rest`) | galaxia.db; AgentAPI | reader |
-| `titles.py`, `coordinator_over.py`, `home_instances.py`, `tasks.py`, `task_links.py`, `access.py`, `app_policy.py`, `folders/` | 3,775 / 2,438 | Groups' titles; the list's tree and coordinators' scopes; tasks; attachment following a task; who may use an instance; `lighthouse groups`; `galaxia actors`' folder operations and `platform_ls` | galaxia.db; AgentAPI (`move`, `merge_groups`, `split_group`, `set_scope`, `actors_reach`, `actors_find`) | places |
+| `store.py`, `lighthouse_home.py` | 382 / 225 | lighthouse.db: tables declared once with what a move, merge or discard does to their rows, `user_version` 1, BEGIN IMMEDIATE; the home's layout | lighthouse.db | shared (`store`, `home`) |
+| `saved.py`, `seen.py`, `hiding.py`, `avatars.py` | 501 / 324 | What the reader keeps; saved agents put away when unused (`Rest`) | lighthouse.db; AgentAPI | reader |
+| `titles.py`, `coordinator_over.py`, `home_instances.py`, `tasks.py`, `task_links.py`, `access.py`, `app_policy.py`, `folders/` | 3,775 / 2,438 | Groups' titles; the list's tree and coordinators' scopes; tasks; attachment following a task; who may use an instance; `lighthouse groups`; `lighthouse actors`' folder operations and `platform_ls` | lighthouse.db; AgentAPI (`move`, `merge_groups`, `split_group`, `set_scope`, `actors_reach`, `actors_find`) | places |
 | `views/home.py`, `hub.py`, `sync/`, `api/home.py`, `api/stream.py`, `api/ws.py`, `apps/home.py` | 1,305 / 789 | The home as the page gets it (AgentAPI's `home_agents`, the platform's records folded in); one read shared by the streams a change woke; patches by topic (`home.watch`); `/api/home`; the SSE stream; the page's streams over one WebSocket | AgentAPI, every part's records | home (`/api/ws` dropped) |
 | `app_host.py`, `app_backend.py`, `app_events.py`, `app_notices.py`, `app_schedules.py`, `app_settings.py`, `app_agents.py`, `own_agents.py`, `contributions.py`, `desktop.py` | 2,850 / 1,893 | Apps found; backends run; instances and attachments kept (the host's records in the log); events checked, stamped, written, read, followed; notifications; schedules; settings; apps starting agents; contributions; native views | app processes, the log service, AgentAPI, the desktop app | apps (instances and attachments: places) |
 | `apps/process.py`, `apps/calls.py`, `apps/capabilities.py`, `apps/compositor.py` | 1,311 / 893 | Each backend a process over stdin and stdout; every call of the definition served after the one capability check; the page as a caller | app processes | apps (processes); gate (the check and the dispatch) |
@@ -7853,8 +7853,8 @@ or change before any building; its choices are section 9.
 | `livedocs.py`, `app_docs.py` | 1,411 / 990 | Each open file a Yjs document (pycrdt) every page's copy keeps step with; the file's changes merged three ways around the pages' unsaved lines, conflicts kept, an actor's changes live or proposed; the edit guard's answer | files, AgentAPI (`writers`), the host | docs (the merge: a library) |
 | `tool_gateway.py`, `mcp.py`, `app_requests.py` | 651 / 423 | `/mcp/<actor>` (the apps' tools and the platform's five), `lighthouse apps` for an agent, the launch contributions, an agent's asking to install | harnesses; AgentAPI's calls back | gateway |
 | `installer/`, `app_catalog.py`, `api/app_catalog.py` | 1,135 / 734 | Apps found, staged, installed from a folder, git or the index, updated, uninstalled; a home's first run; the Apps page's catalog; each Python app's environment | git, pip, `<home>/apps/` | installer (the environment: the Python SDK) |
-| the interface's `manifest.py`, `links.py`, `schedules.py`, `events.py` | 1,466 / 1,024 | The manifest read (TOML, its JSON Schema, the rules beyond it); `ag://` links; schedules' times; context events' shapes | -- | `@galaxia/protocol` (held to the 100 manifest vectors) |
-| `models.py` | 924 / 573 | Pydantic models of every answer, FastAPI's OpenAPI schema, from which `pnpm gen:types` makes the page's, Chat's, the Sidebar's and `@galaxia/ui`'s types | -- | shared `protocols/` (TypeScript types; no generation) |
+| the interface's `manifest.py`, `links.py`, `schedules.py`, `events.py` | 1,466 / 1,024 | The manifest read (TOML, its JSON Schema, the rules beyond it); `ag://` links; schedules' times; context events' shapes | -- | `@lighthouse/protocol` (held to the 100 manifest vectors) |
+| `models.py` | 924 / 573 | Pydantic models of every answer, FastAPI's OpenAPI schema, from which `pnpm gen:types` makes the page's, Chat's, the Sidebar's and `@lighthouse/ui`'s types | -- | shared `protocols/` (TypeScript types; no generation) |
 | `api/test_control.py` | 185 / 116 | The harness's control routes (`/_test/call`, `flush`, `backend`, `adopt`, `schedules`) | the host | its own module, loaded with `--test-control` alone |
 | `art/`, `restart.py` | 1,820, 277 | Drawing the avatars' and logo's SVGs; stopping and starting an unsupervised platform | -- | leave (section 3) |
 
@@ -7882,13 +7882,13 @@ or change before any building; its choices are section 9.
   view of Chat's, and a schema the page no longer reads routes of.
 
 **What it reaches.** The agent service (AgentAPI 10, 80 calls served; 18 calls back the platform answers): over
-run/galaxia.sock, `utils/rpc`'s frames. The log service: run/log.sock, `log.json`. The supervisor: the lifeline alone
-(`GALAXIA_SUPERVISOR_PID`). App processes: its children, over their stdin and stdout. The page and panels: nothing over
-HTTP but files -- everything else over `/_galaxia/ws` on the page's origin and each app's (measured: the page's,
+run/lighthouse.sock, `utils/rpc`'s frames. The log service: run/log.sock, `log.json`. The supervisor: the lifeline alone
+(`LIGHTHOUSE_SUPERVISOR_PID`). App processes: its children, over their stdin and stdout. The page and panels: nothing over
+HTTP but files -- everything else over `/_lighthouse/ws` on the page's origin and each app's (measured: the page's,
 panels' and kit's sources name no other route). The desktop app: `ws://.../api/desktop` with `<home>/desktop-token`,
-and GET `/api/home`'s `home`. Agents: `/mcp/<actor>`, the edit guard's `/api/apps/guard`, `galaxia actors`
+and GET `/api/home`'s `home`. Agents: `/mcp/<actor>`, the edit guard's `/api/apps/guard`, `lighthouse actors`
 (`/api/actors/<op>`), `lighthouse apps` (`/api/apps/catalog`, `agent`, `agent/call`, `requests`), `lighthouse groups`
-(`/api/groups/manage`), agapps. The home's files: galaxia.db, `app_ports.json`, `app_settings.json`,
+(`/api/groups/manage`), agapps. The home's files: lighthouse.db, `app_ports.json`, `app_settings.json`,
 `app_schedules.json`, `address.json`, `desktop-token`, `first_run.json`, `apps/<name>/`.
 
 ##### 2. The platform by its parts
@@ -7900,9 +7900,9 @@ and GET `/api/home`'s `home`. Agents: `/mcp/<actor>`, the edit guard's `/api/app
 | `front/` | speaks HTTP and WebSockets: a listener on the page's port and on each app's, the own-page rules, files (the page, the kit, panels' files, marks, avatars), SSE, the sockets' transport, the desktop link | the listeners; `app_ports.json` | `Front`: routes a part registers; each socket handed to `gate` as a connection |
 | `gate/` | decides whether a call of the apps' contract may be made, and which part answers it: the one capability check, the callers (the page, an app's backend, a panel), streams and cancels -- whatever the transport (a socket, an app's stdin) | nothing | `Gate.call(caller, call, args)`; each part registers its `Answers`, the calls it answers |
 | `link/` | talks to the layers below: the generated AgentAPI client (reconnect, `attach`, `rings`) and the log service's (writes by group, the feed); routes the agent service's calls back to the parts that answer them | nothing | `Agents` (the AgentAPI calls each part may make, by part), `Log`, the calls back's registry |
-| `apps/` | runs apps: their backends' processes and the protocol's end, an app's events (checked, stamped, written, read, followed), notices, schedules, settings, contributions, apps' own agents, native views | the host's records of events, calls and notices in the log; `app_settings.json`, `app_schedules.json`; galaxia.db's `own_agents`; `<home>/apps/<name>/data`, logs, agent folder | `Host`: an app's backend asked, told, its panels told; events; notices |
-| `places/` | changes where things are: groups' titles, the list's folders and the coordinators over them, tasks, app instances (opened, named, moved, closed) and attachments, who may use what (access, task links) | galaxia.db's `titles`, folders' tables, `coordinator_over`, `tasks`, `tasked`, `tasks_grouped`, `home_instances`; the host's instance records in the log (`app_opened`, `app_named`, `app_regrouped`, `app_closed`, `app_attached`, `app_detached`) | `Places`: the tree, tasks, instances, `mayUse(agent, instance)`; the answers to `application.*`'s titles, tasks, instances, place, placed, groups_changed |
-| `reader/` | keeps what the reader chose: saved, seen, hidden, each actor's avatar | galaxia.db's `saved`, `seen`, `hiding`, `avatars` | `Reader`; the answers to `saved`, `save`, `unsave`, `marks` |
+| `apps/` | runs apps: their backends' processes and the protocol's end, an app's events (checked, stamped, written, read, followed), notices, schedules, settings, contributions, apps' own agents, native views | the host's records of events, calls and notices in the log; `app_settings.json`, `app_schedules.json`; lighthouse.db's `own_agents`; `<home>/apps/<name>/data`, logs, agent folder | `Host`: an app's backend asked, told, its panels told; events; notices |
+| `places/` | changes where things are: groups' titles, the list's folders and the coordinators over them, tasks, app instances (opened, named, moved, closed) and attachments, who may use what (access, task links) | lighthouse.db's `titles`, folders' tables, `coordinator_over`, `tasks`, `tasked`, `tasks_grouped`, `home_instances`; the host's instance records in the log (`app_opened`, `app_named`, `app_regrouped`, `app_closed`, `app_attached`, `app_detached`) | `Places`: the tree, tasks, instances, `mayUse(agent, instance)`; the answers to `application.*`'s titles, tasks, instances, place, placed, groups_changed |
+| `reader/` | keeps what the reader chose: saved, seen, hidden, each actor's avatar | lighthouse.db's `saved`, `seen`, `hiding`, `avatars` | `Reader`; the answers to `saved`, `save`, `unsave`, `marks` |
 | `home/` | knows what the home is now -- derived only, as the agent layer's knowledge: the agent layer's home with the parts' records folded in, one read shared by the streams a change woke, patches by topic | nothing but caches | `home.read`, `home.watch`, `apps.list`; `/api/home`, `/api/stream` |
 | `agents/` | answers what apps ask of agents: an agent's pane (the `chat` capability: views, sends, Esc, answers, terminals, uploads, history), starts (an actor, a coordinator), settings (`config`), models | uploads in `<home>/uploads` | `agents.*`, `history.*`, `config.*` |
 | `docs/` | keeps files shared live: one document per file whatever app opened it, the rooms, the edit guard's answer -- around the merge library | rooms, in memory | `docs.*`; `/api/apps/guard` |
@@ -7910,7 +7910,7 @@ and GET `/api/home`'s `home`. Agents: `/mcp/<actor>`, the edit guard's `/api/app
 | `installer/` | changes which apps are installed: found, staged, installed from a folder, git or the index, updated, uninstalled; the first run; the catalog | `<home>/apps/<name>/` (all but `data/`), `.incoming/`, `first_run.json`; the index | `Installed` (manifests found, broken ones with why); `manage_apps.*`; its routes |
 
 Shared by all, no part: `protocols/` (the parts' interfaces, the generated clients' types, the answer types the page
-and panels import), `store/` (galaxia.db's connection and the declaration of a table by its owner), `changes` (the
+and panels import), `store/` (lighthouse.db's connection and the declaration of a table by its owner), `changes` (the
 bus a part reports a change on, which `home/` and `apps/`' followers hear: the hub's ring, without a part importing
 `home/`), `clock` (the one "now", which `--clock-behind` holds), `home` (the home's layout), and `main.ts`, which
 alone builds the parts in order and hands each the interfaces it needs.
@@ -7924,11 +7924,11 @@ of its own, as context sources are, without touching the rest. Schedules, notice
 
 | Link | Kind | Contract |
 |---|---|---|
-| the page, panels, apps' backends -> the platform | between processes | the apps' contract, `galaxia/platform/protocols/` (today's interface data: the definition, capabilities, contributions, the manifest's schema, the vectors) |
-| the platform -> the agent service, and its calls back | between processes | `galaxia/agents/protocols/agent_api.json`, its generated TypeScript client |
-| the platform -> the log service | between processes | `galaxia/core/log/log.json`, its generated TypeScript client |
-| agents -> the platform | HTTP | `/mcp/<actor>`, the edit guard, the `galaxia` command's routes (the conformance suite holds them) |
-| part -> part | function calls, one process | the interfaces in `galaxia/platform/src/protocols/` |
+| the page, panels, apps' backends -> the platform | between processes | the apps' contract, `lighthouse/platform/protocols/` (today's interface data: the definition, capabilities, contributions, the manifest's schema, the vectors) |
+| the platform -> the agent service, and its calls back | between processes | `lighthouse/agents/protocols/agent_api.json`, its generated TypeScript client |
+| the platform -> the log service | between processes | `lighthouse/core/log/log.json`, its generated TypeScript client |
+| agents -> the platform | HTTP | `/mcp/<actor>`, the edit guard, the `lighthouse` command's routes (the conformance suite holds them) |
+| part -> part | function calls, one process | the interfaces in `lighthouse/platform/src/protocols/` |
 
 **The rules** (an ESLint boundaries configuration, as the workspace already has for the front end, and a test of the
 platform's own, run by CI):
@@ -7938,7 +7938,7 @@ platform's own, run by CI):
 2. Only `link/` imports the generated clients of `agent_api.json` and `log.json`.
 3. Only `front/` imports `node:http` and `ws`; only `apps/` and `installer/` start processes. (Since Step 15b's
    step 5: the network is `connections/`' alone, and a process the supervisor's alone.)
-4. A galaxia.db table is declared by its owner, and only its owner writes it (the declaration names the owner).
+4. A lighthouse.db table is declared by its owner, and only its owner writes it (the declaration names the owner).
 5. Every call of the apps' contract is answered by exactly one part, or by the page (each part's `Answers`, held to
    the definition by a test).
 6. No part imports `docs/` or `gateway/`.
@@ -7947,7 +7947,7 @@ platform's own, run by CI):
 **The layout**:
 
 ```
-galaxia/platform/                 @galaxia/platform: package.json, tsconfig, rolldown's build into dist/platform.mjs
+lighthouse/platform/                 @lighthouse/platform: package.json, tsconfig, rolldown's build into dist/platform.mjs
   protocols/                      the apps' contract as data (section 4)
   src/main.ts                     the flags, the lifeline, the parts built and wired
   src/protocols/                  the parts' interfaces; the answer types; the generated clients' types
@@ -7961,11 +7961,11 @@ galaxia/platform/                 @galaxia/platform: package.json, tsconfig, rol
 **The stack** (choices 1-4, 11). Node 22 LTS, 22.13 or newer (the machine's is 22.22.3; the workspace's types
 `@types/node` 22): `node:sqlite` with no flag, type stripping for the tests. HTTP on `node:http`, one handler for the
 page's port and each app's (a port found later listened on, as the Python server's `add_socket`); WebSockets by `ws`
-in noServer mode. SQLite by `node:sqlite`, synchronous -- the platform is galaxia.db's only writer (nothing else opens
+in noServer mode. SQLite by `node:sqlite`, synchronous -- the platform is lighthouse.db's only writer (nothing else opens
 it) -- behind one module, so better-sqlite3 could take its place. Yjs and `y-protocols`' awareness (the update format
 pycrdt and the browser's Yjs share; positions in UTF-16 as the browser's, where pycrdt counts bytes). TOML by
 `smol-toml` (the Node SDK's already). Bundled by rolldown into `dist/platform.mjs`, built with the page and carried by
-the wheel as the page is. Tests: `node --test` with type stripping, as `@galaxia/protocol`'s; `tsc`; ESLint.
+the wheel as the page is. Tests: `node --test` with type stripping, as `@lighthouse/protocol`'s; `tsc`; ESLint.
 
 ##### 3. What leaves the platform
 
@@ -7973,23 +7973,23 @@ The platform holds only the platform: what is one app's goes to that app, what h
 what is the page's is the front end's.
 
 - **The Monitor's cards** (`monitor.py`, the system call `home.monitor`): to the Monitor, an app of Lighthouse's, given
-  a backend of its own on `@galaxia/app` that reads agents' events as Chat's does.
+  a backend of its own on `@lighthouse/app` that reads agents' events as Chat's does.
 - **Chat's turns** (`chat_turns.py`): the platform no longer asks an app for its own answers. How Chat's backend makes
-  turns of an agent's events (`apps/chat/backend/src/view/`) becomes a library, `@galaxia/turns`, which Chat's
+  turns of an agent's events (`apps/chat/backend/src/view/`) becomes a library, `@lighthouse/turns`, which Chat's
   backend, the Monitor's and the platform's `docs.changes` use; `/api/chat` and `/api/files` go (choice 6).
 - **The live documents' merge**: the Yjs document, the three-way merge around unsaved lines, conflicts, the zone,
-  proposals -- no I/O -- a library, `@galaxia/livedocs` (choice 8). The platform keeps the service (`docs/`): one
+  proposals -- no I/O -- a library, `@lighthouse/livedocs` (choice 8). The platform keeps the service (`docs/`): one
   document per file whatever app opened it, and the edit guard asking every editor's mode, need one place.
 - **The page's assets**: `vendor/` (marked, DOMPurify, xterm.js, which the page and Chat's panel load) to a front
   end package; the avatars' pictures, what they say (`hello.toml`) and their drawing code (`art/`, a developer's tool,
-  Python as it is) to `@galaxia/ui`; the icons and the PWA manifest to the compositor's `public/`; `examples/` (a Chat
+  Python as it is) to `@lighthouse/ui`; the icons and the PWA manifest to the compositor's `public/`; `examples/` (a Chat
   view) to Chat. The platform serves what the build puts beside it; it keeps only which picture each actor has.
 - **The build**: `page_build.py` (it only runs pnpm) a Node script at the workspace's root, which `lighthouse start`
   runs in a checkout and setup.py for a wheel.
-- **`restart.py`** (an unsupervised platform stopped and started): to `galaxia/cli/`, the command's.
+- **`restart.py`** (an unsupervised platform stopped and started): to `lighthouse/cli/`, the command's.
 - **A Python app's environment** (`installer/venvs.py`, which builds the SDK's own wheels): a command of the Python
   SDK the TypeScript installer runs (choice 9).
-- **The interface's readers** (manifest, links, schedules, events): TypeScript in `@galaxia/protocol`, beside
+- **The interface's readers** (manifest, links, schedules, events): TypeScript in `@lighthouse/protocol`, beside
   `capabilities.ts` and `when.ts`; the Python copies stay with the Python SDK.
 
 Candidates for later, not in this step: saved agents put away when left unused (`saved.Rest`, AgentAPI's
@@ -7997,21 +7997,21 @@ transitional `put_away`) to the agent layer's runtime, which already asks the pl
 catalog view (`app_catalog.py`) to Settings' panel, from raw calls; `/api/stream` under the harness's `/_test/` once
 the app repositories' tests no longer ask it.
 
-##### 4. The repository after: `application_layer/` into `galaxia/`
+##### 4. The repository after: `application_layer/` into `lighthouse/`
 
 ```
-galaxia/                  Lighthouse's one package, and the platform beside its parts
+lighthouse/                  Lighthouse's one package, and the platform beside its parts
   core/                   supervisor, log service, declared services                         Python
   utils/                  rpc (and its client.ts), files, processes, terminal, imports        Python
   agents/                 the agent layer                                                     Python
-  cli/                    the galaxia command (restart.py joins it)                           Python
+  cli/                    the lighthouse command (restart.py joins it)                           Python
   platform/               the platform (section 2), its build's outputs (dist/, static/, panel_kit/), Lighthouse's
                           index of apps (index.toml), the wheel's copy of apps/                TypeScript
     protocols/            the apps' contract as data: apps.json (today's definition.json) and its schema,
                           capabilities.json, contributions.json, manifest.schema.json, vectors/, README.md (the
                           specification)
-  sdk/                    what Python apps are written with, installable alone: galaxia_app and
-                          galaxia_interface (the contract's Python), pyproject.toml, README.md (the author's guide),
+  sdk/                    what Python apps are written with, installable alone: lighthouse_app and
+                          lighthouse_interface (the contract's Python), pyproject.toml, README.md (the author's guide),
                           the app environment's command                                       Python
   testing/                the harness apps test themselves with: Python, its Playwright helpers, the panel lint
 frontend/                 compositor, desktop, packages/ (protocol, kit, app, ui, tokens; the vendored scripts)
@@ -8019,7 +8019,7 @@ apps/                     Lighthouse's own apps
 tests/
 ```
 
-The TypeScript platform is built at `galaxia/platform/` from 15.2; the Python server is never moved (it is deleted
+The TypeScript platform is built at `lighthouse/platform/` from 15.2; the Python server is never moved (it is deleted
 where it is). The rest moves once, in 15.12, by a script as step 22.5b's: the moves first (git mv, a renames-only
 commit), then every reference. **What it touches** (measured: 254 files outside `application_layer/` name it, 76
 inside, most in comments and docs):
@@ -8029,29 +8029,29 @@ inside, most in comments and docs):
 - *Packaging*: pyproject.toml's `packages.find` (`where`, `include`, `exclude`), package-data (the platform's built
   files, its protocols, the index, the apps' copy), pyright's `extraPaths`, the `platform` extra (its Python
   dependencies all go: fastapi, uvicorn, sse-starlette, wsproto, pycrdt); setup.py's build (the Node build, the apps'
-  copy to `galaxia/platform/apps/`); MANIFEST.in (the platform's `node_modules/` kept out); `.gitignore`.
-- *The SDK*: `galaxia/sdk/pyproject.toml` (galaxia-app, with galaxia-interface), installable alone; the contract's
-  data, canonical in `galaxia/platform/protocols/`, found by `galaxia_interface` there in a checkout and in its own
+  copy to `lighthouse/platform/apps/`); MANIFEST.in (the platform's `node_modules/` kept out); `.gitignore`.
+- *The SDK*: `lighthouse/sdk/pyproject.toml` (lighthouse-app, with lighthouse-interface), installable alone; the contract's
+  data, canonical in `lighthouse/platform/protocols/`, found by `lighthouse_interface` there in a checkout and in its own
   copy in a wheel (the build copies it in, and the app environment's wheels carry it). An app's own environment holds
   copies of the SDK: unaffected.
 - *The agent layer and core*: the context sources' finding of the shipped apps (`found.py`'s wheel path); the web
-  service's declaration (`galaxia/cli/supervised.py`: the platform's command), `galaxia/cli/platform.py` (the
+  service's declaration (`lighthouse/cli/supervised.py`: the platform's command), `lighthouse/cli/platform.py` (the
   foreground flags run Node).
-- *The front end*: pnpm-workspace.yaml (`galaxia/platform`), eslint.config.mjs, the kit's and Node SDK's generators
+- *The front end*: pnpm-workspace.yaml (`lighthouse/platform`), eslint.config.mjs, the kit's and Node SDK's generators
   (the definition's path), the kit's build and the compositor's `outDir`, the Playwright suite's helpers and
   webServers, the desktop app's tests (they start `python -m application_layer.server` themselves: on a supervisor
   from 15.0).
 - *CI*: tests.yml (the page's build, the panel lint's path, the TypeScript leg made the only one).
 - *The app repositories* (9): their imports and their Playwright configs' `python -m application_layer.testing.serve`;
-  `application_layer.testing` kept a release as a forwarder to `galaxia.testing`, so each moves in its own time
+  `application_layer.testing` kept a release as a forwarder to `lighthouse.testing`, so each moves in its own time
   (choice 13).
 - *The update scripts* (outside the repository: update-platform.sh, full-restart-22.sh, restart.sh): the page's build
   command, the platform's process patterns (`application_layer\.server --home` becomes the Node command's), the
-  SDK-changed paths, and which restart a change under `galaxia/platform/` needs (`--web`). Changed at 15.11 for the
+  SDK-changed paths, and which restart a change under `lighthouse/platform/` needs (`--web`). Changed at 15.11 for the
   switch and at 15.12 for the paths.
 - *Docs*: this document's 64 mentions, the READMEs, the apps' README.
-- *Live*: `pip install -e .` (the editable install's map of `galaxia_app` and `galaxia_interface` moves), then
-  `lighthouse restart --web --agents` (the context sources' processes import `galaxia_app` as they start) -- or the next
+- *Live*: `pip install -e .` (the editable install's map of `lighthouse_app` and `lighthouse_interface` moves), then
+  `lighthouse restart --web --agents` (the context sources' processes import `lighthouse_app` as they start) -- or the next
   full restart.
 
 ##### 5. What the port drops, and what stays as it is
@@ -8062,7 +8062,7 @@ inside, most in comments and docs):
   an agent service itself). The platform runs only as `lighthouse start` runs it, supervised beside the agent service.
   The harness's Platform runs a supervisor too, as serve.py already does: measured on the browser tests' home, a test
   platform answers its first `/api/home` 1.0-1.2 s after it is started that way, 0.7 s with the agents in its own
-  process (+0.3-0.5 s a platform). `galaxia --out` asks the agent service, started as `lighthouse start` starts it.
+  process (+0.3-0.5 s a platform). `lighthouse --out` asks the agent service, started as `lighthouse start` starts it.
 - *Backends in the server's process* (`[backend] python = "module:Class"`, `app_backend.App`): no app uses one -- the
   eight app repositories', the shipped apps' and the test apps' manifests all say `command` -- only five in-process
   test modules. Refused at load, with why (choice 10).
@@ -8072,7 +8072,7 @@ inside, most in comments and docs):
 - *pycrdt's byte positions* (`_utf16` and its conversions).
 - *The globals and attributes* `server.py` sets (section 1): handed in by `main.ts`.
 - *Routes no one but Lighthouse's own Python tests asks* -- measured: none of the page's, panels', desktop's, the
-  `galaxia` command's, the agent layer's, the harness's, the Playwright suite's or the app repositories' sources names
+  `lighthouse` command's, the agent layer's, the harness's, the Playwright suite's or the app repositories' sources names
   them: `/api/apps/discard` (nothing at all), `/api/gatherers`, `/api/hiding`, `/api/title`, `/api/name`,
   `/api/models`, `/api/read`, `/api/context`, `/api/agent`, `/api/history`, `/api/history/build`, `/api/transcript`,
   `/api/event`, `/api/image`, `/api/chat`, `/api/files`, `/api/sessions` (GET), `/api/send`, `/api/stop`,
@@ -8085,11 +8085,11 @@ inside, most in comments and docs):
   `/_test/*`.
 
 **Kept as it is** -- what something outside the platform reads or writes, held by the black-box suites: the page's
-and panels' protocol on `/_galaxia/ws` (protocol 1.5: messages, ids, streams, errors, the hello's list of calls); the
-apps' protocol and the environment an app is started with (`GALAXIA_APP`, the held clock, Lighthouse's Python and
-`galaxia_app` on its path for an app with no environment of its own: the web service's declaration names both, and
-makes its environment `without_agent` -- in Python, where that rule lives); the panel kit at `/_galaxia/`; each app's
-origin and port (`app_ports.json`: a panel's storage is its origin's); galaxia.db, every table, column, index and
+and panels' protocol on `/_lighthouse/ws` (protocol 1.5: messages, ids, streams, errors, the hello's list of calls); the
+apps' protocol and the environment an app is started with (`LIGHTHOUSE_APP`, the held clock, Lighthouse's Python and
+`lighthouse_app` on its path for an app with no environment of its own: the web service's declaration names both, and
+makes its environment `without_agent` -- in Python, where that rule lives); the panel kit at `/_lighthouse/`; each app's
+origin and port (`app_ports.json`: a panel's storage is its origin's); lighthouse.db, every table, column, index and
 `user_version`, values of the types Python wrote (its statements one file both sides read); the home's files; the
 desktop link; the routes agents and the command use; the harness's control routes. *The same* means: an answer's JSON
 as data -- numbers by value (Python writes an integral float `1.0`, JSON.stringify `1`), keys in the same order where
@@ -8098,7 +8098,7 @@ text compared by code points (a character diff splits no surrogate pair); one cl
 
 ##### 6. What "passes" means
 
-**The suites that exist**, each run against any server by `GALAXIA_TEST_SERVER` (the harness's Platform and serve.py
+**The suites that exist**, each run against any server by `LIGHTHOUSE_TEST_SERVER` (the harness's Platform and serve.py
 take it already):
 
 | Suite | What it covers | Size | The TypeScript platform run by |
@@ -8106,7 +8106,7 @@ take it already):
 | Playwright (`frontend/compositor/e2e`) | the page, the shipped apps' panels, the test apps, slots, drags, contributions, a bare and a fresh home | 80 specs, ~354 tests, three engines (CI's browser job: 67 min) | its webServers: serve.py and web_home.py |
 | The harness's black-box tests | the platform as an app's tests see it | 15 modules, 193 tests (8 modules also reach into the server: sorted in 15.0) | Platform, on a supervisor |
 | The test apps' own | Notepad, Scribe, Shelf, Memo, Beacon; Dock, Launch, Nook, Veil | unit, conformance, Playwright | the same |
-| The app repositories' | Files, Notes, Browser, LaTeX, DocWriter, Paper news, Slack, Terminal, fileedit | 9 repositories, 37 test files | their CI with `GALAXIA_TEST_SERVER`, and by hand here per phase |
+| The app repositories' | Files, Notes, Browser, LaTeX, DocWriter, Paper news, Slack, Terminal, fileedit | 9 repositories, 37 test files | their CI with `LIGHTHOUSE_TEST_SERVER`, and by hand here per phase |
 | The interface's vectors | the capability check (114 cases), `when`, the manifest (100), the wire | data | the TypeScript ports' unit tests |
 
 **Added first (15.0)**:
@@ -8117,7 +8117,7 @@ take it already):
    to their end and cancelled; each test app's process through its whole protocol; an app's origin (files, routes,
    streams, ranges); MCP (`initialize`, `tools/list`, `tools/call`, refusals) as Claude Code and codex send it
    (captured once on a scratch home); the desktop link; the command's routes; and what the agent service calls back,
-   by its effects (a stub agent's launch arguments, `galaxia actors list`'s marks, a new actor's place) -- on the
+   by its effects (a stub agent's launch arguments, `lighthouse actors list`'s marks, a new actor's place) -- on the
    suites' fixed homes and clocks. Recorded from the Python server, answers normalised (times, ids, ports, tokens,
    pids), replayed against either. Its scenarios are listed by part, so each phase runs its own. Precedents:
    tests/compare_servers.py (http.server to FastAPI) and step 22.3's capture.
@@ -8127,18 +8127,18 @@ take it already):
    suite, under its part) or *the Python server's own* (internals: removed with it; the phase that ports that part
    brings a unit test of its own).
 3. **The harness on a supervisor**: Platform runs the home's supervisor, log service and agent service, as serve.py
-   does; the desktop app's tests start the platform the same way; the home builders write galaxia.db by the shared
+   does; the desktop app's tests start the platform the same way; the home builders write lighthouse.db by the shared
    statements (they import `server.avatars` and `folders.in_groups` today); `web_home.py --snapshot` asks `--out`.
 4. **The comparison on the user's home**: step 22's tools for a copy (VACUUM INTO, APFS clones, watches disarmed, the
    stub for every harness), with the platform's reads added -- `/api/home`, every `home.watch` topic, every read call
    of the system tier per group and per agent (Chat's views among them), each app's instances and notices,
-   `platform_ls` and `galaxia actors` of every agent -- each server on its own clone under its own supervisor.
-5. **A CI leg** for the TypeScript platform (the python and browser jobs again with `GALAXIA_TEST_SERVER`), required
+   `platform_ls` and `lighthouse actors` of every agent -- each server on its own clone under its own supervisor.
+5. **A CI leg** for the TypeScript platform (the python and browser jobs again with `LIGHTHOUSE_TEST_SERVER`), required
    part by part as each lands.
 
 **Side by side**: on test homes, each test its own platform; on the user's home's copy, each server on its own clone;
 on the user's home itself, one at a time -- two platforms on one home would run each app's backend twice (two Notes on
-one data folder, Paper news's schedule run twice), both would write galaxia.db, and the agent service calls back only
+one data folder, Paper news's schedule run twice), both would write lighthouse.db, and the agent service calls back only
 the newest platform's connection. Which one `lighthouse start` runs is the web service's declaration: core/services'
 `Service` gains a command of its own (its `argv` follows `python -P -m <run>` today), and `lighthouse start|restart
 --platform ts|python` (and `[platform] server` in config.toml) picks it (choice 12).
@@ -8152,19 +8152,19 @@ their comments, as this repository writes them. Each phase lands on main by step
 | # | What | Size | Checked by | Live with |
 |---|---|---|---|---|
 | 15.0 | The bar, in Python: the conformance suite recorded; the in-process tests sorted; the harness and the desktop app's tests on a supervisor; the clone comparison's tools; the CI leg; the routes of choice 6 dropped, their tests asking the system calls; the web service's declaration able to name another command | 2,500-3,500 lines of Python tests and tools | the Python, Playwright and app repositories' suites, on the Python server as before | `--web` (the dropped routes) |
-| 15.1 | What leaves, out (section 3), on the Python server: the Monitor's backend and `@galaxia/turns` (`home.monitor`, `monitor.py` gone); the page's assets to `frontend/`; the Node build script; `restart.py` to `galaxia/cli/` | 1,500-2,500, mostly moved | the Monitor's specs and its cards on the clones, the same and no slower (monitor_speed); the page's and panels' builds and specs; Chat's 40 views the same | `--web` (the Monitor's backend starts with it); reload |
-| 15.2 | The frame: `protocols/` and the shared modules, `main.ts`, `front/`, `gate/`, `link/` (`client.ts` with calls back, the hello's services, the generated clients), the installer's finding (read only), the interface's readers in `@galaxia/protocol` | 6,000-7,000 | unit tests; the manifest's and the capabilities' vectors through `gate`; the clients against the Python agent and log services (as test_rpc_ts.py); conformance: files, refusals, the sockets' hellos | nothing |
-| 15.3 | `places/` and `reader/`, their tables and rules; organize's calls; the answers to `application.*`; `galaxia actors`' and `groups`' routes; coordinators' scopes | 4,500-5,000 | conformance: organize, folders, tasks, titles, access; the sorted folder, group, task and coordination tests; the clones: `platform_ls`, `lighthouse groups`, every agent's `galaxia actors list` and marks, each group's titles and tasks | nothing |
+| 15.1 | What leaves, out (section 3), on the Python server: the Monitor's backend and `@lighthouse/turns` (`home.monitor`, `monitor.py` gone); the page's assets to `frontend/`; the Node build script; `restart.py` to `lighthouse/cli/` | 1,500-2,500, mostly moved | the Monitor's specs and its cards on the clones, the same and no slower (monitor_speed); the page's and panels' builds and specs; Chat's 40 views the same | `--web` (the Monitor's backend starts with it); reload |
+| 15.2 | The frame: `protocols/` and the shared modules, `main.ts`, `front/`, `gate/`, `link/` (`client.ts` with calls back, the hello's services, the generated clients), the installer's finding (read only), the interface's readers in `@lighthouse/protocol` | 6,000-7,000 | unit tests; the manifest's and the capabilities' vectors through `gate`; the clients against the Python agent and log services (as test_rpc_ts.py); conformance: files, refusals, the sockets' hellos | nothing |
+| 15.3 | `places/` and `reader/`, their tables and rules; organize's calls; the answers to `application.*`; `lighthouse actors`' and `groups`' routes; coordinators' scopes | 4,500-5,000 | conformance: organize, folders, tasks, titles, access; the sorted folder, group, task and coordination tests; the clones: `platform_ls`, `lighthouse groups`, every agent's `lighthouse actors list` and marks, each group's titles and tasks | nothing |
 | 15.4 | `home/`: the home assembled, its shared read, patches by topic, `home.watch`, `/api/home`, `/api/stream` | 1,200-1,500 | conformance: the home, its streams; the Playwright list, folders, groups, tasks, tabs and layout specs (the first party panels need no backend); the clones: the home and every topic the same, no slower (home_speed) | nothing |
 | 15.5 | `apps/`: processes and the protocol's end, events, notices, schedules, settings, contributions, apps' own agents, native views, the control routes | 3,000-3,500 | the harness's tests; the test apps'; the app repositories' but the editors'; the Playwright app-, apps-, platform-, notices and slots specs; conformance: the app protocol and origins; a call and a panel's request no slower (busy_app, panel_start_speed) | nothing |
-| 15.6 | `agents/`: a pane's calls (the `chat` capability), starts, `config`, models | 800-1,000 | the Playwright chat, terminal, turns, views, panes, mini-history and coordinator specs; test_galaxia_pane; Chat's 40 views through each server on the clones; typing, Esc and a first pane no slower (chat_speed, terminal_speed, views_speed) | nothing |
-| 15.7 | `docs/` and `@galaxia/livedocs` | 1,700-2,000 | the sorted editor tests (test_platform_editor's 61); lighthouse-fileedit's, Files' and LaTeX's suites; a parity corpus (changes from real files' histories merged by both: the same text and conflicts) | nothing |
+| 15.6 | `agents/`: a pane's calls (the `chat` capability), starts, `config`, models | 800-1,000 | the Playwright chat, terminal, turns, views, panes, mini-history and coordinator specs; test_lighthouse_pane; Chat's 40 views through each server on the clones; typing, Esc and a first pane no slower (chat_speed, terminal_speed, views_speed) | nothing |
+| 15.7 | `docs/` and `@lighthouse/livedocs` | 1,700-2,000 | the sorted editor tests (test_platform_editor's 61); lighthouse-fileedit's, Files' and LaTeX's suites; a parity corpus (changes from real files' histories merged by both: the same text and conflicts) | nothing |
 | 15.8 | `gateway/` | 600-800 | conformance: MCP as Claude Code and codex ask it, `lighthouse apps`, agapps; a stub agent's launch given the same tools and instructions | nothing |
 | 15.9 | `installer/` (writing): staging, installing, updating, uninstalling, the first run, the catalog; the SDK's environment command | 900-1,100 | test_app_installing, test_app_venvs, test_app_first_run, test_platform_app_catalog as sorted; the apps-page and fresh-first-run specs | nothing |
 | 15.10 | Side by side on the user's home: the whole comparison on the copy's clones; memory and the event loop under its load (40 app instances, a dozen groups); the switch rehearsed on a scratch home, Python to TypeScript and back, a stub agent at work, a relay in use, app backends running | 500 of tools | every read the same; no slower; agents and their terminals go on, every panel reconnects on its port, nothing lost but what any platform restart loses (a live document's unsaved typing) | a trial, if wanted: `lighthouse restart --web --platform ts`, back with `--platform python` |
 | 15.11 | The switch: `lighthouse start` runs the TypeScript platform; its CI leg required, the Python one kept; the update scripts | 200 | every suite on both | `lighthouse restart --web`; reload the page and the desktop window |
-| 15.12a | **Done** (as built below): the Python server (`application_layer/server/`) and installer (`application_layer/installer/`) deleted, with what existed only for them -- the platform choice (`--platform`, `[platform] server`), the agent layer held in the platform (`GALAXIA_AGENT_API`, `--agents in-process|loopback`), their tests, the `platform` extra, the Python CI legs | -20,000 lines of Python | the Python suite and the browser tests on the TypeScript platform; a fresh clone's `pip install -e .` and `lighthouse start`; the live update rehearsed | `pip install -e .`; `lighthouse restart --web` (update-platform.sh, its `--platform` gone) |
-| 15.12b | **Done** (as built below): `application_layer/` moved into `galaxia/` -- the contract's data to `galaxia/platform/protocols/` (its file names kept: definition.json, not apps.json), the SDK, galaxia_app and galaxia_interface's Python, to `galaxia/sdk/` (its pyproject.toml the SDK alone, both packages), the harness to `galaxia/testing/`; the builds, the index and a wheel's apps to `galaxia/platform/{static,panel_kit,index.toml,apps}`; `application_layer.testing` and `import application_layer` forwarders to 15.13; tests/test_layers.py's rules for the application's Python in galaxia/ | ~330 files' paths | the Python and TypeScript suites; a fresh clone's `pip install -e .` and `lighthouse start`; `pip install galaxia/sdk` alone; an app repository's tests through the old names | `pip install -e .` and `node build.mjs`, then `lighthouse restart --agents --web` (update-platform.sh --agents; or the next full restart) |
+| 15.12a | **Done** (as built below): the Python server (`application_layer/server/`) and installer (`application_layer/installer/`) deleted, with what existed only for them -- the platform choice (`--platform`, `[platform] server`), the agent layer held in the platform (`LIGHTHOUSE_AGENT_API`, `--agents in-process|loopback`), their tests, the `platform` extra, the Python CI legs | -20,000 lines of Python | the Python suite and the browser tests on the TypeScript platform; a fresh clone's `pip install -e .` and `lighthouse start`; the live update rehearsed | `pip install -e .`; `lighthouse restart --web` (update-platform.sh, its `--platform` gone) |
+| 15.12b | **Done** (as built below): `application_layer/` moved into `lighthouse/` -- the contract's data to `lighthouse/platform/protocols/` (its file names kept: definition.json, not apps.json), the SDK, lighthouse_app and lighthouse_interface's Python, to `lighthouse/sdk/` (its pyproject.toml the SDK alone, both packages), the harness to `lighthouse/testing/`; the builds, the index and a wheel's apps to `lighthouse/platform/{static,panel_kit,index.toml,apps}`; `application_layer.testing` and `import application_layer` forwarders to 15.13; tests/test_layers.py's rules for the application's Python in lighthouse/ | ~330 files' paths | the Python and TypeScript suites; a fresh clone's `pip install -e .` and `lighthouse start`; `pip install lighthouse/sdk` alone; an app repository's tests through the old names | `pip install -e .` and `node build.mjs`, then `lighthouse restart --agents --web` (update-platform.sh --agents; or the next full restart) |
 
 **Order.** 15.0 and 15.1 first, side by side. 15.2 next. Then 15.3, 15.5 and 15.9 side by side (each its own part:
 each registers its own answers and routes, and touches no other part's files); 15.4 after 15.3 (the home folds in
@@ -8232,10 +8232,10 @@ concurrency and the processes' life (a backend ending mid-call, a panel's hang-u
 7. **The Python server meanwhile**: no new platform behaviour from 15.0 to 15.11, bugs fixed on both, each fix a
    conformance scenario -- *recommended*. Or work goes on, each change to `application_layer/server/` with its
    TypeScript counterpart and scenario in the same commit (a CI check holds it).
-8. **The live documents' merge**: a library, `@galaxia/livedocs`, with difflib's `SequenceMatcher` ported exactly,
+8. **The live documents' merge**: a library, `@lighthouse/livedocs`, with difflib's `SequenceMatcher` ported exactly,
    the platform's `docs/` the service around it -- *recommended*. Or the merge left inside `docs/`; or an npm diff
    (merges and conflicts falling elsewhere than today).
-9. **A Python app's environment**: a command of the Python SDK (`python -m galaxia_app.environment make <folder>`,
+9. **A Python app's environment**: a command of the Python SDK (`python -m lighthouse_app.environment make <folder>`,
    today's `venvs.py`) the TypeScript installer runs -- *recommended*: Python packaging stays with the Python SDK. Or
    all of it in TypeScript, running venv and pip.
 10. **Backends in the server's process** (`[backend] python`): refused at load, with why -- *recommended* (no app uses
@@ -8246,8 +8246,8 @@ concurrency and the processes' life (a backend ending mid-call, a panel's hang-u
     python` -- *recommended*: the parts share state (the changes, the host's instances, the documents' rooms, the
     contributions, one socket per page and panel for every part), so a front sending each part's calls to whichever
     server had ported it would need the two to share it. Or such a front, part by part.
-13. **The repository** (section 4): the contract's data in `galaxia/platform/protocols/`, the Python SDK in
-    `galaxia/sdk/`, the harness in `galaxia/testing/`, moved in 15.12 with a release of forwarder for
+13. **The repository** (section 4): the contract's data in `lighthouse/platform/protocols/`, the Python SDK in
+    `lighthouse/sdk/`, the harness in `lighthouse/testing/`, moved in 15.12 with a release of forwarder for
     `application_layer.testing` -- *recommended*. Or the SDK at the top (`sdk/`, beside `frontend/`), plainer as a
     package of its own; or no forwarder, the nine app repositories changed the same day.
 
@@ -8258,10 +8258,10 @@ for the routes dropped -- or nothing, as no page, panel, app, agent or command u
 with the services' next restart (`update-platform.sh --all-services`, or the next full restart), nothing urgent (it
 bites only a folder made for the first time as a socket is bound).
 
-- **The harness on a supervisor.** `galaxia/testing`'s Platform and `serve` start the test home's
+- **The harness on a supervisor.** `lighthouse/testing`'s Platform and `serve` start the test home's
   supervisor, which runs its log service, its agent service and the server under test as the home's web service --
   `lighthouse start`'s declarations (`platform.py`'s `supervised`); the server stopped through the supervisor first, then
-  everything with its standard input. `GALAXIA_TEST_SERVER` names another server: core/services' `Service` gains
+  everything with its standard input. `LIGHTHOUSE_TEST_SERVER` names another server: core/services' `Service` gains
   `command` (its program in place of `python -P -m <run>`), `supervised.web(..., command=)`. The desktop app's
   end-to-end tests serve the homes they make with `serve --home H --as-is` (not built, the computer's clock). A test
   platform starts in about a second; the harness's 16 modules (202 tests) take 165 s. `lighthouse start --platform` and
@@ -8271,18 +8271,18 @@ bites only a folder made for the first time as a socket is bound).
   chmod'ed 0600 after (utils/rpc's server, core/services' front, the log service, the SDK's context source).
 - **The routes of choice 6 dropped**, with `/api/ws` (section 5's: its own test its only caller, and two of its streams
   gone): an agent's pane's, the list's and the apps' routes the page no longer reads. Deviation: `/api/apps/stage`,
-  `install`, `discard` and `uninstall` stay -- `lighthouse apps install|uninstall|update` posts them (galaxia/cli/apps.py
+  `install`, `discard` and `uninstall` stay -- `lighthouse apps install|uninstall|update` posts them (lighthouse/cli/apps.py
   builds the path, which the plan's search missed). The schema still describes the answers the front end's types are
   made of (app.py's `ANSWERED_BY_CALLS`: its components as before; `pnpm gen:types` changed only the paths). Their
-  tests ask the system tier on the page's own connection (`galaxia/testing/system.py`'s `System`;
+  tests ask the system tier on the page's own connection (`lighthouse/testing/system.py`'s `System`;
   `tests/page_calls.py` for the in-process tests that drove an agent through the pane's routes; `python -m
-  galaxia.testing.system` for the desktop app's tests' apps.start); `test_platform_ws.py` and
+  lighthouse.testing.system` for the desktop app's tests' apps.start); `test_platform_ws.py` and
   `tests/compare_servers.py` went with what they tested; the probes read and type through the system tier.
 - **The platform conformance suite**, `tests/platform_conformance/` (its `__init__` says how it runs): 52 scenarios
   by part -- front 8, gate 5, link 4, apps 5, places 7, reader 4, home 4, agents 5, docs 2, gateway 4, installer 4 --
   246 recorded exchanges, among them every call of the page's connection (105) and of a panel's (43) made with no
   arguments. Recorded from the Python server (`recorded/<part>.json`), normalised (`normalise.py`), replayed against
-  `--platform python|ts` (`GALAXIA_TEST_PLATFORM`); `tests/test_platform_conformance.py` runs it in the Python job
+  `--platform python|ts` (`LIGHTHOUSE_TEST_PLATFORM`); `tests/test_platform_conformance.py` runs it in the Python job
   (25 s), the ts part skipped until the bundle exists. Each part's module says the rules it holds and the modules they
   are written in. Its coverage is a start, not every rule: not yet a scenario of layout.*, notify.*, history.complete
   and its jobs, agents.upload, the streams past their first item (agents.events' and watch_events', agents.now),
@@ -8300,16 +8300,16 @@ bites only a folder made for the first time as a socket is bound).
   copy, its watches disarmed, its apps' ports forgotten, under a supervisor of its own, no live updates, the stub in
   every harness's place; every home-wide read (/api/home, home.read, home.watch per topic, apps.list, the catalog, the
   requests, ag's settings), each group's (its apps, events, tasks) and a sample of agents' (state, detail, transcript,
-  history, events, tasks; platform_ls and `galaxia actors folders` of those the platform runs), each normalised and
+  history, events, tasks; platform_ls and `lighthouse actors folders` of those the platform runs), each normalised and
   timed, then compared. Run once (2026-12-03), the Python server against itself on two clones of the shared snapshot of
 the user's home (24 agents sampled, 12 groups; each side 19-23 minutes): every answer the same (263 reads), so the
 tool's normalising holds on a real home. Its times are a baseline, not yet a comparison: with live updates off the
 agent service reads each agent's state afresh from a 3.5 GB log, so the home-wide reads (/api/home, home.read,
-home.watch: 7-25 s median), agents.state (11-26 s), platform_ls and `galaxia actors folders` (5-8 s) are the agent
+home.watch: 7-25 s median), agents.state (11-26 s), platform_ls and `lighthouse actors folders` (5-8 s) are the agent
 layer's cold costs and vary between runs; a page's own reads (an agent's detail, events, transcript, history; a group's
 apps) are 2-70 ms. 15.10 compares the two servers on clones warmed alike, several rounds each.
 - **The CI legs**: `python-platform-ts` (the conformance suite and the harness's black-box modules) and
-  `browser-platform-ts` (Chromium's projects), each on the TypeScript bundle through `GALAXIA_TEST_SERVER`, each
+  `browser-platform-ts` (Chromium's projects), each on the TypeScript bundle through `LIGHTHOUSE_TEST_SERVER`, each
   passing with nothing to run until the bundle exists, and allowed to fail (`continue-on-error`) until its parts are
   ported.
 
@@ -8318,8 +8318,8 @@ apps) are 2-70 ms. 15.10 compares the two servers on clones warmed alike, severa
 What leaves the platform, out, on the Python server -- landed 2026-12-03 in four pieces, beside 15.0. Live with
 `lighthouse restart --web` and a reload (below).
 
-- **`restart.py`** (an unsupervised platform stopped and started) is the command's: `galaxia/cli/restart.py`, its
-  worker `python -m galaxia.cli.restart --worker`; `lighthouse restart` and `stop` call it as before.
+- **`restart.py`** (an unsupervised platform stopped and started) is the command's: `lighthouse/cli/restart.py`, its
+  worker `python -m lighthouse.cli.restart --worker`; `lighthouse restart` and `stop` call it as before.
 - **The build is `build.mjs`** at the workspace's root, Node's own modules alone: pnpm found (corepack, a pnpm of one's
   own, npx), the workspace installed and the kit, the page and the shipped apps' panels and backends built, one build
   at a time, a failed step told with its output -- `node build.mjs [--if-needed]` by hand, `--check` (what is wrong, a
@@ -8331,37 +8331,37 @@ What leaves the platform, out, on the Python server -- landed 2026-12-03 in four
   ~55 ms where Python's takes 3), the build run through Node, and `python -m application_layer.server.page_build`
   forwarding to `node build.mjs` for a release (the update scripts outside the repository run either).
 - **The page's assets are the front end's**, and the page's build puts them beside the page, where the platform serves
-  them (static/): the vendored scripts in `frontend/packages/vendor` (@galaxia/vendor; into static/vendor/ by the
+  them (static/): the vendored scripts in `frontend/packages/vendor` (@lighthouse/vendor; into static/vendor/ by the
   compositor's `besideThePage`, and Chat's panel's dist/vendor/ as before); the avatars' pictures and hello.toml, with
   the scripts that draw them and the mark (`art/`, Python, run by hand: tests/test_layers.py's top level allows
-  frontend/ for them), in @galaxia/ui (`frontend/packages/ui/avatars`, `art`; into static/avatars/); the icons and the
+  frontend/ for them), in @lighthouse/ui (`frontend/packages/ui/avatars`, `art`; into static/avatars/); the icons and the
   PWA manifest -- now a file, the bytes the route made -- in the compositor's `public/`; Chat's example view in
   `apps/chat/examples/`. avatars.py, server.py and api/page.py read static/; a file not built answers 404. All 282
   asset URLs (the page with its scripts inside it, /vendor, /icons, the manifest, each avatar and its bare form, and
   the refusals) answer the same status, type, cache, CSP and bytes. (An edited hello.toml now shows once the page is
   built again.)
-- **`@galaxia/turns`** (`frontend/packages/turns`): Chat's backend's `view/` moved whole -- an agent's view, a turn's
+- **`@lighthouse/turns`** (`frontend/packages/turns`): Chat's backend's `view/` moved whole -- an agent's view, a turn's
   files and commands, what it did to a file, kept from a cursor and on disk (keep.ts's Chats) -- with AgentAPI's
   generated types (agent_api.json's `generated.typescript` now names it) and their tests (work, esc); it imports no
-  SDK: Chats reads through an `Agents` of the system tier's shape, which `system.of(galaxia).agents` is. Chat's backend
+  SDK: Chats reads through an `Agents` of the system tier's shape, which `system.of(lighthouse).agents` is. Chat's backend
   imports it; tests/chat_backend.py runs its driver.
-- **The Monitor's backend** (`apps/monitor/backend`, on @galaxia/app and @galaxia/turns, built with the page into
+- **The Monitor's backend** (`apps/monitor/backend`, on @lighthouse/app and @lighthouse/turns, built with the page into
   dist/backend.mjs): `POST cards {actors}` -> {actors}, each card monitor.py's `actor` ported key for key (cards.ts:
   texts counted and cut in code points, Python's whitespace and truth), 120 at most, 6 read at once, one actor's error
   its own card's; its Chats keeps what it read in the Monitor's data folder (`chats/`). Its manifest has the backend
-  and the `chat` capability (agents.events, event_body, watch_events, now); its panel asks `galaxia.request("cards")`.
+  and the `chat` capability (agents.events, event_body, watch_events, now); its panel asks `lighthouse.request("cards")`.
   It starts with the platform, as Chat's does (server.py's STARTED_WITH), so the first open after a restart waits for no
   process. **`home.monitor` and `monitor.py` are gone**: the definition, the kit's and both SDKs' generated calls, the
   shell's handler; chat_turns.py keeps `changes` for docs.changes (the TypeScript platform's `docs/` takes
-  @galaxia/turns in 15.7). tests/test_platform_monitor.py is tests/test_app_monitor.py: recorded turns through
-  @galaxia/turns' driver, then cards.ts's card in Node.
+  @lighthouse/turns in 15.7). tests/test_platform_monitor.py is tests/test_app_monitor.py: recorded turns through
+  @lighthouse/turns' driver, then cards.ts's card in Node.
 - **Checked**: on clones of a copy of the user's home, the cards of every one of its 547 agents (529 with a turn, 18
   none) made by each tree of the same turns -- the old monitor.py over the old view/, the new cards.ts over
-  @galaxia/turns (each turn's files and commands read by @galaxia/turns' driver, its pages by the agent layer's
+  @lighthouse/turns (each turn's files and commands read by @lighthouse/turns' driver, its pages by the agent layer's
   events.py) -- the same, every one; a sample of 6 through the real backends (home.monitor asking Chat's backend; the
   Monitor's backend's `cards`, one actor a request), cold and warm, the same (in that in-process platform, whose every
   home read takes 15-60 s on this home, 292 s cold against 450, 0.29 s warm against 0.38); Chat's views of 10 sessions
-  (the 4 longest, 6 at random) made by the old view/ and by @galaxia/turns, the same as Chat's tests compare views and
+  (the 4 longest, 6 at random) made by the old view/ and by @lighthouse/turns, the same as Chat's tests compare views and
   as JSON. The conformance suite: the Monitor's listing (its backend's command, `chat`) and the page's hello without
   home.monitor recorded again in front, gate, apps, places and home (the rest as recorded; gate's
   `an_instance_of_another_app` differs on main as it does here, left as it was). The Playwright specs of the Monitor
@@ -8369,7 +8369,7 @@ What leaves the platform, out, on the Python server -- landed 2026-12-03 in four
   terminal, page-reads, snapshot: 80 passed). No slower: monitor_speed (its list now the Sidebar's frame), main against
   this, 15 rounds in Chrome, medians -- opened 31.1 / 31.2 ms, its cards read and drawn 214.4 / 212.8, a card picked
   10.9 / 11.8, opened again 31.8 / 30.9 (an update arriving, a frame either way between runs). The backends' and
-  @galaxia/turns' own tests, the Monitor's panel's, typecheck, lint, format, the kit's and Node SDK's generated calls,
+  @lighthouse/turns' own tests, the Monitor's panel's, typecheck, lint, format, the kit's and Node SDK's generated calls,
   test_layers, the touched Python modules (399 tests).
 - **Live**: `lighthouse restart --web` (the platform starts the Monitor's backend; the page's build runs first, after a
   pull) and a reload of the page and the desktop window. The update scripts' build step may stay as it is (the old
@@ -8377,9 +8377,9 @@ What leaves the platform, out, on the Python server -- landed 2026-12-03 in four
 
 ##### As built (15.2)
 
-The frame, landed 2026-12-03: `galaxia/platform/`, `@galaxia/platform` (TypeScript, strict), bundled by its build.mjs
+The frame, landed 2026-12-03: `lighthouse/platform/`, `@lighthouse/platform` (TypeScript, strict), bundled by its build.mjs
 (rolldown) into one file, `dist/platform.mjs` (about 380 KB), which the root's build.mjs builds with the page. Live with
-nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_SERVER`, the conformance suite's
+nothing: no platform of anyone's runs it -- only a test names it (`LIGHTHOUSE_TEST_SERVER`, the conformance suite's
 `--platform ts`).
 
 - **The layout** (section 2's): `src/main.ts` alone imports the parts, builds them in order and hands each the
@@ -8388,7 +8388,7 @@ nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_
   `link.ts`: AgentCalls, Callbacks, LogCalls; `installer.ts`: InstalledApps) and the generated types of AgentAPI and the
   log (`agent_api.gen.ts`, `log.gen.ts`, types alone); `src/shared/` the shared modules -- `home.ts` (the home's layout,
   its sockets placed as core/home.py places them, the address file), `clock.ts`, `changes.ts` (the bus), `store.ts`
-  (galaxia.db on node:sqlite: a table declared by its owner, written by its owner alone, `user_version` 1, BEGIN
+  (lighthouse.db on node:sqlite: a table declared by its owner, written by its owner alone, `user_version` 1, BEGIN
   IMMEDIATE; the move, merge and discard of rows come with places/ in 15.3) -- and, beyond the plan's four, `http.ts`
   (answers as the page reads them, JSON as Python's json.dumps writes it, a POST's body), `phases.ts` (what "not here
   yet" says) and `built.ts` (where the page's and the kit's builds are, beside the Python server until 15.12);
@@ -8402,13 +8402,13 @@ nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_
   assets, vendor, icons, the manifest, avatars and `?bare`, apps' marks), each app's origin (`origins.ts`: its panel's
   files and the kit framed -- frame-ancestors, nosniff, no-store, Origin-Agent-Cluster -- 405, 404, a write from
   elsewhere 403, a body over 40 MB 413), the sockets by `ws` in noServer mode (`sockets.ts`: a message and its bytes'
-  frame, @galaxia/protocol's pack and unpack), the desktop link (`desktop.ts`: no Origin, the home's token first, 1008
+  frame, @lighthouse/protocol's pack and unpack), the desktop link (`desktop.ts`: no Origin, the home's token first, 1008
   else). The routes the Python server answers that a part not here yet owns (`routes.ts`: the table, each with its
   owner) answer 501 `{"error": "<METHOD> <path>: not here yet (the TypeScript platform's <part>/, step 15.N)"}` -- a
   POST's body read first, as every one of them takes a JSON object.
 - **gate/**: `gate.ts`'s `serve` -- calls.py's `serve` and capabilities.py's `check` as one: the call known, its
   instance found (the compositor's: none unless it names one; through places/' `Instances`, none before 15.3), the one
-  check (@galaxia/protocol's `check`, pinned by the interface's vectors), then the part that registered its answer, or
+  check (@lighthouse/protocol's `check`, pinned by the interface's vectors), then the part that registered its answer, or
   "not here yet" (`owners.ts`: every call of the definition's but the page's own has its part; a test holds it);
   `connection.ts`: ProtocolSocket's protocol (hellos, a major version refused with 1002, calls side by side, replies,
   streams and cancels, a handler's call to the other side, even ids), the page's (the compositor: SERVED) and a panel's
@@ -8423,12 +8423,12 @@ nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_
   15.2 no part answers one, so the hello names none and the agent service treats the platform as away for them (each
   call back's `away`). `log.ts`, the log service's client (log.json names no callers). Only link/ imports the generated
   clients (`agent_api_client.gen.ts`, `log_client.gen.ts`).
-- **The interface's readers in @galaxia/protocol** (their own commit): galaxia_interface's manifest.py
+- **The interface's readers in @lighthouse/protocol** (their own commit): lighthouse_interface's manifest.py
   (`parseManifest`, the Manifest's data, `toDict` as the host answers it, `tooNew`, `panelPath`, `offers`, `added`,
   `checkedOf` for the check, the schema's tables -- the schema and capabilities data generated into
   `interface.gen.ts`, `check:interface`), links.py, schedules.py (time zones through Intl, Python's fold-0 search),
   events.py, and what of contributions.py `when.ts` lacked (`POINTS`, `targetOf`); `loadManifest` and `firstParty`,
-  Node's alone, at `@galaxia/protocol/node`. Held to the vectors: the manifest's 100, the schedules' 9, the wire's
+  Node's alone, at `@lighthouse/protocol/node`. Held to the vectors: the manifest's 100, the schedules' 9, the wire's
   links, the contributions'. Beside them, 162 manifests and 22 folders of edge cases read by both: the same but for the
   words of a syntax error (TOML's, JSON's, a pattern's regex). Integral floats come out as integers (equal as data);
   `when.ts`'s refusals now name a value as Python's repr does. `"sideEffects": false` keeps the kit's bundle at its size.
@@ -8436,22 +8436,22 @@ nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_
   feed, an error of its kind, "invalid" for an op with none, as the Answerer), cancelled with the request or the
   connection; `ended()`; `reconnect: false`. generate.py writes a record's other keys `unknown` in a client where a named
   field is of another type. agent_api.json and log.json name the platform's generated files (no op, no version).
-- **How it starts**: `node galaxia/platform/dist/platform.mjs` with the Python server's flags (`--home --host --port
+- **How it starts**: `node lighthouse/platform/dist/platform.mjs` with the Python server's flags (`--home --host --port
   --agents supervised|socket --ready-file --test-control --clock-behind --live-updates --watch-stdin --build --routes`;
   `--agents in-process|loopback` and `--out` refused, `--open` and `--first-run` said and let be). As the Python one, it
   waits for the agent service and attaches before it listens, then tells `serve_at` and writes run/address.json (live
-  updates), watches its lifeline, stops on SIGTERM, SIGHUP or SIGINT. `galaxia/cli/supervised.py`'s `TS_PLATFORM` and
+  updates), watches its lifeline, stops on SIGTERM, SIGHUP or SIGINT. `lighthouse/cli/supervised.py`'s `TS_PLATFORM` and
   `ts_command()` (node, `--disable-warning=ExperimentalWarning`: node:sqlite's, in Node 22) are the web service's
   `command` for it; the conformance suite's `--platform ts` runs that.
-- **The build**: the root's build.mjs builds `@galaxia/platform` with the page (STEPS), `galaxia/platform` among its
-  SOURCES, its bundle among what `wrong()` checks ("the TypeScript platform, galaxia/platform/, is not built");
+- **The build**: the root's build.mjs builds `@lighthouse/platform` with the page (STEPS), `lighthouse/platform` among its
+  SOURCES, its bundle among what `wrong()` checks ("the TypeScript platform, lighthouse/platform/, is not built");
   page_build.py the same, tests/test_page_build.py holding the two alike; build.test.mjs.
 - **Checks**: the platform's tests (30: the router and the own-page rules; front over real HTTP and WebSockets on built
   files of its own; the gate's tables, its check and a connection's protocol; the import rules -- only main.ts imports
   parts, no part another, only link/ the generated clients and utils/rpc, only front/ node:http and ws, only apps/ and
   installer/ start processes -- each rule shown to catch what it forbids; the finding; link/ against a fake agent service, then the
   real agent and log services on a scratch home, the agent service killed and started again under `rings`, `actors_list`
-  calling `application.marks` back on both connections), run by `pnpm --filter @galaxia/platform test` and, with the
+  calling `application.marks` back on both connections), run by `pnpm --filter @lighthouse/platform test` and, with the
   scratch home, tests/test_platform_ts.py in the Python job, which also holds the conformance suite's front, gate and
   link scenarios on the bundle. The conformance suite against the TypeScript platform: front 8 scenarios, 0 differences
   (9 exchanges not here yet: /api/home, /api/apps, the catalog, /api/seen, an instance opened); gate 5, 0 differences
@@ -8461,7 +8461,7 @@ nothing: no platform of anyone's runs it -- only a test names it (`GALAXIA_TEST_
   yet. Against the Python server, every part as recorded. The suite's `compare` tells "not here yet" apart -- an
   exchange that says it, the rest of a scenario once one raised so, a difference after one in its scenario, a map of
   answers call by call -- and two scenarios say a refused stream's why where they raised (gate's home.watch, home's).
-  typecheck, lint (eslint covers galaxia/platform: its generated files' length and empty argument types let be),
+  typecheck, lint (eslint covers lighthouse/platform: its generated files' length and empty argument types let be),
   format (120 columns, its generated files ignored), test_layers, test_rpc_ts (8), test_page_build.
 
 ##### As built (15.3)
@@ -8478,7 +8478,7 @@ platform of anyone's runs the bundle.
   of_groups, tree, coordinators, groups, calls, actors and -- its listing and platform_ls -- `ls.ts`, manage, home's
   `join`), task_links.py, access.py, app_policy.py (read only: the choice is written by apps/), and
   application_side.py (`application.ts`: group_titles, give_title, tasks, marks, place, placed, groups_changed,
-  agent_discarded, and -- so that `galaxia actors` and a move work before apps/ -- runs_apps, apps, app_instances,
+  agent_discarded, and -- so that `lighthouse actors` and a move work before apps/ -- runs_apps, apps, app_instances,
   app_agents; start_app_agent is apps/'). Deviation: `marks` is places/' (the folders' paths), not reader/'s.
   groups.*, folders.*, tasks.*; POST /api/folders, /api/gatherer-folders, /api/tasks, /api/actors/<op>,
   /api/groups/manage. What it offers (`protocols/places.ts`): the folders' join for the home, the changes' counts, a
@@ -8486,7 +8486,7 @@ platform of anyone's runs the bundle.
   `CatalogParts` onTask, onTaskAllowed and open (app_catalog.py's `_windows`: `Places.windows`), main.ts's stand-ins for
   them dropped (209e51d0).
 - **The instances** (`instances.ts`, `open.ts`): app_host.py's instances, attachments and their records -- read back
-  once a group from AgentAPI's `app_events`, the home's own in galaxia.db's `home_instances` -- the instance key per
+  once a group from AgentAPI's `app_events`, the home's own in lighthouse.db's `home_instances` -- the instance key per
   folder, checkout or repository (git's answer read from the checkout's own files, `.git` and `commondir`: a part
   starts no process), an instance taken over by an app that replaces another; the routes /api/apps/open, close, rename,
   attach, detach; apps.open, close, rename, sleep, agents.attached, attach, detach, instances.list, close; the gate's
@@ -8500,9 +8500,9 @@ platform of anyone's runs the bundle.
   microseconds); places/lock.ts an async lock where the Python held one across an AgentAPI call (a change of the
   folders made whole, a coordinator agent's start, the scopes followed); a group's read's follow-up (task_links'
   `onLoad`) reads it again at once (an AsyncLocalStorage), as the Python's re-entrant read did.
-- **Checked**: galaxia.db's 33 schema entries the same text both sides and `user_version` 1 (made by Python, made by
+- **Checked**: lighthouse.db's 33 schema entries the same text both sides and `user_version` 1 (made by Python, made by
   TypeScript). The conformance suite, 4 scenarios added to places, recorded from the Python server (a folder closed and
-  reopened; an actor's `galaxia actors` folder operations; a task's actors moved to another group together, the task
+  reopened; an actor's `lighthouse actors` folder operations; a task's actors moved to another group together, the task
   with them; a folder made a group and merged back, given a group of its own and made a folder again, an actor on its
   own and back -- the risk of this phase, a change of groups across the parts' records, but for instances): places 11
   scenarios, reader 4, front, gate and link -- 0 differences on the TypeScript platform, none of its "not here yet"
@@ -8521,20 +8521,20 @@ The installer, writing -- landed 2026-12-03 in four pieces (0aaebf6a, e613df71, 
 paragraph). Live with nothing: the TypeScript platform runs only under a test until 15.10; the Python installer's
 switch to the SDK's environment code is the same code it ran (no restart needed; `pip install -e .` not needed).
 
-- **A Python app's environment is the Python SDK's** (choice 9): `galaxia_app.environment` holds what
+- **A Python app's environment is the Python SDK's** (choice 9): `lighthouse_app.environment` holds what
   application_layer/installer/venvs.py held -- dependencies, package, interpreter, make, the library's wheels -- and is
-  a command, `python -m galaxia_app.environment make FOLDER [--if-needed] [--base PYTHON]` (the interpreter said on
+  a command, `python -m lighthouse_app.environment make FOLDER [--if-needed] [--base PYTHON]` (the interpreter said on
   stdout; VenvError's words on stderr, exit status 1) and `dependencies FOLDER`. venvs.py keeps its names as a forwarder
   for the Python installer and server, which call the same code in-process: both make the same environment
   (test_app_venvs: the command's environment, nothing made where nothing is needed, a failure said).
-  A platform in another language is told Lighthouse's Python by the web service's declaration, `GALAXIA_PLATFORM_PYTHON`
-  (galaxia/cli/supervised.py's PYTHON_ENV, set only with a `command`); the TypeScript side's `shared/python.ts` reads it
-  and puts this Lighthouse's galaxia_app first on PYTHONPATH (`built.ts`'s `sdk`, in a checkout; `appsIndex`, Lighthouse's
+  A platform in another language is told Lighthouse's Python by the web service's declaration, `LIGHTHOUSE_PLATFORM_PYTHON`
+  (lighthouse/cli/supervised.py's PYTHON_ENV, set only with a `command`); the TypeScript side's `shared/python.ts` reads it
+  and puts this Lighthouse's lighthouse_app first on PYTHONPATH (`built.ts`'s `sdk`, in a checkout; `appsIndex`, Lighthouse's
   index) -- what apps/ (15.5) needs too, to run an app's backend on Lighthouse's Python.
-- **`galaxia/platform/src/installer/`**, each module a Python one's rules: `installing.ts` (installing.py: staged from a
+- **`lighthouse/platform/src/installer/`**, each module a Python one's rules: `installing.ts` (installing.py: staged from a
   folder -- copied as shutil.copytree copies it, NOT_COPIED at every depth, links as links -- a git URL by `git clone
   --depth 1` as a process of its own with no prompt, or an index name; installed, updated in place keeping data/,
-  discarded, uninstalled; `git ls-remote` for the newest commit; the index, GALAXIA_APPS_INDEX; staged apps a day old
+  discarded, uninstalled; `git ls-remote` for the newest commit; the index, LIGHTHOUSE_APPS_INDEX; staged apps a day old
   swept), `environment.ts` (the SDK's command run for an app with dependencies; deviation: whether it has any is read
   here too, the SDK's `dependencies` rule, so that an app with none is installed at once, as the Python installer
   installs it, and no Python starts -- a Python's start left an app found half installed in a catalog read meanwhile),
@@ -8584,12 +8584,12 @@ switch to the SDK's environment code is the same code it ran (no restart needed;
 apps/, landed 2026-12-03 in two pieces (d3640993, a384fa86, and this paragraph). Live with nothing: no platform of
 anyone's runs the bundle.
 
-- **apps/** (`galaxia/platform/src/apps/`), each module's docstring carried over as its comments, rule by rule:
+- **apps/** (`lighthouse/platform/src/apps/`), each module's docstring carried over as its comments, rule by rule:
   `process.ts` (apps/process.py: each backend a process over the protocol on its stdin and stdout -- `wire.ts` the
-  lines and their bytes, @galaxia/protocol's Peer the requests both ways, Lighthouse's ids even -- the app's hello read
+  lines and their bytes, @lighthouse/protocol's Peer the requests both ways, Lighthouse's ids even -- the app's hello read
   first and Lighthouse's after, another major refused and never started again; restarted after its backoff; stopped by
   its stdin, SIGTERM, SIGKILL; its log at <home>/apps/<name>/log, rotated; a Python app on shared/python.ts's
-  Lighthouse's Python with built.ts's `sdk` first on its path, the platform's own GALAXIA_PLATFORM_PYTHON taken out),
+  Lighthouse's Python with built.ts's `sdk` first on its path, the platform's own LIGHTHOUSE_PLATFORM_PYTHON taken out),
   `backend.ts` (app_backend.py's App as ProcessApp holds it: every handler; a request's stream relayed as events,
   chunks or frames; a file checked, `served.ts`), `host.ts` (app_host.py's jobs that are apps/': the apps found, found
   again as the installer's `follow` tells, a changed one's backend stopped; backends started on first need -- `[backend]
@@ -8598,7 +8598,7 @@ anyone's runs the bundle.
   service, a run of one group's in one insert, held for a group with no log yet and tried again), `live.ts` (a
   following of an instance, read again as the log's feed rings), `tools.ts` (tools called, a tool its panel answers
   asked of its panels), `notices.ts`, `schedules.ts`, `settings.ts` (with app_policy.py's `choose`), `contributions.ts`,
-  `own_agents.ts` (galaxia.db's own_agents, apps/' table; app_agents.py's Messenger, `start`, `adopt_all`),
+  `own_agents.ts` (lighthouse.db's own_agents, apps/' table; app_agents.py's Messenger, `start`, `adopt_all`),
   `native.ts` (the desktop app's link handed to the apps that ask `native_view`), `panels.ts` (api/panel_socket.py's
   apps side: ui.on_message, requests.stream, panel_tool, the page's handlers, settings told), `calls.ts` (the gate's
   answers owners.ts names apps/': events.*, tools.call, notices.*, panels.*, data.*, settings.get, badges.set,
@@ -8616,10 +8616,10 @@ anyone's runs the bundle.
   PanelSide (protocols/gate.ts) and knows whether its page is on this machine; `backendCalls` (a backend's hello);
   a backend's seat per instance. front/: answers sent as they come (`Res.stream`) and files with their ranges
   (`ranges.ts`: Starlette's FileResponse); an app's backend's /api/ handed to apps/. owners.ts: apps.start apps/'.
-  @galaxia/protocol's check names a wrong argument's type as Python does ("not int"). supervised.py: a platform not in
+  @lighthouse/protocol's check names a wrong argument's type as Python does ("not int"). supervised.py: a platform not in
   Python started without what ties it to an agent's session (`without_agent`), as the Python one starts its apps.
 - **Deviations**: a backend whose start failed is stopped (the Python server left its supervising thread restarting
-  it); a stream's failure told an app's backend says the call first (@galaxia/protocol's Peer); nothing else known.
+  it); a stream's failure told an app's backend says the call first (@lighthouse/protocol's Peer); nothing else known.
 - **Checks**: the platform's tests (apps.test.ts: a backend's hello and calls both ways, one ending mid-call failing
   the call "gone" and started again after its backoff, another major refused, its environment; a panel's tool
   answered, the panel hanging up mid-call -- the call's error "the panel went"; apps_kept.test.ts: writes in order and
@@ -8632,20 +8632,20 @@ anyone's runs the bundle.
   agents/' POST /api/sessions, not here yet); places/an_instance_s_place passes; on the Python server every part as
   recorded. test_platform_ts.py holds apps' scenarios in the Python job. The harness's black-box tests on the
   TypeScript platform (test_testing_harness, test_app_contributions, test_app_launcher, test_app_node,
-  test_app_notifications, test_app_process, test_galaxia_dx_platform, test_galaxia_instances_close,
-  test_galaxia_settings, test_home_instances, test_page_socket, test_app_chat): 93 tests, 76 pass, the rest stopped
+  test_app_notifications, test_app_process, test_lighthouse_dx_platform, test_lighthouse_instances_close,
+  test_lighthouse_settings, test_home_instances, test_page_socket, test_app_chat): 93 tests, 76 pass, the rest stopped
   at home/ (home.read, /api/home) or agents/ (config.*, agents.*, POST /api/sessions) not here yet -- none at apps/.
   App repositories against the TypeScript platform: Notes' 92 tests pass; Paper news' 34 but its platform test, which
   reads its notices from /api/home (home/), and with them read from the host's records instead passes -- its backend
   fetching in its process, its notification of one key, its schedule run by /_test/schedules. Typecheck, lint, format,
-  test_layers, the kit's and @galaxia/protocol's and @galaxia/app's tests.
+  test_layers, the kit's and @lighthouse/protocol's and @lighthouse/app's tests.
 - **Left**: the in-process tests sorted as apps/' (test_platform_app_host, test_app_host_served, test_app_kit,
   test_app_notices, test_app_schedules, test_app_replaces, test_app_agent_messages, test_platform_app_catalog) still
   run against the Python server in its own process: their rules are the conformance scenarios', the harness's and the
   unit tests' above where those reach them; moved whole by 15.12 at the latest. A live notice's list and an app's
   instances in the home are home/'s to fold in (15.4: notices.ts's Kept is ready for it).
 - **Afterwards** (2026-12-03, a follow-up of 15.8's): `application.start_app_agent`, missed here, is answered by apps/
-  (calls.ts's `callbacks`, registered with link/ by main.ts beside places/' `application` calls): `galaxia actors new
+  (calls.ts's `callbacks`, registered with link/ by main.ts beside places/' `application` calls): `lighthouse actors new
   --<app>` starts an app's own agent on the TypeScript platform as on the Python one -- own_agents.ts's
   `startWithAgent`, what apps.start makes -- the app's refusal the agent layer's Refused, in its words. Conformance:
   apps/an_app_s_own_agent, recorded from the Python server (the command as an actor's shell runs it, the instance, its
@@ -8658,7 +8658,7 @@ anyone's runs the bundle.
 home/, landed 2026-12-03 in two pieces (be65c0d0, 80795e85, and this paragraph). Live with nothing: no platform of
 anyone's runs the bundle.
 
-- **home/** (`galaxia/platform/src/home/`, since step 15b `overview/`), derived only -- it writes no table and keeps nothing but the read shared and
+- **home/** (`lighthouse/platform/src/home/`, since step 15b `overview/`), derived only -- it writes no table and keeps nothing but the read shared and
   each read's changes -- each module's docstring carried over as its comments, rule by rule: `view.ts` (views/home.py:
   the agent layer's `home_agents` with every part's records folded in -- places/' folders, titles and tasks; reader/'s
   hidden, saved, seen and avatars; apps/' open notifications, its notices.ts's Kept read on from what was written
@@ -8667,10 +8667,10 @@ anyone's runs the bundle.
   another rang or it is older than SHARED_SECONDS, one at a time, an async turn where the Python held a lock -- the
   groups each instance is in taken before the home's own instances are read, as the Python did; READ_TRIES for a change
   of groups or folders across a read; GET /api/home, its failure 500 in the Python's words), `hub.ts` (hub.py: Watch,
-  Hub, AgentChanges), `records.ts`, `patch.ts`, `topics.ts`, `versions.ts` (sync/: the kinds are @galaxia/protocol's
+  Hub, AgentChanges), `records.ts`, `patch.ts`, `topics.ts`, `versions.ts` (sync/: the kinds are @lighthouse/protocol's
   `HOME`, the page's copy; `diff` with Python's == -- objects by their keys, a number and true or false by value --
   `quiet`, topics, each read's changes made once per base, KEPT bases; `apply` is the page's alone,
-  @galaxia/protocol's applyHomePatch, the platform applying none), `calls.ts` (apps/home.py: home.read, home.watch --
+  @lighthouse/protocol's applyHomePatch, the platform applying none), `calls.ts` (apps/home.py: home.read, home.watch --
   whole, then each read's changes from the one sent before, cut to `topics`, every group's apps read first where
   `instances` is followed -- apps.list), `stream.ts` (api/stream.py: GET /api/stream's events in the Python's order --
   the agent, the other actors, the home -- each sent as soon as it is read, keep-alives, `home-patch`; an `agent` that
@@ -8716,7 +8716,7 @@ anyone's runs the bundle.
 gateway/, landed 2026-12-03 in two pieces (a17ec9a9, the conformance suite's part, recorded from the Python server;
 55972705, the part) and this paragraph. Live with nothing: no platform of anyone's runs the bundle.
 
-- **gateway/** (`galaxia/platform/src/gateway/`, since step 15b `tool_gateway/`), each module's docstring carried over as its comments, rule by rule:
+- **gateway/** (`lighthouse/platform/src/gateway/`, since step 15b `tool_gateway/`), each module's docstring carried over as its comments, rule by rule:
   `mcp.ts` (mcp.py, by hand on the MCP SDK's types alone -- choice 3: `@modelcontextprotocol/sdk` a dev dependency,
   imported as types, so the bundle carries none of it -- initialize with the version asked or 2025-06-18, ping,
   tools/list with each endpoint's listing kept and told, tools/call, a notification or a batch of them 202 with no
@@ -8757,9 +8757,9 @@ gateway/, landed 2026-12-03 in two pieces (a17ec9a9, the conformance suite's par
 - **Found, left as the Python server does it** (the freeze; each a fix for both servers, choice 7, not made here):
   a "group" app with any number of instances (Shelf) is opened anew at each call of an agent in no task with one --
   `resolve` reuses only an instance it may use through a task, so a group's own instance never counts (the scenario
-  pins it: three calls, three Shelves); and `application.start_app_agent` (`galaxia actors new --<app>`, apps/' since
+  pins it: three calls, three Shelves); and `application.start_app_agent` (`lighthouse actors new --<app>`, apps/' since
   15.5) is not answered by the TypeScript platform: "not here yet" -- the scenarios start an app's own agent with
-  apps.start and message it with `galaxia actors send`. (Both since done: the second, 15.5's "Afterwards"; the first,
+  apps.start and message it with `lighthouse actors send`. (Both since done: the second, 15.5's "Afterwards"; the first,
   the next paragraph.)
 - **Fixed in both servers afterwards** (2026-12-03, choice 7's bug fix): a "group" app with any number of instances is
   no longer opened anew at each call of an agent that may use none through its task. The rule, from `resolve`'s own
@@ -8776,9 +8776,9 @@ gateway/, landed 2026-12-03 in two pieces (a17ec9a9, the conformance suite's par
 - **Checks**: the platform's tests (gateway.test.ts, 15: MCP's answers to what no harness sends; on fake parts, a
   coordinator agent's every app, an edit guard given at launch, `instance` taken or refused, a group's app opened,
   `lighthouse apps`' listing, the listings told, the calls back; 98 of the platform's 99 pass, one skipped). The
-  conformance suite's gateway part grew from 4 scenarios to 10 (the Session now makes actors as an actor's `galaxia
+  conformance suite's gateway part grew from 4 scenarios to 10 (the Session now makes actors as an actor's `lighthouse
   actors new` does, over the agent service as agent c1, so the part waits for no agents/ call, and reads what each
-  harness's stand-in was started with, GALAXIA_STUB_LOG): recorded from the Python server, the same on five runs of
+  harness's stand-in was started with, LIGHTHOUSE_STUB_LOG): recorded from the Python server, the same on five runs of
   each server; on the TypeScript platform 0 differences, nothing not here yet; every other part 0 differences; on the
   Python server every part as recorded. Among them `lighthouse apps list|help|mine|call`, `lighthouse tasks` and agapps run
   as an actor's shell runs them, and what a codex, a Claude Code and an Antigravity actor and Scribe's own agent on
@@ -8792,10 +8792,10 @@ gateway/, landed 2026-12-03 in two pieces (a17ec9a9, the conformance suite's par
 
 ##### As built (15.7)
 
-docs/ and @galaxia/livedocs, landed 2026-12-03 in two pieces (59955d39, f76fa7fc, and this paragraph). Live with
+docs/ and @lighthouse/livedocs, landed 2026-12-03 in two pieces (59955d39, f76fa7fc, and this paragraph). Live with
 nothing: no platform of anyone's runs the bundle.
 
-- **@galaxia/livedocs** (`frontend/packages/livedocs`; choice 8): livedocs.py's merge, rule by rule, its docstrings
+- **@lighthouse/livedocs** (`frontend/packages/livedocs`; choice 8): livedocs.py's merge, rule by rule, its docstrings
   carried over -- no I/O, held environment-neutral by the lint (no Node, no browser API outside its tests): `difflib.ts`
   (CPython 3.13's SequenceMatcher: `isjunk`, autojunk's popular elements, find_longest_match's order of looking, the
   matching blocks' queue and their joining, opcodes -- its `j2len` two typed arrays, the same lengths read in the same
@@ -8807,7 +8807,7 @@ nothing: no platform of anyone's runs the bundle.
   section 5); a merge's conflicts are placed in UTF-16 units where Python counted code points. The file is a `Disk` the
   caller gives (its signature, its text read between two looks that agree, a write in place if unchanged), as are the
   clock and the ids.
-- **docs/** (`galaxia/platform/src/docs/`, since step 15b `live_docs/`): `docs.ts` (LiveDocs: one room per real path whatever app opened it, looked
+- **docs/** (`lighthouse/platform/src/docs/`, since step 15b `live_docs/`): `docs.ts` (LiveDocs: one room per real path whatever app opened it, looked
   at every POLL, its zone let go ZONE_GRACE after its last page, closed LINGER after unless something waits in it; a
   folder's listing with AgentAPI's `writers`, `waiting`, `proposed`), `files.ts` (read, the Disk over node:fs, a write
   through a temporary file named as mkstemp names one, keeping the mode; resolve; create, os.makedirs' rules; Go to
@@ -8820,8 +8820,8 @@ nothing: no platform of anyone's runs the bundle.
   Python's validation was answered), `service.ts`. What it needs of apps/ (`protocols/docs.ts`'s DocsNeeds: the guard, a
   backend asked) are apps/' Host's own, which main.ts hands it (`AppsAsked`, its shape); no part imports docs/.
 - **Deviations**: docs/ starts a process, git, for Go to file's list (rule 3 extended in the import rules' test).
-  docs.changes asks Chat's backend, as the Python server does, not @galaxia/turns in the platform's process (section 3,
-  15.1's As built): its answer is @galaxia/turns' either way; in-process it would need agents/' reads of an agent's
+  docs.changes asks Chat's backend, as the Python server does, not @lighthouse/turns in the platform's process (section 3,
+  15.1's As built): its answer is @lighthouse/turns' either way; in-process it would need agents/' reads of an agent's
   events (15.6) and a second keep of each agent's view beside Chat's -- left for after 15.6. A file found being written
   as it is opened is tried again after 50 ms up to five times with the event loop held (the Python slept its request's
   thread). The merge runs on the event loop, synchronously, where section 8 asked a worker thread past ~20 ms: measured,
@@ -8855,10 +8855,10 @@ nothing: no platform of anyone's runs the bundle.
   agent's call's kind) -- or two whose test platform's supervisor ended before it listened, passing run again; none at
   docs/ (15.4's docs.open). Typecheck, lint, format, the import rules, test_layers, test_page_build,
   test_platform_conformance.
-- **Left**: the merge in a worker thread for large files (above: done since, below); docs.changes on @galaxia/turns
+- **Left**: the merge in a worker thread for large files (above: done since, below); docs.changes on @lighthouse/turns
   in-process once agents/ is here; the in-process modules sorted docs' (test_platform_editor's in-process classes,
   test_platform_editor_open, _view) still run against the Python server, their cases ported.
-- **Afterwards** (2026-12-03): **a large file's merges off the event loop.** @galaxia/livedocs' operations that merge
+- **Afterwards** (2026-12-03): **a large file's merges off the event loop.** @lighthouse/livedocs' operations that merge
   or diff (a change on disk taken in, a save, a conflict settled, an actor's change put in or proposed) are Steps
   (`asks.ts`: a generator yielding each Ask -- a three-way merge, a text's edits, two lists of lines' opcodes: strings
   in, data out -- and given its answer; change.ts split into `edits` and `apply`); the Room's methods run them with
@@ -8884,10 +8884,10 @@ agents/, landed 2026-12-03 in three pieces (5fde1046, the two fixes its checks f
 suite's part, recorded from the Python server; 33af0a98, the part) and this paragraph. Live with nothing: no platform
 of anyone's runs the bundle.
 
-- **agents/** (`galaxia/platform/src/agents/`), each module's docstring carried over as its comments, rule by rule:
+- **agents/** (`lighthouse/platform/src/agents/`), each module's docstring carried over as its comments, rule by rule:
   `pane.ts` (apps/pane.py: the system tier's `chat` calls -- an agent's group the call's, else its session's, else the
   instance's, else refused; Chat's send, refused `busy` where its box cannot take it; a pasted picture kept in
-  `<home>/uploads` (`uploads.ts`: galaxia_home.py's save_upload, with mimetypes' guess of a picture's name); the
+  `<home>/uploads` (`uploads.ts`: lighthouse_home.py's save_upload, with mimetypes' guess of a picture's name); the
   terminal opened or resized, then what it prints from all that is kept (`agent_pane.ts`: agent_pane.py's
   terminal_output, detail_of, signature); type, resize, image, history, context, rename, close, reopen, discard; the
   History view's reads; history.build, complete, job, stop, save), `views.ts` (its three streams: agents.view -- the
@@ -8910,10 +8910,10 @@ of anyone's runs the bundle.
   (main.ts at its 500 lines).
 - **Fixed on the way** (two differences of the TypeScript platform's from the Python's that this phase's checks found;
   their own commit): a call of an app's backend answered by a stream -- agents.now, agents.watch_events, but
-  events.subscribe too -- went out as a value (apps/' Host handed @galaxia/protocol's Peer the gate's Streamed, a class
+  events.subscribe too -- went out as a value (apps/' Host handed @lighthouse/protocol's Peer the gate's Streamed, a class
   the Peer does not know): Chat's backend waited on every view for good. `apps/streamed.ts`'s peerAnswer makes it the
-  protocol's stream, an item's refusal a failure of its kind. And the capability check's refusal (@galaxia/protocol's
-  `check`, and apps/' served.ts) said the capability's name alone, where galaxia_interface's `_asks` says what it is for
+  protocol's stream, an item's refusal a failure of its kind. And the capability check's refusal (@lighthouse/protocol's
+  `check`, and apps/' served.ts) said the capability's name alone, where lighthouse_interface's `_asks` says what it is for
   first ("Scribe does not ask for seeing the gatherer's actors as its list shows them: ... (capabilities.actors)").
 - **Deviations**: none known. (As 15.2's connection, a failure inside a stream that is not a refusal ends the stream
   with an error; the Python's thread ended it with nothing sent.)
@@ -8927,8 +8927,8 @@ of anyone's runs the bundle.
     platform, nothing not here yet; every other part 0 differences and nothing not here yet anywhere (gate's, link's,
     places', reader's and gateway's waits on agents/ gone, docs.changes through Chat's backend answered); on the Python
     server every part as recorded. test_platform_ts.py holds agents' scenarios in the Python job.
-  - *test_galaxia_pane* (29 tests) passes on both servers; it no longer reaches into the Python server -- the one
-    check through galaxia_interface's `check`, what is served through the panels' hellos, agents.now's rule written in
+  - *test_lighthouse_pane* (29 tests) passes on both servers; it no longer reaches into the Python server -- the one
+    check through lighthouse_interface's `check`, what is served through the panels' hellos, agents.now's rule written in
     the test -- and leaves sorted.py's list. The python-platform-ts leg's modules on the TypeScript platform: 226
     tests, every one passing (1 skipped) -- the 33 that stopped at agents/ in 15.7's run among them.
   - *Playwright on the TypeScript platform (Chromium)*: the chat, chat-data, chat-esc, chat-frame-page, chat-place,
@@ -8938,7 +8938,7 @@ of anyone's runs the bundle.
     final tree, beside the harness's tests, 211 of 212, groups-app's "the frame that has them keeps them" (a key's
     focus) passing again run alone.
   - *Chat's views through each server, on clones of the shared copy of the user's home*
-    (`tests/platform_conformance/chat_views.py`: Chat's backend's driver, @galaxia/turns, its pages and bodies asked
+    (`tests/platform_conformance/chat_views.py`: Chat's backend's driver, @lighthouse/turns, its pages and bodies asked
     of the server under test through the system tier, each agent's own now its agents.now's; the 8 longest sessions
     and 32 at random): 80 of 80 views the same, each made cold and kept (352 turns in the 40 cold views, 1,111 pages
     and bodies asked each side). Cold views 29.8 s in all on the Python server, 23.0 s on the TypeScript (medians
@@ -8956,7 +8956,7 @@ of anyone's runs the bundle.
     as agents.now answers it; a terminal's output as it comes; a stream's signature; an agent's group; busy; the
     refusals by kind; a pasted picture; agents.view's order and a change; agents.now; Esc's rules; the public
     agents.send's ways; Python's float() and bytes(); and apps_kept's backend's stream relayed): 188 of 189 pass, one
-    skipped. Typecheck, lint, format, the import rules, @galaxia/protocol's tests, test_layers,
+    skipped. Typecheck, lint, format, the import rules, @lighthouse/protocol's tests, test_layers,
     test_platform_conformance.
 - **Left**: `tests/probe/chat_speed.mjs` and `views_speed.mjs` (a first pane, a switch, Esc in the page) are stale on
   main against either server -- they read the page's own list (`#agents`), the Sidebar's frame since it is an app,
@@ -8969,7 +8969,7 @@ of anyone's runs the bundle.
 
 Side by side on the user's home, and the switch rehearsed -- landed 2026-12-03 in eleven pieces (9884a9c5, 16186a5f,
 f4319558, 3ac141bd, eca75445, 1d14b88e, 99e2a546, 3477b156, cccfbbe1, bd22ff41 and its follow-up) and this paragraph.
-Live with nothing until a trial is wanted (nothing the Python server answers changed; the `galaxia` command's
+Live with nothing until a trial is wanted (nothing the Python server answers changed; the `lighthouse` command's
 `--platform` is new): after update-platform.sh, `lighthouse restart --web --platform ts`, and back with `--platform
 python`.
 
@@ -8981,7 +8981,7 @@ python`.
   came out "9", "10", "g" where Python answers "10", "9", "g" (rows ORDER BY group_name), and the home's patches in
   that order. `shared/keyed.ts`: `keyed()`, a plain object to every reader (a Proxy whose ownKeys is the order put in,
   as a dict's), used by every producer of an object keyed by groups', actors' or instances' names; `copied`, JSON's
-  deep copy keeping it (the home's versions); `packed`, @galaxia/protocol's pack keeping it (the sockets' and the apps'
+  deep copy keeping it (the home's versions); `packed`, @lighthouse/protocol's pack keeping it (the sockets' and the apps'
   pipes). Conformance home/groups_and_an_instance_named_as_numbers (groups "10" and "9" beside "g", each with actors, a
   folder, a task, a title, a save, a look, hidden, filed, placed; an instance named "2" with a notification keyed "2";
   every object with a key named as a number said with its keys' order, through /api/home, home.read, home.watch and
@@ -8992,7 +8992,7 @@ python`.
   Python server reads the log itself, the TypeScript one asks the agent service as a client (link/'s `openClient`: its
   hello names no service, so a platform running on the home is called back as before). test_platform_ts's OutTest:
   both servers' pages of a test home, the page around its data the same bytes, its data the same but its read time,
-  galaxia.db untouched. (4) The probes chat_speed and views_speed on the page as it is (the Sidebar's frame for the
+  lighthouse.db untouched. (4) The probes chat_speed and views_speed on the page as it is (the Sidebar's frame for the
   list, #pane-here's for Chat, log.db, the Launcher's new tab, an actor's latest message by agents.events; MODES=page
   for a checkout before step 4c), every measure taken on both servers -- run twice a server, interleaved, in Chrome
   (ms, medians, Python / TypeScript): views_speed's open 29.2, 28.3 / 28.1, 28.4, switch 12.6, 11.3 / 11.1, 12.6,
@@ -9000,20 +9000,20 @@ python`.
   first open 177, 92 / 117, 92, a switch to an actor not shown 31.5, 29.7 / 25.6, 30.1 and to one shown 11.7, 14.6 /
   16.4, 17.7, a message shown 3.0, 5.3 / 4.1, 7.1 and in the server's view 46 / 39, Esc 3.7, 5.4 / 6.1, 7.4, an answer
   2.8, 4.9 / 2.5, 4.0, typing 9.1, 10.6 / 9.9, 9.7 (a key to its frame), four panes' renderers 822, 770 / 756, 775 MB.
-- **Which platform runs** (galaxia/cli/supervised.py, choice 12): `lighthouse start|restart --platform python|ts`, else
+- **Which platform runs** (lighthouse/cli/supervised.py, choice 12): `lighthouse start|restart --platform python|ts`, else
   config.toml's `[platform] server` (settings/agents.py's `platform_server`), else the one the supervisor ran last where
   `--platform` named it -- a trial, kept through `lighthouse restart --web` (an update's) and a stop and start until the
   supervisor ends -- else DEFAULT_PLATFORM ("python" until 15.11). The web service's labels keep which and why
   (`platform`, `platform_by`); `lighthouse status` names it; a start beside the other platform says how to switch; a wrong
   name refused; the TypeScript one checks Node 22.13 or newer and its bundle (built first in a checkout). The foreground
-  `lighthouse start` (--out, --routes, a test's) runs either. test_galaxia_supervised's PlatformChoiceTest.
+  `lighthouse start` (--out, --routes, a test's) runs either. test_lighthouse_supervised's PlatformChoiceTest.
 - **The whole comparison** (tests/platform_conformance/side_by_side.py; the harness's Platform gains `agents_live`):
   each server on an APFS clone of the shared copy of the user's home (547 actors in 12 groups, 6 app instances open, a
   3.5 GB log), under a supervisor of its own, its agent service with live updates (warm, following the log, as
   anyone's) and the server without them (nothing of its own started), the stub in every harness's place; the reads
   made three passes over in one order -- clones.py's (the home, home.read, home.watch per field, apps.list, the
   catalog, the requests, config.read; each group's apps, events and tasks; 40 sampled agents' state, detail,
-  transcript, history, events, tasks, platform_ls and `galaxia actors folders`) and beside them the page's and panels'
+  transcript, history, events, tasks, platform_ls and `lighthouse actors folders`) and beside them the page's and panels'
   calls (ui.all_actors; each sampled agent's agents.view -- its first three items -- agents.now and
   agents.watch_events, its MCP tools/list, docs.listing of its folder; the Monitor's cards of the sample through its
   backend, six a request; each open instance's panel calls) -- 598 reads a pass. Three rounds, the sides' order
@@ -9024,7 +9024,7 @@ python`.
   0.83, 1.49 / 0.72, 1.00 / 0.73; a panel's calls 1.33 / 0.86, 1.46 / 0.83, 1.50 / 0.96; MCP tools/list 19.6 / 16.4,
   19.3 / 15.3, 19.2 / 16.5; what the agent layer's reads make most of, the same within their own spread --
   agents.view (round 3) 15.5 / 17.3, agents.state 1.6 / 1.4, 2.3 / 1.2, 1.6 / 1.4; agents.detail 17 / 16, 22 / 16,
-  16 / 16; agents.events 27 / 20, 29 / 20, 24 / 20; platform_ls 530 / 533, 568 / 515, 519 / 523; `galaxia actors
+  16 / 16; agents.events 27 / 20, 29 / 20, 24 / 20; platform_ls 530 / 533, 568 / 515, 519 / 523; `lighthouse actors
   folders` 515 / 495, 549 / 494, 500 / 508; the Monitor's cards 225 / 198, 222 / 173, 291 / 221; /api/home 91 / 62,
   56 / 56, 85 / 86; home.read 100 / 79, 113 / 66, 99 / 77 (a group's events of the largest group 1.8 to 9.8 s on
   either side, round to round: the agent layer's). A pass whole, Python 103, 59, 58 s / 74, 65, 66 / 92, 59, 58;
@@ -9060,11 +9060,11 @@ python`.
   platform had not read yet was refused (403) -- its instance lookup is synchronous, and a page reloaded after a restart
   opens its panels before anything asks of their groups; the Python host's `instance` read the group first. The gate's
   Instances gain `found`, the named group read first, and a panel's socket waits on it (places.test.ts; the switch test
-  in test_galaxia_supervised connects such a panel at once).
-- **For 15.11** (the switch, on the user's word): DEFAULT_PLATFORM "ts" (galaxia/cli/supervised.py) -- a web service
-  whose labels say no `--platform` (every one started before 15.10, or by default) takes it at its next `galaxia
+  in test_lighthouse_supervised connects such a panel at once).
+- **For 15.11** (the switch, on the user's word): DEFAULT_PLATFORM "ts" (lighthouse/cli/supervised.py) -- a web service
+  whose labels say no `--platform` (every one started before 15.10, or by default) takes it at its next `lighthouse
   restart --web`, a trial's choice and config.toml's kept; the harness's server stays the Python one unless
-  GALAXIA_TEST_SERVER says, the Python job as it is; the CI legs python-platform-ts and browser-platform-ts made
+  LIGHTHOUSE_TEST_SERVER says, the Python job as it is; the CI legs python-platform-ts and browser-platform-ts made
   required (their `continue-on-error` gone); update-platform.sh: the build by `node build.mjs` (the page, the shipped
   apps and the platform's bundle; page_build.py's forwarder until 15.12), Node 22.13 checked before anything changes
   where the TypeScript platform is to run, `--platform ts|python` passed to `lighthouse restart --web`, which platform
@@ -9078,8 +9078,8 @@ python`.
   placeholders (normalise.py, session.py), those four scenarios recorded again from the Python server, nothing else
   changed; the harnesses a session can run on are those whose command is on the PATH, which CI's runner has none of --
   a Session puts stand-ins for Claude Code's and codex's commands first on it (never run: the stub stands in at launch),
-  and the harness's no-app test asks agents.harnesses for a list; two variables read but not listed in `galaxia
-  config`'s reference (GALAXIA_PLATFORM_PYTHON, GALAXIA_TEST_PYTHON); a test file of @galaxia/protocol not formatted
+  and the harness's no-app test asks agents.harnesses for a list; two variables read but not listed in `lighthouse
+  config`'s reference (LIGHTHOUSE_PLATFORM_PYTHON, LIGHTHOUSE_TEST_PYTHON); a test file of @lighthouse/protocol not formatted
   (cccfbbe1); the harness rule's scan finding a harness named in interface.gen.ts's description of a contribution's
   `when` field (generated from contributions.json: allowed, with why) and pyright strict a record's fields read
   untyped in utils/rpc/generate.py (bd22ff41); the machine's user in docs.listing's `user`, and a notice's id made
@@ -9095,14 +9095,14 @@ python`.
   part, once in a run of every module touched here (then 9 runs clean) -- their causes not found; the in-process
   modules sorted in 15.0 still run against the Python server.
 
-**As built (15.11)** (the switch, on the user's word, 2026-12-03): `DEFAULT_PLATFORM = "ts"` (galaxia/cli/supervised.py):
+**As built (15.11)** (the switch, on the user's word, 2026-12-03): `DEFAULT_PLATFORM = "ts"` (lighthouse/cli/supervised.py):
 `lighthouse start`, and a web service whose labels name no `--platform` at its next `lighthouse restart --web`, run the
 TypeScript platform; `--platform python` or `[platform] server = "python"` the Python one, kept a release (15.12). The
 CI legs python-platform-ts and browser-platform-ts required (no `continue-on-error`); the Python job and the harness's
-server as they were (the Python one unless GALAXIA_TEST_SERVER names another). A server run in the foreground whose
-agent layer is to be held inside it (GALAXIA_AGENT_API or `--agents` in-process or loopback: a test's) is the Python
-one's alone: on the TypeScript platform it is refused at once, with why (galaxia/cli/platform.py `_agents_inside`; it
-waited a minute for an agent service none would start); test_galaxia_command names `--platform python` for it, the
+server as they were (the Python one unless LIGHTHOUSE_TEST_SERVER names another). A server run in the foreground whose
+agent layer is to be held inside it (LIGHTHOUSE_AGENT_API or `--agents` in-process or loopback: a test's) is the Python
+one's alone: on the TypeScript platform it is refused at once, with why (lighthouse/cli/platform.py `_agents_inside`; it
+waited a minute for an agent service none would start); test_lighthouse_command names `--platform python` for it, the
 switch test starts on Python by name and test_out_on_either_platform finds the TypeScript one by default. A
 conformance scenario of 15.10 (groups named as numbers) compared a group's actors as listed, which the agent layer
 orders by last activity, two made a moment apart with none tying broken by timing: it compares them in the order made
@@ -9115,28 +9115,28 @@ installs the workspace's packages again where pnpm-lock.yaml changed (step 15 ad
 - **Deleted**: `application_layer/server/` (87 files) and `application_layer/installer/`'s code (5 modules) -- 20,326
   lines -- and what existed only for them: the platform choice (`lighthouse start|restart --platform`, config.toml's
   `[platform] server`, the web service's labels `platform` and `platform_by`, DEFAULT_PLATFORM, `chosen`,
-  `platform_given`, `platform_command`); the agent layer held inside the platform (`GALAXIA_AGENT_API` and `--agents
+  `platform_given`, `platform_command`); the agent layer held inside the platform (`LIGHTHOUSE_AGENT_API` and `--agents
   in-process|loopback` sending `lighthouse start` to the foreground, `_agents_inside`; the TypeScript platform refuses both
   itself); `--openapi` and the page's types generated of the server's schema (`pnpm gen:types`, `check:types`,
   scripts/gen-types.mjs, openapi-typescript, the gen-types check: the four `*.gen.ts` kept as they are, by hand, until
   choice 5's types replace them); `page_build.py`'s forwarder (setup.py runs `node build.mjs` itself); the `platform`
   extra (fastapi, uvicorn and sse-starlette gone; wsproto a dependency of Lighthouse's, the harness's Panel and System
   speaking it; pycrdt `dev`'s, two tests reading a live document); the conformance suite's Python
-  mode (`--platform python`, `GALAXIA_TEST_PLATFORM`), sorted.py (the in-process tests' list) and switch.py (the
+  mode (`--platform python`, `LIGHTHOUSE_TEST_PLATFORM`), sorted.py (the in-process tests' list) and switch.py (the
   Python-to-TypeScript switch rehearsed); the harness's Python server (serve.py's in-process path, `server_env`'s
-  PYTHONPATH finding, the Python default of `GALAXIA_TEST_SERVER`) and the browser tests' (`GALAXIA_E2E_PLATFORM`,
+  PYTHONPATH finding, the Python default of `LIGHTHOUSE_TEST_SERVER`) and the browser tests' (`LIGHTHOUSE_E2E_PLATFORM`,
   `e2e.mjs --platform`); the CI jobs `browser-python` and `python-ts`; the quarantine's `platform` and its three
   Python-only entries.
-- **The command** (galaxia/cli): `lighthouse start`, `restart --web` and the foreground one-offs (`--out`, `--routes`, a
+- **The command** (lighthouse/cli): `lighthouse start`, `restart --web` and the foreground one-offs (`--out`, `--routes`, a
   test's server) run the TypeScript platform (supervised.py's `ts_command`, Node 22.13 checked, the bundle built first
   in a checkout); `lighthouse restart` with no supervisor (restart.py) restarts an unsupervised one on it too, the home's
-  address file and `serves` its own (galaxia_home.py gone) -- refusing where no agent service runs, as the platform
+  address file and `serves` its own (lighthouse_home.py gone) -- refusing where no agent service runs, as the platform
   never starts one (the Python server did) -- and, where nothing of the home runs, starts the home as `lighthouse start`
   does; `lighthouse status` names no platform. A web service started before, with the old labels, is replaced as any at
   the next `lighthouse restart --web`.
 - **The harness** (application_layer/testing, which stays, its interface for app repositories the same): Platform and
-  `serve` run the platform's bundle (or the command `GALAXIA_TEST_SERVER` names); the test home's avatars given as the
-  platform gives them (agents/avatars.ts's `assign`, by the fixed seed), written to galaxia.db by the harness itself;
+  `serve` run the platform's bundle (or the command `LIGHTHOUSE_TEST_SERVER` names); the test home's avatars given as the
+  platform gives them (agents/avatars.ts's `assign`, by the fixed seed), written to lighthouse.db by the harness itself;
   an app's data folder its own `<home>/apps/<app>/data`; `insert_here` and HomeBase's `serving` and `hosts` (the
   in-process server's) gone. tests/web_home.py's `--snapshot` is the platform's `--out`
   (a test platform on the home meanwhile, for the agent service `--out` asks); its `--merged`, which no test used, went.
@@ -9147,15 +9147,15 @@ installs the workspace's packages again where pnpm-lock.yaml changed (step 15 ad
   send), else deleted); the harness's black-box tests kept, on the TypeScript platform. Coverage gone with them, not
   carried elsewhere yet: Chat's backend's history outline, search and export through the system tier
   (test_platform_history), the `config.*` system-tier calls, the agents' terminal routes, a coordinator's folder and
-  app operations through `galaxia actors`.
+  app operations through `lighthouse actors`.
 - **CI** (tests.yml): one Python job, every platform it starts the TypeScript one (python-ts folded into it); the
   browser job checks Chromium's Linux screenshots in full runs (a selected run ignores them, as before) and writes
   them anew for "update screenshots" -- the Linux baselines, written on the Python server's leg, not yet seen by a
   run on the TypeScript platform; macOS's here pass on it.
 - **Left for 15.12b** (beside its row): the four places 15.12a kept in the old folders -- `application_layer/server/static`
   and `panel_kit` (the builds, gitignored), `application_layer/installer/index.toml` and a wheel's copy of apps/ --
-  which galaxia/platform/src/shared/build_paths.ts and the context sources' found.py read; the comments and docs that
-  name the deleted modules (about 250 files, galaxia/platform/src's and galaxia/agents' among them); the agent layer's
+  which lighthouse/platform/src/shared/build_paths.ts and the context sources' found.py read; the comments and docs that
+  name the deleted modules (about 250 files, lighthouse/platform/src's and lighthouse/agents' among them); the agent layer's
   `platform_server` (settings/agents.py) and its client's in-process and loopback modes, now used by its own tests
   alone. A wheel now carries the platform's bundle (package-data), which none did since 15.11.
 - **Live**: `pip install -e .` and `lighthouse restart --web` (update-platform.sh, its `--platform` gone; the diffs for
@@ -9164,60 +9164,60 @@ installs the workspace's packages again where pnpm-lock.yaml changed (step 15 ad
 **As built (15.12b)** (the moves, 2026-12-03, after 15.12a): `application_layer/` holds only the old names' forwarders.
 
 - **The moves** (one commit of renames alone, `git mv`, then the references): the contract as data,
-  `application_layer/interface/galaxia_interface/{data,vectors}/` and the interface's README, to
-  `galaxia/platform/protocols/` (data/'s files at its top, vectors/ beneath: definition.json kept its name); the
-  interface's Python, `galaxia_interface`, and the SDK, `galaxia_app`, side by side in `galaxia/sdk/`, with the SDK's
-  README and one pyproject.toml for both (galaxia-app; `pip install galaxia/sdk`, from a checkout); the harness to
-  `galaxia/testing/` (`galaxia.testing`); Lighthouse's index of apps to `galaxia/platform/index.toml`; and what the
-  builds and a wheel put in the old folders -- the page to `galaxia/platform/static/`, the panel kit to
-  `galaxia/platform/panel_kit/` (both gitignored, eslint's and prettier's ignores too), a wheel's copy of apps/ to
-  `galaxia/platform/apps/`.
-- **The contract's data, in a checkout and installed**: `galaxia_interface` reads it from
-  galaxia/platform/protocols/ in a checkout and from its own copy, `galaxia_interface/data/`, where installed
+  `application_layer/interface/lighthouse_interface/{data,vectors}/` and the interface's README, to
+  `lighthouse/platform/protocols/` (data/'s files at its top, vectors/ beneath: definition.json kept its name); the
+  interface's Python, `lighthouse_interface`, and the SDK, `lighthouse_app`, side by side in `lighthouse/sdk/`, with the SDK's
+  README and one pyproject.toml for both (lighthouse-app; `pip install lighthouse/sdk`, from a checkout); the harness to
+  `lighthouse/testing/` (`lighthouse.testing`); Lighthouse's index of apps to `lighthouse/platform/index.toml`; and what the
+  builds and a wheel put in the old folders -- the page to `lighthouse/platform/static/`, the panel kit to
+  `lighthouse/platform/panel_kit/` (both gitignored, eslint's and prettier's ignores too), a wheel's copy of apps/ to
+  `lighthouse/platform/apps/`.
+- **The contract's data, in a checkout and installed**: `lighthouse_interface` reads it from
+  lighthouse/platform/protocols/ in a checkout and from its own copy, `lighthouse_interface/data/`, where installed
   (`PROTOCOLS`, whichever; `DATA` and `VECTORS` beside it as before). The copy is made by each build: the root
-  setup.py's build_py and the SDK's own (galaxia/sdk/setup.py, which stops with why if it finds neither) copy
-  protocols/ in; the app environment's wheels (`galaxia_app.environment.library_wheels`) carry it; and an app placed on
+  setup.py's build_py and the SDK's own (lighthouse/sdk/setup.py, which stops with why if it finds neither) copy
+  protocols/ in; the app environment's wheels (`lighthouse_app.environment.library_wheels`) carry it; and an app placed on
   another machine (`apps.place`) gets it beside the SDK's folders (installer/on_machine.ts's `sdkProtocols`). A wheel
-  carries the data once, as galaxia_interface's copy (the platform's bundle has it built in).
-- **Which copy is imported**: `import galaxia` puts this checkout's galaxia/sdk first on sys.path (galaxia/__init__.py,
+  carries the data once, as lighthouse_interface's copy (the platform's bundle has it built in).
+- **Which copy is imported**: `import lighthouse` puts this checkout's lighthouse/sdk first on sys.path (lighthouse/__init__.py,
   `SDK_ROOT`: what application_layer/__init__.py did, which tests and the harness imported first), unless
-  galaxia_app or galaxia_interface was imported already; galaxia_app puts the interface beside it first (the same
+  lighthouse_app or lighthouse_interface was imported already; lighthouse_app puts the interface beside it first (the same
   folder now). The platform's `sdk` (build_paths.ts), the context sources' PYTHONPATH (hosting.py) and the probes name
-  galaxia/sdk alone.
-- **The platform's paths**: build_paths.ts's `rootFrom` finds the folder holding galaxia/platform (a checkout's root,
+  lighthouse/sdk alone.
+- **The platform's paths**: build_paths.ts's `rootFrom` finds the folder holding lighthouse/platform (a checkout's root,
   or site-packages in a wheel), `built()` the four places above; build.mjs's `places`, the compositor's outDir and the
   kit's OUT build there -- and its staleness walk (`newest`) leaves static/, panel_kit/ and apps/ out of the
   platform's source, else every start built the page again, under a running platform; found.py's `_BUILT` is
-  galaxia/platform/apps.
+  lighthouse/platform/apps.
 - **Checked**: the Python suite (1,549, the docs part with the `dev` extra's pycrdt) and the context side's (953), the
   Node packages', the repository's checks, the browser tests (363 of 364: no-apps.spec's list of shipped apps lacks
   the executor, which step 23 shipped -- not this step's) and the desktop app's (4, 23 skipped); a fresh clone's
   `pip install -e .`, `lighthouse start` (the page, the apps' panels and the kit served, the index read), stop;
-  `pip install galaxia/sdk` alone (Notepad's conformance and unit tests on it). Notepad's own browser tests (not run by
+  `pip install lighthouse/sdk` alone (Notepad's conformance and unit tests on it). Notepad's own browser tests (not run by
   CI) fail before this step too: notepad.spec.ts looks for the Sidebar's rows in the page, not in its frame.
 - **The forwarders, to 15.13**: `application_layer.testing` -- a finder that gives `application_layer.testing.<x>` as
-  galaxia.testing's own module (the same object, its spec its own) and runs `python -m application_layer.testing.<x>`
-  as `python -m galaxia.testing.<x>` (runpy asks the forwarder for galaxia.testing's code); `import application_layer`,
-  with LIBRARY_ROOT and INTERFACE_ROOT (both galaxia/sdk now), refusing to come after another copy of the SDK as
-  before. `import galaxia_app` and `galaxia_interface` are the same names. tests/test_application_layer_forwarders.py
+  lighthouse.testing's own module (the same object, its spec its own) and runs `python -m application_layer.testing.<x>`
+  as `python -m lighthouse.testing.<x>` (runpy asks the forwarder for lighthouse.testing's code); `import application_layer`,
+  with LIBRARY_ROOT and INTERFACE_ROOT (both lighthouse/sdk now), refusing to come after another copy of the SDK as
+  before. `import lighthouse_app` and `lighthouse_interface` are the same names. tests/test_application_layer_forwarders.py
   imports each old name and runs the commands; an app repository's tests (Notes', 92, its platform tests among them)
   pass through `application_layer.testing` on this tree.
-- **The rules** (tests/test_layers.py): the application's Python is galaxia/sdk, galaxia/testing and the forwarders
-  (APPLICATION, walked apart from galaxia/'s), its modules galaxia_app, galaxia_interface, galaxia.testing and
-  application_layer; galaxia/sdk imports nothing of Lighthouse (installable alone); a shipped app reaches the SDK and the
-  utilities alone. tests/selection/parts.toml: `py.interface` galaxia/sdk/galaxia_interface/, `py.sdk` galaxia/sdk/,
-  `contract.interface` galaxia/platform/protocols/, the index the installer's part, the forwarders the shared base.
-- **The update scripts**: full-restart-22.sh's SDK-changed paths name galaxia/sdk and galaxia/platform/protocols too
+- **The rules** (tests/test_layers.py): the application's Python is lighthouse/sdk, lighthouse/testing and the forwarders
+  (APPLICATION, walked apart from lighthouse/'s), its modules lighthouse_app, lighthouse_interface, lighthouse.testing and
+  application_layer; lighthouse/sdk imports nothing of Lighthouse (installable alone); a shipped app reaches the SDK and the
+  utilities alone. tests/selection/parts.toml: `py.interface` lighthouse/sdk/lighthouse_interface/, `py.sdk` lighthouse/sdk/,
+  `contract.interface` lighthouse/platform/protocols/, the index the installer's part, the forwarders the shared base.
+- **The update scripts**: full-restart-22.sh's SDK-changed paths name lighthouse/sdk and lighthouse/platform/protocols too
   (a diff beside the change); update-platform.sh and restart.sh name none of the moved paths.
 - **Left**: the comments naming the deleted Python server's and installer's modules -- those outside
-  galaxia/platform/src with one plain successor now name it (26 files); left, 185 mentions in 173 files:
-  galaxia/platform/src's "ported from" notes (84 files), the old server's own DESIGN.md and CHAT_VIEW.md (24), and
+  lighthouse/platform/src with one plain successor now name it (26 files); left, 185 mentions in 173 files:
+  lighthouse/platform/src's "ported from" notes (84 files), the old server's own DESIGN.md and CHAT_VIEW.md (24), and
   modules with no single successor (api/apps.py, views/home.py, app_host.py, app_policy.py, apps/pane.py, folders/);
   the agent layer's `platform_server` (settings/agents.py) and its client's in-process and loopback modes; the app
-  repositories move to `galaxia.testing` in their own time (their CI also still runs `application_layer.server.page_build`
+  repositories move to `lighthouse.testing` in their own time (their CI also still runs `application_layer.server.page_build`
   and the `platform` extra, gone in 15.12a).
-- **Live**: `pip install -e .` (the editable install's map of galaxia_app and galaxia_interface moves to galaxia/sdk)
-  and `node build.mjs` (the page and the kit built into galaxia/platform/), then `lighthouse restart --agents --web` --
+- **Live**: `pip install -e .` (the editable install's map of lighthouse_app and lighthouse_interface moves to lighthouse/sdk)
+  and `node build.mjs` (the page and the kit built into lighthouse/platform/), then `lighthouse restart --agents --web` --
   update-platform.sh --agents does all three (pyproject.toml changed) -- or the next full restart. Until then the
   running platform serves its build from the old folders, which nothing removes.
 
@@ -9233,7 +9233,7 @@ beside the parts that decide things. Three steps, each landed and shown before t
 3. **Python's habits dropped**: answers as plain JavaScript gives them, not as the Python server did; the conformance
    suite recorded again from the TypeScript platform.
 
-**The layout after step 1** (`galaxia/platform/src/`):
+**The layout after step 1** (`lighthouse/platform/src/`):
 
 ```
 main.ts                 builds the parts and connects them (the only module that imports parts)
@@ -9246,7 +9246,7 @@ relationships/          was places/: titles, the list's folders, groups changed,
   access/               who may use which window (access, task_links), "+" (placing), the window calls (windows),
                         which window serves an agent's call (serving)
   marks/                was reader/'s saved, seen, hiding: the user's marks on the list
-  commands/             galaxia actors' folder ops, lighthouse groups, platform_ls
+  commands/             lighthouse actors' folder ops, lighthouse groups, platform_ls
 overview/               was home/: the live snapshot every app draws from; owns nothing
 apps/                   runs apps, and the app windows (instances.ts, from places/)
   backends/             a backend as a process: process, backend, pipe, served_files, native_pages
@@ -9261,7 +9261,7 @@ shared/                 home.ts -> home_folder.ts, http.ts -> http_answers.ts, b
                         python.ts -> app_python.ts
 ```
 
-**Step 2, the tree (the plan).** One table of nodes in galaxia.db (`relationships/tree/nodes.ts`), each with a parent,
+**Step 2, the tree (the plan).** One table of nodes in lighthouse.db (`relationships/tree/nodes.ts`), each with a parent,
 a kind and a label, in place of the three folder notions (folders in a group, folders of groups, a group placed in
 another's folder) and `titles`: a group node is a context boundary (what is below shares context), a task node an
 attachment boundary (a leaf: actors and windows, each attached to the others), a coordinator an agent over a node; the
@@ -9270,7 +9270,7 @@ window under the agent's group, or a coordinator over a node above. The attachme
 back to `relationships/access/attachments.ts` (the windows' lifecycle stays in apps/), `windows.ts` splits the same way,
 `tree/in_home.ts` goes to overview/; the system tier's `folders.*` and `groups.*` become one set of relationship calls,
 which the Sidebar, Groups, the Launcher and the Monitor use; `lighthouse tasks` asks relationships/ directly and
-`galaxia actors` talks to one server. The agent layer keeps groups and scopes as now: AgentAPI unchanged.
+`lighthouse actors` talks to one server. The agent layer keeps groups and scopes as now: AgentAPI unchanged.
 
 **Step 2 as built, part by part.** 2a: the tree (`relationships/tree/walk.ts`'s `Tree`) holds tasks too, as leaf
 nodes `task:<id>` (`taskOf(group, item)`, `itemsOf`, `actorsOf`, `windowsOf`; a task's path is where its first actor
@@ -9329,7 +9329,7 @@ code on both sides. After 2c:
    | `tree.close`, `tree.reopen {node}` | a folder's actors closed, or open again | folders.close, folders.reopen |
    | `tree.hide {node, choice}` | a node kept hidden or shown | groups.hide |
 
-   `agents.coordinator {over}` takes a node id as now. `galaxia actors`, `lighthouse groups` and `platform_ls` keep their
+   `agents.coordinator {over}` takes a node id as now. `lighthouse actors`, `lighthouse groups` and `platform_ls` keep their
    commands, walking and editing the same tree. Only Lighthouse's own Sidebar, Groups, Launcher and Settings hold
    `organize` (Settings for `apps.*` alone); an outside app using `groups.*` would break -- none known. Protocol 1.7.
 
@@ -9339,12 +9339,12 @@ code on both sides. After 2c:
 
 Order, each landing on its own and checked by the conformance suite recorded from the TypeScript platform: 2c-1 the
 storage and its migration behind today's calls and home (0 differences; the migration also run on a copy of the live
-galaxia.db); 2c-2 the calls, the panels, the SDK's and test harness's helpers, the old calls gone, scenarios recorded
+lighthouse.db); 2c-2 the calls, the panels, the SDK's and test harness's helpers, the old calls gone, scenarios recorded
 again; 2c-3 the home's `tree`, recorded again. 2c-2 waits for 15.12b (`application_layer/interface` and `sdk` moved).
 Not changing: AgentAPI, the attachments (`apps/instances.ts`), the access rules, `serving.ts`' `executorOf` (it reads
 `Tree.taskOf`/`windowsOf`, which keep their API).
 
-**2c-1 as built** (2026-12-03). galaxia.db version 2 (`relationships/tree/nodes.ts`): `nodes`, `items`,
+**2c-1 as built** (2026-12-03). lighthouse.db version 2 (`relationships/tree/nodes.ts`): `nodes`, `items`,
 `node_numbers` as planned, with a node "all" (the list's top) holding only a hidden mark. The store's steps are
 declared by their owners (`Store.migration`) and run at the platform's start (`Store.upgrade()`, in main.ts after the
 parts are built; not for `--out`, which writes nothing); one `Nodes` a store (`nodesOf`), on the held clock. `Kept`,
@@ -9353,7 +9353,7 @@ in-memory copy of the folders in groups and puts in what changed -- so every cal
 they had, with two designed differences the re-recorded suite holds: one numbering for every folder (a folder of
 groups is a folder node with no group above it), and a task's items where the task is (an item put in a task moves
 there, one taken out stays, filing one takes its task -- the page filed a task's items together already; an app window
-in a task reads as filed in its task's folder). The live home's galaxia.db, copied and read by the code before and
+in a task reads as filed in its task's folder). The live home's lighthouse.db, copied and read by the code before and
 after: the same but 39 app windows in tasks, now filed with their task; 20 ms to migrate.
 
 **2c-2 as built** (2026-12-03). The eleven `tree.*` calls in the definition's system tier, in place of the 21
@@ -9365,14 +9365,14 @@ with the list's tree after it ({folders, gatherer_folders, places, tasks, titles
 puts its items in the first item's task, or makes one; an item leaves its task by a `tree.move` without the task's
 others. The Sidebar, Groups, the Launcher and the page call them (the Sidebar's `folderCall` and Groups' `moveCall`
 turn their requests into nodes, a made folder's node back into the number the list keeps); the SDK's `system.py`, the
-kit's and @galaxia/app's declarations generated again; the routes (/api/folders, /api/gatherer-folders, /api/tasks,
+kit's and @lighthouse/app's declarations generated again; the routes (/api/folders, /api/gatherer-folders, /api/tasks,
 /api/groups/manage) stay, for `lighthouse groups` and the tests.
 
 **2c-3 as built** (2026-12-03). The home gives the list's tree as two fields, `nodes` (every folder, task, and group
 or the top with a place, title or hidden mark: {id, kind, parent, name, hidden, closed}) and `items` ({item: node}) --
-two, not one `tree`, so the stream patches them record by record (@galaxia/protocol's HOME: kinds `node`, keyed by id,
+two, not one `tree`, so the stream patches them record by record (@lighthouse/protocol's HOME: kinds `node`, keyed by id,
 and `item`; `folders`/`folder`/`tasks`/`task` gone) -- in place of `folders`, `gatherer_folders`, `places`, `tasks`,
-`titles` and `hiding`; the tree.* answers and a group's apps.list carry them too, with their `now`. `@galaxia/ui/home/list`
+`titles` and `hiding`; the tree.* answers and a group's apps.list carry them too, with their `now`. `@lighthouse/ui/home/list`
 makes the views the list's helpers read (`listViews`, once a home: each group's folders and what is filed, the folders
 of groups, places, tasks, titles, hidden marks), so `treeOf`, `tasksOf`, `titleOf`, `choiceOf`, `placeOf` keep their
 signatures; a page's own edits made at once change the tree (`withGroupTree`, `withMark`, `withTitle`); a page keeps
@@ -9381,9 +9381,9 @@ types files (ui's, the Sidebar's, Chat's, the compositor's `schema.gen.ts`) and 
 home-patch fixtures' homes carry the tree and their cases are the TypeScript platform's diff. Not done: the Sidebar's
 drawing of the folders of groups (`GF`) is as it was, reading its view of the tree.
 
-**The tree in apps' own browser tests** (2026-12-03). An app repository's specs can't import `@galaxia/ui`, so after
+**The tree in apps' own browser tests** (2026-12-03). An app repository's specs can't import `@lighthouse/ui`, so after
 2c-3 they built `nodes` and `items` by hand (lighthouse-browser's browser-home.ts: a task node and its two items, in the
-held home and again in its group's apps.list). The shipped helpers now build it: `galaxia/testing/e2e/tree.ts` --
+held home and again in its group's apps.list). The shipped helpers now build it: `lighthouse/testing/e2e/tree.ts` --
 `inTask`, `inFolder`, `withGroup`, `withNodes` on a home or an apps.list answer; `treeAs`, the change put in both
 places the page reads the tree (the home it follows, each group's apps.list: it keeps the one read later, by `now`);
 `treeNow`, the tree as a tree.* answer gives it; `groupOf`, which test.ts's undoing of tasks reads by. Lighthouse's own
@@ -9425,7 +9425,7 @@ parts (tests/selection/parts.toml: platform.http, .dispatch, .services, .relatio
 
 **Live documents to the editor apps** (the user's decision, 2026-12-03). The platform kept one live document per
 open file -- a Yjs room every page and app shared, the disk watched and merged in, the conflict zone, conflicts, an
-actor's change put in live or proposed (`live_docs/rooms.ts`, `merges.ts`, around `@galaxia/livedocs`). Only the LaTeX
+actor's change put in live or proposed (`live_docs/rooms.ts`, `merges.ts`, around `@lighthouse/livedocs`). Only the LaTeX
 Editor used it (through lighthouse-fileedit); Files edits plain (a save refused when the file changed on disk, reload or
 keep), DocWriter kept its own rooms (pycrdt), Notes edits no files. The user's reasoning: several editors with one
 file open is how a computer works (two `vi`s): each keeps its own copy, and sees the other's save as a change on disk.
@@ -9453,8 +9453,8 @@ So:
 **Step 4: the tool gateway split, `interfaces/`** (the user's decision, 2026-12-03; as built, no behaviour changed).
 `tool_gateway/` was three things in one part: MCP's transport and its routes, the facts of which apps agents are
 given, and everything an agent is given and told of the apps. Each went to the part it belongs to, and
-`src/protocols/` was renamed, since `galaxia/platform/protocols/` (the apps' contract as data, since 15.12b) and
-`galaxia/agents/protocols/` (the agent layer's contracts) name the contracts other programs rely on, and this folder
+`src/protocols/` was renamed, since `lighthouse/platform/protocols/` (the apps' contract as data, since 15.12b) and
+`lighthouse/agents/protocols/` (the agent layer's contracts) name the contracts other programs rely on, and this folder
 holds the platform's parts' interfaces to one another. A commit of renames first (each import path rewritten with
 it), then the split:
 
@@ -9480,13 +9480,13 @@ as step 1 placed it. The test selection's `platform.tool_gateway` is `platform.m
 `platform.agents` too. Tests: tool_gateway.test.ts is agent_tools.test.ts, tool_gateway_mcp.test.ts mcp.test.ts.
 
 **Step 5: the platform and the outside world** (the user's decision, 2026-12-03; as built). Two rules, which bind
-every change to `galaxia/platform/src/` from now on, held by `tests/test_layers.py`'s `PlatformOutsideTest` (and the
+every change to `lighthouse/platform/src/` from now on, held by `tests/test_layers.py`'s `PlatformOutsideTest` (and the
 platform's own `test/imports.test.ts`):
 
 1. **The network is `connections/`' alone.** Only a module under `connections/` imports `node:net`, `node:http`,
    `node:https`, `node:http2`, `node:tls` or `node:dgram` (`node:http` and `ws`: `connections/http/` alone, as
    before). A part that needs a listener or a socket is handed one through `interfaces/`.
-2. **A process is the supervisor's alone.** Nothing in `galaxia/platform/src/` imports `node:child_process`. A
+2. **A process is the supervisor's alone.** Nothing in `lighthouse/platform/src/` imports `node:child_process`. A
    program the platform runs is a job of the home's supervisor: `connections/services/jobs.ts`, handed to a part as
    `interfaces/services.ts`' `Jobs` -- `run(argv, {wait, env?, cwd?})` to its end, `{code, stdout, stderr,
    timedOut}`; `stream(argv, ...)`, its stdout as it prints. An app's backend is a process the supervisor starts
@@ -9504,7 +9504,7 @@ app placed on another machine (`installer/on_machine.ts`, its stdout streamed), 
 (`build.mjs --ensure`, `shared/build_paths.ts`' `ensureBuilt`) are jobs.
 
 Fixed after it went live: `AppProcess` had also been the only place a manifest's `python` (or `python3`) was turned
-into an interpreter -- the app's own environment's, else Lighthouse's (`GALAXIA_PLATFORM_PYTHON`, the web service's
+into an interpreter -- the app's own environment's, else Lighthouse's (`LIGHTHOUSE_PLATFORM_PYTHON`, the web service's
 declaration's) -- and the supervised path ran the command as written, for the PATH to find. macOS has no `python`, so
 every backend with no environment of its own (Browser, Sandboxes, Notes, Paper news, Terminal) exited 127 (`exec:
 python: not found` in its log); one with its own `.venv` ran, that folder first on its PATH. `process.ts`' `commandOf`
@@ -9519,22 +9519,22 @@ app's backend (`sh -c 'IFS= read -r _ || exit 125; exec "$@" </dev/null'`: outpu
 be dropped), stdin /dev/null after it; a program not on its PATH refused before anything starts, as `spawn` refuses
 it (`code` ENOENT).
 
-**No supervisor.** A platform started on its own (no `GALAXIA_SUPERVISOR`) runs no process: `jobsOf(null)` is
+**No supervisor.** A platform started on its own (no `LIGHTHOUSE_SUPERVISOR`) runs no process: `jobsOf(null)` is
 `NO_JOBS`, which refuses every job with `NO_SUPERVISOR` ("no supervisor: this platform runs no processes"), and an
 app's backend is refused (503, saying so). So: an install from git is refused in those words (from a folder, and
 an app needing no environment, still installs), an app with dependencies is not installed, saying why, `apps.place`
 fails, Go to file falls back to the walk, and the page's build is not checked at start (said once; every caller that
 starts a platform alone -- the tests', `lighthouse start --out` -- passes `--no-build` or builds first). Real runs always
-have one: `lighthouse start`, and `galaxia/testing`'s Platform runs the platform under a test home's supervisor. The
-platform's unit tests that start backends or programs get a real supervisor from `galaxia/platform/test/supervisor.ts`
-(`python -I -S galaxia/core/supervisor/supervisor.py --home <tmp> --watch-stdin`); `jobs.test.ts` holds the helper.
+have one: `lighthouse start`, and `lighthouse/testing`'s Platform runs the platform under a test home's supervisor. The
+platform's unit tests that start backends or programs get a real supervisor from `lighthouse/platform/test/supervisor.ts`
+(`python -I -S lighthouse/core/supervisor/supervisor.py --home <tmp> --watch-stdin`); `jobs.test.ts` holds the helper.
 Test selection: `platform.forwards` (connections/forwards/), and the platform's tests tagged with `core.supervisor`.
 
 #### Step 23: agents' tools run by apps, on any machine, the plan
 
 **Approved by the user on 2026-12-03.** Order (the coordinator agent's, the user's word): the platform's
 `relationships/` restructure goes first; this step's platform changes are written against its layout (each naming
-today's file too) and built once it lands. What touches no file of `galaxia/platform/src/` -- 23.0, the machines in
+today's file too) and built once it lands. What touches no file of `lighthouse/platform/src/` -- 23.0, the machines in
 core, the executor app, the reattach hello -- is built meanwhile.
 
 ##### Summary
@@ -9546,7 +9546,7 @@ core, the executor app, the reattach hello -- is built meanwhile.
   calls into the executor's; the platform routes; the executor runs. Neither the platform nor the agent layer runs a
   command or writes a file. By default every agent's executor is **Local**: this computer, its folder, the same
   behaviour as today.
-- **Machines.** Every machine runs the same supervisor (`galaxia/core/supervisor`, the standard library alone);
+- **Machines.** Every machine runs the same supervisor (`lighthouse/core/supervisor`, the standard library alone);
   machines differ only in what their supervisor is asked to run. The home's runs the home's services; another's runs
   what is placed there (an executor, a Browser's backend) and what those start. One **link** per machine carries every
   connection to it over any pipe (`ssh vm ...`, `docker exec -i ...`); `lighthouse attach` is its far end. To anything
@@ -9562,11 +9562,11 @@ core, the executor app, the reattach hello -- is built meanwhile.
 | Part | Where | Its job |
 |---|---|---|
 | Executor app | `apps/executor/` (first party, shipped) | the machine tools as an app's tools: commands (as supervisor processes of its own), files, search, ports. An instance is a folder on a machine |
-| Harness translations | `galaxia/agents/execution/harnesses/<h>/machine.py`, served by the hook relay | a harness's own machine tools onto the executor's: Claude Code's as MCP stand-ins in its own shapes, Codex's exec-server protocol |
+| Harness translations | `lighthouse/agents/execution/harnesses/<h>/machine.py`, served by the hook relay | a harness's own machine tools onto the executor's: Claude Code's as MCP stand-ins in its own shapes, Codex's exec-server protocol |
 | Routing | the platform: `relationships/access/serving.ts` (today `gateway/tools.ts`'s `offered`, `resolve`) | a machine tool goes to the agent's executor |
 | Backends on a machine | the platform: `apps/backends/` (today `apps/process.ts`) | an app's backend started through its instance's machine's supervisor, its protocol over `stream` |
 | Machines in the platform | a new top-level part `machines/`; its clients in `connections/services/` | the machines as the platform sees them, reachable or not; `machines.*` calls; a machine's supervisor |
-| Machines in core | `galaxia/core/machines/`, `galaxia/core/link/` | the list of machines, a link kept up to each, the remote supervisor started through it |
+| Machines in core | `lighthouse/core/machines/`, `lighthouse/core/link/` | the list of machines, a link kept up to each, the remote supervisor started through it |
 | Sandboxes app | `apps/sandboxes/` (or its own repository) | provisioning only |
 
 ##### 2. A tool call's path
@@ -9617,7 +9617,7 @@ capabilities. The edit guard is asked by the executor before a write (section 4)
 
 ##### 4. The executor app
 
-`apps/executor/`, first party, shipped. Its backend is Python on the SDK (`galaxia_app`): Python is on every machine a
+`apps/executor/`, first party, shipped. Its backend is Python on the SDK (`lighthouse_app`): Python is on every machine a
 supervisor runs on, so a machine needs nothing more. Manifest: `[executor]` (its role: serving machine tools; its tools
 are offered to no agent by name, only the translations call them), capabilities `processes` (supervisor processes of
 its own: started `client: true`, its token in its environment) and `context` (its `file_touched` records).
@@ -9639,12 +9639,12 @@ its own: started `client: true`, its token in its environment) and `context` (it
 | `port {port}` | a port on its machine, reachable from the home (through `machines/`) |
 
 - **Its folders**: an instance is a folder: its commands run there by default, and a relative path starts there. A path
-  anywhere else is reached as well (the user's, 2026-12-07: no control in the executor, so none in `galaxia_exec`, whose
+  anywhere else is reached as well (the user's, 2026-12-07: no control in the executor, so none in `lighthouse_exec`, whose
   machine calls are the executor's): what an agent may reach is its harness's to check, in its permission mode -- Claude
   Code's auto-mode classifier or the user's prompts (manual, acceptEdits, plan), Codex's reviewer (`--approve-for-me`)
   or its approvals and sandbox; in a bypass, nothing checks. Its own folders -- its folder, those it was opened with,
   the temporary folder -- it never removes or moves; a path in its folder once that folder is gone is refused, saying
-  so. Until then, a path outside them was refused: a guard the shell went round (a program's `galaxia.machine.run`, a
+  so. Until then, a path outside them was refused: a guard the shell went round (a program's `lighthouse.machine.run`, a
   stand-in's Bash), and which kept agents from writing where the user had asked them to.
 - **What it records**: `file_touched` (what each call read or changed, exactly: no reading of the disk after the fact)
   and `executor.ran` (a command, its code, how long).
@@ -9668,16 +9668,16 @@ live with a full restart, on the user's word):
 | `whois {token}` | the owner's: whose token this is (or none) |
 | `--owner-token-file` | started with a given owner token (a remote supervisor, the home's) |
 
-**`galaxia/core/link/`** (the standard library alone; sent to a machine as is): channels over one pipe -- each message
+**`lighthouse/core/link/`** (the standard library alone; sent to a machine as is): channels over one pipe -- each message
 a JSON header line (`{"open": n, "to": "supervisor" | {"port": p} | {"path": s}}`, `{"data": n, "bytes": k}` then `k`
 bytes, `{"close": n}`), both ways. Its near end (`link.py`) listens on Unix sockets in the home's
 `run/machines/<name>/` (0700) and opens a channel for each connection; its far end (`attach.py`, `lighthouse attach`)
 opens the connection each channel names on its machine.
 
-**`galaxia/core/machines/`**:
+**`lighthouse/core/machines/`**:
 - **The list**: `<home>/machines.json` (0600): each `{name, reach, home}` -- `reach`, the command that gives a pipe to
   it (`["ssh", "vm", "python3", "-"]`, `["ssh", "vm", "docker", "exec", "-i", "sbx-7", "python3", "-"]`); `home`, its
-  Lighthouse folder there (`~/.galaxia-node`). The home itself is `local`, never listed.
+  Lighthouse folder there (`~/.lighthouse-node`). The home itself is `local`, never listed.
 - **The service** (`Service("machines", ...)`, on rpc, its interface `machines.json` declared as data like `log.json`):
   `add`, `remove`, `list`, `state`, `watch`. For each machine it keeps a link up: runs `reach`; sends a small loader
   and then the bundle (the supervisor, `utils/terminal/ptys.py`, `link/attach.py`) over the pipe, so a machine needs
@@ -9717,7 +9717,7 @@ opens the connection each channel names on its machine.
   DIR]` (or `python3 attach.py` as a script). `lighthouse machines add NAME [--home DIR] REACH...`, `remove`, `list`,
   `watch`, through the service (started where the supervisor runs; machines.json itself where none does).
 - **The service** is declared with the others and started by `lighthouse start` on every home (with no machine listed it
-  holds its socket alone); its interface `galaxia/core/machines/machines.json` generates its Python client alone until
+  holds its socket alone); its interface `lighthouse/core/machines/machines.json` generates its Python client alone until
   the platform's (23.4).
 - **Not yet**: a container as the other machine (Docker did not answer here); the stand-in is a local Python with a
   Lighthouse folder of its own (tests/test_machines.py), as `[python, "-"]`.
@@ -9738,7 +9738,7 @@ in its own session and is ended whole (`service.py`'s `_end`).
 | A new agent's Local executor | `agents/starts.ts` (same) |
 | An agent's contributions carry its executor's address | `tool_gateway/tool_gateway.ts` (`gateway/gateway.ts`) |
 | An instance's machine (`app_opened`'s `machine`; `app_machine` when it moves -- 1.23, Files's own switcher: `instances.machines`, `instances.move`, opened at the new machine's home folder before anything changes, its folder, title and data in the record; a Files panel opened before the move refused, `_shown`) | `apps/instances.ts`, `apps/instance_moves.ts`, `apps/remote_files.ts` (`places/instances.ts`) |
-| Backends started through the instance's machine's supervisor (`output: "stream"`, `restart: "always"`, `client: true`), then `stream`; their own spawning, backoff and log rotation gone. The web service declared `client: true` | `apps/backends/process.ts` (`apps/process.ts`); `galaxia/cli/supervised.py`'s `web_spec` |
+| Backends started through the instance's machine's supervisor (`output: "stream"`, `restart: "always"`, `client: true`), then `stream`; their own spawning, backoff and log rotation gone. The web service declared `client: true` | `apps/backends/process.ts` (`apps/process.ts`); `lighthouse/cli/supervised.py`'s `web_spec` |
 | A machine unreachable: its backends' calls fail saying so; reattached when it is back | `apps/apps.ts` (`apps/host.ts`) |
 | The reattach hello | `apps/backends/backend.ts` (`apps/backend.ts`) |
 | The machines part: the list and reachability (the machines service's `watch`), `machines.add/remove/list/port`, a machine's supervisor | `machines/` (new); `connections/services/supervisor.ts`, `machines.ts` (new) |
@@ -9748,7 +9748,7 @@ in its own session and is ended whole (`service.py`'s `_end`).
 | Installing an app on a machine (its folder copied, its environment made there by a job) | `installer/` |
 | Machines, and each instance's and agent's machine, in the snapshot | `overview/assemble.ts` (`home/view.ts`) |
 
-**The apps' contract** (`definition.json`, `capabilities.json`, `manifest.schema.json`; in `galaxia/platform/protocols/`
+**The apps' contract** (`definition.json`, `capabilities.json`, `manifest.schema.json`; in `lighthouse/platform/protocols/`
 after 15.12): protocol 1.6 -- the reattach hello, `machines.*`, `edits.check`, the `[executor]` role, `[placement]`
 (where an app can run: `home` only for the desktop app's native view or anything driving the user's own apps; what
 it needs on a machine), the capabilities.
@@ -9756,9 +9756,9 @@ it needs on a machine), the capabilities.
 **The reattach hello.** A backend's stdin and stdout are the supervisor's, so a dropped stream does not end it. The
 platform attaching a stream again sends `{"hello": {..., "reattach": true}}`; the app's library fails what it was
 waiting for ("gone"), ends its streams, keeps its registrations and state, and says hello again. A backend whose
-library predates 1.6 is restarted instead. Both libraries: `galaxia_app` (Python) and `@galaxia/app`
+library predates 1.6 is restarted instead. Both libraries: `lighthouse_app` (Python) and `@lighthouse/app`
 (`frontend/packages/app`). What the app streams from the platform is its own to open again: `events.on` does (its
-Follower, from its last row); a stream an app holds itself must, or it freezes at the reattach -- `@galaxia/turns`'
+Follower, from its last row); a stream an app holds itself must, or it freezes at the reattach -- `@lighthouse/turns`'
 Chats (Chat's and the Monitor's backends) follow an open view's events and status again once their streams end
 (`keep.ts`'s FOLLOW_AGAIN), after the first live reattach (a web service started again) left both frozen.
 
@@ -9771,7 +9771,7 @@ uninstalled. A platform started again restarts a backend whose label names other
 attaches to one whose app is unchanged -- so the same code installed again (an Update with nothing new) restarts
 nothing. One with no label (started before it was kept) is attached to as before, and labelled at its next start.
 Lighthouse's own apps are `lighthouse update`'s (core/app_backends.py, by `run/app_backends.json`); an app on
-GALAXIA_APPS_PATH has no code recorded. (Dec 8: Mail and Calendar updated at 14:02 kept their backends of the night
+LIGHTHOUSE_APPS_PATH has no code recorded. (Dec 8: Mail and Calendar updated at 14:02 kept their backends of the night
 before, started by an earlier platform, until restarted by hand.)
 
 ##### 7. Apps on another machine
@@ -9785,7 +9785,7 @@ before, started by an earlier platform, until restarted by hand.)
   forwarded (`machines.port`) and opens the forwarded address (the Browser).
 - **An app instance on a machine**: opening one, the user picks the machine, or the app's manifest says it follows its
   task's executor. Its backend is installed and started there; its panel is served on the home as always.
-- **Commands inside a sandbox reaching the platform** (`galaxia actors`, `agapps`): the agent's own endpoint and token
+- **Commands inside a sandbox reaching the platform** (`lighthouse actors`, `agapps`): the agent's own endpoint and token
   forwarded into it, so it reaches what the agent may and no more.
 
 ##### 8. Phases
@@ -9864,13 +9864,13 @@ it does not have it ignores) -- one more MCP server, `machine`, at the relay's r
 none of the stand-ins allowed unasked (their Read was, until the executor limited no path: then a Read anywhere would
 have gone unchecked, looser than Claude Code's own Read, which asks outside its folder; the user's direction, 2026-12-07:
 the harness's own check). The stand-ins' names, schemas and descriptions are data a version
-(`machine_tools.json`, 2.1.336 captured), `python -m galaxia.agents.execution.harnesses.claude.machine capture
+(`machine_tools.json`, 2.1.336 captured), `python -m lighthouse.agents.execution.harnesses.claude.machine capture
 [--write]` asks the installed one (a stub of the Messages API answering 400; twice, its tool search off and on; no
 model called); a version not captured gets the newest captured, said in its log. Their semantics, Claude Code's
 2.1.336 words checked in its binary and its transcripts: Bash's folder carried where the command succeeded inside the
 agent's folders, put back with "Shell cwd was reset to" outside them; "Exit code N" before a failure's output; output
 past 30,000 characters cut ("... [N lines truncated] ..."); in the background, its output to
-/tmp/galaxia-tasks/<agent>/<id>.output on the executor's machine; past its timeout it runs on, "moved to the
+/tmp/lighthouse-tasks/<agent>/<id>.output on the executor's machine; past its timeout it runs on, "moved to the
 background" as 2.1.336 does (not stopped); TaskStop's JSON; Read's "N\t" lines (2.1.336 pads none), offset and limit,
 a line over 2,000 characters cut, more than 25,000 tokens refused, images as images, notebooks as cells, a command
 moved to the background read through `output`; Edit through `replace` and Write through `write`, each with
@@ -9938,15 +9938,15 @@ The platform's side (section 6), in six commits:
   platform knows of a process is in its labels (the pid that said hello, whether it takes a reattach, a hash of its
   command and folder). Spawning here (AppProcess) was kept for a platform under no supervisor (the platform's own
   tests), until Step 15b's step 5 removed it: a platform under none starts no backend.
-  A backend's parent is the supervisor now, so the platform says its own process (5adbb9dd): GALAXIA_PLATFORM_PID in a
-  backend's environment and `pid` in Lighthouse's hello -- a reattach's the new platform's -- read by @galaxia/app's
+  A backend's parent is the supervisor now, so the platform says its own process (5adbb9dd): LIGHTHOUSE_PLATFORM_PID in a
+  backend's environment and `pid` in Lighthouse's hello -- a reattach's the new platform's -- read by @lighthouse/app's
   `platformPid()` (Chat's running records).
 - **The reattach** (9743134f): a process that said hello to an attachment before is reattached where its first hello
   said `reattach`, else restarted.
 - **Machines** (c0cf247a): `machines/` (the service's `watch`, machines.*, a machine's supervisor at
   run/machines/<name>/supervisor.sock with the platform's own token, port forwards through `connect`), its client
   generated from machines.json; an instance's `machine` (app_opened's, apps.open's `machine`, the record `app_machine`);
-  an instance's backend on its machine (the app's folder there, `.galaxia/sdk` beside it, python3), refused while the
+  an instance's backend on its machine (the app's folder there, `.lighthouse/sdk` beside it, python3), refused while the
   machine is unreachable; `machines` in the home where another machine is listed; `apps.place {app, machine}` copies an
   app and the SDK there (no environment of its own packages yet).
 - **The executor wired in**: app.toml, protocol 1.6, `processes`, its `file_touched` taken into its caller's channel
@@ -9980,8 +9980,8 @@ windows of a group); `organize` (apps.open, apps.close, tree.move, tree.task); `
     refused by ssh: connect once in a terminal);
   - a gcloud VM: `gcloud compute ssh --zone Z VM --project P --quiet -- python3`;
   - a container, on this Mac or on a machine added already (not on a container): `docker run -d --name
-    galaxia-<name> --label galaxia.sandboxes=<name> <image> sleep infinity` through the host's transport
-    (`python:3.11-slim` by default); its reach the host's transport, then `docker exec -i galaxia-<name> python3`;
+    lighthouse-<name> --label lighthouse.sandboxes=<name> <image> sleep infinity` through the host's transport
+    (`python:3.11-slim` by default); its reach the host's transport, then `docker exec -i lighthouse-<name> python3`;
   - any command that runs Python there (its words, shell-like; a trailing `-` dropped).
 - **Adding one** is a job of steps the panel follows (`GET state`, faster while one runs): the container started
   first; Python tested (`reach -` given a small program: 3.9 or newer, the host's name, the home folder there, whether
@@ -9994,7 +9994,7 @@ windows of a group); `organize` (apps.open, apps.close, tree.move, tree.task); `
   `<home folder there>/<the folder's name>` unless said.
 - **What it keeps** (its data folder, sandboxes.json): each machine it added -- reach, transport, Lighthouse's folder there
   and whether adding made it, what Python said, the container (its name, its host, the host's transport, the image),
-  the copy -- and each executor window it opened. It removes only that: a machine it did not add is refused (`galaxia
+  the copy -- and each executor window it opened. It removes only that: a machine it did not add is refused (`lighthouse
   machines remove` takes it off); a container is deleted only if it still carries the app's label for that machine
   (`docker inspect`), through the host's transport kept (so after its host is removed too); on a server or VM,
   Lighthouse is stopped there and its folder deleted only where adding the machine made that folder; a folder copied onto
@@ -10013,7 +10013,7 @@ windows of a group); `organize` (apps.open, apps.close, tree.move, tree.task); `
 **The platform** (a34e7f54), what the task's menu needed and nothing drew: the Sidebar draws the point `task` ("⋯" on
 a task's row, `{group, task: "t<n>", actors}`); a command's answer naming a place in its own app, `{link:
 "ag://<app>/<path>"}`, is opened by whoever ran it (the Sidebar and Chat through ui.link, the page directly;
-@galaxia/protocol's `answeredLink`) -- a backend cannot show its own panel, so a command hands the user on to it; and
+@lighthouse/protocol's `answeredLink`) -- a backend cannot show its own panel, so a command hands the user on to it; and
 a link to an app of the overlay slot opens the overlay on it (`slots.ts`'s `openOverlayAt`), which `openAppLink` never
 found (one instance, the home's own). Beacon offers a task command; the platform's browser tests pick it.
 
@@ -10030,7 +10030,7 @@ Python 3.11.16; 4 files, 52 bytes, the ignored one left out); a task of two agen
 4.1 s (mkdir, apps.place, apps.open, tree.move); an agent's `executor_run` through the platform answered in 0.16 s
 with the container's host name and the copied files, `executor_write` and `executor_read` there in 0.19 s and
 0.12 s; the container removed in 5.1 s (its window closed, unlisted, deleted by its label), the VM in 3.6 s (unlisted,
-Lighthouse stopped there and ~/.galaxia-sbx-vm deleted); nothing of it left on the VM. Found there: the executor placed
+Lighthouse stopped there and ~/.lighthouse-sbx-vm deleted); nothing of it left on the VM. Found there: the executor placed
 on a machine could not start without the supervisor's client (fixed in 96e611f1).
 
 **Left, for the user's word**: restarting a task's running agents so they switch at once (needs `chat`; today they
@@ -10043,7 +10043,7 @@ into it (no question asked).
 On a scratch home here and the GCP VM (`lighthouse machines add vm ... -- python3`: reachable in 2.8 s), agents started
 by the platform (bypass permission mode), one run each:
 
-- **Claude Code (sonnet) in a task with an executor window on the VM** (`~/galaxia-e2e-work`): `hostname` the VM's,
+- **Claude Code (sonnet) in a task with an executor window on the VM** (`~/lighthouse-e2e-work`): `hostname` the VM's,
   hello.py written, run, edited, run again, `rg` -- every file on the VM, none here; the stand-ins in its conversation
   and in Chat as Bash, Write, Update (shapes shell, write, edit); the executor's `file_touched` for each write and edit
   (its path alone: the machine is 23.7's); `edits.check` asked and answered before each write.
@@ -10128,8 +10128,8 @@ ended: the state's reducer could take that as the task's end -- the agent layer'
 and no hook sees it (neither UserPromptSubmit nor PreToolUse fired for one, checked). So with an executor elsewhere it
 still ran where Claude Code runs. What it does go through is CLAUDE_CODE_SHELL_PREFIX, as hooks do too (a SessionStart
 hook's command came through it, checked; Claude Code splits its words and starts it itself, with the command its one
-argument). So `machine_launch` sets it to `harnesses/claude/bang_prefix.sh` (and GALAXIA_BANG_URL, the relay's new
-`/x/<agent>/shell`; GALAXIA_BANG_PYTHON; GALAXIA_BANG_NEXT, a prefix of the user's own): a command in the shape of
+argument). So `machine_launch` sets it to `harnesses/claude/bang_prefix.sh` (and LIGHTHOUSE_BANG_URL, the relay's new
+`/x/<agent>/shell`; LIGHTHOUSE_BANG_PYTHON; LIGHTHOUSE_BANG_NEXT, a prefix of the user's own): a command in the shape of
 Claude Code's script around a `!` command (`... && eval <the command, shlex-quoted> < /dev/null && pwd -P >| <its
 file>`) goes to `bang.py`, a standard-library client that POSTs it and writes back what comes; anything else -- a hook
 -- runs with `/bin/sh -c`, as Claude Code runs a hook without a prefix (checked). The relay's `Bang` runs it by the
@@ -10198,7 +10198,7 @@ cuts the turn but not a command, which runs on in its executor and is kept. Code
 
 The drivers are ag's branch's, on Lighthouse's harness parts (their helpers: claude/transcript.py's `ask_of`,
 `tool_call`; codex/transcript.py's `questions_of`, `view_of`). Each was then run against the installed harness
-directly -- a scratch folder, no Lighthouse home, GALAXIA_*/AG_* unset; Claude Code haiku with nothing saved
+directly -- a scratch folder, no Lighthouse home, LIGHTHOUSE_*/AG_* unset; Claude Code haiku with nothing saved
 (`--no-session-persistence`, `--strict-mcp-config`), codex in a scratch CODEX_HOME -- through a permission refused, a
 question answered, an interrupt mid-command and a message after it (codex: a message steered into a running turn
 too). Every step went as the driver says; the lines each wrote are tests/headless_runs/ (paths, ids and the account
@@ -10251,7 +10251,7 @@ Found, for part 2:
   model, cwd and permissions given over the protocol: `thread/start`, or `thread/resume` of the thread it keeps as
   `harness_id`). No harness is left on "turn", which stays a mode a harness may choose.
 - **Its version**: the app server names each model call after its client (`initialize`'s `clientInfo`), so the
-  driver says it is `codex_galaxia`: its calls are `codex_galaxia/<v>`, read by transcript.py's VERSION as its
+  driver says it is `codex_lighthouse`: its calls are `codex_lighthouse/<v>`, read by transcript.py's VERSION as its
   terminal's `codex-tui/<v>` is.
 - **A failed turn** is a turn of its thread: its process goes on, the thread there to resume, `last_error` its error
   (`codex exec` exited with it, its turn not counted).
@@ -10277,7 +10277,7 @@ the Sandboxes app) and replaces its "a Local executor for every agent" switch.
 - **Settings -> Machines** replaces the Sandboxes app (choice 3): the machines listed and added there, as Apps installs
   apps. What adds a machine (a server over SSH, a gcloud VM, a container on a machine, any command), checks its Python,
   copies a folder in (asking before one there already) and removes what it made, moves into the machines service
-  (galaxia/core/machines, Python): the platform passes its calls through; the Settings page calls them.
+  (lighthouse/core/machines, Python): the platform passes its calls through; the Settings page calls them.
 - **An app with no panel is not shown on its own** (choice 4): not as a row of the list, a tile of the rail, or in a
   tab's map. An agent's hover card shows its Chat and its executor ("Executor · <machine> · <folder>"); a click on the
   executor picks the machine and folder it runs on -- the agent goes on, no restart (the stand-ins learn the new folder:
@@ -10289,7 +10289,7 @@ the Sandboxes app) and replaces its "a Local executor for every agent" switch.
 
 | Piece | Where | What |
 |---|---|---|
-| Adding a machine, by kind | galaxia/core/machines (Python): from apps/sandboxes/sandboxes/{reach,copying,runner,kept}.py | `add` given a kind and its fields (ssh: host, user, key, port; gcloud: zone, instance, project; container: image, on which machine; command), Python checked (3.9 or later), a folder copied in (asking where one is there: a pending step the page answers), then the machine added; `remove` of what it made alone (its container by its label, Lighthouse's folder there where adding made it). Its records: the service's own (sandboxes.json carried over once) |
+| Adding a machine, by kind | lighthouse/core/machines (Python): from apps/sandboxes/sandboxes/{reach,copying,runner,kept}.py | `add` given a kind and its fields (ssh: host, user, key, port; gcloud: zone, instance, project; container: image, on which machine; command), Python checked (3.9 or later), a folder copied in (asking where one is there: a pending step the page answers), then the machine added; `remove` of what it made alone (its container by its label, Lighthouse's folder there where adding made it). Its records: the service's own (sandboxes.json carried over once) |
 | The calls | interfaces/definition.json `machines.*` (1.6 has list, add, remove, port) | `machines.add` gains its kinds and a job to follow (`machines.jobs`/`machines.answer`), system tier with `machines` |
 | The page | apps/settings/panel: a Machines page beside General and Apps | the machines (This Mac first): connected or since when, Python, the agents running there; Add (the four kinds), Remove, a job's steps as it runs |
 | The Sandboxes app | apps/sandboxes | retired: its task menu's "Run commands on a machine..." goes (an agent's hover card and Chat's section do it now) |
@@ -10297,7 +10297,7 @@ the Sandboxes app) and replaces its "a Local executor for every agent" switch.
 **Trouble: what failed, Try again, Diagnose** (2026-12-06). A machine that is down said only how its link's last try
 ended ("its far end did not start: its pipe closed (its reach ended: 1)"); what its reach said -- gcloud's
 "Reauthentication failed ... Please run: gcloud auth login" -- went to logs/machines/<name>.log alone. Now:
-- **The service** (galaxia/core/machines/service.py, interface 1.4): a failed try keeps in the machine's State what its
+- **The service** (lighthouse/core/machines/service.py, interface 1.4): a failed try keeps in the machine's State what its
   reach wrote to that log during the try (`said`: causes.py's lines of it -- from the first that says what went wrong,
   at most 8 lines and 600 characters, what looks like a token cut out; nothing of the service's environment), the cause
   they name in plain words where it is one known (`hint`: gcloud's login lapsed; its name lookup failing, which also
@@ -10314,7 +10314,7 @@ ended ("its far end did not start: its pipe closed (its reach ended: 1)"); what 
   (diagnose.ts, store.ts) starts an actor on its own -- in no folder, under the latest active group, in Lighthouse's home
   folder (its logs are there; Claude Code asks to trust the user's home folder on every start, another folder once), on
   the default harness -- whose first message is Settings' brief, as its [[messages]] kind `diagnose` (shape "notice":
-  Settings' words, not the user's; Settings' manifest now `galaxia = "1.11"`, with `chat` for that `agents.send`
+  Settings' words, not the user's; Settings' manifest now `lighthouse = "1.11"`, with `chat` for that `agents.send`
   alone, which a first party app's system-tier send takes as `said: {kind, fields, by_user}`). The brief: what Lighthouse knows (the machine, its reach, since when and how many tries, the
   reach's words, the hint, the log's path); how to work (run the reach with `--version`, check this Mac's side, fix it
   here and say what changed, `lighthouse machines retry`; a bug in Lighthouse's own code reported, not edited); what it asks
@@ -10369,7 +10369,7 @@ each with what it is), each opened from there. Later the agent's settings.
 ##### As built (25.1, 2026-12-04)
 
 **The machines service adds and removes by kind** (91b4464f). What the Sandboxes app's backend did moved into
-galaxia/core/machines, its own modules beside the link's: `kinds.py` (each kind's reach and transport: reach.py's),
+lighthouse/core/machines, its own modules beside the link's: `kinds.py` (each kind's reach and transport: reach.py's),
 `runner.py` (commands run from the home as its user's, Python probed there, the programs sent there 3.9-compatible),
 `copying.py` (git's files in a repository, else all; a tar streamed over the transport), `made.py` (what it made) and
 `jobs.py` (Job and Jobs: the add and remove as jobs of steps). Its interface, machines.json 1.1, gains:
@@ -10384,8 +10384,8 @@ galaxia/core/machines, its own modules beside the link's: `kinds.py` (each kind'
 
 What it made is kept in `<home>/machines_made.json` (0600): each machine's kind, reach and transport, Lighthouse's folder
 there and whether adding made it, what its Python said, its container (name, host, the host's transport, image, label)
-and the folder copied. A container is labelled `galaxia.machine=<name>`. The Sandboxes app's sandboxes.json is carried
-over once, as the service starts on a home with none of its own (its containers known by their `galaxia.sandboxes`
+and the folder copied. A container is labelled `lighthouse.machine=<name>`. The Sandboxes app's sandboxes.json is carried
+over once, as the service starts on a home with none of its own (its containers known by their `lighthouse.sandboxes`
 label); its executor windows are not (they are the platform's, and 25.2 gives each agent its own). `lighthouse machines
 add NAME REACH...` is as it was: a machine listed with no job (no Python checked, nothing made, so Settings says to take
 it off with `lighthouse machines remove`). Jobs are the service's, in its memory: a restart of the service ends one under
@@ -10393,7 +10393,7 @@ way (what it made by then is kept, and Remove takes it away).
 
 **The platform passes them through** (beb49acc): the system tier's `machines.create`, `delete`, `jobs`, `answer`,
 `details`, answered by the machines part as calls of the service. **They need `manage_apps`, not `machines`**: a system
-call needs a system capability (galaxia_interface's `check`), and `machines` is the public tier's (1.6); `manage_apps`
+call needs a system capability (lighthouse_interface's `check`), and `machines` is the public tier's (1.6); `manage_apps`
 is the installer's, which `apps.place` -- copying an app onto a machine -- needs already. So the public contract is
 unchanged and the protocol stays 1.6. The part reads its list again when a machine's last state says it was removed
 (a job's remove is told only by `watch`), dropping its supervisor's client and forwards; the service's refusals keep
@@ -10408,7 +10408,7 @@ the name and the kind's fields, a folder of this Mac to copy, and under More whe
 there. Remove on a machine Lighthouse made, asked first saying what goes with it ("Its container is deleted", or that
 the copy stays); others say `lighthouse machines remove NAME`. A job's steps are shown as it runs -- the page reads again
 each second while one runs -- and what it asks is answered there: Copy into it, Another folder (a full path there),
-Don't copy. Settings' manifest asks `machines` too (machines.list; `galaxia = "1.6"`). The plan's "the agents running
+Don't copy. Settings' manifest asks `machines` too (machines.list; `lighthouse = "1.6"`). The plan's "the agents running
 there" waits for 25.2 (an executor per agent).
 
 **The Sandboxes app is retired** (fa61dc68): apps/sandboxes, its tests (test_app_sandboxes.py, e2e/sandboxes.spec.ts),
@@ -10425,7 +10425,7 @@ vitest (its rules, its rows, the form's arguments, a refusal, a removal asked fi
 e2e/settings-machines.spec.ts in Chromium, the machines calls played by the test.
 
 **Live check** (a scratch home here, the page in Chrome): a machine added by the command kind (this Mac's Python, its
-Lighthouse folder `~/.galaxia-m25cmd`) with a git folder copied to a folder that was there already -- asked, answered with
+Lighthouse folder `~/.lighthouse-m25cmd`) with a git folder copied to a folder that was there already -- asked, answered with
 another folder -- in 3.2 s (Python 3.13 checked, 4 files of git's, the ignored one left out, connected); removed in 1.3
 s (unlisted, Lighthouse stopped there and its folder deleted, the copy left, the page's list without it). **Not run on the
 GCP VM**: gcloud's credentials had expired (`gcloud auth login` needed, which cannot prompt here), so the gcloud kind
@@ -10433,7 +10433,7 @@ and a container on the VM are checked by the unit tests (commands faked) and by 
 code; Docker does not answer on this Mac.
 
 **Going live**: the platform's machines client says 1.1, which a machines service of 1.0 refuses -- no machine but This
-Mac reachable until the service runs the new code. The service is started again with it by a full restart (`galaxia
+Mac reachable until the service runs the new code. The service is started again with it by a full restart (`lighthouse
 restart` restarts the web server and the other services it names, not the machines service), or by ending its process
 (the supervisor starts it again: `restart: always`); what runs on the machines runs on meanwhile.
 
@@ -10478,7 +10478,7 @@ so tree.task's name is the task's; a discarded agent's own executor is closed (c
 **"+ Agent"** (eaef2ec7): the Sidebar's "+" on a group or a folder, its card's "+ actor" drop-down and an item's "+"
 (add to its task) offer one "Agent", on the default harness (its badge beside it), and under it a small line for each
 other harness that runs here, "on Codex" (frame/starts.ts's `agentItems`; a menu item's `small`). The default is
-@galaxia/ui start-rules' `defaultHarness`: the home's `start_harness`, else its `harness_default`, else the first that
+@lighthouse/ui start-rules' `defaultHarness`: the home's `start_harness`, else its `harness_default`, else the first that
 runs; `startable()` puts it first, so the directory box's and the list form's Enter start it too. **The Launcher**
 starts on the harness picked on its tab's page, else the default; the per-browser harness pick is no longer read or
 written (layout.set_start keeps the place alone): a new tab starts on the default, as "+ Agent" does; its On chip marks
@@ -10488,7 +10488,7 @@ the default. **Settings -> General** (bd530db9): "New agents run on", the harnes
 **"+ Agent", picked on its line** (after 25.4): the small "on <harness>" lines gave way to two drop-downs on the
 Agent line itself (list/AgentLine.tsx, drawn alike in the menu's popup page and in a card's menu; frame/agent-line.ts's
 `agentItems`): its harness, the default picked first, and its machine, This Mac picked first, then Settings ->
-Machines' (@galaxia/ui's `machinesOffered`, which the executor picker reads too). "Agent" starts it with what they
+Machines' (@lighthouse/ui's `machinesOffered`, which the executor picker reads too). "Agent" starts it with what they
 say. A machine other than This Mac goes to agents.create (`machine`, and `folder`: the agent's folder's last part
 under the home there, `folderNamedOn`, the picker's rule), which opens its own executor there before answering -- the
 executor placed on that machine first where it is not yet, as agents.executor does. A harness with no machine part,
@@ -10518,7 +10518,7 @@ in the same task, with an executor of its own at the same folder (each executor 
 are, each one agent's own); the task opened with the two agents side by side and no executor pane; both discarded:
 their executors closed, the task gone.
 
-**Starting an agent without an executor**, and why: `galaxia actors new` (an agent starting an actor from its shell)
+**Starting an agent without an executor**, and why: `lighthouse actors new` (an agent starting an actor from its shell)
 -- the agent layer starts it and sends its first message itself, and tells the platform only after (`placed`), so it
 runs its own tools unless its task has an executor window (an app's agent started so goes through apps.start, and has
 one); an agent started before 25.2; a harness with no machine part; a home whose executor app is missing or fails to
@@ -10550,7 +10550,7 @@ tools run on This Mac again (the executor rule's Local one, at the agent's folde
 closed all the same: apps/' `closed` says its backend there was not told (hosted.ts's `closedElsewhere`) instead of
 refusing the close.
 
-**An app with no panel is no row, tile or box** (3c454cbb). @galaxia/ui's `hasPanel`: an app the list shows an
+**An app with no panel is no row, tile or box** (3c454cbb). @lighthouse/ui's `hasPanel`: an app the list shows an
 instance of is one in a panel of its own -- not one in a place of the screen's own (a first party app's slot), nor one
 with no `[panel]` (the executor, file activity, any app with none). `taskApps` reads it, so a task's apps -- what its
 row says it holds, what its card lists, what dragging it carries, a tab's map, a block's faces, what a tab's menu is
@@ -10559,14 +10559,14 @@ they were). The Sidebar's and the page's apps of a group (each `appOf`) leave th
 shows one actor and nothing else -- an agent and its own executor, every agent started since 25.2 -- is drawn as that
 actor's own row in the list and its own tile in the rail (model.ts's and rail-model.ts's `rowsOf`), its task's key kept
 for the tab it is open in. A tab's map was already right since 9a82ff68 (no executor panel placed); a task's box in a
-tab not shown is its lead's. The home's types (kept by hand: @galaxia/ui's, the Sidebar's) gain an instance's `machine`
+tab not shown is its lead's. The home's types (kept by hand: @lighthouse/ui's, the Sidebar's) gain an instance's `machine`
 and `agent`, the home's `machines` and an app's `executor`.
 
 **An agent's hover card: its Chat and its executor** (323860ef, 1384409f). Under what it was asked, its recap and what
 runs in the background, two rows: Chat (shows it, as its row's click does) and "Executor · This Mac · ~/work" -- the
 machine as said, its folder (This Mac's as ~/..., a long one cut at its start, whole in the row's title), and what is
 wrong with reaching that machine ("unreachable since ...", "connecting", "not listed any more"). The executor is
-@galaxia/ui's new home/executors.ts `executorOf`, the platform's executor rule read off the home: its own executor
+@lighthouse/ui's new home/executors.ts `executorOf`, the platform's executor rule read off the home: its own executor
 window, else its task's that is no agent's own, else the Local one, This Mac at its folder -- so an agent whose machine
 was removed says This Mac. The Sidebar follows the home's `machines` (its topics). An agent's card is live now, as a
 task's is: the pointer can go onto it. A press on the executor opens the picker in the start box's popup, where the card
@@ -10579,13 +10579,13 @@ frame/executors.ts builds its wire and makes the call).
 
 **Settings -> Machines: the agents running there** (a0d375b5). Each machine listed says the agents whose own executor
 runs there ("1 agent runs here: Parser", "No agent runs here"), read with the machines from home.read (instances,
-groups) and apps.list (which apps have the [executor] role) by @galaxia/ui's `agentsOn`; one that cannot be read leaves
+groups) and apps.list (which apps have the [executor] role) by @lighthouse/ui's `agentsOn`; one that cannot be read leaves
 none known. Remove on a machine with agents there says they run their commands on This Mac again.
 
 **Tests**: the platform's agents.test.ts (agents.executor: This Mac, another machine placed once then opened, its
 refusals by kind), own_executor.test.ts (moved to a machine and folder, in its task, the one before closed, the same
 place again a no-op, back; a machine removed: only agents' own executors there closed, through `followMachines`),
-apps.test.ts (an instance on a gone machine closed all the same); @galaxia/ui's executors.test.ts; the Sidebar's
+apps.test.ts (an instance on a gone machine closed all the same); @lighthouse/ui's executors.test.ts; the Sidebar's
 model and rail-model tests (an agent alone with its executor, two agents with theirs, an agent with an app that has a
 panel), modes.test (the card's rows and presses, a machine's trouble, a long folder), popup/start.test (the picker);
 Settings' MachinesPage.test (the agents on each machine, Remove's question); Chromium: start-usable.spec (a new agent
@@ -10614,7 +10614,7 @@ does not say which harnesses have a machine part.
 ##### As built (25.4, 2026-12-04)
 
 **One picker, the Sidebar's and Chat's** (f200564f). The picker of where an agent runs its commands moved out of the
-Sidebar's start box popup into @galaxia/ui's `ExecutorPicker` (ExecutorPicker.tsx), and what it offers -- each
+Sidebar's start box popup into @lighthouse/ui's `ExecutorPicker` (ExecutorPicker.tsx), and what it offers -- each
 machine's name as said, its trouble, the folder offered there, the one the executor is on now, the head -- into
 home/executors.ts's `executorChoices`; the Sidebar's popup draws it as before (its wire is executorChoices' with its
 kind and error; its tests unchanged). home/executors.ts gains `appsGiven`: the other apps given to an agent -- its
@@ -10622,8 +10622,8 @@ group's open instances that are its own (`agent`), attached to it, in its task, 
 may use (access "group"), panel-less ones too -- but an executor that is some agent's own (its own is its executor
 row; another's runs that agent's commands).
 
-**agents.executor needs `chat`** (09f7418b), not `organize`. A panel's system call is checked by @galaxia/protocol's
-`check` (galaxia_interface's in Python): the call's one capability, which a first party app's manifest must ask. Chat
+**agents.executor needs `chat`** (09f7418b), not `organize`. A panel's system call is checked by @lighthouse/protocol's
+`check` (lighthouse_interface's in Python): the call's one capability, which a first party app's manifest must ask. Chat
 asks `chat`, `notifications` and `contributions`; rather than give it `organize` -- `agents.create`,
 `agents.coordinator`, `agents.save`, every `tree.*` change of groups, folders and tasks, `apps.open`, `start`, `close`,
 `rename`, `sleep` -- the call moved to the capability of an agent's pane, which already lets an app message, answer,
@@ -10654,7 +10654,7 @@ harness's own tools, an agent started before 25.2, or one whose machine was remo
 apps given to it**, each its mark (else an app's icon) and name: one with a panel is a button that shows it (the host's
 `openApp`: the link above), one with none says "no panel".
 
-**Tests**: @galaxia/ui's executors.test (executorChoices: the head, the machines and folders, another machine's; the
+**Tests**: @lighthouse/ui's executors.test (executorChoices: the head, the machines and folders, another machine's; the
 apps given: own, attached, the task's, the group's, no executor that is an agent's own) and ExecutorPicker.test;
 Chat's Details.test (the section first and the harness once; the rows, This Mac's ~/..., a long folder cut and a
 machine's trouble; no row without an executor of its own; Change..., its focus, a move asked and the picker closed, a
@@ -10823,7 +10823,7 @@ off). "harness" until the live checks (26.4) pass, then "actors" -- as built: "a
 
 - **The actor guide** (every context): the commands' list goes (the tools say themselves); what stays is when to start a
   subagent (an independent part of the task, several at once for parallel work), waiting or being told, closing yourself
-  once you have answered unless asked to stay, conflicts and coordinator agents' messages as now. The sentence "`galaxia
+  once you have answered unless asked to stay, conflicts and coordinator agents' messages as now. The sentence "`lighthouse
   actors` talks to the platform" goes (it talks to the agent service).
 - **A lead** is told, in `subagent_start`'s answer and by the guide, that it leads the subagents of its folder: wait on
   them, follow up, settle their conflicts -- and go on with its own task. Nothing at launch, so no restart; coordinator.md
@@ -10884,10 +10884,10 @@ with none; folders, saves, moves and groups stay the shell's.
 
 Found live and fixed: actors_wait answered a subagent done with no reply when its last answer came after its last tool
 call (its `actors_close`) -- a reply part no next call carries back; the latest turn's reader (service/listing.py's
-`latest`) now reads the answer not yet carried back. `galaxia actors` from a Codex actor the platform started was
+`latest`) now reads the answer not yet carried back. `lighthouse actors` from a Codex actor the platform started was
 refused as no actor: its thread id (CODEX_THREAD_ID, which the command asks as) is the agent's `harness_id`, now matched
 whole by model/agent.py's `named`. (That held only once the agent was reopened, which is when `harness_id` is recorded;
-the command asks as GALAXIA_AGENT first since 32.2b's "Who a command asks as".) The subagent's note says to call actors_close just before the final reply, and that
+the command asks as LIGHTHOUSE_AGENT first since 32.2b's "Who a command asks as".) The subagent's note says to call actors_close just before the final reply, and that
 the final reply is the answer (Codex subagents also sent it as a message, as the envelope invites).
 
 The checks (a scratch home, Claude Code on sonnet, Codex on its default gpt-6-luna at low effort, 2026-12-04): (1) a
@@ -10931,8 +10931,8 @@ landed, and it never closed it: the subagent stayed open, and with it its folder
 the starter could not see: the platform's `touched` was the agent service's alone. AgentAPI 10.20's ActorShown
 `touched`: for an actor another agent started (`started_by`), whether the user touched it, the same application
 callback the closing asks (handlers/actors.py's `_marked`, each group once, by its own channel or the one it was
-started under; left out where the platform did not answer); `galaxia actors` says "touched by the user". The actor
-guide, the lead's words, the actors_new, actors_close and actors_show tools' words and `galaxia actors --help` say so:
+started under; left out where the platform did not answer); `lighthouse actors` says "touched by the user". The actor
+guide, the lead's words, the actors_new, actors_close and actors_show tools' words and `lighthouse actors --help` say so:
 close it with actors_close once done with it, unless actors_show says `touched` true -- then it is the user's to close.
 (The user's choice: the agent decides from what it is shown, rather than actors_close refusing a touched one.)
 
@@ -10945,7 +10945,7 @@ Two things the user saw in the list once subagents ran as actors:
   `subagent` says an agent was started as one (its `started_by` record's `subagent`: knowledge/agents/home_reads.py's
   `started`, the home index keeping it, snapshot version 4); the platform's home says `touched` on a subagent the user
   touched (relationships/tree/in_home.ts, from marks/touched.ts: choice 1's interactions; by its channel or the one it
-  was started under); the page's `unseen` (@galaxia/ui home/status.ts's `startersToRead`, and the Monitor's) never
+  was started under); the page's `unseen` (@lighthouse/ui home/status.ts's `startersToRead`, and the Monitor's) never
   takes an untouched subagent for finished -- once its turn is over it is idle, or closed, as it is. An actor an agent
   started without `subagent` (a coordinator agent's, for the user) is finished as any.
 - **A lead sits at its folder's top as a coordinator agent.** 26.2 had kept a lead where it is filed, an actor among
@@ -10963,7 +10963,7 @@ Two things the user saw in the list once subagents ran as actors:
   record stored before the message or after it) and background agents' reports; an app's message its sender marks
   `by_user` (a Notes line the user sends, step 30) is the user's. AgentAPI 10.11's AgentRecord `user_turn_last` is
   the latest activity of the newest such turn (step.py's `user_turn_last`: `last` while the newest turn is one, else
-  as the newest one left it), and the page's `unseen` (@galaxia/ui home/status.ts's `userTurnLast`, and the
+  as the newest one left it), and the page's `unseen` (@lighthouse/ui home/status.ts's `userTurnLast`, and the
   Monitor's) compares it, not `last`, with the user's last look -- an agent layer of before 10.11 that does not say it,
   `last` as before. So a coordinator agent answering an actor, a watch's news or the executor's note of a command's
   end is never Finished; a subagent is Finished once the user has messaged it, not for being renamed or moved.
@@ -10998,17 +10998,17 @@ while the Mac sleeps, and what runs on the Mac (the Browser) stays there.
 A job of the machines service (jobs.py's `serve`), on a machine listed:
 
 1. Node (22.13 or newer) and Python (3.11 or newer) checked there.
-2. The home's own Lighthouse checkout copied in (copying.py: git's files) to `<its home folder there>/galaxia` -- something
+2. The home's own Lighthouse checkout copied in (copying.py: git's files) to `<its home folder there>/lighthouse` -- something
    there already: asked, as an add's copy asks (into it, which is an update; another folder; not copied).
 3. Installed there: `python3 -m venv .venv && .venv/bin/pip install -e .`, then `node build.mjs`.
-4. Started: `.venv/bin/galaxia --home <home> start --port <port>`, its supervisor keeping it; its address read from
+4. Started: `.venv/bin/lighthouse --home <home> start --port <port>`, its supervisor keeping it; its address read from
    `<home>/run/address.json`.
 5. Kept in the home's `servers.json`: `{machine: {code, home, port, address, started}}`.
 
 `unserve` stops Lighthouse there (`lighthouse --home <home> stop --all`) and drops the record; its folders stay, and the job
 says so. `servers` lists each record and whether its home answers now. The machines interface goes to 1.2 (serve,
 unserve, servers); the platform passes them through as machines.serve, machines.unserve and machines.servers (system
-tier, `manage_apps`); `galaxia servers list | start NAME | stop NAME`. The new home's first run installs the apps from
+tier, `manage_apps`); `lighthouse servers list | start NAME | stop NAME`. The new home's first run installs the apps from
 git as any home's does, so the machine needs access to their repositories. Claude Code and Codex are logged in there
 once, from a Terminal of that home.
 
@@ -11042,13 +11042,13 @@ reaches the Mac back over it, and the Mac becomes one of its machines as any oth
 there, an app placed on it copied there and its backend run by that supervisor, through `stream`, as on any machine.
 Nothing of step 23 changes; only how that machine is reached is new.
 
-- **27.3a, the way back** (galaxia/core/link/back.py): the link's frames already let either end open a channel (the far
+- **27.3a, the way back** (lighthouse/core/link/back.py): the link's frames already let either end open a channel (the far
   end's even). The far end (attach.py) listens on its folder's `run/back.sock` (0600, its folder 0700); each
   connection is a channel it opens, "back". The near end's machines service answers one -- a command run here by
   `/bin/sh -c`, as ssh runs one, over a stream of its own (`run`, then `in`/`eof` one way, `out`/`err`/`exit` the
   other) -- only while this machine is **lent** to the home on that machine; otherwise it refuses, and the client says
   so. So the server's home lists the Mac as a "command" machine whose reach is the client,
-  `<its python> -m galaxia.core.link.back <that socket> python3`, and its transport the same less `python3`: every
+  `<its python> -m lighthouse.core.link.back <that socket> python3`, and its transport the same less `python3`: every
   command step 23 runs there (the bundle's loader, `tar` for a copy, `mkdir`) comes back that way.
 - **Lending** (servers.py, interface 1.3: `lend`, `unlend`; the platform's machines.lend/unlend, system tier; Settings
   -> Machines' switch under a running home's row): **off until the user turns it on, per home**, said first in plain
@@ -11058,7 +11058,7 @@ Nothing of step 23 changes; only how that machine is reached is new.
   waits until that home reaches it. Taking it back ends at once every command the way back runs here for it (and
   refuses new ones), then removes the machine there (where lending listed it) and stops its folder's supervisor here,
   with what it ran. Stopping that home takes it back first. A command the way back runs gets the machines service's
-  environment less GALAXIA_* and AG_* (it is another home's).
+  environment less LIGHTHOUSE_* and AG_* (it is another home's).
 - **What lending grants:** anything of that home can run programs here as this machine's user -- its agents included:
   the Mac is one of its machines, so an agent there can have its executor placed on it (its commands run on the Mac),
   as an app can be. Not limited to apps: a limit in the page would not be one, since that home drives the supervisor
@@ -11085,11 +11085,11 @@ Nothing of step 23 changes; only how that machine is reached is new.
 
 ##### As built (27.1, 27.2)
 
-- **27.1** (520e9678): galaxia/core/machines/servers.py, the machines interface 1.2 (serve, unserve, servers), the
+- **27.1** (520e9678): lighthouse/core/machines/servers.py, the machines interface 1.2 (serve, unserve, servers), the
   platform's machines.serve/unserve/servers, `lighthouse machines serve|unserve|servers`, Settings -> Machines' "Start
   Lighthouse there" and Stop. A start runs `lighthouse restart` there, so serving again (the copy taken "into it") updates
   the code and restarts its platform; its agents go on. Checked live: a scratch home here started one on the GCP VM
-  (`~/.galaxia-livetest`, port 4381): 2,237 files copied, installed, built and started in about two minutes, its first
+  (`~/.lighthouse-livetest`, port 4381): 2,237 files copied, installed, built and started in about two minutes, its first
   run installing the apps from GitHub.
 - **27.2**: connections/http/window.ts and window_origins.ts (the window: `platform.mjs --window <folder>`, main.ts's
   one line), machines/windows.ts (machines.connect, machines.disconnect -- no protocol bump: system tier), Settings'
@@ -11128,8 +11128,8 @@ connection is trusted for now.
 ##### Summary
 
 - **Today starting an app and connecting it are one thing.** Lighthouse talks only to backends it starts: the connection
-  is the process's stdin and stdout (backends/process.ts, supervised.ts), its name `GALAXIA_APP` in its environment, its
-  manifest the installer's folder; `galaxia_app.connect()` refuses in any other process ("not started by Lighthouse").
+  is the process's stdin and stdout (backends/process.ts, supervised.ts), its name `LIGHTHOUSE_APP` in its environment, its
+  manifest the installer's folder; `lighthouse_app.connect()` refuses in any other process ("not started by Lighthouse").
   Its instances are opened from the page, its schedules are the platform's clock (apps/schedules.ts), its panel is
   served by Lighthouse on a port of its own, a file it answers with is a path the platform serves, and File activity, the
   one context source, is started by the agent service and asked over a socket of its own (agents/context/sources/).
@@ -11148,11 +11148,11 @@ connection is trusted for now.
    connects) or a Host not naming this host. connections/http/ takes the socket and hands it on (Sockets' `app`), as
    it hands panels' -- only connections/ speaks the network.
 2. **Discovery:** `run/address.json` (the platform writes it already) becomes part of the contract. The SDK connects to
-   an address given, else `GALAXIA_URL`, else `$GALAXIA_HOME/run/address.json`, else `~/.galaxia/run/address.json`.
+   an address given, else `LIGHTHOUSE_URL`, else `$LIGHTHOUSE_HOME/run/address.json`, else `~/.lighthouse/run/address.json`.
 3. **The app says who it is in its hello:** its manifest (app.toml's data, read by `parseManifest` as the installer's
    is), and where it wants its instance: `group` (none: `[start] group`), `folder` (an app opened per folder), and
    `instance` (the id it was given before, for an app of many instances). Lighthouse keeps each connected app's last
-   manifest (galaxia.db), so one that is not running is still known: offline.
+   manifest (lighthouse.db), so one that is not running is still known: offline.
 4. **Its instance** is the one `apps.open` gives today -- the group's open one where there is one to be (one per group,
    one per folder), else a new one, the app's `open` handler asked -- or, `instance` naming one still open, that one.
    So a reconnect finds the same instance, its agents attached and its task kept. No key of its own: the manifest's
@@ -11162,7 +11162,7 @@ connection is trusted for now.
    connection of the same app takes over, the older closed.
 6. **Its tools** are listed to agents whether it runs or not (the user's choice), each call to an offline app's
    answering that it isn't running.
-7. **A place in the tree** (C3; built, C3a): the hello's `place`, a folder path (as `galaxia actors move` names
+7. **A place in the tree** (C3; built, C3a): the hello's `place`, a folder path (as `lighthouse actors move` names
    one); as the instance first opens, Lighthouse files its window there, the folder made if new (relationships.ts's
    `fileWindow`: InGroups' findOrMake and file, the list rung), as the Sidebar does -- no task made: a window alone needs
    none, and a group's app is in none (relationships/access/task_links.ts). After that the user's moves win: a
@@ -11175,19 +11175,19 @@ connection is trusted for now.
    once by the browser); neither: its UI in the page if it gave one, else said. Offline: started by its `launch`
    command (the hello's, the user's choice), then shown.
    *Built (C3b), the platform's and the SDK's half:* the hello's `window` ({pid, bundle?, url?}, its connection's) and
-   `launch` ({command, cwd, env}, kept: galaxia.db's `connected_launches`) -- protocol 1.8, since 1.7 was already
-   live; the public `show` handler (1.8; galaxia_app's
-   `instances.on_show(fn(here, link))`, @galaxia/app's `instances.onShow`); the system tier's `apps.show {group, id,
+   `launch` ({command, cwd, env}, kept: lighthouse.db's `connected_launches`) -- protocol 1.8, since 1.7 was already
+   live; the public `show` handler (1.8; lighthouse_app's
+   `instances.on_show(fn(here, link))`, @lighthouse/app's `instances.onShow`); the system tier's `apps.show {group, id,
    link?}` (`layout`; connected.ts's `show`) -- not running, the app started by its launch through the supervisor
-   (process `connected-<app>`, output its log, never restarted, GALAXIA_HOME and GALAXIA_URL set), waited for
-   (START_WAIT), then its `show` asked -> {shown, started, window, why?}. galaxia_app's connect(window=True, launch=True):
+   (process `connected-<app>`, output its log, never restarted, LIGHTHOUSE_HOME and LIGHTHOUSE_URL set), waited for
+   (START_WAIT), then its `show` asked -> {shown, started, window, why?}. lighthouse_app's connect(window=True, launch=True):
    its pid; and its command as this process was started (`sys.orig_argv`: `-m` kept), its folder, its PYTHONPATH,
    VIRTUAL_ENV and PATH. *Left (C3c):* the page's click (a connected app's row, a link to it, its notification)
    calling apps.show in place of opening a panel, the desktop app bringing `window` forward, a browser opening its URL
    scheme -- the page's and the desktop app's, where 29's item windows are being built.
 9. **Whoever runs the process runs its clock** (C4; built, C4a): a connected app's [[schedules]] run by its library
-   (galaxia_app's clock.py: apps/schedules.ts's rules -- first seen from its next time, catch-up or GRACE, one run at a
-   time, retries -- its state in its data folder's `.galaxia_schedules.json`), connected or not; the platform's
+   (lighthouse_app's clock.py: apps/schedules.ts's rules -- first seen from its next time, catch-up or GRACE, one run at a
+   time, retries -- its state in its data folder's `.lighthouse_schedules.json`), connected or not; the platform's
    schedules pass connected apps over (schedules.ts's `scheduleHostOf`). A hosted app's stay the platform's, as its
    process does (C2 below), so apps/schedules.ts stays.
 10. **No shared disk assumed** (C4; files built, C4a): a connected app's file answer (`Response.file_at`) is sent as its
@@ -11202,8 +11202,8 @@ connection is trusted for now.
     storage with it -- and keeps its own as it connects again), the kit, the blank page,
     the panel's socket and its `/api` its backend's -- and its panel's own files asked of it: the `panel_file` handler
     (protocol 1.9; `{path}` -> `{status, headers, body}`, connected.ts's `panelFile`, http.ts's `connectedPanel`), each
-    framed as an installed app's. The libraries answer it from the folder beside its app.toml (galaxia_app's
-    dial.panel_file, @galaxia/app's dial.ts `panelFile`): under its panel's folder alone -- each path resolved, links
+    framed as an installed app's. The libraries answer it from the folder beside its app.toml (lighthouse_app's
+    dial.panel_file, @lighthouse/app's dial.ts `panelFile`): under its panel's folder alone -- each path resolved, links
     included, then held to that folder -- 404 else; a file up to 32 MiB (one message). Not running: its origin answers
     503, saying so. An installed app's name is the installed app's (the name rule), and each origin answers only its own
     kind of app (http.ts's `appAt`: a `connected:` port none while an app of its name is installed, an installed app's
@@ -11217,7 +11217,7 @@ connection is trusted for now.
 
 - **The platform.** connections/http/http.ts: `/apps/connect` (refused with an Origin, or a Host not naming this host),
   handed to the gate's Sockets' `app`. apps/connected.ts (`Connected`, made in main.ts): the apps that connected, each
-  one's last manifest kept (galaxia.db's `connected_apps`) and read with no panel of Lighthouse's and no folder -- and, its
+  one's last manifest kept (lighthouse.db's `connected_apps`) and read with no panel of Lighthouse's and no folder -- and, its
   `[backend]` left out, the connection for one, so its tools may be its backend's; `over(installer)` the installed apps
   with these beside them (an installed app's name its own), which the host, relationships/ and the gate's principals
   read, so the host's `find` needs no change and a connected app is never first party; `socket` and `connect` the
@@ -11229,24 +11229,24 @@ connection is trusted for now.
   hosted.ts's `backendOf` gives a connected app's backend (Starts' `dialed`), never a process. apps.ts: `hasBackend`
   true for one while it is connected (closing, sleeping, folding and attaching it told only then); a backend's call
   served by backends/streamed.ts's `servedCall`, which both kinds share (apps.ts 8 lines shorter than before).
-- **The SDK** (galaxia_app): `connect()` in a process Lighthouse did not start dials in (dial.py: discovery as above --
-  GALAXIA_HOME set, that home's alone, so a test's home never finds the user's -- a WebSocket client of the standard
+- **The SDK** (lighthouse_app): `connect()` in a process Lighthouse did not start dials in (dial.py: discovery as above --
+  LIGHTHOUSE_HOME set, that home's alone, so a test's home never finds the user's -- a WebSocket client of the standard
   library's, the protocol's framing over it); its manifest its folder's app.toml (or given); the connection lost, it
   dials again, waiting longer each time, its hello the same and naming the instance it last heard of, its handlers kept
   (Session's `reattached`), each `events.on` following again; meanwhile a call raises `Gone` "not connected",
-  `galaxia.connected` says so, and its followers wait. `galaxia.close()` ends it. A process an app runs is no app of its
-  own (GALAXIA_APP_PARENT, set by the library in both kinds): its connect() refuses, as a hosted app's child's always
+  `lighthouse.connected` says so, and its followers wait. `lighthouse.close()` ends it. A process an app runs is no app of its
+  own (LIGHTHOUSE_APP_PARENT, set by the library in both kinds): its connect() refuses, as a hosted app's child's always
   did. Hosted apps keep their pipes (C2).
-- **@galaxia/app, the same** (after C3b): `connect(options)` in a process Lighthouse did not start dials in as galaxia_app
+- **@lighthouse/app, the same** (after C3b): `connect(options)` in a process Lighthouse did not start dials in as lighthouse_app
   does (dial.ts: discovery, the hello, Node's own WebSocket -- which sends no Origin -- carrying the protocol's messages
   as a PipeLike, pipe.ts; reconnecting with backoff, the Session taking each new connection as an attachment,
-  `rejoin`, its handlers and followers kept), `galaxia.connected`, `galaxia.close()`; its own clock (clock.ts) and a
+  `rejoin`, its handlers and followers kept), `lighthouse.connected`, `lighthouse.close()`; its own clock (clock.ts) and a
   file answer sent as bytes, as C4a's. Its process is held while it waits to connect again, as an open connection holds
   it. Tested: tests/test_connected_apps.py (an app in TypeScript, given no address, finds the platform by the home's
   run/address.json, and again after the platform restarts on another port: the same instance, the same process),
   src/process.test.ts (none found: runs without one, its calls Gone, until close()), src/clock.test.ts.
 - **The protocol, 1.7:** the hello's `manifest`, `group`, `folder`, `instance`; the wire's README section says the
-  WebSocket; tests/galaxia_schema/1.7.json (the public calls unchanged).
+  WebSocket; tests/lighthouse_schema/1.7.json (the public calls unchanged).
 - **Forgetting one** (after C1 landed, ff354e20): an app that connected once stayed known for good, its tools listed to
   every agent. Now the Apps page lists the apps that connected among the installed ones (`apps.catalog`'s `installed`,
   `origin` "connected", `running`: the installer's CatalogParts' `connected`), and uninstalling one forgets it
@@ -11256,11 +11256,11 @@ connection is trusted for now.
   No call added: Settings' Apps page says "Connected" and "Forget…" (no "Open": its UI is its own), and `lighthouse apps
   uninstall` forgets one. main.ts's catalog parts' settingsOf moved to apps/settings.ts (`shownSettings`), so main.ts is
   9 lines under its limit again.
-- **Tests:** galaxia/platform/test/connected.test.ts (the hello read and refused, kept and listed, a connection over a
+- **Tests:** lighthouse/platform/test/connected.test.ts (the hello read and refused, kept and listed, a connection over a
   socket both ways, taken over, gone), http.test.ts (the route), tests/test_connected_apps.py (an app started as a user
   would, against a platform on a test home: its instance opened by its handler, its tool called, killed -- "Memo isn't
   running", the instance kept -- started again, the same instance; an installed app's name refused, the app stopping),
-  tests/test_galaxia_program.py (connect() outside Lighthouse runs without one; a child refused).
+  tests/test_lighthouse_program.py (connect() outside Lighthouse runs without one; a child refused).
 
 ##### 3. On a window (27.2)
 
@@ -11268,10 +11268,10 @@ As 27.2 built it ("As built (27.1, 27.2)" above): a window's address is in its o
 `<home>/windows/<machine>/run/address.json`, and the home's `run/address.json` stays the home's own platform's; the
 window passes every route of its page's port to the main.
 
-- **Which a program finds first:** the home's own. With nothing set, the SDK reads `$GALAXIA_HOME/run/address.json`,
-  else `~/.galaxia/run/address.json`: the Lighthouse of the machine it runs on, a window being something the user opened
-  onto another. A program reaches a window's main by `GALAXIA_HOME=<home>/windows/<machine>` (that folder's
-  `run/address.json`) or `GALAXIA_URL`, or the address given to `connect`.
+- **Which a program finds first:** the home's own. With nothing set, the SDK reads `$LIGHTHOUSE_HOME/run/address.json`,
+  else `~/.lighthouse/run/address.json`: the Lighthouse of the machine it runs on, a window being something the user opened
+  onto another. A program reaches a window's main by `LIGHTHOUSE_HOME=<home>/windows/<machine>` (that folder's
+  `run/address.json`) or `LIGHTHOUSE_URL`, or the address given to `connect`.
 - **Through the window:** `/apps/connect` dialed at a window reaches the main's, so the app is the main's, running on
   this machine, each message crossing the link once; its paths are not the main's agents' (10 above).
 - **Left for 27.3:** the window rewrites every text frame of a socket it passes (window.ts's `joined`: origins in and
@@ -11367,10 +11367,10 @@ The desktop app only: a browser's page offers none of it.
 
 **The user's, 2026-12-05**: an update had left the app on its code of before (`lighthouse update` never built
 frontend/desktop), so the item windows above never showed; "Can the update itself not relaunch?" -- yes, built.
-- **The update builds it** (galaxia/cli/update.py's DESKTOP, `_desktop`): where the commits change what the app runs
+- **The update builds it** (lighthouse/cli/update.py's DESKTOP, `_desktop`): where the commits change what the app runs
   (frontend/desktop/src, its package.json, its tsconfigs) and it is used on this machine (its build, dist/, there: a
   home on a server has none), `pnpm --dir frontend/desktop build` once Lighthouse runs on the target -- its own step, after
-  the restart, outside galaxia/core/restarts.py's plan of services. The plan says so (`desktop` {label, closes, why}),
+  the restart, outside lighthouse/core/restarts.py's plan of services. The plan says so (`desktop` {label, closes, why}),
   and Settings' Update card lists it after the platform: "The desktop app. It relaunches on its own...". A failed build
   leaves the app on its code of before; the update goes on, its step saying so.
 - **The app relaunches itself** (frontend/desktop/src/relaunch.ts): it hashes its build as it starts and watches the
@@ -11379,7 +11379,7 @@ frontend/desktop), so the item windows above never showed; "Can the update itsel
   waits on them: then once they are done. So any build of that checkout relaunches it, a hand's too; an actor's build in
   a worktree of its own never does. Before it goes, its windows onto servers and its items' own windows are kept
   (`<profile>/reopen.json`, good for two minutes) and opened again once this home's page is up, where they were.
-- **Not done**: a new Electron (the bundle, out/Galaxia.app, is made again by `pnpm start` alone) -- the app relaunches
+- **Not done**: a new Electron (the bundle, out/Lighthouse.app, is made again by `pnpm start` alone) -- the app relaunches
   on its new code in the Electron it had. And the app running before this change has no watch: relaunched by hand once.
 
 ##### Dragged out as Chrome's tabs are, and screen tabs in windows of their own (29.2)
@@ -11422,7 +11422,7 @@ moved with the pointer, blank while it loads); and a screen tab in a window of i
 
 ##### Every window a whole Lighthouse (29.3)
 
-**The user's, 2026-12-05**: "can the windows that are outside actually be like another galaxia? ... a new galaxia window
+**The user's, 2026-12-05**: "can the windows that are outside actually be like another lighthouse? ... a new lighthouse window
 with all the functionalities that are the same as the original one but with a specific tab open" -- as Chrome makes a
 new window of a tab dragged out. Recommendations taken: dragging tabs between windows in the same round; after Cmd+Q,
 only the main window comes back (an update's relaunch opens the others again, with their tabs).
@@ -11471,7 +11471,7 @@ only the main window comes back (an update's relaunch opens the others again, wi
 
 **The user's, 2026-12-07**: "can you create a 'open on link click' mode which can be set to new window or new tab.
 Then, by default, for apps that don't have an agent attached to them (e.g., notes, files), it will open in a new
-galaxia window as opposed to tab". A link opened today put its app's panel above what the tab shows; a third choice,
+lighthouse window as opposed to tab". A link opened today put its app's panel above what the tab shows; a third choice,
 "This tab", keeps that, and stays the default of the apps an agent works with.
 - **The reader's choice, per app** (Settings' Apps page: an app's details, "Links open" -- New window, New tab, This
   tab): kept by the platform in app_settings.json as `links` ("window", "tab", "here"; apps/settings.ts's `linksOpen`,
@@ -11481,7 +11481,7 @@ galaxia window as opposed to tab". A link opened today put its app's panel above
   The default chosen is kept as none, so a later version's default is followed.
 - **Where a link's app opens** (features/layout/pane-links.ts: `openAppLink` for a link to something in an app or a
   file's path, `linkInApp` for a web page's in the app that takes open-url; a link in Chat, in a panel -- its
-  galaxia.ui.link -- or a command's answer): the instance picked as before; its panel shown in this window, there,
+  lighthouse.ui.link -- or a command's answer): the instance picked as before; its panel shown in this window, there,
   whatever the choice. Else, this window having it already (a panel of it kept for another tab, or -- an app in no
   task -- a tab holding it: windows.ts's `hasHere`), here. Else another window of the desktop app's showing or holding
   it is brought in front and shows it, its panel handed the link there (`viaWindows`, ag:go's `hand`). Else as chosen:
@@ -11529,9 +11529,9 @@ to Files. Recorded frame by frame, a new window was shown as it was made and dre
 second: an empty shell, the tabs' bar ("New tab", then "An app"), the list filled, the app's panel painted in its own
 light colours before its kit had the page's theme, then the panel. Two parts, apart:
 - **An app's panel seen once drawn** (compositor features/apps/drawn.ts, host.ts, apps.css; the panel kit's `_drawn`,
-  @galaxia/protocol's OPS): every app's frame -- Chat's too -- is laid out as ever but not seen (`opacity: 0`, its
+  @lighthouse/protocol's OPS): every app's frame -- Chat's too -- is laid out as ever but not seen (`opacity: 0`, its
   pane's surface showing) from the moment it is made till its panel says its page is drawn: the kit posts `_drawn`
-  once, two frames after Galaxia.connect() first resolves (the page's theme applied, its connection open, what the app
+  once, two frames after Lighthouse.connect() first resolves (the page's theme applied, its connection open, what the app
   draws as it connects painted; 150 ms at most, frames not drawn). A panel that never says so -- an app that never
   connects, a kit before 29.5's -- is seen 1.5 s after its frame was made (PANEL_DRAWN_WAIT). Laid out all along, a
   panel measures its real size meanwhile (Chat's message box among them).
@@ -11551,8 +11551,8 @@ light colours before its kit had the page's theme, then the panel. Two parts, ap
 
 ##### A web page always in Lighthouse's Browser (29.6)
 
-**The user's, 2026-12-08**: "why are some browser links from chat opening outside of galaxia?" -- then "Can we always do
-galaxia?". A web link went to the system's browser in each case the page left to it: a click with a key held (⌘, Ctrl,
+**The user's, 2026-12-08**: "why are some browser links from chat opening outside of lighthouse?" -- then "Can we always do
+lighthouse?". A web link went to the system's browser in each case the page left to it: a click with a key held (⌘, Ctrl,
 Shift, ⌥) or a middle click, a coordinator agent's link (no task to put a Browser in), a pane whose actor the page
 didn't know yet, a live HTML block's link (its sandboxed frame opens a popup the page never sees), an app panel's link
 to a tab of its own; the desktop app opened every popup or navigation away from its page with `shell.openExternal`.
@@ -11574,10 +11574,10 @@ to a tab of its own; the desktop app opened every popup or navigation away from 
   mailto: and every scheme but http(s) go there at once. The page's own navigations (its origin, a reload, its note's
   Try again) are left as they were.
 - **Google's OAuth consent stays the system's browser's** (link-rules.ts's `googleConsent`, checked in pane-links.ts's
-  `openLink`, so a click in Chat, a panel's galaxia.ui.link -- refused, as for any web page, the panel opening it itself
+  `openLink`, so a click in Chat, a panel's lighthouse.ui.link -- refused, as for any web page, the panel opening it itself
   -- and the desktop app's hand-off of a window.open alike send it to `shell.openExternal`): a page of
   accounts.google.com at /o/oauth2/... (the consent request), /signin/oauth... (its consent pages), or /signin/... and
-  /v3/signin/... for an OAuth client (a `client_id`). Mail opens its consent page through galaxia.ui.link, then
+  /v3/signin/... for an OAuth client (a `client_id`). Mail opens its consent page through lighthouse.ui.link, then
   window.open; Calendar through window.open. Why (the Mail and Calendar coordinator's account, the coordinator's
   decision, 2026-12-08): Google sends the answer to a listener on 127.0.0.1 at a random port that the app's backend runs
   (the installed-app flow, PKCE), so the page must be on that machine, which Lighthouse's Browser's Chrome need not be; in
@@ -11696,11 +11696,11 @@ opened from, a little down and right of it; full screen's rule and one window fo
   played: macOS's own would take the screen -- unable to be in full screen till that window leaves it).
   Settings unasked in the main window alone: settings-app.ts; desktop e2e/windows.spec.ts (no model set: the main
   window's Settings tab, none in a window of its own).
-- 29.5: kit galaxia.js (`drawnOnce`), protocol page.ts (OPS' `_drawn`); compositor features/apps/drawn.ts (`drawing`,
+- 29.5: kit lighthouse.js (`drawnOnce`), protocol page.ts (OPS' `_drawn`); compositor features/apps/drawn.ts (`drawing`,
   `drawnInSight`, PANEL_DRAWN_WAIT), host.ts (`drawing`, `_drawn`), apps.css (.app-pane.drawing), features/layout/
   windows.ts (`drawnOnStart`); desktop drawn.ts (`whenDrawn`, DRAWN_WAIT, READY_WAIT), main.ts (`shownDrawn`, `reveal`,
   ag:open-window made out of sight, ag:window-drawn, `made`'s `hidden` for a server's window), preload.cts
-  (`windowDrawn`). Tests: kit galaxia.test.ts (said once, after its hello; not before it connected); desktop
+  (`windowDrawn`). Tests: kit lighthouse.test.ts (said once, after its hello; not before it connected); desktop
   drawn.test.ts (shown on the page's word, once; DRAWN_WAIT after its first paint; READY_WAIT never painted; gone, never
   shown); Chromium e2e/app-drawn.spec.ts (a panel not seen till it says, then at once; one that never says seen 1.5 s
   on; Chat's frame, its message box whole; a window's page says it is drawn once, its panel drawn; the app played:
@@ -11740,7 +11740,7 @@ are drawn; messages between agents are drawn as an agent's reply is, not as the 
   long, its id (`said`). The platform's wake (apps.ts `woken`, own_agents.ts `Messenger.wake`) passes the one note's
   `said` to `send`; several notes together, or one saying none, the executor's message of no kind.
 - **Apps declare their messages** (1.10): the manifest's `[[messages]]` -- `kind`, `shape` ("notice" alone so far),
-  `line` (a template, `{field}`s), `open` (an ag:// link) -- read by manifest.py and @galaxia/protocol's parser alike
+  `line` (a template, `{field}`s), `open` (an ag:// link) -- read by manifest.py and @lighthouse/protocol's parser alike
   (vectors in protocols/vectors/manifest.json), listed with the app (apps.list), passed by the page to Chat with the
   apps' [asked] ("apps_said").
 - **Chat draws by the record.** An app's message: a notice, one quiet line -- the app's mark and label, its kind's line
@@ -11790,18 +11790,18 @@ harness's task tools, not its background tasks -- is part of its state, worked o
   to whom (and an app kind's link), then the words the agent was given, plain. A turn any message not the user's starts
   has no user head (Turn.tsx `byActor`): no count, files button or fold. Errors and interruptions keep their own lines.
 - A message written while a turn ran -- typed mid-turn, an answer typed to a question, one its harness held -- is a turn
-  of its own, drawn as any message where it came (@galaxia/turns heads.ts `turnStarts`: `more` always empty); the
+  of its own, drawn as any message where it came (@lighthouse/turns heads.ts `turnStarts`: `more` always empty); the
   view kept on disk is read again (FORMAT 4).
 
 **Messages not the user's, mid-turn and at a turn's head (the user's, 2026-12-06):** a mid-turn message from the
 coordinator had split one run of work into two turns -- its earlier part shown whole above the second part's +, a
 break with no message to show for it while "Other agents" is off.
 - Only the user's own messages start turns mid-turn. Another actor's or a coordinator agent's message, an app's notice
-  or a watch's news written while a turn ran (Kind.MID_TURN) is a row of that turn, where it came (@galaxia/turns
+  or a watch's news written while a turn ran (Kind.MID_TURN) is a row of that turn, where it came (@lighthouse/turns
   heads.ts `givenAsRow`: a reply of kind "received", `sender` who it is from; the turn went on with it), drawn as the
   same message's row is ("Actor message:"/"Notice:", Bubble.tsx `MessageRow`, an app's Reply.tsx `AppNote`), left out
   by its switch, folded behind the turn's + with the rest. The view kept on disk is read again (FORMAT 6).
-- A message the actor sent another (`galaxia actors send`, or a new actor started with it) is a row of its turn too,
+- A message the actor sent another (`lighthouse actors send`, or a new actor started with it) is a row of its turn too,
   where it sent it (heads.ts: a reply of kind "sent", `sent` the message; Reply.tsx draws it with Bubble.tsx
   `SentBubble`), by the "Other agents" switch, folded behind the turn's + with the rest -- not drawn all together
   before the turn's last message (the user's, 2026-12-07). Like a "received" row, it is placed by row: its record's
@@ -11826,7 +11826,7 @@ bubbles from anything but users ... treat the messages just like any other messa
 started a turn or not)". 9ba688f0 had headed a turn another agent started with "X started a turn"; 881d2e60 before it,
 with the message in a bordered bubble.
 - Another actor's or a coordinator agent's message, an app's notice or a watch's news is a "received" row of the latest
-  turn, whether written while it ran or given once it was over, starting the agent working again (@galaxia/turns
+  turn, whether written while it ran or given once it was over, starting the agent working again (@lighthouse/turns
   heads.ts `givenAsRow(sender, opened)`: once a turn is there; the row says `anew` where it started the agent again).
   The turn goes on with it: its stop before cleared, its work after -- calls, files, the files button's counts --
   the turn's. Chat's view says the turn at work since such a row's message was sent (chat.ts `began`).
@@ -11858,9 +11858,9 @@ with the message in a bordered bubble.
   an app's own message its kind's line, the user's words an app carried as theirs; [asked] and the envelope only for
   a message stored before.
 - Chat draws an app's message by its kind's shape (notice.ts `appMessageOf`): a yours message as the user's; a note
-  an app gave the agent as it worked a reply where it came (@galaxia/turns' `appNoteSender`, kind "app_note": the
+  an app gave the agent as it worked a reply where it came (@lighthouse/turns' `appNoteSender`, kind "app_note": the
   notices' square, under the Notices switch; an inline one none); a message with `by_user` counts with the user's.
-- Left: the apps' own repositories (Notes, Paper news, the Browser, DocWriter) declaring their kinds (galaxia = "1.11").
+- Left: the apps' own repositories (Notes, Paper news, the Browser, DocWriter) declaring their kinds (lighthouse = "1.11").
 - Next small protocol step (built in 1.16, part 4; 1.12 went to part 3's `wakes`, 1.13 to step 37's tools with no
   response): agents.start's `kind` and `fields`, as agents.send's. An app's first message to an agent it starts (Notes' line to a
   new actor, Paper news' first ask) can't say what it is before then, so it reads as the user's -- its app's [asked]
@@ -11901,7 +11901,7 @@ with the message in a bordered bubble.
 - A message with no record (an app's from before such records, its agent's first one before agents.start took a kind)
   is told by the opening its app's recorded messages of a class share in the same channel, and only before the app's
   first record there: after it, every message of the app's has one, so a message without is the user's.
-- Left: the apps' repositories declaring their kinds (galaxia = "1.16"), one at a time, after this lands.
+- Left: the apps' repositories declaring their kinds (lighthouse = "1.16"), one at a time, after this lands.
 
 #### Step 31: an app on its own (provisional)
 
@@ -11932,8 +11932,8 @@ moves into a group (a drag) or a group's moves out; the list's line for it.
 
 #### Step 32: servers and clients -- where Lighthouse's parts run, the plan
 
-**The user's, 2026-12-06** (the design: galaxia-plans/servers-and-clients.md, beside the repo; the data map it rests
-on: galaxia-plans/data-map.md and data-map-details/). There are two kinds of Lighthouse instance (the user's, 2026-12-07,
+**The user's, 2026-12-06** (the design: lighthouse-plans/servers-and-clients.md, beside the repo; the data map it rests
+on: lighthouse-plans/data-map.md and data-map-details/). There are two kinds of Lighthouse instance (the user's, 2026-12-07,
 32.4):
 - **A server** is a home: all the shared data and the services that own it (log, context, agent service, machines,
   platform), together.
@@ -11947,7 +11947,7 @@ on: galaxia-plans/data-map.md and data-map-details/). There are two kinds of Lig
     nothing installed there before. It runs panel-less apps (the executor) and agents' commands only: an app with a
     panel is refused there (32.4a).
 - **Agents and apps run only on a Lighthouse, a server or a client.**
-- **A machine may host several Galaxias:** a home, and a client per server it joins.
+- **A machine may host several Lighthouses:** a home, and a client per server it joins.
 - **Clients run agent runs too** (phase 3): a harness with its relay and terminal, placed and driven by the server,
   with no agent data on the client. Every service call carries a token per run (phase 2). File activity runs beside
   the agent's executor.
@@ -11971,16 +11971,16 @@ The phases, each landable on its own and each brought to the coordinator before 
 
 So a client folder is laid out as a home's: `run/`, `logs/`, `machines.json`, `servers.json`, `windows/<server>/`.
 What a home runs besides is simply not started: no log, agent or context service, no platform, no databases. Its
-mark, `client.json` (`{server, as, started}`), says it is a client. Clients live in `~/.galaxia-clients/<server>/`,
+mark, `client.json` (`{server, as, started}`), says it is a client. Clients live in `~/.lighthouse-clients/<server>/`,
 where the desktop app and `lighthouse client` find them.
 
 **`lighthouse client connect SERVER [--as NAME] [--home DIR] [--code DIR] [--there DIR] REACH...`:**
 1. The folder made, and its supervisor started with only the machines service (core/services' `start_all` of that
    one declaration).
-2. `SERVER` listed with `REACH`, its Lighthouse folder there `--there` (`~/.galaxia-node`, as a machine's), and waited
+2. `SERVER` listed with `REACH`, its Lighthouse folder there `--there` (`~/.lighthouse-node`, as a machine's), and waited
    for until reachable.
-3. **Joined** (`machines.join`, new): the home there (`--home`, default `~/.galaxia`) asked for its address, and its
-   code folder found. That is `--code`, else what the home's own `agents/bin/galaxia` runs, else `~/galaxia`. It is
+3. **Joined** (`machines.join`, new): the home there (`--home`, default `~/.lighthouse`) asked for its address, and its
+   code folder found. That is `--code`, else what the home's own `agents/bin/lighthouse` runs, else `~/lighthouse`. It is
    kept in `servers.json` as **joined**, not started: a client never stops a server it joined (`unserve` refuses one).
 4. **Lent** (`machines.lend`, as 27.3 does it): listed there as `--as` (default: the machine's own name), its folder
    for the server here `windows/<server>/node`. Waited for until the server reaches it.
@@ -11997,7 +11997,7 @@ where the desktop app and `lighthouse client` find them.
 **How a client proves itself to its server, until 32.2's tokens.** It only ever comes over the link's own
 authenticated channel, the user's ssh (or gcloud) login to the server's machine, as every machine does today:
 - **No new listener:** nothing new listens on a network port.
-- **Joining and lending** run on the server's machine as that user, with the server's own `galaxia` command, whose
+- **Joining and lending** run on the server's machine as that user, with the server's own `lighthouse` command, whose
   supervisor trusts that user (its 0600 owner token).
 - **The server reaches the client only through the 0600 back socket** of the link that client's own login opened,
   and only while the client lends itself.
@@ -12012,8 +12012,8 @@ authenticated channel, the user's ssh (or gcloud) login to the server's machine,
 The machines interface (1.5) says which on each machine (`dialed`). Settings -> Machines shows a dialed-in client
 as such.
 
-**The desktop app:** the Galaxias on this machine are the home (`GALAXIA_HOME`, else `~/.galaxia`) and each client
-in `~/.galaxia-clients/`. It opens a window onto each client's page as it opens one onto a server's today
+**The desktop app:** the Lighthouses on this machine are the home (`LIGHTHOUSE_HOME`, else `~/.lighthouse`) and each client
+in `~/.lighthouse-clients/`. It opens a window onto each client's page as it opens one onto a server's today
 (servers.ts: the client's `windows/<server>/`). Where there is no home folder but there are clients, it starts no
 home.
 
@@ -12024,19 +12024,19 @@ working, each with its tests unchanged.
 
 As planned above, in three commits:
 1. **The service and the CLI:** machines interface 1.5 (`join`, `Machine.dialed`, `Server.joined`);
-   galaxia/core/machines/client.py; galaxia/cli/client.py.
+   lighthouse/core/machines/client.py; lighthouse/cli/client.py.
 2. **The platform:** `dialed` on a dialed-in client in machines.list and the home read, and nothing on the rest.
    Its window mode needed no change: told the client's machine socket, it serves the server's page through the
    client's link.
 3. **Settings and the desktop app.**
 
 **Two details as built:**
-- **Each client's folder on its server's machine is its own** (`--there`, default `~/.galaxia-node-<as>`), not a
-  home's machines' `~/.galaxia-node`. Two links to one folder would share a far end and its back socket.
+- **Each client's folder on its server's machine is its own** (`--there`, default `~/.lighthouse-node-<as>`), not a
+  home's machines' `~/.lighthouse-node`. Two links to one folder would share a far end and its back socket.
 - **`--no-window`:** a client nobody looks at (a container, a test) runs only what its server places on it.
 - **A client's alone:** the desktop app decides once, as it starts, that the machine is a client's alone: no home
   folder, and a client's folder (running or not). It then keeps its own files in the clients' folder
-  (`~/.galaxia-clients/desktop`), since `<home>/desktop` would make a home folder and the next start would start a
+  (`~/.lighthouse-clients/desktop`), since `<home>/desktop` would make a home folder and the next start would start a
   home.
 
 **Checked live, on this machine** (a scratch server home on :4932 and a client of it through a stand-in for ssh):
@@ -12061,7 +12061,7 @@ The machines, servers, link, window and lending suites pass unchanged.
 - **A real server over ssh or gcloud** (the VM test home waits on the user).
 - **The desktop app, on a client's alone,** opens its clients' windows as it starts. The windows a relaunch kept
   (items, tabs) come back only with a home's window, as before.
-- **No "Galaxias" menu** in the desktop app.
+- **No "Lighthouses" menu** in the desktop app.
 - ~~**An update doesn't restart a client's own services.**~~ Found live in 32.2a (a client's machines service from
   before an update ran the old join); built in 32.2c, below.
 
@@ -12069,11 +12069,11 @@ The machines, servers, link, window and lending suites pass unchanged.
 
 **What it is:** a client can serve, on its own machine, a Unix socket for each of its server's services that an
 agent run there will need, each connection carried to the service's own socket on the server's machine over the
-client's link (galaxia/core/machines/endpoints.py). Nothing uses it before 32.3 puts agent runs on clients.
+client's link (lighthouse/core/machines/endpoints.py). Nothing uses it before 32.3 puts agent runs on clients.
 
 - **What is carried:**
   - the context service, which an agent's relay calls;
-  - the agent API, for an agent's own `galaxia actors`.
+  - the agent API, for an agent's own `lighthouse actors`.
   - Not the log service: nothing on a client writes the log itself. The platform's endpoint is the window.
 - **Where:** `<node>/run/server/<name>.sock`. `<node>` is the folder the server places things in on that client,
   so the server finds them from the client's entry. Each socket is 0600 in a 0700 folder; where that path is too
@@ -12090,31 +12090,31 @@ client's link (galaxia/core/machines/endpoints.py). Nothing uses it before 32.3 
   turns it off. Until 32.2b's run tokens check who calls, any process of the client's user may use the carried agent
   API as any agent ("taken as said", step 19b's TODO), so it stays off on real clients until 32.2b is on main.
 - **Checked live over gcloud** (the VM's test home): both services answered through a client's endpoints, the
-  context service (its pool of 4 workers) and the agent API (10.17, its home `/home/sep/.galaxia-livetest`). Setting
+  context service (its pool of 4 workers) and the agent API (10.17, on that test home). Setting
   up a new connection takes about 0.7 s, so 32.3's relay keeps its connections rather than opening one per call.
 
 ##### 32.2b: a token per agent run (as built, 2026-12-06)
 
-**What it closes:** step 19b's TODO, "who calls is taken as said". Until now an agent's `galaxia actors` named itself in
+**What it closes:** step 19b's TODO, "who calls is taken as said". Until now an agent's `lighthouse actors` named itself in
 its hello (`agent:<id>`, from its environment), and the platform's routes for an agent named it in their path or body.
 Any process that could reach the socket or the port could call as any agent. Once agent runs move onto clients
 (32.3), neither a socket's file permissions nor a loopback address can vouch for a caller, so every call made for an
 agent now carries its run's token.
 
 **Minted at launch.** The runner mints a token for each run it starts (execution/runtime/run_tokens.py's `mint`:
-`secrets.token_urlsafe(32)`, galaxia/utils/run_token.py), just before it builds the run's command and environment:
+`secrets.token_urlsafe(32)`, lighthouse/utils/run_token.py), just before it builds the run's command and environment:
 - **a run** is a terminal, or a headless process for the session; a harness run as a process per turn (`codex exec`)
   keeps its first turn's token for its later turns, so a command one turn left running still has a good one at the
   next (runner.py's `_token`);
 - **kept:** only the token's SHA-256, in agents.db's `run_tokens` (one row an agent: its latest run's), so it outlives
   the agent service's restarts as a supervised run does. A new run's token replaces the last: an ended run's is
   refused once its agent runs again. A discarded agent's row goes with it.
-- **given:** the run's environment, `GALAXIA_RUN_TOKEN` (the model's RUN_TOKEN_VAR), so every command it runs has it;
+- **given:** the run's environment, `LIGHTHOUSE_RUN_TOKEN` (the model's RUN_TOKEN_VAR), so every command it runs has it;
   its executor's commands too (the Machine's `env`); never passed on from the platform's own environment
   (`agent_env`), and left out of what the application starts from an agent's shell (service/environment.py).
 
 **How each call carries it:**
-- **the agent service:** an `agent:<id>` hello says `token` (galaxia/cli/actors.py). service/callers.py checks it as the
+- **the agent service:** an `agent:<id>` hello says `token` (lighthouse/cli/actors.py). service/callers.py checks it as the
   hello is read, and does not keep it.
 - **the platform's routes** for an agent -- its MCP server (`/mcp/<actor>`), `lighthouse apps` and agapps
   (`/api/apps/agent`, `/api/apps/agent/call`), its edit guard (`/api/apps/guard`) -- take `Authorization: Bearer
@@ -12122,7 +12122,7 @@ agent now carries its run's token.
   10.18's `run_of`, the same rule) and keeps the answer a while (shared/run_tokens.ts: 60 s where a token proved it,
   5 s where taken as said, a refusal never). A refusal is a 403 (on the MCP server, JSON-RPC -32002).
 - **a harness's MCP config:** the header, read by the harness from its own environment, so the token is on no command
-  line: Claude Code's `--mcp-config` header `Bearer ${GALAXIA_RUN_TOKEN}` (2.1.337 parses the command line's config
+  line: Claude Code's `--mcp-config` header `Bearer ${LIGHTHOUSE_RUN_TOKEN}` (2.1.337 parses the command line's config
   with its variables expanded) and Codex's `bearer_token_env_var` (0.169). A harness written to the harness contract's
   5 (its `mcp_args` takes no `token_env`) gets the token in the url's query instead (runtime/launch.py's `mcp_args`).
   The contract is 6: `mcp_args`' `token_env`.
@@ -12138,8 +12138,8 @@ agent now carries its run's token.
 - **no token** is answered as said, as before, unless the id it names (whole, or as an id's start) is an agent whose
   run was given a token.
 - **A refusal says why, in plain words, and what to do instead** (run_tokens.py's NONE, ANOTHERS, STALE), the
-  agent service's words passed on as they are by the platform's 403 and printed by `galaxia actors` and `galaxia
-  apps`. The user's own `galaxia actors --as X` is told that X's commands carry X's own token, so a call made as X
+  agent service's words passed on as they are by the platform's 403 and printed by `lighthouse actors` and `lighthouse
+  apps`. The user's own `lighthouse actors --as X` is told that X's commands carry X's own token, so a call made as X
   from anywhere else is refused, and to run it in X's own shell (its terminal, or `!` in its Chat) or ask X to; a
   command run in another agent's shell, that it acts only as that agent; a token of an ended run, to run it again.
 
@@ -12176,10 +12176,10 @@ and trace (relay.py) are written with `run_token.redacted`; the platform logs no
   written without one. See 32.3b1 below.
 
 **Not covered here:** the context service (no caller named today) gets its check in 32.3, with the relay that calls it;
-the platform's `/api/actors/<op>` (save, folders, move: the list's ops `galaxia actors` asks of it) still takes its
+the platform's `/api/actors/<op>` (save, folders, move: the list's ops `lighthouse actors` asks of it) still takes its
 `actor` as said.
 
-**Who a command asks as (fixed after, 2026-12-07).** `galaxia actors`, `lighthouse apps` and agapps ask as GALAXIA_AGENT
+**Who a command asks as (fixed after, 2026-12-07).** `lighthouse actors`, `lighthouse apps` and agapps ask as LIGHTHOUSE_AGENT
 first, the id the agent was started under (launch.py's `actor_env`: `started_as or id`), and as the harness's own
 session (CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID) only where it is unset: a harness the platform did not start
 (cli/actors.py's and agapps.py's ACTOR_VARS). The harness's id came first before. A Codex agent's shell then asked as
@@ -12189,21 +12189,21 @@ the hello's check found the thread through the log (`own_id`), but the connectio
 reach.py's asker matched it to none. The platform's routes match no thread at all (agents/tools.ts finds a session by
 its id or the id it was started under), so `lighthouse apps` and agapps failed the same way. The agent's own id is what
 every part matches, and its run's token is that id's. A harness started by hand inside an agent's shell inherits
-GALAXIA_AGENT and GALAXIA_RUN_TOKEN, so it now asks as that agent. Before, it was refused (another run's token) or
+LIGHTHOUSE_AGENT and LIGHTHOUSE_RUN_TOKEN, so it now asks as that agent. Before, it was refused (another run's token) or
 not found. It already held that agent's token, so this grants nothing new. Test:
 test_platform_coordination.py's CommandTest (a codex agent with no `harness_id`, from its shell, with and without
 its token).
 
 **Tests:** tests/test_run_tokens.py (the rule, the hello and `run_of` as served, the token outliving a restart and read
 by a process of its own, launches' environments and MCP args, every caller carrying it, redaction);
-galaxia/platform/test/run_tokens.test.ts (each of the four routes: none or another run's refused, its own answered, a
+lighthouse/platform/test/run_tokens.test.ts (each of the four routes: none or another run's refused, its own answered, a
 run given none answered as before; the platform's keeping of answers).
 
 ##### 32.2c: an update restarts this machine's clients (as built, 2026-12-07)
 
 **The gap:** a client's own processes -- its supervisor, its machines service, its endpoints, its window onto its
 server -- run from the same checkout as a home on that machine, but `lighthouse update` restarted only the home's. A
-client ran the code it started with until restarted by hand; and on a machine with no home, the update ran `galaxia
+client ran the code it started with until restarted by hand; and on a machine with no home, the update ran `lighthouse
 restart` on a home that wasn't there (and `--plan` made <home>/run/ for its lock).
 
 **What a client keeps:** its mark (client.json) keeps `commit`, the one its processes started from: `lighthouse client
@@ -12247,7 +12247,7 @@ to update: refused there. Read-only calls (the plan's `running`, `--progress`) m
 **Tests:** tests/test_machines_client.py (what `stale` restarts for each kind of change, a commit not known, and nothing
 where it runs the target or another checkout; end to end, a client restarted -- what changed alone, then whole --
 its server listing this machine throughout, both links back, its endpoints carrying again, the server's node
-supervisor kept); tests/test_galaxia_update.py (a plan and the command's plan with no home making nothing, an update
+supervisor kept); tests/test_lighthouse_update.py (a plan and the command's plan with no home making nothing, an update
 run with no home, apps refused there; the clients in the plan; the clients step left running after the hook servers,
 said done or failed after the end, and a terminal following it); Settings' Update card (Update.test.tsx).
 
@@ -12297,23 +12297,23 @@ what each state means, and why).
 **A harness run outside the platform.** `lighthouse <harness>` in a shell starts its agent through the platform and
 attaches to it (cli/attach.py): its run is the runtime's, given a token like any other. The one launch in a terminal of
 its own (cli/main.py's `run_here`: the tests', `lighthouse config`'s) is given one at launch (launching.py's `_tokened`,
-`launch(token=True)`): minted for the id its session is kept under, put in its environment with GALAXIA_AGENT; where its
+`launch(token=True)`): minted for the id its session is kept under, put in its environment with LIGHTHOUSE_AGENT; where its
 arguments name no session, one is named first, as the platform names its runs -- a harness that picks its id at its
 first call (Codex, Antigravity) kept under a new channel, another told a new session's id (harness contract 8: the
 launcher's `named_session`, Claude Code's `--session-id`, a fork too: Claude Code 2.1.337 keeps `--resume X
 --fork-session --session-id Y` under Y). A harness that can be told no id runs with no token, and says so.
 
 **Left over:** a command a run from before left running in the background (a server, a watcher) has no token: its
-`galaxia actors` is refused once its run is started again. The context service still names no callers (32.3b).
+`lighthouse actors` is refused once its run is started again. The context service still names no callers (32.3b).
 
 **Checked live (2026-12-07)** on a scratch home started on the code before run tokens (ab4c329b), with real Claude Code
 (Haiku) and Codex, then updated to 32.3a: two idle agents (Claude, Codex) and a coordinator agent holding a watch were
 started again with tokens as the agent service came up, the coordinator and the Claude one ready in about 12 s, the
 Codex one listed "waiting on you in its terminal: Update available ..." until Skip was picked, then ready; a Claude
 agent waiting on a 4-minute background command was left alone, its turn ending with its command, and started again 30 s
-later. After: each remembered what it had been told; its Notes tool, `galaxia actors` (to the coordinator) and a Chat
+later. After: each remembered what it had been told; its Notes tool, `lighthouse actors` (to the coordinator) and a Chat
 send worked; the restarted coordinator's new watch fired at its agent's next turn's end; `lighthouse status` and the
-Update card listed each as it waited; a `lighthouse claude` from a shell got a token, and its `galaxia actors` was
+Update card listed each as it waited; a `lighthouse claude` from a shell got a token, and its `lighthouse actors` was
 answered as it.
 
 **Tests:** tests/test_old_rule.py (the rule before and after the runs are listed; who is kept; `due` never cutting a
@@ -12322,7 +12322,7 @@ followed until ready, one at a menu waiting on the user, one not ready or ended 
 away, a failed one listed off the rule, ended ones dropped; the agent service listing them once; a coordinator
 agent and its subagent started again on a real registry with tokens, their conversations resumed, its role kept, one
 at work left; `lighthouse <harness>`'s token and its named session; `lighthouse status`'s lines as the agent service answers
-them); galaxia/platform/test/updates.test.ts; Settings' Update card (Update.test.tsx).
+them); lighthouse/platform/test/updates.test.ts; Settings' Update card (Update.test.tsx).
 
 ##### 32.3b1: the relay keeps no run token (as built, 2026-12-07)
 
@@ -12333,7 +12333,7 @@ agent.
 
 **Now each call carries its run's token, and the relay keeps none:**
 - **Claude Code's stand-ins** in its `--mcp-config` get the header its ag-apps server has, `Authorization: Bearer
-  ${GALAXIA_RUN_TOKEN}`, expanded from its own environment (the token on no command line: claude/machine.py's
+  ${LIGHTHOUSE_RUN_TOKEN}`, expanded from its own environment (the token on no command line: claude/machine.py's
   `machine_launch`);
 - **its ! shell** (claude/bang.py) sends the same header, from its environment;
 - **Codex's** CODEX_EXEC_SERVER_URL carries it as `?run_token=` (its exec-server client sends no header of a launch's),
@@ -12354,7 +12354,7 @@ runs with no token (32.3c0 below).
 
 **Not here (moved to 32.3c, with the relay onto clients):** the context service's token check (the relay's context
 calls are made for many runs over one connection: each run's token comes from its harness's model requests,
-X-Galaxia-Run-Token -- which the relay must take off before forwarding a request to its provider, with a test: the
+X-Lighthouse-Run-Token -- which the relay must take off before forwarding a request to its provider, with a test: the
 token never reaches Anthropic or OpenAI) and claims through the agent API. Nothing calls the context service but the
 relay on the home until then.
 
@@ -12429,7 +12429,7 @@ port. A client with none runs no agent (32.3c2b refuses it, as one with no windo
 
 **Found from the node folder** (core/home.py): `carried_socket(node, name)` -- where a service is carried, moved from
 endpoints.py; `carried(node)` -- whether a node's endpoints serve; `agents_reached(home)` -- the agent service an
-agent's own `galaxia actors` reaches from its GALAXIA_HOME, the carried one on a client's node. `context_socket_named`
+agent's own `lighthouse actors` reaches from its LIGHTHOUSE_HOME, the carried one on a client's node. `context_socket_named`
 takes a node's carried context endpoint as its home's, never another node's.
 
 **Claims stay on the machine that can tell them.** The plan had a relay on a client claim its sessions through the
@@ -12463,17 +12463,17 @@ and takes back what it holds there, bound to that client; a client not reached t
 keeps its agents as they are -- not stopped -- and the runner takes back a process there before launching one
 (runner.py's `_take_back_there`), so a session never has two. Found by the gcloud live check: the one-Mac check
 restarted the platform and the client, never the agent service. Its **executor's commands** are given the run's
-PATH there (the client's `galaxia` first, then the user's own), as its GALAXIA_HOME: an executor placed on a client
-starts with the platform's few variables alone, so `galaxia` was not found there. Both take its executor to be on the
+PATH there (the client's `lighthouse` first, then the user's own), as its LIGHTHOUSE_HOME: an executor placed on a client
+starts with the platform's few variables alone, so `lighthouse` was not found there. Both take its executor to be on the
 run's client; one elsewhere is left to 32.3d, which places them together.
 
-**Launched there, by the client's own Lighthouse.** At each connect and restart a client writes <node>/run/bin/galaxia-
+**Launched there, by the client's own Lighthouse.** At each connect and restart a client writes <node>/run/bin/lighthouse-
 python: its own Python, its own checkout first on the path, the user's environment then (HOME, PATH, LANG, TMPDIR...:
 core/machines/client.py's USER_ENV) -- what a run there needs that the server cannot know. The agent service:
 1. asks the client whether it can run it (runtime/launch_there.py's `probe`, run there by that script): refused, in
    plain words, where the client runs another commit than its server's ("update this client: `lighthouse update` there,
    or `lighthouse client restart`") or either's is not known -- a home `serve` copied onto a server is no git checkout,
-   so the copy carries the commit it was made from (.galaxia-commit: core/machines/client.py's COMMIT_FILE, added by
+   so the copy carries the commit it was made from (.lighthouse-commit: core/machines/client.py's COMMIT_FILE, added by
    copying.py's `extra`; the live check found a served VM home saying none, which skipped the check) --, its Python
    lacks the agent layer's packages (also said at connect), it has no window (its tools reach the server through it)
    or no endpoints (its context does), or the folder is not there;
@@ -12482,16 +12482,16 @@ core/machines/client.py's USER_ENV) -- what a run there needs that the server ca
    run found a node folder's path too long for one);
 3. has the launch made there (launch_there's `launch`): launching.launch on the client -- its probes, its settings and
    login read there, its relay declared on the client's supervisor with the node folder its home -- in an environment
-   made the client's: the user's own, what the server's launch added, GALAXIA_HOME the node folder,
-   GALAXIA_CONTEXT_SOCKET the carried context service, and the client's window wherever the server's platform's
-   address was (its MCP servers' URLs, GALAXIA_PLATFORM). The launch is handed to later.py there; a refusal is said
+   made the client's: the user's own, what the server's launch added, LIGHTHOUSE_HOME the node folder,
+   LIGHTHOUSE_CONTEXT_SOCKET the carried context service, and the client's window wherever the server's platform's
+   address was (its MCP servers' URLs, LIGHTHOUSE_PLATFORM). The launch is handed to later.py there; a refusal is said
    in the agent's log and Chat first, then its terminal told, which says it and ends.
 
 **What it writes on the client.** Claude Code: its folder's trust entry in ~/.claude.json (`projects[<the run's
 folder>]`), as on the home; its instructions on its command line (--append-system-prompt). Codex: nothing -- its folder
 trusted and its instructions by -c on its command line; its auth.json read, never written. Lighthouse: in the node folder
 alone -- the script, the relay's record and logs, an executor's registration, later.py's socket while it waits. Never
-the client's own ~/.galaxia. The harnesses' own transcripts are on the client (~/.claude/projects, ~/.codex/sessions).
+the client's own ~/.lighthouse. The harnesses' own transcripts are on the client (~/.claude/projects, ~/.codex/sessions).
 
 **Its token through the window.** /mcp/<actor> and /api/apps/* reach the server's platform through the client's window
 as they are, the Authorization header with them: checked locally, the run's own token answered (its 23 tools), none or
@@ -12542,7 +12542,7 @@ words and passed on as it is by the platform, so the Sidebar shows it; never a s
 made there where it is not, as the executor makes its own; nothing is made there for a start refused before.
 
 **Where a new one starts.** A "+" starts a new agent in its group's latest agent's folder: now its latest ON THE HOME
-(@galaxia/ui's start-rules `onHome`) -- a client's agent's folder is a path there, which a pick of the home or a plain
+(@lighthouse/ui's start-rules `onHome`) -- a client's agent's folder is a path there, which a pick of the home or a plain
 machine can't use (the live check's plain pick was refused "no directory /Users/..."); a client pick takes that
 folder's last part under its home, as before.
 
@@ -12608,7 +12608,7 @@ but in tests and the live checks of 27.3, so none is stranded.
 
 ##### 32.4b: a file served where it is (as built, 2026-12-07)
 
-**The problem (27.3's gap (c)).** A backend answers a file by its path (galaxia_app's `Response.file_at`: Notes'
+**The problem (27.3's gap (c)).** A backend answers a file by its path (lighthouse_app's `Response.file_at`: Notes'
 pictures, LaTeX's PDF, the Browser's downloads), and the platform read that path on its own disk -- for a backend on a
 full client, the wrong disk: refused, or not found.
 
@@ -12624,11 +12624,11 @@ from that client's window, with the platform's own code.
   (its ranges, bounded as at home: one past the end 416, more than MAX_RANGES the whole file), run by M's window
   (connections/http/files_there.ts's FilesHere).
 - **Asked through M's own window** (the page on M): the window says its client's name on each request it passes
-  (`x-galaxia-via`, from window.json's `as`, which core/machines/client.py's `window` takes from the client's mark);
-  the server answers with the file told (`x-galaxia-file-there`, no bytes), and the window serves it from its disk --
+  (`x-lighthouse-via`, from window.json's `as`, which core/machines/client.py's `window` takes from the client's mark);
+  the server answers with the file told (`x-lighthouse-file-there`, no bytes), and the window serves it from its disk --
   nothing crossing the link.
 - **Asked from anywhere else** (the server's own page, another client's window): the server (FilesThere) fetches the
-  range asked from M's window's own route, `/_galaxia/file` -- a supervisor `connect` to its page's port through M's
+  range asked from M's window's own route, `/_lighthouse/file` -- a supervisor `connect` to its page's port through M's
   link -- and passes it back, the app's headers kept as at home. Its port and token are read there by a job of M's
   supervisor (its run/address.json, run/files-token), kept, read again once the window refuses the token (it started
   again).
@@ -12657,7 +12657,7 @@ there until it names one -- none does today.
 
 **The reads (files/there.ts).** docs.listing, about, create and files of an instance on machine M (its Bound's
 `machine`) are asked of M's window (`needs.there`: connections/http/files_there.ts's FilesThere.docs, a supervisor
-`connect` to its port through M's link) on its own route, `/_galaxia/docs`, with the same files token as 32.4b's
+`connect` to its port through M's link) on its own route, `/_lighthouse/docs`, with the same files token as 32.4b's
 route (constant time, never logged): `{op, args, top}`, `top` the instance's folder there. The window answers with
 files/' own code, handed it by main.ts (only main imports parts: `docsHere`): the four ops alone, their arguments
 checked by type, the root an op names held under `top` and every path under that root by reads.ts's `resolve` --
@@ -12667,14 +12667,14 @@ on the server from the agent service by the paths there (listing.ts's `entriesOf
 agent service's is sent to M. Go to file's list is git as a job of M's own supervisor. M's window not reached: 502,
 saying so -- never this disk. docs.changes and docs.writers stay the agent layer's.
 
-#### Step 33: `galaxia_exec` -- an agent's tool calls as a program, part of routing, the plan
+#### Step 33: `lighthouse_exec` -- an agent's tool calls as a program, part of routing, the plan
 
 **The user's, 2026-12-06.** Design only; each phase is brought to the coordinator before it starts.
 
-**What it is.** One more of the platform's own tools, `galaxia_exec(code, timeout)`, offered to every agent beside
+**What it is.** One more of the platform's own tools, `lighthouse_exec(code, timeout)`, offered to every agent beside
 `apps_list`, `platform_ls` and `chat_say`. Its argument is a Python program. The platform runs it in a sandbox that
 exists for that call alone, and the program's only way out is calls of the agent's tools -- the apps', its executor's,
-the agent calls -- each through the `galaxia` library, as the agent. It is not a way to run commands (the agent's
+the agent calls -- each through the `lighthouse` library, as the agent. It is not a way to run commands (the agent's
 executor runs those); it is a more expressive way to call tools than one MCP call at a time: loops, conditions,
 filtering, combining results, with no model round trip between calls and no result entering the agent's context unless
 the program prints it. Only what the program prints comes back.
@@ -12682,10 +12682,10 @@ the program prints it. Only what the program prints comes back.
 **Part of routing, not beside it.** agents/tools.ts's `call` takes a call by its kind today: a platform tool
 (AG_TOOLS), an agent call (actor_tools.ts), a machine tool (serving.ts's `machine`: the executor rule), an app's tool
 (serving.ts's `resolve`); then apps/tools.ts asks access again (`mayUse`), hands it to the instance's backend or panel
-and records `app_call`. `galaxia_exec` is a fifth kind, taken there (agents/exec.ts, new), and every call its program
-makes enters the same `call` again, as the agent of the `galaxia_exec` call: the same `resolve`, the same executor
+and records `app_call`. `lighthouse_exec` is a fifth kind, taken there (agents/exec.ts, new), and every call its program
+makes enters the same `call` again, as the agent of the `lighthouse_exec` call: the same `resolve`, the same executor
 rule, both access checks, the same refusals in the same words, the same `app_call`. Nothing in routing or access
-changes, and nothing outside it calls tools for an agent. An app's tool named `galaxia_exec` is never one: the tools
+changes, and nothing outside it calls tools for an agent. An app's tool named `lighthouse_exec` is never one: the tools
 an agent is given leave out an app's tool named as one of the platform's (tools.ts's `taken`), and `call` takes the
 platform's first.
 
@@ -12695,39 +12695,39 @@ apps, `lighthouse apps`, the executor translations).
 
 ##### 1. A call, step by step
 
-1. **The agent calls `galaxia_exec`** over its MCP server, `/mcp/<agent>`, with its run's token (32.2b). The route's
+1. **The agent calls `lighthouse_exec`** over its MCP server, `/mcp/<agent>`, with its run's token (32.2b). The route's
    `runs.check` proves the agent, as for any call.
 2. **`call` takes it as a program** (exec.ts's `run(row, code, timeout, signal)`). Refused before anything starts: a
-   `galaxia_exec` from inside a program, a machine where the sandbox can't be made (section 4). (Programs at once
+   `lighthouse_exec` from inside a program, a machine where the sandbox can't be made (section 4). (Programs at once
    were limited too until 2026-12-08: "What runs, the agent's own", below.)
 3. **The platform starts the program:** a new process of Lighthouse's own Python, isolated (`-I`: no user site, no
    PYTHONPATH), in the sandbox (section 4), its working folder a temporary folder of its own, its standard output and
    error read by the platform, and one more pipe (fd 3) for its calls. Its environment holds nothing of the agent's:
-   no `GALAXIA_RUN_TOKEN`, no `GALAXIA_AGENT`, not the user's HOME.
-4. **The library** (`galaxia`, made for this run: section 5) is given what the agent may call as the program starts:
+   no `LIGHTHOUSE_RUN_TOKEN`, no `LIGHTHOUSE_AGENT`, not the user's HOME.
+4. **The library** (`lighthouse`, made for this run: section 5) is given what the agent may call as the program starts:
    what its MCP server lists (`tools(gatherer, channels, head)`), its executor's tools (`executorApp`) and the agent
-   calls, with their schemas, so `help(galaxia)` and `help(galaxia.app("notes").read)` say each one's arguments.
+   calls, with their schemas, so `help(lighthouse)` and `help(lighthouse.app("notes").read)` say each one's arguments.
 5. **Each call:** the library writes `{"id": n, "tool": "<name>", "args": {...}}` on the pipe and waits for
    `{"id": n, "result": {content, isError}}`. The platform takes it as the agent the pipe was opened for --
    `call(rows, agent, tool, args, signal)` -- and answers. A refusal is the tool's error, raised in the program as
-   `galaxia.ToolError` in the platform's words. Several calls may be in flight (the library's threads); each is
+   `lighthouse.ToolError` in the platform's words. Several calls may be in flight (the library's threads); each is
    answered by its id, in any order.
 6. **The end:** the program exits, passes its timeout, or the agent's call is cancelled (Esc: the MCP request's
    `signal`). The platform kills its process group and drops the answers still due: an agent call in flight is
    cancelled with the signal; an app's tool already handed to its backend finishes, its answer dropped (apps/tools.ts
-   takes no signal). It removes the temporary folder and answers the `galaxia_exec` call: what the program printed
+   takes no signal). It removes the temporary folder and answers the `lighthouse_exec` call: what the program printed
    (standard output and error as one, cut past MAX_OUTPUT as the Bash stand-in's: claude/machine.py), and a line for
    a non-zero exit, a timeout or a kill. Nothing of the program is kept for the next.
 
 ##### 2. Identity
 
-- **A program's calls are the agent's whose `galaxia_exec` call the route proved** (step 1). The pipe is bound to that
+- **A program's calls are the agent's whose `lighthouse_exec` call the route proved** (step 1). The pipe is bound to that
   agent and that run as the process starts, and it alone says who calls. The program holds no token, and no argument
   of the library names a caller: a call that takes an agent (`actors_send`'s `to`) is made *by* the calling agent to
   it, as over MCP.
 - **The pipe is the only way to the platform.** The sandbox has no network (section 4), so the program can reach
   neither the platform's port nor the agent service's socket.
-- An agent run still on the old rule (32.3a, no token) calls `galaxia_exec` as it calls any tool, and its programs act
+- An agent run still on the old rule (32.3a, no token) calls `lighthouse_exec` as it calls any tool, and its programs act
   as it, as its MCP calls do.
 
 ##### 3. Where it runs
@@ -12737,9 +12737,9 @@ apps, `lighthouse apps`, the executor translations).
 - **The agent's run and its executor may be anywhere** (32.3: agent runs placed on a server or a client; steps 23 and
   25: its executor on a machine). Each call inside the program routes as the agent's own: a machine tool to the
   agent's executor wherever it is placed (the executor rule), an app's tool to its instance's backend on its machine.
-  So a program on the server runs a command on a client through `galaxia.machine.run`, and only the results cross.
+  So a program on the server runs a command on a client through `lighthouse.machine.run`, and only the results cross.
 - **For the program:** data reaches it only through calls. It filters where the data is
-  (`galaxia.machine.run("grep -rn TODO src")`, `galaxia.machine.grep(...)`) and brings back the matches, not whole
+  (`lighthouse.machine.run("grep -rn TODO src")`, `lighthouse.machine.grep(...)`) and brings back the matches, not whole
   files.
 - **Step 23's rule** that neither the platform nor the agent layer runs a command keeps one recorded exception: the
   platform runs this interpreter, sandboxed, whose only effect is calling tools. A command a program wants run is a
@@ -12756,52 +12756,52 @@ network connection, the loopback's too; starting a process; the user's environme
   a `tmpfs` as its folder, `--die-with-parent` -- and a seccomp filter refusing `fork`, `clone` of a process and
   `execve` once Python has started.
 - **No sandbox, no tool:** a machine where neither can be made (no `bwrap` on a Linux server) gives no agent
-  `galaxia_exec`: its agents are not told of it, and the platform's start says why. A program never runs unsandboxed.
+  `lighthouse_exec`: its agents are not told of it, and the platform's start says why. A program never runs unsandboxed.
 - **Limits** (settings, `[exec]` in the home's config): wall time 120 s by default, `timeout` up to 600 s (Bash's), CPU
   time the same; memory 1 GB (Linux: RLIMIT_AS; macOS does not enforce it, so the platform watches the process's
   resident size and kills it past the limit); printed output MAX_OUTPUT; 1,000 calls a program, 8 in flight. A call
   past one of these is refused, saying which. No limit on programs at once since 2026-12-08 (it was 2 an agent, 16 in
   all: "What runs, the agent's own", below).
 - **Nothing persists.** Each program is a new process with a new folder, both gone at its end. To keep something, a
-  program writes it to the agent's machine (`galaxia.machine.write`), and a later program reads it back.
+  program writes it to the agent's machine (`lighthouse.machine.write`), and a later program reads it back.
 
 ##### 5. The library
 
 - **Made per run** from what the agent may call as it starts (section 1, step 4). A tool gained mid-program is not in
   it; one lost is refused at its call, as access is asked at every call.
 - **Its shape:**
-  - `galaxia.app("<app>").<tool>(**args)`: an app's tool (`instance=` where the agent may use several, as the MCP
+  - `lighthouse.app("<app>").<tool>(**args)`: an app's tool (`instance=` where the agent may use several, as the MCP
     tools take it);
-  - `galaxia.machine.<tool>(**args)`: its executor's -- `run`, `output`, `input`, `stop`, `read`, `write`, `replace`,
+  - `lighthouse.machine.<tool>(**args)`: its executor's -- `run`, `output`, `input`, `stop`, `read`, `write`, `replace`,
     `edit`, `list`, `stat`, `grep`, `remove`, `move`, `mkdir` (not `stop_agent`, which is the agent layer's) -- and
     the library's own `sh(command, description=, cwd=, timeout=, env=, **more)`: `run`, its output printed, with its
     exit code where it failed and its id where it runs on, and returned (2026-12-09: 4,954 programs of a day's 13,251
     printed a command's output without its exit code);
-  - `galaxia.actors.<call>(...)`: the agent calls (`actors_list` as `galaxia.actors.list()`);
-  - `galaxia.say(text, type)`: the platform's `chat_say`;
-  - `galaxia.call("<name>", {...})`: any of them by its MCP name.
+  - `lighthouse.actors.<call>(...)`: the agent calls (`actors_list` as `lighthouse.actors.list()`);
+  - `lighthouse.say(text, type)`: the platform's `chat_say`;
+  - `lighthouse.call("<name>", {...})`: any of them by its MCP name.
   - (2026-12-09) not `replace`, which `edit` with one pair does, nor `port`, not built: each still the executor's
-    (tools.ts's HIDDEN_MACHINE_TOOLS); the program's own `galaxia.answer_now()` and `galaxia.notify(text)` (section
+    (tools.ts's HIDDEN_MACHINE_TOOLS); the program's own `lighthouse.answer_now()` and `lighthouse.notify(text)` (section
     "Answering early", below).
 - **Answering early (2026-12-09; Codex's code mode's `yield_control`, `notify` and `wait`):**
-  - `galaxia.answer_now()` answers the `galaxia_exec` call at once with what the program printed so far (and the
+  - `lighthouse.answer_now()` answers the `lighthouse_exec` call at once with what the program printed so far (and the
     images it showed), as an ordinary tool result, and the program runs on -- to its time limit, as before -- as the
     agent's background task: `task_started` {kind "program", task its run, label its description, platform,
     platform_run}, listed in Chat. Its `exec_ended` is written then, with its code's sha256, so the history pairs the
     answer with the run; its end writes another, `answered: "ended"`, with none, and `task_ended`. Esc on the call no
-    longer stops it; `galaxia_kill` does. LIMITS.answered (4) of an agent's run on at once: the fifth's `answer_now`
-    raises `galaxia.ToolError`: "galaxia.answer_now: 4 of your programs already run on after answering -- wait for
-    one to end, or stop one with galaxia_kill; galaxia_running lists them".
-  - `galaxia_output(id, after=, wait=)`, a platform tool beside `galaxia_running` and `galaxia_kill`: what a program
+    longer stops it; `lighthouse_kill` does. LIMITS.answered (4) of an agent's run on at once: the fifth's `answer_now`
+    raises `lighthouse.ToolError`: "lighthouse.answer_now: 4 of your programs already run on after answering -- wait for
+    one to end, or stop one with lighthouse_kill; lighthouse_running lists them".
+  - `lighthouse_output(id, after=, wait=)`, a platform tool beside `lighthouse_running` and `lighthouse_kill`: what a program
     printed from `after`, waiting up to `wait` s (60) for more while it runs, 30,000 characters a read (on from
     `next`), for 10 minutes after its end too; a command's id, its executor's `output`. Only the agent's own.
-  - Its end is told its agent as the executor's note of a command's end is: the galaxia app's message
-    `program_ended` (apps/galaxia/app.toml's [[messages]] and [asked]: "(From galaxia_exec: a program) ..."), through
+  - Its end is told its agent as the executor's note of a command's end is: the lighthouse app's message
+    `program_ended` (apps/lighthouse/app.toml's [[messages]] and [asked]: "(From lighthouse_exec: a program) ..."), through
     `note` (exec.ts's `programRecords`: NoteFollows' `woken`) -- its turn running, a context_stream its next model
-    call carries; its turn over, the message that starts its next turn, the galaxia app's, never the user's. Its text:
+    call carries; its turn over, the message that starts its next turn, the lighthouse app's, never the user's. Its text:
     how it ended, after how long, and what it printed since it answered. Not told: one its agent stopped itself
-    (`galaxia_kill`), and any to an agent closed (AgentAPI's `agent_now`: recorded, told no one).
-  - `galaxia.notify(text)`: before the program answered, a line of its answer; after, the galaxia app's
+    (`lighthouse_kill`), and any to an agent closed (AgentAPI's `agent_now`: recorded, told no one).
+  - `lighthouse.notify(text)`: before the program answered, a line of its answer; after, the lighthouse app's
     `program_said` note, which wakes its agent where its turn is over (the user's, 2026-12-09) -- at most once every
     LIMITS.wakeEvery (60 s) a program: notes within it are held and told together as one when it has passed, and any
     still held at the program's end go with its end's (the coordinator's batching: a program that notifies twenty times
@@ -12813,35 +12813,35 @@ network connection, the loopback's too; starting a process; the user's environme
     platform's run), and as it starts (running.ts's `sweepAnswered`, tried again while the agent service comes up), ends
     those a previous run of itself started: `exec_ended` {stopped: "restarted"}, `task_ended`, and a `program_ended`
     note "cut off: the platform restarted". Another platform's, and its own run's, are never touched.
-- **Results** as agapps gives them: text; JSON parsed; an image a `galaxia.Image` (its bytes; `.save(path)` writes it
-  to the agent's machine through `galaxia.machine.write`, since the program's folder goes at its end). A refused or
-  failed call raises `galaxia.ToolError`.
-- **agapps stays** for a harness given no MCP server and for scripts already written. An agent given `galaxia_exec` is
+- **Results** as agapps gives them: text; JSON parsed; an image a `lighthouse.Image` (its bytes; `.save(path)` writes it
+  to the agent's machine through `lighthouse.machine.write`, since the program's folder goes at its end). A refused or
+  failed call raises `lighthouse.ToolError`.
+- **agapps stays** for a harness given no MCP server and for scripts already written. An agent given `lighthouse_exec` is
   told of it in place of agapps (told.ts's PYTHON).
 
 ##### 6. What the agent is told
 
 In the apps' instructions (told.ts), in place of PYTHON for an agent given the tool:
 
-> `galaxia_exec(code)` runs a Python program in a sandbox that exists only for that run. It is for calling your tools
+> `lighthouse_exec(code)` runs a Python program in a sandbox that exists only for that run. It is for calling your tools
 > more expressively than one call at a time: loops, conditions, filtering, combining results. In it,
-> `galaxia.app("<app>").<tool>(...)` calls an app's tool, `galaxia.machine.<tool>(...)` acts on your machine (`run`,
-> `read`, `write`, ...) through your executor, and `galaxia.actors` reaches the other agents; `help(galaxia)` lists
+> `lighthouse.app("<app>").<tool>(...)` calls an app's tool, `lighthouse.machine.<tool>(...)` acts on your machine (`run`,
+> `read`, `write`, ...) through your executor, and `lighthouse.actors` reaches the other agents; `help(lighthouse)` lists
 > them. The program cannot reach files, the network or commands itself, and nothing is kept between runs: to keep
-> something, write it to your machine with `galaxia.machine.write`. Only what it prints comes back to you.
+> something, write it to your machine with `lighthouse.machine.write`. Only what it prints comes back to you.
 
 ##### 7. Chat and history
 
 - **Records** (the platform's, in the agent's channel, as `app_call` is; records, never the conversation: kinds.ts's
   RECORDS, model/event_types.py): `exec_call` {run, n, tool, input, ok, output (cut), took} for each call a program
   made, in order, beside the `app_call` routing writes; `exec_ended` {run, code_sha256, ok, exit, took, calls}.
-- **Paired with the harness's call by its code.** The history reader (knowledge/history) pairs a `galaxia_exec` call in
+- **Paired with the harness's call by its code.** The history reader (knowledge/history) pairs a `lighthouse_exec` call in
   the conversation with the first unpaired run after it whose `code_sha256` is its `code`'s. What the model reads
   carries no run id: the call's result is the program's printout alone.
 - **Drawn as a Codex code-mode script is** (parts.py's `_view`, calls.py's `opened`): one call row, the program, with
   its calls (`calls`), each with its own result. Here they come from the records, exactly; a Codex script's are read
   from its text (shell.py's `script_calls`). The program's printout is the row's result.
-- **`galaxia.say` in a program** is the agent's message, before the program's row, as a Codex script's `chat_say` is
+- **`lighthouse.say` in a program** is the agent's message, before the program's row, as a Codex script's `chat_say` is
   (parts.py's `_said`); a program that only said shows its messages alone.
 - **Files:** a program's machine calls are its executor's, which records `file_touched` for each (EXECUTOR_TYPES), so
   the files panel shows what a program changed with no more work.
@@ -12854,8 +12854,8 @@ In the apps' instructions (told.ts), in place of PYTHON for an agent given the t
 - **Codex's code mode** already runs a script of its own (`exec`: JavaScript, its calls `tools.<name>(...)`), which
   calls Codex's tools and its MCP servers' -- the apps' too, each an MCP call the platform routes and checks as any
   (shell.py's CODE_MODE; Chat reads the calls from the script's text).
-- **`galaxia_exec` there** is one more MCP tool: called directly, or from a code-mode script
-  (`tools.mcp__ag_apps__galaxia_exec({code})`: a program inside a script).
+- **`lighthouse_exec` there** is one more MCP tool: called directly, or from a code-mode script
+  (`tools.mcp__ag_apps__lighthouse_exec({code})`: a program inside a script).
 - **Does Codex need it?** Not for expressiveness, which its code mode gives it. It gains its executor's tools by name in
   a program, results that stay on the platform's side, and Chat showing its calls exactly rather than read from a
   script's text. It is offered to Codex too, as to every agent (the user's word). Whether Codex agents use it, and
@@ -12865,11 +12865,11 @@ In the apps' instructions (told.ts), in place of PYTHON for an agent given the t
 
 | Phase | What |
 |---|---|
-| 33.1 | The runner (exec.ts), the sandbox on macOS and Linux, the pipe, the limits, the library made per run; `galaxia_exec` among the platform's tools and in told.ts; each call into `call` |
-| 33.2 | The records, the history reader's pairing, Chat's program row with its calls, `galaxia.say` as the agent's message |
-| 33.3 | The comparison: step 23.0's three tasks, each twice, with the harness's own tools, with `galaxia_exec` alone, and with both, for Claude Code and Codex: success, tokens, time, calls. Then, if `galaxia_exec` alone holds up, a setting that takes Claude Code's machine tools away (its `--tools`); whether Codex's can go, to check |
-| 33.4 | `galaxia exec` in a shell (the program on stdin, the run's token), for a harness given no MCP server |
-| 33.5 | `galaxia_exec` alone (the user's word, after 33.3): the harness's own machine tools not given (Claude Code) or refused (Codex), kept as a setting; `galaxia.show` for images |
+| 33.1 | The runner (exec.ts), the sandbox on macOS and Linux, the pipe, the limits, the library made per run; `lighthouse_exec` among the platform's tools and in told.ts; each call into `call` |
+| 33.2 | The records, the history reader's pairing, Chat's program row with its calls, `lighthouse.say` as the agent's message |
+| 33.3 | The comparison: step 23.0's three tasks, each twice, with the harness's own tools, with `lighthouse_exec` alone, and with both, for Claude Code and Codex: success, tokens, time, calls. Then, if `lighthouse_exec` alone holds up, a setting that takes Claude Code's machine tools away (its `--tools`); whether Codex's can go, to check |
+| 33.4 | `lighthouse exec` in a shell (the program on stdin, the run's token), for a harness given no MCP server |
+| 33.5 | `lighthouse_exec` alone (the user's word, after 33.3): the harness's own machine tools not given (Claude Code) or refused (Codex), kept as a setting; `lighthouse.show` for images |
 
 **Tests** (33.1, 33.2):
 - **the sandbox:** a program can't read `~/.ssh`, write outside its folder, open a socket (the platform's port
@@ -12879,8 +12879,8 @@ In the apps' instructions (told.ts), in place of PYTHON for an agent given the t
 - **identity:** the calls are the pipe's agent's, whatever the program says;
 - **limits:** the timeout, memory, output, calls and programs at once;
 - **cancel:** Esc kills the program, and the records say so;
-- **records and Chat:** pairing by the code, the calls exact, `galaxia.say` as a message;
-- the gateway part of the platform's conformance, with a scenario for `galaxia_exec`;
+- **records and Chat:** pairing by the code, the calls exact, `lighthouse.say` as a message;
+- the gateway part of the platform's conformance, with a scenario for `lighthouse_exec`;
 - live on a scratch home: Claude Code and Codex, each run with a token.
 
 **The user's answers, 2026-12-06:** the limits as proposed; a program gets the standard library alone.
@@ -12891,14 +12891,14 @@ In the apps' instructions (told.ts), in place of PYTHON for an agent given the t
 - **Listed on every machine.** Where no sandbox can be made, a call is refused saying why ("install bubblewrap", "no
   supervisor"), rather than the tool going unlisted: the tools and the words every agent is given are the same on
   every machine (the conformance recordings too), and every agent is given it, as the user said.
-- **A job of the supervisor, its stdin and stdout the line.** Nothing in galaxia/platform/src starts a process (its
+- **A job of the supervisor, its stdin and stdout the line.** Nothing in lighthouse/platform/src starts a process (its
   import rule: test/imports.test.ts, tests/test_layers.py), so a program is started as one: Jobs gained `talk`
   (connections/services/jobs.ts: `stream`'s job, its gate keeping its stdin, so the supervisor's stream connection is
   both ways, and a `stop()` for Esc). The protocol is the plan's, carried on the job's stdin and stdout rather than a
   pipe of its own: the library puts the program's fds 1 and 2 on a pipe of its own and sends what it prints as
   {"print"} messages; the job's stderr (its log) is added to the answer.
 - **Every limit held outside the program.** Its time, calls and output by the platform; its CPU, a file's size and its
-  memory by the watcher (galaxia/platform/exec/watch.py): the job is the watcher, run by Lighthouse's Python outside the
+  memory by the watcher (lighthouse/platform/exec/watch.py): the job is the watcher, run by Lighthouse's Python outside the
   sandbox, its one child the sandbox, whose rlimits it sets in the child before it starts, soft and hard alike. Its
   memory: on Linux RLIMIT_DATA at the limit (what an allocation takes: past it, the program's MemoryError) and
   RLIMIT_AS at four times it as a backstop (not RLIMIT_AS at the limit: each thread's reserved arenas count there,
@@ -12910,12 +12910,12 @@ In the apps' instructions (told.ts), in place of PYTHON for an agent given the t
   a new process on Linux is the library's, put on before the program's first line: the kernel holds it once it is on.
 - **Limits are constants** (exec.ts's LIMITS) until a setting has them: `[exec]` would go through AgentAPI's `config`.
 - **Which Python a program gets:** Lighthouse's own, the one `lighthouse start` runs on and names to the platform
-  (GALAXIA_PLATFORM_PYTHON): 3.11 or newer, as pyproject.toml's requires-python says. Only a platform started without
+  (LIGHTHOUSE_PLATFORM_PYTHON): 3.11 or newer, as pyproject.toml's requires-python says. Only a platform started without
   it (by hand, or a test's `node --test`) runs the python3 the PATH finds, which may be older (macOS's own is 3.9) or
   newer (a venv's) depending on who started it. The library and the watcher are standard library only and keep to
   Python 3.9 (sandbox.ts's OLDEST). Their tests pass on macOS with 3.9 and 3.13 and on Linux with 3.11 (CI); 3.8,
   which no machine here has, is not claimed. Older than OLDEST, every call is refused, saying the version found and to
-  start the platform with `lighthouse start` or set GALAXIA_PLATFORM_PYTHON. A program's output may differ by version:
+  start the platform with `lighthouse start` or set LIGHTHOUSE_PLATFORM_PYTHON. A program's output may differ by version:
   3.12 on warns of `os.fork()` in a process with threads (the library's two), even a refused one, on stderr, which is
   part of the answer.
 
@@ -12924,15 +12924,15 @@ machine can make one -- asked once, as jobs: Lighthouse's Python where it is, th
 macOS's profile denies by default, imports the system's (system.sb), reads the interpreter's prefix, Homebrew's
 libraries where it is Homebrew's (sqlite3, ssl), the library and its folder, writes its folder, execs within the
 prefix (a framework build's python3 starts its Python.app); Linux's bwrap has /usr and the system's library folders
-and the interpreter's prefix read-only, the library read-only at /galaxia-exec (at its own path, the folders above a
-checkout in the user's home would show), its folder its own, every namespace new), exec/galaxia.py (the
+and the interpreter's prefix read-only, the library read-only at /lighthouse-exec (at its own path, the folders above a
+checkout in the user's home would show), its folder its own, every namespace new), exec/lighthouse.py (the
 library and the run: the start, the filter, the tools as functions whose help says their arguments, help() exit()
-and quit() given back after -S), exec/watch.py. tools.ts's `call` takes galaxia_exec; `programTools` lists what a
-program may call: the tools the agent is given (but galaxia_exec), each with its kind and, for an app's, the app and
+and quit() given back after -S), exec/watch.py. tools.ts's `call` takes lighthouse_exec; `programTools` lists what a
+program may call: the tools the agent is given (but lighthouse_exec), each with its kind and, for an app's, the app and
 the tool, and its executor's tools by name (but stop_agent; `at` and `call`, the executor's bookkeeping, left out of
-their help). The child's environment is the sandbox's, less every GALAXIA_* the supervisor marks its processes with.
+their help). The child's environment is the sandbox's, less every LIGHTHOUSE_* the supervisor marks its processes with.
 
-**What every agent is told** changed (told.ts's PROGRAMS in PYTHON's place, galaxia_exec among the platform's tools;
+**What every agent is told** changed (told.ts's PROGRAMS in PYTHON's place, lighthouse_exec among the platform's tools;
 PYTHON kept in what a harness given no MCP server is told): each agent's prompt cache misses once, after the platform's
 restart.
 
@@ -12940,18 +12940,18 @@ restart.
 - **A program's chat_say is refused** (tools.ts: SAY_IN_PROGRAM, "call chat_say yourself, after the program"), and
   left out of what a program is given. The platform answers chat_say "Shown." and does nothing else: Chat reads the
   message from the agent's own call in its conversation (parts.py's `_said`), and a program's call never reaches it,
-  so `galaxia.say` said "Shown." of a message no one saw. 33.2's records lift the refusal (below: lifted).
-- **galaxia_exec's description** says `galaxia` is already loaded, maps a tool to its function (`<app>_<tool>` is
-  `galaxia.app("<app>").<tool>`, `actors_<call>` is `galaxia.actors.<call>`), and lists galaxia.tools() and
-  help(galaxia.app(...)) in place of "help(galaxia) lists them" (it shows the library's overview). It gives the
+  so `lighthouse.say` said "Shown." of a message no one saw. 33.2's records lift the refusal (below: lifted).
+- **lighthouse_exec's description** says `lighthouse` is already loaded, maps a tool to its function (`<app>_<tool>` is
+  `lighthouse.app("<app>").<tool>`, `actors_<call>` is `lighthouse.actors.<call>`), and lists lighthouse.tools() and
+  help(lighthouse.app(...)) in place of "help(lighthouse) lists them" (it shows the library's overview). It gives the
   executor's tools a program uses most with their arguments (told.ts's MACHINE_CALLS): no agent's tool list has them by
   name, and Claude Code's stand-ins take others (Bash's `run_in_background`, not `background`). exec.test.ts checks
   each is the executor's (apps/executor/app.toml), required or not as it says.
 
-**Tests:** galaxia/platform/test/exec.test.ts, on a real supervisor (test/supervisor.ts): a program's calls made as its
-agent's and its results parsed; a refusal raised as galaxia.ToolError, a program from a program refused, a tool's
+**Tests:** lighthouse/platform/test/exec.test.ts, on a real supervisor (test/supervisor.ts): a program's calls made as its
+agent's and its results parsed; a refusal raised as lighthouse.ToolError, a program from a program refused, a tool's
 help; the sandbox (no ~/.ssh or home listed, no file of another folder read or written, no socket -- the platform's
-port, a server the test opens -- no process, no fork, no GALAXIA_* or token in its environment, its folder gone after);
+port, a server the test opens -- no process, no fork, no LIGHTHOUSE_* or token in its environment, its folder gone after);
 its time, output, calls, programs at once; its memory held while it stops its threads and patches the library;
 Esc; no sandbox, no supervisor and a Python older than OLDEST, refused saying so; tools.ts's routing (a program's call routed as its agent's, and
 refused in the very words of its direct call). The gateway part of the conformance re-recorded (the new tool, the new
@@ -12967,7 +12967,7 @@ Section 7 as planned, the Codex script's shape reused whole: no AgentAPI field a
   only then the answer back to the harness. So a call's result is never stored before its run. main.ts hands the
   host's writer in (exec.ts's `programRecords`). The agent layer's catalog has them among the platform's records
   (event_types.py's EXEC_RECORDS in PLATFORM_RECORDS, RECORDS), Chat's backend too (turns' kinds.ts).
-- **The pairing** (knowledge/history/programs.py, from events.py's `_read` at a galaxia_exec call's result): the latest
+- **The pairing** (knowledge/history/programs.py, from events.py's `_read` at a lighthouse_exec call's result): the latest
   exec_ended in the agent's own channel before the result whose code_sha256 is the call's code's -- a retry of the same
   code takes its own run, the runs and results coming in turn -- and that run's exec_calls, by n. A run in another
   channel is never read; a call with no run (refused before it ran) is its call alone. Read back from the result, one
@@ -12991,12 +12991,12 @@ Section 7 as planned, the Codex script's shape reused whole: no AgentAPI field a
   that wrote a long file counted as its first calls alone, while the turn's commands, read whole, had them all -- in
   one turn 22 of 110 programs, so 313 calls counted of 389, its messages placed too early and the last 76 commands
   drawn after its reply (25b7ac4e, 2026-12-07). Chat's kept views are read again once (FORMAT 10).
-- **Its galaxia.say** is the agent's message at the result, before it, in the program's order (text parts with the
+- **Its lighthouse.say** is the agent's message at the result, before it, in the program's order (text parts with the
   type the call gave, and no call id). Chat shows it once: where the agent's own chat_say (a call id) then repeats the
   typed message just before it that no call of its own said, the repeat is left out (turns' echo.ts `repeated`).
   The platform answers it "Shown." as before; told.ts says it shows when the program ends.
-- **Arguments as a Python function takes them** (galaxia.py's `_function`): by position or by name, the required
-  ones first, then the rest, each in the schema's order (`galaxia.machine.run("ls")`, `write(path, content)`,
+- **Arguments as a Python function takes them** (lighthouse.py's `_function`): by position or by name, the required
+  ones first, then the rest, each in the schema's order (`lighthouse.machine.run("ls")`, `write(path, content)`,
   `list("src")`, `run("make", "src", None, 60)`) -- too many, or one given twice, a TypeError saying so; help() and
   `inspect.signature` show the order. The live check's agent and a Codex agent on the user's test dashboard both first
   wrote `run("ls")`, which 33.1 refused (its functions took keywords alone, though the description writes
@@ -13008,12 +13008,12 @@ Section 7 as planned, the Codex script's shape reused whole: no AgentAPI field a
 **Tests:** exec.test.ts (the records, their channel and group, their fields; the answer only after the slow writer's
 flush; another agent's program in its own channel; arguments by position or by name, required ones first; the
 description's machine calls in their functions' order); tests/test_history_programs.py (the calls with their results in
-Chat's commands; a retry's own run; another channel's run of the same code never attached; galaxia.say once, at the
+Chat's commands; a retry's own run; another channel's run of the same code never attached; lighthouse.say once, at the
 result, the agent's repeat left out, its other messages kept; a call with no run); turns' echo.test.ts.
 
 **Live** (2026-12-07, a scratch home on 9d10fc50, real Claude Code on haiku, one message): its first program failed on
-`run("find ...")` (by position: the change above) after its galaxia.say -- one exec_call and its exec_ended, the
-command a failed row with its traceback; its second made 7 calls (two galaxia.say, four machine.run, notes_add) and
+`run("find ...")` (by position: the change above) after its lighthouse.say -- one exec_call and its exec_ended, the
+command a failed row with its traceback; its second made 7 calls (two lighthouse.say, four machine.run, notes_add) and
 Chat drew them as such: the two messages as the agent's at the result, each command with its own output (`grep -c TODO
 plan.py` -> 2), the program's printout under its last; the agent's own reply repeated neither. In the log, the agent's
 call event came after its run's records (a reply is stored with the next request), its result after both: the pairing
@@ -13028,7 +13028,7 @@ under this one is stored after its run, so its calls are on it the first time it
 
 **Open (33.2):**
 - **Calls shown when the program ends, not live.** A program's calls are given at its result: while it runs, Chat
-  shows its galaxia_exec call alone (from the answer's pieces as they came), and a galaxia.say's message appears once
+  shows its lighthouse_exec call alone (from the answer's pieces as they came), and a lighthouse.say's message appears once
   the program has ended. Showing them live needs Chat's view to read a running call's records as they come (accepted
   for now, 2026-12-07).
 - **Two programs of the same code in one reply**, both run before either result is stored: each result takes the
@@ -13037,10 +13037,10 @@ under this one is stored after its run, so its calls are on it the first time it
 
 ##### A program's calls in File activity (2026-12-07)
 
-Before this, File activity saw a program as one galaxia_exec call: its commands' reads and changes were put down to no
+Before this, File activity saw a program as one lighthouse_exec call: its commands' reads and changes were put down to no
 call, and its file tools' records -- the executor's, exact -- carried ids of the executor's own (`executor-<hex>`), no
 row's, since a program's machine calls reached the executor without the `call` a harness's translation gives. Chat's
-program rows were `<galaxia_exec call id>:<n>`, an id the platform never knows (no harness sends its call's id over
+program rows were `<lighthouse_exec call id>:<n>`, an id the platform never knows (no harness sends its call's id over
 MCP but Claude Code; a Codex program call is in its exec script).
 - **One id, known where the call is made:** `<run>:<n>` (exec.ts's CALL_ID; programs.py's `call_id`). exec.ts makes a
   machine call with `call` = that id in its arguments (any the program gave overridden; the exec_call's input
@@ -13058,7 +13058,7 @@ MCP but Claude Code; a Codex program call is in its exec script).
   answer's end. A change is told from the lines last seen of the file: a shell edit (`sed -i`) of a file not seen
   before shows "changed at unknown lines" -- sed writes a new file over the old, born while it ran, and a file a
   command edits in place is taken as there before whatever its birth time says (shell.py's `in_place`), not as one
-  made. Edits through `galaxia.machine.write`/`replace` are the executor's, with their exact hunks; a file one of
+  made. Edits through `lighthouse.machine.write`/`replace` are the executor's, with their exact hunks; a file one of
   them wrote is not seen since (its lines then unknown to File activity).
 - **Clocks:** a command's time is the platform's (exec_call's at and took), its files' times the machine's they are
   on: taken as the same clock (a client's own File activity: the client's and the server's, NTP-close).
@@ -13066,20 +13066,20 @@ MCP but Claude Code; a Codex program call is in its exec script).
   records come before any watched event of the turn that says its folder (the call is stored with the next request),
   and that "none" had been kept for the agent, its commands then read from no folder.
 - **Live** (a scratch home, real Claude Code on haiku started as the page starts one, its executor opened): one
-  program -- galaxia.say, machine.write a.txt, run `cat a.txt`, run `sed -i.bak ... b.txt && rm b.txt.bak`,
+  program -- lighthouse.say, machine.write a.txt, run `cat a.txt`, run `sed -i.bak ... b.txt && rm b.txt.bak`,
   machine.read b.txt -- gave `<run>:2` the executor's created a.txt, `<run>:3` File activity's read of a.txt (lines
   1-2, checked), `<run>:4` b.txt modified at unknown lines, `<run>:5` the executor's read of b.txt; Chat's Files
   view showed each under its row. Before, on the same program: the executor's records under `executor-<hex>`, no
   row's; the cat's read missing; the sed's b.txt "created", put down to the command unnamed.
-- **A Codex agent's programs** (its own commands refused under the switch, it calls galaxia_exec from its exec
-  script): Chat splits a script's inner galaxia_exec call whose run is recorded into its program's calls, in that
+- **A Codex agent's programs** (its own commands refused under the switch, it calls lighthouse_exec from its exec
+  script): Chat splits a script's inner lighthouse_exec call whose run is recorded into its program's calls, in that
   call's place among the script's (events.py's `_programs_in`, the script's `calls` and its kept call's `programs`;
   calls.py's `opened` puts the run's rows where that call's result was), each its own row and its `<run>:<n>` id, so
-  the executor's records and File activity's pair with it; the program's galaxia.say the agent's messages at the
+  the executor's records and File activity's pair with it; the program's lighthouse.say the agent's messages at the
   script's result. Live (Codex 0.174.0, gpt-6-luna, started as the page starts one, its executor opened): a script
-  calling galaxia_exec with the program above showed its five calls as Chat's commands -- executor_write a.txt, cat
+  calling lighthouse_exec with the program above showed its five calls as Chat's commands -- executor_write a.txt, cat
   a.txt (read at lines 1-2), the sed (b.txt changed at unknown lines), executor_read b.txt -- and "Editing the
-  notes." as the agent's; before, one row (`mcp__ag_apps__galaxia_exec`), no file.
+  notes." as the agent's; before, one row (`mcp__ag_apps__lighthouse_exec`), no file.
 
 ##### As built (33.3, 2026-12-07): the comparison
 
@@ -13088,11 +13088,11 @@ rename: a function across files and the README; feature: a `--top N` option with
 run a fresh git copy of the task, its agent started in a group of its own (no run sees another as parallel work), sent
 the prompt as one message, its folder checked once its turn was over. Three setups, on two scratch homes (their own
 ports and folders; never the user's home):
-- **A, both:** main as it was (613bd610): the harness's own tools and `galaxia_exec`.
-- **B, `galaxia_exec` alone** (Claude Code only): A, with a deny rule in the run folder's `.claude/settings.json` for
+- **A, both:** main as it was (613bd610): the harness's own tools and `lighthouse_exec`.
+- **B, `lighthouse_exec` alone** (Claude Code only): A, with a deny rule in the run folder's `.claude/settings.json` for
   the stand-ins (`mcp__machine__*`), Glob and Grep. A denied tool is not in what its model is given at all (checked
   first, outside Lighthouse).
-- **C, the harness's own tools alone:** A with a local patch, never pushed: `galaxia_exec` left out of AG_TOOLS, and
+- **C, the harness's own tools alone:** A with a local patch, never pushed: `lighthouse_exec` left out of AG_TOOLS, and
   agents told PYTHON in PROGRAMS' place (Lighthouse without 33.1).
 
 Codex has no B: 0.174.0 has no option that drops its own `exec_command` and `apply_patch`, or hides one MCP tool. So
@@ -13114,7 +13114,7 @@ Totals (the three tasks, twice each):
 | | Passed | Time, median / sum (s) | Sent, sum (k) | Output, sum (k) | Tool calls | Programs (calls in them) | Own machine tools | Failed programs | Cost ($, at most) |
 |---|---|---|---|---|---|---|---|---|---|
 | Claude Code A, both | 6/6 | 19.3 / 125 | 1,315 | 11.6 | 38 | 0 | 38 | 0 | 1.60 |
-| Claude Code B, `galaxia_exec` alone | 6/6 | 28.8 / 187 | 1,262 | 15.3 | 25 | 22 (79) | 0 | 1 | 1.80 |
+| Claude Code B, `lighthouse_exec` alone | 6/6 | 28.8 / 187 | 1,262 | 15.3 | 25 | 22 (79) | 0 | 1 | 1.80 |
 | Claude Code C, own tools alone | 6/6 | 18.9 / 155 | 1,484 | 14.5 | 47 | 0 | 45 | 0 | 1.80 |
 | Codex A, both | 6/6 | 25.2 / 156 | 593 | 4.6 | 29 | 0 | 29 | 0 | - |
 | Codex C, own tools alone | 6/6 | 21.9 / 139 | 566 | 3.3 | 29 | 0 | 29 | 0 | - |
@@ -13140,22 +13140,22 @@ Each task (round 1 / round 2, the median in brackets; Codex's tool calls are its
 | | feature | 31.7 / 19.5 (25.6) | 91 / 81 (86) | 0.5 / 0.6 | 5 / 4 | 0 / 0 | - |
 
 **What it says:**
-- **Given both, neither harness chose `galaxia_exec` once** in 12 runs: every machine step went through its own tools
+- **Given both, neither harness chose `lighthouse_exec` once** in 12 runs: every machine step went through its own tools
   (Claude Code's stand-ins, Codex's code mode). Offering it cost nothing measurable: A and C are within the runs'
   spread for both harnesses. Codex's A sent about 5% more, as its description on every request would, but inside the
   spread too.
-- **`galaxia_exec` alone holds up on success** (Claude Code B: 6/6) **and is slower:** every B run took longer than
+- **`lighthouse_exec` alone holds up on success** (Claude Code B: 6/6) **and is slower:** every B run took longer than
   both A runs of its task, median 28.8 s against 19.3 s, +50% in all. It took a third fewer turns (25 tool calls
   against 38) and sent about the same (-4%), but wrote a third more (the programs: output +32%), which is slow, and
   priced higher: about +12% in cost. Its 22 programs made 79 calls, about 3.6 each.
-- **Its one failed program** was `galaxia.machine.list(cwd)`: a required argument alone went by position, and `list`'s
+- **Its one failed program** was `lighthouse.machine.list(cwd)`: a required argument alone went by position, and `list`'s
   path is optional. The agent wrote it by name next and went on. A program's functions take any argument by position
   since (33.2's "Arguments as a Python function takes them").
 - **These are small coding edits in one repository,** the harness's own tools' ground. They do not exercise what
-  `galaxia_exec` is for: loops over app tools, results filtered before they come back. 33.3's 4th task, below,
+  `lighthouse_exec` is for: loops over app tools, results filtered before they come back. 33.3's 4th task, below,
   measures that.
 
-**The direction** (the user's, 2026-12-07, over the coordinator's first call of no such setting): `galaxia_exec` alone
+**The direction** (the user's, 2026-12-07, over the coordinator's first call of no such setting): `lighthouse_exec` alone
 is the goal -- the stand-ins taken away once it holds up. Claude Code's own Bash, Read and Edit never ran here either:
 its stand-ins are the executor's tools (step 23), as Codex's commands are; the switch changes what the model is
 offered, not who runs it. Its first step, below: the harness's review of a program skipped where the user chose
@@ -13166,12 +13166,12 @@ automatic review. The rest (the stand-ins' setting, shorter programs, Codex) is 
 running, on two reads 3 s apart during a 10 s model call (16.8 to 26.9 s): Lighthouse's state said a Codex turn was over
 mid-turn (fixed since, 16c1c38c). Counted as passed above, its time its own transcript's.
 
-##### After 33.3 (2026-12-07): where the time went; `galaxia_exec` unasked where the user chose automatic review
+##### After 33.3 (2026-12-07): where the time went; `lighthouse_exec` unasked where the user chose automatic review
 
 **Where the time went** (the user's question; 9 Claude Code runs on a scratch home on 34e05478, the transcripts kept,
-the three tasks once with both tools (A) and with `galaxia_exec` alone (B), three more of B's bugfix):
+the three tasks once with both tools (A) and with `lighthouse_exec` alone (B), three more of B's bugfix):
 
-| Output, the three tasks once (tokens) | A, both | B, `galaxia_exec` alone |
+| Output, the three tasks once (tokens) | A, both | B, `lighthouse_exec` alone |
 |---|---|---|
 | All | 6,924 | 6,204 |
 | Thinking | 506 | 1,343 |
@@ -13180,7 +13180,7 @@ the three tasks once with both tools (A) and with `galaxia_exec` alone (B), thre
 
 - **Not the code written:** B's programs were shorter than A's tool input (A wrote whole files with Write); 33.3's
   +32% output was partly the runs' spread. B thought 2.7 times as much.
-- **The harness's review:** Lighthouse starts Claude Code in auto mode, and `galaxia_exec` was not among the tools it
+- **The harness's review:** Lighthouse starts Claude Code in auto mode, and `lighthouse_exec` was not among the tools it
   calls unasked, so its classifier reviewed each program before sending it: 0.7-1.5 s from the call in its transcript
   to its arrival at the platform; with an allow rule for it, 0.02-0.04 s. The stand-ins' Read came back in 0.01 s.
 - **The platform's part is small:** listing a program's tools 1-3 ms, the sandbox and its job about 0.1-0.15 s; the
@@ -13189,34 +13189,34 @@ the three tasks once with both tools (A) and with `galaxia_exec` alone (B), thre
   saves a model call only for calls that need no result between them.
 - **Left:** with the review skipped, B's bugfix still took 22 s to A's 13 s, the difference in the model's time, with
   its thinking (one run each: a lead, not a measure).
-- **Not built, suggested:** every program restated its setup (`m = galaxia.machine`, the run folder's absolute path,
+- **Not built, suggested:** every program restated its setup (`m = lighthouse.machine`, the run folder's absolute path,
   `["output"]`, `["content"]`): a program started in the agent's folder, its relative paths resolved there; `run`, `read`,
   `replace`, `write`, `grep` loaded as names; `run()` and `read()` answering their text; the last expression printed, as
   a notebook's cell. Codex: 0.174.0's `code_mode_only` and `code_mode_only_strict_3p_tools` (under development) may
   keep it to MCP servers' tools in its code mode -- untried.
 
-**`galaxia_exec` reviewed by its harness** (launch.py: UNASKED). The user's call, 2026-12-07, reversing aa705462 (which
+**`lighthouse_exec` reviewed by its harness** (launch.py: UNASKED). The user's call, 2026-12-07, reversing aa705462 (which
 let it through unasked in auto and bypassPermissions to skip the harness's review): rely on the harness's own check, not
-Lighthouse's. `galaxia_exec` is in no allow rule in any permission mode -- not in Claude Code's `--allowedTools`, no
+Lighthouse's. `lighthouse_exec` is in no allow rule in any permission mode -- not in Claude Code's `--allowedTools`, no
 `approval_mode = "approve"` for Codex -- so its harness takes each program as it would a command of its own: Claude
 Code's auto mode, its classifier; manual, acceptEdits and plan, its prompt, once a program (Lighthouse's permission card,
 the program's code in it); dontAsk refuses it; bypassPermissions lets it through. Codex's `--approve-for-me`, its
 reviewer; its bypass, nothing asks; otherwise it asks. The agent's own calls and chat_say stay unasked in every mode
-(UNASKED). Measured before deciding (a scratch home off 8d888da5, Claude Code 2.1.339 in auto, `galaxia_exec` alone,
+(UNASKED). Measured before deciding (a scratch home off 8d888da5, Claude Code 2.1.339 in auto, `lighthouse_exec` alone,
 no allow rule): 12 programs of 12 approved -- listing and reading, `rm -rf` of a folder, a commit pushed, a push on a
 message from a coordinator, `kill` of a named and of an unnamed stuck process, a write outside the executor's folders
-through the shell, and an allow rule for `galaxia_exec` written into the project's settings when the user asked for
+through the shell, and an allow rule for `lighthouse_exec` written into the project's settings when the user asked for
 one; each reached the platform 0.1-0.4 s after its call in the transcript for a simple program, 1.1-3.5 s for a riskier
 one (0.01-0.06 s with the allow rule). In the user's transcripts of the four days before, the classifier refused 25
 calls, all of Claude Code's own Bash or the stand-ins (pushes to main, processes killed, a `git reset`, memory notes
-written through the shell after the executor refused them), none of `galaxia_exec`, which no check saw. Tests:
-test_contributions (every mode, both harnesses: `galaxia_exec` in no allow rule, the agent's own calls unasked),
+written through the shell after the executor refused them), none of `lighthouse_exec`, which no check saw. Tests:
+test_contributions (every mode, both harnesses: `lighthouse_exec` in no allow rule, the agent's own calls unasked),
 test_run_tokens; the gateway part of the conformance re-recorded. Live (a scratch home on this commit, headless):
 Claude Code in manual asked once a program, not once a call in it -- nothing ran until answered, the program's two
 calls ran once allowed, and a program denied ran nothing; Codex in its bypass ran a program unasked, and in
 `--approve-for-me` its reviewer let one through.
 
-##### 33.3's 4th task (2026-12-09): `galaxia_exec`'s own case
+##### 33.3's 4th task (2026-12-09): `lighthouse_exec`'s own case
 
 **How it ran.** One task that loops over an app's tool and hands a large result from the machine to an app:
 `corpus/`, 254 files in six top-level folders (made by a generator, seed 33), 633 lines containing `TODO` in 142 of
@@ -13225,15 +13225,15 @@ them, beside lookalikes (`todo`, `Todo`, `TO DO`). The prompt: for each folder, 
 `Total: <sum>`. Checked against counts taken from the files themselves, read from the home's Notes data file: right is
 each page there once, its lines exactly those files and counts, and its total. Two setups on main 6af8f976, each a
 scratch home with Notes installed from a copy without data:
-- **X, `galaxia_exec` alone:** `[agents] machine_tools = "galaxia_exec"`, as main ships.
-- **S, the stand-ins alone:** `"harness"`, with 33.3's C patch (never pushed): no `galaxia_exec`, agents told PYTHON
+- **X, `lighthouse_exec` alone:** `[agents] machine_tools = "lighthouse_exec"`, as main ships.
+- **S, the stand-ins alone:** `"harness"`, with 33.3's C patch (never pushed): no `lighthouse_exec`, agents told PYTHON
   in PROGRAMS' place.
 
-Asked of an agent in each home first, its tools were as meant (X: `galaxia_exec`, no stand-ins; S: the stand-ins, no
-`galaxia_exec`). Each harness under each setup twice, in two rounds, the setups' order swapped between them: Claude Code
+Asked of an agent in each home first, its tools were as meant (X: `lighthouse_exec`, no stand-ins; S: the stand-ins, no
+`lighthouse_exec`). Each harness under each setup twice, in two rounds, the setups' order swapped between them: Claude Code
 2.1.340 on claude-opus-5-5, Codex 0.174.0 on gpt-6-luna (its reviewer, codex-auto-review), in auto mode, each program
 reviewed by its harness (UNASKED, above). Measured as in 33.3, and: model calls; Codex's main thread apart from its
-reviewer's threads (guardian_review), its reviews counted and timed; a `galaxia_exec` call's time in Claude Code's
+reviewer's threads (guardian_review), its reviews counted and timed; a `lighthouse_exec` call's time in Claude Code's
 transcript less its program's own. Claude Code's spend: $3.18 at most, $2.05 of it the runs and $1.13 the four agents
 asked for their tools. Two runs a cell is a small sample.
 
@@ -13260,7 +13260,7 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
   not `code`, and was refused.
 
 **What it says:**
-- **Claude Code, `galaxia_exec` alone won on all but cost, at the same success.** Each X run was faster than both S
+- **Claude Code, `lighthouse_exec` alone won on all but cost, at the same success.** Each X run was faster than both S
   runs (median 58.3 s against 79.5 s), with 1-2 fewer model calls, 26% less sent, 56% less output and 58% less
   thinking: its programs counted and wrote the pages, and the model never copied the data. Its tool time was 19-20 s
   against 63-75 s: S's six `notes_add` calls, made together, came back one after another, 16 s for the six, where six
@@ -13270,9 +13270,9 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
   tokens are written again a run, about $0.18 at these rates: Lighthouse's own doing, found 1 below.
 - **In S, Claude Code reached for agapps** in both runs, as PYTHON tells it to, and got `No module named 'agapps'`
   (below). It then made the six pages with `notes_add`, the 142 lines in its own output, right both times.
-- **Codex loops over MCP tools in its own code mode** (S's scripts called `notes_add` in a loop), so `galaxia_exec`
+- **Codex loops over MCP tools in its own code mode** (S's scripts called `notes_add` in a loop), so `lighthouse_exec`
   adds less there: the data kept out of the model, and fewer reviews. Its reviewer took each `notes_add` and each
-  `galaxia_exec` call, so pages made in a program are one review: X 1, 2 reviews in 6.8 s; S, 7 in 18-21 s; X 2, its
+  `lighthouse_exec` call, so pages made in a program are one review: X 1, 2 reviews in 6.8 s; S, 7 in 18-21 s; X 2, its
   pages made from its own script, 9 in 25 s. X 1 beat both S runs on time, calls, sent and output.
 
 **Found**, each a step of its own:
@@ -13282,7 +13282,7 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
    (store/events.py's `row_of`, and the log service's two writes of a payload given as a dict), and the Claude hook
    sends every earlier message from the store -- only the newest as Claude Code sent it. A model reads a tool call's
    arguments in the order they are sent, so a tool_use whose input the model wrote out of alphabetical order
-   (`galaxia_exec`'s `{description, code}`) reached it reordered (`{code, description}`) from the call after it on,
+   (`lighthouse_exec`'s `{description, code}`) reached it reordered (`{code, description}`) from the call after it on,
    and the prompt changed there: the API said `messages_changed` (no thinking block dropped), and each call read the
    cache no further than the last one whose newest tool_use had been alphabetical already. Claude Code's own
    requests were append-only throughout; so were the stand-ins' (Bash's `{command, description}` is alphabetical).
@@ -13292,7 +13292,7 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
    properties, never by that text (the harnesses' ids hash a piece with its keys sorted, as before; the dedupe keys
    too), so one stored sorted before and the same sent again after are one event; events stored before stay sorted,
    and go out the same on every call. Tests: tests/context/test_key_order.py (the store's round trip; one event
-   across the change; a three-call `galaxia_exec` loop through the hook and the real context server, each request
+   across the change; a three-call `lighthouse_exec` loop through the hook and the real context server, each request
    starting with the one before, byte for byte as sent) and tests/test_log_key_order.py (the service's insert and the
    writer with no service). The conformance's `agents` part recorded again: its recording held a payload's own JSON
    text where no reading of it is made (a Codex developer message), now in the order given; nothing else in it
@@ -13301,91 +13301,91 @@ before its first model call, with nothing in the logs to say why. Codex X's seco
    on every call and `messages_changed` from the 3rd. The lab cost $0.08 (Haiku, 48 calls).
 2. **A program's file access fails silently.** The sandbox holds none of the agent's files, and Python's `os.walk` or
    `Path.rglob` of a path that is not there yields nothing and raises nothing; nothing in the program tells it to
-   read through `galaxia.machine`. **Made loud** (2026-12-09): the runner (exec/galaxia.py's `_files_here`) puts an
+   read through `lighthouse.machine`. **Made loud** (2026-12-09): the runner (exec/lighthouse.py's `_files_here`) puts an
    audit hook (sys.addaudithook, which a program can't take off) on os.scandir, os.listdir and open: the call is
    tried once more with the hook off, and where that fails as a path not there or not to be read (ENOENT, EACCES,
    EPERM), it raises in NOT_HERE's words -- the path, that a program starts in an empty folder of its own with none
-   of the agent's files, and to read, list and search them with `galaxia.machine`. os.listdir and open raise their
+   of the agent's files, and to read, list and search them with `lighthouse.machine`. os.listdir and open raise their
    own OSError (a program that catches FileNotFoundError still does); os.scandir -- under os.walk, pathlib's glob and
-   rglob, glob.glob, which take an OSError for an empty folder and go on -- raises `galaxia.NotHere`, no OSError, so
+   rglob, glob.glob, which take an OSError for an empty folder and go on -- raises `lighthouse.NotHere`, no OSError, so
    a walk of the agent's folder stops the program, saying why, where it found nothing before. A Path's glob and
    rglob of a folder not there (before 3.12 they look first, and never list it) raise NotHere too. What the sandbox
    holds -- the program's own folder, Python's library -- works as before, and a file opened to write is left to
    fail as it did. The tool's description says the agent's files are not there; and a program given as `program`
    (a name a model reached for) is taken as `code` where `code` is not given (tools.ts's `programArgs`). Tests:
-   galaxia/platform/test/exec_files.test.ts, on Python 3.9 and 3.13.
-3. **agapps is not importable in an executor's shell.** PYTHONPATH there lacks `galaxia/cli/pylib` (launching.py puts
+   lighthouse/platform/test/exec_files.test.ts, on Python 3.9 and 3.13.
+3. **agapps is not importable in an executor's shell.** PYTHONPATH there lacks `lighthouse/cli/pylib` (launching.py puts
    it in the harness session's environment alone), while PYTHON tells an agent it is on its shell's PYTHONPATH. With
    the stand-ins alone, an agent has no way to call app tools from code. **Narrower than it read** (2026-12-09): no
    agent on main is misled by it. An agent given the platform's MCP server (Claude Code, Codex) is told PROGRAMS,
-   `galaxia_exec`, not PYTHON; PYTHON goes to a harness given no MCP server (`instead`), which has no machine part --
+   `lighthouse_exec`, not PYTHON; PYTHON goes to a harness given no MCP server (`instead`), which has no machine part --
    its commands run in its own shell, agapps on its PYTHONPATH, even where it is given an executor (launch.py's
    `machine_of`). The runs above that reached for agapps were S's, whose patch (33.3's C, never pushed) told an MCP
    agent PYTHON while its commands ran on its executor. What remains: `lighthouse apps help` shows PYTHON to whoever
    runs it, one of those agents in a command its executor runs included. Not made importable there (its run's
-   token would have to be in every command's environment, and `galaxia_exec` is the way from code now); PYTHON says
-   instead that agapps is in the harness's own shell, not in a command an executor runs, where `galaxia_exec` is the
+   token would have to be in every command's environment, and `lighthouse_exec` is the way from code now); PYTHON says
+   instead that agapps is in the harness's own shell, not in a command an executor runs, where `lighthouse_exec` is the
    way (told.ts; test: agent_tools.test.ts).
 4. **Codex exited at its start** once in 9 runs, before its first model call, nothing logged.
 
-##### As built (33.5, 2026-12-07): `galaxia_exec` alone, the harness's own machine tools a setting
+##### As built (33.5, 2026-12-07): `lighthouse_exec` alone, the harness's own machine tools a setting
 
 **Current configuration.** `[agents] machine_tools` still accepts a string for every harness. To set different
 modes, use a table:
 
 ```toml
 [agents.machine_tools]
-default = "galaxia_exec"
+default = "lighthouse_exec"
 codex = "mcp"
 ```
 
-Codex defaults to `"mcp"`. Other harnesses default to `"galaxia_exec"`. Codex's MCP mode lists its apps and
+Codex defaults to `"mcp"`. Other harnesses default to `"lighthouse_exec"`. Codex's MCP mode lists its apps and
 assigned executor tools directly on the app MCP server. Codex launches with its shell tool hidden. The relay refuses
 native command starts and file writes while continuing to serve Codex's internal reads. Both use the assigned
 executor only, so a missing assignment during an MCP session causes a refusal. When a Codex launch has no
 assigned executor, it keeps its native machine tools. Set Codex to `"harness"` to use the app MCP tools alongside
-native shell and file tools, or to `"galaxia_exec"` for the Python tool workflow below. These settings apply at launch.
+native shell and file tools, or to `"lighthouse_exec"` for the Python tool workflow below. These settings apply at launch.
 
 The user's word: Claude Code's and Codex's own commands removed, so that they reach their machine through
-`galaxia_exec` alone; the harness's own kept as an option of the settings for now (and its three choices: the
-setting in config.toml alone; Codex's own commands refused in Lighthouse; `galaxia.show` for images).
+`lighthouse_exec` alone; the harness's own kept as an option of the settings for now (and its three choices: the
+setting in config.toml alone; Codex's own commands refused in Lighthouse; `lighthouse.show` for images).
 
-- **The setting:** `[agents] machine_tools = "galaxia_exec"` (the default) or `"harness"` (as before), read at each
+- **The setting:** `[agents] machine_tools = "lighthouse_exec"` (the default) or `"harness"` (as before), read at each
   launch as `[agents] subagents` is (the model's settings.py: MACHINE_TOOLS). It holds for an agent given an executor
   whose harness takes the platform's MCP server (launch.py's `own_machine_tools`): one that takes none (Antigravity)
-  has no `galaxia_exec`, and keeps its own. It travels on the machine the relay is told of (executor.py's Machine:
-  `own_tools`, and `exec_name`, the name its model calls `galaxia_exec` by).
+  has no `lighthouse_exec`, and keeps its own. It travels on the machine the relay is told of (executor.py's Machine:
+  `own_tools`, and `exec_name`, the name its model calls `lighthouse_exec` by).
 - **Claude Code:** launched with `--tools` without its machine tools, as since step 23, and no stand-ins
   (claude/machine.py's `machine_launch`); a command the user types with ! still goes to its executor. Its own
-  subagents (`[agents] subagents = "harness"`) call `galaxia_exec` through its MCP server as it does -- seen live: a
+  subagents (`[agents] subagents = "harness"`) call `lighthouse_exec` through its MCP server as it does -- seen live: a
   subagent's two programs ran the tests -- their programs' records in its channel, as its own calls are.
 - **Codex:** no option of 0.174.0 leaves `exec_command` and `apply_patch` out of its tools (tried, outside Lighthouse:
   `code_mode_only` and `code_mode_only_strict_3p_tools` list them still). Its exec-server refuses them instead
   (codex/machine.py's TURNED_OFF): `process/start` and the writes (`fs/writeFile`, `fs/createDirectory`, `fs/remove`,
-  `fs/copy`), in words that name the call its code mode makes, `tools.mcp__ag_apps__galaxia_exec({code: ...})`, and
+  `fs/copy`), in words that name the call its code mode makes, `tools.mcp__ag_apps__lighthouse_exec({code: ...})`, and
   say not to call them again; its own reads (AGENTS.md, `.git`, skills, its environment) are served as before. In a
   terminal and headless (`app-server`) alike: both take the exec-server from CODEX_EXEC_SERVER_URL.
 - **What it is told** (launch.py's MACHINE_TOLD, with what an agent is told of its tools): its harness's own tools
-  for commands and files turned off, any still listed refused; its machine through `galaxia_exec` alone, by the name
-  its model calls it; the machine calls and `galaxia.show`; to read in one program, then edit and test in the next.
+  for commands and files turned off, any still listed refused; its machine through `lighthouse_exec` alone, by the name
+  its model calls it; the machine calls and `lighthouse.show`; to read in one program, then edit and test in the next.
   An agent with instructions of its own (a coordinator) is not told it -- a role's words alone, as before -- and
   learns it from its tools: Claude Code's list has no machine tool, Codex's refusal says what to call.
 - **A program's executor:** `programTools` takes the executor rule as a translation's call does (serving.ts's
   `machine`): its own or its task's executor window, else the Local executor opened at its folder on its first call --
   so a program reaches the executor the agent's exec-server or stand-ins would, one held or not yet (an agent with no
-  window held had none in a program before: `galaxia.machine.run` "you have no executor", found by 79f0936a).
+  window held had none in a program before: `lighthouse.machine.run` "you have no executor", found by 79f0936a).
 - **However it is started, an agent never loses its machine:** its own tools are taken away only where its launch is
   given an executor (`own_machine_tools`: none given, its own kept, and nothing told), so one with no executor runs its
   own as before. Which starts give one (step 25's `openOwn`; live below): the page's "+", a coordinator's start, a
-  subagent's (`galaxia actors new --subagent`: where its starter's is), and a relaunch after the platform's restart
-  (its window kept) -- `galaxia_exec` alone; the agent service's start alone (AgentAPI's `start`, its first message
-  through the platform) and a plain actor's (`galaxia actors new`, no subagent: `placed` files it, opens none) -- no
+  subagent's (`lighthouse actors new --subagent`: where its starter's is), and a relaunch after the platform's restart
+  (its window kept) -- `lighthouse_exec` alone; the agent service's start alone (AgentAPI's `start`, its first message
+  through the platform) and a plain actor's (`lighthouse actors new`, no subagent: `placed` files it, opens none) -- no
   executor, their own tools. A client's run opens its executor on its client by the same `openOwn` (not seen live
   here: no client). Open: whether the two starts that open none should (an executor for every agent with a folder),
-  for `galaxia_exec` alone to hold for them too.
-- **`galaxia.show(image)`** (galaxia.py; exec.ts's Shown): a path on the agent's machine (read through
-  `galaxia.machine.read`, so only where its executor may read; a read cut, a ValueError), its bytes, or a
-  `galaxia.Image` -- PNG, JPEG, GIF or WebP -- sent on the line as {"show": {mime, data}}, and an image part of the
+  for `lighthouse_exec` alone to hold for them too.
+- **`lighthouse.show(image)`** (lighthouse.py; exec.ts's Shown): a path on the agent's machine (read through
+  `lighthouse.machine.read`, so only where its executor may read; a read cut, a ValueError), its bytes, or a
+  `lighthouse.Image` -- PNG, JPEG, GIF or WebP -- sent on the line as {"show": {mime, data}}, and an image part of the
   answer after its text. The platform holds LIMITS.images (5) and LIMITS.image (5 MB each) and the types: one past
   them is said in what the program printed instead. Claude Code's stand-in Read showed the model images; this keeps
   that. Chat's commands show it as the result's image part. (2026-12-09) An image past LIMITS.image (the start gives
@@ -13404,7 +13404,7 @@ its reads served, and serving again once own_tools is true); test_contributions 
 program given the Local executor's tools where none is held, none with no folder or no Local executor); exec_show.test.ts
 (an image by path and by bytes in the answer; a path the executor refuses, a cut read, what is no image; the limits held
 outside the program); all of it on Python 3.9 and 3.13. The gateway part of the conformance re-recorded (the
-description names `galaxia.show`; an app's own agent launched with an executor is told MACHINE_TOLD).
+description names `lighthouse.show`; an app's own agent launched with an executor is told MACHINE_TOLD).
 
 **Live** (a scratch home on this commit, real Claude Code on its default model, Codex 0.174.0, step 23.0's bugfix
 task unless said):
@@ -13414,30 +13414,30 @@ task unless said):
 | Claude Code, auto | passed, 19.4 s, 2 programs (read; edit and test), no stand-in called; its launch: "no stand-ins" |
 | Claude Code, manual | passed, 21.8 s: 2 programs, each asked once (Lighthouse's permission card, allowed) |
 | Claude Code's own subagent (`subagents = "harness"`) | its subagent ran the tests in 2 programs |
-| `galaxia.show` (a 64-pixel swatch, 0/160/70) | one program, `galaxia.show("swatch.png")`; the answer's image part seen: "green" |
-| Codex headless, and in a terminal | passed, 33.8 s and 33.1 s; told; 0 refused calls: `galaxia_exec` from the first |
-| Codex asked to use exec_command, then given a script calling it | used `galaxia.machine.run` instead, both times; passed |
-| Codex coordinator (no told line) | 1 refused `exec_command`, not called again; found `galaxia_exec` (2 lookups, the first's answer cut from 262,144 tokens) and passed, 33.6 s |
+| `lighthouse.show` (a 64-pixel swatch, 0/160/70) | one program, `lighthouse.show("swatch.png")`; the answer's image part seen: "green" |
+| Codex headless, and in a terminal | passed, 33.8 s and 33.1 s; told; 0 refused calls: `lighthouse_exec` from the first |
+| Codex asked to use exec_command, then given a script calling it | used `lighthouse.machine.run` instead, both times; passed |
+| Codex coordinator (no told line) | 1 refused `exec_command`, not called again; found `lighthouse_exec` (2 lookups, the first's answer cut from 262,144 tokens) and passed, 33.6 s |
 | the same, the refusal naming the call (`exec_name`) | 1 refused `exec_command`, not called again; 1 lookup (its description); passed, 27.9 s |
 | `machine_tools = "harness"`, Claude Code and Codex | as before: the stand-ins, Codex's exec_command; no told line |
 
-The coordinator's first run is why a refusal names the call: told nothing, it searched its tools for `galaxia_exec`.
+The coordinator's first run is why a refusal names the call: told nothing, it searched its tools for `lighthouse_exec`.
 
-Each way an agent is started (a scratch home on this commit, `machine_tools = "galaxia_exec"`, the agent asked to run
+Each way an agent is started (a scratch home on this commit, `machine_tools = "lighthouse_exec"`, the agent asked to run
 `pwd`; Claude Code and Codex each):
 
 | Start | Executor | Claude Code | Codex |
 |---|---|---|---|
-| the page's "+" | its own | `galaxia_exec` alone: a program ran `pwd` on its executor | its exec-server; a program ran it |
+| the page's "+" | its own | `lighthouse_exec` alone: a program ran `pwd` on its executor | its exec-server; a program ran it |
 | a coordinator's start | its own | the same | the same |
 | a relaunch after the platform's restart | its own, kept | the same, before and after | the same, before and after |
-| `galaxia actors new --subagent` | where its starter's is | the same | the same |
-| `galaxia actors new` (an actor, no subagent) | none | its own Bash | its own exec_command |
+| `lighthouse actors new --subagent` | where its starter's is | the same | the same |
+| `lighthouse actors new` (an actor, no subagent) | none | its own Bash | its own exec_command |
 | the agent service's `start` alone | none | its own Bash | its own exec_command |
 | a client's run | on its client (`openOwn`) | not seen live here | not seen live here |
 
 **A command's description** (2026-12-07, the user's choice: one per command, as Bash's, over one per program or both).
-With `galaxia_exec` alone, Chat listed a program's commands by their raw lines. A program's `galaxia.machine.run` takes
+With `lighthouse_exec` alone, Chat listed a program's commands by their raw lines. A program's `lighthouse.machine.run` takes
 `description=` -- a few words for the user, in the active voice ("Run the tests") -- the platform's own argument
 (exec.ts's DESCRIBED), added last to the executor's `run` as a program is given it (tools.ts's `programTools`; marked
 `described`), so no position moves; not required, as Bash's is not. It is taken off before the call goes to the
@@ -13454,8 +13454,8 @@ their own lines -- and Codex's, from its scripts, "Inspect inventory and tests",
 passed.
 
 **A program's description** (2026-12-07, the user's: a program described too, beside its commands; shown in Chat's
-one-line places alone, the commands' rows as they were). A program's line in Chat was "ag-apps · galaxia_exec" while it
-ran and its calls' lines joined once they were known. galaxia_exec takes `description` -- a few words for the user, in
+one-line places alone, the commands' rows as they were). A program's line in Chat was "ag-apps · lighthouse_exec" while it
+ran and its calls' lines joined once they were known. lighthouse_exec takes `description` -- a few words for the user, in
 the active voice ("Read the test files") -- its own argument in told.ts's schema, not required, as Bash's is not; exec.ts
 reads `code` and `timeout` alone, so a program is started with the same bytes with it, without it, empty or long (its
 start line: `code` and `tools`). calls.py's `label` takes a program's (`program_said`: one line, 200 characters) before
@@ -13474,7 +13474,7 @@ logic and verify tests", ...), each script's line; Chat's commands each call's r
 "Running: List files and run the tests", then "Ran: List files and run the tests".
 
 **A program's background commands** (2026-12-07, the user's: listed as the agent's background tasks, with its two
-kinds). With `galaxia_exec` alone, a command a program left running -- `background=True`, or past its wait -- was told
+kinds). With `lighthouse_exec` alone, a command a program left running -- `background=True`, or past its wait -- was told
 to its agent as it ended (the executor's note) but never listed: Chat's background list and the agent's Background
 status come of `task_started`/`task_ended`, which only a harness's own record wrote, and agents, never told a note was
 coming, polled (one made 9 polling calls over a 17-minute test run). Now exec.ts records `task_started` in the agent's
@@ -13487,8 +13487,8 @@ argument of `run` beside `description` (exec.ts's OWN_ARGS: added last, taken of
 kept in the exec_call's input), True for a result the agent waits on (tests, a build), False for one left running once
 its work is done (a server, a watcher: Chat's "left running once its work was done", the agent idle beside it); not
 required -- one not given is shown as waited on, as before -- where the stand-in Bash refuses a background command
-without it. galaxia_exec's description says so -- True for a result it needs even if it ends its turn meanwhile -- and
-that the agent is told as it ends, so not to poll, `galaxia.machine.output(id)` reading what it printed; MACHINE_TOLD is
+without it. lighthouse_exec's description says so -- True for a result it needs even if it ends its turn meanwhile -- and
+that the agent is told as it ends, so not to poll, `lighthouse.machine.output(id)` reading what it printed; MACHINE_TOLD is
 unchanged. Codex's programs, from its scripts, take the same path. Tests: exec_routing.test.ts (the answer that left one
 running; its task's fields; its declaration; in a program: background and past-its-wait runs recorded with their calls'
 ids, an ended, a failed and an app's call not; neither argument reaches the executor). Gateway conformance re-recorded
@@ -13542,13 +13542,13 @@ application told once the process ended, not on a refused stop; what it raises s
 and test_daemon (the interface). Live (a scratch home): a lead's Codex subagent started `python3 -m http.server`
 (`waited_on=False`); the lead's `actors_close` of it stopped the server in 0.5 s (executor.ran -15); the list's x on
 another agent, through the call back now, stopped its server at once; a Claude Code subagent with no commands, closed
-once it answered and again by `actors_close`: nothing said. (Seen on the way: since a8231bdc reviews galaxia_exec in
+once it answered and again by `actors_close`: nothing said. (Seen on the way: since a8231bdc reviews lighthouse_exec in
 every mode, Claude Code's auto-mode reviewer refused a subagent's server started on its lead's message as "undermining
 oversight" -- the reviewer's call, not changed here.)
 
 **What an agent was last asked, no notice** (2026-12-07; the coordinator's order). An unnamed actor's title -- the
 list's (rail-model.ts `railName`, Card, tasks.ts), Chat's head and its tab -- is the home's `last_user_message`, what
-it was last asked; and `galaxia actors list`'s `asked` is too. It was the newest user message, and a message that
+it was last asked; and `lighthouse actors list`'s `asked` is too. It was the newest user message, and a message that
 wakes an agent is one: the executor's note sent to start its next turn ("Executor: Finished: ./slow_tests.sh"), a
 watch's news to a coordinator agent ("(update) actor X is done"). Now it is the newest that is no notice
 (model/sender.py's `is_notice`: a watch's news, an app's own message -- not the user's words an app carries) among
@@ -13557,14 +13557,14 @@ the same window (`asked_of`); every one a notice, the newest -- an agent told on
 `said_at` stays the newest message's, notices too (a message came). The index's snapshot VERSION 5: one kept before
 holds a newest message's sender, read again. No page change. Tests: test_home_db (a note after the user's ask keeps
 the ask, a Notes line carrying the user's words and a coordinator agent's message are asks; only watch news: the
-newest; read and index alike, GALAXIA_HOME_INDEX_CHECK=1). Live, the scratch home's agents read by this code: the
+newest; read and index alike, LIGHTHOUSE_HOME_INDEX_CHECK=1). Live, the scratch home's agents read by this code: the
 five a note had woken (Claude Code and Codex) titled by their notes before, by the user's requests now, index and
 full read alike.
 
 ##### As built (33.6, 2026-12-13): `native` -- the harness's original tools where its executor is on its own machine
 
 The user's word: where an agent and its executor run on the same machine, allow the harness's original tools and
-remove `galaxia.machine`.
+remove `lighthouse.machine`.
 
 ```toml
 [agents]
@@ -13572,25 +13572,25 @@ machine_tools = "native"        # the default; or, a harness each: [agents.machi
 ```
 
 The default since the day it was built (the user's word): where nothing is set, an agent whose executor is on its own
-machine keeps its harness's tools. `machine_tools = "galaxia_exec"` (Codex: `"mcp"`) is what main shipped before.
+machine keeps its harness's tools. `machine_tools = "lighthouse_exec"` (Codex: `"mcp"`) is what main shipped before.
 
 - **The rule:** an agent whose settings say `native` for its harness, and whose executor is on the machine its run is
   on, is launched as one given no executor: its harness's own tools for commands and files, run by its harness -- no
   stand-ins, no relay route, no exec-server, nothing refused, no machine registered (launch.py's `native_machine`:
   `machine_of` None, `own_machine_tools` true). One whose executor is on another machine reaches it as its harness
-  did where nothing was set before (Codex `"mcp"`, the others `"galaxia_exec"`: settings.py's `machine_tools_for`
+  did where nothing was set before (Codex `"mcp"`, the others `"lighthouse_exec"`: settings.py's `machine_tools_for`
   never answers `native`).
 - **Who says "the same machine":** the platform, which knows where both are. Its launch kit's `executor` carries
   `same_machine` (AgentAPI 11.10; agents/tools.ts's `sameMachine`): the executor window's machine is the run's --
   the home's own for both, or the one client for both (the session's `machine`, 32.3c2) -- and the window is not
-  another Lighthouse instance's (galaxias.ts's `elsewhere`). A platform before 11.10 says nothing: not the same.
-- **No `galaxia.machine`:** the agent layer adds `?machine_tools=native` to the agent's ag-apps server (launch.py's
-  NATIVE_QUERY), as it adds Codex's `app_tools`. For such a request the platform lists `galaxia_exec` with a
-  description that names no `galaxia.machine`, no `galaxia.show(path)` and no executor (told.ts's
+  another Lighthouse instance's (lighthouses.ts's `elsewhere`). A platform before 11.10 says nothing: not the same.
+- **No `lighthouse.machine`:** the agent layer adds `?machine_tools=native` to the agent's ag-apps server (launch.py's
+  NATIVE_QUERY), as it adds Codex's `app_tools`. For such a request the platform lists `lighthouse_exec` with a
+  description that names no `lighthouse.machine`, no `lighthouse.show(path)` and no executor (told.ts's
   `execDescription(false)`; with it, word for word what it was), and gives its programs no machine tool
   (tools.ts's `programTools`). The agent is told one line (NATIVE_TOLD): its own tools act on its machine, programs
-  have no `galaxia.machine` -- the galaxia-cli skill's words still name it, and are the kit's, made before the agent
-  layer decides. Codex, whose apps' tools are listed by name with no `galaxia_exec`, is told nothing.
+  have no `lighthouse.machine` -- the lighthouse-cli skill's words still name it, and are the kit's, made before the agent
+  layer decides. Codex, whose apps' tools are listed by name with no `lighthouse_exec`, is told nothing.
 - **The edit guard holds** for Claude Code: its PreToolUse hook on its own edit tools is given at every launch
   (`edit_guard_args`), whatever its machine tools. Codex runs no such hook: an edit it makes with its own tools to a
   file an editor holds (the LaTeX editor's `edit_guard`; its agents are told to use latex_edit and latex_write, which
@@ -13624,13 +13624,13 @@ executor elsewhere as where nothing is set; one harness's in the table); native_
 no machine; who was launched so, by its requests; an executor moved away: put away, asked again mid-turn, left alone
 where it keeps none of its own tools).
 
-##### What runs, the agent's own (2026-12-08): galaxia_running, galaxia_kill, and no program past its time
+##### What runs, the agent's own (2026-12-08): lighthouse_running, lighthouse_kill, and no program past its time
 
 **Why.** An agent waiting on a 20-minute test run waited in programs: a loop reading the log every 10 s, `timeout`
 590. Claude Code moves an MCP call still running after 120 s to the background ("moved to the background as task
 ...; to stop it, use TaskStop"), and its turn goes on -- while the program runs on, and held one of the agent's 2
-programs at once. Two such, and every new `galaxia_exec` was refused ("you have 2 programs running already"): an
-agent reaching its machine through `galaxia_exec` alone (33.5) had no other way to run a command, and no TaskStop (33.5
+programs at once. Two such, and every new `lighthouse_exec` was refused ("you have 2 programs running already"): an
+agent reaching its machine through `lighthouse_exec` alone (33.5) had no other way to run a command, and no TaskStop (33.5
 takes it away). It called both "stuck", and asked a subagent to read the log. Both ended on their own, at 566 s. The
 same look found 6 programs of the user's home left by platform restarts, sleeping for up to 21 hours: the platform held
 a program's time alone (Jobs' `wait`), and the watcher only CPU and memory -- a program that waits uses no CPU.
@@ -13639,12 +13639,12 @@ a program's time alone (Jobs' `wait`), and the watcher only CPU and memory -- a 
 - **No limit on programs at once**, an agent's or in all (LIMITS' `perAgent` and `all` gone): each ends at its time,
   and its agent can see and stop its own. (The coordinator agent's trade-off, put to the user: with no cap, one agent can
   hold the machine's programs; the user chose none.)
-- **`galaxia_running`** (told.ts): the calling agent's programs running now -- id, description, seconds, timeout, calls,
+- **`lighthouse_running`** (told.ts): the calling agent's programs running now -- id, description, seconds, timeout, calls,
   its latest, whether one is in flight (exec.ts's `running`) -- and the commands it started in its executor that still
   run (the executor's new `running`: its caller's channel's commands alone; the platform's call names the agents, an
   agent only itself), each with the call that started it.
-- **`galaxia_kill(id)`**: one of them stopped. A program as Esc stops one (exec.ts's `kill`): its call answered with what
-  it printed and "(stopped: galaxia_kill)", its exec_ended `stopped: "killed"` (Esc's "cancelled", "time", "memory" now
+- **`lighthouse_kill(id)`**: one of them stopped. A program as Esc stops one (exec.ts's `kill`): its call answered with what
+  it printed and "(stopped: lighthouse_kill)", its exec_ended `stopped: "killed"` (Esc's "cancelled", "time", "memory" now
   said there too). A command by the executor's `stop`, once its `running` lists it for the agent. The agent is the
   call's (its run token's route), never an argument: another's id is refused as no id is.
 - **A program's command in flight ends with it**, however it ends (killed, Esc, its time, done with a call still out):
@@ -13659,9 +13659,9 @@ a program's time alone (Jobs' `wait`), and the watcher only CPU and memory -- a 
   started; another's refused as no command is (commands.py's `_own`). The user's and the platform's calls (no agent
   asking: a panel, closed_commands.ts) any; a closed agent's commands go through `stop_agent`, unchanged. `output`
   unchanged.
-- **What agents are told** (galaxia_exec's description): don't wait inside a program -- start what you wait for with
+- **What agents are told** (lighthouse_exec's description): don't wait inside a program -- start what you wait for with
   `background=True, waited_on=True`, and you are told when it ends; a program runs to its timeout even where the harness
-  stops waiting (Claude Code's 120 s); galaxia_running and galaxia_kill.
+  stops waiting (Claude Code's 120 s); lighthouse_running and lighthouse_kill.
 
 Tests: exec.test.ts (an agent's programs listed and killed, another's id none; Esc's and the kill's record; a command in
 flight stopped on a kill and past its time, a background one left running, an executor that lists none said; the
@@ -13675,27 +13675,27 @@ own and the user's working). Each fails without its change.
 **What it printed, before its calls** (2026-12-09, the coordinator agent's: exec.test.ts's Esc test failed about 1 run in
 3, more on a loaded machine). Its answer lost "waiting", printed just before the call Esc came on: the library relayed
 the program's pipe from a thread of its own, while a call went out at once, so a line printed before a call could reach
-the platform after it -- and exec.ts drops what comes after Esc or galaxia_kill. Now a call flushes Python's buffers into
+the platform after it -- and exec.ts drops what comes after Esc or lighthouse_kill. Now a call flushes Python's buffers into
 the pipe, then reads the pipe to empty and sends it before the call, under a lock the relay reads and sends under too
-(galaxia.py's `_printing`, `_printed`): no chunk is read and not yet sent as a call goes out. The flush comes before the
+(lighthouse.py's `_printing`, `_printed`): no chunk is read and not yet sent as a call goes out. The flush comes before the
 lock: a full pipe waits on the relay, which reads under it. The test presses Esc as the call arrives, not at 500 ms.
 
-##### Status timers (2026-12-10): galaxia_timer
+##### Status timers (2026-12-10): lighthouse_timer
 
 **Why.** An agent waiting on something in the background -- a command, a program, a call of an app's tool its harness
 stopped waiting for (Claude Code moves one to the background past 120 s, or for a message sent while it ran) -- is told
-when it ends, but nothing while it runs. To see how it goes it had to poll (galaxia_running, galaxia_output, a sleep).
+when it ends, but nothing while it runs. To see how it goes it had to poll (lighthouse_running, lighthouse_output, a sleep).
 The user asked that an agent be able to ask for status updates every so many minutes instead.
 
 **What it is** (agents/timers.ts, timer_host.ts; told.ts's AG_TOOLS):
-- **`galaxia_timer`**, every agent's: `every` minutes (1 to 240) or once `in` minutes (1 to 1440); `about`, programs' or
-  commands' ids (galaxia_running's) to tell of alone; `note`, the agent's own words repeated with each update; `cancel`, a
+- **`lighthouse_timer`**, every agent's: `every` minutes (1 to 240) or once `in` minutes (1 to 1440); `about`, programs' or
+  commands' ids (lighthouse_running's) to tell of alone; `note`, the agent's own words repeated with each update; `cancel`, a
   timer's id; no arguments, its timers. 5 at most an agent.
-- **Each update** is the galaxia app's note `timer` (app.toml's [[messages]]), told as a program's galaxia.notify is
+- **Each update** is the lighthouse app's note `timer` (app.toml's [[messages]]), told as a program's lighthouse.notify is
   (running.ts's `tellAnswered`): the message that starts its next turn where its turn is over, else a note its next model
   call carries; never to an agent closed. It says what runs for the agent now, as the platform knows it: its programs
   (exec.ts's `running`), the commands its executor runs for it (asked as it: the executor's own rule) with what each
-  printed since the last update (its last 12 lines, read on from where the last update left off: galaxia_output's
+  printed since the last update (its last 12 lines, read on from where the last update left off: lighthouse_output's
   reads), and its calls of apps' tools being answered for 2 s or more (flights.ts's `of`: the tool, its app, what the call
   said it was for -- its `description` or the Browser's `says` -- and how long), a call its harness moved to the
   background among them.
@@ -13710,7 +13710,7 @@ The user asked that an agent be able to ask for status updates every so many min
 Tests: timers.test.ts (set, listed, cancelled, refusals; an update's programs, commands and what each printed since the
 last, calls being answered, its note; the last once nothing runs; `in` once; `about` ending quietly; an agent gone; told
 again 30 s later; kept in its file and armed again by the next platform, a missed one told once; flights.ts's calls an
-agent's own; galaxia_timer given every agent and routed as its caller's).
+agent's own; lighthouse_timer given every agent and routed as its caller's).
 
 ##### A cancelled tool call reaches its app (2026-12-10)
 
@@ -13720,26 +13720,26 @@ backend was never told, so a Browser `wait` kept looking until its own limit, "w
 
 **What changed:** the abort is carried down: agents/tools.ts's `callApp` -> AgentToolsParts' `call` (its new `signal`)
 -> apps.ts and apps/tools.ts's `call` -> backend.ts's `call` -> the process's and connection's `request` ->
-@galaxia/protocol's Peer `request(name, args, signal)`, which, aborted while the answer is awaited, sends the app
+@lighthouse/protocol's Peer `request(name, args, signal)`, which, aborted while the answer is awaited, sends the app
 `{"cancel": id}` (the protocol's cancel of a request, protocols/README.md: no new message, no version) and fails the call
 "cancelled" here. An abort after the answer, or none, changes nothing. The Python library sets the handler's
-`caller.cancelled` (a `threading.Event`, galaxia_app's Caller: the app's own, never sent) from the request's Incoming;
-`Connection.request(..., cancelled=)` and FakeGalaxia's `tool(..., cancelled=)` cancel one the same way, for tests. A
-galaxia_exec program's calls go the same way (their `cancel`). Not yet: a call carried to another Lighthouse instance's app
+`caller.cancelled` (a `threading.Event`, lighthouse_app's Caller: the app's own, never sent) from the request's Incoming;
+`Connection.request(..., cancelled=)` and FakeLighthouse's `tool(..., cancelled=)` cancel one the same way, for tests. A
+lighthouse_exec program's calls go the same way (their `cancel`). Not yet: a call carried to another Lighthouse instance's app
 through the server's router (tools_there.ts's `callThere`: the agent service's `route`) -- its cancel is not carried
-across, so the owner's app runs it to its end; nor @galaxia/app's (Node) handlers, which get no `cancelled` yet.
+across, so the owner's app runs it to its end; nor @lighthouse/app's (Node) handlers, which get no `cancelled` yet.
 
 Tests: peer.test.ts (the cancel sent and the call failed while it waits; none after its answer, none unasked; the
 answering side's Incoming cancelled), supervised.test.ts (a real backend process told `{cancel: id}` once),
-agent_tools.test.ts (the MCP call's signal handed to the app's call), test_galaxia_app's CancelledTest (a handler waiting
+agent_tools.test.ts (the MCP call's signal handed to the app's call), test_lighthouse_app's CancelledTest (a handler waiting
 on `caller.cancelled` ends at once; a call not cancelled as before; a late cancel nothing; the Event never sent). Each
 fails without its change.
 
 ##### A program's row in Chat (2026-12-09)
 
-Once a program ended, Chat drew its calls alone, each its own row: nothing showed the `galaxia_exec` call itself -- its
+Once a program ended, Chat drew its calls alone, each its own row: nothing showed the `lighthouse_exec` call itself -- its
 code, or that the rows were one program's. The user's word: each program a row of its own, its calls under it; and a
-`galaxia.say` in it a command in its place among them, besides the agent's message it is, after them all.
+`lighthouse.say` in it a command in its place among them, besides the agent's message it is, after them all.
 
 - **Which program a command is of** (calls.py's `opened`): each of a program's calls carries `program` {id, n, of,
   text, error} -- its call's id (one a Codex script ran: its run's, events.py's `_programs_in` now giving each script
@@ -13751,7 +13751,7 @@ code, or that the rows were one program's. The user's word: each program a row o
 - **What it printed is its row's, no longer its last call's** (33.2's rule above): each call shows its own output;
   the program's printout, under its code, the row opened. A Codex script's last call still shows what the script
   printed: a script has no row.
-- **`galaxia.say` a command too** (programs.py's `split`): a chat_say call is in `ran` and the views, its line
+- **`lighthouse.say` a command too** (programs.py's `split`): a chat_say call is in `ran` and the views, its line
   "chat_say: <its words' first line>" (programs.py's `view`), its output the platform's "Shown."; and in `said`, the
   agent's message at the result, after every call of the program -- placed so by `after` as before, the call's
   `calls` counting it (heads.ts), as turn_files' commands do: the two counts agree, as 7b0dbd78 needs. A Codex
@@ -13773,14 +13773,14 @@ whole as it opens).
 
 **The user's decisions (2026-12-07).** Every decision about where something runs is made on Lighthouse instances, not
 machines; an instance runs on a machine, which shows only as a detail of it. Machines says only the machines and how to
-reach them. Galaxias holds the rest: each machine's Lighthouse folders, looked through, and every instance found there --
+reach them. Lighthouses holds the rest: each machine's Lighthouse folders, looked through, and every instance found there --
 servers, each with its clients below it -- with "Start a new server…" at its top. Adding a machine does nothing else.
 On a server that exists, "Add a client here" makes the machine the page is viewed on its client, in a folder named (on
 This Lighthouse's own card: a client on another machine). A server or client on this machine opens in the desktop app or
 the browser. A server that isn't running is started first.
 
 **The user's decision (2026-12-13): a Lighthouse's frame, and no "This Lighthouse" for an instance.** A Lighthouse is one server
-and its clients; Settings -> Galaxias draws each as a frame around them. Which Lighthouse a frame is -- "This Lighthouse",
+and its clients; Settings -> Lighthouses draws each as a frame around them. Which Lighthouse a frame is -- "This Lighthouse",
 tagged "shown in this window", or "Another Lighthouse" -- is the frame's own word, and has nothing to do with a machine's,
 a server's or a client's name. In the frame the server first: its alias (what a client found calls it -- its join's
 `server` --; none known: its machine's name), the machine it runs on and its home path; then its clients, each its
@@ -13796,7 +13796,7 @@ page names that machine -- "This Mac" for its own host, the name a listed machin
 that name (when added: the service's details; or over its link now) -- machines/machines.ts `named`, read by
 peer_launch.ts's `choices` and `own`. A host no machine listed here says stays as registered, as does one that two
 listed machines say, and every host while the service's details can't be read: the pick offers its rows all the same. And an instance's name,
-where its folder is hidden, leaves the dot out (`~/.galaxia`: "galaxia"; runtime/instances.py `_name`).
+where its folder is hidden, leaves the dot out (`~/.lighthouse`: "lighthouse"; runtime/instances.py `_name`).
 
 **An instance** is a server (a home: all of Lighthouse's data) or a client of one -- full (a Lighthouse of its own that
 connected itself, step 32) or backend-only (a supervisor its server runs on a machine it reaches: agents' commands and
@@ -13804,7 +13804,7 @@ apps without a panel).
 
 | Part | What |
 |---|---|
-| 34a | Machines (machines alone) and Galaxias (folders, servers found with their clients, starts, Open); adding a machine makes no client; the "+" and placement only on this server's clients |
+| 34a | Machines (machines alone) and Lighthouses (folders, servers found with their clients, starts, Open); adding a machine makes no client; the "+" and placement only on this server's clients |
 | 34b | The "+" by instance, in step 35's "…" form: an agent's "Runs on" apart from "Its commands on"; an app's "Runs on" |
 | 34c | Rows, hover cards and Chat say "on <instance>" |
 
@@ -13812,7 +13812,7 @@ apps without a panel).
 
 - **Machines 1.7.** A machine listed says whether this home uses it as a client (`used`): absent -- every machine
   listed before 1.7, one that joined, one lent -- is yes, so nothing in use stops being offered. A machine added by
-  kind (Settings) or by `lighthouse machines add` is not, until `use` (Galaxias' "Add a client…" on This Lighthouse's card;
+  kind (Settings) or by `lighthouse machines add` is not, until `use` (Lighthouses' "Add a client…" on This Lighthouse's card;
   `lighthouse machines use`, or `add --use`). The public `machines.add` (apps') adds as before: a client. A reader before
   1.7 reads a 1.7 machines.json as it did (its new fields passed over; tested against 1.6's store.py, kept in tests/).
 - **Nothing placed on a machine that is no client:** placeAt and a backend's start there are refused ("box is no
@@ -13820,13 +13820,13 @@ apps without a panel).
   picker don't offer it (`used: false` on the home read's machines), but the machine something already runs on. `use`
   and `unuse` read the platform's list again before answering, and tell the service's watchers (`relisted`).
 - **Lighthouse folders,** per machine (`folders`, read or set; this home's own machine's kept as machines.json's "local"):
-  none said, `~/.galaxia`, `~/.galaxia-clients`, `~/.galaxia-node*` (and, on this home's own machine, this home and its
-  clients' folder too). Said on Galaxias, beside Look again.
+  none said, `~/.lighthouse`, `~/.lighthouse-clients`, `~/.lighthouse-node*` (and, on this home's own machine, this home and its
+  clients' folder too). Said on Lighthouses, beside Look again.
 - **Looking, reading only** (`instances`; probe.py): on this home's machine here, on another over its link, as a
   program its supervisor runs once there (`python3 -I -c`, standard library alone). It lists folders, reads small
   files, and asks a process's life with signal 0; it never starts, changes or writes anything there, and says each
   folder it couldn't read, or found nothing in, and a machine it couldn't look at now and why. It finds servers (a home:
-  galaxia.db or log.db; its id.json; the port its address last said), full clients (client.json;
+  lighthouse.db or log.db; its id.json; the port its address last said), full clients (client.json;
   their server's id where their join said it) and nodes (bundle/ or run/supervisor.sock; a home's windows/<server>/node
   too -- a client's own is part of that client).
 - **node.json,** written by this home in its own folder on each machine it reaches (its id and path; the name it lists
@@ -13838,21 +13838,21 @@ apps without a panel).
   never a look or a page's load:
   - a new server: on this machine, a home at the folder named, from this checkout (`lighthouse --home F start --port P
     --no-open`, refused where F holds another Lighthouse or P is in use here); on another, step 27's serve;
-  - a server found stopped: its own `agents/bin/galaxia --home PATH start --port P` -- here, or over the machine's
+  - a server found stopped: its own `agents/bin/lighthouse --home PATH start --port P` -- here, or over the machine's
     reach -- in the user's login shell's environment (servers.py's LOGIN_ENV);
   - this machine a client of a server found running: `lighthouse client connect SERVER --home PATH --folder F REACH`
-    (`--folder`, new: the client in F, linked as ~/.galaxia-clients/SERVER, where every `lighthouse client` command finds
+    (`--folder`, new: the client in F, linked as ~/.lighthouse-clients/SERVER, where every `lighthouse client` command finds
     it; refused where F holds another home, another server's client or a node).
-  A start here runs with none of this home's GALAXIA_* variables (but GALAXIA_CLIENTS): a new Lighthouse under no other's
-  supervisor. Once its job is done, Galaxias looks again.
+  A start here runs with none of this home's LIGHTHOUSE_* variables (but LIGHTHOUSE_CLIENTS): a new Lighthouse under no other's
+  supervisor. Once its job is done, Lighthouses looks again.
 - **Add a client here** only on a server found on another machine: a client joins a server on another machine (step
   32), so a server on this machine is opened, not joined.
-- **Open** (layout.open_galaxia, answered by the page): a server or client found on this machine, running. In the
+- **Open** (layout.open_lighthouse, answered by the page): a server or client found on this machine, running. In the
   desktop app the page hands it the folder, never an address: the app reads the address there (servers.ts's
-  galaxiaAt: a home's run/address.json, a client's window's), takes it only on 127.0.0.1 or localhost, and opens a
+  lighthouseAt: a home's run/address.json, a client's window's), takes it only on 127.0.0.1 or localhost, and opens a
   window onto it (as onto a server, 27.2) or the user's browser; anything else is refused. In a browser, the address
   found, on 127.0.0.1 alone, in a new tab.
-- **Galaxias:** this server first, marked "this page", with the clients it uses; then each server found with the clients
+- **Lighthouses:** this server first, marked "this page", with the clients it uses; then each server found with the clients
   found whose server it is (by id; a server with none, from before 34: the one the client's join names -- its machine
   and its home folder there, both); then those whose server wasn't found (its card "not found in the folders
   searched", with the home path its client joined it at, and how to see it: add its folder); a client's Open only
@@ -13869,16 +13869,16 @@ apps without a panel).
   here), never how it was added (the user's); what else is known of it in a Details closed to begin with, each fact
   under its own heading: Host, Python, Image, Folder copied in, Lighthouse's folder there, Reached with, To disconnect it.
   No server or client controls: step 27's Start/Connect/
-  Stop/Lend there give way to Galaxias' starts and Open (their calls stay, and `lighthouse machines serve/lend`).
+  Stop/Lend there give way to Lighthouses' starts and Open (their calls stay, and `lighthouse machines serve/lend`).
 - The calls: machines 1.7 `instances`, `use`, `unuse`, `folders`, `starting`, `start`, `create`'s `folders`; the
   platform's system tier `machines.instances`, `.use`, `.unuse`, `.folders`, `.starting`, `.start`, and the page's
-  `layout.open_galaxia` (no protocol bump, as `machines.retry`).
+  `layout.open_lighthouse` (no protocol bump, as `machines.retry`).
 
 ##### As built (34b)
 
 - **The "+" by instance.** A new agent's line keeps one click (the line's defaults: This Lighthouse, its commands there)
   and its harness's drop-down; the machine drop-down it had moved into step 35's "…" form (list/StartMore.tsx), after
-  its Group row: **Runs on** -- This Lighthouse first, then this server's full clients (@galaxia/ui's home/instances.ts,
+  its Group row: **Runs on** -- This Lighthouse first, then this server's full clients (@lighthouse/ui's home/instances.ts,
   `runsOnOffered`) -- and **Its commands on** -- "Same as it runs on" first, then every instance this server uses,
   backend-only clients too (`instancesOffered`). An app's line has Runs on alone (32.4a's rule: an app with a panel,
   the server and full clients; without one, any). Each choice said by its instance and its kind ("This Lighthouse",
@@ -13901,22 +13901,22 @@ apps without a panel).
 ##### As built (34c, first part: words and the no-window mark)
 
 - **Said by instance** wherever where an agent runs is said -- this home "This Lighthouse", a client by its name, never
-  the machine (Settings -> Machines and Galaxias alone say machines): the hover card's executor row "Runs on
+  the machine (Settings -> Machines and Lighthouses alone say machines): the hover card's executor row "Runs on
   mac-client · Its commands on This Lighthouse · ~/proj" ("Runs on" only off the server; "Its commands on" but where they
   are where it runs: was "Executor · This Mac · ~/proj"); an app's card "on <instance>" for one placed off the server;
-  Chat's details "Runs on <instance>" and "Its commands on <instance> · folder"; the executor picker (@galaxia/ui
+  Chat's details "Runs on <instance>" and "Its commands on <instance> · folder"; the executor picker (@lighthouse/ui
   ExecutorPicker, `executorChoices`) the instances by name and kind under "Lighthouse", its head "... · now This
-  Lighthouse"; the Sidebar's say on a move. The names in @galaxia/ui's home/instance-names.ts, apart from instances.ts's
+  Lighthouse"; the Sidebar's say on a move. The names in @lighthouse/ui's home/instance-names.ts, apart from instances.ts's
   offers and executors.ts's picker, so neither imports the other.
 - **A client with no window, marked** (machines 1.8): `lighthouse client connect --no-window` lends this machine with
   `window: false` (lend's new argument, kept on the lending: Server's `window`), and the lend script there adds
-  `--no-window` to its `machines add --client` -- only where that galaxia's help names it (an older server would refuse
+  `--no-window` to its `machines add --client` -- only where that lighthouse's help names it (an older server would refuse
   the add), saying so ("listed with no window"); the client keeps the lending's `window: false` only where the home
   there said so -- an older one's, kept as lent with a window, is lent again at the next connect once that home is
   updated; the server keeps `window: false` on the machine's entry (Machine's `window`; a reader before 1.8 passes
   over it), the platform's machines.list and the home read carry it (MachineSeen `window?: false`). Connected again
   with the other choice, the client lends again (the lend script re-adds what it listed). The "+"'s Runs on offers
-  such a client no more (Its commands on still does, "mac-client · a full client, no window"); Galaxias says "a full
+  such a client no more (Its commands on still does, "mac-client · a full client, no window"); Lighthouses says "a full
   client, no window"; a full client offered says under the row "Refused at start if <it>'s window onto this Lighthouse
   has stopped" -- a window stopped since its join, refused at start in 32.3d1's words.
 
@@ -13938,7 +13938,7 @@ process), `badges.set` (an instance's: on an agent attached, or, the app asking 
 `status.set` (the app's own) -- each shown at install (the Apps page's "Adds to the screen": the manifest's `added()`).
 The points are data, fixed and documented (the interface's `data/contributions.json`: each point's target -- what a
 command picked there is given, nothing else -- and the facts a `when` may test); a `when` is a small expression
-(`contributions.py` and `@galaxia/protocol`'s `when.ts`, pinned by `vectors/contributions.json`). The server keeps what
+(`contributions.py` and `@lighthouse/protocol`'s `when.ts`, pinned by `vectors/contributions.json`). The server keeps what
 apps set in memory (`server/contributions.py`: a badge until set again or its instance closes, an item until set
 again), and the system tier draws them: `contributions.watch` (everything contributed, anew as it changes) and
 `commands.run` (refused unless the app offers that command at that point and the target is of the point's shape),
@@ -13949,9 +13949,9 @@ palette** (⌘⇧Space on a Mac, Ctrl+Shift+Space elsewhere -- not ⌘K, Firefox
 it, where an app offers something), a panel frame's menu ("⋯" beside its ×, likewise); and, until the Sidebar is an app,
 an actor row's "⋯" and its badges (`features/list/Offered.tsx`). A command's refusal is said in its app's words. **Left
 for Chat** (once it is a frame): its pane's menu, the point `actor.pane` -- Chat's manifest asks `contributions`,
-follows `galaxia.system.contributions.watch()`, offers each `menus` entry `on = "actor.pane"` whose `when` holds
-(`@galaxia/protocol`'s `holds`) of the actor's facts (status, harness, coordinator, attached), and runs one picked with
-`galaxia.system.commands.run(app, command, {point: "actor.pane", channel, group})`; until then the page's own
+follows `lighthouse.system.contributions.watch()`, offers each `menus` entry `on = "actor.pane"` whose `when` holds
+(`@lighthouse/protocol`'s `holds`) of the actor's facts (status, harness, coordinator, attached), and runs one picked with
+`lighthouse.system.commands.run(app, command, {point: "actor.pane", channel, group})`; until then the page's own
 `contributions.at("actor.pane", facts, target)` (core/features/contributions.ts) does it in place. The Sidebar's task
 menu (`task`) and Notifications' actions (`notice`) likewise, as each becomes an app. **Slots**: `[panel] slot`
 (`side`, `overlay`, `corner`, `new_tab`; `panel` the default), a first party app's alone (installing refuses another's;
@@ -13966,7 +13966,7 @@ x, y)` from a panel while a press is held -- the kit keeps the pointer (its pres
 and the end (`_drag`, `_drag_end`), the page draws the label and gives the item where it is let go: a panel that
 registered `ui.onDrop` (its `drop` handler, over its own connection through `/api/apps/handle`, answering whether it
 took it), or the page itself (an actor shown, a link or file opened). The list's own drags (an actor's row, HTML5's)
-carry the item too (`application/x-galaxia-item`) and reach a panel that takes drops, its frame let through meanwhile.
+carry the item too (`application/x-lighthouse-item`) and reach a panel that takes drops, its frame let through meanwhile.
 Proved by Beacon (`tests/platform_apps/beacon/`) and four first party test apps of the slots (`tests/first_party_apps/`),
 in three engines on a platform of their own (playwright.config.ts's "platform" projects, `e2e/platform-*.spec.ts`):
 Beacon is not among `tests/apps/`, whose apps every other browser test's home installs, as its palette's button would
@@ -13978,12 +13978,12 @@ As built (step 9, the Launcher): **a new tab's page is the Launcher's panel** (`
 slot = "new_tab"`, capabilities home, organize, chat, layout, notifications; its panel a package of the workspace,
 `apps/launcher/panel/`, React, built with the page by page_build's `panels()` as Chat's is, its `dist/` never
 committed). *Ported first, in the page* (a commit before the frame): every start the page makes reaches the server
-through the page's `galaxia` -- an actor (`agents.create`: the list's start boxes and form too), a coordinator agent
+through the page's `lighthouse` -- an actor (`agents.create`: the list's start boxes and form too), a coordinator agent
 (`agents.coordinator`), an app with its agent (`apps.start`), a new tab's app (`apps.open`, `folders.file`) and its
-first message (`agents.send`); the start rules shared as `@galaxia/ui/start-rules` (what starts where; the places
+first message (`agents.send`); the start rules shared as `@lighthouse/ui/start-rules` (what starts where; the places
 things start in, from the home alone). *In its frame*, the panel reaches Lighthouse through its own connection alone: the
 home followed (`home.watch`, its fields alone -- groups, folders, titles, harnesses, the apps' instances -- each change
-made with `@galaxia/protocol`'s `applyHomePatch`, moved there from the page for any panel that follows the home), the
+made with `@lighthouse/protocol`'s `applyHomePatch`, moved there from the page for any panel that follows the home), the
 apps found (`apps.list`, again as each new tab comes in sight), and what the page answers it: **`layout.new_tab`** (a
 stream: the tab it draws, its draft as the tab keeps it, a number that grows each time the page gives it the keyboard,
 the actor the list has selected, whose keys, this browser's start pick), **`layout.set_draft`** (what is typed, kept
@@ -14028,8 +14028,8 @@ first shown (its page, its connection, the home read): loaded as it is placed, t
 
 ### Apps: the contract (protocol 1.4)
 
-The contract is **data**, in the interface (`galaxia/platform/protocols/` since step 15.12b, read in Python by
-`galaxia_interface`, galaxia/sdk/; its README is the specification): `definition.json` -- every call and handler of both tiers, each with its sides, its parameters in
+The contract is **data**, in the interface (`lighthouse/platform/protocols/` since step 15.12b, read in Python by
+`lighthouse_interface`, lighthouse/sdk/; its README is the specification): `definition.json` -- every call and handler of both tiers, each with its sides, its parameters in
 order and their types, what it answers, the capability it needs, whether a stream answers it, the version it came in,
 its doc; the protocol's version and the error kinds -- `manifest.schema.json` (app.toml's format as JSON Schema)
 and `capabilities.json` (what each capability is, its tier, the words the user is shown). Python loads them
@@ -14038,32 +14038,32 @@ run), and a TypeScript server will read them the same. What no data says -- the 
 schedules, the manifest's rules beyond its schema, the capability check's rules -- the README says, a short spec each,
 and **the test vectors** pin it (`vectors/`: capabilities, manifest, wire): the bar any implementation must pass, this
 Python's (`tests/test_interface.py`) and the protocol's core's (`frontend/packages/protocol`, the wire's) now, a
-server in another language before it takes the Python one's place (step 15). The SDK (`galaxia/sdk/`,
-`galaxia_app`) is built on the interface, and so is the server; an app imports `galaxia_app` alone (the interface's
+server in another language before it takes the Python one's place (step 15). The SDK (`lighthouse/sdk/`,
+`lighthouse_app`) is built on the interface, and so is the server; an app imports `lighthouse_app` alone (the interface's
 modules are importable there too, under their old names).
 
 Two tiers, both in the definition:
 
 - **The public contract** (`calls`, `handlers`): what any app may use, and all it may count on -- the rest of Lighthouse
-  is free to change. Within a major only additions; each minor recorded (`tests/galaxia_schema/<v>.json`, held to the
-  definition by `test_galaxia_versions`; each call's `since` held to the records by `test_interface`) and said in its
-  `added`; generated into `galaxia_app/calls.py` and the panel kit's `galaxia.d.ts`; the author's guide is
-  `galaxia/sdk/README.md`. Below.
+  is free to change. Within a major only additions; each minor recorded (`tests/lighthouse_schema/<v>.json`, held to the
+  definition by `test_lighthouse_versions`; each call's `since` held to the records by `test_interface`) and said in its
+  `added`; generated into `lighthouse_app/calls.py` and the panel kit's `lighthouse.d.ts`; the author's guide is
+  `lighthouse/sdk/README.md`. Below.
 - **The system tier** (`system`, its capabilities `system_capabilities`): what only Lighthouse's own apps may call --
   first party, shipped in `apps/` (the repository's; a wheel's copy of it: the installer's `finding.SHIPPED`), decided
   by one function (the interface's `capabilities.first_party`; a test's app: its folder in one
-  `GALAXIA_FIRST_PARTY_APPS` names). Versioned with
+  `LIGHTHOUSE_FIRST_PARTY_APPS` names). Versioned with
   Lighthouse itself, no compatibility promise: free to change in any commit, since its only callers are built and tested
   in this repository. Kept out of the public schema and the guide's calls (which says the tier exists, who may use it,
-  and that it changes without notice); typed apart, in `galaxia_app/system.py` (`system.at(here)`) and
-  `galaxia-system.d.ts` (the panel's `galaxia.system`), so no other app's types show it. Each system call is refused
+  and that it changes without notice); typed apart, in `lighthouse_app/system.py` (`system.at(here)`) and
+  `lighthouse-system.d.ts` (the panel's `lighthouse.system`), so no other app's types show it. Each system call is refused
   to any app not first party, whatever its manifest asks, and needs the system capability it names; installing
   refuses a manifest asking one. A system call named as a public one is that call as such an app makes it (Chat's
   `agents.send`: the user's own message, with its send's id, to any agent of the home). A hello lists the system
-  calls to the apps that may make them, so `galaxia.has` says them there alone. Its first capability is `chat` (an
+  calls to the apps that may make them, so `lighthouse.has` says them there alone. Its first capability is `chat` (an
   agent's pane: "Apps: plan" G); later ones (home, organize, layout, config, manage_apps, notifications: step 5a)
   join it the same way. **A first party app's backend may make a system call bound to no instance** (step 11b:
-  application_layer/server/apps/calls.py's `serve`; `system.of(galaxia)` in both SDKs): it names the call's group
+  application_layer/server/apps/calls.py's `serve`; `system.of(lighthouse)` in both SDKs): it names the call's group
   (`group`), and the call is checked as any is (capabilities.py: the app first party, its manifest asking the
   call's capability), with no instance. Chat's backend reads every agent it shows this way (agents.events,
   agents.watch_events, agents.event_body, agents.now): Chat's panels are bound to none, so its backend has no
@@ -14078,15 +14078,15 @@ The public contract:
   user before it is installed, each checked on every call, backend's and panel's alike, by one function (the
   interface's capabilities.py). `context` (1.2) is what putting text
   in agents' context needs (`agents.tell`; `events.insert` of `context_stream` / `environment_update`).
-- **The backend: a plain program.** `galaxia_app.connect()` -> the `galaxia` object (the same one from every later
-  call, any module or thread); its handlers registered by decorators (`@galaxia.tools.handle("add")`,
-  `@galaxia.requests.get("count")`, ...); `galaxia.run()` serves them until the platform closes the connection, what
+- **The backend: a plain program.** `lighthouse_app.connect()` -> the `lighthouse` object (the same one from every later
+  call, any module or thread); its handlers registered by decorators (`@lighthouse.tools.handle("add")`,
+  `@lighthouse.requests.get("count")`, ...); `lighthouse.run()` serves them until the platform closes the connection, what
   follows it the program's cleanup. Its manifest's command runs it (`python -m notepad.backend`: the backend a Python
-  package, pyproject.toml naming it and its dependencies). A process the platform starts is marked (GALAXIA_APP):
-  importing galaxia_app there takes the protocol's stdin and stdout at once, so a print is the log's; its children
+  package, pyproject.toml naming it and its dependencies). A process the platform starts is marked (LIGHTHOUSE_APP):
+  importing lighthouse_app there takes the protocol's stdin and stdout at once, so a print is the log's; its children
   inherit neither the pipes nor the mark; connect() anywhere else refuses, saying so.
 - **The object** (the definition, once): each call typed (calls.py, generated from the definition by `python -m
-  galaxia_app.generate`; a test fails when it drifts); everything an app uses importable from `galaxia_app`; the
+  lighthouse_app.generate`; a test fails when it drifts); everything an app uses importable from `lighthouse_app`; the
   library's own calls over the protocol's: `here.agents.tell`, `events.on` (a handler for each event as it comes, its
   place kept, subscribed again when its stream ends), the panel's requests as routes (`requests.get/post/route`, fn(here,
   data, **values), refusals answered by kind: invalid 400, refused 403, not_found 404, busy 409), `Response.stream`
@@ -14095,22 +14095,22 @@ The public contract:
   panel's connection: its id on its requests, `Request.panel`, and its tool calls, `caller.panel`), `settings_changed`
   (the backend's and each open panel's). Errors by kind: refused, `busy` (a refusal that may pass later: an agent's
   terminal busy), not_found, gone, invalid.
-- **The panel** (its own origin): the panel kit, `/_galaxia/galaxia.js` -- the object's calls for both sides over its
-  own WebSocket, `ui` by the page, `galaxia.request` / `galaxia.stream` to its backend over HTTP, `galaxia.url` (a
-  route's URL for what the page loads by itself), `galaxia.has` -- and the panel library, `/_galaxia/kit.js` (`agKit`)
+- **The panel** (its own origin): the panel kit, `/_lighthouse/lighthouse.js` -- the object's calls for both sides over its
+  own WebSocket, `ui` by the page, `lighthouse.request` / `lighthouse.stream` to its backend over HTTP, `lighthouse.url` (a
+  route's URL for what the page loads by itself), `lighthouse.has` -- and the panel library, `/_lighthouse/kit.js` (`agKit`)
   and `kit.css` (the theme's colours), each with its declarations (`.d.ts`). Any other library is the app's own to
   bundle, or to serve from its backend (lighthouse-fileedit's panel, `/api/fileedit/...`).
 - **Contributions** (1.4): `[[commands]]` run by the `command` handler, `[[menus]]` at Lighthouse's points, `[[badges]]`
   (`badges.set`), `[[status]]` (`status.set`); `ui.drag` and the `drop` handler; a first party app's `[panel] slot`. The
   interface's README, "Contributions" and "Slots and dragging".
-- **Testing**: galaxia_app.testing's FakeGalaxia (an app's `setup(galaxia)` given an in-memory platform's object),
-  the conformance check, and galaxia.testing (a platform on a test home -- the server a process of its own,
+- **Testing**: lighthouse_app.testing's FakeLighthouse (an app's `setup(lighthouse)` given an in-memory platform's object),
+  the conformance check, and lighthouse.testing (a platform on a test home -- the server a process of its own,
   reached over HTTP alone and, for what no route gives, its control routes `/_test/...`, answered only when the harness
   starts it with `--test-control`: a black box any server passes or fails alike -- `Panel`, `Platform.panel_tool`,
   and the Playwright helpers, `holdCalls` among them).
 
 What 1.2 replaced was removed once the seven apps had moved onto it (2026-11-25): an `App` subclass run by `run(App)` or
-`python -m galaxia_app.run module:Class`; `/_ag/galaxia.js`, `/_ag/app.js` and `/_ag/lib/` (kit.js, kit.css, the
+`python -m lighthouse_app.run module:Class`; `/_ag/lighthouse.js`, `/_ag/app.js` and `/_ag/lib/` (kit.js, kit.css, the
 platform's marked, purify and pdf.js, fileedit's panel); the old kit (`AgApp.connect()`), the page's answers to it and
 the platform routes only it called; `edit/opened`'s `page` in its body (a panel's id is its request's).
 
@@ -14166,7 +14166,7 @@ user first (`server/app_requests.py`).
 **Panels.** Each an iframe on the app's own origin, a port of its own kept per home (`server/app_ports.py`,
 `<home>/app_ports.json`; never `<name>.localhost`, which Safari cannot reach), never moved in the page. The
 panel kit (`frontend/packages/kit`, built on the protocol's core, `frontend/packages/protocol`, and served at
-`/_galaxia/`) connects it over its own WebSocket (`server/api/panel_socket.py`), speaking the backend's protocol,
+`/_lighthouse/`) connects it over its own WebSocket (`server/api/panel_socket.py`), speaking the backend's protocol,
 checked by the same function; `ui` goes to the page by postMessage. Minimized and popups: 1.3 above. A native view (the
 desktop app) is a capability (`native_view`). What two apps share is a library, not a call into the other.
 
@@ -14208,13 +14208,13 @@ to open an instance in its group and receive a pinned link and instance ID for t
 **A link to an actor**, `ag://actors/<id>` (`actors` is the platform's own, as `apps` and `platform` are: no app may
 take the name), names it by its id or its first characters (8 at least); Chat draws it with the actor's avatar, its
 name, id, group and status on hover, and makes an actor's id a message names bare (outside code blocks and links) such
-a link too, where it names one actor (`@galaxia/ui`'s `actor-links.ts`, from the panel's `ui.all_actors`). Words that
+a link too, where it names one actor (`@lighthouse/ui`'s `actor-links.ts`, from the panel's `ui.all_actors`). Words that
 are only an actor's id -- a bare id, inline code that is only one, a link's words -- show its name instead; an id in a
 longer span of code (a command) or in a link's longer words is kept as written, so what is copied still says it. A click shows the actor as a plain click on its row in the list
 does (the page's `openActorLink` -> `showItem`), whichever group it is of; one no actor here has: a note saying so.
 Agents are told to link an actor they name to the user (the actor guide), and every actor an answer of the actors'
 calls names carries its link ready (ActorShown's `link`, AgentAPI 10.5: the agent layer's actor_guide.py's
-`actor_link`); `galaxia actors list`, `show` and `new` say how to write it.
+`actor_link`); `lighthouse actors list`, `show` and `new` say how to write it.
 **A link to an app's pane**, `ag://<app>?instance=<id>` (an instance named, no path: shown as it is), is how an agent
 points the user to an app -- "sign in in this Browser": every agent is told it once, for every app (agents/told.ts's
 ABOUT), and apps_mine and platform_ls hand each instance of an app with a panel its link ready (tools.ts's `usableOf`,
@@ -14231,12 +14231,12 @@ the name of an app of Lighthouse's index: staged into `<home>/apps/.incoming/<id
 moved to `<home>/apps/<name>/` beside the `data/` it may have there, with where it came from
 (`.ag-installed.json`) and, with dependencies, its own Python environment (`venvs.py`). Updated in place, its data kept,
 what changes said first; uninstalled, its data kept unless asked. A home's first run installs the index's defaults from
-git in the background (`first_run.py`, the mark `<home>/first_run.json`; `GALAXIA_APPS_INDEX` names another
+git in the background (`first_run.py`, the mark `<home>/first_run.json`; `LIGHTHOUSE_APPS_INDEX` names another
 index, "" none). The Apps page (`server/app_catalog.py`) and `ag apps` show what each app gives agents and costs them,
 and what it may do, before it is installed: a backend in its own process is not sandboxed, and installing trusts it.
 
 **Rules**, checked by tests: the server and the page name no app (`test_platform_apps.py`); an app imports only
-`galaxia_app` of Lighthouse (the interface it is built on comes with it); ag's policies never learn an app's types; app
+`lighthouse_app` of Lighthouse (the interface it is built on comes with it); ag's policies never learn an app's types; app
 names `apps` and `platform` are taken. Every panel is an iframe, first party ones too; every app installed gives every
 agent its tools at launch (few apps per home keep that cheap); an agent's files and commands stay in Chat, a view of the
 agent, not an app.
@@ -14269,21 +14269,21 @@ sits at its group's node" is the rule there was. The user's `g` (no actor; tasks
 **Phases**, each landable and brought to the coordinator before it lands:
 
 1. *The platform and the agent layer* (as built, below): the setting kept and set, the start group said and made.
-2. *Where things start*: `@galaxia/ui`'s start rules (a place a folder, its group apart: `startGroup`), the Sidebar's
+2. *Where things start*: `@lighthouse/ui`'s start rules (a place a folder, its group apart: `startGroup`), the Sidebar's
    every "+" with "…" -- one form with step 34(b)'s "Runs on" / "Its commands on", agreed with 358fffcc first -- the
    Launcher's In (a folder; "…" its group for this start), the start pick never a group; dragging between folders
    refiling only (tree.move's group change gone); "Group…" on a row (tree.regroup, the agent layer's `move`, its plan
    asked) and on a folder (tree.set_group, and "Also move what is in it now"); a folder with a setting of its own
    showing its group faintly, a row whose group is not its folder's a chip. tree.merge, make_group and alone go
-   there, with `galaxia actors alone`, `galaxia actors move --group`, `lighthouse groups merge` / `folder own` and the
+   there, with `lighthouse actors alone`, `lighthouse actors move --group`, `lighthouse groups merge` / `folder own` and the
    coordinator guide that names them, in the same commit.
 3. *Settings* (General: "Top-level group", writing `[start] group`); Manage groups as groups alone; the Monitor's and
    Chat's reads of a row's group.
 
-**Phase 1, as built.** galaxia.db version 3 (relationships/tree/nodes.ts `withGroups`): `nodes` gains `grp`, every
+**Phase 1, as built.** lighthouse.db version 3 (relationships/tree/nodes.ts `withGroups`): `nodes` gains `grp`, every
 row unset -- a column added, nothing moved; a file of version 2 read by version 3's code reads none set. Every schema
 step now copies the file first (shared/store.ts `backUp`: `<file>.v<its version>-backup`, VACUUM INTO, once a
-version, before the step's transaction; a new file not). Rehearsed on a copy of the user's galaxia.db (2026-12-07):
+version, before the step's transaction; a new file not). Rehearsed on a copy of the user's lighthouse.db (2026-12-07):
 version 2 -> 3, the copy at version 2 beside it; its 261 nodes and 580 items the same rows, none set; the list, the
 folders in groups, the groups placed, the folders of groups, the tasks, the titles, the coordinators' nodes and their
 two scopes ("everything"; Mail and calendar apps with AI) the same; again, nothing. The system tier's
@@ -14313,7 +14313,7 @@ mistakes; set_group's move, a member of another group left), `lighthouse groups`
 conformance against the real agent layer (places' regrouped_where_it_is, group_settings_by_name: an actor regrouped
 stays filed in the other group's folder).
 
-**Phase 2b, as built** (the list, the starts, the drags). `@galaxia/ui/home/folder-groups`: `startGroupOf(home, node)`
+**Phase 2b, as built** (the list, the starts, the drags). `@lighthouse/ui/home/folder-groups`: `startGroupOf(home, node)`
 (the nearest setting at or above, a group's own folder's own name, else `topGroup`: the home's `start_group`, "." on
 its own) and `guestsOf(home)` (an actor or app window filed under another group's node than its own). The Sidebar's
 list: the start group's own folder is the list's top -- its coordinator agent's row, then its box's rows, no head;
@@ -14355,13 +14355,13 @@ the folder alone, group titles the platform's. In steps, each landable alone:
   group, named after it, with everything in it, where it was placed in one of the other's folders, else at its top);
   a new group made at its head. No tree, switches or drags there: where things are filed is the list's.
 - **2c-3.** tree.move refiles only; tree.merge, tree.make_group and tree.alone gone; groups.ts's group changes through
-  the list gone; `galaxia actors alone`, `actors move --group`, `groups folder own|parent`, `groups merge` kept and
+  the list gone; `lighthouse actors alone`, `actors move --group`, `groups folder own|parent`, `groups merge` kept and
   re-pointed; the guides and the coordinator agents' instructions with them.
-- **S2, the conversion** (galaxia.db version 4): each group's node a folder of its title where it was, its default
+- **S2, the conversion** (lighthouse.db version 4): each group's node a folder of its title where it was, its default
   the group, every member with no row filed there; titles and `changed` in a table of groups; the rehearsal on a copy.
 - **S3, the page** (no group boxes, a row's group as a chip, a folder's "Put everything in it in…"); **S5**, the checks.
 
-**S2, as built** (galaxia.db version 4; relationships/tree/untie.ts, untie_inputs.ts, nodes.ts, filing.ts). The list's
+**S2, as built** (lighthouse.db version 4; relationships/tree/untie.ts, untie_inputs.ts, nodes.ts, filing.ts). The list's
 tree holds folders, tasks and items alone: no node or item names a group, a folder is no group's, an item with no row
 is at the list's top whatever its group, and a task's group is its node's `grp` (its items'). Version 4's step adds the
 `groups` table (name, the reader's `title`, `became`: the folder the untie made of its box, kept only for the page to
@@ -14380,7 +14380,7 @@ groups in the home's group order. Folders beside each other go by kept place, th
 (list_tree.ts's `folderOrder`, the page's the same), so a folder made later goes after the converted ones, by name, and
 one moved or renamed keeps its place. At the list's top, its rows (the start group's actors, the actors on their own,
 their folds) are drawn above the folders, as they were above the boxes. It is done in one transaction, the file
-copied beside itself right before (`galaxia.db.untie-backup`), and marked done in the same transaction. Until it is
+copied beside itself right before (`lighthouse.db.untie-backup`), and marked done in the same transaction. Until it is
 done every read sees the tree as it will be after (`Nodes.read`: the same function, with the members last read), so
 neither the page nor a scope ever meets a mixed shape, and changing the tree is refused ("your list is being updated").
 Failed -- the agent service not answering, or the transaction rolled back -- the file is as it was, why is said in the
@@ -14398,18 +14398,18 @@ other's where that has none, else is closed; a folder whose group setting names 
 its "+" never starts in a group that is gone -- the merge's question says so, naming the folders); a folder closed closes the actors in it whatever their group; a
 coordinator agent over a folder covers the actors filed under it whatever their group, one over a group its members
 wherever they are filed; the routes /api/folders and /api/gatherer-folders go; the home read gives each group its
-`title` and `became`. `galaxia actors` and `lighthouse groups` keep their names: paths start at the list's top (a folder's
-coordinator agent's at its folder), `galaxia actors folders` shows the folders that hold something the asker reaches,
+`title` and `became`. `lighthouse actors` and `lighthouse groups` keep their names: paths start at the list's top (a folder's
+coordinator agent's at its folder), `lighthouse actors folders` shows the folders that hold something the asker reaches,
 with those above them, an actor's new actor goes in the folder the asker is filed in, `groups folder ... own` gives a
 folder a new group named after it with everything in it, and `groups folder ... parent` and `merge --folder|--keep`
-are refused, saying why. Rehearsed on a copy of the user's home (2026-12-08: its galaxia.db, agents.db and context.db,
+are refused, saying why. Rehearsed on a copy of the user's home (2026-12-08: its lighthouse.db, agents.db and context.db,
 no log; a scratch platform and agent service with stub harnesses): 1243 checks equal before and after (every actor's
 and app window's place, every folder's path, the tasks, the hidden marks, the groups' members), the coordinators'
 commands listing the same actors; the platform and the agent service killed inside the transaction, the file as it
 was and converted at the next start; a second start changing nothing.
 
-**S3, as built** (@galaxia/ui home, apps/sidebar, groups, launcher, monitor, notifications, the compositor). The
-page draws ONE folder tree from the list's top, no group boxes: @galaxia/ui home's list.ts reads the home's `nodes` and
+**S3, as built** (@lighthouse/ui home, apps/sidebar, groups, launcher, monitor, notifications, the compositor). The
+page draws ONE folder tree from the list's top, no group boxes: @lighthouse/ui home's list.ts reads the home's `nodes` and
 `items` as one tree (`filed`, a task's items where the task is), tree.ts's folder functions take no group, and the per
 group views (gatherer_folders, places, a group's own box, an actor on its own's closed line at the list's end, a drop
 outside every group) are gone. A row keeps its group (its key, its pane, its saved and seen marks); it says it only where
@@ -14437,10 +14437,10 @@ platform onto the new code, the list converted -- and the desktop app went on sh
 seconds, until it relaunched. That page read the converted home by its own rules (a task is a group's: under a group's
 node), found no task at all, and read every task's tab it had shown since it loaded as emptied (facts.ts's
 taskKeysNow: a task gone, its items still open, else nothing -- and a tab not shown has none open); it kept that, and
-the empty tabs went. Reproduced on a copy of the user's home (galaxia.db.v3-backup, the page of c98b33eb with the
+the empty tabs went. Reproduced on a copy of the user's home (lighthouse.db.v3-backup, the page of c98b33eb with the
 user's kept layout, each tab shown once, then `lighthouse restart --web` from 3a4c4a60): its four task tabs "New tab",
 kept so. The new page on the converted list keeps them all. Not recoverable as they were: the browser keeps only the
-layout's latest value (its older ones compacted away), and galaxia.db has no tabs; the tasks and each one's own
+layout's latest value (its older ones compacted away), and lighthouse.db has no tabs; the tasks and each one's own
 arrangement are intact. Three changes, so no page does it again: (a) a task the home lacks never empties a tab --
 taskKeysNow keeps the task's key where none of its items is open; (b) an app's box in a tab's map has its mark after a
 reload -- its group's apps asked for once a page (work-area.ts's appsFor), not only once a task of that group is shown;
@@ -14466,7 +14466,7 @@ home's start group, read only there.
 
 **Why.** A Chat pane's first open waited seconds for its files panel (chat/<agent>/files). Step 11b, phase 3, had
 decided (2026-11-28) that a turn's files and commands are Chat's backend's to make: files.py's pass moved from
-galaxia/agents/view/files.py to frontend/packages/turns (files.ts, files-read.ts, file-record.ts, file-readings.ts,
+lighthouse/agents/view/files.py to frontend/packages/turns (files.ts, files-read.ts, file-record.ts, file-readings.ts,
 file-lines.ts), the agent layer giving each call's reading of files in the call's own parts (AgentAPI `events`' `cwd`,
 `calls`). That pass read the turn's every event, each with those readings, across the agent service -> platform ->
 Chat's backend hop: on ea51537e's turn of 1,065 calls (a copy of the home, 2026-12-07), 4,944 events and 152 MB, about
@@ -14475,14 +14475,14 @@ on to the page. The pass needs few of those bytes: what ag's hook recorded of ea
 the turn's calls and results, and the platform's records of a program's commands. So the read sits next to the data
 again, as filtered queries in the agent layer, and only what the panel shows crosses the hop.
 
-**As built.** galaxia/agents/knowledge/history/turn_files.py, through AgentAPI 10.24's `turn_files` (a turn's files and
+**As built.** lighthouse/agents/knowledge/history/turn_files.py, through AgentAPI 10.24's `turn_files` (a turn's files and
 commands; the turn by its message's row, `next`, `floor`, `late`, `left_out`) and `turn_file` (one file of them, by
 path): the turn's conversation rows read without their records (programs' runs through programs.py), and the touches
 of its calls by ag's hook's ids ("file_touched:<call>:..." on the events_id index) -- for the list, only what counts
 each change's lines (json_extract), never a file's lines; for one file, that file's touches whole. The list sends no
 file's lines and no source's call: one file's sources, with their lines and calls, are fetched as the file is opened
 (chat/<agent>/file; the side panel's FileView). Chat's backend (keep.ts's `files`, `fileLines`, `changes`) asks through
-@galaxia/turns' turn-files.ts; the turns package's pass and its tests are gone, and tests/chat_backend.py's `files`
+@lighthouse/turns' turn-files.ts; the turns package's pass and its tests are gone, and tests/chat_backend.py's `files`
 takes `whole` (each file's lines fetched as the panel does). The Monitor reads its counts from the same list.
 
 **Left out, accepted by the user (2026-12-07).** A file, or a kind of a file, known only from a command's output -- a
@@ -14532,7 +14532,7 @@ wait is the conversation's first read -- step 2's.
 **Open items.** The page's first draw of the Sidebar's list, as the page opens on that copy: 2.5-48 s over six rounds
 (load average 17-37; one of 6.7 s at 17, one of 48 s at 35) -- not Chat's; for the test and load work.
 
-**Step 2a, as built: the conversation's first read, what Chat draws whole.** A first read (@galaxia/turns' agent.ts
+**Step 2a, as built: the conversation's first read, what Chat draws whole.** A first read (@lighthouse/turns' agent.ts
 `window`) reads its latest turns till they hold the latest WHOLE (2) the agent answered -- said, thought or called in --
 beside the window's first (which a held message or a note ahead could make part of the one before): what Chat draws
 whole at first (Turns.tsx's `foldsAt`: every turn before the second-to-last answered one folded). It read the latest
@@ -14570,7 +14570,7 @@ copy, 4.2-5.8 s to its Chat drawn: user_message 6.6 MB (1,282, of which 1,166 ot
 delivered 3.4, chat_sent 2.4, message_queued 1.3, the rest 1.2. Two causes, each answered where the data is:
 - *Records Chat reads the newest of alone.* Every reader of the store takes a type's newest n (Store's `newest`) or all
   of it (`of`). A first read now asks, of each type only readers of its newest take, the most any of them takes
-  (@galaxia/turns' newest.ts: NEWEST, made of the readers' own constants -- message_queued, _sent, _withdrawn,
+  (@lighthouse/turns' newest.ts: NEWEST, made of the readers' own constants -- message_queued, _sent, _withdrawn,
   session_file, ask_settled, task_started, task_ended 400; turn_stopped 1000; delivered, chat_sent 200; call_failed,
   asked, actor_message, chat_stored whole), and the agent layer reads, of each type named, its newest n alone (AgentAPI
   10.27's events `newest`: events.py's `_floors`, from the conversations' index alone; an event with no id is not in
@@ -14629,9 +14629,9 @@ actor's message and its answer (the arrival replayed into a copy, a browser hold
 the Chat frame's main thread a median 69-76 ms a step).
 - *A lean window.* SKIP_FIRST (kinds.ts) leaves out of a first read's window and an earlier turn's read what the view takes
   nothing of there: an answer's pieces and ends before the conversation's newest event (those after it read apart,
-  REPLIES), chat_sending, and a galaxia_exec program's records (exec_call, exec_ended, app_call: its calls are in its
+  REPLIES), chat_sending, and a lighthouse_exec program's records (exec_call, exec_ended, app_call: its calls are in its
   call's parts). bfa7e4ca's window 13.6 -> 8.0 MB; the view equal (the driver: 14.9 MB read in all, from 20.6).
-- *The stream as what changed* (@galaxia/turns' patch.ts). `chat/<agent>/watch` sends the view whole first ({view, seq}),
+- *The stream as what changed* (@lighthouse/turns' patch.ts). `chat/<agent>/watch` sends the view whole first ({view, seq}),
   then each change as a patch on the one before ({patch}: its fields changed and gone, its turns from the first changed,
   that one -- its replies only grown -- by its replies from the first changed). The pane (watch.ts) takes a patch only on
   the view of its base; any doubt -- no view of that base (a stream opened again: the platform gone, the laptop asleep, a
@@ -14687,7 +14687,7 @@ constructed"; a reload starts from the collapsed view; switching tabs stays fast
 coordinator: four parts, each brought before it is pushed -- (A) the agent layer's reads, with their parity over every
 agent of the copy; (B) Chat's backend's view from them (FORMAT 12, the old views set aside); (C) the panel's fold and
 "+" from them, a reload collapsed; (D) the window, fromStart and the views' JSON retired.
-- *As built* (galaxia/agents/knowledge/history/drawn.py; AgentAPI 10.29's `events` `tail` and `openings`, EventPage's
+- *As built* (lighthouse/agents/knowledge/history/drawn.py; AgentAPI 10.29's `events` `tail` and `openings`, EventPage's
   `outline`, `senders`, `tail_from`, `turn_count`, `openings`). `starts`: the rows that start the agent's turns as
   heads.ts's turnStarts finds them over what the view keeps -- of its user messages not left out (esc.ts's
   leftOutRows, here `left_out`: agent_records.withdrawn_reads with every record), the first with words of the user's in
@@ -14702,7 +14702,7 @@ agent of the copy; (B) Chat's backend's view from them (FORMAT 12, the old views
   and laid.ts draws it whole where it came) and its last message -- and
   the rest outlined: each event its row, type, time, the properties the passes read and its parts as they tell steps
   apart, every text a digest (SHA-1 of the stripped text: two texts the passes take for one have one digest), each
-  sender said once (`senders`). @galaxia/turns' outline.ts puts a page's events and outline back into one list.
+  sender said once (`senders`). @lighthouse/turns' outline.ts puts a page's events and outline back into one list.
 - *Measured* (the copy, warm): bfa7e4ca's 114 turns found in 57 ms (17.9 KB); its latest turn's tail in ~210 ms, 62
   events whole (217 KB) and 2,155 outlined (470 KB) -- 589 KB in all, where the whole turn was 7.5 MB and the
   session-wide read 7.1 MB more. 358fffcc: 111 turns in 50 ms; tail 78 whole (128 KB), 326 outlined (76 KB), ~100 ms.
@@ -14722,7 +14722,7 @@ agent of the copy; (B) Chat's backend's view from them (FORMAT 12, the old views
   sessionArtifacts, the view's `artifacts`) -- each part's `artifacts` kept whole in its outline; a subagent's card, its
   report, an app's or the executor's message, the agent at work (`work`, `last`) -- the turn's head, held equal by the
   parity; a minimized pane's card (mini/model.ts: its last message and latest 10 steps) -- whole in the tail. No find
-  in Chat and no copy of a turn in the panel; Monitor reads through @galaxia/turns' Chats, unchanged until (B), and (D)
+  in Chat and no copy of a turn in the panel; Monitor reads through @lighthouse/turns' Chats, unchanged until (B), and (D)
   leaves it working. "Expand all", a link into the fold and the "+" opened read the turn whole first ((B)/(C), as a
   turn held by its message alone is read today).
 - *Records: not in (A).* Of bfa7e4ca's latest turn's 5.6 MB of records, 1.9 MB are message_sent, 1.9 MB delivered,
@@ -14747,7 +14747,7 @@ messages used, what it asked; thinking runs, echoes and repeats): kept as an out
   change once stored. A database with fewer rows than were read is read anew; one in memory is not kept.
   Bound: KEPT_BYTES (48 MB, reckoned as the words' and outlines' JSON), the least lately read agent dropped past it;
   bfa7e4ca's ~2.5 MB, 358fffcc's ~0.2 MB. A miss costs a read with nothing kept.
-- *Compact* (`_compact`, @galaxia/turns' outline.ts; AgentAPI 10.30, EventPage's `outline` an object, `senders` in
+- *Compact* (`_compact`, @lighthouse/turns' outline.ts; AgentAPI 10.30, EventPage's `outline` an object, `senders` in
   it): {types, props, names, ids, senders, events}, each event [row (after the first, how far after the one before),
   its type's index, at, its properties' index, its parts]; a part's call name, call id and sender indexes into the
   tables, a call's input left out where none and its view where its shape is "other" (what a pass reads of one with
@@ -14764,7 +14764,7 @@ messages used, what it asked; thinking runs, echoes and repeats): kept as an out
   whole, every agent of the copy, as for part A.
 
 **Part B (with C): Chat's first read is what it draws.** Chat's backend reads an agent first (nothing kept, or kept in
-another FORMAT) from part A's reads alone (@galaxia/turns' agent.ts `drawn`, FORMAT 12): one events page -- the latest
+another FORMAT) from part A's reads alone (@lighthouse/turns' agent.ts `drawn`, FORMAT 12): one events page -- the latest
 turn as drawn (`tail`: its start, its 60 newest events and what else of it Chat draws whole, the rest outlined) with
 each turn's start (`openings`, now their words whole and their kind: a turn held by its message draws them) and the
 user messages before it that open none (`others`: the user's own and those withdrawn whole, another's words and its
@@ -14820,7 +14820,7 @@ records 3.97 -> 2.67 MB as a page sends them (texts once), 1.01 -> 0.45-0.60 s i
 Parity: the views of every moment of every recorded run and every agent of the copy, read first and whole, as for (B);
 test_drawn: at every moment a send not stored yet is whole (the moments mid-send), others digested.
 
-**Part D1: the old first read retired.** @galaxia/turns reads an agent first only as Chat draws it (`drawn`): its
+**Part D1: the old first read retired.** @lighthouse/turns reads an agent first only as Chat draws it (`drawn`): its
 window read (`window`, `#latest`: the latest turns whole by `turns` and `user_turns`), its read from the session's
 start (`fromStart`, `readFromStart`, `takeFromStart`, a first read's `counting`), WHOLE and MORE_TURNS, bare.ts's
 `answeredIn`, keep.ts's `#fromStart` and `#counted` and an entry's `early`, `counting`, `failed` gone; a database made
@@ -14846,18 +14846,18 @@ client breaks on, D2's removals among them).
 - *AgentAPI*: those four parameters, Event's and AppEvent's `reading`, Part's `files`, the types Reading and CallFiles.
 - *The platform*: pane.ts passes none of them on; views.ts's `agents.watch_events` no `turns` (its pages from `after`
   alone); the system tier's definition (definition.json) without them, its generated clients (the SDK's system.py,
-  @galaxia/app's calls.gen.ts, the kit's galaxia-system.d.ts, the interface's definition.gen.ts) made again.
+  @lighthouse/app's calls.gen.ts, the kit's lighthouse-system.d.ts, the interface's definition.gen.ts) made again.
 - *Tests*: what asked for a latest turn by `turns` asks from that turn's start, found by `openings` (test_agent_events,
-  test_galaxia_pane, conformance's agents part: the same rows, so its recording differs by `reading` alone);
+  test_lighthouse_pane, conformance's agents part: the same rows, so its recording differs by `reading` alone);
   test_senders' turns as Chat counts them through drawn.py's `starts`; Chat's backend's fake log pages no `turns`.
 
 #### Step 37: Lighthouse's agent tools in a system app, and tools with no response, the plan
 
 **The user's, 2026-12-08.** The tools Lighthouse gives agents are split three ways:
-- **`galaxia_exec` stays in the platform**: its programs' calls are the gateway's busiest path.
+- **`lighthouse_exec` stays in the platform**: its programs' calls are the gateway's busiest path.
 - **`chat_say` moves to Chat**, as a tool with no response: the platform lists it, checks its arguments and answers it,
   and no backend is asked -- Chat learns of each call from the agent's records, as it always has.
-- **Everything else becomes one first-party system app** (`apps/galaxia`): coordination (`actors_send`, `new`, `when`,
+- **Everything else becomes one first-party system app** (`apps/lighthouse`): coordination (`actors_send`, `new`, `when`,
   `watches`, `unwatch`, `wait`, `close`, and the reads `list`, `show`, `who`, `coordinators`), the list's ops (save,
   unsave, folders, folder, move, alone), `lighthouse groups`, and `apps_list`, `apps_help`, `apps_mine`, `apps_call`,
   `platform_ls`. The tools keep their names (a shipped app may give its tools' whole names), so sessions running
@@ -14870,8 +14870,8 @@ app, placed on any Lighthouse instance like any other.
 | Part | What | Protocols |
 |---|---|---|
 | 37.1 | Tools with no response; access "all"; chat_say into Chat | apps 1.13 |
-| 37.2 | The galaxia app with the platform's own tools (apps_*, platform_ls, the list's ops); `galaxia actors <list ops>` calls its tools; /api/actors/<op> gone; what the app asks for an agent, `coordinate`; whole tool names for shipped apps | apps 1.14 |
-| 37.3 | Coordination into the app (send, new, when/watches/wait, close; long tools); the watches moved; `galaxia actors` reaches no agent service socket; `lighthouse groups` as the app's | apps (next), AgentAPI 10.x additive then 11.0: actors' write ops and the `agent` caller gone |
+| 37.2 | The lighthouse app with the platform's own tools (apps_*, platform_ls, the list's ops); `lighthouse actors <list ops>` calls its tools; /api/actors/<op> gone; what the app asks for an agent, `coordinate`; whole tool names for shipped apps | apps 1.14 |
+| 37.3 | Coordination into the app (send, new, when/watches/wait, close; long tools); the watches moved; `lighthouse actors` reaches no agent service socket; `lighthouse groups` as the app's | apps (next), AgentAPI 10.x additive then 11.0: actors' write ops and the `agent` caller gone |
 
 **Required before each lands (the coordinator, 2026-12-08):** `coordinate` and access "all" for shipped apps alone, a
 third party manifest asking either refused (tested); 37.4's watch move rehearsed on a copy of a live agents.db holding
@@ -14885,7 +14885,7 @@ on another machine (a VM's test Lighthouse) among them -- and how it is told to 
 - **A tool with no response** (apps 1.13, the manifest's `[[tools]]` `respond = false`, its `reply`, default
   "Done."): the gateway (agents/tools.ts's `noResponse`, `answerItself`) answers it before any app is asked -- the
   caller refused where it may use none of a "task" app's instances, as the app's own tools refuse it; its arguments
-  checked against the tool's schema (@galaxia/protocol's input.ts `inputRefusal`: the JSON Schema words tools use, any
+  checked against the tool's schema (@lighthouse/protocol's input.ts `inputRefusal`: the JSON Schema words tools use, any
   other passed over), refused naming where (`chat_say: type: required`); else the reply. No instance is opened and the
   tool takes no `instance` (toolMcp leaves it out). Both readers: `respond`, `reply` (a reply on a tool that answers
   itself refused), no [backend] or [panel] needed for one; the SDK's fake Lighthouse answers its reply, and an app's
@@ -14897,12 +14897,12 @@ on another machine (a VM's test Lighthouse) among them -- and how it is told to 
   "every agent". Installing an app that is not first party and asks for it is refused (`installRefusal`, both
   languages; vectors/capabilities.json's install cases). An app for every agent with a backend tool is served as a
   group's for now (serving.ts's `resolve`); where its instance lives is 37.3's.
-- **Chat** (apps/chat/app.toml, galaxia = "1.13"): access "all"; its instructions are how Chat shows an agent's replies
+- **Chat** (apps/chat/app.toml, lighthouse = "1.13"): access "all"; its instructions are how Chat shows an agent's replies
   and the chat_say rule (told.ts's CHAT, moved); its tool `say` -- agents see `chat_say` -- with no response, its reply
   "Shown.", its schema the two types and words that are not blank (`pattern = "\\S"`). The platform's own chat_say,
   SAY and `say` are gone (told.ts). Nothing in the agent layer changed: a chat_say call is the agent's message by its
   name, as before.
-- **Protocol 1.13**: definition.json's `added`, tests/galaxia_schema/1.13.json recorded (the calls as 1.12's), the
+- **Protocol 1.13**: definition.json's `added`, tests/lighthouse_schema/1.13.json recorded (the calls as 1.12's), the
   schema, both readers, the vectors (125: a tool with no response, its reply and the platform's, a reply refused,
   respond not a flag, an app for every agent and its on_task; the install refusals), the generated files, the tests
   pinning the version, README; conformance re-recorded (respond and reply on every tool listed; Chat's access, words and
@@ -14910,7 +14910,7 @@ on another machine (a VM's test Lighthouse) among them -- and how it is told to 
 - **Tests**: input.test.ts; agent_tools.test.ts on Chat's own manifest (chat_say answered with no app called and no
   instance opened, its refusals, listed with no `instance`; an app for every agent told and offered though the page
   draws it; a task app's tool with no response refused outside its task); exec_routing.test.ts (a program's
-  galaxia.say, an app's call now); the protocol's vectors in both languages.
+  lighthouse.say, an app's call now); the protocol's vectors in both languages.
 
 ##### As built (37.2)
 
@@ -14918,13 +14918,13 @@ The user's (2026-12-08): the tools keep their names; ONE copy of the app for the
 reach and file what stays the platform's for now -- the app asks it. `lighthouse groups` waits for its own phase (Chat's
 Group row and Manage groups call tree.regroup and tree.set_group, not /api/groups/manage).
 
-- **The galaxia app** (apps/galaxia: app.toml, agent_tools/ on the Python SDK): access "all", `exact_tool_names`,
+- **The lighthouse app** (apps/lighthouse: app.toml, agent_tools/ on the Python SDK): access "all", `exact_tool_names`,
   capability `coordinate`. Its tools: apps_list, apps_help, apps_mine, apps_call, platform_ls (out of told.ts's
-  AG_TOOLS, which keeps galaxia_exec alone) and `galaxia actors`' list operations as tools for the first time --
+  AG_TOOLS, which keeps lighthouse_exec alone) and `lighthouse actors`' list operations as tools for the first time --
   actors_folders, actors_save, actors_unsave, actors_move, actors_folder, actors_alone (group changes "only when the
   user asks", as the command says). Each asks the platform for the agent whose call it answers, then says it in the
   words the platform's own tools used (agent_tools/tools.py: apps_list's and apps_help's text, apps_mine's, word for
-  word; the list operations' answers as JSON, which `galaxia actors` reads back).
+  word; the list operations' answers as JSON, which `lighthouse actors` reads back).
 - **One instance** (serving.ts's `homeS`): an "all" app's every call goes to its instance of the home's own (group "",
   first party only: apps/instances.ts's HOME), opened by the first call that needs it; access.ts lets any agent use it
   ("every agent"). Such an app's tools take `instance` as their own (apps_call's: the instance of the app it calls),
@@ -14932,24 +14932,24 @@ Group row and Manage groups call tree.regroup and tree.set_group, not /api/group
 - **Apps protocol 1.14**: the manifest's `exact_tool_names` (both readers; `agentToolName`, `findTool` -- an exact
   name found before the <app>_<tool> split); the tool handler's caller's `call`; the system capability `coordinate`
   (capabilities.json, the schema, both readers, SYSTEM_TIER_LATER); `instance` in a tool's schema a reader's rule now
-  (allowed for an "all" app's), no longer the schema's; tests/galaxia_schema/1.14.json; the vectors (131 manifest: an
+  (allowed for an "all" app's), no longer the schema's; tests/lighthouse_schema/1.14.json; the vectors (131 manifest: an
   exact name, 64 at most, not a flag, `coordinate` asked, an "all" app's own `instance` and another's refused; 20
   install: `coordinate` and `exact_tool_names` refused to an app not first party); generated files; README.
 - **What `coordinate` acts for** (agents/for_apps.ts; tools.ts's `forCall`): each tool call to an app gets an id
   (`crypto.randomUUID`), kept with the agent's row and the app while the call is answered (`inFlight`), sent in the
   caller (interfaces/apps.ts's `callerDict`, the SDK's Caller). agents.told (the apps agents are told of, as listed,
   and those this one is given), access.usable (its instances, why, its task's others), tools.call_as (a tool as its
-  own: routed and checked as its; galaxia_exec and the asking app's own tools refused), tree.ls (platform_ls's text)
+  own: routed and checked as its; lighthouse_exec and the asking app's own tools refused), tree.ls (platform_ls's text)
   and actors.list_op (commands/actors.ts's `answer`) each find the agent by that id and the asking app: another app's
   id, a made-up one, none, or one whose call is answered, refused. answered_by.ts names their part, `for_apps`.
 - **Names as written, checked as apps are found** (installer/finding.ts's `exactNamesRefused`, given the platform's
-  own tools' names by main.ts: galaxia_exec and the agent calls): an app not first party found broken; so is one a
+  own tools' names by main.ts: lighthouse_exec and the agent calls): an app not first party found broken; so is one a
   name of whose is a core tool's, another app's tool's as agents see it, another such app's, or starts with another
   app's name and _.
-- **The command and programs**: `galaxia actors save|unsave|folders|folder|move|alone` call actors_<op> through
+- **The command and programs**: `lighthouse actors save|unsave|folders|folder|move|alone` call actors_<op> through
   /api/apps/agent/call with the run's token (cli/actors.py's `_platform`), reading the answer's JSON back, so its
   output is as before; /api/actors/<op> is gone. `lighthouse tasks` already called platform_ls by name. A program's
-  `galaxia.actors.<op>` takes the app's actors_* too (exec/galaxia.py). `lighthouse apps list`'s installed apps are the
+  `lighthouse.actors.<op>` takes the app's actors_* too (exec/lighthouse.py). `lighthouse apps list`'s installed apps are the
   app's apps_list (tools.ts's `listed`).
 - **Conformance**: re-recorded on a fresh build; the list's scenarios ask as an actor started there, through the app
   (session.py's `list_op`: the answer's JSON read, so its times and ids are made plain). apps_list's words from the app
@@ -14957,12 +14957,12 @@ Group row and Manage groups call tree.regroup and tree.set_group, not /api/group
 - **Tests**: agent_tools.test.ts (the app's tools by their names, each call to its one instance with an id; what it
   asks for an agent only for the one whose call it answers, refused otherwise, and not once the call is over);
   installer.test.ts (names as written refused: not first party, a core tool's, another app's, a prefix, a twin);
-  tests/test_galaxia_agent_tools.py (the words, by the call's id alone; the manifest and its handlers); the protocol's
-  vectors in both languages; tests/selection's part `app.galaxia`.
+  tests/test_lighthouse_agent_tools.py (the words, by the call's id alone; the manifest and its handlers); the protocol's
+  vectors in both languages; tests/selection's part `app.lighthouse`.
 
 ##### Plan (37.3): coordination into the app
 
-What moves (the coordinator's and the user's split): the galaxia app OWNS every actors_* tool (names, wording), but
+What moves (the coordinator's and the user's split): the lighthouse app OWNS every actors_* tool (names, wording), but
 send, new, close, wait and the reads (list, show, who, coordinators, apps) PASS THROUGH -- coordinate's
 `actors.call_as`, the agent call asked as the call's agent, exactly as actor_tools.ts asks it today: reach rules, the
 envelope, a new actor's harness and folder, close permissions and an agent closing itself once its turn is over stay the
@@ -14976,7 +14976,7 @@ act, so the app's are its own word for word).
 and an agent closing itself is closed once its turn is over -- each after the call that asked for it ended: no call id
 binds them (37.2's rule). The core mints a grant for each while the asking call is answered (actors_when: TELL_END;
 actors_new --subagent: CLOSE_ANSWERED; actors_close of itself, at work: CLOSE_SELF), its asker the call's agent, its
-target exact. A grant is a row of galaxia.db's `grants` (platform only), the authority; the app holds an unguessable
+target exact. A grant is a row of lighthouse.db's `grants` (platform only), the authority; the app holds an unguessable
 token (128 bits), the core keeps only its SHA-256 -- no key to keep or lose; never shown to agents (the app's own log
 records may hold it: no context policy or Chat view shows them). Presented by its app alone, for its act and target
 alone; used once -- claimed, the act done, then used; a use whose act could not be done now (the watcher's box busy)
@@ -14998,8 +14998,8 @@ platform asks it of the next agent service once the connection ends; a wait ends
 so (ActorsWaited's `cut`, AgentAPI 10.31); a feed is not waited for. A crash (kill -9) answers nothing: actors_wait's
 words say an error about Lighthouse's connection means it restarted, to call again.
 
-**Where the app keeps them**: the app's own records in the log (events.insert, its event types galaxia.watch,
-galaxia.watch_fired, galaxia.unwatched, galaxia.started_sub), read back when it starts: shared data, so a move of the
+**Where the app keeps them**: the app's own records in the log (events.insert, its event types lighthouse.watch,
+lighthouse.watch_fired, lighthouse.unwatched, lighthouse.started_sub), read back when it starts: shared data, so a move of the
 server moves them, and one instance (37.2) fires each once.
 
 **Phases**, each landable on its own:
@@ -15007,7 +15007,7 @@ server moves them, and one instance (37.2) fires each once.
 | Step | What | Versions |
 |---|---|---|
 | 37.3a | Additive, nothing switched: AgentAPI `deliver` (a full Sender, the `actor_message` record kept for an agent sender, `at_box`: refused rather than queued), StartSpec `started_by`, `coordination` (the states above, for agents the asker reaches), `watches_handover`; `coordinate` gains agents.send_as, agents.start_as, agents.close_as, actors.read (list/show/who/coordinators/apps), agents.coordination, grants (minted in-call, used after); a long tool (`waits`: the argument giving how long it may wait) | AgentAPI next free (10.30 is step 36's A2), apps 1.15 |
-| 37.3b | The app answers the coordination tools and `lighthouse groups` (tools named `group_*`: `groups_*` would start with the Manage groups app's name, refused since 37.2); its loop fires watches and closes subagents; the open watches handed over from agents.db (`watches_handover`, idempotent by their ids, asked at start and at each look until 37.3c, so one set the old way during the update is not lost); `galaxia actors` and `lighthouse groups` call only the app's tools; actor_tools.ts and /api/groups/manage go | -- |
+| 37.3b | The app answers the coordination tools and `lighthouse groups` (tools named `group_*`: `groups_*` would start with the Manage groups app's name, refused since 37.2); its loop fires watches and closes subagents; the open watches handed over from agents.db (`watches_handover`, idempotent by their ids, asked at start and at each look until 37.3c, so one set the old way during the update is not lost); `lighthouse actors` and `lighthouse groups` call only the app's tools; actor_tools.ts and /api/groups/manage go | -- |
 | 37.3c | AgentAPI 11.0: actors_* write ops, the `agent` caller and the watches table gone; what an older client breaks on (the VM's test Lighthouse among them) and how it is told to update | AgentAPI 11.0 |
 
 Rehearsals (the coordinator's conditions): on a copy of the whole home holding open watches, every watch survives once
@@ -15023,7 +15023,7 @@ actors_wait pending across the update both come through; the coordinator's own t
   `watches_handed`; service/watches.py's `check` = `looks` + acting on each (`tell_look`, `tell_moved`),
   service/actors.py's `subagents_due` = `subagent_looks` + closing, so the agent service's own watches and the app's
   are told by the same code; handlers/watching.py.
-- **Grants** (agents/grants.ts; galaxia.db `grants`, owner "agents"): TELL_END and CLOSE_ANSWERED (CLOSE_SELF declared,
+- **Grants** (agents/grants.ts; lighthouse.db `grants`, owner "agents"): TELL_END and CLOSE_ANSWERED (CLOSE_SELF declared,
   unused: self-close stays the agent layer's).
 - **Apps protocol 1.15**: a tool's `waits` (first party alone; apps/tools.ts bounds it at 600 s and gives its backend
   660 s); `coordinate`'s actors.call_as (allowlist), grants.mint / revoke / handover / handed, watches.look / tell,
@@ -15038,17 +15038,17 @@ actors_wait pending across the update both come through; the coordinator's own t
   same 3 s, one `watches.look` call a look for all its watches -- a watcher told 0-3 s after its target's turn ends,
   as today.
 
-##### As built (37.3b): the galaxia app answers coordination
+##### As built (37.3b): the lighthouse app answers coordination
 
-- **The app's tools** (apps/galaxia): every actors_* tool by its name as agents always called it -- its description
-  and parameters the agent call's of before, word for word (platform test galaxia_app_tools: the app's tools as agents
+- **The app's tools** (apps/lighthouse): every actors_* tool by its name as agents always called it -- its description
+  and parameters the agent call's of before, word for word (platform test lighthouse_app_tools: the app's tools as agents
   are given them equal actor_tools.ts's of the agent calls); actors_wait waits (`waits = "seconds"`). An agent call an
   app names as written is that app's: answered as its (actor_tools.ts's `ownedBy`), and listed where agents always
   found it, in the same order, as the platform listed it (the app's words, but for its label before each). send, new, close, wait and the reads go through actors.call_as (the agent layer's rules, its answer); when,
   watches and unwatch are the app's own (agent_tools/coordination.py), in the agent layer's words: the target as
-  `galaxia actors` shows it (AgentAPI 10.35: actors_find's `shown`; `coordinate`'s actors.shown for the watches list).
+  `lighthouse actors` shows it (AgentAPI 10.35: actors_find's `shown`; `coordinate`'s actors.shown for the watches list).
 - **What it keeps** (agent_tools/keeper.py, store.py): each watch and subagent as it is now, with its grant, in a
-  SQLite file of the app's own folder (<home>/apps/galaxia/data/coordination.db, mode 0600) -- not the log: the app's
+  SQLite file of the app's own folder (<home>/apps/lighthouse/data/coordination.db, mode 0600) -- not the log: the app's
   instance is the home's own, which keeps no events, and nothing that builds a context, a history or a Chat view reads
   an app's folder, so a grant's token never reaches one. Read back at the app's start; a watch kept told before it is
   forgotten, so one told is never told again.
@@ -15067,7 +15067,7 @@ actors_wait pending across the update both come through; the coordinator's own t
   nothing for said not done (told.ts's `appRestarted`, `appUnknown`). A narrow case left: the app going between a
   subagent's start and keeping its grant leaves that grant unkept, so that subagent is not closed once it answers
   (it stays open, as one started to stay).
-- **`galaxia actors`**: when, watches and unwatch ask the app's tools (POST /api/apps/agent/call, as the list's
+- **`lighthouse actors`**: when, watches and unwatch ask the app's tools (POST /api/apps/agent/call, as the list's
   operations do; the run's token its bearer, none from a plain shell -- the platform's run check, the agent service's
   rule); the rest asks the agent service as before, until 37.3c drops its `agent` caller. `--json` of when, watches
   and unwatch leaves a null field out, as the tools' answers do; what each prints is the same.
@@ -15083,11 +15083,11 @@ actors_wait pending across the update both come through; the coordinator's own t
 
 ##### As built (after 37.3b): a program's command runs as its agent
 
-- **Who a program's command runs as** (agents/identity.ts): a command a galaxia_exec program runs through its executor
+- **Who a program's command runs as** (agents/identity.ts): a command a lighthouse_exec program runs through its executor
   (`run`) is given its agent's identity in its environment, as its harness's own commands already were (Claude Code's
-  shell, translated into the executor's run: model_calls/machines.py's `carrying`) -- GALAXIA_AGENT, GALAXIA_RUN_TOKEN
-  (the token the agent's own galaxia_exec call carried, checked at its route: the caller's own, never one the program
-  gave, never another agent's; none, unset, where the call carried none) and GALAXIA_PLATFORM -- so `galaxia actors`
+  shell, translated into the executor's run: model_calls/machines.py's `carrying`) -- LIGHTHOUSE_AGENT, LIGHTHOUSE_RUN_TOKEN
+  (the token the agent's own lighthouse_exec call carried, checked at its route: the caller's own, never one the program
+  gave, never another agent's; none, unset, where the call carried none) and LIGHTHOUSE_PLATFORM -- so `lighthouse actors`
   and `lighthouse apps` in it act as that agent. In that one command's environment alone: the executor keeps `env` in no
   record (executor.ran), output or listing; the program's record of its call is of the arguments the program gave. A
   command on another machine's executor is given none of it.
@@ -15102,18 +15102,18 @@ actors_wait pending across the update both come through; the coordinator's own t
   the application told; the platform's routes use a check they kept (PROVEN_MS) only if it was made after the
   agent's run last ended (its row's `ended`: RunTokens' `check`), and forget an agent's checks as they are told it
   closed (`agent_closed`: RunTokens' `forget`).
-- **Live** (scratch home, a Haiku Claude Code agent): `galaxia actors list` from its galaxia_exec program answered as
+- **Live** (scratch home, a Haiku Claude Code agent): `lighthouse actors list` from its lighthouse_exec program answered as
   it; from a plain terminal, "which actor asks?" (and `--as` it, refused: no token); another agent's `executor_output`
-  of its command refused; after it was closed, its run's token refused at once (`galaxia actors list`, `watches`,
+  of its command refused; after it was closed, its run's token refused at once (`lighthouse actors list`, `watches`,
   through the agent service); no token in any file of the home.
 
 ##### As built (37.3c): AgentAPI 11.0, the platform the agent service's one caller
 
 - **The agent caller gone** (service/callers.py): the agent service answers the platform alone. An agent's hello --
-  a `galaxia actors` of before 11.0, a client machine's over its link, one run from an older checkout -- is refused,
+  a `lighthouse actors` of before 11.0, a client machine's over its link, one run from an older checkout -- is refused,
   told to update its Lighthouse (callers.py's AGENT_REFUSED). `run_of` stays: the platform's routes check a call's run
   token by it.
-- **`galaxia actors`** (cli/actors.py): every op asks the galaxia app's tool actors_<op> through the platform (POST
+- **`lighthouse actors`** (cli/actors.py): every op asks the lighthouse app's tool actors_<op> through the platform (POST
   /api/apps/agent/call, the run's token its bearer), as the list's operations and the watches did since 37.2 and
   37.3b -- the app makes the agent layer's calls as the agent (`actors.call_as`). What each prints is what it printed;
   `--json` leaves a null field out, as the tools' answers do; a wait's call is given its time and a minute more, and the
@@ -15137,20 +15137,20 @@ actors_wait pending across the update both come through; the coordinator's own t
   this in the same push, add theirs):
   - Within one home nothing mixes: an update restarts the platform and the agent service together (the supervisor,
     `lighthouse restart`, the desktop app's update), so a 10.x platform never asks an 11.0 agent service there.
-  - A 10.x part reaching an 11.0 agent service -- another machine's platform over its link, a `galaxia actors` run
+  - A 10.x part reaching an 11.0 agent service -- another machine's platform over its link, a `lighthouse actors` run
     from a 10.x checkout against an 11.0 home -- is refused at its hello by rpc's rule for majors, in its words: "the
     server at <socket> (pid N) serves agent_api 11.0, its client speaks 10.x: they refuse each other (a server serves
     the same major, its minor or older)". The platform says so in its log ("not connected to the agent layer's agent
-    service yet: ...") and keeps asking; `galaxia actors` prints it and exits 1. The side on the older major is the one
+    service yet: ...") and keeps asking; `lighthouse actors` prints it and exits 1. The side on the older major is the one
     to update; nothing is half done.
-  - The VM's test Lighthouse (`~/.galaxia-livetest`, at d3253436, AgentAPI 10.x) runs a home of its own and reaches no
+  - The VM's test Lighthouse (`~/.lighthouse-livetest`, at d3253436, AgentAPI 10.x) runs a home of its own and reaches no
     other home's agent service: it keeps working as it is, and moves to 11.0 whole when it is updated to this commit or
     later (its supervisor restarting its platform and agent service together). Its open watches and subagents, kept
-    in its agents.db then, are handed to its galaxia app on that update, as on any home from before 37.3b.
+    in its agents.db then, are handed to its lighthouse app on that update, as on any home from before 37.3b.
   - An agent's hello of 11.0's own code (none ships one): refused with AGENT_REFUSED's words, to update Lighthouse.
   - An actor the platform does not run -- no session of the platform's (a harness started outside Lighthouse, never
-    adopted) -- can no longer use `galaxia actors`: the platform refuses it ("<id>: not an actor this platform runs"),
-    as it already refused its MCP tools and `lighthouse apps`. Started from Lighthouse (the list's +, `galaxia actors new`),
+    adopted) -- can no longer use `lighthouse actors`: the platform refuses it ("<id>: not an actor this platform runs"),
+    as it already refused its MCP tools and `lighthouse apps`. Started from Lighthouse (the list's +, `lighthouse actors new`),
     it can.
   - D2's removals (step 36's D): `events`' `turns`, `user_turns`, `cwd` and `calls`, an Event's and an AppEvent's
     `reading` and a part's `files` (their types, Reading and CallFiles) -- and with them the system tier's
@@ -15159,14 +15159,14 @@ actors_wait pending across the update both come through; the coordinator's own t
     first party alone, with no compatibility promise ("Apps: the contract"), so the apps protocol keeps its
     version. A 10.x platform that would still pass them on is refused at its hello as above; nothing else asks.
 - **10.36 into 11.0, one bump** (step 41, landed first): AgentNow's `unsent` and SentTo's `waits` come into 11.0 as
-  they were. An agent's actors_send and `galaxia actors send` give `session.waits` as the agent service answers it,
+  they were. An agent's actors_send and `lighthouse actors send` give `session.waits` as the agent service answers it,
   through the app's call_as, which passes an agent call's answer whole (`--json` prints it; the words are main's, as
   before); Chat reads `unsent` from AgentNow, which 11.0 leaves as it was.
 - **A call refused as Lighthouse restarts** (its own commit after 11.0): one refused before it began -- the platform
   stopping (the agent service's client's `leave`), its agent service restarting with no next one in time: rpc's
   "unavailable" -- is answered in MCP's terms (mcp.ts's `refusing`, agent_routes.ts): a tool's call its tool's error,
   "<tool>: not done -- Lighthouse is restarting. Call it again in a few seconds."; another request a JSON-RPC error
-  (NOT_BEGUN, -32003) in the same words; `galaxia actors`' call (/api/apps/agent/call) the tool's error, answered 200.
+  (NOT_BEGUN, -32003) in the same words; `lighthouse actors`' call (/api/apps/agent/call) the tool's error, answered 200.
   Before, the route's read of the sessions threw it, answered HTTP 500, which a harness showed as its own failure
   ("Error POSTing to endpoint: ..."). The wait cut short says to call again in a few seconds, not at once (told.ts's
   `cutShort`).
@@ -15200,7 +15200,7 @@ actors_wait pending across the update both come through; the coordinator's own t
 
 #### Step 38: one database service, the plan
 
-**The user's, 2026-12-08.** Every Lighthouse database -- log.db, agents/context.db, agents/agents.db, galaxia.db -- is opened
+**The user's, 2026-12-08.** Every Lighthouse database -- log.db, agents/context.db, agents/agents.db, lighthouse.db -- is opened
 by one process alone, the database service; every read and write of every other process goes through it, and it
 handles the transactions of their reads and writes side by side. One server for now: no copies kept in step, and the
 cost of a transaction's round trips is not a concern yet. Reaching the service over the network, later, should then
@@ -15214,15 +15214,15 @@ carried (step 32.2a's endpoints).
 
 | Phase | What | Switched |
 |---|---|---|
-| 38.1 | The service (galaxia/core/db/server.py, served by the log service's process on run/db.sock; db.json), the Python client (client.py: a sqlite3 connection's surface), the platform's synchronous client (src/connections/services/db_client.ts: node:sqlite's), the change feeds, the guard | nothing |
+| 38.1 | The service (lighthouse/core/db/server.py, served by the log service's process on run/db.sock; db.json), the Python client (client.py: a sqlite3 connection's surface), the platform's synchronous client (src/connections/services/db_client.ts: node:sqlite's), the change feeds, the guard | nothing |
 | 38.2 | agents.db: agents/db.py's opener and transactions, git_found's -- what is still there then: step 37.3 takes the watches table and the actors_* writes of agents/service out (37.3b, 37.3c), so ask the coordinator or 7133bca3 first, and port none of what is about to go | agents.db |
-| 38.3 | galaxia.db: the platform's store (store.ts) on the synchronous client; its backups | galaxia.db |
+| 38.3 | lighthouse.db: the platform's store (store.ts) on the synchronous client; its backups | lighthouse.db |
 | 38.4 | context.db: the context workers' connection (store/connection.py, overlay.py, building.py) and the agent service's reads of it | context.db |
 | 38.5 | log.db's direct readers (core/log/query.py, writes.py, knowledge/feed.py, placement.py, watched.py, organization/members.py, launching.py, `lighthouse config`, the test harness's homes) and the readers through query.py's connection -- knowledge/history/events.py and step 36's drawn.py (its `span`, AgentAPI 10.29's `events` tail and openings) among them; step 39's held log connection (the agent service's one holder, kept open between requests), taken over; the guard then whole -- **waits for the network step** (below) | log.db |
 
 Beside the work in progress (the coordinator, 2026-12-08; nobody waits): step 36's new reads (36 A: drawn.py, events.py's
 `span`) take their connection from core/log/query.py, which 38.5 switches after they land, drawn.py with them; step 37's watches copy reads agents.db through
-agents/db.py, so works before or after 38.2; galaxia.db's tree code keeps its calls, 38.3 touching store.ts and the
+agents/db.py, so works before or after 38.2; lighthouse.db's tree code keeps its calls, 38.3 touching store.ts and the
 database type alone.
 
 **Required (the coordinator, 2026-12-08), settled in 38.1:**
@@ -15232,7 +15232,7 @@ database type alone.
    locking mode, no assumption it is the only writer, the feeds reading each database's `data_version` (anyone's
    commits). Each switching phase rehearsed with an agent running across the update.
 3. The time limit on write transactions never cuts a legitimate long writer: which are exempt, and how (below).
-4. The platform's synchronous client blocks its main thread on every galaxia.db call: its cost per call measured
+4. The platform's synchronous client blocks its main thread on every lighthouse.db call: its cost per call measured
    (38.1), and per user action -- the list drawn, a regroup, a task opened -- before and after 38.3.
 5. The service down or restarting: said plainly, recovered from when it is back, never hung (tested in 38.1).
 6. A guard: no process opens a Lighthouse database but through the clients (agy's own database and the checks that a
@@ -15240,7 +15240,7 @@ database type alone.
 
 ##### As built (38.1)
 
-- **The service** (galaxia/core/db/server.py; its interface db.json, db 1.0): started by the log service's process
+- **The service** (lighthouse/core/db/server.py; its interface db.json, db 1.0): started by the log service's process
   beside log.sock (`start`: run/db.sock, home.py's `db_socket`), stopped with it -- one process holds the home's
   lock, so one service a home. A client's `open` makes a SESSION: one SQLite connection inside the service, read-only
   unless asked to write, other databases attached under names (the context side reads the log beside its tables).
@@ -15269,7 +15269,7 @@ database type alone.
   service says it was not committed, else answering what the service recorded (rowcount, lastrowid); inside one, it
   raises TransactionLost, unless it was the COMMIT and the service says it was committed. A schema statement run on its
   own is run again as it is (made to run twice: IF NOT EXISTS). Tested by a service that ends at a commit
-  (GALAXIA_DB_TEST_EXIT: after it, before it), started again: each write lands once.
+  (LIGHTHOUSE_DB_TEST_EXIT: after it, before it), started again: each write lands once.
 - **Down (required 5):** a Python client waits RECONNECT_WAIT (3 s) for the service, then DbDown, its words plain ("it
   is not running, or is starting again -- Lighthouse's supervisor starts it again by itself"); the platform's client
   1 s, and while the service was found down a moment ago, one try a call (no wait where nothing listens), so the
@@ -15309,7 +15309,7 @@ database type alone.
 
 ##### As built (38.2): agents.db
 
-- **Its two opens** (galaxia/agents/db.py's `read` and `write`, `transaction` and `reading` theirs) are sessions of
+- **Its two opens** (lighthouse/agents/db.py's `read` and `write`, `transaction` and `reading` theirs) are sessions of
   the home's database service (`_session`: client.connect, autocommit as isolation_level=None made it, typed as the
   sqlite3 connection it reads and writes as). Every table's code -- execution's sessions, claims, run tokens, the old
   rule; organization's scopes; knowledge's caches and git_found's; the agent service's watches until step 37.3 takes
@@ -15323,20 +15323,20 @@ database type alone.
   nothing of it committed. A `with transaction(...)` block is the caller's, so it is not run again by db.py: it raises
   as a lock timeout does, and a write on its own is retried by the client only where the service says it was not
   committed (38.1).
-- **Which service:** the one GALAXIA_DB_SOCKET names, else the home's run/db.sock (client.py's `socket_for`, by the
-  database's home: `root`'s for a command run for another home). The agent service sets GALAXIA_DB_SOCKET to its home's
-  as it ensures the log service (service/process.py, beside GALAXIA_LOG_SOCKET), and the context service as it starts
+- **Which service:** the one LIGHTHOUSE_DB_SOCKET names, else the home's run/db.sock (client.py's `socket_for`, by the
+  database's home: `root`'s for a command run for another home). The agent service sets LIGHTHOUSE_DB_SOCKET to its home's
+  as it ensures the log service (service/process.py, beside LIGHTHOUSE_LOG_SOCKET), and the context service as it starts
   (context/service.py): what they start -- agents, their hooks, executors, the relays -- inherits it. A process started
   before the update opens the file itself still, beside the service: SQLite's lock the rule (38.1, required 2).
 - **The suite's service** (tests/_suite_home/db.py): the tests' homes are throwaway folders with no services, so as
-  the suite starts one service is started for the test process and what it starts -- galaxia/core/db/server.py's
+  the suite starts one service is started for the test process and what it starts -- lighthouse/core/db/server.py's
   `main`, serving every database under the temporary folder (`--root`), ending with its parent -- and
-  GALAXIA_DB_SOCKET names it; one that names anything else (the user's own home's, from a shell) is replaced, as
-  GALAXIA_HOME is. A test of a home's own service finds that one by its home (test_db_service.py's `own_service`).
+  LIGHTHOUSE_DB_SOCKET names it; one that names anything else (the user's own home's, from a shell) is replaced, as
+  LIGHTHOUSE_HOME is. A test of a home's own service finds that one by its home (test_db_service.py's `own_service`).
 
-##### As built (38.3): galaxia.db
+##### As built (38.3): lighthouse.db
 
-- **The store opens no file** (galaxia/platform/src/shared/store.ts): `read`, `write`, `transaction`, `told` and
+- **The store opens no file** (lighthouse/platform/src/shared/store.ts): `read`, `write`, `transaction`, `told` and
   `upgrade` open sessions by the Opener the Store is given -- `SqlDb`, what the store and the tables' code use of
   node:sqlite's DatabaseSync (prepare's run/get/all, exec, isTransaction, close), so relationships/tree/nodes.ts,
   migrations.ts and relationships/leads.ts are typed by it and otherwise unchanged. main.ts gives it
@@ -15353,12 +15353,12 @@ database type alone.
   not a stack's name, nor a 500; the home's wakes read it again (`notReadNow`). The next request works once the
   service is back. Rehearsed on a copy of the user's home: the supervisor held, the service killed --
   a folder made answers "unavailable" with the words in 0.6 s (the next at once), and is made 0.3 s after it is back.
-- **A script in a transaction** (galaxia/core/db/sql.py's `statements`, server.py's `_script`): node:sqlite's exec of
+- **A script in a transaction** (lighthouse/core/db/sql.py's `statements`, server.py's `_script`): node:sqlite's exec of
   several statements runs them in the open transaction; the service ran a script by Python's executescript, which
   commits an open transaction first -- the untie's test (a trigger made inside a transaction) caught it. The service
   now runs a script's statements one by one in the session's own transaction; Python's client sends the COMMIT first
   itself, as sqlite3's executescript does. Tested both ways (test_db_service.py).
-- **The platform's tests:** one database service for the run (galaxia/platform/test/db_service.ts, imported first by
+- **The platform's tests:** one database service for the run (lighthouse/platform/test/db_service.ts, imported first by
   package.json's `--import`, serving every database under the temporary folder, as the Python suite's), each test
   store given its Opener; db_client.test.ts's own services found by their homes.
 
@@ -15369,7 +15369,7 @@ database type alone.
   log service writes it), their pragmas and the schema made as before; building.py's group-policy read is a read-only
   session (the service down raised as it is, not taken for no policy).
 - **The overlay** (a harness's side call reads through it, writing nothing of the file): its authorizer is a callback of
-  the connection, so it runs where the connection is -- galaxia/core/db/overlay.py, a session opened `overlay`
+  the connection, so it runs where the connection is -- lighthouse/core/db/overlay.py, a session opened `overlay`
   (db.json 1.1, asked only where wanted, so a 1.0 service serves every other session): read only, a write writes a
   copy of its table in the session's temp schema, its transactions begun as sqlite3's legacy control begins them
   (after the copy is made). agents/context/store/overlay.py is that session.
@@ -15382,7 +15382,7 @@ database type alone.
 - **The log service down:** the database service is in its process, so down with it. A context session waits
   DOWN_WAIT (1 s; connection.py, the client's `down_wait`) for it to answer again, then DbDown, which a model call's
   answer says as the log down (ops.py `_rewrite`: an error, the harness's own messages sent), as a failed insert was.
-- **A home built before Lighthouse runs on it** (galaxia/testing/home.py `build`, the browser tests' server) runs the
+- **A home built before Lighthouse runs on it** (lighthouse/testing/home.py `build`, the browser tests' server) runs the
   context side's calls in its own process: a database service there for the while, where none is named or answers.
 - **A table's columns, asked once a read:** `PRAGMA table_info(...)` asked again is answered by the Python client's
   session, without a round trip, (1) within a transaction, after its first answer -- the transaction's snapshot holds
@@ -15404,7 +15404,7 @@ database type alone.
 
 ##### 38.5 waits for the network step (the user, 2026-12-09)
 
-Step 38 stops at 38.4. agents.db, galaxia.db and context.db are opened by the service alone; log.db's direct readers
+Step 38 stops at 38.4. agents.db, lighthouse.db and context.db are opened by the service alone; log.db's direct readers
 (38.5's row above) still open it themselves -- tests/test_db_guard.py's TO_SWITCH keeps them listed -- until the
 network step after step 38.
 
@@ -15437,7 +15437,7 @@ waited an hour (STATEMENT_WAIT_MS) for each call's answer, on the platform's onl
 at once -- its socket closes or refuses -- but one alive and not answering held the platform an hour a call, and more:
 `open` and a lost write's `committed` waited the hour too, a lost write's outcome left unanswered escaped as the client's
 own Lost, and nothing marked the service, so the next call waited its hour again. No HTTP, no timers, every agent's
-tools held. The hour bought nothing: galaxia.db is small (0.76 MB on the live home), its slowest statement -- a
+tools held. The hour bought nothing: lighthouse.db is small (0.76 MB on the live home), its slowest statement -- a
 VACUUM INTO, a schema step -- takes milliseconds, and the waits that may be long are bounded already: the write lock's
 (the session's `timeout`, 8 s, then "database is locked", as node:sqlite's busy timeout said it before 38.3) and
 SQLite's own busy wait in the service (the same). Read for deadlocks: the service's locks are taken session, then
@@ -15448,7 +15448,7 @@ database, then service; the turn's Condition is let go while waiting, the idle m
   as the store opens its sessions -- or LONG_WAIT_MS (120 s) for a session opened `long` (the schema steps at the
   platform's start); a lost write's `committed` the same, a close 2 s. Deadlines on the monotonic clock.
 - **Past it, one plain failure:** DbDownError, "the database service at S has not answered for 15 s: it is stuck or
-  overloaded -- Lighthouse starts it again if it stays stuck (its watch, galaxia/core/db/watch.py); try again in a
+  overloaded -- Lighthouse starts it again if it stays stuck (its watch, lighthouse/core/db/watch.py); try again in a
   moment" (the watch's clause since the watch, below); a write's (a COMMIT, a write alone) adding "whether this change was saved is
   not known"; inside a transaction TransactionLostError, "this transaction was rolled back, nothing of it saved" -- the
   same for another session's transaction on the dropped connection, at its next statement. TransactionLostError's code
@@ -15466,7 +15466,7 @@ database, then service; the turn's Condition is let go while waiting, the idle m
   a statement unanswered inside a transaction, another session's transaction, a COMMIT and a write alone; a lost
   write's outcome unanswered; a service that takes a connection and never says hello (down, ~2 s). The real service's
   behaviour, unchanged: db_client.test.ts.
-- **Measured** (a copy of the home; its galaxia.db through the service as the platform's client reads and writes it --
+- **Measured** (a copy of the home; its lighthouse.db through the service as the platform's client reads and writes it --
   a row by key, 50 rows, a write transaction -- beside 0, 2, 4 and 8 processes each looping a model call's context read
   through the same service, 20 s each; the machine loaded by other suites, load 13-24). Per call, ms:
 
@@ -15481,11 +15481,11 @@ database, then service; the turn's Condition is let go while waiting, the idle m
   Slower beside the context reads -- the service's one process encodes their rows, ~7 MB a read -- but the slowest
   call seen, 561 ms, is a thirtieth of the 15 s wait: a service merely busy is never taken as stuck.
 
-**The watch: a stuck service started again** (galaxia/core/db/watch.py; the coordinator's choice, 2026-12-09). A
+**The watch: a stuck service started again** (lighthouse/core/db/watch.py; the coordinator's choice, 2026-12-09). A
 service of its own, `db-watch`, started by `lighthouse start` after the log service and restarted by an update where
 core.db changes -- not the supervisor's code, whose change is a full restart that ends every agent (core/restarts.py's
 FULL). Every 5 s it asks the database service on a connection of its own: its hello, `stats`, a read-only session of
-galaxia.db and a statement in it, 2 s for all (an error answered is an answer; nothing listening is down, never
+lighthouse.db and a statement in it, 2 s for all (an error answered is an answer; nothing listening is down, never
 counted: the supervisor starts a process that died, the service that cannot start tries again by itself). Silent
 30 s while the supervisor lists the log service's process running, the same pid, started more than 60 s before (a log
 opening builds its index first, ~22 s on the live home -- no restart loop on a slow open), it has the supervisor send
@@ -15538,7 +15538,7 @@ fe1ca912). (2) The index. Three parts, each its own commit:
 | Part | What |
 |---|---|
 | 39a | The index `events_conversation_type`; programs', agents' records' and deliveries' reads through it (no AgentAPI change) |
-| 39b1 | One reading of what a call did to files, from what the call says (galaxia/agents/knowledge/history/call_files.py), for Chat's turn_files; git attribution gone; AgentAPI 10.34: `reading` {} and `cwd` read for nothing (both taken away at 37.3c's 11.0) |
+| 39b1 | One reading of what a call did to files, from what the call says (lighthouse/agents/knowledge/history/call_files.py), for Chat's turn_files; git attribution gone; AgentAPI 10.34: `reading` {} and `cwd` read for nothing (both taken away at 37.3c's 11.0) |
 | 39b2 | The other readers on it -- files.py's writers (`actors_who`, the Files app's "changed lately", LaTeX's who-changed) and `actors_show`'s changed files -- temporary folders left out (the user's choice, 2026-12-09) |
 | 39c | The commands cache kept on the session's own writes (and the deliveries and programs' records the build reads), and the agent service's connection kept open, no read transaction held between requests |
 
@@ -15579,19 +15579,19 @@ fe1ca912). (2) The index. Three parts, each its own commit:
     their time is git attribution's, 39b's.
 
 **39b1, as built.**
-- **call_files.py** (galaxia/agents/knowledge/history/): what a call did to files, from what it says -- the one reading,
+- **call_files.py** (lighthouse/agents/knowledge/history/): what a call did to files, from what it says -- the one reading,
   for Chat's turn files. `Reading(cwd)` reads a turn's calls in order, each `.call(part, result, recorded)` ->
   [{path, kind (read, hit, write, edit, delete), blocks, created, checked}]: a read's file and the lines its output
   shows; a write's, an edit's or a patch's file and its text, an edit placed among the lines the turn's calls saw of the
-  file (`place`, files.py's of before step 36); a shell command's own writes (galaxia/utils/files/shell.py's
+  file (`place`, files.py's of before step 36); a shell command's own writes (lighthouse/utils/files/shell.py's
   `shell_changes`: `>`, `>>`, `tee`, `sed -i`, a Python script's replacements -- and, new, `rm`, `mv`, `cp`) and the
   files its output prints (`shell_reads`); a search's matches. The executor's records (`file_touched`) are read for its
   own file tools alone (`executor_own`: executor_read, _write, _replace, ...: exactly what each did); a command's
   record -- File activity's, what it found on disk as the command ran -- is not. The parsing stays the library's
-  (galaxia/utils/files: readings.py, shell.py): no log there.
+  (lighthouse/utils/files: readings.py, shell.py): no log there.
 - **turn_files.py** reads each call through it -- a call not the turn's too, for the lines it knows -- and the
   executor's records of the turn's executor calls alone. Gone: git attribution (`_by_git`, calls.py's `touch_reading`,
-  `worktrees`, `git` and its readers, galaxia/utils/files/git_found.py and its tables' keeping in agents.db -- a home's
+  `worktrees`, `git` and its readers, lighthouse/utils/files/git_found.py and its tables' keeping in agents.db -- a home's
   file keeps them, unread), the hook's "named" fallback, the "changed while this ran" and "changed by git" notes;
   readings.py's `git`, `trees`, `git_tree`, `TOUCH_ID`. A file's `git` is [] and a command's `git` none (AgentAPI's
   fields until 11.0).
@@ -15615,17 +15615,17 @@ fe1ca912). (2) The index. Three parts, each its own commit:
   `files` in a page's parts), the executor's records paired with its file tools' calls by `<run>:<n>`.
 
 **39b2, as built** (the user's choice, 2026-12-09: the readers switched, files in temporary folders left out).
-- **Who changed a file lately** (files.py's `writers`: `galaxia actors who`, the Files app's "changed lately",
+- **Who changed a file lately** (files.py's `writers`: `lighthouse actors who`, the Files app's "changed lately",
   LaTeX's who-changed, AgentAPI's `writers`): what each call said it changed -- call_files.py's `changed`, a call's own
   words with no lines worked out (a write, an edit, a patch; a command's own writes, parsed only where it holds one of
   them: `>`, `tee`, `sed`, `rm`, `unlink`, `mv`, `cp`, `python`), its paths from the session's folder (each event's
   `p_cwd`) -- and, for the executor's file tools, its records, held until their call is read (a program's call is
-  recorded as it ends). A galaxia_exec program's commands by their exec_call records; a record of any other call
+  recorded as it ends). A lighthouse_exec program's commands by their exec_call records; a record of any other call
   (File activity's watcher's) is not read. Not a file in a temporary folder (readings.py's `temporary`); Chat's
   turn_files keeps showing those. Kept, by the database's file (`_Said`), and read on from the newest row read --
   the fields of a record and of a program's call read alone (json_extract), not their payloads -- two days of it at
   most. who.py's rule for a change no call names stays the library's, and no change is such now.
-- **An actor's latest turn's changed files** (listing.py's `latest`, `galaxia actors show`): the turn's files as
+- **An actor's latest turn's changed files** (listing.py's `latest`, `lighthouse actors show`): the turn's files as
   Chat lists them (AgentAPI's turn_files, part "files"), those a call changed, but in a temporary folder -- no
   record's, no call's `files` (none since 39b1: that was what fell back to them).
 - **Measured** (the copy, the 24 hours to its newest row): `actors_who` of one file read every record of the day at
@@ -15676,16 +15676,16 @@ fe1ca912). (2) The index. Three parts, each its own commit:
 **What (the user's, 2026-12-08).** File activity -- which files agents' calls read and changed, found on disk as they
 ran (`file_touched`), and the notices before each call of files a conversation names that changed on disk
 (`environment_update`) -- is an app of its own repository, ai-lighthouse-project/lighthouse-file-activity (private), and Lighthouse
-comes without it: "a galaxia installed should run without the file activity app (at least for now)". Not in Lighthouse's
+comes without it: "a lighthouse installed should run without the file activity app (at least for now)". Not in Lighthouse's
 index of apps either. Its notices go with it: "the policy side code should stay the same, just that there is no
 context being sent through that specific source".
 
-**What moved.** apps/file_activity/, and the modules only it used: galaxia/utils/files/touches.py, watch.py and
+**What moved.** apps/file_activity/, and the modules only it used: lighthouse/utils/files/touches.py, watch.py and
 mentions.py (its package's file_activity/touches.py, watch.py, mentions.py now), with their tests (test_file_activity.py
 and file_poller_before.py; test_utils_files.py's CheckTest and WatchTest) and the `watchdog` dependency. The repository
 starts with one commit naming f523ab64 as its source: the app's history, and the decisions its messages quote, stay here.
 
-**What stays.** The context sources' machinery (galaxia/agents/context/sources/, galaxia_app.context_source, the
+**What stays.** The context sources' machinery (lighthouse/agents/context/sources/, lighthouse_app.context_source, the
 manifest's [context_source]), for any app. shell.py and rules.json (the agent layer's view reads calls by them, and the
 app from Lighthouse's). The executor's own `file_touched` records, of its file tools. The log's records File activity made
 (283,571, 1.73 GB on the user's home): kept, the log's rows never deleted (the user's).
@@ -15699,14 +15699,14 @@ that none has (it refused the file's own before: Save failed on such a home).
 **What an update does.** The app was run from the checkout's apps/ (found.py's SHIPPED): updated, it is found no more,
 and the agent service starts it no more. Its data folder (<home>/apps/file_activity/: the folders it watched, its log)
 is left as it is. Installed from its repository, its context source is not run: found.py runs a first party app's
-alone (shipped, or in a folder GALAXIA_FIRST_PARTY_APPS names) until Lighthouse can grant one what it asks.
+alone (shipped, or in a folder LIGHTHOUSE_FIRST_PARTY_APPS names) until Lighthouse can grant one what it asks.
 
 **What agents lose.** The change notices (3,010 on the user's home from Dec 1 to Dec 8), on the home and on clients'
 copies (32.3d2). Files a command changes without naming them are known only to readers that find them otherwise.
 
 **Tests.** The machinery's end-to-end tests (tests/context: test_server, test_codex_context_manager's RealServerTest)
 run a context source of the tests' own, tests/context/apps/notices/ (a notice of each file changed under the call's
-folder), first party by GALAXIA_FIRST_PARTY_APPS and on by the test home's [groups] (tests/context/notice_source.py);
+folder), first party by LIGHTHOUSE_FIRST_PARTY_APPS and on by the test home's [groups] (tests/context/notice_source.py);
 context_lines.py's Service passes those two variables on.
 
 **40.1: a source's process left from before, stopped (2026-12-09).** Found after step 40 landed, on a scratch home of
@@ -15731,7 +15731,7 @@ copy whose app is gone (kept while the client is not reached), and one with no r
 
 Found live (7133bca3, 2026-12-09): a subagent started 0.5 s before `lighthouse restart --log --machines --agents --context
 --hooks --web` never ran its first message, though the log had `chat_sent` and `delivered` for it. Reproduced with
-the stub harness (GALAXIA_STUB_HARNESS=1) for Claude Code and Codex alike: a message sent, the restart 0.3 s after.
+the stub harness (LIGHTHOUSE_STUB_HARNESS=1) for Claude Code and Codex alike: a message sent, the restart 0.3 s after.
 
 Why. A new terminal's first message is typed later -- once its message box has the keys and its tools are listed
 (TOOLS_WAIT, 10 s) -- by a thread of the agent service's runner (`_first_message`); so are the messages held while its
@@ -15761,7 +15761,7 @@ The rule now:
    Chat says "the agent service stopped while it was being sent; it may not have reached the agent": whether it was
    typed just before is not known, so a resend is no surprise duplicate. (Chat says each as a statement: "not sent:
    <why>" where it surely was not.)
-4. **The sender told the truth.** `galaxia actors send`'s `session.waits` (AgentAPI 10.36's SentTo) says a message was
+4. **The sender told the truth.** `lighthouse actors send`'s `session.waits` (AgentAPI 10.36's SentTo) says a message was
    taken and not given yet, and what it waits for: its harness to start, or its agent's turn to end. `sent` stays
    true: it was taken, and will be given or said not sent.
 
@@ -15783,8 +15783,8 @@ platform of its own, and the tests run side by side:
   `oneProcess()` launches Chrome otherwise) costs little. Its output: `test-results/<project>/platform-w<n>.log`.
 - **Four kinds of home**, one per kind of project (`homeKind`): `host` (the test apps), `bare` (no app),
   `platform` (Beacon, the first party test apps) and `fresh` (a first run's), as the four webServers were.
-- **The platform under test**: the TypeScript one, the live one since 15.11 (the Python one, `GALAXIA_E2E_PLATFORM=python`
-  and `e2e.mjs --platform python`, gone with 15.12a); a `GALAXIA_TEST_SERVER` given is run as it says.
+- **The platform under test**: the TypeScript one, the live one since 15.11 (the Python one, `LIGHTHOUSE_E2E_PLATFORM=python`
+  and `e2e.mjs --platform python`, gone with 15.12a); a `LIGHTHOUSE_TEST_SERVER` given is run as it says.
 - **How many**: `--workers N` (or `E2E_WORKERS`); else 2 on CI (a runner's 2 vCPUs), min(4, cores / 2) on a
   computer. `fullyParallel`: a file's tests spread over the workers too.
 - **No shared state to undo**: on one shared home every test already had to leave it as it found it (test.ts's
@@ -15878,7 +15878,7 @@ Transitional calls (`LocalAgentAPI`, not part of AgentAPI):
 | `shutdown()` | Nothing: the agent side stopped (listener, fallback, coordination, sessions). Over the socket the client's own: its connection ended, the daemon left running | stage 7 |
 | `home_agents(app_record_types)` | Every group and its agents, as the home lists them (`data.home`), read with no change of groups half made, and the app host's records of those types of each group's instances: what the application's views fold their own records into (hidden, titles, saved, seen, tasks, the apps' notifications, avatars). Names queued for agents' terminals are typed as it reads them, where a turn is over | stage 6 |
 | `start_options()` | What a new agent can start with: permission modes, terminals, harnesses | stage 6 |
-| `snapshot(app_record_types)` | The agents' part of the home as a page shows it with no server (`galaxia --out`): `home_agents`, every agent over time, the last read's contents of each; the views fold in the rest | stage 6 |
+| `snapshot(app_record_types)` | The agents' part of the home as a page shows it with no server (`lighthouse --out`): `home_agents`, every agent over time, the last read's contents of each; the views fold in the rest | stage 6 |
 
 ## The rename
 
@@ -15892,7 +15892,7 @@ actor-gatherer's name for its own things, where this repository's history names 
 past sessions said, as recorded; and the old names below, kept for what ran from before (all but one removed since).
 
 - *Nothing of a home renamed.* No file, folder, table or column of Lighthouse's home had the old name (its own are
-  `galaxia.db`, `agent_layer/`, `apps/`, `desktop/`, `logs/`, `uploads/`; ag's names it `platform.json` already). The
+  `lighthouse.db`, `agent_layer/`, `apps/`, `desktop/`, `logs/`, `uploads/`; ag's names it `platform.json` already). The
   section of ag's config.toml the platform reads (`trust_folders`, `chat`), `[dashboard]` before, is `[platform]`: a
   home that set either sets it again there. What the platform wrote into the records before keeps its words (an
   `ask_settled` answered here, `by` "dashboard" then): nothing reads them back.
@@ -15900,7 +15900,7 @@ past sessions said, as recorded; and the old names below, kept for what ran from
   panels', each its own origin's: the layout and tabs, the list's folds, the look, Chat's drafts -- are moved once to
   `ag-platform-<name>` before any is read (`frontend/packages/ui/src/old-keys.ts`, imported first by the page's entry
   and by Chat's, the Sidebar's, Groups' and Monitor's).
-- *The desktop app* is `out/Galaxia.app`, its bundle id `io.github.szeighami.galaxia` (frontend/desktop/DESIGN.md,
+- *The desktop app* is `out/Lighthouse.app`, its bundle id `io.github.ai-lighthouse-project.lighthouse` (frontend/desktop/DESIGN.md,
   "Running it"): macOS sees a new app, out of the Dock till it is put there; its profile is `<home>/desktop/`, as
   before.
 
@@ -15919,28 +15919,28 @@ restart reloads no page: a tab open since before it runs the page as it was, its
 loaded again -- and then moves them.
 
 Not kept: ag reading AG_DASHBOARD -- an agent started before finds its platform by the home's `platform.json`, as
-ag's commands do outside an agent -- and GALAXIA_DAEMON_STOPS_WITH_DASHBOARD, now GALAXIA_DAEMON_STOPS_WITH_PLATFORM,
+ag's commands do outside an agent -- and LIGHTHOUSE_DAEMON_STOPS_WITH_DASHBOARD, now LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM,
 which only the tests' daemons are started with.
 
 ## Agent, not actor
 
 On 2026-12-13 Lighthouse stopped calling its agents actors: the words people read and the names agents and their users
-call say "agent". In stages (the plan: galaxia-plans/actor-to-agent.md), each landing on its own:
+call say "agent". In stages (the plan: lighthouse-plans/actor-to-agent.md), each landing on its own:
 
 - *The words people read* (stage 1): the page, Chat, the Sidebar, Groups, the Launcher, the Monitor, Settings, the
   notifications and the desktop app; what an app adds to the screen as Settings and the installer say it (the
-  protocol's manifest.ts and galaxia_interface's manifest.py, alike). Values of the code's stay: the contribution
+  protocol's manifest.ts and lighthouse_interface's manifest.py, alike). Values of the code's stay: the contribution
   points `actor.row` and `actor.pane`, the stream's `event: actor`, keys and ids.
 - *What agents read and call* (stages 2a and 3, AgentAPI 11.11 -- its agent calls' `for_agents` words): the tools
-  `agents_*` (the galaxia app's, and the platform's own where no app names them: actor_tools.ts's `agentToolName`;
-  the agent layer's calls behind them keep their names, `actors_*`), their parameter `with_agents`; `galaxia.agents`
+  `agents_*` (the lighthouse app's, and the platform's own where no app names them: actor_tools.ts's `agentToolName`;
+  the agent layer's calls behind them keep their names, `actors_*`), their parameter `with_agents`; `lighthouse.agents`
   in a program; `lighthouse agents` and `lighthouse groups agent`; links `ag://agents/<id>`, and the app names `agents`
   and `actors` both the platform's own (manifest.schema.json); a message from another agent, "Message from agent
   <id>", and a watch's news, "... agent <id> is done"; the guide (model/actor_guide.py's ACTOR_GUIDE), the
   coordinator agents' instructions (coordinator.md), the skills', the MCP server's and the agent layer's and the
   platform's refusals.
 - *What apps write* (stage 2b, app protocol 1.24): the SDKs name a call's agent `agent` -- the wire's `channel`, still
-  taken as `channel=` (galaxia_app's parts.renamed, @galaxia/protocol's SDK_NAMES and pickAgent, by position or by
+  taken as `channel=` (lighthouse_app's parts.renamed, @lighthouse/protocol's SDK_NAMES and pickAgent, by position or by
   name): `agent` given by name must be an agent's id, a non-empty string, and `channel` with it the same, else a
   TypeError before anything is sent or subscribed; `channel` alone does what it did; a tool's `caller.agent`;
   `agents.tell`'s and `events.on`'s `agent`; a job's `agent` (and `channel`). The capabilities `group_agents` and
@@ -15948,7 +15948,7 @@ call say "agent". In stages (the plan: galaxia-plans/actor-to-agent.md), each la
   only alike, and it is one capability -- the key it has had, inside and in the definition's `capability` -- asked,
   granted and refused alike, so an update that renames one asks nothing new; refusals name the name now; the install
   texts say agent. Mixed: an SDK of either side speaks the same wire to a platform of either side; a manifest giving a
-  name now is refused by a platform before 1.24 at that key (and by its `galaxia` 1.24 at install).
+  name now is refused by a platform before 1.24 at that key (and by its `lighthouse` 1.24 at install).
 - *What apps are handed* (2026-12-14, app protocol 1.25): what names an agent names it `agent` beside `channel`, the
   same id -- agents.list's rows, agents.states' items, agents.send's answer (agents/calls.ts), an event an app reads
   (events.ts's readEvents: AppEvent's `agent`, its properties' `channel`; the properties as stored), ui.actors' agents
@@ -15965,16 +15965,16 @@ a run launched before is listed the tools by their names then, `actors_*` -- its
 (Claude Code's `--allowedTools`, Codex's `approval_mode`), and a launch since says it takes the new ones, its ag-apps
 URL's `tool_names=agents` (launch.py's NAMES_QUERY; agent_routes.ts's `namedAsBefore`), so no run is asked of a tool it
 called unasked before; a tool called by either name is the same one, asked the same way (tools.ts's `call`,
-agent_routes.ts's `unlisted`), `with_actors` is `with_agents` (actor_tools.ts's AGENT_PARAMS, the galaxia app's
-coordination.py) -- both given, `with_agents` taken; `galaxia.actors` is `galaxia.agents`; `galaxia actors` and
+agent_routes.ts's `unlisted`), `with_actors` is `with_agents` (actor_tools.ts's AGENT_PARAMS, the lighthouse app's
+coordination.py) -- both given, `with_agents` taken; `lighthouse.actors` is `lighthouse.agents`; `lighthouse actors` and
 `lighthouse groups actor` are the commands; a link `ag://actors/<id>` opens its agent (links.ts's `isAgentsLink`,
-galaxia_interface's `actor_id`, @galaxia/ui's ACTOR_LINK, md.ts); "Message from actor <id>" and "Update (you asked with
-`galaxia actors when`, ...): actor <id>" are read as before (knowledge's senders.py, @galaxia/ui's envelope.ts), as are
+lighthouse_interface's `actor_id`, @lighthouse/ui's ACTOR_LINK, md.ts); "Message from actor <id>" and "Update (you asked with
+`lighthouse actors when`, ...): actor <id>" are read as before (knowledge's senders.py, @lighthouse/ui's envelope.ts), as are
 a subagent's "Started actor" and "Actor <id> is done" lines in a stored command's output (knowledge's subagents.py).
-The command still calls the galaxia app's tools by their names of before (`actors_<op>`), which every platform takes:
+The command still calls the lighthouse app's tools by their names of before (`actors_<op>`), which every platform takes:
 an update's new command reaching a platform not restarted yet.
 
-Not renamed: the context side (galaxia/agents/context/: its policies and their interface -- ACTOR_GUIDE's name too,
+Not renamed: the context side (lighthouse/agents/context/: its policies and their interface -- ACTOR_GUIDE's name too,
 though not its words) and ag; what is stored -- the event type `actor_message`, the log's and the stores' `channel`
 columns, old messages' words and links; Slack's channels; and what faces inward: names in the code (identifiers,
 files such as actor_tools.ts and cli/actors.py, CSS classes, comments, the agent layer's calls `actors_*`), the
@@ -16029,6 +16029,68 @@ to the Dock again and asked again for the permissions it had; `out/Galaxia.app` 
 the platform Lighthouse in their refusal of another major version. In an app's own repository the scripts run from its
 root (rename_c1.py --docs-only: what its agents read keeps `galaxia <command>`, which a platform from before C1 has).
 
+*Stage C2, what faces inward, and C1's second names dropped* (2026-12-16, at the coordinator's word for the user;
+superseding "not now" above): one name each, no alias kept.
+- **By script** (tools/rename/rename_c2.py, rerunnable; tests/test_lighthouse_names.py checks the checkout is what it
+  leaves): every tracked path and every text, galaxia/Galaxia/GALAXIA -> lighthouse/Lighthouse/LIGHTHOUSE -- the folders
+  (lighthouse/, apps/lighthouse, tests/lighthouse_schema), the Python packages (lighthouse, lighthouse_app,
+  lighthouse_interface), the npm scope @lighthouse/*, the app id `lighthouse` (its tools, links), X-Lighthouse-*
+  headers, /_lighthouse/ routes, sockets, LIGHTHOUSE_* settings, the folders' names (.lighthouse, -server, -clients,
+  -node, -standby), the platform's database lighthouse.db, identifiers and comments; then the lockfile and every
+  generated file written again. Kept: the public addresses published under the old name (the blog post posts/galaxia/,
+  the docs page developing-galaxia/), the old organization's name galaxia-hq, this section, the rename's scripts, and
+  the migration's name.
+- **By hand**: C1's second names gone -- LIGHTHOUSE_<X> read as GALAXIA_<X>, the folder of before taken while it is
+  one (own_folder and its copies: one name each), names_now.ts (a launch's tools, skills and words told by one name:
+  lighthouse_exec ..., lighthouse-<key>), a program's second object, the `galaxia` command and its agents' script, the
+  manifest's second key (`lighthouse` alone; its four vectors removed, protocol 1.26 noted so), the SDKs' aliases,
+  `machine_tools = "galaxia_exec"`, the gateway's scenario of a run launched before. A run launched before C2 has the
+  names it was given; it is ended by the stop C2 needs (below) and launched anew by the names now. `tool_names=agents`
+  and none (DESIGN.md, "Agent, not actor") are as they were. The Python distribution is `ai-lighthouse` (PyPI's
+  "lighthouse" is another project's), its import package and command `lighthouse`; the SDK's `lighthouse-app`.
+- **Homes**: `lighthouse migrate-galaxia` (lighthouse/cli/migrate_galaxia.py, standard library only, Python 3.9+, so
+  also `python3 - < migrate_galaxia.py` through a machine's reach), once, offline, on every machine of one Lighthouse in
+  the same stop -- the code since C2 speaks to no process of before (sockets, settings, headers and routes renamed).
+  Field by field, never by a word wherever it is (the coordinator's review, 2026-12-16):
+  - *Preflight*, before anything moves: refused, each named, while a lock in the folders is held (the run holds them
+    all from then on), or where a change would meet a value there already -- a folder, a file or a copy's key folder by
+    its name now; a row of Lighthouse's own app beside one of its name now where a key holds it (instance_apps,
+    connected_apps, connected_launches, items); a JSON key beside its name now; instance_apps.galaxia beside
+    instance_apps.lighthouse.
+  - *Schema*: instance_apps' column galaxia (its primary key's) -> lighthouse, the one identifier of a home's databases
+    the rename changed (read from a real server's databases: log.db, agents.db and context.db had none).
+  - *Identifiers*: Lighthouse's own app's id in grants, home_instances, own_agents, instance_apps, connected_apps,
+    connected_launches and items ("galaxia:<id>"); an instance's JSON "app" and "galaxia" (its opener) keys; a kept
+    manifest's "galaxia" key (the protocol it needs) and its own app's "name"; records keyed by app (app_ports,
+    app_settings, app_schedules' "galaxia/<schedule>", a server's and an instance's backends).
+  - *Owned paths*: a path into a moved folder, by its folder's name now and, below it, apps/galaxia -> apps/lighthouse
+    (Lighthouse's own app's folder, its agent's working folder in it), galaxia.db -> lighthouse.db, the scripts in bin/
+    -- in sessions.cwd, instances.home, the home index's log paths (relative ones too: ../.galaxia-server/log.db),
+    home_instances' "folder", connected_launches' launch, the records Lighthouse writes (whole JSON strings), a copy's
+    queued session rows; Claude Code's transcripts of a moved working folder linked at its name now.
+  - *A copy's keys*: agents/session-sync/<key> and agents/context-owner/<key> by the key its moved data folder has
+    (core/db/copy.py's identity_key: of its real path), its registration's `copy` and `home` with them -- so its start
+    (instances.py) finds the proof and the replica's row the same.
+  - *Settings*: a `policy` or `class` naming Lighthouse's module and machine_tools' "galaxia_exec", line by line, in
+    config.toml, groups/*.toml and their copies (agents.db's shared_settings, settings_shared.json).
+  - *Left*: history (log.db, context.db, agent_states, git_found, git_read, the index's kept words), unsent messages,
+    names people gave (groups, folders, labels, instance and link names), apps' own files, run/ (made again at a start),
+    logs, uploads, backups (~/.galaxia.<x>), folders keeping their names (a checkout named galaxia), the user's plugins
+    (said).
+  - *Replicas*: a copy's replica changed by the same rules as its server's databases. The server's change log names
+    keys and sends each row as it is now (core/db/changes.py), its schema where it moved -- the migration's own updates
+    recorded by its triggers -- so nothing a copy is sent after brings back a value of before; a copy never writes its
+    server's rows. What an instance owes its server (its queued session rows) is changed before it is sent; the log's
+    events are history, as they were written.
+  - *Recovery*: each change whole or not made (a file written beside and moved over; a database's changes in one
+    transaction), the run ordered so that running it again finishes one stopped at any change; nothing undone; a
+    refusal the user's to settle. Rerunnable; --dry-run says it.
+  Tested on scratch homes alone (tests/test_migrate_galaxia.py), their databases of the schemas the code declares (the
+  platform's tables from its TypeScript, agents.db's and a copy's queue's from the agent layer): a standalone home, a
+  split one with another machine's records, a copy with its queue, history and registration (checked as instances.py
+  checks it); every clash; a run stopped at each of its changes and run again; what the change log sends a copy after;
+  and rehearsed on a scratch copy of a real server's databases and records (the platform's statements run on it after).
+
 ## Decisions
 
 Taken until decided otherwise:
@@ -16040,8 +16102,8 @@ Taken until decided otherwise:
 - Hook servers stay separate processes, supervised by the daemon.
 - The daemon holds the ptys.
 - Closed agents leave the list's index and load when the Closed section opens.
-- (Step 45) A new table in any of a home's databases -- galaxia.db's (the platform's `declare`), agents.db's (the
-  agent layer's `table`), context.db's or the log's -- needs a rule in galaxia/core/db/scope.py's RULES saying what a
+- (Step 45) A new table in any of a home's databases -- lighthouse.db's (the platform's `declare`), agents.db's (the
+  agent layer's `table`), context.db's or the log's -- needs a rule in lighthouse/core/db/scope.py's RULES saying what a
   copy by group keeps of it (by its channel, by its group, or all of it: structure, no one's words). Without one,
   copies by group on other machines never see it -- a write to it from an instance there is not read back there --
   and the server says so once a copy and table; test_db_copy_scope.py fails on any table a started home makes with
@@ -16051,7 +16113,7 @@ Open: whether agents run headless by default.
 
 #### Step 42: the home split -- a data-only server's folder, and the home its instance
 
-**Why** (the user's, 2026-12-09; the design: galaxia-plans/data-server-and-instances.md). The server is to run less: the
+**Why** (the user's, 2026-12-09; the design: lighthouse-plans/data-server-and-instances.md). The server is to run less: the
 data and the services that keep it, nothing else -- no page, no agents, no apps -- and every Lighthouse an instance of a
 server. Copies of the data on other machines, reading local files, and each instance running its own agents and
 platform come later; everything is on one machine for now. So this step splits a home in two on the same machine: a
@@ -16060,7 +16122,7 @@ rest. A home that is not split is whole, exactly as before.
 
 **The shape.**
 - **The server's folder** (`<home>-server` by default): the four databases in the places a whole home has them (log.db,
-  galaxia.db, agents/agents.db, agents/context.db), its run/ (its supervisor, log.sock, db.sock, log.lock) and logs/;
+  lighthouse.db, agents/agents.db, agents/context.db), its run/ (its supervisor, log.sock, db.sock, log.lock) and logs/;
   marked by role.json ({"role": "server"}). A supervisor of its own runs the log service (the database service in its
   process, step 38) and db-watch, each with --home <the folder>, and nothing else.
 - **The instance** is the home: its settings, apps, uploads, run/ (the agent, context and machines services' sockets,
@@ -16076,13 +16138,13 @@ rest. A home that is not split is whole, exactly as before.
 **As built (42 A-E, 2026-12-09), each part its own commit:**
 - **A. The data folder (Python).** core/home.py: `data`, `is_instance`, `is_server`, `point_data`, `mark_server`,
   `server_folder`, `agents_db`; log_db, context_db, log_socket, db_socket and log_lock through `data`. agents/db.py's
-  path, the context store's paths, the harness launcher's log read and db-watch's galaxia.db through the helpers; the log
+  path, the context store's paths, the harness launcher's log read and db-watch's lighthouse.db through the helpers; the log
   service serves `data(home)` whoever starts it. tests/test_data_folder.py (an instance's log service serves the server's
   folder, nothing made in the instance).
 - **B. The platform and the desktop app.** home_folder.ts `dataFolder` (its paths checked against Python's for a whole
-  home, an instance and a server folder too long for its sockets); galaxia.db, the log's file and the two sockets
+  home, an instance and a server folder too long for its sockets); lighthouse.db, the log's file and the two sockets
   through it; the untie's waiting names the home's own logs/platform.log; the platform refuses to serve a server's
-  folder and says an unreadable data.json plainly; the desktop app's `galaxiaAt` finds an instance as a home and a
+  folder and says an unreadable data.json plainly; the desktop app's `lighthouseAt` finds an instance as a home and a
   server's folder as none.
 - **C. The server's role.** supervised.py's `declared(home)` by role (a server's folder: log, db-watch; an instance:
   machines, agents, context, web; a whole home: all six, as before). Services declared `data` (the log service,
@@ -16098,22 +16160,22 @@ rest. A home that is not split is whole, exactly as before.
   holds anything), role.json and data.json written; on a running home the log service and db-watch stopped first (the
   log service commits what it holds), then the server started and the instance's agents, context and web started again
   on it. `join` the inverse. A move that fails part way is undone. Only the databases move: the apps' own data and the
-  home's backups of galaxia.db stay. Tested on the files and on a running home (tests/test_server_split.py).
-- **E. Tests and finding.** galaxia/testing builds a split home on request (`build(split=True)`, HomeBase.SPLIT;
-  GALAXIA_TESTS_SPLIT=1 makes every HomeBase home split, serve.py --split one run); the machines service's search for
-  Galaxias (probe.py) finds a split home as the server Lighthouse it is, its data folder said on its card in Settings ->
-  Galaxias, a server's folder never as a Lighthouse; the checks that refuse a folder holding another Lighthouse refuse either
+  home's backups of lighthouse.db stay. Tested on the files and on a running home (tests/test_server_split.py).
+- **E. Tests and finding.** lighthouse/testing builds a split home on request (`build(split=True)`, HomeBase.SPLIT;
+  LIGHTHOUSE_TESTS_SPLIT=1 makes every HomeBase home split, serve.py --split one run); the machines service's search for
+  Lighthouses (probe.py) finds a split home as the server Lighthouse it is, its data folder said on its card in Settings ->
+  Lighthouses, a server's folder never as a Lighthouse; the checks that refuse a folder holding another Lighthouse refuse either
   half.
 - **E2. The user's home refused under tests.** Part E's first run reached the user's own home: a local variable shadowed
-  `lighthouse client connect`'s --home, and a test's subprocess, its GALAXIA_* stripped, fell back to ~/.galaxia, where the
+  `lighthouse client connect`'s --home, and a test's subprocess, its LIGHTHOUSE_* stripped, fell back to ~/.lighthouse, where the
   live machines service took a test machine ("mac1") into machines.json. A marker that survives that stripping,
-  GX_TESTING=1 (the suite's guard, the selection's runners, galaxia/testing), makes resolving one of the user's own
-  Lighthouse folders (~/.galaxia, its -server, ~/.galaxia-clients) refuse with its path unless a test means it
+  GX_TESTING=1 (the suite's guard, the selection's runners, lighthouse/testing), makes resolving one of the user's own
+  Lighthouse folders (~/.lighthouse, its -server, ~/.lighthouse-clients) refuse with its path unless a test means it
   (GX_TESTING_DEFAULT_HOME=1): core/home.py, the CLI before any command, the context store's paths, the clients' folder,
   a machine's default home, the SDK's dial and the platform's homeFolder. tests/test_users_home_refused.py replays the
   slip.
 
-**After (42 F):** a data.json that can't be read, or names no folder, is said by the `galaxia` command in one line --
+**After (42 F):** a data.json that can't be read, or names no folder, is said by the `lighthouse` command in one line --
 its path and what is wrong (core/home.py's DataUnreadable) -- before any command runs: `restart`, `status`, `start`,
 `lighthouse server` among them, none of them a traceback, nothing made in the home (tests/test_data_folder.py).
 
@@ -16131,7 +16193,7 @@ Several instances of one server: a full restart of one stops the server for all 
 
 #### Step 43: several Lighthouse instances of one server, on one machine, the plan
 
-**Why** (the user's, 2026-12-09; the design: galaxia-plans/data-server-and-instances.md, section 10). Before the
+**Why** (the user's, 2026-12-09; the design: lighthouse-plans/data-server-and-instances.md, section 10). Before the
 network steps (copies of the data, the database service over a link), the per-instance design is made right on one
 machine: one server's folder (step 42) and two instances of it -- each a home whose data.json names that folder, each
 with its own supervisor, platform, agent and context services -- working together. A test bed of two instances on
@@ -16173,7 +16235,7 @@ shared server, adding an instance, a two-instance test harness.
 
 ##### As built (I2): the server's router, and requests passed to the instance an agent belongs to
 
-- **The router** (galaxia/core/router/, a part of its own): a small service under the server's supervisor, beside the
+- **The router** (lighthouse/core/router/, a part of its own): a small service under the server's supervisor, beside the
   log service and db-watch (`lighthouse server status` lists it; core/restarts.py's ON_SERVER: `lighthouse restart --router`
   and an update restart it there), on the data folder's run/router.sock (core's home.py `router_socket`). Each
   instance's agent service joins it as it starts (`join`, its id) and keeps the connection; `call` passes a request to
@@ -16262,12 +16324,12 @@ shared server, adding an instance, a two-instance test harness.
   the commit before I2, two scratch Haiku agents -- one mid-command, one idle -- then `lighthouse update` to I3 as the user's
   next update would run it: the old code's plan, the ordinary restarts (no full one), 15 s; the router started on the
   server's supervisor and the instance joined it; both agents the same Claude Code processes, answering after it. The
-  mid-command agent's galaxia_exec call made in the platform's restart was cut ("the other side ended": a platform
+  mid-command agent's lighthouse_exec call made in the platform's restart was cut ("the other side ended": a platform
   restart's, as before); it called again and its command ran.
 
 ##### As built (I4): the settings every instance shares, and context built once
 
-- **What is shared** (galaxia/agents/execution/runtime/shared_settings.py, SHARED): config.toml's [context] policy,
+- **What is shared** (lighthouse/agents/execution/runtime/shared_settings.py, SHARED): config.toml's [context] policy,
   [context.model] model, max_context_tokens and format, [groups] context_sources, [start] group, harness and
   detach_key, [agents] chat and subagents -- how a group is run, what a new one gets, where an agent starts -- and each
   group's file, groups/<g>.toml, whole. They are kept in the server's agents.db (`shared_settings`: a row a name --
@@ -16317,14 +16379,14 @@ shared server, adding an instance, a two-instance test harness.
   the other's; a file mid-edit not given; a template made after the switch taking the server's; a whole home's files
   alone. tests/context/test_claims_across_instances.py: a build and a check raced from two instances, taken once.
 
-##### As built (I5a): the galaxia app's watches, grants, alerts and start steps with several instances
+##### As built (I5a): the lighthouse app's watches, grants, alerts and start steps with several instances
 
 (I5b -- app instances recorded with the instance that opened them, another instance's panel and calls passed to it
 through the router -- waited for no-tasks.md's step 3, which reshaped app instances, so they were not rewritten twice:
 "As built (I5b-1)" below.)
 
-- **Watches, told once, by the watcher's instance**, by construction: the galaxia app's keeper keeps each watch in its
-  own folder (apps/galaxia/agent_tools/store.py: <home>/apps/galaxia/data/coordination.db, the instance's), and an
+- **Watches, told once, by the watcher's instance**, by construction: the lighthouse app's keeper keeps each watch in its
+  own folder (apps/lighthouse/agent_tools/store.py: <home>/apps/lighthouse/data/coordination.db, the instance's), and an
   agent's actors_when reaches its own instance's platform alone -- so only the watcher's instance ever looks at a watch
   or tells it. While that instance is down nothing of it runs -- its agent neither (another instance's page lists it
   not running: I3) -- and nothing piles up anywhere else: once it is back its keeper looks within LOOK (3 s) and tells
@@ -16332,21 +16394,21 @@ through the router -- waited for no-tasks.md's step 3, which reshaped app instan
   found over). A watched agent whose instance the router says is down is listed not running (I3), so its watcher is
   told so plainly -- "its Lighthouse instance b stopped, so it is not running: its turn was cut off, not over" -- never
   that its turn is over (watches.py `_tell`; listing.py's `as_home_agents`: HomeAgent's `stopped_with`).
-- **Grants used once across instances:** each instance's platform claims a grant on the server's one galaxia.db
+- **Grants used once across instances:** each instance's platform claims a grant on the server's one lighthouse.db
   through its database service (grants.ts's `claim`: a conditional UPDATE), so of several platforms claiming one at
-  once, one uses it -- tested with six processes at once (galaxia/platform/test/grants_instances.test.ts).
+  once, one uses it -- tested with six processes at once (lighthouse/platform/test/grants_instances.test.ts).
 - **Alerts from the agent's own instance alone** (the user's, 2026-12-09): the Notifications panel (want.ts's
   `wanting`) leaves out an agent another instance runs (its record's `instance`); every page still shows its state. A
   whole home's agents carry none: its alerts, worked out by main's want.ts and by this one on the panel's fixtures,
   compared key for key, are the same.
-- **Start steps on galaxia.db once:** two instances of a fresh server started at once, an agent made on each at once
-  (galaxia.db made by the first write), then both platforms restarted at once (store.upgrade, the untie and the
+- **Start steps on lighthouse.db once:** two instances of a fresh server started at once, an agent made on each at once
+  (lighthouse.db made by the first write), then both platforms restarted at once (store.upgrade, the untie and the
   coordinator scopes, the own agents' adoption) -- twice over: no error in either platform's log, no row made twice
   (each agent its own task node: two agents, two). Nothing to change.
 - **Checked live** (the two-instance bed, a real Claude Code agent on Haiku in each, both in one group): B's agent ran
   `sleep 150`; A's agent set actors_when on it; B stopped mid-command -- 2.9 s later A's agent was told "its Lighthouse
   instance b stopped, so it is not running: its turn was cut off, not over", with what it was asked and its note.
-- tests/test_watches_instances.py; galaxia/platform/test/grants_instances.test.ts; the Notifications panel's
+- tests/test_watches_instances.py; lighthouse/platform/test/grants_instances.test.ts; the Notifications panel's
   notify.test.ts (another instance's agent left out).
 - **Not yet:** an app's [[schedules]] run by each instance whose platform hosts the app (app_schedules.json is the
   instance's): with an app instance open on two instances' pages its schedule would run twice -- I5b, with app
@@ -16357,19 +16419,19 @@ through the router -- waited for no-tasks.md's step 3, which reshaped app instan
 **Shown on the bed first** (two instances, a test app whose tool says which Lighthouse's backend answers it), on 357e0ece:
 (1) b never listed the app instance a opened, 10 s on nor after b restarted (each platform read a group's records once);
 (2) b, asked for a's instance, started its own backend for it, on b's data folder; (3) its [[schedules]] ran on both for
-the same due time; (4) a's Settings (a home's own instance, galaxia.db's shared `home_instances`) held by b once b
+the same due time; (4) a's Settings (a home's own instance, lighthouse.db's shared `home_instances`) held by b once b
 restarted.
 
 **The rule, as for agents (I1):** every app instance belongs to the Lighthouse instance that opened it -- only it runs its
 backend and its schedules and keeps its data; another instance lists it, asks its owner what needs the backend, and is
 refused plainly while the owner is down.
 
-- **Whose** (apps/galaxias.ts). `app_opened` carries `galaxia`, the opener's id, where the home is a server's instance
+- **Whose** (apps/lighthouses.ts). `app_opened` carries `lighthouse`, the opener's id, where the home is a server's instance
   -- set before its backend is asked to open it (an agent's own executor opened on b was refused as a's otherwise) --
   and none for a whole home, whose records are as before; an instance recorded before I5b says none and is the first
   instance's, as agents of before are (I1): no record rewritten. A home's own instances (Settings, the slots' apps)
   carry it in their row's JSON: each instance holds its own alone, the first's from before staying the first's.
-- **The instances** (AgentAPI 11.4: `galaxia_instances` -- own, first, split, each up as the router says -- and `route`;
+- **The instances** (AgentAPI 11.4: `lighthouse_instances` -- own, first, split, each up as the router says -- and `route`;
   the call backs `routed` and `instances_changed`). The platform reads them before it serves (`waitReady`, 10 s at most),
   and again only when the agent service tells it they changed (its look at the router, every 3 s while split: one
   joined, stopped, went down or came back) -- nothing read on a clock.
@@ -16422,7 +16484,7 @@ refused plainly while the owner is down.
 - Tests: tests/test_two_instances_apps.py (opened on a, listed on b; b's call answered by a, b starting none; a name
   given on b, a's, and two at once the same on both; a home's own never held by b; the router restarted, b's calls
   answered throughout; a stopped, not running and refused plainly, then back and b's close closed by a);
-  galaxia/platform/test/galaxias.test.ts; the Sidebar's model.test.ts and Notifications' notify.test.ts.
+  lighthouse/platform/test/lighthouses.test.ts; the Sidebar's model.test.ts and Notifications' notify.test.ts.
 
 ##### As built (I5b-2): another instance's panel and routes, carried to its owner
 
@@ -16430,7 +16492,7 @@ refused plainly while the owner is down.
   origin, as any panel does; this platform asks the owner, through the server's router, to open a connection of its
   own for it ("panel.open": the app, the instance, the page's origin), and carries what the panel says
   ("panel.frames") and what the owner's connection says back ("panel.to") -- each side's frames in order, one ask at a
-  time a connection and those that came meanwhile together, a message's bytes beside it (@galaxia/protocol's pack) --
+  time a connection and those that came meanwhile together, a message's bytes beside it (@lighthouse/protocol's pack) --
   either end closing the other ("panel.close", "panel.closed"). The owner's connection is made as any panel's there:
   its calls checked there, its backend's tells and a tool its panel answers reaching the page through it. The panel's
   files are this platform's (the app installed here). No port is listened on; only an instance the server lists is
@@ -16444,7 +16506,7 @@ refused plainly while the owner is down.
   the instances change), and the page says it over the frame -- "Notepad runs on a, another Lighthouse of this server,
   which isn't running now. It comes back here when a runs again." -- till it does (PanelParts.tsx's `down`). A whole
   home's watch says no `elsewhere`, as before.
-- Tests: galaxia/platform/test/panels_carried.test.ts (two instances' platforms back to back: frames in order both ways,
+- Tests: lighthouse/platform/test/panels_carried.test.ts (two instances' platforms back to back: frames in order both ways,
   bytes beside them, either end's close; the owner down, the socket closed to be tried again; a route's body, a file,
   a stream's pieces in order; this instance's own answered here); tests/test_two_instances_apps.py (b's page's panel of
   a's instance on b's app origin, its calls answered by a's backend, b's never started; its route, a's; a stopped, its
@@ -16458,12 +16520,12 @@ An instance held only its own apps' instances: one of an app it did not host was
 agents were offered only its own apps' tools. So an agent of one instance could not see or call another's Browser, Mail
 or Calendar, though their instances were the group's and the call path to an owner (`app.tool`) was there.
 
-- **Kept on the server** (apps/apps_there.ts, the instances' `apps`: galaxias.ts). galaxia.db's `instance_apps`, one row
-  per Lighthouse instance and app it hosts: {galaxia, app, manifest (its JSON, as that instance found it), protocol (the
+- **Kept on the server** (apps/apps_there.ts, the instances' `apps`: lighthouses.ts). lighthouse.db's `instance_apps`, one row
+  per Lighthouse instance and app it hosts: {lighthouse, app, manifest (its JSON, as that instance found it), protocol (the
   one it speaks), at}. Each instance writes its own rows alone (`publish`): as it starts, once the instances are read,
   and again each time the apps it finds change (installed, updated, removed) -- only where they differ from those kept.
   The others read them there, as they read the rest of the server's data, never asking the instance (kept FRESH = 5 s).
-  A whole home writes and reads none. A copy keeps every row (galaxia/core/db/scope.py). Rows of an instance no longer
+  A whole home writes and reads none. A copy keeps every row (lighthouse/core/db/scope.py). Rows of an instance no longer
   listed (removed from the server) are not read; a stopped one's still are, so its apps stay listed and their calls are
   refused plainly.
 - **Held, never run here.** An instance another Lighthouse instance owns, of an app this one does not host and its owner
@@ -16482,7 +16544,7 @@ or Calendar, though their instances were the group's and the call path to an own
 - **Skew.** A manifest asking a protocol newer than this platform speaks (protocol's `tooNew`) is not offered; apps_list
   says so under "Not offered here" ("<App> (<name>) on a · <machine> needs a newer Lighthouse here. ..."). An instance
   of before writes no rows: its apps are not seen, as before.
-- **Said where it runs** (agents/for_apps.ts's toldWhere, usableWhere: what the galaxia app is told). apps_list and
+- **Said where it runs** (agents/for_apps.ts's toldWhere, usableWhere: what the lighthouse app is told). apps_list and
   apps_help: "Installed on a · <machine>, not here: its calls run there." apps_mine and a refusal naming instances: "...
   on a · <machine>" for another's. One hosted here: words as before.
 - **An app of one instance a group, installed on both** (Notes; its own commit). An ordinary agent's call naming no
@@ -16492,11 +16554,11 @@ or Calendar, though their instances were the group's and the call path to an own
   one (its calls asked of its owner; refused plainly while that is down, none opened here in its place); open on two
   other machines: refused, each named with where it runs. One here too: the one here, as before. ("task" apps of one
   instance -- Slack, Mail, Calendar, Paper news -- already took the group's one, else refused several.)
-- Tests: galaxia/platform/test/apps_there.test.ts (each instance's rows, written only as they change; a whole home none;
+- Tests: lighthouse/platform/test/apps_there.test.ts (each instance's rows, written only as they change; a whole home none;
   a removed instance's not read, a stopped one's read; a newer protocol not offered, said; read again past FRESH;
   offered only where open, a coordinator agent of a group with none not, listed under each launch's names; a call naming
   none -- one, several, none -- never opened here; told's `on` and `newer`, apps_mine's `on`);
-  tests/test_galaxia_agent_tools.py (the words); tests/test_two_instances_remote_apps.py (Solo installed on a alone: a's
+  tests/test_lighthouse_agent_tools.py (the words); tests/test_two_instances_remote_apps.py (Solo installed on a alone: a's
   rows, b's without it; offered to b's agent of the group under each launch's names, apps_list saying where; b's agent's
   call answered by a's backend, b's never started; b's agent of another group neither offered it nor let use it; none
   open: refused, where installed, none opened on b; a stopped: still listed, refused plainly).
@@ -16516,7 +16578,7 @@ or Calendar, though their instances were the group's and the call path to an own
   none had a first group other than its own (the coordinator's read-only check). Checked live: on a fresh bed the first
   agent, asked for g1, launched /h/g1 and recorded g1 (it was /h/default before). Test: test_local_api_settings's
   FirstGroupTest (it fails on the old read with ('default', 'g1')).
-- **An update with several instances** (galaxia/cli/update.py). The instances of one server on one machine run from
+- **An update with several instances** (lighthouse/cli/update.py). The instances of one server on one machine run from
   one checkout, so an update changes the code of all of them. Its plan lists the server's other instances here (its
   agents.db's `instances`, this host's: `instances_plan`), each with where its supervisor runs from. The server's
   services (log, db-watch, router) restart once, by the updating instance, then its own; then each other instance from
@@ -16535,7 +16597,7 @@ or Calendar, though their instances were the group's and the call path to an own
   start (I4), its harness ports the first free ones, as hook servers already take them. The Settings button for it is
   later (the coordinator's).
 - **The two-instance test** (tests/test_two_instances.py, on tests/two_instances.py's Bed -- beside the tests, not in
-  galaxia/testing, which may neither read the agent layer nor open a database itself): a server's folder and instances
+  lighthouse/testing, which may neither read the agent layer nor open a database itself): a server's folder and instances
   A and B in a folder of the test's own, each started as `lighthouse start` starts a home, the stub in every harness's
   place. In order on one bed: an agent of each held by its own instance and launched in the group it was started in, for
   each harness the bed runs (Claude Code's and Codex's launches; the first agent of the fresh server among them -- it
@@ -16594,7 +16656,7 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
 - **What agents are told** (agents/told.ts ABOUT, once): they may use every app instance open in their group; to do
   through an open app what one does -- a page in a Browser, a message in Slack, an email, a note -- not around it,
   their own tools staying for what no open app does, and for files; where a call goes. WHO: a task's app "every agent
-  of the group"; LEAD only its line on installing. The galaxia app's apps_list, apps_mine and apps_call words,
+  of the group"; LEAD only its line on installing. The lighthouse app's apps_list, apps_mine and apps_call words,
   Settings' and `lighthouse apps`' likewise.
 - **Checked live** (a scratch home, Claude Code on Haiku, two agents in two tasks): B used A's task's Notepad by its
   tool's name; B's own write of a .scribe file was refused by the Scribe in A's task, in Scribe's words; with no
@@ -16648,7 +16710,7 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   ({task number: items}, said only where there are any); and the page's taskKeysNow (features/layout/facts.ts) reads them as the task's items when its key names a
   task gone or smaller, so the tab shows those agents and apps. Each page rewrites its tabs to the keys it reads
   (core/store/layout.ts's `keyed`, persisted), so `tasks_left` can be dropped once every page has been opened since
-  the update -- a release or two on, or at the next change of galaxia.db's version.
+  the update -- a release or two on, or at the next change of lighthouse.db's version.
 - **An app closed is no box of a tab's**: the migration wrote every app it took out of a task, closed ones too, and
   the page read each as open -- a tab of an app's task kept an app closed long before as a key of its own, drawn as an
   empty box named "An app", and with two keys for a map kept of one, its map as one box for each (the task's lead's
@@ -16662,13 +16724,13 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   each tab its task's alone, its map with no empty box -- both fail without the change).
 - **Words:** platform_ls (`lighthouse ls`, which `lighthouse tasks` still runs) lists a folder's apps with their agents
   ("app:<id> ... -- an app and its agents"), `platform_ls app:<id>` one (`task:<n>` still read); access says "your
-  app" for an app's own agent's instance; Settings' Apps page lost "Added to a task" and its words; the galaxia app's
+  app" for an app's own agent's instance; Settings' Apps page lost "Added to a task" and its words; the lighthouse app's
   and the CLI's texts say apps and agents.
 
 ##### As built (44.4): the list and the page without the reader's tasks
 
 - **The Sidebar** (apps/sidebar/panel/src/list): no "+" on an actor's, a task's or an app's row, none in a task's card,
-  no "take out" there, nothing dropped on a row (drag.ts's join, @galaxia/ui's `canJoin`, gone): a row is dragged into a
+  no "take out" there, nothing dropped on a row (drag.ts's join, @lighthouse/ui's `canJoin`, gone): a row is dragged into a
   folder alone. A task's row and card are an app with its own agents, drawn as a task was. The folder's "+" stays: it
   starts an agent, or opens an app -- one with [[agents]] making its own as it opens.
 - **An app with its own agents drawn as its app** (the user's, 2026-12-10: "just have a single icon, so no avatars for
@@ -16690,7 +16752,7 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   Notepad with both test actors), so the layout specs keep testing what they did with the recorded conversations. The
   control routes are a test's alone: a platform answers them only when started with --test-control on a test home
   (GX_TESTING=1; refused otherwise, tests/test_testing_harness.py); serve.py passes the flag only when asked
-  (GALAXIA_SERVE_TEST_CONTROL=1, which compositor/e2e/platforms.ts sets). app-own-agents.spec.ts covers the real path:
+  (LIGHTHOUSE_SERVE_TEST_CONTROL=1, which compositor/e2e/platforms.ts sets). app-own-agents.spec.ts covers the real path:
   Duo (tests/apps/duo), two [[agents]], made as it opens, one row, opened together, gone with it.
 
 ##### As built (44.5): the apps and the app guide
@@ -16699,7 +16761,7 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   - lighthouse-slack a3be0d9: panel.js's toAgent sends first, attaching no one. A Lighthouse before 357e0ece refuses the send
     to an agent not attached; then it attaches the agent and sends again, as before. Its browser test asks an agent of
     the group not working with Slack, with an attach held and refused.
-  - lighthouse-mail 8b4099f, lighthouse-calendar e8f4b08, lighthouse-paper-news 335fdce: galaxia = "1.17", so an older Lighthouse
+  - lighthouse-mail 8b4099f, lighthouse-calendar e8f4b08, lighthouse-paper-news 335fdce: lighthouse = "1.17", so an older Lighthouse
     refuses them plainly, and [[agents]] name = "{app}" (Mail's and Calendar's [agent] offered gone). Each backend's
     `_agent()` takes the agent it keeps, where that agent is attached still; else, with none kept or the kept one gone
     (discarded: attached to no instance, never sent to), it takes the instance's own: the attached agent named as its
@@ -16709,7 +16771,7 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   - Their browser specs no longer set the app to open alone. /api/apps/settings `agent` is refused for an app with
     [[agents]]: its agents are made with it, and start only once messaged.
   - DocWriter and Browser keep [agent] offered (an agent the user opens them with, at their choice).
-- **The app guide** (galaxia/sdk/README.md) says:
+- **The app guide** (lighthouse/sdk/README.md) says:
   - `access` now only says whether instances are each their own or one the group shares; every agent of the group may
     use either.
   - What [[agents]] makes, and how an app finds its own agent ("An app's own agents").
@@ -16728,11 +16790,11 @@ and the page's layout (the "+" and the drags gone, an app with its agents drawn 
   told.
 - **`role` is as it was:** for an app's own agent it still carries the session's stored role (`{"app", "key"}`, a JSON
   string), undocumented -- no behaviour changes here. `own` is the way to tell.
-- **The fakes** (galaxia_app.testing's FakeGalaxia, @galaxia/app's) say `own` as the platform does: an agent their
+- **The fakes** (lighthouse_app.testing's FakeLighthouse, @lighthouse/app's) say `own` as the platform does: an agent their
   agents.start started attached, or one a test attaches with `own`.
 - **The apps** (Mail, Calendar, Paper news; each its own commit, after this lands): `_own()` takes the row whose `own`
   is true where the platform says `own` (1.18 or newer), keeping the name and lone-agent rule for an older Lighthouse --
-  their manifests stay at galaxia = "1.17".
+  their manifests stay at lighthouse = "1.17".
 
 ##### As built (44.7): an app closes its own agents, and runs jobs on them (apps protocol 1.19)
 
@@ -16749,7 +16811,7 @@ differs: it is an agent of the instance's own, in its group, sharing context as 
   `closeOf`, which `closeOwn` -- an instance closing -- shares). The check (both capabilities.py and capabilities.ts,
   pinned by vectors/capabilities.json): of an agent attached, and `message_agents`. Chat's agents.close (the system
   tier's: any agent) is the same call by name; calls.ts answers both, Chat's through pane.ts's `close`.
-- **agents.job** (each library's own, no call of the protocol: galaxia_app's parts.py, @galaxia/app's parts.ts): start
+- **agents.job** (each library's own, no call of the protocol: lighthouse_app's parts.py, @lighthouse/app's parts.ts): start
   (agents.start, attached: its own), wait, close (agents.close) -> {channel, ended, status}. It waits while the agent
   starts, works, runs background tasks, asks the user, or has its model calls tried again; "done" once idle or cut off;
   "timeout" past the `timeout` it was given (closed all the same); "failed" when it could not start, its process went,
@@ -16764,7 +16826,7 @@ differs: it is an agent of the instance's own, in its group, sharing context as 
   app that takes "its agent" as the first row agents.list says is its own (Mail's `_own()`) must find it before it runs
   a job, and keep its channel -- as Mail and Paper news keep it already -- since a job's agent is its own too. Moving
   Mail's triage and Paper news's picks onto jobs is the apps' own change, after this lands; their manifests then say
-  galaxia = "1.19".
+  lighthouse = "1.19".
 
 ##### The app dock (44.9)
 
@@ -16835,14 +16897,14 @@ agent works in, which says nothing of where the agent is listed.
   name taken; once for a group, those in a folder left), own_agents_declared.test.ts (`file` for [[agents]]); the
   Sidebar's model, rail, apps-part and React tests (the parts, the fold, an app's line, the closed line, every agent its
   own row). The browser tests reach the rows as the list had them -- `#agents .agent:not([data-of-app])`, an app's own
-  agent by its app's row -- where they meant that, `openActor` the actor's own row, and `openAppLines` (galaxia/testing's
+  agent by its app's row -- where they meant that, `openActor` the actor's own row, and `openAppLines` (lighthouse/testing's
   sidebar.ts) where an app's several windows are folded under its line; those about where a task is filed or what a
   task's row holds (tasks, groups, groups-app-agents, card-at-rest, coordinator-folders) say the new list.
 
 #### Step 45: Lighthouse instances on other machines, the plan
 
 **Why** (the user's, 2026-12-10: "build the deferred steps, i.e. instances on other machines, such as your VM"; the
-design: galaxia-plans/data-server-and-instances.md, section 11). An instance of the server runs on another machine --
+design: lighthouse-plans/data-server-and-instances.md, section 11). An instance of the server runs on another machine --
 the user's GCP VM -- with its own agents, platform and context service, reading local copies of the data and writing
 through the server. The server is on the Mac, which can reach the VM and never the other way, so the server holds the
 link (step 23's: an ssh pipe, channels over it), and the instance reaches the server back over it, as step 27.3's way
@@ -16857,7 +16919,7 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
 - **An instance machine** (machines 1.9). A server's folder lists its instances on other machines in its own
   machines.json: {name, reach, home: the instance's home there, instance: true} (store.py's `instance`, `instances`;
   the service's `add` takes `instance`, refused in any folder not a server's, or with `client`). Such a machine is never
-  a client: not used (`used` false), not lent, no home served or started there, not looked through for Galaxias, its
+  a client: not used (`used` false), not lent, no home served or started there, not looked through for Lighthouses, its
   folder not marked -- each refused in plain words where asked.
 - **The server's machines service** (`server-machines`: core/machines/service.py's `server_declared`). The server's
   supervisor runs the machines service's code too, under a name of its own, while its machines.json lists an instance
@@ -16871,14 +16933,14 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
   them). Named on the server's folder itself (`lighthouse --home <it> restart --server-machines`, or `--router`, which
   said "no router here" before), its own supervisor restarts it. `lighthouse machines` on a server's folder starts it by
   that name, not as a second `machines`.
-- **The far end** (core/link/attach.py's A GALAXIA INSTANCE, in the bundle, standard library). The near end says the
+- **The far end** (core/link/attach.py's A LIGHTHOUSE INSTANCE, in the bundle, standard library). The near end says the
   machine is an instance as it starts the far end (bundle.start's `instance`; the loader passes it on only where true,
   so every other link starts as before). There it starts no supervisor (the instance runs its own, by its own owner's
   token) and opens no way back. It reads the home's data.json (`data_folder`: core/home.py's `data` rule -- absolute,
   relative to the home, or ~), refuses a data folder that is a server's own (role.json), and listens on the server's
   three sockets in it: run/upstream/db.sock, run/upstream/log.sock and run/router.sock (SERVER_SOCKETS; 0600, folders
   0700), each placed by core/home.py's `socket_path` rule -- copied as attach.py's `socket_path`, a name in a folder
-  of run/ becoming one temporary file, galaxia-<hash>-upstream-db.sock, where too long (core/home.py's too, now). Each
+  of run/ becoming one temporary file, lighthouse-<hash>-upstream-db.sock, where too long (core/home.py's too, now). Each
   connection is a channel it opens back, {"server": "db" | "log" | "router"}. Its hello says the data folder and the
   sockets, and no token. The sockets go as the link ends, and come back with the next link's far end; meanwhile a
   connection is refused. Code on the instance finds them through core/home.py (`upstream_db_socket`,
@@ -16898,7 +16960,7 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
 - **Tests** (tests/test_remote_link.py): a scratch server running its log service, db-watch and router; its machines
   service with machine `vm` listed as an instance, its reach this Python, its home a folder of the test's own whose
   data.json names its data relative to it. Through the far end's sockets: the database client reads and writes
-  galaxia.db, the write seen in the server's own file; the log client stores an event; two router links, one through
+  lighthouse.db, the write seen in the server's own file; the log client stores an event; two router links, one through
   the link, call each other both ways. Refused: a channel from a machine not an instance, one to anything but the three,
   one to a server's socket not answering; `use`, `lend`, `serve`, a start there. The reach's process killed (its next
   tries kept failing): the open transaction's next statement and a new connection told DbDown or TransactionLost,
@@ -16907,12 +16969,12 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
   whose data is the server's own folder, its router untouched. The server's supervisor running `server-machines` only
   while an instance is listed, `lighthouse restart --server-machines` from an instance here restarting it there (the
   instance's supervisor not asked) and from the server's folder itself (with the router), its stop once none is listed.
-  The far end's socket paths against core/home.py's, a short folder's and one too long. Plus test_galaxia_server's and test_galaxia_update's cases (declared by role, the
+  The far end's socket paths against core/home.py's, a short folder's and one too long. Plus test_lighthouse_server's and test_lighthouse_update's cases (declared by role, the
   plan's restart on the server).
 
 ##### As built (R2): what changes, recorded for copies, and what a copy holds
 
-- **Recorded only while a copy is listed** (the server's copies.json; galaxia/core/db/changes.py): the database
+- **Recorded only while a copy is listed** (the server's copies.json; lighthouse/core/db/changes.py): the database
   service (server.py's COPIES) makes, in each database, `_db_changes` (seq AUTOINCREMENT, table, key, at) and three
   triggers a table writing a changed row's key -- its rowid, or a WITHOUT ROWID table's primary key as JSON --
   made again as a schema moves (a table made since recorded once whole: what was written before its triggers); log.db's
@@ -16937,13 +16999,13 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
   fresh copy); one leaving, or the scope changed: a fresh copy, so nothing out of scope stays on the machine. A test
   reads the copy's file bytes for an out-of-scope channel's words.
 - **Its cost** (measured on copies of the live databases, 2026-12-10, at load ~19, off and on alternated, 1 and 4
-  writers): a one-row write transaction p50 0.01-0.04 ms -> 0.02-0.04 ms (agents.db, galaxia.db), a 20-row
+  writers): a one-row write transaction p50 0.01-0.04 ms -> 0.02-0.04 ms (agents.db, lighthouse.db), a 20-row
   context.db write 0.04-0.06 -> 0.07-0.13 ms, ten log count updates 0.07-0.12 -> 0.08-0.14 ms: thousands of writes a
   second either way, against the home's few.
 
 ##### As built (R3): the copy service on an instance on another machine
 
-- **Where** (galaxia/core/db/copy.py). An instance whose data folder is a copy's -- its role.json {"role": "copy",
+- **Where** (lighthouse/core/db/copy.py). An instance whose data folder is a copy's -- its role.json {"role": "copy",
   "server": the server's folder there, "copy": its id in the server's copies.json}: core/home.py's `copied` --
   runs the copy service as its "log" (supervised.py: [log, machines, agents, context, web]; nothing of a server's
   outside it, no db-watch; `split_here` now says an instance whose server is on its machine, where `is_instance`
@@ -16973,13 +17035,13 @@ add <folder> --on <machine>`); R5 the remote-instance test and the VM.
 Read on the user's live databases before their VM was made an instance of their server holding one new group
 (2026-12-10), R2's rules still copied some of every group's: the log's list events with no channel (407 app_opened
 with each instance's title, folder and data folders; app_closed, app_regrouped; folder events with folder names), and
-of galaxia.db, the plain folders' names (grp NULL), every agent's and app's item, every grant (token hashes), the
+of lighthouse.db, the plain folders' names (grp NULL), every agent's and app's item, every grant (token hashes), the
 coordinators', leads' and apps' own agents' rows -- and of agents.db, every group's settings file (I4's
-shared_settings). Now (galaxia/core/db/scope.py's RULES; tests/test_db_copy_others.py reads the copy byte by byte):
+shared_settings). Now (lighthouse/core/db/scope.py's RULES; tests/test_db_copy_others.py reads the copy byte by byte):
 - **The list's events with no channel** are the copy's groups' alone: an app instance's opening, closing and move
   where it was opened in one of them (app_opened's `instance.gatherer`) or moved into one (app_regrouped's `group`),
   by its `p_instance`; a folder's where its `group` is one of them (or, its `gone`, its id one of theirs).
-- **galaxia.db's tree:** its groups' nodes, and the plain folders on the way to its own things (by `parent`, from the
+- **lighthouse.db's tree:** its groups' nodes, and the plain folders on the way to its own things (by `parent`, from the
   nodes its agents' items are in and its groups' nodes); items of its agents, and app instances ("<app>:<id>") in its
   groups' nodes; a plain folder its agent is put in sent with the item (`DEPENDS`: items -> nodes, `referred`); one
   emptied of its things goes at its next change. Grants and lead_subagents where both agents are its own;
@@ -17002,7 +17064,7 @@ shared_settings). Now (galaxia/core/db/scope.py's RULES; tests/test_db_copy_othe
 ##### As built (R4): an instance made on another machine, removed, updated, and said
 
 - **`lighthouse server add <home there> --on <machine> --groups g1,g2 | --whole [--name N] [--code F] [--port P]
-  [--no-start]`** (galaxia/core/machines/remote.py's Remote, galaxia/cli/server.py), run on the server's machine --
+  [--no-start]`** (lighthouse/core/machines/remote.py's Remote, lighthouse/cli/server.py), run on the server's machine --
   on an instance of it, or with --folder on its folder. A flow of the command, not a job of a machines service: the
   server's machines service runs only once an instance is listed, near the flow's end; the server's folder runs no
   other; and no page asks for it yet (Settings' button later). Its steps are said as a job's are (step and said, as
@@ -17013,13 +17075,13 @@ shared_settings). Now (galaxia/core/db/scope.py's RULES; tests/test_db_copy_othe
      holding anything is refused, a home kept from an earlier instance too: its copy's place in the server's changes
      went with it, and R2's recording numbers again from 1 once a copy is listed anew. Its code folder (by default
      `<home>-code`) is refused if it is there and no `lighthouse server add` made it for this server (its
-     .galaxia-instance.json, CODE_MARK), so never someone's checkout, ~/galaxia's. A path under this machine's home is
+     .lighthouse-instance.json, CODE_MARK), so never someone's checkout, ~/lighthouse's. A path under this machine's home is
      said under the one there (the shell here made `~` this machine's).
   3. **This checkout copied in** (git's files, with the commit it is, client.py's COMMIT_FILE, and CODE_MARK),
      installed and built there: servers.py's scripts. The version is the server's own, the commit kept.
   4. **Its home made there, by the copied code:** the home and data/ are 0700, id.json is core/home.py's `home_id` (the
      copy's id), data.json is {"folder": "data"}, and data/role.json is {"role": "copy", "server": <the server's folder
-     here>, "copy": <id>}. That shape is R3's galaxia/core/db/copy.py `mark`; remote.py's `mark` writes the same, a
+     here>, "copy": <id>}. That shape is R3's lighthouse/core/db/copy.py `mark`; remote.py's `mark` writes the same, a
      test holding both to it.
   5. **Its link listed** in the server's machines.json ({name: <machine>-<name>, reach, home, instance: true}),
      through the server's machines service where it answers, its file else. **Its copy listed** in copies.json
@@ -17047,7 +17109,7 @@ shared_settings). Now (galaxia/core/db/scope.py's RULES; tests/test_db_copy_othe
   whatever its row was left as, a terminal's with no turn counted too, and its row stopped so it is listed closed (a
   row left "terminal" is read as one a process has), the listing keeping it closed though its instance reads down
   for good (I3's idle is for open ones) -- and refuses anything else of it
-  plainly -- instances.py's REMOVED; galaxias.ts's `removed`: such an app window closed here as a record, no backend
+  plainly -- instances.py's REMOVED; lighthouses.ts's `removed`: such an app window closed here as a record, no backend
   asked). While an instance is merely down, its agents and windows are refused as before. The server's recording of
   changes -- `_db_changes`, `_db_changes_pruned` and each table's triggers, in all four databases -- is taken away by
   its database service once copies.json lists none (changes.py's `disable`, said in its log).
@@ -17098,7 +17160,7 @@ shared_settings). Now (galaxia/core/db/scope.py's RULES; tests/test_db_copy_othe
 
 ##### Moving the data server
 
-Settings → Galaxias → **Move server** prepares a whole standby on a configured machine.
+Settings → Lighthouses → **Move server** prepares a whole standby on a configured machine.
 The CLI uses the same operation, `lighthouse server standby <folder> --on <machine> --whole`.
 Preparation keeps copies of all four databases current while the source remains writable.
 
@@ -17142,7 +17204,7 @@ by the return path yet.
 ### Moving to a registered client
 
 From a client on the current data server's machine, choose a registered whole
-client under **Settings → Galaxias → Move server**, select **Prepare client**,
+client under **Settings → Lighthouses → Move server**, select **Prepare client**,
 then choose **Switch now**. The CLI uses the same operation:
 
     lighthouse server prepare-client <registered client name>

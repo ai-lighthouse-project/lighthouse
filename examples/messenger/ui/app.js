@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 let current = new URLSearchParams(location.hash.slice(1)).get("c") || "general";
 let last = 0; // the latest message shown of `current`
-let state = { channels: [], agents: [], galaxia: {} };
+let state = { channels: [], agents: [], lighthouse: {} };
 let prev = null; // the last message drawn: a run of one author's messages drawn as one
 
 const isDM = (c) => c.startsWith("dm:");
@@ -47,8 +47,8 @@ function row(label, on, onclick, lead, what) {
 }
 
 function draw() {
-  const g = state.galaxia || {};
-  const st = $("galaxia");
+  const g = state.lighthouse || {};
+  const st = $("lighthouse");
   st.className = "status " + (g.connected ? "on" : "off");
   st.textContent = g.connected ? "Connected to Lighthouse" : g.available === false ? "On its own (no Lighthouse)" : "Lighthouse not running";
   $("group").textContent = g.connected && g.group ? "· " + g.group : "";
@@ -176,8 +176,8 @@ async function poll() {
     draw();
     if (atEnd || got.messages.length) log.scrollTop = log.scrollHeight;
   } catch {
-    $("galaxia").textContent = "Messenger isn't running";
-    $("galaxia").className = "status off";
+    $("lighthouse").textContent = "Messenger isn't running";
+    $("lighthouse").className = "status off";
   }
 }
 

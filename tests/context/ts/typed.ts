@@ -1,5 +1,5 @@
 // A test's stand-in context service, as the plugins' tests had it before step 22.2 (`request(op, body)`), taking a
-// plugin's typed calls (galaxia/agents/execution/model_calls/reach.ts's Context): each made `request(op, body)`, its `group`
+// plugin's typed calls (lighthouse/agents/execution/model_calls/reach.ts's Context): each made `request(op, body)`, its `group`
 // named `gatherer`, as the bodies of before.
 
 export function typed<T extends object>(stand: T): T & Record<string, any> {

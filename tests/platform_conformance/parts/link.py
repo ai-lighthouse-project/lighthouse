@@ -1,10 +1,10 @@
-"""link/: the platform and the layers below -- the agent service (AgentAPI over run/galaxia.sock: its calls, and the
+"""link/: the platform and the layers below -- the agent service (AgentAPI over run/lighthouse.sock: its calls, and the
 calls back the platform answers: application.titles, saved, tasks, apps, marks, place, placed, groups_changed;
 contributions.launch, listed) and the log service (an app's events written by group, read, followed) -- seen by their
-effects (galaxia/agents/service/client.py; application_layer/server/application_side.py, hub.py, events_log.py).
+effects (lighthouse/agents/service/client.py; application_layer/server/application_side.py, hub.py, events_log.py).
 
 Rules held: a new actor started from the page placed in its group and listed in the home; what the platform keeps
-(a title, a saved actor) is what the agent layer asks it back (`galaxia actors list` of an actor); an app's event
+(a title, a saved actor) is what the agent layer asks it back (`lighthouse actors list` of an actor); an app's event
 written through the log service read back by the app; the agent layer's change of an actor (a name) reaching the home."""
 
 
@@ -17,7 +17,7 @@ def scenario_a_new_actor_is_placed_and_listed(s):
 
 
 def scenario_what_the_platform_keeps_the_agent_layer_asks_back(s):
-    """A title and a saved actor, then `galaxia actors folders` of an actor started here, as an actor asks it."""
+    """A title and a saved actor, then `lighthouse actors folders` of an actor started here, as an actor asks it."""
     _, made = s.http("POST", "/api/sessions", {"gatherer": "g", "cwd": s.work, "harness": "codex"})
     s.page("tree.rename", {"node": "group:g", "name": "Lab"})
     s.http("POST", "/api/saved", {"gatherer": "g", "channel": "c2", "saved": True})

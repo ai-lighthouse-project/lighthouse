@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { Invalid } from "@galaxia/app";
+import { Invalid } from "@lighthouse/app";
 import { alive, GONE, LATE, Records, TIMEOUT, type Rec } from "./records.ts";
 
 const OWNER = 4242; // this backend's platform

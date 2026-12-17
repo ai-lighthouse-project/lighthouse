@@ -3,7 +3,7 @@
 // before where no change reached.
 import fs from "node:fs";
 import path from "node:path";
-import { applyHomePatch } from "@galaxia/protocol";
+import { applyHomePatch } from "@lighthouse/protocol";
 import { describe, expect, it } from "vitest";
 import type { Home, HomeChange } from "../model/types";
 import { HomeCopies } from "./home";

@@ -1,5 +1,5 @@
 import { CODEX, GATHERER, openActor } from "./home";
-import { chat, chatAs, expect, galaxiaHeld, homeAs, test } from "./test";
+import { chat, chatAs, expect, lighthouseHeld, homeAs, test } from "./test";
 
 for (const [harness, actor] of [
   ["Claude", "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60"],
@@ -8,7 +8,7 @@ for (const [harness, actor] of [
   test(`opens recorded ${harness} Chat content while workspace and agent metadata are held`, async ({ page }) => {
     let release!: () => void;
     const blocked = new Promise<void>((ok) => (release = ok));
-    await galaxiaHeld(page, (op, args) =>
+    await lighthouseHeld(page, (op, args) =>
       (op === "agents.view" && args.actor === true) || op === "home.watch" || op === "home.read" ? blocked : false,
     );
     const task = "demo" + String.fromCharCode(0) + actor;
@@ -40,7 +40,7 @@ test("a saved Chat reloads while workspace and agent metadata are held", async (
   let release!: () => void;
   const blocked = new Promise<void>((done) => (release = done));
   let reloading = false;
-  await galaxiaHeld(page, (op, args) =>
+  await lighthouseHeld(page, (op, args) =>
     reloading && ((op === "agents.view" && args.actor === true) || op === "home.watch" || op === "home.read")
       ? blocked
       : false,
@@ -63,7 +63,7 @@ test("late Chat app discovery leaves an explicitly opened blank tab selected", a
   let releaseHome!: () => void, releaseApps!: () => void;
   const home = new Promise<void>((done) => (releaseHome = done));
   const apps = new Promise<void>((done) => (releaseApps = done));
-  const held = await galaxiaHeld(page, (call, args) => {
+  const held = await lighthouseHeld(page, (call, args) => {
     if (call === "apps.list" && !args.group) return apps;
     return call === "home.watch" || call === "home.read" ? home : false;
   });
@@ -98,7 +98,7 @@ for (const [name, group, actor, move] of [
     const home = new Promise<void>((ok) => (release = ok));
     let restoring = false;
     let moved = false;
-    const held = await galaxiaHeld(page, (call) =>
+    const held = await lighthouseHeld(page, (call) =>
       restoring && (call === "home.read" || call === "home.watch") ? home : false,
     );
     const frames: unknown[] = [];

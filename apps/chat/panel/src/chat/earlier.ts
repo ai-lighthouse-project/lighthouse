@@ -5,7 +5,7 @@
 // actor for the revision that supplied them. `whole` gives every turn its number, with an unfetched turn shown as a
 // loading stub that asks for its page, so the rest of Chat counts and picks turns as it
 // did. Pulling earlier turns in (pull.ts) fetches them first (`fetchEarlier`), then draws them.
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { parse } from "../core/model/keys";
 import type { Turn } from "./types";
 
@@ -129,7 +129,7 @@ export function fetchEarlier(actor: string, from: number, to: number): Promise<v
     now = flying.get(id);
   if (now) return now;
   const { group, id: channel } = parse(actor);
-  const got = galaxia
+  const got = lighthouse
     .request(`chat/${encodeURIComponent(channel)}`, undefined, { query: { group, from, to, summaries: 1 } })
     .then((answer) => {
       const a = answer as { turns?: Turn[]; turns_from?: number; history_revision?: string };
@@ -158,7 +158,7 @@ export function readTurn(actor: string, n: number): Promise<void> {
     now = reads.get(id);
   if (now) return now;
   const { group, id: channel } = parse(actor);
-  const got = galaxia
+  const got = lighthouse
     .request(`chat/${encodeURIComponent(channel)}`, undefined, { query: { group, from: n, to: n + 1 } })
     .then((answer) => {
       const a = answer as { turns?: Turn[]; turns_from?: number; history_revision?: string };

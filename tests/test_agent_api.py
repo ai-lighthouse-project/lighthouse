@@ -1,4 +1,4 @@
-"""AgentAPI, described as data (galaxia/agents/protocols/agent_api.json, in utils/rpc's interface format): the
+"""AgentAPI, described as data (lighthouse/agents/protocols/agent_api.json, in utils/rpc's interface format): the
 data well formed (rpc's Interface), every type it names described; what is generated of it by rpc's generator
 (protocols/agent_api.py: every type of the wire, the Handlers Protocol, the services' Callbacks, the client) current and
 what the data says; what is written by hand -- LocalAgentAPI's calls, errors.py's errors, the services' interfaces --
@@ -18,13 +18,13 @@ import typing
 import unittest
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model import errors as api_errors
-from galaxia.agents.protocols import agent_api as wire
-from galaxia.agents.protocols import declared
-from galaxia.agents.model import errors, ports
-from galaxia.agents.protocols import agent_api as t
-from galaxia.agents.model.plain import plain, typed
-from galaxia.utils.rpc import generate
+from lighthouse.agents.model import errors as api_errors
+from lighthouse.agents.protocols import agent_api as wire
+from lighthouse.agents.protocols import declared
+from lighthouse.agents.model import errors, ports
+from lighthouse.agents.protocols import agent_api as t
+from lighthouse.agents.model.plain import plain, typed
+from lighthouse.utils.rpc import generate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INTERFACE = declared.interface()
@@ -166,7 +166,7 @@ class TypesTest(unittest.TestCase):
                         contributions=t.Contributions(tools=[t.ToolServer("apps", "http://127.0.0.1:4200/mcp")],
                                                       hooks=[t.Hook("pre_tool_use", "http://127.0.0.1:4200/guard")],
                                                       instructions="You can use Notes.",
-                                                      pollers=[t.PollerSpec("notes.pages", "galaxia_notes:Pages",
+                                                      pollers=[t.PollerSpec("notes.pages", "lighthouse_notes:Pages",
                                                                             {"every": 5})])),
             t.Started(agent="a3", v=9),
             t.Sent(v=10, queued=True),
@@ -212,7 +212,7 @@ class DataTest(unittest.TestCase):
     def test_the_data_is_an_interface_of_utils_rpc(self):
         """rpc's Interface reads it, its faults none (interface.py: its format); every op's group one it names; a
         call back's rule with no application there."""
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         made = rpc.Interface.load(declared.DATA)
         self.assertEqual((made.name, made.version), ("agent_api", DATA["version"]))
         for name, op in RAW["ops"].items():
@@ -239,7 +239,7 @@ class DataTest(unittest.TestCase):
         """Step 26: each op an agent's call is (37.3c: the platform's alone, made as that agent) has `for_agents` --
         what a model is told of it as a tool, apart from its developers' `doc` -- naming each parameter but `actor` (the
         gateway's to fill); those are the group "actors"'s, and no caller is an agent's (11.0)."""
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         made = rpc.Interface.load(declared.DATA)
         self.assertNotIn("agent", DATA.get("callers") or {})
         for name, op in made.ops.items():
@@ -266,10 +266,10 @@ class DataTest(unittest.TestCase):
         self.assertEqual((t.INTERFACE, t.VERSION), ("agent_api", DATA["version"]))
 
     def test_what_is_generated_is_what_the_data_makes(self):
-        """protocols/agent_api.py and @galaxia/turns' agent_api.gen.ts: rpc's generator's (`--check`)."""
+        """protocols/agent_api.py and @lighthouse/turns' agent_api.gen.ts: rpc's generator's (`--check`)."""
         for path, text in generate.outputs(INTERFACE).items():
             with self.subTest(os.path.basename(path)), open(path, encoding="utf-8") as fh:
-                self.assertEqual(fh.read(), text, f"stale: python -m galaxia.utils.rpc.generate {declared.DATA}")
+                self.assertEqual(fh.read(), text, f"stale: python -m lighthouse.utils.rpc.generate {declared.DATA}")
         self.assertEqual(generate.main([declared.DATA, "--check"]), 0)
 
     def test_the_dict_records_are_the_data_s(self):
@@ -317,7 +317,7 @@ class HeldToTheDataTest(unittest.TestCase):
         self.assertEqual(_said(answer), _plain(call.get("returns", "null")), f"{where}: its answer")
 
     def test_what_is_served_is_local_api_s_calls_as_the_data_declares_them(self):
-        from galaxia.agents.service.handlers import LocalAgentAPI
+        from lighthouse.agents.service.handlers import LocalAgentAPI
         local = {n: f for n, f in inspect.getmembers(LocalAgentAPI, inspect.isfunction) if not n.startswith("_")}
         served = {n for n, c in DATA["calls"].items() if c.get("served", True)}
         self.assertEqual(set(local), served)
@@ -390,7 +390,7 @@ class HeldToTheDataTest(unittest.TestCase):
         """The model's records the view and api/local map to and from the wire's of the same names
         (service/handlers/ports.py, organization.py's scopes): the same fields, in the same order, so the mapping
         (`plain`, then `typed`) loses nothing."""
-        from galaxia.agents.model import scope
+        from lighthouse.agents.model import scope
         for domain in (ports.App, ports.AppInstance, ports.AppAgent, ports.GroupMade, ports.AgentsMoved,
                        ports.GroupMerged, ports.Contributions, ports.ToolServer, ports.Hook, ports.PollerSpec,
                        scope.Scope, scope.Covering):
@@ -402,7 +402,7 @@ class HeldToTheDataTest(unittest.TestCase):
     def test_the_errors_are_the_data_s(self):
         written = {c.kind: c for c in (errors.AgentAPIError, errors.NotFound, errors.Refused, errors.Gone,
                                        errors.Invalid)}
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         self.assertEqual(set(written) - {"gone"}, set(written) & set(rpc.KINDS), "rpc's kinds, but gone: its own")
         self.assertEqual({k: c.__name__ for k, c in written.items()},
                          {k: e["class"] for k, e in DATA["errors"].items()})
@@ -443,7 +443,7 @@ class CallsTest(unittest.TestCase):
     def test_the_boundary_s_calls_are_the_loopback_s(self):
         """DESIGN.md's "The boundary": each call the application makes is one the loopback answers -- through JSON --
         but those it says are gone."""
-        from galaxia.agents.protocols import loopback
+        from lighthouse.agents.protocols import loopback
         section = _design().split("## The boundary", 1)[1].split("\n## ", 1)[0]
         table = section.split("| Calls |", 1)[1].split("\n\n", 1)[0]
         named, gone = set(), set()
@@ -482,27 +482,27 @@ class CheckTest(unittest.TestCase):
 
 
 class AnswersTest(unittest.TestCase):
-    """Every read of AgentAPI, on a home of two recorded sessions (galaxia/testing/home.py's, the browser
+    """Every read of AgentAPI, on a home of two recorded sessions (lighthouse/testing/home.py's, the browser
     tests'), answers what the data says it answers -- as the wire carries it (the interface's `check` of `plain` of
     it)."""
 
     @classmethod
     def setUpClass(cls):
         import tempfile
-        from galaxia.agents.context.store import paths as ag_paths
-        from galaxia.testing import home as homes
-        from galaxia.core import home as paths
+        from lighthouse.agents.context.store import paths as ag_paths
+        from lighthouse.testing import home as homes
+        from lighthouse.core import home as paths
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.saved = ag_paths.TRACE_DIR, ag_paths.HOME, paths.GALAXIA
+        cls.saved = ag_paths.TRACE_DIR, ag_paths.HOME, paths.LIGHTHOUSE
         homes.build(os.path.join(cls.tmp.name, "home"))
-        from galaxia.agents.service import handlers as local
+        from lighthouse.agents.service import handlers as local
         cls.api = local.build(False)
 
     @classmethod
     def tearDownClass(cls):
-        from galaxia.agents.context import building as ag_home
-        from galaxia.agents.context.store import paths as ag_paths
-        from galaxia.core import home as paths
+        from lighthouse.agents.context import building as ag_home
+        from lighthouse.agents.context.store import paths as ag_paths
+        from lighthouse.core import home as paths
         ag_paths.TRACE_DIR, ag_paths.HOME = cls.saved[:2]
         paths.point_at(cls.saved[2])
         ag_home._HOMES.clear()

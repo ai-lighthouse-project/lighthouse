@@ -1,6 +1,6 @@
 // Starting groups for the top of the sidebar and its folders.
-import { ALONE, startGroupOf, topGroup, type StartHome } from "@galaxia/ui/home/folder-groups";
-import { nodeOf } from "@galaxia/ui/home/list";
+import { ALONE, startGroupOf, topGroup, type StartHome } from "@lighthouse/ui/home/folder-groups";
+import { nodeOf } from "@lighthouse/ui/home/list";
 import type { Gatherer, ListCtx } from "./types";
 
 const homeOf = (ctx: ListCtx) => ctx.home as StartHome;

@@ -1,8 +1,8 @@
-// The system tier's agent's pane (`chat`), as the fake Lighthouse answers it (galaxia_app.testing's): agents.view tells
+// The system tier's agent's pane (`chat`), as the fake Lighthouse answers it (lighthouse_app.testing's): agents.view tells
 // each channel's view (setView tells it again) and, asked, its detail; agents.terminal plays a channel's terminal
 // (setTerminal, printTo, exitTerminal), what is typed and resized kept; agents.upload keeps the file in data.home's
 // uploads/ (the platform's layout of its home). And the changes the fake's streams wait on.
-import { Streamed, type Incoming } from "@galaxia/protocol";
+import { Streamed, type Incoming } from "@lighthouse/protocol";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";

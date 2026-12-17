@@ -2,8 +2,8 @@
 // a call of the file, a command's files: a book read, a glass searched, a pencil edited, a page with a plus written
 // whole, a bin deleted; and what git changed as a command ran, a branch. And the lines a change added and removed.
 import type { CSSProperties } from "react";
-import { full, plural } from "@galaxia/ui/format";
-import { FILE_KINDS, TASK_KINDS } from "@galaxia/ui/words";
+import { full, plural } from "@lighthouse/ui/format";
+import { FILE_KINDS, TASK_KINDS } from "@lighthouse/ui/words";
 
 export { FILE_KINDS, TASK_KINDS };
 
@@ -22,7 +22,7 @@ const MARKS: Record<string, string> = {
 
 /** What the harness still runs in the background, by kind (data.py's `background`). */
 
-/** An icon of the page's: an SVG path in a 16x16 box, stroked (@galaxia/ui's Icon.tsx's StrokeIcon), in `style`'s colour. */
+/** An icon of the page's: an SVG path in a 16x16 box, stroked (@lighthouse/ui's Icon.tsx's StrokeIcon), in `style`'s colour. */
 export function Stroke({ d, size = 15, style }: { d: string; size?: number; style?: CSSProperties }) {
   return (
     <svg

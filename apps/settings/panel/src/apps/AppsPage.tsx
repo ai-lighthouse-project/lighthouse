@@ -1,4 +1,4 @@
-// THE APP MANAGER, Settings' Apps (DESIGN.md, "Apps: the platform"; galaxia/platform/src/installer/catalog.ts): every
+// THE APP MANAGER, Settings' Apps (DESIGN.md, "Apps: the platform"; lighthouse/platform/src/installer/catalog.ts): every
 // app installed -- each on in every group, there being no turning one off in a group -- with what it gives agents and
 // costs them, where it came from and its windows open; the apps that can be installed (Lighthouse's index: those a new
 // home installs on its first run said installing, or failed with why and a Retry -- app_first_run.py); the folders that
@@ -7,7 +7,7 @@
 // store's (store.ts).
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { GlyphIcon } from "@galaxia/ui/Icon";
+import { GlyphIcon } from "@lighthouse/ui/Icon";
 import { Meta, Mark, Tokens } from "./Parts";
 import { Choice, Setting } from "./Choice";
 import { connected, kb, said, shipped, who, whoGets, windows } from "./said";

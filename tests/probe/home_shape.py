@@ -23,7 +23,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "galaxia", "sdk")]
+sys.path[:0] = [ROOT, os.path.join(ROOT, "lighthouse", "sdk")]
 
 APPS = ("notes", "files", "browser", "latex", "slack", "paper_news", "docwriter")
 OPEN = 0.03                     # the share of notifications left open
@@ -31,25 +31,25 @@ ANSWERED_EVENTS = 20000         # an answer given in a session of at most this m
 
 
 def shape(home: str, groups: int, alone: int, apps: int, notices: int, answers: int, seed: int) -> dict:
-    os.environ["GALAXIA_HOME"] = home
-    os.environ["GALAXIA_HOME"] = os.path.join(home)
-    from galaxia.agents.service.where import point_at
+    os.environ["LIGHTHOUSE_HOME"] = home
+    os.environ["LIGHTHOUSE_HOME"] = os.path.join(home)
+    from lighthouse.agents.service.where import point_at
     point_at(home)
-    from galaxia.agents.model.ports import NoApplication
-    from galaxia.agents.service import handlers as agent_side
-    from galaxia.agents.organization import groups as coordination_groups
-    from galaxia.agents.execution.runtime.part import RUNTIME
-    from galaxia.agents.organization import members as store_groups
-    from galaxia.agents.knowledge.agents import placement
-    from galaxia.agents.execution.runtime import actions, sessions
-    from galaxia_interface.manifest import HOST_PROPERTIES, HOST_RECORDS
+    from lighthouse.agents.model.ports import NoApplication
+    from lighthouse.agents.service import handlers as agent_side
+    from lighthouse.agents.organization import groups as coordination_groups
+    from lighthouse.agents.execution.runtime.part import RUNTIME
+    from lighthouse.agents.organization import members as store_groups
+    from lighthouse.agents.knowledge.agents import placement
+    from lighthouse.agents.execution.runtime import actions, sessions
+    from lighthouse_interface.manifest import HOST_PROPERTIES, HOST_RECORDS
 
     def host_type(name: str) -> dict:
         """The host's record `name` as the platform declares it (its apps/event_writes.ts): the host's properties."""
         assert name in HOST_RECORDS, name
         return {"name": name, "properties": [{"name": n, "required": r, "identifies": i}
                                              for n, r, i in HOST_PROPERTIES]}
-    from galaxia.agents import db as store
+    from lighthouse.agents import db as store
 
     rnd = random.Random(seed)
     local = agent_side.build(False)
@@ -77,8 +77,8 @@ def shape(home: str, groups: int, alone: int, apps: int, notices: int, answers: 
     t = time.time()
     placed = placement.groups_now()
     rows = 0
-    from galaxia.agents.model.agent import Agent
-    from galaxia.agents.execution.runtime import agents
+    from lighthouse.agents.model.agent import Agent
+    from lighthouse.agents.execution.runtime import agents
     for ch, group in placed.items():
         if agents.get(ch) is not None:
             continue

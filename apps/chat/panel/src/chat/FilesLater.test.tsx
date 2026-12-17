@@ -4,8 +4,8 @@
 // replies held, "Loading commands…", until they come, then drawn with them -- never its replies first and its commands
 // put in between them after.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadVendored } from "@galaxia/ui/testing";
-import { backendAnswers, commandOf, fakeGalaxia, replyOf } from "../core/api/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
+import { backendAnswers, commandOf, fakeLighthouse, replyOf } from "../core/api/testing";
 import { filesClient, knownHome } from "./files";
 import { useShown } from "./shown";
 import { AT, chatView, now, testPage, turn } from "./testing";
@@ -22,7 +22,7 @@ beforeEach(() => {
   filesClient.clear();
   useShown.setState({ on: EVERY, hiddenCmds: new Set(), hiddenMsgs: new Set() });
   // the latest turn's files asked of Chat's backend: never answered here -- they come as the page hands them on (`data`)
-  backendAnswers(fakeGalaxia(), { files: () => new Promise(() => {}) });
+  backendAnswers(fakeLighthouse(), { files: () => new Promise(() => {}) });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -164,7 +164,7 @@ describe("the conversation drawn before its files come", () => {
 
   it("keeps the home of the files fetched, for the next conversation drawn before its own", async () => {
     expect(knownHome()).toBe("");
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     backendAnswers(fake, { files: () => ({ turns: [], turn: 0, files: [], commands: [], home: "/home/v" }) });
     const { loadFiles } = await import("./files");
     await loadFiles({ gatherer: "g", channel: "c", turn: null, row: null, cwd: "" });

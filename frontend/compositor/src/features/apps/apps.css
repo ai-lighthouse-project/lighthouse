@@ -33,7 +33,7 @@
 }
 /* its × (host.ts): over its frame's top right corner -- its panel closed, the app left open -- the same × as an actor
    pane's (core/page/base.css's icon button, var(--ib)), 6px in; over the app's own page, so on a little of the panel's surface.
-   A panel's bars along its top keep that corner clear (frontend/packages/kit/src/galaxia.js's --ag-corner: 40px). */
+   A panel's bars along its top keep that corner clear (frontend/packages/kit/src/lighthouse.js's --ag-corner: 40px). */
 .app-pane > :is(.app-x, .app-min, .app-hide) {
   position: absolute;
   top: 6px;
@@ -55,7 +55,7 @@
   color: var(--ink);
 }
 /* its minimize button (host.ts), left of its ×, where the layout lets it be minimized: the corner it keeps clear then is
-   72px (galaxia.js's --ag-corner, as the page tells the panel) */
+   72px (lighthouse.js's --ag-corner, as the page tells the panel) */
 .app-pane > :is(.app-min, .app-hide) {
   right: 38px;
 }

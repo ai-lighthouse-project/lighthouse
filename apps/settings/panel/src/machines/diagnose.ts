@@ -19,14 +19,14 @@ export interface HomeRead {
 }
 
 /** Where its actor starts: the group it runs under -- the latest active, as the list head's "+" picks one for an actor
- * on its own when none is shown -- and the folder it works in: Lighthouse's home folder (`galaxia`, the home machine's `home`),
+ * on its own when none is shown -- and the folder it works in: Lighthouse's home folder (`lighthouse`, the home machine's `home`),
  * where its logs are -- its harness asks to trust a folder once, the user's home folder on every start (Claude Code's
  * rule) -- else the user's. null: none can start on its own here (a home of a database per group, or no group yet). */
-export function startOf(home: HomeRead, galaxia: string | null = null): { group: string; cwd: string } | null {
+export function startOf(home: HomeRead, lighthouse: string | null = null): { group: string; cwd: string } | null {
   if (!home.merged) return null;
   const real = (home.gatherers || []).filter((g) => !g.alone);
   const latest = [...real].sort((x, y) => (y.last || 0) - (x.last || 0))[0];
-  return latest ? { group: latest.name, cwd: galaxia || home.home_dir || "~" } : null;
+  return latest ? { group: latest.name, cwd: lighthouse || home.home_dir || "~" } : null;
 }
 
 /** The message's data, as its kind's `line` names it ("Diagnose {machine}"). */
@@ -46,7 +46,7 @@ export function brief(m: Machine, all: Machine[], now = new Date()): string {
   const known = [
     `- What it is: ${kindOf(m, all) || "a machine Lighthouse reaches by a command"}${m.hostname ? ` (${m.hostname})` : ""}.`,
     reach ? `- How Lighthouse reaches it: \`${reach}\` -- a command that runs Python 3 there.` : "",
-    `- Its Lighthouse folder there: ${m.home || "~/.galaxia-node"}.`,
+    `- Its Lighthouse folder there: ${m.home || "~/.lighthouse-node"}.`,
     `- Unreachable${m.since ? ` since ${when(m.since, now)}` : ""}${m.tries ? ` (${m.tries} tries so far)` : ""}.` +
       (m.why ? ` Its last try ended: ${m.why}` : ""),
     m.said ? `- What the reach wrote during its last try:\n\n${indent(m.said)}\n` : "",

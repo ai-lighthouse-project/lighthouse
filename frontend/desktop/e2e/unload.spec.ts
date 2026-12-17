@@ -1,10 +1,10 @@
-// The Browser's tabs unloaded while no one shows them (the Browser app's galaxia_browser/core.py, `Browser._unload`), as
+// The Browser's tabs unloaded while no one shows them (the Browser app's lighthouse_browser/core.py, `Browser._unload`), as
 // Chrome discards tabs, in the app: every Browser's page shares one profile, so one connection pool -- six connections
 // to a site at most -- and a page holding a request open (a live reload's, as mkdocs serve's script does) holds one of
 // them while hidden. Six such pages unshown stall a seventh of the site until one of their requests ends; with the
 // Browser's setting `unload` short, the six are unloaded -- their pages closed, their tabs kept -- and the next page of
 // the site loads at once. A tab unloaded loads again as it is shown. A real platform from this checkout, the Browser
-// app from GALAXIA_BROWSER_APP, a local test site of its own.
+// app from LIGHTHOUSE_BROWSER_APP, a local test site of its own.
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -20,8 +20,8 @@ import { systemCall } from "./system.ts";
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(DESKTOP, "..", ".."); // the repository: this folder is its frontend/desktop/
-const PYTHON = process.env.GALAXIA_PYTHON || "";
-test.skip(!PYTHON, "GALAXIA_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "";
+test.skip(!PYTHON, "LIGHTHOUSE_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
 test.skip(!BROWSER_APP, NO_BROWSER_APP);
 
 /** How long the site keeps each page's request open before answering it (then the page asks again). */
@@ -44,8 +44,8 @@ const ports = portsOf("unload");
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) out[k] = v;
-  for (const k of ["GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
-  out.GALAXIA_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
+  for (const k of ["LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
+  out.LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
   Object.assign(out, appsEnv(true)); // no index of apps; the Browser app (e2e/apps.ts)
   return out;
 }
@@ -167,16 +167,16 @@ test.beforeAll(async () => {
   elsewhere = `http://127.0.0.1:${(other.address() as AddressInfo).port}/`;
   port = await ports.platform();
   ports.keepApps(home);
-  const stubbed = { ...env(), GALAXIA_STUB_HARNESS: "1" }; // the stub in every harness's place: nothing real run
-  platform = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
+  const stubbed = { ...env(), LIGHTHOUSE_STUB_HARNESS: "1" }; // the stub in every harness's place: nothing real run
+  platform = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
     cwd: REPO,
     env: stubbed,
     stdio: process.env.AG_E2E_DEBUG ? ["ignore", "inherit", "inherit"] : "ignore",
   });
   await until(async () => (await ask("/api/home").catch((): Record<string, unknown> => ({}))).home === home);
-  execFileSync(PYTHON, ["-c", "from galaxia.agents.context.building import home\nhome().manager('g').init('g')"], {
+  execFileSync(PYTHON, ["-c", "from lighthouse.agents.context.building import home\nhome().manager('g').init('g')"], {
     cwd: REPO,
-    env: { ...env(), GALAXIA_HOME: home },
+    env: { ...env(), LIGHTHOUSE_HOME: home },
   });
   const made = systemCall(PYTHON, REPO, stubbed, port, "apps.start", {
     app: "browser",

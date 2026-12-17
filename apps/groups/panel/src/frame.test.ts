@@ -1,24 +1,24 @@
-// Groups' frame (frame.ts), on @galaxia/kit/testing's FakeGalaxia as Groups' own -- first party, its manifest's
+// Groups' frame (frame.ts), on @lighthouse/kit/testing's FakeLighthouse as Groups' own -- first party, its manifest's
 // capabilities: the home followed through home.watch (whole, then its changes; one that does not fit, the home asked
 // whole again), the apps' manifests and the group's open instances, and what it asks of the page by the system tier
 // (layout.follow, notify.say) and of its frame (ui.close).
-import { FakeGalaxia } from "@galaxia/kit/testing";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
 import { afterEach, describe, expect, it } from "vitest";
-import { frameHost, TOPICS, type PanelGalaxia } from "./frame";
+import { frameHost, TOPICS, type PanelLighthouse } from "./frame";
 
 const CAPABILITIES = { home: true, organize: true, layout: true, notifications: true };
 const settle = () => new Promise((r) => setTimeout(r, 0));
-let fake: FakeGalaxia;
+let fake: FakeLighthouse;
 const made = () => fake.calls.map((c) => c.call);
 
 function groups(answers: Record<string, unknown> = {}) {
-  fake = new FakeGalaxia({
+  fake = new FakeLighthouse({
     manifest: { name: "groups", label: "Groups", capabilities: CAPABILITIES },
     firstParty: true,
     instance: { app: "groups", label: "Groups", group: "demo", id: "g0000000000000001", title: "", folder: null },
     answers: answers as Record<string, never>,
   });
-  return frameHost(fake.galaxia as unknown as PanelGalaxia);
+  return frameHost(fake.lighthouse as unknown as PanelLighthouse);
 }
 afterEach(() => fake?.streams().forEach((s) => !s.closed && s.end()));
 

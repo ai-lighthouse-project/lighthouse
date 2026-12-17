@@ -27,8 +27,8 @@ import {
   type RefObject,
 } from "react";
 import { Virtuoso, type ItemProps, type VirtuosoHandle } from "react-virtuoso";
-import { plural } from "@galaxia/ui/format";
-import { Measured, OVERSCAN_PX, holdHeight } from "@galaxia/ui/lists";
+import { plural } from "@lighthouse/ui/format";
+import { Measured, OVERSCAN_PX, holdHeight } from "@lighthouse/ui/lists";
 import { TurnBoundary } from "./Boundary";
 import { Bubble } from "./Bubble";
 import { PAGE, fetchEarlier, isStub, loadedAfter, reservedHeight } from "./earlier";
@@ -135,7 +135,7 @@ export function Turns({ talkRef, interrupting }: { talkRef: RefObject<HTMLDivEle
     (n: HTMLElement | Window | null) => {
       if (!(n instanceof HTMLDivElement)) return;
       followEnd((talkRef.current = n), key, (turn, y) => bringTurn(n, list.current, turn, y, at.current.first));
-      holdHeight(n); // (Safari's: @galaxia/ui's lists.tsx)
+      holdHeight(n); // (Safari's: @lighthouse/ui's lists.tsx)
       setTalk(n); // (what is pinned over its top reads it: Pinned)
     },
     [talkRef, key],

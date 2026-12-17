@@ -10,15 +10,15 @@
 # the card comes into sight (its backend's `cards`), marks the actors open in a pane (layout.watch), and says what it
 # could not do (notify.say).
 #
-# Its backend (backend/, a TypeScript app's on @galaxia/app; step 15: the platform's home.monitor until then) makes each
-# actor's card of its latest turn, the turns made by @galaxia/turns of the agent's events as Chat's backend makes them,
+# Its backend (backend/, a TypeScript app's on @lighthouse/app; step 15: the platform's home.monitor until then) makes each
+# actor's card of its latest turn, the turns made by @lighthouse/turns of the agent's events as Chat's backend makes them,
 # kept in its data folder. Built into one file with the front end (build.mjs, at the repository's root), run on Node,
 # started with the platform.
 name = "monitor"
 label = "Monitor"
 version = "1"
 description = "every agent's latest turn, full screen"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/dist/index.html"

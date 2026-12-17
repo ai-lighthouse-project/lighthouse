@@ -17,8 +17,8 @@
 //                                       is given ({id, gatherer, purpose, rows, messages, turns, channels, dirs, tokens,
 //                                       prompt_tokens, running, model, output, error, finished}). Refused when the
 //                                       transcript is too long for one call, even clipped tightly (TIGHT)
-import { Invalid, Refused } from "@galaxia/app";
-import type { JSONObject, SystemAgents, SystemHistory } from "@galaxia/app/system";
+import { Invalid, Refused } from "@lighthouse/app";
+import type { JSONObject, SystemAgents, SystemHistory } from "@lighthouse/app/system";
 import { dumps, length, thousands, words as pyWords } from "./py.ts";
 import { CLIP, render, TIGHT, type Picked, type Task } from "./render.ts";
 
@@ -29,7 +29,7 @@ export const SNIPPET = 90; // the characters `search` keeps on either side of a 
 /** The longest transcript one call is given (about 125K tokens): a longer pick is refused. */
 export const PROMPT_CHARS = 500_000;
 
-/** The system tier's reads and calls this makes (system.of(galaxia)'s; a test's own). */
+/** The system tier's reads and calls this makes (system.of(lighthouse)'s; a test's own). */
 export type Agents = Pick<SystemAgents, "groupEvents" | "tasks" | "find" | "pickedEvents" | "storedEvents">;
 export type Jobs = Pick<SystemHistory, "complete">;
 

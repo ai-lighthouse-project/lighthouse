@@ -5,11 +5,11 @@
 import { typed } from "./typed.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHANNEL, AG, CWD } from "../../../galaxia/agents/execution/model_calls/adaptor.ts";
-import { call_ag } from "../../../galaxia/agents/execution/model_calls/call.ts";
-import { Measurements } from "../../../galaxia/agents/execution/model_calls/measured.ts";
-import { piInputTokens } from "../../../galaxia/agents/execution/harnesses/pi/context_manager.ts";
-import { opencodeInputTokens } from "../../../galaxia/agents/execution/harnesses/opencode/context_manager.ts";
+import { CHANNEL, AG, CWD } from "../../../lighthouse/agents/execution/model_calls/adaptor.ts";
+import { call_ag } from "../../../lighthouse/agents/execution/model_calls/call.ts";
+import { Measurements } from "../../../lighthouse/agents/execution/model_calls/measured.ts";
+import { piInputTokens } from "../../../lighthouse/agents/execution/harnesses/pi/context_manager.ts";
+import { opencodeInputTokens } from "../../../lighthouse/agents/execution/harnesses/opencode/context_manager.ts";
 
 class Stand {
 	static readonly adaptorName = "stand";

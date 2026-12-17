@@ -1,7 +1,7 @@
 """The home's settings as they were before step 21 (written by main's code at 9eacadaf: ag's home's template, ag's
 command's [cli] section and a group's gatherer.toml), and each case of tests/test_settings_files.py as step 21's
-one-time home move rewrites it (galaxia-switch/home-move/move.py's `rewrite_config`, `rewrite_group`: no migration
-code is in Lighthouse -- these are its output, kept as data; GALAXIA_HOME_MOVE naming move.py has the test check them
+one-time home move rewrites it (lighthouse-switch/home-move/move.py's `rewrite_config`, `rewrite_group`: no migration
+code is in Lighthouse -- these are its output, kept as data; LIGHTHOUSE_HOME_MOVE naming move.py has the test check them
 against it). Data alone: nothing here is read but by the tests."""
 
 #: ag's home's config.toml as ag made it (ag/ag_harness/home's TEMPLATE).
@@ -180,9 +180,9 @@ policy = "proactive_context_manager"   # the policy a new gatherer gets when non
 model = "gemini/gemini-3.8-flash"
 api_base = "http://127.0.0.1:4011/v1/responses"
 key_env = "THE_KEY"
-claude_command = "claude"                              # required: no default (GALAXIA_LLM_MODEL)
-# api_base = "http://127.0.0.1:4011/v1" # a LiteLLM proxy, or any OpenAI-compatible endpoint (GALAXIA_LLM_URL)
-# key_env = "LITELLM_KEY"               # the variable holding the key (GALAXIA_LLM_KEY)
+claude_command = "claude"                              # required: no default (LIGHTHOUSE_LLM_MODEL)
+# api_base = "http://127.0.0.1:4011/v1" # a LiteLLM proxy, or any OpenAI-compatible endpoint (LIGHTHOUSE_LLM_URL)
+# key_env = "LITELLM_KEY"               # the variable holding the key (LIGHTHOUSE_LLM_KEY)
 
 # ---------------------------------------------------------------- available policies
 # Every policy a gatherer may run.
@@ -193,7 +193,7 @@ claude_command = "claude"                              # required: no default (G
 # A variant: the same class, other options. Its budgets must add up to less than its
 # max_context_tokens; the rest is headroom before the next build.
 # [policies.available.pcm_small]
-# class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+# class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
 # [policies.available.pcm_small.options]
 # max_context_tokens = 100000
 # all_task_tokens = 30000
@@ -312,9 +312,9 @@ policy = "proactive_context_manager"   # the policy a new gatherer gets when non
 # e.g. "gemini/gemini-3.8-flash". `api_base` and `key_env` are for LiteLLM only; without
 # `key_env`, the key is the provider's own variable, e.g. GEMINI_API_KEY.
 [context.model]
-model = ""                              # required: no default (GALAXIA_LLM_MODEL)
-# api_base = "http://127.0.0.1:4011/v1" # a LiteLLM proxy, or any OpenAI-compatible endpoint (GALAXIA_LLM_URL)
-# key_env = "LITELLM_KEY"               # the variable holding the key (GALAXIA_LLM_KEY)
+model = ""                              # required: no default (LIGHTHOUSE_LLM_MODEL)
+# api_base = "http://127.0.0.1:4011/v1" # a LiteLLM proxy, or any OpenAI-compatible endpoint (LIGHTHOUSE_LLM_URL)
+# key_env = "LITELLM_KEY"               # the variable holding the key (LIGHTHOUSE_LLM_KEY)
 
 # ---------------------------------------------------------------- available policies
 # Every policy a gatherer may run.
@@ -325,7 +325,7 @@ model = ""                              # required: no default (GALAXIA_LLM_MODE
 # A variant: the same class, other options. Its budgets must add up to less than its
 # max_context_tokens; the rest is headroom before the next build.
 # [policies.available.pcm_small]
-# class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+# class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
 # [policies.available.pcm_small.options]
 # max_context_tokens = 100000
 # all_task_tokens = 30000

@@ -5,7 +5,7 @@
 // actor's calls -- as they were. An earlier turn's, once: it is over. Kept a while after its actor is shown no more, so
 // one shown again is drawn at once.
 import { QueryClient } from "@tanstack/react-query";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import * as prefs from "../core/prefs";
 import { key } from "../core/model/keys";
 import { stampOf, viewOf } from "./data";
@@ -52,9 +52,13 @@ const NONE: FilesData = { turns: [], turn: null, files: [], commands: [], home: 
  * kind alone; "lines" -- commands
  * `first` to `last` by their lines; "one" -- command `index` whole; "files" -- its files. */
 async function filesPart<T>(f: FilesOf, part: string, more: Record<string, number> = {}): Promise<T | null> {
-  const got = await galaxia.request<T | { error: string }>(`chat/${encodeURIComponent(f.channel)}/files`, undefined, {
-    query: { group: f.gatherer, ...(f.turn === null ? {} : { turn: f.turn }), cwd: f.cwd, part, ...more },
-  });
+  const got = await lighthouse.request<T | { error: string }>(
+    `chat/${encodeURIComponent(f.channel)}/files`,
+    undefined,
+    {
+      query: { group: f.gatherer, ...(f.turn === null ? {} : { turn: f.turn }), cwd: f.cwd, part, ...more },
+    },
+  );
   if (!(got && typeof got === "object" && "error" in got)) return got as T;
   if (got.error.startsWith("no database")) return null;
   throw new Error(got.error);
@@ -285,7 +289,7 @@ export function filesSeq(d: FilesData | null): number {
  * which the list leaves out -- fetched as the file is opened (side/FileView.tsx); null where its turn's files no longer
  * hold it. */
 export async function fileLines(f: FilesOf, path: string): Promise<Source[] | null> {
-  const got = await galaxia.request<{ sources: Source[] | null } | { error: string }>(
+  const got = await lighthouse.request<{ sources: Source[] | null } | { error: string }>(
     `chat/${encodeURIComponent(f.channel)}/file`,
     undefined,
     { query: { group: f.gatherer, ...(f.turn === null ? {} : { turn: f.turn }), cwd: f.cwd, path } },

@@ -5,7 +5,7 @@
 // them, without a read: a group's whose instance closed, a group's a tab's map shows before any of it is shown. Of a
 // read and a home, the one read later on the server (its `now`) is kept. What the layout knows of a group's apps -- a
 // task's panels, a tab's, an app's place -- it reads here. (The Sidebar takes its own from the home it follows.)
-import { hasPanel } from "@galaxia/ui/home/tasks";
+import { hasPanel } from "@lighthouse/ui/home/tasks";
 import type { Apps, Instance } from "../../core/model/types";
 import { appsKnown, appsRead, newerTree, tookApps, type Known } from "../../core/model/home-read";
 import type { PageHome } from "../../core/page/types";
@@ -84,7 +84,7 @@ export function attachedHere(gname: string, channel: string): Instance[] | null 
 }
 
 // The instances a home's `app_groups` has (the host's open ones), as the last home had them: one there then and not now
-// was closed -- by its app itself (galaxia's instances.close), another page, a group's merge -- and its group's apps
+// was closed -- by its app itself (lighthouse's instances.close), another page, a group's merge -- and its group's apps
 // taken from that home, or read again at once of a home without them (its panel, where one shows it, closed by its own
 // stream's word: apps/host.ts's `closed`). Only what went from one home to the next: a home read as the host starts does
 // not have every group's yet.
@@ -131,7 +131,7 @@ export function appsFollowHome(home: PageHome): void {
 }
 
 /** An open instance as the page has it -- {app (its manifest), id, title, name (the user's), folder, inst} -- null: of an
- * app not found here, or one the page shows no instance of (@galaxia/ui's `hasPanel`): one in a place of the screen's
+ * app not found here, or one the page shows no instance of (@lighthouse/ui's `hasPanel`): one in a place of the screen's
  * own (its slot, a first party app's: always there, no item), or (step 25.3) one with no panel -- an agent's own
  * executor -- no box of a tab's map, no panel of its task's, its task's still. */
 function appOf(i: Instance, gname: string): AppItem | null {

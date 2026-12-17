@@ -1,9 +1,9 @@
 // What a minimized pane shows of its conversation (Lines.tsx, CardBody.tsx), worked out apart from drawing it: its two lines
 // -- the user's last message, and what the actor does now, or how its turn ended -- whether its latest turn is over as
 // Chat shows it, and a turn's steps in order for its card.
-import { firstLine, plural } from "@galaxia/ui/format";
+import { firstLine, plural } from "@lighthouse/ui/format";
 import { str } from "../../core/model/items";
-import { unplanned } from "@galaxia/ui/md";
+import { unplanned } from "@lighthouse/ui/md";
 import type { CallRun, ChatView, Command, Current, FilesData, MySend, Stopped, Turn } from "../types";
 import { cidsOf } from "../view";
 

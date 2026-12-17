@@ -1,7 +1,7 @@
 // The protocol's core (DESIGN.md, "The end": packages/protocol), environment-neutral: no DOM, nothing of Node's -- the
 // panel kit, the page and (step 15) a server in TypeScript alike build on it. And the interface's readers, as
-// galaxia_interface has them: an app's manifest (manifest.ts, manifest-parse.ts; from its folder on the disk:
-// `@galaxia/protocol/node`), its links (links.ts), its schedules (schedules.ts), the contribution points
+// lighthouse_interface has them: an app's manifest (manifest.ts, manifest-parse.ts; from its folder on the disk:
+// `@lighthouse/protocol/node`), its links (links.ts), its schedules (schedules.ts), the contribution points
 // (contributions.ts, when.ts) and the context events' shapes (events.ts).
 export { bindArgs, apiPath, handlerArgs, handlerKey, pickAgent, SDK_NAMES, toolResult } from "./args.ts";
 export { BYTES, namesBytes, pack, unpack } from "./bytes.ts";
@@ -33,7 +33,7 @@ export {
   type HandlerDef,
   type TypedCall,
 } from "./definition.ts";
-export { failed, failure, KIND_OF_STATUS, KINDS, type GalaxiaError } from "./errors.ts";
+export { failed, failure, KIND_OF_STATUS, KINDS, type LighthouseError } from "./errors.ts";
 export { applyHomePatch, HOME, kindsTable, PatchError, type HomeChange } from "./home-patch.ts";
 export { FrameReader, frameBytes, NO_DATA, type Frame } from "./frames.ts";
 export { Connection, RETRY, type ConnectionOptions, type SocketLike } from "./connection.ts";
@@ -49,7 +49,7 @@ export {
   type StreamTo,
 } from "./peer.ts";
 export { factsOf, holds, parseWhen, WHEN_MAX, type Value, type When } from "./when.ts";
-export { makeHeldStream, makeStream, raiseApart, type GalaxiaStream, type StreamStart } from "./stream.ts";
+export { makeHeldStream, makeStream, raiseApart, type LighthouseStream, type StreamStart } from "./stream.ts";
 export {
   CONTEXT_STREAM,
   checkedEvent,
@@ -108,7 +108,7 @@ export {
   CONFIG_KEY,
   eventOf,
   FILE as MANIFEST_FILE,
-  GALAXIA_VERSION,
+  LIGHTHOUSE_VERSION,
   HANDLED_BY,
   DEFAULT_REPLY,
   agentToolName,

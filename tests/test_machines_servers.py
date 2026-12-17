@@ -1,4 +1,4 @@
-"""A Lighthouse home started on a machine (galaxia/core/machines/servers.py; DESIGN.md, "Step 27", 1), the machine played:
+"""A Lighthouse home started on a machine (lighthouse/core/machines/servers.py; DESIGN.md, "Step 27", 1), the machine played:
 Node and Python checked there (too old: refused, nothing copied), the checkout copied in and installed, built and
 started there in that order, its address read and kept; a folder there already asked about first (into it: an update);
 a failed install said and nothing kept; stopping it runs `stop --all` there and drops the record, its folders left;
@@ -21,14 +21,14 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.machines import machines_client, servers  # noqa: E402
-from galaxia.core.machines.jobs import Jobs  # noqa: E402
-from galaxia.core.machines.made import Made  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.machines import machines_client, servers  # noqa: E402
+from lighthouse.core.machines.jobs import Jobs  # noqa: E402
+from lighthouse.core.machines.made import Made  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 from test_machines_kinds import FakeMachines, FakeRunner, finished  # noqa: E402
 
-ADDRESS = {"url": "http://127.0.0.1:4300", "pid": 4242, "host": "127.0.0.1", "cwd": "/home/me/galaxia"}
+ADDRESS = {"url": "http://127.0.0.1:4300", "pid": 4242, "host": "127.0.0.1", "cwd": "/home/me/lighthouse"}
 
 
 def has(argv, script):
@@ -45,14 +45,14 @@ def machine(node="22.22.2", python="3.11.2", install=0, build=0, start=0, there=
     def answer(argv, data):
         if has(argv, servers.JOIN):
             if join:
-                return (join, b"no Lighthouse home runs at /root/.galaxia there (no run/address.json)\n", b"")
-            sockets = {"context": "/root/.g/run/context.sock", "agents": "/root/.g/run/galaxia.sock"}
-            return (0, b"code /srv/galaxia\nhome /root/.g\nsockets " + json.dumps(sockets).encode() + b"\n"
+                return (join, b"no Lighthouse home runs at /root/.lighthouse there (no run/address.json)\n", b"")
+            sockets = {"context": "/root/.g/run/context.sock", "agents": "/root/.g/run/lighthouse.sock"}
+            return (0, b"code /srv/lighthouse\nhome /root/.g\nsockets " + json.dumps(sockets).encode() + b"\n"
                     + json.dumps(ADDRESS).encode() + b"\n", b"")
         if has(argv, servers.LEND):
             if lend:
                 return (lend, b"the home there lists another machine named mac1\n", b"")
-            # (1.8) a galaxia there that knows --no-window says it listed it so; an older one says nothing of it
+            # (1.8) a lighthouse there that knows --no-window says it listed it so; an older one says nothing of it
             return (0, b"listed with no window\n" if "nowindow" in argv and not older else b"", b"")
         if has(argv, servers.LENT):
             return (0, f"{lent} \n".encode(), b"")
@@ -70,10 +70,10 @@ def machine(node="22.22.2", python="3.11.2", install=0, build=0, start=0, there=
             return (build, b"built", b"" if not build else b"pnpm: not found")
         if has(argv, servers.START):
             if start:
-                return (start, b"galaxia: cannot listen on 127.0.0.1:4300", b"")
-            return (0, ("galaxia: platform at http://127.0.0.1:4300/\n" + json.dumps(ADDRESS) + "\n").encode(), b"")
+                return (start, b"lighthouse: cannot listen on 127.0.0.1:4300", b"")
+            return (0, ("lighthouse: platform at http://127.0.0.1:4300/\n" + json.dumps(ADDRESS) + "\n").encode(), b"")
         if has(argv, servers.STOP):
-            return (0, b"galaxia: stopped everything", b"")
+            return (0, b"lighthouse: stopped everything", b"")
         if has(argv, servers.STATE):
             return (0, (f"running {ADDRESS['url']}" if state == "running" else "stopped").encode(), b"")
         if "sh" in argv and any("there" in a for a in argv):       # jobs.py's THERE: whether the copy's place is
@@ -85,7 +85,7 @@ def machine(node="22.22.2", python="3.11.2", install=0, build=0, start=0, there=
 class Case(unittest.TestCase):
     def setUp(self):
         # (the machine played: its commands recorded, never run -- its home, where none is said, the default there,
-        # ~/.galaxia, meant: a word sent to it, never a folder here; core/home.py's UNDER TESTS)
+        # ~/.lighthouse, meant: a word sent to it, never a folder here; core/home.py's UNDER TESTS)
         meant = unittest.mock.patch.dict(os.environ, {homes.DEFAULT_HOME_ENV: "1"})
         meant.start()
         self.addCleanup(meant.stop)
@@ -97,7 +97,7 @@ class Case(unittest.TestCase):
             with open(os.path.join(self.source, name), "w") as fh:
                 fh.write(name)
         self.machines = FakeMachines()
-        self.machines.add("vm", ["ssh", "vm", "python3"], "~/.galaxia-node")
+        self.machines.add("vm", ["ssh", "vm", "python3"], "~/.lighthouse-node")
         self.machines.calls.clear()
         had = servers.checkout
         servers.checkout = lambda: self.source
@@ -123,13 +123,13 @@ class ServeTest(Case):
         self.assertEqual(order, sorted(order))
         copy = [a for a in self.runner.ran if "tar -x" in " ".join(a)]
         self.assertEqual(len(copy), 1, "the checkout copied once")
-        self.assertIn("/home/me/galaxia", " ".join(copy[0]))
+        self.assertIn("/home/me/lighthouse", " ".join(copy[0]))
         start = self.ran(servers.START)[0]
         self.assertEqual(start[:2], ["ssh", "vm"], "run there, over the machine's own transport")
-        self.assertEqual(start[-5:], ["/home/me/galaxia", shlex.quote("~/.galaxia"), "4300", "vm", "''"])
+        self.assertEqual(start[-5:], ["/home/me/lighthouse", shlex.quote("~/.lighthouse"), "4300", "vm", "''"])
         kept = s.record("vm")
         self.assertEqual(kept["address"], "http://127.0.0.1:4300")
-        self.assertEqual((kept["code"], kept["home"], kept["port"]), ("/home/me/galaxia", "~/.galaxia", 4300))
+        self.assertEqual((kept["code"], kept["home"], kept["port"]), ("/home/me/lighthouse", "~/.lighthouse", 4300))
         self.assertEqual(job["result"]["address"], "http://127.0.0.1:4300")
         with open(servers.path_of(self.home)) as fh:
             self.assertIn("vm", json.load(fh)["servers"])
@@ -174,7 +174,7 @@ class ServeTest(Case):
                 break
             time.sleep(0.02)
         self.assertEqual(now["asking"]["kind"], "folder_there")
-        self.assertEqual(now["asking"]["folder"], "/home/me/galaxia")
+        self.assertEqual(now["asking"]["folder"], "/home/me/lighthouse")
         self.assertFalse(self.ran(servers.INSTALL), "nothing done before the answer")
         self.jobs.answer(job["id"], "into")
         self.assertEqual(finished(self.jobs, job)["state"], "done")
@@ -195,7 +195,7 @@ class ServeTest(Case):
         s = self.servers(machine())
         with self.assertRaises(rpc.NotFound):
             s.serve("nowhere")
-        for bad in ({"home": "relative/home"}, {"port": 70000}, {"to": "galaxia"}):
+        for bad in ({"home": "relative/home"}, {"port": 70000}, {"to": "lighthouse"}):
             with self.assertRaises(rpc.Invalid, msg=bad):
                 s.serve("vm", **bad)
         self.assertEqual(self.runner.ran, [])
@@ -211,7 +211,7 @@ class UpdateTest(Case):
     """Serving again where its home runs: what `lighthouse update` would restart for the same change (core's restarts)."""
 
     def kept(self, s, commit="c0ffee", backends=None):
-        s.kept.put("vm", {"code": "/home/me/galaxia", "home": "~/.galaxia", "port": 4300,
+        s.kept.put("vm", {"code": "/home/me/lighthouse", "home": "~/.lighthouse", "port": 4300,
                           "address": "http://127.0.0.1:4300", "started": 1.0, "commit": commit,
                           **({"backends": backends} if backends is not None else {})})
 
@@ -258,7 +258,7 @@ class UpdateTest(Case):
         self.assertEqual(self.plan_sent(), {"update": False, "old": None, "apps": self.CODES})
         self.assertNotIn("apps' backends", " ".join(str(x) for x in job["steps"]))
 
-    def planned(self, plan, files=("galaxia/agents/service/handlers.py",)):
+    def planned(self, plan, files=("lighthouse/agents/service/handlers.py",)):
         """servers' restarts rule answering `plan` for the files changed since the commit kept, as it was asked."""
         asked = {}
         patches = [unittest.mock.patch.object(servers.R, "changed_since",
@@ -278,7 +278,7 @@ class UpdateTest(Case):
         job = finished(self.jobs, s.serve("vm", port=4300))
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(asked["since"], (self.source, "c0ffee"))
-        self.assertEqual(asked["plan"], (["galaxia/agents/service/handlers.py"], "the map"))
+        self.assertEqual(asked["plan"], (["lighthouse/agents/service/handlers.py"], "the map"))
         self.assertEqual(self.ran(servers.START)[0][-1], shlex.quote("--agents --web"))
         steps = " ".join(str(x) for x in job.get("steps", []))
         self.assertIn("the agent service and the platform", steps)
@@ -292,18 +292,18 @@ class UpdateTest(Case):
                                      "--hooks"))   # restarted where the home is split, a whole home's told none runs)
 
     def test_a_change_to_the_supervisor_is_refused_before_anything_is_copied(self):
-        self.planned({"services": ["log", "agents"], "why": {}, "full": "galaxia/core/supervisor/supervisor.py"})
+        self.planned({"services": ["log", "agents"], "why": {}, "full": "lighthouse/core/supervisor/supervisor.py"})
         s = self.servers(machine(running=True))
         self.kept(s)
         job = finished(self.jobs, s.serve("vm", port=4300))
         self.assertEqual(job["state"], "failed")
-        self.assertIn("supervisor changed (galaxia/core/supervisor/supervisor.py)", job["error"])
+        self.assertIn("supervisor changed (lighthouse/core/supervisor/supervisor.py)", job["error"])
         self.assertIn("Stop Lighthouse there, then start it again", job["error"])
         self.assertFalse([a for a in self.runner.ran if "tar -x" in " ".join(a)], "nothing copied")
         self.assertFalse(self.ran(servers.START))
 
     def test_a_home_not_running_is_started_whatever_changed(self):
-        self.planned({"services": [], "why": {}, "full": "galaxia/core/supervisor/supervisor.py"})
+        self.planned({"services": [], "why": {}, "full": "lighthouse/core/supervisor/supervisor.py"})
         s = self.servers(machine())
         self.kept(s)
         job = finished(self.jobs, s.serve("vm", port=4300))
@@ -348,7 +348,7 @@ class StopTest(Case):
         job = finished(self.jobs, s.unserve("vm"))
         self.assertEqual(job["state"], "done", job)
         stop = self.ran(servers.STOP)[0]
-        self.assertEqual(stop[-2:], ["/home/me/galaxia", shlex.quote("~/.galaxia")])
+        self.assertEqual(stop[-2:], ["/home/me/lighthouse", shlex.quote("~/.lighthouse")])
         self.assertIsNone(s.record("vm"))
         self.assertIn("stay", job["steps"][-1]["text"])
         self.assertFalse([a for a in self.runner.ran if "rm" in a])
@@ -384,9 +384,9 @@ class StateTest(Case):
 
 class AddressTest(unittest.TestCase):
     def test_the_address_is_read_from_its_line_among_what_came_before(self):
-        said = "galaxia: started\n{not json\n" + json.dumps(ADDRESS) + "\n"
+        said = "lighthouse: started\n{not json\n" + json.dumps(ADDRESS) + "\n"
         self.assertEqual(servers.address_of(said), "http://127.0.0.1:4300")
-        self.assertIsNone(servers.address_of("galaxia: nothing\n"))
+        self.assertIsNone(servers.address_of("lighthouse: nothing\n"))
         self.assertIsNone(servers.address_of('{"url": "ftp://x"}'))
 
     def test_this_checkout_is_found(self):
@@ -402,7 +402,7 @@ class LoginEnvTest(unittest.TestCase):
 
     def started(self, shell: str) -> dict:
         import subprocess
-        env = {"PATH": "/usr/bin:/bin", "SHELL": shell, "GALAXIA_HOME": "/h/started", "BARE": "1"}
+        env = {"PATH": "/usr/bin:/bin", "SHELL": shell, "LIGHTHOUSE_HOME": "/h/started", "BARE": "1"}
         out = subprocess.run([sys.executable, "-c", servers.LOGIN_ENV, "/usr/bin/env"], env=env, cwd=self.dir,
                              capture_output=True, text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -411,28 +411,28 @@ class LoginEnvTest(unittest.TestCase):
     def test_the_login_shells_path_and_keys_are_had_and_the_starts_home_kept(self):
         shell = os.path.join(self.dir, "login-shell")
         with open(shell, "w") as fh:  # a login shell: its profile sets PATH, a key, and a home of its own; then -c
-            fh.write('#!/bin/sh\nexport PATH="/home/me/.local/bin:$PATH" SOME_API_KEY=k GALAXIA_HOME=/h/profile\n'
+            fh.write('#!/bin/sh\nexport PATH="/home/me/.local/bin:$PATH" SOME_API_KEY=k LIGHTHOUSE_HOME=/h/profile\n'
                      'echo "a profile says things" >&2; echo "and on stdout"\nshift\nexec /bin/sh -c "$1"\n')
         os.chmod(shell, 0o755)
         env = self.started(shell)
         self.assertEqual(env["PATH"], "/home/me/.local/bin:/usr/bin:/bin")
         self.assertEqual(env["SOME_API_KEY"], "k")
-        self.assertEqual(env["GALAXIA_HOME"], "/h/started", "what the start sets is kept over the profile's")
+        self.assertEqual(env["LIGHTHOUSE_HOME"], "/h/started", "what the start sets is kept over the profile's")
         self.assertEqual(os.path.realpath(env["PWD"]), os.path.realpath(self.dir))
 
     def test_a_shell_that_fails_leaves_the_environment_as_it_is(self):
         env = self.started(os.path.join(self.dir, "no-such-shell"))
-        self.assertEqual((env["PATH"], env["BARE"], env["GALAXIA_HOME"]), ("/usr/bin:/bin", "1", "/h/started"))
+        self.assertEqual((env["PATH"], env["BARE"], env["LIGHTHOUSE_HOME"]), ("/usr/bin:/bin", "1", "/h/started"))
 
-    def test_start_runs_galaxia_through_it(self):
-        self.assertIn("-c " + shlex.quote(servers.LOGIN_ENV) + " .venv/bin/galaxia", servers.START)
+    def test_start_runs_lighthouse_through_it(self):
+        self.assertIn("-c " + shlex.quote(servers.LOGIN_ENV) + " .venv/bin/lighthouse", servers.START)
 
 
 class AfterCopyTest(unittest.TestCase):
     """core's app_backends.after_copy, as the new copy runs it there: what each running backend runs, which restart."""
 
     def setUp(self):
-        from galaxia.core import app_backends as A
+        from lighthouse.core import app_backends as A
         self.A = A
         self.home = tempfile.mkdtemp(prefix="gx-after-")
         self.addCleanup(shutil.rmtree, self.home, True)
@@ -491,7 +491,7 @@ class WorkTreeTest(unittest.TestCase):
 
     def test_its_blobs_are_gits_and_an_apps_code_follows_its_files(self):
         import subprocess
-        from galaxia.core import app_backends as A
+        from lighthouse.core import app_backends as A
         repo = tempfile.mkdtemp(prefix="gx-work-")
         self.addCleanup(shutil.rmtree, repo, True)
         os.makedirs(os.path.join(repo, "apps", "memo"))
@@ -516,21 +516,21 @@ class WorkTreeTest(unittest.TestCase):
 
 
 class StartScriptTest(unittest.TestCase):
-    """START run here, for real, on a stand-in copy: its python the venv's, its `galaxia` a script saying an address and
+    """START run here, for real, on a stand-in copy: its python the venv's, its `lighthouse` a script saying an address and
     keeping what it was asked (<home>/asked)."""
 
     def start(self, what: str, supervisor_pid=None):
         import subprocess
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root, True)
-        code, home = os.path.join(root, "galaxia"), os.path.join(root, "home")
+        code, home = os.path.join(root, "lighthouse"), os.path.join(root, "home")
         os.makedirs(os.path.join(code, ".venv", "bin"))
         os.symlink(sys.executable, os.path.join(code, ".venv", "bin", "python"))
-        galaxia = os.path.join(code, ".venv", "bin", "galaxia")
-        with open(galaxia, "w") as fh:  # what `lighthouse restart` leaves: the address it serves at
-            fh.write('#!/bin/sh\nmkdir -p "$GALAXIA_HOME/run"\necho started\necho "$@" > "$GALAXIA_HOME/asked"\n'
-                     'echo \'{"url": "http://127.0.0.1:4300"}\' > "$GALAXIA_HOME/run/address.json"\n')
-        os.chmod(galaxia, 0o755)
+        lighthouse = os.path.join(code, ".venv", "bin", "lighthouse")
+        with open(lighthouse, "w") as fh:  # what `lighthouse restart` leaves: the address it serves at
+            fh.write('#!/bin/sh\nmkdir -p "$LIGHTHOUSE_HOME/run"\necho started\necho "$@" > "$LIGHTHOUSE_HOME/asked"\n'
+                     'echo \'{"url": "http://127.0.0.1:4300"}\' > "$LIGHTHOUSE_HOME/run/address.json"\n')
+        os.chmod(lighthouse, 0o755)
         if supervisor_pid is not None:
             os.makedirs(os.path.join(home, "run"))
             with open(os.path.join(home, "run", "supervisor.pid"), "w") as fh:
@@ -583,8 +583,8 @@ class LendTest(Case):
         lend = self.ran(servers.LEND)[0]
         node = os.path.join(self.home, "windows", "vm", "node")
         self.assertEqual(lend[:2], ["ssh", "vm"])
-        self.assertEqual(lend[-7:], ["/home/me/galaxia", shlex.quote("~/.galaxia"), "mac1", node,
-                                     "/root/.galaxia-node/run/back.sock", "''", "''"])   # (lent, 27.3: no client)
+        self.assertEqual(lend[-7:], ["/home/me/lighthouse", shlex.quote("~/.lighthouse"), "mac1", node,
+                                     "/root/.lighthouse-node/run/back.sock", "''", "''"])   # (lent, 27.3: no client)
         self.assertEqual(job["result"], {"machine": "vm", "as": "mac1", "node": node})
         self.assertEqual([x["lent"] for x in s.servers()], ["mac1"])
         self.assertNotIn("window", s.servers()[0], "(1.8) a window here: nothing said")
@@ -605,16 +605,16 @@ class LendTest(Case):
         self.assertNotIn("window", s.servers()[0])
         self.assertIn("the home there runs an older Lighthouse", json.dumps(job["steps"]))
 
-    def test_the_lend_script_says_no_window_only_where_its_galaxia_knows_how(self):
-        """(1.8) LEND run as it is there, its galaxia a stand-in: `--no-window` passed to `machines add` where that
-        galaxia's help names it, never to an older one (which would refuse the add)."""
+    def test_the_lend_script_says_no_window_only_where_its_lighthouse_knows_how(self):
+        """(1.8) LEND run as it is there, its lighthouse a stand-in: `--no-window` passed to `machines add` where that
+        lighthouse's help names it, never to an older one (which would refuse the add)."""
         for knows in (True, False):
             with self.subTest(knows=knows):
                 code = tempfile.mkdtemp(prefix="gx-lend-")
                 self.addCleanup(shutil.rmtree, code, True)
                 os.makedirs(os.path.join(code, ".venv", "bin"))
                 said = os.path.join(code, "said")
-                stub = os.path.join(code, ".venv", "bin", "galaxia")
+                stub = os.path.join(code, ".venv", "bin", "lighthouse")
                 with open(stub, "w") as fh:
                     fh.write("#!/bin/sh\n"
                              'case "$*" in\n'
@@ -674,7 +674,7 @@ class LendTest(Case):
         job = finished(self.jobs, job)
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(self.ran(servers.UNLEND)[0][-4:],
-                         ["/home/me/galaxia", shlex.quote("~/.galaxia"), "mac1",
+                         ["/home/me/lighthouse", shlex.quote("~/.lighthouse"), "mac1",
                           shlex.quote(os.path.join(self.home, "windows", "vm", "node"))])
         self.assertEqual(self.stopped, [os.path.join(self.home, "windows", "vm", "node")])
         self.assertEqual(s.record("vm")["address"], "http://127.0.0.1:4300", "the home there kept")
@@ -716,16 +716,16 @@ class JoinTest(Case):
 
     def test_joining_keeps_its_address_and_code_as_joined_and_lending_uses_them(self):
         s = self.servers(machine())
-        job = finished(self.jobs, s.join("vm", "~/.galaxia-livetest"))
+        job = finished(self.jobs, s.join("vm", "~/.lighthouse-livetest"))
         self.assertEqual(job["state"], "done", job)
-        self.assertEqual(self.ran(servers.JOIN)[0][-2:], [shlex.quote("~/.galaxia-livetest"), shlex.quote("")])
+        self.assertEqual(self.ran(servers.JOIN)[0][-2:], [shlex.quote("~/.lighthouse-livetest"), shlex.quote("")])
         record = s.record("vm")
         self.assertEqual({k: record[k] for k in ("code", "home", "port", "address", "joined")},
-                         {"code": "/srv/galaxia", "home": "~/.galaxia-livetest", "port": 4300,
+                         {"code": "/srv/lighthouse", "home": "~/.lighthouse-livetest", "port": 4300,
                           "address": "http://127.0.0.1:4300", "joined": True})
         self.assertEqual([x["joined"] for x in s.servers()], [True])
         self.assertEqual((record["there"], record["sockets"]),           # (32.2a: its services' sockets there)
-                         ("/root/.g", {"context": "/root/.g/run/context.sock", "agents": "/root/.g/run/galaxia.sock"}))
+                         ("/root/.g", {"context": "/root/.g/run/context.sock", "agents": "/root/.g/run/lighthouse.sock"}))
         stopped = []
         had = servers.stop_node
         servers.stop_node = lambda node: stopped.append(node) or "stopped"
@@ -733,9 +733,9 @@ class JoinTest(Case):
         job = finished(self.jobs, s.lend("vm", "mac1"))
         self.assertEqual(job["state"], "done", job)
         lend = self.ran(servers.LEND)[0]
-        self.assertEqual(lend[-7:-4], ["/srv/galaxia", shlex.quote("~/.galaxia-livetest"), "mac1"])
+        self.assertEqual(lend[-7:-4], ["/srv/lighthouse", shlex.quote("~/.lighthouse-livetest"), "mac1"])
         self.assertEqual(lend[-2:], ["client", "''"], "(1.6, 32.3d1) a client's join lists it as a client there")
-        job = finished(self.jobs, s.join("vm", "~/.galaxia-livetest"))       # (again: still lent)
+        job = finished(self.jobs, s.join("vm", "~/.lighthouse-livetest"))       # (again: still lent)
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(s.record("vm")["lent"]["as"], "mac1")
 
@@ -761,12 +761,12 @@ class JoinTest(Case):
         with self.assertRaises(rpc.Invalid):
             s.join("vm", "relative/home")
         with self.assertRaises(rpc.Invalid):
-            s.join("vm", "~/.galaxia", "galaxia")
+            s.join("vm", "~/.lighthouse", "lighthouse")
         finished(self.jobs, s.serve("vm"))
         with self.assertRaises(rpc.Invalid) as said:
             s.join("vm")
         self.assertIn("started the home", str(said.exception))
-        self.machines.add("here", ["python3"], "~/.galaxia-node")
+        self.machines.add("here", ["python3"], "~/.lighthouse-node")
         with self.assertRaises(rpc.Invalid):
             s.join("here")
 
@@ -786,7 +786,7 @@ class LentNamesTest(unittest.TestCase):
 
     def test_what_the_home_there_lists_is_read_as_ours_taken_free_or_its_state(self):
         import subprocess
-        listed = json.dumps([{"name": "mac1", "reach": ["/g/.venv/bin/python", "-m", "galaxia.core.link.back", "/s",
+        listed = json.dumps([{"name": "mac1", "reach": ["/g/.venv/bin/python", "-m", "lighthouse.core.link.back", "/s",
                                                         "python3"], "home": "/client/node",
                               "link": {"state": "reachable"}},
                              {"name": "vm2", "reach": ["ssh", "vm2", "python3"],
@@ -800,8 +800,8 @@ class LentNamesTest(unittest.TestCase):
         self.assertEqual([ask("mac1", "--state"), ask("vm2", "--state")], ["reachable", "unreachable gone"])
 
     def test_stopping_a_folder_stops_its_supervisor_and_what_it_runs(self):
-        from galaxia.core.clients import supervisor as sv
-        from galaxia.core.link import attach
+        from lighthouse.core.clients import supervisor as sv
+        from lighthouse.core.link import attach
         node = tempfile.mkdtemp(prefix="gx-nd-")
         self.addCleanup(shutil.rmtree, node, True)
         info, started = attach.supervisor(node)

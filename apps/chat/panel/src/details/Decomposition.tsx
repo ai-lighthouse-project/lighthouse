@@ -2,7 +2,7 @@
 // parts, each kind where it sits in the bar above -- a finer split of the whole. A segment's numbers in a tooltip under
 // the pointer or the focus; its label shown only where it fits, in ink that reads on its fill.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { compact, full } from "@galaxia/ui/format";
+import { compact, full } from "@lighthouse/ui/format";
 import { color, label } from "../core/model/items";
 import { divide, type Entry } from "./model";
 

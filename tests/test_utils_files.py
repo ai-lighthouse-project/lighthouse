@@ -1,4 +1,4 @@
-"""A tool call's files (galaxia/utils/files/): the command parser's reading of a call, and the rules (rules.json) of what
+"""A tool call's files (lighthouse/utils/files/): the command parser's reading of a call, and the rules (rules.json) of what
 is left out or marked."""
 import json
 import os
@@ -9,9 +9,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.utils.files import rules  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.transcript import tool_call  # noqa: E402
-from galaxia.utils.files.shell import (  # noqa: E402
+from lighthouse.utils.files import rules  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.transcript import tool_call  # noqa: E402
+from lighthouse.utils.files.shell import (  # noqa: E402
     opened_script, own_output, printed_output, script_calls, script_output, shell_changes, shell_reads, read_only)
 
 # As codex 0.164 wrote it live: its code-mode script (`exec`), and what the call gave back
@@ -24,7 +24,7 @@ class CommandsTest(unittest.TestCase):
     """A call read from its words and output alone: what was found wrong in real sessions."""
 
     def test_a_command_is_read_once_each_caller_given_lists_of_its_own(self):
-        from galaxia.utils.files import shell
+        from lighthouse.utils.files import shell
         command = "cd sub && echo 1 > a.txt; cat <<'EOF' > b.txt\nhi\nEOF"
         shell._parsed.cache_clear()
         first = shell.simple_commands(command)
@@ -38,7 +38,7 @@ class CommandsTest(unittest.TestCase):
     def test_a_quoted_heredoc_marker_with_a_digit_after_it_stands_as_its_word(self):
         """`<<'EOF'1` is read `<< \\x0001`: no heredoc's body is the 1st, nor is `\\x000²` a number -- the word stands, as
         Chat's port reads it (frontend/packages/turns/src/shell.ts; the same cases in work.test.ts)."""
-        from galaxia.utils.files import shell
+        from lighthouse.utils.files import shell
         self.assertEqual(shell.simple_commands("cat <<'EOF'1 > f\nx\nEOF"), [(["cat"], [("<<", "\x0001"), (">", "f")])])
         self.assertEqual(shell.simple_commands("cat <<'EOF'²\nx\nEOF"), [(["cat"], [("<<", "\x000²")])])
         self.assertEqual(shell.simple_commands('cat <<"A"٣\nx\nA'), [(["cat"], [("<<", "\x000٣")])])
@@ -111,7 +111,7 @@ class CodeModeTest(unittest.TestCase):
         self.assertEqual(script_calls("text(1)"), [])
 
     def test_a_computed_property_can_override_a_program_description(self):
-        tool = "mcp__ag_apps__galaxia_exec"
+        tool = "mcp__ag_apps__lighthouse_exec"
         for fields in (
             'code, description: "First", description: title',
             'code, description: "First", ...overrides',
@@ -224,10 +224,10 @@ class RulesTest(unittest.TestCase):
         self.assertTrue(rules.temporary(os.path.join(tempfile.gettempdir(), "a.py")))
         self.assertFalse(rules.temporary("/w/a.py"))
 
-    def test_galaxia_s_home_and_the_harnesses_folders_are_left_out_unless_written(self):
+    def test_lighthouse_s_home_and_the_harnesses_folders_are_left_out_unless_written(self):
         home = os.path.expanduser("~")
-        g = os.path.join(tempfile.gettempdir(), "a-galaxia-home")
-        for path in (os.path.join(g, "log.db"), os.path.join(g, "galaxia.db"),
+        g = os.path.join(tempfile.gettempdir(), "a-lighthouse-home")
+        for path in (os.path.join(g, "log.db"), os.path.join(g, "lighthouse.db"),
                      os.path.join(home, ".claude", "projects", "x", "s.jsonl"), os.path.join(home, ".codex", "a.jsonl")):
             self.assertTrue(rules.unless_written(path, g), path)
         self.assertFalse(rules.unless_written(os.path.join(home, "w", "a.py"), g))

@@ -12,23 +12,23 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
-import galaxia.agents.context.manager  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.interface import LLM  # noqa: E402
-from galaxia.agents.context.interface.event_types import AGENT_MESSAGE, CONTEXT, TOOL_CALL, USER_MESSAGE  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.models import Tiktoken  # noqa: E402
-from galaxia.agents.context.policies.toolkit import render  # noqa: E402
-from galaxia.agents.context.policies.toolkit.history import Entry, Task, Turn  # noqa: E402
-from galaxia.agents.context.policies.toolkit import ranking as rank  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context import jobs as worker  # noqa: E402
-from galaxia.agents.context.interface import Jobs  # noqa: E402
+from lighthouse.agents.context.interface import LLM  # noqa: E402
+from lighthouse.agents.context.interface.event_types import AGENT_MESSAGE, CONTEXT, TOOL_CALL, USER_MESSAGE  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.models import Tiktoken  # noqa: E402
+from lighthouse.agents.context.policies.toolkit import render  # noqa: E402
+from lighthouse.agents.context.policies.toolkit.history import Entry, Task, Turn  # noqa: E402
+from lighthouse.agents.context.policies.toolkit import ranking as rank  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context import jobs as worker  # noqa: E402
+from lighthouse.agents.context.interface import Jobs  # noqa: E402
 
 
 class Recording(Jobs):
@@ -39,8 +39,8 @@ class Recording(Jobs):
 
     def start(self, gatherer_id, properties, job, job_id):
         self.record(gatherer_id, properties.get(CHANNEL), job, job_id)
-from galaxia.agents.context.policies.toolkit import segmentation as segment  # noqa: E402
-from galaxia.agents.context.policies.toolkit import summarize  # noqa: E402
+from lighthouse.agents.context.policies.toolkit import segmentation as segment  # noqa: E402
+from lighthouse.agents.context.policies.toolkit import summarize  # noqa: E402
 from channels import CHANNEL, ch, on  # noqa: E402
 
 
@@ -141,7 +141,7 @@ class Base(unittest.TestCase):
 
     def read(self, channel="c1"):
         """A read in response to the last event stored in the gatherer."""
-        from galaxia.agents.context.store import operations
+        from lighthouse.agents.context.store import operations
         return self.m.read("s", operations.high_water(self.m._conn("s")), properties=ch(channel))
 
     def texts(self, context):
@@ -286,14 +286,14 @@ class StrictMaxTest(Base):
         self.assertFalse(any(i.get("type") in ("function_call", "function_call_output") for i in context))
 
     def test_every_section_is_within_its_budget(self):
-        from galaxia.agents.context.policies.toolkit.history import Task
+        from lighthouse.agents.context.policies.toolkit.history import Task
         cfg, tok = self.cfg, self.policy.tokenizer
         self.put(PREAMBLE + conversation(12, prefix="long " * 40))
         conn = self.m._conn("s")
         rows = store.rows(conn, match=ch("c1"))
-        from galaxia.agents.context.policies.toolkit import history
-        from galaxia.agents.context.interface.policy import TypeIds
-        from galaxia.agents.context.store.policy_store import Store
+        from lighthouse.agents.context.policies.toolkit import history
+        from lighthouse.agents.context.interface.policy import TypeIds
+        from lighthouse.agents.context.store.policy_store import Store
         types = TypeIds.load(Store(conn, "s"))
         _, turns = history.split([r for r in rows], types, self.policy.type_groups, tok)
         tasks = [Task(f"t{i}", "d", turns[i].first_row, turns[i].last_row, i + 1, i + 1, channel_id="c1")
@@ -412,7 +412,7 @@ class ParsingTest(unittest.TestCase):
         self.assertEqual([(t["start_turn"], t["end_turn"]) for t in out], [(1, 3), (4, 7)])
 
     def test_json_after_prose_with_braces(self):
-        from galaxia.agents.context.policies.toolkit.answers import find_object
+        from lighthouse.agents.context.policies.toolkit.answers import find_object
         text = 'My plan: group {a, b} first.\n```json\n{"tasks": [{"title": "x", ' \
                '"summary": "y", "start_turn": 1, "end_turn": 2}]}\n```'
         self.assertEqual(find_object(text, "tasks")["tasks"][0]["title"], "x")
@@ -477,7 +477,7 @@ class FitTest(unittest.TestCase):
         self.assertTrue(text.startswith("## t"))
 
 
-class CharCount(galaxia.agents.context.interface.Tokenizer):
+class CharCount(lighthouse.agents.context.interface.Tokenizer):
     """A tokenizer that is easy to check: one token per character."""
     def count(self, text):
         return len(text)
@@ -497,9 +497,9 @@ class TokenizerTest(Base):
         # budgets use it too: a 40-character budget in characters keeps far less
         long = agent("a" * 200, 1)
         wrapped.insert("s", long, channel_id="c1")
-        from galaxia.agents.context.policies.toolkit import render
-        from galaxia.agents.context.policies.toolkit.history import turns as load
-        from galaxia.agents.context.interface.policy import TypeIds
+        from lighthouse.agents.context.policies.toolkit import render
+        from lighthouse.agents.context.policies.toolkit.history import turns as load
+        from lighthouse.agents.context.interface.policy import TypeIds
         _, turns = load(conn, TypeIds.load(conn), m.policy.type_groups, m.tokenizer, "c1")
         self.assertEqual(turns[0].entries[1].tokens, len("a" * 200))   # its text's, not its JSON's
         self.assertIn("omitted", render.fit("## t", turns[0].entries, 40, m.tokenizer))
@@ -831,7 +831,7 @@ class SwitchTest(Base):
     def test_the_build_in_use_holds_mid_turn_for_a_read_with_a_cwd(self):
         # a harness that states its working directory reads with it; the channel's last read is
         # found whatever its cwd, so the build stays in use between user messages
-        from galaxia.agents.context.store import operations
+        from lighthouse.agents.context.store import operations
         with_cwd = {**ch("c1"), "cwd": "/w"}
         self.put(PREAMBLE + conversation(8) + [user("q", 50)])
         self.run_build("s", channel_id="c1")
@@ -857,7 +857,7 @@ class TextTest(Base):
             self.assertNotIn(bookkeeping, sections)
 
     def test_an_event_without_text_shows_its_payload(self):
-        from galaxia.agents.context.store import operations as store
+        from lighthouse.agents.context.store import operations as store
         self.put(PREAMBLE + [user("q", 1)])
         conn = self.m._conn("s")
         conn.execute("UPDATE events SET text = NULL")                  # as an adaptor that gives none
@@ -1019,8 +1019,8 @@ class PrivateTest(Base):
 
     def test_messages_the_actors_send_one_another_are_not_shown_to_the_others(self):
         self.put(PREAMBLE + conversation(3))
-        self.put([user('Message from the gatherer agent (answer it with: galaxia actors send gatherer "..."):\n\nStop editing x.py.', "g1"),
-                  user("<pasted_content id=\"ab12\">\nMessage from actor 1a2b3c4d (answer it with: galaxia actors send 1a2b3c4d \"...\"):\n\n"
+        self.put([user('Message from the gatherer agent (answer it with: lighthouse actors send gatherer "..."):\n\nStop editing x.py.', "g1"),
+                  user("<pasted_content id=\"ab12\">\nMessage from actor 1a2b3c4d (answer it with: lighthouse actors send 1a2b3c4d \"...\"):\n\n"
                        "I own x.py\n</pasted_content id=\"ab12\">", "g2"),
                   user("an ordinary request", "u1")], "c2")
         self.put([user("mine", 99)])
@@ -1174,7 +1174,7 @@ class AppMessageTest(Base):
             self.assertNotIn(secret, mine)
 
     def test_adoption_reads_only_messages_from_other_channels_with_the_same_context(self):
-        from galaxia.agents.context.interface.policy import Read, TypeIds
+        from lighthouse.agents.context.interface.policy import Read, TypeIds
         from replies import insert
 
         for channel, group in (("c1", "visible"), ("c2", "visible"), ("c3", "hidden")):
@@ -1379,12 +1379,12 @@ class BackgroundTest(Base):
 import sys; sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.abspath(__file__)))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))!r})
-from galaxia.agents.context.store import paths
+from lighthouse.agents.context.store import paths
 paths.TRACE_DIR = {paths.TRACE_DIR!r}
 import codex_items as codex
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
 from test_core import ScriptedLLM
-from galaxia.agents.context.manager import Manager
+from lighthouse.agents.context.manager import Manager
 def make():
     return Manager(ProactiveContextManager(codex.FORMAT, ScriptedLLM(new_task=True),
                         ProactiveContextManagerConfig(min_context_tokens=0, build_every_request=True, require_smaller=False,
@@ -1507,7 +1507,7 @@ class BoundaryTest(Base):
         return None if v is None else (v["new_task"], v["why"])
 
     def test_parse_verdict(self):
-        from galaxia.agents.context.policies.toolkit.boundary import parse_verdict
+        from lighthouse.agents.context.policies.toolkit.boundary import parse_verdict
         self.assertIs(parse_verdict('{"new_task": true, "why": "x"}'), True)
         self.assertIs(parse_verdict('Sure.\n{"new_task": "false"}'), False)
         self.assertIsNone(parse_verdict("no json here"))
@@ -1633,8 +1633,8 @@ class BoundaryTest(Base):
         self.llm.fail = True
         self.put(PREAMBLE + conversation(8) + [user("q", 50)])
         # the tool reports that it has no verdict ...
-        from galaxia.agents.context.interface.policy import TypeIds
-        from galaxia.agents.context.policies.toolkit import boundary, history
+        from lighthouse.agents.context.interface.policy import TypeIds
+        from lighthouse.agents.context.policies.toolkit import boundary, history
         conn = self.m.store("s")
         _, turns = history.turns(conn, TypeIds.load(conn), self.policy.type_groups, self.policy.tokenizer, "c1")
         verdict, why = boundary.is_new_task(turns, [], turns, self.llm, self.cfg.boundary)
@@ -1658,12 +1658,12 @@ class BoundaryTest(Base):
 import sys; sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.abspath(__file__)))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))!r})
-from galaxia.agents.context.store import paths
+from lighthouse.agents.context.store import paths
 paths.TRACE_DIR = {paths.TRACE_DIR!r}
 import codex_items as codex
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
 from test_core import ScriptedLLM
-from galaxia.agents.context.manager import Manager
+from lighthouse.agents.context.manager import Manager
 def make():
 {wait}    return Manager(ProactiveContextManager(codex.FORMAT, ScriptedLLM(new_task={new_task!r}),
                         ProactiveContextManagerConfig(min_context_tokens=0, build_every_request=True, require_smaller=False,
@@ -1737,12 +1737,12 @@ def make():
 import sys; sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.abspath(__file__)))!r})
 sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))!r})
-from galaxia.agents.context.store import paths
+from lighthouse.agents.context.store import paths
 paths.TRACE_DIR = {paths.TRACE_DIR!r}
 import codex_items as codex
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig
 from test_core import ScriptedLLM
-from galaxia.agents.context.manager import Manager
+from lighthouse.agents.context.manager import Manager
 def make():
     return Manager(ProactiveContextManager(codex.FORMAT, ScriptedLLM(new_task=True),
                         ProactiveContextManagerConfig(min_context_tokens=0, build_every_request=True, require_smaller=False,

@@ -1,5 +1,5 @@
 // An app connected: its connection (the protocol's Peer over a Pipe), its handlers, and what serves the platform's
-// calls of them (the definition's handlers) -- as galaxia_app's Session is.
+// calls of them (the definition's handlers) -- as lighthouse_app's Session is.
 //
 // A reattach (the interface's README, "The wire"; DESIGN.md, step 23, 6): the platform, attached to the app's process
 // again by a new stream, says `{"hello": {..., "reattach": true}}` mid-session. The attachment before is over: its Peer
@@ -9,15 +9,22 @@
 // sent on it. Its handlers, followers and state are the Session's: kept, the process the same.
 import fs from "node:fs";
 import path from "node:path";
-import { definitionName, Peer, Streamed, type GalaxiaStream, type Incoming, type Message } from "@galaxia/protocol";
+import {
+  definitionName,
+  Peer,
+  Streamed,
+  type LighthouseStream,
+  type Incoming,
+  type Message,
+} from "@lighthouse/protocol";
 import { callerOf, frameOf, instanceOf, Link, Request, Response, ToolResult, type Instance } from "./answers.ts";
-import { asGalaxiaError, GalaxiaError, Invalid, NotFound, Refused } from "./errors.ts";
+import { asLighthouseError, LighthouseError, Invalid, NotFound, Refused } from "./errors.ts";
 import { Each, Follower, Route } from "./parts.ts";
 import { panelFile } from "./dial.ts";
 import type { PipeLike } from "./pipe.ts";
 import type { Clock } from "./clock.ts";
 import { platformSaid } from "./platform.ts";
-import type { Galaxia, Here } from "./types.ts";
+import type { Lighthouse, Here } from "./types.ts";
 
 type Fn = (...a: never[]) => unknown;
 /** What the platform puts in a request's query itself, left out of what a GET route is given. */
@@ -61,7 +68,7 @@ export class Session {
   readonly routes: Route[] = [];
   readonly followers = new Set<Follower>();
   readonly each = new Set<Each>();
-  galaxia!: Galaxia;
+  lighthouse!: Lighthouse;
   /** Made by the object (object.ts): the object bound to an instance. */
   makeHere!: (instance: Instance) => Here;
   #start: () => void = () => {};
@@ -174,7 +181,7 @@ export class Session {
     platformSaid(hello); // (a platform started again: the new one's process)
   }
 
-  /** Its handlers served from now on (galaxia.run()). */
+  /** Its handlers served from now on (lighthouse.run()). */
   start(): void {
     this.#start();
   }
@@ -182,17 +189,17 @@ export class Session {
     return this.pipe.isOpen;
   }
 
-  /** A call to the platform: its answer; its failure a GalaxiaError of its kind. */
+  /** A call to the platform: its answer; its failure a LighthouseError of its kind. */
   async call(name: string, args: Record<string, unknown>): Promise<unknown> {
     try {
       return await this.peer.ask(name, args).promise;
     } catch (e) {
-      throw asGalaxiaError(e);
+      throw asLighthouseError(e);
     }
   }
 
-  /** A call answered by a stream: its items; its failure a GalaxiaError of its kind. */
-  stream(name: string, args: Record<string, unknown>): GalaxiaStream<unknown> {
+  /** A call answered by a stream: its items; its failure a LighthouseError of its kind. */
+  stream(name: string, args: Record<string, unknown>): LighthouseStream<unknown> {
     return this.peer.stream(name, args);
   }
 
@@ -215,7 +222,7 @@ export class Session {
     this.routes.push(r);
   }
 
-  /** The object bound to `d` (the instance a handler's call names), which each galaxia.events.on then follows. */
+  /** The object bound to `d` (the instance a handler's call names), which each lighthouse.events.on then follows. */
   at(d: unknown): Here {
     const here = this.makeHere(instanceOf(d));
     this.lastInstance = here.instance.id;
@@ -233,7 +240,7 @@ export class Session {
     try {
       return await this.serve(call, args, inc);
     } catch (e) {
-      if (!(e instanceof GalaxiaError)) console.error(e); // a handler's bug: its call's failure, its trace in the log
+      if (!(e instanceof LighthouseError)) console.error(e); // a handler's bug: its call's failure, its trace in the log
       throw e;
     }
   }
@@ -393,7 +400,7 @@ export class Session {
       const got = await (route.fn as (...a: unknown[]) => unknown)(here, data, values, req);
       return got instanceof Response ? got : Response.json(got);
     } catch (e) {
-      if (e instanceof GalaxiaError) return Response.error(e.kind, e.message);
+      if (e instanceof LighthouseError) return Response.error(e.kind, e.message);
       console.error(e); // a route's bug: its request's 500, its trace in the log
       return Response.error(
         "error",

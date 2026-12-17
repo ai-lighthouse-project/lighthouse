@@ -1,4 +1,4 @@
-"""`lighthouse <harness>` and `lighthouse attach`'s detach key (galaxia/cli/attach.py): Ctrl-\\ in each form a terminal sends
+"""`lighthouse <harness>` and `lighthouse attach`'s detach key (lighthouse/cli/attach.py): Ctrl-\\ in each form a terminal sends
 it -- the byte, the kitty keyboard protocol's CSI-u, xterm's modifyOtherKeys -- detaches, split across reads or not,
 never inside a bracketed paste; what came before it in the read goes to the agent, nothing after it; every other key
 goes on as it came; [start] detach_key = "none" turns it off. And attach() itself, on a pipe for a terminal: what is
@@ -15,8 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import attach  # noqa: E402
-from galaxia.cli.attach import Keys  # noqa: E402
+from lighthouse.cli import attach  # noqa: E402
+from lighthouse.cli.attach import Keys  # noqa: E402
 
 FORMS = {
     "the byte": b"\x1c",
@@ -110,11 +110,11 @@ class SettingTest(unittest.TestCase):
             fh.write(text)
 
     def key(self):
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home}):
             return attach.detach_key()
 
     def test_ctrl_backslash_by_default_none_turns_it_off_and_another_is_refused(self):
-        from galaxia.cli import config
+        from lighthouse.cli import config
         self.assertEqual(self.key(), "ctrl-\\")                             # no file
         self.write('[start]\ngroup = "g"\n')
         self.assertEqual(self.key(), "ctrl-\\")
@@ -129,16 +129,16 @@ class SettingTest(unittest.TestCase):
             self.assertIn('[start] detach_key', str(raised.exception))
             self.assertIn('"ctrl-\\\\" or "none"', str(raised.exception))     # as the file would write them
 
-    def test_the_settings_galaxia_writes_say_it_and_load_gives_it(self):
-        from galaxia.cli import config
+    def test_the_settings_lighthouse_writes_say_it_and_load_gives_it(self):
+        from lighthouse.cli import config
         import tomllib
         commented = tomllib.loads(config.HEADER.replace("# detach_key", "detach_key"))
         self.assertEqual(commented["start"]["detach_key"], "ctrl-\\")       # the default, as written there
         self.write(config.HEADER)
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home}):
             self.assertEqual(config.load()["defaults"]["detach_key"], "ctrl-\\")
         self.write(config.HEADER.replace('group = "default"', 'group = "default"\ndetach_key = "none"'))
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home}):
             self.assertEqual(config.load()["defaults"]["detach_key"], "none")
 
 

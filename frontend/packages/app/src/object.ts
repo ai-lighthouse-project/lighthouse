@@ -1,5 +1,5 @@
-// The `galaxia` object made of the definition's calls (calls.gen.ts, the protocol's TYPED) over a Session: the unbound
-// object -- the app's own calls, its registrations -- and the one bound to an instance (`galaxia.at(instance)`), each
+// The `lighthouse` object made of the definition's calls (calls.gen.ts, the protocol's TYPED) over a Session: the unbound
+// object -- the app's own calls, its registrations -- and the one bound to an instance (`lighthouse.at(instance)`), each
 // call a member as the panel's are named (`docs.clearZone`), its required parameters its arguments, its optional ones
 // an object after them. And the system tier's (system.ts), bound alike.
 import {
@@ -11,15 +11,15 @@ import {
   tell,
   TYPED,
   type CallDef,
-  type GalaxiaStream,
-} from "@galaxia/protocol";
+  type LighthouseStream,
+} from "@lighthouse/protocol";
 import { instanceOf, type Instance } from "./answers.ts";
 import { UNBOUND } from "./calls.gen.ts";
-import { asGalaxiaError, Invalid, NotFound } from "./errors.ts";
+import { asLighthouseError, Invalid, NotFound } from "./errors.ts";
 import { Each, Follower, job, type JobAgents } from "./parts.ts";
 import type { Session } from "./session.ts";
 import { remember } from "./sessions.ts";
-import type { Galaxia, GalaxiaEvent, Here } from "./types.ts";
+import type { Lighthouse, LighthouseEvent, Here } from "./types.ts";
 
 type Calls = Readonly<
   Record<
@@ -40,11 +40,11 @@ export function backendCalls(calls: Calls, only?: readonly string[]): Record<str
 const BOUND = backendCalls(TYPED.calls);
 const OWN = backendCalls(TYPED.calls, UNBOUND);
 
-/** A stream whose failure is a GalaxiaError of its kind. */
-function typed(s: GalaxiaStream<unknown>): GalaxiaStream<unknown> {
+/** A stream whose failure is a LighthouseError of its kind. */
+function typed(s: LighthouseStream<unknown>): LighthouseStream<unknown> {
   return makeStream((item, end) => {
     s.on(item);
-    void s.done.then((e) => end(e ? asGalaxiaError(e) : null));
+    void s.done.then((e) => end(e ? asLighthouseError(e) : null));
     return () => s.close();
   });
 }
@@ -82,14 +82,14 @@ export function makeHere(session: Session, instance: Instance): Here {
     job(parts.agents as unknown as JobAgents, text, options); // (1.19)
   parts.events.on = (
     types: string[],
-    fn: (h: Here, e: GalaxiaEvent) => unknown,
+    fn: (h: Here, e: LighthouseEvent) => unknown,
     options?: { agent?: string; channel?: string; after?: number },
   ) => {
     if (typeof fn !== "function") throw new Invalid("events.on: a function, please");
     const agent = pickAgent("here.events.on", options) as string | undefined; // (`channel` alone: as before)
     return new Follower(follows(session), instance, [...types], fn, agent, options?.after).start();
   };
-  Object.assign(here, { instance, galaxia: session.galaxia });
+  Object.assign(here, { instance, lighthouse: session.lighthouse });
   for (const p of Object.values(parts)) Object.freeze(p);
   return Object.freeze(here) as unknown as Here;
 }
@@ -106,15 +106,15 @@ export function follows(session: Session) {
 }
 
 /** The unbound object: the app's own calls, its registrations, `at`, `has`, `run`. */
-export function makeGalaxia(session: Session): Galaxia {
-  const parts = bound(session, OWN, "galaxia", {});
+export function makeLighthouse(session: Session): Lighthouse {
+  const parts = bound(session, OWN, "lighthouse", {});
   const part = (name: string) => (parts[name] ||= {});
   // an instance's call asked of the unbound object: Invalid, saying so
   for (const name of Object.keys(BOUND)) {
     if (OWN[name]) continue;
     const [p, what] = name.split(".");
     part(p)[camel(what)] = () =>
-      Promise.reject(new Invalid(`${name} is one instance's: galaxia.at(instance).${p}.${camel(what)}(...)`));
+      Promise.reject(new Invalid(`${name} is one instance's: lighthouse.at(instance).${p}.${camel(what)}(...)`));
   }
   const on = (handler: string, key?: string) => (k: unknown, f?: unknown) => {
     const [name, fn] = key === undefined ? [undefined, k] : [String(k), f];
@@ -151,11 +151,11 @@ export function makeGalaxia(session: Session): Galaxia {
   });
   part("events").on = (
     types: string[],
-    fn: (h: Here, e: GalaxiaEvent) => unknown,
+    fn: (h: Here, e: LighthouseEvent) => unknown,
     options?: { agent?: string; channel?: string; after?: number },
   ) => {
     if (typeof fn !== "function") throw new Invalid("events.on: a function, please");
-    const agent = pickAgent("galaxia.events.on", options) as string | undefined; // (`channel` alone: as before)
+    const agent = pickAgent("lighthouse.events.on", options) as string | undefined; // (`channel` alone: as before)
     const each = new Each(follows(session), [...types], fn, agent, options?.after || 0);
     session.each.add(each);
     void each.start(instanceOf);
@@ -169,7 +169,7 @@ export function makeGalaxia(session: Session): Galaxia {
       },
     };
   };
-  const galaxia = Object.assign(parts as unknown as Record<string, unknown>, {
+  const lighthouse = Object.assign(parts as unknown as Record<string, unknown>, {
     app: session.name,
     at(instance: unknown): Here | Promise<Here> {
       if (typeof instance !== "string") return session.makeHere(instanceOf(instance));
@@ -193,12 +193,12 @@ export function makeGalaxia(session: Session): Galaxia {
     close: () => session.stop(),
   });
   // its label and protocol as the platform's hello says them now (a reattach's hello may say others)
-  Object.defineProperties(galaxia, {
+  Object.defineProperties(lighthouse, {
     label: { get: () => session.label, enumerable: true },
     connected: { get: () => session.up(), enumerable: true },
     protocol: { get: () => session.protocol, enumerable: true },
   });
   for (const p of Object.values(parts)) Object.freeze(p);
-  remember(galaxia, session);
-  return Object.freeze(galaxia) as unknown as Galaxia;
+  remember(lighthouse, session);
+  return Object.freeze(lighthouse) as unknown as Lighthouse;
 }

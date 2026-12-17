@@ -4,9 +4,9 @@ its tearDownModule naming what it left.
 
 Why: a run in one process (the selection's `pyrun`, CI's) holds every file each module leaves, and stops with "Too many
 open files" at the limit (a Mac's is 2,560 by default). The context side keeps a connection to a home's database per
-thread until the thread ends (galaxia/agents/context/store/connection.py): on the test's own thread, which never ends,
+thread until the thread ends (lighthouse/agents/context/store/connection.py): on the test's own thread, which never ends,
 each test home it touched kept about ten files (the database, the log attached, their -wal and -shm) -- 2,776 over the
-suite -- until each test released it (`connection.release()`, in its tearDown; galaxia/testing's HomeBase does).
+suite -- until each test released it (`connection.release()`, in its tearDown; lighthouse/testing's HomeBase does).
 
 On however the tests run: the suite's guard (tests/_suite_home) imports this module, which wraps unittest's module
 fixtures -- TestSuite._handleModuleFixture and _handleModuleTearDown, where setUpModule and tearDownModule run. Those
@@ -98,7 +98,7 @@ def _install() -> str:
     if missing:
         return (f"Python {sys.version.split()[0]}'s unittest has no TestSuite.{', TestSuite.'.join(missing)}: "
                 "the files a module leaves open are not counted (tests/_suite_home/files.py)")
-    if getattr(_SUITE, "_galaxia_files_counted", False):
+    if getattr(_SUITE, "_lighthouse_files_counted", False):
         return ""
     fixture, teardown = _SUITE._handleModuleFixture, _SUITE._handleModuleTearDown
 
@@ -129,7 +129,7 @@ def _install() -> str:
 
     _SUITE._handleModuleFixture = _handleModuleFixture
     _SUITE._handleModuleTearDown = _handleModuleTearDown
-    _SUITE._galaxia_files_counted = True
+    _SUITE._lighthouse_files_counted = True
     return ""
 
 

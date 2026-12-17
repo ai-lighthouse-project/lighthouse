@@ -11,7 +11,7 @@ place. Then, in one order:
 
   the reads, `passes` times over (pass 1 cold, the others warm), each normalised and timed -- clones.py's (the home,
     home.read, home.watch per field, apps.list, the catalog, the requests, config.read; each group's apps, events and
-    tasks; each sampled agent's state, detail, transcript, history, events and tasks; platform_ls and `galaxia actors
+    tasks; each sampled agent's state, detail, transcript, history, events and tasks; platform_ls and `lighthouse actors
     folders` of those the platform runs) and the page's and panels' calls beside them: ui.all_actors; each sampled
     agent's agents.view (its first three items: the agent as the home lists it, its harness's facts, its
     detail), agents.now and agents.watch_events (their first items), its MCP tools/list (/mcp/<actor>, as
@@ -113,7 +113,7 @@ def _mcp(d: Any, actor: str) -> Any:
 
 def _panel_calls(d: Any, inst: Any) -> Any:
     """A panel of the instance's app, its calls on opening: instances.list, settings.get, data.folder."""
-    from galaxia.testing import Panel
+    from lighthouse.testing import Panel
     p = Panel(d, inst.app, inst, timeout=60)
     try:
         return {call: p.call(call, {}) for call in ("instances.list", "settings.get", "data.folder")}
@@ -237,24 +237,24 @@ def busy(d: Any, agents: List[Tuple[str, str, bool]], seconds: float, clients: i
 def side(snapshot: str, out: str, platform: str, n: int, agents_n: Optional[int], passes: int, busy_s: float,
          clients: int) -> Tuple[str, str]:
     """One server on a clone of its own (module doc) -> (its reads' .jsonl, its process's .json)."""
-    from galaxia.testing import Platform
+    from lighthouse.testing import Platform
     home = clone(snapshot, os.path.join(out, f"home-{platform}-{n}"))
     scratch = os.path.join(out, f"scratch-{platform}-{n}")
     os.makedirs(scratch, exist_ok=True)
-    keep = {k: os.environ.get(k) for k in ("GALAXIA_HOME", "GALAXIA_TEST_SERVER", "GALAXIA_STUB_HARNESS",
-                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GALAXIA_APPS_INDEX")}
-    os.environ.update({"GALAXIA_HOME": home, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": "",
+    keep = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", "LIGHTHOUSE_TEST_SERVER", "LIGHTHOUSE_STUB_HARNESS",
+                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "LIGHTHOUSE_APPS_INDEX")}
+    os.environ.update({"LIGHTHOUSE_HOME": home, "LIGHTHOUSE_STUB_HARNESS": "1", "LIGHTHOUSE_APPS_INDEX": "",
                        "CLAUDE_CONFIG_DIR": os.path.join(scratch, "claude"),
                        "CODEX_HOME": os.path.join(scratch, "codex")})
-    for k in ("GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_LOG_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_SUPERVISOR",
-              "GALAXIA_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
+    for k in ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_LOG_SOCKET", "LIGHTHOUSE_CONTEXT_SOCKET", "LIGHTHOUSE_SUPERVISOR",
+              "LIGHTHOUSE_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
         os.environ.pop(k, None)
     command = PLATFORMS[platform]
     if command:
         import shlex
-        os.environ["GALAXIA_TEST_SERVER"] = shlex.join(command)
+        os.environ["LIGHTHOUSE_TEST_SERVER"] = shlex.join(command)
     else:
-        os.environ.pop("GALAXIA_TEST_SERVER", None)
+        os.environ.pop("LIGHTHOUSE_TEST_SERVER", None)
     path = os.path.join(out, f"{platform}-{n}.jsonl")
     process_path = os.path.join(out, f"{platform}-{n}-process.json")
     started = time.time()

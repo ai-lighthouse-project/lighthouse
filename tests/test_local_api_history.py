@@ -1,5 +1,5 @@
-"""LocalAgentAPI's history calls (galaxia/agents/service/handlers/history.py): each answers what the view's function
-does -- the reads of a group's log (galaxia/agents/knowledge/: events.py's, reads.py's, group.py's, tasks.py's,
+"""LocalAgentAPI's history calls (lighthouse/agents/service/handlers/history.py): each answers what the view's function
+does -- the reads of a group's log (lighthouse/agents/knowledge/: events.py's, reads.py's, group.py's, tasks.py's,
 files.py's), a group with no log's error included -- ag asked to build an agent's history (runtime/builds.py), the
 group's model asked of a prompt as a job (runtime/jobs.py), and their errors as AgentAPI's."""
 import json
@@ -16,14 +16,14 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.runtime import builds  # noqa: E402
-from galaxia.agents.knowledge.history import events as view_events
-from galaxia.agents.knowledge.history import reads as view_reads
-from galaxia.agents.execution.runtime import jobs  # noqa: E402
-from galaxia.agents.knowledge.history import files, group as group_view, parts, tasks as view_tasks  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.model.errors import NotFound, Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.execution.runtime import builds  # noqa: E402
+from lighthouse.agents.knowledge.history import events as view_events
+from lighthouse.agents.knowledge.history import reads as view_reads
+from lighthouse.agents.execution.runtime import jobs  # noqa: E402
+from lighthouse.agents.knowledge.history import files, group as group_view, parts, tasks as view_tasks  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model.errors import NotFound, Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
 from test_platform import HomeBase  # noqa: E402
 from test_platform_files import asked, call, result, said  # noqa: E402
 from test_platform_history import HistoryBase  # noqa: E402
@@ -181,8 +181,8 @@ class GroupHistoryTest(HistoryBase):
     def asking(self, answers):
         """The context service's `complete`, as a job asks it -- a client of its own -- stood in by `answers(**args)`;
         what each was asked, and each client's close, kept."""
-        from galaxia.agents.protocols import context_client
-        from galaxia.utils import rpc
+        from lighthouse.agents.protocols import context_client
+        from lighthouse.utils import rpc
         seen = {"asked": [], "closed": threading.Event(), "connected": []}
 
         class Link:

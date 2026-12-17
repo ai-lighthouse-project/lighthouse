@@ -1,12 +1,12 @@
 /* The Monitor, as the page drew it: the page's base (core/page/base.css), an actor's status dot (features/page/layout.css),
    the monitor itself (layout.css's) and a Saved folder's heading (features/list/list.css) -- their lines as they were there
    (.prettierignore), but for the panel being the monitor: no list around it (`:root.list-full .monitor` the frame's own).
-   (the theme's colours, light and dark: @galaxia/tokens' theme.css, loaded before this sheet: styles.ts) */
+   (the theme's colours, light and dark: @lighthouse/tokens' theme.css, loaded before this sheet: styles.ts) */
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
 body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-body)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; display: flex; flex-direction: column; }
 /* AN ACTOR AT WORK (a status line's .spin, the monitor's state dot): Lighthouse's mark for it, three meteors orbiting a
-   small silver sun (@galaxia/tokens' working.css: --orbit), as the page draws it (core/page/base.css) */
+   small silver sun (@lighthouse/tokens' working.css: --orbit), as the page draws it (core/page/base.css) */
 .spin::before, .monitor .status.running i::before { content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
   background: var(--orbit) center / contain no-repeat; }
 @media (prefers-reduced-motion: reduce) { .spin::before, .monitor .status.running i::before { background-image: var(--orbit-still); } }

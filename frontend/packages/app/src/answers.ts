@@ -1,4 +1,4 @@
-// What a backend's handlers are given and answer, as galaxia_app's app.py has them: an Instance, a tool's Caller and its
+// What a backend's handlers are given and answer, as lighthouse_app's app.py has them: an Instance, a tool's Caller and its
 // ToolResult, a panel's Request and the Response to it (JSON, text, bytes, a stream of server-sent events, chunks or
 // frames, or a file the platform serves itself), and the desktop app's Link.
 import { Buffer } from "node:buffer";
@@ -198,7 +198,7 @@ export class Response {
   ): Response {
     return new Response(status, "", { "Content-Type": mediaType, ...headers }, items);
   }
-  /** Frames to the panel (its `galaxia.stream(path)`), until the items end: each [head, data] -- a JSON object, and
+  /** Frames to the panel (its `lighthouse.stream(path)`), until the items end: each [head, data] -- a JSON object, and
    * bytes or null -- {head, data}, or a head alone. The platform frames them; the panel reads each {head, data}. */
   static stream(
     items: Items<FrameItem>,

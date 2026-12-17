@@ -11,7 +11,7 @@ apps.catalog alike, the folders read again first (`found`: what was put there or
 kept unless asked; a git repository staged at its newest commit with no history, an update staged saying what changes,
 installed in its place (refused without `update`), apps.updates naming one with a newer commit; a URL git cannot clone
 refused in git's words; the refusals -- no app, no source, no staging, one installed already, one not installed, one on
-GALAXIA_APPS_PATH, one of Lighthouse's, a system capability asked, a newer protocol, a manifest that is wrong; Settings'
+LIGHTHOUSE_APPS_PATH, one of Lighthouse's, a system capability asked, a newer protocol, a manifest that is wrong; Settings'
 calls (manage_apps) answering as the routes do, their refusals `invalid`; an index's app retried in the background,
 failing with git's words, then installed; one staged by its index name; an agent's install and uninstall asked of the
 user, listed (with who asks), approved or declined once, its answer read by its id."""
@@ -29,14 +29,14 @@ INDEX = """[[apps]]
 name = "inkwell"
 label = "Inkwell"
 description = "an inkwell for your notes"
-source = "file://{tmp}/repos/galaxia-inkwell"
+source = "file://{tmp}/repos/lighthouse-inkwell"
 default = true
 needs = "a pen"
 
 [[apps]]
 name = "stamp"
 label = "Stamp"
-source = "https://example.invalid/galaxia-stamp.git"
+source = "https://example.invalid/lighthouse-stamp.git"
 """
 
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
@@ -126,7 +126,7 @@ def scenario_what_it_refuses(s):
     s.http("POST", "/api/apps/stage", {"source": ""}, label="no source")
     s.http("POST", "/api/apps/install", {"id": "nope"}, label="no such staging")
     s.http("POST", "/api/apps/stage", {"source": os.path.join(s.tmp, "nowhere")}, label="no such folder")
-    s.http("POST", "/api/apps/uninstall", {"name": "notepad"}, label="one on GALAXIA_APPS_PATH")
+    s.http("POST", "/api/apps/uninstall", {"name": "notepad"}, label="one on LIGHTHOUSE_APPS_PATH")
     s.http("POST", "/api/apps/uninstall", {"name": "settings"}, label="one of Lighthouse's")
     s.http("POST", "/api/apps/uninstall", {}, label="no name")
     _, staged = s.http("POST", "/api/apps/stage", {"source": _copy(s, "fresh")}, label="fresh staged")
@@ -135,7 +135,7 @@ def scenario_what_it_refuses(s):
     s.http("POST", "/api/apps/install", {"id": (staged or {}).get("id")}, label="a staging discarded")
     for label, name, old, new in (
             ("a system capability", "chatty", "[capabilities]\n", "[capabilities]\nchat = true\n"),
-            ("a newer protocol", "later", 'galaxia = "1.3"', 'galaxia = "9.0"'),
+            ("a newer protocol", "later", 'lighthouse = "1.3"', 'lighthouse = "9.0"'),
             ("a manifest that is wrong", "wrong", 'instances = "per-folder"', 'instances = "lots"')):
         folder = _copy(s, name)
         toml = os.path.join(folder, "app.toml")
@@ -219,8 +219,8 @@ def scenario_the_index(s):
     got = _call(s, "apps.retry", {"name": "inkwell"})
     s.saw("retried", (got.get("value") or {}).get("name"))
     s.saw("failed", _settled(s, "inkwell"))
-    _copy(s, "inkwell", os.path.join(s.tmp, "repos", "galaxia-inkwell"))
-    _repository(os.path.join(s.tmp, "repos", "galaxia-inkwell"))
+    _copy(s, "inkwell", os.path.join(s.tmp, "repos", "lighthouse-inkwell"))
+    _repository(os.path.join(s.tmp, "repos", "lighthouse-inkwell"))
     got = _call(s, "apps.retry", {"name": "inkwell"})
     s.saw("retried again", (got.get("value") or {}).get("name"))
     s.saw("installed", _settled(s, "inkwell"))

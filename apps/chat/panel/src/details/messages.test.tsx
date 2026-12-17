@@ -1,7 +1,7 @@
 // The Messages view drawn by its mount, and the history feed it lists (events.ts).
 import { fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia, historyItemOf } from "../core/api/testing";
+import { fakeLighthouse, historyItemOf } from "../core/api/testing";
 import { useShown } from "../core/model/items";
 import { key } from "../core/model/keys";
 import { eventsOf, loadEvents, useEvents } from "./events";
@@ -61,7 +61,7 @@ describe("the history feed", () => {
       { items: [item(2, "agent_message"), item(3, "user_message"), item(null, "agent_message", "p2")] },
     ];
     let n = 0;
-    const fake = fakeGalaxia({ answers: { "agents.history": () => pages[n++] } });
+    const fake = fakeLighthouse({ answers: { "agents.history": () => pages[n++] } });
     await loadEvents(ACTOR);
     await loadEvents(ACTOR);
     const f = eventsOf(ACTOR)!;
@@ -74,7 +74,7 @@ describe("the history feed", () => {
   });
 
   it("is left as it was when it can't be read (no database yet)", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "agents.history": () => {
           throw new Error("no database");

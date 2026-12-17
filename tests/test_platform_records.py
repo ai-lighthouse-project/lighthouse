@@ -13,25 +13,25 @@ from typing import List
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.model.records import Typed  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses import records  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.model.records import Typed  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses import records  # noqa: E402
 import chat_backend  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import agents as view_agents
-from galaxia.agents.knowledge.history import events as view_events
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.history import reads as view_reads
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents import log as agent_log  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Fact, Facts  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import agents as view_agents
+from lighthouse.agents.knowledge.history import events as view_events
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.history import reads as view_reads
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents import log as agent_log  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Fact, Facts  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 
 ADAPTOR = ClaudeAdaptor()
 
@@ -106,7 +106,7 @@ class RecordsTest(unittest.TestCase):
         self.assertEqual([r["text"] for r in turns[0]["replies"] if r["kind"] == "text"], ["Counting.", "There are 42 rows."])
 
     def test_what_an_app_tells_the_agent_after_its_answer_leaves_its_turn_over(self):
-        from galaxia_interface.events import context_stream
+        from lighthouse_interface.events import context_stream
         read = self.turn([user("count the rows")])
         self.reply("msg_1", [{"type": "text", "text": "There are 42 rows."}], "end_turn", read)
         self.assertEqual(self.agent()["status"], status_words.IDLE)
@@ -115,7 +115,7 @@ class RecordsTest(unittest.TestCase):
         self.assertEqual([r.text for r in agent_records.replies(store.group_db("g"), "s")], ["There are 42 rows."])
 
     def test_what_an_app_told_an_agent_before_its_first_call_is_no_conversation(self):
-        from galaxia_interface.events import context_stream
+        from lighthouse_interface.events import context_stream
         self.assertFalse(view_agents.has_conversation("g", "s"))                        # no database yet
         self.record(context_stream("Browser", "the user", "opened a page"),       # its app's notes, waiting for its call
                     {"type": "environment_update", "payload": {"text": "a file changed"}, "text": "a file changed"},

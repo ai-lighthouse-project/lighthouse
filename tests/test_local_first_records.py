@@ -1,4 +1,4 @@
-"""A copy's own local sessions' records are kept on this machine first (galaxia/agents/execution/runtime/
+"""A copy's own local sessions' records are kept on this machine first (lighthouse/agents/execution/runtime/
 local_records.py): what the agent service records of a session it runs here is committed to this copy's writable
 history without the server, in the order taken; what an action waits for is there before the action, or the action
 is refused; what already happened is in this machine's journal before `record` returns, survives the service
@@ -26,13 +26,13 @@ sys.path.insert(0, ROOT)
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from test_db_copy_service import CopyBed, _wait, homes  # noqa: E402
 from test_db_service import start_service  # noqa: E402
-from galaxia.agents import log as agent_log  # noqa: E402
-from galaxia.agents.execution.runtime import actions, agents, facts, local_records, registry  # noqa: E402
-from galaxia.agents.execution.runtime.errors import SessionError  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.organization import members, names  # noqa: E402
-from galaxia.agents.service import process  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.agents import log as agent_log  # noqa: E402
+from lighthouse.agents.execution.runtime import actions, agents, facts, local_records, registry  # noqa: E402
+from lighthouse.agents.execution.runtime.errors import SessionError  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.organization import members, names  # noqa: E402
+from lighthouse.agents.service import process  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 OWN, OTHER, NONE, UNKNOWN, UNSETTLED = (local_records.OWN, local_records.OTHER, local_records.NONE,
                                         local_records.UNKNOWN, local_records.UNSETTLED)
@@ -52,12 +52,12 @@ class Bed(CopyBed):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents.context import building
-        from galaxia.agents.context.store import connection
+        from lighthouse.agents.context import building
+        from lighthouse.agents.context.store import connection
         stack = ExitStack()
         self.addCleanup(stack.close)
         self.h = stack.enter_context(building.at(self.home))
-        for key in ("HOME", "GALAXIA"):
+        for key in ("HOME", "LIGHTHOUSE"):
             stack.enter_context(mock.patch.object(homes, key, self.home))
         stack.enter_context(mock.patch.object(agents, "own_instance", "vm1"))
         stack.enter_context(mock.patch.object(actions, "ENABLED", True))
@@ -83,7 +83,7 @@ class Bed(CopyBed):
         return process.history_generation(self.home) if self.generation is None else self.generation
 
     def membership(self):
-        from galaxia.core.db import copy
+        from lighthouse.core.db import copy
         return copy.applied_position(homes.log_db(self.home))
 
     def fresh(self):
@@ -92,8 +92,8 @@ class Bed(CopyBed):
                                           self.membership, self.now, self.said.append)
 
     def serve(self, ops=None):
-        from galaxia.agents.context import service
-        from galaxia.agents.context.ops import Ops
+        from lighthouse.agents.context import service
+        from lighthouse.agents.context.ops import Ops
         self.ops = ops or Ops(self.h.manager)
         self.context = rpc.serve(homes.context_socket(self.home), service.interface(), self.ops)
 
@@ -103,7 +103,7 @@ class Bed(CopyBed):
             self.context = None
 
     def read(self, sql, channel):
-        from galaxia.agents.context.store import owner
+        from lighthouse.agents.context.store import owner
         file = owner.folder(self.home) / "current" / "log.db"
         if not file.exists():                                            # (nothing written here yet)
             return []
@@ -144,7 +144,7 @@ class Bed(CopyBed):
                 raise
 
     def upload(self):
-        from galaxia.agents.context.store import owner
+        from lighthouse.agents.context.store import owner
 
         def uploaded():
             owner.synchronize(self.home)
@@ -161,7 +161,7 @@ class Bed(CopyBed):
 
     def revoke(self):
         """This copy's groups taken from it by the server, and its copies here made again without them."""
-        from galaxia.core.db import changes, copy
+        from lighthouse.core.db import changes, copy
         with open(os.path.join(self.server, changes.COPIES_FILE), "w") as f:
             json.dump({"copies": {"vm1": {"scope": {"groups": []}}}}, f)
         for which in (homes.log_db, homes.context_db):
@@ -232,7 +232,7 @@ class Kept(Bed):
         self.assertEqual([k for k, _ in self.on_server()], kinds)
 
     def test_the_history_s_own_feed_tells_a_follower_of_each_commit_once_with_the_server_gone(self):
-        from galaxia.agents.knowledge import feed
+        from lighthouse.agents.knowledge import feed
         self.no_server()
         hub, told = feed.Hub(), []
         hub.on_change = lambda group, channel, what, row: told.append((time.monotonic(), channel, what, row,
@@ -370,12 +370,12 @@ class Kept(Bed):
         self.no_server()
         self.unserve()
         code = ("import os, sys\n"
-                "from galaxia.agents.execution.runtime import local_records as r\n"
+                "from lighthouse.agents.execution.runtime import local_records as r\n"
                 "kept = r.LocalRecords(sys.argv[1], lambda ch: r.Owned(r.OWN, 'g'), lambda g: g, lambda: 'vm1',\n"
                 "                      lambda: {'scope': 'whole'}, lambda: sys.argv[2], lambda line: None)\n"
                 "kept.after('g', 'c', [{'type': 'chat_sent', 'id': 'chat_sent:crash', 'payload': {'text': 'kept'}}])\n"
                 "os._exit(9)\n")                                         # no thread ran, nothing was flushed after
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GALAXIA_")}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LIGHTHOUSE_")}
         env["PYTHONPATH"] = ROOT
         died = subprocess.run([sys.executable, "-P", "-c", code, self.home, self.now()], env=env, cwd=self.tmp)
         self.assertEqual(died.returncode, 9)
@@ -409,7 +409,7 @@ class Kept(Bed):
         self.assertIsNotNone(agent_log.local_records("c"))
         with self.assertRaises(agent_log.NotSaved):
             self.records.before("g", "another", [sent("x", 1)])
-        with mock.patch.dict(os.environ, {"GALAXIA_LOG_SOCKET": homes.log_socket(self.home)}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_LOG_SOCKET": homes.log_socket(self.home)}):
             actions.record("g", "another", [sent("through the server", 1)], wait=True)
         self.assertEqual(self.records.waiting(), 0)
         self.assertEqual([k for k, _ in self.on_server("another")], ["chat_sent"])
@@ -693,7 +693,7 @@ class Generations(Bed):
         self.assertEqual((self.texts(), self.records.waiting(), self.records.refused()), (["new1"], 2, []))
 
     def test_the_home_s_data_no_copy_any_more_every_record_is_held_and_none_goes_to_its_own_log(self):
-        from galaxia.agents.context.store import connection
+        from lighthouse.agents.context.store import connection
         self.no_server()
         self.unserve()
         for n in range(3):
@@ -722,7 +722,7 @@ class Generations(Bed):
         self.assertEqual(self.not_saved(), [])
 
     def test_this_copy_s_history_made_again_is_another_generation(self):
-        from galaxia.agents.context.store import connection, owner
+        from lighthouse.agents.context.store import connection, owner
         self.no_server()
         first = self.now()
         self.assertEqual(first, self.now())
@@ -746,7 +746,7 @@ class Receiver(Bed):
     """The history's own check of what an insert expects (the context service's `insert_expected`)."""
 
     def client(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
         client = context_client.connect(homes.context_socket(self.home), name="test")
         self.addCleanup(client.rpc.close)
         return client
@@ -809,7 +809,7 @@ class Receiver(Bed):
         self.assertEqual(self.kinds(), ["group", "chat_sent"])
 
     def test_a_history_service_that_cannot_check_it_is_given_nothing_and_the_record_is_held(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
         self.no_server()
         self.waiting("for a service that can check it")
         with mock.patch.object(context_client, "connect", side_effect=rpc.Mismatch("context 2.0 serves no client "
@@ -825,8 +825,8 @@ class Receiver(Bed):
         self.assertEqual(self.texts(), ["for a service that can check it"])
 
     def test_context_2_0_existing_insert_is_served_and_guarded_insert_never_downgrades(self):
-        from galaxia.agents.context import service
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context import service
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         sock = homes.context_socket(self.home)
@@ -964,8 +964,8 @@ class Links(Bed):
     another row than here: this copy's history numbers its own rows, and the server numbers them as they come up."""
 
     def test_a_link_names_the_message_s_row_on_the_server_where_other_events_came_in_between(self):
-        from galaxia.agents.protocols import context_client
-        from galaxia.core.clients import log as log_client
+        from lighthouse.agents.protocols import context_client
+        from lighthouse.core.clients import log as log_client
         client = context_client.connect(homes.context_socket(self.home), name="test")
         self.addCleanup(client.rpc.close)
         expect = {"conversation": {"channel": "c"}, "history": self.now(), "scope": "whole", "listed": False,
@@ -995,7 +995,7 @@ class Links(Bed):
         self.assertEqual(local, [{"cid": "page:1", "row": here}])   # (here: this copy's own row, as its readers read)
 
     def test_a_link_uploaded_names_the_server_s_row_where_known_else_the_upload_sequence(self):
-        from galaxia.agents.context.store import owner
+        from lighthouse.agents.context.store import owner
         conn = sqlite3.connect(":memory:")
         self.addCleanup(conn.close)
         conn.execute("ATTACH ':memory:' AS log")
@@ -1016,7 +1016,7 @@ class Scoped(Bed):
     SCOPE = {"groups": ["g"]}
 
     def test_a_channel_found_listed_must_be_listed_there_and_a_new_one_is_taken(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
         self.no_server()
         scope = self.membership()["scope"]
         self.assertNotEqual(scope or "whole", "whole")
@@ -1040,8 +1040,8 @@ class Scoped(Bed):
         brings its note up to its copy before it answers, so a new session's first record is taken -- and where the
         copy does not list it either, it is refused as ever, with leave to read and ask again."""
         import sqlite3
-        from galaxia.agents.context.store import owner
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context.store import owner
+        from lighthouse.agents.protocols import context_client
         self.no_server()
         scope = self.membership()["scope"]
         client = context_client.connect(homes.context_socket(self.home), name="test")
@@ -1073,8 +1073,8 @@ class Scoped(Bed):
 
     def test_only_a_membership_in_passing_is_asked_again_and_any_other_fault_is_itself(self):
         import sqlite3
-        from galaxia.agents.context.store import owner_scope
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context.store import owner_scope
+        from lighthouse.agents.protocols import context_client
         self.no_server()
         scope = self.membership()["scope"]
         client = context_client.connect(homes.context_socket(self.home), name="test")
@@ -1107,8 +1107,8 @@ class Scoped(Bed):
         taken back (as the sync applies it) before the record is written: the check in the storing transaction
         refuses, finally -- no leave to ask again -- and nothing of it is stored."""
         import sqlite3
-        from galaxia.agents.context.store import owner
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context.store import owner
+        from lighthouse.agents.protocols import context_client
         self.no_server()
         scope = self.membership()["scope"]
         client = context_client.connect(homes.context_socket(self.home), name="test")
@@ -1143,8 +1143,8 @@ class Scoped(Bed):
         self.assertEqual(self.texts("new"), [])
 
     def test_a_scoped_unlisted_channel_is_rechecked_at_the_write(self):
-        from galaxia.agents.context.store import owner
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context.store import owner
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         scope = self.membership()["scope"]
@@ -1230,7 +1230,7 @@ class Sessions(Bed):
         self.assertEqual(self.records.waiting(), 0)                      # nor kept to be recorded later
 
     def discarding(self):
-        from galaxia.agents.execution.runtime import runner, session_sync
+        from lighthouse.agents.execution.runtime import runner, session_sync
 
         made = self.made()
         session_sync.flush(made.id)
@@ -1291,7 +1291,7 @@ class Sessions(Bed):
         self.assertEqual(self.history(made.id)[-1], (facts.SESSION_DISCARDED, receipt))
 
     def test_a_late_barrier_reply_leaves_the_same_discard_available_to_retry(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
 
         made, runner = self.discarding()
         insert, elapsed = context_client.Client.insert_expected, [0.0]
@@ -1323,7 +1323,7 @@ class Sessions(Bed):
                          [(facts.SESSION_DISCARDED, receipt)])
 
     def test_a_delete_committed_before_its_reply_is_reconciled_after_restart(self):
-        from galaxia.agents import db
+        from lighthouse.agents import db
 
         made, runner = self.discarding()
         other = self.made()
@@ -1368,13 +1368,13 @@ class Sessions(Bed):
         self.assertEqual(self.history(made.id)[-1], (facts.SESSION_DISCARDED, receipt))
 
     def test_a_committed_discard_is_not_published_if_a_move_reaches_history_before_replay(self):
-        from galaxia.agents.context.store import owner
+        from lighthouse.agents.context.store import owner
 
         made, runner = self.discarding()
         self.upload()
         runner.discard(self.records)
         move = f"group:{made.id}:moved"
-        with mock.patch.dict(os.environ, {"GALAXIA_LOG_SOCKET": homes.log_socket(self.home)}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_LOG_SOCKET": homes.log_socket(self.home)}):
             members.insert("g2", [{"type": "group", "id": move, "properties": {"channel": made.id},
                                    "payload": {"group": "g2", "was": "g", "name": "", "was_name": ""}}])
 
@@ -1401,7 +1401,7 @@ class Sessions(Bed):
         self.assertTrue(self.records.discard_pending(made.id))
 
     def test_a_message_not_taken_leaves_what_was_there_and_what_another_send_did_meanwhile(self):
-        from galaxia.agents.execution.runtime.sessions import SENT_KEPT
+        from lighthouse.agents.execution.runtime.sessions import SENT_KEPT
         made = SimpleNamespace(group="g", id="c")
         before = [SimpleNamespace(text=f"old {n}") for n in range(SENT_KEPT)]
         said_unsent = [SimpleNamespace(text="one not sent before")]
@@ -1512,8 +1512,8 @@ class Sessions(Bed):
                 self.assertEqual(self.records.waiting(), 0)
 
     def test_a_send_waits_past_the_dial_budget_after_a_pre_write_membership_refusal(self):
-        from galaxia.agents.context.store import connection, owner_scope
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.context.store import connection, owner_scope
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         made = self.made()
@@ -1559,7 +1559,7 @@ class Sessions(Bed):
         self.assertEqual([eid for kind, eid in self.history(made.id) if kind == "chat_sending"], attempts[:1])
 
     def test_a_send_refused_before_write_rechecks_scope_before_the_retry(self):
-        from galaxia.agents.context.store import connection, owner_scope
+        from lighthouse.agents.context.store import connection, owner_scope
 
         self.no_server()
         made = self.made()
@@ -1584,7 +1584,7 @@ class Sessions(Bed):
         self.assertNotIn("chat_sending", self.kinds(made.id))
 
     def test_a_send_whose_acknowledgement_is_lost_is_not_retried(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         made = self.made()
@@ -1605,7 +1605,7 @@ class Sessions(Bed):
         self.assertEqual(len(attempts), 1)
 
     def test_a_late_send_acknowledgement_reports_the_saved_record_without_typing(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         made = self.made()
@@ -1631,7 +1631,7 @@ class Sessions(Bed):
         self.assertIn("chat:late", [p.get("cid") for p in self.payloads(made.id) if p.get("failed")])
 
     def test_a_drain_removes_an_acknowledged_row_and_keeps_an_unacknowledged_one(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         for lost in (False, True):
@@ -1665,7 +1665,7 @@ class Sessions(Bed):
                 self.assertEqual(self.texts(made.id), ["older fact"])
 
     def test_expiry_or_cancellation_during_the_last_check_does_not_send_a_request(self):
-        from galaxia.agents.protocols import context_client
+        from lighthouse.agents.protocols import context_client
 
         self.no_server()
         made = self.made()
@@ -1698,7 +1698,7 @@ class Sessions(Bed):
         self.waiting("accepted in g", channel=sid)
         self.assertEqual(agents.local_state(sid), Owned(OWN, "g"))
         # the record a move writes (organization/groups.py's `move`), through the same `members.insert`, on the server
-        with mock.patch.dict(os.environ, {"GALAXIA_LOG_SOCKET": homes.log_socket(self.home)}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_LOG_SOCKET": homes.log_socket(self.home)}):
             members.insert("g2", [{"type": "group", "id": f"group:{sid}:moved", "properties": {"channel": sid},
                                    "payload": {"group": "g2", "was": "g", "name": "", "was_name": ""}}])
         self.assertTrue(_wait(lambda: agents.local_state(sid) == Owned(OWN, "g2"), 30))
@@ -1722,7 +1722,7 @@ class Sessions(Bed):
         self.assertEqual(len(discarded), 1)
 
     def test_whose_a_session_is_another_machine_s_another_instance_s_none_or_not_read(self):
-        from galaxia.agents.execution.runtime import session_sync
+        from lighthouse.agents.execution.runtime import session_sync
         file = session_sync.path(self.home)
         remote = self.there("agents/agents.db")
         remote.executemany(
@@ -1753,7 +1753,7 @@ class Sessions(Bed):
             self.assertEqual(agents.local_state("ours").state, OTHER)
 
     def test_an_actor_on_its_own_is_kept_here_only_once_its_membership_is_here_and_is_given_no_group_by_default(self):
-        from galaxia.agents.execution.runtime import session_sync
+        from lighthouse.agents.execution.runtime import session_sync
         self.no_server()
         session_sync.add(session_sync.path(self.home), {"session_id": "solo", "group_name": "self:solo",
                                                         "instance": "vm1", "machine": None, "status": "stopped"})
@@ -1777,7 +1777,7 @@ class Said(unittest.TestCase):
     """What the caller is told of a record whose answer was not had: unknown, never refused."""
 
     def test_a_note_or_a_dismissal_refused_or_of_unknown_outcome(self):
-        from galaxia.agents.service.handlers.agents import AgentsCalls
+        from lighthouse.agents.service.handlers.agents import AgentsCalls
         calls = object.__new__(AgentsCalls)
         calls.parts = SimpleNamespace(runtime=SimpleNamespace(row=lambda agent: SimpleNamespace(group="g",
                                                                                                harness="codex")))
@@ -1795,7 +1795,7 @@ class Said(unittest.TestCase):
 
 
     def test_a_cancelled_question_whose_dismissal_cannot_be_saved_reports_both_outcomes(self):
-        from galaxia.agents.service.handlers import agents as handlers
+        from lighthouse.agents.service.handlers import agents as handlers
 
         calls = object.__new__(handlers.AgentsCalls)
         cancel = mock.Mock()

@@ -1,4 +1,4 @@
-"""What the reader feels of Manage groups (DESIGN.md, "The end", step 10: Groups ported to the page's `galaxia`, then a
+"""What the reader feels of Manage groups (DESIGN.md, "The end", step 10: Groups ported to the page's `lighthouse`, then a
 first party app in the overlay slot), measured in Chrome on two checkouts side by side -- each its own platform on the
 browser tests' home made the home's one database (`ag home merge`: Manage groups is there only then), with a group
 `Lab` and a folder `Work` in `demo` made through its routes -- a round of each in turn, from a fresh page load: Manage
@@ -24,15 +24,15 @@ W = os.path.dirname(os.path.dirname(HERE))
 
 def merged_home() -> None:
     """(run in the checkout's own Python, as serve's `before`) the home just built made the home's one database."""
-    subprocess.run([sys.executable, "-m", "galaxia.agents.context.home", "merge"], check=True, stdout=subprocess.DEVNULL,
-                   env={**os.environ, "GALAXIA_HOME": os.environ["GALAXIA_HOME"]})
+    subprocess.run([sys.executable, "-m", "lighthouse.agents.context.home", "merge"], check=True, stdout=subprocess.DEVNULL,
+                   env={**os.environ, "LIGHTHOUSE_HOME": os.environ["LIGHTHOUSE_HOME"]})
 
 
 def serve(checkout: str, port: int) -> subprocess.Popen:
     """`checkout`'s platform on a merged browser tests' home at `port`, until stopped."""
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "ANTHROPIC_BASE_URL")}
-    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "galaxia/sdk"), HERE])
-    code = ("import sys, groups_speed; sys.path.insert(0, sys.argv[1]); from galaxia.testing import serve; "
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "ANTHROPIC_BASE_URL")}
+    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "lighthouse/sdk"), HERE])
+    code = ("import sys, groups_speed; sys.path.insert(0, sys.argv[1]); from lighthouse.testing import serve; "
             "serve.serve(int(sys.argv[2]), before=groups_speed.merged_home)")
     proc = subprocess.Popen([sys.executable, "-c", code, checkout, str(port)], cwd=checkout, env=env,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

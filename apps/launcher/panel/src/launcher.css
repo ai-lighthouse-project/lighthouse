@@ -1,7 +1,7 @@
 /* A NEW TAB'S PAGE (the Launcher's panel: Launcher.tsx), the whole of its frame, which the page puts in the tab's well: its
    message box and the apps under it, as the page's own new-tab page had them (the compositor's new-tab.css) -- and its
    drop-downs and its directory's box, as the page's are (its list.css's .br-menu, .row-menu; app-panes.css's
-   .start-box). The theme's colours are @galaxia/tokens'; the page's sizes and layers as its base.css has them. */
+   .start-box). The theme's colours are @lighthouse/tokens'; the page's sizes and layers as its base.css has them. */
 :root {
   --fs-label: 11px;
   --fs-meta: 12px;
@@ -536,7 +536,7 @@ body {
 .start-box .err:empty {
   display: none;
 }
-/* WHERE'S BOX (@galaxia/ui's WhereBox): the machine, the folder there and its Browse…, the folders its agents work in */
+/* WHERE'S BOX (@lighthouse/ui's WhereBox): the machine, the folder there and its Browse…, the folders its agents work in */
 .where-box {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -546,7 +546,7 @@ body {
 .where-box select {
   font-family: inherit;
 }
-/* ITS BROWSE…: beside its folder, the folders of the machine picked under it (@galaxia/ui's FolderBrowser), as the
+/* ITS BROWSE…: beside its folder, the folders of the machine picked under it (@lighthouse/ui's FolderBrowser), as the
    Sidebar's start boxes draw it -- ↑ and the folder shown, its folders a click away each */
 .dir-field {
   display: grid;

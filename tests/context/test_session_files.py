@@ -1,4 +1,4 @@
-"""ag's hook following the harness's own record of each session (galaxia/agents/execution/harnesses/session_files.py):
+"""ag's hook following the harness's own record of each session (lighthouse/agents/execution/harnesses/session_files.py):
 what the record says, recorded as events of the session as it is written -- each the same event however often it is
 read -- and the launchers naming the harness's own folder in the hook server's URL, where the hook looks for it."""
 import asyncio
@@ -15,17 +15,17 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses import Codex  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Facts, follow  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import record as claude_rules_record
-from galaxia.agents.execution.harnesses.codex import record as codex_rules_record
+from lighthouse.agents.execution.harnesses import Codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Facts, follow  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import record as claude_rules_record
+from lighthouse.agents.execution.harnesses.codex import record as codex_rules_record
 
-from galaxia.agents.execution.harnesses.claude.launcher import base_url  # noqa: E402
-from galaxia.agents.execution.model_calls.relays import config_part  # noqa: E402
-from galaxia.agents.execution.harnesses.codex.launcher import Plan  # noqa: E402
-from galaxia.agents.execution.harnesses import records, session_files  # noqa: E402
-from galaxia.agents.execution.harnesses.session_files import SessionFiles  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.launcher import base_url  # noqa: E402
+from lighthouse.agents.execution.model_calls.relays import config_part  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex.launcher import Plan  # noqa: E402
+from lighthouse.agents.execution.harnesses import records, session_files  # noqa: E402
+from lighthouse.agents.execution.harnesses.session_files import SessionFiles  # noqa: E402
 from context_lines import Typed  # noqa: E402
 
 try:
@@ -299,8 +299,8 @@ class FollowTest(unittest.IsolatedAsyncioTestCase):
 HOOK = textwrap.dedent('''
     """A proxy hook whose context service writes what it is asked to store to a file: each call followed."""
     import json
-    from galaxia.agents.execution.harnesses.claude import ClaudeCode
-    from galaxia.agents.execution.model_calls.hook import ProxyHook
+    from lighthouse.agents.execution.harnesses.claude import ClaudeCode
+    from lighthouse.agents.execution.model_calls.hook import ProxyHook
 
 
     class FileContext:
@@ -377,12 +377,12 @@ class RelayRestartTest(unittest.IsolatedAsyncioTestCase):
         await self.upstream.cleanup()
 
     async def relay(self):
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_", "ANTHROPIC_"))}
-        env.update(GALAXIA_HOME=self.home, PYTHONPATH=REPO)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_", "ANTHROPIC_"))}
+        env.update(LIGHTHOUSE_HOME=self.home, PYTHONPATH=REPO)
         log = open(os.path.join(self.tmp.name, f"relay{len(self.relays)}.log"), "w")
         self.addCleanup(log.close)
         proc = await asyncio.create_subprocess_exec(
-            sys.executable, "-m", "galaxia.agents.execution.model_calls.relay", "--hook", "restart_hook:Hook",
+            sys.executable, "-m", "lighthouse.agents.execution.model_calls.relay", "--hook", "restart_hook:Hook",
             "--path", self.tmp.name, "--port", str(self.port), "--upstream", self.upstream_url,
             "--option", f"out={self.out}", "--option", f"config={self.config}", "--option", "cwd=/work/repo",
             "--option", f"session={SESSION}", env=env, stdout=log, stderr=asyncio.subprocess.STDOUT)

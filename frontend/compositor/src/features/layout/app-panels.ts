@@ -146,7 +146,7 @@ export function appMinimized(node: HTMLElement): boolean {
   if (workPlacer) p.panel.minimized(workPlacer.isMin(node), workPlacer.canMin(node));
   return true;
 }
-/** An app's panel minimized, or shown whole again -- by its button, its bar, or its own ask (galaxia.ui.setMode) -- with
+/** An app's panel minimized, or shown whole again -- by its button, its bar, or its own ask (lighthouse.ui.setMode) -- with
  * the panels beside it, as an actor's pane is (top.ts's setChatMin): only where it can be, as its button is offered
  * only there. Whether it is minimized now. */
 export function setAppMin(p: AppPanel, on: boolean): boolean {

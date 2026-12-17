@@ -7,18 +7,18 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.interface import Event, EventType  # noqa: E402
+from lighthouse.agents.context.interface import Event, EventType  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.interface.policy import TypeIds     # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import events  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context.policies.toolkit import history  # noqa: E402
-from galaxia.agents.context.policies.toolkit.type_groups import TypeGroups  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.interface.policy import TypeIds     # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import events  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.policies.toolkit import history  # noqa: E402
+from lighthouse.agents.context.policies.toolkit.type_groups import TypeGroups  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
 from test_core import PREAMBLE, Base, agent, call, conversation, output, user  # noqa: E402
 from channels import CHANNEL, ch, on  # noqa: E402
-from galaxia.agents.context.interface import Property  # noqa: E402
+from lighthouse.agents.context.interface import Property  # noqa: E402
 
 OUTSIDE = (events.ENVIRONMENT_UPDATE, events.CONTEXT_STREAM)   # the outside types, in no group
 CHANGE = EventType("file_changed", (Property(CHANNEL),))   # a type the policy does not know

@@ -1,9 +1,9 @@
-// A fake Lighthouse, for an app backend's unit tests (`@galaxia/app/testing`), as galaxia_app.testing's FakeGalaxia is a
-// Python one's: the app's `setup(galaxia)` given the object of an app connected, in the test's process, to an in-memory
+// A fake Lighthouse, for an app backend's unit tests (`@lighthouse/app/testing`), as lighthouse_app.testing's FakeLighthouse is a
+// Python one's: the app's `setup(lighthouse)` given the object of an app connected, in the test's process, to an in-memory
 // platform (fake-platform.ts) that serves every call of the definition, checks each against the app's manifest as the
 // platform does, and records what the app did. The two talk over the protocol itself, through a pair of pipes.
 //
-//   const fake = await FakeGalaxia.start(setup, { folder });      // its app.toml read: what it may call
+//   const fake = await FakeLighthouse.start(setup, { folder });      // its app.toml read: what it may call
 //   const inst = await fake.open({ folder: "/tmp/x" });           // its instances.onOpen, as the platform opens one
 //   await fake.attach(inst, "c1");                                // an agent attached: its agents.onAttached
 //   await fake.attach(inst, "c2", true);                          // (1.18) one the app made: agents.list's `own`
@@ -20,14 +20,14 @@
 // default -- refused unless its manifest offers it there), reattach (the platform attaching the app again, as after a
 // dropped stream to its process: the protocol's reattach hello, the app's hello again its answer). What it records and answers: the FakePlatform's (its
 // fields, read through the fake: badges and status among them).
-import type { GalaxiaStream } from "@galaxia/protocol";
+import type { LighthouseStream } from "@lighthouse/protocol";
 import { PassThrough } from "node:stream";
 import { Response, type Instance } from "./answers.ts";
 import { connectOver } from "./app.ts";
 import { FakePlatform, type FakeDocs } from "./fake-platform.ts";
 import { loadManifest, offers, type Manifest } from "./manifest.ts";
 import type { Session } from "./session.ts";
-import type { Galaxia } from "./types.ts";
+import type { Lighthouse } from "./types.ts";
 
 export { FakePlatform, hello, type FakeDocs } from "./fake-platform.ts";
 export { firstParty, loadManifest, manifestOf, offers, type Manifest } from "./manifest.ts";
@@ -47,7 +47,7 @@ export interface FakeOptions {
   home?: string;
   /** The shared files: an object with the methods docs.* names, each called with the call's arguments. */
   docs?: FakeDocs;
-  /** The calls its hello says it serves (galaxia.has); default every backend call, and the system tier's of a first
+  /** The calls its hello says it serves (lighthouse.has); default every backend call, and the system tier's of a first
    * party app. */
   calls?: readonly string[];
 }
@@ -55,7 +55,7 @@ export interface FakeOptions {
 /** A stream an app answered with: its items as they come; `send` one the other way (a two-way stream: the desktop
  * link); `close` it from the platform's side. */
 export interface FakeStream {
-  readonly items: GalaxiaStream<unknown>;
+  readonly items: LighthouseStream<unknown>;
   send(item: unknown): void;
   close(): void;
 }
@@ -69,22 +69,22 @@ const who = (inst: Instance, caller: Caller): Args => {
   return agent ? { ...given, channel: agent, agent } : given;
 };
 
-export class FakeGalaxia {
+export class FakeLighthouse {
   readonly platform: FakePlatform;
   readonly session: Session;
   /** The object the app's handlers have. */
-  readonly galaxia: Galaxia;
+  readonly lighthouse: Lighthouse;
   readonly #ran: Promise<void>;
 
   private constructor(platform: FakePlatform, session: Session, ran: Promise<void>) {
     this.platform = platform;
     this.session = session;
-    this.galaxia = session.galaxia;
+    this.lighthouse = session.lighthouse;
     this.#ran = ran;
   }
 
   /** `setup` run on the object of an app connected to a fake platform: its handlers registered, then served. */
-  static async start(setup: (galaxia: Galaxia) => unknown, o: FakeOptions = {}): Promise<FakeGalaxia> {
+  static async start(setup: (lighthouse: Lighthouse) => unknown, o: FakeOptions = {}): Promise<FakeLighthouse> {
     const manifest = o.manifest !== undefined ? o.manifest : o.folder ? loadManifest(o.folder) : null;
     const name = o.name || manifest?.name || "app";
     const platform = new FakePlatform(name, manifest, { data: o.data, home: o.home, docs: o.docs });
@@ -95,12 +95,12 @@ export class FakeGalaxia {
       connectOver(toApp, fromApp, name),
     ]);
     try {
-      await setup(session.galaxia);
+      await setup(session.lighthouse);
     } catch (e) {
       platform.close();
       throw e;
     }
-    return new FakeGalaxia(platform, session, session.galaxia.run());
+    return new FakeLighthouse(platform, session, session.lighthouse.run());
   }
 
   // -- what it recorded, and what it answers with: the platform's
@@ -253,7 +253,7 @@ export class FakeGalaxia {
       }
       return new Response(Number(got.status), (got.body as Uint8Array) || new Uint8Array(0), headers);
     }
-    const stream = got.stream as GalaxiaStream<unknown>;
+    const stream = got.stream as LighthouseStream<unknown>;
     const it = stream[Symbol.asyncIterator]();
     const head = (await it.next()).value as { status?: number; headers?: Record<string, string> };
     const r = new Response(Number(head?.status ?? 200), "", head?.headers || {});
@@ -268,7 +268,7 @@ export class FakeGalaxia {
     })();
     return r;
   }
-  /** Its panel's request as the panel kit's galaxia.request makes one -> [status, its JSON answer]. */
+  /** Its panel's request as the panel kit's lighthouse.request makes one -> [status, its JSON answer]. */
   async json(
     inst: Instance | null,
     method = "GET",
@@ -300,7 +300,7 @@ export class FakeGalaxia {
   }
   /** The desktop app's link: a stream both ways -- `send(text)` to the app, its items what the app sends. */
   async native(): Promise<FakeStream> {
-    const got = (await this.platform.ask("native", {})) as { id: number; stream: GalaxiaStream<unknown> };
+    const got = (await this.platform.ask("native", {})) as { id: number; stream: LighthouseStream<unknown> };
     const peer = this.platform.link!.peer; // (the attachment's it was answered on)
     return { items: got.stream, send: (item) => peer.streamItem(got.id, item), close: () => got.stream.close() };
   }
@@ -326,6 +326,3 @@ export class FakeGalaxia {
     this.platform.setState(channel, state);
   }
 }
-
-/** (RENAME.md, stage C1) FakeGalaxia by its name since the rename to Lighthouse: the same class. */
-export { FakeGalaxia as FakeLighthouse };

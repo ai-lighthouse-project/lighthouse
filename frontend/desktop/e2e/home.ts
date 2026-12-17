@@ -8,14 +8,14 @@ export function configureHome(python: string, cwd: string, env: NodeJS.ProcessEn
     [
       "-c",
       [
-        "from galaxia.agents.context.building import home, set_table_keys",
-        "from galaxia.testing.home import NO_MODEL_CLI, set_harnesses",
+        "from lighthouse.agents.context.building import home, set_table_keys",
+        "from lighthouse.testing.home import NO_MODEL_CLI, set_harnesses",
         "h = home(); h.ensure()",
         "set_table_keys(h.config_path, 'context.model', dict(model='claude-code/haiku', claude_command=NO_MODEL_CLI, codex_command=NO_MODEL_CLI))",
         "set_harnesses(h.config_path)",
         ...(headless ? ["set_table_keys(h.config_path, 'platform', {'chat': 'headless'})"] : []),
       ].join("\n"),
     ],
-    { cwd, env: { ...env, GALAXIA_HOME: home, GX_TESTING: "1" } },
+    { cwd, env: { ...env, LIGHTHOUSE_HOME: home, GX_TESTING: "1" } },
   );
 }

@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 import { restored, SpanError } from "./spans.ts";
 import type { Page } from "./types.ts";
 
-const words = 'Message from actor 79f0 \u{1F600} (answer it with: galaxia actors send 79f0 "..."): the report is in.';
+const words =
+  'Message from actor 79f0 \u{1F600} (answer it with: lighthouse actors send 79f0 "..."): the report is in.';
 
 function page(): Page {
   const said = words.slice(words.indexOf("the report"));

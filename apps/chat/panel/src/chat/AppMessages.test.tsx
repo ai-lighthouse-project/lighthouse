@@ -5,7 +5,7 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { useShown } from "./shown";
 import { showEveryKind, testPage, turn } from "./testing";
 

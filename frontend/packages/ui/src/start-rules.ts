@@ -30,7 +30,7 @@ export const cwdOf = (a: StartActor): string => a.cwd || a.session?.cwd || "";
  * `machine`), whose directory is a path there. */
 export const onHome = (a: StartActor): boolean => !a.session?.machine;
 /** Where a gatherer's new actor starts: the directory of its most recently active actor that has one here ("": none) --
- * a client's actor's is a path there (a pick of that client takes its last part: @galaxia/ui's folderNamedOn). */
+ * a client's actor's is a path there (a pick of that client takes its last part: @lighthouse/ui's folderNamedOn). */
 export const startCwd = (g: { agents: StartActor[] }): string => {
   const a = g.agents.filter((x) => cwdOf(x) && onHome(x)).sort((x, y) => (y.last || 0) - (x.last || 0))[0];
   return a ? cwdOf(a) : "";

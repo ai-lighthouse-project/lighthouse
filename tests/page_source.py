@@ -1,7 +1,7 @@
 """The platform's page as one text, as page.html held it before it was split into frontend/ (application_layer/server/DESIGN.md,
 steps A3 and after): its markup (frontend/compositor/index.html), its styles (those src/styles.ts imports, in order) and its
 script (src/main.tsx's modules: each one main.tsx imports, then each of theirs, in import order) -- what it imports of
-the workspace's packages (frontend/packages/: `@galaxia/<name>`) among them. For the tests that read the page."""
+the workspace's packages (frontend/packages/: `@lighthouse/<name>`) among them. For the tests that read the page."""
 import json
 import os
 import re
@@ -14,8 +14,8 @@ PACKAGES = os.path.join(ROOT, "frontend", "packages")
 MODULE = '<script type="module" src="/src/main.tsx"></script>'
 # an import of a module or a stylesheet, relative: `import "./x.css";`, `... from "../y/z";` (written without its
 # extension, as Vite finds it: z.js, z.ts or z.tsx) or `... from "./w.js"`; or of a package of the workspace's,
-# `... from "@galaxia/ui/format"`, its file as the package's exports name it
-IMPORT = re.compile(r"""(?:^import\s+|\bfrom\s+)["'](\.{1,2}/[^"']+|@galaxia/[^"']+)["']""", re.M)
+# `... from "@lighthouse/ui/format"`, its file as the package's exports name it
+IMPORT = re.compile(r"""(?:^import\s+|\bfrom\s+)["'](\.{1,2}/[^"']+|@lighthouse/[^"']+)["']""", re.M)
 EXTENSIONS = (".js", ".ts", ".tsx")
 
 
@@ -32,9 +32,9 @@ def _found(path: str):
 
 
 def _package(spec: str):
-    """The file an import of a package of the workspace's names (`@galaxia/<name>[/<sub>]`): its package.json's export
+    """The file an import of a package of the workspace's names (`@lighthouse/<name>[/<sub>]`): its package.json's export
     of it; None for none such."""
-    name, _, sub = spec[len("@galaxia/"):].partition("/")
+    name, _, sub = spec[len("@lighthouse/"):].partition("/")
     manifest = os.path.join(PACKAGES, name, "package.json")
     if not os.path.isfile(manifest):
         return None
@@ -45,7 +45,7 @@ def _package(spec: str):
 
 
 def _imports(path: str) -> list:
-    found = (_package(m) if m.startswith("@galaxia/") else _found(os.path.normpath(os.path.join(os.path.dirname(path), m)))
+    found = (_package(m) if m.startswith("@lighthouse/") else _found(os.path.normpath(os.path.join(os.path.dirname(path), m)))
              for m in IMPORT.findall(_read(path)))
     return [p for p in found if p]
 

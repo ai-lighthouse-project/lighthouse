@@ -1,7 +1,7 @@
 // An app's manifest read: app.toml's data, checked key by key and rule by rule, into a Manifest (manifest.ts) --
-// galaxia_interface's manifest.py's `parse` and its readers, in TypeScript, in the same order (the first thing wrong is
+// lighthouse_interface's manifest.py's `parse` and its readers, in TypeScript, in the same order (the first thing wrong is
 // the one refused, as the Python refuses it: `<file>: <key>: <why>`, word for word). Pure: what the Python reads from
-// the app's folder -- the files a manifest names -- is read through `Files`, given (@galaxia/protocol/node's for the
+// the app's folder -- the files a manifest names -- is read through `Files`, given (@lighthouse/protocol/node's for the
 // disk).
 //
 //   parseManifest(data, folder, {where, files, numbers})   the manifest the TOML's `data` says; with `folder`, the files
@@ -9,7 +9,7 @@
 import {
   ACCESS,
   FILE,
-  GALAXIA_VERSION,
+  LIGHTHOUSE_VERSION,
   INSTANCES,
   keysOf,
   NAME,
@@ -71,7 +71,7 @@ function refuseNewer(data: unknown): void {
   if (!isDict(data)) return;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
   const why = tooNew({
-    galaxia: text(data.lighthouse) || text(data.galaxia),
+    lighthouse: text(data.lighthouse),
     label: text(data.label) || text(data.name) || FILE,
   });
   if (why) throw new TooNewError(why);
@@ -88,7 +88,7 @@ export interface ParseOptions {
 }
 
 /** The manifest the TOML's `data` says. With `folder`, the files it names are read from there (through
- * `options.files`) and must exist. Throws a ManifestError: `<where>: <key>: <why>` -- or, its `galaxia` asking a newer
+ * `options.files`) and must exist. Throws a ManifestError: `<where>: <key>: <why>` -- or, its `lighthouse` asking a newer
  * protocol, a TooNewError in `tooNew`'s words, before anything else of it is read (1.11). */
 export function parseManifest(data: unknown, folder: string | null = null, options: ParseOptions = {}): Manifest {
   refuseNewer(data);
@@ -210,15 +210,9 @@ export function parseManifest(data: unknown, folder: string | null = null, optio
     if (!NAME.test(gone) || gone === name) r.fail(`replaces[${i}]`, `${strRepr(gone)}: another app's name`);
   if (replaces.length && !hasBackend(backend))
     r.fail("replaces", "its backend says which instances it takes over, and the app has no [backend]");
-  const named = r.string(data, "galaxia", "");
-  if (named && !GALAXIA_VERSION.test(named))
-    r.fail("galaxia", `${strRepr(named)}: the protocol version it needs, "<major>.<minor>" ("1.0")`);
-  const lighthouse = r.string(data, "lighthouse", ""); // (1.26) the same key, by its name since the rename to Lighthouse
-  if (lighthouse && !GALAXIA_VERSION.test(lighthouse))
+  const lighthouse = r.string(data, "lighthouse", "");
+  if (lighthouse && !LIGHTHOUSE_VERSION.test(lighthouse))
     r.fail("lighthouse", `${strRepr(lighthouse)}: the protocol version it needs, "<major>.<minor>" ("1.0")`);
-  if (lighthouse && named && lighthouse !== named)
-    r.fail("lighthouse", `${strRepr(lighthouse)}, and galaxia ${strRepr(named)}: one version, by either key`);
-  const galaxia = lighthouse || named;
   const settings = r.tables(data, "settings").map((x, i) => readSetting(r, i, x));
   if (!unique(settings.map((x) => x.name))) r.fail("settings", "a setting named twice");
   const [commands, menus, badges, status] = readContributions(r, data, backend);
@@ -264,7 +258,7 @@ export function parseManifest(data: unknown, folder: string | null = null, optio
     capabilities,
     folder,
     replaces,
-    galaxia,
+    lighthouse,
     folded,
     settings,
     slot,

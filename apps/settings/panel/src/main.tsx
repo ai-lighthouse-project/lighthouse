@@ -1,18 +1,18 @@
 // Settings' panel (apps/settings; DESIGN.md, "The end": Lighthouse's first party apps, step H): connected first (the panel
-// kit's `galaxia`, /_galaxia/galaxia.js: bound to its instance, the home's own -- connected, and ag's settings asked,
+// kit's `lighthouse`, /_lighthouse/lighthouse.js: bound to its instance, the home's own -- connected, and ag's settings asked,
 // by index.html's head as this script still loads), then drawn -- General shown, with those settings -- the page's
-// theme followed (ui.theme), and the links to a place in it taken (galaxia.links.onOpen: links.ts).
+// theme followed (ui.theme), and the links to a place in it taken (lighthouse.links.onOpen: links.ts).
 import "./styles";
 import { createRoot } from "react-dom/client";
-import { setGalaxia, type PanelGalaxia } from "./galaxia";
+import { setLighthouse, type PanelLighthouse } from "./lighthouse";
 import { opened } from "./links";
 import { useSettings } from "./general/store";
 import { appsAhead, Settings, show, useShown } from "./Settings";
 
 async function boot(): Promise<void> {
   const early = window.settingsEarly; // (connected, and ag's settings asked, as this script loaded: index.html)
-  const g = (await (early?.galaxia ?? window.Galaxia!.connect())) as unknown as PanelGalaxia;
-  setGalaxia(g);
+  const g = (await (early?.lighthouse ?? window.Lighthouse!.connect())) as unknown as PanelLighthouse;
+  setLighthouse(g);
   g.ui.theme((t) => {
     if (t) document.documentElement.dataset.theme = String((t as { mode?: string }).mode || "dark");
   });

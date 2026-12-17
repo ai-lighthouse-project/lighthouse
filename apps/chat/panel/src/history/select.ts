@@ -1,9 +1,9 @@
 // Selecting the History's rows, as text is selected (HistoryView.tsx says how): the list's presses, and the keys while
 // it is on the page. While a drag goes on only what is selected changes; the panel follows once it ends -- however it
-// ends: the press, once it moves, followed by the kit (galaxia.ui.followPress), so a release the frame never hears (let
+// ends: the press, once it moves, followed by the kit (lighthouse.ui.followPress), so a release the frame never hears (let
 // go over a native page of the desktop app, outside the window) ends it too.
 import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { select, toggleOpen, useHistStore } from "./store";
 import { nodeOfKey, rangeOf, withRows, type HNode, type Selection } from "./tree";
 
@@ -101,7 +101,7 @@ export function useSelecting(now: Selecting) {
     if (!d || follow.current || !list) return;
     if (!(ev.buttons & 1)) return up(); // (let go where the frame never heard it)
     if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < STEP) return;
-    follow.current = galaxia.ui.followPress(list, ev, { move: moved, end: () => up() });
+    follow.current = lighthouse.ui.followPress(list, ev, { move: moved, end: () => up() });
     moved(ev);
   };
   const up = () => {

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { terminalFont, terminalFontSize } from "@galaxia/tokens";
+import { terminalFont, terminalFontSize } from "@lighthouse/tokens";
 import {
   chatStyle,
   chatStylePreset,
@@ -7,7 +7,7 @@ import {
   readChatStyle,
   terminalBackground,
   type ChatStyle,
-} from "@galaxia/ui/chat-style";
+} from "@lighthouse/ui/chat-style";
 import { chooseSetting } from "./store";
 import type { AppSetting, CatalogApp } from "./types";
 

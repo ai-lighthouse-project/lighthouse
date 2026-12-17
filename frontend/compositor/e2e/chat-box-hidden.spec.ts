@@ -5,7 +5,7 @@
 // again): the box left as it is out of sight, and fitted once it is laid out again. And fitted again as its pane is made
 // narrower or wider: what is typed wraps anew.
 import type { Page } from "@playwright/test";
-import { chat, expect, galaxiaRouted, homeAs, paneChat, test } from "./test";
+import { chat, expect, lighthouseRouted, homeAs, paneChat, test } from "./test";
 import { CLAUDE, CODEX, openActor } from "./home";
 import { side } from "./sidebar";
 
@@ -54,7 +54,7 @@ test("a send refused while its screen tab is left: its words back in the box, th
 }) => {
   // the send held, refused once the tab is left
   let refuse = () => {};
-  (await galaxiaRouted(page)).calls.push((call, _args, go) => {
+  (await lighthouseRouted(page)).calls.push((call, _args, go) => {
     if (call !== "agents.send") return false;
     refuse = () => go.refuse("refused", "Not sent");
     return true;

@@ -99,7 +99,7 @@ def scenario_its_backend_s_answers_as_they_come(s):
     s.http("GET", f"{at}/export?dl=1", port=port, label="a download", keep=seen)
     s.http("GET", f"{at}/peek?path=/etc/hosts", port=port, label="a file it may not serve")
     s.http("GET", f"{at}/peek?path={s.d.data_folder('notepad')}/none.md", port=port, label="a file not there")
-    s.http("GET", f"{at}/told", port=port, headers={"X-Galaxia-Panel": "nope"}, label="a panel not its")
+    s.http("GET", f"{at}/told", port=port, headers={"X-Lighthouse-Panel": "nope"}, label="a panel not its")
     p = s.panel("notepad", inst)
     got = s.panel_call(p, "requests.stream", {"path": "frames", "query": {"n": "2"}}, label="its frames, over a panel")
     if "stream" in got:
@@ -161,10 +161,10 @@ def scenario_its_backend_started_again(s):
 
 
 def scenario_an_app_s_own_agent(s):
-    """An app's own agent started from an actor's shell, `galaxia actors new --scribe` -- the agent service asks the
+    """An app's own agent started from an actor's shell, `lighthouse actors new --scribe` -- the agent service asks the
     platform back, `application.start_app_agent` (application_side.py; app_agents.py's `start`, as the page's
     apps.start makes one): a new Scribe on the folder given, its agent the instance's own, attached to it and in one
-    task with it, filed by the platform under App agents; `galaxia actors apps` listing Scribe. Refused: a folder not
+    task with it, filed by the platform under App agents; `lighthouse actors apps` listing Scribe. Refused: a folder not
     there (the platform's words, through the agent service's), an app with no agent of its own (Notepad: the agent
     service's). The page's way to the same,
     apps.start, and its refusals."""
@@ -172,10 +172,10 @@ def scenario_an_app_s_own_agent(s):
     desk = os.path.join(s.work, "desk")
     os.makedirs(desk, exist_ok=True)
     asker = s.actor_new("hello", harness="codex", cwd=s.work)["actor"]["id"]   # (37.3c: a session of the platform's,
-    #                                     whose `galaxia actors` the platform answers -- through the galaxia app's tools)
-    s.shell(["actors", "apps"], asker, "galaxia actors apps")
+    #                                     whose `lighthouse actors` the platform answers -- through the lighthouse app's tools)
+    s.shell(["actors", "apps"], asker, "lighthouse actors apps")
     got = s.shell(["actors", "--json", "new", "--scribe", "--harness", "codex", "--cwd", desk, "--name", "Writer",
-                   "write a line"], asker, "galaxia actors new --scribe", json_output=True)
+                   "write a line"], asker, "lighthouse actors new --scribe", json_output=True)
     made = got["out"] if got["status"] == 0 else {}
     actor, key = (made.get("actor") or {}).get("id", ""), (made.get("app") or {}).get("key", "")
     inst = next((i for i in s.d.instances("g", "scribe") if i.id == key), None)
@@ -185,8 +185,8 @@ def scenario_an_app_s_own_agent(s):
     s.saw("its role", next((a.get("role") for g in s.d.get("/api/home").get("gatherers") or [] if g.get("name") == "g"
                             for a in g.get("agents") or [] if a.get("channel") == actor), None))
     s.shell(["actors", "new", "--scribe", "--cwd", os.path.join(s.work, "nope"), "hi"], asker,
-            "galaxia actors new --scribe, a folder not there")
-    s.shell(["actors", "new", "--notepad", "hi"], asker, "galaxia actors new --notepad")
+            "lighthouse actors new --scribe, a folder not there")
+    s.shell(["actors", "new", "--notepad", "hi"], asker, "lighthouse actors new --notepad")
     s.saw("Scribes", [i.folder for i in s.d.instances("g", "scribe")])
     page = os.path.join(s.work, "page")
     os.makedirs(page, exist_ok=True)

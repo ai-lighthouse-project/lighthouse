@@ -4,11 +4,11 @@ store's file: each read reads the user messages stored since the last one's alon
 import unittest
 
 import _suite_home  # noqa: F401 - the suite's home, never the user's
-from galaxia.agents.context.interface import EventType, Row
-from galaxia.agents.context.interface.event_types import AGENT_MESSAGE, USER_MESSAGE
-from galaxia.agents.context.interface.policy import TypeIds
-from galaxia.agents.context.policies.toolkit import history
-from galaxia.agents.context.policies.toolkit.type_groups import TypeGroups
+from lighthouse.agents.context.interface import EventType, Row
+from lighthouse.agents.context.interface.event_types import AGENT_MESSAGE, USER_MESSAGE
+from lighthouse.agents.context.interface.policy import TypeIds
+from lighthouse.agents.context.policies.toolkit import history
+from lighthouse.agents.context.policies.toolkit.type_groups import TypeGroups
 
 USER_T, AGENT_T = EventType(USER_MESSAGE, (), id=1), EventType(AGENT_MESSAGE, (), id=2)
 TYPES = TypeIds([USER_T, AGENT_T])

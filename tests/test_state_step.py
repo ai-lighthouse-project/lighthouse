@@ -1,4 +1,4 @@
-"""The reducer (galaxia/agents/knowledge/state/step.py): each rule of the home's statuses (data.py's module doc, before
+"""The reducer (lighthouse/agents/knowledge/state/step.py): each rule of the home's statuses (data.py's module doc, before
 step 19b), as a sequence of ag's events of one agent's channel and the clock's ticks -- what the hook records, what the
 harness's record says, the platform's actions and the runtime's facts -- and the status it comes to. Made-up sessions
 throughout."""
@@ -11,11 +11,11 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model.event import Event  # noqa: E402
-from galaxia.agents.model.state import AskKind, StatusCode, says  # noqa: E402
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.execution.harnesses import registry  # noqa: E402 - each harness's info, handed to the reducer as the follower does
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.model.event import Event  # noqa: E402
+from lighthouse.agents.model.state import AskKind, StatusCode, says  # noqa: E402
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.execution.harnesses import registry  # noqa: E402 - each harness's info, handed to the reducer as the follower does
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
 from session_rows import listed  # noqa: E402
 
 START = 1_800_000_000.0
@@ -221,7 +221,7 @@ class UserTurnTest(unittest.TestCase):
     def test_a_turn_another_agent_opened_is_not_the_users(self):
         ch = Channel()
         theirs = self.users_then(ch)
-        envelope = "Message from actor a2, \"Tests\" (answer it with: galaxia actors send a2 \"...\"): done"
+        envelope = "Message from actor a2, \"Tests\" (answer it with: lighthouse actors send a2 \"...\"): done"
         self.delivered(ch, envelope)
         ch.turn(envelope)
         ch.answered()

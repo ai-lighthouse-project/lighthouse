@@ -1,6 +1,6 @@
 // The actor's other views (page.html: "the Terminal view", "the History view", "the Transcript view") and the Details
 // panel beside the chat ("the selected agent", "the chat"'s context cards).
-import { againItems, chat, expect, galaxiaHeld, galaxiaRouted, homeAs, paneChat, test } from "./test";
+import { againItems, chat, expect, lighthouseHeld, lighthouseRouted, homeAs, paneChat, test } from "./test";
 import { CLAUDE, CODEX, NOW, masks, open, openActor } from "./home";
 import { side } from "./sidebar";
 
@@ -16,7 +16,7 @@ test("the Terminal view of a session with no terminal says so", async ({ page })
 
 test("the History view lists the agent's history", async ({ page }) => {
   // the build of its tasks it asks for as it opens held, not answered: the view as it is while ag is asked
-  await galaxiaHeld(page, (call) => call === "history.build");
+  await lighthouseHeld(page, (call) => call === "history.build");
   await openActor(page, CLAUDE);
   await chat(page).locator("#controls").getByRole("button", { name: "History" }).click();
   await expect(chat(page).locator("#main")).toContainText("probe-greet");
@@ -48,7 +48,7 @@ test("two panes on History, side by side: each its own rows picked, its own pane
   await expect(rowsOf(here).first()).toHaveClass(/\bon\b/); // the first's kept
 });
 
-// History's rows picked by a drag, as text is (its press followed by the panel kit: galaxia.ui.followPress): from the
+// History's rows picked by a drag, as text is (its press followed by the panel kit: lighthouse.ui.followPress): from the
 // row pressed to the one the pointer is over -- and the drag over however it ends, its release unheard too (let go
 // where the frame never hears it: a move with no button held in its frame), what it picked kept, the pointer's moves
 // after it nothing to the rows.
@@ -142,7 +142,7 @@ test("an item opened in the Context panel stays open as the context grows", asyn
   // stream), sent again with an item more at the context's end: what ag stored since the latest call (`after_read`), as
   // each new message adds to it
   let more: Record<string, unknown> | null = null;
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   r.changes.push((call, _args, item) => {
     if (call !== "agents.view" || !more || !item.detail) return item;
     const d = item.detail as Record<string, unknown>;
@@ -180,7 +180,7 @@ test("the agent's detail followed only while Details or Messages shows it: Detai
   page,
 }) => {
   // each agents.view asking for an actor's detail (its own stream: chat/watch.ts), by the actor
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   const followed = (channel: string) =>
     (r.made["agents.view"] || []).filter((a) => a.channel === channel && a.detail).length;
   await openActor(page, CLAUDE);

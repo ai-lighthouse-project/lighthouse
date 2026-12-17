@@ -24,7 +24,7 @@ import shutil
 import subprocess
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from galaxia_app import Invalid, NotFound
+from lighthouse_app import Invalid, NotFound
 
 from . import places, records
 

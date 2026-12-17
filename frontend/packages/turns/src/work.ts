@@ -1,5 +1,5 @@
 // What an agent at work is doing, for its avatar to act out: the kind of call it is making (`doing`: the agent layer's
-// galaxia/agents/knowledge/history/work.py until step 22.4c, ported) and how its calls ended (`summary`, `ok`).
+// lighthouse/agents/knowledge/history/work.py until step 22.4c, ported) and how its calls ended (`summary`, `ok`).
 //
 // A call's kind is read from what its harness's rules say it does (the part's `action`, and its view's `shape`), or for
 // a shell command from the programs it runs (shell.ts reads them):

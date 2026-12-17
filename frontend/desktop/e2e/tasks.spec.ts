@@ -15,8 +15,8 @@ import { systemCall } from "./system.ts";
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(DESKTOP, "..", ".."); // the repository: this folder is its frontend/desktop/
-const PYTHON = process.env.GALAXIA_PYTHON || "";
-test.skip(!PYTHON, "GALAXIA_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "";
+test.skip(!PYTHON, "LIGHTHOUSE_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
 test.skip(!BROWSER_APP, NO_BROWSER_APP);
 
 let scratch = "";
@@ -41,8 +41,8 @@ x.putImageData(im, 0, 0);
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) out[k] = v;
-  for (const k of ["GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
-  out.GALAXIA_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
+  for (const k of ["LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
+  out.LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
   Object.assign(out, appsEnv(true)); // no index of apps; the Browser app (e2e/apps.ts)
   return out;
 }
@@ -193,16 +193,16 @@ test.beforeAll(async () => {
   port = await ports.platform();
   ports.keepApps(home);
   // the stub in every harness's place: nothing real run; the platform's control routes on (serve.py's
-  // GALAXIA_SERVE_TEST_CONTROL): an agent put with an app or taken from it as an app does (DESIGN.md step 44)
-  const stubbed = { ...env(), GALAXIA_STUB_HARNESS: "1", GALAXIA_SERVE_TEST_CONTROL: "1" };
-  platform = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
+  // LIGHTHOUSE_SERVE_TEST_CONTROL): an agent put with an app or taken from it as an app does (DESIGN.md step 44)
+  const stubbed = { ...env(), LIGHTHOUSE_STUB_HARNESS: "1", LIGHTHOUSE_SERVE_TEST_CONTROL: "1" };
+  platform = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
     stdio: process.env.AG_E2E_DEBUG ? ["ignore", "inherit", "inherit"] : "ignore" });
   await until(async () => (await ask("/api/home").catch((): Record<string, unknown> => ({}))).home === home);
   // gatherer g's database, made once the home's database service runs -- the platform's supervisor's: since step 38.4
   // the context side's connections go through it, so a fresh home has none to make it before the platform starts
-  execFileSync(PYTHON, ["-c", "from galaxia.agents.context.building import home\nhome().manager('g').init('g')"], {
+  execFileSync(PYTHON, ["-c", "from lighthouse.agents.context.building import home\nhome().manager('g').init('g')"], {
     cwd: REPO,
-    env: { ...env(), GALAXIA_HOME: home },
+    env: { ...env(), LIGHTHOUSE_HOME: home },
   });
   // a Browser with an agent of its own, and a second Browser attached to that agent too
   const made = systemCall(PYTHON, REPO, stubbed, port, "apps.start", { app: "browser", group: "g", cwd: root, harness: "claude" });
@@ -309,8 +309,8 @@ test("its pages shown again after the page is reloaded, and after the platform r
     const gone = new Promise((r) => platform!.once("exit", r));
     platform!.kill();
     await gone;
-    const stubbed = { ...env(), GALAXIA_STUB_HARNESS: "1", GALAXIA_SERVE_TEST_CONTROL: "1" }; // (as before: beforeAll)
-    platform = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
+    const stubbed = { ...env(), LIGHTHOUSE_STUB_HARNESS: "1", LIGHTHOUSE_SERVE_TEST_CONTROL: "1" }; // (as before: beforeAll)
+    platform = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
       stdio: process.env.AG_E2E_DEBUG ? ["ignore", "inherit", "inherit"] : "ignore" });
     await until(async () => (await ask("/api/home").catch((): Record<string, unknown> => ({}))).home === home);
     await page.reload();

@@ -3,7 +3,7 @@
 // folders asked of the panel, the one gone into the box's.
 import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
+import type { LighthousePopupSelf } from "@lighthouse/kit/lighthouse";
 import type { ExecutorBoxWire, StartBoxWire } from "../list/card-wire";
 import { startBox } from "./start";
 
@@ -14,7 +14,7 @@ function popupOf() {
   const self = {
     post: (m: unknown) => void posted.push(m),
     onMessage: (fn: (m: unknown) => void) => void (take = fn),
-  } as unknown as GalaxiaPopupSelf;
+  } as unknown as LighthousePopupSelf;
   return { self, posted, say: (m: unknown) => take?.(m) };
 }
 

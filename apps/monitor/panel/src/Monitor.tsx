@@ -5,16 +5,16 @@
 // signature), so an actor at work goes on as it was -- its stage, its glyphs -- and each is watched while it is in sight
 // (the panel reads what its turn did for those: app.ts).
 import { memo, useCallback, type MouseEvent } from "react";
-import { ago, compact, lasting, plural } from "@galaxia/ui/format";
-import { StrokeIcon } from "@galaxia/ui/Icon";
-import { AtWork } from "@galaxia/ui/stage/Stage";
-import { FILE_KINDS, permissionVerb, TASK_KINDS } from "@galaxia/ui/words";
+import { ago, compact, lasting, plural } from "@lighthouse/ui/format";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
+import { AtWork } from "@lighthouse/ui/stage/Stage";
+import { FILE_KINDS, permissionVerb, TASK_KINDS } from "@lighthouse/ui/words";
 import { plainWords, type MonCardRow, type MonColumn, type MonitorModel } from "./model";
 import { Face, FOLDER_ICON, SaveIcon } from "./parts";
 import { GROUP_CLS, harnessName, titleOf, type Group, type MonCtx } from "./rules";
 import type { Actor, Gatherer, MonData } from "./types";
 
-/** What the monitor calls of what is around it (app.ts's: the page, through the panel's `galaxia`). */
+/** What the monitor calls of what is around it (app.ts's: the page, through the panel's `lighthouse`). */
 export interface MonitorHost {
   ctx: MonCtx;
   /** "⌘" on a Mac, else "Ctrl": what a click shows an actor beside the one shown with */

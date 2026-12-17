@@ -1,6 +1,6 @@
-"""The files' calls (galaxia.docs), through a platform, as an editor app's panel makes them: a folder listed and a file
+"""The files' calls (lighthouse.docs), through a platform, as an editor app's panel makes them: a folder listed and a file
 said what it is, and a file's live document's calls refused -- 410, gone -- since the live document is the editor app's
-own (galaxia-fileedit 0.2 keeps it in the app's backend, with pycrdt; its own tests cover it). On the origin of the
+own (lighthouse-fileedit 0.2 keeps it in the app's backend, with pycrdt; its own tests cover it). On the origin of the
 test app Shelf (tests/apps/shelf/, which asks `docs`)."""
 import os
 import sys
@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import Platform, HomeBase, Panel  # noqa: E402
+from lighthouse.testing import Platform, HomeBase, Panel  # noqa: E402
 
 SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "apps", "shelf")
 
@@ -20,7 +20,7 @@ LIVE = {"docs.open": {"client": 1}, "docs.edit": {"update": b""}, "docs.aware": 
 
 
 class PanelDocsTest(HomeBase):
-    """A panel's own connection (/_galaxia/ws) asking the files' calls of a platform (the server a process of its
+    """A panel's own connection (/_lighthouse/ws) asking the files' calls of a platform (the server a process of its
     own)."""
 
     def setUp(self):

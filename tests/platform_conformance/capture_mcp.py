@@ -167,7 +167,7 @@ def capture(platform: str = "ts") -> Dict[str, Any]:
         mcp = f"http://127.0.0.1:{proxy.server_address[1]}/mcp/"
         at = f"http://127.0.0.1:{model.server_address[1]}"
         clean = {k: v for k, v in os.environ.items()
-                 if not k.startswith(("GALAXIA_", "CLAUDE", "CODEX", "ANTHROPIC", "OPENAI"))}
+                 if not k.startswith(("LIGHTHOUSE_", "CLAUDE", "CODEX", "ANTHROPIC", "OPENAI"))}
         versions = {}
         try:
             who[0] = "claude"

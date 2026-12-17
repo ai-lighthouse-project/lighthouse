@@ -18,8 +18,8 @@ function write(p, text = "") {
 }
 const touch = (p, when) => fs.utimesSync(p, when, when);
 const at = (...parts) => path.join(root, ...parts);
-const INDEX = () => at("galaxia", "platform", "static", "index.html");
-const KIT_INDEX = () => at("galaxia", "platform", "panel_kit", "galaxia.js");
+const INDEX = () => at("lighthouse", "platform", "static", "index.html");
+const KIT_INDEX = () => at("lighthouse", "platform", "panel_kit", "lighthouse.js");
 
 /** A stand-in for a program on the test's PATH: `body` JavaScript, `args` its arguments. */
 function tool(name, body = "") {
@@ -70,13 +70,13 @@ describe("wrong", () => {
   });
 
   test("the builds beside the platform's source are not its source", () => {
-    write(at("galaxia", "platform", "package.json"), "{}");
-    write(at("galaxia", "platform", "src", "main.ts"));
-    touch(at("galaxia", "platform", "src", "main.ts"), now - 120);
-    write(at("galaxia", "platform", "dist", "platform.mjs"));
-    touch(at("galaxia", "platform", "dist", "platform.mjs"), now + 60);
+    write(at("lighthouse", "platform", "package.json"), "{}");
+    write(at("lighthouse", "platform", "src", "main.ts"));
+    touch(at("lighthouse", "platform", "src", "main.ts"), now - 120);
+    write(at("lighthouse", "platform", "dist", "platform.mjs"));
+    touch(at("lighthouse", "platform", "dist", "platform.mjs"), now + 60);
     builtAt(now + 60);
-    for (const p of [KIT_INDEX(), at("galaxia", "platform", "apps", "notes", "app.toml")]) {
+    for (const p of [KIT_INDEX(), at("lighthouse", "platform", "apps", "notes", "app.toml")]) {
       write(p);
       touch(p, now + 120); // (the kit built again after the page; a wheel's copy of apps/)
     }
@@ -137,19 +137,19 @@ describe("wrong", () => {
   });
 
   test("the TypeScript platform built with it", () => {
-    // galaxia/platform/, a package: its dist/platform.mjs (what the web service runs, once switched to) is part of the
+    // lighthouse/platform/, a package: its dist/platform.mjs (what the web service runs, once switched to) is part of the
     // build -- missing, or older than its source (its own, or utils/rpc's client it bundles... its package's), wrong
     assert.deepEqual(platform(root), []); // (no package: nothing of it)
-    write(at("galaxia", "platform", "package.json"), "{}");
-    write(at("galaxia", "platform", "src", "main.ts"));
-    const out = at("galaxia", "platform", "dist", "platform.mjs");
+    write(at("lighthouse", "platform", "package.json"), "{}");
+    write(at("lighthouse", "platform", "src", "main.ts"));
+    const out = at("lighthouse", "platform", "dist", "platform.mjs");
     assert.deepEqual(platform(root), [out]);
     builtAt(now + 60);
-    assert.equal(wrong(root), "the TypeScript platform, galaxia/platform/, is not built");
+    assert.equal(wrong(root), "the TypeScript platform, lighthouse/platform/, is not built");
     write(out);
     touch(out, now + 60);
     assert.equal(wrong(root), null); // its own build is not its source
-    const source = at("galaxia", "platform", "src", "main.ts");
+    const source = at("lighthouse", "platform", "src", "main.ts");
     touch(source, now + 120);
     assert.match(wrong(root), /older than its source/);
     fs.rmSync(at("pnpm-workspace.yaml")); // outside a checkout: shipped built, none built here
@@ -257,7 +257,7 @@ describe("build", () => {
       lines().map((l) => l.split("\t")[1]),
       [
         "pnpm install --frozen-lockfile --ignore-scripts 0",
-        "pnpm --filter @galaxia/kit --filter @galaxia/compositor --filter ./apps/** --filter @galaxia/platform run build 0",
+        "pnpm --filter @lighthouse/kit --filter @lighthouse/compositor --filter ./apps/** --filter @lighthouse/platform run build 0",
       ],
     );
     assert.deepEqual(new Set(lines().map((l) => fs.realpathSync(l.split("\t")[0]))), new Set([root]));

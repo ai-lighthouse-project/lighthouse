@@ -11,19 +11,19 @@ from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia.agents.context.manager  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.interface import EventType, Property  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.events import context_stream, environment_update  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.prompts import REMEMBER_MANY, REMEMBER_ONE  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.interface import EventType, Property  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.events import context_stream, environment_update  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.prompts import REMEMBER_MANY, REMEMBER_ONE  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
 from test_core import PREAMBLE, Base, ScriptedLLM, agent, call, conversation, output, user  # noqa: E402
 from channels import ch, on  # noqa: E402
-from galaxia.agents.context.interface.event_types import ACTION, ACTION_EDIT  # noqa: E402
+from lighthouse.agents.context.interface.event_types import ACTION, ACTION_EDIT  # noqa: E402
 
 
 def opened(names, n):
@@ -101,9 +101,9 @@ class TypesTest(OutsideBase):
         self.assertIsNone(self.post("hi", 1))
 
     def test_registered_and_ROLES(self):
-        from galaxia.agents.context.building import TEMPLATE                                  # the catalog names it
-        self.assertIn('class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"', TEMPLATE)
-        from galaxia.agents.context.policies.proactive_context_manager.events import CONTEXT_STREAM, ENVIRONMENT_UPDATE             # the policy's own
+        from lighthouse.agents.context.building import TEMPLATE                                  # the catalog names it
+        self.assertIn('class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"', TEMPLATE)
+        from lighthouse.agents.context.policies.proactive_context_manager.events import CONTEXT_STREAM, ENVIRONMENT_UPDATE             # the policy's own
         self.assertEqual((ENVIRONMENT_UPDATE, CONTEXT_STREAM), ("environment_update", "context_stream"))
 
 
@@ -347,7 +347,7 @@ class NoticeTest(OutsideBase):
                          "that relies on its contents, read the file again." + REMEMBER_ONE)
 
     def test_the_match_is_the_subject_as_a_whole(self):
-        from galaxia.agents.context.policies.proactive_context_manager.read.external_events import is_file_mentioned
+        from lighthouse.agents.context.policies.proactive_context_manager.read.external_events import is_file_mentioned
         self.assertTrue(is_file_mentioned("cat /w/notes.txt", "notes.txt"))
         self.assertFalse(is_file_mentioned("open data.py", "a.py"))
         self.assertFalse(is_file_mentioned("a.pyc is stale", "a.py"))
@@ -390,7 +390,7 @@ class NoticeTest(OutsideBase):
         self.assertEqual(self.notices(self.read()), ["Notice: File ag/page.html was changed on disk (at 2)."])
 
     def test_a_relative_path_is_the_file_itself(self):
-        from galaxia.agents.context.policies.proactive_context_manager.read.external_events import is_file_mentioned
+        from lighthouse.agents.context.policies.proactive_context_manager.read.external_events import is_file_mentioned
         self.assertTrue(is_file_mentioned("cat ./a.py", "a.py", "/w"))
         self.assertTrue(is_file_mentioned('Read({"file_path": "/w/a.py"})', "a.py", "/w"))
         self.assertTrue(is_file_mentioned("cat /w/./src/a.py", "src/a.py", "/w/"))
@@ -428,7 +428,7 @@ class NoticeTest(OutsideBase):
                 self.put([agent("done", 1), user("next", 2)])
                 self.read()
                 self.in_dir("proj/a.py", when, cwd="/w")                 # reported now, by /w's poller
-                from galaxia.agents.context.policies.proactive_context_manager.read.external_events import format_time
+                from lighthouse.agents.context.policies.proactive_context_manager.read.external_events import format_time
                 self.assertEqual(self.notices(self.read()), [e.format(format_time(when)) for e in expected])
 
     def test_no_second_notice_until_the_agent_reads_it_again(self):

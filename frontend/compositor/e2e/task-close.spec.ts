@@ -1,7 +1,7 @@
 import { useAppStartGroup } from "./app-home";
 // Sidebar close actions for tasks, apps and agents, including the compact rail and the task card.
 import type { Page } from "@playwright/test";
-import { listViews } from "@galaxia/ui/home/list";
+import { listViews } from "@lighthouse/ui/home/list";
 import { expect, oneProcess, test } from "./test";
 import { GATHERER, open } from "./home";
 import { listCalls, PASS } from "./list-calls";

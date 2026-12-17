@@ -2,7 +2,7 @@
 connects to a platform on a test home -- the address it is given -- saying who it is in its hello; its instance opened
 in the group it names, its `open` handler asked; its tool called as an agent's call is, through the platform; gone, its
 instance stays open and its tool answers that it isn't running; started again, it finds the same instance. And one
-whose hello carries an installed app's name is refused, saying so. The same of an app in TypeScript (@galaxia/app),
+whose hello carries an installed app's name is refused, saying so. The same of an app in TypeScript (@lighthouse/app),
 which finds Lighthouse by its home's address and, the platform started again on another port, finds it again. (C4b) One
 with a [panel]: shown at an origin of its own as an installed app's panel is, its files asked of it -- none outside its
 panel's folder, in either library -- and, gone, its origin saying it isn't running."""
@@ -23,9 +23,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import HomeBase, Platform  # noqa: E402
+from lighthouse.testing import HomeBase, Platform  # noqa: E402
 
-LIBRARY = os.path.join(ROOT, "galaxia", "sdk")
+LIBRARY = os.path.join(ROOT, "lighthouse", "sdk")
 TS_LIBRARY = os.path.join(ROOT, "frontend", "packages", "app", "src", "index.ts")
 NODE = shutil.which("node")
 
@@ -35,7 +35,7 @@ label = "Memo"
 version = "1"
 description = "lines an agent keeps"
 instances = "one"
-galaxia = "1.7"
+lighthouse = "1.7"
 
 [[schedules]]
 name = "tidy"
@@ -49,53 +49,53 @@ input_schema = { type = "object", properties = { text = { type = "string" } } }
 
 APP = '''
 import os, sys
-from galaxia_app import connect
+from lighthouse_app import connect
 
-galaxia = connect(url=os.environ["MEMO_URL"], group="g")
+lighthouse = connect(url=os.environ["MEMO_URL"], group="g")
 
-@galaxia.instances.on_open
+@lighthouse.instances.on_open
 def opened(here, args):
     return {"title": "memo of " + here.instance.gatherer}
 
-@galaxia.tools.handle("echo")
+@lighthouse.tools.handle("echo")
 def echo(here, args, caller):
     return "echo " + str(args.get("text")) + " (pid " + str(os.getpid()) + ")"
 
 print("ready", flush=True)
-galaxia.run()
+lighthouse.run()
 '''
 
 WINDOWED = '''
 import os
-from galaxia_app import connect
+from lighthouse_app import connect
 
-# (no MEMO_URL when Lighthouse starts it again: its GALAXIA_URL, then)
-galaxia = connect(url=os.environ.get("MEMO_URL"), group="g", window={"url": "memo://show"}, launch=True)
+# (no MEMO_URL when Lighthouse starts it again: its LIGHTHOUSE_URL, then)
+lighthouse = connect(url=os.environ.get("MEMO_URL"), group="g", window={"url": "memo://show"}, launch=True)
 
-@galaxia.instances.on_show
+@lighthouse.instances.on_show
 def show(here, link):
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shown"), "a") as fh:
         fh.write(str(os.getpid()) + " " + link + "\\n")
 
-@galaxia.tools.handle("echo")
+@lighthouse.tools.handle("echo")
 def echo(here, args, caller):
     return "echo " + str(args.get("text"))
 
-galaxia.run()
+lighthouse.run()
 '''
 
 TS_APP = '''
 import { connect } from "%s";
 
 // (no url: the home's run/address.json, read again each time it connects)
-const galaxia = await connect({ group: "g" });
+const lighthouse = await connect({ group: "g" });
 
-galaxia.instances.onOpen((here) => ({ title: "ts memo of " + here.instance.gatherer }));
+lighthouse.instances.onOpen((here) => ({ title: "ts memo of " + here.instance.gatherer }));
 
-galaxia.tools.handle("echo", (here, args) => "ts echo " + String(args.text) + " (pid " + process.pid + ")");
+lighthouse.tools.handle("echo", (here, args) => "ts echo " + String(args.text) + " (pid " + process.pid + ")");
 
-console.log("ready", galaxia.connected);
-await galaxia.run();
+console.log("ready", lighthouse.connected);
+await lighthouse.run();
 ''' % TS_LIBRARY
 
 
@@ -128,7 +128,7 @@ class ConnectedAppTest(HomeBase):
         """The app started as a user would start it: a program of its own, in its folder, given the platform's
         address; no mark of Lighthouse's. `more`: its environment's besides."""
         env = {k: v for k, v in os.environ.items()
-               if k not in ("GALAXIA_APP", "GALAXIA_APP_PARENT", "GALAXIA_URL", "GALAXIA_PLACE")}
+               if k not in ("LIGHTHOUSE_APP", "LIGHTHOUSE_APP_PARENT", "LIGHTHOUSE_URL", "LIGHTHOUSE_PLACE")}
         env.update({"PYTHONPATH": LIBRARY, "MEMO_URL": self.d.url, **more})
         argv = ([NODE, "--experimental-strip-types", "--no-warnings", script] if script.endswith(".mts")
                 else [sys.executable, script])
@@ -181,7 +181,7 @@ class ConnectedAppTest(HomeBase):
         self.assertEqual([i.id for i in self.d.instances("g", "memo")], [inst.id])
 
     @unittest.skipUnless(NODE, "no node on PATH")
-    def test_an_app_in_typescript_finds_galaxia_again(self):
+    def test_an_app_in_typescript_finds_lighthouse_again(self):
         self.d.close()                                                     # (a platform keeping run/address.json,
         self.d = Platform(live_updates=True).within(self)                  # as the user's does)
         p = self.app(script="memo_app.mts")
@@ -250,9 +250,9 @@ class ConnectedAppTest(HomeBase):
         return "/".join(path)
 
     def test_filed_where_it_asks_as_it_first_opens(self):
-        """Its hello's `place` (GALAXIA_PLACE here): its window filed in that folder, made, as it first opens -- and
+        """Its hello's `place` (LIGHTHOUSE_PLACE here): its window filed in that folder, made, as it first opens -- and
         not again: started again asking another, it stays where it is (where the user may have put it)."""
-        p = self.app(GALAXIA_PLACE="Feeds/News")
+        p = self.app(LIGHTHOUSE_PLACE="Feeds/News")
         inst = self.instance()
         end = time.time() + 10
         while self.filed(inst) != "Feeds/News" and time.time() < end:
@@ -260,7 +260,7 @@ class ConnectedAppTest(HomeBase):
         self.assertEqual(self.filed(inst), "Feeds/News")
         p.kill()
         p.wait()
-        self.app(GALAXIA_PLACE="Elsewhere")
+        self.app(LIGHTHOUSE_PLACE="Elsewhere")
         end = time.time() + 10
         while time.time() < end:                                            # (connected again: its tool answers)
             said, error = self.echo(inst, "back")
@@ -271,7 +271,7 @@ class ConnectedAppTest(HomeBase):
         self.assertEqual(self.filed(inst), "Feeds/News")
 
     def test_its_schedules_its_own(self):
-        """A connected app keeps its own time (galaxia_app's clock.py): the platform's schedules pass it over."""
+        """A connected app keeps its own time (lighthouse_app's clock.py): the platform's schedules pass it over."""
         self.app()
         self.instance()
         sched = self.d.schedules()
@@ -350,8 +350,8 @@ class ConnectedAppTest(HomeBase):
         self.assertEqual(get("/index.html")[2], b"<p>memo's panel</p>")
         for outside in ("/out.toml", "/../app.toml", "/%2e%2e/app.toml", "/../memo_app.py"):
             self.assertEqual(get(outside)[0], 404, outside)
-        self.assertEqual(get("/_galaxia/galaxia.js")[0], 200)              # the kit: the platform's
-        from galaxia.testing.panel import Panel
+        self.assertEqual(get("/_lighthouse/lighthouse.js")[0], 200)              # the kit: the platform's
+        from lighthouse.testing.panel import Panel
         with Panel(self.d, "memo", inst) as panel:                         # its panel's own socket, as an installed
             self.assertTrue(panel.id, panel.hello)                         # app's panel's
             self.assertNotIn("refused", panel.hello["hello"])
@@ -387,12 +387,12 @@ class ConnectedAppTest(HomeBase):
 
 
 class PanelFileTest(unittest.TestCase):
-    """(C4b) galaxia_app's answer to `panel_file` (dial.panel_file): its entry at `/`, a file of its panel's folder --
+    """(C4b) lighthouse_app's answer to `panel_file` (dial.panel_file): its entry at `/`, a file of its panel's folder --
     and nothing outside that folder: no `..`, no absolute path, no link out."""
 
     def test_held_to_its_panel_s_folder(self):
         sys.path.insert(0, LIBRARY)
-        from galaxia_app import dial
+        from lighthouse_app import dial
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder, True)
         os.makedirs(os.path.join(folder, "panel", "dist", "assets"))

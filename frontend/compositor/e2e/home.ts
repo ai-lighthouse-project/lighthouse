@@ -1,8 +1,8 @@
-// The test home's actors and the page opened on them: Lighthouse's helpers, shipped (galaxia/testing/e2e/home.ts).
+// The test home's actors and the page opened on them: Lighthouse's helpers, shipped (lighthouse/testing/e2e/home.ts).
 import type { Page } from "@playwright/test";
 import { expect } from "./test";
 
-export * from "../../../galaxia/testing/e2e/home";
+export * from "../../../lighthouse/testing/e2e/home";
 
 /** The slots whose panels the page makes out of sight once it has started (features/layout/slots.ts's placeLater):
  * the overlay's (Manage groups, the Monitor), the corner's (Notifications) and a new tab's page (the Launcher). */

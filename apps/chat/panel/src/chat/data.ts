@@ -1,5 +1,5 @@
 // What Chat shows of each actor, as Chat's own stream of it says it (watch.ts: the system tier's agents.view, through the
-// page's `galaxia`): the server's view of its conversation (`chat`: chat_view.py's view, application_layer/server/
+// page's `lighthouse`): the server's view of its conversation (`chat`: chat_view.py's view, application_layer/server/
 // CHAT_VIEW.md), and the actor as the home lists it (`actor`: its session, its state, what it asks, what Esc took back),
 // by the actor's key; and the harnesses' facts (`harnesses`: their labels, what each says it asks and stopped with), the
 // home's. The one place its turns come from once the stream has sent them (`turnsOf`); the files and commands of a turn

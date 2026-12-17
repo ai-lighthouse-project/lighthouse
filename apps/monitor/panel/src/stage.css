@@ -1,5 +1,5 @@
 /* An actor at work, as Chat draws it (the page's features/chat/files-view.css): "Simple", its character small, moving as
-   it would (.buddy); acting, its stage (svg.stage: @galaxia/ui's Stage.tsx) -- their lines as they were there
+   it would (.buddy); acting, its stage (svg.stage: @lighthouse/ui's Stage.tsx) -- their lines as they were there
    (.prettierignore), Chat's own (its conversation's: .files ...) left out. */
 /* the actor at work, "Simple" (buddy()): its avatar's character out of its circle, small, moving as it would -- its
    data-motion, a move and an effect (avatars/README.md); and on the stage, while it thinks, the same effect laid over the

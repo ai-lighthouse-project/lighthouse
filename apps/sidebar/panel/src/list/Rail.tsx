@@ -4,9 +4,9 @@
 // name; at its foot, "Show…": what it shows. Each node drawn where the model puts it, by
 // its key, so a tile stays the same element from one draw to the next -- hovered, in focus or dragged, it stays so.
 import { Fragment, useState, type MouseEvent } from "react";
-import { plural } from "@galaxia/ui/format";
-import type { TreeFolder } from "@galaxia/ui/home/list";
-import { key } from "@galaxia/ui/home/keys";
+import { plural } from "@lighthouse/ui/format";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
+import { key } from "@lighthouse/ui/home/keys";
 import { Html } from "../page/PageNode";
 import { drops } from "./Boxes";
 import type { ListHost, PageParts } from "./host";

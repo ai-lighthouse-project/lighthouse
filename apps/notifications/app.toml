@@ -13,7 +13,7 @@ name = "notifications"
 label = "Notifications"
 version = "1"
 description = "apps' notifications and agents waiting for you, in the screen's corner and on your computer"
-galaxia = "1.4"
+lighthouse = "1.4"
 on_task = "no"
 
 [panel]

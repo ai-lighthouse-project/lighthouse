@@ -1,7 +1,7 @@
 // THE APPS FOUND, as the Sidebar knows them (the page's apps' host was the list's): apps.list's manifests -- read as it
 // starts, again as the home's `apps_version` moves on -- each app's mark from the platform's origin.
 import type { AppManifest } from "../list/types";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 
 let found: AppManifest[] = [];
 let read: Promise<void> | null = null;
@@ -9,7 +9,7 @@ const told = new Set<() => void>();
 
 /** The apps found read (again). */
 export function readApps(): Promise<void> {
-  const now = galaxia.system.apps
+  const now = lighthouse.system.apps
     .list()
     .then((got) => {
       found = ((got as { apps?: AppManifest[] }).apps || []) as AppManifest[];
@@ -38,7 +38,7 @@ export function onApps(fn: () => void): () => void {
 export function appMarkImg(app: AppManifest): HTMLImageElement {
   const img = document.createElement("img");
   img.className = "app-mark";
-  img.src = `${galaxia.origin}/apps/mark/${encodeURIComponent(app.name)}.svg`;
+  img.src = `${lighthouse.origin}/apps/mark/${encodeURIComponent(app.name)}.svg`;
   img.alt = "";
   img.draggable = false;
   return img;

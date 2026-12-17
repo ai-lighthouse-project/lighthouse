@@ -1,4 +1,4 @@
-"""The request protocol (galaxia/utils/rpc/): frames with large bodies, the hello and its refusals, calls checked
+"""The request protocol (lighthouse/utils/rpc/): frames with large bodies, the hello and its refusals, calls checked
 against the interface and answered with their errors' kinds, who may call, lanes (one lane's in order, lanes side by
 side, a key's hold when its basis changes), a request told when its client hangs up or cancels it, feeds and their
 cancel, tells, calls back, a graceful stop, the asyncio client, and the generated clients up to date. The server is the
@@ -24,9 +24,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.utils import rpc  # noqa: E402
-from galaxia.utils.rpc import aio, frames  # noqa: E402
-from galaxia.utils.rpc.server import HeaderLanes, Request  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
+from lighthouse.utils.rpc import aio, frames  # noqa: E402
+from lighthouse.utils.rpc.server import HeaderLanes, Request  # noqa: E402
 from rpc_echo import echo_client  # noqa: E402
 from rpc_echo.service import INTERFACE, Echo  # noqa: E402
 
@@ -779,7 +779,7 @@ class GeneratedTest(unittest.TestCase):
         """Every interface of the tree whose clients are generated (a JSON file with "interface", "ops" and
         "generated")."""
         found = []
-        for top in ("galaxia", "tests", "application_layer", "apps"):
+        for top in ("lighthouse", "tests", "application_layer", "apps"):
             for folder, dirs, files in os.walk(os.path.join(ROOT, top)):
                 dirs[:] = [d for d in dirs if d not in ("node_modules", ".venv", "dist", "__pycache__")]
                 for name in files:
@@ -799,7 +799,7 @@ class GeneratedTest(unittest.TestCase):
         interfaces = self.interfaces()
         self.assertIn(os.path.join(TESTS, "rpc_echo", "echo.json"), interfaces)
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-        run = subprocess.run([sys.executable, "-m", "galaxia.utils.rpc.generate", *interfaces, "--check"], cwd=ROOT,
+        run = subprocess.run([sys.executable, "-m", "lighthouse.utils.rpc.generate", *interfaces, "--check"], cwd=ROOT,
                              env=dict(env, PYTHONPATH=ROOT), capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
 

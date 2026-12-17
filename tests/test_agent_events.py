@@ -1,5 +1,5 @@
 """An agent's events as AgentAPI's `events` answers them (DESIGN.md, "Step 11b: the plan";
-galaxia/agents/knowledge/history/events.py): a page from a cursor, a range, some types, from its latest turns on; every
+lighthouse/agents/knowledge/history/events.py): a page from a cursor, a range, some types, from its latest turns on; every
 event once, in order, as rows are stored between pages; each body past the preview cut, where told, and fetched whole by
 `event_body`; the events withdrawn and the model calls beside them; the first read of a long session its latest turns'
 rows, whatever else the database holds -- and `agent_now`, the agent's record as the home lists it, through JSON as over
@@ -18,13 +18,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "pro
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from joined import joined  # noqa: E402
-from galaxia.agents.protocols.agent_api import AgentNow, ContextSize, EventPage, StatusCode  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.history import parts as view_parts
-from galaxia.agents.knowledge.history import events  # noqa: E402
-from galaxia.agents.knowledge.agents import records as view_records  # noqa: E402
-from galaxia.testing import HomeBase  # noqa: E402
+from lighthouse.agents.protocols.agent_api import AgentNow, ContextSize, EventPage, StatusCode  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.history import parts as view_parts
+from lighthouse.agents.knowledge.history import events  # noqa: E402
+from lighthouse.agents.knowledge.agents import records as view_records  # noqa: E402
+from lighthouse.testing import HomeBase  # noqa: E402
 
 
 def _channel_rows(conn, channel, upto=None):
@@ -56,9 +56,9 @@ class LongSession(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import long_session
-        from galaxia.agents.context import building as ag_home
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context import building as ag_home
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         cls.tmp = tempfile.mkdtemp(prefix="agent-events-")
         home = os.path.join(cls.tmp, "made")
         was = paths.HOME, paths.TRACE_DIR, where.home()
@@ -209,7 +209,7 @@ class LongSession(unittest.TestCase):
 
     def test_each_text_sent_once_and_put_back(self):
         """(step 36's 2b) `spans`: a page whose texts found in their event's longest are sent once, put back as its
-        reader puts them back (@galaxia/turns' spans.ts), is the page -- through AgentAPI's EventPage and JSON."""
+        reader puts them back (@lighthouse/turns' spans.ts), is the page -- through AgentAPI's EventPage and JSON."""
         whole = self.page(limit=events.MOST, preview=0)
         once = self.page(limit=events.MOST, preview=0, spans=True)
         self.assertGreater(len(once["spans"]), 100)
@@ -374,7 +374,7 @@ class SpansTest(unittest.TestCase):
     """(step 36's 2b) An event's texts found in its longest sent once (events.py's `_spanned`)."""
 
     def test_each_text_found_in_the_longest_sent_once_where_it_was_and_nothing_else_changed(self):
-        words = "Message from actor 79f0 \U0001F600 (answer it with: galaxia actors send 79f0 \"...\"): " + "x" * 80
+        words = "Message from actor 79f0 \U0001F600 (answer it with: lighthouse actors send 79f0 \"...\"): " + "x" * 80
         said = words[words.index("(answer"):]
         sender = {"from": "actor", "id": "79f0", "text": said}                # (another read's, kept: never changed)
         event = {"row": 3, "type": "user_message", "at": 1.0, "agent": "a", "text": None, "payload": None,
@@ -420,14 +420,14 @@ class AgentNowTest(HomeBase):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents.protocols import loopback
-        from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI
+        from lighthouse.agents.protocols import loopback
+        from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI
         self.local = LocalAgentAPI(AgentParts(sessions=None, hub=None))
         self.api = loopback.Loopback(self.local)
 
     def test_status_reads_local_history_while_the_workspace_follower_is_busy(self):
         from concurrent.futures import ThreadPoolExecutor
-        from galaxia.agents.knowledge.state.follow import Follower
+        from lighthouse.agents.knowledge.state.follow import Follower
         expected = self.local.agent_now("c1", group="g")
         follower = self.local.parts.follower = Follower(keep=False)
         with ThreadPoolExecutor(1) as pool, follower.lock:
@@ -448,7 +448,7 @@ class AgentNowTest(HomeBase):
                 self.assertEqual(got.status, record["status"])
                 self.assertEqual(status_words.WORDS[got.code.value], got.status)     # its own code, the page's word of it
                 self.assertEqual(record["state"]["code"], got.code.value)
-        from galaxia.agents.model.errors import NotFound
+        from lighthouse.agents.model.errors import NotFound
         with self.assertRaises(NotFound):
             self.api.agent_now("nope", group="g")
 
@@ -516,7 +516,7 @@ class _Kept:
 
 class SubagentsReadTest(unittest.TestCase):
     """The subagents an agent starts as actors (knowledge/history/subagents.py), as `_read` marks their results whatever
-    the harness: `actors_new` with `subagent` -- the tool after any MCP prefix, or `galaxia actors new --subagent` in a
+    the harness: `actors_new` with `subagent` -- the tool after any MCP prefix, or `lighthouse actors new --subagent` in a
     shell -- marked `spawned` {id, name, later, actor}; `actors_wait`'s answer marked `waited`, each done actor's whole
     reply, never cut to a preview."""
 
@@ -550,10 +550,10 @@ class SubagentsReadTest(unittest.TestCase):
         said = "Started actor e5f6a7b8-1111 (claude, in ~/repo) with your message.\n\nYou lead..."
         bash = lambda line: {"name": "Bash", "input": {"command": line}, "view": {"shape": "shell", "command": line}}
         got = self.read([
-            (bash("cd /r && galaxia actors new --subagent --name 'Lint it' 'Run the linter'"), said),
-            (bash('galaxia actors new --subagent "Fix the tests" && echo ok'), said),
-            (bash("galaxia actors new 'Not one'"), said),
-            (bash("galaxia actors list"), said)])
+            (bash("cd /r && lighthouse actors new --subagent --name 'Lint it' 'Run the linter'"), said),
+            (bash('lighthouse actors new --subagent "Fix the tests" && echo ok'), said),
+            (bash("lighthouse actors new 'Not one'"), said),
+            (bash("lighthouse actors list"), said)])
         self.assertEqual([r.get("spawned") for r in got], [
             {"id": "e5f6a7b8-1111", "name": "Lint it", "later": True, "actor": True},
             {"id": "e5f6a7b8-1111", "name": "Fix the tests", "later": True, "actor": True},
@@ -571,10 +571,10 @@ class SubagentsReadTest(unittest.TestCase):
         tool = {"name": "mcp__ag-apps__actors_wait", "input": {"refs": ["a1", "a2", "a3"]}}
         text = "\n\n".join([
             'Actor a1 ("Counter") is done (idle). Its final reply:\nIt\'s 42.\n\nThat is all.',
-            "Actor a2 is not done yet (running): wait again, or be told with `galaxia actors when a2`.",
+            "Actor a2 is not done yet (running): wait again, or be told with `lighthouse actors when a2`.",
             "Actor a3 is done (idle), saying nothing.",
             "Actor a4 is done (error). Its final reply:\nFailed."])
-        shell = {"name": "Bash", "input": {}, "view": {"shape": "shell", "command": "galaxia actors wait a1 a2 a3 a4"}}
+        shell = {"name": "Bash", "input": {}, "view": {"shape": "shell", "command": "lighthouse actors wait a1 a2 a3 a4"}}
         got = self.read([(tool, json.dumps(answer) + "\n(One call of actors_wait waits 600 s at most.)"),
                          (shell, text), ({"name": "actors_new", "input": {"text": "x"}}, json.dumps(answer))])
         self.assertEqual(got[0]["waited"], [{"id": "a1", "text": "It's 42." * 900}])

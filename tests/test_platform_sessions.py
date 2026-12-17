@@ -1,4 +1,4 @@
-"""Sessions started from the platform (galaxia/agents/execution/runtime/sessions.py): its table, and the agent it runs
+"""Sessions started from the platform (lighthouse/agents/execution/runtime/sessions.py): its table, and the agent it runs
 for each through ag -- here a fake ag that answers each message with a result line. No real agent runs. (The
 platform's own routes and calls for them: its TypeScript tests, and the black-box ones on the harness.)"""
 import base64
@@ -20,28 +20,28 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.execution.runtime import agents as agents_table  # noqa: E402
-from galaxia.agents.knowledge.agents.home_reads import HolderRead  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.organization import scopes  # noqa: E402
-from galaxia.agents.service import guide  # noqa: E402
-from galaxia.agents.execution.runtime import actions, runner, sessions  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import terminal  # noqa: E402
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
-from galaxia.agents.model.ports import Contributions, ToolServer  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.testing.home import set_harnesses  # noqa: E402
-from galaxia.agents.knowledge.agents.agents import session_of  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.execution.runtime import agents as agents_table  # noqa: E402
+from lighthouse.agents.knowledge.agents.home_reads import HolderRead  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.organization import scopes  # noqa: E402
+from lighthouse.agents.service import guide  # noqa: E402
+from lighthouse.agents.execution.runtime import actions, runner, sessions  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import terminal  # noqa: E402
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.model.ports import Contributions, ToolServer  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.testing.home import set_harnesses  # noqa: E402
+from lighthouse.agents.knowledge.agents.agents import session_of  # noqa: E402
 
 # A fake `ag`: writes its arguments, then each message it is sent, to $FAKE_AG_LOG; headless, speaks Claude Code's
 # stream-json control protocol as its driver drives it (the stub's `claude_driven`: each message answered after
 # $FAKE_AG_DELAY seconds, a turn stopped by an interrupt, "[ask]" asking first); exits when its stdin closes. `new G` makes G's
-# config in $GALAXIA_HOME, as ag's does. In a terminal, resized, it clears its screen and says its size, as a
+# config in $LIGHTHOUSE_HOME, as ag's does. In a terminal, resized, it clears its screen and says its size, as a
 # full screen draws all of it again; under all it prints, its harness's message box, empty, the cursor in it (as
 # harness_kit's `box` reads Claude Code's and codex's).
 FAKE_AG = textwrap.dedent("""
@@ -50,8 +50,8 @@ FAKE_AG = textwrap.dedent("""
         open(os.environ["FAKE_AG_LOG"] + ".home", "a").write(json.dumps(sys.argv[2:]) + "\\n")
         sys.exit(0)
     if sys.argv[1:2] == ["new"]:
-        os.makedirs(os.path.join(os.environ["GALAXIA_HOME"], "groups", sys.argv[2]))
-        open(os.path.join(os.environ["GALAXIA_HOME"], "groups", sys.argv[2] + ".toml"), "w").write('policy = "p"\\n')
+        os.makedirs(os.path.join(os.environ["LIGHTHOUSE_HOME"], "groups", sys.argv[2]))
+        open(os.path.join(os.environ["LIGHTHOUSE_HOME"], "groups", sys.argv[2] + ".toml"), "w").write('policy = "p"\\n')
         sys.exit(0)
     log = open(os.environ["FAKE_AG_LOG"], "a")
     log.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(),
@@ -68,7 +68,7 @@ FAKE_AG = textwrap.dedent("""
                                                                      os.environ.get("CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"))).encode() + box)
         try:                                            # as a harness: its MCP servers asked for their tools as it
             import threading                            # starts (the stand-in's `list_tools`: the platform types a
-            from galaxia.agents.execution.harnesses.stub import stand_in   # first message once this run has them)
+            from lighthouse.agents.execution.harnesses.stub import stand_in   # first message once this run has them)
             threading.Thread(target=stand_in.list_tools, args=(sys.argv[1:], lambda **said: None), daemon=True).start()
         except Exception:
             pass
@@ -101,7 +101,7 @@ FAKE_AG = textwrap.dedent("""
 
 
 #: The stub's stand-in, whose Claude Code protocol the fake speaks headless.
-STAND_IN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "galaxia", "agents", "execution",
+STAND_IN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lighthouse", "agents", "execution",
                         "harnesses", "stub", "stand_in.py")
 
 
@@ -121,7 +121,7 @@ class SessionsBase(unittest.TestCase):
             fh.write(FAKE_AG)
         self.log = os.path.join(self.tmp.name, "fake.log")
         self.claude = os.path.join(self.tmp.name, "claude")       # Claude Code's own folder: its records (none, unless put)
-        self.env = unittest.mock.patch.dict(os.environ, {"GALAXIA_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": self.log,
+        self.env = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": self.log,
                                                          "FAKE_AG_DELAY": "0", "CLAUDE_CONFIG_DIR": self.claude,
                                                          "FAKE_AG_STAND_IN": STAND_IN})
         self.env.start()
@@ -158,9 +158,9 @@ class SessionsBase(unittest.TestCase):
 
     def keeps_log(self, group="g"):
         """`group`'s log made, in a home ag's own code writes in -- what the agent layer writes there in its process
-        (galaxia/core/log/writer.py: an actor's name, what Chat sent): ag's settings' catalog (its template) in
+        (lighthouse/core/log/writer.py: an actor's name, what Chat sent): ag's settings' catalog (its template) in
         config.toml beside the platform's, and the group's database, which ag's first insert sets up."""
-        from galaxia.agents.context.building import TEMPLATE
+        from lighthouse.agents.context.building import TEMPLATE
         self.catalog = TEMPLATE + "\n"
         path = os.path.join(platform_home.HOME, "config.toml")
         own = open(path).read() if os.path.exists(path) else ""
@@ -296,8 +296,8 @@ class AgentTest(SessionsBase):
         self.assertEqual(self.session(sid)["sent"], [x])                    # in the home's row of it too
 
     def test_a_message_from_another_agent_is_recorded_with_who_it_is_from(self):
-        """`sender` (galaxia actors' messages, a watch's news): kept with the send, and recorded beside `chat_sent` as
-        the runtime's `delivered` -- what Chat, `galaxia actors` and the policies know the message by."""
+        """`sender` (lighthouse actors' messages, a watch's news): kept with the send, and recorded beside `chat_sent` as
+        the runtime's `delivered` -- what Chat, `lighthouse actors` and the policies know the message by."""
         sid = self.s.create("g", self.work, harness="claude").id
         sender = {"from": "actor", "id": "a1", "name": None, "text": "hi"}
         with unittest.mock.patch.object(actions, "chat_sent"), \
@@ -433,7 +433,7 @@ class AgentTest(SessionsBase):
         """A permission a headless agent asks, as Chat answers it (the view's ask: its tool call's id): its driver
         answers it -- settled at once, by the view's key (its hook's), not when the tool it allowed ends -- its turn
         goes on and ends; asked again, a choice that does not fit is refused."""
-        from galaxia.agents.model.ask import Asked, Choice
+        from lighthouse.agents.model.ask import Asked, Choice
         os.environ["FAKE_AG_DELAY"] = "0"
         sid = self.s.create("g", self.work, harness="claude").id
         self.s.send(sid, "do it [ask]")
@@ -494,7 +494,7 @@ class AgentTest(SessionsBase):
         self.assertNotIn("ANTHROPIC_BASE_URL", env)
         self.assertNotIn("CLAUDECODE", env)
         self.assertNotIn("CLAUDE_CODE_SESSION_ID", env)
-        self.assertEqual((env["PATH"], env["GALAXIA_HOME"]), ("/bin", platform_home.HOME))   # (the stub here: no ag of its own)
+        self.assertEqual((env["PATH"], env["LIGHTHOUSE_HOME"]), ("/bin", platform_home.HOME))   # (the stub here: no ag of its own)
         mine = sessions.agent_env({"ANTHROPIC_BASE_URL": "https://gateway.example.com"})   # the user's own: kept
         self.assertEqual(mine["ANTHROPIC_BASE_URL"], "https://gateway.example.com")
         agy = sessions.agent_env({"GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:4213/h/g/l/256000"})   # any harness's
@@ -1027,7 +1027,7 @@ class ChatTerminalTest(SessionsBase):
 
 class FakeContributions:
     """What an application gives each agent at launch, as the platform's tool gateway gives its apps' tools
-    (galaxia/agents/model/ports.py; tool_gateway.py's PROVIDER): `given`, to every session -- each launch asking
+    (lighthouse/agents/model/ports.py; tool_gateway.py's PROVIDER): `given`, to every session -- each launch asking
     for it with the session's row (`asked`) -- and a tool server's listing of its tools, when the test lists them
     (`list_tools`), whichever session it is for."""
 
@@ -1201,7 +1201,7 @@ class ChatToolsTest(SessionsBase):
         self.assertNotIn("second", self.typed())
 
     def test_a_run_given_no_server_and_one_started_without_its_server_do_not_wait(self):
-        from galaxia.agents.execution.runtime import run_tokens
+        from lighthouse.agents.execution.runtime import run_tokens
         self.short(wait=5.0, give_up=30.0)
         self.given.given = Contributions(tools=[])                       # nothing to list: on its command line, as ever
         sid = self.s.create("g", self.work, harness="claude").id
@@ -1505,8 +1505,8 @@ def listed(last, over, row, said_at=None, alive=None, since=None, now=1000.0):
                     None if over else {"kind": "turn", "harness": "claude"})]
     if said_at is not None:
         events.append(event("user_message", 3, said_at, "c", text="and then"))
-    from galaxia.agents.knowledge.agents.home_reads import AgentRead
-    from galaxia.agents.knowledge.agents.records import Entry
+    from lighthouse.agents.knowledge.agents.home_reads import AgentRead
+    from lighthouse.agents.knowledge.agents.records import Entry
     a = Entry(read=AgentRead(channel="c", harness="claude", alive=alive, since=since),
               session={"session_id": "c", "gatherer": "g", "cwd": "/", "harness": "claude", "pid": None,
                        "created_at": "2026-10-24T00:00:00+00:00", "status": "stopped", "kept": 0, **row})
@@ -1637,7 +1637,7 @@ class GathererTest(SessionsBase):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents.context.building import TEMPLATE
+        from lighthouse.agents.context.building import TEMPLATE
         self.catalog = TEMPLATE + "\n"                     # ag's settings' catalog, as config.toml always has it
         self.chat("headless")
 

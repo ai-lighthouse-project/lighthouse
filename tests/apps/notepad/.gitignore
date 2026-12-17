@@ -1,7 +1,7 @@
 node_modules/
 test-results/
 playwright-report/
-e2e/galaxia
+e2e/lighthouse
 *.egg-info/
 build/
 __pycache__/

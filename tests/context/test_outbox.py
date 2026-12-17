@@ -1,4 +1,4 @@
-"""A hook's events sent through its outbox (galaxia/agents/execution/harnesses/records.py's `Outbox`): in the order
+"""A hook's events sent through its outbox (lighthouse/agents/execution/harnesses/records.py's `Outbox`): in the order
 sent, per channel and lane; an insert that fails in a way that may pass (the database locked past the server's wait,
 the server starting again) kept and sent again -- the channel's later events behind it -- never lost to it, and no
 caller waits on that; one that would fail again lost at once, holding nothing up."""
@@ -12,8 +12,8 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses import records  # noqa: E402
-from galaxia.agents.execution.harnesses.records import Outbox  # noqa: E402
+from lighthouse.agents.execution.harnesses import records  # noqa: E402
+from lighthouse.agents.execution.harnesses.records import Outbox  # noqa: E402
 from context_lines import Typed  # noqa: E402
 
 LOCKED = "OperationalError: database is locked"
@@ -154,9 +154,9 @@ class HookTest(unittest.IsolatedAsyncioTestCase):
             pass
 
     async def test_a_turn_s_end_recorded_as_the_database_is_locked_is_stored_before_the_next_call(self):
-        from galaxia.agents.execution.harnesses.claude import hook as claude_ag
+        from lighthouse.agents.execution.harnesses.claude import hook as claude_ag
         from context_lines import Requests
-        from galaxia.agents.execution.model_calls.trace import response_of
+        from lighthouse.agents.execution.model_calls.trace import response_of
         from test_pending import sse
 
         server = self.Server()

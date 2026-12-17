@@ -2,8 +2,8 @@
 // features/list/status.ts, groups.ts and tree.ts; core/model/session.ts), so a card is put where the list puts its row:
 // an actor's status and the group of the list it is in; whether it is saved, its folder hidden, its group's title; the
 // folder it is filed in. Read from the home the Monitor follows (MonCtx), not the page's.
-import { listViews, type TreeFolder as Folder } from "@galaxia/ui/home/list";
-import { userTurnLast } from "@galaxia/ui/home/status";
+import { listViews, type TreeFolder as Folder } from "@lighthouse/ui/home/list";
+import { userTurnLast } from "@lighthouse/ui/home/status";
 import type { Actor, Gatherer, Home, Session, Status } from "./types";
 
 /** What the rules read: the home, when the reader last looked at each actor (by its key), the time now (seconds). */

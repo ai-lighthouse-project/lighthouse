@@ -15,13 +15,13 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.history import files, group as group_view, tasks as view_tasks  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.model import sender as model_sender  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.history import files, group as group_view, tasks as view_tasks  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model import sender as model_sender  # noqa: E402
 import codex_items  # noqa: E402
 from channels import ch  # noqa: E402
 from replies import insert  # noqa: E402
@@ -238,7 +238,7 @@ class MergedHomeTest(unittest.TestCase):
                          {"one.txt": [("a", "c1", "created")], "two.txt": [("b", "c2", "modified")]})
 
     def test_who_changed_a_file_is_what_its_calls_say_not_in_a_temporary_folder(self):
-        """Step 39b2: `galaxia actors who`, the Files app's "changed lately" and LaTeX's who-changed (files.py's
+        """Step 39b2: `lighthouse actors who`, the Files app's "changed lately" and LaTeX's who-changed (files.py's
         `writers`) list what each call said it changed -- a command's own writes (`cat >`, `sed -i`, a redirect, `rm`),
         a write's or an edit's file -- and, for the executor's file tools, its records; not a file in a temporary
         folder, nor one a call changed without saying so (File activity's watcher's records are not read)."""
@@ -264,7 +264,7 @@ class MergedHomeTest(unittest.TestCase):
     def test_the_library_s_rule_for_a_change_no_call_names(self):
         """who.py's rule, for a reader with changes no call names (none of Lighthouse's since step 39b2): one is left out
         when another actor's call that names the file made it."""
-        from galaxia.utils.files import who
+        from lighthouse.utils.files import who
         hunk = lambda old, new: who.touched_lines({"hunks": [{"old": [old], "new": [new]}]})  # noqa: E731
         found = {"/w/x.py": [{"gatherer": "a", "channel": "c1", "at": 10.0, "how": "modified", "named": True,
                               "lines": hunk("a = 1", "a = 2")},
@@ -282,10 +282,10 @@ class MergedHomeTest(unittest.TestCase):
         for gatherer, channel, path in (("a", "c1", "/w/sub/deep/a.py"), ("b", "c2", "/w/sub/b.py"), ("a", "c3", "/w/c.py")):
             self.ran(gatherer, channel, ("Bash", {"command": f"echo x > {path}"}))
         folders = ["/w/sub/deep", "/w", "/w/sub", "/w/"]
-        script = ("import json, sys\nfrom galaxia.agents.knowledge.history import files\n"
+        script = ("import json, sys\nfrom lighthouse.agents.knowledge.history import files\n"
                   "sys.stdout.write(json.dumps(files.writers(json.loads(sys.argv[1]), 0)))\n")
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GALAXIA_")}
-        env.update(GALAXIA_HOME=self.tmp.name, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LIGHTHOUSE_")}
+        env.update(LIGHTHOUSE_HOME=self.tmp.name, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         answers = [subprocess.run([sys.executable, "-c", script, json.dumps(folders)], env={**env, "PYTHONHASHSEED": seed},
                                   capture_output=True, check=True).stdout for seed in ("1", "2")]
         self.assertEqual(answers[0], answers[1])

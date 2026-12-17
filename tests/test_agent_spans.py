@@ -9,8 +9,8 @@ import tempfile
 import unittest
 
 import _suite_home  # noqa: F401
-from galaxia.agents import log as agent_log
-from galaxia.agents.knowledge.agents import home_reads
+from lighthouse.agents import log as agent_log
+from lighthouse.agents.knowledge.agents import home_reads
 
 CH = "agent-1"
 

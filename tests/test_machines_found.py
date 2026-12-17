@@ -1,5 +1,5 @@
 """Lighthouse instances found on machines, and machines this home uses as clients (DESIGN.md, "Step 34"; machines 1.7;
-galaxia/core/machines/probe.py, found.py, store.py): a machine listed before 1.7 is a client, and a reader before 1.7
+lighthouse/core/machines/probe.py, found.py, store.py): a machine listed before 1.7 is a client, and a reader before 1.7
 reads a 1.7 file as it did; looking through a machine's Lighthouse folders finds each kind of instance, says what it
 couldn't read, and only reads; adding a machine makes no instance (the user's, 2026-12-07) -- its folder there marked
 as this home's and no client -- and `use` / `unuse` mark it so. A split home (step 42) is found as the server it is, at
@@ -25,9 +25,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import machines_store_1_6 as older  # noqa: E402
-from galaxia.cli import machines as cli  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.machines import found, probe, service, store  # noqa: E402
+from lighthouse.cli import machines as cli  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.machines import found, probe, service, store  # noqa: E402
 from test_machines import PY, Home, until  # noqa: E402
 
 
@@ -44,7 +44,7 @@ class StoreTest(unittest.TestCase):
 
     def test_a_machine_listed_before_1_7_is_a_client_with_the_default_folders(self):
         _write(homes.machines_file(self.home), {"machines": [{"name": "vm", "reach": ["ssh", "vm", "python3"],
-                                                             "home": "~/.galaxia-node"}]})
+                                                             "home": "~/.lighthouse-node"}]})
         (vm,) = store.load(self.home)
         self.assertNotIn("used", vm)
         self.assertTrue(store.used(vm))
@@ -61,8 +61,8 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(said["machines"][0]["used"], False)
         got = older.load(self.home)
         self.assertEqual([(e["name"], e["reach"], e["home"], older.client(e)) for e in got],
-                         [("vm", ["ssh", "vm", "python3"], "~/.galaxia-node", False),
-                          ("c1", ["ssh", "c1", "python3"], "~/.galaxia-node", True)])
+                         [("vm", ["ssh", "vm", "python3"], "~/.lighthouse-node", False),
+                          ("c1", ["ssh", "c1", "python3"], "~/.lighthouse-node", True)])
 
     def test_used_and_folders_said_and_kept(self):
         store.add(self.home, "vm", ["ssh", "vm", "python3"], used=False)
@@ -87,7 +87,7 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(("window" in got["mac2"], store.window(got["mac2"])), (False, True))
         self.assertEqual([e["name"] for e in older.load(self.home)], ["mac", "mac2"])
 
-    def test_galaxia_machines_add_is_no_client_until_use(self):
+    def test_lighthouse_machines_add_is_no_client_until_use(self):
         self.assertEqual(cli.add(self.home, "vm", ["ssh", "vm", "python3"], store.DEFAULT_HOME), 0)
         self.assertEqual(cli.add(self.home, "c2", ["ssh", "c2", "python3"], store.DEFAULT_HOME, use=True), 0)
         self.assertEqual([(e["name"], store.used(e)) for e in store.load(self.home)], [("vm", False), ("c2", True)])
@@ -125,7 +125,7 @@ class ProbeTest(unittest.TestCase):
         _write(os.path.join(cl, "client.json"), {"server": "srv", "as": "mac1", "started": 1.0})
         _write(os.path.join(cl, "run", "supervisor.pid"), pid)
         _write(os.path.join(cl, "windows", "srv", "run", "address.json"), {"url": "http://127.0.0.1:5000"})
-        _write(os.path.join(cl, "servers.json"), {"servers": {"srv": {"home": "/srv/.galaxia", "id": "s1",
+        _write(os.path.join(cl, "servers.json"), {"servers": {"srv": {"home": "/srv/.lighthouse", "id": "s1",
                                                                        "joined": True}}})
         os.makedirs(os.path.join(cl, "windows", "srv", "node", "bundle"))           # (the client's own)
         os.makedirs(os.path.join(t, "home", "windows", "srv", "node", "bundle"))     # (the home's machine lent)
@@ -158,7 +158,7 @@ class ProbeTest(unittest.TestCase):
         self.assertEqual((server["id"], server["running"], server["address"]), ("h1", True, "http://127.0.0.1:4999"))
         client = by[("client", "clients/srv")]
         self.assertEqual((client["server"], client["as"], client["running"], client["page"], client["server_id"],
-                          client["server_home"]), ("srv", "mac1", True, "http://127.0.0.1:5000", "s1", "/srv/.galaxia"))
+                          client["server_home"]), ("srv", "mac1", True, "http://127.0.0.1:5000", "s1", "/srv/.lighthouse"))
         self.assertEqual(by[("node", "node-a")]["mark"]["server"], {"id": "h1"})
         self.assertTrue(by[("node", "node-a")]["running"])
         older_node = by[("node", "node-b")]
@@ -191,7 +191,7 @@ def _split(top, name="split", data=None):
     runs: this test's process."""
     home, server = os.path.join(top, name), os.path.join(top, f"{name}-server")
     homes.mark_server(server)
-    for n in ("galaxia.db", "log.db", os.path.join("run", "supervisor.sock")):
+    for n in ("lighthouse.db", "log.db", os.path.join("run", "supervisor.sock")):
         os.makedirs(os.path.dirname(os.path.join(server, n)), exist_ok=True)
         open(os.path.join(server, n), "w").close()
     _write(os.path.join(server, "run", "supervisor.pid"), {"pid": os.getpid()})
@@ -285,7 +285,7 @@ class FoundTest(Home):
     def setUp(self):
         super().setUp()
         # (the stand-in machine is this one: every folder looked through is the test's own, never the user's)
-        patched = unittest.mock.patch.dict(os.environ, {"GALAXIA_CLIENTS": os.path.join(self.tmp, "c")})
+        patched = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_CLIENTS": os.path.join(self.tmp, "c")})
         patched.start()
         self.closing.append(patched.stop)
         store.set_folders(self.home, store.LOCAL, [os.path.join(self.tmp, "nothing-here")])
@@ -331,7 +331,7 @@ class FoundTest(Home):
         self.assertEqual((node["mine"], node["running"], node["mark"]["client"]), (True, True, True))
         self.assertFalse(self.machines.unuse("vm")["used"])
         self.assertTrue(until(lambda: (self.mark() or {}).get("client") is False, 30), self.mark())
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         with self.assertRaises(rpc.NotFound):
             self.machines.use("nope")
         with self.assertRaises(rpc.NotFound):
@@ -342,7 +342,7 @@ class FoundTest(Home):
         looked through too -- the server found there, marked `followed`, the folder said; nothing else it holds."""
         far = os.path.join(self.tmp, "far", "srvhome")
         os.makedirs(os.path.join(far, "run"))
-        open(os.path.join(far, "galaxia.db"), "w").close()
+        open(os.path.join(far, "lighthouse.db"), "w").close()
         joined = os.path.join(self.tmp, "c", "srvX")
         os.makedirs(joined)
         with open(os.path.join(joined, "client.json"), "w") as fh:
@@ -386,10 +386,10 @@ class FoundTest(Home):
 
 
 class StartsTest(unittest.TestCase):
-    """(step 34) The starts the user asks for on the Galaxias page (starts.py): what each would run, said first -- the
+    """(step 34) The starts the user asks for on the Lighthouses page (starts.py): what each would run, said first -- the
     folder and the exact command -- and refused, saying why, where it can't: a folder holding another Lighthouse, a port in
     use here; `lighthouse client connect --folder` the same, its client linked where every `lighthouse client` finds it; a
-    start here run with none of this home's GALAXIA_* variables."""
+    start here run with none of this home's LIGHTHOUSE_* variables."""
 
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="gx-sa-"))
@@ -397,7 +397,7 @@ class StartsTest(unittest.TestCase):
         self.home = os.path.join(self.tmp, "home")
         os.makedirs(self.home)
         _write(os.path.join(self.home, "machines.json"), {"machines": []})
-        open(os.path.join(self.home, "galaxia.db"), "w").close()
+        open(os.path.join(self.home, "lighthouse.db"), "w").close()
         self.client = os.path.join(self.tmp, "cl")
         _write(os.path.join(self.client, "client.json"), {"server": "srv", "as": "mac1"})
 
@@ -410,13 +410,13 @@ class StartsTest(unittest.TestCase):
         return port
 
     def test_a_new_server_here_said_first_and_refused_where_it_can_t(self):
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
         port = self.free_port()
         new = os.path.join(self.tmp, "new")
         plan = starts.server_here(new, port)
         self.assertEqual(plan["command"], f"lighthouse --home {new} start --port {port} --no-open")
         self.assertEqual((plan["machine"], plan["folder"], plan["port"]), (store.LOCAL, new, port))
-        self.assertEqual(plan["argv"][-7:], ["galaxia.cli", "--home", new, "start", "--port", str(port), "--no-open"])
+        self.assertEqual(plan["argv"][-7:], ["lighthouse.cli", "--home", new, "start", "--port", str(port), "--no-open"])
         self.assertFalse(os.path.exists(new), "said, nothing made")
         for folder, why in ((self.home, "holds a Lighthouse home already"),
                             (self.client, "holds the client of srv already")):
@@ -437,7 +437,7 @@ class StartsTest(unittest.TestCase):
     def test_a_client_of_a_server_elsewhere_starts_here_never_there(self):
         """The client of a server on machine vm runs `lighthouse client connect` here (its plan's machine), never a script
         over vm's reach."""
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
         machines = service.Machines.__new__(service.Machines)
         machines.home = self.home
         store.add(self.home, "vm", ["ssh", "vm", "python3"], used=False)
@@ -449,40 +449,40 @@ class StartsTest(unittest.TestCase):
         job = unittest.mock.Mock()
         with unittest.mock.patch.object(starts, "run_here", side_effect=lambda argv, home, wait: (ran.append(
                 ("here", argv[argv.index("connect") - 1:argv.index("connect") + 2])) or (0, "ok"))):
-            machines.start("client", "vm", "/home/u/.galaxia", os.path.join(self.tmp, "c"))
+            machines.start("client", "vm", "/home/u/.lighthouse", os.path.join(self.tmp, "c"))
         self.assertEqual(ran, [("job", store.LOCAL), ("here", ["client", "connect", "vm"])])
 
     def test_a_client_of_a_server_on_this_machine_refused_saying_why(self):
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         machines = service.Machines.__new__(service.Machines)
         machines.home = self.home
         with self.assertRaises(rpc.Invalid) as said:
             machines.starting("client", store.LOCAL, self.home, os.path.join(self.tmp, "c"))
         self.assertIn("a client joins a server on another machine", str(said.exception))
 
-    def test_a_found_server_started_by_its_own_galaxia(self):
-        from galaxia.core.machines import starts
-        plan = starts.found_server("vm", "/home/u/.galaxia", 4200)
-        self.assertEqual(plan["command"], "/home/u/.galaxia/agents/bin/galaxia --home /home/u/.galaxia start "
+    def test_a_found_server_started_by_its_own_lighthouse(self):
+        from lighthouse.core.machines import starts
+        plan = starts.found_server("vm", "/home/u/.lighthouse", 4200)
+        self.assertEqual(plan["command"], "/home/u/.lighthouse/agents/bin/lighthouse --home /home/u/.lighthouse start "
                                           "--port 4200 --no-open")
-        self.assertIn('"$h/agents/bin/galaxia" --home "$h" start --port "$2"', starts.FOUND)
+        self.assertIn('"$h/agents/bin/lighthouse" --home "$h" start --port "$2"', starts.FOUND)
 
     def test_a_client_here_in_a_folder_said_first_and_refused_where_it_holds_another(self):
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
         f = os.path.join(self.tmp, "mine")
-        plan = starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia-livetest", f)
-        self.assertEqual(plan["command"], f"lighthouse client connect gcpt --home '~/.galaxia-livetest' --folder {f} "
+        plan = starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.lighthouse-livetest", f)
+        self.assertEqual(plan["command"], f"lighthouse client connect gcpt --home '~/.lighthouse-livetest' --folder {f} "
                                           "ssh vm python3")
         with self.assertRaises(ValueError) as said:
-            starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", self.home)
+            starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.lighthouse", self.home)
         self.assertIn("holds a Lighthouse home already", str(said.exception))
         with self.assertRaises(ValueError) as said:
-            starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", self.client)
+            starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.lighthouse", self.client)
         self.assertIn("holds the client of srv already", str(said.exception))
-        starts.client_here("srv", ["ssh", "srv", "python3"], "~/.galaxia", self.client)   # (its own: connected again)
+        starts.client_here("srv", ["ssh", "srv", "python3"], "~/.lighthouse", self.client)   # (its own: connected again)
 
-    def test_client_connect_folder_linked_where_galaxia_client_finds_it_and_refused_where_held(self):
-        from galaxia.core.machines import client as C
+    def test_client_connect_folder_linked_where_lighthouse_client_finds_it_and_refused_where_held(self):
+        from lighthouse.core.machines import client as C
         root = os.path.join(self.tmp, "root")
         mine = os.path.join(self.tmp, "elsewhere", "gcpt-client")
         link = C.placed("gcpt", mine, root)
@@ -505,15 +505,15 @@ class StartsTest(unittest.TestCase):
     def test_a_split_home_s_folders_refused_as_a_home_s(self):
         """(step 42) Its home -- data.json, no database of its own -- and its data folder -- role.json, the databases
         -- each refused as holding a home, by a new server's start, a client's, `--folder` and `lighthouse client connect`."""
-        from galaxia.cli import client as cli
-        from galaxia.core.machines import client as C
-        from galaxia.core.machines import starts
+        from lighthouse.cli import client as cli
+        from lighthouse.core.machines import client as C
+        from lighthouse.core.machines import starts
         split, server = _split(self.tmp)
         root = os.path.join(self.tmp, "root")
         for folder, what in ((split, "a Lighthouse home"), (server, "a Lighthouse home's data folder (its server's)")):
             self.assertEqual(C.held(folder), what)
             for refused in (lambda: starts.server_here(folder, self.free_port()),
-                            lambda: starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.galaxia", folder),
+                            lambda: starts.client_here("gcpt", ["ssh", "vm", "python3"], "~/.lighthouse", folder),
                             lambda: C.placed("gcpt", folder, root)):
                 with self.assertRaises(ValueError) as said:
                     refused()
@@ -528,20 +528,20 @@ class StartsTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(split, "client.json")), "nothing written in it")
 
     def test_client_connect_takes_folder_as_its_own_not_the_reach_s(self):
-        from galaxia.cli import client as cli
+        from lighthouse.cli import client as cli
         self.assertEqual(cli._split(["srv", "--home", "/h", "--folder", "/f", "ssh", "vm", "python3"]),
                          (["srv", "--home", "/h", "--folder", "/f"], ["ssh", "vm", "python3"]))
         self.assertEqual(cli._split(["srv", "--folder=/f", "python3"]), (["srv", "--folder=/f"], ["python3"]))
 
     def test_move_steps_arrive_while_the_subprocess_is_still_running(self):
-        from galaxia.core.machines import starts
+        from lighthouse.core.machines import starts
 
         with tempfile.TemporaryDirectory() as tmp:
             ack = os.path.join(tmp, "ack")
             script = f"""
 import os, sys, time
 sys.path.insert(0, {ROOT!r})
-from galaxia.core.machines.starts import move_step
+from lighthouse.core.machines.starts import move_step
 
 move_step("Preparing the destination")
 deadline = time.monotonic() + 5
@@ -566,16 +566,16 @@ sys.exit("could not reach the standby")
         self.assertEqual(tail, "could not reach the standby")
 
     def test_a_start_here_runs_with_none_of_this_home_s_variables(self):
-        from galaxia.core.machines import starts
-        env = {"GALAXIA_HOME": "/mine", "GALAXIA_SUPERVISOR": "/s.sock", "GALAXIA_CLIENTS": "/clients",
+        from lighthouse.core.machines import starts
+        env = {"LIGHTHOUSE_HOME": "/mine", "LIGHTHOUSE_SUPERVISOR": "/s.sock", "LIGHTHOUSE_CLIENTS": "/clients",
                "AG_HOME": "/ag", "PYTHONPATH": "/p"}
         show = "import json, os; print(json.dumps({k: os.environ.get(k) for k in %r}))" % sorted(env)
         with unittest.mock.patch.dict(os.environ, env):
             code, tail = starts.run_here([PY, "-c", show], "/new-home", 30)
         self.assertEqual(code, 0, tail)
         self.assertEqual(json.loads(tail.splitlines()[-1]),
-                         {"AG_HOME": None, "GALAXIA_CLIENTS": "/clients", "GALAXIA_HOME": "/new-home",
-                          "GALAXIA_SUPERVISOR": None, "PYTHONPATH": None})
+                         {"AG_HOME": None, "LIGHTHOUSE_CLIENTS": "/clients", "LIGHTHOUSE_HOME": "/new-home",
+                          "LIGHTHOUSE_SUPERVISOR": None, "PYTHONPATH": None})
 
 
 if __name__ == "__main__":

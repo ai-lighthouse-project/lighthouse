@@ -11,7 +11,7 @@ description = "a folder's files, for every agent of the group"
 instances = "many"
 access = "group"
 on_task = "folder"
-galaxia = "1.1"
+lighthouse = "1.1"
 replaces = ["editor"]
 instructions = """Shelf shows the user a folder's files. shelf_show points them at a file, at a line."""
 

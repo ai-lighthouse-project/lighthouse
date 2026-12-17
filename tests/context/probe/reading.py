@@ -26,8 +26,8 @@ from typing import Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import USERS, AnswerError, Facts, follow  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import USERS, AnswerError, Facts, follow  # noqa: E402
 
 AT = 1_000_000_000.0            # when derived facts are seen, for every reading alike
 LATER = 4_000_000_000.0         # a time past everything a record's follower waits on (`due`)

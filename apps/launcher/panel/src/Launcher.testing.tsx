@@ -1,8 +1,8 @@
-import { listFrom } from "@galaxia/ui/home/list";
+import { listFrom } from "@lighthouse/ui/home/list";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
-import { FakeGalaxia } from "@galaxia/kit/testing";
-import type { PanelGalaxia } from "./galaxia";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
+import type { PanelLighthouse } from "./lighthouse";
 import { Launcher } from "./Launcher";
 import { start } from "./start";
 import { NO_TAB, useLauncher } from "./store";
@@ -59,7 +59,7 @@ const APPS = {
   ],
 };
 
-export let fake: FakeGalaxia;
+export let fake: FakeLighthouse;
 let stop: () => void;
 /** This browser's start pick, as the page keeps it (layout.set_start) and gives it (layout.new_tab's `start`). */
 let pick: { place: unknown; harness: unknown };
@@ -90,7 +90,7 @@ export const homeIs = (h: Record<string, unknown>) =>
 export const enter = () => act(async () => void fireEvent.keyDown(box(), { key: "Enter" }));
 
 export function startLauncher(): void {
-  stop = start(fake.galaxia as unknown as PanelGalaxia);
+  stop = start(fake.lighthouse as unknown as PanelLighthouse);
 }
 
 export function stopLauncher(): void {
@@ -113,7 +113,7 @@ beforeEach(() => {
   });
   useLauncher.setState({ error: "", busy: "" });
   vi.stubGlobal("requestAnimationFrame", (fn: () => void) => setTimeout(fn, 0));
-  fake = new FakeGalaxia({
+  fake = new FakeLighthouse({
     manifest: {
       name: "launcher",
       label: "Launcher",

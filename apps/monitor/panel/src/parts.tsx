@@ -1,7 +1,7 @@
 // What the Monitor's cards draw as the page's list draws it (its features/list/Parts.tsx, faces.ts; core/page/harness.ts,
-// icons.ts): an actor's face -- its avatar, served by the platform (galaxia.origin's), or its harness's mark -- the
+// icons.ts): an actor's face -- its avatar, served by the platform (lighthouse.origin's), or its harness's mark -- the
 // bookmark of the saved, a folder's icon, and the glyph of an actor at work on one clock.
-import { avatarSrc } from "@galaxia/ui/stage/model";
+import { avatarSrc } from "@lighthouse/ui/stage/model";
 import type { Actor, Home } from "./types";
 
 /** A folder of actors (the page's ICONS.folder). */

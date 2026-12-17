@@ -1,6 +1,6 @@
 /* SETTINGS' PANEL: its bar (its title, General and Apps) over the part shown, the whole of the frame -- and General's
    parts, the page's look and ag's settings, their forms as the page's own settings had them (the compositor's
-   core/page/base.css: .about's, here the panel's own). The theme's colours are @galaxia/tokens'; the page's sizes and
+   core/page/base.css: .about's, here the panel's own). The theme's colours are @lighthouse/tokens'; the page's sizes and
    layers as the page's base.css has them. */
 :root {
   --fs-label: 11px;

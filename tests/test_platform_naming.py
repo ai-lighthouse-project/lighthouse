@@ -18,17 +18,17 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.base import follow  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
-from galaxia.agents.execution.harnesses.records import fact  # noqa: E402
-from galaxia.agents.context.home.__main__ import main as home_main  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.knowledge.feed import Hub  # noqa: E402
-from galaxia.agents.organization import names as naming  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.execution.runtime.drivers.terminal import drafted  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import follow  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
+from lighthouse.agents.execution.harnesses.records import fact  # noqa: E402
+from lighthouse.agents.context.home.__main__ import main as home_main  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.knowledge.feed import Hub  # noqa: E402
+from lighthouse.agents.organization import names as naming  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers.terminal import drafted  # noqa: E402
 from test_platform import HomeBase  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 from session_rows import listed, listed_all  # noqa: E402

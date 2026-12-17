@@ -9,7 +9,7 @@ import type { AgentNow, Followed } from "./types.ts";
 export const AHEAD_MS = 1500;
 /** How soon a stream of a view still open that ended -- the platform attached the backend again (its web service
  * started again: each stream it had ended, "gone"), or ended it -- is followed again (ms): the first wait, twice that
- * each time it ends again before an item came, at most the second. @galaxia/app's RESUBSCRIBE, as its events.on. */
+ * each time it ends again before an item came, at most the second. @lighthouse/app's RESUBSCRIBE, as its events.on. */
 export const FOLLOW_AGAIN = [500, 15_000] as const;
 
 /** Its events' stream let go of by the view, then ended: not followed again as it ends (`#again`). */

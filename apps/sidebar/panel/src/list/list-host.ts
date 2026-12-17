@@ -2,8 +2,8 @@
 // list's own modules' -- and what of a row the page still builds (a folder's start menu, a harness's mark, the form for
 // a new actor), the panes' module's.
 import { sys } from "./calls";
-import { TASK_KINDS } from "@galaxia/ui/words";
-import { ago } from "@galaxia/ui/format";
+import { TASK_KINDS } from "@lighthouse/ui/words";
+import { ago } from "@lighthouse/ui/format";
 import { contributions } from "../frame/features";
 import { taskApps, taskOf } from "./bound";
 import {

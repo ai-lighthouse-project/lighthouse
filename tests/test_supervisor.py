@@ -1,4 +1,4 @@
-"""The supervisor (galaxia/core/supervisor/supervisor.py) and its client (galaxia/core/clients/supervisor.py): processes run
+"""The supervisor (lighthouse/core/supervisor/supervisor.py) and its client (lighthouse/core/clients/supervisor.py): processes run
 from specs, a terminal's ring read after a number, input, size, signals, exit statuses kept until collected, restart
 rules, tokens of their own, fds passed on, the order processes end in, and its own end -- asked, its home removed, its
 socket unlinked, its standard input closed -- each test's supervisor ended with it, its process group killed; and step
@@ -20,8 +20,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
 
 PY = sys.executable
 ENV = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8"}
@@ -182,7 +182,7 @@ class RulesTest(Base):
     def test_each_client_has_a_token_of_its_own(self):
         """A process started with "client" is told a token of its own, and reaches only what it started."""
         self.client.start({"name": "other", "argv": ["sleep", "30"], "env": ENV, "cwd": self.home})
-        code = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core.clients import supervisor as sv\n"
+        code = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core.clients import supervisor as sv\n"
                 "sock, token = sv.supervised()\nc = sv.Client(sock, token)\n"
                 "mine = c.start({'name': 'mine', 'argv': ['sleep', '30'], 'env': {}, 'cwd': '/'})\n"
                 "seen = sorted(p['name'] for p in c.list())\n"
@@ -207,8 +207,8 @@ class RulesTest(Base):
         self.proc = sv.start(self.home, watch_stdin=True, env=dict(os.environ))
         self.client = sv.connect(self.home)
         self.assertTrue(self.client.hello["copy"])
-        got = self.client.start({"argv": ["/bin/sh", "-c", "echo stub=$GALAXIA_STUB_HARNESS"], "env": dict(
-            ENV, GALAXIA_STUB_HARNESS="0"), "cwd": self.home, "output": "ring"})
+        got = self.client.start({"argv": ["/bin/sh", "-c", "echo stub=$LIGHTHOUSE_STUB_HARNESS"], "env": dict(
+            ENV, LIGHTHOUSE_STUB_HARNESS="0"), "cwd": self.home, "output": "ring"})
         out, _ = self.read_until(got["name"], b"stub=")
         self.assertIn(b"stub=1", out)
 
@@ -273,7 +273,7 @@ class LifelineTest(unittest.TestCase):
         try:
             client = sv.connect(home)
             root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            code = ("import sys, time\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core import lifeline\n"
+            code = ("import sys, time\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core import lifeline\n"
                     "print(lifeline.watch(), flush=True)\ntime.sleep(60)")
             got = client.start({"argv": [PY, "-c", code, root], "env": ENV, "cwd": home, "output": "ring"})
             time.sleep(0.5)
@@ -535,7 +535,7 @@ class EchoServer:
         self.sock.close()
 
 
-CLIENT_CODE = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core.clients import supervisor as sv\n"
+CLIENT_CODE = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core.clients import supervisor as sv\n"
                "sock, token = sv.supervised()\nc = sv.Client(sock, token)\nsaid = {}\n"
                "try:\n    s = c.connect(port=int(sys.argv[2])); s.sendall(b'hi'); said['echo'] = s.recv(10).decode()\n"
                "except sv.Refused as exc:\n    said['refused'] = str(exc)\n"
@@ -546,12 +546,12 @@ CLIENT_CODE = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom gala
 
 #: (32.3d2) A client that may connect -- as the agent service may -- starting a process of its own the way it starts
 #: its agents' (a client, its spec saying nothing of `connect`): that one's `connect` is refused.
-PARENT_CODE = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core.clients import supervisor as sv\n"
+PARENT_CODE = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core.clients import supervisor as sv\n"
                "sock, token = sv.supervised()\nc = sv.Client(sock, token)\n"
                "c.start({'name': 'its-agent', 'argv': [sys.executable, '-c', sys.argv[3], sys.argv[1], sys.argv[2]], "
                "'env': {'PYTHONPATH': sys.argv[1]}, 'cwd': '/', 'client': True, 'output': 'ring'})\n"
                "print('started', flush=True)\nimport time; time.sleep(30)\n")
-CHILD_CODE = ("import json, sys\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core.clients import supervisor as sv\n"
+CHILD_CODE = ("import json, sys\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core.clients import supervisor as sv\n"
               "sock, token = sv.supervised()\nc = sv.Client(sock, token)\nsaid = {}\n"
               "try:\n    c.connect(port=int(sys.argv[2])); said['connected'] = True\n"
               "except sv.Refused as exc:\n    said['refused'] = str(exc)\n"
@@ -662,7 +662,7 @@ class ActingTest(Base):
             other.close()
 
     def test_whois_says_whose_a_token_is(self):
-        code = "import os, time\nprint(os.environ['GALAXIA_SUPERVISOR_TOKEN'], flush=True)\ntime.sleep(30)"
+        code = "import os, time\nprint(os.environ['LIGHTHOUSE_SUPERVISOR_TOKEN'], flush=True)\ntime.sleep(30)"
         for name, connect in (("a", False), ("b", True)):
             self.client.start({"name": name, "argv": [PY, "-c", code], "env": ENV, "cwd": self.home,
                                "client": True, "output": "ring", "connect": connect})

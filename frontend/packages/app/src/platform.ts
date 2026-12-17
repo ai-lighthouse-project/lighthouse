@@ -3,7 +3,7 @@
 // environment the platform started the backend with (PLATFORM_PID_ENV); else the backend's parent (a platform that
 // spawned it itself, before 1.6). A backend run by a supervisor has the supervisor for its parent, never the
 // platform: what keeps the platform's work (Chat's running records) asks here.
-export const PLATFORM_PID_ENV = "GALAXIA_PLATFORM_PID";
+export const PLATFORM_PID_ENV = "LIGHTHOUSE_PLATFORM_PID";
 
 let said: number | null = null;
 

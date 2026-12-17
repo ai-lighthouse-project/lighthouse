@@ -6,14 +6,14 @@
 // drops take it as they took the browser's (into a folder, the list's top, a task) -- and over the page
 // as a drag of the Sidebar's (ui.drag): its label under the pointer, and a row of actors let go there the page's, as a
 // row of its own list is (the work area offering its task beside the ones shown; a panel that takes drops given the
-// actor). The press followed by the kit (galaxia.ui.followPress), so the drag ends however it ends: Esc, the pointer
+// actor). The press followed by the kit (lighthouse.ui.followPress), so the drag ends however it ends: Esc, the pointer
 // taken away, or a release the frame never heard (let go over a native page of the desktop app, outside the window)
 // gives it up. And what the page drags onto the Sidebar -- an actor's pane by its
 // head, a screen tab -- given it where it is let go (its drop handler, ui.onDrop): played over the frame the same way,
 // as the list's own drag of those items, so a folder's line or the list's head takes it as it takes a row.
-import { listViews } from "@galaxia/ui/home/list";
-import { parse as parseKey } from "@galaxia/ui/home/keys";
-import { galaxia } from "../frame/features";
+import { listViews } from "@lighthouse/ui/home/list";
+import { parse as parseKey } from "@lighthouse/ui/home/keys";
+import { lighthouse } from "../frame/features";
 import { carriedIn, draggedWith, endDrag, listDrag } from "./drag";
 import { pressOver } from "./pressed";
 import { S } from "./link";
@@ -141,7 +141,7 @@ function begin(ev: PointerEvent): void {
     y = ev.clientY;
   p.moving = true;
   // (the pointer this frame's while pressed, over the page too -- the kit's own drag keeps it there: ui.drag)
-  p.unfollow = galaxia.ui.followPress(p.node, ev, {
+  p.unfollow = lighthouse.ui.followPress(p.node, ev, {
     move: (e) => {
       e.preventDefault(); // (no text picked on the way)
       overAt(p.over, e.clientX, e.clientY);
@@ -159,7 +159,7 @@ function begin(ev: PointerEvent): void {
   const item = itemOf();
   if (!item) return over(false); // (nothing picked up)
   overAt(p.over, x, y);
-  void galaxia.ui
+  void lighthouse.ui
     .drag(item as never, x, y)
     .then(() => {
       if (press === p && p.moving) over(false); // ended by the page before the pointer was let go: given up (Esc)
@@ -178,7 +178,7 @@ function dropped(item: Record<string, unknown>, x: number, y: number): boolean {
     const g = named(String(item.group || "")),
       a = g?.agents.find((x) => x.channel === item.channel);
     if (g && a) tries.push([g, draggedWith(g, a)]);
-  } else if (item.kind === "galaxia.tab" && Array.isArray(item.tasks)) {
+  } else if (item.kind === "lighthouse.tab" && Array.isArray(item.tasks)) {
     const by = new Map<string, string[]>();
     for (const k of (item.tasks as unknown[]).map((t) => parseKey(String(t)))) {
       const g = named(k.group);
@@ -236,5 +236,5 @@ export function start(): void {
   };
   document.addEventListener("pointerup", unpressed, true);
   document.addEventListener("pointercancel", unpressed, true);
-  galaxia.ui.onDrop((item, x, y) => dropped(item as Record<string, unknown>, x, y));
+  lighthouse.ui.onDrop((item, x, y) => dropped(item as Record<string, unknown>, x, y));
 }

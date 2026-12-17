@@ -1,10 +1,10 @@
 import { useAppStartGroup } from "./app-home";
 // Apps (DESIGN.md, "Apps: the platform"): an app's panel in the row above the actors' panes, beside the Editor -- in a frame on the
-// app's own origin, talking to the page through the panel kit (frontend/packages/kit/src/galaxia.js) -- the actor it is attached to below it. The test app is Notepad (tests/apps/notepad/), which the test home
-// finds (tests/web_home.py: GALAXIA_APPS_PATH). The server and its home are one for the whole run: a test leaves what it
+// app's own origin, talking to the page through the panel kit (frontend/packages/kit/src/lighthouse.js) -- the actor it is attached to below it. The test app is Notepad (tests/apps/notepad/), which the test home
+// finds (tests/web_home.py: LIGHTHOUSE_APPS_PATH). The server and its home are one for the whole run: a test leaves what it
 // opened as it found it, or asserts nothing another test changes.
 import type { FrameLocator, Locator, Page } from "@playwright/test";
-import { appFrame, appOrigin, attachTo, chat, closePanel, expect, galaxiaHeld, openApp, test } from "./test";
+import { appFrame, appOrigin, attachTo, chat, closePanel, expect, lighthouseHeld, openApp, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open, openActor, settled } from "./home";
 import { newTabBox } from "./launcher";
 import { popupPage, side, folderLine, openAppsMenu } from "./sidebar";
@@ -178,7 +178,7 @@ test("a panel that connects before the page has read its agents is told them whe
     data: { app: "notepad", gatherer: GATHERER, folder: "/w/late", channel: CODEX_CHANNEL },
   });
   // (a group's apps, as the page lists them: apps.list of it, on its own connection)
-  await galaxiaHeld(page, (call, args) => call === "apps.list" && !!args.group && 800); // after the panel's hello
+  await lighthouseHeld(page, (call, args) => call === "apps.list" && !!args.group && 800); // after the panel's hello
   await openActor(page, CODEX); // its task's app opened with it, above it
   const panel = page.locator("#top-row > .app-pane[data-app=notepad]").filter({ visible: true }).frameLocator("iframe");
   await expect(panel.locator("body[data-ready='1']")).toHaveCount(1);
@@ -193,7 +193,7 @@ test("an app's panel can be minimized and reopened or closed for good", async ({
   const [p, b] = [(await pane.boundingBox())!, (await x.boundingBox())!];
   expect(p.x + p.width - (b.x + b.width)).toBeLessThan(10);
   expect(b.y - p.y).toBeLessThan(10);
-  // the panel told to keep that corner clear (frontend/packages/kit/src/galaxia.js)
+  // the panel told to keep that corner clear (frontend/packages/kit/src/lighthouse.js)
   await expect
     .poll(() =>
       notepadFrame(page).evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ag-corner")),
@@ -219,7 +219,7 @@ test("an app that ends its instance itself: its panel goes away and its dock ico
   const { instance } = await openNotepad(page);
   const row = side(page).locator(`#agents .dock-entry[data-instance="${instance}"]`);
   await expect(row).toHaveCount(1);
-  // the app's own call (galaxia's instances.close: a Terminal's shell that exited), from its panel -- not waited for
+  // the app's own call (lighthouse's instances.close: a Terminal's shell that exited), from its panel -- not waited for
   // there, its frame gone with it
   await notepadFrame(page).evaluate(() => {
     void (window as unknown as { notes: { instances: { close(): Promise<void> } } }).notes.instances.close();
@@ -234,7 +234,7 @@ test("an app's panel is kept in this browser", async ({ page }) => {
   // the apps' instances read late after the reload (the first read): its tab shown before the page knows them, as on a
   // slow server
   let held = false;
-  await galaxiaHeld(page, (call, args) => {
+  await lighthouseHeld(page, (call, args) => {
     if (call !== "apps.list" || !args.group || held) return false;
     held = true;
     return 1500;

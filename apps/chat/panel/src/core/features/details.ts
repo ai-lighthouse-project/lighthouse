@@ -37,7 +37,7 @@ export interface Details {
   /** the history's feed (the Messages view's) as it is now */
   events(): { key?: unknown; last_row?: unknown; pending?: unknown } | null;
   /** the actors the panes show (their keys): each one's detail -- what ag recorded of its calls -- followed through the
-   * page's `galaxia`, handed to `took` as it comes (and as the agent changes); those no longer shown let go of */
+   * page's `lighthouse`, handed to `took` as it comes (and as the agent changes); those no longer shown let go of */
   followAgents(actors: readonly string[], took: (actor: string, agent: unknown) => void): void;
   /** an actor's detail: the newest come, else the first once it comes (null: none came in time) */
   agentOf(actor: string): Promise<unknown>;

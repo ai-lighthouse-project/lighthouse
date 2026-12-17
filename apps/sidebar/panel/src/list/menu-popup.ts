@@ -6,8 +6,8 @@
 // folder's folders (StartBoxList: answered by listing.ts). Closed as the page closes a popup -- Esc, a press
 // away -- or here, by a press on its button again, or once the item chosen has run. One at a time: another popup of
 // the Sidebar's (a menu, the hover card) opened closes it.
-import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
-import { galaxia } from "../frame/features";
+import type { LighthousePopup } from "@lighthouse/kit/lighthouse";
+import { lighthouse } from "../frame/features";
 import type { AgentPicked, ItemWire, MenuSaid, MenuWire, StartBoxList } from "./card-wire";
 import { answerList } from "./listing";
 import type { MenuInfo } from "./host";
@@ -82,7 +82,7 @@ export function openMenu(
   shown?.close();
   const button = buttonOf(at),
     hung = hungAt(at);
-  let popup: GalaxiaPopup | null = null,
+  let popup: LighthousePopup | null = null,
     over = false;
   const finish = (why: string) => {
     if (over) return;
@@ -93,7 +93,7 @@ export function openMenu(
   };
   const me = { button, close: () => finish("closed") };
   shown = me;
-  galaxia.ui
+  lighthouse.ui
     .popup("menu", { anchor: hung.anchor, place: hung.place, width: MENU_WIDTH, height: [40, 640], close: "press" })
     .then(
       (got) => {
@@ -121,7 +121,7 @@ export function openMenu(
 /** The panel's keys taken back from a popup that had them (Esc closed it): `el` focused again. */
 export function focusBack(el: HTMLElement | null): void {
   if (!el || !el.isConnected) return;
-  void galaxia.ui
+  void lighthouse.ui
     .requestFocus()
     .catch(() => {})
     .then(() => el.focus());

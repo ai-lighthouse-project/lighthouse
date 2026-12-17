@@ -9,8 +9,8 @@ import _suite_home  # noqa: F401 - isolate the test home before Chat is imported
 import chat_backend
 import test_platform_files as file_events
 from test_history_programs import CODE, EXEC, grep, run_records, say
-from galaxia.agents.knowledge.history import turn_files
-from galaxia.agents.knowledge.history.program_identity import ProgramRows
+from lighthouse.agents.knowledge.history import turn_files
+from lighthouse.agents.knowledge.history.program_identity import ProgramRows
 
 
 class IdentityTest(unittest.TestCase):
@@ -113,9 +113,9 @@ class IdentityTest(unittest.TestCase):
     def test_shared_wrapper_item_does_not_name_a_nested_result(self):
         channel = "wrapped"
         wrapper = {"type": "custom_tool_call", "call_id": "outer", "id": "item", "name": "exec",
-                   "input": 'await tools.mcp__ag_apps__galaxia_exec({code:"a"}); '
-                            'await tools.mcp__ag_apps__galaxia_exec({code:"b"});'}
-        raw = "raw [galaxia-exec-run=" + str(uuid4()) + "]"
+                   "input": 'await tools.mcp__ag_apps__lighthouse_exec({code:"a"}); '
+                            'await tools.mcp__ag_apps__lighthouse_exec({code:"b"});'}
+        raw = "raw [lighthouse-exec-run=" + str(uuid4()) + "]"
         self.add(("model_call", {"kind": "turn", "harness": "codex"}), file_events.asked("test"),
                  ("tool_call", wrapper), ("tool_output", {"type": "custom_tool_call_output", "call_id": "outer",
                                                           "output": raw}), channel=channel)

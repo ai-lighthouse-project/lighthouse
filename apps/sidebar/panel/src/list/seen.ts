@@ -2,7 +2,7 @@
 // server, the tasks taken from whichever answer is newest.
 import { apps } from "../frame/features";
 import { shown } from "../frame/shown";
-import { appItem, key } from "@galaxia/ui/home/keys";
+import { appItem, key } from "@lighthouse/ui/home/keys";
 import * as prefs from "../page/prefs";
 import { appsFollowHome, appsFromHome, appsGone } from "./apps";
 import { sys } from "./calls";

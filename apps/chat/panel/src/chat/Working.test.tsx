@@ -1,8 +1,8 @@
-// How a turn stopped short, in its harness's own words (harness_kit's `stopped_says`, in @galaxia/ui's harness-info.json, which
+// How a turn stopped short, in its harness's own words (harness_kit's `stopped_says`, in @lighthouse/ui's harness-info.json, which
 // test_platform_esc.py checks are harness_kit's): each harness's, and plain ones for a harness that says none its own.
 // The cases test_platform_esc.py ran on the old page's stoppedLine.
 import { act } from "@testing-library/react";
-import { HARNESS_INFO as INFO, loadVendored } from "@galaxia/ui/testing";
+import { HARNESS_INFO as INFO, loadVendored } from "@lighthouse/ui/testing";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, homeOf } from "../core/api/testing";
 import type { HarnessInfo, Home } from "../core/api/types";

@@ -1,4 +1,4 @@
-// Links to things in apps, `ag://<app>/<path>` (galaxia_interface's links.py has the same rules: tests/test_app_kit.py
+// Links to things in apps, `ag://<app>/<path>` (lighthouse_interface's links.py has the same rules: tests/test_app_kit.py
 // LinksTest).
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +11,7 @@ interface LinkVectors {
   match: { form: string; path: string; values: Record<string, string> | null }[];
   bad_forms: string[];
 }
-const VECTORS = path.resolve(import.meta.dirname, "../../../../../galaxia/platform/protocols/vectors/wire.json");
+const VECTORS = path.resolve(import.meta.dirname, "../../../../../lighthouse/platform/protocols/vectors/wire.json");
 const LINKS = (JSON.parse(fs.readFileSync(VECTORS, "utf8")) as { links: LinkVectors }).links;
 
 const FORMS = [{ form: "note/<id>" }, { form: "file/<path...>" }, { form: "bad/<a>/<a>" }];

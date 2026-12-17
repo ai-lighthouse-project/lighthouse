@@ -1,10 +1,10 @@
 // WHAT CHAT TAKES FROM THE PAGE AROUND IT: one interface, ChatHost, filled by src/app/links/chat.ts once every module
 // is loaded and before any starts (app/start.ts) -- what a feature's TypeScript may not import (application_layer/server/
-// DESIGN.md's Rules). Chat reaches the server through the page's `galaxia` alone (watch.ts, files.ts, send.ts, upload.ts,
+// DESIGN.md's Rules). Chat reaches the server through the page's `lighthouse` alone (watch.ts, files.ts, send.ts, upload.ts,
 // asking/answers.ts, esc.ts, side/image.tsx: DESIGN.md, "The end", step 4); the page is asked only what is the page's.
 // Each part of ChatHost says what it becomes when Chat moves into a frame of its own (step 4c), the host swapped:
 //
-//   the page around Chat     a `galaxia.ui` call of its panel (ui.mode, ui.set_mode, ui.compact_height, ui.popup,
+//   the page around Chat     a `lighthouse.ui` call of its panel (ui.mode, ui.set_mode, ui.compact_height, ui.popup,
 //                            ui.request_focus, ui.link, ui.theme ...), or one of the system tier's (notify, config)
 //   the agent pane's views   the views beside Chat in its pane (Terminal, History, Messages, Transcript, Details): code of
 //                            the same app in its frame, Chat's own there -- no call
@@ -79,7 +79,7 @@ export interface ReaderParts {
 
 /** What Chat asks of the page around it (above). */
 export interface ChatHost {
-  // -- THE PAGE AROUND CHAT: in a frame, its panel's `galaxia.ui` calls (or the system tier's: notify, config)
+  // -- THE PAGE AROUND CHAT: in a frame, its panel's `lighthouse.ui` calls (or the system tier's: notify, config)
 
   /** pane `p` minimized: its own small form shown (its message box, its lines and avatar)    -> ui.mode ("compact") */
   chatMin(p: Pane): boolean;
@@ -105,13 +105,13 @@ export interface ChatHost {
   earlierTurns(): string;
   /** how the actor at work is drawn: "acting" (its stage) or "simple" (the look)        -> ui.theme (its `avatar`) */
   avatarMode(): string;
-  /** the page's icons, SVG paths in a 16x16 box                                       -> @galaxia/ui's, in a frame */
+  /** the page's icons, SVG paths in a 16x16 box                                       -> @lighthouse/ui's, in a frame */
   readonly icons: Readonly<Record<string, string>>;
-  /** an actor's state as the list words it, and its turn's (the list's: features/list/seen.ts)  -> @galaxia/ui's, the
+  /** an actor's state as the list words it, and its turn's (the list's: features/list/seen.ts)  -> @lighthouse/ui's, the
    * Sidebar's words and Chat's the same */
   statusOf(a: Actor): Status;
   turnStatus(a: Actor): Status;
-  /** an actor's face, small, in its frame; none, the coordinator agents' icon (the list's)       -> @galaxia/ui's */
+  /** an actor's face, small, in its frame; none, the coordinator agents' icon (the list's)       -> @lighthouse/ui's */
   crewFace(a: Actor | null): Node;
   /** the actors of group `group` as the list shows them (null: of every group's): who a message between actors names
    *                                                         -> ui.actors (every group's, for a coordinator: to add) */

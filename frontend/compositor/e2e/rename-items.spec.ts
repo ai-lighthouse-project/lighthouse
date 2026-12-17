@@ -5,7 +5,7 @@ import { useAppStartGroup } from "./app-home";
 // with its instance (POST /api/apps/rename), which its panel's head shows too and is named in by a double-click
 // (features/apps/naming.ts).
 import type { Page } from "@playwright/test";
-import { listViews } from "@galaxia/ui/home/list";
+import { listViews } from "@lighthouse/ui/home/list";
 import { expect, test } from "./test";
 import { CLAUDE, GATHERER, open } from "./home";
 import { cardOf, taskHome, taskRow } from "./task-home";

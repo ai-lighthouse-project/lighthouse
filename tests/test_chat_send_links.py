@@ -1,4 +1,4 @@
-"""A message sent through Lighthouse linked to the user's message it was stored as (galaxia/agents/context/sends.py): the
+"""A message sent through Lighthouse linked to the user's message it was stored as (lighthouse/agents/context/sends.py): the
 runtime records each send before it types it (`chat_sending`), and the call that stores the message -- the context
 service's `stored` -- puts a `chat_stored` {cid, row} beside it: the oldest send of its words not linked yet and not
 failed; again when Esc took it back and it was sent again."""
@@ -15,10 +15,10 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.ops import Ops  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.ops import Ops  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
 from scripted import ScriptedLLM  # noqa: E402
 import codex_items  # noqa: E402
 
@@ -96,7 +96,7 @@ class SendLinkTest(unittest.TestCase):
 
     def test_a_call_with_no_user_message_reads_nothing_of_sends(self):
         self.sending("a", "yes")
-        with unittest.mock.patch("galaxia.agents.context.sends.links") as looked:
+        with unittest.mock.patch("lighthouse.agents.context.sends.links") as looked:
             self.put("c1", [{"type": "agent_message", "id": "m1", "payload": {"text": "ok"}, "text": "ok"}])
         looked.assert_not_called()
 

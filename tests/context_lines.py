@@ -1,7 +1,7 @@
-"""The context service (galaxia/agents/context/ops.py) in a test's own process, as the context side's tests ask it -- as
+"""The context service (lighthouse/agents/context/ops.py) in a test's own process, as the context side's tests ask it -- as
 they asked ag's server over stdio before step 22.2: requests as the JSON lines of before (`{"id", "op", "gatherer",
 ...}`), answered as lines, in the ops' lanes -- the translation the service's front made of its clients of before for a
-release (galaxia/agents/context/legacy.py, gone since step 22.5b's full restart), kept here as the tests' own way to
+release (lighthouse/agents/context/legacy.py, gone since step 22.5b's full restart), kept here as the tests' own way to
 ask the ops; and a hook's typed context client over a test's stand-in of before.
 
     server_for(factory=None)     Server: the ops of the test's home (the context side's paths.HOME), or of `factory`
@@ -11,8 +11,8 @@ ask the ops; and a hook's typed context client over a test's stand-in of before.
     Typed                        a stand-in of before (its `request(op, body)`) that takes a hook's typed calls too
     Service(home).start()        the context service of a test's home, in processes of its own -- the home's log
                                  service and one worker on the home's context socket, as the agent service ensures it
-                                 but for its pool and supervisor -- named in the environment (GALAXIA_CONTEXT_SOCKET,
-                                 GALAXIA_HOME) for a hook's Context to find while it runs; `stop()` (twice: once)
+                                 but for its pool and supervisor -- named in the environment (LIGHTHOUSE_CONTEXT_SOCKET,
+                                 LIGHTHOUSE_HOME) for a hook's Context to find while it runs; `stop()` (twice: once)
     Requests(server)             a hook's context (calls/reach.py's Context) over a stand-in of before: each typed call
                                  made `request(op, body)` -- `group` named `gatherer`, what is None left out -- of
                                  `server`, or of the client `server.client(group)` (or `server(group)`) gives, one per
@@ -33,11 +33,11 @@ import threading
 import time
 from typing import Any, Callable, Dict, Optional, Tuple, cast
 
-from galaxia.agents.context import service
-from galaxia.utils import rpc
-from galaxia.utils.rpc import frames
-from galaxia.agents.context.ops import Ops
-from galaxia.core.services.process import Started
+from lighthouse.agents.context import service
+from lighthouse.utils import rpc
+from lighthouse.utils.rpc import frames
+from lighthouse.agents.context.ops import Ops
+from lighthouse.core.services.process import Started
 
 
 class Server(Ops):
@@ -60,7 +60,7 @@ class Server(Ops):
             args = interface.args(op, json.loads(body))
             got = getattr(self, header["op"])(**args)
         except Exception as exc:  # noqa: BLE001 - as the server answers it
-            from galaxia.utils.rpc import failure
+            from lighthouse.utils.rpc import failure
             return {"error": words(failure(exc))}
         return got if isinstance(got, dict) else {}
 
@@ -282,13 +282,13 @@ def lines_server(factory: Optional[Callable[[str], Any]] = None, home: Optional[
            ops: Optional[Any] = None, environment: Optional[bool] = None) -> rpc.Server:
     """The context service's ops (or `ops`), in their lanes, as a server not listening (what `serve_stdio` and
     `serve_alone` hand their requests to). `own`: as service.py's `make`'s (False: a test's process)."""
-    from galaxia.agents.context import service
-    from galaxia.agents.context.ops import ContextLanes
-    from galaxia.agents.context.store import connection
-    from galaxia.core import home as homes
-    from galaxia.core.services.process import Started
+    from lighthouse.agents.context import service
+    from lighthouse.agents.context.ops import ContextLanes
+    from lighthouse.agents.context.store import connection
+    from lighthouse.core import home as homes
+    from lighthouse.core.services.process import Started
     handlers: Any = ops if ops is not None else \
-        service.make(Started(home or homes.galaxia_home(), "", None), factory, own=own, environment=environment)
+        service.make(Started(home or homes.lighthouse_home(), "", None), factory, own=own, environment=environment)
     lanes = ContextLanes(handlers, service.interface())
     made = rpc.Server("", service.interface(), handlers, lanes=lanes, name="context", thread_end=connection.release)
     handlers.served(made, lanes)
@@ -314,8 +314,8 @@ def serve_stdio(made: rpc.Server, reader: Any, out: Any) -> int:
 
 
 def server_for(factory: Optional[Callable[[str], Any]] = None) -> Server:
-    from galaxia.agents.context.ops import log_line
-    made = service.make(Started(os.environ.get("GALAXIA_HOME") or "", "", None), factory, own=False)
+    from lighthouse.agents.context.ops import log_line
+    made = service.make(Started(os.environ.get("LIGHTHOUSE_HOME") or "", "", None), factory, own=False)
     return Server(made.factory, log=log_line, describe=made.describe, sources=made.sources)
 
 
@@ -415,7 +415,7 @@ class Requests:
 
 #: What a test sets to have its own context source found and run (tests/context/notice_source.py), passed on to the
 #: service: where apps are found, and which of them are first party.
-SOURCES_FOUND = ("GALAXIA_APPS_PATH", "GALAXIA_FIRST_PARTY_APPS")
+SOURCES_FOUND = ("LIGHTHOUSE_APPS_PATH", "LIGHTHOUSE_FIRST_PARTY_APPS")
 
 
 class Service:
@@ -424,12 +424,12 @@ class Service:
     def __init__(self, home: str):
         self.home = os.path.abspath(home)
         self.procs: list = []
-        self.saved = {k: os.environ.get(k) for k in ("GALAXIA_HOME", service.ENV)}   # (what it sets, put back)
+        self.saved = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", service.ENV)}   # (what it sets, put back)
 
     def _start(self, argv: list, log: str) -> subprocess.Popen:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GALAXIA_") or k in SOURCES_FOUND}
-        env.update(GALAXIA_HOME=self.home, PYTHONPATH=root)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LIGHTHOUSE_") or k in SOURCES_FOUND}
+        env.update(LIGHTHOUSE_HOME=self.home, PYTHONPATH=root)
         os.makedirs(os.path.join(self.home, "logs"), exist_ok=True)
         with open(os.path.join(self.home, "logs", log), "ab") as out:
             proc = subprocess.Popen([sys.executable, "-P", "-m", *argv], env=env, stdout=out, stderr=out, cwd=root,
@@ -438,11 +438,11 @@ class Service:
         return proc
 
     def start(self) -> "Service":
-        from galaxia.core import home as homes
-        from galaxia.core.clients import log as log_client
-        from galaxia.utils import rpc
+        from lighthouse.core import home as homes
+        from lighthouse.core.clients import log as log_client
+        from lighthouse.utils import rpc
         os.makedirs(homes.run(self.home, make=True), exist_ok=True)
-        self._start(["galaxia.core.log.service", "--home", self.home], "log-service.log")
+        self._start(["lighthouse.core.log.service", "--home", self.home], "log-service.log")
         if not log_client.wait_for(homes.log_socket(self.home), 20):
             raise RuntimeError("the test's log service did not answer")
         path = homes.context_socket(self.home)
@@ -452,7 +452,7 @@ class Service:
             if proc.poll() is not None or time.time() > end:
                 raise RuntimeError("the test's context service did not answer")
             time.sleep(0.05)
-        os.environ.update({"GALAXIA_HOME": self.home, service.ENV: path})
+        os.environ.update({"LIGHTHOUSE_HOME": self.home, service.ENV: path})
         return self
 
     def stop(self) -> None:

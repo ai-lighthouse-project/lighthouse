@@ -5,7 +5,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { replyOf } from "../../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import type { Artifact } from "../types";
 import { AT, showEveryKind, testPage, turn, withTurns } from "../testing";
 import { useSide } from "../side/store";

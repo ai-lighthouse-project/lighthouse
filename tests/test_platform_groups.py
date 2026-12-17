@@ -12,12 +12,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.knowledge.agents import placement  # noqa: E402
-from galaxia.agents.organization import members as store_groups  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.service import where  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.knowledge.agents import placement  # noqa: E402
+from lighthouse.agents.organization import members as store_groups  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.service import where  # noqa: E402
 from replies import insert  # noqa: E402
 import test_home_db  # noqa: E402
 
@@ -60,9 +60,9 @@ class GroupsTest(unittest.TestCase):
         return {"name": name}
 
     def rows(self, table):
-        """A table's rows: the application's in its own database (<home>/galaxia.db: saved, tasked, ...), the agent
+        """A table's rows: the application's in its own database (<home>/lighthouse.db: saved, tasked, ...), the agent
         layer's in its own."""
-        mine = os.path.join(where.home(), "galaxia.db")
+        mine = os.path.join(where.home(), "lighthouse.db")
         for path in (mine, store.path()):
             if not os.path.exists(path):
                 continue
@@ -76,10 +76,10 @@ class GroupsTest(unittest.TestCase):
 
 
 class GroupsCliTest(unittest.TestCase):
-    """galaxia/cli/groups.py: what it asks the platform, and what it prints."""
+    """lighthouse/cli/groups.py: what it asks the platform, and what it prints."""
 
     def run_cli(self, *argv, said=("It is said.",)):
-        from galaxia.cli import actors as cli_actors, groups as cli
+        from lighthouse.cli import actors as cli_actors, groups as cli
         out = []
         with unittest.mock.patch.object(cli_actors, "platform_url", return_value="http://d"), \
                 unittest.mock.patch.object(cli_actors, "ask", return_value={"said": list(said)}) as ask, \

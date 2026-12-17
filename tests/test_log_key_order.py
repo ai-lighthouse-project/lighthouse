@@ -1,6 +1,6 @@
 """The log's two writers of an event given as a dict -- the log service's insert, and the agent layer's writer where the
 home runs none (writes.py's `_here`) -- store its payload with its keys in the order given, as the context store does
-(galaxia/agents/context/store/events.py's `row_of`: a model reads a tool call's arguments in the order they are sent).
+(lighthouse/agents/context/store/events.py's `row_of`: a model reads a tool call's arguments in the order they are sent).
 An event is the same event by its id, whichever order its payload was stored in."""
 
 import json
@@ -14,8 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.log.writes import Writes  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.log.writes import Writes  # noqa: E402
 from test_log_core import ServiceBase  # noqa: E402
 
 PAYLOAD = {"type": "tool_use", "id": "toolu_1", "name": "Edit",

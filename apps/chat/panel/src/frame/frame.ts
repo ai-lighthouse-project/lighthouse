@@ -1,7 +1,7 @@
 // THE FRAME: the one pane the panel draws, given its agent by the page (ui.pane: ui.ts), drawn and drawn again as what
 // it shows changes -- the page's shell, its pane's own share of it (the page's features/page/ and features/layout/'s
 // pane: its record, its head, its draws, minimized and whole).
-import { galaxia, provide, shell } from "../core/features";
+import { lighthouse, provide, shell } from "../core/features";
 import { state } from "../core/page/state";
 import type { Pane } from "../core/page/types";
 import { chatOf, showTurn } from "../chat/actors";
@@ -152,6 +152,6 @@ export function start(): Pane {
     },
   });
   if (!state.selected) renderPane(p);
-  void galaxia; // (the panel's `galaxia`: core/features/galaxia.ts)
+  void lighthouse; // (the panel's `lighthouse`: core/features/lighthouse.ts)
   return p;
 }

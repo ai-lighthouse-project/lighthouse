@@ -3,7 +3,7 @@
 // it left running once its work was done (a server: `waited_on` false) under a heading of their own. Under a
 // view's frame in the card (card.tsx); in the Transcript as a terminal's status line; and, as a node of its own, for the
 // views of the reader's own (agPlatform.backgroundNote).
-import { ago, plural } from "@galaxia/ui/format";
+import { ago, plural } from "@lighthouse/ui/format";
 import { nodeOf } from "../core/ui/node";
 import { TASK_KINDS } from "./side/marks";
 import { leftRunning, nextUpdate, notification, notificationKinds, type Task } from "./side/Side";

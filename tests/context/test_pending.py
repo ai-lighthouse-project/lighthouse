@@ -15,15 +15,15 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Typed  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.store import schema  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.store import schema  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
 from context_lines import Requests  # noqa: E402
-from galaxia.agents.execution.model_calls.trace import response_of, streamed_of  # noqa: E402
+from lighthouse.agents.execution.model_calls.trace import response_of, streamed_of  # noqa: E402
 
 C1 = {"channel": "c1", "cwd": "/w"}
 C2 = {"channel": "c2", "cwd": "/w"}
@@ -211,7 +211,7 @@ RESPONSES = (
 
 class CodexHookTest(unittest.TestCase):
     def test_codex_s_answer_is_kept_with_the_thread_s_properties(self):
-        from galaxia.agents.execution.harnesses.codex import hook as codex_ag
+        from lighthouse.agents.execution.harnesses.codex import hook as codex_ag
         server = Server()
         hook = codex_ag.CodexHook(context=Requests(lambda g: server), log=lambda g, l: None)
         user = {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "count the rows"}]}
@@ -229,7 +229,7 @@ class CodexHookTest(unittest.TestCase):
         self.assertEqual([(e["type"], e["text"]) for e in kept["parts"]], [("agent_message", "There are 42 rows.")])
 
     def test_codex_records_replies_after_the_context_server_changes_read_id_ranges(self):
-        from galaxia.agents.execution.harnesses.codex import hook as codex_ag
+        from lighthouse.agents.execution.harnesses.codex import hook as codex_ag
 
         ids = iter((4_503_599_627_383_078, 131_466))
 
@@ -270,7 +270,7 @@ class CodexHookTest(unittest.TestCase):
                          (131_466, "resp_2", "completed"))
 
     def test_codex_s_output_items_are_kept_as_each_is_done(self):
-        from galaxia.agents.execution.harnesses.codex import hook as codex_ag
+        from lighthouse.agents.execution.harnesses.codex import hook as codex_ag
         server = Server()
         hook = codex_ag.CodexHook(context=Requests(lambda g: server), log=lambda g, l: None)
         user = {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "count the rows"}]}

@@ -17,13 +17,13 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 from context_lines import Service  # noqa: E402
 from joined import joined  # noqa: E402
 
 if web is not None:
-    from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 
@@ -38,8 +38,8 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = os.environ.get("GALAXIA_HOME")
-        os.environ["GALAXIA_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
+        self.saved = os.environ.get("LIGHTHOUSE_HOME")
+        os.environ["LIGHTHOUSE_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
         self.service = Service(self.home).start()                 # the context service the hook reaches
         self.addCleanup(self.service.stop)
 
@@ -67,9 +67,9 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
         await self.upstream.close()
         self.service.stop()
         if self.saved is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = self.saved
+            os.environ["LIGHTHOUSE_HOME"] = self.saved
         self.tmp.cleanup()
 
     def failures(self):

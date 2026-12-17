@@ -4,7 +4,7 @@
 // Lighthouse's tree.*, on its panel's own connection -- taken by the test (`groupsCalls`); the home it follows (home.watch)
 // and the apps' manifests (apps.list) changed on their way as the list's are (`groupsHome`).
 import type { FrameLocator, Page, WebSocketRoute } from "@playwright/test";
-import { applyHomePatch } from "@galaxia/protocol";
+import { applyHomePatch } from "@lighthouse/protocol";
 import type { HomeChange } from "../src/core/model/types";
 import { panelRouted, type PanelRouted } from "./panel-as";
 import { appOrigin, expect, homeStill, pageHomeRouted } from "./test";
@@ -37,7 +37,7 @@ export type HomeJson = {
   gatherers: { name: string; agents: Agent[]; [k: string]: unknown }[];
   now: number;
   merged?: boolean;
-  /** the list's tree: its folders and tasks (@galaxia/ui/home/list), and where each item is */
+  /** the list's tree: its folders and tasks (@lighthouse/ui/home/list), and where each item is */
   nodes?: Record<string, unknown>[];
   items?: Record<string, string>;
   instances?: Record<string, unknown>;
@@ -75,14 +75,14 @@ const parsed = (m: string | Buffer): Record<string, unknown> | null => {
     return null;
   }
 };
-/** Groups' panel's connection (its origin's /_galaxia/ws) routed through the test: once for the page. */
+/** Groups' panel's connection (its origin's /_lighthouse/ws) routed through the test: once for the page. */
 async function routed(page: Page): Promise<Route> {
   const had = routes.get(page);
   if (had) return had;
   const r: Route = { home: null, apps: null, answer: null, asked: [], list: null };
   routes.set(page, r);
   const host = new URL(appOrigin("groups")).host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // (its socket's: ws://)
-  await page.routeWebSocket(new RegExp(`^wss?://${host}/_galaxia/ws`), (ws: WebSocketRoute) => {
+  await page.routeWebSocket(new RegExp(`^wss?://${host}/_lighthouse/ws`), (ws: WebSocketRoute) => {
     const server = ws.connectToServer();
     const calls = new Map<number, string>(); // this connection's calls, by id
     const homes = new Map<number, HomeJson>(); // each home.watch's home as the server sent it so far

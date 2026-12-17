@@ -2,7 +2,7 @@
 
 - **`file_touched`**, in the calling agent's channel: what each call read and changed, exactly as it did it -- no
   reading of the disk after the fact. Every `file_touched` record has this shape, whoever made it, so its readers --
-  Chat's Files view, the Files app's "changed lately", `galaxia actors who` -- read these as any, and a call recorded by
+  Chat's Files view, the Files app's "changed lately", `lighthouse actors who` -- read these as any, and a call recorded by
   another as well is one call (its `call` id):
 
       {"type": "file_touched", "id": "file_touched:<call>:<how>:<path>",
@@ -30,7 +30,7 @@ import sys
 import threading
 from typing import Iterable, List, Optional, Tuple
 
-from galaxia_app import GalaxiaError, Refused
+from lighthouse_app import LighthouseError, Refused
 
 MAX_LINES = 4000           # the most lines of one file sent for one call (touches.py's)
 LINE_CHARS = 400           # the most of one line sent
@@ -117,7 +117,7 @@ def insert(here, caller, events: Iterable[dict]) -> None:
         return
     try:
         here.events.insert(events, caller.channel)
-    except GalaxiaError as exc:
+    except LighthouseError as exc:
         if not _said.is_set():
             _said.set()
             print(f"executor: file_touched not recorded: {exc}", file=sys.stderr, flush=True)
@@ -132,7 +132,7 @@ def ran(here, command: dict, code: Optional[int], seconds: Optional[float]) -> N
     try:
         here.events.insert([{"type": "executor.ran", "payload": payload, "properties": props}],
                            command.get("channel") or None)
-    except GalaxiaError as exc:
+    except LighthouseError as exc:
         print(f"executor: executor.ran not recorded: {exc}", file=sys.stderr, flush=True)
     if command.get("left") and command.get("channel"):
         try:
@@ -140,7 +140,7 @@ def ran(here, command: dict, code: Optional[int], seconds: Optional[float]) -> N
                                                                         "text": told(command, code, seconds),
                                                                         "said": said(command, code, seconds)}}],
                                command["channel"])
-        except GalaxiaError as exc:
+        except LighthouseError as exc:
             print(f"executor: a command's end not told: {exc}", file=sys.stderr, flush=True)
 
 
@@ -187,7 +187,7 @@ def guard(here, path: str, caller) -> Optional[str]:
         return None
     try:
         said = here.edits.check(path, caller.to_dict() if hasattr(caller, "to_dict") else dict(caller))
-    except GalaxiaError:
+    except LighthouseError:
         return None
     return said if isinstance(said, str) and said else None
 

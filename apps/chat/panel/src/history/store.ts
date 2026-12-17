@@ -5,10 +5,10 @@
 // every actor's. Each action what a click or a key does, in the History it is given: the Gatherer's model run over the
 // rows picked (the system tier's history.complete; its record kept by the view's host, finished as data.ts's `finish`
 // says), the rows exported (history.export), a record stopped and deleted (history.stop), saved where a harness reads
-// it (history.save: planned, then written) -- each through the page's `galaxia`.
+// it (history.save: planned, then written) -- each through the page's `lighthouse`.
 import { createContext, useContext } from "react";
 import { createStore, useStore, type StoreApi } from "zustand";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import * as prefs from "../core/prefs";
 import { finish, setExtracts, useAsked } from "./data";
 import { histHost, type Rec } from "./host";
@@ -212,7 +212,7 @@ export async function make(st: HistStore, gatherer: string, kind: string, again:
     if (!KINDS[what]) throw new Error(`one of ${Object.keys(KINDS).join(", ")}`);
     if (ask.length > MAX_ASK)
       throw new Error(`instructions can be at most ${MAX_ASK.toLocaleString("en-US")} characters`);
-    const job = (await galaxia.request("history/complete", {
+    const job = (await lighthouse.request("history/complete", {
       rows,
       instruction: KINDS[what][1],
       request: requestFor(what, ask),
@@ -255,7 +255,7 @@ export async function exportRows(
     s = st.getState();
   if (!s.sel.size) return;
   try {
-    const got = (await galaxia.request("history/export", {
+    const got = (await lighthouse.request("history/export", {
       rows: ranges(s.sel.keys()),
       format: fmt,
       group: gatherer,
@@ -274,7 +274,7 @@ export async function exportRows(
 export async function deleteRec(r: Rec): Promise<void> {
   setExtracts(r.gatherer, (list) => list.filter((x) => x.id !== r.id));
   await Promise.all([
-    galaxia.system.history.stop(r.id).catch(() => {}), // (over already, or let go of)
+    lighthouse.system.history.stop(r.id).catch(() => {}), // (over already, or let go of)
     histHost()
       .records.delete(r.id)
       .catch(() => {}), // gone already
@@ -299,7 +299,7 @@ export async function planSave(st: HistStore, r: Rec): Promise<void> {
     const { kind, made } = saving(r);
     next = {
       ...next,
-      plan: (await galaxia.system.history.save(kind, made, sv.target, {
+      plan: (await lighthouse.system.history.save(kind, made, sv.target, {
         directory: sv.dir,
         harness: sv.harness,
       })) as unknown as Saving["plan"],
@@ -322,7 +322,7 @@ export async function writeSave(st: HistStore, r: Rec): Promise<void> {
   if (!sv || !sv.plan) return;
   try {
     const { kind, made } = saving(r);
-    const got = (await galaxia.system.history.save(kind, made, sv.target, {
+    const got = (await lighthouse.system.history.save(kind, made, sv.target, {
       directory: sv.dir,
       harness: sv.harness,
       version: sv.plan.version,

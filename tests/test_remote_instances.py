@@ -1,5 +1,5 @@
 """(DESIGN.md, step 45, R4) A Lighthouse instance of a server made on another machine and kept from the server's
-(galaxia/core/machines/remote.py; `lighthouse server add <home there> --on <machine>`, `remove`, `update`, `status`, and
+(lighthouse/core/machines/remote.py; `lighthouse server add <home there> --on <machine>`, `remove`, `update`, `status`, and
 `lighthouse update`). The machine is a local stand-in -- its reach this Python, so what runs "there" runs here, in folders
 of the test's own -- and the checkout copied a small one of the test's own (Lighthouse's home module and what it imports,
 the copied code making the instance's home with it). Installing, building, starting, stopping and the apps' backends
@@ -25,19 +25,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import server as server_cli, update  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.db import changes, scope  # noqa: E402
-from galaxia.core.machines import client as clients, remote, runner as run, servers, store  # noqa: E402
+from lighthouse.cli import server as server_cli, update  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.db import changes, scope  # noqa: E402
+from lighthouse.core.machines import client as clients, remote, runner as run, servers, store  # noqa: E402
 
 PY = sys.executable
-ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+ENV = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
 ADDRESS = {"url": "http://127.0.0.1:4377", "pid": 4242, "host": "127.0.0.1"}
 #: what the copied checkout holds: Lighthouse's home module and what it imports (the copied code makes the home with it)
-CODE = ["galaxia/__init__.py", "galaxia/core/__init__.py", "galaxia/core/home.py", "galaxia/utils/__init__.py",
-        "galaxia/utils/processes/__init__.py", "galaxia/utils/processes/recorded.py",
-        "galaxia/utils/processes/darwin.py", "galaxia/utils/processes/peer.py"]
+CODE = ["lighthouse/__init__.py", "lighthouse/core/__init__.py", "lighthouse/core/home.py", "lighthouse/utils/__init__.py",
+        "lighthouse/utils/processes/__init__.py", "lighthouse/utils/processes/recorded.py",
+        "lighthouse/utils/processes/darwin.py", "lighthouse/utils/processes/peer.py"]
 
 
 def sh(cwd, *argv):
@@ -72,9 +72,9 @@ class Played(run.Runner):
         if what == "check":
             return f"{self.node}\n3.11.9\n{os.path.expanduser('~')}\n".encode()
         if what == "start":
-            return ("galaxia: started\n" + json.dumps(ADDRESS) + "\n").encode()
+            return ("lighthouse: started\n" + json.dumps(ADDRESS) + "\n").encode()
         if what == "standby_status":
-            return b'{"log.db": null, "galaxia.db": {"seq": 1}}\n'
+            return b'{"log.db": null, "lighthouse.db": {"seq": 1}}\n'
         if what == "running":
             return b"running\n" if self.running else b"stopped\n"
         if what == "backends":
@@ -104,11 +104,11 @@ class Case(unittest.TestCase):
         self.near = os.path.join(self.tmp, "a")          # the instance here the command runs from
         os.makedirs(self.near)
         homes.point_data(self.near, self.srv)
-        store.add(self.near, "vm", [PY, "-"], "~/.galaxia-node")
+        store.add(self.near, "vm", [PY, "-"], "~/.lighthouse-node")
         self.src = os.path.join(self.tmp, "src")         # this machine's checkout, as copied
         for rel in CODE + ["build.mjs", "pyproject.toml"]:
             os.makedirs(os.path.dirname(os.path.join(self.src, rel)), exist_ok=True)
-            if rel.startswith("galaxia/"):
+            if rel.startswith("lighthouse/"):
                 shutil.copy(os.path.join(ROOT, rel), os.path.join(self.src, rel))
             else:
                 with open(os.path.join(self.src, rel), "w") as fh:
@@ -146,7 +146,7 @@ class AddTest(Case):
         self.assertEqual(self.runner.did("standby"), [[self.code, self.home]])
         self.assertEqual(self.runner.did("build"), [])
         self.assertEqual(self.runner.did("start"), [])
-        self.assertEqual(r.standby_positions("i"), {"log.db": None, "galaxia.db": {"seq": 1}})
+        self.assertEqual(r.standby_positions("i"), {"log.db": None, "lighthouse.db": {"seq": 1}})
         self.assertIn("standby:", remote.lines(r.status())[0])
         self.assertEqual(r.plan(self.src, "future"), [])
         with self.assertRaisesRegex(remote.RemoteError, "is a server standby"):
@@ -309,9 +309,9 @@ class AddTest(Case):
 
     def test_a_path_under_this_machines_home_is_said_under_the_one_there(self):
         here = os.path.expanduser("~")
-        self.assertEqual(remote.as_said_there(here + "/.galaxia-vm"), "~/.galaxia-vm")
+        self.assertEqual(remote.as_said_there(here + "/.lighthouse-vm"), "~/.lighthouse-vm")
         self.assertEqual(remote.as_said_there("/srv/g"), "/srv/g")
-        self.assertEqual(remote._path_there("~/.galaxia-vm", "/home/me", "h"), "/home/me/.galaxia-vm")
+        self.assertEqual(remote._path_there("~/.lighthouse-vm", "/home/me", "h"), "/home/me/.lighthouse-vm")
         with self.assertRaisesRegex(remote.RemoteError, "a full path"):
             remote._path_there("rel/home", "/home/me", "the instance's home")
 
@@ -445,7 +445,7 @@ class UpdateTest(Case):
 
     def setUp(self):
         super().setUp()
-        from test_galaxia_update import Repos
+        from test_lighthouse_update import Repos
         self.r = Repos(self.tmp)
         self.r.clone()
         # (the checkout copied there is the one the update runs from: its files and its commits)
@@ -478,7 +478,7 @@ class UpdateTest(Case):
 
     def test_the_plan_names_it_and_what_restarts_there_less_the_servers(self):
         self.kept_at(self.live)
-        self.change("galaxia/core/db/server.py")                    # (the log service: the copy service there)
+        self.change("lighthouse/core/db/server.py")                    # (the log service: the copy service there)
         p = self.plan()
         self.assertTrue(p["can"], p["why_not"])
         [item] = p["remote"]
@@ -496,11 +496,11 @@ class UpdateTest(Case):
 
     def test_a_supervisors_change_and_one_not_reached_are_said_and_not_updated(self):
         self.kept_at(self.live)
-        self.change("galaxia/core/supervisor/supervisor.py")
+        self.change("lighthouse/core/supervisor/supervisor.py")
         p = self.plan()
         self.assertEqual(p["remote"][0]["state"], "full")
         self.assertIn("the instance i on vm: not updated -- Lighthouse's supervisor changed "
-                      "(galaxia/core/supervisor/supervisor.py), which ends every agent of it there: `lighthouse server "
+                      "(lighthouse/core/supervisor/supervisor.py), which ends every agent of it there: `lighthouse server "
                       "update i --full` does it", update.said(p))
         self.assertNotIn("remote", [s["name"] for s in update.steps_of(p, True, [])])
         p = self.plan(up=False)
@@ -531,13 +531,13 @@ class UpdateTest(Case):
 
     def test_the_update_brings_its_code_up_before_the_restart_and_restarts_what_changed_after(self):
         self.kept_at(self.live)
-        target = self.change("galaxia/agents/service/handlers.py")
+        target = self.change("lighthouse/agents/service/handlers.py")
         p = self.plan()
         sh(self.src, "git", "merge", "-q", "--ff-only", target)       # (the update's fast-forward, here)
         run_, steps, mine = self.run_of(Played(running=True))
         with unittest.mock.patch.object(update, "_remote_of", lambda r: mine):
             update._remote_code(run_, p)
-            self.assertTrue(os.path.isfile(os.path.join(self.code, "galaxia/agents/service/handlers.py")),
+            self.assertTrue(os.path.isfile(os.path.join(self.code, "lighthouse/agents/service/handlers.py")),
                             "the new code copied there")
             self.assertEqual(mine.runner.did("start"), [], "nothing restarted before this machine's restart")
             update._remote(run_, p)
@@ -553,7 +553,7 @@ class UpdateTest(Case):
 
     def test_one_not_reached_while_updating_is_said_and_the_update_goes_on(self):
         self.kept_at(self.live)
-        self.change("galaxia/agents/service/handlers.py")
+        self.change("lighthouse/agents/service/handlers.py")
         p = self.plan()
         run_, steps, mine = self.run_of(Played(fail={"running"}))
         with unittest.mock.patch.object(update, "_remote_of", lambda r: mine):
@@ -567,7 +567,7 @@ class UpdateTest(Case):
 
     def test_server_update_refuses_a_supervisors_change_unless_full_and_starts_one_not_running(self):
         self.kept_at(self.live)
-        self.change("galaxia/core/supervisor/supervisor.py")
+        self.change("lighthouse/core/supervisor/supervisor.py")
         sh(self.src, "git", "pull", "-q", "--ff-only")
         mine = remote.Remote(self.srv, runner=Played(running=True), listing=Up(self.srv),
                              said=remote.Said(self.lines.append), source=self.src)

@@ -1,9 +1,9 @@
 // The test home's folders as the server keeps them (the list's one tree: step 35), for the folder tests (folders.spec.ts,
-// rail-move.spec.ts, folder-close.spec.ts): read, made with the page's own tree.* calls (galaxia/testing/e2e's
+// rail-move.spec.ts, folder-close.spec.ts): read, made with the page's own tree.* calls (lighthouse/testing/e2e's
 // treeCall), and all taken away again after a test.
 import type { Page } from "@playwright/test";
-import { listViews, type ListHome } from "@galaxia/ui/home/list";
-import { treeCall } from "../../../galaxia/testing/e2e/tree";
+import { listViews, type ListHome } from "@lighthouse/ui/home/list";
+import { treeCall } from "../../../lighthouse/testing/e2e/tree";
 import { GATHERER } from "./home";
 
 type Home = ListHome & {

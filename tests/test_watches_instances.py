@@ -1,4 +1,4 @@
-"""Watches across the Lighthouse instances of one server (DESIGN.md, step 43, I5a): a watch is kept by the galaxia app of
+"""Watches across the Lighthouse instances of one server (DESIGN.md, step 43, I5a): a watch is kept by the lighthouse app of
 the watcher's own instance (its keeper's store, in that instance's app folder), so only that instance looks at it and
 tells it -- once. A watched agent whose instance the router says is down is listed not running (I3); its watcher is
 told so plainly -- its instance stopped, its turn cut off -- never that its turn is over. Its records as the home gives
@@ -15,10 +15,10 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents.model import status as status_words  # noqa: E402
-from galaxia.agents.model.home_agent import HomeAgent, LatestTurn  # noqa: E402
-from galaxia.agents.service import watches as watching  # noqa: E402
-from galaxia.agents.service.listing import as_home_agents  # noqa: E402
+from lighthouse.agents.model import status as status_words  # noqa: E402
+from lighthouse.agents.model.home_agent import HomeAgent, LatestTurn  # noqa: E402
+from lighthouse.agents.service import watches as watching  # noqa: E402
+from lighthouse.agents.service.listing import as_home_agents  # noqa: E402
 
 
 class _Records:
@@ -79,7 +79,7 @@ class RecordsTest(unittest.TestCase):
 
 class KeptByItsInstanceTest(unittest.TestCase):
     def test_the_keepers_store_is_in_its_own_instances_app_folder(self):
-        path = os.path.join(ROOT, "apps", "galaxia", "agent_tools", "store.py")
+        path = os.path.join(ROOT, "apps", "lighthouse", "agent_tools", "store.py")
         src = open(path, encoding="utf-8").read()
-        self.assertIn("<home>/apps/galaxia/data/coordination.db", src)   # (the instance's own folder: its watches)
+        self.assertIn("<home>/apps/lighthouse/data/coordination.db", src)   # (the instance's own folder: its watches)
         self.assertNotIn("log.db", src)                                   # (never the shared log)

@@ -3,10 +3,10 @@
 // selected, a task of apps only shown, the actors whose turn a pane saw open, the page in front, the folders a change of
 // groups made elsewhere said to show open) -- followed from now on, again a second after it ends, the list drawn again
 // as it changes.
-import { listViews } from "@galaxia/ui/home/list";
-import { key } from "@galaxia/ui/home/keys";
+import { listViews } from "@lighthouse/ui/home/list";
+import { key } from "@lighthouse/ui/home/keys";
 import { state } from "../page/state";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 
 type Item = { group: string; item: string };
 export interface Shown {
@@ -46,7 +46,7 @@ export function followShown(fn: () => void): void {
   const open = () => {
     let s;
     try {
-      s = galaxia.system.layout.watch((item) => {
+      s = lighthouse.system.layout.watch((item) => {
         said = { ...NOTHING, ...(item as unknown as Partial<Shown>) };
         shown = pressedOver(said, press);
         fn();

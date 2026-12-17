@@ -12,7 +12,7 @@ import { side, sideBox, sidePopup } from "./sidebar";
 import { lineChip, lineOf, whereFolder, whereMachine } from "./sidebar-starts-kit";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
-const PY = process.env.GALAXIA_PYTHON || path.join(ROOT, ".venv", "bin", "python");
+const PY = process.env.LIGHTHOUSE_PYTHON || path.join(ROOT, ".venv", "bin", "python");
 type Bed = { a: string; b: string; homes: { a: string; b: string }; instance: string; app: string; group: string };
 type Agent = { channel?: string; cwd?: string | null; instance?: { name?: string } | null };
 
@@ -25,7 +25,7 @@ test.beforeAll(async ({ browserName }) => {
   test.setTimeout(300_000);
   root = fs.mkdtempSync(path.join(os.tmpdir(), "gx-2b-e2e-"));
   const env: Record<string, string | undefined> = { ...process.env, PYTHONPATH: ROOT, GX_TESTING: "1" };
-  for (const k of Object.keys(env)) if (k.startsWith("GALAXIA_") && k !== "GALAXIA_PYTHON") delete env[k];
+  for (const k of Object.keys(env)) if (k.startsWith("LIGHTHOUSE_") && k !== "LIGHTHOUSE_PYTHON") delete env[k];
   bed = spawn(
     PY,
     [path.join(ROOT, "tests", "two_instances.py"), "serve", root, path.join(ROOT, "tests", "apps", "notepad")],
@@ -78,10 +78,10 @@ test("b's Sidebar + starts an agent on a in a folder browsed on a: one menu, not
   await plus.click();
   await expect(lineOf(page)).toBeVisible();
   await lineChip(page, "Where").click();
-  // a, as b offers it: another Lighthouse of the server (galaxia:<a's id>)
+  // a, as b offers it: another Lighthouse of the server (lighthouse:<a's id>)
   const peer = await whereMachine(page)
     .locator("option")
-    .evaluateAll((os) => (os as HTMLOptionElement[]).map((o) => o.value).find((v) => v.startsWith("galaxia:")));
+    .evaluateAll((os) => (os as HTMLOptionElement[]).map((o) => o.value).find((v) => v.startsWith("lighthouse:")));
   expect(peer).toBeTruthy();
   await whereMachine(page).selectOption(peer!);
   await whereFolder(page).fill(path.join(s.homes.a, "work"));

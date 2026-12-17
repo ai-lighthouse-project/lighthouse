@@ -2,7 +2,7 @@
 // the words typed over the commands they find (palette.ts's matching: the commands as they are now), the one picked
 // marked -- moved by ↑ and ↓, run by Enter or a click -- closed by Esc or a press outside it (`done`: with the focus
 // given back, but for a command run). Each key's change drawn at once (flushSync).
-import { contributionIcon } from "@galaxia/ui/contribution-icons";
+import { contributionIcon } from "@lighthouse/ui/contribution-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Offered } from "../../core/features/contributions";

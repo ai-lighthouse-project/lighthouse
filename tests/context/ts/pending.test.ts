@@ -5,8 +5,8 @@
 import { typed } from "./typed.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OpencodeContextManager } from "../../../galaxia/agents/execution/harnesses/opencode/context_manager.ts";
-import { PiContextManager } from "../../../galaxia/agents/execution/harnesses/pi/context_manager.ts";
+import { OpencodeContextManager } from "../../../lighthouse/agents/execution/harnesses/opencode/context_manager.ts";
+import { PiContextManager } from "../../../lighthouse/agents/execution/harnesses/pi/context_manager.ts";
 
 const server = (answer?: (op: string, body: any) => any) => {
 	const requests: { op: string; body: any }[] = [];

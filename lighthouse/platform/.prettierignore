@@ -1,0 +1,11 @@
+# generated from the contracts' data (python -m lighthouse.utils.rpc.generate lighthouse/agents/protocols/agent_api.json
+# lighthouse/core/log/log.json): their own --check keeps them
+src/**/*.gen.ts
+dist/
+# the page's and the panel kit's builds (build.mjs), and a wheel's copy of the apps Lighthouse ships (setup.py)
+static/
+panel_kit/
+apps/
+# the apps' contract as data, written as its Python writes it (lighthouse_interface; tests/test_interface.py checks it) and
+# its specification
+protocols/

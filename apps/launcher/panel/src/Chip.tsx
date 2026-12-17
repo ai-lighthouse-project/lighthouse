@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { ICONS } from "./icons";
 
 // a choice of the message box's line, as chat apps draw a composer's: its mark and its value -- or its mark alone

@@ -20,7 +20,7 @@ export function heldWhy(
 
 /** That there is no conversation yet: said under a view's blocks, or by a view that draws its frame itself. */
 export function noneYetWords(snapshot: boolean, status: string | undefined, writable: boolean): string {
-  if (snapshot) return "A snapshot has no conversation. Run `galaxia` live to see it.";
+  if (snapshot) return "A snapshot has no conversation. Run `lighthouse` live to see it.";
   if (status === "starting") return "Starting the agent…";
   return writable ? "No messages yet. Write one below." : "No messages yet.";
 }

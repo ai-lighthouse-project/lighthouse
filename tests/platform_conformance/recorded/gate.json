@@ -3,7 +3,7 @@
   [
    "notepad's hello",
    {
-    "protocol": "1.30",
+    "protocol": "1.31",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -63,7 +63,7 @@
   [
    "shelf's hello",
    {
-    "protocol": "1.30",
+    "protocol": "1.31",
     "calls": [
      "agents.answer",
      "agents.attach",
@@ -628,9 +628,9 @@
      "not_found",
      "layout.new_tab: no call a panel makes"
     ],
-    "layout.open_galaxia": [
+    "layout.open_lighthouse": [
      "not_found",
-     "layout.open_galaxia: no call a panel makes"
+     "layout.open_lighthouse: no call a panel makes"
     ],
     "layout.panel_menu": [
      "not_found",

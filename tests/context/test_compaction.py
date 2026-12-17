@@ -18,15 +18,15 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.interface import Context, Policy  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.interface import Context, Policy  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
 from context_lines import Requests, Typed  # noqa: E402
 from channels import ch  # noqa: E402
 from test_core import PREAMBLE, Recording, ScriptedLLM, conversation, user  # noqa: E402

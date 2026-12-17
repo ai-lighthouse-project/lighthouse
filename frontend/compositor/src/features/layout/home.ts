@@ -1,13 +1,13 @@
 // THE PAGE'S OWN HOME, as the layout reads it -- now that the list of actors is the Sidebar's (apps/sidebar, in its
-// frame): @galaxia/ui/home's rules (the ones the Sidebar, Groups and the Monitor read the same home by) over the page's
+// frame): @lighthouse/ui/home's rules (the ones the Sidebar, Groups and the Monitor read the same home by) over the page's
 // home (state.home), each read when asked, a group's open apps as group-apps.ts last read them, what the reader has seen
 // as the page keeps it. What a task holds and leads with, what an item is called and its state, a group's title and
 // coordinator agents -- by the names the layout's modules call them by.
-import * as HG from "@galaxia/ui/home/groups";
-import { APP, appItem, isApp } from "@galaxia/ui/home/keys";
-import * as HS from "@galaxia/ui/home/status";
-import * as HT from "@galaxia/ui/home/tasks";
-import type { Ctx } from "@galaxia/ui/home/types";
+import * as HG from "@lighthouse/ui/home/groups";
+import { APP, appItem, isApp } from "@lighthouse/ui/home/keys";
+import * as HS from "@lighthouse/ui/home/status";
+import * as HT from "@lighthouse/ui/home/tasks";
+import type { Ctx } from "@lighthouse/ui/home/types";
 import { openedActor } from "./chat-frames";
 import { seen } from "./seen";
 import { appInfo, gathererApps } from "./group-apps";

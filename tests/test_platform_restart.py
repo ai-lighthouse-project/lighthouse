@@ -1,8 +1,8 @@
-"""`lighthouse restart` (galaxia/cli/restart.py): the home's platform, a real process on a scratch home, stopped and
+"""`lighthouse restart` (lighthouse/cli/restart.py): the home's platform, a real process on a scratch home, stopped and
 started again where it was -- by a process of its own, which finishes even when the command's terminal closes under it --
 or started when none runs; a pid the address file names but no platform of the home answers for is never stopped. With
 no supervisor, the platform's agents are those of an agent service run outside one (as before step 22's supervisor:
-`python -m galaxia.agents.service`), which each platform here reaches over its socket."""
+`python -m lighthouse.agents.service`), which each platform here reaches over its socket."""
 import json
 import os
 import signal
@@ -17,10 +17,10 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.service import files as agent_service, where  # noqa: E402
-from galaxia.cli import restart, supervised  # noqa: E402
-from galaxia.core import home as core_home  # noqa: E402
-from galaxia.utils.processes import running  # noqa: E402
+from lighthouse.agents.service import files as agent_service, where  # noqa: E402
+from lighthouse.cli import restart, supervised  # noqa: E402
+from lighthouse.core import home as core_home  # noqa: E402
+from lighthouse.utils.processes import running  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -50,12 +50,12 @@ class RestartTest(unittest.TestCase):
         self.addCleanup(where.point_at, where.point_at(self.home))
         self.children = []                     # the platforms the test started itself
         self.started = []                      # pids of those a restart started, to stop after the test
-        self.env = {**os.environ, "PYTHONPATH": REPO, "GALAXIA_APPS_INDEX": "",   # its first run: nothing to install
-                    "GALAXIA_HOME": self.home}
-        for name in ("GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN", "GALAXIA_AGENT", "GALAXIA_PLATFORM"):
+        self.env = {**os.environ, "PYTHONPATH": REPO, "LIGHTHOUSE_APPS_INDEX": "",   # its first run: nothing to install
+                    "LIGHTHOUSE_HOME": self.home}
+        for name in ("LIGHTHOUSE_SUPERVISOR", "LIGHTHOUSE_SUPERVISOR_TOKEN", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM"):
             self.env.pop(name, None)
         os.makedirs(self.home)
-        agents = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.agents.service", "--home", self.home,
+        agents = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.agents.service", "--home", self.home,
                                    "--no-live-updates"], cwd=self.work, env=self.env, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         self.agents = agents
@@ -93,7 +93,7 @@ class RestartTest(unittest.TestCase):
         return proc
 
     def restart(self, *args):
-        with unittest.mock.patch.dict(os.environ, {"PYTHONPATH": REPO, "GALAXIA_APPS_INDEX": ""}):
+        with unittest.mock.patch.dict(os.environ, {"PYTHONPATH": REPO, "LIGHTHOUSE_APPS_INDEX": ""}):
             return restart.main(["--home", self.home, *args])
 
     def test_the_running_platform_is_stopped_and_started_again_where_it_was(self):
@@ -114,7 +114,7 @@ class RestartTest(unittest.TestCase):
     def test_the_restart_finishes_when_its_caller_is_killed_with_the_old_platform(self):
         port = free_port()
         old = self.platform(port)
-        caller = subprocess.Popen([sys.executable, "-m", "galaxia.cli.platform", "restart", "--home", self.home],
+        caller = subprocess.Popen([sys.executable, "-m", "lighthouse.cli.platform", "restart", "--home", self.home],
                                   cwd=REPO, env=self.env,                 # as restart() has it: no first run's apps
                                   stdin=subprocess.DEVNULL,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -170,23 +170,23 @@ class RestartTest(unittest.TestCase):
         self.assertEqual(restart.where(restart.running()[0], None, None), ("127.0.0.1", port, self.work))
 
     def test_the_new_one_s_environment_is_not_an_actor_s(self):
-        hooked = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:4113/h/g/l/1", "GALAXIA_AGENT": "a1", "CLAUDECODE": "1",
-                  "GALAXIA_PLATFORM": "http://127.0.0.1:4200", "GALAXIA_STUB_HARNESS": "1"}
-        from galaxia.agents.execution.runtime import launch           # (no ag of this Python's own put first on its PATH here)
+        hooked = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:4113/h/g/l/1", "LIGHTHOUSE_AGENT": "a1", "CLAUDECODE": "1",
+                  "LIGHTHOUSE_PLATFORM": "http://127.0.0.1:4200", "LIGHTHOUSE_STUB_HARNESS": "1"}
+        from lighthouse.agents.execution.runtime import launch           # (no ag of this Python's own put first on its PATH here)
         with unittest.mock.patch.dict(os.environ, hooked), unittest.mock.patch.object(launch, "own_ag", return_value=None):
             env = restart.environ()
-        for name in ("ANTHROPIC_BASE_URL", "GALAXIA_AGENT", "CLAUDECODE", "GALAXIA_PLATFORM"):
+        for name in ("ANTHROPIC_BASE_URL", "LIGHTHOUSE_AGENT", "CLAUDECODE", "LIGHTHOUSE_PLATFORM"):
             self.assertNotIn(name, env)
-        self.assertEqual((env["GALAXIA_STUB_HARNESS"], env["GALAXIA_HOME"]), ("1", self.home))   # one home
+        self.assertEqual((env["LIGHTHOUSE_STUB_HARNESS"], env["LIGHTHOUSE_HOME"]), ("1", self.home))   # one home
         self.assertEqual(env["PATH"], os.environ["PATH"])
 
     def test_what_ties_a_process_to_an_actor_is_what_the_agent_layer_sets(self):
         """The names the agent service gives the application (service/environment.py) are those the runtime sets in each agent's
         environment and ag's commands read."""
-        from galaxia.cli import actors
-        from galaxia.agents.service import environment
-        from galaxia.agents.execution.runtime import sessions
-        from galaxia.agents.model.agent import Agent
+        from lighthouse.cli import actors
+        from lighthouse.agents.service import environment
+        from lighthouse.agents.execution.runtime import sessions
+        from lighthouse.agents.model.agent import Agent
         self.assertEqual((environment.ACTOR_VAR, environment.PLATFORM_VAR), (sessions.ACTOR_VAR, sessions.PLATFORM_VAR))
         self.assertIn(environment.ACTOR_VAR, actors.ACTOR_VARS)
         self.assertEqual(environment.PLATFORM_VAR, actors.PLATFORM_VAR)

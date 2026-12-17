@@ -1,9 +1,9 @@
-// Finding the platform the app shows, or starting it (frontend/desktop/DESIGN.md, "The app"): the way `galaxia --open`
+// Finding the platform the app shows, or starting it (frontend/desktop/DESIGN.md, "The app"): the way `lighthouse --open`
 // does it on the home, serving the page on port 4200, or, if a platform of the same home is there already, opening
 // that one (application_layer/server/__main__.py: `_serves_this_home`, its /api/home). Plain Node, no Electron, so
 // it is tested on its own (test/platform.test.ts).
 import { spawn, spawnSync } from "node:child_process";
-import { accessSync, constants, lstatSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { accessSync, constants, mkdirSync, openSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -11,25 +11,17 @@ import path from "node:path";
 export const DEFAULT_PORT = 4200;
 export const START_WAIT = 120_000; // ms: a checkout's platform builds its page first (build.mjs --ensure)
 
-/** Lighthouse's home: the one given, else GALAXIA_HOME (or LIGHTHOUSE_HOME, its name since the rename to Lighthouse), else
- * ~/.galaxia where that is a folder of its own (the user's from before the rename), else ~/.lighthouse -- made absolute
- * as galaxia/core/home.py makes it (its `own_folder`), `~` the environment's HOME (else this process's home). */
+/** Lighthouse's home: the one given, else LIGHTHOUSE_HOME, else ~/.lighthouse -- made absolute as
+ * lighthouse/core/home.py makes it (its `own_folder`), `~` the environment's HOME (else this process's home). */
 export function homeOf(env: NodeJS.ProcessEnv, given?: string): string {
   const user = env.HOME || os.homedir();
-  const raw = given || env.GALAXIA_HOME || env.LIGHTHOUSE_HOME || ownFolder(".galaxia", ".lighthouse", user);
+  const raw = given || env.LIGHTHOUSE_HOME || ownFolder(".lighthouse", user);
   return path.resolve(raw.replace(/^~(?=$|\/)/, user));
 }
 
-/** `~/<before>` where a folder of that name is there, of its own (not a link), else `~/<now>` (core/home.py's
- * `own_folder`). */
-export function ownFolder(before: string, now: string, user: string = os.homedir()): string {
-  const old = path.join(user, before);
-  try {
-    if (lstatSync(old).isDirectory()) return old;
-  } catch {
-    // none there: its name now
-  }
-  return path.join(user, now);
+/** `~/<name>`, one of the user's own Lighthouse folders (core/home.py's `own_folder`). */
+export function ownFolder(name: string, user: string = os.homedir()): string {
+  return path.join(user, name);
 }
 
 export function urlOf(port: number): string {
@@ -73,11 +65,11 @@ export function probe(port: number, home: string, timeoutMs = 5000): Promise<Fou
   });
 }
 
-/** `galaxia`, the platform's command, on the PATH of `env`, or null. */
-export function findGalaxia(env: NodeJS.ProcessEnv): string | null {
+/** `lighthouse`, the platform's command, on the PATH of `env`, or null. */
+export function findLighthouse(env: NodeJS.ProcessEnv): string | null {
   for (const dir of (env.PATH || "").split(path.delimiter)) {
     if (!dir) continue;
-    const candidate = path.join(dir, "galaxia");
+    const candidate = path.join(dir, "lighthouse");
     try {
       accessSync(candidate, constants.X_OK);
       return candidate;
@@ -89,7 +81,7 @@ export function findGalaxia(env: NodeJS.ProcessEnv): string | null {
 }
 
 /** The environment of the user's login shell -- an app opened from the Finder or the Dock gets almost none of it (no
- * PATH to `galaxia`, none of the API keys the actors need) -- else `fallback`. */
+ * PATH to `lighthouse`, none of the API keys the actors need) -- else `fallback`. */
 export function loginEnv(fallback: NodeJS.ProcessEnv, shell = process.env.SHELL || "/bin/zsh"): NodeJS.ProcessEnv {
   const mark = "__ag_desktop_env__";
   const out = spawnSync(shell, ["-ilc", `printf ${mark}; env -0; printf ${mark}`], {
@@ -112,14 +104,14 @@ export type Started = { pid: number; log: string; exited: Promise<number | null>
 /** `lighthouse start --no-open` on `home`, at `port`, started on its own: the home's supervisor runs the platform, which runs
  * on after the app quits, as it does after the browser tab closes (frontend/desktop/DESIGN.md, "Decisions"); the command
  * itself returns once the platform answers. What it says goes to <home>/logs/desktop.log (Lighthouse's home:
- * galaxia/platform/src/shared/home_folder.ts). */
-export function startPlatform(galaxia: string, home: string, port: number, env: NodeJS.ProcessEnv): Started {
+ * lighthouse/platform/src/shared/home_folder.ts). */
+export function startPlatform(lighthouse: string, home: string, port: number, env: NodeJS.ProcessEnv): Started {
   const logs = path.join(home, "logs");
   mkdirSync(logs, { recursive: true });
   const log = path.join(logs, "desktop.log");
   const fd = openSync(log, "a");
-  const child = spawn(galaxia, ["start", "--no-open", "--port", String(port)], {
-    env: { ...env, GALAXIA_HOME: home },
+  const child = spawn(lighthouse, ["start", "--no-open", "--port", String(port)], {
+    env: { ...env, LIGHTHOUSE_HOME: home },
     cwd: os.homedir(),
     detached: true,
     stdio: ["ignore", fd, fd],
@@ -153,11 +145,11 @@ export async function waitFor(port: number, home: string, started: Started, time
       // `lighthouse start` returns once the platform answers (the supervisor runs it): looked at once more
       const again = ended === 0 ? await probe(port, home, 2000) : found;
       if (again.kind === "ours") return again.url;
-      throw new Error(`galaxia stopped (exit ${ended}):\n${tail(started.log)}`);
+      throw new Error(`lighthouse stopped (exit ${ended}):\n${tail(started.log)}`);
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error(`galaxia did not answer in ${Math.round(timeoutMs / 1000)} s:\n${tail(started.log)}`);
+  throw new Error(`lighthouse did not answer in ${Math.round(timeoutMs / 1000)} s:\n${tail(started.log)}`);
 }
 
 /** The platform to show: the home's own on `port` if it runs, else one started there. `env`: what to start it with. */
@@ -167,8 +159,8 @@ export async function connect(home: string, port: number, env: () => NodeJS.Proc
   if (found.kind === "other")
     throw new Error(`Port ${port} is taken by ${found.what}, so this home's platform can't start there.`);
   const startEnv = env();
-  const galaxia = findGalaxia(startEnv);
-  if (!galaxia)
-    throw new Error("Couldn't find galaxia on your shell's PATH. Install Lighthouse (its README, \"Develop\").");
-  return waitFor(port, home, startPlatform(galaxia, home, port, startEnv));
+  const lighthouse = findLighthouse(startEnv);
+  if (!lighthouse)
+    throw new Error("Couldn't find lighthouse on your shell's PATH. Install Lighthouse (its README, \"Develop\").");
+  return waitFor(port, home, startPlatform(lighthouse, home, port, startEnv));
 }

@@ -6,7 +6,7 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, currentOf, gathererOf, homeOf, openingOf, replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, AT, chatView, showEveryKind, testPage, turn } from "./testing";
 import type { Actor } from "./types";
 

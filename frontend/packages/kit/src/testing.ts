@@ -1,9 +1,9 @@
-// A fake Lighthouse in JavaScript (`@galaxia/kit/testing`), for the unit tests of a panel and of a feature of the page
-// ported to the `galaxia` interface (DESIGN.md, "The end", step 3): an in-memory `galaxia` object, the same calls and
+// A fake Lighthouse in JavaScript (`@lighthouse/kit/testing`), for the unit tests of a panel and of a feature of the page
+// ported to the `lighthouse` interface (DESIGN.md, "The end", step 3): an in-memory `lighthouse` object, the same calls and
 // types a panel's has -- public and system tier, built from the definition's tables as the panel kit's is
-// (@galaxia/protocol) -- each call checked as the platform checks it (the protocol's capability check, which the
+// (@lighthouse/protocol) -- each call checked as the platform checks it (the protocol's capability check, which the
 // interface's test vectors pin), answered by what the test gives or by defaults, its streams the test's to push into,
-// and every call recorded. The Python one is galaxia_app.testing's FakeGalaxia, for an app's backend. The kit's
+// and every call recorded. The Python one is lighthouse_app.testing's FakeLighthouse, for an app's backend. The kit's
 // README.md says how to use it.
 import {
   apiPath,
@@ -25,11 +25,11 @@ import {
   toolResult,
   TYPED,
   type CheckedManifest,
-  type GalaxiaStream,
-} from "@galaxia/protocol";
-import type { GalaxiaInstance } from "../galaxia";
+  type LighthouseStream,
+} from "@lighthouse/protocol";
+import type { LighthouseInstance } from "../lighthouse";
 import { endPresses, followPress } from "./press.js";
-import type { GalaxiaFirstParty } from "../galaxia-system";
+import type { LighthouseFirstParty } from "../lighthouse-system";
 
 /** What a call is answered with: a value, or fn(args) -> its value (or a promise of it; thrown: refused). A stream's:
  * a value, its first item; or fn(args, stream), which pushes its items itself. */
@@ -42,8 +42,8 @@ export interface FakeOptions {
   manifest?: CheckedManifest | null;
   /** Whether the app comes with Lighthouse (the system tier's need). Default: true with the default manifest, else false. */
   firstParty?: boolean;
-  /** The instance its panel shows -- `galaxia.instance` -- or null for none (the page's own: the compositor's). */
-  instance?: Partial<GalaxiaInstance> | null;
+  /** The instance its panel shows -- `lighthouse.instance` -- or null for none (the page's own: the compositor's). */
+  instance?: Partial<LighthouseInstance> | null;
   /** The channels of the agents attached to it. */
   attached?: string[];
   /** The calls served, as the platform's hello lists them (definition names, "agents.view"): any other refused as
@@ -52,7 +52,7 @@ export interface FakeOptions {
   calls?: readonly string[];
   /** Each call's answer, by its definition name (FakeAnswer). */
   answers?: Record<string, FakeAnswer>;
-  /** The platform's own origin (`galaxia.origin`). Default: http://127.0.0.1:4200. */
+  /** The platform's own origin (`lighthouse.origin`). Default: http://127.0.0.1:4200. */
   origin?: string;
 }
 
@@ -64,7 +64,7 @@ export interface FakeStream {
   readonly closed: boolean;
   /** An item, to each listener. */
   push(item: unknown): void;
-  /** It ended from Lighthouse's side; with `error`, failed (failure(kind, message), @galaxia/protocol). */
+  /** It ended from Lighthouse's side; with `error`, failed (failure(kind, message), @lighthouse/protocol). */
   end(error?: Error | null): void;
 }
 
@@ -117,9 +117,9 @@ const NOW_FIRST: Readonly<Record<string, unknown>> = {
 
 type Fn = (...a: unknown[]) => unknown;
 
-export class FakeGalaxia {
-  /** The `galaxia` object a panel (or a ported feature) is given. */
-  readonly galaxia: GalaxiaFirstParty;
+export class FakeLighthouse {
+  /** The `lighthouse` object a panel (or a ported feature) is given. */
+  readonly lighthouse: LighthouseFirstParty;
   /** Every call made, in order (those refused too). */
   readonly calls: FakeCall[] = [];
   /** The calls refused, and why: {call, kind, message}. */
@@ -142,7 +142,7 @@ export class FakeGalaxia {
   readonly #opening = new Map<string, ((s: FakeStream) => void)[]>();
   readonly #reopened = new Set<() => void>();
   readonly #handlers = new Map<string, Map<string, Fn[]>>();
-  readonly #instance: GalaxiaInstance | null;
+  readonly #instance: LighthouseInstance | null;
 
   constructor(o: FakeOptions = {}) {
     this.manifest = o.manifest === undefined ? DEFAULT_MANIFEST : o.manifest;
@@ -174,7 +174,7 @@ export class FakeGalaxia {
             .map(([n]) => n),
         ].filter((n, i, all) => all.indexOf(n) === i),
     );
-    this.galaxia = this.#build();
+    this.lighthouse = this.#build();
   }
 
   // ---------------------------------------------------------------- what the test does
@@ -255,19 +255,19 @@ export class FakeGalaxia {
 
   // ---------------------------------------------------------------- the object
 
-  #build(): GalaxiaFirstParty {
+  #build(): LighthouseFirstParty {
     const o: Record<string, unknown> = {};
     const call = (name: string, on: string) => {
-      const def = (on === "galaxia.system" ? SYSTEM : CALLS)[name];
+      const def = (on === "lighthouse.system" ? SYSTEM : CALLS)[name];
       const js = `${on}.${name.split(".")[0]}.${camel(name.split(".")[1])}`;
       return bindCall(
         js,
         def,
-        (args) => this.#ask(name, args, on === "galaxia.system"),
+        (args) => this.#ask(name, args, on === "lighthouse.system"),
         (args) => this.#open_(name, args),
       );
     };
-    bindParts(o, CALLS, (name) => call(name, "galaxia"));
+    bindParts(o, CALLS, (name) => call(name, "lighthouse"));
     for (const [name, h] of Object.entries(HANDLERS)) {
       const [part, what] = h.as.split(".");
       if (!o[part]) o[part] = {};
@@ -275,7 +275,7 @@ export class FakeGalaxia {
         ? (k: unknown, fn: Fn) => this.#register(name, String(k), fn)
         : (fn: Fn) => this.#register(name, "", fn);
     }
-    const system = bindParts({}, SYSTEM, (name) => call(name, "galaxia.system"));
+    const system = bindParts({}, SYSTEM, (name) => call(name, "lighthouse.system"));
     for (const part of Object.values(system)) Object.freeze(part);
     o.system = Object.freeze(system);
     const agents = o.agents as Record<string, unknown>,
@@ -317,7 +317,7 @@ export class FakeGalaxia {
       stream: (path: string, query?: Record<string, unknown>) => this.#open_("stream", { path, query }),
     });
     for (const part of Object.keys(o)) if (o[part] && typeof o[part] === "object") Object.freeze(o[part]);
-    return Object.freeze(o) as unknown as GalaxiaFirstParty;
+    return Object.freeze(o) as unknown as LighthouseFirstParty;
   }
 
   /** Why `name` is refused now, recorded; null: it may be made. The kit's own (request, stream) are never checked. */
@@ -415,7 +415,7 @@ export class FakeGalaxia {
     return null;
   }
 
-  #open_(name: string, args: Record<string, unknown>): GalaxiaStream<unknown> {
+  #open_(name: string, args: Record<string, unknown>): LighthouseStream<unknown> {
     const refused = this.#refusal(name, args);
     return makeStream((item, end) => {
       if (refused) {

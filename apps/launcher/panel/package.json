@@ -1,5 +1,5 @@
 {
-  "name": "@galaxia/app-launcher",
+  "name": "@lighthouse/app-launcher",
   "private": true,
   "description": "The Launcher's panel (apps/launcher, a first party app): a new tab's page -- a message box for a new actor, where it starts, and the apps to open instead -- built (vite) into dist/, which its manifest's [panel] entry names and the server serves on the app's own origin",
   "type": "module",
@@ -25,10 +25,10 @@
     "vitest": "~5.0.5"
   },
   "dependencies": {
-    "@galaxia/kit": "workspace:*",
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*",
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/kit": "workspace:*",
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-popover": "^1.1.15",
     "react": "^19.3.1",

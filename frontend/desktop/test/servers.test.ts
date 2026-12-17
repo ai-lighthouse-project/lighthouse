@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { ownFolder } from "../src/platform.ts";
-import { clientsRoot, clientWindows, galaxiaAt, serverWindowAt } from "../src/servers.ts";
+import { clientsRoot, clientWindows, lighthouseAt, serverWindowAt } from "../src/servers.ts";
 
 const home = mkdtempSync(path.join(os.tmpdir(), "ag-desktop-servers-"));
 after(() => rmSync(home, { recursive: true, force: true }));
@@ -54,17 +54,15 @@ describe("this machine's clients, each a window onto its server", () => {
     return folder;
   }
 
-  test("where they live: GALAXIA_CLIENTS, else ~/.galaxia-clients where that is there, else ~/.lighthouse-clients", () => {
-    assert.equal(clientsRoot({ GALAXIA_CLIENTS: root }), root);
-    assert.equal(clientsRoot({ LIGHTHOUSE_CLIENTS: root }), root); // (its name since the rename to Lighthouse)
+  test("where they live: LIGHTHOUSE_CLIENTS, else ~/.lighthouse-clients where that is there, else ~/.lighthouse-clients", () => {
+    assert.equal(clientsRoot({ LIGHTHOUSE_CLIENTS: root }), root);
+    assert.equal(clientsRoot({ LIGHTHOUSE_CLIENTS: root }), root);
     // (HOME a folder of the test's own: what this machine's home holds is never read)
     const top = mkdtempSync(path.join(os.tmpdir(), "gx-own-"));
     try {
       assert.equal(clientsRoot({ HOME: top }), path.join(top, ".lighthouse-clients"));
-      assert.equal(clientsRoot({ HOME: top, GALAXIA_CLIENTS: "~/c" }), path.join(top, "c"));
-      mkdirSync(path.join(top, ".galaxia-clients"));
-      assert.equal(clientsRoot({ HOME: top }), path.join(top, ".galaxia-clients"));
-      assert.equal(ownFolder(".galaxia-clients", ".lighthouse-clients", top), path.join(top, ".galaxia-clients"));
+      assert.equal(clientsRoot({ HOME: top, LIGHTHOUSE_CLIENTS: "~/c" }), path.join(top, "c"));
+      assert.equal(ownFolder(".lighthouse-clients", top), path.join(top, ".lighthouse-clients"));
     } finally {
       rmSync(top, { recursive: true, force: true });
     }
@@ -96,28 +94,28 @@ describe("(step 34) a Lighthouse page this machine serves, by its folder", () =>
   test("a home's: its own address", () => {
     const h = at("home");
     mkdirSync(h, { recursive: true });
-    writeFileSync(path.join(h, "galaxia.db"), "");
+    writeFileSync(path.join(h, "lighthouse.db"), "");
     said(h, "http://127.0.0.1:4934");
-    assert.deepEqual(galaxiaAt(h), { machine: h, folder: h, origin: "http://127.0.0.1:4934" });
+    assert.deepEqual(lighthouseAt(h), { machine: h, folder: h, origin: "http://127.0.0.1:4934" });
   });
 
   test("(step 42) an instance's: its own address, its data in its server's folder", () => {
     const h = at("instance");
     mkdirSync(h, { recursive: true });
-    writeFileSync(path.join(h, "data.json"), JSON.stringify({ folder: at("instance-server") })); // (no galaxia.db here)
+    writeFileSync(path.join(h, "data.json"), JSON.stringify({ folder: at("instance-server") })); // (no lighthouse.db here)
     said(h, "http://127.0.0.1:4935");
-    assert.deepEqual(galaxiaAt(h), { machine: h, folder: h, origin: "http://127.0.0.1:4935" });
+    assert.deepEqual(lighthouseAt(h), { machine: h, folder: h, origin: "http://127.0.0.1:4935" });
   });
 
   test("(step 42) a server's folder: no Lighthouse to open, its data alone", () => {
     const s = at("server");
     mkdirSync(path.join(s, "agents"), { recursive: true });
-    for (const f of ["galaxia.db", "log.db", path.join("agents", "agents.db")]) writeFileSync(path.join(s, f), "");
+    for (const f of ["lighthouse.db", "log.db", path.join("agents", "agents.db")]) writeFileSync(path.join(s, f), "");
     writeFileSync(path.join(s, "role.json"), JSON.stringify({ role: "server" }));
     said(s, "http://127.0.0.1:4936"); // (even an address there: no page of its own)
-    assert.equal(galaxiaAt(s), null);
+    assert.equal(lighthouseAt(s), null);
     writeFileSync(path.join(s, "role.json"), "{not json"); // (a role.json that says nothing: a home's folder as before)
-    assert.deepEqual(galaxiaAt(s), { machine: s, folder: s, origin: "http://127.0.0.1:4936" });
+    assert.deepEqual(lighthouseAt(s), { machine: s, folder: s, origin: "http://127.0.0.1:4936" });
   });
 
   test("a client's: its window's address", () => {
@@ -125,7 +123,7 @@ describe("(step 34) a Lighthouse page this machine serves, by its folder", () =>
     mkdirSync(c, { recursive: true });
     writeFileSync(path.join(c, "client.json"), JSON.stringify({ server: "gcpt", as: "mac" }));
     said(path.join(c, "windows", "gcpt"), "http://127.0.0.1:58698");
-    assert.deepEqual(galaxiaAt(c), {
+    assert.deepEqual(lighthouseAt(c), {
       machine: "gcpt",
       folder: path.join(c, "windows", "gcpt"),
       origin: "http://127.0.0.1:58698",
@@ -135,21 +133,21 @@ describe("(step 34) a Lighthouse page this machine serves, by its folder", () =>
   test("refused: no Lighthouse there, no page now, or a page not this machine's", () => {
     const plain = at("plain");
     said(plain, "http://127.0.0.1:5000"); // (an address, but no home or client)
-    assert.equal(galaxiaAt(plain), null);
+    assert.equal(lighthouseAt(plain), null);
     const off = at("off");
     mkdirSync(off, { recursive: true });
-    writeFileSync(path.join(off, "galaxia.db"), ""); // (a home serving no page now)
-    assert.equal(galaxiaAt(off), null);
+    writeFileSync(path.join(off, "lighthouse.db"), ""); // (a home serving no page now)
+    assert.equal(lighthouseAt(off), null);
     const far = at("far");
     mkdirSync(far, { recursive: true });
     writeFileSync(path.join(far, "log.db"), "");
     said(far, "http://10.0.0.5:4200"); // (a page elsewhere)
-    assert.equal(galaxiaAt(far), null);
+    assert.equal(lighthouseAt(far), null);
     const sly = at("sly");
     mkdirSync(sly, { recursive: true });
-    writeFileSync(path.join(sly, "galaxia.db"), "");
+    writeFileSync(path.join(sly, "lighthouse.db"), "");
     said(sly, "https://example.com"); // (not a page here at all)
-    assert.equal(galaxiaAt(sly), null);
-    assert.equal(galaxiaAt(at("none")), null);
+    assert.equal(lighthouseAt(sly), null);
+    assert.equal(lighthouseAt(at("none")), null);
   });
 });

@@ -9,16 +9,16 @@ A throwaway prototype (an Electron shell around a test platform, kept outside th
 
 **Since the Browser became an app (2026-11-07, DESIGN.md, "Apps: the platform"):** the Browser's code is
 the Browser app's -- since 2026-11-25 a repository of its own, github.com/ai-lighthouse-project/lighthouse-browser (its package
-`galaxia_browser/`: `core.py` was `ag_dashboard/browser.py`, `video.py` was `browser_video.py`) -- its view a panel in
+`lighthouse_browser/`: `core.py` was `ag_dashboard/browser.py`, `video.py` was `browser_video.py`) -- its view a panel in
 an iframe on its own origin above its actor. The app's end-to-end tests that drive it (browser, links and tasks specs)
-take it from a clone, `GALAXIA_BROWSER_APP` (e2e/apps.ts), and are skipped without one (spelling's, Notes: `GALAXIA_NOTES_APP`). What below names those files means
+take it from a clone, `LIGHTHOUSE_BROWSER_APP` (e2e/apps.ts), and are skipped without one (spelling's, Notes: `LIGHTHOUSE_NOTES_APP`). What below names those files means
 them there. Three things work differently, and generally -- for any app that asks the `native_view` capability, not the
 Browser alone:
 - **Where a page goes:** the page no longer marks its panes for the preload to scan. The app's panel reports where its
-  screen is (the panel kit's `galaxia.ui.nativePlace`), the page offsets that by the panel's frame, checks the
+  screen is (the panel kit's `lighthouse.ui.nativePlace`), the page offsets that by the panel's frame, checks the
   platform's own overlays over it, and hands the list to the preload (`agApp.place`); a still picture goes back through
-  the page to the panel (`galaxia.ui.nativeStills`), which says once it is drawn (`galaxia.ui.nativeDrawn`; the
-  preload's `agApp.onStill`, `agApp.stillDrawn`). Since the Browser runs in a process of its own (galaxia_app), the
+  the page to the panel (`lighthouse.ui.nativeStills`), which says once it is drawn (`lighthouse.ui.nativeDrawn`; the
+  preload's `agApp.onStill`, `agApp.stillDrawn`). Since the Browser runs in a process of its own (lighthouse_app), the
   platform relays the link to that process as its `native` stream.
 - **The link** (`/api/desktop`) is the app host's (application_layer/server/api/apps.py, `desktop.py`'s token): it hands it to each
   such app, every message tagged with its app ("app"). The desktop app keeps each app's pages apart -- made, seen,
@@ -30,7 +30,7 @@ The app is the platform in a window of its own, with one difference: a Browser's
 page inside the Browser pane, not a streamed picture of a hidden Chrome tab.
 
 **Otherwise the app works exactly as the platform does now** (decided 2026-11-04). It shows the same page, from the
-same server, with the same views, panels, settings and keys. Nothing else gets an app-only version, and `galaxia`
+same server, with the same views, panels, settings and keys. Nothing else gets an app-only version, and `lighthouse`
 stays as it is. Everything below is about the Browser, or about running the platform in a window.
 
 ## Why
@@ -94,11 +94,11 @@ the ag app (Electron)                                     the platform server (P
 ### The app
 
 - Electron, a pinned version, in `frontend/desktop/` (TypeScript: the main process and a preload), built with the repo's pnpm.
-- **Starting:** it finds the home's running platform the way `galaxia --open` does (`_serves_this_home`: its
+- **Starting:** it finds the home's running platform the way `lighthouse --open` does (`_serves_this_home`: its
   `/api/home`), and if none is running, starts `lighthouse start --no-open` detached, so actors outlive the app as they outlive a
-  browser tab today. It needs Lighthouse installed (`galaxia` on the PATH); bundling Python comes later, if at all. So
+  browser tab today. It needs Lighthouse installed (`lighthouse` on the PATH); bundling Python comes later, if at all. So
   relaunching the app never restarts the platform: `lighthouse restart` does
-  (galaxia/cli/restart.py), and the app's link reconnects by itself. Its own note, "Starting the
+  (lighthouse/cli/restart.py), and the app's link reconnects by itself. Its own note, "Starting the
   platform…", shows meanwhile, and the platform's page loads only once the note's load is over (`src/shown.ts`, since
   2026-11-28): Electron settles a load by the window's next one finishing or failing, whichever load it is, so the page
   of a platform found at once, loaded over the note still loading, took the note's cut-off load (ERR_ABORTED, -3) for
@@ -249,7 +249,7 @@ A native view is drawn above the page's HTML, so anything the platform draws ove
   clickable and the page hidden, until the page was loaded again. A panel's own drag in its frame -- Chat's pane by its
   head, a row out of the Sidebar, the line in a minimized Chat, rows picked in History -- never hears that release
   either: the page tells every panel (`released`), and the panel kit ends the presses it follows (its
-  `galaxia.ui.followPress`, which ends them on the same signs in the frame's own window; ui.drag follows its press so).
+  `lighthouse.ui.followPress`, which ends them on the same signs in the frame's own window; ui.drag follows its press so).
   e2e/drag.spec.ts: a bar, and Chat's pane by its head, let go over a native page; a bar beside a Browser dragged,
   stacked and side by side, what the window draws in the pane looked at each step: the page as laid out at the pane's
   size then.
@@ -317,22 +317,22 @@ sign-ins (tested 2026-11-03).
 From `frontend/desktop/`, after `pnpm install` at the repository's root (the front end's workspace: it also downloads
 Electron's app, this package's postinstall -- which the page's build, installing with `--ignore-scripts`, does not):
 
-    pnpm start                          # the app, on Lighthouse's home (GALAXIA_HOME, else ~/.galaxia), its platform on port 4200
+    pnpm start                          # the app, on Lighthouse's home (LIGHTHOUSE_HOME, else ~/.lighthouse), its platform on port 4200
     pnpm start -- --home DIR --port N   # another home, or port
     pnpm test                           # unit tests (CI runs these, with the types)
-    GALAXIA_PYTHON=<a Python with ag's platform packages> pnpm e2e   # the app end to end, with real platforms
+    LIGHTHOUSE_PYTHON=<a Python with ag's platform packages> pnpm e2e   # the app end to end, with real platforms
 
-The end-to-end tests take the Browser and Notes apps from clones, `GALAXIA_BROWSER_APP` and `GALAXIA_NOTES_APP`
+The end-to-end tests take the Browser and Notes apps from clones, `LIGHTHOUSE_BROWSER_APP` and `LIGHTHOUSE_NOTES_APP`
 (`e2e/apps.ts`; a spec without its app is skipped), and listen on `AG_E2E_PORT` and the ports after it if it is given
 (`e2e/ports.ts`: each spec a block of its own, its homes' apps' panels' ports too), else on free ones the system gives.
 They reach the platform's page as its own browser tests do: the list is the Sidebar's, in its frame
-(`galaxia/testing/e2e/sidebar.ts`, through `e2e/page.ts`), an actor's pane Chat's.
+(`lighthouse/testing/e2e/sidebar.ts`, through `e2e/page.ts`), an actor's pane Chat's.
 
 ### Its end-to-end tests, out of sight
 
 The apps the tests start never come in front of the app the user is in, so the tests run while the user works on the
 same Mac, and several runs side by side don't take the front from one another. `e2e/apps.ts` starts each with
-`GALAXIA_DESKTOP_UNSEEN=1`, and `src/unseen.ts` then keeps the app out of the way:
+`LIGHTHOUSE_DESKTOP_UNSEEN=1`, and `src/unseen.ts` then keeps the app out of the way:
 
 - it has no Dock icon and is never the active app (macOS's "accessory" policy);
 - its windows are shown without activating it, transparent, letting the pointer through, and above other apps'
@@ -351,7 +351,7 @@ same Mac, and several runs side by side don't take the front from one another. `
 `isFocused`, `BrowserWindow.getFocusedWindow`, the app's `focus` and `show`, and each page's `emit` of its mouse
 events). The app and the tests call Electron as they always do, and `main.ts` only makes its windows hidden in this
 mode, then shows them. Without the variable nothing changes. To watch a run, its windows shown and brought in front as
-before, set `GALAXIA_E2E_FRONT=1`. A test of what only the OS's own focus shows runs only then, and is skipped
+before, set `LIGHTHOUSE_E2E_FRONT=1`. A test of what only the OS's own focus shows runs only then, and is skipped
 otherwise (`FRONT` in `e2e/apps.ts`: `browser.spec.ts`'s test of where the keys go).
 
 The app's own files (its window's place, the sites' permissions, the Browsers' profiles) are in Lighthouse's home,
@@ -361,9 +361,8 @@ On a Mac, `pnpm start` runs the app as **Lighthouse** (`scripts/bundle.mjs`). ma
 and the menu bar, and its icon, from the bundle it runs from, which for `electron .` is Electron's own. So the script
 makes `out/Lighthouse.app` the first time and again after Electron, the icon or the script changes:
 - Electron's app, cloned so it takes almost no disk, with Lighthouse's name, its own bundle id
-  (`io.github.ai-lighthouse-project.lighthouse`; before the rename to Lighthouse, `out/Galaxia.app` and
-  `io.github.szeighami.galaxia`, left as it was) and
-  `icon.icns`;
+  (`io.github.ai-lighthouse-project.lighthouse`; the app made before the rename, with its own name and id, left as
+  it was) and `icon.icns`;
 - its code a link to this folder, so it always runs this checkout's `dist/`;
 - signed ad hoc, for this Mac only.
 

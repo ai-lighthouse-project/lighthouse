@@ -3,7 +3,7 @@
 // to install and those that couldn't load; a row's details beside the list; installing from a folder or git URL (staged,
 // checked, then asked with what it may do), updating an app from git and uninstalling one, each asked first; one of
 // Lighthouse's apps a new home installs in the background said installing, then failed with why, and retried; an agent's
-// request to install one put to the reader. The server's side (the panel's `galaxia`'s apps.* calls, over its own
+// request to install one put to the reader. The server's side (the panel's `lighthouse`'s apps.* calls, over its own
 // connection) is the test's own here: the run's home is shared, and installing would change it.
 import type { Page } from "@playwright/test";
 import { expect, holdCalls, pageHomeRouted, test } from "./test";
@@ -34,7 +34,7 @@ const BROWSER: App = {
   can: ["a native web view over its panel, in the desktop app"],
   schedules: [],
   open: { demo: 3, other: 1 },
-  data: { path: "~/.galaxia/apps/browser/data", bytes: 393216, there: true },
+  data: { path: "~/.lighthouse/apps/browser/data", bytes: 393216, there: true },
 };
 const STANDUP: App = {
   name: "standup",
@@ -54,7 +54,7 @@ const STANDUP: App = {
   can: [],
   schedules: ["at 18:00"],
   open: {},
-  data: { path: "~/.galaxia/apps/standup/data", bytes: 0, there: false },
+  data: { path: "~/.lighthouse/apps/standup/data", bytes: 0, there: false },
 };
 // Lighthouse's own executor (step 23): every agent started has its own (step 25), so its details choose no executor
 const EXECUTOR: App = {
@@ -62,7 +62,7 @@ const EXECUTOR: App = {
   label: "Executor",
   version: "1",
   description: "runs agents' commands and file tools on its machine",
-  origin: "galaxia",
+  origin: "lighthouse",
   kind: "",
   source: "",
   commit: "",
@@ -73,7 +73,7 @@ const EXECUTOR: App = {
   can: ["running processes of its own under its machine's supervisor"],
   schedules: [],
   open: {},
-  data: { path: "~/.galaxia/apps/executor/data", bytes: 0, there: false },
+  data: { path: "~/.lighthouse/apps/executor/data", bytes: 0, there: false },
 };
 // one of Lighthouse's index, a new home's: being installed by its first run (state), or failed there (error)
 const NEWS: App = {
@@ -87,7 +87,7 @@ const NEWS: App = {
   default: true,
   state: "installing",
   error: "",
-  data: { path: "~/.galaxia/apps/paper_news/data", bytes: 7340032, there: true },
+  data: { path: "~/.lighthouse/apps/paper_news/data", bytes: 7340032, there: true },
 };
 const PAGER = {
   name: "pager",
@@ -107,7 +107,7 @@ const PAGER = {
   id: "a".repeat(32),
 };
 
-// The catalog as the test changes it, and each call Settings' panel makes of the app manager (its `galaxia`'s apps.*,
+// The catalog as the test changes it, and each call Settings' panel makes of the app manager (its `lighthouse`'s apps.*,
 // the system tier's manage_apps), answered here and kept. Before the panel opens: its connection's calls held so.
 async function appsHome(page: Page) {
   const state = {

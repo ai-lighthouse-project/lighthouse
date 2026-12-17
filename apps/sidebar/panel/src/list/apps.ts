@@ -82,7 +82,7 @@ export function appsFromHome(home: PageHome): boolean {
   return true;
 }
 // (Of a home without `instances`: appsFromHome takes a home's own.) The instances a home's `app_groups` has (the host's
-// open ones), as the last home had them: one there then and not now was closed -- by its app itself (galaxia's
+// open ones), as the last home had them: one there then and not now was closed -- by its app itself (lighthouse's
 // instances.close), another page, a group's merge -- and its group's apps are read again at once, its row gone as the
 // reader's × makes it go (its panel, where one shows it, closed by its own stream's word: apps/host.ts's `closed`); one
 // there now and not then was opened -- by the page (an intent, a link), an agent, another page -- and its group's apps

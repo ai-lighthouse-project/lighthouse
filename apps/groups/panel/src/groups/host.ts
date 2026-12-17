@@ -1,7 +1,7 @@
 // What Groups asks of what is around it -- Lighthouse's calls, the home, the page -- one interface, filled by its frame
 // (frame.ts: the overlay slot's, DESIGN.md "The end", step 10), as the page filled it while Manage groups was drawn in
 // the page, and as a test does (testing.ts). Each member says what it is in the frame.
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
+import type { LighthouseFirstParty } from "@lighthouse/kit/lighthouse-system";
 import type { Actor, AppItem, AppManifest, Home } from "./model/types";
 
 /** What a change of groups took, for the page to follow (in a frame: the system tier's layout.follow): the group it
@@ -18,10 +18,10 @@ export interface Follow {
 }
 
 /** Lighthouse's calls Groups makes: groups.* and folders.* (capability `organize`). */
-export type GroupsCalls = Pick<GalaxiaFirstParty["system"], "tree">;
+export type GroupsCalls = Pick<LighthouseFirstParty["system"], "tree">;
 
 export interface GroupsHost {
-  /** the server's calls (the panel's galaxia.system) */
+  /** the server's calls (the panel's lighthouse.system) */
   readonly calls: GroupsCalls;
   /** the home now -- null before it is read (in a frame: home.watch, followed) -- and its changes, each told */
   home(): Home | null;

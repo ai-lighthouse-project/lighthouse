@@ -1,5 +1,5 @@
 // The interface's data as the protocol has it (interface.gen.ts, made by scripts/gen-interface.mjs: `pnpm
-// gen:interface`) is the interface's (galaxia/platform/protocols/), and the manifest's tables
+// gen:interface`) is the interface's (lighthouse/platform/protocols/), and the manifest's tables
 // made of it name what the Python's do.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,7 +22,7 @@ import {
   toDict,
 } from "./index.ts";
 
-const DATA = path.resolve(import.meta.dirname, "../../../../galaxia/platform/protocols");
+const DATA = path.resolve(import.meta.dirname, "../../../../lighthouse/platform/protocols");
 const read = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DATA, name), "utf8"));
 
 describe("the interface's data", () => {

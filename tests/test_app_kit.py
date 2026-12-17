@@ -1,4 +1,4 @@
-"""What an app is to Lighthouse, besides galaxia_app's own tests: its manifest as galaxia_app reads it; its links and its
+"""What an app is to Lighthouse, besides lighthouse_app's own tests: its manifest as lighthouse_app reads it; its links and its
 context events; the panel kit the platform serves (frontend/packages/kit's build)."""
 import json
 import os
@@ -12,9 +12,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia_interface import events, links, manifest  # noqa: E402
-from galaxia_interface.manifest import ManifestError  # noqa: E402
-from galaxia_interface.manifest import EventDef, PropertyDef  # noqa: E402
+from lighthouse_interface import events, links, manifest  # noqa: E402
+from lighthouse_interface.manifest import ManifestError  # noqa: E402
+from lighthouse_interface.manifest import EventDef, PropertyDef  # noqa: E402
 
 FULL = """
 name = "notes"
@@ -85,11 +85,11 @@ def without(toml: str, block: str) -> str:
 
 
 class PanelKitTest(unittest.TestCase):
-    """The panels' kit (js/kit.js, at /_galaxia/kit.js), its `el` what each panel builds with; the panel kit
-    (/_galaxia/galaxia.js) -- each as its build makes it, where the platform serves it from (build.mjs's `places`:
+    """The panels' kit (js/kit.js, at /_lighthouse/kit.js), its `el` what each panel builds with; the panel kit
+    (/_lighthouse/lighthouse.js) -- each as its build makes it, where the platform serves it from (build.mjs's `places`:
     the panel kit's build)."""
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    KIT = os.path.join(ROOT, "galaxia", "platform", "panel_kit")
+    KIT = os.path.join(ROOT, "lighthouse", "platform", "panel_kit")
 
     def test_el_sets_what_it_is_given_and_leaves_out_what_is_not(self):
         if not shutil.which("node"):
@@ -141,19 +141,19 @@ class PanelKitTest(unittest.TestCase):
             const hello = { protocol: "1.0", instance: { app: "a", group: "g", id: "i" } };
             const waits = (ms) => timers.filter((t) => t.ms === ms);        // the page's calls' (30 s), the connection's tries
             (async () => {
-              const first = window.Galaxia.connect().then(() => "ok", (e) => e.message);
+              const first = window.Lighthouse.connect().then(() => "ok", (e) => e.message);
               fire(0);
               reply({ re: posted[0].id, ok: true, value: hello });   // too late: ignored
               const out = { hello: await first, waits: [timers[0].ms] };
               out.tried = waits(1000).map((t) => t.live);                // its connection's next try: none
-              const again = window.Galaxia.connect();                  // answered in time: its timer cleared
+              const again = window.Lighthouse.connect();                  // answered in time: its timer cleared
               reply({ re: posted[1].id, ok: true, value: hello });
               await again;
               out.cleared = !waits(30000)[1].live;
-              const galaxia = await again;
+              const lighthouse = await again;
               const n = timers.length;
-              const focus = galaxia.ui.focus("c1").then(() => "ok", (e) => e.message);   // the page's
-              const read = galaxia.events.read(["x"]).then(() => "ok", (e) => e.message);  // the connection's: closed
+              const focus = lighthouse.ui.focus("c1").then(() => "ok", (e) => e.message);   // the page's
+              const read = lighthouse.events.read(["x"]).then(() => "ok", (e) => e.message);  // the connection's: closed
               out.waits.push(timers[n].ms);
               out.timers = timers.length - n;
               fire(n);
@@ -161,7 +161,7 @@ class PanelKitTest(unittest.TestCase):
               console.log(JSON.stringify(out));
             })();
         """)
-        with open(os.path.join(self.KIT, "galaxia.js"), encoding="utf-8") as fh:          # (as it is served: built)
+        with open(os.path.join(self.KIT, "lighthouse.js"), encoding="utf-8") as fh:          # (as it is served: built)
             script %= fh.read()
         got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(got["hello"], "_hello: the platform did not answer in 30 s")
@@ -183,7 +183,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual([t.name for t in m.tools], ["add", "pick"])
         self.assertEqual(m.tool("pick").handled_by, "panel")
         self.assertEqual(m.tool("pick").input_schema, {"type": "object", "properties": {}})
-        self.assertEqual(m.events[0], EventDef("notes.added", (PropertyDef("by"),               # plain data, galaxia_app's
+        self.assertEqual(m.events[0], EventDef("notes.added", (PropertyDef("by"),               # plain data, lighthouse_app's
                                                                 PropertyDef("note", required=True, identifies=True))))
         self.assertEqual(m.pollers[0].catalog(m.folder),
                          {"class": "InboxPoller", "args": {"root": "{cwd}"},

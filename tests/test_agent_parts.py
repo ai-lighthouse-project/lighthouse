@@ -1,5 +1,5 @@
 """The agent layer's parts as the agent service holds them (DESIGN.md, "Step 22: the agent layer by its parts"; "As built
-(22.4a)"): each part's interface (galaxia/agents/protocols/execution.py, organization.py, knowledge.py) and what
+(22.4a)"): each part's interface (lighthouse/agents/protocols/execution.py, organization.py, knowledge.py) and what
 satisfies it -- the runtime's registry and its table of calls (runtime/part.py), organization's and knowledge's tables
 (organization/part.py, knowledge/part.py), organization's classes -- held to one another: every call the interface
 declares is there, nothing more, each taking the parameters the interface says (their names, kinds and which have a
@@ -14,12 +14,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.knowledge.part import KNOWN, Known  # noqa: E402
-from galaxia.agents.organization import groups, reach  # noqa: E402
-from galaxia.agents.organization.part import ORGANIZED, Organized  # noqa: E402
-from galaxia.agents.protocols import execution, knowledge, organization  # noqa: E402
-from galaxia.agents.execution.runtime.part import RUNTIME, Runtimes  # noqa: E402
-from galaxia.agents.execution.runtime.registry import Sessions  # noqa: E402
+from lighthouse.agents.knowledge.part import KNOWN, Known  # noqa: E402
+from lighthouse.agents.organization import groups, reach  # noqa: E402
+from lighthouse.agents.organization.part import ORGANIZED, Organized  # noqa: E402
+from lighthouse.agents.protocols import execution, knowledge, organization  # noqa: E402
+from lighthouse.agents.execution.runtime.part import RUNTIME, Runtimes  # noqa: E402
+from lighthouse.agents.execution.runtime.registry import Sessions  # noqa: E402
 
 
 def _members(protocol):
@@ -92,7 +92,7 @@ class InterfacesTest(unittest.TestCase):
     def test_a_patched_call_is_the_one_made(self):
         """A call is the module's own, looked up as it is made: a test that patches the module patches it here."""
         from unittest import mock
-        from galaxia.agents.execution.runtime import sessions
+        from lighthouse.agents.execution.runtime import sessions
         with mock.patch.object(sessions, "available", return_value=["x"]):
             self.assertEqual(RUNTIME.available(), ["x"])
         with mock.patch.object(sessions, "TERMINALS", False):

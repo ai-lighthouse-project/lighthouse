@@ -1,8 +1,8 @@
-"""Which ag the agent layer runs (galaxia/agents/execution/runtime/launch.py's `home_command`, `own_ag`, `ag_folder`, `agent_env`):
+"""Which ag the agent layer runs (lighthouse/agents/execution/runtime/launch.py's `home_command`, `own_ag`, `ag_folder`, `agent_env`):
 this Python's own -- the one its installation has, Lighthouse's own (its ag/) -- whatever `ag` comes first on the PATH, and
 whatever ag's checkout the working directory or PYTHONPATH hold (the user's ~/.local/bin/ag, actor-gatherer's checkout:
 another ag): the context code it still runs as a command, and an agent's `ag`, the same one, first on its PATH, no
-other ag on its PYTHONPATH. An agent itself runs no ag: its harness's class launches it (galaxia/agents/execution/harnesses/).
+other ag on its PYTHONPATH. An agent itself runs no ag: its harness's class launches it (lighthouse/agents/execution/harnesses/).
 The daemon's own: test_daemon.py's OwnAgTest."""
 
 import contextlib
@@ -19,11 +19,11 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402
-from galaxia.agents.execution.runtime import launch, sessions  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
-from galaxia.core import home  # noqa: E402
-from galaxia.core import home as own  # noqa: E402
+import lighthouse  # noqa: E402
+from lighthouse.agents.execution.runtime import launch, sessions  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
+from lighthouse.core import home  # noqa: E402
+from lighthouse.core import home as own  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Another ag's `ag`, as the user's ~/.local/bin/ag is actor-gatherer's: it says it ran, in the file DECOY_LOG names.
@@ -41,17 +41,17 @@ sys.exit(7)
 
 def decoys(top: str) -> dict:
     """Another ag in every place one may be found: an `ag` on the PATH (bin/), a checkout of one (checkout/: its `ag`
-    and `harness_kit` packages, `galaxia.cli` saying it ran), and the modules it gives an agent's Python
-    (checkout/galaxia/cli/pylib: agapps)."""
+    and `harness_kit` packages, `lighthouse.cli` saying it ran), and the modules it gives an agent's Python
+    (checkout/lighthouse/cli/pylib: agapps)."""
     bin_dir, checkout = os.path.join(top, "bin"), os.path.join(top, "checkout")
-    pylib = os.path.join(checkout, "galaxia", "cli", "pylib")
+    pylib = os.path.join(checkout, "lighthouse", "cli", "pylib")
     for folder in (bin_dir, pylib, os.path.join(checkout, "harness_kit")):
         os.makedirs(folder)
-    with open(os.path.join(bin_dir, launch.COMMAND), "w") as fh:          # another `galaxia` on the PATH
+    with open(os.path.join(bin_dir, launch.COMMAND), "w") as fh:          # another `lighthouse` on the PATH
         fh.write(DECOY)
     os.chmod(os.path.join(bin_dir, launch.COMMAND), 0o755)
-    for path, text in (("ag/__init__.py", ""), ("galaxia/cli/__init__.py", ""), ("galaxia/cli/__main__.py", DECOY_MAIN),
-                       ("galaxia/cli/main.py", DECOY_MAIN), ("harness_kit/__init__.py", ""), ("galaxia/cli/pylib/agapps.py", "")):
+    for path, text in (("ag/__init__.py", ""), ("lighthouse/cli/__init__.py", ""), ("lighthouse/cli/__main__.py", DECOY_MAIN),
+                       ("lighthouse/cli/main.py", DECOY_MAIN), ("harness_kit/__init__.py", ""), ("lighthouse/cli/pylib/agapps.py", "")):
         os.makedirs(os.path.dirname(os.path.join(checkout, path)), exist_ok=True)
         with open(os.path.join(checkout, path), "w") as fh:
             fh.write(text)
@@ -62,7 +62,7 @@ class OwnAgBase(unittest.TestCase):
     """A home of the test's own; another ag on the PATH, in a checkout, and its modules for an agent's Python."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="galaxia-own-ag-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="lighthouse-own-ag-")
         self.addCleanup(self.tmp.cleanup)
         saved = home.point_at(os.path.join(self.tmp.name, "home"))
         self.addCleanup(home.point_at, saved)
@@ -91,7 +91,7 @@ class OwnAgBase(unittest.TestCase):
         PYTHONPATH), nothing of the decoys. (Not this Python's installation's alone: a worktree's tests then compared
         the main checkout's help, failing whenever the two differ -- 2026-12-09.)"""
         env = {**os.environ, "PYTHONPATH": os.path.dirname(launch.RUNNING)}
-        done = subprocess.run([sys.executable, "-P", "-m", "galaxia.cli", "--help"], capture_output=True, text=True,
+        done = subprocess.run([sys.executable, "-P", "-m", "lighthouse.cli", "--help"], capture_output=True, text=True,
                               timeout=60, cwd=self.tmp.name, env=env)
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout
@@ -105,8 +105,8 @@ class OwnAgTest(OwnAgBase):
         self.assertIsNotNone(found)
         self.assertTrue(os.path.isfile(os.path.join(found["package"], "cli", "main.py")))
         self.assertNotEqual(os.path.realpath(found["package"]),
-                            os.path.realpath(os.path.join(self.decoy["checkout"], "galaxia")))
-        self.assertIn(found["distribution"], importlib.metadata.packages_distributions()["galaxia"])
+                            os.path.realpath(os.path.join(self.decoy["checkout"], "lighthouse")))
+        self.assertIn(found["distribution"], importlib.metadata.packages_distributions()["lighthouse"])
         self.assertEqual(found["version"], importlib.metadata.version(found["distribution"]))
 
     def test_the_daemon_runs_the_context_code_on_this_python_not_the_path_s(self):
@@ -116,7 +116,7 @@ class OwnAgTest(OwnAgBase):
         decoy first on the PATH never runs. An agent's own process is its harness, launched by its class: no ag
         before it either."""
         command = launch.home_command()
-        self.assertEqual(command, [sys.executable, "-P", "-m", "galaxia.agents.context.home"])
+        self.assertEqual(command, [sys.executable, "-P", "-m", "lighthouse.agents.context.home"])
         done = subprocess.run([*command, "model"], capture_output=True, text=True, timeout=60,
                               cwd=self.decoy["checkout"], env=launch.agent_env())
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -136,10 +136,10 @@ class OwnAgTest(OwnAgBase):
         env = sessions.agent_env()
         folder = env["PATH"].split(os.pathsep)[0]
         self.assertEqual(folder, own.agent_bin_folder())
-        self.assertEqual(sorted(os.listdir(folder)), ["galaxia", "lighthouse"])   # Lighthouse's one command, both names
+        self.assertEqual(sorted(os.listdir(folder)), ["lighthouse"])   # Lighthouse's one command
         self.assertEqual(shutil.which(launch.COMMAND, path=env["PATH"]), os.path.join(folder, launch.COMMAND))
         self.assertEqual(env["PATH"].split(os.pathsep)[1:], os.environ["PATH"].split(os.pathsep))
-        self.assertEqual(launch.RUNNING, os.path.realpath(os.path.join(ROOT, "galaxia")))   # (the code it runs)
+        self.assertEqual(launch.RUNNING, os.path.realpath(os.path.join(ROOT, "lighthouse")))   # (the code it runs)
         self.assertEqual(env["PYTHONPATH"], os.pathsep.join([ROOT, self.mine]))
         done = subprocess.run(["sh", "-c", f"{launch.COMMAND} --help"], capture_output=True, text=True, timeout=60,
                               cwd=self.decoy["checkout"], env=env)
@@ -158,27 +158,26 @@ class OwnAgTest(OwnAgBase):
         self.assertTrue(launch._another_ag(self.decoy["checkout"], package))
         self.assertTrue(launch._another_ag(self.decoy["pylib"], package))
 
-    def test_the_folder_of_the_galaxia_this_process_runs_is_no_other_whoever_s_own_this_python_has(self):
+    def test_the_folder_of_the_lighthouse_this_process_runs_is_no_other_whoever_s_own_this_python_has(self):
         """`_another_ag`: a checkout's code run on a Python whose own ag is another checkout's (a worktree's tests on the
-        main checkout's venv): the folder holding the galaxia this process runs is kept -- its agents and `ag model` run
+        main checkout's venv): the folder holding the lighthouse this process runs is kept -- its agents and `ag model` run
         what it runs (test_local_api_settings' `ag model` once wrote the main checkout's template) -- and a checkout
         holding another ag still is another's."""
-        running = os.path.dirname(os.path.dirname(os.path.realpath(galaxia.__file__)))
-        elsewhere = os.path.join(self.decoy["checkout"], "galaxia")        # this Python's own ag, as if it were that
+        running = os.path.dirname(os.path.dirname(os.path.realpath(lighthouse.__file__)))
+        elsewhere = os.path.join(self.decoy["checkout"], "lighthouse")        # this Python's own ag, as if it were that
         self.assertFalse(launch._another_ag(running, elsewhere))
         self.assertTrue(launch._another_ag(self.decoy["checkout"], launch.own_ag()["package"]))
 
     def test_its_script_is_written_again_where_it_is_not_this_python_s(self):
-        """Under both its names, `lighthouse` and the one before the rename, `galaxia`: each written again."""
-        for name in (launch.COMMAND, launch.OLD_COMMAND):
-            path = os.path.join(launch.ag_folder(), name)
-            with open(path, "w") as fh:
-                fh.write("#!/bin/sh\nexec /another/python -m galaxia.cli \"$@\"\n")
-            launch.agent_env()
-            with open(path) as fh:
-                self.assertIn(f"exec {sys.executable} -P -m galaxia.cli", fh.read())
-            self.assertTrue(os.access(path, os.X_OK))
-        self.assertEqual((launch.COMMAND, launch.OLD_COMMAND), ("lighthouse", "galaxia"))
+        """`lighthouse`: written again."""
+        path = os.path.join(launch.ag_folder(), launch.COMMAND)
+        with open(path, "w") as fh:
+            fh.write("#!/bin/sh\nexec /another/python -m lighthouse.cli \"$@\"\n")
+        launch.agent_env()
+        with open(path) as fh:
+            self.assertIn(f"exec {sys.executable} -P -m lighthouse.cli", fh.read())
+        self.assertTrue(os.access(path, os.X_OK))
+        self.assertEqual(launch.COMMAND, "lighthouse")
 
     def test_with_no_ag_of_its_own_an_agent_s_is_the_path_s(self):
         """A Python with no ag installed (ag on its PATH alone): an agent's `ag` the PATH's, as before -- nothing of

@@ -1,4 +1,4 @@
-"""Machines added and removed by kind (galaxia/core/machines: jobs.py, kinds.py, runner.py, copying.py, made.py; DESIGN.md,
+"""Machines added and removed by kind (lighthouse/core/machines: jobs.py, kinds.py, runner.py, copying.py, made.py; DESIGN.md,
 "Step 25", 1). Each kind's reach and the transport made from it (quoted for a shell there, or not); a container's life
 with Docker faked -- started with its label, Python tested in it, a folder copied in, the machine added, then removed:
 the container deleted only if it carries that label -- what is kept, and that nothing is removed that was not made (a
@@ -23,12 +23,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.machines import copying, kinds as K, machines_client, runner as run, service, store  # noqa: E402
-from galaxia.core.machines.jobs import Jobs  # noqa: E402
-from galaxia.core.machines.made import Made  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.machines import copying, kinds as K, machines_client, runner as run, service, store  # noqa: E402
+from lighthouse.core.machines.jobs import Jobs  # noqa: E402
+from lighthouse.core.machines.made import Made  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 GCLOUD = ["gcloud", "compute", "ssh", "--zone", "us-central1-f", "vm-1", "--project", "p-1", "--quiet", "--"]
 PY = sys.executable
@@ -62,7 +62,7 @@ class FakeRunner:
 
 def probe_said(hostname="box", existed=False, version=(3, 11, 2), home_dir="/root"):
     return (0, (json.dumps({"python": list(version), "hostname": hostname, "home_dir": home_dir,
-                            "there": f"{home_dir}/.galaxia-node", "existed": existed}) + "\n").encode(), b"")
+                            "there": f"{home_dir}/.lighthouse-node", "existed": existed}) + "\n").encode(), b"")
 
 
 class FakeMachines:
@@ -126,14 +126,14 @@ class KindsTest(unittest.TestCase):
         self.assertEqual(K.there(K.HERE, ["sh", "-c", "x y"]), ["sh", "-c", "x y"])
 
     def test_a_containers_reach_is_its_hosts_and_docker_exec(self):
-        self.assertEqual(K.container_reach(K.HERE, "galaxia-c"), ["docker", "exec", "-i", "galaxia-c", "python3"])
+        self.assertEqual(K.container_reach(K.HERE, "lighthouse-c"), ["docker", "exec", "-i", "lighthouse-c", "python3"])
         vm = K.transport_of(GCLOUD + ["python3"], "gcloud")
-        self.assertEqual(K.container_reach(vm, "galaxia-c"),
-                         GCLOUD + ["docker", "exec", "-i", "galaxia-c", "python3"])
-        inside = K.container_transport(vm, "galaxia-c")
+        self.assertEqual(K.container_reach(vm, "lighthouse-c"),
+                         GCLOUD + ["docker", "exec", "-i", "lighthouse-c", "python3"])
+        inside = K.container_transport(vm, "lighthouse-c")
         self.assertTrue(inside.shell)
-        self.assertEqual(K.there(inside, ["tar", "-x"]), GCLOUD + ["docker", "exec", "-i", "galaxia-c", "tar", "-x"])
-        self.assertEqual(K.container_name("c"), "galaxia-c")
+        self.assertEqual(K.there(inside, ["tar", "-x"]), GCLOUD + ["docker", "exec", "-i", "lighthouse-c", "tar", "-x"])
+        self.assertEqual(K.container_name("c"), "lighthouse-c")
 
     def test_names(self):
         self.assertEqual(K.check_name(" box-1 "), "box-1")
@@ -186,19 +186,19 @@ def docker(labels=None, run_code=0, inspect_code=0, probe=None):
 
 class ContainerTest(Case):
     def test_a_container_started_tested_added_then_removed_with_it(self):
-        jobs = self.jobs(docker(labels={"galaxia-c1": "c1"}))
-        job = finished(jobs, jobs.create("c1", "container", {}, home="~/.galaxia-sbx"))
+        jobs = self.jobs(docker(labels={"lighthouse-c1": "c1"}))
+        job = finished(jobs, jobs.create("c1", "container", {}, home="~/.lighthouse-sbx"))
         self.assertEqual(job["state"], "done", job)
         here = "this Mac" if sys.platform == "darwin" else "this machine"
         self.assertEqual(job["title"], f"Adding c1, a container on {here}")
-        self.assertEqual(self.runner.ran[0], ["docker", "run", "-d", "--name", "galaxia-c1", "--label",
-                                              "galaxia.machine=c1", "python:3.11-slim", "sleep", "infinity"])
-        self.assertEqual(self.runner.ran[1], ["docker", "exec", "-i", "galaxia-c1", "python3", "-"])
+        self.assertEqual(self.runner.ran[0], ["docker", "run", "-d", "--name", "lighthouse-c1", "--label",
+                                              "lighthouse.machine=c1", "python:3.11-slim", "sleep", "infinity"])
+        self.assertEqual(self.runner.ran[1], ["docker", "exec", "-i", "lighthouse-c1", "python3", "-"])
         self.assertEqual(self.machines.calls[0],
-                         ("add", "c1", ["docker", "exec", "-i", "galaxia-c1", "python3"], "~/.galaxia-sbx"))
+                         ("add", "c1", ["docker", "exec", "-i", "lighthouse-c1", "python3"], "~/.lighthouse-sbx"))
         kept = self.kept()["c1"]
         self.assertEqual((kept["container"]["name"], kept["container"]["host"], kept["container"]["label"]),
-                         ("galaxia-c1", "local", "galaxia.machine"))
+                         ("lighthouse-c1", "local", "lighthouse.machine"))
         self.assertEqual((kept["hostname"], kept["python"], kept["made_home"]), ("box", "3.11.2", True))
         record = [r for r in jobs.details() if r["name"] == "c1"][0]
         self.assertEqual((record["made"], record["listed"], record["kind"], record["container"]["image"]),
@@ -214,8 +214,8 @@ class ContainerTest(Case):
         self.assertEqual(job["state"], "done", job)
         self.assertIn(("remove", "c1"), self.machines.calls)
         self.assertEqual(self.runner.ran, [
-            ["docker", "inspect", "-f", '{{index .Config.Labels "galaxia.machine"}}', "galaxia-c1"],
-            ["docker", "rm", "-f", "galaxia-c1"]])
+            ["docker", "inspect", "-f", '{{index .Config.Labels "lighthouse.machine"}}', "lighthouse-c1"],
+            ["docker", "rm", "-f", "lighthouse-c1"]])
         self.assertNotIn("c1", self.kept())
 
     def test_on_a_vm_through_its_transport_a_folder_copied_in(self):
@@ -223,19 +223,19 @@ class ContainerTest(Case):
         self.addCleanup(shutil.rmtree, folder, True)
         with open(os.path.join(folder, "hello.txt"), "w") as fh:
             fh.write("hi\n")
-        self.machines.machines["vm"] = {"name": "vm", "reach": GCLOUD + ["python3"], "home": "~/.galaxia-node",
+        self.machines.machines["vm"] = {"name": "vm", "reach": GCLOUD + ["python3"], "home": "~/.lighthouse-node",
                                         "state": "reachable"}
-        jobs = self.jobs(docker(labels={"galaxia-c2": "c2"}))
+        jobs = self.jobs(docker(labels={"lighthouse-c2": "c2"}))
         job = finished(jobs, jobs.create("c2", "container", {"on": "vm"}, folder=folder))
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(self.runner.ran[0][:len(GCLOUD) + 3], GCLOUD + ["docker", "run", "-d"])
         dest = "/root/" + os.path.basename(folder)
         copy = [a for a in self.runner.ran if "tar" in " ".join(a)][0]
-        self.assertEqual(copy, GCLOUD + ["docker", "exec", "-i", "galaxia-c2", "sh", "-c",
+        self.assertEqual(copy, GCLOUD + ["docker", "exec", "-i", "lighthouse-c2", "sh", "-c",
                                          f"'mkdir -p '\"'\"'{dest}'\"'\"' && tar -x -C '\"'\"'{dest}'\"'\"''"])
         with tarfile.open(fileobj=io.BytesIO(self.runner.fed[tuple(copy)])) as tar:
             self.assertEqual(tar.getnames(), ["hello.txt"])
-        self.assertEqual(self.machines.calls[0][2], GCLOUD + ["docker", "exec", "-i", "galaxia-c2", "python3"])
+        self.assertEqual(self.machines.calls[0][2], GCLOUD + ["docker", "exec", "-i", "lighthouse-c2", "python3"])
         kept = self.kept()["c2"]
         self.assertEqual((kept["copied"]["to"], kept["copied"]["files"], kept["copied"]["how"]), (dest, 1, "folder"))
         self.assertEqual(kept["container"]["transport"], {"words": GCLOUD, "shell": True})
@@ -248,14 +248,14 @@ class ContainerTest(Case):
         self.runner.ran.clear()
         job = finished(jobs, jobs.delete("c2"))
         self.assertEqual(job["state"], "done", job)
-        self.assertEqual(self.runner.ran[-1], GCLOUD + ["docker", "rm", "-f", "galaxia-c2"])
+        self.assertEqual(self.runner.ran[-1], GCLOUD + ["docker", "rm", "-f", "lighthouse-c2"])
 
     def test_a_failed_add_deletes_the_container_it_started_and_keeps_nothing(self):
-        jobs = self.jobs(docker(labels={"galaxia-c3": "c3"}, probe=probe_said(version=(3, 8, 10))))
+        jobs = self.jobs(docker(labels={"lighthouse-c3": "c3"}, probe=probe_said(version=(3, 8, 10))))
         job = finished(jobs, jobs.create("c3", "container"))
         self.assertEqual(job["state"], "failed")
         self.assertIn("Python there is 3.8.10", job["error"])
-        self.assertEqual(self.runner.ran[-1], ["docker", "rm", "-f", "galaxia-c3"])
+        self.assertEqual(self.runner.ran[-1], ["docker", "rm", "-f", "lighthouse-c3"])
         self.assertEqual(self.kept(), {})
         self.assertEqual(self.machines.calls, [])                    # never added
 
@@ -272,7 +272,7 @@ class ContainerTest(Case):
 class NeverTheirsTest(Case):
     def test_a_machine_not_added_by_kind_is_not_removed(self):
         self.machines.machines["theirs"] = {"name": "theirs", "reach": ["ssh", "x", "python3"],
-                                            "home": "~/.galaxia-node", "state": "reachable", "python": [3, 9, 6]}
+                                            "home": "~/.lighthouse-node", "state": "reachable", "python": [3, 9, 6]}
         jobs = self.jobs(docker())
         with self.assertRaises(rpc.Refused) as e:
             jobs.delete("theirs")
@@ -285,24 +285,24 @@ class NeverTheirsTest(Case):
                          (False, True, "3.9.6", None))
 
     def test_a_container_without_its_label_is_left(self):
-        jobs = self.jobs(docker(labels={"galaxia-c5": "c5"}))
+        jobs = self.jobs(docker(labels={"lighthouse-c5": "c5"}))
         finished(jobs, jobs.create("c5", "container"))
-        self.runner.answer = docker(labels={"galaxia-c5": "someone-else"})
+        self.runner.answer = docker(labels={"lighthouse-c5": "someone-else"})
         self.runner.ran.clear()
         job = finished(jobs, jobs.delete("c5"))
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(self.runner.named("rm"), [])
-        self.assertIn("galaxia-c5 is not the one Lighthouse started, so it was left", [s["said"] for s in job["steps"]])
+        self.assertIn("lighthouse-c5 is not the one Lighthouse started, so it was left", [s["said"] for s in job["steps"]])
 
     def test_a_container_gone_already_is_fine(self):
-        jobs = self.jobs(docker(labels={"galaxia-c6": "c6"}))
+        jobs = self.jobs(docker(labels={"lighthouse-c6": "c6"}))
         finished(jobs, jobs.create("c6", "container"))
         self.runner.answer = docker(inspect_code=1)
         job = finished(jobs, jobs.delete("c6"))
         self.assertEqual(job["state"], "done", job)
         self.assertEqual(self.runner.named("rm"), [])
 
-    def test_galaxias_folder_there_deleted_only_where_adding_made_it(self):
+    def test_lighthouses_folder_there_deleted_only_where_adding_made_it(self):
         for existed, deleted in ((False, True), (True, False)):
             with self.subTest(existed=existed):
                 jobs = self.jobs(docker(probe=probe_said(existed=existed)))
@@ -324,7 +324,7 @@ class NeverTheirsTest(Case):
         os.makedirs(os.path.join(folder, "run"))
         with open(os.path.join(folder, "run", "supervisor.pid"), "w") as fh:
             json.dump({"pid": 2 ** 22 + 7}, fh)                    # (no such process: passed over)
-        got = subprocess.run([PY, "-"], input=run.STOP_GALAXIA.format(home=folder).encode(), capture_output=True,
+        got = subprocess.run([PY, "-"], input=run.STOP_LIGHTHOUSE.format(home=folder).encode(), capture_output=True,
                              timeout=30)
         self.assertEqual(json.loads(got.stdout), {"removed": True})
         self.assertFalse(os.path.exists(folder))
@@ -438,7 +438,7 @@ class FolderThereTest(Case):
         self.assertEqual(done["state"], "done", done)
         self.assertEqual(self.copies(), [])
         self.assertNotIn("copied", self.kept()["vm"])
-        self.assertIn(("add", "vm", GCLOUD + ["python3"], "~/.galaxia-node"), self.machines.calls)
+        self.assertIn(("add", "vm", GCLOUD + ["python3"], "~/.lighthouse-node"), self.machines.calls)
 
     def test_a_folder_not_there_copied_unasked(self):
         self.there.clear()
@@ -472,10 +472,10 @@ class CarriedOverTest(unittest.TestCase):
         os.makedirs(folder)
         self.old = os.path.join(folder, "sandboxes.json")
         with open(self.old, "w") as fh:
-            json.dump({"machines": {"c": {"kind": "container", "reach": ["docker", "exec", "-i", "galaxia-c",
+            json.dump({"machines": {"c": {"kind": "container", "reach": ["docker", "exec", "-i", "lighthouse-c",
                                                                            "python3"],
                                           "form": {"image": "python:3.11-slim", "host": "local"},
-                                          "container": {"name": "galaxia-c", "host": "local", "image": "x",
+                                          "container": {"name": "lighthouse-c", "host": "local", "image": "x",
                                                         "transport": {"words": [], "shell": False}}}},
                        "windows": {"w1": {"group": "g", "machine": "c"}}}, fh)
 
@@ -483,20 +483,20 @@ class CarriedOverTest(unittest.TestCase):
         made = Made(self.home)
         self.assertEqual(made.carried, 1)
         c = made.machines()["c"]
-        self.assertEqual(c["container"]["label"], "galaxia.sandboxes")
+        self.assertEqual(c["container"]["label"], "lighthouse.sandboxes")
         self.assertEqual(c["fields"], {"image": "python:3.11-slim", "host": "local"})
         self.assertNotIn("windows", made.read())
         made.drop("c")
         again = Made(self.home)                                        # (once: removed, not taken again)
         self.assertEqual((again.carried, again.machines()), (0, {}))
-        runner = FakeRunner(docker(labels={"galaxia-c": "c"}))
+        runner = FakeRunner(docker(labels={"lighthouse-c": "c"}))
         made = Made(tempfile.mkdtemp(dir=self.home))
-        made.put("c", {"kind": "container", "container": {"name": "galaxia-c", "host": "local",
+        made.put("c", {"kind": "container", "container": {"name": "lighthouse-c", "host": "local",
                                                            "transport": {"words": [], "shell": False},
-                                                           "label": "galaxia.sandboxes"}})
+                                                           "label": "lighthouse.sandboxes"}})
         jobs = Jobs(FakeMachines(), runner, made, wait=lambda s: None)
         self.assertEqual(finished(jobs, jobs.delete("c"))["state"], "done")
-        self.assertEqual(runner.ran[0][3], '{{index .Config.Labels "galaxia.sandboxes"}}')
+        self.assertEqual(runner.ran[0][3], '{{index .Config.Labels "lighthouse.sandboxes"}}')
 
 
 class CopyingTest(unittest.TestCase):
@@ -545,7 +545,7 @@ class CopyingTest(unittest.TestCase):
     def test_a_copy_says_the_commit_it_was_copied_from(self):
         """(32.3c2) A copy `serve` makes is no git checkout: the commit its source was at goes with it, so that its
         clients' commits can be checked against it (client.py's commit_of); a folder with neither says none."""
-        from galaxia.core.machines import client
+        from lighthouse.core.machines import client
         self.write("a.py", "print(1)\n")
         subprocess.run(["git", "init", "-q", self.folder], check=True)
         subprocess.run(["git", "-C", self.folder, "add", "a.py"], check=True)
@@ -568,7 +568,7 @@ class CopyingTest(unittest.TestCase):
 
 class ProbeTest(unittest.TestCase):
     def test_python_here_tested_for_real(self):
-        got = run.probe(run.Runner(), [PY], "~/.galaxia-mk-none")
+        got = run.probe(run.Runner(), [PY], "~/.lighthouse-mk-none")
         self.assertEqual(got["python"], ".".join(map(str, sys.version_info[:3])))
         self.assertEqual(got["home_dir"], os.path.expanduser("~"))
         self.assertFalse(got["existed"])
@@ -583,7 +583,7 @@ class ProbeTest(unittest.TestCase):
 
     def test_what_runs_there_is_python_3_9(self):
         import ast
-        for program in (run.PROBE.format(home="~/x"), run.STOP_GALAXIA.format(home="~/x")):
+        for program in (run.PROBE.format(home="~/x"), run.STOP_LIGHTHOUSE.format(home="~/x")):
             ast.parse(program, feature_version=(3, 9))
 
 
@@ -594,7 +594,7 @@ class ServiceTest(unittest.TestCase):
     left."""
 
     def setUp(self):
-        from galaxia.core import services
+        from lighthouse.core import services
         self.tmp = tempfile.mkdtemp(prefix="gx-mks-")                 # (short: its sockets are in its folders)
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.home = os.path.join(self.tmp, "h")

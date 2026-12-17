@@ -9,13 +9,13 @@ from unittest import mock
 import _suite_home  # noqa: F401
 from test_db_copy_service import CopyBed, _wait, start_service
 from context_lines import Service
-from galaxia.agents.context import service
-from galaxia.agents.protocols import context_client
-from galaxia.utils import rpc
-from galaxia.agents.context.store import owner, paths, reads, schema
-from galaxia.agents.context.store.measurements import Measurements
-from galaxia.agents.context.store.policy_store import Store
-from galaxia.core import home as homes
+from lighthouse.agents.context import service
+from lighthouse.agents.protocols import context_client
+from lighthouse.utils import rpc
+from lighthouse.agents.context.store import owner, paths, reads, schema
+from lighthouse.agents.context.store.measurements import Measurements
+from lighthouse.agents.context.store.policy_store import Store
+from lighthouse.core import home as homes
 
 
 class ProviderMeasurements(CopyBed):

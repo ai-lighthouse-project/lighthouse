@@ -4,14 +4,14 @@
 // scroll and its focus stay; let go of once no pane shows its session (termsKept). What the process prints comes on a
 // stream of its own; what is typed goes to it in order.
 //
-// Through the page's `galaxia` alone (core/features/galaxia.ts: DESIGN.md, "The end", step 3), as a first party panel
+// Through the page's `lighthouse` alone (core/features/lighthouse.ts: DESIGN.md, "The end", step 3), as a first party panel
 // reaches an agent's terminal -- the system tier's agents.terminal (opened, and what it prints: from all that is kept,
 // then as it comes), agents.type (bytes, as typed) and agents.resize -- not the page's own routes: moved into Chat's
 // frame (step 4), it is the same code over the panel's connection.
-import { terminalFont, terminalFontSize } from "@galaxia/tokens";
-import type { GalaxiaStream } from "@galaxia/protocol";
+import { terminalFont, terminalFontSize } from "@lighthouse/tokens";
+import type { LighthouseStream } from "@lighthouse/protocol";
 import type { Actor, Home, Session } from "../core/api/types";
-import { galaxia, shell } from "../core/features";
+import { lighthouse, shell } from "../core/features";
 import { linkOpened } from "../frame/links";
 import { harnessOf } from "../core/model/harness";
 import { state } from "../core/page/state";
@@ -146,7 +146,7 @@ export interface Term {
   xterm: XTerm;
   fit: Fit;
   host: HTMLElement & { agFocus?: () => void };
-  es: Pick<GalaxiaStream<unknown>, "close"> | null;
+  es: Pick<LighthouseStream<unknown>, "close"> | null;
   opened: boolean;
   exited: number | null;
   unsent: string;
@@ -250,7 +250,7 @@ export function termFor(sid: string): Term {
   });
   xterm.onResize(({ cols, rows }) => {
     if (terms.get(me.sid) === me && termRunning(me.sid))
-      galaxia.system.agents.resize(me.sid, cols, rows).catch(() => {});
+      lighthouse.system.agents.resize(me.sid, cols, rows).catch(() => {});
   });
   new ResizeObserver(() => {
     if (!node.isConnected || !node.clientWidth) return;
@@ -314,7 +314,7 @@ async function termSend(t: Term) {
       sid = t.sid;
     t.unsent = "";
     try {
-      await galaxia.system.agents.type(sid, UTF8.encode(data));
+      await lighthouse.system.agents.type(sid, UTF8.encode(data));
     } catch {
       /* the terminal is gone: its end shows */
     }
@@ -342,7 +342,7 @@ function termFollow(
   rows: number,
   open?: { fullscreen: boolean; group?: string },
 ): Promise<void> {
-  const s = galaxia.system.agents.terminal(
+  const s = lighthouse.system.agents.terminal(
     sid,
     cols,
     rows,
@@ -410,7 +410,7 @@ export async function termOpen(info: TermActor): Promise<void> {
   await host.refresh();
   if (termRunning(info.channel) && (xterm.cols !== dims.cols || xterm.rows !== dims.rows))
     // fitted again meanwhile
-    galaxia.system.agents.resize(info.channel, xterm.cols, xterm.rows).catch(() => {});
+    lighthouse.system.agents.resize(info.channel, xterm.cols, xterm.rows).catch(() => {});
   xterm.focus();
 }
 

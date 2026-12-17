@@ -1,24 +1,24 @@
 // A NEW AGENT'S LINE of a "+" (step 25): what it offers -- "Agent", with the harness it runs on (list/AgentLine.tsx
 // draws it), the default picked to begin with (Settings -> General's), and (2026-12-16) its Where: the machine it works
-// on -- This Lighthouse to begin with, then each Lighthouse it may run on (@galaxia/ui's runsOnOffered: this home's full
+// on -- This Lighthouse to begin with, then each Lighthouse it may run on (@lighthouse/ui's runsOnOffered: this home's full
 // clients, the other Lighthouses of its server), then each machine its commands alone may run on (instancesOffered's) --
 // and the folder there, each by instance -- and what was picked on it as it was chosen. The list's "+", the hover card's "+ actor" and a task's
 // "+" each offer it (frame/starts.ts, list/task-acts.ts). Its face: the avatar the next actor of its group is given (the
 // home's `next_avatar`), the picked harness's badge at its corner -- as the list draws an actor -- else the harness's
 // mark. And the coordinator agent's line of a group's or a folder's "+" (crewItems): the harness's drop-down alone, the
 // next avatar in a coordinator agent's hexagon.
-import { ago } from "@galaxia/ui/format";
-import { tildePath } from "@galaxia/ui/highlight";
-import { avatarSrc as pictureOf } from "@galaxia/ui/stage/model";
-import { folderNamedOn, LOCAL, machineLabel } from "@galaxia/ui/home/executors";
+import { ago } from "@lighthouse/ui/format";
+import { tildePath } from "@lighthouse/ui/highlight";
+import { avatarSrc as pictureOf } from "@lighthouse/ui/stage/model";
+import { folderNamedOn, LOCAL, machineLabel } from "@lighthouse/ui/home/executors";
 import {
   instancesOffered,
   peerLaunch,
   runsOnOffered,
-  THIS_GALAXIA,
+  THIS_LIGHTHOUSE,
   type InstanceOffered,
-} from "@galaxia/ui/home/instances";
-import { folderPicks, foldersOf, type StartActor } from "@galaxia/ui/start-rules";
+} from "@lighthouse/ui/home/instances";
+import { folderPicks, foldersOf, type StartActor } from "@lighthouse/ui/start-rules";
 import { COMMANDS } from "../list/AgentLine";
 import type { AgentPicked, AgentPicks, InstancePick, WherePicks } from "../list/card-wire";
 import type { MenuItem } from "../list/host";
@@ -59,7 +59,7 @@ export function agentItems(
 ): { h: string; mark: SVGSVGElement; text: string; note?: string; picks: AgentPicks }[] {
   const [first] = hs;
   if (!first) return [];
-  const here: InstanceOffered[] = [{ name: LOCAL, label: THIS_GALAXIA, trouble: "", kind: "server" }];
+  const here: InstanceOffered[] = [{ name: LOCAL, label: THIS_LIGHTHOUSE, trouble: "", kind: "server" }];
   const picks: AgentPicks = {
     harnesses: hs.map((h) => ({ value: h, label: harnessName(h), html: htmlOf(harnessBadge(h)) })),
     machines: (state.home ? runsOnOffered(state.home, ago) : here).map(instancePick),
@@ -82,7 +82,7 @@ export function wherePicks(at: StartAt): WherePicks {
   const runs = home ? runsOnOffered(home, ago) : [];
   const commands = home ? instancesOffered(home, ago).filter((i) => i.name !== LOCAL) : [];
   const choices: InstancePick[] = [
-    ...(runs.length ? runs : [{ name: LOCAL, label: THIS_GALAXIA, trouble: "", kind: "server" as const }]).map(
+    ...(runs.length ? runs : [{ name: LOCAL, label: THIS_LIGHTHOUSE, trouble: "", kind: "server" as const }]).map(
       instancePick,
     ),
     ...commands.map((i) => ({

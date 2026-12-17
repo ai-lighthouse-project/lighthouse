@@ -8,9 +8,9 @@
 // whole -- and the
 // answers to what it asks of the panel), and what the reader does in it comes back the same way (CardSaid): the card
 // host's call of that name, its arguments by id, run here as a press on the card in the panel's own page ran it.
-import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
-import { appItem, key, taskId } from "@galaxia/ui/home/keys";
-import { galaxia } from "../frame/features";
+import type { LighthousePopup } from "@lighthouse/kit/lighthouse";
+import { appItem, key, taskId } from "@lighthouse/ui/home/keys";
+import { lighthouse } from "../frame/features";
 import { appsFound } from "../frame/apps";
 import { appInfo } from "./apps";
 import type { CardSaid, CardWire, Keys, WhatWire } from "./card-wire";
@@ -40,7 +40,7 @@ let want: {
   place: "below" | "above";
   wire: CardWire;
 } | null = null;
-let popup: GalaxiaPopup | null = null,
+let popup: LighthousePopup | null = null,
   popupAt = "",
   opening = false;
 let host: CardHost | null = null;
@@ -134,7 +134,7 @@ function open(): void {
   if (opening || !want) return;
   const w = want;
   opening = true;
-  galaxia.ui
+  lighthouse.ui
     .popup("card", { anchor: w.anchor, place: w.place, width: CARD_W + 2 * EDGE, height: [40, 1600], close: "press" })
     .then(
       (got) => {

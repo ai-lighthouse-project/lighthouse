@@ -1,7 +1,7 @@
 // The bar under the list for the actors selected (PickBar.tsx), drawn after the list is (list.ts's renderAgents), and
 // what its buttons do: the selected moved to a folder, saved, closed.
 import { flushSync } from "react-dom";
-import { closable } from "@galaxia/ui/home/session";
+import { closable } from "@lighthouse/ui/home/session";
 import { mountIn, type Mount } from "../page/mounts";
 import { fileActors, freeName, kidFolders, makeFolder, startFolderEdit } from "./folders";
 import type { MenuInfo, MenuItem } from "./host";

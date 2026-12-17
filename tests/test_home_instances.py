@@ -14,14 +14,14 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import Platform, HomeBase, Panel, write_app  # noqa: E402
-from galaxia_interface import capabilities as rules  # noqa: E402
+from lighthouse.testing import Platform, HomeBase, Panel, write_app  # noqa: E402
+from lighthouse_interface import capabilities as rules  # noqa: E402
 
 TOML = """
 name = "{name}"
 label = "{label}"
 version = "1"
-galaxia = "1.3"
+lighthouse = "1.3"
 [panel]
 entry = "panel/index.html"
 [capabilities]
@@ -100,7 +100,7 @@ class NoGroupTest(unittest.TestCase):
             home = os.path.join(tmp, "ag")
             os.makedirs(home)
             first = os.path.join(tmp, "first")
-            env = {rules.FIRST_PARTY_ENV: first, "GALAXIA_HOME": home}
+            env = {rules.FIRST_PARTY_ENV: first, "LIGHTHOUSE_HOME": home}
             with mock.patch.dict(os.environ, env):
                 d = Platform(apps=[app(first, "prefs")], home=home)
                 try:

@@ -1,5 +1,5 @@
-"""galaxia/cli/relay.py (`lighthouse relay`, github issue 1) against a page's port of the test's own, as a Lighthouse on
-another machine answers it (galaxia/platform/src/connections/http/relay_tunnel.ts; its own tests: the platform's
+"""lighthouse/cli/relay.py (`lighthouse relay`, github issue 1) against a page's port of the test's own, as a Lighthouse on
+another machine answers it (lighthouse/platform/src/connections/http/relay_tunnel.ts; its own tests: the platform's
 http.test.ts): each app's port listened on here and every connection passed through the page's port to it; an app
 whose port is taken here moved there to another, or (--no-move) said and left; a port this very Lighthouse has here
 left alone; an app installed there listened on, one gone closed; the page's own port there listened on here too where
@@ -15,7 +15,7 @@ import urllib.request
 from typing import Dict, List, Optional
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import relay
+from lighthouse.cli import relay
 
 
 #: the far Lighthouse's word (its WHOSE)

@@ -29,7 +29,7 @@ const KEY = "0123456789abcdef";
 const LINK = "https://example.com/docs";
 const beside = process.platform === "darwin" ? "Meta" : "Control";
 const appPane = (page: Page) => page.locator("#top-row > .app-pane[data-app=scribe]");
-/** Whether `url` is Scribe KEY's panel asking its backend (galaxia.request: /api/<what>, the instance in its query) for
+/** Whether `url` is Scribe KEY's panel asking its backend (lighthouse.request: /api/<what>, the instance in its query) for
  * `what` -- "": for anything. */
 const scribeAsked = (url: URL, what: string) =>
   url.origin === appOrigin("scribe") &&
@@ -94,7 +94,7 @@ async function host(
   return seen;
 }
 
-/** A link in the actor's pane, where a message's is -- as messages draw them (@galaxia/ui's md.ts): a tab of its own. */
+/** A link in the actor's pane, where a message's is -- as messages draw them (@lighthouse/ui's md.ts): a tab of its own. */
 async function addLink(page: Page) {
   await chat(page) // (Chat's panel: its frame, which hands its links to the page)
     .locator("#pane-here")

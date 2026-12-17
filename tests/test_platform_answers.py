@@ -16,18 +16,18 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from followed import Followed  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.terminal import PLAN_APPROVED  # noqa: E402
-from galaxia.agents.knowledge.feed import Hub  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import answers, sessions  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.model.agent import Agent, Answered, Listed, Running  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.terminal import PLAN_APPROVED  # noqa: E402
+from lighthouse.agents.knowledge.feed import Hub  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import answers, sessions  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model.agent import Agent, Answered, Listed, Running  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 import typed_asks  # noqa: E402
 
@@ -333,7 +333,7 @@ class RecordedTest(GathererBase):
                 got = actor(sent)["answer"]
                 self.assertEqual((got["result"], got["recorded"]), (result, True))
             self.assertEqual(len(looked), 3)                       # found once; kept as its agent wrote nothing since
-            from galaxia.agents.knowledge.agents import home_index
+            from lighthouse.agents.knowledge.agents import home_index
             with unittest.mock.patch.object(home_index, "KEEP", True):
                 home_index.save_all()                              # kept with the index's snapshot: a restart's
                 home_index._indexes.clear()

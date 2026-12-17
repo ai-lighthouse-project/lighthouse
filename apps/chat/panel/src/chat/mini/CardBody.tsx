@@ -2,11 +2,11 @@
 // turn, the user's message, then what the agent did, in order: its messages among its commands (each reply's `after`:
 // how many of the turn's calls came before it, files.py's) -- an earlier turn folded to a line, its commands fetched when
 // opened; the latest its last few steps; and each turn's reply. Then the actor now: asking, at work, or done under it.
-import { ago, full, plural } from "@galaxia/ui/format";
+import { ago, full, plural } from "@lighthouse/ui/format";
 import { str } from "../../core/model/items";
-import { Markdown } from "@galaxia/ui/Markdown";
-import { Buddy, DoneIcon } from "@galaxia/ui/stage/Stage";
-import { bareAvatar } from "@galaxia/ui/stage/model";
+import { Markdown } from "@lighthouse/ui/Markdown";
+import { Buddy, DoneIcon } from "@lighthouse/ui/stage/Stage";
+import { bareAvatar } from "@lighthouse/ui/stage/model";
 import type { ChatView, Command, Current, FilesData, Turn } from "../types";
 import {
   finalAtOf,

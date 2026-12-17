@@ -17,7 +17,7 @@ export function turnsOf(feed: ChatFeed): Turn[] {
   return got;
 }
 
-/** What the view sends in the place of a run of a turn's replies read as outlines (step 36's (B): @galaxia/turns'
+/** What the view sends in the place of a run of a turn's replies read as outlines (step 36's (B): @lighthouse/turns'
  * outline.ts `foldOutlined` -- the far part of a long latest turn, its words not read): what each of them is, and how
  * many -- {kind, after, n, steps: [[its kind, message type, sender, id], how many]}. */
 export const OUTLINED = "outlined";

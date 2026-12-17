@@ -1,5 +1,5 @@
 // Python's ways, where the interface's words or rules depend on them: the manifest's reader, its links and its
-// schedules are galaxia_interface's, word for word (manifest.ts, links.ts, schedules.ts) -- a value as `repr` writes it
+// schedules are lighthouse_interface's, word for word (manifest.ts, links.ts, schedules.ts) -- a value as `repr` writes it
 // and its type by name, truth, `str.strip`, a regular expression's `$`, `\d` and `\s`, `int`, a length in code points
 // and an order of them; urllib.parse's quoting and its query; posixpath's joining. Values as TOML and JSON give them.
 //

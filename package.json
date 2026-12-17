@@ -1,5 +1,5 @@
 {
-  "name": "galaxia",
+  "name": "lighthouse",
   "version": "0.0.1",
   "description": "The context manager in pi: it decides what the model's context holds, before every model call (ag's pi extension: `pi install <this checkout>`). And the root of Lighthouse's front end's pnpm workspace (pnpm-workspace.yaml): frontend/compositor, frontend/desktop, frontend/packages/* and the shipped apps' packages, with the tools they share (ESLint, Prettier, TypeScript).",
   "private": true,
@@ -7,7 +7,7 @@
     "pi-package"
   ],
   "files": [
-    "galaxia/agents/execution/harnesses/",
+    "lighthouse/agents/execution/harnesses/",
     "ag/ag_harness/",
     "pyproject.toml",
     "README.md"
@@ -23,15 +23,15 @@
   },
   "pi": {
     "extensions": [
-      "./galaxia/agents/execution/harnesses/pi/setup.ts"
+      "./lighthouse/agents/execution/harnesses/pi/setup.ts"
     ],
     "skills": [],
     "prompts": [],
     "themes": []
   },
   "scripts": {
-    "lint": "eslint frontend apps galaxia/platform && node --test frontend/lint/imports.test.mjs",
-    "lint:panels": "node galaxia/testing/lint_panels.mjs --kit --apps-in tests/apps --apps-in tests/platform_apps --apps-in tests/first_party_apps",
+    "lint": "eslint frontend apps lighthouse/platform && node --test frontend/lint/imports.test.mjs",
+    "lint:panels": "node lighthouse/testing/lint_panels.mjs --kit --apps-in tests/apps --apps-in tests/platform_apps --apps-in tests/first_party_apps",
     "test:build": "node --test build.test.mjs"
   },
   "devDependencies": {

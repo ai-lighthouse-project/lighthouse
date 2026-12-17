@@ -1,5 +1,5 @@
 """The relay's taking of a message type's marker off an answer as it streams to the harness, and its putting it back
-on the harness's next request (galaxia/agents/execution/model_calls/message_markers.py): only a whole marker at a text
+on the harness's next request (lighthouse/agents/execution/model_calls/message_markers.py): only a whole marker at a text
 block's very start, held until whole; anything else byte for byte as it came; restored exactly, or passed untouched."""
 import json
 import os
@@ -13,8 +13,8 @@ try:
 except ImportError:  # pragma: no cover - the relay needs aiohttp
     web = None
 
-from galaxia.agents.execution.model_calls import relay
-from galaxia.agents.execution.model_calls.message_markers import Markers, Stripper, could_be
+from lighthouse.agents.execution.model_calls import relay
+from lighthouse.agents.execution.model_calls.message_markers import Markers, Stripper, could_be
 
 
 def sse(*events):

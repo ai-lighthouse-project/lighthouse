@@ -15,7 +15,7 @@
 # Billed minutes (GitHub's free plan: 2,000 a month, macOS's tenfold, each job's rounded up): macOS runs in full runs
 # alone. A newer run of the same ref cancels an older one (concurrency).
 #
-# Every platform a test starts is the TypeScript one (galaxia/platform/: the only platform since step 15.12a deleted the
+# Every platform a test starts is the TypeScript one (lighthouse/platform/: the only platform since step 15.12a deleted the
 # Python server and its jobs, browser-python and python-ts).
 #
 # The jobs: python -- the Python suite (tests/), the conformance suite among it; context -- the context side's tests
@@ -137,13 +137,13 @@ jobs:
       - name: Build the platform, its page and the shipped apps (the platform the tests start, and what it serves)
         run: |
           node build.mjs
-          test -f galaxia/platform/dist/platform.mjs
+          test -f lighthouse/platform/dist/platform.mjs
       - name: The selected tests (a platform a test starts is the TypeScript one)
         working-directory: tests
         env:
           TESTS: ${{ needs.plan.outputs.python }}
           # the node job runs the platform's own tests: test_platform_ts.py runs only those needing its home
-          GALAXIA_TESTS_PLATFORM_SUITE_RAN: ${{ contains(needs.plan.outputs.node, '@galaxia/platform') && '1' || '' }}
+          LIGHTHOUSE_TESTS_PLATFORM_SUITE_RAN: ${{ contains(needs.plan.outputs.node, '@lighthouse/platform') && '1' || '' }}
         run: |
           # shellcheck disable=SC2086 # (the plan's lists split into words on purpose)
           PYTHONPATH=.. python -m selection pyrun $TESTS
@@ -193,7 +193,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.head }}
-      - uses: actions/setup-python@v5 # the checks that run Lighthouse's Python (GALAXIA_PYTHON)
+      - uses: actions/setup-python@v5 # the checks that run Lighthouse's Python (LIGHTHOUSE_PYTHON)
         with:
           python-version: "3.11"
       - uses: actions/setup-node@v4
@@ -203,7 +203,7 @@ jobs:
         run: pip install -e .
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts # (no Electron download: nothing here runs it)
-      - name: Bubblewrap, the sandbox a galaxia_exec program runs in on Linux (the platform's tests run programs)
+      - name: Bubblewrap, the sandbox a lighthouse_exec program runs in on Linux (the platform's tests run programs)
         if: needs.plan.outputs.node != ''
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
@@ -227,7 +227,7 @@ jobs:
         if: needs.plan.outputs.checks != ''
         env:
           CHECKS: ${{ needs.plan.outputs.checks }}
-          GALAXIA_PYTHON: python
+          LIGHTHOUSE_PYTHON: python
         run: |
           # shellcheck disable=SC2086 # (the plan's lists split into words on purpose)
           python3 -m tests.selection check-run $CHECKS
@@ -247,8 +247,8 @@ jobs:
           node-version: "22"
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts # no Electron download: these checks don't run it
-      - run: pnpm --filter @galaxia/desktop typecheck
-      - run: pnpm --filter @galaxia/desktop test
+      - run: pnpm --filter @lighthouse/desktop typecheck
+      - run: pnpm --filter @lighthouse/desktop test
 
   browser:
     # The page's browser tests (scripts/e2e.mjs): what the platforms serve built (the platform among it), then one
@@ -282,7 +282,7 @@ jobs:
       - name: Browser tests
         if: needs.plan.outputs.browser != '' || inputs.update_screenshots
         env:
-          GALAXIA_PYTHON: python
+          LIGHTHOUSE_PYTHON: python
           ENGINES: ${{ needs.plan.outputs.browser_projects }}
           SPECS: ${{ needs.plan.outputs.browser }}
           FULL: ${{ needs.plan.outputs.full }}
@@ -302,14 +302,14 @@ jobs:
         if: ${{ !cancelled() && needs.plan.outputs.app_e2e != '' }}
         working-directory: tests/apps/notepad
         env:
-          GALAXIA_PYTHON: python
+          LIGHTHOUSE_PYTHON: python
           SPECS: ${{ needs.plan.outputs.app_e2e }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report/app-e2e.json
         run: |
           if [ "$SPECS" = "all" ]; then SPECS=""; fi
           (cd ../../.. && node build.mjs --if-needed)
-          GALAXIA_E2E_PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
-          export GALAXIA_E2E_PORT
+          LIGHTHOUSE_E2E_PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+          export LIGHTHOUSE_E2E_PORT
           # shellcheck disable=SC2086
           pnpm exec playwright test --project chromium --reporter=list,json $SPECS || echo "a run failed: judged below, with the quarantine"
           cd ../../.. && python3 -m tests.selection judge --title "App browser tests (tests/apps/notepad)" tests/apps/notepad/playwright-report/app-e2e.json

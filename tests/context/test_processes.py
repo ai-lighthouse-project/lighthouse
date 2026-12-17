@@ -1,5 +1,5 @@
-"""What differs by OS, run for real on this one: a process and what it started ended (galaxia/utils/processes/); and a
-policy's background job started as a process of its own (galaxia/agents/context/jobs.py)."""
+"""What differs by OS, run for real on this one: a process and what it started ended (lighthouse/utils/processes/); and a
+policy's background job started as a process of its own (lighthouse/agents/context/jobs.py)."""
 
 import json
 import os
@@ -13,7 +13,7 @@ import unittest.mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.utils.processes import end_group, running  # noqa: E402
+from lighthouse.utils.processes import end_group, running  # noqa: E402
 
 CHILD = "import time; time.sleep(60)"
 PARENT = ("import subprocess, sys, time; child = subprocess.Popen([sys.executable, '-c', sys.argv[1]]); "
@@ -44,8 +44,8 @@ class EndGroupTest(unittest.TestCase):
             end_group(parent.pid)
 
 
-#: A policy's factory, as a job imports it (jobs.py): its job `probe` writes where the job's galaxia came from,
-#: the folder it runs in, and which of galaxia/agents/'s folders it could import as top-level names.
+#: A policy's factory, as a job imports it (jobs.py): its job `probe` writes where the job's lighthouse came from,
+#: the folder it runs in, and which of lighthouse/agents/'s folders it could import as top-level names.
 FACTORY = """
 import json, os
 
@@ -54,7 +54,7 @@ class Policy:
     gatherers = ()
 
     def probe(self, group, properties, job_id):
-        import galaxia
+        import lighthouse
         names = {}
         for name in ("model", "runtime", "view", "agents", "core"):
             try:
@@ -63,7 +63,7 @@ class Policy:
             except ImportError:
                 names[name] = False
         with open(properties["out"] + ".tmp", "w") as fh:
-            json.dump({"galaxia": galaxia.__file__, "cwd": os.getcwd(), "top_level": names}, fh)
+            json.dump({"lighthouse": lighthouse.__file__, "cwd": os.getcwd(), "top_level": names}, fh)
         os.replace(properties["out"] + ".tmp", properties["out"])
 
 
@@ -74,13 +74,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 
 class JobsTest(unittest.TestCase):
-    """A policy's background job (galaxia/agents/context/jobs.py) runs this checkout's galaxia from its root, with
-    `-P`, whatever its caller's PYTHONPATH and folder -- none of galaxia/agents/'s folders importable as names of their
+    """A policy's background job (lighthouse/agents/context/jobs.py) runs this checkout's lighthouse from its root, with
+    `-P`, whatever its caller's PYTHONPATH and folder -- none of lighthouse/agents/'s folders importable as names of their
     own. Started by a process the supervisor did not start with a token (this test's), a process of its own, its output
     in the home's logs/jobs/."""
 
     def test_a_job_started_with_no_pythonpath_runs_this_checkout_from_its_root(self):
-        from galaxia.agents.context import jobs
+        from lighthouse.agents.context import jobs
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         with open(os.path.join(tmp.name, "factory_probe.py"), "w") as fh:
@@ -88,8 +88,8 @@ class JobsTest(unittest.TestCase):
         out = os.path.join(tmp.name, "probe.json")
         log = jobs.log_of("probe", tmp.name)
         self.assertIn("-P", jobs.command("g", None, "probe", 1, factory="factory_probe:make"))
-        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "GALAXIA_SUPERVISOR",
-                                                                "GALAXIA_SUPERVISOR_TOKEN")}
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "LIGHTHOUSE_SUPERVISOR",
+                                                                "LIGHTHOUSE_SUPERVISOR_TOKEN")}
         with unittest.mock.patch.dict(os.environ, env, clear=True):
             jobs.start("g", {"out": out}, "probe", 1, factory="factory_probe:make", paths=[tmp.name], home=tmp.name)
         until = time.time() + 60
@@ -100,7 +100,7 @@ class JobsTest(unittest.TestCase):
         self.assertTrue(os.path.exists(out), f"the job wrote nothing; its log:\n{said}")
         with open(out, encoding="utf-8") as fh:
             got = json.load(fh)
-        self.assertEqual(os.path.realpath(got["galaxia"]), os.path.realpath(os.path.join(ROOT, "galaxia", "__init__.py")))
+        self.assertEqual(os.path.realpath(got["lighthouse"]), os.path.realpath(os.path.join(ROOT, "lighthouse", "__init__.py")))
         self.assertEqual(os.path.realpath(got["cwd"]), os.path.realpath(ROOT))
         self.assertEqual(got["top_level"], {"model": False, "runtime": False, "view": False, "agents": False,
                                             "core": False})

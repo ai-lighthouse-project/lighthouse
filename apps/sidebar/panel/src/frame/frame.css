@@ -203,7 +203,7 @@ body.carrying {
   display: none;
 }
 /* A START BOX'S BROWSE… (and the list's form's): beside its directory, the folders of this machine under it
-   (@galaxia/ui's FolderBrowser) -- ↑ and the folder shown, its folders a click away each */
+   (@lighthouse/ui's FolderBrowser) -- ↑ and the folder shown, its folders a click away each */
 .dir-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

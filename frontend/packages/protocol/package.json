@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/protocol",
+  "name": "@lighthouse/protocol",
   "private": true,
-  "description": "The protocol's core, environment-neutral (no DOM: it runs in Node as in a browser): the definition's calls and handlers, messages and their ids, requests and replies both ways, streams, the bytes in a message, frames' format, errors by kind; and the interface's readers -- an app's manifest, its links, its schedules, the context events' shapes -- with, Node's alone, the manifest read from an app's folder (`@galaxia/protocol/node`). The panel kit (frontend/packages/kit) and the page are built on it",
+  "description": "The protocol's core, environment-neutral (no DOM: it runs in Node as in a browser): the definition's calls and handlers, messages and their ids, requests and replies both ways, streams, the bytes in a message, frames' format, errors by kind; and the interface's readers -- an app's manifest, its links, its schedules, the context events' shapes -- with, Node's alone, the manifest read from an app's folder (`@lighthouse/protocol/node`). The panel kit (frontend/packages/kit) and the page are built on it",
   "type": "module",
   "sideEffects": false,
   "exports": {

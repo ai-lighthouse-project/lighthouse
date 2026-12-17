@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// The app end to end (e2e/): Playwright starts the built app (dist/) with Electron. Needs GALAXIA_PYTHON, a Python with
+// The app end to end (e2e/): Playwright starts the built app (dist/) with Electron. Needs LIGHTHOUSE_PYTHON, a Python with
 // ag's platform packages, to run real platforms from this checkout.
 export default defineConfig({
   testDir: "e2e",

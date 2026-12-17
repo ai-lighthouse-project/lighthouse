@@ -4,13 +4,13 @@ step 22), not for a policy -- it reads the read log's tables by SQL."""
 
 from typing import Optional
 
-from galaxia.agents.context.interface import property_column
-from galaxia.agents.context.interface.event_types import CHANNEL
-from galaxia.agents.context.interface.policy import TypeIds
-from galaxia.agents.context.policies.proactive_context_manager import tables
-from galaxia.agents.context.policies.toolkit import history
-from galaxia.agents.context.policies.toolkit.properties import channel_filter
-from galaxia.agents.context.policies.toolkit.type_groups import TypeGroups
+from lighthouse.agents.context.interface import property_column
+from lighthouse.agents.context.interface.event_types import CHANNEL
+from lighthouse.agents.context.interface.policy import TypeIds
+from lighthouse.agents.context.policies.proactive_context_manager import tables
+from lighthouse.agents.context.policies.toolkit import history
+from lighthouse.agents.context.policies.toolkit.properties import channel_filter
+from lighthouse.agents.context.policies.toolkit.type_groups import TypeGroups
 
 
 def describe(conn, channel_id: Optional[str], groups: Optional[TypeGroups] = None) -> dict:
@@ -18,7 +18,7 @@ def describe(conn, channel_id: Optional[str], groups: Optional[TypeGroups] = Non
     tokens (of the given groups; default the standard ones), tasks, the
     build's status and timing, the sections the channel's last read adopted
     (name, tokens), and the size of the context a read gets from them.
-    `conn` is the group's store (galaxia.agents.context.interface.GathererStore), opened by the caller."""
+    `conn` is the group's store (lighthouse.agents.context.interface.GathererStore), opened by the caller."""
     groups = groups or TypeGroups()
     types = TypeIds.load(conn)
     rows = history.rows(conn, types, groups, channel_id)

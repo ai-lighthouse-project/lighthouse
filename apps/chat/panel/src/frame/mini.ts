@@ -10,7 +10,7 @@ import { bareAvatar, restDelay } from "../core/page/avatar";
 import { el } from "../core/page/dom";
 import { doneCheck, ICONS, strokeIcon } from "../core/page/icons";
 import type { PageActor, Pane } from "../core/page/types";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { miniCard, miniHistory, miniRest } from "../chat/mini-history";
 import { statusOf } from "./words";
 import { minimizePane } from "./head";
@@ -23,7 +23,7 @@ export const canMinimize = (p: Pane | null | undefined): boolean => !!p && !chat
 /** It minimized, or whole again, as its button asks: the page's rules decide (ui.set_mode); drawn so as the page tells
  * it its mode. */
 export function setChatMin(_p: Pane, on: boolean): void {
-  void galaxia.ui.setMode(on ? "compact" : "whole").catch(() => {});
+  void lighthouse.ui.setMode(on ? "compact" : "whole").catch(() => {});
 }
 export const MIN_TIP = "Collapse chat";
 
@@ -138,7 +138,7 @@ function miniGripDown(ev: PointerEvent): void {
     setMiniSplit(f);
   };
   // (the press followed however it ends -- let go where the frame never heard it too: the kit's followPress)
-  galaxia.ui.followPress(grip, ev, {
+  lighthouse.ui.followPress(grip, ev, {
     move: (e) => to(e.clientX),
     end: (up) => {
       if (f !== null && up) to(up.clientX); // (dragged: where let go)
@@ -200,7 +200,7 @@ export function tellHeight(): void {
   const h = Math.ceil(s.getBoundingClientRect().height);
   if (!h || h === toldHeight) return;
   toldHeight = h;
-  void galaxia.ui.compactHeight(h).catch(() => {});
+  void lighthouse.ui.compactHeight(h).catch(() => {});
 }
 
 /** The room between the box and the lines as kept, and as another panel changes it. */

@@ -72,7 +72,7 @@ export const lineStart = (page: Page, text = "Agent") => lineOf(page, text).getB
 export const machine = (name: string, state = "reachable") => ({
   name,
   reach: name === "local" ? [] : ["ssh"],
-  home: name === "local" ? "/h" : "~/.galaxia",
+  home: name === "local" ? "/h" : "~/.lighthouse",
   state,
   since: null,
   why: null,

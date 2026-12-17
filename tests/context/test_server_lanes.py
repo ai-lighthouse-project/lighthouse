@@ -1,4 +1,4 @@
-"""The context service's lanes (galaxia/agents/context/ops.py's ContextLanes, in rpc's server): a session's requests
+"""The context service's lanes (lighthouse/agents/context/ops.py's ContextLanes, in rpc's server): a session's requests
 answered one at a time, in the order they came; different sessions' side by side, so a read that waits holds up only
 its own -- asked as the clients of before ask (legacy.py's lines, in the test's process: context_lines.serve)."""
 
@@ -19,11 +19,11 @@ from unittest import mock
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import Server, serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 
 WAIT = 10        # seconds: how long a test waits for what should come at once
 
@@ -301,8 +301,8 @@ class GathererTest(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = paths.TRACE_DIR, paths.HOME, os.environ.get("GALAXIA_HOME")
-        paths.HOME = os.environ["GALAXIA_HOME"] = os.path.join(self.tmp.name)    # a worker started finds it too
+        self.saved = paths.TRACE_DIR, paths.HOME, os.environ.get("LIGHTHOUSE_HOME")
+        paths.HOME = os.environ["LIGHTHOUSE_HOME"] = os.path.join(self.tmp.name)    # a worker started finds it too
         paths.TRACE_DIR = os.path.join(paths.HOME, "groups")
         ag_home._HOMES.clear()
 
@@ -310,9 +310,9 @@ class GathererTest(unittest.TestCase):
         connection.release()
         paths.TRACE_DIR, paths.HOME, home = self.saved
         if home is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = home
+            os.environ["LIGHTHOUSE_HOME"] = home
         ag_home._HOMES.clear()
         self.tmp.cleanup()
 
@@ -371,7 +371,7 @@ class GathererTest(unittest.TestCase):
 
     def test_threads_insert_and_read_at_once(self):
         """Each thread its own connection (`connection.connection`), each waiting for the others' writes."""
-        from galaxia.agents.context.interface import Event
+        from lighthouse.agents.context.interface import Event
         ag_home.manager("g").init("g")
         errors = []
 

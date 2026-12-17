@@ -6,8 +6,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from galaxia.agents.model.agent import Agent, Answered, Listed, Running, SentMessage  # noqa: E402
-from galaxia.agents.execution.runtime.agents import harness_of  # noqa: E402
+from lighthouse.agents.model.agent import Agent, Answered, Listed, Running, SentMessage  # noqa: E402
+from lighthouse.agents.execution.runtime.agents import harness_of  # noqa: E402
 
 #: What the runtime holds of a session beside its row (the model's Running), as the wire names it.
 RUNNING = ("queued", "terminal", "answer", "typed", "stopped_at", "shown", "box", "fullscreen", "pid", "since", "sent")

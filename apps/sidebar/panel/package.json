@@ -1,5 +1,5 @@
 {
-  "name": "@galaxia/app-sidebar",
+  "name": "@lighthouse/app-sidebar",
   "private": true,
   "description": "Sidebar's panel (apps/sidebar, a first party app): the list of actors, or the rail, in the side slot -- built (vite) into dist/, which its manifest's [panel] entry names and the server serves on the app's own origin",
   "type": "module",
@@ -25,10 +25,10 @@
     "vitest": "~5.0.5"
   },
   "dependencies": {
-    "@galaxia/kit": "workspace:*",
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*",
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/kit": "workspace:*",
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,10 +1,10 @@
 """The parts stay apart.
 
-  * The harness side -- each harness's folder, `galaxia/agents/execution/harnesses/<folder>/`, and what every harness uses, the
-    model calls' path (galaxia/agents/execution/model_calls/, step 22.5a: ag's `integrations/tools/` once) -- reaches
-    the context manager only through its service (galaxia/agents/protocols/context.json's generated clients), and the
+  * The harness side -- each harness's folder, `lighthouse/agents/execution/harnesses/<folder>/`, and what every harness uses, the
+    model calls' path (lighthouse/agents/execution/model_calls/, step 22.5a: ag's `integrations/tools/` once) -- reaches
+    the context manager only through its service (lighthouse/agents/protocols/context.json's generated clients), and the
     context manager (`ag_harness/`) knows nothing of any harness but what the harnesses' classes say of themselves.
-  * `galaxia/agents/execution/harnesses/` holds one folder per harness, the stub's, and what they share; each harness's folder
+  * `lighthouse/agents/execution/harnesses/` holds one folder per harness, the stub's, and what they share; each harness's folder
     its class (__init__.py), its plugin's parts (info.py, files.py, launcher.py, calls.py, and for one whose rules
     are here transcript.py, record.py, terminal.py: step 20c), its mark, and the
     context manager's two halves of it: for a Python harness adaptor.py (the POLICY-SPECIFIC half: to_events and
@@ -34,9 +34,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AG_SIDE = ("ag_harness", "ag_interface", "ag_tools", "ag_policies")   # the context manager's packages (its pollers
 #                                                                         gone at step 20: context sources, apps')
 HARNESS_SIDE = ("integrations",)                     # its package, and its folder
-H_DIR = os.path.join("galaxia", "agents", "execution", "harnesses")
-T_DIR = os.path.join("galaxia", "agents", "context")
-M_DIR = os.path.join("galaxia", "agents", "execution", "model_calls")   # the model calls' path (step 22.5a)
+H_DIR = os.path.join("lighthouse", "agents", "execution", "harnesses")
+T_DIR = os.path.join("lighthouse", "agents", "context")
+M_DIR = os.path.join("lighthouse", "agents", "execution", "model_calls")   # the model calls' path (step 22.5a)
 HARNESSES = ("codex", "pi", "opencode", "claude", "antigravity")
 FOLDER = {"codex": "codex", "pi": "pi", "opencode": "opencode", "claude": "claude", "antigravity": "agy"}
 #: Each harness's folder: what every one has -- its plugin's parts, a module each (DESIGN.md, "Step 20c"), and its
@@ -66,13 +66,13 @@ TOOLS = os.path.join(REPO, M_DIR) + os.sep                       # (the protocol
 CATALOG_COPY = os.path.join(REPO, H_DIR, "event_types.gen.ts")    # the agent layer's event types, generated
 #: The context service's interface and its generated clients (step 22.2), and the request protocol's TypeScript client
 #: they are over: what the harness side's TypeScript may import beside its own.
-CONTRACT = os.path.join(REPO, "galaxia", "agents", "protocols") + os.sep
-RPC = os.path.join(REPO, "galaxia", "utils", "rpc") + os.sep
+CONTRACT = os.path.join(REPO, "lighthouse", "agents", "protocols") + os.sep
+RPC = os.path.join(REPO, "lighthouse", "utils", "rpc") + os.sep
 
 
 #: ag's packages, by the names these rules have for them, and where each is since step 21: the context side's parts
-#: (galaxia/agents/context/) and the command (galaxia/cli/). A name is a part of the layout the rules speak of.
-CTX = os.path.join("galaxia", "agents", "context")
+#: (lighthouse/agents/context/) and the command (lighthouse/cli/). A name is a part of the layout the rules speak of.
+CTX = os.path.join("lighthouse", "agents", "context")
 AG_PACKAGES = {
     "ag_interface": (os.path.join(CTX, "interface"),),
     "ag_policies": (os.path.join(CTX, "policies"),),
@@ -85,7 +85,7 @@ AG_PACKAGES = {
     # group's manager made from the home's settings -- what `lighthouse config` shows, in its own process -- are of none of
     # these; the relay's old place, hook_server/, a forwarder until step 22.5b's full restart, is gone)
     "integrations": (M_DIR,),
-    "cli": (os.path.join("galaxia", "cli"),),
+    "cli": (os.path.join("lighthouse", "cli"),),
 }
 #: Modules, by the same names (longest first).
 MODULES = sorted(((p[:-3] if p.endswith(".py") else p).replace(os.sep, "."), name)
@@ -102,8 +102,8 @@ def folders(top: str):
 
 
 def name_of(module: str) -> str:
-    """A module, named the way the rules name packages: `galaxia.agents.context.manager` is `ag_harness...`,
-    `galaxia.agents.execution.model_calls.x` is `integrations...`."""
+    """A module, named the way the rules name packages: `lighthouse.agents.context.manager` is `ag_harness...`,
+    `lighthouse.agents.execution.model_calls.x` is `integrations...`."""
     for prefix, name in MODULES:
         if module == prefix or module.startswith(prefix + "."):
             return name + module[len(prefix):]
@@ -256,13 +256,13 @@ class ContextManagerTest(unittest.TestCase):
         """Step 21 (3.11): a built-in policy is named, never a class path -- the catalog ([context.policies]) is the
         user's own policies' -- and a new group's context sources are names; no pollers."""
         import tomllib
-        from galaxia.agents.context.building import TEMPLATE
-        from galaxia.agents.settings.context import BUILT_IN
+        from lighthouse.agents.context.building import TEMPLATE
+        from lighthouse.agents.settings.context import BUILT_IN
         cfg = tomllib.loads(TEMPLATE)
         self.assertEqual(set(cfg) & {"policies", "pollers", "cli", "platform"}, set())
         self.assertIn(cfg["context"]["policy"], BUILT_IN)
         for name, entry in (cfg["context"].get("policies") or {}).items():
-            self.assertTrue(entry["class"].startswith("galaxia.agents.context.policies."), f"policies.{name}: {entry['class']}")
+            self.assertTrue(entry["class"].startswith("lighthouse.agents.context.policies."), f"policies.{name}: {entry['class']}")
         self.assertTrue(all(isinstance(n, str) for n in cfg["groups"]["context_sources"]))
 
 
@@ -283,7 +283,7 @@ class SidesTest(unittest.TestCase):
                 self.assertTrue(target.startswith(inside), f"{rel(path)} imports {target}")
 
     def test_the_context_manager_side_imports_no_harness(self):
-        """What it may know of harnesses is what their classes say of themselves (their facts, galaxia/agents/
+        """What it may know of harnesses is what their classes say of themselves (their facts, lighthouse/agents/
         harnesses' registry: a policy reads a call's tools by its harness's rules) -- never a harness's hook,
         adaptor or launch, nor the tools."""
         for top in AG_SIDE:
@@ -291,7 +291,7 @@ class SidesTest(unittest.TestCase):
                 imported = set(python_imports(path))
                 self.assertEqual(imported & set(HARNESS_SIDE), set(), rel(path))
                 for _level, module in imports_of(path):
-                    if module.startswith("galaxia.agents.execution.harnesses."):
+                    if module.startswith("lighthouse.agents.execution.harnesses."):
                         leaf = module.split(".")[-1]
                         self.assertNotIn(leaf, ("adaptor", "hook", "launch", "launching"), f"{rel(path)} imports {module}")
 
@@ -302,14 +302,14 @@ class SidesTest(unittest.TestCase):
         for path in (p for top in AG_SIDE for p in files(top, ".py")):
             source = open(path, encoding="utf-8").read()
             for harness in ("codex", "opencode"):
-                # openai_codex is OpenAI's SDK, an LLM backend (galaxia/agents/context/models/cli_client.py), not the harness side
+                # openai_codex is OpenAI's SDK, an LLM backend (lighthouse/agents/context/models/cli_client.py), not the harness side
                 self.assertNotRegex(source, rf"\bimport\s+{harness}\b|from\s+(?!openai_codex\b)\S*{harness}\S*\s+import",
                                     rel(path))
 
     def test_every_harness_speaks_to_the_same_service(self):
         """The home's context service (step 22.2), through the generated clients of its interface
-        (galaxia/agents/protocols/context.json): the hooks' model_calls/reach.py, the plugins' model_calls/reach.ts."""
-        for reach, generated in (("reach.py", "from galaxia.agents.protocols import context_client"),
+        (lighthouse/agents/protocols/context.json): the hooks' model_calls/reach.py, the plugins' model_calls/reach.ts."""
+        for reach, generated in (("reach.py", "from lighthouse.agents.protocols import context_client"),
                                  ("reach.ts", '"../../protocols/context_client.ts"')):
             self.assertIn(generated, open(os.path.join(REPO, M_DIR, reach), encoding="utf-8").read())
         for harness in HARNESSES:
@@ -346,8 +346,8 @@ class FoldersTest(unittest.TestCase):
         """Of a harness's folder, the tools may read its rules alone (what a harness is: its parts' modules)."""
         for path in files("integrations", ".py"):
             for _level, module in imports_of(path):
-                if module.startswith("galaxia.agents.execution.harnesses."):
-                    rest = module[len("galaxia.agents.execution.harnesses."):].split(".")
+                if module.startswith("lighthouse.agents.execution.harnesses."):
+                    rest = module[len("lighthouse.agents.execution.harnesses."):].split(".")
                     if rest[0] in FOLDER.values():
                         self.assertIn(rest[1:], [["transcript"], ["record"], ["terminal"], ["info"], ["files"]],
                                       f"{rel(path)} imports {module}")
@@ -455,10 +455,10 @@ class RoutingTest(unittest.TestCase):
                     self.assertEqual(target, part(harness, "context_manager.ts"), rel(path))
 
     def test_a_hook_server_runs_the_hook_its_harness_s_class_names(self):
-        from galaxia.agents.execution import harnesses
+        from lighthouse.agents.execution import harnesses
         for harness in ("claude", "codex", "antigravity"):
             module, _, cls = harnesses.get(harness).hook.partition(":")
-            self.assertEqual(module, f"galaxia.agents.execution.harnesses.{FOLDER[harness]}.hook")
+            self.assertEqual(module, f"lighthouse.agents.execution.harnesses.{FOLDER[harness]}.hook")
             self.assertRegex(open(part(harness, "hook.py"), encoding="utf-8").read(), rf"\nclass {cls}\(ProxyHook\)")
         for harness in ("pi", "opencode"):
             self.assertIsNone(harnesses.get(harness).hook)          # inside the harness itself: no hook server
@@ -514,11 +514,11 @@ class LaunchTest(unittest.TestCase):
             for level, module in imports_of(path):
                 top = module.split(".")[0]
                 if level == 0:
-                    if module.startswith("galaxia.utils."):                              # a library of no layer
+                    if module.startswith("lighthouse.utils."):                              # a library of no layer
                         continue
                     if module == "integrations.relays":       # the relays it starts (hook_servers.py until step 22.5a)
                         continue
-                    self.assertNotIn(top, HARNESS_SIDE + AG_SIDE + ("galaxia",), f"{rel(path)} imports {module}")
+                    self.assertNotIn(top, HARNESS_SIDE + AG_SIDE + ("lighthouse",), f"{rel(path)} imports {module}")
                 elif level == 1:
                     self.assertIn(module, ("info", "files", "transcript", "record", "terminal"),
                                   f"{rel(path)} imports .{module}")      # its own rules
@@ -526,7 +526,7 @@ class LaunchTest(unittest.TestCase):
                     self.assertIn(module, ("launching", "base"), rel(path))
 
     def test_ag_imports_nothing_of_the_harness_side(self):
-        """ag's command, the `galaxia` command's part that runs and reaches agents: not the platform's commands (start,
+        """ag's command, the `lighthouse` command's part that runs and reaches agents: not the platform's commands (start,
         stop, restart, status: platform.py, supervised.py), the one part of Lighthouse that knows every layer."""
         for path in files("cli", ".py"):
             if os.path.basename(path) in PLATFORM_COMMANDS:
@@ -534,25 +534,25 @@ class LaunchTest(unittest.TestCase):
             for level, module in imports_of(path):
                 top = module.split(".")[0]
                 self.assertNotIn(top, HARNESS_SIDE + AG_SIDE, f"{rel(path)} imports {module}")   # found, or run
-                if top == "galaxia" and not module.startswith(("galaxia.agents.settings",   # (its config.toml
-                                                                      "galaxia.agents.model.settings",     # and
-                                                                      "galaxia.core")):    # the home's paths: core's
-                    self.assertIn(module, ("galaxia.agents", "galaxia.agents.execution",          # (the harnesses'
-                                           "galaxia.agents.execution.harnesses",                   # classes, read by
-                                           "galaxia.agents.execution.harnesses.launching",         # the settings
+                if top == "lighthouse" and not module.startswith(("lighthouse.agents.settings",   # (its config.toml
+                                                                      "lighthouse.agents.model.settings",     # and
+                                                                      "lighthouse.core")):    # the home's paths: core's
+                    self.assertIn(module, ("lighthouse.agents", "lighthouse.agents.execution",          # (the harnesses'
+                                           "lighthouse.agents.execution.harnesses",                   # classes, read by
+                                           "lighthouse.agents.execution.harnesses.launching",         # the settings
                                            #                                                         alone: step 20c)
                                            # `lighthouse config`'s commands, in its own process (step 22.6): the
                                            # context side's settings as building.py resolves them
-                                           "galaxia.agents.context.building",
+                                           "lighthouse.agents.context.building",
                                            # the agent service's contract and its generated client, over utils/rpc:
-                                           # `galaxia actors` asks it straight (step 22.4b)
-                                           "galaxia.agents.protocols", "galaxia.utils"), rel(path))
+                                           # `lighthouse actors` asks it straight (step 22.4b)
+                                           "lighthouse.agents.protocols", "lighthouse.utils"), rel(path))
             self.assertNotRegex(open(path, encoding="utf-8").read(), r"integrations[./]harnesses", rel(path))
 
     def test_every_harness_is_in_ag_s_default_config_by_its_name_alone(self):
         import tomllib
-        from galaxia.cli import config
-        from galaxia.agents.execution import harnesses
+        from lighthouse.cli import config
+        from lighthouse.agents.execution import harnesses
         entries = tomllib.loads(config.template())["harnesses"]
         self.assertEqual(sorted(entries), sorted(HARNESSES))
         for harness, entry in entries.items():
@@ -567,7 +567,7 @@ class LaunchTest(unittest.TestCase):
 
     def test_ag_names_no_harness(self):
         for name in ("main.py", "config.py"):
-            path = os.path.join(REPO, "galaxia", "cli", name)
+            path = os.path.join(REPO, "lighthouse", "cli", name)
             source = open(path, encoding="utf-8").read()
             for harness in HARNESSES:
                 self.assertNotRegex(source, rf"\b{harness}\b", f"{rel(path)} names {harness}")

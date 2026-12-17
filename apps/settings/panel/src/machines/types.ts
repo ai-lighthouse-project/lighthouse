@@ -1,6 +1,6 @@
 // What Settings' Machines reads (store.ts): the machines the home reaches (machines.list, the public call), what is
 // known of each (machines.details) and the adds and removes under way (machines.jobs) -- the system tier's, the
-// machines service's own work (galaxia/core/machines/jobs.py), passed through by the platform.
+// machines service's own work (lighthouse/core/machines/jobs.py), passed through by the platform.
 
 /** The home's own machine: never listed by the machines service. */
 export const LOCAL = "local";
@@ -143,10 +143,10 @@ export interface Server {
 /** (step 34) The folders looked through on a machine for instances where none are said (the machines service's). */
 export const FOLDERS = [
   "~/.lighthouse",
-  "~/.galaxia",
+  "~/.lighthouse",
   "~/.lighthouse-clients",
-  "~/.galaxia-clients",
-  "~/.galaxia-node*",
+  "~/.lighthouse-clients",
+  "~/.lighthouse-node*",
 ];
 
 export interface RegisteredClient {

@@ -1,23 +1,23 @@
 // WHAT THE LIST'S MODULES TAKE OF WHAT IS AROUND THEM (the page's core/features was theirs), in the Sidebar's frame:
 //
-//   galaxia        the panel's own (the panel kit's, first party: its system tier as `galaxia.system`; its docs: a start
+//   lighthouse        the panel's own (the panel kit's, first party: its system tier as `lighthouse.system`; its docs: a start
 //                  box's folders browsed), set as it boots
 //   contributions  what apps add to an actor's row -- its menu's commands (the point actor.row) and its badges -- and to
 //                  a task's (task), followed (contributions.watch), a command picked run (commands.run), the place in
 //                  its app its answer names opened (ui.link), a refusal said (notify.say)
 //   apps           the apps found read again (apps.list: their manifests; frame/apps.ts)
 //   layout         the page's overlay, Monitor's -- not the Sidebar's to open (the top bar's button): none here
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
-import { answeredLink, holds } from "@galaxia/protocol";
-import { contributionIcon } from "@galaxia/ui/contribution-icons";
+import type { LighthouseFirstParty } from "@lighthouse/kit/lighthouse-system";
+import { answeredLink, holds } from "@lighthouse/protocol";
+import { contributionIcon } from "@lighthouse/ui/contribution-icons";
 import type { BadgeShown, Offered } from "./contributions";
 
-let g: GalaxiaFirstParty | null = null;
-/** The panel's galaxia, as it connected. */
-export function setGalaxia(x: GalaxiaFirstParty): void {
+let g: LighthouseFirstParty | null = null;
+/** The panel's lighthouse, as it connected. */
+export function setLighthouse(x: LighthouseFirstParty): void {
   g = x;
 }
-export const galaxia = {
+export const lighthouse = {
   get system() {
     return g!.system;
   },
@@ -30,7 +30,7 @@ export const galaxia = {
   get origin() {
     return (g as unknown as { origin?: string }).origin || "";
   },
-} as unknown as GalaxiaFirstParty & { readonly origin: string };
+} as unknown as LighthouseFirstParty & { readonly origin: string };
 
 interface Contributed {
   commands: { app: string; label: string; name: string; title: string; icon: string }[];

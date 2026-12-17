@@ -4,12 +4,12 @@
 // in it; an app's own agents filed as any, in the App agents folder as the app makes them): its folders, its actors as rows,
 // each row's status and words, its folds
 // (closed, saved), the hidden folders. The view draws it as it is, in its order; nothing here touches the page.
-import { firstLine, plural } from "@galaxia/ui/format";
-import { key, taskId } from "@galaxia/ui/home/keys";
-import { askedOf } from "@galaxia/ui/envelope";
-import type { TreeFolder } from "@galaxia/ui/home/list";
-import { LOCAL } from "@galaxia/ui/home/executors";
-import { instanceName } from "@galaxia/ui/home/instances";
+import { firstLine, plural } from "@lighthouse/ui/format";
+import { key, taskId } from "@lighthouse/ui/home/keys";
+import { askedOf } from "@lighthouse/ui/envelope";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
+import { LOCAL } from "@lighthouse/ui/home/executors";
+import { instanceName } from "@lighthouse/ui/home/instances";
 import { startsIn } from "./folder-groups";
 import { peerOf } from "./peer";
 import { crewAt, crewNode, crewPlace, totals } from "./groups";

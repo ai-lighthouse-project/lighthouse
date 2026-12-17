@@ -1,6 +1,6 @@
 """First party apps and the capabilities only they may ask, the system tier's: `chat`, an agent's pane. An app is first
 party when Lighthouse ships it -- read from its folder in the repository's apps/ -- decided by one function
-(galaxia_interface's capabilities.first_party); a test makes one first party by GALAXIA_FIRST_PARTY_APPS, never by
+(lighthouse_interface's capabilities.first_party); a test makes one first party by LIGHTHOUSE_FIRST_PARTY_APPS, never by
 shipping one. The capability rules refuse its `chat` calls to any app that is not first party, and to one that does not
 ask it. (The installer's refusal and the platform's own check are the TypeScript platform's: its installer and dispatch
 tests, and test_app_installer's.)"""
@@ -14,17 +14,17 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia_interface import capabilities as rules  # noqa: E402
-from galaxia_interface import definition  # noqa: E402
-from galaxia_interface.errors import Refused  # noqa: E402
-from galaxia_interface.manifest import CAPABILITIES, load, parse  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse_interface import capabilities as rules  # noqa: E402
+from lighthouse_interface import definition  # noqa: E402
+from lighthouse_interface.errors import Refused  # noqa: E402
+from lighthouse_interface.manifest import CAPABILITIES, load, parse  # noqa: E402
 
 TOML = """
 name = "pane"
 label = "Pane"
 version = "1"
-galaxia = "1.3"
+lighthouse = "1.3"
 [panel]
 entry = "index.html"
 [capabilities]
@@ -60,7 +60,7 @@ class FirstPartyTest(unittest.TestCase):
         self.assertEqual(rules.FIRST_PARTY_ONLY, definition.SYSTEM_CAPABILITIES)      # chat, and the shell's after it
         self.assertEqual(rules.FIRST_PARTY_ONLY[0], "chat")
 
-    def test_an_app_shipped_with_galaxia_is_first_party_and_no_other(self):
+    def test_an_app_shipped_with_lighthouse_is_first_party_and_no_other(self):
         shipped = os.path.join(self.root, "apps")
         m = load(app_in(shipped))
         self.assertTrue(rules.first_party(m, (shipped,)))

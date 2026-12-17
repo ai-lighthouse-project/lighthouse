@@ -1,4 +1,4 @@
-// WHERE A NEW TAB STARTS THINGS, worked out from the home (@galaxia/ui/start-rules: the rules the page's own start boxes
+// WHERE A NEW TAB STARTS THINGS, worked out from the home (@lighthouse/ui/start-rules: the rules the page's own start boxes
 // and the list's form share) and this browser's start pick. To start with: the place the reader picked or last started
 // in from this browser -- on a new tab, or from the list's or the rail's start -- whatever starts elsewhere since (an
 // agent, another browser); else (none kept, or that place gone) the latest start the home has (anywhere), else the
@@ -22,10 +22,10 @@ import {
   startPlace,
   type Place,
   type StartGroup,
-} from "@galaxia/ui/start-rules";
-import { startGroupOf } from "@galaxia/ui/home/folder-groups";
-import { nodeOf } from "@galaxia/ui/home/list";
-import { galaxia } from "./galaxia";
+} from "@lighthouse/ui/start-rules";
+import { startGroupOf } from "@lighthouse/ui/home/folder-groups";
+import { nodeOf } from "@lighthouse/ui/home/list";
+import { lighthouse } from "./lighthouse";
 import { useLauncher, type LauncherState, type NewTab } from "./store";
 
 /** A place kept as this browser's start pick (the page's: layout.set_start): picked on a new tab or started in from
@@ -35,7 +35,7 @@ export function keep(what: { place: Place }): void {
   const s = useLauncher.getState(),
     start = { ...s.tab.start, place: what.place };
   useLauncher.setState({ tab: { ...s.tab, start } });
-  void galaxia()
+  void lighthouse()
     .system.layout.setStart({ place: what.place as Record<string, unknown> })
     .catch(() => {});
 }

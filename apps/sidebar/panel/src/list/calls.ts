@@ -1,12 +1,12 @@
 // WHAT THE LIST ASKS OF THE SERVER: the system tier's calls alone (DESIGN.md, "The end", step 11's port) -- `home`
 // (home.seen; apps.list, a group's apps open), `organize` (agents.save, groups.*, folders.*, tasks.*, apps.rename, sleep,
-// close) and `chat` (agents.rename, close, discard) -- through the page's own `galaxia` here, the Sidebar's panel's in
+// close) and `chat` (agents.rename, close, discard) -- through the page's own `lighthouse` here, the Sidebar's panel's in
 // its frame: no route of the page's, no fetch of its own.
-import type { JSONObject } from "@galaxia/kit/galaxia";
-import { galaxia } from "../frame/features";
+import type { JSONObject } from "@lighthouse/kit/lighthouse";
+import { lighthouse } from "../frame/features";
 
 /** The system tier, as the list calls it. */
-export const sys = () => galaxia.system;
+export const sys = () => lighthouse.system;
 
 /** A call's options, those given: `undefined` and null left out (none), as the calls take them. */
 export const given = <T extends object>(o: T): { [K in keyof T]: NonNullable<T[K]> } =>

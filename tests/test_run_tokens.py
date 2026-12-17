@@ -1,6 +1,6 @@
 """A token per agent run (DESIGN.md, "Step 32", 32.2b): minted at launch, kept only as its hash in agents.db
 (execution/runtime/run_tokens.py), and checked by the agent service -- an `agent:<id>` hello (service/callers.py) and
-AgentAPI's `run_of`, which the platform asks for its routes (galaxia/platform/test/run_tokens.test.ts tests those):
+AgentAPI's `run_of`, which the platform asks for its routes (lighthouse/platform/test/run_tokens.test.ts tests those):
 
     RuleTest        the rule: the right token answered, another run's or none refused for an agent whose run was
                     given one, a run given none (from before the update) answered as said; an id a codex thread has;
@@ -10,7 +10,7 @@ AgentAPI's `run_of`, which the platform asks for its routes (galaxia/platform/te
     LaunchTest      what a run is launched with: its environment, its MCP servers' bearer header from that environment
                     (Claude Code's and Codex's: contract 6), the url's query for a harness written to contract 5, its
                     executor's commands, an inherited token never passed on
-    CarriedTest     every caller carries it: the relay's executor calls, the edit guard, `galaxia actors`' hello
+    CarriedTest     every caller carries it: the relay's executor calls, the edit guard, `lighthouse actors`' hello
     RedactionTest   a logged url or line carrying a token comes out with it out of sight: run_token.py's `redacted`, a
                     run's command line in its log (launch.py's `unsaid`), the relay's request lines
 
@@ -38,18 +38,18 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents import db  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.executor import Machine  # noqa: E402
-from galaxia.agents.execution.runtime import agents, launch, run_tokens  # noqa: E402
-from galaxia.agents.model.agent import RUN_TOKEN_VAR, Agent  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.model.ports import Contributions, Executor as ExecutorPlace, ToolServer  # noqa: E402
-from galaxia.agents.protocols import agent_api  # noqa: E402
-from galaxia.agents.service import callers  # noqa: E402
-from galaxia.agents.service import process as agent_daemon  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.utils import rpc, run_token  # noqa: E402
+from lighthouse.agents import db  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.executor import Machine  # noqa: E402
+from lighthouse.agents.execution.runtime import agents, launch, run_tokens  # noqa: E402
+from lighthouse.agents.model.agent import RUN_TOKEN_VAR, Agent  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.model.ports import Contributions, Executor as ExecutorPlace, ToolServer  # noqa: E402
+from lighthouse.agents.protocols import agent_api  # noqa: E402
+from lighthouse.agents.service import callers  # noqa: E402
+from lighthouse.agents.service import process as agent_daemon  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.utils import rpc, run_token  # noqa: E402
 
 URL = "http://127.0.0.1:9/mcp/a1"
 
@@ -88,13 +88,13 @@ class RuleTest(HomeBase):
         with self.assertRaisesRegex(Refused, "a1's commands carry a1's own run token"):
             run_tokens.check("a1", None)
         with self.assertRaisesRegex(Refused, "this command has none"):
-            run_tokens.check("a", None)                   # an id's start naming it (`galaxia actors --as a`)
+            run_tokens.check("a", None)                   # an id's start naming it (`lighthouse actors --as a`)
 
     def test_a_refusal_says_why_in_plain_words_and_what_to_do_instead(self):
-        with self.assertRaises(Refused) as none:              # (`galaxia actors --as a1` in the user's own shell)
+        with self.assertRaises(Refused) as none:              # (`lighthouse actors --as a1` in the user's own shell)
             run_tokens.check("a1", None)
         said = str(none.exception)
-        for words in ("a1's commands carry a1's own run token", "GALAXIA_RUN_TOKEN", "this command has none",
+        for words in ("a1's commands carry a1's own run token", "LIGHTHOUSE_RUN_TOKEN", "this command has none",
                       "refused as a1", "your own shell, or another agent's", "run the command in a1's own shell",
                       "or ask a1 to run it"):
             self.assertIn(words, said)
@@ -124,7 +124,7 @@ class RuleTest(HomeBase):
     def test_a_codex_thread_its_row_does_not_name_yet_is_its_own_as_its_log_names_it(self):
         agents.add(made("cy", "codex", self.tmp.name))
         cy = run_tokens.mint("cy")
-        with mock.patch("galaxia.agents.execution.runtime.sessions.own_id",
+        with mock.patch("lighthouse.agents.execution.runtime.sessions.own_id",
                         side_effect=lambda a: "thread-y" if a.id == "cy" else a.id):
             self.assertEqual(run_tokens.check("thread-y", cy), "cy")
             with self.assertRaisesRegex(Refused, "this command has none"):
@@ -146,7 +146,7 @@ class RuleTest(HomeBase):
                              run_token.hashed(self.a1))
 
     def test_a_discarded_agent_s_token_is_no_one_s(self):
-        from galaxia.agents.execution.harnesses import executor
+        from lighthouse.agents.execution.harnesses import executor
         executor.register(self.tmp.name, Machine(agent="a1", url=URL, prefix="executor_", cwd=self.tmp.name,
                                                  env={RUN_TOKEN_VAR: self.a1}))
         with db.transaction("sessions") as conn:
@@ -179,7 +179,7 @@ class RuleTest(HomeBase):
 
 
 class _Actors:
-    """The agent side, as much of it as these calls ask: whom an agent's `galaxia actors` call is answered as, and
+    """The agent side, as much of it as these calls ask: whom an agent's `lighthouse actors` call is answered as, and
     `run_of`."""
 
     def __init__(self):
@@ -225,14 +225,14 @@ class HelloTest(HomeBase):
         return agent_api.Client(link)
 
     def test_an_agent_s_hello_is_refused_since_11_0_told_to_update(self):
-        """(37.3c) AgentAPI 11.0 answers the platform alone: an agent's hello (a `galaxia actors` of before 11.0, a
+        """(37.3c) AgentAPI 11.0 answers the platform alone: an agent's hello (a `lighthouse actors` of before 11.0, a
         client machine's over its link) refused, with or without its run's token, told to update its Lighthouse."""
         for said, token in (("a1", self.a1), ("old", None)):
             with self.subTest(said=said), self.assertRaisesRegex(rpc.Refused, "update Lighthouse where this command runs"):
                 self.as_agent(said, token).actors_list()
 
-    def test_galaxia_actors_as_an_agent_from_the_user_s_shell_says_why(self):
-        """`galaxia actors --as a1` in a shell with no run token: the platform's routes refuse it by `run_of`, in its
+    def test_lighthouse_actors_as_an_agent_from_the_user_s_shell_says_why(self):
+        """`lighthouse actors --as a1` in a shell with no run token: the platform's routes refuse it by `run_of`, in its
         words -- why, and what to do instead."""
         with self.assertRaises(Refused) as refused:
             callers.run_of("a1", None)
@@ -260,9 +260,9 @@ class HelloTest(HomeBase):
         self.assertEqual(link.call("run_of", {"actor": "a1", "token": self.a1}), {"agent": "a1", "proven": True})
         with self.assertRaisesRegex(rpc.Error, "this command has none"):
             link.call("run_of", {"actor": "a1"})
-        read = ("import sys; from galaxia.agents.execution.runtime import run_tokens; "
+        read = ("import sys; from lighthouse.agents.execution.runtime import run_tokens; "
                 "print(run_tokens.agent_of(sys.argv[1]))")       # a process of its own reads it
-        env = {**os.environ, "GALAXIA_HOME": self.tmp.name, "PYTHONPATH": ROOT}
+        env = {**os.environ, "LIGHTHOUSE_HOME": self.tmp.name, "PYTHONPATH": ROOT}
         env.pop(RUN_TOKEN_VAR, None)
         got = subprocess.run([sys.executable, "-c", read, self.a1], env=env, capture_output=True, text=True,
                              timeout=60)
@@ -291,10 +291,10 @@ class LaunchTest(HomeBase):
         given = Contributions(tools=[ToolServer("tools", URL, instead="")])
         claude = launch.contributed_args(given, self.agent("claude"), own=False, token=self.a1)
         config = json.loads(claude[claude.index("--mcp-config") + 1])["mcpServers"]["tools"]
-        self.assertEqual(config["headers"], {"Authorization": "Bearer ${GALAXIA_RUN_TOKEN}"})
+        self.assertEqual(config["headers"], {"Authorization": "Bearer ${LIGHTHOUSE_RUN_TOKEN}"})
         self.assertEqual(config["url"], URL)
         codex = launch.contributed_args(given, self.agent("codex"), own=False, token=self.a1)
-        self.assertIn('mcp_servers.tools.bearer_token_env_var="GALAXIA_RUN_TOKEN"', codex)
+        self.assertIn('mcp_servers.tools.bearer_token_env_var="LIGHTHOUSE_RUN_TOKEN"', codex)
         for args in (claude, codex):
             self.assertFalse(any(self.a1 in a for a in args), "the token is on no command line")
         self.assertEqual(launch.contributed_args(given, self.agent("claude"), own=False),
@@ -318,7 +318,7 @@ class LaunchTest(HomeBase):
         self.assertNotIn(RUN_TOKEN_VAR, launch.machine_of(given, self.agent()).env)
 
     def test_a_run_launched_with_no_executor_takes_back_the_last_one_s_word_and_token(self):
-        from galaxia.agents.execution.harnesses import executor, launching
+        from lighthouse.agents.execution.harnesses import executor, launching
         executor.register(self.tmp.name, Machine(agent="a1", url=URL, prefix="executor_", cwd=self.tmp.name,
                                                  env={RUN_TOKEN_VAR: self.a1}))
         with mock.patch.object(launching, "launch", return_value=launching.Launch(argv=["x"], env={})):
@@ -326,7 +326,7 @@ class LaunchTest(HomeBase):
         self.assertIsNone(executor.registered(self.tmp.name, "a1"))
 
     def test_the_runner_mints_one_a_run_kept_for_the_turns_of_a_process_a_turn(self):
-        from galaxia.agents.execution.runtime.runner import Runner
+        from lighthouse.agents.execution.runtime.runner import Runner
         r = Runner(registry=None, session_id="a1")
         first = r._token(fresh=True)
         self.assertEqual(r._token(fresh=False), first)            # `codex exec`'s next turn: the same run's
@@ -373,7 +373,7 @@ class CarriedTest(HomeBase):
         return f"http://127.0.0.1:{server.server_address[1]}"
 
     def test_the_relay_s_executor_calls_carry_it(self):
-        from galaxia.agents.execution.model_calls.machines import Executor
+        from lighthouse.agents.execution.model_calls.machines import Executor
         url = self.recorder({"jsonrpc": "2.0", "id": 1, "result": {"content": [{"type": "text", "text": "{}"}]}})
         machine = Machine(agent="a1", url=f"{url}/mcp/a1", prefix="executor_", cwd=self.tmp.name,
                           env={RUN_TOKEN_VAR: self.a1})
@@ -388,7 +388,7 @@ class CarriedTest(HomeBase):
         self.assertEqual(self.seen[0]["headers"].get("Authorization"), f"Bearer {self.a1}")
 
     def test_the_edit_guard_carries_it_from_its_harness_s_environment(self):
-        from galaxia.agents.execution.runtime import edit_guard
+        from lighthouse.agents.execution.runtime import edit_guard
         url = self.recorder({"deny": "an app has it open"})
         command = edit_guard.command(f"{url}/api/apps/guard?gatherer=g&channel=a1", "claude")
         self.assertNotIn(self.a1, command)
@@ -399,34 +399,34 @@ class CarriedTest(HomeBase):
         self.assertIn("an app has it open", got.stdout, got.stderr)
         self.assertEqual(self.seen[0]["headers"].get("Authorization"), f"Bearer {self.a1}")
 
-    def test_galaxia_actors_says_it_in_its_platform_ops(self):
+    def test_lighthouse_actors_says_it_in_its_platform_ops(self):
         """(37.3c: every op the platform's, none a hello of the agent service's) its run's token, a bearer header."""
-        from galaxia.cli import actors
+        from lighthouse.cli import actors
         url = self.recorder({"ok": True})
         with mock.patch.dict(os.environ, {RUN_TOKEN_VAR: self.a1}):
             actors.ask(url, "agent", {"actor": "a1"}, api="apps")
         self.assertEqual(self.seen[0]["headers"].get("Authorization"), f"Bearer {self.a1}")
 
-    def test_galaxia_apps_as_an_agent_from_the_user_s_shell_says_why(self):
+    def test_lighthouse_apps_as_an_agent_from_the_user_s_shell_says_why(self):
         """`lighthouse apps --as a1` with no run token: the platform's 403 says the agent service's words, printed as
         they are."""
-        from galaxia.cli import apps
+        from lighthouse.cli import apps
         why = run_tokens.NONE.format(said="a1", var=RUN_TOKEN_VAR)
         url = self.recorder({"error": why}, status=403)
         err = io.StringIO()
         env = {k: v for k, v in os.environ.items() if k != RUN_TOKEN_VAR}
-        with mock.patch.dict(os.environ, {**env, "GALAXIA_PLATFORM": url}, clear=True), \
+        with mock.patch.dict(os.environ, {**env, "LIGHTHOUSE_PLATFORM": url}, clear=True), \
                 contextlib.redirect_stderr(err):
             self.assertEqual(apps.main(["--as", "a1", "list"]), 1)
         self.assertEqual(err.getvalue().strip(), f"lighthouse apps: {why}")
         self.assertNotIn("Authorization", self.seen[0]["headers"])
 
     def test_agapps_sends_it(self):
-        sys.path.insert(0, os.path.join(ROOT, "galaxia", "cli", "pylib"))
-        self.addCleanup(sys.path.remove, os.path.join(ROOT, "galaxia", "cli", "pylib"))
+        sys.path.insert(0, os.path.join(ROOT, "lighthouse", "cli", "pylib"))
+        self.addCleanup(sys.path.remove, os.path.join(ROOT, "lighthouse", "cli", "pylib"))
         import agapps
         url = self.recorder({"content": [{"type": "text", "text": "hi"}], "isError": False})
-        with mock.patch.dict(os.environ, {RUN_TOKEN_VAR: self.a1, "GALAXIA_PLATFORM": url, "GALAXIA_AGENT": "a1"}):
+        with mock.patch.dict(os.environ, {RUN_TOKEN_VAR: self.a1, "LIGHTHOUSE_PLATFORM": url, "LIGHTHOUSE_AGENT": "a1"}):
             agapps.call("book_read", {})
         self.assertEqual(self.seen[0]["headers"].get("Authorization"), f"Bearer {self.a1}")
 
@@ -438,17 +438,17 @@ class RedactionTest(unittest.TestCase):
         for text in (run_token.with_token("http://127.0.0.1:4200/mcp/a1?x=1", self.TOKEN),
                      f"POST /mcp/a1?run_token={self.TOKEN} HTTP/1.1",
                      f"Authorization: Bearer {self.TOKEN}",
-                     f"env {RUN_TOKEN_VAR}={self.TOKEN} galaxia actors"):
+                     f"env {RUN_TOKEN_VAR}={self.TOKEN} lighthouse actors"):
             with self.subTest(text):
                 shown = run_token.redacted(text)
                 self.assertNotIn(self.TOKEN, shown)
                 self.assertIn(run_token.HIDDEN, shown)
-        reference = '{"Authorization": "Bearer ${GALAXIA_RUN_TOKEN}"}'      # (a variable named: no secret, kept)
+        reference = '{"Authorization": "Bearer ${LIGHTHOUSE_RUN_TOKEN}"}'      # (a variable named: no secret, kept)
         self.assertEqual(run_token.redacted(reference), reference)
 
     def test_the_relay_s_request_lines_name_no_token(self):
         from aiohttp.test_utils import TestClient, TestServer
-        from galaxia.agents.execution.model_calls.relay import make_app
+        from lighthouse.agents.execution.model_calls.relay import make_app
 
         async def run() -> str:
             out = io.StringIO()

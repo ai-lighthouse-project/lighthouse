@@ -6,10 +6,10 @@
 // fetched once, when first shown: it is over.
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { brief, firstLine, full, plural } from "@galaxia/ui/format";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { brief, firstLine, full, plural } from "@lighthouse/ui/format";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { useChat } from "./context";
-import { previewRows } from "@galaxia/ui/chat-style";
+import { previewRows } from "@lighthouse/ui/chat-style";
 import { useChatStyle } from "./style";
 import { cmdKind } from "./shown";
 import {
@@ -299,12 +299,12 @@ export function FilesButton({ list, on, open }: { list: TurnFile[] | null; on: b
   );
 }
 
-/** Which galaxia_exec program a command is of (the agent layer's calls.py `opened`): its row's line, how many calls it
+/** Which lighthouse_exec program a command is of (the agent layer's calls.py `opened`): its row's line, how many calls it
  * made, whether it failed -- and, its first command whole, its code and what it printed. */
 export type Program = NonNullable<Command["program"]>;
 
 /** A step of a turn, in the order it came: one of its replies (by its index among them), one of its commands, or a
- * galaxia_exec program -- its row, and under it its commands (`cs`), each by its place among all of them; `first`, its
+ * lighthouse_exec program -- its row, and under it its commands (`cs`), each by its place among all of them; `first`, its
  * first command's place (`head`: that command, as fetched -- whole, its code and what it printed). */
 export type Step =
   | { r: Reply; i: number }
@@ -348,7 +348,7 @@ export const commandOf = (c: CallRun): Command => ({
 
 /** A turn's replies shown, among its commands: each reply after as many commands as its `after` says, the commands
  * after the last reply at the end -- those `keep` says (the kinds shown), each by its place among all of them; a
- * galaxia_exec program's together, under its row (a step of its own). `cmds` null: no commands among them. */
+ * lighthouse_exec program's together, under its row (a step of its own). `cmds` null: no commands among them. */
 export function stepsOf(
   replies: [Reply, number][],
   cmds: readonly Command[] | null,
@@ -461,9 +461,9 @@ export function CommandStep({
   );
 }
 
-/** A galaxia_exec program among a turn's messages: a row of its own -- how it went, its line (the description the agent
+/** A lighthouse_exec program among a turn's messages: a row of its own -- how it went, its line (the description the agent
  * gave it), how many calls it made -- opened, its code and what it printed (its first command's, fetched whole as it
- * opens); under it its calls, each a command as any other (a galaxia.say among them, in its place). */
+ * opens); under it its calls, each a command as any other (a lighthouse.say among them, in its place). */
 export function ProgramStep({
   g,
   first,
@@ -504,7 +504,7 @@ export function ProgramStep({
         </summary>
         {whole ? (
           <CallView
-            call={{ name: "galaxia_exec", view: { shape: "script", code: whole.code ?? "", lang: "python" } }}
+            call={{ name: "lighthouse_exec", view: { shape: "script", code: whole.code ?? "", lang: "python" } }}
             ran={{ output: whole.output ?? undefined, error: g.error }}
           />
         ) : (

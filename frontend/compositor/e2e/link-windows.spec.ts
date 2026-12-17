@@ -85,7 +85,7 @@ test("in the desktop app, a link to the group's app opens it in a window of its 
     await expect(appPanel(own.page, "shelf").locator("#opened")).toHaveText(
       `link file/<path...> ${JSON.stringify({ path: file.slice(1) })} L2`,
     );
-    expect(await own.page.evaluate(() => sessionStorage.getItem("galaxia.window.handed"))).toBe("1");
+    expect(await own.page.evaluate(() => sessionStorage.getItem("lighthouse.window.handed"))).toBe("1");
     // a link to it again, now that another window shows it: that window in front, handed the link -- no other window
     await app.elsewhere({ tasks: [`${GATHERER}\u0000app:${id}`], items: [`${GATHERER}\u0000app:${id}`] });
     await (await says(page, "said-w2", `[it](file://${file}:3)`)).click();
@@ -179,7 +179,7 @@ test("chosen a new window, the agent's own Scribe shown above it takes a link th
       `link file/<path...> ${JSON.stringify({ path: file.slice(1) })} L2`,
     );
     expect(await app.asked()).toHaveLength(0);
-    // its panel closed, as it asks to be (galaxia.ui.close: its × does the same)
+    // its panel closed, as it asks to be (lighthouse.ui.close: its × does the same)
     await appFrame(page, "scribe")!
       .evaluate(() => void (window as unknown as { scribe: { ui: { close: () => Promise<void> } } }).scribe.ui.close())
       .catch(() => {}); // (its frame gone as it closes)

@@ -4,8 +4,8 @@
 import { fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { flushSync } from "react-dom";
-import { avatarSrc } from "@galaxia/ui/stage/model";
-import type { ExecutorAt } from "@galaxia/ui/home/executors";
+import { avatarSrc } from "@lighthouse/ui/stage/model";
+import type { ExecutorAt } from "@lighthouse/ui/home/executors";
 import { appListedOf, sessionOf } from "../core/api/testing";
 import { mountIn } from "../page/mounts";
 import { Card, type CardHost, type CardModel } from "./Card";

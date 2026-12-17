@@ -11,7 +11,7 @@ import {
   taskMembers,
   tasksOf,
 } from "./tasks";
-import { roleOf } from "@galaxia/ui/asked";
+import { roleOf } from "@lighthouse/ui/asked";
 import { boxGroups, closedKids, folderById } from "./tree";
 import type { Actor, Gatherer, ListCtx, Status } from "./types";
 

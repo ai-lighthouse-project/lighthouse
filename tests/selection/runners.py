@@ -20,32 +20,32 @@ from .plan import Plan
 
 #: What a test's process must not inherit from an agent's shell: the live home, its sockets, the agent it is
 #: (a test dropping PYTHONPATH would run the live checkout's code), a harness's session -- every variable Lighthouse sets
-#: for a process it starts (galaxia/cli/config.py's ENVIRONMENT, "set by ...", and those it leaves out), each of
+#: for a process it starts (lighthouse/cli/config.py's ENVIRONMENT, "set by ...", and those it leaves out), each of
 #: which would tie a test to the live platform, its agent or its app (test_selection.CleanEnvTest checks the list):
-UNSET = ("PYTHONPATH", "GALAXIA_HOME", "GALAXIA_LOG_SOCKET", "GALAXIA_DB_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_AGENT",
-         "GALAXIA_PLATFORM",
-         "GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN", "GALAXIA_SUPERVISOR_PID", "GALAXIA_STUB_HARNESS",
+UNSET = ("PYTHONPATH", "LIGHTHOUSE_HOME", "LIGHTHOUSE_LOG_SOCKET", "LIGHTHOUSE_DB_SOCKET", "LIGHTHOUSE_CONTEXT_SOCKET", "LIGHTHOUSE_AGENT",
+         "LIGHTHOUSE_PLATFORM",
+         "LIGHTHOUSE_SUPERVISOR", "LIGHTHOUSE_SUPERVISOR_TOKEN", "LIGHTHOUSE_SUPERVISOR_PID", "LIGHTHOUSE_STUB_HARNESS",
          "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "AG_ACTOR", "AG_PLATFORM", "AG_HOME", "AG_COMMAND",
-         "ANTHROPIC_BASE_URL", "GALAXIA_TEST_SERVER",
+         "ANTHROPIC_BASE_URL", "LIGHTHOUSE_TEST_SERVER",
          # the agent's run (the agent service's token: a call made with it is the live agent's)
-         "GALAXIA_RUN_TOKEN",
+         "LIGHTHOUSE_RUN_TOKEN",
          # an app's process, as the platform starts it: the platform's pid and address, its name, the clock it holds
-         # behind; and its children's mark (galaxia_app's)
-         "GALAXIA_PLATFORM_PID", "GALAXIA_URL", "GALAXIA_APP", "GALAXIA_CLOCK_BEHIND", "GALAXIA_APP_PARENT",
-         "GALAXIA_MOVE_PROGRESS",
+         # behind; and its children's mark (lighthouse_app's)
+         "LIGHTHOUSE_PLATFORM_PID", "LIGHTHOUSE_URL", "LIGHTHOUSE_APP", "LIGHTHOUSE_CLOCK_BEHIND", "LIGHTHOUSE_APP_PARENT",
+         "LIGHTHOUSE_MOVE_PROGRESS",
          # a context source's process, and a context job's (the worker's)
-         "GALAXIA_SOURCE_TOKEN", "GALAXIA_SOURCE_DATA", "GALAXIA_SOURCE_NAME", "GALAXIA_JOB",
+         "LIGHTHOUSE_SOURCE_TOKEN", "LIGHTHOUSE_SOURCE_DATA", "LIGHTHOUSE_SOURCE_NAME", "LIGHTHOUSE_JOB",
          # a harness's own: a command typed with ! sent to the live agent's executor (Claude Code's), the adaptor its
          # extension loads (Pi's, OpenCode's)
-         "CLAUDE_CODE_SHELL_PREFIX", "GALAXIA_BANG_URL", "GALAXIA_BANG_PYTHON", "GALAXIA_BANG_NEXT", "GALAXIA_ADAPTOR",
+         "CLAUDE_CODE_SHELL_PREFIX", "LIGHTHOUSE_BANG_URL", "LIGHTHOUSE_BANG_PYTHON", "LIGHTHOUSE_BANG_NEXT", "LIGHTHOUSE_ADAPTOR",
          # the platform's own Python (`lighthouse start`'s), not a test's
-         "GALAXIA_PLATFORM_PYTHON")
+         "LIGHTHOUSE_PLATFORM_PYTHON")
 
 
-#: Under tests: what a run's processes are marked by (galaxia/core/home.py's TESTING_ENV; the suite's guard's TESTING).
+#: Under tests: what a run's processes are marked by (lighthouse/core/home.py's TESTING_ENV; the suite's guard's TESTING).
 TESTING = "GX_TESTING"
 
-#: The example app laid out as an app's own repository is (galaxia/testing/README.md): its browser tests, the app-e2e
+#: The example app laid out as an app's own repository is (lighthouse/testing/README.md): its browser tests, the app-e2e
 #: suite, run from its folder on the Playwright the workspace installs for it (pnpm-workspace.yaml).
 NOTEPAD = os.path.join(ROOT, "tests", "apps", "notepad")
 
@@ -59,15 +59,14 @@ def free_port() -> int:
 
 
 def clean_env(**extra: str) -> Dict[str, str]:
-    """This environment without the live home's variables: PYTHONPATH this checkout, GALAXIA_HOME a fresh temporary
+    """This environment without the live home's variables: PYTHONPATH this checkout, LIGHTHOUSE_HOME a fresh temporary
     folder (what the suite's own guard keeps as it is) -- so nothing a run starts can reach the user's own home -- and
-    marked as tests (GX_TESTING=1: whatever falls back to the user's own home refused, galaxia/core/home.py's UNDER
+    marked as tests (GX_TESTING=1: whatever falls back to the user's own home refused, lighthouse/core/home.py's UNDER
     TESTS: the browser tests' and the platform's suites too, which the suite's guard never runs in)."""
     import tempfile
-    # (and every LIGHTHOUSE_<X>: GALAXIA_<X> by its name since the rename, which galaxia/__init__.py takes as that)
-    env = {k: v for k, v in os.environ.items() if k not in UNSET and not k.startswith("LIGHTHOUSE_")}
+    env = {k: v for k, v in os.environ.items() if k not in UNSET}
     env["PYTHONPATH"] = ROOT
-    env["GALAXIA_HOME"] = tempfile.mkdtemp(prefix="galaxia-run-")
+    env["LIGHTHOUSE_HOME"] = tempfile.mkdtemp(prefix="lighthouse-run-")
     env[TESTING] = "1"
     env.update(extra)
     return env
@@ -359,7 +358,7 @@ def skipped_in(line: str) -> Optional[Tuple[str, str, int]]:
 #: How long a step may run before it is taken for hung: its processes killed, it failed so ("hung after N min"), the run
 #: going on -- so one hang never holds a run for hours (apps.test.ts's never-ending file held two for 35 min). Each
 #: suite's own limits come first (node --test-timeout's 5 min a file, Playwright's 30 s a test); this is the backstop,
-#: above the longest step seen on a loaded machine (the Python suite's 54 min at load ~200). GALAXIA_TESTS_STEP_WAIT
+#: above the longest step seen on a loaded machine (the Python suite's 54 min at load ~200). LIGHTHOUSE_TESTS_STEP_WAIT
 #: (seconds) sets another.
 STEP_WAIT = 2 * 3600.0
 
@@ -414,7 +413,7 @@ class Runner:
             failed: List[str] = []
             proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             assert proc.stdout is not None
-            wait = float(os.environ.get("GALAXIA_TESTS_STEP_WAIT") or STEP_WAIT) if wait is None else wait
+            wait = float(os.environ.get("LIGHTHOUSE_TESTS_STEP_WAIT") or STEP_WAIT) if wait is None else wait
 
             def hung() -> None:
                 from . import runfolder
@@ -462,15 +461,15 @@ class _Stop(Exception):
 
 
 #: The platform's own tests' package: a node step running it runs what tests/test_platform_ts.py would run again.
-PLATFORM_PACKAGE = "@galaxia/platform"
+PLATFORM_PACKAGE = "@lighthouse/platform"
 
 
 def python_extra(jobs: Dict[str, str], want) -> Dict[str, str]:
     """What the Python step is told: that the node step has run the platform's own tests
-    (GALAXIA_TESTS_PLATFORM_SUITE_RAN -- test_platform_ts.py then runs only the files needing what it gives: its home,
+    (LIGHTHOUSE_TESTS_PLATFORM_SUITE_RAN -- test_platform_ts.py then runs only the files needing what it gives: its home,
     Lighthouse's Python)."""
     ran = "node" in want and PLATFORM_PACKAGE in (jobs.get("node") or "").split()
-    return {"GALAXIA_TESTS_PLATFORM_SUITE_RAN": "1"} if ran else {}
+    return {"LIGHTHOUSE_TESTS_PLATFORM_SUITE_RAN": "1"} if ran else {}
 
 
 def run_plan(plan: Plan, suites: Optional[List[str]] = None, dry: bool = False, failfast: bool = False,
@@ -540,14 +539,14 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
             not os.path.isdir(os.path.join(ROOT, "node_modules")):
         step("pnpm install", [*pnpm, "install", "--frozen-lockfile", "--ignore-scripts"])
     if "node" in want and (jobs["node"] or jobs["desktop"]):
-        names = jobs["node"].split() + (["@galaxia/desktop"] if jobs["desktop"] else [])
+        names = jobs["node"].split() + (["@lighthouse/desktop"] if jobs["desktop"] else [])
         filters = [f"--filter={x}" for x in names]
-        # (GALAXIA_PYTHON: the Python a test starts Lighthouse's services on -- db_client.test.ts, the platform tests'
+        # (LIGHTHOUSE_PYTHON: the Python a test starts Lighthouse's services on -- db_client.test.ts, the platform tests'
         # database service; --no-bail: every package's run to its end, and said, not those still running killed at the
         # first that fails -- their results lost, and what their tests started left running)
         for script in ("typecheck", "test", "format:check"):
             step(f"node {script}", [*pnpm, "-r", "--no-bail", "--if-present", *filters, script], count=len(names),
-                 extra={"GALAXIA_PYTHON": py})
+                 extra={"LIGHTHOUSE_PYTHON": py})
     if ("playwright" in want and jobs["browser"]) or ("python" in want and jobs["python"]) or \
             ("app-e2e" in want and jobs["app_e2e"]):
         step("build", ["node", "build.mjs"])                # (the page, the apps, the platform a test starts)
@@ -563,7 +562,7 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
     if "checks" in want and jobs["checks"]:
         for name in jobs["checks"].split():
             command = re.sub(r"(^|&& )pnpm ", r"\1corepack pnpm ", plan.tests[f"check:{name}"].run)
-            step(f"check {name}", ["sh", "-c", command], ROOT, {"GALAXIA_PYTHON": py}, count=1)
+            step(f"check {name}", ["sh", "-c", command], ROOT, {"LIGHTHOUSE_PYTHON": py}, count=1)
     if "playwright" in want and jobs["browser"]:
         # scripts/e2e.mjs: what the platforms serve built, then one Playwright run, each worker on a platform of its
         # own. Its one report (playwright-report/e2e.json, chosen.json where projects are named) judged with the
@@ -573,11 +572,11 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
         comp = os.path.join(ROOT, "frontend", "compositor")
         # (screenshots ignored: those checked are Linux's, on CI)
         step("playwright", [*pnpm, "e2e", *engines_args, "--ignore-snapshots", *(["-x"] if failfast else []), *specs],
-             comp, {"GALAXIA_PYTHON": py}, count=n["playwright"],
+             comp, {"LIGHTHOUSE_PYTHON": py}, count=n["playwright"],
              judged=lambda: judge(sorted(glob.glob(os.path.join(comp, "playwright-report", "*.json")))))
     if "app-e2e" in want and jobs["app_e2e"]:
         # The example app's browser tests, as an app's repository runs its own (its playwright.config.ts: a platform of
-        # the installed Lighthouse, GALAXIA_PYTHON's, serving its test home with the app installed, at GALAXIA_E2E_PORT),
+        # the installed Lighthouse, LIGHTHOUSE_PYTHON's, serving its test home with the app installed, at LIGHTHOUSE_E2E_PORT),
         # in Chromium; its report judged with the quarantine (a run before's removed first: one that writes none is
         # judged as missing its report, not by an old one).
         report = os.path.join(NOTEPAD, "playwright-report", "app-e2e.json")
@@ -586,7 +585,7 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
         specs = [] if jobs["app_e2e"] == "all" else jobs["app_e2e"].split()
         step("app-e2e", [*pnpm, "exec", "playwright", "test", "--project", "chromium", "--reporter=list,json",
                          *(["-x"] if failfast else []), *specs], NOTEPAD,
-             {"GALAXIA_PYTHON": py, "GALAXIA_E2E_PORT": str(free_port()), "PLAYWRIGHT_JSON_OUTPUT_NAME": report},
+             {"LIGHTHOUSE_PYTHON": py, "LIGHTHOUSE_E2E_PORT": str(free_port()), "PLAYWRIGHT_JSON_OUTPUT_NAME": report},
              count=n["app-e2e"], judged=lambda: judge([report], "App browser tests (tests/apps/notepad)"))
     if plan.chosen("desktop-e2e") and "desktop-e2e" not in want:
         r.say(f"\n(the desktop app's browser tests selected: {n['desktop-e2e']} -- `--suite desktop-e2e` on a Mac runs "
@@ -595,7 +594,7 @@ def _run_plan(plan: Plan, r: Runner, suites: Optional[List[str]], failfast: bool
                           n["desktop-e2e"]))
     if "desktop-e2e" in want and sys.platform == "darwin" and n["desktop-e2e"]:
         report = os.path.join(ROOT, "frontend", "desktop", "test-results", "selection.json")
-        step("desktop-e2e", [*pnpm, "--filter", "@galaxia/desktop", "e2e", "--reporter=list,json",
+        step("desktop-e2e", [*pnpm, "--filter", "@lighthouse/desktop", "e2e", "--reporter=list,json",
                              *[t.run for t in plan.chosen("desktop-e2e")]], ROOT,
-             {"PLAYWRIGHT_JSON_OUTPUT_NAME": report, "GALAXIA_PYTHON": py}, count=n["desktop-e2e"],
+             {"PLAYWRIGHT_JSON_OUTPUT_NAME": report, "LIGHTHOUSE_PYTHON": py}, count=n["desktop-e2e"],
              judged=lambda: judge([report], "Desktop browser tests"))

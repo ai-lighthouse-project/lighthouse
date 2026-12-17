@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock, patch
 
 import _suite_home  # noqa: F401
 from test_local_api_agents import AgentsBase
-from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
-from galaxia.agents.execution.harnesses.codex.hook import CodexHook
-from galaxia.agents.execution.model_calls.live_text import LiveText
-from galaxia.agents.knowledge.live_replies import LiveReplies
+from lighthouse.agents.execution.harnesses.claude.hook import ClaudeHook
+from lighthouse.agents.execution.harnesses.codex.hook import CodexHook
+from lighthouse.agents.execution.model_calls.live_text import LiveText
+from lighthouse.agents.knowledge.live_replies import LiveReplies
 from test_live_reply import sse
 
 

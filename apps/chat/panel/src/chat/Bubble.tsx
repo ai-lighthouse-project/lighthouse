@@ -16,10 +16,10 @@
 // session's first message alone, with no turn before it, starts a turn (`head`): drawn as the user's own message is
 // instead, in its bubble, bordered, who it is from beside it (OtherWords).
 import type { MouseEvent, ReactNode } from "react";
-import { hlLines, outputHtml } from "@galaxia/ui/highlight";
-import { firstLine } from "@galaxia/ui/format";
-import { Markdown } from "@galaxia/ui/Markdown";
-import { bareAvatar } from "@galaxia/ui/stage/model";
+import { hlLines, outputHtml } from "@lighthouse/ui/highlight";
+import { firstLine } from "@lighthouse/ui/format";
+import { Markdown } from "@lighthouse/ui/Markdown";
+import { bareAvatar } from "@lighthouse/ui/stage/model";
 import { useChat } from "./context";
 import { Html } from "./Hosted";
 import type { Actor, ChatFeed, TurnsHost, Envelope, Sender, SentMessage, Turn } from "./types";
@@ -198,7 +198,7 @@ function Received({ env, id }: { env: Envelope; id?: string }) {
 export const byAgent = (env: Envelope | null): boolean => !!env && (env.from === "actor" || env.from === "coordinator");
 
 /** (step 30) Another actor's or a coordinator agent's message, or a watch's news, given to the agent as the turn ran or
- * starting it working again after it (@galaxia/turns' heads.ts `givenAsRow`): its row among the latest turn's, where it
+ * starting it working again after it (@lighthouse/turns' heads.ts `givenAsRow`): its row among the latest turn's, where it
  * came. (An app's: Reply.tsx's AppNote.) */
 export function MessageRow({ env, id }: { env: Envelope; id: string }) {
   return env.from === "update" ? (
@@ -211,7 +211,7 @@ export function MessageRow({ env, id }: { env: Envelope; id: string }) {
 }
 
 /** A message not the user's at the head of the turn it started -- the session's first, with none of the user's before
- * it (@galaxia/turns' givenAsRow): another actor's or a coordinator agent's, an app's notice, a watch's news: drawn as
+ * it (@lighthouse/turns' givenAsRow): another actor's or a coordinator agent's, an app's notice, a watch's news: drawn as
  * the user's own message is, in its bubble, bordered -- who it is from at its left (an agent's avatar, FaceDot; an app's
  * mark, else the notices' square) and named over its words (an app's kind's line, or a watch's "X is done · how", after
  * the name), its words as the agent was given them, plain. */
@@ -462,8 +462,8 @@ export function bashOutput(t: Turn) {
   };
 }
 
-/** A message the actor sent another (`galaxia actors send`, or a new actor started with it): a row of its turn where it
- * sent it (@galaxia/turns' heads.ts SENT), its own avatar its mark (it wrote it), its receiver named. */
+/** A message the actor sent another (`lighthouse actors send`, or a new actor started with it): a row of its turn where it
+ * sent it (@lighthouse/turns' heads.ts SENT), its own avatar its mark (it wrote it), its receiver named. */
 export function SentBubble({ m, id }: { m: SentMessage; id?: string }) {
   const { feed, host } = useChat();
   const crew = crewActor(feed, host, true, String(m.to || "")),
@@ -478,7 +478,7 @@ export function SentBubble({ m, id }: { m: SentMessage; id?: string }) {
       face={faceOf(feed.info)}
       from={meOf(feed)}
       to={m.kind === "new" ? `${who} (a new agent, started with it)` : who}
-      title={m.kind === "new" ? "A new agent, started with this message" : "Sent with `galaxia actors send`"}
+      title={m.kind === "new" ? "A new agent, started with this message" : "Sent with `lighthouse actors send`"}
       id={id}
     />
   );

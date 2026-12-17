@@ -11,8 +11,8 @@ import {
   chatDocument,
   expect,
   fixmeIn,
-  galaxiaAs,
-  galaxiaRouted,
+  lighthouseAs,
+  lighthouseRouted,
   heldStill,
   homeAs,
   oneProcess,
@@ -64,7 +64,7 @@ async function longChat(page: Page, count: () => number) {
     return home;
   });
   // its files feed's turns the same: the conversation as the page has it before the stream's view comes
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   r.replies.push((call, args, value) =>
     call === "agents.files" && args.channel === CLAUDE_CHANNEL
       ? {
@@ -211,7 +211,7 @@ test("a conversation of thousands of turns: part of it on the page, the end foll
 /** History's outline of the Claude Code actor: `ROWS` turns, each a message and its answer (the page's connection's
  * history.build, and Chat's backend's history/outline -- test.ts's history.outline -- answered here). */
 async function longOutline(page: Page) {
-  await galaxiaAs(page, {
+  await lighthouseAs(page, {
     "history.build": () => ({ started: false }),
     "history.outline": (args) => {
       const after = Number(args.after || 0);

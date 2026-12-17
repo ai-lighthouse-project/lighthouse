@@ -1,4 +1,4 @@
-"""pi's launcher (galaxia/agents/execution/harnesses/pi/launcher.py): the extension for the run, unless pi's
+"""pi's launcher (lighthouse/agents/execution/harnesses/pi/launcher.py): the extension for the run, unless pi's
 settings install it."""
 
 import json
@@ -6,7 +6,7 @@ import os
 import unittest
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.pi import launcher as pi
+from lighthouse.agents.execution.harnesses.pi import launcher as pi
 from cli_home import Home
 
 
@@ -15,7 +15,7 @@ class Pi(Home):
         code, out, err = self.run_ag("--dry-run", "pi", "-p", "hi")
         self.assertEqual(code, 0, err)
         self.assertIn(f"-e {pi.EXTENSION} --ag-gatherer default -p hi", out)         # the default gatherer
-        self.assertIn("GALAXIA_ADAPTOR=" + os.path.join(pi.REPO, "galaxia/agents/execution/harnesses/pi/adaptor.ts:PiAdaptor"),
+        self.assertIn("LIGHTHOUSE_ADAPTOR=" + os.path.join(pi.REPO, "lighthouse/agents/execution/harnesses/pi/adaptor.ts:PiAdaptor"),
                       out)                                                        # the adaptor ag checked
 
 
@@ -23,7 +23,7 @@ class Pi(Home):
         code, out, err = self.run_ag("--dry-run", "--group", "demo", "pi", "-p", "hi")
         self.assertEqual(code, 0, err)
         self.assertIn(f"-e {pi.EXTENSION} --ag-gatherer demo -p hi", out)
-        self.assertNotIn("GALAXIA_GROUP", out)
+        self.assertNotIn("LIGHTHOUSE_GROUP", out)
 
     def test_one_gatherer_per_session(self):
         code, out, err = self.run_ag("--dry-run", "--group", ".", "pi", "-p", "hi")

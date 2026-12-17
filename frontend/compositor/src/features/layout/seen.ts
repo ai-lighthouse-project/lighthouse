@@ -2,7 +2,7 @@
 // of actors is the Sidebar's (apps/sidebar, its frame following the home itself): each home the page reads or the stream
 // sends taken into the page's state, its actors keyed, the tasks taken from whichever answer is newest; what the reader
 // looks at in the page's panes and panels kept as seen, by the server.
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 import { apps } from "../apps/provide";
 import { appItem, key } from "../../core/model/keys";
 import { newerTree } from "../../core/model/home-read";
@@ -77,7 +77,7 @@ async function tellSeen(looked: Look[]): Promise<boolean> {
   if (snap() || !looked.length) return false;
   if (seen.here) return prefs.keep(SEEN_KEY, seen.at);
   try {
-    await galaxia.system.home.seen(looked as unknown as unknown[]);
+    await lighthouse.system.home.seen(looked as unknown as unknown[]);
     return true;
   } catch (err) {
     pageData.setLive(`Not saved: ${(err as Error).message}`);
@@ -142,7 +142,7 @@ function appsMoved() {
 /** An actor is looked at while it is open in a pane -- not this page's own, out of sight while a screen tab without it
  * shows (open.ts's isAway). An app is looked at as an actor is: its panel shown (not held out of sight) -- while the page
  * is in FRONT of the reader, not only visible, as what it notified them of is said on the computer until then
- * (Notifications: apps/notifications) -- its newest notification then seen (@galaxia/ui/home's appStatusOf), kept as the
+ * (Notifications: apps/notifications) -- its newest notification then seen (@lighthouse/ui/home's appStatusOf), kept as the
  * item "app:<its id>"; the page's parts drawn again for it. */
 export function markSeen(): void {
   if (snap() || !state.home || document.visibilityState !== "visible") return;

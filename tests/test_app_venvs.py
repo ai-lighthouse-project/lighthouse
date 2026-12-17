@@ -1,9 +1,9 @@
-"""An app's own Python (the Python SDK's galaxia_app.environment): an app with dependencies installed gets a virtual
-environment of its own, galaxia_app (this checkout's) installed in it first and its dependencies after -- from its
+"""An app's own Python (the Python SDK's lighthouse_app.environment): an app with dependencies installed gets a virtual
+environment of its own, lighthouse_app (this checkout's) installed in it first and its dependencies after -- from its
 requirements.txt or its pyproject.toml -- and its process runs on it, nothing of Lighthouse's on its path; an app with
-none runs on Lighthouse's Python. Made by the SDK's functions, by its command, `python -m galaxia_app.environment make
+none runs on Lighthouse's Python. Made by the SDK's functions, by its command, `python -m lighthouse_app.environment make
 FOLDER`, and by a platform installing the app, as its installer runs that command (DESIGN.md, "Step 15", choice 9).
-No network: the dependency here is a wheel made by the test, galaxia_app a wheel made from this checkout's copy."""
+No network: the dependency here is a wheel made by the test, lighthouse_app a wheel made from this checkout's copy."""
 
 import base64
 import hashlib
@@ -21,17 +21,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-import galaxia_app  # noqa: E402
-import galaxia_interface  # noqa: E402
-from galaxia.testing import HomeBase, Platform  # noqa: E402
-from galaxia_app import environment  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+import lighthouse_app  # noqa: E402
+import lighthouse_interface  # noqa: E402
+from lighthouse.testing import HomeBase, Platform  # noqa: E402
+from lighthouse_app import environment  # noqa: E402
 
 TOML = """
 name = "deps"
 label = "Deps"
 version = "1"
-galaxia = "1.0"
+lighthouse = "1.0"
 
 [backend]
 command = ["python", "-m", "app"]
@@ -43,20 +43,20 @@ description = "Where it runs."
 
 APP = '''
 import os, sys
-import galaxia_app, tinydep
-from galaxia_app import connect
+import lighthouse_app, tinydep
+from lighthouse_app import connect
 
 
-def setup(galaxia):
-    galaxia.tools.handle("where", lambda here, args, caller: {
-        "python": sys.executable, "library": galaxia_app.__file__, "version": galaxia_app.__version__,
+def setup(lighthouse):
+    lighthouse.tools.handle("where", lambda here, args, caller: {
+        "python": sys.executable, "library": lighthouse_app.__file__, "version": lighthouse_app.__version__,
         "dep": tinydep.VALUE, "pythonpath": os.environ.get("PYTHONPATH")})
 
 
 if __name__ == "__main__":
-    galaxia = connect()
-    setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    setup(lighthouse)
+    lighthouse.run()
 '''
 
 
@@ -114,9 +114,9 @@ class VenvTest(unittest.TestCase):
     def test_its_library_is_this_checkout_s_copy(self):
         folder = self.made(self.app(requirements=f"{self.wheel}\n"))
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
-        said = subprocess.run([environment.python(folder), "-c", "import galaxia_app.protocol as p, inspect; "
+        said = subprocess.run([environment.python(folder), "-c", "import lighthouse_app.protocol as p, inspect; "
                                "print(inspect.getsource(p))"], capture_output=True, text=True, env=env, timeout=60)
-        with open(os.path.join(ROOT, "galaxia", "sdk", "galaxia_interface", "protocol.py")) as fh:
+        with open(os.path.join(ROOT, "lighthouse", "sdk", "lighthouse_interface", "protocol.py")) as fh:
             self.assertEqual(said.stdout.rstrip("\n"), fh.read().rstrip("\n"))
 
     def test_an_app_with_pyproject_dependencies(self):
@@ -124,7 +124,7 @@ class VenvTest(unittest.TestCase):
                                               f'dependencies = ["tinydep @ file://{self.wheel}"]\n')
         self.assertEqual(environment.dependencies(src), [f"tinydep @ file://{self.wheel}"])
         folder = self.made(src)
-        done = subprocess.run([environment.python(folder), "-c", "import tinydep, galaxia_app; print(tinydep.VALUE)"],
+        done = subprocess.run([environment.python(folder), "-c", "import tinydep, lighthouse_app; print(tinydep.VALUE)"],
                               capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stdout.strip(), "42", done.stderr)
 
@@ -150,7 +150,7 @@ class VenvTest(unittest.TestCase):
         self.assertEqual(os.path.realpath(done.stdout.strip()),
                          os.path.realpath(os.path.join(folder, "pkgapp", "backend.py")))   # its folder's copy
 
-    def test_an_app_with_none_runs_on_galaxia_s_python(self):
+    def test_an_app_with_none_runs_on_lighthouse_s_python(self):
         folder = self.app(name="plain")
         shutil.rmtree(os.path.join(folder, ".venv"))
         self.assertEqual(environment.dependencies(folder), [])
@@ -164,7 +164,7 @@ class VenvTest(unittest.TestCase):
 
     def test_the_library_s_wheels_hold_every_module_and_its_data_and_install_with_no_network(self):
         interface, library = environment.library_wheels(self.tmp)
-        for wheel, package in ((interface, galaxia_interface), (library, galaxia_app)):
+        for wheel, package in ((interface, lighthouse_interface), (library, lighthouse_app)):
             with zipfile.ZipFile(wheel) as z:
                 names = set(z.namelist())
             here = os.path.dirname(os.path.abspath(package.__file__))
@@ -172,20 +172,20 @@ class VenvTest(unittest.TestCase):
             self.assertLessEqual({f"{name}/{n}" for n in os.listdir(here) if n.endswith(".py")}, names)
             self.assertIn(f"{name}-{package.__version__}.dist-info/RECORD", names)
         with zipfile.ZipFile(interface) as z:                       # the definition, as data, with its code
-            self.assertIn("galaxia_interface/data/definition.json", z.namelist())
+            self.assertIn("lighthouse_interface/data/definition.json", z.namelist())
 
 
 class CommandTest(unittest.TestCase):
-    """The SDK's command, as a platform in another language runs it: on Lighthouse's Python, this checkout's galaxia_app
-    first on its path, nothing else of Lighthouse's (galaxia_app.environment's module doc)."""
+    """The SDK's command, as a platform in another language runs it: on Lighthouse's Python, this checkout's lighthouse_app
+    first on its path, nothing else of Lighthouse's (lighthouse_app.environment's module doc)."""
 
     setUp, app = VenvTest.setUp, VenvTest.app
 
     def command(self, *args):
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV",
-                                                                 "GALAXIA_APP")}
-        env["PYTHONPATH"] = galaxia.SDK_ROOT
-        return subprocess.run([sys.executable, "-P", "-m", "galaxia_app.environment", *args], capture_output=True,
+                                                                 "LIGHTHOUSE_APP")}
+        env["PYTHONPATH"] = lighthouse.SDK_ROOT
+        return subprocess.run([sys.executable, "-P", "-m", "lighthouse_app.environment", *args], capture_output=True,
                               text=True, env=env, timeout=600, cwd=self.tmp)
 
     def test_the_command_makes_the_same_environment(self):
@@ -194,10 +194,10 @@ class CommandTest(unittest.TestCase):
         got = self.command("make", src, "--if-needed")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertEqual(got.stdout.strip(), os.path.join(src, ".venv", "bin", "python"))
-        done = subprocess.run([got.stdout.strip(), "-c", "import tinydep, galaxia_app, galaxia_interface; "
-                               "print(tinydep.VALUE, galaxia_app.__version__)"],
+        done = subprocess.run([got.stdout.strip(), "-c", "import tinydep, lighthouse_app, lighthouse_interface; "
+                               "print(tinydep.VALUE, lighthouse_app.__version__)"],
                               capture_output=True, text=True, timeout=60, env={"PATH": os.environ.get("PATH", "")})
-        self.assertEqual(done.stdout.split(), ["42", galaxia_app.__version__], done.stderr)
+        self.assertEqual(done.stdout.split(), ["42", lighthouse_app.__version__], done.stderr)
         self.assertEqual(self.command("dependencies", src).stdout.splitlines(), [self.wheel])
 
     def test_none_needed_none_made_and_a_failure_said(self):
@@ -251,7 +251,7 @@ class InstalledTest(HomeBase):
         real = os.path.realpath
         self.assertEqual(real(os.path.dirname(where["python"])), real(os.path.dirname(py)))   # its own, not Lighthouse's
         self.assertTrue(real(where["library"]).startswith(real(os.path.join(folder, ".venv"))))   # installed in it
-        self.assertEqual(where["version"], galaxia_app.__version__)
+        self.assertEqual(where["version"], lighthouse_app.__version__)
         self.assertEqual(where["dep"], 42)
         self.assertIsNone(where["pythonpath"])                      # nothing of Lighthouse's on its path
 
@@ -266,10 +266,10 @@ class InstalledTest(HomeBase):
         self.assertEqual(self.install(src)[0], 200)
         self.assertEqual(self.where("pkgapp")["dep"], 42)
 
-    def test_an_app_with_none_runs_on_galaxia_s_python_its_source_s_environment_not_copied(self):
+    def test_an_app_with_none_runs_on_lighthouse_s_python_its_source_s_environment_not_copied(self):
         src = self.app(name="plain")
         with open(os.path.join(src, "app.py")) as fh:
-            code = fh.read().replace("import galaxia_app, tinydep", "import galaxia_app").replace(
+            code = fh.read().replace("import lighthouse_app, tinydep", "import lighthouse_app").replace(
                 '"dep": tinydep.VALUE, ', "")
         with open(os.path.join(src, "app.py"), "w") as fh:
             fh.write(code)

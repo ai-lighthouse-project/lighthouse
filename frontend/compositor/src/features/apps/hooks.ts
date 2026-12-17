@@ -1,7 +1,7 @@
 // What the page around an app's panel gives it (host.ts's AppPane): the hooks the layout fills, and what they say -- the
 // selection, the agent in focus, the group's actors, an agent pane's pane (ui.pane's item: Chat's). host.ts re-exports
 // them.
-import type { ExecutorAt, MachineSeen } from "@galaxia/ui/home/executors";
+import type { ExecutorAt, MachineSeen } from "@lighthouse/ui/home/executors";
 import type { Offered } from "../../core/features";
 import type { AppPane } from "./host";
 import type { DragItem } from "./drag";
@@ -30,14 +30,14 @@ export interface PaneHooks {
   showActor?: (gatherer: string, channel: string) => Promise<unknown> | void;
   /** A press in its panel, which the page around it never hears: what floats over the page (a menu, Settings) closed. */
   pressed?: () => void;
-  /** A link to something in an app (`ag://...`, the panel's galaxia.ui.link) opened, as a click on it in Chat opens it. */
+  /** A link to something in an app (`ag://...`, the panel's lighthouse.ui.link) opened, as a click on it in Chat opens it. */
   openLink?: (href: string, from: AppPane) => Promise<unknown> | void;
   /** The panel minimized (`on`), or whole again, with those beside it, where the layout lets it be (its button, its
    * bar, its own ask): whether it is minimized now. None: never (a phone's width). */
   setMin?: (on: boolean) => boolean;
   /** Its instance's notifications open, how many: on its bar, minimized. */
   notices?: () => number;
-  /** Its instance closed elsewhere -- by its app itself (galaxia's instances.close), another page -- not by a move of
+  /** Its instance closed elsewhere -- by its app itself (lighthouse's instances.close), another page -- not by a move of
    * its group, which shows it anew itself: its panel gone, as the reader's × closes it. */
   closed?: () => void;
   /** AN AGENT PANE's (a panel of the app whose manifest's [panel] slot is "agent": Chat's): the pane it draws as the page
@@ -111,7 +111,7 @@ export interface OwnSaid {
   machines: MachineSeen[];
   apps: GivenApp[];
 }
-/** What a panel asking `actors` is told of them (galaxia.ui.actors). */
+/** What a panel asking `actors` is told of them (lighthouse.ui.actors). */
 export interface Actors {
   gatherers: { name: string; agents: Record<string, unknown>[] }[];
   home_dir: string;

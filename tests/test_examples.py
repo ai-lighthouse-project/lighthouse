@@ -22,9 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import HomeBase, Platform  # noqa: E402
+from lighthouse.testing import HomeBase, Platform  # noqa: E402
 
-LIBRARY = os.path.join(ROOT, "galaxia", "sdk")
+LIBRARY = os.path.join(ROOT, "lighthouse", "sdk")
 MESSENGER = os.path.join(ROOT, "examples", "messenger")
 
 
@@ -34,8 +34,8 @@ class MessengerTest(HomeBase):
         self.d = Platform().within(self)
         self.data = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.data, True)
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_"))}
-        env.update({"PYTHONPATH": LIBRARY, "GALAXIA_URL": self.d.url})
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_"))}
+        env.update({"PYTHONPATH": LIBRARY, "LIGHTHOUSE_URL": self.d.url})
         self.p = subprocess.Popen([sys.executable, "messenger.py", "--port", "0", "--group", "g", "--data", self.data],
                                   cwd=MESSENGER, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.addCleanup(self._stop)
@@ -106,11 +106,11 @@ class MessengerTest(HomeBase):
         end = time.time() + 10                                              # (its group read as it connected)
         while True:
             status, state = self.ask("/api/state?channel=general")
-            if state["galaxia"]["group"] or time.time() > end:
+            if state["lighthouse"]["group"] or time.time() > end:
                 break
             time.sleep(0.2)
         self.assertEqual(status, 200)
-        self.assertEqual((state["galaxia"]["connected"], state["galaxia"]["group"]), (True, "g"))
+        self.assertEqual((state["lighthouse"]["connected"], state["lighthouse"]["group"]), (True, "g"))
         self.assertEqual([(m["kind"], m["text"]) for m in state["messages"]], [("agent", "hello from an agent")])
         self.assertIn("c1", [a["channel"] for a in state["agents"]])        # (its direct conversation, listed)
 

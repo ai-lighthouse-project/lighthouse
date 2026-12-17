@@ -10,7 +10,7 @@ import json
 import os
 import sqlite3
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
 from joined import joined  # noqa: E402
 import sys
 import tempfile
@@ -24,24 +24,24 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Typed, Service, Requests  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths, schema  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
-from galaxia.agents.execution.model_calls.call import call_ag
-from galaxia.agents.execution.model_calls.turn import keep_read, report_measured  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths, schema  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.model_calls.call import call_ag
+from lighthouse.agents.execution.model_calls.turn import keep_read, report_measured  # noqa: E402
 from channels import ch  # noqa: E402
 from test_core import PREAMBLE, SMALL, Recording, ScriptedLLM, conversation, long_turn  # noqa: E402
 import codex_items  # noqa: E402
 
 if web is not None:
-    from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 
@@ -228,8 +228,8 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.addCleanup(connection.release)      # this thread's connections to the test's homes: their files closed
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = os.environ.get("GALAXIA_HOME")
-        os.environ["GALAXIA_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
+        self.saved = os.environ.get("LIGHTHOUSE_HOME")
+        os.environ["LIGHTHOUSE_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
         self.service = Service(self.home).start()                 # the context service the hook reaches
         self.addCleanup(self.service.stop)
         self.tokens = [5000]
@@ -256,9 +256,9 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
         await self.upstream.close()
         self.service.stop()
         if self.saved is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = self.saved
+            os.environ["LIGHTHOUSE_HOME"] = self.saved
         self.tmp.cleanup()
 
     def reads(self):

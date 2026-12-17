@@ -1,4 +1,4 @@
-"""The agent layer's store (galaxia/agents/db.py): the agent layer's database, agent.db -- every table declared once,
+"""The agent layer's store (lighthouse/agents/db.py): the agent layer's database, agent.db -- every table declared once,
 made at its first write and given its columns since, what each does when an actor moves group, a group is merged or an
 actor is discarded, and a locked database never read as nothing kept. (The application's own database:
 test_application_store.py.)"""
@@ -12,22 +12,22 @@ import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.organization import kept_scopes as scopes  # noqa: E402
-from galaxia.agents.organization import merged as merges  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.execution.runtime import agents as agents_table  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.organization import kept_scopes as scopes  # noqa: E402
+from lighthouse.agents.organization import merged as merges  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.execution.runtime import agents as agents_table  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: Where the modules that keep agent.db's tables are: the agent layer and its kit for the home, store.py's (the
-#: application keeps its own in a database of its own: galaxia/platform/src/shared/store.ts).
-PACKAGES = (os.path.join("galaxia", "agents"),)
+#: application keeps its own in a database of its own: lighthouse/platform/src/shared/store.ts).
+PACKAGES = (os.path.join("lighthouse", "agents"),)
 #: Tables in separate local databases, outside agent.db's ownership and migration rules.
 LOCAL_TABLES = {
-    "galaxia.agents.execution.runtime.session_sync": {"pending", "revisions", "active_runs", "retired_runs", "refused",
+    "lighthouse.agents.execution.runtime.session_sync": {"pending", "revisions", "active_runs", "retired_runs", "refused",
                                                       "owed_claims"},
-    "galaxia.agents.execution.runtime.local_records": {"journal", "refused", "discard_intents"},
-    "galaxia.agents.knowledge.state.follow": {"snapshot_scope"},        # (its own cache file's, beside its snapshot)
+    "lighthouse.agents.execution.runtime.local_records": {"journal", "refused", "discard_intents"},
+    "lighthouse.agents.knowledge.state.follow": {"snapshot_scope"},        # (its own cache file's, beside its snapshot)
 }
 #: The tables agent branches kept (removed since), as a home from before has them: left as they are -- another
 #: platform on the same home may still keep them -- never read, moved, merged or discarded here.
@@ -85,10 +85,10 @@ class DeclaredTest(StoreBase):
         for package in PACKAGES:
             for folder, dirs, names in os.walk(os.path.join(ROOT, package)):
                 dirs[:] = [d for d in dirs if d not in ("__pycache__", "static", "vendor")
-                           and os.path.join(folder, d) != os.path.join(ROOT, "galaxia", "agents", "context")]
+                           and os.path.join(folder, d) != os.path.join(ROOT, "lighthouse", "agents", "context")]
                 for name in names:
                     path = os.path.join(folder, name)
-                    if name.endswith(".py") and os.path.relpath(path, ROOT) != os.path.join("galaxia", "agents", "store", "db.py"):
+                    if name.endswith(".py") and os.path.relpath(path, ROOT) != os.path.join("lighthouse", "agents", "store", "db.py"):
                         with open(path, encoding="utf-8") as fh:
                             found = re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", fh.read())
                         module = os.path.relpath(path, ROOT)[:-3].replace(os.sep, ".")
@@ -120,7 +120,7 @@ class MadeTest(StoreBase):
             self.assertFalse(store.has(conn, "merged_groups"))   # its table not made yet
 
     def test_a_table_from_before_is_given_the_columns_added_since(self):
-        from galaxia.agents.execution.runtime import sessions
+        from lighthouse.agents.execution.runtime import sessions
         os.makedirs(os.path.dirname(store.path()))            # the agent layer's own folder
         conn = sqlite3.connect(store.path())
         conn.execute(agents_table.SCHEMA[:agents_table.SCHEMA.index(",\n    kept")] + "\n)")   # the columns before `kept`
@@ -145,7 +145,7 @@ class RemadeTest(StoreBase):
     def test_a_file_made_again_at_the_same_path_is_prepared_again_whatever_its_inode_and_schema_version(self):
         """The database deleted and made again at its path, an older table in it: its columns added since are added,
         though the new file has the old one's inode (Linux gives a freed inode out again) and schema version."""
-        from galaxia.agents.execution.runtime import sessions
+        from lighthouse.agents.execution.runtime import sessions
         conn = store.write("sessions")                        # made, and known to this process as prepared
         conn.close()
         st = os.stat(store.path())

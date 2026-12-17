@@ -1,4 +1,4 @@
-"""The apps on AgentAPI (DESIGN.md, stage 2), the agent layer's side: its own writes of events (galaxia/core/log/
+"""The apps on AgentAPI (DESIGN.md, stage 2), the agent layer's side: its own writes of events (lighthouse/core/log/
 writer.py, what AgentAPI's `insert` did before step 19); the groups and the files' writers, its transitional calls; an
 app's message to its agent, typed as the person's; and no app's role among its own. (The platform's side -- the apps'
 host putting its events in and reading them back by `app_events`, an app's own agents started, messaged and named, who
@@ -17,17 +17,17 @@ import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.model.type_declaration import EventType, Property  # noqa: E402
-from galaxia.agents.model.errors import Invalid, Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.service.handlers import app_events as local_app_events  # noqa: E402
-from galaxia.agents.organization import groups  # noqa: E402
-from galaxia.agents.organization import members as store_groups
-from galaxia.agents.knowledge.history import files  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.testing.home import HomeBase  # noqa: E402
-from galaxia.core.home import db_path  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.model.type_declaration import EventType, Property  # noqa: E402
+from lighthouse.agents.model.errors import Invalid, Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.service.handlers import app_events as local_app_events  # noqa: E402
+from lighthouse.agents.organization import groups  # noqa: E402
+from lighthouse.agents.organization import members as store_groups
+from lighthouse.agents.knowledge.history import files  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.testing.home import HomeBase  # noqa: E402
+from lighthouse.core.home import db_path  # noqa: E402
 from test_local_api_agents import AgentsBase  # noqa: E402
 from session_rows import listed  # noqa: E402
 
@@ -38,18 +38,18 @@ def here() -> LocalAgentAPI:
 
 
 def insert(group, events, *, agent=None, properties=None, types=()):
-    """The agent layer's own write (galaxia/core/log/writer.py), as AgentAPI's `insert` did it before step 19 (the apps'
+    """The agent layer's own write (lighthouse/core/log/writer.py), as AgentAPI's `insert` did it before step 19 (the apps'
     are the platform's now: test_log_service.py): under the group ag runs the group's writes under."""
-    from galaxia.core.log import writer
-    from galaxia.core.log.writes import plain_type
-    from galaxia.core import home
-    return writer.insert(home.galaxia(), store_groups.runs_under(group), list(events),
+    from lighthouse.core.log import writer
+    from lighthouse.core.log.writes import plain_type
+    from lighthouse.core import home
+    return writer.insert(home.lighthouse(), store_groups.runs_under(group), list(events),
                          {**(properties or {}), **({"channel": agent} if agent else {})}, [plain_type(t) for t in types])
 
 
 class InsertTest(HomeBase):
     """The agent layer's writes: what `ag home insert` did, done by its log writer with ag's own code in this process
-    (galaxia/core/log/writer.py), under the group ag runs the group's writes under -- the same events, in the order
+    (lighthouse/core/log/writer.py), under the group ag runs the group's writes under -- the same events, in the order
     asked, the doorbell rung after each (no log service here), nothing of ag's database left open."""
 
     def read(self, sql, args=()):
@@ -87,14 +87,14 @@ class InsertTest(HomeBase):
         self.assertEqual([e.properties.get("by") for e in read], [None, "x"])  # an event's own property, declared
 
     def test_what_json_would_not_carry_is_refused(self):
-        from galaxia.core.log import writer
-        from galaxia.core import home
+        from lighthouse.core.log import writer
+        from lighthouse.core import home
         with self.assertRaisesRegex(ValueError, "not JSON"):
-            writer.insert(home.galaxia(), "g", [{"type": "x.y", "payload": {"what": object()}}])
+            writer.insert(home.lighthouse(), "g", [{"type": "x.y", "payload": {"what": object()}}])
         self.assertEqual(self.stored("x.y"), [])
 
     def test_ag_s_refusal_in_its_own_words(self):
-        from galaxia.core.log import writer
+        from lighthouse.core.log import writer
         with tempfile.TemporaryDirectory() as empty, \
                 self.assertRaisesRegex(writer.NoLog, "no database for gatherer nowhere"):     # a home with no log yet
             writer.insert(empty, "nowhere", [{"type": "x.y", "payload": {}}])
@@ -106,7 +106,7 @@ class InsertTest(HomeBase):
                    types=[EventType("x.z", (Property("instance"),))])
 
     def test_written_where_the_agent_layer_keeps_to_whatever_ag_s_paths_said(self):
-        from galaxia.agents.context.store import paths
+        from lighthouse.agents.context.store import paths
         elsewhere = os.path.join(self.tmp.name, "elsewhere")
         with unittest.mock.patch.object(paths, "TRACE_DIR", os.path.join(elsewhere, "groups")), \
                 unittest.mock.patch.object(paths, "HOME", elsewhere):
@@ -133,8 +133,8 @@ class InsertTest(HomeBase):
         self.assertEqual([p["batch"] for p in got], [b for b in first for _ in range(5)])
 
     def test_nothing_of_ag_s_database_is_held_between_inserts(self):
-        from galaxia.core.log import writer
-        from galaxia.agents.context.store import connection
+        from lighthouse.core.log import writer
+        from lighthouse.agents.context.store import connection
         insert("g", [{"type": "x.y", "payload": {}}])
         opened = []
         done = threading.Event()
@@ -189,7 +189,7 @@ class TransitionalTest(unittest.TestCase):
         """A role is the agent layer's own -- a coordinator agent's, or none -- never an app's: an app's own agent is the
         platform's to record. The transitional `set_role` that took an app's went at protocol 7; step 26's (a running
         agent made a coordinator agent, or ordinary again) takes the agent layer's alone, checked before anything."""
-        from galaxia.agents.model import roles
+        from lighthouse.agents.model import roles
         app_s = json.dumps({"app": "files", "key": "ab" * 8})          # (the platform's form of one)
         with self.assertRaisesRegex(ValueError, "the platform's to record"):     # (an app's own agent: the platform's)
             roles.parse(app_s)
@@ -267,7 +267,7 @@ class SendTest(AgentsBase):
 
     def test_a_note_s_words_are_cut(self):
         """A note's words are kept to NOTE_CHARS, its stream's name to NOTE_LABEL, on one line."""
-        from galaxia.agents.service.handlers.agents import NOTE_CHARS, NOTE_LABEL
+        from lighthouse.agents.service.handlers.agents import NOTE_CHARS, NOTE_LABEL
         sid = self.made()
         self.api.send(sid, "y" * (NOTE_CHARS + 500), sender="chat", said={"kind": "page_error"},
                       note="Chat\n" + "z" * 200, cid="long")

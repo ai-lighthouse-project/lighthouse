@@ -3,8 +3,8 @@
 // instance stays open with no panel shown (the page's lifecycle.ts), and the Dock marks it running in the background
 // -- its menu's "Stop Background" ends it there, until it is next opened.
 import type { MouseEvent } from "react";
-import { appItem, key } from "@galaxia/ui/home/keys";
-import { galaxia } from "../frame/features";
+import { appItem, key } from "@lighthouse/ui/home/keys";
+import { lighthouse } from "../frame/features";
 import { appPanels, appSelected } from "../frame/shown";
 import { launchPinnedApp, openableApps } from "../frame/starts";
 import * as prefs from "../page/prefs";
@@ -178,7 +178,7 @@ export function dockMenu(entry: DockApp): MenuInfo {
                 icon: "M4 8h8",
                 label: `Minimize ${names[i]}`,
                 run: () =>
-                  void galaxia.system.layout
+                  void lighthouse.system.layout
                     .close(g.name, appItem(item.id))
                     .catch((err: Error) => L.panes.paneNote(err.message)),
               },
@@ -196,7 +196,7 @@ export function dockMenu(entry: DockApp): MenuInfo {
         run: () => {
           const group = (startOf(CTX) ?? aloneUnder())?.name;
           if (!group) return L.panes.paneNote("Make a group first");
-          void galaxia.system.layout
+          void lighthouse.system.layout
             .dockAction(group, app.name, label)
             .catch((err: Error) => L.panes.paneNote(app.label + ": " + err.message));
         },
@@ -209,7 +209,7 @@ export function dockMenu(entry: DockApp): MenuInfo {
       text: "Stop Background",
       note: "Until it is next opened",
       run: () =>
-        void galaxia.system.apps
+        void lighthouse.system.apps
           .background(app.name, false)
           .catch((err: Error) => L.panes.paneNote(app.label + ": " + err.message)),
     });

@@ -16,7 +16,7 @@ name = "sidebar"
 label = "Sidebar"
 version = "1"
 description = "the list of agents, folders and apps"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/dist/index.html"

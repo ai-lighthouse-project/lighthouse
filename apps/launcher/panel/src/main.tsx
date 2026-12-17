@@ -1,10 +1,10 @@
 // The Launcher's panel (apps/launcher; DESIGN.md, "The end": Lighthouse's first party apps): connected first (the panel
-// kit's `galaxia`, /_galaxia/galaxia.js, a first party app's: its instance the new_tab slot's, in the first group), then
+// kit's `lighthouse`, /_lighthouse/lighthouse.js, a first party app's: its instance the new_tab slot's, in the first group), then
 // drawn, the page's theme followed (ui.theme) and what it draws from followed (start.ts) -- and the screen tabs' keys
 // left to the page.
 import "./styles";
 import { createRoot } from "react-dom/client";
-import type { PanelGalaxia } from "./galaxia";
+import type { PanelLighthouse } from "./lighthouse";
 import { Launcher } from "./Launcher";
 import { focusBox } from "./MessageBox";
 import { start } from "./start";
@@ -12,7 +12,7 @@ import { start } from "./start";
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 
 async function boot(): Promise<void> {
-  const g = (await window.Galaxia!.connect()) as unknown as PanelGalaxia;
+  const g = (await window.Lighthouse!.connect()) as unknown as PanelLighthouse;
   g.ui.theme((t) => {
     if (t) document.documentElement.dataset.theme = String((t as { mode?: string }).mode || "dark");
   });

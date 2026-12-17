@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_replay  # noqa: E402
 import test_platform_files as files_test  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.knowledge.history import drawn, turn_files  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.knowledge.history import drawn, turn_files  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 
 
 def same(a, b):
@@ -147,7 +147,7 @@ class KeptConnection(unittest.TestCase):
         self.assertEqual((busy, logged, done), (0, 0, 0))        # no read held: the WAL checkpointed whole, emptied
         self.assertEqual(os.path.getsize(self.db + "-wal"), 0)
         w.close()
-        from galaxia.core.log import query
+        from lighthouse.core.log import query
         ctx = os.path.join(os.path.dirname(self.db), query.CONTEXT_FILE)
         if not os.path.exists(ctx):                              # the context side's database, made since
             os.makedirs(os.path.dirname(ctx), exist_ok=True)

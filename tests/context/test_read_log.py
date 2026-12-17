@@ -1,4 +1,4 @@
-"""The read log as stays, and made items kept once (galaxia/agents/context/store/schema.py, reads.py): every read's
+"""The read log as stays, and made items kept once (lighthouse/agents/context/store/schema.py, reads.py): every read's
 items come back exactly as they were logged, while a read that extends the one before adds rows only for what it adds;
 a new file keeps its read log as stays from the start, and a file from before stays, one row per item of every read, is
 moved to them as it is opened, each read's items as they were."""
@@ -10,10 +10,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection, paths, schema  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.interface import Ref  # noqa: E402
-from galaxia.core.log import store as events_store  # noqa: E402
+from lighthouse.agents.context.store import connection, paths, schema  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.interface import Ref  # noqa: E402
+from lighthouse.core.log import store as events_store  # noqa: E402
 
 
 class Count:

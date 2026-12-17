@@ -20,13 +20,13 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Typed  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
 from context_lines import Requests  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 
 TOOLS = [{"name": "Bash", "input_schema": {"type": "object"}},
          {"type": "tool_search_tool_regex_20251119", "name": "tool_search_tool_regex"},

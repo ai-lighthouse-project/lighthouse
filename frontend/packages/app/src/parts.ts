@@ -1,17 +1,17 @@
-// What the object's handlers are built of, as galaxia_app's parts.py has it: a panel's routes, the followers of
+// What the object's handlers are built of, as lighthouse_app's parts.py has it: a panel's routes, the followers of
 // events (`events.on`) -- each instance's keeping its place, subscribed again after its stream ends -- and (1.19) a job
 // on an agent of the instance's own (`agents.job`).
-import type { GalaxiaStream } from "@galaxia/protocol";
+import type { LighthouseStream } from "@lighthouse/protocol";
 import type { Instance } from "./answers.ts";
 import { NotFound } from "./errors.ts";
-import type { GalaxiaEvent, Here, JobEnded, JobOptions } from "./types.ts";
+import type { LighthouseEvent, Here, JobEnded, JobOptions } from "./types.ts";
 
 /** How long a follower waits before it subscribes again, its stream over (ms): the first, the most. */
 export const RESUBSCRIBE = [500, 15000] as const;
 /** How long a follower of an instance just opened keeps trying while the platform does not know it yet (ms). */
 export const NOT_YET = 20000;
 
-/** (1.19) `agents.job`, as galaxia_app's parts.py's: how often it looks at its agent's state (ms); how long it gives a
+/** (1.19) `agents.job`, as lighthouse_app's parts.py's: how often it looks at its agent's state (ms); how long it gives a
  * new agent to be seen at work (ms) -- agents.state knows an agent only once its harness has said something (NotFound
  * before), and says one at work once its first message has reached it: idle before that is no end yet, and an agent
  * never heard from in that time did not start; the states (agents.state's `status`) in which a job goes on, and those
@@ -125,7 +125,7 @@ export class Route {
 export interface FollowerHost {
   up(): boolean;
   here(instance: Instance): Here;
-  subscribe(args: Record<string, unknown>): GalaxiaStream<unknown>;
+  subscribe(args: Record<string, unknown>): LighthouseStream<unknown>;
   list(): Promise<unknown[]>;
   followers: Set<Follower>;
 }
@@ -138,18 +138,18 @@ export class Follower {
   readonly instance: Instance;
   position: number;
   #closed = false;
-  #stream: GalaxiaStream<unknown> | null = null;
+  #stream: LighthouseStream<unknown> | null = null;
   #sleeping: (() => void) | null = null;
   readonly #s: FollowerHost;
   readonly #types: string[];
-  readonly #fn: (here: Here, event: GalaxiaEvent) => unknown;
+  readonly #fn: (here: Here, event: LighthouseEvent) => unknown;
   readonly #channel: string | undefined;
 
   constructor(
     s: FollowerHost,
     instance: Instance,
     types: string[],
-    fn: (here: Here, event: GalaxiaEvent) => unknown,
+    fn: (here: Here, event: LighthouseEvent) => unknown,
     channel?: string,
     after = 0,
   ) {
@@ -194,7 +194,7 @@ export class Follower {
           ever = true;
           wait = RESUBSCRIBE[0];
           if (this.#closed) break;
-          const event = item as GalaxiaEvent;
+          const event = item as LighthouseEvent;
           if (event && typeof event.row_id === "number") {
             if (event.row_id <= this.position) continue;
             this.position = event.row_id;
@@ -212,7 +212,7 @@ export class Follower {
           if (ever || Date.now() - began > NOT_YET) break; // its instance gone, or never there
         } else if (kind !== "gone") {
           console.error(
-            `galaxia: events.on(${JSON.stringify(this.#types)}) on ${this.instance.id}: ${String((e as Error).message)}`,
+            `lighthouse: events.on(${JSON.stringify(this.#types)}) on ${this.instance.id}: ${String((e as Error).message)}`,
           );
           break; // refused, malformed: it never will
         }
@@ -233,11 +233,11 @@ export class Follower {
   }
 }
 
-/** The unbound `galaxia.events.on`'s: one Follower for each open instance of the app, as it learns of it. */
+/** The unbound `lighthouse.events.on`'s: one Follower for each open instance of the app, as it learns of it. */
 export class Each {
   readonly #s: FollowerHost;
   readonly #types: string[];
-  readonly #fn: (here: Here, event: GalaxiaEvent) => unknown;
+  readonly #fn: (here: Here, event: LighthouseEvent) => unknown;
   readonly #channel: string | undefined;
   readonly #after: number;
   readonly followers = new Map<string, Follower>();
@@ -246,7 +246,7 @@ export class Each {
   constructor(
     s: FollowerHost,
     types: string[],
-    fn: (here: Here, event: GalaxiaEvent) => unknown,
+    fn: (here: Here, event: LighthouseEvent) => unknown,
     channel?: string,
     after = 0,
   ) {

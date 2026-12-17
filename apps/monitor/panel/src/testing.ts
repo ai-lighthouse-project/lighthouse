@@ -1,5 +1,5 @@
 // A home for the Monitor's tests: its actors and groups as the home has them, and what the rules read of it.
-import { actorOf, gathererOf, harnessInfoOf } from "@galaxia/ui/home/testing";
+import { actorOf, gathererOf, harnessInfoOf } from "@lighthouse/ui/home/testing";
 import { key, type MonCtx } from "./rules";
 import type { Actor, Gatherer, Home } from "./types";
 

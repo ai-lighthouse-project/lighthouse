@@ -1,0 +1,22 @@
+# The Python SDK (README.md, the author's guide), installable alone -- `pip install lighthouse/sdk` -- as lighthouse-app: its
+# two packages, lighthouse_app, what a Lighthouse app is written with, and lighthouse_interface, the contract's Python it is
+# built on, with the contract as data in its own copy (lighthouse_interface/data/: setup.py's build copies the platform's
+# lighthouse/platform/protocols/ in, so build it from a checkout). Standard library only. Lighthouse's own wheel installs both
+# packages beside lighthouse (the root pyproject.toml); an app's own environment gets its copies from the platform
+# (lighthouse_app/environment.py).
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lighthouse-app"
+version = "0.1.0"
+description = "What a Lighthouse app is written with: the lighthouse object, over the app's stdin and stdout, and the contract's Python."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["lighthouse_app", "lighthouse_app.*", "lighthouse_interface", "lighthouse_interface.*"]
+
+[tool.setuptools.package-data]
+lighthouse_interface = ["data/*.json", "data/vectors/*.json", "data/README.md"]

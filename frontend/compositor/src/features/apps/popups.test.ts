@@ -2,7 +2,7 @@
 // too little -- or as asked the other way round -- as wide as asked within the window, as tall as its page within what
 // was asked and the room on its side; and what a panel may ask (popupAsk).
 import { describe, expect, it } from "vitest";
-import { appListedOf } from "../../core/galaxia/testing";
+import { appListedOf } from "../../core/lighthouse/testing";
 import { GAP, HEIGHT, MARGIN, placePopup, popupAsk, WIDTH } from "./popups";
 
 const view = { w: 1300, h: 900 };

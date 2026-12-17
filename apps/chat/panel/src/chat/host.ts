@@ -9,7 +9,7 @@ import { setFilesTurn } from "./files-view";
 import { P, type Pane } from "./link";
 import { readOnce } from "./watch";
 import type { Ask } from "./asking/ask";
-import { permissionVerb as permissionVerbOf } from "@galaxia/ui/words";
+import { permissionVerb as permissionVerbOf } from "@lighthouse/ui/words";
 import type { TurnsHost } from "./types";
 import { chatView, offeredViews, setChatView } from "./views";
 
@@ -23,7 +23,7 @@ export const typedAs = (text: unknown): string =>
 /** Whether two say the same: their start, as a stored message is clipped. */
 export const sameWords = (a: unknown, b: unknown): boolean => typedAs(a).slice(0, 200) === typedAs(b).slice(0, 200);
 
-/** What a permission is for, after "asks to": by the call's shape (@galaxia/ui's words), else its call as Chat titles
+/** What a permission is for, after "asks to": by the call's shape (@lighthouse/ui's words), else its call as Chat titles
  * it. */
 export const permissionVerb = (ask: Ask): string => permissionVerbOf(ask, P().callTitle(ask));
 

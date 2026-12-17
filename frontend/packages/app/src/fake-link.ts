@@ -3,7 +3,7 @@
 // app's process again by a new stream once a dropped one is back: the attachment before over (its Peer gone: what it
 // asked the app failed, its streams ended, nothing more of it sent), a new Peer, the platform's hello again with
 // `reattach`, and what the app sends passed over until its hello again comes.
-import { failure, Peer, type Incoming, type Message } from "@galaxia/protocol";
+import { failure, Peer, type Incoming, type Message } from "@lighthouse/protocol";
 import type { Pipe } from "./pipe.ts";
 
 export class FakeLink {

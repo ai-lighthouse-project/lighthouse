@@ -1,4 +1,4 @@
-"""The edit guard as a harness's hook runs it (galaxia/agents/execution/runtime/edit_guard.py): the path from the hook's
+"""The edit guard as a harness's hook runs it (lighthouse/agents/execution/runtime/edit_guard.py): the path from the hook's
 input asked of the platform's /api/apps/guard, and the refusal in the hook's own words. (The host's side of an app on
 the Python server -- the gateway, its own agents, the desktop link, in-process -- went with that server, step 15.12a:
 the platform's are its own tests' and the conformance suite's.)"""
@@ -13,7 +13,7 @@ import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, befo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-GUARD = os.path.join(ROOT, "galaxia", "agents", "execution", "runtime", "edit_guard.py")      # the agent layer's, the app's url asked
+GUARD = os.path.join(ROOT, "lighthouse", "agents", "execution", "runtime", "edit_guard.py")      # the agent layer's, the app's url asked
 
 
 class GuardScriptTest(unittest.TestCase):

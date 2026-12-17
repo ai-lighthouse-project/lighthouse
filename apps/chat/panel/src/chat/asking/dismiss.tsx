@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 import type { CardProps } from "./Cards";
 
 type Notice = { call: string } | { source: "stop" | "failure"; at: number };
@@ -16,7 +16,7 @@ export function useDismissNotice({ info, group, snapshot, host }: CardProps, not
     setPending(key);
     setFailure(null);
     try {
-      await galaxia.system.agents.dismissNotice(info.channel, notice, { group });
+      await lighthouse.system.agents.dismissNotice(info.channel, notice, { group });
       await host.answered(info.channel);
     } catch (err) {
       setFailure({ key, text: err instanceof Error ? err.message : String(err) });

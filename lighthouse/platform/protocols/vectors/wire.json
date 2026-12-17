@@ -1,0 +1,236 @@
+{
+  "$comment": "The wire, as the cases any implementation must pass (README.md, \"The wire\", \"Frames\", \"Links\"). Bytes are written {\"$base64\": ...}. messages: each `message` goes as `line` (compact JSON, its keys in order, \"bytes\": n last when it holds bytes), then, on a pipe, a newline and `blob` (raw); over a WebSocket, `line` a text frame and `blob` a binary frame after it -- and is read back the same. frames: each `head` and `data` framed as `wire`, and `stream`: all of them, one after another, read back in order however the bytes are cut. links: `parse` reads an href (null: not a link to an app); `match`, a path of a form -> its values decoded (null: not of that form); `bad_forms`, forms an app's [[links]] may not give; `href`, the link to a path; `actors` and `actor_href`, links to an actor read and built; `panes`, the link to an app's instance's pane; `folders` and `folder_href`, links to a folder of the list read (its names from the list's top; null: no such link) and built. versions: whether two sides speaking `mine` and `theirs` work together (the same major).",
+  "messages": [
+    {
+      "about": "the app's hello, its first message",
+      "message": {"hello": {"protocol": "1.3", "app": "notes", "library": "lighthouse_app 0.1.0"}},
+      "line": "{\"hello\":{\"protocol\":\"1.3\",\"app\":\"notes\",\"library\":\"lighthouse_app 0.1.0\"}}"
+    },
+    {
+      "about": "Lighthouse's hello: the calls it serves",
+      "message": {"hello": {"protocol": "1.3", "calls": ["agents.attached", "notices.send"]}},
+      "line": "{\"hello\":{\"protocol\":\"1.3\",\"calls\":[\"agents.attached\",\"notices.send\"]}}"
+    },
+    {
+      "about": "Lighthouse's hello refusing an app of another major",
+      "message": {"hello": {"protocol": "1.3", "calls": [], "refused": "notes speaks Lighthouse's app protocol 2.0 ..."}},
+      "line": "{\"hello\":{\"protocol\":\"1.3\",\"calls\":[],\"refused\":\"notes speaks Lighthouse's app protocol 2.0 ...\"}}"
+    },
+    {
+      "about": "a request (the app's ids odd)",
+      "message": {"id": 1, "call": "agents.send", "args": {"channel": "c1", "text": "hello"}},
+      "line": "{\"id\":1,\"call\":\"agents.send\",\"args\":{\"channel\":\"c1\",\"text\":\"hello\"}}"
+    },
+    {
+      "about": "a request from Lighthouse (its ids even), an instance its argument",
+      "message": {
+        "id": 2,
+        "call": "tool",
+        "args": {
+          "instance": {"id": "i1", "app": "notes"},
+          "tool": "add",
+          "args": {"text": "x"},
+          "caller": {"channel": "c1"}
+        }
+      },
+      "line": "{\"id\":2,\"call\":\"tool\",\"args\":{\"instance\":{\"id\":\"i1\",\"app\":\"notes\"},\"tool\":\"add\",\"args\":{\"text\":\"x\"},\"caller\":{\"channel\":\"c1\"}}}"
+    },
+    {
+      "about": "its answer",
+      "message": {"reply": 1, "value": {"channel": "c1"}},
+      "line": "{\"reply\":1,\"value\":{\"channel\":\"c1\"}}"
+    },
+    {"about": "an answer of null", "message": {"reply": 3, "value": null}, "line": "{\"reply\":3,\"value\":null}"},
+    {
+      "about": "a failure, by kind",
+      "message": {"reply": 5, "error": "refused", "message": "Notes does not ask for ..."},
+      "line": "{\"reply\":5,\"error\":\"refused\",\"message\":\"Notes does not ask for ...\"}"
+    },
+    {
+      "about": "an event: told, never answered",
+      "message": {"event": "settings_changed", "args": {"settings": {"theme": "dark"}}},
+      "line": "{\"event\":\"settings_changed\",\"args\":{\"settings\":{\"theme\":\"dark\"}}}"
+    },
+    {
+      "about": "an answer that is a stream",
+      "message": {"reply": 7, "stream": true},
+      "line": "{\"reply\":7,\"stream\":true}"
+    },
+    {
+      "about": "a stream's item",
+      "message": {"stream": 7, "item": {"channel": "c1", "state": {"status": "working"}}},
+      "line": "{\"stream\":7,\"item\":{\"channel\":\"c1\",\"state\":{\"status\":\"working\"}}}"
+    },
+    {"about": "a stream's end", "message": {"stream": 7, "end": true}, "line": "{\"stream\":7,\"end\":true}"},
+    {
+      "about": "a stream's failure",
+      "message": {"stream": 7, "error": "gone", "message": "the agent's process ended"},
+      "line": "{\"stream\":7,\"error\":\"gone\",\"message\":\"the agent's process ended\"}"
+    },
+    {"about": "a stream no longer wanted, by either side", "message": {"cancel": 7}, "line": "{\"cancel\":7}"},
+    {
+      "about": "bytes: raw after the line, each value a slice of them",
+      "message": {
+        "id": 9,
+        "call": "docs.edit",
+        "args": {"path": "/w/a.md", "root": "/w", "update": {"$base64": "AQID/w=="}}
+      },
+      "line": "{\"id\":9,\"call\":\"docs.edit\",\"args\":{\"path\":\"/w/a.md\",\"root\":\"/w\",\"update\":{\"$bytes\":[0,4]}},\"bytes\":4}",
+      "blob": {"$base64": "AQID/w=="}
+    },
+    {
+      "about": "two bytes values: one blob, each its slice, in order",
+      "message": {
+        "stream": 4,
+        "item": {"data": {"$base64": "aGVsbG8="}, "more": [{"$base64": ""}, {"$base64": "AHdvcmxk"}]}
+      },
+      "line": "{\"stream\":4,\"item\":{\"data\":{\"$bytes\":[0,5]},\"more\":[{\"$bytes\":[5,0]},{\"$bytes\":[5,6]}]},\"bytes\":11}",
+      "blob": {"$base64": "aGVsbG8Ad29ybGQ="}
+    },
+    {
+      "about": "text that is not ASCII, as it is (UTF-8, not escaped)",
+      "message": {"reply": 11, "value": "café · 東京 ✓"},
+      "line": "{\"reply\":11,\"value\":\"café · 東京 ✓\"}"
+    }
+  ],
+  "frames": [
+    {
+      "about": "a head alone (no data: its length 0xFFFFFFFF)",
+      "head": {"e": "state", "s": 1},
+      "data": null,
+      "wire": {"$base64": "AAAAE/////97ImUiOiJzdGF0ZSIsInMiOjF9"}
+    },
+    {
+      "about": "a head and data",
+      "head": {"type": "image/png", "w": 2},
+      "data": {"$base64": "iVBORw0K"},
+      "wire": {"$base64": "AAAAGgAAAAZ7InR5cGUiOiJpbWFnZS9wbmciLCJ3IjoyfYlQTkcNCg=="}
+    },
+    {
+      "about": "empty data is data",
+      "head": {"e": "x"},
+      "data": {"$base64": ""},
+      "wire": {"$base64": "AAAACQAAAAB7ImUiOiJ4In0="}
+    },
+    {
+      "about": "a head with text not ASCII",
+      "head": {"title": "naïve ✓"},
+      "data": {"$base64": "YWJj"},
+      "wire": {"$base64": "AAAAFgAAAAN7InRpdGxlIjoibmHDr3ZlIOKckyJ9YWJj"}
+    }
+  ],
+  "frames_stream": {
+    "$base64": "AAAAE/////97ImUiOiJzdGF0ZSIsInMiOjF9AAAAGgAAAAZ7InR5cGUiOiJpbWFnZS9wbmciLCJ3IjoyfYlQTkcNCgAAAAkAAAAAeyJlIjoieCJ9AAAAFgAAAAN7InRpdGxlIjoibmHDr3ZlIOKckyJ9YWJj"
+  },
+  "links": {
+    "parse": [
+      {
+        "href": "ag://notes/page/k3p9x2wq",
+        "result": {"app": "notes", "path": "page/k3p9x2wq", "part": "", "instance": ""}
+      },
+      {
+        "href": "ag://notes/page/k3p9x2wq#line-4",
+        "result": {"app": "notes", "path": "page/k3p9x2wq", "part": "line-4", "instance": ""}
+      },
+      {
+        "href": "ag://files/file/Users/me/a%20b.py?instance=i7#L12",
+        "result": {"app": "files", "path": "file/Users/me/a%20b.py", "part": "L12", "instance": "i7"}
+      },
+      {"href": "ag://notes", "result": {"app": "notes", "path": "", "part": "", "instance": ""}},
+      {"href": "ag://Notes/page/x", "result": null},
+      {"href": "https://example.com/", "result": null},
+      {"href": "ag://notes/page/x?other=1", "result": {"app": "notes", "path": "page/x", "part": "", "instance": ""}},
+      {"href": "  ag://slack/m/C1/17.5  ", "result": {"app": "slack", "path": "m/C1/17.5", "part": "", "instance": ""}},
+      {
+        "href": "ag://notes/page/a#%E2%9C%93",
+        "result": {"app": "notes", "path": "page/a", "part": "✓", "instance": ""}
+      }
+    ],
+    "match": [
+      {"form": "page/<id>", "path": "page/k3p9x2wq", "values": {"id": "k3p9x2wq"}},
+      {"form": "page/<id>", "path": "page/a%20b", "values": {"id": "a b"}},
+      {"form": "page/<id>", "path": "page/a/b", "values": null},
+      {"form": "page/<id>", "path": "pages/x", "values": null},
+      {"form": "page/<id>", "path": "page/", "values": null},
+      {"form": "file/<path...>", "path": "file/Users/me/a.py", "values": {"path": "Users/me/a.py"}},
+      {"form": "file/<path...>", "path": "file/Users/me/a%23b.py", "values": {"path": "Users/me/a#b.py"}},
+      {"form": "channel/<c>/message/<ts>", "path": "channel/C1/message/17.5", "values": {"c": "C1", "ts": "17.5"}},
+      {"form": "channel/<c>/message/<ts>", "path": "channel/C1/message", "values": null},
+      {"form": "<rest...>", "path": "any/thing/here", "values": {"rest": "any/thing/here"}},
+      {"form": "page/<id>", "path": "page/%00", "values": null}
+    ],
+    "bad_forms": ["", "/page", "page/", "page//x", "<a...>/b", "page/<a>/<a>", "page/a b", "page/<Bad>"],
+    "href": [
+      {"app": "notes", "path": "page/k3", "part": "", "instance": "", "href": "ag://notes/page/k3"},
+      {
+        "app": "files",
+        "path": "file/Users/me/a b.py",
+        "part": "L3",
+        "instance": "",
+        "href": "ag://files/file/Users/me/a%20b.py#L3"
+      },
+      {
+        "app": "notes",
+        "path": "page/x",
+        "part": "line-2",
+        "instance": "i9",
+        "href": "ag://notes/page/x?instance=i9#line-2"
+      },
+      {"app": "slack", "path": "m/C1/17.5", "part": "", "instance": "", "href": "ag://slack/m/C1/17.5"}
+    ],
+    "actors": [
+      {"href": "ag://agents/8a8c9673-3755-42ff-97b1-2a00e2882cfe", "id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
+      {"href": "ag://agents/8a8c9673", "id": "8a8c9673"},
+      {"href": "ag://agents/8a8c967", "id": null},
+      {"href": "ag://agents/8a8c9673?instance=i1", "id": null},
+      {"href": "ag://actors/8a8c9673-3755-42ff-97b1-2a00e2882cfe", "id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
+      {"href": "ag://actors/8a8c9673", "id": "8a8c9673"},
+      {"href": " ag://actors/8a8c9673#its-reply ", "id": "8a8c9673"},
+      {"href": "ag://actors/8a8c%39673", "id": "8a8c9673"},
+      {"href": "ag://actors/8a8c967", "id": null},
+      {"href": "ag://actors/", "id": null},
+      {"href": "ag://actors", "id": null},
+      {"href": "ag://actors/8a8c9673/reply", "id": null},
+      {"href": "ag://actors/8a8c9673?instance=i1", "id": null},
+      {"href": "ag://actors/8a8c%2F9673", "id": null},
+      {"href": "ag://notes/8a8c9673", "id": null},
+      {"href": "https://example.com/actors/8a8c9673", "id": null}
+    ],
+    "actor_href": [
+      {"id": "8a8c9673-3755-42ff-97b1-2a00e2882cfe", "href": "ag://agents/8a8c9673-3755-42ff-97b1-2a00e2882cfe"},
+      {"id": "8a8c9673", "href": "ag://agents/8a8c9673"}
+    ],
+    "panes": [
+      {"app": "browser", "instance": "0f7374441a717701", "href": "ag://browser?instance=0f7374441a717701"},
+      {"app": "notes", "instance": "a b/c", "href": "ag://notes?instance=a%20b%2Fc"}
+    ],
+    "folders": [
+      {"href": "ag://platform/folder/Work", "path": ["Work"]},
+      {"href": "ag://platform/folder/Work/Plots%20and%20maps", "path": ["Work", "Plots and maps"]},
+      {"href": " ag://platform/folder/to%20do#x ", "path": ["to do"]},
+      {"href": "ag://platform/folder/caf%C3%A9", "path": ["café"]},
+      {"href": "ag://platform/folder", "path": null},
+      {"href": "ag://platform/folder/", "path": null},
+      {"href": "ag://platform/folder/Work/", "path": null},
+      {"href": "ag://platform/folder/Work//Plots", "path": null},
+      {"href": "ag://platform/folder/a%2Fb", "path": null},
+      {"href": "ag://platform/folder/Work?instance=i1", "path": null},
+      {"href": "ag://platform/actors/Work", "path": null},
+      {"href": "ag://notes/folder/Work", "path": null}
+    ],
+    "folder_href": [
+      {"path": "Work", "href": "ag://platform/folder/Work"},
+      {"path": "Work/Plots and maps", "href": "ag://platform/folder/Work/Plots%20and%20maps"},
+      {"path": "/to do/", "href": "ag://platform/folder/to%20do"},
+      {"path": "café", "href": "ag://platform/folder/caf%C3%A9"}
+    ]
+  },
+  "versions": [
+    {"mine": "1.3", "theirs": "1.0", "work_together": true},
+    {"mine": "1.3", "theirs": "1.9", "work_together": true},
+    {"mine": "1.3", "theirs": "2.0", "work_together": false},
+    {"mine": "1.3", "theirs": "0.9", "work_together": false},
+    {"mine": "1.3", "theirs": null, "work_together": false},
+    {"mine": "1.3", "theirs": "one", "work_together": false}
+  ]
+}

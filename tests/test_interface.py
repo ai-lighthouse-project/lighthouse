@@ -1,4 +1,4 @@
-"""The `galaxia` interface as data (galaxia/platform/protocols/, its README.md): its data files well formed and
+"""The `lighthouse` interface as data (lighthouse/platform/protocols/, its README.md): its data files well formed and
 agreeing with one another and with the Python that reads them; each call's version pinned by the recorded schemas; and
 the test vectors -- the bar any implementation passes -- passed by this Python: the capability check, the manifest's
 reader (and, case by case, whether its JSON Schema alone refuses it), when a schedule is due, the wire's codecs and
@@ -18,18 +18,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_interface first (galaxia/sdk)
-from galaxia_interface import (capabilities, contributions, definition, errors, frames, links,  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_interface first (lighthouse/sdk)
+from lighthouse_interface import (capabilities, contributions, definition, errors, frames, links,  # noqa: E402
                                manifest, protocol, read_data, read_vectors, schedules)
-from galaxia_interface.errors import GalaxiaError  # noqa: E402
-from galaxia.agents.model import actor_guide  # noqa: E402
+from lighthouse_interface.errors import LighthouseError  # noqa: E402
+from lighthouse.agents.model import actor_guide  # noqa: E402
 
 try:
     import jsonschema
 except ImportError:                                         # (litellm brings it; the checks that need it are skipped)
     jsonschema = None
 
-RECORDED = os.path.join(ROOT, "tests", "galaxia_schema")
+RECORDED = os.path.join(ROOT, "tests", "lighthouse_schema")
 
 
 def unb64(v):
@@ -64,7 +64,7 @@ class DataTest(unittest.TestCase):
         self.validator("manifest.schema.json")
 
     def test_each_version_s_calls_are_those_recorded_for_it(self):
-        """A call's `since` (and a parameter's `params_since`) pinned by tests/galaxia_schema: the definition as of each
+        """A call's `since` (and a parameter's `params_since`) pinned by tests/lighthouse_schema: the definition as of each
         recorded version is that version's record, name for name."""
         for path in sorted(glob.glob(os.path.join(RECORDED, "*.json"))):
             with open(path) as fh:
@@ -104,7 +104,7 @@ class DataTest(unittest.TestCase):
         self.assertEqual(set(errors.KINDS), set(definition.ERRORS))
         for kind, cls in errors.KINDS.items():
             self.assertIs(errors.error(kind, "x").__class__, cls)
-        self.assertIsInstance(errors.error("a_newer_kind", "x"), GalaxiaError)
+        self.assertIsInstance(errors.error("a_newer_kind", "x"), LighthouseError)
 
     def test_the_reader_s_tables_are_the_schema_s(self):
         top = manifest.SCHEMA["properties"]
@@ -128,7 +128,7 @@ class CapabilityVectorsTest(unittest.TestCase):
                     capabilities.check(m, case["call"], unb64(case["args"]), case["attached"], case["side"],
                                        case["first_party"])
                     got = "allowed"
-                except GalaxiaError as exc:
+                except LighthouseError as exc:
                     got = exc.kind
                 self.assertEqual(got, case["result"])
                 if got == "refused":                        # `refusal` says it, in words; None otherwise
@@ -266,7 +266,7 @@ class WireVectorsTest(unittest.TestCase):
         for case in got["actor_href"]:
             self.assertEqual(links.actor_href(case["id"]), case["href"])
             self.assertEqual(links.actor_id(case["href"]), case["id"])
-            # the agent layer's own copy, which hands agents each actor's link (it imports no galaxia_interface)
+            # the agent layer's own copy, which hands agents each actor's link (it imports no lighthouse_interface)
             self.assertEqual(actor_guide.actor_link(case["id"]), case["href"])
         for case in got["panes"]:
             self.assertEqual(links.pane_href(case["app"], case["instance"]), case["href"])

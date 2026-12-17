@@ -1,10 +1,10 @@
 // The type filter the lists of an actor's history and context share (Details' context, the Messages view): the reader's
 // choice, kept in this browser. What an item is, as those lists say it -- its type, its group, their names and colours --
-// is @galaxia/ui's items.ts, re-exported here for the page's modules that name it from here.
+// is @lighthouse/ui's items.ts, re-exported here for the page's modules that name it from here.
 import { create } from "zustand";
 import * as prefs from "../prefs";
 
-export * from "@galaxia/ui/items";
+export * from "@lighthouse/ui/items";
 
 // -4: system/developer messages and the preamble hidden by default
 export const SHOWN_KEY = "ag-platform-shown-types-4";

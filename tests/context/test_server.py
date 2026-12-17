@@ -1,4 +1,4 @@
-"""The context service's operations (galaxia/agents/context/ops.py): the manager functions on generic events, the
+"""The context service's operations (lighthouse/agents/context/ops.py): the manager functions on generic events, the
 same for every harness -- asked as the clients of before ask (the tests' lines: context_lines.py, in the test's
 process). (Over stdio, as the context server of before ran its workers, until step 22.5b's full restart ended them.)"""
 
@@ -17,11 +17,11 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 
@@ -216,12 +216,12 @@ class ManagerFunctionsTest(HomeBase):
 
     def test_the_policy_s_own_message_comes_back_as_ag(self):
         from notice_source import NoticeSource                     # a file's change told: the tests' own source
-        saved = os.environ.get("GALAXIA_HOME")
-        os.environ["GALAXIA_HOME"] = self.tmp.name
+        saved = os.environ.get("LIGHTHOUSE_HOME")
+        os.environ["LIGHTHOUSE_HOME"] = self.tmp.name
         source = NoticeSource(self.tmp.name)
         self.addCleanup(source.stop)
-        self.addCleanup(lambda: os.environ.pop("GALAXIA_HOME") if saved is None else
-                        os.environ.__setitem__("GALAXIA_HOME", saved))
+        self.addCleanup(lambda: os.environ.pop("LIGHTHOUSE_HOME") if saved is None else
+                        os.environ.__setitem__("LIGHTHOUSE_HOME", saved))
         work = os.path.join(self.tmp.name, "work")
         os.makedirs(work)
         target = os.path.join(work, "a.py")

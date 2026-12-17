@@ -1,12 +1,12 @@
 // The definition's calls a panel makes, the handlers it registers and the system tier's calls, as the panel kit binds
-// them (frontend/packages/kit/src/galaxia.js) and the page answers them (the compositor's features/apps/calls.ts),
-// generated from the interface's definition (galaxia/platform/protocols/definition.json) by
+// them (frontend/packages/kit/src/lighthouse.js) and the page answers them (the compositor's features/apps/calls.ts),
+// generated from the interface's definition (lighthouse/platform/protocols/definition.json) by
 // frontend/packages/kit/scripts/gen-kit.mjs: `pnpm gen:kit` writes it again, and `pnpm check:kit` fails when it is
 // stale. Not edited by hand.
 import type { CallDef, HandlerDef, TypedCall } from "./definition.ts";
 
-/** Protocol 1.30: within a major version only additions. */
-export const PROTOCOL = "1.30";
+/** Protocol 1.31: within a major version only additions. */
+export const PROTOCOL = "1.31";
 /** Each call a panel makes. */
 export const CALLS: Readonly<Record<string, CallDef>> = {
   "agents.attached": { where: "both", params: [], capability: null, stream: false },
@@ -124,7 +124,7 @@ export const HANDLERS: Readonly<Record<string, HandlerDef>> = {
   link: { as: "links.on_open", key: null, params: ["form", "values", "part?"], answers: false },
   drop: { as: "ui.on_drop", key: null, params: ["item", "x", "y"], answers: true },
 };
-/** The system tier's calls (galaxia.system.<part>), Galaxia's own apps' alone. */
+/** The system tier's calls (lighthouse.system.<part>), Lighthouse's own apps' alone. */
 export const SYSTEM: Readonly<Record<string, CallDef>> = {
   "contributions.watch": { where: "both", params: [], capability: "contributions", stream: true },
   "commands.run": { where: "both", params: ["app", "command", "target"], capability: "contributions", stream: false },
@@ -431,7 +431,7 @@ export const SYSTEM: Readonly<Record<string, CallDef>> = {
     stream: false,
   },
   "layout.set_start": { where: "panel", params: ["place?", "harness?"], capability: "layout", stream: false },
-  "layout.open_galaxia": {
+  "layout.open_lighthouse": {
     where: "panel",
     params: ["folder", "where", "url?"],
     capability: "manage_apps",
@@ -1727,7 +1727,7 @@ export const TYPED: Readonly<{
       capability: "layout",
       stream: false,
     },
-    "layout.open_galaxia": {
+    "layout.open_lighthouse": {
       where: "panel",
       params: { folder: "string", where: "string", "url?": "string" },
       returns: "object",

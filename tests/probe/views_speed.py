@@ -11,8 +11,8 @@ where the pane draws. Needs the page built and Chrome; run by hand, not by the s
 
 Each actor's latest message -- what says its pane is drawn -- read on the page's own connection (agents.events of its
 user messages; GET /api/history before step 15.0 dropped it); the list in the Sidebar's frame, Chat's pane in its own
-(the page drawing neither since). GALAXIA_TEST_SERVER: another platform's command in place of this checkout's (its
-bundle on Node: galaxia/cli/supervised.py's `ts_command`), as the harness takes it.
+(the page drawing neither since). LIGHTHOUSE_TEST_SERVER: another platform's command in place of this checkout's (its
+bundle on Node: lighthouse/cli/supervised.py's `ts_command`), as the harness takes it.
 
 Measured 2026-11-25 (step 4a, two checkouts) and 2026-11-26 (step 4c, page and frame): DESIGN.md, "The end", step 4."""
 import argparse
@@ -29,8 +29,8 @@ W = os.path.dirname(os.path.dirname(HERE))
 
 def serve(checkout: str, port: int) -> subprocess.Popen:
     """`checkout`'s platform on the browser tests' home at `port`, until stopped."""
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT")}
-    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "galaxia/sdk")])
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT")}
+    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "lighthouse/sdk")])
     proc = subprocess.Popen([sys.executable, os.path.join(checkout, "tests/web_home.py"), "--serve", str(port)],
                             cwd=checkout, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
@@ -49,7 +49,7 @@ def latest_asks(port: int) -> dict:
     """{channel: the first words (30 characters of its first line) of its latest message}, of each actor of the
     platform at `port`: what Chat shows of it."""
     sys.path.insert(0, W)
-    from galaxia.testing.system import System
+    from lighthouse.testing.system import System
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/home", timeout=30) as answer:
         home = json.load(answer)
     page = System(port, f"http://127.0.0.1:{port}", timeout=60)

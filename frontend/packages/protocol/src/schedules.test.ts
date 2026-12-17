@@ -1,4 +1,4 @@
-// The interface's vectors of schedules (galaxia/platform/protocols/vectors/schedules.json), run
+// The interface's vectors of schedules (lighthouse/platform/protocols/vectors/schedules.json), run
 // against the protocol's: each schedule last due, next due and said as the Python says -- clock changes among them.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { describeSchedule, lastDue, nextDue, parseSchedule, scheduleToDict } from "./index.ts";
 
-const VECTORS = path.resolve(import.meta.dirname, "../../../../galaxia/platform/protocols/vectors/schedules.json");
+const VECTORS = path.resolve(import.meta.dirname, "../../../../lighthouse/platform/protocols/vectors/schedules.json");
 interface Case {
   about: string;
   schedule: Record<string, unknown>;

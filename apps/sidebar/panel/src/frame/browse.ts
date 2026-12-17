@@ -1,12 +1,12 @@
 // A START BOX'S BROWSE… in the Sidebar's own frame (the list's form for a new agent, starts.ts's newForm; the start
-// boxes' popup draws its own, popup/start.tsx): a button beside the directory box and, pressed, @galaxia/ui's
+// boxes' popup draws its own, popup/start.tsx): a button beside the directory box and, pressed, @lighthouse/ui's
 // FolderBrowser under it -- the folders of the machine the box starts on (This Mac: docs.listing; another machine:
 // machines.listing, its folders only; another Lighthouse of this server: its own, listed there for a start in the
 // group the box starts in), the one gone into put in the box.
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { FolderBrowser } from "@galaxia/ui/FolderBrowser";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import { FolderBrowser } from "@lighthouse/ui/FolderBrowser";
+import { LOCAL } from "@lighthouse/ui/home/executors";
 import { listFoldersOn } from "../list/start-popup";
 import { el } from "../page/dom";
 import { state } from "../page/state";

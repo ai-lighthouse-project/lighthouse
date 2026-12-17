@@ -7,7 +7,7 @@
 // own small form or the page's bar, app-modes.spec.ts). Never all of a column: nothing whole left to take the room, a
 // blank under them.
 import type { Locator, Page } from "@playwright/test";
-import { chat, expect, galaxiaHeld, oneProcess, paneChat, panelMenu, test } from "./test";
+import { chat, expect, lighthouseHeld, oneProcess, paneChat, panelMenu, test } from "./test";
 import { CLAUDE, CODEX, open } from "./home";
 import { addNotepad, taskHome, taskRow } from "./task-home";
 import { side } from "./sidebar";
@@ -94,7 +94,7 @@ test("a minimized pane is drawn minimized after a reload whose apps come after i
   // panel made after it
   let release: () => void = () => {};
   const held = new Promise<void>((done) => (release = done));
-  await galaxiaHeld(page, (call, args) => call === "apps.list" && !args.group && held); // (the page's, on its connection)
+  await lighthouseHeld(page, (call, args) => call === "apps.list" && !args.group && held); // (the page's, on its connection)
   await page.reload();
   await expect(here(page)).toBeVisible(); // (the list an app too, the Sidebar's: drawn once the apps found are read)
   release();

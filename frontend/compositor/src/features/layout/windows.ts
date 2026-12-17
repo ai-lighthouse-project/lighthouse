@@ -42,7 +42,7 @@
 //   once its panel is: apps/host.ts) -- so none of its start is seen, each stage drawn over the last. Every page says
 //   so, the main window's too (no window waits on it).
 // Another kind is a kind of spec more, opened here the same way.
-import { appItem, isApp, parse as parseKey, taskNumber } from "@galaxia/ui/home/keys";
+import { appItem, isApp, parse as parseKey, taskNumber } from "@lighthouse/ui/home/keys";
 import {
   handOf,
   handSaid,
@@ -453,7 +453,7 @@ function handTo(item: string, hand: Hand): boolean {
   p.panel.intent(hand.intent, hand.data); // (held by its host till a panel just made has connected)
   return true;
 }
-const HANDED = "galaxia.window.handed"; // (this window's storage: its spec's hand handed already)
+const HANDED = "lighthouse.window.handed"; // (this window's storage: its spec's hand handed already)
 /** (29.4) A window of its own opened for a link: its panel handed it once it is made -- once for the window, not again
  * as its page loads again; given up after a while (its panel never made). */
 function handOnStart(): void {

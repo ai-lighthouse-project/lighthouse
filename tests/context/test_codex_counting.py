@@ -1,4 +1,4 @@
-"""The provider's own counts of codex's calls (galaxia/agents/execution/harnesses/codex/hook.py),
+"""The provider's own counts of codex's calls (lighthouse/agents/execution/harnesses/codex/hook.py),
 against a stand-in for OpenAI's /v1/responses/input_tokens whose every count is known: each item costs
 what its content says, and 2 more; a tool output refuses to be counted without its call; and codex's
 encrypted reasoning counts as nothing, as the API counts a ChatGPT login's. The call's own count (its
@@ -22,13 +22,13 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import hook as counting  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import hook as counting  # noqa: E402
 from context_lines import Requests, Typed  # noqa: E402
-from galaxia.agents.execution.harnesses.codex.hook import Counter  # noqa: E402
-from galaxia.agents.execution.harnesses.codex.adaptor import CodexAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses.codex.adaptor import ag_message  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex.hook import Counter  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex.adaptor import CodexAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex.adaptor import ag_message  # noqa: E402
 
 REASONING_COST = 40          # what a reasoning item costs the call itself (its own count), not the endpoint
 

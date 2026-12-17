@@ -1,8 +1,8 @@
 // The page's look, as Settings picks it: the theme (the system's, light or dark) and how an actor at work is drawn
-// (acting out what it does, or simple) -- through `galaxia.system.config.look`, the page's own to answer (kept in its
+// (acting out what it does, or simple) -- through `lighthouse.system.config.look`, the page's own to answer (kept in its
 // browser): read as it is drawn, each pick set at once, the buttons pressed as the page answers.
 import { useEffect, useState } from "react";
-import { galaxia } from "../galaxia";
+import { lighthouse } from "../lighthouse";
 
 export interface LookNow {
   theme: string;
@@ -51,7 +51,7 @@ export function Look() {
   const [now, setNow] = useState<LookNow | null>(null);
   const [error, setError] = useState("");
   const ask = (args: { theme?: string; avatars?: string }) =>
-    galaxia()
+    lighthouse()
       .system.config.look(args)
       .then(
         (got) => {

@@ -1,11 +1,11 @@
 # Shelf as a Python package: its module shelf.backend, which its manifest's command names (`python -m shelf.backend`).
-# galaxia_app is not a dependency here: Lighthouse gives an app its own copy.
+# lighthouse_app is not a dependency here: Lighthouse gives an app its own copy.
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "galaxia-shelf"
+name = "lighthouse-shelf"
 version = "1"
 description = "a folder's files, for every agent of the group: Lighthouse's test app of an app of the group's"
 requires-python = ">=3.11"

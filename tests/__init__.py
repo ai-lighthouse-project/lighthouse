@@ -3,7 +3,7 @@
 of sys.path, as discovery and a run from tests/ have it on theirs. Every test module imports the guard
 (tests/_suite_home) before anything outside the standard library (tests/selection/checks.py checks it); this file
 does not -- `python -m tests.selection`, the plan's and the go-live check's, imports it too, and a guard here would
-set GALAXIA_HOME for every suite those start."""
+set LIGHTHOUSE_HOME for every suite those start."""
 
 import os
 import sys

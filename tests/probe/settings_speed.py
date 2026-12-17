@@ -1,5 +1,5 @@
 """What the reader feels of Settings and the app manager (DESIGN.md, "The end", step H: Settings ported to the page's
-`galaxia`, then a first party app in a panel), measured in Chrome on two checkouts side by side -- each its own
+`lighthouse`, then a first party app in a panel), measured in Chrome on two checkouts side by side -- each its own
 platform on the browser tests' home (tests/web_home.py --serve), its page as that checkout built it -- a round of each
 in turn, from a fresh page load: Settings opened from the logo (to its model's box showing the home's model), the app
 manager opened from it (to the installed apps' rows), an app from a folder checked (to the dialog asking to install
@@ -27,7 +27,7 @@ APP = """name = "probe_pad"
 label = "Probe pad"
 version = "1"
 description = "an app the probe installs and uninstalls"
-galaxia = "1.3"
+lighthouse = "1.3"
 [panel]
 entry = "panel/index.html"
 """

@@ -1,5 +1,5 @@
 {
-  "name": "@galaxia/app-groups",
+  "name": "@lighthouse/app-groups",
   "private": true,
   "description": "Groups' panel (apps/groups, a first party app of the overlay slot): Manage groups and the question each change of groups asks first -- built (vite) into dist/, which its manifest's [panel] entry names and the server serves on the app's own origin",
   "type": "module",
@@ -25,10 +25,10 @@
     "vitest": "~5.0.5"
   },
   "dependencies": {
-    "@galaxia/kit": "workspace:*",
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*",
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/kit": "workspace:*",
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@radix-ui/react-dialog": "^1.1.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

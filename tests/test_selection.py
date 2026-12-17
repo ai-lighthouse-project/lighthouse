@@ -88,21 +88,21 @@ class MapTest(unittest.TestCase):
 
     def test_the_real_map_selects_by_parts(self):
         s = Selector(self.m)
-        docs = s.plan(["README.md", "galaxia/platform/src/relationships/DESIGN.md"], base="b")
+        docs = s.plan(["README.md", "lighthouse/platform/src/relationships/DESIGN.md"], base="b")
         self.assertEqual(set(docs.selected), set())
         design = s.plan(["DESIGN.md"], base="b")                         # read by a test: that test alone
         self.assertEqual(set(design.selected), {"py:test_agent_api"})
-        places = s.plan(["galaxia/platform/src/relationships/tasks.ts"], base="b")
+        places = s.plan(["lighthouse/platform/src/relationships/tasks.ts"], base="b")
         specs = [t for t in places.selected if t.startswith("pw:frontend/compositor/")]
         self.assertTrue(specs)
         self.assertLess(len(specs), len(places.every("playwright")))       # main.ts wires it, every test needs not run
         self.assertIn("py:test_platform_conformance.ConformanceTest.test_places", places.selected)
         self.assertNotIn("py:test_platform_conformance.ConformanceTest.test_docs", places.selected)
-        self.assertIn("node:@galaxia/platform", places.selected)
+        self.assertIn("node:@lighthouse/platform", places.selected)
         tokens = s.plan(["frontend/packages/tokens/src/index.ts"], base="b")
-        self.assertIn("node:@galaxia/tokens", tokens.selected)
-        self.assertIn("node:@galaxia/compositor", tokens.selected)        # a workspace dependency of it
-        self.assertNotIn("node:@galaxia/protocol", tokens.selected)
+        self.assertIn("node:@lighthouse/tokens", tokens.selected)
+        self.assertIn("node:@lighthouse/compositor", tokens.selected)        # a workspace dependency of it
+        self.assertNotIn("node:@lighthouse/protocol", tokens.selected)
         base = s.plan(["pnpm-lock.yaml"], base="b")
         self.assertEqual(set(base.selected), set(base.tests))
 
@@ -110,7 +110,7 @@ class MapTest(unittest.TestCase):
         selector = Selector(self.m)
         for module in ("assembly", "parallel"):
             with self.subTest(module=module):
-                path = f"galaxia/agents/context/policies/proactive_context_manager/read/{module}.py"
+                path = f"lighthouse/agents/context/policies/proactive_context_manager/read/{module}.py"
                 plan = selector.plan([path], base="b")
                 self.assertFalse(plan.everything)
                 self.assertIn("ctx:test_server", plan.selected)
@@ -428,10 +428,10 @@ class SkippedTest(unittest.TestCase):
             json.dump({"stats": {"expected": 1, "skipped": 1}, "suites": [{"title": "b.spec.ts", "file": "b.spec.ts",
                        "specs": [{"title": "drives the Browser app", "file": "b.spec.ts", "tests": [
                            {"projectName": "chromium", "status": "skipped",
-                            "annotations": [{"type": "skip", "description": "set GALAXIA_BROWSER_APP"}]}]}]}]}, fh)
+                            "annotations": [{"type": "skip", "description": "set LIGHTHOUSE_BROWSER_APP"}]}]}]}]}, fh)
         with redirect_stdout(io.StringIO()) as out:
             self.assertEqual(judge([path], entries=[]), 0)
-        self.assertIn("- skipped (1): set GALAXIA_BROWSER_APP -- `b.spec.ts › drives the Browser app`",
+        self.assertIn("- skipped (1): set LIGHTHOUSE_BROWSER_APP -- `b.spec.ts › drives the Browser app`",
                       out.getvalue())
 
     def test_a_check_whose_tool_is_missing_is_said_as_not_run_not_as_a_skip(self):
@@ -458,13 +458,13 @@ class SkippedTest(unittest.TestCase):
     def test_a_step_s_skips_are_read_from_its_output(self):
         from selection import runners
         r = runners.Runner()
-        said = ("printf '%s\\n' 'galaxia/platform test: ok 2 - runs a program # SKIP no sandbox here: bwrap' "
+        said = ("printf '%s\\n' 'lighthouse/platform test: ok 2 - runs a program # SKIP no sandbox here: bwrap' "
                 "'    ok 3 - nested # SKIP no Python' 'ok 4 - fine' '# skipped 2' "
                 "'apps/chat/panel test:       Tests  1 failed | 320 passed | 2 skipped (323)' "
                 "'- skipped (3): pyright is not installed -- `a`, `b`, `c`'")
         with redirect_stdout(io.StringIO()):
             step = r.sh("node test", ["sh", "-c", said], os.path.dirname(os.path.abspath(__file__)), dict(os.environ))
-        self.assertEqual(step.skipped, [("galaxia/platform: runs a program", "no sandbox here: bwrap", 1),
+        self.assertEqual(step.skipped, [("lighthouse/platform: runs a program", "no sandbox here: bwrap", 1),
                                         ("nested", "no Python", 1),
                                         ("apps/chat/panel", "Vitest says no reason", 2),
                                         ("`a`, `b`, `c`", "pyright is not installed", 3)])
@@ -493,16 +493,16 @@ class StepWaitTest(unittest.TestCase):
 
     def test_the_python_step_is_told_when_the_node_step_ran_the_platform_s_tests(self):
         from selection import runners
-        jobs = {"node": "@galaxia/app @galaxia/platform", "python": "test_platform_ts"}
-        self.assertEqual(runners.python_extra(jobs, {"node", "python"}), {"GALAXIA_TESTS_PLATFORM_SUITE_RAN": "1"})
+        jobs = {"node": "@lighthouse/app @lighthouse/platform", "python": "test_platform_ts"}
+        self.assertEqual(runners.python_extra(jobs, {"node", "python"}), {"LIGHTHOUSE_TESTS_PLATFORM_SUITE_RAN": "1"})
         self.assertEqual(runners.python_extra(jobs, {"python"}), {})        # (Python alone: the whole suite there)
-        self.assertEqual(runners.python_extra({"node": "@galaxia/app"}, {"node", "python"}), {})
+        self.assertEqual(runners.python_extra({"node": "@lighthouse/app"}, {"node", "python"}), {})
 
 
 class SuiteGuardTest(unittest.TestCase):
     """The suite's guard (tests/_suite_home) runs as a process running tests starts -- `pyrun`'s command, as discovery
     does -- and never from pyrun called inside a run: there a module that read a home may already be imported (test_layers
-    imports galaxia.core.home), and the guard, run then, refused the run in whatever test called pyrun."""
+    imports lighthouse.core.home), and the guard, run then, refused the run in whatever test called pyrun."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -511,20 +511,20 @@ class SuiteGuardTest(unittest.TestCase):
             import os, unittest
             class T(unittest.TestCase):
                 def test_its_home(self):
-                    print("HOME=" + os.environ["GALAXIA_HOME"])
+                    print("HOME=" + os.environ["LIGHTHOUSE_HOME"])
             """})
-        self.user = os.path.join(self.tmp, "user", ".galaxia")            # a stand-in for the user's own home
+        self.user = os.path.join(self.tmp, "user", ".lighthouse")            # a stand-in for the user's own home
         os.makedirs(self.user)
 
     def run_in_tests(self, *argv):
         tests = os.path.dirname(os.path.abspath(__file__))
-        env = dict(os.environ, GALAXIA_HOME=self.user, GALAXIA_TESTS_NOT_TEMPORARY=self.user,
+        env = dict(os.environ, LIGHTHOUSE_HOME=self.user, LIGHTHOUSE_TESTS_NOT_TEMPORARY=self.user,
                    PYTHONPATH=os.pathsep.join([os.path.dirname(tests), self.tmp]))
         env.pop("GITHUB_STEP_SUMMARY", None)
         return subprocess.run([sys.executable, *argv], cwd=tests, env=env, capture_output=True, text=True, timeout=300)
 
     def test_pyrun_called_after_a_home_was_read_runs(self):
-        ran = self.run_in_tests("-c", "import sys, galaxia.core.home; from selection.runners import pyrun; "
+        ran = self.run_in_tests("-c", "import sys, lighthouse.core.home; from selection.runners import pyrun; "
                                       "sys.exit(pyrun(['mod_home']))")
         self.assertEqual(ran.returncode, 0, ran.stderr[-3000:])
         self.assertNotIn("before the suite's guard ran", ran.stderr)
@@ -532,7 +532,7 @@ class SuiteGuardTest(unittest.TestCase):
     def test_the_pyrun_command_runs_the_guard_first(self):
         ran = self.run_in_tests("-m", "selection", "pyrun", "mod_home")
         self.assertEqual(ran.returncode, 0, ran.stderr[-3000:])
-        self.assertEqual(ran.stderr.count(f"GALAXIA_HOME ({self.user}) is not a temporary folder"), 1)
+        self.assertEqual(ran.stderr.count(f"LIGHTHOUSE_HOME ({self.user}) is not a temporary folder"), 1)
         home = next(line[5:] for line in ran.stdout.splitlines() + ran.stderr.splitlines() if line.startswith("HOME="))
         self.assertNotEqual(os.path.realpath(home), os.path.realpath(self.user))
 
@@ -548,11 +548,11 @@ class UnguardedTest(unittest.TestCase):
         import sys
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import _suite_home  # noqa: E402,F401
-        from galaxia.core import home  # noqa: E402
+        from lighthouse.core import home  # noqa: E402
         import channels  # noqa: E402
 
         def later():
-            import galaxia.cli
+            import lighthouse.cli
         """
 
     def setUp(self):
@@ -568,7 +568,7 @@ class UnguardedTest(unittest.TestCase):
         self.assertEqual(self.why("import unittest\nimport _suite_home\n"), "")   # nothing else at all
 
     def test_unguarded_or_guarded_late_it_is_found(self):
-        self.assertEqual(self.why("import os\nfrom galaxia.core import home\n"), "line 2 imports galaxia before _suite_home")
+        self.assertEqual(self.why("import os\nfrom lighthouse.core import home\n"), "line 2 imports lighthouse before _suite_home")
         self.assertEqual(self.why("import unittest\n"), "imports no _suite_home at its top")
         self.assertEqual(self.why("import channels\nimport _suite_home\n"),          # a helper of tests/ first
                          "line 1 imports channels before _suite_home")
@@ -578,12 +578,12 @@ class UnguardedTest(unittest.TestCase):
                          "imports no _suite_home at its top")
 
     def test_the_map_s_check_names_the_module_and_the_line_to_add(self):
-        _write(self.tmp, {"tests/test_good.py": self.GUARDED, "tests/test_bad.py": "import galaxia\n",
-                          "tests/helper.py": "import galaxia\n"})                   # no test module: not checked
+        _write(self.tmp, {"tests/test_good.py": self.GUARDED, "tests/test_bad.py": "import lighthouse\n",
+                          "tests/helper.py": "import lighthouse\n"})                   # no test module: not checked
         m = Map(root=self.tmp, data={}, files=["tests/helper.py", "tests/test_bad.py", "tests/test_good.py"])
         found = checks.unguarded_test_modules(m)
         self.assertEqual(len(found), 1, found)
-        self.assertTrue(found[0].startswith("tests/test_bad.py: line 1 imports galaxia before _suite_home"), found)
+        self.assertTrue(found[0].startswith("tests/test_bad.py: line 1 imports lighthouse before _suite_home"), found)
         self.assertIn("import _suite_home  # noqa: E402,F401", found[0])
 
 
@@ -614,14 +614,14 @@ class CleanEnvTest(unittest.TestCase):
     """What a run's commands are started with (runners.py's `clean_env`): none of the variables Lighthouse sets for a
     process it starts -- an agent's shell carries them -- so no test reaches the live platform, agent or app."""
 
-    #: What Lighthouse sets that galaxia/cli/config.py's ENVIRONMENT leaves out, each where it is set.
+    #: What Lighthouse sets that lighthouse/cli/config.py's ENVIRONMENT leaves out, each where it is set.
     RUNTIME = (
-        "GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_PID",          # core/supervisor/supervisor.py: its processes
-        "GALAXIA_PLATFORM_PID", "GALAXIA_APP",                   # platform/src/apps/backends/process.ts: an app's
-        "GALAXIA_URL",                                           # platform/src/apps/connected.ts: an app it starts
-        "GALAXIA_CLOCK_BEHIND",                                  # platform/src/main.ts: its apps' clock
-        "GALAXIA_APP_PARENT",                                    # sdk/galaxia_app/app.py: an app's children
-        "GALAXIA_SOURCE_TOKEN", "GALAXIA_SOURCE_DATA", "GALAXIA_SOURCE_NAME",  # agents/context/sources/hosting.py
+        "LIGHTHOUSE_SUPERVISOR", "LIGHTHOUSE_SUPERVISOR_PID",          # core/supervisor/supervisor.py: its processes
+        "LIGHTHOUSE_PLATFORM_PID", "LIGHTHOUSE_APP",                   # platform/src/apps/backends/process.ts: an app's
+        "LIGHTHOUSE_URL",                                           # platform/src/apps/connected.ts: an app it starts
+        "LIGHTHOUSE_CLOCK_BEHIND",                                  # platform/src/main.ts: its apps' clock
+        "LIGHTHOUSE_APP_PARENT",                                    # sdk/lighthouse_app/app.py: an app's children
+        "LIGHTHOUSE_SOURCE_TOKEN", "LIGHTHOUSE_SOURCE_DATA", "LIGHTHOUSE_SOURCE_NAME",  # agents/context/sources/hosting.py
         "CLAUDE_CODE_SHELL_PREFIX",                              # agents/.../claude/machine.py: its ! commands
         "AG_ACTOR", "AG_PLATFORM", "AG_HOME", "AG_COMMAND",      # ag's, before Lighthouse (an old agent's shell)
     )  # fmt: skip
@@ -629,20 +629,20 @@ class CleanEnvTest(unittest.TestCase):
     def carried(self):
         """Every variable an agent's shell may carry, as Lighthouse sets them: ENVIRONMENT's "set by ..." entries, the
         update's CLEAN_ENV (what its commands never inherit), and RUNTIME."""
-        from galaxia.cli import config, update
+        from lighthouse.cli import config, update
         catalog = {name for name, _, who, _ in config.ENVIRONMENT if str(who).startswith("set by")}
         return catalog | set(update.CLEAN_ENV) - {"VIRTUAL_ENV"} | set(self.RUNTIME)
 
-    def test_it_drops_every_variable_galaxia_sets_for_a_process_it_starts(self):
+    def test_it_drops_every_variable_lighthouse_sets_for_a_process_it_starts(self):
         from selection import runners
-        names = sorted(self.carried() | {"GALAXIA_HOME", "PYTHONPATH"})
-        self.assertIn("GALAXIA_RUN_TOKEN", names)                 # (the agent service's: in the catalog)
+        names = sorted(self.carried() | {"LIGHTHOUSE_HOME", "PYTHONPATH"})
+        self.assertIn("LIGHTHOUSE_RUN_TOKEN", names)                 # (the agent service's: in the catalog)
         with unittest.mock.patch.dict(os.environ, {n: "the-live-one" for n in names}):
             env = runners.clean_env()
-        self.addCleanup(shutil.rmtree, env["GALAXIA_HOME"], True)
+        self.addCleanup(shutil.rmtree, env["LIGHTHOUSE_HOME"], True)
         self.assertEqual([n for n in names if env.get(n) == "the-live-one"], [])
         self.assertEqual(env["PYTHONPATH"], runners.ROOT)          # (this checkout's, and a home of its own)
-        self.assertTrue(os.path.basename(env["GALAXIA_HOME"]).startswith("galaxia-run-"))
+        self.assertTrue(os.path.basename(env["LIGHTHOUSE_HOME"]).startswith("lighthouse-run-"))
 
     def test_its_list_names_each_of_them(self):
         from selection import runners
@@ -651,10 +651,10 @@ class CleanEnvTest(unittest.TestCase):
 
     def test_it_keeps_what_the_user_sets_for_a_run(self):
         from selection import runners
-        own = {"GALAXIA_TEST_PYTHON": "/x/python", "GALAXIA_APPS_PATH": "/x/apps", "PATH": os.environ.get("PATH", "")}
+        own = {"LIGHTHOUSE_TEST_PYTHON": "/x/python", "LIGHTHOUSE_APPS_PATH": "/x/apps", "PATH": os.environ.get("PATH", "")}
         with unittest.mock.patch.dict(os.environ, own):
             env = runners.clean_env()
-        self.addCleanup(shutil.rmtree, env["GALAXIA_HOME"], True)
+        self.addCleanup(shutil.rmtree, env["LIGHTHOUSE_HOME"], True)
         self.assertEqual({k: env.get(k) for k in own}, own)
 
 

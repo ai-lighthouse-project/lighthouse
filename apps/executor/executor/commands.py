@@ -1,6 +1,6 @@
 """The executor's commands (DESIGN.md, "Step 23", 4): each a process of the supervisor's, started by the backend as
-the supervisor's client of its own (`client: true` in the backend's spec: GALAXIA_SUPERVISOR and
-GALAXIA_SUPERVISOR_TOKEN in its environment) -- so a command runs on while the backend restarts or its link drops,
+the supervisor's client of its own (`client: true` in the backend's spec: LIGHTHOUSE_SUPERVISOR and
+LIGHTHOUSE_SUPERVISOR_TOKEN in its environment) -- so a command runs on while the backend restarts or its link drops,
 its output kept in its ring until read, its exit until collected; the backend keeps nothing of them that the
 supervisor does not (each command's labels say what it was started as).
 
@@ -31,7 +31,7 @@ supervisor does not (each command's labels say what it was started as).
     running {agents?}       every command of the instance the agent asking started and that still runs -- asked by
                             no agent (the platform), those of the agents `agents` names; never another agent's ->
                             {commands: [{id, command, cwd, started, seconds, background, call}]}, the oldest first
-                            (the platform's galaxia_running and galaxia_kill, and a program's end: its commands found
+                            (the platform's lighthouse_running and lighthouse_kill, and a program's end: its commands found
                             by their `call`)
 
 A `run` given the agent's `call` (its tool call's id) is ASKED AGAIN safely: the same call of the same agent, of the same
@@ -56,9 +56,9 @@ import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from galaxia_app import GalaxiaError, Gone, Invalid, NotFound, Refused
+from lighthouse_app import LighthouseError, Gone, Invalid, NotFound, Refused
 
-from galaxia.core.clients import supervisor as sv
+from lighthouse.core.clients import supervisor as sv
 
 from . import places, records, shells
 
@@ -95,16 +95,16 @@ def text_of(data: bytes, final: bool) -> Tuple[str, int]:
 
 
 def from_environment() -> Callable[[], "sv.Client"]:
-    """What connects to the supervisor that started this process, as its client (its environment's GALAXIA_SUPERVISOR
-    and GALAXIA_SUPERVISOR_TOKEN, taken out of it: nothing it starts is told them)."""
+    """What connects to the supervisor that started this process, as its client (its environment's LIGHTHOUSE_SUPERVISOR
+    and LIGHTHOUSE_SUPERVISOR_TOKEN, taken out of it: nothing it starts is told them)."""
     found = sv.supervised()
     for k in sv.OWN:
         os.environ.pop(k, None)
 
     def connect() -> "sv.Client":
         if found is None:
-            raise Refused("this executor was not started by a supervisor (its client: GALAXIA_SUPERVISOR, "
-                          "GALAXIA_SUPERVISOR_TOKEN), so it runs no command -- the platform starts it so from phase "
+            raise Refused("this executor was not started by a supervisor (its client: LIGHTHOUSE_SUPERVISOR, "
+                          "LIGHTHOUSE_SUPERVISOR_TOKEN), so it runs no command -- the platform starts it so from phase "
                           "23.4")
         return sv.Client(*found)
     return connect
@@ -134,19 +134,19 @@ def user_environment() -> Dict[str, str]:
 
 def base_environment(environ: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """What a command's environment starts from: the backend's own, less what is the backend's alone -- the
-    supervisor's word to it, the platform's marks for an app's Python (PYTHONUNBUFFERED, galaxia_app's folder on
+    supervisor's word to it, the platform's marks for an app's Python (PYTHONUNBUFFERED, lighthouse_app's folder on
     PYTHONPATH). An agent's own environment, where it differs, comes as `run`'s `env` (the translations', 23.3). Who
     runs it -- HOME, USER, LOGNAME, SHELL -- from the user's own entry where the backend's has none: a backend on another
     machine is started with an environment of its own, the platform's few variables alone, and a login shell's profile
     reads $HOME."""
     env = sv.without_own(dict(os.environ if environ is None else environ))
-    for k in ("GALAXIA_APP", "PYTHONUNBUFFERED", "GALAXIA_CLOCK_BEHIND"):
+    for k in ("LIGHTHOUSE_APP", "PYTHONUNBUFFERED", "LIGHTHOUSE_CLOCK_BEHIND"):
         env.pop(k, None)
     for k, v in user_environment().items():
         if not env.get(k):
             env[k] = v
-    import galaxia_app
-    sdk = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))
+    import lighthouse_app
+    sdk = os.path.dirname(os.path.dirname(os.path.abspath(lighthouse_app.__file__)))
     kept = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p and os.path.abspath(p) != sdk]
     if kept:
         env["PYTHONPATH"] = os.pathsep.join(kept)
@@ -338,7 +338,7 @@ class Commands:
             return {"id": name, "output": "", "next": 0, "running": True}
         try:
             code = self._call(lambda c: c.wait(name, timeout))
-        except GalaxiaError:
+        except LighthouseError:
             kept = self._answered.get(asked)               # (ended and answered under it: collected)
             if kept is not None:
                 return kept[1]
@@ -357,7 +357,7 @@ class Commands:
                 return name
         try:
             listed = self._call(lambda c: c.list())
-        except GalaxiaError:
+        except LighthouseError:
             return None
         for p in listed:                                     # (started before this backend)
             labels = p.get("labels") or {}
@@ -504,7 +504,7 @@ class Commands:
             now = labels["recorded"] = time.time()
             try:
                 self._call(lambda c: c.label(labels["id"], {"recorded": now}))
-            except GalaxiaError:
+            except LighthouseError:
                 pass
             started = labels.get("started")
             records.ran(here, labels, code, now - started if isinstance(started, (int, float)) else None)
@@ -522,7 +522,7 @@ class Commands:
             while True:
                 try:
                     code = self._call(lambda c: c.wait(name, WATCH_WAIT))
-                except GalaxiaError:
+                except LighthouseError:
                     return
                 if code is not None:
                     self._ended(here, labels, code)
@@ -533,7 +533,7 @@ class Commands:
     def _forget(self, name: str) -> None:
         try:
             self._call(lambda c: c.collect(name))
-        except GalaxiaError:
+        except LighthouseError:
             pass
         self._labels.pop(name, None)
 
@@ -541,7 +541,7 @@ class Commands:
         """The instance's background commands ended: recorded, if not yet; forgotten an hour after."""
         try:
             listed = self._call(lambda c: c.list())
-        except GalaxiaError:
+        except LighthouseError:
             return
         now = time.time()
         for p in listed:

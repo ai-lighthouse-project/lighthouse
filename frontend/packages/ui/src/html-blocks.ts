@@ -8,7 +8,7 @@
 // HOW: in an iframe of its own, sandboxed with scripts allowed but not its own origin (SANDBOX: no allow-same-origin),
 // so it runs as a page on an origin of its own -- "null" -- as a page an agent serves on a port of its own would: it
 // can't reach Chat's document, its storage or its connection to the platform; Chat, the page around it and the panel
-// kit take a postMessage only from the window and origin they expect (frame/shim.ts, host.ts, galaxia.js), which
+// kit take a postMessage only from the window and origin they expect (frame/shim.ts, host.ts, lighthouse.js), which
 // this frame is not; and the platform takes a write only from its own page (connections/http/own_page.ts). It may load
 // from the internet, as such a page may (a chart library from a CDN). Its links open apart (base target _blank, popups
 // out of the sandbox); no forms sent, no dialogs, no top navigation.
@@ -37,8 +37,8 @@ export const START_PX = 400;
 export const MIN_PX = 24;
 export const MAX_PX = 1600;
 /** What a frame's page posts its height under, and an error under. */
-const SAID = "galaxia-html-height";
-const ERRED = "galaxia-html-error";
+const SAID = "lighthouse-html-height";
+const ERRED = "lighthouse-html-error";
 /** The most errors a page's load reports, and the most characters of each. */
 export const MAX_ERRORS = 5;
 export const ERROR_CHARS = 300;

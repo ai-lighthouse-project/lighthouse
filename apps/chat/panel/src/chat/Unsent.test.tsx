@@ -1,7 +1,7 @@
 // What the actor's runtime took and never gave it, as the page says it (step 41: the view's `unsent`, Pending.tsx's
 // Unsent): each message and what came of it, at the latest turn's end or, before any turn, under the actor's hello.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { currentOf, openingOf } from "../core/api/testing";
 import { AT, chatView, showEveryKind, testPage, turn } from "./testing";
 

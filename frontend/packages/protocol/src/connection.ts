@@ -1,6 +1,6 @@
-// A connection to Lighthouse over a WebSocket, speaking galaxia_interface's protocol as an app's backend does over its
-// stdin and stdout: what a panel's `galaxia` opens to its own origin (/_galaxia/ws: the panel kit's galaxia.js), and
-// what the page's own client opens to the page's (the compositor's core/galaxia/galaxia.ts) -- one implementation, so both
+// A connection to Lighthouse over a WebSocket, speaking lighthouse_interface's protocol as an app's backend does over its
+// stdin and stdout: what a panel's `lighthouse` opens to its own origin (/_lighthouse/ws: the panel kit's lighthouse.js), and
+// what the page's own client opens to the page's (the compositor's core/lighthouse/lighthouse.ts) -- one implementation, so both
 // reconnect alike. The socket is the caller's to make (a browser's WebSocket, Node's, a test's): this names none.
 //
 //   the hellos     its {"hello": {protocol, library}} first; the server's {"hello": {protocol, calls, conn, origin}} -- or
@@ -14,7 +14,7 @@ import { namesBytes, pack, unpack } from "./bytes.ts";
 import { compatible, PROTOCOL } from "./definition.ts";
 import { failure } from "./errors.ts";
 import { Peer, type Message, type PeerOptions } from "./peer.ts";
-import { makeStream, type GalaxiaStream } from "./stream.ts";
+import { makeStream, type LighthouseStream } from "./stream.ts";
 
 /** A WebSocket, as far as a connection uses one. */
 export interface SocketLike {
@@ -30,7 +30,7 @@ export interface SocketLike {
 export interface ConnectionOptions {
   /** A socket opened to the server: a new one each try. */
   socket(): SocketLike;
-  /** What its hello says it is ("galaxia-panel-kit"). */
+  /** What its hello says it is ("lighthouse-panel-kit"). */
   library: string;
   /** The connection, as a failure names it ("the panel's connection"). */
   what: string;
@@ -206,11 +206,11 @@ export class Connection {
   }
 
   /** A call answered by a stream, as the peer's `stream`, waiting as `ask` does. */
-  stream<T = unknown>(name: string, args?: Record<string, unknown> | null): GalaxiaStream<T> {
+  stream<T = unknown>(name: string, args?: Record<string, unknown> | null): LighthouseStream<T> {
     const t = this.#trying;
     if (!t) return this.peer.stream<T>(name, args);
     return makeStream<T>((item, end) => {
-      let inner: GalaxiaStream<T> | null = null,
+      let inner: LighthouseStream<T> | null = null,
         closed = false;
       t.then(this.#after, this.#after).then(() => {
         if (closed) return;

@@ -11,7 +11,7 @@
 // a narrow pane), folded into one button, "Show" and the marks of those on, that opens them as a list (ShownMenu; the CSS
 // picks which shows, by the room the switches and the two icons have: container "shown").
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { CMD_KINDS, MSG_KINDS, SHOWN, useShown, type ShownState, type Shown } from "./shown";
 import { foldsOf } from "./store";
 

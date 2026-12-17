@@ -17,8 +17,8 @@ import {
   waitsOf,
   workOf,
 } from "../core/api/testing";
-import { sizesForTests } from "@galaxia/ui/lists";
-import { loadVendored } from "@galaxia/ui/testing";
+import { sizesForTests } from "@lighthouse/ui/lists";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { chatOf } from "./actors";
 import { clearFlips, foldsOf } from "./store";
 import { ACTOR, AT, chatView, now, showEveryKind, testPage, turn, withTurns } from "./testing";
@@ -86,7 +86,7 @@ describe("Turns", () => {
     expect(worked).toMatch(/^Worked for 5s · (\w{3} \d+, )?\d+:\d\d/); // and when it ended: the day too, not today
     expect(node.querySelector(".fl-foot > .fl-done > .fl-times")!.textContent).toBe(worked); // tall, by the actor done
     expect(node.querySelector(".fl-foot > .fl-done > .done")!.getAttribute("data-sig")).toBe(
-      '["/avatars/animal/fox.svg?bare=1",107]', // @galaxia/ui's stage's: its picture, its turn
+      '["/avatars/animal/fox.svg?bare=1",107]', // @lighthouse/ui's stage's: its picture, its turn
     );
     expect(node.querySelector(".fl-foot > .fl-done")!.getAttribute("title")).toBe("Done · 10m ago");
   });

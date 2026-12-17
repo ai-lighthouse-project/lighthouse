@@ -2,7 +2,7 @@
 // `opening` seen) -- told the page as it comes and goes (ui.set_opened), whose list shows the actor running meanwhile, as
 // it did from the page's own pane. Looked at as the pane is drawn.
 import { opened } from "../chat/actors";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import type { Pane } from "../core/page/types";
 import { paneKey } from "./pane";
 
@@ -14,5 +14,5 @@ export function tellOpened(p: Pane): void {
   const now = k && opened(k) ? k : null;
   if (now === told) return;
   told = now;
-  void galaxia.system.ui.setOpened(!!now).catch(() => {});
+  void lighthouse.system.ui.setOpened(!!now).catch(() => {});
 }

@@ -3,7 +3,18 @@
 // the latest reply folded, the earlier turns pulled in as the reader scrolls up past the
 // top, a turn's notes and its latest call, and the folds kept across views and started over for another actor.
 import type { Locator, Page } from "@playwright/test";
-import { chat, chatAs, expect, galaxiaAs, galaxiaDropped, galaxiaHeld, homeAs, oneProcess, PASS, test } from "./test";
+import {
+  chat,
+  chatAs,
+  expect,
+  lighthouseAs,
+  lighthouseDropped,
+  lighthouseHeld,
+  homeAs,
+  oneProcess,
+  PASS,
+  test,
+} from "./test";
 import { CLAUDE, CODEX, masks, openActor } from "./home";
 import { side, sideCard } from "./sidebar";
 
@@ -156,7 +167,7 @@ test("shows whole each reply the agent gave before a notice woke it again in its
   expect((await t.boundingBox())!.y).toBeCloseTo(y, 0);
   await chat(page).locator("#main .fl-side .fl-h .fold").click(); // the files closed
   // its reply as it watched, then one after each line the Monitor told it of (Claude Code's notice, a row of the turn:
-  // its answer ended, @galaxia/turns' ends_turn), then its last: each drawn whole where it came
+  // its answer ended, @lighthouse/turns' ends_turn), then its last: each drawn whole where it came
   await expect(said.first()).toHaveText("watching");
   await expect(said.nth(1)).toContainText("line 1");
   await expect(said.nth(3)).toContainText("line 3");
@@ -337,7 +348,7 @@ test("sending and recording a message keeps the turn and avatar steady", async (
   const lines = Array.from({ length: 8 }, (_, i) => `Keep line ${i + 1} in place`);
   const text = lines.join("\n");
   const began = Date.now() / 1000;
-  const rpc = await galaxiaAs(page, { "agents.send": () => ({}) });
+  const rpc = await lighthouseAs(page, { "agents.send": () => ({}) });
   let cid = "";
   let phase: "opening" | "stored" | null = null;
   const feed = await chatAs(page, (v) => {
@@ -412,7 +423,7 @@ test("shows the agent at work once the stream says so, while its conversation's 
   // the page's loads held up (a browser's connections all taken by streams: here, never answered); the stream, open
   // already, says the actor works -- in the view it sends (chat_view.py's), which needs no load to be drawn
   let held = false;
-  await galaxiaHeld(page, (call) => held && call === "agents.files");
+  await lighthouseHeld(page, (call) => held && call === "agents.files");
   const sent = await chatAs(page, (v) =>
     held ? { ...v, current: { ...(v.current as object), state: "working" } } : v,
   );
@@ -433,7 +444,7 @@ test("shows the agent at work once the stream says so, while its conversation's 
 test("draws the agent's first turn once stored, where the agent waved hello", async ({ page }) => {
   // the actor's files, and what Chat shows of it (the stream's view), with no turn stored yet, until `stored`
   let stored = false;
-  await galaxiaAs(page, {
+  await lighthouseAs(page, {
     "agents.files": () => (stored ? PASS : { turns: [], turn: null, files: [], commands: [], home: "" }),
   });
   const sent = await chatAs(page, (v) =>
@@ -515,8 +526,8 @@ test("an agent shown before is drawn at once when picked again, while its loads 
   // stream's view) not passed on -- an actor not shown before waits on them ("Loading…"), one shown before is drawn as
   // it was last loaded
   let held = false;
-  await galaxiaHeld(page, (call) => held && call === "agents.files");
-  await galaxiaDropped(page, (call, item) => held && call === "agents.view" && "chat" in item);
+  await lighthouseHeld(page, (call) => held && call === "agents.files");
+  await lighthouseDropped(page, (call, item) => held && call === "agents.view" && "chat" in item);
   const latest = talk(page).locator(".fl-turn.on");
   await openActor(page, CLAUDE);
   await expect(latest.locator(".fl-finished .now")).toHaveText("Done");

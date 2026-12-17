@@ -86,7 +86,7 @@ class RecordedRuns(unittest.TestCase):
         # (step 36's (B)) a first read of what Chat draws: its latest turn's far events outlined -- held to the view read
         # fresh once read whole, and, read first, by what it shows (each outlined reply by its kind) -- however few of
         # its newest events it holds whole
-        from galaxia.agents.knowledge.history import drawn
+        from lighthouse.agents.knowledge.history import drawn
         latest = drawn.LATEST
         self.addCleanup(setattr, drawn, "LATEST", latest)
         for name, run in runs():
@@ -134,9 +134,9 @@ class LongSession(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import long_session
-        from galaxia.agents.context import building as ag_home
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context import building as ag_home
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         cls.tmp = tempfile.mkdtemp(prefix="chat-backend-")
         home = os.path.join(cls.tmp, "made")
         was = paths.HOME, paths.TRACE_DIR, where.home()
@@ -203,7 +203,7 @@ class LongSession(unittest.TestCase):
     def test_read_first_as_drawn_its_latest_turn_outlined(self):
         # (step 36's (B)) its latest turn's far events outlined: none of them drawn at first, each counted by its kind
         # where it stood; read whole, the same as read fresh -- then grown on from there
-        from galaxia.agents.knowledge.history import drawn
+        from lighthouse.agents.knowledge.history import drawn
         self.grow(self.top)
         latest = drawn.LATEST
         self.addCleanup(setattr, drawn, "LATEST", latest)

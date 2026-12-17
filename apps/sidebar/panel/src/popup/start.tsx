@@ -3,18 +3,18 @@
 // (StartBoxWire), and a harness chosen goes back with the directory typed (StartBoxSaid) -- the panel starts it, and
 // says it is starting, or why it did not (StartBoxTold). Its directory box takes the keys as it opens; the folders its
 // group's actors work in a click away under it (the box given that one), and Browse…: the folders of the machine it
-// starts on, walked (@galaxia/ui's FolderBrowser -- listed by the panel: StartBoxList), the one gone into the box's; a
+// starts on, walked (@lighthouse/ui's FolderBrowser -- listed by the panel: StartBoxList), the one gone into the box's; a
 // click on a harness starts it there, Enter the one the box says; none typed, it asks which. Esc is the page's, which
 // closes it.
-import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
+import type { LighthousePopupSelf } from "@lighthouse/kit/lighthouse";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { ExecutorPicker } from "@galaxia/ui/ExecutorPicker";
-import { FolderBrowser, type Listed } from "@galaxia/ui/FolderBrowser";
-import { LOCAL } from "@galaxia/ui/home/executors";
-import { peerLaunch } from "@galaxia/ui/home/instances";
-import { lastPart } from "@galaxia/ui/start-rules";
+import { ExecutorPicker } from "@lighthouse/ui/ExecutorPicker";
+import { FolderBrowser, type Listed } from "@lighthouse/ui/FolderBrowser";
+import { LOCAL } from "@lighthouse/ui/home/executors";
+import { peerLaunch } from "@lighthouse/ui/home/instances";
+import { lastPart } from "@lighthouse/ui/start-rules";
 import type {
   ExecutorBoxSaid,
   ExecutorBoxWire,
@@ -175,7 +175,7 @@ function Box({
 
 /** The box drawn from what the panel hands it, its word since (starting, why not) drawn in it; a harness chosen handed
  * back. */
-export function startBox(popup: GalaxiaPopupSelf): void {
+export function startBox(popup: LighthousePopupSelf): void {
   const node = document.createElement("div");
   node.className = "start-box popup";
   node.setAttribute("role", "dialog");

@@ -1,8 +1,8 @@
-"""The home the suite runs on: never the user's own, whatever GALAXIA_HOME says.
+"""The home the suite runs on: never the user's own, whatever LIGHTHOUSE_HOME says.
 
-Code that falls back to the default home writes there: Lighthouse's -- GALAXIA_HOME's, else ~/.galaxia: galaxia.core.home's
-GALAXIA and the context side's paths.HOME, read as they are imported; the agent service, the platform and the
-`galaxia` command as they run. A shell's GALAXIA_HOME is often the user's real home. So as the suite starts, if it is
+Code that falls back to the default home writes there: Lighthouse's -- LIGHTHOUSE_HOME's, else ~/.lighthouse: lighthouse.core.home's
+LIGHTHOUSE and the context side's paths.HOME, read as they are imported; the agent service, the platform and the
+`lighthouse` command as they run. A shell's LIGHTHOUSE_HOME is often the user's real home. So as the suite starts, if it is
 unset or names a folder that is not a temporary one, it is set to a fresh home in the temporary folder, removed as the
 process exits, and said so once; a temporary one (`mktemp -d`) is kept as it is.
 
@@ -20,10 +20,10 @@ import, before anything reads a home.)
 folder -- for a test of the guard, which runs tests on a stand-in for the user's home and checks it is left as it
 was.
 
-The clients' folder (GALAXIA_CLIENTS, else ~/.galaxia-clients: galaxia/core/machines/client.py) is moved the same way.
+The clients' folder (LIGHTHOUSE_CLIENTS, else ~/.lighthouse-clients: lighthouse/core/machines/client.py) is moved the same way.
 And the suite is marked as tests (TESTING, GX_TESTING=1, for this process and every one it starts -- a name the tests'
-stripping of GALAXIA_* and AG_* leaves): under it, wherever a command or a service picks its home, the user's own --
-~/.galaxia, its server's folder, the clients' -- is refused, said, rather than used (galaxia/core/home.py's UNDER TESTS;
+stripping of LIGHTHOUSE_* and AG_* leaves): under it, wherever a command or a service picks its home, the user's own --
+~/.lighthouse, its server's folder, the clients' -- is refused, said, rather than used (lighthouse/core/home.py's UNDER TESTS;
 GX_TESTING_DEFAULT_HOME=1 a test that means it).
 
 A process that is not in a test run already (the selection's `run` makes one for all it starts) makes its own run
@@ -37,13 +37,13 @@ import shutil
 import sys
 import tempfile
 
-NOT_TEMPORARY = "GALAXIA_TESTS_NOT_TEMPORARY"
-GALAXIA = "GALAXIA_HOME"
-CLIENTS = "GALAXIA_CLIENTS"
-TESTING = "GX_TESTING"                  # (galaxia/core/home.py's TESTING_ENV)
+NOT_TEMPORARY = "LIGHTHOUSE_TESTS_NOT_TEMPORARY"
+LIGHTHOUSE = "LIGHTHOUSE_HOME"
+CLIENTS = "LIGHTHOUSE_CLIENTS"
+TESTING = "GX_TESTING"                  # (lighthouse/core/home.py's TESTING_ENV)
 #: The modules that read a home as they are imported: imported before the guard, they would keep the home it moves the
 #: suite off.
-READ_AS_IMPORTED = ("galaxia.core.home", "galaxia.agents.context.store.paths")
+READ_AS_IMPORTED = ("lighthouse.core.home", "lighthouse.agents.context.store.paths")
 
 
 def temporary(path: str) -> bool:
@@ -52,7 +52,7 @@ def temporary(path: str) -> bool:
     symbolic link of it followed): the user's home is never touched."""
     real = os.path.realpath(path)                   # (a link out of it is not in it)
     taken = {os.path.realpath(p) for p in os.environ.get(NOT_TEMPORARY, "").split(os.pathsep) if p}
-    roots = {tempfile.gettempdir(), os.environ.get("GALAXIA_TESTS_TMP_ROOT") or tempfile.gettempdir()}
+    roots = {tempfile.gettempdir(), os.environ.get("LIGHTHOUSE_TESTS_TMP_ROOT") or tempfile.gettempdir()}
     if real in {os.path.realpath(top) for top in roots}:
         return False                                # (a temporary folder itself -- the run's, which is in the system's)
     for top in roots:
@@ -79,22 +79,22 @@ def _run_folder() -> None:
 
 def _guard() -> None:
     os.environ[TESTING] = "1"
-    said = {name: os.environ.get(name) or "" for name in (GALAXIA, CLIENTS)}
+    said = {name: os.environ.get(name) or "" for name in (LIGHTHOUSE, CLIENTS)}
     moved = [name for name, was in said.items() if not (was and temporary(was))]
     if not moved:
         return
     early = [m for m in READ_AS_IMPORTED if m in sys.modules]
-    if early and GALAXIA in moved:
+    if early and LIGHTHOUSE in moved:
         raise RuntimeError(f"tests: {', '.join(early)} read a home before the suite's guard ran (tests/_suite_home)")
-    if GALAXIA in moved:
-        home = tempfile.mkdtemp(prefix="galaxia-tests-home-")
+    if LIGHTHOUSE in moved:
+        home = tempfile.mkdtemp(prefix="lighthouse-tests-home-")
         atexit.register(shutil.rmtree, home, True)
-        os.environ[GALAXIA] = home
+        os.environ[LIGHTHOUSE] = home
     if CLIENTS in moved:
-        clients = tempfile.mkdtemp(prefix="galaxia-tests-clients-")
+        clients = tempfile.mkdtemp(prefix="lighthouse-tests-clients-")
         atexit.register(shutil.rmtree, clients, True)
         os.environ[CLIENTS] = clients
-    for name in (n for n in moved if n == GALAXIA):    # (the clients' folder moved without a word)
+    for name in (n for n in moved if n == LIGHTHOUSE):    # (the clients' folder moved without a word)
         was = said[name]
         why = f"{name} ({was}) is not a temporary folder" if was else f"{name} is not set"
         sys.stderr.write(f"tests: {why}: the suite runs on a home of its own, {os.environ[name]}\n")
@@ -107,9 +107,9 @@ _guard()
 from . import db as _db  # noqa: E402
 
 _db.start()
-# Every read of the home's index (galaxia/agents/knowledge/agents/home_index.py) checked against the SQL read of the
+# Every read of the home's index (lighthouse/agents/knowledge/agents/home_index.py) checked against the SQL read of the
 # same agents, in the suite and every process it starts: the two differing fails the read.
-os.environ.setdefault("GALAXIA_HOME_INDEX_CHECK", "1")
+os.environ.setdefault("LIGHTHOUSE_HOME_INDEX_CHECK", "1")
 # Each module's files left open counted as its tests end, a module leaving too many failing (files.py): a run in one
 # process holds what every module leaves.
 from . import files  # noqa: E402,F401

@@ -1,5 +1,5 @@
-// The panel library's `agKit` (frontend/packages/kit/src/kit.js), served to every panel at /_galaxia/kit.js with its
-// colours at /_galaxia/kit.css: part of the apps' contract, versioned with the protocol (DESIGN.md, "Apps"). A plain script: `<script src="/_galaxia/kit.js"></script>` sets `window.agKit`.
+// The panel library's `agKit` (frontend/packages/kit/src/kit.js), served to every panel at /_lighthouse/kit.js with its
+// colours at /_lighthouse/kit.css: part of the apps' contract, versioned with the protocol (DESIGN.md, "Apps"). A plain script: `<script src="/_lighthouse/kit.js"></script>` sets `window.agKit`.
 
 /** An attribute of `el`: left out when null, undefined or false. */
 export type AgKitAttr = string | number | boolean | null | undefined | ((ev: Event) => void);
@@ -25,7 +25,7 @@ export interface AgKit {
   patch(box: Element, kids: Iterable<Node> | DocumentFragment): void;
 }
 
-/** `window.agKit`, which /_galaxia/kit.js sets. */
+/** `window.agKit`, which /_lighthouse/kit.js sets. */
 export interface AgKitGlobal {
   agKit: AgKit;
 }

@@ -3,10 +3,10 @@
 // over their port (CardWire: the home as the card reads it, and the answers to what it asks of the panel), drawn by the
 // list's own card (Card.tsx) -- and what the reader does in it goes back that way (CardSaid): a press, a name typed,
 // the pointer on it or off it, the focus in it or out, its menu open.
-import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
-import { tildePath } from "@galaxia/ui/highlight";
-import { executorOf } from "@galaxia/ui/home/executors";
-import { folderById } from "@galaxia/ui/home/tree";
+import type { LighthousePopupSelf } from "@lighthouse/kit/lighthouse";
+import { tildePath } from "@lighthouse/ui/highlight";
+import { executorOf } from "@lighthouse/ui/home/executors";
+import { folderById } from "@lighthouse/ui/home/tree";
 import { startsIn } from "../list/folder-groups";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -37,7 +37,7 @@ export function nodeOf(html: string | undefined): Node {
 
 /** The card drawn in a node of its own from what the panel hands it, each time it does; what the reader does handed
  * back. */
-export function startCard(popup: GalaxiaPopupSelf): void {
+export function startCard(popup: LighthousePopupSelf): void {
   const node = document.createElement("div");
   node.className = "actor-card popup";
   node.id = "actor-card";

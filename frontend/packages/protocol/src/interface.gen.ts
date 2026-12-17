@@ -1,4 +1,4 @@
-// The interface's data (galaxia/platform/protocols/) the protocol's readers read: the manifest's
+// The interface's data (lighthouse/platform/protocols/) the protocol's readers read: the manifest's
 // (manifest.ts), its schedules' (schedules.ts) and the contribution points' (contributions.ts) -- generated from it by
 // frontend/packages/protocol/scripts/gen-interface.mjs: `pnpm gen:interface` writes it again, and `pnpm
 // check:interface` fails when it is stale (as interface.test.ts does). Not edited by hand.
@@ -6,7 +6,7 @@
 /** data/manifest.schema.json: app.toml's format, as JSON Schema. */
 export const MANIFEST_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://github.com/ai-lighthouse-project/lighthouse/galaxia/platform/protocols/manifest.schema.json",
+  $id: "https://github.com/ai-lighthouse-project/lighthouse/lighthouse/platform/protocols/manifest.schema.json",
   title: "An app's manifest (app.toml)",
   description:
     "app.toml's format, as its TOML parses: its tables and keys, their types, enums and defaults. A key not here is refused, not read past. What no schema can say -- a check across keys or against the app's folder -- is a rule every implementation applies besides (README.md, \"The manifest\"), and vectors/manifest.json pins both. `default` is what a key absent means.",
@@ -37,7 +37,7 @@ export const MANIFEST_SCHEMA = {
     },
     exact_tool_names: {
       description:
-        "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Lighthouse's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (galaxia_exec, an agent call), or one starting with another app's name and _, is refused",
+        "(1.14) true: agents see each of its tools by its name as written, not <app>_<name> -- an app that comes with Lighthouse's alone (the platform's own tools, as an app: apps_list, actors_save); a name another app's tool has, one of the platform's own (lighthouse_exec, an agent call), or one starting with another app's name and _, is refused",
       type: "boolean",
       default: false,
     },
@@ -167,15 +167,9 @@ export const MANIFEST_SCHEMA = {
       items: { $ref: "#/$defs/app_name" },
       default: [],
     },
-    galaxia: {
-      description:
-        'The protocol version it needs, "<major>.<minor>" ("": none): refused by a Lighthouse speaking another major or an older minor',
-      type: "string",
-      pattern: "^([0-9]+\\.[0-9]+)?$",
-    },
     lighthouse: {
       description:
-        "(1.26) The same as galaxia, by its name since the rename to Lighthouse: either key (both given, the same version)",
+        'The protocol version it needs, "<major>.<minor>" ("": none): refused by a Lighthouse speaking another major or an older minor',
       type: "string",
       pattern: "^([0-9]+\\.[0-9]+)?$",
     },
@@ -328,7 +322,7 @@ export const MANIFEST_SCHEMA = {
     },
     context_source: {
       description:
-        '(1.5) Its context source: a ContextSource subclass (galaxia_app.context_source) in its folder, `entry` "module:Class", run by the agent layer and asked before each model call of a group it is on that has a conversation (`before_call`), given what the conversation says (`texts`, with the `transcript` capability), handed what agents do as it is stored (`watches`, the types its `reads` capability names); what it puts in, of the types it `outputs` (with the `context` capability). `default` "on": on in every group unless turned off (first party only)',
+        '(1.5) Its context source: a ContextSource subclass (lighthouse_app.context_source) in its folder, `entry` "module:Class", run by the agent layer and asked before each model call of a group it is on that has a conversation (`before_call`), given what the conversation says (`texts`, with the `transcript` capability), handed what agents do as it is stored (`watches`, the types its `reads` capability names); what it puts in, of the types it `outputs` (with the `context` capability). `default` "on": on in every group unless turned off (first party only)',
       type: "object",
       required: ["entry"],
       additionalProperties: false,
@@ -804,7 +798,7 @@ export const CAPABILITIES_DATA = {
   },
 } as const;
 
-/** data/contributions.json: (1.4) Galaxia's contribution points: each one's target and the facts a `when` there tests. */
+/** data/contributions.json: (1.4) Lighthouse's contribution points: each one's target and the facts a `when` there tests. */
 export const CONTRIBUTIONS_DATA = {
   $comment:
     "Lighthouse's contribution points (protocol 1.4): the places an app's manifest may add to without a panel of its own -- a fixed list, documented here and in README.md (\"Contributions\"); apps define none of their own. Each point: whether a [[menus]] entry may name it (`menu`), who draws it (`drawn_by`), what a command picked there is given (`target`: its keys and their types, besides `point`; the handler is told only these), and the facts its [[menus]] entries' `when` may test (`facts`: each a type, and what it is). The palette and the top bar's status run commands too, but no [[menus]] entry names them: the palette lists every command whose `palette` is true, and a status item runs the command it names.",

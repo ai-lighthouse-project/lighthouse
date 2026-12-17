@@ -1,4 +1,4 @@
-"""What the application gives each agent at launch, as the agent layer asks for it (galaxia/agents/model/ports.py):
+"""What the application gives each agent at launch, as the agent layer asks for it (lighthouse/agents/model/ports.py):
 a fake provider driving the runtime's sessions as the platform's tool gateway does (tool_gateway.py's PROVIDER) --
 what the agent is started with, made its harness's own options (sessions.py's `contributed_args`), and which tool
 servers a terminal's first message waits for (`taken_tools`; test_platform_sessions.py's ChatToolsTest)."""
@@ -12,14 +12,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.protocols.agent_api import Contributions, Hook, ToolServer  # noqa: E402
-from galaxia.agents.service import handlers as agent_side  # noqa: E402
-from galaxia.agents.model.ports import EDIT, NO_CONTRIBUTIONS  # noqa: E402
-from galaxia.agents.execution.runtime import launch, sessions  # noqa: E402
-from galaxia.agents.protocols.declared import AGENT_CALLS  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.protocols.agent_api import Contributions, Hook, ToolServer  # noqa: E402
+from lighthouse.agents.service import handlers as agent_side  # noqa: E402
+from lighthouse.agents.model.ports import EDIT, NO_CONTRIBUTIONS  # noqa: E402
+from lighthouse.agents.execution.runtime import launch, sessions  # noqa: E402
+from lighthouse.agents.protocols.declared import AGENT_CALLS  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
 from test_platform_sessions import FakeContributions, SessionsBase  # noqa: E402
 
 URL = "http://127.0.0.1:9/mcp/c1"
@@ -43,18 +43,18 @@ class ArgsTest(unittest.TestCase):
         self.assertEqual(sessions.taken_tools(GIVEN, Agent.from_session(s)), GIVEN.tools)
 
     def test_a_call_of_one_of_its_tools_may_last_as_long_as_the_platform_holds_a_wait(self):
-        """The platform's gateway holds one call of actors_wait up to its WAIT_MOST (galaxia/platform/src/agents/
+        """The platform's gateway holds one call of actors_wait up to its WAIT_MOST (lighthouse/platform/src/agents/
         actor_tools.ts): each harness that takes an MCP server is let wait longer on one of its calls (MCP_TOOL_SECONDS:
         Claude Code's `timeout`, ms, in --mcp-config; Codex's `tool_timeout_sec`), not its own 60 s."""
         import re
-        from galaxia.agents.execution.harnesses.base import MCP_TOOL_SECONDS
+        from lighthouse.agents.execution.harnesses.base import MCP_TOOL_SECONDS
         claude_args = harnesses.get("claude").mcp_args("tools", URL)
         server = json.loads(claude_args[claude_args.index("--mcp-config") + 1])["mcpServers"]["tools"]
         self.assertEqual(server, {"type": "http", "url": URL, "alwaysLoad": True, "timeout": MCP_TOOL_SECONDS * 1000})
         self.assertEqual(harnesses.get("codex").mcp_args("tools", URL),
                          ["-c", f'mcp_servers.tools.url="{URL}"', "-c", f"mcp_servers.tools.tool_timeout_sec={MCP_TOOL_SECONDS}"])
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(here, "galaxia", "platform", "src", "agents", "actor_tools.ts"), encoding="utf-8") as fh:
+        with open(os.path.join(here, "lighthouse", "platform", "src", "agents", "actor_tools.ts"), encoding="utf-8") as fh:
             most = int(re.search(r"export const WAIT_MOST = (\d+);", fh.read()).group(1))
         self.assertGreaterEqual(MCP_TOOL_SECONDS - most, 60)          # its answer has time to come back
 
@@ -81,7 +81,7 @@ class ArgsTest(unittest.TestCase):
                          ["agents_" + c[len("actors_"):] if c.startswith("actors_") else c
                           for c in (*AGENT_CALLS[:AGENT_CALLS.index("actors_apps") + 1], "actors_when", "actors_watches",
                                     "actors_unwatch", *AGENT_CALLS[AGENT_CALLS.index("actors_apps") + 1:])])
-        self.assertEqual(launch.NAMES_QUERY, ("tool_names", "lighthouse"))   # (since the rename: lighthouse_exec, ...)
+        self.assertEqual(launch.NAMES_QUERY, ("tool_names", "lighthouse"))
         for name, h in (("claude", claude), ("codex", codex)):
             with self.subTest(name):
                 agent = Agent.from_session({"session_id": "c1", "gatherer": "g", "harness": name})
@@ -92,11 +92,11 @@ class ArgsTest(unittest.TestCase):
                                  h.unasked_args("tools", launch.UNASKED))
         self.assertEqual(harnesses.get("antigravity").unasked_args("tools", launch.UNASKED), [])   # takes no server
 
-    def test_galaxia_exec_is_never_called_unasked_its_harness_s_own_check_reviews_it(self):
+    def test_lighthouse_exec_is_never_called_unasked_its_harness_s_own_check_reviews_it(self):
         """A program may run any command on the agent's machine: in every permission mode its harness's own check takes
         it as it would a command of its own -- Claude Code's auto-mode classifier or its prompt, Codex's reviewer or its
         approvals, nothing in a bypass (the user's, DESIGN.md "Step 33") -- while the agent's own calls stay unasked."""
-        self.assertNotIn("galaxia_exec", launch.UNASKED)
+        self.assertNotIn("lighthouse_exec", launch.UNASKED)
         self.assertIn("auto", sessions.PERMISSION_MODES)
         self.assertIn("manual", sessions.PERMISSION_MODES)            # (Claude Code's default: asks)
         for mode in sessions.PERMISSION_MODES:                        # every mode a session may be made in
@@ -106,7 +106,7 @@ class ArgsTest(unittest.TestCase):
                                                 "permission_mode": mode})
                     self.assertEqual(agent.permission_mode, mode)
                     got = " ".join(sessions.contributed_args(GIVEN, agent))
-                    self.assertNotIn("galaxia_exec", got)
+                    self.assertNotIn("lighthouse_exec", got)
                     own_unasked = ("mcp__tools__agents_new" if name == "claude"
                                    else 'mcp_servers.tools.tools.agents_new.approval_mode="approve"')
                     self.assertIn(own_unasked, got)
@@ -137,14 +137,14 @@ class ArgsTest(unittest.TestCase):
     def test_an_edit_hook_given_a_url_is_the_agent_layer_s_guard_asking_it(self):
         """The application names where to ask (its url); the agent layer runs its own guard as the harness runs one,
         for that harness (edit_guard.py: the path the harness gives, its words for a refusal)."""
-        from galaxia.agents.execution.runtime import edit_guard
+        from lighthouse.agents.execution.runtime import edit_guard
         given = Contributions(hooks=[Hook(EDIT, "http://127.0.0.1:9/guard?gatherer=g&channel=c1")])
         for name in ("claude", "antigravity"):
             h = harnesses.get(name)
             s = {"session_id": "c1", "gatherer": "g", "harness": name}
             guard = edit_guard.command("http://127.0.0.1:9/guard?gatherer=g&channel=c1", name)
             self.assertEqual(sessions.contributed_args(given, Agent.from_session(s)), list(h.edit_guard_args(guard)))
-        self.assertIn(os.path.join("galaxia", "agents", "execution", "runtime", "edit_guard.py"), guard)
+        self.assertIn(os.path.join("lighthouse", "agents", "execution", "runtime", "edit_guard.py"), guard)
         self.assertEqual(sessions.contributed_args(Contributions(hooks=[Hook(EDIT)]), Agent.from_session(s)), [])   # nothing to ask
 
     def test_nothing_given_nothing_added(self):
@@ -174,7 +174,7 @@ class OwnSubagentsTest(unittest.TestCase):
         return launch.own_subagents(Agent.from_session({"session_id": "c1", "gatherer": "g", "harness": harness}))
 
     def test_each_harness_s_launch_args_for_each_value(self):
-        from galaxia.agents.settings import agents as settings_of
+        from lighthouse.agents.settings import agents as settings_of
         expected = {"claude": ["--disallowedTools=Agent,Workflow"],                # its subagents, its scripts of them
                     "codex": ["-c", "features.multi_agent=false",
                               "-c", "features.multi_agent_v2.disable_native_tools=true"],
@@ -216,7 +216,7 @@ class LaunchTest(SessionsBase):
         self.assertEqual((row["gatherer"], row["harness"], row["cwd"]), ("g", "claude", self.work))
 
     def test_claude_receives_its_app_skill_and_advertises_it_to_the_gateway(self):
-        name = "lighthouse-notes"           # (the platform's skills by their names since the rename to Lighthouse)
+        name = "lighthouse-notes"
         skill = "---\nname: lighthouse-notes\ndescription: Read the notebook.\n---\nUse notes_read.\n"
         given = FakeContributions(Contributions(tools=[ToolServer("ag-apps", URL)], skills={name: skill}))
         self.s.close()

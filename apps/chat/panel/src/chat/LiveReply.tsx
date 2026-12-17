@@ -1,11 +1,11 @@
-import { Markdown } from "@galaxia/ui/Markdown";
+import { Markdown } from "@lighthouse/ui/Markdown";
 import { create } from "zustand";
 import { FaceDot, faceOf } from "./Bubble";
 import { useChat } from "./context";
 import { msgKind, useShown } from "./shown";
 import type { Turn } from "./types";
 
-import { visiblePreview, type Preview } from "@galaxia/turns/live";
+import { visiblePreview, type Preview } from "@lighthouse/turns/live";
 
 const useLiveReplies = create(() => new Map<string, Preview>());
 

@@ -2,7 +2,7 @@
 // its kind): which harness, where to (this directory's sessions, or every session), then what each file would get --
 // written only once the reader has seen it (history.py's plan and save).
 import type { Home } from "../core/api/types";
-import { plural } from "@galaxia/ui/format";
+import { plural } from "@lighthouse/ui/format";
 import { harnessLabel, harnessOf } from "../core/model/harness";
 import type { Rec } from "./data";
 import { planSave, setSaving, useHist, useHistStore, writeSave, type Saving } from "./store";

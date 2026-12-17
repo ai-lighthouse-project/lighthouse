@@ -4,7 +4,7 @@
 // question its × asks first, a folder of the tree opened in place by a click, an actor shown by one, and at its foot,
 // the folder opened in the rail or the rail drilled into it.
 import { Fragment, type CSSProperties } from "react";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import { Html } from "../page/PageNode";
 import { CardAct, EditBox, RowStatus, type CardEdit, type CardHost, type CardWhat } from "./CardParts";
 import { AskClose } from "./Parts";

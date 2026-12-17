@@ -16,16 +16,16 @@ import unittest
 from unittest import mock
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import config, main
-from galaxia.agents.execution import harnesses
-from galaxia.agents.execution.harnesses import launching
-from galaxia.agents.execution.model_calls.relays import HookServers
-from galaxia.agents.execution.harnesses.launching import Run
+from lighthouse.cli import config, main
+from lighthouse.agents.execution import harnesses
+from lighthouse.agents.execution.harnesses import launching
+from lighthouse.agents.execution.model_calls.relays import HookServers
+from lighthouse.agents.execution.harnesses.launching import Run
 from cli_home import Home
 
 HARNESS = '''
-from galaxia.agents.execution.harnesses.base import Named
-from galaxia.agents.execution.harnesses.launching import Launch
+from lighthouse.agents.execution.harnesses.base import Named
+from lighthouse.agents.execution.harnesses.launching import Launch
 
 class Echo(Named):
     """A stand-in harness of the user's own: echoes what it would run. `launched` says it ran."""
@@ -55,7 +55,7 @@ class Unlaunched(Named):
 '''
 
 ADAPTOR = '''
-from galaxia.agents.execution.model_calls.adaptor import AG, Adaptor
+from lighthouse.agents.execution.model_calls.adaptor import AG, Adaptor
 
 class Plain(Adaptor):
     name, outputs, accepts = "plain", ("user_message", "agent_message"), ("user_message", "agent_message", AG)
@@ -73,8 +73,8 @@ class Tagged(Plain):
 '''
 
 
-NARROW = '''from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager
-from galaxia.agents.context.policies.proactive_context_manager.events import ENVIRONMENT_UPDATE, EVENT_TYPES
+NARROW = '''from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager
+from lighthouse.agents.context.policies.proactive_context_manager.events import ENVIRONMENT_UPDATE, EVENT_TYPES
 
 
 class Narrow(ProactiveContextManager):
@@ -232,7 +232,7 @@ class Harnesses(WithPlugins):
             self.add_harness(name)
             code, _, err = self.run_ag("--dry-run", "codex", "hi")          # any command: the config is refused
             self.assertEqual(code, 1, name)
-            self.assertIn(f"[harnesses.{name}]: {name} is a galaxia command", err)
+            self.assertIn(f"[harnesses.{name}]: {name} is a lighthouse command", err)
             with open(config.path()) as fh:
                 text = fh.read()
             with open(config.path(), "w") as fh:
@@ -292,17 +292,17 @@ class Harnesses(WithPlugins):
                       "which does not exist", err)
 
     def test_a_stand_in_set_as_before_launches_nothing(self):
-        """GALAXIA_COMMAND stood a stand-in in every harness's place before step 17 (a dry run on a copied home): no longer
+        """LIGHTHOUSE_COMMAND stood a stand-in in every harness's place before step 17 (a dry run on a copied home): no longer
         read, and where it is set without the stub, nothing is launched at all -- never the real harness."""
         self.add_harness("echo")
-        with mock.patch.dict(os.environ, {"GALAXIA_COMMAND": "sleep 600"}):
-            os.environ.pop("GALAXIA_STUB_HARNESS", None)
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_COMMAND": "sleep 600"}):
+            os.environ.pop("LIGHTHOUSE_STUB_HARNESS", None)
             code, out, err = self.run_ag("--dry-run", "echo", "hi")
             self.assertEqual((code, out), (1, ""))
-            self.assertIn("GALAXIA_COMMAND is set, which no longer stands a stand-in", err)
+            self.assertIn("LIGHTHOUSE_COMMAND is set, which no longer stands a stand-in", err)
             from echo_harness import Echo
             self.assertEqual(Echo.launched, [])
-            with mock.patch.dict(os.environ, {"GALAXIA_STUB_HARNESS": "1"}):
+            with mock.patch.dict(os.environ, {"LIGHTHOUSE_STUB_HARNESS": "1"}):
                 code, out, err = self.run_ag("--dry-run", "echo", "hi")
             self.assertEqual(code, 0, err)
             self.assertIn("stand_in.py --group default echo hi", out)
@@ -404,12 +404,12 @@ class DefaultGatherer(Home):
 
 class GathererFromTheShell(Home):
     def test_ag_gatherer_is_not_read_or_passed_on(self):
-        with mock.patch.dict(os.environ, {"GALAXIA_GROUP": "stale"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_GROUP": "stale"}):
             code, out, err = self.run_ag("--dry-run", "pi", "-p", "hi")
         self.assertEqual(code, 0, err)
         self.assertNotIn("stale", out)
-        self.assertIn("GALAXIA_GROUP is ignored", err)
-        self.assertNotIn("GALAXIA_GROUP", launching.launch("pi", Run([], [], {"GALAXIA_GROUP": "x"}, None, self.tmp,
+        self.assertIn("LIGHTHOUSE_GROUP is ignored", err)
+        self.assertNotIn("LIGHTHOUSE_GROUP", launching.launch("pi", Run([], [], {"LIGHTHOUSE_GROUP": "x"}, None, self.tmp,
                                                                   dry_run=True), config.home()).env)
 
 
@@ -567,7 +567,7 @@ class RewrittenConfigTest(Home):
                 out = launching.launch(name, run, config.home())
                 self.assertEqual(out.argv[:len(command)], command, name)
                 if not harnesses.get(name).hook:                       # its adaptor loaded inside it, as named
-                    self.assertEqual(out.env["GALAXIA_ADAPTOR"], launching.resolve_adaptor(harnesses.get(name).adaptor), name)
+                    self.assertEqual(out.env["LIGHTHOUSE_ADAPTOR"], launching.resolve_adaptor(harnesses.get(name).adaptor), name)
         self.assertEqual(started, [(harnesses.get(h).hook, upstream, port, harnesses.get(h).adaptor)    # in its hook
                                    for h, upstream, port in (("claude", "https://api.anthropic.com", 4113),
                                                              ("codex", "https://api.openai.com", 4013),
@@ -582,7 +582,7 @@ class CodexSdk(Home):
         import importlib.util
         find_spec = importlib.util.find_spec
         hidden = lambda name, *a, **kw: None if name == "openai_codex" else find_spec(name, *a, **kw)  # noqa: E731
-        with mock.patch.dict(os.environ, {"GALAXIA_LLM_MODEL": "codex/gpt-6-sol"}), \
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_LLM_MODEL": "codex/gpt-6-sol"}), \
                 mock.patch.object(importlib.util, "find_spec", side_effect=hidden):
             code, out, err = self.run_ag("--dry-run", "pi")
         self.assertEqual((code, out), (1, ""))
@@ -604,7 +604,7 @@ class OwnServerTest(unittest.TestCase):
 
     def test_the_command_lines_of_the_processes_it_runs_under(self):
         url = "http://127.0.0.1:4999"
-        script = "from galaxia.cli import main; print(main.calling_through([%r], {}))" % url
+        script = "from lighthouse.cli import main; print(main.calling_through([%r], {}))" % url
         repo = os.path.dirname(os.path.dirname(os.path.abspath(main.__file__)))
         got = subprocess.run(["sh", "-c", f'"{sys.executable}" -c "{script}"; :', "sh", f"openai_base_url={url}/h/g"],
                              capture_output=True, text=True, env={**os.environ, "PYTHONPATH": os.path.dirname(repo)},
@@ -616,7 +616,7 @@ class Reference(unittest.TestCase):
     """The data the docs and `ag --help` are made from says what the code does."""
 
     def test_the_parser_takes_exactly_the_listed_options(self):
-        from galaxia.cli import usage
+        from lighthouse.cli import usage
         listed = {word for option, _ in usage.OPTIONS for word in option.replace(",", " ").split()
                   if word.startswith("-")}
         source = open(main.__file__, encoding="utf-8").read()
@@ -624,7 +624,7 @@ class Reference(unittest.TestCase):
         self.assertEqual(parsed, listed)
 
     def test_every_command_is_listed(self):
-        from galaxia.cli import usage
+        from lighthouse.cli import usage
         text = " ".join(c for c, _ in usage.COMMANDS) + " " + " ".join(o for o, _ in usage.OPTIONS)
         for command in config.RESERVED:         # (`lighthouse config groups` the home's `gatherers`; `tasks`, `ls`'s old name;
             # `actors`, `agents`'s name before "Agent, not actor")
@@ -633,7 +633,7 @@ class Reference(unittest.TestCase):
 
     def test_every_environment_variable_read_is_listed(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(main.__file__)))
-        # (the app SDK's and the test harness's, galaxia/sdk and galaxia/testing since step 15.12b, are the
+        # (the app SDK's and the test harness's, lighthouse/sdk and lighthouse/testing since step 15.12b, are the
         # application's own: an app's process and a test's read them, not the command)
         apart = (os.path.join(root, "sdk"), os.path.join(root, "testing"))
         read = set()
@@ -643,15 +643,15 @@ class Reference(unittest.TestCase):
             for name in names:
                 if name.endswith((".py", ".ts")):
                     text = open(os.path.join(dirpath, name), encoding="utf-8").read()
-                    read |= set(re.findall(r"(?:environ(?:\.get)?\(?\[?|process\.env\.|process\.env\[)\s*[\"']?(GALAXIA_[A-Z_]+)", text))
-                    read |= set(re.findall(r'^[A-Z_]*ENV\s*=\s*"(GALAXIA_[A-Z_]+)"', text, re.M))
+                    read |= set(re.findall(r"(?:environ(?:\.get)?\(?\[?|process\.env\.|process\.env\[)\s*[\"']?(LIGHTHOUSE_[A-Z_]+)", text))
+                    read |= set(re.findall(r'^[A-Z_]*ENV\s*=\s*"(LIGHTHOUSE_[A-Z_]+)"', text, re.M))
         listed = {name for name, *_ in config.ENVIRONMENT}
         listed |= {name for h in harnesses.HARNESSES.values() for name, *_ in h.environment}
         self.assertEqual(read - listed, set())
 
     def test_every_llm_setting_is_listed(self):
-        from galaxia.agents.context.building import LLM_KEYS, LLM_SETTINGS
-        from galaxia.agents.context.models.cli_client import CLIClient
+        from lighthouse.agents.context.building import LLM_KEYS, LLM_SETTINGS
+        from lighthouse.agents.context.models.cli_client import CLIClient
         import inspect
         listed = {k for k, *_ in LLM_SETTINGS}
         commands = {p for p in inspect.signature(CLIClient).parameters if p.endswith("_command")}

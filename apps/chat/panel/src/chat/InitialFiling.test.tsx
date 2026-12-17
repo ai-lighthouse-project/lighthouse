@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it } from "vitest";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, testPage, turn } from "./testing";
 import { useChatData } from "./data";
 

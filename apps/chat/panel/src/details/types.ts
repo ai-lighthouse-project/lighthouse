@@ -2,7 +2,7 @@
 // (data.py's `agent`: agents.view's detail, followed by agent.ts), the context one of them sent (agents.context:
 // data.py's `context`), and what the page hands it for the actor (DetailsFeed) -- the actor as the home has it, the
 // history's other views. The shapes are the server's routes' still (core/api/types.ts), the same values.
-import type { ExecutorAt, MachineSeen } from "@galaxia/ui/home/executors";
+import type { ExecutorAt, MachineSeen } from "@lighthouse/ui/home/executors";
 import type * as api from "../core/api/types";
 import type { Home } from "../core/api/types";
 

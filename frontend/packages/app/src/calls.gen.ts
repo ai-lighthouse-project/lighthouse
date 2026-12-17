@@ -1,18 +1,18 @@
-// The `galaxia` object's calls as an app's backend in TypeScript makes them (@galaxia/app), generated from the
-// interface's definition (galaxia/platform/protocols/definition.json) by
+// The `lighthouse` object's calls as an app's backend in TypeScript makes them (@lighthouse/app), generated from the
+// interface's definition (lighthouse/platform/protocols/definition.json) by
 // frontend/packages/app/scripts/gen-app.mjs: `pnpm gen:app` writes it again, and `pnpm check:app` fails when it is
 // stale. Not edited by hand.
 //
 // A call's required parameters are its arguments, in order; its optional ones an object after them, by name; one
-// answered by a stream returns a GalaxiaStream. Its failure rejects with a GalaxiaError of its kind (errors.ts).
-import type { GalaxiaStream } from "@galaxia/protocol";
+// answered by a stream returns a LighthouseStream. Its failure rejects with a LighthouseError of its kind (errors.ts).
+import type { LighthouseStream } from "@lighthouse/protocol";
 
 export type JSONObject = Record<string, unknown>;
 
-/** Protocol 1.30: within a major version only additions. */
-export const PROTOCOL = "1.30";
+/** Protocol 1.31: within a major version only additions. */
+export const PROTOCOL = "1.31";
 /** The media type of a stream of frames (a request answered with Response.stream). */
-export const FRAMES = "application/vnd.galaxia.frames";
+export const FRAMES = "application/vnd.lighthouse.frames";
 /** The calls of the unbound object: the app's own, not one instance's. */
 export const UNBOUND: readonly string[] = [
   "instances.list",
@@ -25,7 +25,7 @@ export const UNBOUND: readonly string[] = [
   "machines.remove",
 ];
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `agents.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `agents.*`. */
 export interface HereAgents {
   /** the channels of the agents attached to the instance */
   attached(): Promise<unknown[]>;
@@ -39,8 +39,8 @@ export interface HereAgents {
   /** {status, turn_over, asking, failing, stopped, name}: what it is doing */
   state(agent: string): Promise<JSONObject>;
   /** each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel */
-  states(options?: { all?: boolean }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-  states(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  states(options?: { all?: boolean }, each?: (item: JSONObject) => void): LighthouseStream<JSONObject>;
+  states(each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent not attached: capability message_actors -- "gatherer" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused (capability `message_agents`) */
   send(agent: string, text: string, options?: { kind?: string; fields?: JSONObject }): Promise<JSONObject>;
   /** what it asks answered, as the user (capability `message_agents`) */
@@ -66,13 +66,13 @@ export interface HereAgents {
   close(agent: string): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `badges.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `badges.*`. */
 export interface HereBadges {
   /** one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or "": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until set again or taken off, or the instance closes. 1.4 */
   set(badge: string, agent: string, options?: { value?: string; tip?: string }): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `data.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `data.*`. */
 export interface HereData {
   /** its own folder: <home>/apps/<name>/data */
   folder(): Promise<string>;
@@ -80,7 +80,7 @@ export interface HereData {
   home(): Promise<string>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `docs.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `docs.*`. */
 export interface HereDocs {
   /** a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how} -- (1.25) and agent, the same id as channel (capability `docs`) */
   listing(dir: string, root: string, options?: { since?: number }): Promise<JSONObject>;
@@ -97,8 +97,8 @@ export interface HereDocs {
     client: number,
     options?: { hold?: string },
     each?: (item: JSONObject) => void,
-  ): GalaxiaStream<JSONObject>;
-  open(path: string, root: string, client: number, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  ): LighthouseStream<JSONObject>;
+  open(path: string, root: string, client: number, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** (capability `docs`) */
   edit(path: string, root: string, update: Uint8Array): Promise<JSONObject>;
   /** (capability `docs`) */
@@ -139,13 +139,13 @@ export interface HereDocs {
   writers(dirs: unknown[], since: number): Promise<JSONObject>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `edits.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `edits.*`. */
 export interface HereEdits {
   /** whether `caller` -- a tool call's caller as the app was handed it, an agent of the instance's group -- may change the file at `path` now: why not, or null. The edit guard an agent's own edit tools are held to (each app it may use that asks `edit_guard`, asked of a file it has open), asked by an app before it changes a file for an agent (an executor, before a write). 1.6 */
   check(path: string, caller: JSONObject): Promise<string>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `events.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `events.*`. */
 export interface HereEvents {
   /** its own types, the context types, and those its capability `reads` names; oldest first: each {row_id, type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel), null for none */
   read(
@@ -166,8 +166,8 @@ export interface HereEvents {
       /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
     },
     each?: (item: JSONObject) => void,
-  ): GalaxiaStream<JSONObject>;
-  subscribe(types: unknown[], each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  ): LighthouseStream<JSONObject>;
+  subscribe(types: unknown[], each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** its own types, or context_stream / environment_update for an agent to see (channel: that agent) -- the context types need capability `context` (1.2) */
   insert(
     events: unknown[],
@@ -175,7 +175,7 @@ export interface HereEvents {
   ): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `instances.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `instances.*`. */
 export interface HereInstances {
   /** the app's open instances, in every group */
   list(): Promise<unknown[]>;
@@ -189,11 +189,11 @@ export interface HereInstances {
   retitle(title: string, options?: { detail?: string }): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `machines.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `machines.*`. */
 export interface HereMachines {
   /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
   list(): Promise<unknown[]>;
-  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
+  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.lighthouse-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
   add(name: string, reach: unknown[], options?: { home?: string }): Promise<JSONObject>;
   /** a machine taken off the home's list: its link closed (what runs there runs on). 1.6 (capability `machines`) */
   remove(name: string): Promise<void>;
@@ -201,7 +201,7 @@ export interface HereMachines {
   port(port: number, options?: { machine?: string }): Promise<JSONObject>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `notices.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `notices.*`. */
 export interface HereNotices {
   /** -> its id (capability `notify`) */
   send(title: string, options?: { text?: string; key?: string; show?: unknown[]; where?: JSONObject }): Promise<string>;
@@ -209,7 +209,7 @@ export interface HereNotices {
   clear(which: string): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `panels.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `panels.*`. */
 export interface HerePanels {
   /** to every open panel of the instance (its ui.on_message) */
   tell(message: JSONObject): Promise<void>;
@@ -217,24 +217,24 @@ export interface HerePanels {
   count(): Promise<number>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `settings.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `settings.*`. */
 export interface HereSettings {
   /** {name: value} of each of its manifest's [[settings]]: the user's, else its default. 1.2 */
   get(): Promise<JSONObject>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `status.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `status.*`. */
 export interface HereStatus {
   /** one of the manifest's [[status]] items set in the top bar: `text` what it shows (40 characters at most; none, or "": hidden), `tip` what a pointer on it reads. The app's own, not an instance's; kept until set again, or the app is uninstalled. 1.4 */
   set(item: string, options?: { text?: string; tip?: string }): Promise<void>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`): `tools.*`. */
+/** The calls bound to one instance (`lighthouse.at(instance)`): `tools.*`. */
 export interface HereTools {
   call(tool: string, args: JSONObject): Promise<JSONObject>;
 }
 
-/** The calls bound to one instance (`galaxia.at(instance)`), part by part. */
+/** The calls bound to one instance (`lighthouse.at(instance)`), part by part. */
 export interface HereCalls {
   readonly agents: HereAgents;
   readonly badges: HereBadges;
@@ -251,58 +251,58 @@ export interface HereCalls {
   readonly tools: HereTools;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`): `data.*`. */
-export interface GalaxiaData {
+/** The app's own calls, bound to no instance (`lighthouse`): `data.*`. */
+export interface LighthouseData {
   /** its own folder: <home>/apps/<name>/data */
   folder(): Promise<string>;
   /** Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2 */
   home(): Promise<string>;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`): `instances.*`. */
-export interface GalaxiaInstances {
+/** The app's own calls, bound to no instance (`lighthouse`): `instances.*`. */
+export interface LighthouseInstances {
   /** the app's open instances, in every group */
   list(): Promise<unknown[]>;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`): `machines.*`. */
-export interface GalaxiaMachines {
+/** The app's own calls, bound to no instance (`lighthouse`): `machines.*`. */
+export interface LighthouseMachines {
   /** the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` "reachable" or "unreachable" (`since`: when it was lost, or null). 1.6 (capability `machines`) */
   list(): Promise<unknown[]>;
-  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.galaxia-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
+  /** a machine added to the home's list, or changed: `reach` the command that gives a pipe to it (["ssh", "vm", "python3", "-"]), `home` its Lighthouse folder there (none: ~/.lighthouse-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6 (capability `machines`) */
   add(name: string, reach: unknown[], options?: { home?: string }): Promise<JSONObject>;
   /** a machine taken off the home's list: its link closed (what runs there runs on). 1.6 (capability `machines`) */
   remove(name: string): Promise<void>;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`): `settings.*`. */
-export interface GalaxiaSettings {
+/** The app's own calls, bound to no instance (`lighthouse`): `settings.*`. */
+export interface LighthouseSettings {
   /** {name: value} of each of its manifest's [[settings]]: the user's, else its default. 1.2 */
   get(): Promise<JSONObject>;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`): `status.*`. */
-export interface GalaxiaStatus {
+/** The app's own calls, bound to no instance (`lighthouse`): `status.*`. */
+export interface LighthouseStatus {
   /** one of the manifest's [[status]] items set in the top bar: `text` what it shows (40 characters at most; none, or "": hidden), `tip` what a pointer on it reads. The app's own, not an instance's; kept until set again, or the app is uninstalled. 1.4 */
   set(item: string, options?: { text?: string; tip?: string }): Promise<void>;
 }
 
-/** The app's own calls, bound to no instance (`galaxia`), part by part. */
-export interface GalaxiaCalls {
-  readonly data: GalaxiaData;
-  readonly instances: GalaxiaInstances;
-  readonly machines: GalaxiaMachines;
-  readonly settings: GalaxiaSettings;
-  readonly status: GalaxiaStatus;
+/** The app's own calls, bound to no instance (`lighthouse`), part by part. */
+export interface LighthouseCalls {
+  readonly data: LighthouseData;
+  readonly instances: LighthouseInstances;
+  readonly machines: LighthouseMachines;
+  readonly settings: LighthouseSettings;
+  readonly status: LighthouseStatus;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `access.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `access.*`. */
 export interface SystemAccess {
   /** (1.14) the app instances the agent of `call` may use now, each with why (its task, its group, it coordinates the group) and who else is in that task; the apps every agent of its group may use -> {coordinator, group_apps, instances: [{id, app, name, folder, shown, why, others}]} (capability `coordinate`) */
   usable(call: string): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `actors.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `actors.*`. */
 export interface SystemActors {
   /** (1.14) one of `lighthouse agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer (capability `coordinate`) */
   listOp(call: string, op: string, options?: { args?: JSONObject }): Promise<JSONObject>;
@@ -312,7 +312,7 @@ export interface SystemActors {
   shown(call: string, refs: unknown[]): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `agents.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `agents.*`. */
 export interface SystemAgents {
   /** the user's own message to any agent of the home, as Chat sends it -> {channel, queued, terminal}: `cid` the send's id, which agents.view's turns tell the message it became by; a terminal it opens cols x rows, `fullscreen`; `group`, an agent's not started here. Refused while its message box can't take it (busy); `said` ({kind, fields, by_user}): the calling app's own message, kept as from it (its sender the app, set here), `note`: not typed, never waking it, kept as a note its next model call carries, once per `cid` (needs `said`) (capability `chat`) */
   send(
@@ -345,11 +345,15 @@ export interface SystemAgents {
     agent: string,
     options?: { group?: string; detail?: boolean; actor?: boolean },
     each?: (item: JSONObject) => void,
-  ): GalaxiaStream<JSONObject>;
-  view(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  ): LighthouseStream<JSONObject>;
+  view(agent: string, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** the latest visible text of an agent's streaming reply, at once and as it changes: {live_reply}, null when there is none (capability `chat`) */
-  liveReply(agent: string, options?: { group?: string }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-  liveReply(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  liveReply(
+    agent: string,
+    options?: { group?: string },
+    each?: (item: JSONObject) => void,
+  ): LighthouseStream<JSONObject>;
+  liveReply(agent: string, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** what ag recorded of the agent: its calls and reads, what is pending, its tasks and builds (the Details view's) (capability `chat`) */
   detail(agent: string, options?: { group?: string }): Promise<JSONObject>;
   /** a file pasted into a message (an image), kept in the home for its agent to read -> {path}, which the message names ([Image: <path>], as Chat writes it); its media type `type`, else guessed from `name` (Launcher uploads are scoped by `draft`; Chat uploads by `channel`) (capability `chat`) */
@@ -378,8 +382,8 @@ export interface SystemAgents {
     rows: number,
     options?: { open?: boolean; fullscreen?: boolean; group?: string },
     each?: (item: JSONObject) => void,
-  ): GalaxiaStream<JSONObject>;
-  terminal(agent: string, cols: number, rows: number, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  ): LighthouseStream<JSONObject>;
+  terminal(agent: string, cols: number, rows: number, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** what was typed in the agent's terminal, as typed (UTF-8) (capability `chat`) */
   type(agent: string, data: Uint8Array): Promise<void>;
   /** the agent's terminal's new size (capability `chat`) */
@@ -420,8 +424,8 @@ export interface SystemAgents {
       uncut?: unknown[];
     },
     each?: (item: JSONObject) => void,
-  ): GalaxiaStream<JSONObject>;
-  watchEvents(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  ): LighthouseStream<JSONObject>;
+  watchEvents(agent: string, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** one body of the agent's event of row `row`, whole -- the value at `path` in it, a cut's (agents.events'): {value} (capability `chat`) */
   eventBody(agent: string, row: number, path: unknown[], options?: { group?: string }): Promise<JSONObject>;
   /** a turn's files and commands as Chat's files panel shows them, of what ag's hook recorded: every file its calls touched, without its lines, and every call -- {files, commands, count}; the turn by its message's row `start`, the next turn's `next` (none: the latest), the turn before's `floor`, `late` where its calls' late results are looked for up to, `left_out` the rows the context leaves out (events the harness took back); paths read from `cwd`. `part` the part of them Chat draws or opens: "head" (the latest 2 commands by their lines, each before them by its kind alone), "lines" (commands `first` to `last` by their lines), "one" (command `index` whole), "files" (the files alone); none: all (AgentAPI's turn_files) (capability `chat`) */
@@ -455,8 +459,8 @@ export interface SystemAgents {
     options?: { end?: number; left_out?: unknown[]; group?: string },
   ): Promise<JSONObject>;
   /** what is the agent's now and not an event, as the home lists it -- the record home.watch carries to the Sidebar, as AgentAPI's AgentNow: items {now} at once and each time it changes -- {agent, group, status (the page's word), code (the state's own), turn_over, running, stopped, cut_off, cut, stop, failing, asking, background, taken_back, queued (the runtime's queue for its terminal), sent (the messages sent from Chat, as each came), ended, terminal: {open, shown, box, stopped_at, typed}, harness, esc_takes_back, queue_ends_with_process} -- null: the home lists no such agent (capability `chat`) */
-  now(agent: string, options?: { group?: string }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-  now(agent: string, each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  now(agent: string, options?: { group?: string }, each?: (item: JSONObject) => void): LighthouseStream<JSONObject>;
+  now(agent: string, each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** the image a call's result holds, as stored in event `row`: {type, data (bytes)} (capability `chat`) */
   image(row: number, call: string, options?: { group?: string }): Promise<JSONObject>;
   /** what is at each of `paths` (64 at most) on the agent's machine, as its executor sees it (its own, else its task's, else its Local one; none: this machine's), asked for no agent: nothing recorded -> {machine, paths: [{path (as there: a relative one from its executor's folder, `~` expanded), type: "file", "folder", "other", or null -- nothing there, or not one the executor may reach}]} (capability `chat`) */
@@ -542,7 +546,7 @@ export interface SystemAgents {
   save(group: string, agent: string, saved: boolean): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `apps.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `apps.*`. */
 export interface SystemApps {
   /** the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4), and, an app with [[schedules]], its work while none of its instances is open (`background`: "off", "running", or "stopped" by the user until it is next opened) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps) (capability `home`) */
   list(options?: { group?: string }): Promise<JSONObject>;
@@ -577,7 +581,7 @@ export interface SystemApps {
   /** an instance put to sleep as its task closes: what runs for it let go of, the instance kept open, in its task (capability `organize`) */
   sleep(group: string, id: string): Promise<void>;
   /** an open instance's word as it changes, what is now first: items {name, attached} -- the user's name for it, the agents attached -- and {closed: by} last as it is closed ("user", "app", "group": its group merged into another) -- the page's frame host's (capability `layout`) */
-  watch(group: string, id: string, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  watch(group: string, id: string, each?: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** a handler of the instance's panel on connection `panel` called -- intent {kind, data}, link {form, values, part}, notice_opened {where, id}, drop {item, x, y} -- as the page hands a panel what the user did (the page's frame host's) -> {value}: for `drop`, whether the panel took it (waited for), else none (capability `layout`) */
   handle(
     group: string,
@@ -602,7 +606,7 @@ export interface SystemApps {
   discard(id: string): Promise<void>;
   /** the app uninstalled: its windows close, its backend stops, agents lose its tools at their next start; its data kept unless `data` -> {name, how}; (step 28) an app that connected (no installed app of its name) forgotten -- its windows close, its manifest and its tools go, its log is deleted, its data kept unless `data`; refused while it is running, since it would connect again -> {name, how: "connected"} (capability `manage_apps`) */
   uninstall(name: string, options?: { data?: boolean }): Promise<JSONObject>;
-  /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.galaxia/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
+  /** (step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.lighthouse/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder} (capability `manage_apps`) */
   place(app: string, machine: string): Promise<JSONObject>;
   /** the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does ("join", "folder", "no": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page ("window", a new window of the desktop app's; "tab", a screen tab; "here", above what is shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances is open -> {agent?, on_task?, settings?, links?, background?} (capability `manage_apps`) */
   choose(
@@ -613,13 +617,13 @@ export interface SystemApps {
   decide(id: string, approve: boolean): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `commands.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `commands.*`. */
 export interface SystemCommands {
   /** a command the user picked, run: app `app`'s `command` handler given `target` ({point, ...}: what it was picked on, of the shape that point gives) -> what it answers. Refused unless the app offers that command there: in the palette, by a [[menus]] entry at that point, or on its [[status]] item (capability `contributions`) */
   run(app: string, command: string, target: JSONObject): Promise<unknown>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `config.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `config.*`. */
 export interface SystemConfig {
   /** ag's settings, its config.toml as Settings shows it: {path, exists, text, version, error ("": it parses), env, llm, policies, pollers, cli} (capability `config`) */
   read(): Promise<JSONObject>;
@@ -634,13 +638,13 @@ export interface SystemConfig {
   save(text: string, version: string): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `contributions.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `contributions.*`. */
 export interface SystemContributions {
   /** what the apps found add to the shared screen (README.md, "Contributions"), now, then again each time it changes: {commands: [{app, label, name, title, icon, palette}], menus: [{app, command, on, when}], badges: [{app, label, badge, title, icon, group, channel, value, tip}], status: [{app, label, item, title, icon, command, text, tip}]} -- for whoever draws a contribution point to draw what is offered there (capability `contributions`) */
-  watch(each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  watch(each?: (item: JSONObject) => void): LighthouseStream<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `grants.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `grants.*`. */
 export interface SystemGrants {
   /** (1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `lighthouse agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach (capability `coordinate`) */
   mint(call: string, ref: string): Promise<JSONObject>;
@@ -652,7 +656,7 @@ export interface SystemGrants {
   handed(ids: unknown[], options?: { subagents?: unknown[] }): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `history.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `history.*`. */
 export interface SystemHistory {
   /** ag asked to build the agent's history now: what its group's policy says came of it (capability `chat`) */
   build(agent: string, options?: { group?: string }): Promise<JSONObject>;
@@ -680,22 +684,22 @@ export interface SystemHistory {
   ): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `home.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `home.*`. */
 export interface SystemHome {
   /** the home as the platform's list has it, read now (as /api/home): every group and its agents -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new agent starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now` (capability `home`) */
   read(options?: { topics?: unknown[] }): Promise<JSONObject>;
   /** the launcher's groups, filing folders, recent working directories, available harnesses and machines (capability `home`) */
   launchOptions(options?: { recent?: boolean }): Promise<JSONObject>;
   /** the home as it changes (the page's stream's): items {home, v} -- the home whole, home.read's, first and again whenever its changes would not do -- then {v, base, changes}: the changes that make the item before's home (`base`, its `v`) this one, each {kind, id, set?, unset?, put?, delete?}: a record of the home by its kind (home, group, agent, app, notice, folders, folder, tasks, task, saved, seen, harness, app_group, app_request) and the keys on the way to it (sync/patch.py); `topics`, the home's fields followed (none: all) -- their records and changes alone, and `now`. A watcher whose home the changes don't fit closes the stream and opens it again: the home whole (capability `home`) */
-  watch(options?: { topics?: unknown[] }, each?: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
-  watch(each: (item: JSONObject) => void): GalaxiaStream<JSONObject>;
+  watch(options?: { topics?: unknown[] }, each?: (item: JSONObject) => void): LighthouseStream<JSONObject>;
+  watch(each: (item: JSONObject) => void): LighthouseStream<JSONObject>;
   /** items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an agent's channel or "app:<instance id>", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an agent's Finished and an app's Notified are counted from (capability `home`) */
   seen(seen: unknown[]): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `machines.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `machines.*`. */
 export interface SystemMachines {
-  /** (step 25) a machine added by kind, as the machines service does it (galaxia/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Lighthouse's folder there (~/.galaxia-node); then listed, as machines.list says it (capability `manage_apps`) */
+  /** (step 25) a machine added by kind, as the machines service does it (lighthouse/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Lighthouse's folder there (~/.lighthouse-node); then listed, as machines.list says it (capability `manage_apps`) */
   create(
     name: string,
     kind: string,
@@ -709,7 +713,7 @@ export interface SystemMachines {
   answer(job: string, choice: string, options?: { folder?: string }): Promise<JSONObject>;
   /** (step 25) what is known of each machine listed, and of each added by kind and listed no more: {name, listed, made (added by kind: machines.delete removes it), kind, python, hostname, home_dir, made_home, added, container: {name, host, image}, copied: {from, to, how, files, bytes}, and (Step 25's "Trouble") its link's as the machines service last told it: said (what its reach wrote during its last failed try, the lines worth showing), hint (its cause in plain words, where one is known), next (when it is tried next; null while a try is on, or it is reachable), tries} (capability `manage_apps`) */
   details(): Promise<unknown[]>;
-  /** (step 27) a Lighthouse home started on machine `name`, as the machines service does it (galaxia/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/galaxia; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.galaxia) started with its platform on `port` (4200) (capability `manage_apps`) */
+  /** (step 27) a Lighthouse home started on machine `name`, as the machines service does it (lighthouse/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/lighthouse; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.lighthouse) started with its platform on `port` (4200) (capability `manage_apps`) */
   serve(name: string, options?: { home?: string; port?: number; to?: string }): Promise<JSONObject>;
   /** (step 27) the Lighthouse home started on machine `name` stopped (everything of it) -> its job; its folders stay there (capability `manage_apps`) */
   unserve(name: string): Promise<JSONObject>;
@@ -731,9 +735,9 @@ export interface SystemMachines {
   use(name: string): Promise<JSONObject>;
   /** (step 34) machine `name` no longer used as a client of this home: nothing new is placed there; what runs there runs on -> it (capability `manage_apps`) */
   unuse(name: string): Promise<JSONObject>;
-  /** (step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there. (1.30) `name` another Lighthouse instance of this server (`galaxia:<id>`, as agents.create's `machine`): its own folders, listed there for a start in `group` (`alone`: one on its own, run under it) -- the data server's router checking it as a launch in that group (launch_forbidden: a group not shared with both; unavailable: that instance not running, or a data server older than router 1.4) (capability `organize`) */
+  /** (step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there. (1.30) `name` another Lighthouse instance of this server (`lighthouse:<id>`, as agents.create's `machine`): its own folders, listed there for a start in `group` (`alone`: one on its own, run under it) -- the data server's router checking it as a launch in that group (launch_forbidden: a group not shared with both; unavailable: that instance not running, or a data server older than router 1.4) (capability `organize`) */
   listing(name: string, options?: { dir?: string; group?: string; alone?: boolean }): Promise<JSONObject>;
-  /** (step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.galaxia, ~/.galaxia-clients, ~/.galaxia-node*, again) -> them (capability `manage_apps`) */
+  /** (step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.lighthouse, ~/.lighthouse-clients, ~/.lighthouse-node*, again) -> them (capability `manage_apps`) */
   folders(name: string, options?: { folders?: unknown[] }): Promise<unknown[]>;
   /** (step 34) what starting it would run, running nothing, for the user's confirmation: `what` server (a new one on `machine`, its home `folder`), found (the server found stopped at `path`), client (this machine a client of the server found at `path`, in `folder`) -> {what, machine, folder, port, command} (capability `manage_apps`) */
   starting(
@@ -749,13 +753,13 @@ export interface SystemMachines {
   ): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `notify.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `notify.*`. */
 export interface SystemNotify {
   /** an app instance's open notification (`which`: its id, or its key) dismissed by the user, from the list or a pop-up: settled, gone from the home's (capability `notifications`) */
   settle(group: string, id: string, which: string): Promise<void>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `subagents.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `subagents.*`. */
 export interface SystemSubagents {
   /** (1.15) each subagent the app keeps ({id, by, grant}) looked at by the agent layer: whether it has answered its starter's turn and is done -> {looked, refused}: one the user touched refused, its grant revoked (capability `coordinate`) */
   look(subagents: unknown[]): Promise<JSONObject>;
@@ -763,13 +767,13 @@ export interface SystemSubagents {
   close(id: string, by: string, grant: string): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `tools.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `tools.*`. */
 export interface SystemTools {
   /** (1.14) the tool `tool` called as the agent of `call` would call it itself -- routed and checked as its own (the instance it may use; `args`' instance) -> the tool's result {content, isError}; a tool of the calling app's own refused (capability `coordinate`) */
   callAs(call: string, tool: string, options?: { args?: JSONObject }): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `tree.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `tree.*`. */
 export interface SystemTree {
   /** (1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`lighthouse ls`) (capability `coordinate`) */
   ls(call: string, options?: { path?: string }): Promise<string>;
@@ -798,7 +802,7 @@ export interface SystemTree {
   regroup(to: string, options?: { items?: unknown[]; plan?: boolean; from_group?: string }): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `update.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `update.*`. */
 export interface SystemUpdate {
   /** what updating Lighthouse would do (`lighthouse update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`) (capability `manage_apps`) */
   plan(options?: { tests?: boolean }): Promise<JSONObject>;
@@ -808,7 +812,7 @@ export interface SystemUpdate {
   progress(): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone: `watches.*`. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone: `watches.*`. */
 export interface SystemWatches {
   /** (1.15) each watch the app keeps ({id, group, watcher, target, note, created, seen_running, outcome, grant}) looked at by the agent layer: its group and whether its target was seen at work as they are now, and whether it is due (`tell`, or `moved`, `told_in`) -> {looked, refused}: one whose grant is refused not looked at, said why; one the app ended itself (`ended`: true) not looked at either, its grant closed, said in `refused` (capability `coordinate`) */
   look(watches: unknown[]): Promise<JSONObject>;
@@ -816,7 +820,7 @@ export interface SystemWatches {
   tell(watch: JSONObject): Promise<JSONObject>;
 }
 
-/** The system tier's calls (`system.at(here)`), Galaxia's own apps' alone, part by part. */
+/** The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone, part by part. */
 export interface SystemCalls {
   readonly access: SystemAccess;
   readonly actors: SystemActors;

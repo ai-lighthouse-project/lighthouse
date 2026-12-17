@@ -2,7 +2,7 @@
 // told, and what its reads leave out or read apart.
 import type { Part } from "./types.ts";
 
-/** The records (galaxia/agents/log/data.py's RECORDS and APP_RECORDS; an app's own types are named `<app>.<what>`): never
+/** The records (lighthouse/agents/log/data.py's RECORDS and APP_RECORDS; an app's own types are named `<app>.<what>`): never
  * the conversation. */
 export const RECORDS = new Set([
   "model_call", "reply_part", "reply_end", "call_failed", "recap", "name", "harness", "session_file", "asked",
@@ -19,7 +19,7 @@ export const TOLD = new Set(["environment_update", "context_stream"]);
 /** What the view reads none of: most of a long session's rows (the model calls, but after the conversation's newest) --
  * and, of what a first read's window and an earlier turn's read hold (step 36's 3a), what it takes nothing of there: an
  * answer's pieces and ends before the conversation's newest event (those after it read apart: REPLIES), what the
- * platform recorded of a send before it was sent (chat_sending) and of a galaxia_exec program's run (exec_call,
+ * platform recorded of a send before it was sent (chat_sending) and of a lighthouse_exec program's run (exec_call,
  * exec_ended, app_call: the program's calls are in its call's parts). bfa7e4ca's window: 13.6 -> 8.0 MB. */
 export const SKIP_FIRST = [
   "file_touched",

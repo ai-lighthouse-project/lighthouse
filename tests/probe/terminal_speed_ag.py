@@ -8,14 +8,14 @@
 import json, os, sys, time
 if sys.argv[1:3] == ["home", "insert"]:
     if os.environ.get("PROBE_REAL_INSERT"):
-        from galaxia.agents.context.home.__main__ import main
+        from lighthouse.agents.context.home.__main__ import main
         sys.exit(main(sys.argv[2:]))
     print("{}"); sys.exit(0)
 if sys.argv[1:2] == ["home"]:
     sys.exit(0)
 if sys.argv[1:2] == ["new"]:
-    os.makedirs(os.path.join(os.environ["GALAXIA_HOME"], "groups", sys.argv[2]), exist_ok=True)
-    open(os.path.join(os.environ["GALAXIA_HOME"], "groups", sys.argv[2] + ".toml"), "w").write('policy = "p"\n')
+    os.makedirs(os.path.join(os.environ["LIGHTHOUSE_HOME"], "groups", sys.argv[2]), exist_ok=True)
+    open(os.path.join(os.environ["LIGHTHOUSE_HOME"], "groups", sys.argv[2] + ".toml"), "w").write('policy = "p"\n')
     sys.exit(0)
 if "-p" not in sys.argv:
     import tty

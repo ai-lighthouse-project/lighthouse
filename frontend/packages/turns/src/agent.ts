@@ -54,14 +54,14 @@ export const TAIL = 60;
  * while a turn ran a row of that turn, not a turn of its own; 7: an agent's message with the type it gave it,
  * persistent_message or progress_update, its marker taken off; 8: one not the user's that started the agent working
  * again a row of the latest turn too, the session's first message alone starting a turn whoever wrote it; 9: a message
- * the agent sent another actor a row of its turn where it sent it, not a list of the turn's; 10: a galaxia_exec
+ * the agent sent another actor a row of its turn where it sent it, not a list of the turn's; 10: a lighthouse_exec
  * program's calls each counted, a page's preview never cutting their list -- its messages placed among them where they
  * came, not too early with the rest after its reply; 11: a first read's turns before its latest answered two held by their
  * messages alone, with what each did counted, read once asked for -- step 36's step 2; 12: a first read of what Chat
  * draws, the latest turn's far events outlined and those before it held by their messages, the user's messages but
  * the turns' starts and those of the latest turn kept as the agent layer gives them -- step 36's (B): one kept before
  * set aside, disk.ts's `setAside`); 13: an agent's message its answer ended with marked `ends_turn` (ends.ts's
- * `answerGoesOn`), which Chat keeps open; 14: a galaxia_exec program's galaxia.say calls counted among its calls, each a
+ * `answerGoesOn`), which Chat keeps open; 14: a lighthouse_exec program's lighthouse.say calls counted among its calls, each a
  * command in its place, its messages after them all; 15: Codex program records visible as they arrive; 16: local log cursors; 17: native program associations. */
 export const FORMAT = 17;
 

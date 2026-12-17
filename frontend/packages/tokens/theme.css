@@ -1,8 +1,8 @@
 /* The theme: every colour of Lighthouse's, light and dark, as CSS variables -- the one source of them (DESIGN.md, "The
    end": packages/tokens). The page (frontend/compositor) loads this sheet as it is; the panel kit's kit.css, linked
-   before each app's panel's own stylesheets, is made from it (@galaxia/tokens' panelCss: the colours a panel is given,
+   before each app's panel's own stylesheets, is made from it (@lighthouse/tokens' panelCss: the colours a panel is given,
    PANEL_COLOURS, dark ones under :root[data-ag-theme="dark"]), and the page hands a panel the same colours as its
-   theme changes (galaxia.ui.theme). Dark is the page's data-theme="dark", which it sets either way: picked, or the
+   theme changes (lighthouse.ui.theme). Dark is the page's data-theme="dark", which it sets either way: picked, or the
    system's with "System" picked. Its lines as base.css had them, values and all (.prettierignore). */
 :root {
   color-scheme: light;
@@ -23,7 +23,7 @@
   --hl-com: #6e6c66; --hl-kw: #7a35b0; --hl-str: #1d7a3a; --hl-num: #a3570a; --hl-fn: #1f5fb4; --hl-prop: #0a7489; --hl-meta: #8a6200;
   --hl-bg: color-mix(in srgb, var(--ink) 4%, var(--surface));
   --scroll: rgba(0,0,0,.16);
-  /* a terminal's 16 colours and its selection, made from the terminal's colours above (@galaxia/tokens' ansiTheme:
+  /* a terminal's 16 colours and its selection, made from the terminal's colours above (@lighthouse/tokens' ansiTheme:
      an xterm.js theme) */
   --ansi-black: #2b2a27; --ansi-red: #cf3a50; --ansi-green: #2f9a4c; --ansi-yellow: #a87700; --ansi-blue: #2468c8; --ansi-magenta: #b8437a;
   --ansi-cyan: #13858d; --ansi-white: #a09d95; --ansi-bright-black: #6f6c65; --ansi-bright-red: #a5293d; --ansi-bright-green: #1b6b34; --ansi-bright-yellow: #8a6200;
@@ -44,7 +44,7 @@
   --hl-bg: color-mix(in srgb, var(--ink) 4%, var(--surface));
   --scroll: rgba(255,255,255,.16);
   --buddy-edge: rgba(255,255,255,.28); --buddy-edge2: transparent;
-  /* a terminal's 16 colours and its selection, made from the terminal's colours above (@galaxia/tokens' ansiTheme:
+  /* a terminal's 16 colours and its selection, made from the terminal's colours above (@lighthouse/tokens' ansiTheme:
      an xterm.js theme) */
   --ansi-black: #3a3935; --ansi-red: #ff6b80; --ansi-green: #4eba65; --ansi-yellow: #e8b600; --ansi-blue: #7cb7ff; --ansi-magenta: #e58fb6;
   --ansi-cyan: #4fc1c9; --ansi-white: #c3c2b7; --ansi-bright-black: #8f8c84; --ansi-bright-red: #ff8fa0; --ansi-bright-green: #7fd492; --ansi-bright-yellow: #f2cc3a;

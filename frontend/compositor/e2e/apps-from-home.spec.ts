@@ -5,7 +5,7 @@
 // own. So the home changing reads no group's apps, on any connection; and an app opened, renamed, put in a task and
 // closed elsewhere (another page, an agent, the API) is in the list at once all the same.
 import type { Page } from "@playwright/test";
-import { expect, galaxiaHeld, test } from "./test";
+import { expect, lighthouseHeld, test } from "./test";
 import { CLAUDE, GATHERER, open } from "./home";
 import { panelRouted } from "./panel-as";
 import { popupPage, side } from "./sidebar";
@@ -18,7 +18,7 @@ async function groupReads(page: Page): Promise<{ sidebar: Args[]; page: Args[] }
     if (call === "apps.list" && args.group) asked.sidebar.push(args);
     return false; // (passed on)
   });
-  await galaxiaHeld(page, (call, args) => {
+  await lighthouseHeld(page, (call, args) => {
     if (call === "apps.list" && args.group) asked.page.push(args);
     return false;
   });

@@ -3,7 +3,7 @@
 // already once all done; a list with items left kept under the turns after the one that changed it, one all done not.
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, AT, chatView, now, testPage, turn } from "./testing";
 import { leftIn, shownOf, TODOS_SHOWN, todosOf, type TodoItem } from "./Todos";
 import type { Actor } from "./types";

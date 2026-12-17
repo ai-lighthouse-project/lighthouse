@@ -3,7 +3,7 @@
 // the machine it names (`?new=1&machine=<name>`) -- for an app of one per folder (Notepad), the one open for that
 // folder on that machine, as its policy says, never one on another machine. Anything else opens nothing, saying why.
 import type { Page } from "@playwright/test";
-import { closePanel, expect, galaxiaAs, homeAs, openApp, PASS, test } from "./test";
+import { closePanel, expect, lighthouseAs, homeAs, openApp, PASS, test } from "./test";
 import { CLAUDE, GATHERER, openActor } from "./home";
 import { appPane, appPanel, project, says } from "./app-home";
 
@@ -96,7 +96,7 @@ test("a new one of an app of one per folder is the one open for that folder on t
     claude.cwd = cwd;
     return { ...home, machines: [...((home.machines as unknown[]) || []), { name: "vm2", state: "reachable" }] };
   });
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     "apps.open": (args) => {
       if (args.machine === "vm2") throw Object.assign(new Error("Notepad: not placed on vm2"), { kind: "refused" });
       return PASS;

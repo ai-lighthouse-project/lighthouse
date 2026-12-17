@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { failure } from "@galaxia/protocol";
+import { failure } from "@lighthouse/protocol";
 import { useLauncher } from "./store";
 import { NEW, box, enter, fake, home, homeIs, order, tab } from "./Launcher.testing";
 
@@ -21,7 +21,7 @@ describe("image attachments in New Tab", () => {
     await enter();
     expect(fake.made("agents.create")).toHaveLength(0);
 
-    const path = "/home/u/.galaxia/uploads/shot.png";
+    const path = "/home/u/.lighthouse/uploads/shot.png";
     await act(async () => finish({ path }));
     expect(fake.made("layout.set_draft")).toEqual([
       { text: `Look at this [Image: ${path}] `, tab: "t1", previous: "Look at this" },
@@ -39,7 +39,7 @@ describe("image attachments in New Tab", () => {
     const source = "Look [Image: /origin/uploads/draft-t1-shot.png] ";
     const destination = "Look [Image: /second/uploads/peer-shot.png]";
     tab({ draft: source });
-    act(() => useLauncher.setState({ machine: "galaxia:first", cwd: "/first/work" }));
+    act(() => useLauncher.setState({ machine: "lighthouse:first", cwd: "/first/work" }));
     fake.answers["agents.stage_images"] = () => {
       throw failure("unavailable", "the first Lighthouse is offline");
     };
@@ -52,15 +52,15 @@ describe("image attachments in New Tab", () => {
     expect(fake.made("agents.send")).toHaveLength(0);
     expect(fake.made("layout.set_draft")).toHaveLength(0);
 
-    act(() => useLauncher.setState({ machine: "galaxia:second", cwd: "/second/work" }));
+    act(() => useLauncher.setState({ machine: "lighthouse:second", cwd: "/second/work" }));
     fake.answers["agents.stage_images"] = { text: destination };
     await enter();
     expect(fake.made("agents.stage_images")).toEqual([
-      { draft: "t1", text: source.trim(), group: "demo", machine: "galaxia:first", alone: false },
-      { draft: "t1", text: source.trim(), group: "demo", machine: "galaxia:second", alone: false },
+      { draft: "t1", text: source.trim(), group: "demo", machine: "lighthouse:first", alone: false },
+      { draft: "t1", text: source.trim(), group: "demo", machine: "lighthouse:second", alone: false },
     ]);
     expect(fake.made("agents.create")).toEqual([
-      { group: "demo", cwd: "/second/work", harness: "claude", machine: "galaxia:second" },
+      { group: "demo", cwd: "/second/work", harness: "claude", machine: "lighthouse:second" },
     ]);
     expect(fake.made("agents.send")).toEqual([{ channel: NEW, text: destination, group: "demo", fullscreen: true }]);
     expect(order().filter((call) => call.startsWith("agents."))).toEqual([

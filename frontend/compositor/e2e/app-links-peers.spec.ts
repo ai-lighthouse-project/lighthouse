@@ -3,7 +3,7 @@
 // backend-only machine (Files shows every machine this home is connected to), else through that client itself -- and
 // never in an app on this machine. The test app is Shelf (tests/apps/shelf/), whose [[links]] take `file/<path...>`.
 import path from "node:path";
-import { expect, galaxiaAs, homeAs, PASS, test } from "./test";
+import { expect, lighthouseAs, homeAs, PASS, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, openActor } from "./home";
 import { appPane, project, says } from "./app-home";
 
@@ -55,7 +55,7 @@ test("a file's path from an agent of another Lighthouse client opens in an app o
         title: "me",
         name: "",
         data: {},
-        elsewhere: { name: "vm-client", home: "/home/me/.galaxia-clients/vm-client", up: true },
+        elsewhere: { name: "vm-client", home: "/home/me/.lighthouse-clients/vm-client", up: true },
       },
     },
     gatherers: ((home.gatherers as { agents: { channel: string }[] }[]) || []).map((g) => ({
@@ -65,7 +65,7 @@ test("a file's path from an agent of another Lighthouse client opens in an app o
       ),
     })),
   }));
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     // what vm-client's executor makes of the path, asked through vm-client: its own machine, "local" to it
     "agents.paths": (args) => ({
       machine: "local",
@@ -91,7 +91,7 @@ test("a file's path from an agent of another Lighthouse client opens in an app o
   await openActor(page, CODEX);
   await (await says(page, "said-g3", "[x](/srv/x.py)")).click();
   await expect.poll(() => shelfOpens().length).toBe(3);
-  expect(shelfOpens()[2]).toMatchObject({ machine: "galaxia:peer2" });
+  expect(shelfOpens()[2]).toMatchObject({ machine: "lighthouse:peer2" });
   // and of one that is not running: said, nothing opened
   codexOn.name = "asleep-client";
   faked.again();
@@ -102,7 +102,7 @@ test("a file's path from an agent of another Lighthouse client opens in an app o
     await (await says(page, `said-g4-${n++}`, "[y](/srv/y.py)")).click();
     await expect(asleep).toBeVisible({ timeout: 1000 });
   }).toPass();
-  expect(shelfOpens().filter((args) => args.machine === "galaxia:peer3")).toHaveLength(0);
+  expect(shelfOpens().filter((args) => args.machine === "lighthouse:peer3")).toHaveLength(0);
   await expect(appPane(page, "shelf").filter({ visible: true })).toHaveCount(0); // never this machine's Shelf
   await page.request.post("/api/apps/close", { data: { gatherer: GATHERER, instance: here } });
 });

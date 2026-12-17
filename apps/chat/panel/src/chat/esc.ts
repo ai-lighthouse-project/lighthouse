@@ -1,10 +1,10 @@
 // Esc, as in the harness's own terminal: the agent's turn interrupted -- the key typed into the session's terminal, which
-// the platform runs: the system tier's agents.interrupt, through the page's `galaxia` (core/features/galaxia.ts), as
+// the platform runs: the system tier's agents.interrupt, through the page's `lighthouse` (core/features/lighthouse.ts), as
 // Chat's frame will send it. Only while it works or asks (an idle Claude Code takes Esc twice for its rewind; one
 // starting, for "No" to trusting its folder) -- which the call checks too -- and once a second. And the message the
 // harness took back on an Esc before any of its answer came (data.py's `taken_back`), put in Chat's message box as it
 // is in the harness's own -- once.
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { change, chatOf, viewAtWork } from "./actors";
 import { askOf } from "./asking/ask";
 import { viewOf } from "./data";
@@ -40,7 +40,7 @@ export function interrupt(actor: string, info: Actor | null | undefined, say: (t
   const was = chatOf(actor).interrupting;
   if (!canInterrupt(actor, info) || (was !== null && Date.now() - was < 1000)) return false;
   if (!startingMenu(info)) change(actor, () => ({ interrupting: Date.now(), interruptingTurn: turnNow(actor) }));
-  galaxia.system.agents.interrupt(info!.channel).catch((err: Error) => {
+  lighthouse.system.agents.interrupt(info!.channel).catch((err: Error) => {
     change(actor, () => ({ interrupting: null, interruptingTurn: null }));
     say(`Not interrupted: ${err.message}`);
   });

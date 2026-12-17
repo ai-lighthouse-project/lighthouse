@@ -3,9 +3,9 @@
 // the theme (ui.theme: its mode, colours and how an actor at work is drawn), the panel's mode (ui.mode: whole, or
 // minimized to its own small form), and Chat's own setting (settings.get: how its earlier turns start). Each kept in
 // `frameState`; a change handed to what draws with it (`told`). The actors are also what a link to one in a message is
-// drawn with (@galaxia/ui's actor-links.ts: its avatar, its name): those links drawn again as they change.
-import { actorsChanged, setActors, type KnownActor } from "@galaxia/ui/actor-links";
-import { galaxia } from "../core/features";
+// drawn with (@lighthouse/ui's actor-links.ts: its avatar, its name): those links drawn again as they change.
+import { actorsChanged, setActors, type KnownActor } from "@lighthouse/ui/actor-links";
+import { lighthouse } from "../core/features";
 import type { PageGatherer, PageHome } from "../core/page/types";
 import type { AgentOwn } from "../details/types";
 import { harnessesOf } from "../chat/data";
@@ -114,7 +114,7 @@ function knownActors(): KnownActor[] {
 /** Each followed, from now: what is now first, then each change. */
 export function follow(told: Told): void {
   setActors(knownActors);
-  galaxia.system.ui.pane((item) => {
+  lighthouse.system.ui.pane((item) => {
     const was = frameState.pane,
       now = (item as unknown as PaneSaid | null) || null;
     frameState.told = true;
@@ -122,19 +122,19 @@ export function follow(told: Told): void {
     frameState.minimizable = !!now?.minimizable;
     told.pane(now, was);
   });
-  galaxia.system.ui.allActors((item) => {
+  lighthouse.system.ui.allActors((item) => {
     frameState.actors = (item as unknown as AllActors | null) || null;
     told.actors();
     actorsChanged(); // (the links to them drawn again)
   });
-  galaxia.system.ui.theme((item) => {
+  lighthouse.system.ui.theme((item) => {
     const t = item as unknown as ThemeSaid;
     if (!t) return;
     document.documentElement.dataset.theme = t.mode;
     frameState.avatar = t.avatar === "acting" ? "acting" : "simple";
     told.theme(t);
   });
-  galaxia.ui.mode((mode) => {
+  lighthouse.ui.mode((mode) => {
     frameState.mode = String(mode || "whole");
     told.mode(frameState.mode);
   });
@@ -148,6 +148,6 @@ export function follow(told: Told): void {
       told.chatStyle?.();
     }
   };
-  galaxia.settings.get().then(earlier, () => {});
-  galaxia.settings.onChange((s) => earlier(s as Record<string, unknown>));
+  lighthouse.settings.get().then(earlier, () => {});
+  lighthouse.settings.onChange((s) => earlier(s as Record<string, unknown>));
 }

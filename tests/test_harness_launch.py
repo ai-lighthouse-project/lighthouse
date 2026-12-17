@@ -1,8 +1,8 @@
 """The runtime starts each agent through its harness's class -- the one launch path, `ag <harness>`'s too
-(galaxia/agents/execution/harnesses/launching.py) -- with no `ag` process before it: its process made first, in its terminal or
-with its pipes, waiting for its launch (galaxia/agents/execution/runtime/drivers/later.py), then exec'd as the harness, so the
+(lighthouse/agents/execution/harnesses/launching.py) -- with no `ag` process before it: its process made first, in its terminal or
+with its pipes, waiting for its launch (lighthouse/agents/execution/runtime/drivers/later.py), then exec'd as the harness, so the
 launch knows the process the harness runs as and the terminal is there before the launch is done. And the stub in
-every harness's place where GALAXIA_STUB_HARNESS is set: nothing real started there, no hook server, no session
+every harness's place where LIGHTHOUSE_STUB_HARNESS is set: nothing real started there, no hook server, no session
 claimed -- a copied home's safety."""
 import json
 import os
@@ -17,13 +17,13 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import launching, stub  # noqa: E402
-from galaxia.agents.execution.model_calls.relays import HookServers  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.execution.runtime.drivers.later import Later  # noqa: E402
-from galaxia.core import home as platform_home
-from galaxia.utils.terminal import ptys  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import launching, stub  # noqa: E402
+from lighthouse.agents.execution.model_calls.relays import HookServers  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers.later import Later  # noqa: E402
+from lighthouse.core import home as platform_home
+from lighthouse.utils.terminal import ptys  # noqa: E402
 
 # A stand-in Claude Code, on the PATH as `claude`: says what it was run as -- its pid, arguments, the API it was
 # pointed at -- on $FAKE_CLAUDE_LOG, then waits on its terminal; `-p /context` (a launch's probe of its limit) fails.
@@ -119,7 +119,7 @@ class Home(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop(stub.VARIABLE, None)
-        from galaxia.agents.context.building import TEMPLATE
+        from lighthouse.agents.context.building import TEMPLATE
         with open(os.path.join(platform_home.HOME, "config.toml"), "w") as fh:
             fh.write(TEMPLATE + '\n[agents]\nchat = "terminal"\n')
         self.s = sessions.Sessions()
@@ -168,7 +168,7 @@ class RuntimeLaunchTest(Home):
 
     def test_a_launch_it_cannot_do_is_said_in_its_terminal(self):
         with open(os.path.join(platform_home.HOME, "config.toml"), "a") as fh:
-            fh.write('\n[harnesses.claude]\nlauncher = "galaxia.agents.context.calls.harnesses.claude.setup.launch:ClaudeLauncher"\n')
+            fh.write('\n[harnesses.claude]\nlauncher = "lighthouse.agents.context.calls.harnesses.claude.setup.launch:ClaudeLauncher"\n')
         sid = self.s.create("g", self.work, harness="claude").id
         self.s.terminal(sid, 100, 30)
         try:
@@ -176,7 +176,7 @@ class RuntimeLaunchTest(Home):
         except AssertionError:
             with open(sessions.log_path(sid)) as fh:
                 raise AssertionError(repr(self.screen(sid))[-2000:] + fh.read()[-3000:])
-        self.assertIn("[harnesses.claude] launcher = 'galaxia.agents.context.calls.harnesses.claude.setup.launch:ClaudeLauncher'",
+        self.assertIn("[harnesses.claude] launcher = 'lighthouse.agents.context.calls.harnesses.claude.setup.launch:ClaudeLauncher'",
                       self.screen(sid))
         self.assertEqual(self.ran(), [])
         with open(sessions.log_path(sid)) as fh:
@@ -185,13 +185,13 @@ class RuntimeLaunchTest(Home):
 
 @unittest.skipUnless(ptys.AVAILABLE, "a terminal needs a Unix pseudo-terminal")
 class StubTest(Home):
-    """GALAXIA_STUB_HARNESS: the stub in every harness's place (stub/): a copy of a real home can never start or resume
+    """LIGHTHOUSE_STUB_HARNESS: the stub in every harness's place (stub/): a copy of a real home can never start or resume
     a real session -- the harness itself never runs, no hook server is started, no probe of it, no session claimed."""
 
     def setUp(self):
         super().setUp()
         self.stub_log = os.path.join(self.tmp.name, "stub.log")
-        env = unittest.mock.patch.dict(os.environ, {stub.VARIABLE: "1", "GALAXIA_STUB_LOG": self.stub_log})
+        env = unittest.mock.patch.dict(os.environ, {stub.VARIABLE: "1", "LIGHTHOUSE_STUB_LOG": self.stub_log})
         env.start()
         self.addCleanup(env.stop)
 
@@ -231,11 +231,11 @@ class StubTest(Home):
     def test_ag_in_a_terminal_too(self):
         """ag's `claude` in a terminal (the command's `run_here`) takes the one launch path: under the stub, the
         stand-in is what it would exec."""
-        from galaxia.cli import main
+        from lighthouse.cli import main
         import contextlib
         import io
         out, err = io.StringIO(), io.StringIO()
-        with unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": platform_home.HOME}), contextlib.redirect_stdout(out), \
+        with unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": platform_home.HOME}), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(err):
             self.assertEqual(main.run_here(["--dry-run", "claude", "-p", "hi"]), 0, err.getvalue())
         self.assertIn(f"{stub.STAND_IN} --group default claude -p hi", out.getvalue())

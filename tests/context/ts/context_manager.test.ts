@@ -1,4 +1,4 @@
-// The context manager as pi's and opencode's hook (galaxia/agents/execution/harnesses/<harness>/context_manager.ts), with a stand-in
+// The context manager as pi's and opencode's hook (lighthouse/agents/execution/harnesses/<harness>/context_manager.ts), with a stand-in
 // server: which gatherer and channel a call belongs to, what reaches the server, what comes back, and that
 // whatever fails leaves the harness's own messages. How the harness calls it (setup.ts) is not involved.
 // Run: npm test.
@@ -6,8 +6,8 @@
 import { typed } from "./typed.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OpencodeContextManager } from "../../../galaxia/agents/execution/harnesses/opencode/context_manager.ts";
-import { PiContextManager } from "../../../galaxia/agents/execution/harnesses/pi/context_manager.ts";
+import { OpencodeContextManager } from "../../../lighthouse/agents/execution/harnesses/opencode/context_manager.ts";
+import { PiContextManager } from "../../../lighthouse/agents/execution/harnesses/pi/context_manager.ts";
 
 const server = (answer: (op: string, body: any) => any) => {
 	const requests: { op: string; body: any }[] = [];

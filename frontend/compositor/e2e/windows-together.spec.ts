@@ -6,7 +6,7 @@
 // this one's tabs' bar is put there, shown, and closed where it came from; the only tab of a window of its own taken so,
 // that window closes.
 import type { Page } from "@playwright/test";
-import { closePanel, expect, galaxiaHeld, oneProcess, test } from "./test";
+import { closePanel, expect, lighthouseHeld, oneProcess, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { addNotepad } from "./task-home";
 import { side } from "./sidebar";
@@ -66,7 +66,7 @@ test("a row clicked before the page's home came, a tab dropped while the click r
   // (the page's own home late, as a loaded machine has it -- the list's, the Sidebar's own, come first -- and the
   // click's own read of it (home.read: the actor not known to the page yet) a second late: the drop comes meanwhile)
   const app = await desktopWindows(page);
-  await galaxiaHeld(page, (call) => (call === "home.watch" ? HOME_LATE_MS : call === "home.read" && 1000));
+  await lighthouseHeld(page, (call) => (call === "home.watch" ? HOME_LATE_MS : call === "home.read" && 1000));
   await open(page);
   await row(page, CLAUDE).click();
   await dropTab(page, { id: "tx", tasks: [codexTask] });
@@ -119,7 +119,7 @@ async function dropTab(page: Page, tab: { id: string; tasks: string[] }) {
     const bar = document.querySelector(".lay-tabs .lay-tab-list")!;
     const r = bar.getBoundingClientRect();
     const dt = new DataTransfer();
-    dt.setData("application/x-galaxia-window-tab", carried);
+    dt.setData("application/x-lighthouse-window-tab", carried);
     const at = {
       clientX: r.right - 2,
       clientY: r.top + r.height / 2,
@@ -150,7 +150,7 @@ test("a tab of another window dropped on the bar: put there and shown, the windo
   await page.evaluate(() => {
     const bar = document.querySelector(".lay-tabs .lay-tab-list")!;
     const dt = new DataTransfer();
-    dt.setData("application/x-galaxia-window-tab", JSON.stringify({ origin: "http://elsewhere:1", spec: {} }));
+    dt.setData("application/x-lighthouse-window-tab", JSON.stringify({ origin: "http://elsewhere:1", spec: {} }));
     for (const type of ["dragover", "drop"])
       bar.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
   });

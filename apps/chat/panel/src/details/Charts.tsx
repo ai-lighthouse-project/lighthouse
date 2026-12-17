@@ -3,7 +3,7 @@
 // wide as its box (`host`), measured as it is put on the page and again as the box changes size.
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { axisTime, clock, compact, full } from "@galaxia/ui/format";
+import { axisTime, clock, compact, full } from "@lighthouse/ui/format";
 import type { Read } from "./types";
 
 export interface Series {

@@ -1,7 +1,7 @@
 {
  "interface": "echo",
  "version": "1.2",
- "doc": "A test interface of the request protocol (galaxia/utils/rpc/): its tests' server, served alone (tests/test_rpc.py), as a service and as a pool's workers (tests/test_services.py), and asked from TypeScript (tests/test_rpc_ts.py).",
+ "doc": "A test interface of the request protocol (lighthouse/utils/rpc/): its tests' server, served alone (tests/test_rpc.py), as a service and as a pool's workers (tests/test_services.py), and asked from TypeScript (tests/test_rpc_ts.py).",
  "callers": {
   "test": "a test",
   "other": "another kind of caller, refused what is the test's alone"

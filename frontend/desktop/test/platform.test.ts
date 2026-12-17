@@ -1,12 +1,12 @@
 // frontend/desktop/src/platform.ts: finding the home's platform, or starting it, as `ag` does. Fake servers and a fake `ag`.
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
-import { connect, findGalaxia, homeOf, loginEnv, probe, startPlatform, urlOf, waitFor } from "../src/platform.ts";
+import { connect, findLighthouse, homeOf, loginEnv, probe, startPlatform, urlOf, waitFor } from "../src/platform.ts";
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "ag-desktop-test-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -36,20 +36,13 @@ function script(name: string, body: string): string {
 }
 
 describe("homeOf", () => {
-  test("the one given, else GALAXIA_HOME or LIGHTHOUSE_HOME, else ~/.galaxia where it is a folder, else ~/.lighthouse", () => {
+  test("the one given, else LIGHTHOUSE_HOME, else ~/.lighthouse", () => {
     // (made absolute, never AG_HOME; HOME a folder of the test's own: what this machine's home holds is never read)
     const user = mkdtempSync(path.join(tmp, "user-"));
     assert.equal(homeOf({ HOME: user }, "/x/home"), "/x/home");
-    assert.equal(homeOf({ HOME: user, GALAXIA_HOME: "/y/home", AG_HOME: "/z/ag" }), "/y/home");
-    assert.equal(homeOf({ HOME: user, LIGHTHOUSE_HOME: "/n/home" }), "/n/home");
-    assert.equal(homeOf({ HOME: user, GALAXIA_HOME: "~/h/../h2" }), path.join(user, "h2"));
-    assert.equal(homeOf({ HOME: user, AG_HOME: "/z/ag" }), path.join(user, ".lighthouse")); // (none from before)
-    mkdirSync(path.join(user, ".lighthouse"));
-    symlinkSync(path.join(user, ".lighthouse"), path.join(user, ".galaxia")); // (moved, a link left: the new one)
-    assert.equal(homeOf({ HOME: user }), path.join(user, ".lighthouse"));
-    rmSync(path.join(user, ".galaxia"));
-    mkdirSync(path.join(user, ".galaxia")); // (the user's of before, a folder of its own: it still)
-    assert.equal(homeOf({ HOME: user }), path.join(user, ".galaxia"));
+    assert.equal(homeOf({ HOME: user, LIGHTHOUSE_HOME: "/y/home", AG_HOME: "/z/ag" }), "/y/home");
+    assert.equal(homeOf({ HOME: user, LIGHTHOUSE_HOME: "~/h/../h2" }), path.join(user, "h2"));
+    assert.equal(homeOf({ HOME: user, AG_HOME: "/z/ag" }), path.join(user, ".lighthouse"));
   });
 });
 
@@ -72,14 +65,14 @@ describe("probe", () => {
   });
 });
 
-describe("findGalaxia and loginEnv", () => {
-  test("galaxia on the PATH, or none", () => {
+describe("findLighthouse and loginEnv", () => {
+  test("lighthouse on the PATH, or none", () => {
     const bin = mkdtempSync(path.join(tmp, "bin-"));
-    const galaxia = path.join(bin, "galaxia");
-    writeFileSync(galaxia, "#!/bin/sh\n");
-    chmodSync(galaxia, 0o755);
-    assert.equal(findGalaxia({ PATH: `/nowhere${path.delimiter}${bin}` }), galaxia);
-    assert.equal(findGalaxia({ PATH: "/nowhere" }), null);
+    const lighthouse = path.join(bin, "lighthouse");
+    writeFileSync(lighthouse, "#!/bin/sh\n");
+    chmodSync(lighthouse, 0o755);
+    assert.equal(findLighthouse({ PATH: `/nowhere${path.delimiter}${bin}` }), lighthouse);
+    assert.equal(findLighthouse({ PATH: "/nowhere" }), null);
   });
   test("the login shell's environment, else the one given", () => {
     const shell = script("fake-shell", '#!/bin/sh\nexport FROM_LOGIN=yes\nexec /bin/sh -c "$2"\n');
@@ -89,21 +82,21 @@ describe("findGalaxia and loginEnv", () => {
 });
 
 describe("starting the platform", () => {
-  // A fake `galaxia`: `lighthouse start --no-open --port N` serves /api/home with its GALAXIA_HOME, as the real one does (and
+  // A fake `lighthouse`: `lighthouse start --no-open --port N` serves /api/home with its LIGHTHOUSE_HOME, as the real one does (and
   // leaves its pid in the home, for the test to stop it).
-  const fakeGalaxia = () =>
+  const fakeLighthouse = () =>
     script(
-      "galaxia",
+      "lighthouse",
       `#!${process.execPath}\nconst port = Number(process.argv[process.argv.indexOf("--port") + 1]);\n` +
         `console.log("platform: starting", process.argv.slice(2).join(" "));\n` +
-        `require("fs").writeFileSync(require("path").join(process.env.GALAXIA_HOME, "fake.pid"), String(process.pid));\n` +
-        `require("http").createServer((q, s) => s.end(JSON.stringify({ home: process.env.GALAXIA_HOME }))).listen(port, "127.0.0.1");\n`,
+        `require("fs").writeFileSync(require("path").join(process.env.LIGHTHOUSE_HOME, "fake.pid"), String(process.pid));\n` +
+        `require("http").createServer((q, s) => s.end(JSON.stringify({ home: process.env.LIGHTHOUSE_HOME }))).listen(port, "127.0.0.1");\n`,
     );
 
   test("started on its own, it answers for the home and runs on", async () => {
     const home = mkdtempSync(path.join(tmp, "home-"));
     const port = await freePort();
-    const started = startPlatform(fakeGalaxia(), home, port, process.env);
+    const started = startPlatform(fakeLighthouse(), home, port, process.env);
     try {
       assert.equal(await waitFor(port, home, started, 10_000), urlOf(port));
       assert.deepEqual(await probe(port, home), { kind: "ours", url: urlOf(port) });
@@ -114,8 +107,8 @@ describe("starting the platform", () => {
 
   test("one that stops says why", async () => {
     const home = mkdtempSync(path.join(tmp, "home-"));
-    const galaxia = script("galaxia-fails", "#!/bin/sh\necho 'galaxia: cannot listen on 127.0.0.1:1: in use' >&2\nexit 1\n");
-    const started = startPlatform(galaxia, home, await freePort(), process.env);
+    const lighthouse = script("lighthouse-fails", "#!/bin/sh\necho 'lighthouse: cannot listen on 127.0.0.1:1: in use' >&2\nexit 1\n");
+    const started = startPlatform(lighthouse, home, await freePort(), process.env);
     await assert.rejects(waitFor(await freePort(), home, started, 10_000), /stopped \(exit 1\)[\s\S]*cannot listen/);
   });
 
@@ -130,7 +123,7 @@ describe("starting the platform", () => {
   test("connect: none running, it is started", async () => {
     const home = mkdtempSync(path.join(tmp, "home-"));
     const port = await freePort();
-    const bin = path.dirname(fakeGalaxia());
+    const bin = path.dirname(fakeLighthouse());
     try {
       const url = await connect(home, port, () => ({ ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` }));
       assert.equal(url, urlOf(port));

@@ -218,16 +218,16 @@
 .files .md > h1:first-child, .files .md > h2:first-child, .files .md > h3:first-child { line-height: var(--lh); }   /* beside the reply's dot */
 .files .md strong { color: var(--ink); font-weight: 600; }
 .files .md a { color: var(--md-link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--md-link) 40%, transparent); text-underline-offset: 2px; }
-/* a link to something in an app (ag://, @galaxia/ui's md.ts): its app's mark before its words; the page opens it in the app */
+/* a link to something in an app (ag://, @lighthouse/ui's md.ts): its app's mark before its words; the page opens it in the app */
 .md a.ag-link { cursor: pointer; }
 .md a.ag-link::before { content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin: 0 0.25em 0 0.05em;
   vertical-align: -0.18em; background: var(--ag-mark) center / contain no-repeat; }
-/* a link to an actor (ag://actors/<id>, or its id named bare: @galaxia/ui's actor-links.ts): its avatar before its words;
+/* a link to an actor (ag://actors/<id>, or its id named bare: @lighthouse/ui's actor-links.ts): its avatar before its words;
    the page shows its Chat. One no actor here has: its words, dotted. */
 .md a.ag-actor::before { width: 1.2em; height: 1.2em; margin-right: 0.2em; vertical-align: -0.25em; border-radius: 50%; }
 .md a.ag-actor.ag-no-mark::before { display: none; }
 .md a.ag-actor.ag-unknown { text-decoration-style: dotted; }
-/* a picture of a file an agent wrote, drawn from its machine (@galaxia/ui's file-refs.ts), a link to the file: one not
+/* a picture of a file an agent wrote, drawn from its machine (@lighthouse/ui's file-refs.ts), a link to the file: one not
    read, its words, dotted, why on hover; a path in inline code found there, a link to it (the page opens both in Files) */
 .md .md-picture { display: inline-block; max-width: 100%; text-decoration: none; }
 .md .md-picture > img { display: block; max-width: 100%; max-height: 480px; border: 1px solid var(--ring); border-radius: 4px; }
@@ -250,7 +250,7 @@
 .files .md .cf-l { padding-left: calc((var(--in) + 2) * 1ch); text-indent: calc((var(--in) + 2) * -1ch); }
 .files .md blockquote { padding: 7px 12px; border-left: 4px solid var(--muted); border-radius: 4px;
   background: color-mix(in srgb, var(--ink) 5%, var(--surface)); color: var(--ink-2); }
-/* a GitHub alert (> [!NOTE]: @galaxia/ui's md.ts): a callout in its kind's colour, headed by its kind */
+/* a GitHub alert (> [!NOTE]: @lighthouse/ui's md.ts): a callout in its kind's colour, headed by its kind */
 .files .md blockquote.md-alert { --alert: var(--md-link); border-left-color: var(--alert); color: var(--ink);
   background: color-mix(in srgb, var(--alert) 9%, var(--surface)); }
 .files .md blockquote.md-alert-tip { --alert: var(--good); }
@@ -265,7 +265,7 @@
 .files .md details { margin: 0 0 10px; }
 .files .md summary { cursor: pointer; color: var(--ink-2); }
 .files .md details[open] > summary { margin-bottom: 6px; }
-/* a diagram drawn in text (@galaxia/ui's diagrams.ts): its lines kept whole, never wrapped -- its font made smaller
+/* a diagram drawn in text (@lighthouse/ui's diagrams.ts): its lines kept whole, never wrapped -- its font made smaller
    to fit, then scrolled sideways */
 .files .md .code-diagram > pre { white-space: pre; overflow-x: auto; }
 .files .md .code-diagram .cf-l { padding-left: 0; text-indent: 0; }
@@ -328,7 +328,7 @@
 .files .fl-reply.call > summary .lbl::after { content: "Running:"; height: 0; overflow: hidden; visibility: hidden; }
 .files .fl-reply.call > summary .lbl.err { color: var(--critical); }
 .files .fl-reply.call[open] > summary .first { display: block; }
-/* a galaxia_exec program (TurnFiles.tsx's ProgramStep): its row, how many calls it made after its line; opened, its code
+/* a lighthouse_exec program (TurnFiles.tsx's ProgramStep): its row, how many calls it made after its line; opened, its code
    and printout; its calls under it, a line down from its dot */
 .files .fl-prog-row > summary .fl-prog-n { flex: none; color: var(--muted); }
 .files .fl-prog-row > summary .fl-prog-n::before { content: "· "; }

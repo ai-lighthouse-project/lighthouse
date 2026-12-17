@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Veil</title>
-<link rel="stylesheet" href="/_galaxia/kit.css">
+<link rel="stylesheet" href="/_lighthouse/kit.css">
 <style>body { margin: 0; padding: 12px 14px; font: 14px/1.45 system-ui, sans-serif; background: var(--surface, Canvas); color: var(--ink, CanvasText); }</style>
 </head>
 <body>
 <h1 id="said">Veil: the overlay slot</h1>
 <button id="close" type="button">Close</button>
-<script src="/_galaxia/galaxia.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
-  document.getElementById("close").addEventListener("click", () => galaxia.ui.close());
-  if ("overlay" === "corner") document.body.dataset.height = String(await galaxia.ui.compactHeight(120));
+  const lighthouse = await Lighthouse.connect();
+  document.getElementById("close").addEventListener("click", () => lighthouse.ui.close());
+  if ("overlay" === "corner") document.body.dataset.height = String(await lighthouse.ui.compactHeight(120));
   document.body.dataset.ready = "1";
 })();
 </script>

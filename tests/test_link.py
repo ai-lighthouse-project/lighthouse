@@ -1,4 +1,4 @@
-"""The link (galaxia/core/link/): its frames read however its bytes are split; channels carried both ways over one pipe
+"""The link (lighthouse/core/link/): its frames read however its bytes are split; channels carried both ways over one pipe
 (a socketpair here), each to what it names at the far end -- a Unix socket, a port -- with its window, so a channel
 whose connection does not read stalls no other; a close carried once what was sent has gone; a channel the far end
 cannot connect refused in the words its opener gave; an end that hears nothing, or whose pipe closes, ends with its
@@ -20,9 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.link import channels  # noqa: E402
-from galaxia.core.link import link as near  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.link import channels  # noqa: E402
+from lighthouse.core.link import link as near  # noqa: E402
 
 
 def until(test, wait=10.0):
@@ -273,10 +273,10 @@ class MuxTest(unittest.TestCase):
 
 
 class AttachTest(unittest.TestCase):
-    def test_galaxia_attach_link_serves_a_link_on_its_stdio(self):
+    def test_lighthouse_attach_link_serves_a_link_on_its_stdio(self):
         tmp = tempfile.mkdtemp(prefix="gx-at-")
         there = os.path.join(tmp, "m")
-        far = subprocess.Popen([sys.executable, "-m", "galaxia.cli", "attach", "--link", "--home", there],
+        far = subprocess.Popen([sys.executable, "-m", "lighthouse.cli", "attach", "--link", "--home", there],
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                env=dict(os.environ, PYTHONPATH=ROOT))
         mine = None
@@ -315,7 +315,7 @@ class WayBackTest(unittest.TestCase):
     run by the near end's opener (back.py's Runner) while it is lent -- the client run as the server's home runs it."""
 
     def setUp(self):
-        from galaxia.core.link import attach, back
+        from lighthouse.core.link import attach, back
         self.back = back
         self.tmp = tempfile.mkdtemp(prefix="gx-back-")
         self.lent = True
@@ -348,7 +348,7 @@ class WayBackTest(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def client(self, *words, stdin=subprocess.PIPE):
-        return subprocess.Popen([sys.executable, "-m", "galaxia.core.link.back", self.sock, *words], stdin=stdin,
+        return subprocess.Popen([sys.executable, "-m", "lighthouse.core.link.back", self.sock, *words], stdin=stdin,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT,
                                 env=dict(os.environ, PYTHONPATH=ROOT))
 

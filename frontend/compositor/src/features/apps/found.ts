@@ -3,10 +3,10 @@
 // (`slotted`: 1.4's slots, Chat's every agent's pane); an app's instances for a group, an actor's (apps.list of the
 // group), one opened (apps.open); which take an intent (one started with an agent of its own: the system tier's
 // apps.start). The host's (host.ts re-exports them: the other features' `appHost`).
-import type { JSONObject } from "@galaxia/kit/galaxia";
+import type { JSONObject } from "@lighthouse/kit/lighthouse";
 import type { AppListed, Apps, Instance } from "../../core/model/types";
-import { galaxia } from "../../core/features";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import { lighthouse } from "../../core/features";
+import { LOCAL } from "@lighthouse/ui/home/executors";
 export { movedPane, type Moved } from "./links"; // (1.23: a pane's instance moved to another machine)
 
 type AppInfo = AppListed;
@@ -15,7 +15,7 @@ type Listed = Apps;
 let listed: Listed = { apps: [], broken: [], instances: [], attached: {} };
 /** The apps found, and -- `group` named -- its open instances, the agents attached to each, its tasks (apps.list). */
 const list = async (group?: string): Promise<Listed> =>
-  (await galaxia.system.apps.list(group ? { group } : {})) as unknown as Listed;
+  (await lighthouse.system.apps.list(group ? { group } : {})) as unknown as Listed;
 let first: Promise<AppInfo[]> | null = null, // the first read of the apps found
   readOnce = false;
 
@@ -62,7 +62,7 @@ export const open = async (
   reuse = false,
   machine: string | null = null,
 ): Promise<Instance> =>
-  (await galaxia.system.apps.open(app, gatherer, {
+  (await lighthouse.system.apps.open(app, gatherer, {
     ...(folder ? { folder } : {}),
     ...(channel ? { channel } : {}),
     ...(reuse ? { reuse } : {}),

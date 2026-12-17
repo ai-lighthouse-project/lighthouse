@@ -1,5 +1,5 @@
-"""The platform's own actions on a session, kept in its gatherer (galaxia/agents/execution/runtime/actions.py): each an event put in
-by the agent layer's log writer with ag's own code (galaxia/core/log/writer.py), in the background and in the order
+"""The platform's own actions on a session, kept in its gatherer (lighthouse/agents/execution/runtime/actions.py): each an event put in
+by the agent layer's log writer with ag's own code (lighthouse/core/log/writer.py), in the background and in the order
 taken, and only while a server runs the page; and what keeps state in a gatherer (`insert`), waited for."""
 import io
 import json
@@ -16,11 +16,11 @@ from contextlib import redirect_stderr
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from galaxia.agents.model.agent import Answered  # noqa: E402
-from galaxia.agents.execution.runtime import actions  # noqa: E402
-from galaxia.testing.apps import until  # noqa: E402
-from galaxia.testing.home import HomeBase  # noqa: E402
-from galaxia.core.home import db_path  # noqa: E402
+from lighthouse.agents.model.agent import Answered  # noqa: E402
+from lighthouse.agents.execution.runtime import actions  # noqa: E402
+from lighthouse.testing.apps import until  # noqa: E402
+from lighthouse.testing.home import HomeBase  # noqa: E402
+from lighthouse.core.home import db_path  # noqa: E402
 
 
 class ActionsTest(HomeBase):
@@ -76,10 +76,10 @@ class ActionsTest(HomeBase):
 
     def nowhere(self):
         """A home with no log yet: a folder of its own, the platform's home while it is held."""
-        from galaxia.core import home
+        from lighthouse.core import home
         empty = os.path.join(self.tmp.name, "empty")
         os.makedirs(empty, exist_ok=True)
-        return unittest.mock.patch.multiple(home, HOME=empty, GALAXIA=empty)
+        return unittest.mock.patch.multiple(home, HOME=empty, LIGHTHOUSE=empty)
 
     def test_one_whose_home_went_is_tried_no_more(self):
         """Its home gone (a test's, removed; one the agent layer no longer keeps to): given up at once, so what is
@@ -87,8 +87,8 @@ class ActionsTest(HomeBase):
         gone = os.path.join(self.tmp.name, "gone")
         os.makedirs(gone)
         said = io.StringIO()
-        from galaxia.core import home
-        with unittest.mock.patch.multiple(home, HOME=gone, GALAXIA=gone), unittest.mock.patch.object(actions, "AGAIN_SECONDS", 0.05), \
+        from lighthouse.core import home
+        with unittest.mock.patch.multiple(home, HOME=gone, LIGHTHOUSE=gone), unittest.mock.patch.object(actions, "AGAIN_SECONDS", 0.05), \
                 redirect_stderr(said):
             started = time.time()
             threading.Timer(0.2, lambda: os.rmdir(gone)).start()

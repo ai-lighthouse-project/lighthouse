@@ -1,7 +1,7 @@
 // The events an app inserts for agents to see: ag's two outside types, in the payload shapes ag's policies read
-// (galaxia.agents.context.policies.proactive_context_manager.events; galaxia.agents.context.interface.Poller's doc:
+// (lighthouse.agents.context.policies.proactive_context_manager.events; lighthouse.agents.context.interface.Poller's doc:
 // "Return environment_update or context_stream events when they fit, so that existing policies already know how to
-// show them") -- galaxia_interface's events.py, in TypeScript (the interface's README, "What agents are told: the
+// show them") -- lighthouse_interface's events.py, in TypeScript (the interface's README, "What agents are told: the
 // context types").
 //
 //   contextStream(stream, author, text)        a message from a stream: the policy shows it at its place in the

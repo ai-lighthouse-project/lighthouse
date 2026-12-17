@@ -1,9 +1,9 @@
-// The page's side of an app's panel (DESIGN.md, "Apps: the platform"; frontend/packages/kit/src/galaxia.js is
+// The page's side of an app's panel (DESIGN.md, "Apps: the platform"; frontend/packages/kit/src/lighthouse.js is
 // the panel's side): an app's pane -- its iframe on the app's own origin (a port of its own: application_layer/server/
 // app_ports.py), made with its box by the frame host (core/ui/FrameHost.tsx) in the place its owner gives it, and
 // kept there till it goes -- with no head over it, and a small × over its top right corner that closes the panel (the
 // list's row closes the app, attaches agents by its task, names it and moves it) -- and the bridge between them for
-// what acts on the page: the panel's `galaxia.ui` calls come here by postMessage, from the app's origin only, and are
+// what acts on the page: the panel's `lighthouse.ui` calls come here by postMessage, from the app's origin only, and are
 // answered as calls.ts says. What the panel is told of the page (the theme, the agent in focus, the group's actors, a
 // native page's still picture) goes back the same way. The rest of its calls, and its handlers' calls, go over its own
 // connection to the platform (api/panel_socket.py): the page hands it a handler's call through the platform (`intent`).
@@ -14,9 +14,9 @@
 // mark, its name, its notices' count -- its frame kept as it is but not drawn, so whole again at once; the way back
 // and its × beside either. Its button (beside its ×, where it can be minimized) and its own ask (ui.set_mode) go to
 // the layout. Its POPUPS (ui.popup) are popups.ts's.
-import { MARK, PROTOCOL } from "@galaxia/protocol";
-import type { JSONObject } from "@galaxia/kit/galaxia";
-import { galaxia, type Offered } from "../../core/features";
+import { MARK, PROTOCOL } from "@lighthouse/protocol";
+import type { JSONObject } from "@lighthouse/kit/lighthouse";
+import { lighthouse, type Offered } from "../../core/features";
 import { contributions } from "../contributions/provide";
 import { layout } from "../layout/provide";
 import type { AppListed, Instance } from "../../core/model/types";
@@ -75,7 +75,7 @@ export interface PanelLook {
 }
 
 /** What a pane is called (its label, as a head named it before panes had none): the app, then the user's name for it,
- * else its own title (not the app's name again), else its folder's name -- as the list names it (@galaxia/ui/home/tasks's
+ * else its own title (not the app's name again), else its folder's name -- as the list names it (@lighthouse/ui/home/tasks's
  * appShown). */
 export function paneName(app: AppInfo, i: Instance): string {
   const title = i.title !== app.label ? i.title : "";
@@ -126,7 +126,7 @@ export class AppPane {
   /** The theme it is told: an agent pane's and an app of Lighthouse's own's with how an actor at work is drawn (the system
    * tier's ui.theme; the Monitor's cards). */
   private readonly themeNow = (): AgTheme => (this.agentPane || this.app.first_party ? paneTheme() : theme());
-  /** Where its panel asks a native page of its app kept (galaxia.ui.nativePlace), in the frame's own coordinates; and
+  /** Where its panel asks a native page of its app kept (lighthouse.ui.nativePlace), in the frame's own coordinates; and
    * where its panel was laid out as it told it (native.ts's laidOut: its frame's box, which its page is laid out to). */
   native: NativePlace | null = null;
   nativeFor = { x: 0, y: 0, w: 0, h: 0 };
@@ -141,7 +141,7 @@ export class AppPane {
   readonly agentPane: boolean;
   private toldPane = "";
   private readonly offChange: () => void;
-  /** (1.4) Its panel takes what is dropped on it (it registered a `drop` handler: galaxia.ui.onDrop). */
+  /** (1.4) Its panel takes what is dropped on it (it registered a `drop` handler: lighthouse.ui.onDrop). */
   takesDrops = false;
   /** Once its frame has loaded and its panel's own connection is open (`_ready`): what the page waits on, for the
    * panels in sight, before it loads those out of sight (slots.ts's placeLater). */
@@ -164,7 +164,7 @@ export class AppPane {
       ? new URLSearchParams({ host: location.origin }) // (bound to no instance: its pane's agent told it)
       : new URLSearchParams({ gatherer: instance.gatherer, instance: instance.id, host: location.origin });
     // its panel closed (the app left open): a small × over its frame's top right corner, which the panel keeps clear
-    // (frontend/packages/kit/src/galaxia.js's --ag-corner); minimized by its button, beside its ×, where the layout lets
+    // (frontend/packages/kit/src/lighthouse.js's --ag-corner); minimized by its button, beside its ×, where the layout lets
     // it be (as an actor's pane's: "Minimize the chat"); its frame's menu ("⋯"), shown while apps offer something on it
     // (1.4: the contribution point "panel") -- PanelParts.tsx, drawn after the frame, in its element (none for an agent
     // pane); drawn at once -- but the side's and the corner's, whose parts their slot never shows (slots.css): with the
@@ -273,14 +273,14 @@ export class AppPane {
   }
   /** An intent for the panel (a link to it, one of its notices clicked, any other): held until its connection is open
    * (a pane just opened for it), then handed to it over that connection -- to the handler its panel registers for it
-   * (galaxia.js). */
+   * (lighthouse.js). */
   intent(kind: string, data: Record<string, unknown>): void {
     if (this.conn) this.handle(kind, data);
     else this.held.push([kind, data]);
   }
   private handle(kind: string, data: Record<string, unknown>): void {
     const [handler, args] = handlerOf(kind, data);
-    galaxia.system.apps
+    lighthouse.system.apps
       .handle(this.instance.gatherer, this.instance.id, this.conn, handler, { args: args as JSONObject })
       .catch((e: unknown) =>
         console.error(`${this.app.label}: ${handler} not handed to its panel: ${(e as Error).message}`),
@@ -319,7 +319,7 @@ export class AppPane {
    * connection (through the platform) -> whether it took it. */
   async drop(item: DragItem, x: number, y: number): Promise<boolean> {
     if (!this.conn) return false;
-    const got = (await galaxia.system.apps.handle(this.instance.gatherer, this.instance.id, this.conn, "drop", {
+    const got = (await lighthouse.system.apps.handle(this.instance.gatherer, this.instance.id, this.conn, "drop", {
       args: { item, x: Math.round(x), y: Math.round(y) } as unknown as JSONObject,
     })) as { value?: unknown } | null;
     return got?.value === true;
@@ -343,7 +343,7 @@ export class AppPane {
   }
 
   /** (1.4) The mouse's button let go where no frame hears it (over a native page of the desktop app): told the panel,
-   * whose kit ends each press it follows (galaxia.ui.followPress; its ui.drag's), as the page ends its own. */
+   * whose kit ends each press it follows (lighthouse.ui.followPress; its ui.drag's), as the page ends its own. */
   released(): void {
     this.push("released", {});
   }
@@ -378,7 +378,7 @@ export class AppPane {
     );
   }
 
-  /** A stream of the page's the panel opened (@galaxia/protocol's PageCalls.stream): shell-calls.ts's openStream,
+  /** A stream of the page's the panel opened (@lighthouse/protocol's PageCalls.stream): shell-calls.ts's openStream,
    * its items posted to the panel, kept in `streams` until it ends, the panel closes it (`_close`), or the pane goes. */
   private openStream(id: number | undefined, op: string, a: Record<string, unknown>): void {
     if (id === undefined) return;
@@ -447,7 +447,7 @@ export class AppPane {
         for (const [, done] of this.visibleSaid.filter(([k]) => k <= Number(a.n))) done();
         this.visibleSaid = this.visibleSaid.filter(([k]) => k > Number(a.n));
         return null;
-      case "_drops": // (1.4) its panel takes drops now (galaxia.ui.onDrop)
+      case "_drops": // (1.4) its panel takes drops now (lighthouse.ui.onDrop)
         this.takesDrops = !!a.on;
         this.node.classList.toggle("takes-drops", this.takesDrops);
         return null;
@@ -487,7 +487,7 @@ export class AppPane {
       },
       native: !!desktop() && !!this.app.capabilities?.native_view,
       spelling: !!desktop()?.spelling,
-      calls: [...uiServed(this.app), ...shellServed(this.app)], // (its kit's galaxia.has: the `ui` calls served
+      calls: [...uiServed(this.app), ...shellServed(this.app)], // (its kit's lighthouse.has: the `ui` calls served
       // here, and the system tier's of the page's to an app of Lighthouse's own)
       selection: this.hooks.selection(),
       theme: this.themeNow(),
@@ -583,7 +583,7 @@ export class AppPane {
       if (this.gone) return;
       let s;
       try {
-        s = galaxia.system.apps.watch(this.instance.gatherer, this.instance.id);
+        s = lighthouse.system.apps.watch(this.instance.gatherer, this.instance.id);
       } catch {
         setTimeout(open, 1000);
         return;

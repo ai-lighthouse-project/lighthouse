@@ -1,19 +1,19 @@
 // Chat's backend's view of an agent as it changes (`chat/<agent>/watch`: step 36's 3a): its first frame the view whole,
-// then what changed since (@galaxia/turns' patch.ts) -- each pane's stream its own, a pane asked again whole, said in the
-// app's log. Given @galaxia/app's fake Lighthouse, an agent's log of the test's own (views.fixture.ts).
+// then what changed since (@lighthouse/turns' patch.ts) -- each pane's stream its own, a pane asked again whole, said in the
+// app's log. Given @lighthouse/app's fake Lighthouse, an agent's log of the test's own (views.fixture.ts).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
-import type { Page, PageAsk, Source } from "@galaxia/turns/types";
-import { AgentView } from "@galaxia/turns/agent";
+import { FakeLighthouse } from "@lighthouse/app/testing";
+import type { Page, PageAsk, Source } from "@lighthouse/turns/types";
+import { AgentView } from "@lighthouse/turns/agent";
 import { chats, setup } from "./backend.ts";
 import { AGENT, frames, Log, NOW, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER);
+process.env.LIGHTHOUSE_FIRST_PARTY_APPS = path.dirname(FOLDER);
 
 function deferred() {
   let resolve!: () => void;
@@ -25,14 +25,14 @@ function deferred() {
 
 describe("Chat's backend's view of an agent as it changes", () => {
   let tmp: string, log: Log;
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   const start = async () => {
     const home = path.join(tmp, "home");
     fs.mkdirSync(home, { recursive: true });
-    const fake = await FakeGalaxia.start((g) => setup(g, { chats: { saveMs: 10 } }), {
+    const fake = await FakeLighthouse.start((g) => setup(g, { chats: { saveMs: 10 } }), {
       folder: FOLDER,
       home,
-      data: path.join(home, "galaxia", "apps", "chat", "data"),
+      data: path.join(home, "lighthouse", "apps", "chat", "data"),
     });
     started.push(fake);
     const answers = fake.platform.answers;
@@ -43,7 +43,7 @@ describe("Chat's backend's view of an agent as it changes", () => {
     answers["agents.now"] = () => ({ now: NOW });
     return fake;
   };
-  const watch = async (fake: FakeGalaxia, query: Record<string, string> = {}) => {
+  const watch = async (fake: FakeLighthouse, query: Record<string, string> = {}) => {
     const s = await fake.request(null, "GET", `chat/${AGENT}/watch`, { query: { group: "g", ...query } });
     return (s.items as AsyncIterable<unknown>)[Symbol.asyncIterator]();
   };

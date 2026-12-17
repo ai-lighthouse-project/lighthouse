@@ -20,13 +20,13 @@ import warnings
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
-from galaxia.agents.context import ops as server_module  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import ops as server_module  # noqa: E402
 from context_lines import Server, serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 
 
 def user(text, n):
@@ -36,8 +36,8 @@ def user(text, n):
 class Home(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = paths.TRACE_DIR, paths.HOME, os.environ.get("GALAXIA_HOME")
-        paths.HOME = os.environ["GALAXIA_HOME"] = os.path.join(self.tmp.name)
+        self.saved = paths.TRACE_DIR, paths.HOME, os.environ.get("LIGHTHOUSE_HOME")
+        paths.HOME = os.environ["LIGHTHOUSE_HOME"] = os.path.join(self.tmp.name)
         paths.TRACE_DIR = os.path.join(paths.HOME, "groups")
         ag_home._HOMES.clear()
 
@@ -45,9 +45,9 @@ class Home(unittest.TestCase):
         connection.release()
         paths.TRACE_DIR, paths.HOME, home = self.saved
         if home is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = home
+            os.environ["LIGHTHOUSE_HOME"] = home
         ag_home._HOMES.clear()
         self.tmp.cleanup()
 
@@ -195,7 +195,7 @@ class LaneLogTest(Home):
 
 class StampedTest(unittest.TestCase):
     def test_each_line_is_stamped_once_whole(self):
-        from galaxia.utils.logstamp import Stamped
+        from lighthouse.utils.logstamp import Stamped
         out = io.StringIO()
         s = Stamped(out)
         s.write("one ")
@@ -208,7 +208,7 @@ class StampedTest(unittest.TestCase):
 
 class ScriptWarningsTest(unittest.TestCase):
     def test_a_script_s_odd_escape_is_read_with_no_warning(self):
-        from galaxia.utils.files import shell
+        from lighthouse.utils.files import shell
         code = 'x = "cost \\$5"\nopen("f.txt", "w").write(x)\n'          # '\$': a SyntaxWarning to compile
         with warnings.catch_warnings():
             warnings.simplefilter("error")                              # one said would fail the test

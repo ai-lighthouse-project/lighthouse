@@ -8,7 +8,7 @@
 // closed while no page showed it, or one the platform took out of a task closed (the list's `left`, step 44) -- kept, it
 // drew as an empty box named "An app", and its tab's map as one box for each key.
 import type { Page, WebSocketRoute } from "@playwright/test";
-import { expect, galaxiaHeld, homeAs, isPageOwn, test } from "./test";
+import { expect, lighthouseHeld, homeAs, isPageOwn, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { addNotepad } from "./task-home";
 import { side } from "./sidebar";
@@ -119,7 +119,7 @@ test("a tab of an app has its mark after a reload, its group's apps not read yet
   await expect(tabs(page)).toHaveCount(2);
   // the page's reads of the group's apps held back from here (each answered only after 30 s): its mark comes all the
   // same, from the page's home (its open instances)
-  await galaxiaHeld(page, (call, args) => (call === "apps.list" && args.group === GATHERER ? 30_000 : false));
+  await lighthouseHeld(page, (call, args) => (call === "apps.list" && args.group === GATHERER ? 30_000 : false));
   await page.reload();
   await expect(tabs(page)).toHaveCount(2);
   await expect(tabs(page).nth(1)).toHaveAttribute("aria-selected", "true");

@@ -4,8 +4,8 @@
 
 It serves its own page at http://127.0.0.1:<port>/ (ui/): channels (#general, and those you make) and a direct
 conversation with each agent. Its messages are kept in a SQLite file of its own (data/messages.db beside it, or
---data). And it connects to the Lighthouse it finds (galaxia_app's connect(): GALAXIA_URL, else ~/.galaxia's address) as
-an app Lighthouse did not start -- its manifest app.toml beside it, its instance in --group (else GALAXIA_GROUP, else
+--data). And it connects to the Lighthouse it finds (lighthouse_app's connect(): LIGHTHOUSE_URL, else ~/.lighthouse's address) as
+an app Lighthouse did not start -- its manifest app.toml beside it, its instance in --group (else LIGHTHOUSE_GROUP, else
 Lighthouse's default group):
 
 - agents of that group get its tools: messenger_channels, messenger_read, messenger_send (posting as the agent);
@@ -13,7 +13,7 @@ Lighthouse's default group):
 - its list of agents is the group's, with what each is doing.
 
 With no Lighthouse running it is a plain messaging app: agents are listed as unavailable, and it connects once Lighthouse
-starts (the library connects again by itself). Standard library only, besides galaxia_app."""
+starts (the library connects again by itself). Standard library only, besides lighthouse_app."""
 
 import argparse
 import json
@@ -122,13 +122,13 @@ class Link:
     seconds), and a message sent to one of them. Not connected: none of its agents can be reached, said so."""
 
     def __init__(self, store: Store, group: Optional[str], port: int):
-        from galaxia_app import connect
+        from lighthouse_app import connect
         self.store = store
         self.agents: List[Dict[str, Any]] = []
         self.group = ""
         self.g = connect(manifest=HERE, group=group, window={"url": f"http://127.0.0.1:{port}/"})
         self._tools()
-        threading.Thread(target=self.g.run, daemon=True, name="galaxia").start()
+        threading.Thread(target=self.g.run, daemon=True, name="lighthouse").start()
         threading.Thread(target=self._follow, daemon=True, name="agents").start()
 
     @property
@@ -180,7 +180,7 @@ class Link:
             return f"not sent: {exc}"
 
     def _tools(self) -> None:
-        from galaxia_app import Invalid
+        from lighthouse_app import Invalid
         store, g = self.store, self.g
 
         def channel_of(args: Dict[str, Any], caller: Any) -> str:
@@ -297,7 +297,7 @@ class App:
         agents = list(link.agents) if link else []
         latest = self.store.latest()
         return {
-            "galaxia": {"connected": bool(link and link.connected), "group": link.group if link else "",
+            "lighthouse": {"connected": bool(link and link.connected), "group": link.group if link else "",
                         "available": link is not None},
             "channels": [{"name": c, "latest": latest.get(c)} for c in self.store.channels()],
             "agents": [{**a, "latest": latest.get(DM + str(a["channel"]))} for a in agents] + [  # (and those gone)
@@ -348,10 +348,10 @@ class App:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Messenger: a simple messaging app, connected to Lighthouse")
     ap.add_argument("--port", type=int, default=int(os.environ.get("MESSENGER_PORT") or PORT))
-    ap.add_argument("--group", default=None, help="the Lighthouse group its agents are in (else GALAXIA_GROUP, else "
+    ap.add_argument("--group", default=None, help="the Lighthouse group its agents are in (else LIGHTHOUSE_GROUP, else "
                                                   "Lighthouse's default)")
     ap.add_argument("--data", default=os.environ.get("MESSENGER_DATA") or os.path.join(HERE, "data"))
-    ap.add_argument("--no-galaxia", action="store_true", help="run on its own, never connecting")
+    ap.add_argument("--no-lighthouse", action="store_true", help="run on its own, never connecting")
     a = ap.parse_args()
     store = Store(os.path.join(a.data, "messages.db"))
     try:
@@ -361,7 +361,7 @@ def main() -> int:
         server = ThreadingHTTPServer(("127.0.0.1", 0), Page)
     port = server.server_address[1]
     link = None
-    if not a.no_galaxia:
+    if not a.no_lighthouse:
         try:
             link = Link(store, a.group, port)
         except Exception as exc:            # (no app library, or its manifest refused: on its own then)

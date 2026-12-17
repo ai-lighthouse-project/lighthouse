@@ -1,5 +1,5 @@
 // The Sidebar's frame as the browser tests reach it (the list of actors: Lighthouse's shipped helpers,
-// galaxia/testing/e2e/sidebar.ts): its frame in the side slot and its rows, its popups -- the hover card, a
+// lighthouse/testing/e2e/sidebar.ts): its frame in the side slot and its rows, its popups -- the hover card, a
 // menu, a start box -- each its own page in a frame the page places -- the calls its panel makes of the page, held
 // there, and its own connection routed (sidebarAs: panel-as.ts) -- and a drag of the pointer's, as the Sidebar's are.
 import type { Locator, Page } from "@playwright/test";
@@ -18,8 +18,8 @@ export {
   sidebarBox as sideBox,
   folderLine,
   openAppsMenu,
-} from "../../../galaxia/testing/e2e/sidebar";
-import { SIDEBAR as SIDEBAR_FRAME, sidebarRows as sideRows } from "../../../galaxia/testing/e2e/sidebar";
+} from "../../../lighthouse/testing/e2e/sidebar";
+import { SIDEBAR as SIDEBAR_FRAME, sidebarRows as sideRows } from "../../../lighthouse/testing/e2e/sidebar";
 
 /** The Sidebar's own connection routed (set before the page opens): the home it follows passed through `home`, the
  * calls named in `answers` answered by them (PASS: passed on, kept still). */

@@ -3,7 +3,7 @@ name = "launch"
 label = "Launch"
 version = "1"
 description = "the new_tab slot's test app"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/index.html"

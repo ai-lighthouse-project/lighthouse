@@ -1,4 +1,4 @@
-// What an agent says a message of its is: the twin of the agent layer's galaxia/agents/model/message_types.py, for
+// What an agent says a message of its is: the twin of the agent layer's lighthouse/agents/model/message_types.py, for
 // what reads an agent's words not through its parts (which come with the marker taken off and `message_type` beside).
 // Every agent begins each message with `[type=persistent_message]` (what the user needs even if they didn't care how
 // it did its work: always shown) or `[type=progress_update]` (what they would want only while watching it work). The

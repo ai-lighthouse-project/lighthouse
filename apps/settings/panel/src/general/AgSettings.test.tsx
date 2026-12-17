@@ -1,9 +1,9 @@
-// ag's settings in Settings' General: what they show of config.toml, and what each form sends (the panel's `galaxia`, a
+// ag's settings in Settings' General: what they show of config.toml, and what each form sends (the panel's `lighthouse`, a
 // fake: its config.* calls answered and kept); the look as the page answers it (config.look).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { fakeGalaxia } from "../testing";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { fakeLighthouse } from "../testing";
 import { AgSettings, ModelInput } from "./AgSettings";
 import { Look } from "./Look";
 import { useSettings } from "./store";
@@ -22,10 +22,10 @@ const SETTINGS: Settings = {
   cli: { gatherer: "", harnesses: { claude: { command: ["claude"], port: 4013 } } },
 };
 
-let fake: FakeGalaxia;
-/** The panel's `galaxia`, its calls answered as `answers` says (a value, or fn(args) -> it; thrown: refused). */
+let fake: FakeLighthouse;
+/** The panel's `lighthouse`, its calls answered as `answers` says (a value, or fn(args) -> it; thrown: refused). */
 const answering = (answers: Record<string, unknown>) => {
-  fake = fakeGalaxia(answers);
+  fake = fakeLighthouse(answers);
   return fake;
 };
 

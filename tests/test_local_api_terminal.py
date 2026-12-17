@@ -1,4 +1,4 @@
-"""An agent's terminal through AgentAPI (galaxia/agents/service/handlers/terminal.py): opened, typed into, resized, and
+"""An agent's terminal through AgentAPI (lighthouse/agents/service/handlers/terminal.py): opened, typed into, resized, and
 what it prints read by where it ends -- each done with today's sessions.py, its refusals AgentAPI's. A fake ag runs in
 each terminal (test_platform_sessions.py's); no real agent runs. (The system tier's agents.terminal, type and resize,
 which call them: the platform's tests.)"""
@@ -12,12 +12,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.model.errors import Invalid, Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.knowledge import feed  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.model.errors import Invalid, Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.knowledge import feed  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
 

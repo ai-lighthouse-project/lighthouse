@@ -3,9 +3,9 @@
 // the Transcript's blocks, the cards under the history), and each file in Chat's data folder's views/
 // (<home>/apps/chat/data/views/), loaded once the panel is up -- read through Chat's host (ownViews,
 // loadOwnView: Chat's backend's `views`, `views/<name>`). One that does not load, or throws, is reported and left out.
-import { ago, clock, compact, firstLine, full, plural } from "@galaxia/ui/format";
+import { ago, clock, compact, firstLine, full, plural } from "@lighthouse/ui/format";
 import { itemType } from "../core/model/items";
-import { markdown } from "@galaxia/ui/md";
+import { markdown } from "@lighthouse/ui/md";
 import { backgroundNote } from "./Background";
 import { P } from "./link";
 import { askingNote, errorNote } from "./notes";

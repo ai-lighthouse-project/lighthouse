@@ -1,11 +1,11 @@
 # Duo as a Python package: its module duo.backend, which its manifest's command names (`python -m duo.backend`).
-# galaxia_app is not a dependency here: Lighthouse gives an app its own copy.
+# lighthouse_app is not a dependency here: Lighthouse gives an app its own copy.
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "galaxia-duo"
+name = "lighthouse-duo"
 version = "1"
 description = "a board two agents of its own keep: Lighthouse's test app of an app with agents of its own"
 requires-python = ">=3.11"

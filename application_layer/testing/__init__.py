@@ -1,27 +1,27 @@
-"""application_layer.testing, the test harness's old name, kept a release as a forwarder to galaxia.testing (DESIGN.md,
-"Step 15", 15.12b and choice 13): it goes in 15.13, once the app repositories import galaxia.testing.
+"""application_layer.testing, the test harness's old name, kept a release as a forwarder to lighthouse.testing (DESIGN.md,
+"Step 15", 15.12b and choice 13): it goes in 15.13, once the app repositories import lighthouse.testing.
 
-Every name of it is galaxia.testing's, the same objects: `from application_layer.testing import Platform`, a module of
+Every name of it is lighthouse.testing's, the same objects: `from application_layer.testing import Platform`, a module of
 it (`from application_layer.testing.panel import Panel`, `import application_layer.testing.home`) -- that module of
-galaxia.testing itself, not a copy -- and its commands (`python -m application_layer.testing.serve ...`, `.system`,
-`.e2e_path`, `.lint_panels`), each run as `python -m galaxia.testing.<it>` runs."""
+lighthouse.testing itself, not a copy -- and its commands (`python -m application_layer.testing.serve ...`, `.system`,
+`.e2e_path`, `.lint_panels`), each run as `python -m lighthouse.testing.<it>` runs."""
 
 import importlib as _importlib
 import importlib.abc as _abc
 import importlib.util as _util
 import sys as _sys
 
-import galaxia.testing as _testing
-from galaxia.testing import *  # noqa: F401,F403
-from galaxia.testing import __all__  # noqa: F401
+import lighthouse.testing as _testing
+from lighthouse.testing import *  # noqa: F401,F403
+from lighthouse.testing import __all__  # noqa: F401
 
 _OLD = __name__ + "."
-_NEW = "galaxia.testing."
+_NEW = "lighthouse.testing."
 
 
 class _Forwarded(_abc.MetaPathFinder, _abc.Loader):
-    """application_layer.testing.<x> found as galaxia.testing.<x>: the same module, under both names; and, run as a
-    command (runpy asks a loader for its code), galaxia.testing.<x>'s code."""
+    """application_layer.testing.<x> found as lighthouse.testing.<x>: the same module, under both names; and, run as a
+    command (runpy asks a loader for its code), lighthouse.testing.<x>'s code."""
 
     def __init__(self):
         self._specs = {}
@@ -42,7 +42,7 @@ class _Forwarded(_abc.MetaPathFinder, _abc.Loader):
         return module
 
     def exec_module(self, module):
-        """Nothing run: the module is galaxia.testing's, run once as it was imported (create_module); its own spec
+        """Nothing run: the module is lighthouse.testing's, run once as it was imported (create_module); its own spec
         given back."""
         for old, spec in list(self._specs.items()):
             if spec is not None and spec.name == module.__name__:

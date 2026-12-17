@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 export type Obj = Record<string, unknown>;
 
-// AgentAPI's types, generated from its data (galaxia/agents/protocols/agent_api.json: ./agent_api.gen.ts): a part of a
+// AgentAPI's types, generated from its data (lighthouse/agents/protocols/agent_api.json: ./agent_api.gen.ts): a part of a
 // conversation's event as its harness's rules read it, with what the agent layer's reading says beside (a call's
 // `label` and `writes`, a result's `spawned`); where a preview cut a body; an event; what ag withdrew; a model
 // call; a page of an agent's events -- AgentAPI's EventPage
@@ -72,13 +72,13 @@ export const Shape = {
   SKILL: "skill",
 } as const;
 
-/** A stream an agents source gives (the protocol's GalaxiaStream): ended from this side; settled once it has ended. */
+/** A stream an agents source gives (the protocol's LighthouseStream): ended from this side; settled once it has ended. */
 export interface Followed {
   close(): void;
   readonly done: Promise<unknown>;
 }
 
-/** Where an agent's events and its own now are read: the system tier's (@galaxia/app/system's `system.of(galaxia).agents`,
+/** Where an agent's events and its own now are read: the system tier's (@lighthouse/app/system's `system.of(lighthouse).agents`,
  * bound to no instance, as Chat's panels are), or anything that answers as it does. */
 export interface Agents {
   /** A page of the agent's events (AgentAPI's EventPage). */

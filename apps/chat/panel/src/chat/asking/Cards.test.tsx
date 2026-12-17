@@ -1,6 +1,6 @@
 // The cards under the conversation (Cards.tsx, Asking.tsx): which shows, what each says, and what an answer sends --
 // questions one at a time with a click advancing to the next, a permission allowed or denied, a plan's choices, a dialog's
-// option -- each answer agents.answer, through the page's `galaxia` (a fake's); the error the turn stopped on; an answer
+// option -- each answer agents.answer, through the page's `lighthouse` (a fake's); the error the turn stopped on; an answer
 // recorded otherwise, dismissed. And the old page's node of them (mount.tsx): one node by what it is for, the card's box
 // itself.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -9,7 +9,7 @@ import {
   actorOf,
   askOf,
   failingOf,
-  fakeGalaxia,
+  fakeLighthouse,
   harnessInfoOf,
   homeOf,
   optionOf,
@@ -47,7 +47,7 @@ let host: CardsHost & { views: string[] };
 beforeEach(() => {
   posted = [];
   useAnswers.setState({ drafts: new Map(), seen: new Set() });
-  fakeGalaxia().answers["agents.answer"] = (a: Record<string, unknown>) => {
+  fakeLighthouse().answers["agents.answer"] = (a: Record<string, unknown>) => {
     posted.push(["agents.answer", a]);
     return null;
   };
@@ -92,7 +92,7 @@ describe("dismissing a Chat notice", () => {
 
   it("names the failed call and refreshes the agent after dismissal", async () => {
     const dismissed = vi.fn();
-    fakeGalaxia().answers["agents.dismiss_notice"] = dismissed;
+    fakeLighthouse().answers["agents.dismiss_notice"] = dismissed;
     host.answered = vi.fn(async () => {});
     render(noticeCard(actor({ status: "running", failing: failingOf({ at: AT, retrying: true }) })));
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
@@ -103,7 +103,7 @@ describe("dismissing a Chat notice", () => {
 
   it("dismisses a waiting question without calling the answer action", async () => {
     const dismissed = vi.fn();
-    fakeGalaxia().answers["agents.dismiss_notice"] = dismissed;
+    fakeLighthouse().answers["agents.dismiss_notice"] = dismissed;
     render(noticeCard(asking({ kind: "question", call: "q1", questions: [FRUIT] })));
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     await settle();
@@ -113,7 +113,7 @@ describe("dismissing a Chat notice", () => {
 
   it("does not show an old dismissal failure under a newer question", async () => {
     let reject!: (reason: Error) => void;
-    fakeGalaxia().answers["agents.dismiss_notice"] = () => new Promise((_, no) => (reject = no));
+    fakeLighthouse().answers["agents.dismiss_notice"] = () => new Promise((_, no) => (reject = no));
     const { rerender } = render(noticeCard(asking({ kind: "question", call: "q1", questions: [FRUIT] })));
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.getByRole("button", { name: "Dismissing…" })).toHaveProperty("disabled", true);

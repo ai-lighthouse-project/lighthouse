@@ -31,7 +31,7 @@ export const renderAgents = (): void => homeDrawn();
 /** A gatherer of the home now, by its name. */
 export const gathererNamed = (name: string): Gatherer | null =>
   state.home?.gatherers.find((x) => x.name === name) ?? null;
-/** An actor's status, as the list says it (home.ts's, @galaxia/ui/home's rules). */
+/** An actor's status, as the list says it (home.ts's, @lighthouse/ui/home's rules). */
 export const statusOf = (a: Actor): Status => homeStatusOf(a);
 /** Whether `sel` is actor `c` of `g`. */
 export const isAt = (

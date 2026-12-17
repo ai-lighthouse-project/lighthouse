@@ -14,11 +14,11 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.agents import home_index  # noqa: E402
-from galaxia.agents.knowledge import feed  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.utils.processes import recorded  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.agents import home_index  # noqa: E402
+from lighthouse.agents.knowledge import feed  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.utils.processes import recorded  # noqa: E402
 from channels import ch  # noqa: E402
 from scripted import user  # noqa: E402
 from test_platform import HomeBase  # noqa: E402
@@ -47,14 +47,14 @@ class Rung(feed.Hub):
 
 class ContextFeedTest(HomeBase):
     def test_the_context_side_s_changes_reach_the_hub_through_the_context_server(self):
-        """The context side's feed (galaxia/agents/context/feed.py): a change told to the home's context service, which
+        """The context side's feed (lighthouse/agents/context/feed.py): a change told to the home's context service, which
         tells its followers -- the agent service's ContextFollower rings the hub. In place of ag's doorbell (step 21)."""
         import subprocess
-        from galaxia.agents.context import feed as context_feed
+        from lighthouse.agents.context import feed as context_feed
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = platform_home.context_socket(self.tmp.name)
         platform_home.run(self.tmp.name, make=True)
-        proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.agents.context.service", "--home", self.tmp.name,
+        proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.agents.context.service", "--home", self.tmp.name,
                                  "--socket", path], cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 env={**os.environ, "PYTHONPATH": repo})
         self.addCleanup(lambda: (proc.terminate(), proc.wait(10)))
@@ -87,7 +87,7 @@ class FallbackTest(HomeBase):
         self.assertIn((None, None, "file"), hub.take())        # every group: which, a database does not say
 
     def test_copy_owner_wal_writes_are_found_without_a_notification(self):
-        from galaxia.core.db import copy
+        from lighthouse.core.db import copy
 
         local = os.path.join(self.tmp.name, "client")
         replica = os.path.join(self.tmp.name, "replica")
@@ -171,11 +171,11 @@ class FallbackTest(HomeBase):
         channel), not rung again by the fallback; one made in the database itself, which no feed told of, is rung
         within the fallback's period; with the service gone (the feed lost), a write rings every group, as before."""
         import subprocess
-        from galaxia.core.clients import log as log_client
+        from lighthouse.core.clients import log as log_client
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = platform_home.log_socket(self.tmp.name)
         platform_home.run(self.tmp.name, make=True)
-        proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.core.log.service", "--home", self.tmp.name,
+        proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.core.log.service", "--home", self.tmp.name,
                                  "--socket", path], cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 env={**os.environ, "PYTHONPATH": repo})
         self.addCleanup(lambda: (proc.terminate(), proc.wait(10)))
@@ -300,8 +300,8 @@ class KeptTest(HomeBase):
         self.assertEqual(self.c(self.home(), "c2")["tasks"], 1)
 
     def test_a_process_that_ends_with_no_word_is_rung_and_read_again(self):
-        from galaxia.agents import db
-        from galaxia.agents.execution.runtime import claims       # (execution's, in agents.db: step 22.5b)
+        from lighthouse.agents import db
+        from lighthouse.agents.execution.runtime import claims       # (execution's, in agents.db: step 22.5b)
         with db.transaction(claims.TABLE) as held:
             held.execute("INSERT INTO claims (session, pid, pid_started, opened_at, opened_by, yields) "
                          "VALUES ('c2', 4242, 'boot:1', '2026-10-29T00:00:00+00:00', 'call', 0)")   # holding c2 open
@@ -330,7 +330,7 @@ class KeptTest(HomeBase):
     def test_a_database_made_again_is_read_from_its_start(self):
         self.home()
         conn = self.m._conn("g")
-        from galaxia.agents import db as agent_store
+        from lighthouse.agents import db as agent_store
         reader = agent_store.group_db("g")                     # the log, as the home reads it: its index's
         self.addCleanup(reader.close)
         index = home_index.of(reader)

@@ -1,20 +1,20 @@
 // The Monitor's cards (cards.ts; the platform's monitor.py until step 15): an actor's latest turn made small -- what it
 // was asked, what it is doing now, its newest calls, what it said last, how many files it worked on of each kind, cut
 // in code points as Python cut them -- read for several actors at once, each in its place; and the route, its panel's
-// request, through @galaxia/app's fake Lighthouse with the system tier's agents answered from a log of the test's own.
-// (The same cards of recorded turns, through @galaxia/turns' driver: tests/test_app_monitor.py.)
+// request, through @lighthouse/app's fake Lighthouse with the system tier's agents answered from a log of the test's own.
+// (The same cards of recorded turns, through @lighthouse/turns' driver: tests/test_app_monitor.py.)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
+import { FakeLighthouse } from "@lighthouse/app/testing";
 import { kept, setup } from "./backend.ts";
 import { AT_ONCE, card, cards, MAX_ACTORS, SAID_CHARS, wanted, type Turns } from "./cards.ts";
 
 type Obj = Record<string, unknown>;
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/monitor: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
+process.env.LIGHTHOUSE_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 
 /** A turn's files and commands as Chats.files answers them: the latest turn `last`, of `count`. */
 function files(last: Obj, o: { count?: number; files?: Obj[]; commands?: Obj[] } = {}): Obj {
@@ -196,13 +196,13 @@ describe("several agents' cards", () => {
 
 describe("the Monitor's backend", () => {
   let tmp: string, home: string, data: string;
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   const NOW = { agent: "c1", group: "g", status: "idle", code: "idle", turn_over: true, running: false };
   const page = { events: [], first: 1, next: 0, more: false, newest: 0, remade: false, withdrawn: [], reads: [] };
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "monitor-cards-"));
     home = path.join(tmp, "home");
-    data = path.join(home, "galaxia", "apps", "monitor", "data");
+    data = path.join(home, "lighthouse", "apps", "monitor", "data");
     fs.mkdirSync(home);
   });
   afterEach(async () => {
@@ -211,7 +211,7 @@ describe("the Monitor's backend", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
   const start = async () => {
-    const fake = await FakeGalaxia.start((g) => setup(g, { warm: false }), { folder: FOLDER, home, data });
+    const fake = await FakeLighthouse.start((g) => setup(g, { warm: false }), { folder: FOLDER, home, data });
     started.push(fake);
     const answers = fake.platform.answers;
     answers["agents.events"] = () => ({ ...page, reads_next: 0, reads_more: false });

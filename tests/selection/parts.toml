@@ -29,10 +29,10 @@ everything = [
   ".github/", "pyproject.toml", "setup.py", "requirements.txt", "MANIFEST.in", ".gitignore",
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "build.mjs",
   "eslint.config.mjs", "frontend/lint/", "**/.prettierrc.json", "**/.prettierignore",
-  "galaxia/__init__.py", "application_layer/__init__.py",
+  "lighthouse/__init__.py", "application_layer/__init__.py",
   # the test harness and the runners: every test of every suite runs on them (application_layer/testing/: its old
   # name's forwarder, to 15.13)
-  "galaxia/testing/", "application_layer/testing/",
+  "lighthouse/testing/", "application_layer/testing/",
   "tests/selection/", "tests/quarantine.toml",
 ]
 
@@ -83,67 +83,67 @@ agent = ["@pane", "agents.runtime", "agents.harness.stub", "agents.service", "ag
 [parts."contract.agent_api"]
 # the data, and the TypeScript generated of it (its "generated": the Python, agent_api.py, is the protocols' part's)
 paths = [
-  "galaxia/agents/protocols/agent_api.json", "galaxia/platform/src/interfaces/agent_api.gen.ts",
-  "galaxia/platform/src/connections/services/agent_service_client.gen.ts", "frontend/packages/turns/src/agent_api.gen.ts",
+  "lighthouse/agents/protocols/agent_api.json", "lighthouse/platform/src/interfaces/agent_api.gen.ts",
+  "lighthouse/platform/src/connections/services/agent_service_client.gen.ts", "frontend/packages/turns/src/agent_api.gen.ts",
 ]
 
 [parts."contract.context"]
 # the data and its TypeScript client (the Python one, context_client.py, is the protocols' part's: it imports rpc)
-paths = ["galaxia/agents/protocols/context.json", "galaxia/agents/protocols/context_client.ts"]
+paths = ["lighthouse/agents/protocols/context.json", "lighthouse/agents/protocols/context_client.ts"]
 
 [parts."agents.context_client"]
 # the context service's Python client, generated from context.json: what the parts that call the context service import
-paths = ["galaxia/agents/protocols/context_client.py"]
+paths = ["lighthouse/agents/protocols/context_client.py"]
 deps = ["contract.context", "utils.rpc"]
 
 [parts."contract.log"]
 # the data and the TypeScript generated of it (the Python client, log_client.py, is core.log's: it imports core)
 paths = [
-  "galaxia/core/log/log.json", "galaxia/platform/src/interfaces/log.gen.ts", "galaxia/platform/src/connections/services/log_service_client.gen.ts",
+  "lighthouse/core/log/log.json", "lighthouse/platform/src/interfaces/log.gen.ts", "lighthouse/platform/src/connections/services/log_service_client.gen.ts",
 ]
 
 [parts."contract.db"]
 # (step 38) the database service's interface: its Python client (core.db's) and the platform's (db_client.ts) speak it
-paths = ["galaxia/core/db/db.json"]
+paths = ["lighthouse/core/db/db.json"]
 
 [parts."contract.machines"]
 # the machines service's interface and the TypeScript generated of it (its Python client, machines_client.py, is
 # core.machines': it imports rpc)
 paths = [
-  "galaxia/core/machines/machines.json", "galaxia/platform/src/connections/services/machines_service_client.gen.ts",
+  "lighthouse/core/machines/machines.json", "lighthouse/platform/src/connections/services/machines_service_client.gen.ts",
 ]
 
 [parts."contract.interface"]
-paths = ["galaxia/platform/protocols/"]
+paths = ["lighthouse/platform/protocols/"]
 
 # ---------------------------------------------------------------------------------------------------- the agent layer
 
 [parts."agents.model"]
-paths = ["galaxia/agents/model/"]
+paths = ["lighthouse/agents/model/"]
 
 [parts."agents.protocols"]
-paths = ["galaxia/agents/protocols/"]
+paths = ["lighthouse/agents/protocols/"]
 deps = ["agents.model", "contract.agent_api", "contract.context", "utils.rpc", "utils.terminal"]
 
 [parts."agents.settings"]
-paths = ["galaxia/agents/settings/"]
+paths = ["lighthouse/agents/settings/"]
 deps = ["agents.model"]
 
 [parts."agents.shared"]
-paths = ["galaxia/agents/__init__.py", "galaxia/agents/log.py"]
+paths = ["lighthouse/agents/__init__.py", "lighthouse/agents/log.py"]
 deps = ["agents.context_client", "agents.model", "core", "core.db", "core.log", "core.log.reader", "utils.rpc"]
 
 [parts."agents.db"]
 # Agent tables and history readers, which use the owner's local history on copies.
-paths = ["galaxia/agents/db.py"]
+paths = ["lighthouse/agents/db.py"]
 deps = ["agents.context.store", "agents.model", "core", "core.db", "core.log.reader"]
 
 [parts."agents.organization"]
-paths = ["galaxia/agents/organization/"]
+paths = ["lighthouse/agents/organization/"]
 deps = ["agents.db", "agents.model", "agents.protocols", "agents.settings", "agents.shared", "core", "core.log", "core.log.reader"]
 
 [parts."agents.knowledge"]
-paths = ["galaxia/agents/knowledge/"]
+paths = ["lighthouse/agents/knowledge/"]
 deps = [
   "agents.context", "agents.db", "agents.harnesses", "agents.model", "agents.organization", "agents.protocols", "agents.settings",
   "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.log.reader",
@@ -151,7 +151,7 @@ deps = [
 ]
 
 [parts."agents.runtime"]
-paths = ["galaxia/agents/execution/__init__.py", "galaxia/agents/execution/runtime/"]
+paths = ["lighthouse/agents/execution/__init__.py", "lighthouse/agents/execution/runtime/"]
 deps = [
   "agents.context", "agents.context.sources", "agents.context.store", "agents.db", "agents.handoff", "agents.harness.stub", "agents.harnesses",
   "agents.knowledge", "agents.model", "agents.organization", "agents.protocols", "agents.settings", "agents.shared",
@@ -161,18 +161,18 @@ deps = [
 
 [parts."agents.handoff"]
 # The execution runtime records a switch; model-call hooks stop the outgoing request at that boundary.
-paths = ["galaxia/agents/execution/handoff.py"]
+paths = ["lighthouse/agents/execution/handoff.py"]
 deps = ["agents.context_client", "agents.db", "agents.model", "agents.model_calls", "agents.runtime", "agents.shared", "core", "utils.rpc"]
 
 [parts."agents.model_calls"]
-paths = ["galaxia/agents/execution/model_calls/"]
+paths = ["lighthouse/agents/execution/model_calls/"]
 deps = [
   "agents.handoff", "agents.harnesses", "agents.model", "agents.context_client", "core", "core.services", "utils", "utils.processes",
   "utils.rpc",
 ]
 
 [parts."agents.harnesses"]
-paths = ["galaxia/agents/execution/harnesses/"]
+paths = ["lighthouse/agents/execution/harnesses/"]
 # the harnesses' classes find each harness's folder by name (registry.py)
 deps = [
   "agents.context", "agents.context.store", "agents.harness.agy", "agents.harness.claude", "agents.harness.codex",
@@ -181,31 +181,31 @@ deps = [
 ]
 
 [parts."agents.harness.claude"]
-paths = ["galaxia/agents/execution/harnesses/claude/"]
+paths = ["lighthouse/agents/execution/harnesses/claude/"]
 deps = ["agents.harnesses", "agents.model", "agents.model_calls", "agents.runtime"]
 
 [parts."agents.harness.codex"]
-paths = ["galaxia/agents/execution/harnesses/codex/"]
+paths = ["lighthouse/agents/execution/harnesses/codex/"]
 deps = ["agents.harnesses", "agents.model", "agents.model_calls", "utils.files"]
 
 [parts."agents.harness.pi"]
-paths = ["galaxia/agents/execution/harnesses/pi/"]
+paths = ["lighthouse/agents/execution/harnesses/pi/"]
 deps = ["agents.harnesses"]
 
 [parts."agents.harness.opencode"]
-paths = ["galaxia/agents/execution/harnesses/opencode/"]
+paths = ["lighthouse/agents/execution/harnesses/opencode/"]
 deps = ["agents.harnesses"]
 
 [parts."agents.harness.agy"]
-paths = ["galaxia/agents/execution/harnesses/agy/"]
+paths = ["lighthouse/agents/execution/harnesses/agy/"]
 deps = ["agents.harnesses", "agents.model", "agents.model_calls", "utils.processes"]
 
 [parts."agents.harness.stub"]
-paths = ["galaxia/agents/execution/harnesses/stub/"]
+paths = ["lighthouse/agents/execution/harnesses/stub/"]
 deps = ["agents.harnesses", "core"]
 
 [parts."agents.context"]
-paths = ["galaxia/agents/context/"]
+paths = ["lighthouse/agents/context/"]
 deps = [
   "agents.context.interface", "agents.context.models", "agents.context.sources", "agents.context.store",
   "agents.model", "agents.settings", "agents.shared", "agents.context_client", "core", "core.db", "core.log", "core.log.reader",
@@ -215,38 +215,38 @@ deps = [
 test_deps = ["agents.context.policies"]
 
 [parts."agents.context.store"]
-paths = ["galaxia/agents/context/store/"]
+paths = ["lighthouse/agents/context/store/"]
 deps = ["agents.context", "agents.context.interface", "agents.context.policy_schema", "core", "core.db", "core.log",
         "core.log.reader", "utils.rpc"]
 
 [parts."agents.context.policies"]
-paths = ["galaxia/agents/context/policies/"]
+paths = ["lighthouse/agents/context/policies/"]
 deps = ["agents.context.interface", "agents.context.policy_schema"]
 
 [parts."agents.context.sources"]
-paths = ["galaxia/agents/context/sources/"]
+paths = ["lighthouse/agents/context/sources/"]
 deps = [
   "agents.context", "agents.context.interface", "agents.context.store", "agents.model", "agents.settings", "core",
   "core.log", "core.services",
 ]
 
 [parts."agents.context.models"]
-paths = ["galaxia/agents/context/models/"]
+paths = ["lighthouse/agents/context/models/"]
 deps = ["agents.context", "agents.context.interface", "core"]
 
 [parts."agents.context.interface"]
-paths = ["galaxia/agents/context/interface/"]
+paths = ["lighthouse/agents/context/interface/"]
 deps = ["agents.model"]
 
 [parts."agents.context.policy_schema"]
-paths = ["galaxia/agents/context/interface/policy_schema.py"]
+paths = ["lighthouse/agents/context/interface/policy_schema.py"]
 
 [parts."agents.context.home"]
-paths = ["galaxia/agents/context/home/"]
+paths = ["lighthouse/agents/context/home/"]
 deps = ["agents.context", "agents.context.interface", "agents.context.store", "agents.settings"]
 
 [parts."agents.service"]
-paths = ["galaxia/agents/service/", "galaxia/agents/service/coordinator.md"]   # (what a coordinator is told: no doc)
+paths = ["lighthouse/agents/service/", "lighthouse/agents/service/coordinator.md"]   # (what a coordinator is told: no doc)
 # the service makes every part and hands them to one another (its process.py)
 deps = [
   "agents.context", "agents.context.sources", "agents.db", "agents.harnesses", "agents.knowledge", "agents.model",
@@ -258,32 +258,32 @@ deps = [
 # ---------------------------------------------------------------------------------------------------- core, utils, command
 
 [parts."core"]
-paths = ["galaxia/core/"]
+paths = ["lighthouse/core/"]
 deps = ["utils.processes", "utils.rpc"]
 
 [parts."core.move_id"]
 # Writer reservations and replica route filenames use the same move ID rule.
-paths = ["galaxia/core/move_id.py"]
+paths = ["lighthouse/core/move_id.py"]
 
 [parts."core.directory_sync"]
-paths = ["galaxia/core/directory_sync.py"]
+paths = ["lighthouse/core/directory_sync.py"]
 
 [parts."core.services"]
-paths = ["galaxia/core/services/"]
+paths = ["lighthouse/core/services/"]
 deps = ["core", "utils.rpc"]
 
 [parts."core.log"]
-paths = ["galaxia/core/log/"]
+paths = ["lighthouse/core/log/"]
 deps = ["contract.log", "core", "core.db", "core.log.reader", "core.services", "utils.rpc"]
 
 [parts."core.log.reader"]
 # Both log services can answer reads using the same SQLite schema and query code.
-paths = ["galaxia/core/log/query.py", "galaxia/core/log/read.py", "galaxia/core/log/schema.py"]
+paths = ["lighthouse/core/log/query.py", "lighthouse/core/log/read.py", "lighthouse/core/log/schema.py"]
 
 [parts."core.db"]
 # (step 38) the database service, served by the log service's process, its Python client, and its watch (a service of
 # its own: core.services')
-paths = ["galaxia/core/db/"]
+paths = ["lighthouse/core/db/"]
 deps = ["contract.db", "core", "core.db.copy_config", "core.directory_sync", "core.link.return_route", "core.log.reader",
         "core.machines.move_link_plan", "core.machines.move_roster", "core.move_id", "core.router.bound_socket",
         "core.services", "utils.rpc"]
@@ -292,39 +292,39 @@ test_deps = ["core.machines"]
 
 [parts."core.db.copy_config"]
 # A router consults the same on-disk copy roster as the database services.
-paths = ["galaxia/core/db/copy_config.py"]
+paths = ["lighthouse/core/db/copy_config.py"]
 
 [parts."core.router"]
 # (step 43) the server's router: how the Lighthouse instances of one server reach one another (its service, a service of
 # core.services', and an instance's link to it)
-paths = ["galaxia/core/router/"]
+paths = ["lighthouse/core/router/"]
 deps = ["core", "core.db.copy_config", "core.router.bound_socket", "core.services", "utils.rpc"]
 
 [parts."core.router.bound_socket"]
-paths = ["galaxia/core/router/bound_socket.py"]
+paths = ["lighthouse/core/router/bound_socket.py"]
 deps = ["core.link.channels"]
 
 [parts."core.supervisor"]
-paths = ["galaxia/core/supervisor/"]
+paths = ["lighthouse/core/supervisor/"]
 deps = ["utils.terminal"]
 
 [parts."core.link"]
 # the link to another machine (step 23): the standard library alone, sent to the machine as it is
-paths = ["galaxia/core/link/"]
+paths = ["lighthouse/core/link/"]
 deps = ["core.link.channels", "core.link.return_route"]
 
 [parts."core.link.channels"]
 # The channel transport also supplies the router's socket connector.
-paths = ["galaxia/core/link/channels.py"]
+paths = ["lighthouse/core/link/channels.py"]
 
 [parts."core.link.return_route"]
 # The return route is read by the write fence and shipped with the far end.
-paths = ["galaxia/core/link/return_route.py"]
+paths = ["lighthouse/core/link/return_route.py"]
 
 [parts."core.machines"]
 # the machines, their links kept up, and the bundle a machine is sent -- the supervisor, its terminal library and the
 # link's far end, read as files (not imported): a change to them is the bundle's
-paths = ["galaxia/core/machines/"]
+paths = ["lighthouse/core/machines/"]
 # (core.db: a server's move reads and sets the write fence, and reads the copies' roles and positions, in the machines
 # service's own process -- service.py, move_link.py, found.py, remote.py; core.db names this part for its tests alone)
 deps = [
@@ -336,40 +336,40 @@ deps = [
 
 [parts."core.machines.kept"]
 # Client folders and marks used by the agent runtime to place a run.
-paths = ["galaxia/core/machines/client.py"]
+paths = ["lighthouse/core/machines/client.py"]
 deps = ["core"]
 
 [parts."core.machines.move_link_plan"]
 # The write fence and link worker read the same saved client move plan.
-paths = ["galaxia/core/machines/move_link_plan.py"]
+paths = ["lighthouse/core/machines/move_link_plan.py"]
 deps = ["core"]
 
 [parts."core.machines.move_roster"]
-paths = ["galaxia/core/machines/move_roster.py"]
+paths = ["lighthouse/core/machines/move_roster.py"]
 deps = ["core.db.copy_config", "core.directory_sync", "core.machines.store"]
 
 [parts."core.machines.store"]
 # The machines registry is also read under lock during a server move.
-paths = ["galaxia/core/machines/store.py"]
+paths = ["lighthouse/core/machines/store.py"]
 deps = ["core"]
 
 [parts."utils"]
-paths = ["galaxia/utils/"]
+paths = ["lighthouse/utils/"]
 
 [parts."utils.files"]
-paths = ["galaxia/utils/files/"]
+paths = ["lighthouse/utils/files/"]
 
 [parts."utils.processes"]
-paths = ["galaxia/utils/processes/"]
+paths = ["lighthouse/utils/processes/"]
 
 [parts."utils.rpc"]
-paths = ["galaxia/utils/rpc/"]
+paths = ["lighthouse/utils/rpc/"]
 
 [parts."utils.terminal"]
-paths = ["galaxia/utils/terminal/"]
+paths = ["lighthouse/utils/terminal/"]
 
 [parts."cli"]
-paths = ["galaxia/cli/"]
+paths = ["lighthouse/cli/"]
 deps = [
   "agents.context", "agents.harnesses", "agents.model", "agents.model_calls", "agents.protocols", "agents.service",
   "agents.settings", "core", "core.db", "core.link", "core.log", "core.log.reader", "core.machines", "core.machines.kept",
@@ -384,71 +384,71 @@ deps = [
 # every test of the platform through main.ts; a change to main.ts itself selects every test of the platform.
 wires = true
 paths = [
-  "galaxia/platform/src/main.ts", "galaxia/platform/package.json", "galaxia/platform/build.mjs",
-  "galaxia/platform/tsconfig.json",
+  "lighthouse/platform/src/main.ts", "lighthouse/platform/package.json", "lighthouse/platform/build.mjs",
+  "lighthouse/platform/tsconfig.json",
 ]
 
 [parts."platform.shared"]
-paths = ["galaxia/platform/src/shared/", "galaxia/platform/src/interfaces/"]
+paths = ["lighthouse/platform/src/shared/", "lighthouse/platform/src/interfaces/"]
 
 [parts."platform.http"]
-paths = ["galaxia/platform/src/connections/http/"]
+paths = ["lighthouse/platform/src/connections/http/"]
 
 [parts."platform.dispatch"]
-paths = ["galaxia/platform/src/connections/dispatch/"]
+paths = ["lighthouse/platform/src/connections/dispatch/"]
 deps = ["contract.interface"]
 
 [parts."platform.services"]
-paths = ["galaxia/platform/src/connections/services/"]
+paths = ["lighthouse/platform/src/connections/services/"]
 deps = ["contract.agent_api", "contract.db", "contract.log", "contract.machines"]
 
 [parts."platform.apps"]
-paths = ["galaxia/platform/src/apps/"]
+paths = ["lighthouse/platform/src/apps/"]
 
 [parts."platform.relationships"]
-paths = ["galaxia/platform/src/relationships/"]
+paths = ["lighthouse/platform/src/relationships/"]
 
 [parts."platform.overview"]
-paths = ["galaxia/platform/src/overview/"]
+paths = ["lighthouse/platform/src/overview/"]
 
 [parts."platform.agents"]
-# (and what a galaxia_exec program runs: its library and its watcher, step 33)
-paths = ["galaxia/platform/src/agents/", "galaxia/platform/exec/"]
+# (and what a lighthouse_exec program runs: its library and its watcher, step 33)
+paths = ["lighthouse/platform/src/agents/", "lighthouse/platform/exec/"]
 
 [parts."platform.files"]
-paths = ["galaxia/platform/src/files/"]
+paths = ["lighthouse/platform/src/files/"]
 
 [parts."platform.mcp"]
 # agents' way to the apps' tools: MCP's transport and the routes (what an agent is given and told: platform.agents)
-paths = ["galaxia/platform/src/connections/mcp/"]
+paths = ["lighthouse/platform/src/connections/mcp/"]
 
 [parts."platform.installer"]
 # (Lighthouse's index of apps, which it reads, in the Python installer's folder until step 15.12b moves it)
-paths = ["galaxia/platform/src/installer/", "galaxia/platform/index.toml"]
+paths = ["lighthouse/platform/src/installer/", "lighthouse/platform/index.toml"]
 
 [parts."platform.machines"]
 # the machines as the platform sees them (step 23): reachability, machines.*, a machine's supervisor and its ports
-paths = ["galaxia/platform/src/machines/"]
+paths = ["lighthouse/platform/src/machines/"]
 
 [parts."platform.updates"]
 # Lighthouse's own update (Settings' Update): update.*, the `lighthouse update` command's work run as jobs
-paths = ["galaxia/platform/src/updates/"]
+paths = ["lighthouse/platform/src/updates/"]
 deps = ["cli"]
 
 [parts."platform.forwards"]
 # a port of another machine listened for on the home, each connection a supervisor `connect` there (machines.port's)
-paths = ["galaxia/platform/src/connections/forwards/"]
+paths = ["lighthouse/platform/src/connections/forwards/"]
 
 # ---------------------------------------------------------------------------------------------------- the Python SDK
-# galaxia/sdk/: what stays Python of the application layer -- the interface's readers, the SDK (the Python server and
-# its installer, deleted in step 15.12a, went with their tests). (galaxia/testing, the harness: the shared base.)
+# lighthouse/sdk/: what stays Python of the application layer -- the interface's readers, the SDK (the Python server and
+# its installer, deleted in step 15.12a, went with their tests). (lighthouse/testing, the harness: the shared base.)
 
 [parts."py.interface"]
-paths = ["galaxia/sdk/galaxia_interface/"]
+paths = ["lighthouse/sdk/lighthouse_interface/"]
 deps = ["contract.interface"]
 
 [parts."py.sdk"]
-paths = ["galaxia/sdk/"]
+paths = ["lighthouse/sdk/"]
 deps = ["py.interface"]
 
 # ---------------------------------------------------------------------------------------------------- the front end
@@ -501,9 +501,9 @@ paths = ["apps/chat/backend/"]
 paths = ["apps/executor/"]
 deps = ["core", "py.sdk"]
 
-[parts."app.galaxia"]
+[parts."app.lighthouse"]
 # (step 37.2) Lighthouse's own tools for agents, as an app: its answers asked of the platform (the capability coordinate)
-paths = ["apps/galaxia/"]
+paths = ["apps/lighthouse/"]
 deps = ["py.sdk"]
 
 [parts."app.groups"]
@@ -594,19 +594,19 @@ tests = ["py:test_selection", "py:test_layers", "ctx:test_layout", "py:test_agen
 
 [suites.python]
 # a Python test that imports one of these starts a platform (or talks to one): tagged @stack besides its imports
-harness = ["galaxia.testing"]
+harness = ["lighthouse.testing"]
 
 # ---------------------------------------------------------------------------------------------------- checks
 # The front end's checks of the repository (CI's frontend job), each with the parts it checks. (Each package's own
 # typecheck, unit tests and formatting: node:<package>, by its parts.)
 
 [checks.kit]
-run = "pnpm --filter @galaxia/kit check:kit"
+run = "pnpm --filter @lighthouse/kit check:kit"
 parts = ["fe.kit", "contract.interface"]
 why = "the panel kit's declarations are the definition's"
 
 [checks.app]
-run = "pnpm --filter @galaxia/app check:app"
+run = "pnpm --filter @lighthouse/app check:app"
 parts = ["fe.app", "contract.interface"]
 why = "the Node SDK's calls are the definition's"
 
@@ -617,7 +617,7 @@ parts = ["@platform-all", "compositor", "desktop", "fe.app", "fe.kit", "fe.proto
 why = "every package's lint, and the imports between them"
 
 [checks.build]
-run = "pnpm --filter @galaxia/kit --filter @galaxia/compositor --filter \"./apps/**\" build"
+run = "pnpm --filter @lighthouse/kit --filter @lighthouse/compositor --filter \"./apps/**\" build"
 parts = ["fe.kit", "compositor", "app.chat.panel", "app.chat.backend", "app.groups.panel", "app.launcher.panel", "app.monitor.panel", "app.monitor.backend", "app.notifications.panel", "app.settings.panel", "app.sidebar.panel"]
 why = "the panel kit, the page and the shipped apps' panels and backends build"
 
@@ -628,7 +628,7 @@ parts = ["platform.main", "compositor", "fe.kit"]
 why = "the build script's rules (build.mjs: the shared base, so a change to it runs every test)"
 
 [checks.lint-panels]
-run = "pnpm --filter @galaxia/kit --filter \"./apps/**\" build && pnpm lint:panels"
+run = "pnpm --filter @lighthouse/kit --filter \"./apps/**\" build && pnpm lint:panels"
 parts = ["fe.kit", "app.chat", "app.groups", "app.launcher", "app.monitor", "app.notifications", "app.settings", "app.sidebar"]
 why = "the apps' panels and the kit's plain scripts, as served"
 
@@ -827,7 +827,7 @@ parts = ["platform.installer"]
 why = "the conformance suite's installer part"
 
 [[tag]]
-tests = ["node:@galaxia/platform"]
+tests = ["node:@lighthouse/platform"]
 parts = ["core.db", "core.log"]
 why = "the platform's database client (db_client.test.ts) runs against the real database service, the log service's process"
 
@@ -837,22 +837,22 @@ parts = ["@platform-all", "@stack"]
 why = "the TypeScript platform's bundle, built and started"
 
 [[tag]]
-tests = ["py:test_app_chat", "py:test_galaxia_pane", "py:test_galaxia_shell", "py:test_page_socket"]
+tests = ["py:test_app_chat", "py:test_lighthouse_pane", "py:test_lighthouse_shell", "py:test_page_socket"]
 parts = ["@agent"]
 why = "an agent's pane through the platform: Chat's backend, a send, a terminal"
 
 [[tag]]
-tests = ["py:test_app_contributions", "py:test_app_node", "py:test_galaxia_dx_platform", "py:test_galaxia_program", "py:test_galaxia_instances_close", "py:test_home_instances", "py:test_app_notifications", "py:test_app_launcher", "py:test_galaxia_settings"]
+tests = ["py:test_app_contributions", "py:test_app_node", "py:test_lighthouse_dx_platform", "py:test_lighthouse_program", "py:test_lighthouse_instances_close", "py:test_home_instances", "py:test_app_notifications", "py:test_app_launcher", "py:test_lighthouse_settings"]
 parts = ["platform.apps", "py.sdk", "fe.app"]
 why = "apps run by the platform: their backends' processes, the SDKs"
 
 [[tag]]
-tests = ["py:test_galaxia_instances_close", "py:test_home_instances"]
+tests = ["py:test_lighthouse_instances_close", "py:test_home_instances"]
 parts = ["platform.relationships"]
 why = "app instances opened, moved, closed"
 
 [[tag]]
-tests = ["py:test_app_installer", "py:test_testing_harness", "py:test_galaxia_command"]
+tests = ["py:test_app_installer", "py:test_testing_harness", "py:test_lighthouse_command"]
 parts = ["platform.installer"]
 why = "apps installed through the platform"
 
@@ -867,7 +867,7 @@ parts = ["app.launcher"]
 why = "the Launcher's panel through the platform"
 
 [[tag]]
-tests = ["py:test_galaxia_settings"]
+tests = ["py:test_lighthouse_settings"]
 parts = ["app.settings", "platform.agents"]
 why = "settings through the platform"
 
@@ -882,7 +882,7 @@ parts = ["platform.dispatch", "platform.http", "contract.interface"]
 why = "the page's socket and the control routes"
 
 [[tag]]
-tests = ["py:test_galaxia_supervised", "py:test_platform_restart"]
+tests = ["py:test_lighthouse_supervised", "py:test_platform_restart"]
 parts = ["@stack", "@platform-all"]
 why = "lighthouse start, restart and the platform switch: real platforms, supervised"
 
@@ -902,7 +902,7 @@ parts = ["fe.kit", "contract.interface"]
 why = "the panel kit run in Node"
 
 [[tag]]
-tests = ["py:test_galaxia_definition", "py:test_galaxia_conformance", "py:test_galaxia_protocol", "py:test_interface"]
+tests = ["py:test_lighthouse_definition", "py:test_lighthouse_conformance", "py:test_lighthouse_protocol", "py:test_interface"]
 parts = ["contract.interface", "fe.protocol", "py.interface", "py.sdk"]
 why = "the apps' interface: its definition, readers and vectors in both languages"
 
@@ -932,9 +932,9 @@ parts = ["@platform-all", "py.interface", "py.sdk", "agents.service", "cli", "co
 why = "the import rules between the layers and parts"
 
 [[tag]]
-tests = ["py:test_galaxia_agent_tools"]
-parts = ["app.galaxia", "py.interface", "platform.agents"]
-why = "the galaxia app's tools, their words, and its manifest"
+tests = ["py:test_lighthouse_agent_tools"]
+parts = ["app.lighthouse", "py.interface", "platform.agents"]
+why = "the lighthouse app's tools, their words, and its manifest"
 
 [[tag]]
 tests = ["ctx:ts"]
@@ -942,6 +942,6 @@ parts = ["agents.harness.pi", "agents.harness.opencode", "agents.model_calls", "
 why = "the TypeScript plugins in Node"
 
 [[tag]]
-tests = ["node:@galaxia/platform"]
+tests = ["node:@lighthouse/platform"]
 parts = ["core.supervisor"]
-why = "the platform's unit tests run its backends and programs under a real supervisor (galaxia/platform/test/supervisor.ts)"
+why = "the platform's unit tests run its backends and programs under a real supervisor (lighthouse/platform/test/supervisor.ts)"

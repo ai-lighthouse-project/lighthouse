@@ -1,7 +1,7 @@
-// The interface's vectors of the manifest (galaxia/platform/protocols/vectors/manifest.json, the bar
+// The interface's vectors of the manifest (lighthouse/platform/protocols/vectors/manifest.json, the bar
 // any implementation passes), run against the protocol's reader: each app.toml accepted as what it says, its defaults
 // applied -- the JSON the host answers, keys in order -- or refused at its key, as the Python reads it. And a manifest
-// loaded from its folder (@galaxia/protocol/node), its files read there, and the manifest's helpers.
+// loaded from its folder (@lighthouse/protocol/node), its files read there, and the manifest's helpers.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -31,7 +31,7 @@ import {
   type Manifest,
 } from "./index.ts";
 
-const VECTORS = path.resolve(import.meta.dirname, "../../../../galaxia/platform/protocols/vectors/manifest.json");
+const VECTORS = path.resolve(import.meta.dirname, "../../../../lighthouse/platform/protocols/vectors/manifest.json");
 interface Case {
   about: string;
   toml: string[];
@@ -57,7 +57,7 @@ function refusal(text: string): string {
 
 describe("the manifest's vectors", () => {
   it("accepts each as what it says, as the host answers it, or refuses it at its key", () => {
-    assert.equal(vectors.cases.length, 156);
+    assert.equal(vectors.cases.length, 152);
     for (const c of vectors.cases) {
       const text = c.toml.join("\n") + "\n";
       for (const numbers of ["bigint", "number"] as const) {
@@ -114,7 +114,7 @@ describe("what a refusal says", () => {
 });
 
 describe("a manifest loaded from its folder", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-manifest-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-manifest-"));
   after(() => fs.rmSync(root, { recursive: true, force: true }));
   /** An app's folder made: its app.toml and its files. */
   function app(name: string, text: string | null, files: Record<string, string> = {}): string {
@@ -272,8 +272,8 @@ describe("the manifest's helpers", () => {
     assert.match(told(notes), /A link that names neither opens nothing\.$/);
   });
 
-  it("says why a platform can't run it, by its galaxia", () => {
-    const at = (galaxia: string): string | null => tooNew({ galaxia, label: "Probe" }, "1.5");
+  it("says why a platform can't run it, by its lighthouse", () => {
+    const at = (lighthouse: string): string | null => tooNew({ lighthouse, label: "Probe" }, "1.5");
     assert.equal(at(""), null);
     assert.equal(at("1.5"), null);
     assert.equal(at("1.0"), null);

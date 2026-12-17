@@ -1,9 +1,9 @@
 // What the Sidebar's panel hands its popups' page (the manifest's [panel] popups: "card", "menu", "start"; popup/), and what the
 // reader's doing there hands back -- over the port the two frames share, their messages structured clones: no function,
 // no node, a group by its name, an actor by its channel. Types alone: imported by both sides, drawing nothing.
-import type { ExecutorPicked } from "@galaxia/ui/ExecutorPicker";
-import type { Listed } from "@galaxia/ui/FolderBrowser";
-import type { ExecutorChoices } from "@galaxia/ui/home/executors";
+import type { ExecutorPicked } from "@lighthouse/ui/ExecutorPicker";
+import type { Listed } from "@lighthouse/ui/FolderBrowser";
+import type { ExecutorChoices } from "@lighthouse/ui/home/executors";
 import type { CardEdit, StartInfo } from "./CardParts";
 import type { TabAt } from "./rows";
 import type { AppItem, AppManifest, ListHome } from "./types";
@@ -51,7 +51,7 @@ export interface AgentPicks {
   /** (2026-12-16) where it works, its Where chip (none: no folder to pick -- an app's line, the coordinator agent's) */
   where?: WherePicks;
 }
-/** A new agent's Where (list/AgentLine.tsx, @galaxia/ui's WhereBox): the machines it may work on -- this Lighthouse
+/** A new agent's Where (list/AgentLine.tsx, @lighthouse/ui's WhereBox): the machines it may work on -- this Lighthouse
  * first, then each Lighthouse it may run on, then each machine its commands alone may run on (`cmd:<name>`) -- and,
  * by each one's value, the folder it starts at there (`dir`, this Lighthouse's, as said: the place's latest; `dirs`,
  * any other's), Browse…'s home folder there (`homes`, "" none) and the machine machines.listing names for it (`on`);
@@ -189,9 +189,9 @@ export type StartBoxList = {
   list: { n: number; dir: string; machine?: string; group?: string; alone?: boolean };
 };
 export type StartBoxListed = { listed: { n: number; got?: Listed; error?: string } };
-/** (step 25.3) The picker of where an agent's executor runs, in the start box's popup (@galaxia/ui's ExecutorPicker):
+/** (step 25.3) The picker of where an agent's executor runs, in the start box's popup (@lighthouse/ui's ExecutorPicker):
  * what it offers (its machines, This Mac first -- each its name as said, what is wrong with reaching it ("" none), the
- * folder offered there, whether its executor is there now -- the one picked first: @galaxia/ui's executorChoices), and
+ * folder offered there, whether its executor is there now -- the one picked first: @lighthouse/ui's executorChoices), and
  * why the panel's last try failed. */
 export interface ExecutorBoxWire extends ExecutorChoices {
   kind: "executor";

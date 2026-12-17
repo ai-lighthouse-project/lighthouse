@@ -5,7 +5,7 @@
 export const terminalFont = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const terminalFontSize = 13;
 
-/** The colours of the page's an app's panel is given, as the page has them now (galaxia.ui.theme's `vars`, and
+/** The colours of the page's an app's panel is given, as the page has them now (lighthouse.ui.theme's `vars`, and
  * kit.css's): every one a panel's stylesheet may read -- each falls back to its light value where it is not given, so
  * one left out would stay light in the dark theme -- the terminal's among them. */
 export const PANEL_VARS: readonly string[] = [

@@ -1,10 +1,10 @@
 // Chat's data: the views the stream sends, kept by actor; a turn's files fetched once (Chat's backend's
-// `chat/<agent>/files`, through the page's `galaxia`, played by a fake), and the latest turn's again only when a view says the turns moved on -- one fetch at a
+// `chat/<agent>/files`, through the page's `lighthouse`, played by a fake), and the latest turn's again only when a view says the turns moved on -- one fetch at a
 // time, one more after it for all that asked meanwhile.
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { failure } from "@galaxia/protocol";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { failure } from "@lighthouse/protocol";
 import { beforeEach, describe, expect, it } from "vitest";
-import { backendAnswers, currentOf, fakeGalaxia, turnOf } from "../core/api/testing";
+import { backendAnswers, currentOf, fakeLighthouse, turnOf } from "../core/api/testing";
 import { KEPT_ACTORS, stampOf, turnsOf, useChatData, viewOf, viewOrNone, viewSeq } from "./data";
 import { fetchFileList, filesClient, filesSeq, keptFiles, loadFiles, wantLine, wantWhole, type FilesOf } from "./files";
 import type { ChatView, FilesData, Turn } from "./types";
@@ -21,14 +21,14 @@ const view = (turns: Turn[]): ChatView => ({
 });
 const files = (turns: Turn[]): FilesData => ({ turns, turn: turns.length - 1, files: [], commands: [], home: "/h" });
 
-let served: Turn[], fetched: Record<string, unknown>[], hold: (() => void)[], fake: FakeGalaxia;
+let served: Turn[], fetched: Record<string, unknown>[], hold: (() => void)[], fake: FakeLighthouse;
 
 beforeEach(() => {
   filesClient.clear();
   served = [turn(0)];
   fetched = [];
   hold = [];
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
   answerFiles(async (args: Record<string, unknown>) => {
     fetched.push(args);
     const now = files(served);

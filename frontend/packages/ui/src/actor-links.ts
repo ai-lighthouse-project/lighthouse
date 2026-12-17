@@ -1,6 +1,6 @@
 // LINKS TO ACTORS in a message drawn (md.ts's box): an agent's `[words](ag://actors/<id>)` -- md.ts marks it
 // .ag-link.ag-actor, its id in data-actor -- and an actor's id its words name bare (a whole id, or its first 8 or more
-// characters, as `galaxia actors` and the actors_* tools name actors), made such a link where it names one actor the
+// characters, as `lighthouse actors` and the actors_* tools name actors), made such a link where it names one actor the
 // panel knows, and not in a block of code. Each drawn with the actor's avatar before its words (the mark an app's link
 // has: --ag-mark) and its name, id, group and status on hover; words that are only the actor's id -- a bare id, a span
 // of inline code that is only one, a link's words -- show its name instead (an id in a longer span of code, a command

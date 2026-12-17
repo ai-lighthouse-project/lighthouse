@@ -5,8 +5,8 @@
 // layer's reads, as the platform answers them: tests/test_platform_history.py.)
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Invalid, Refused } from "@galaxia/app";
-import type { JSONObject } from "@galaxia/app/system";
+import { Invalid, Refused } from "@lighthouse/app";
+import type { JSONObject } from "@lighthouse/app/system";
 import { complete, exported, outline, search, type Agents, type Jobs } from "./history/history.ts";
 import { dumps, length, slice, str, strip, thousands, truthy, words } from "./history/py.ts";
 import { CLIP, cut, fenced, part, render, type Picked } from "./history/render.ts";

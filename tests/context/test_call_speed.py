@@ -15,13 +15,13 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, REPO)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.interface import Event, EventType  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.store.overlay import Overlay  # noqa: E402
-from galaxia.agents.context.interface import Context, Policy, Property, Ref  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.context.interface import Event, EventType  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.store.overlay import Overlay  # noqa: E402
+from lighthouse.agents.context.interface import Context, Policy, Property, Ref  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 from joined import joined  # noqa: E402
 from test_core import PREAMBLE, conversation, output, user  # noqa: E402
 from test_core import call as tool_call  # noqa: E402

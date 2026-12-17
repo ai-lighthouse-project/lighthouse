@@ -5,7 +5,7 @@
 // agent is attached to every app (task_links.py). (DESIGN.md step 44) A task is an app with its own agents: only the
 // app makes one, and nothing is added to it or taken from it here. What is in a task, its lead and its state: tasks.ts.
 // What a press on an item does -- shown, opened, closed -- is here too.
-import { closable } from "@galaxia/ui/home/session";
+import { closable } from "@lighthouse/ui/home/session";
 import { appInfo, readApps } from "./apps";
 import { sys } from "./calls";
 import { keysOf } from "../frame/page";

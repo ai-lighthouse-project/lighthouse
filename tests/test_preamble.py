@@ -19,18 +19,18 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.knowledge.history import reads as view_reads
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
-from galaxia.agents.execution.model_calls.call import preamble_of  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.knowledge.history import reads as view_reads
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.model_calls.call import preamble_of  # noqa: E402
 
 if web is not None:
-    from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 

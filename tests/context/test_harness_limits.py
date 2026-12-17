@@ -9,7 +9,7 @@ import json
 import os
 import sqlite3
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
 from joined import joined  # noqa: E402
 import sys
 import tempfile
@@ -19,18 +19,18 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.config import within_limit  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import launcher as claude  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex_events  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import launcher as codex  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.config import within_limit  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import launcher as claude  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex_events  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import launcher as codex  # noqa: E402
 from channels import ch  # noqa: E402
 from test_core import PREAMBLE, SMALL, Recording, ScriptedLLM, conversation, long_turn  # noqa: E402
 import codex_items  # noqa: E402
@@ -144,7 +144,7 @@ class ServerLimitTest(unittest.TestCase):
 class RouteTest(unittest.TestCase):
     def test_the_url_s_limit_follows_its_label(self):
         try:
-            from galaxia.agents.execution.model_calls.relay import limit_of, route_of
+            from lighthouse.agents.execution.model_calls.relay import limit_of, route_of
         except ImportError:
             self.skipTest("the hook server needs aiohttp")
         label, rest = route_of("/h/demo/l/244800/v1/responses")

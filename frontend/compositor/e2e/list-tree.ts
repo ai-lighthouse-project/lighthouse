@@ -1,14 +1,14 @@
-// The list's tree as the specs fake it: the home's `nodes` and `items` (@galaxia/ui/home/list) made again from the views
+// The list's tree as the specs fake it: the home's `nodes` and `items` (@lighthouse/ui/home/list) made again from the views
 // the home once had in their place (`listViews`: the one tree from the list's top -- its folders and what is filed in
 // them -- its tasks, its hidden marks) as a test changes them (`withViews`) -- in a home it fakes, and wherever else the
 // tree comes, read on the platform at its `now`: a group's apps' list (`appsTreeAs`) and a change's answer (`treeNow`,
-// the shipped helpers' own: galaxia/testing/e2e/tree.ts, where an app's tests build the tree as its nodes instead). The
+// the shipped helpers' own: lighthouse/testing/e2e/tree.ts, where an app's tests build the tree as its nodes instead). The
 // page and the list take a tree read after the one they have in its place, and leave one read before (seen.ts's
 // takeTree): a home's, read before the apps' list they read last, is left -- so a test that fakes the tree in the home
 // fakes it there too. (`filedAlso`: the views with folders added and items filed, the rest as they were.)
 import type { Page } from "@playwright/test";
-import { listFrom, listViews, type ListHome, type ListViews } from "@galaxia/ui/home/list";
-import { treeNow as treeNowOf } from "../../../galaxia/testing/e2e/tree";
+import { listFrom, listViews, type ListHome, type ListViews } from "@lighthouse/ui/home/list";
+import { treeNow as treeNowOf } from "../../../lighthouse/testing/e2e/tree";
 import { listAppsAs } from "./list-calls";
 
 export { listFrom, listViews, type ListViews };
@@ -34,7 +34,7 @@ export const appsTreeAs = (page: Page, change: ViewsChange): Promise<void> =>
 
 /** The list's tree as a change of it answers it (tree.*'s `nodes`, `items`, `now`): the platform's as it is now, its
  * views as `change` makes them -- read after every tree the page and the list have, so taken in place of theirs. For a
- * test that answers the change itself. (The shipped helpers' treeNow, galaxia/testing/e2e/tree.ts, which an app's own
+ * test that answers the change itself. (The shipped helpers' treeNow, lighthouse/testing/e2e/tree.ts, which an app's own
  * tests build the tree with as nodes.) */
 export const treeNow = (page: Page, change: ViewsChange) => treeNowOf(page, (tree) => withViews(tree, change));
 

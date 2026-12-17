@@ -1,5 +1,5 @@
-"""The History view's agent-layer reads: an event as the transcript shows it (galaxia/agents/knowledge/history/
-parts.py); ag asked to build an actor's history (galaxia/agents/execution/runtime/builds.py); and the context model
+"""The History view's agent-layer reads: an event as the transcript shows it (lighthouse/agents/knowledge/history/
+parts.py); ag asked to build an actor's history (lighthouse/agents/execution/runtime/builds.py); and the context model
 asked once (`Home.complete`, what the context service's `complete` job runs for AgentAPI's `complete`), as a policy
 asks it. (The view itself, Chat's backend's -- its outline, search, export and model run, apps/chat/backend/src/history/
 -- went through the Python server's system tier here until step 15.12a; what the model made, the History view's
@@ -17,10 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.execution.runtime import builds  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.knowledge.history import parts  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.execution.runtime import builds  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.knowledge.history import parts  # noqa: E402
 
 
 def said(role, text):
@@ -95,7 +95,7 @@ class CompleteTest(unittest.TestCase):
     """The context model asked once (building.py's `Home.complete`: what the context service's `complete` job runs)."""
 
     def setUp(self):
-        from galaxia.agents.context.building import Home
+        from lighthouse.agents.context.building import Home
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.h = Home(self.tmp.name)

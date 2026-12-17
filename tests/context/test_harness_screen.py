@@ -1,4 +1,4 @@
-"""A terminal's screen read back (galaxia/utils/terminal/screen.py), and each harness's rule for what has the keys on it
+"""A terminal's screen read back (lighthouse/utils/terminal/screen.py), and each harness's rule for what has the keys on it
 (`Harness.box`): its message box, empty or holding something, or a dialog. The screens are drawn as Claude Code
 2.1.312 and codex 0.164.0 draw theirs (recorded in a pseudo-terminal), cut down to the rows the rules read."""
 import os
@@ -8,9 +8,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.utils.terminal.screen import Screen  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.utils.terminal.screen import Screen  # noqa: E402
 
 COLS, ROWS = 80, 14
 RULE = "─" * COLS

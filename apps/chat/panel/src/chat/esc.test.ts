@@ -1,11 +1,11 @@
 // Esc in Chat, and a message the harness took back (esc.ts): when the page may type Esc into an actor's terminal -- the
-// system tier's agents.interrupt, through the page's `galaxia`, played by a fake Lighthouse (@galaxia/kit/testing) -- when
+// system tier's agents.interrupt, through the page's `lighthouse`, played by a fake Lighthouse (@lighthouse/kit/testing) -- when
 // the message taken back is still in the harness's box untouched, and how it is put in Chat's message box and taken out
 // again. (These were tests/test_platform_esc.py's EscTest, on the old page's code.)
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { failure } from "@galaxia/protocol";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { failure } from "@lighthouse/protocol";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { actorOf, askOf, currentOf, fakeGalaxia, openingOf, sessionOf } from "../core/api/testing";
+import { actorOf, askOf, currentOf, fakeLighthouse, openingOf, sessionOf } from "../core/api/testing";
 import { change, chatOf, useActors } from "./actors";
 import { useChatData } from "./data";
 import { drafts, keepDraft } from "./drafts";
@@ -33,7 +33,7 @@ function actor(
   });
 }
 
-let fake: FakeGalaxia;
+let fake: FakeLighthouse;
 // the page's own message box for the actor (not React's): what it shows, as the page puts it there
 let box: string;
 const boxed = (t: string) => {
@@ -60,7 +60,7 @@ beforeEach(() => {
   useChatData.setState({ views: new Map() });
   keepDraft(A, "");
   box = "";
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
 });
 
 describe("Esc", () => {

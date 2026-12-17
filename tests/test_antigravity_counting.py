@@ -1,5 +1,5 @@
-"""Gemini's own counts of Antigravity's calls (galaxia/agents/execution/harnesses/agy/hook.py, on the
-shared counter, galaxia/agents/execution/model_calls/counting.py), against a stand-in for Gemini's
+"""Gemini's own counts of Antigravity's calls (lighthouse/agents/execution/harnesses/agy/hook.py, on the
+shared counter, lighthouse/agents/execution/model_calls/counting.py), against a stand-in for Gemini's
 models/<model>:countTokens whose every count is known: each part costs what its content says, and 2 more; a thought
 signature costs nothing to it, though the call itself is charged a token per 8 of its characters (`own_count`), as
 Gemini's calls are charged for them; a function response is refused without its call right before it, and a function call
@@ -21,12 +21,12 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.execution.harnesses.agy import adaptor as agy  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.adaptor import AntigravityAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.adaptor import ag_message  # noqa: E402
-from galaxia.agents.execution.harnesses.agy import hook as agy_ag  # noqa: E402
-from galaxia.agents.execution.harnesses.agy import hook as counting  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.hook import Counter, signature_chars  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy import adaptor as agy  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.adaptor import AntigravityAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.adaptor import ag_message  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy import hook as agy_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy import hook as counting  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.hook import Counter, signature_chars  # noqa: E402
 from context_lines import Requests, Typed  # noqa: E402
 
 MODEL = "gemini-4-argon"

@@ -1,6 +1,6 @@
-// The page around the panel (galaxia.js): who it is -- its origin, the only one listened to and posted to -- what the
-// panel's frame is bound to, and the panel's calls of it, by postMessage (@galaxia/protocol's page.ts).
-import { MARK, PageCalls } from "@galaxia/protocol";
+// The page around the panel (lighthouse.js): who it is -- its origin, the only one listened to and posted to -- what the
+// panel's frame is bound to, and the panel's calls of it, by postMessage (@lighthouse/protocol's page.ts).
+import { MARK, PageCalls } from "@lighthouse/protocol";
 
 const params = new URLSearchParams(location.search);
 export const HOST = params.get("host") || ""; // the platform's origin: the only one listened to, and posted to

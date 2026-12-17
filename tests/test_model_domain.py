@@ -12,11 +12,11 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model import agent, group, state  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
-from galaxia.agents.model.state import MEMORY_FIELDS, AgentState, Memory, StatusCode  # noqa: E402
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
-from galaxia.agents.execution.runtime import agents as kept_agents  # noqa: E402
+from lighthouse.agents.model import agent, group, state  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
+from lighthouse.agents.model.state import MEMORY_FIELDS, AgentState, Memory, StatusCode  # noqa: E402
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.execution.runtime import agents as kept_agents  # noqa: E402
 
 #: The reducer's memory as it was kept before it was typed (a snapshot's `memory`, by these names): the same names now.
 KEPT_BEFORE = ("now", "row", "harness", "created", "events", "last_event", "event_row", "conversation", "answers",
@@ -31,7 +31,7 @@ class DefaultsTest(unittest.TestCase):
         """Python 3.11's dataclasses refuse a default that can't be hashed, at import (Lighthouse runs on 3.11, CI's
         Python): a mapping proxy -- Event's NO_PROPERTIES -- is hashable from 3.12 on only, so a model that imports on
         a newer Python failed there. Checked here on any: each default hashed."""
-        import galaxia.agents.model as package
+        import lighthouse.agents.model as package
         for found in pkgutil.iter_modules(package.__path__):
             module = importlib.import_module(f"{package.__name__}.{found.name}")
             for kind in vars(module).values():
@@ -43,7 +43,7 @@ class DefaultsTest(unittest.TestCase):
                             hash(f.default)
 
     def test_an_event_with_no_properties_has_the_one_shared_none(self):
-        from galaxia.agents.model.event import NO_PROPERTIES, Event
+        from lighthouse.agents.model.event import NO_PROPERTIES, Event
         self.assertIs(Event(row=None, type="tick", at=None, agent=None).properties, NO_PROPERTIES)
 
 
@@ -57,7 +57,7 @@ class AgentIdTest(unittest.TestCase):
         self.assertEqual(kept_agents.aliases(self.ROWS), {"thread-9": "1111-bbbb"})
 
     def test_its_harness_s_own_id_names_it_whole(self):
-        """A codex thread the platform started under a channel of its own: its shell's CODEX_THREAD_ID, which `galaxia
+        """A codex thread the platform started under a channel of its own: its shell's CODEX_THREAD_ID, which `lighthouse
         actors` asks as, is its `harness_id` (step 26: a codex subagent closing itself from its shell)."""
         import dataclasses
         rows = [*self.ROWS, dataclasses.replace(self.ROWS[0], id="e63dd352-0000", harness="codex",
@@ -84,8 +84,8 @@ class GroupTest(unittest.TestCase):
 class HarnessTest(unittest.TestCase):
     def test_the_store_gives_the_default_to_an_agent_nothing_recorded_a_harness_for(self):
         import sqlite3
-        from galaxia.agents.execution import harnesses
-        from galaxia.agents.execution.runtime import agents as kept_agents
+        from lighthouse.agents.execution import harnesses
+        from lighthouse.agents.execution.runtime import agents as kept_agents
         self.assertEqual((kept_agents.harness_of(None), kept_agents.harness_of(""), kept_agents.harness_of("codex")),
                          ("claude", "claude", "codex"))
         self.assertEqual(harnesses.DEFAULT, agent.DEFAULT_HARNESS)
@@ -100,7 +100,7 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual((type(made.status), type(made.role)), (agent.RunPhase, agent.Role))
 
     def test_a_start_that_names_none_gets_the_default_where_its_spec_is_made(self):
-        from galaxia.agents.protocols.agent_api import StartSpec
+        from lighthouse.agents.protocols.agent_api import StartSpec
         self.assertEqual(StartSpec(group="g", cwd="/").harness, agent.DEFAULT_HARNESS)
         self.assertEqual(StartSpec.from_dict({"group": "g", "cwd": "/"}).harness, agent.DEFAULT_HARNESS)
 
@@ -143,9 +143,9 @@ class AgentStateTest(unittest.TestCase):
 
     def test_the_reducer_s_state_is_the_domain_s_and_the_view_answers_the_wire_s(self):
         from test_state_step import event
-        from galaxia.agents.protocols import agent_api as wire
-        from galaxia.agents.model.state import SAYS, says
-        from galaxia.agents.knowledge.state import status
+        from lighthouse.agents.protocols import agent_api as wire
+        from lighthouse.agents.model.state import SAYS, says
+        from lighthouse.agents.knowledge.state import status
         s = reducer.step(None, event("user_message", 1, 5.0, "a1", text="hi"))
         self.assertIsInstance(s, AgentState)
         self.assertEqual(list(says(s)), list(SAYS))

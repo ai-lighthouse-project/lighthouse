@@ -73,7 +73,7 @@
   background: var(--s1); color: #fff; font: inherit; font-size: var(--fs-meta); font-weight: 600; line-height: 1.3; }
 .row-menu .agent-line .al-go:hover, .row-menu .agent-line .al-go:focus-visible { background: var(--s1); filter: brightness(1.08); outline: none; }
 .row-menu .agent-line .at { padding: 0 8px 3px 32px; color: var(--muted); font-size: var(--fs-meta); line-height: 1.35; }
-/* the open chip's box: its choices, or Where's (@galaxia/ui's WhereBox: the machine, the folder and its Browse…, the
+/* the open chip's box: its choices, or Where's (@lighthouse/ui's WhereBox: the machine, the folder and its Browse…, the
    folders its agents work in) */
 .row-menu .agent-line .al-box { display: grid; gap: 6px; min-width: 0; margin: 0 4px 4px 32px; padding: 6px; border: 1px solid var(--grid);
   border-radius: 6px; font-size: var(--fs-meta); color: var(--ink-2); }
@@ -322,7 +322,7 @@ button.agent-group.fold-more { text-transform: none; letter-spacing: 0; font-wei
 .agent .a-acts .row-more:hover { background: var(--wash); color: var(--ink); }
 .agent .c-badges { display: inline-flex; gap: 2px; align-items: center; }
 
-/* NOTIFICATIONS: an app with a notification the reader has not seen (@galaxia/ui/home/status.ts's NOTIFIED) -- its dot
+/* NOTIFICATIONS: an app with a notification the reader has not seen (@lighthouse/ui/home/status.ts's NOTIFIED) -- its dot
    (rose, ringed as one that wants the reader), its count on group, folder, rail and card lines, the bar's -- and the
    notifications listed in its card, each opening the app: the newest first, those not yet seen in the ink, the others
    dimmed. (The pop-ups are Notifications', apps/notifications, in the screen's corner.) */

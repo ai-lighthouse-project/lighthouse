@@ -1,7 +1,7 @@
-// What Chat shows of each actor it draws, followed through the page's `galaxia` alone (core/features/galaxia.ts: DESIGN.md,
+// What Chat shows of each actor it draws, followed through the page's `lighthouse` alone (core/features/lighthouse.ts: DESIGN.md,
 // "The end", step 4): two streams for each actor a pane shows, at once and as each changes -- its conversation as Chat's
 // backend makes its view of it (`chat`: apps/chat/backend's view, of the agent's events: `chat/<agent>/watch`, frames
-// over the panel's own connection, galaxia.stream), and the system tier's agents.view for the actor as the home lists
+// over the panel's own connection, lighthouse.stream), and the system tier's agents.view for the actor as the home lists
 // it (`actor`), the harnesses' facts (`harnesses`) and what ag recorded of it (`detail`). Not the page's own stream
 // (features/page/stream.ts), which carries the home. Each item kept (data.ts) and drawn: Chat's frame draws itself as
 // its view comes (ChatMain.tsx); the rest of the card is drawn with the pane (the host's `redraw`).
@@ -12,9 +12,9 @@
 // shown), and what came of it let go of with it (`onDetail`'s null), so none is drawn stale once it is wanted again; none while the page is not live (paused: its streams closed, as the
 // page's are; or a snapshot, no server). One the platform ends (restarting: the connection gone) is opened again a
 // second later, as the Terminal's is, from all of it: a new stream starts with the whole view.
-import type { GalaxiaStream } from "@galaxia/protocol";
-import { patched, PatchError, type Patch } from "@galaxia/turns/patch";
-import { galaxia } from "../core/features";
+import type { LighthouseStream } from "@lighthouse/protocol";
+import { patched, PatchError, type Patch } from "@lighthouse/turns/patch";
+import { lighthouse } from "../core/features";
 import { parse } from "../core/model/keys";
 import { useChatData } from "./data";
 import { takeChatView } from "./files-view";
@@ -58,19 +58,19 @@ export function onHarnesses(fn: (h: NonNullable<ViewItem["harnesses"]>) => void)
   harnessesTo = fn;
 }
 
-/** A frame of a backend's stream (galaxia.stream's): its head, and its bytes (none here). */
-interface GalaxiaFrame {
+/** A frame of a backend's stream (lighthouse.stream's): its head, and its bytes (none here). */
+interface LighthouseFrame {
   head: Record<string, unknown>;
   data: Uint8Array | null;
 }
 
 /** An actor followed: its agents.view stream, its view's from Chat's backend, and its detail's while it is wanted. */
 interface Followed {
-  actor: GalaxiaStream<ViewItem>;
-  chat: GalaxiaStream<GalaxiaFrame>;
+  actor: LighthouseStream<ViewItem>;
+  chat: LighthouseStream<LighthouseFrame>;
   /** agents.view, its `detail` alone: open while the frame wants it (`detailWhen`), else null */
-  detail: GalaxiaStream<ViewItem> | null;
-  reply: GalaxiaStream<{ live_reply?: unknown }> | null;
+  detail: LighthouseStream<ViewItem> | null;
+  reply: LighthouseStream<{ live_reply?: unknown }> | null;
   /** an item of any of them come: kept and drawn, if the actor is still shown */
   take: (item: ViewItem) => void;
   /** one of them ended: all let go of, followed again a second later if the platform ended it */
@@ -80,14 +80,14 @@ const followed = new Map<string, Followed>();
 const enc = encodeURIComponent;
 
 /** The actor's conversation as Chat's backend makes its view of it: at once and as it changes -- frames, the first
- * {view, seq}, each after {patch}: what changed since (@galaxia/turns' patch.ts). `again`: read whole again, a patch
+ * {view, seq}, each after {patch}: what changed since (@lighthouse/turns' patch.ts). `again`: read whole again, a patch
  * the pane could not take (the backend logs why). */
-const chatStream = (group: string, id: string, again?: string): GalaxiaStream<GalaxiaFrame> =>
-  galaxia.stream(`chat/${enc(id)}/watch`, {
+const chatStream = (group: string, id: string, again?: string): LighthouseStream<LighthouseFrame> =>
+  lighthouse.stream(`chat/${enc(id)}/watch`, {
     group,
     visible: String(TURNS_SHOWN),
     ...(again ? { again } : {}),
-  }) as unknown as GalaxiaStream<GalaxiaFrame>;
+  }) as unknown as LighthouseStream<LighthouseFrame>;
 
 /** Each actor's view as its stream made it last, by its frames' `seq`: what its next patch is taken on (step 36's 3a). */
 const lastView = new Map<string, { seq: number; view: Record<string, unknown> }>();
@@ -98,7 +98,7 @@ export const viewsReadAgain = (): number => readAgain;
 
 /** A frame of the actor's view's stream taken: a view whole, kept; a patch, taken on the view of its base -- or, on
  * any doubt (no such base, one that does not fit), the view read whole again, never a view a whole one would not be. */
-function chatFrame(actor: string, f: Followed, frame: GalaxiaFrame): void {
+function chatFrame(actor: string, f: Followed, frame: LighthouseFrame): void {
   const head = frame.head || {};
   if ("view" in head) {
     lastView.set(actor, { seq: Number(head.seq ?? 0), view: head.view as Record<string, unknown> });
@@ -133,7 +133,7 @@ function readWhole(actor: string, f: Followed, why: string): void {
 }
 
 /** The actor's view's stream `s`, its frames taken while it is the actor's (`f.chat`), its end the actor's. */
-function chatOf(actor: string, f: Followed, s: GalaxiaStream<GalaxiaFrame>): GalaxiaStream<GalaxiaFrame> {
+function chatOf(actor: string, f: Followed, s: LighthouseStream<LighthouseFrame>): LighthouseStream<LighthouseFrame> {
   s.on((frame) => {
     if (f.chat === s) chatFrame(actor, f, frame);
   });
@@ -196,8 +196,8 @@ function open(actor: string): void {
   const { group, id } = parse(actor);
   lastView.delete(actor); // (a new stream: its first frame whole)
   const f: Followed = {
-    actor: galaxia.system.agents.view(id, { group, actor: true }) as GalaxiaStream<ViewItem>,
-    chat: null as unknown as GalaxiaStream<GalaxiaFrame>, // (chatOf's, below)
+    actor: lighthouse.system.agents.view(id, { group, actor: true }) as LighthouseStream<ViewItem>,
+    chat: null as unknown as LighthouseStream<LighthouseFrame>, // (chatOf's, below)
     detail: null,
     reply: null,
     take: (item) => {
@@ -225,12 +225,14 @@ function open(actor: string): void {
   f.chat = chatOf(actor, f, chatStream(group, id));
   void f.actor.done.then(f.ended);
   detailFollowed(actor, f);
-  if (galaxia.has("agents.live_reply")) followReplies(actor, f);
+  if (lighthouse.has("agents.live_reply")) followReplies(actor, f);
 }
 
 function followReplies(actor: string, f: Followed): void {
   const { group, id } = parse(actor);
-  const stream = (f.reply = galaxia.system.agents.liveReply(id, { group }) as GalaxiaStream<{ live_reply?: unknown }>);
+  const stream = (f.reply = lighthouse.system.agents.liveReply(id, { group }) as LighthouseStream<{
+    live_reply?: unknown;
+  }>);
   stream.on((item) => {
     if (f.reply === stream && P().live()) takeLiveReply(actor, item.live_reply);
   });
@@ -250,7 +252,7 @@ function detailFollowed(actor: string, f: Followed): void {
   const want = detailWanted(actor);
   if (want && !f.detail) {
     const { group, id } = parse(actor);
-    const s = galaxia.system.agents.view(id, { group, detail: true }) as GalaxiaStream<ViewItem>;
+    const s = lighthouse.system.agents.view(id, { group, detail: true }) as LighthouseStream<ViewItem>;
     f.detail = s;
     s.on((item) => {
       if (f.detail === s) f.take(item);
@@ -308,7 +310,7 @@ export function settle(): void {
 export function readOnce(actor: string): Promise<void> {
   if (followed.has(actor)) return Promise.resolve();
   const { group, id } = parse(actor);
-  const s = galaxia.system.agents.view(id, { group, actor: true }) as GalaxiaStream<ViewItem>;
+  const s = lighthouse.system.agents.view(id, { group, actor: true }) as LighthouseStream<ViewItem>;
   const record = new Promise<void>((done) => {
     s.on((item) => {
       takeItem(actor, item);
@@ -319,7 +321,7 @@ export function readOnce(actor: string): Promise<void> {
     });
     void s.done.then(() => done());
   });
-  const view = galaxia
+  const view = lighthouse
     .request(`chat/${enc(id)}`, undefined, { query: { group } })
     .then((v) => takeItem(actor, { chat: v }))
     .catch(() => {});

@@ -1,5 +1,5 @@
 // How Chat shows an artifact -- what an agent made for the user to look at (the agent layer's finders, the view's
-// `artifacts`: @galaxia/turns' artifacts.ts) -- by its kind: what it is called, its icon, and where a click takes the
+// `artifacts`: @lighthouse/turns' artifacts.ts) -- by its kind: what it is called, its icon, and where a click takes the
 // user. A kind with no display here is shown by its title, opened by its link where it has one (FALLBACK).
 //
 //   displayOf(kind)   its display: DISPLAYS', else FALLBACK
@@ -15,7 +15,7 @@ import type { Artifact } from "../types";
 export interface ArtifactDisplay {
   /** what one is called, as a word on its card */
   word: string;
-  /** its icon: a stroke path in a 16x16 box (@galaxia/ui's StrokeIcon) */
+  /** its icon: a stroke path in a 16x16 box (@lighthouse/ui's StrokeIcon) */
   icon: string;
   /** what a card names one whose source named none */
   untitled: string;

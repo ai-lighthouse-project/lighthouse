@@ -22,6 +22,6 @@ export interface BadgeShown {
   tip: string;
 }
 /** (1.4) The type an HTML5 drag of a row carries its item as (JSON: {kind, label, ...}, as ui.drag names one). */
-export const ITEM_TYPE = "application/x-galaxia-item";
+export const ITEM_TYPE = "application/x-lighthouse-item";
 /** The root's attribute while such a drag goes. */
 export const ITEM_DRAG = "data-item-drag";

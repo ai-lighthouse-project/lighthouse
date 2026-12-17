@@ -1,4 +1,4 @@
-"""Codex sessions started from the platform (galaxia/agents/execution/runtime/sessions.py): a turn per process through
+"""Codex sessions started from the platform (lighthouse/agents/execution/runtime/sessions.py): a turn per process through
 `ag ... codex exec`, the interactive UI in a terminal, and the session kept under the platform's id
 from its start (`ag --channel`), codex's own thread its `harness_id` -- here a fake ag standing in for
 codex. No real agent runs."""
@@ -15,12 +15,12 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import actions, sessions  # noqa: E402
-from galaxia.agents.model.agent import Agent  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.knowledge.agents.agents import session_of  # noqa: E402
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import actions, sessions  # noqa: E402
+from lighthouse.agents.model.agent import Agent  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.knowledge.agents.agents import session_of  # noqa: E402
 
 THREAD = "01a16f39-7f0a-7531-a545-d854579d7d68"
 # A fake `ag ... codex`: writes its arguments to $FAKE_AG_LOG. `app-server` speaks its app server's JSON-RPC as its
@@ -51,9 +51,9 @@ FAKE_AG = textwrap.dedent("""
     log.write(json.dumps({"argv": argv, "cwd": os.getcwd()}) + "\\n"); log.flush()
     channel = argv[argv.index("--channel") + 1] if "--channel" in argv else thread
     sys.path.insert(0, %(root)r)
-    from galaxia.agents.context.store import connection, operations, paths
-    from galaxia.agents.context.interface import Event, EventType, Property
-    with paths.at(os.environ["GALAXIA_HOME"]):
+    from lighthouse.agents.context.store import connection, operations, paths
+    from lighthouse.agents.context.interface import Event, EventType, Property
+    with paths.at(os.environ["LIGHTHOUSE_HOME"]):
         conn = connection.connect(gatherer)
     call = {"kind": "turn", "harness": "codex", "run": str(os.getpid()), **({"session": thread} if thread != channel else {})}
     made = operations.register_type(conn, EventType("model_call", (Property("channel"), Property("cwd"))))
@@ -66,7 +66,7 @@ FAKE_AG = textwrap.dedent("""
         if not got or got == b"\\x04":
             sys.exit(0)
 """) % {"thread": THREAD, "root": os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "stand_in": os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "galaxia", "agents",
+        "stand_in": os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lighthouse", "agents",
                                  "execution", "harnesses", "stub", "stand_in.py")}
 
 
@@ -85,7 +85,7 @@ class CodexBase(unittest.TestCase):
         with open(fake, "w") as fh:
             fh.write(FAKE_AG)
         self.log = os.path.join(self.tmp.name, "fake.log")
-        self.env = unittest.mock.patch.dict(os.environ, {"GALAXIA_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": self.log,
+        self.env = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": self.log,
                                                          "FAKE_AG_DELAY": "0"})
         self.env.start()
         os.makedirs(platform_home.HOME, exist_ok=True)   # a message to its app server; ChatTerminalTest: the default
@@ -219,7 +219,7 @@ class ExecTest(CodexBase):
     def test_an_approval_it_asks_is_recorded_and_answered_through_its_driver(self):
         """A command approval its app server asks (no record or hook of codex's says so): the platform records it asked
         (`asked`, under its own key), Chat's answer goes to its driver and settles it, and the turn goes on."""
-        from galaxia.agents.model.ask import Asked, Choice
+        from lighthouse.agents.model.ask import Asked, Choice
         recorded = []
         with unittest.mock.patch.object(actions, "record", lambda group, channel, events: recorded.extend(events)):
             sid = self.s.create("g", self.work, harness="codex").id
@@ -315,16 +315,16 @@ class TerminalTest(CodexBase):
 
 class DataTest(CodexBase):
     def test_a_codex_session_with_a_directory_can_be_messaged(self):
-        from galaxia.agents.knowledge.agents.home_reads import AgentRead
-        from galaxia.agents.knowledge.agents.records import Entry
+        from lighthouse.agents.knowledge.agents.home_reads import AgentRead
+        from lighthouse.agents.knowledge.agents.records import Entry
         self.assertTrue(view_status.chattable(Entry(read=AgentRead(channel="c", harness="codex", cwd="/w"))))
         self.assertFalse(view_status.chattable(Entry(read=AgentRead(channel="c", harness="pi", cwd="/w"))))
 
     @unittest.skipUnless(sys.platform in ("linux", "darwin"), "neither Linux nor macOS: no parent read")
     def test_the_platform_s_own_terminal_is_its_own_though_codex_calls_from_a_child(self):
         import subprocess
-        from galaxia.agents.knowledge.agents.home_reads import AgentRead
-        from galaxia.agents.knowledge.agents.records import Entry
+        from lighthouse.agents.knowledge.agents.home_reads import AgentRead
+        from lighthouse.agents.knowledge.agents.records import Entry
         child = subprocess.Popen(["sleep", "30"])            # codex's real codex, under the wrapper the platform ran
         wrapper = subprocess.Popen([sys.executable, "-c", "import subprocess; c = subprocess.Popen(['sleep', '30']); "
                                     "print(c.pid, flush=True); c.wait()"], stdout=subprocess.PIPE, text=True)

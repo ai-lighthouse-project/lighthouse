@@ -1,4 +1,4 @@
-// When the closed turns' revision changes (@galaxia/turns' indexed.ts, agent.ts's apply): Chat's panel keeps the
+// When the closed turns' revision changes (@lighthouse/turns' indexed.ts, agent.ts's apply): Chat's panel keeps the
 // earlier turns it read by this revision, so a new revision draws each of them loading and reads it again. Work in the
 // latest turn -- its thinking and text, its calls and their results, model calls and their reads, a program's own rows,
 // a new opening and the records of its send -- keeps the revision and what was read of the closed turns; what changes a
@@ -6,8 +6,8 @@
 // report, a scheduled prompt relabelling an opening -- makes a new one, and the view then matches a fresh replay.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { AgentView } from "@galaxia/turns/agent";
-import type { Event, Source } from "@galaxia/turns/types";
+import { AgentView } from "@lighthouse/turns/agent";
+import type { Event, Source } from "@lighthouse/turns/types";
 import { AGENT, Log, T } from "./views.fixture.ts";
 
 const text = (t: string) => [{ kind: "text", role: "assistant", text: t }] as Event["parts"];

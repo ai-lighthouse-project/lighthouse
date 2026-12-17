@@ -1,13 +1,13 @@
 // Sending from a message box (send.ts): the message shown as sent at once and the box emptied; on a failure the words
 // back as the actor's draft and why kept for the line under the box (SendError.tsx); the platform's own commands done,
 // not sent; a harness's "/" command not shown pending, its terminal shown; nothing sent while another process holds it
-// or a message is on its way -- each send agents.send, through the page's `galaxia` (a fake's). And the line under the
+// or a message is on its way -- each send agents.send, through the page's `lighthouse` (a fake's). And the line under the
 // box (SendError.tsx), the header's controls (Controls.tsx).
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { failure } from "@galaxia/protocol";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { failure } from "@lighthouse/protocol";
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { actorOf, fakeGalaxia, sessionOf } from "../core/api/testing";
+import { actorOf, fakeLighthouse, sessionOf } from "../core/api/testing";
 import { chatOf, useActors, viewTaken } from "./actors";
 import { drawControls, type ControlsProps } from "./Controls";
 import { drafts, keepDraft } from "./drafts";
@@ -22,7 +22,7 @@ const errLine = (props: SendErrorProps): HTMLElement =>
   render(<SendError {...props} />).container.firstElementChild as HTMLElement;
 let answer: (args: Record<string, unknown>) => unknown;
 let calls: string[];
-let fake: FakeGalaxia;
+let fake: FakeLighthouse;
 /** Each message sent, as agents.send was called. */
 const posted = () => fake.made("agents.send");
 
@@ -47,7 +47,7 @@ beforeEach(() => {
   useActors.setState({ all: new Map() });
   answer = (a) => ({ channel: a.channel, queued: false, terminal: false });
   calls = [];
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
   fake.answers["agents.send"] = (a: Record<string, unknown>) => answer(a);
 });
 

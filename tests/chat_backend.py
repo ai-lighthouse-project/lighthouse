@@ -1,6 +1,6 @@
-"""Chat's backend's view and a turn's files (@galaxia/turns, frontend/packages/turns: DESIGN.md "Step 11b: the plan") of a database
+"""Chat's backend's view and a turn's files (@lighthouse/turns, frontend/packages/turns: DESIGN.md "Step 11b: the plan") of a database
 at a moment, for the tests: the backend run in Node (its driver.ts), its pages and bodies answered here from the
-database by the agent layer's own reading (galaxia/agents/knowledge/history/events.py, as AgentAPI's `events` and the
+database by the agent layer's own reading (lighthouse/agents/knowledge/history/events.py, as AgentAPI's `events` and the
 system tier answer them, through JSON), and the agent's own now made as the home makes it (`agent_now`: status.py's
 `with_state` of the reducer replayed over the database and what is seen of the process).
 
@@ -25,21 +25,21 @@ from typing import Any, List, Optional
 import atexit
 import time
 
-from galaxia.agents.execution.harnesses import registry
-from galaxia.agents.protocols.agent_api import EventPage
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents import log as agent_log
-from galaxia.agents.knowledge.agents import home_reads
-from galaxia.agents.knowledge.agents.home_reads import AgentRead
-from galaxia.agents.knowledge.agents import agents as view_agents
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.knowledge.agents.records import Entry, wire
-from galaxia.agents.knowledge.history import events, turn_files
-from galaxia.agents.knowledge.agents import records as view_records
-from galaxia.agents import db as store
+from lighthouse.agents.execution.harnesses import registry
+from lighthouse.agents.protocols.agent_api import EventPage
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents import log as agent_log
+from lighthouse.agents.knowledge.agents import home_reads
+from lighthouse.agents.knowledge.agents.home_reads import AgentRead
+from lighthouse.agents.knowledge.agents import agents as view_agents
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.knowledge.agents.records import Entry, wire
+from lighthouse.agents.knowledge.history import events, turn_files
+from lighthouse.agents.knowledge.agents import records as view_records
+from lighthouse.agents import db as store
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TURNS = os.path.join(ROOT, "frontend", "packages", "turns")      # @galaxia/turns: what Chat's backend makes its views with
+TURNS = os.path.join(ROOT, "frontend", "packages", "turns")      # @lighthouse/turns: what Chat's backend makes its views with
 DRIVER = os.path.join(TURNS, "src", "driver.ts")
 PREVIEW = 4000                  # a page's preview, unless asked otherwise (the system tier's)
 #: What each view makes its own way (module doc): left out of the comparison.
@@ -49,7 +49,7 @@ OWN = ("version", "_took")
 def agent_now(conn, channel: str, session: Optional[dict], at: float, group: str = "g") -> dict:
     """The agent's own now, as AgentAPI's agent_now (status.py's `with_state` of its record) makes it -- of the reducer
     replayed over `conn` (follow.py's `replayed`) and what is seen of its process, the session's row `session`."""
-    from galaxia.agents.knowledge.state import follow
+    from lighthouse.agents.knowledge.state import follow
     state = follow.replayed(conn, [channel], registry.info).get(channel) if conn is not None and agent_log.CHANNEL in \
         agent_log.columns(conn, "events") else None
     from session_rows import listed
@@ -252,7 +252,7 @@ HELD = ("n", "row_id", "at", "text", "kind", "sender", "more", "calls")
 
 
 def unfolded(view: dict) -> dict:
-    """`view` with each run of a turn's replies it sent outlined (step 36's (B): @galaxia/turns' outline.ts
+    """`view` with each run of a turn's replies it sent outlined (step 36's (B): @lighthouse/turns' outline.ts
     `foldOutlined`) put back as the panel puts them (view.ts's `unfold`): each its kind, type and sender alone; and
     each reply compared with one so (`OUTLINED`) by those alone."""
     out = dict(view)

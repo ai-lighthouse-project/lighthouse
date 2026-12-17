@@ -1,8 +1,8 @@
-// The apps' panels' kit (kit.js, served to each panel at /_galaxia/kit.js), loaded as a panel loads it.
+// The apps' panels' kit (kit.js, served to each panel at /_lighthouse/kit.js), loaded as a panel loads it.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { ago } from "@galaxia/ui/format";
+import { ago } from "@lighthouse/ui/format";
 
 type Kit = {
   el: (tag: string, attrs?: Record<string, unknown>, ...kids: unknown[]) => HTMLElement;

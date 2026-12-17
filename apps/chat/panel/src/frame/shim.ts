@@ -10,9 +10,9 @@
 //
 // And `say`, a short note in the page (what went wrong: an image not attached, an Esc not taken): the system tier's
 // notify.say now, kept here for the code that says it.
-import { MARK } from "@galaxia/protocol";
+import { MARK } from "@lighthouse/protocol";
 import { el } from "../core/page/dom";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { appMessageOf, noticeOf, type AppMessage, type AppSender, type MessageDef, type Notice } from "../chat/notice";
 
 const params = new URLSearchParams(location.search);
@@ -32,7 +32,7 @@ let apps: SaidApp[] = [];
 
 /** A short note in the page, for a moment (the system tier's notify.say). */
 export function say(text: string): void {
-  void galaxia.system.notify.say(String(text)).catch(() => {});
+  void lighthouse.system.notify.say(String(text)).catch(() => {});
 }
 
 /** The app of the installed apps that wrote a message (one holding its [asked] `when`), and its pattern's match. */

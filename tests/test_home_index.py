@@ -1,4 +1,4 @@
-"""The home's index (galaxia/agents/knowledge/agents/home_index.py) on a home made up as tests/probe/big_home.py makes
+"""The home's index (lighthouse/agents/knowledge/agents/home_index.py) on a home made up as tests/probe/big_home.py makes
 one, small: a group of 40 actors (and the seed's two) -- one long session, a few middling, most short, some at work --
 in the home's one database. Each read of the index is the SQL read of every agent (`_agents`) to the field, after each
 of a few rounds of writes to random actors, and what a read costs is what was written since: as many rows folded in as
@@ -21,12 +21,12 @@ sys.path.insert(0, os.path.join(HERE, "probe"))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import big_home  # noqa: E402
-from galaxia.agents.knowledge.agents import placement
-from galaxia.agents.knowledge.agents import agents as view_agents
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.agents import home_index  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.knowledge.agents import home_reads  # noqa: E402
+from lighthouse.agents.knowledge.agents import placement
+from lighthouse.agents.knowledge.agents import agents as view_agents
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.agents import home_index  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.knowledge.agents import home_reads  # noqa: E402
 
 
 def started_by(by, event_id, subagent=None):
@@ -39,12 +39,12 @@ def started_by(by, event_id, subagent=None):
 class BigHomeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         cls.tmp = tempfile.TemporaryDirectory()
         cls.saved = paths.TRACE_DIR, paths.HOME, where.home()
         home = os.path.join(cls.tmp.name, "home")
-        cls.env = unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": home})
+        cls.env = unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": home})
         cls.env.start()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             cls.made = big_home.build(home, actors=40, long=1, long_events=6000, medium=4,
@@ -52,8 +52,8 @@ class BigHomeTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         paths.TRACE_DIR, paths.HOME, home = cls.saved
         where.point_at(home)
         cls.env.stop()
@@ -83,7 +83,7 @@ class BigHomeTest(unittest.TestCase):
         message, an answer, a user's message, a recap or a name, now and then a model call -- or who started it
         (`started_by`, the agent layer's record). `tag` in what names them: an answer's id is its record's, and one
         written again is not stored again."""
-        from galaxia.agents.execution.harnesses import records
+        from lighthouse.agents.execution.harnesses import records
         asks = []
         for i in range(n):
             channel = rnd.choice(among or self.made["channels"])
@@ -123,7 +123,7 @@ class BigHomeTest(unittest.TestCase):
             self.assertEqual(folded, 25)                   # what was written, alone
 
     def test_who_started_an_agent_is_its_newest_started_by_record(self):
-        """Step 26: the agent layer's `started_by` record in an agent's channel, as `galaxia actors new` writes it -- the
+        """Step 26: the agent layer's `started_by` record in an agent's channel, as `lighthouse actors new` writes it -- the
         newest one's `by`, and whether as a subagent, in the index and the SQL read alike; and on the home's record of it.
         One started here with no message yet (of its session's row alone) has it too."""
         one, other = self.made["channels"][:2]
@@ -136,7 +136,7 @@ class BigHomeTest(unittest.TestCase):
         by = {a.channel: (a.started_by, a.subagent) for a in mine}
         self.assertEqual((by[one], by[other]), (("lead-2", True), (None, False)))
         self.assertNotIn("fresh-1", by)                 # records alone: no agent of the list until its first message
-        from galaxia.agents.model.agent import Agent, Listed
+        from lighthouse.agents.model.agent import Agent, Listed
         fresh = Listed(agent=Agent(id="fresh-1", group=self.made["group"], harness="claude", cwd="/w",
                                    permission_mode="auto", created_at="2026-12-04T00:00:00+00:00"))
         records = {a["channel"]: a for a in view_home.group_agents(self.made["group"], [fresh])}
@@ -301,8 +301,8 @@ class BigHomeTest(unittest.TestCase):
     def test_names_and_starts_are_read_again_only_once_one_of_theirs_is_written(self):
         """names_of and starts_of (home_reads.py's `_kept`) read their records again only once one is written, or one
         goes (the database made again): each what a read now gives, a copy of its own to its caller."""
-        from galaxia.agents.execution.harnesses import records
-        from galaxia.agents import log as agent_log
+        from lighthouse.agents.execution.harnesses import records
+        from lighthouse.agents import log as agent_log
         conn = store.group_db(self.made["group"])
         self.addCleanup(conn.close)
         one = self.made["channels"][5]                          # (not the first two: another test's)
@@ -346,9 +346,9 @@ class BigHomeTest(unittest.TestCase):
         """A read of the home, rounds of writes apart (names, starts, messages, recaps among them), is the same read
         made at that moment with nothing of names_of's, starts_of's or the index's times kept -- one of its sessions
         with no message yet named and started by another, so that its names and starts are read."""
-        from galaxia.agents.execution.harnesses import records
-        from galaxia.agents import log as agent_log
-        from galaxia.agents.model.agent import Agent, Listed
+        from lighthouse.agents.execution.harnesses import records
+        from lighthouse.agents import log as agent_log
+        from lighthouse.agents.model.agent import Agent, Listed
         fresh = Listed(agent=Agent(id="fresh-k", group=self.made["group"], harness="claude", cwd="/w",
                                    permission_mode="auto", created_at="2026-12-04T00:00:00+00:00"))
         kept, rnd, at = view_home.Kept(), random.Random(11), time.time()
@@ -368,7 +368,7 @@ class BigHomeTest(unittest.TestCase):
             self.assertEqual((fresh_k["name"]["text"], fresh_k["started_by"]), (f"fresh {n}", f"lead-{n}"))
 
     def test_the_index_s_times_are_turned_once_as_the_log_turns_them(self):
-        from galaxia.agents import log as agent_log
+        from lighthouse.agents import log as agent_log
         texts = ["2026-12-06T20:43:00.123456+00:00", "2026-12-06T20:43:00Z", "2026-12-06T20:43:00", "not a time", ""]
         for v in texts * 2 + [None, 3.5, 7]:
             self.assertEqual(home_index._seconds(v), agent_log.seconds(v))

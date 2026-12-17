@@ -1,5 +1,5 @@
 // What an agent made for the user to look at, as Chat's view keeps it -- the agent layer's `artifacts` on a part
-// (galaxia/agents/knowledge/history/artifacts.py: a page it published, a visualization drawn live in its reply), each
+// (lighthouse/agents/knowledge/history/artifacts.py: a page it published, a visualization drawn live in its reply), each
 // whatever found it:
 //
 //   keep(head, found, o, at, row)  a part's artifacts into its turn's head: `artifacts`, once each by its key (its latest

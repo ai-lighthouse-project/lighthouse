@@ -69,15 +69,15 @@ describe("an app's name", () => {
     ...over,
   });
   it("is its kind when it works only in its agents' own folder, which it titled itself by", () => {
-    const o = browser({ title: "agent", folder: "/home/u/.galaxia/apps/browser/agent" });
+    const o = browser({ title: "agent", folder: "/home/u/.lighthouse/apps/browser/agent" });
     expect(appShown(o)).toBe("Browser");
     expect(appTitle(o)).toBe("Browser");
   });
   it("is its folder's where the user gave it one, even one called agent, and the user's name over either", () => {
     expect(appShown(browser({ title: "agent", folder: "/home/u/work/agent" }))).toBe("agent");
     expect(appShown(browser({ title: "papers", folder: "/home/u/papers" }))).toBe("papers");
-    expect(appShown(browser({ title: "agent", folder: "/home/u/.galaxia/apps/browser/agent", name: "Flights" }))).toBe(
-      "Flights",
-    );
+    expect(
+      appShown(browser({ title: "agent", folder: "/home/u/.lighthouse/apps/browser/agent", name: "Flights" })),
+    ).toBe("Flights");
   });
 });

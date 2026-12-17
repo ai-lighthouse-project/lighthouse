@@ -1,5 +1,5 @@
 // Chat's host in its frame (chat/link.ts's ChatHost, the page's app/links/chat.ts as was): what Chat takes of what is
-// around it -- here the frame's own, and the page's through the panel's `galaxia` -- and of the pane's other views
+// around it -- here the frame's own, and the page's through the panel's `lighthouse` -- and of the pane's other views
 // beside it, now code of the same app. And the History view's host (history/host.ts). Each part read as it is when Chat
 // asks. Its three parts, as DESIGN.md's step 4a said they would become:
 //
@@ -14,7 +14,7 @@ import type { ChatView, ChatViewDef, FeedDef } from "../chat/views";
 import { BackgroundNote } from "../chat/Background";
 import { setChatHost, type ChatHost, type Pane } from "../chat/link";
 import type { Actor } from "../chat/types";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { el, svgEl } from "../core/page/dom";
 import { ICONS } from "../core/page/icons";
 import { harnessBadge, harnessLogo, harnessName } from "../core/page/harness";
@@ -44,7 +44,7 @@ import { canMinimize, chatMin, ME_MARKS, MINI_VIEW, setChatMin } from "./mini";
 import { allPanes, drawingPane, paneAt, paneInfo, paneKey, paneOf, paneWith } from "./pane";
 import { appMessage, appNotice, appWords, say } from "./shim";
 import { offeredIn } from "./offered";
-import { contributionIcon } from "@galaxia/ui/contribution-icons";
+import { contributionIcon } from "@lighthouse/ui/contribution-icons";
 import { frameState } from "./ui";
 import { crewFace, statusOf, turnStatus } from "./words";
 
@@ -159,7 +159,7 @@ export function linkChat(): void {
       const p = allPanes()[0];
       if (!p) return;
       frameState.viewAsked = p.view;
-      void galaxia.system.ui.setView(p.view).catch(() => {
+      void lighthouse.system.ui.setView(p.view).catch(() => {
         if (frameState.viewAsked === p.view) frameState.viewAsked = null;
       });
     },
@@ -222,7 +222,7 @@ export function linkChat(): void {
       actorLogo: (a) => actorLogo(a as unknown as PageActor),
     },
     // the reader's own views: Chat's backend's (its data folder's views/), each a script from its origin
-    ownViews: () => galaxia.request<string[]>("views"),
+    ownViews: () => lighthouse.request<string[]>("views"),
     loadOwnView,
     offered: (p) => offeredIn(asFrame(p)),
     contributionIcon: (name, size) => contributionIcon(name, size),
@@ -236,7 +236,7 @@ const enc = encodeURIComponent;
 function loadOwnView(name: string): Promise<void> {
   return new Promise<void>((done, fail) => {
     const tag = document.createElement("script");
-    tag.src = galaxia.url(`views/${enc(name)}`);
+    tag.src = lighthouse.url(`views/${enc(name)}`);
     tag.onload = () => done();
     tag.onerror = () => fail(new Error(`${name}: not loaded`));
     document.head.append(tag);
@@ -251,12 +251,12 @@ export function linkViews(isHistoryShown: () => boolean): void {
     paused: () => false,
     home: () => frameState.home() as never,
     records: {
-      list: (group) => galaxia.request<Rec[]>("records", undefined, { query: { group } }),
-      get: (id) => galaxia.request<Rec | null>(`records/${enc(id)}`),
+      list: (group) => lighthouse.request<Rec[]>("records", undefined, { query: { group } }),
+      get: (id) => lighthouse.request<Rec | null>(`records/${enc(id)}`),
       delete: async (id) => {
-        await galaxia.request(`records/${enc(id)}`, undefined, { method: "DELETE" }); // (its job History's to stop)
+        await lighthouse.request(`records/${enc(id)}`, undefined, { method: "DELETE" }); // (its job History's to stop)
       },
-      save: (rec) => galaxia.request<Rec>("records", { record: rec }),
+      save: (rec) => lighthouse.request<Rec>("records", { record: rec }),
     },
   });
 }

@@ -1,5 +1,5 @@
 """Codex's own record of a thread, its rollout -- followed by ag's hook, what it says recorded as events
-(galaxia.agents.execution.harnesses.codex.facts's Rollout; ag's session_files.py, played here by followed.py) -- and what the platform makes of it: a turn over, interrupted or
+(lighthouse.agents.execution.harnesses.codex.facts's Rollout; ag's session_files.py, played here by followed.py) -- and what the platform makes of it: a turn over, interrupted or
 stopped on an error where ag heard nothing; a question asked in its terminal, answered or dismissed there; one asked
 as the turn goes on; the plan a Plan-mode turn proposed, which its terminal asks whether to implement; the subagents
 and commands it left running -- and the keys that answer each from the page (answers.py), typed into the platform's
@@ -18,23 +18,23 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import schema  # noqa: E402
-from galaxia.agents.knowledge.feed import Hub  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.context.store import schema  # noqa: E402
+from lighthouse.agents.knowledge.feed import Hub  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
 import chat_backend  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.history import parts as view_parts
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import answers, sessions  # noqa: E402
-from galaxia.agents.knowledge.state import follow  # noqa: E402
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.history import parts as view_parts
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import answers, sessions  # noqa: E402
+from lighthouse.agents.knowledge.state import follow  # noqa: E402
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 from followed import Followed, schema as bare_db  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import record as codex_rules_record
-from galaxia.agents.execution.harnesses.codex import transcript as codex_rules_transcript
+from lighthouse.agents.execution.harnesses.codex import record as codex_rules_record
+from lighthouse.agents.execution.harnesses.codex import transcript as codex_rules_transcript
 from test_platform_sessions import SessionsBase  # noqa: E402
 import typed_asks  # noqa: E402
 from session_rows import listed, listed_all  # noqa: E402
@@ -158,7 +158,7 @@ class RolloutBase(unittest.TestCase):
         return agent_records.record_of(self.db, THREAD)
 
     def state(self):
-        """The thread's state, as the reducer has it from what its record says (galaxia/agents/knowledge/state)."""
+        """The thread's state, as the reducer has it from what its record says (lighthouse/agents/knowledge/state)."""
         return follow.replayed(self.db, {THREAD}).get(THREAD) or reducer.fresh(THREAD)
 
     def stopped(self, since):

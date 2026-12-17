@@ -8,7 +8,7 @@
 // (a folder's everything), who rebuilds its context, that nothing moves in the list; Cancel, and the button that does it.
 // What each does is ask.ts's.
 import * as D from "@radix-ui/react-dialog";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import * as A from "./ask";
 import { CTX } from "./ctx";

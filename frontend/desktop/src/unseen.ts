@@ -1,6 +1,6 @@
 // THE APP OUT OF THE USER'S WAY, for its end-to-end tests (DESIGN.md, "Its end-to-end tests, out of sight"). With
-// GALAXIA_DESKTOP_UNSEEN=1 in its environment -- e2e/apps.ts gives it to every app a test starts, unless the run sets
-// GALAXIA_E2E_FRONT=1 -- the app never comes in front of the app the user is in, so its tests run while the user works
+// LIGHTHOUSE_DESKTOP_UNSEEN=1 in its environment -- e2e/apps.ts gives it to every app a test starts, unless the run sets
+// LIGHTHOUSE_E2E_FRONT=1 -- the app never comes in front of the app the user is in, so its tests run while the user works
 // on the same Mac, and several runs side by side don't take the front from one another:
 //   - no Dock icon, and never the active app (macOS's "accessory" policy);
 //   - its windows shown without activating it, transparent and letting the pointer through, above other apps' windows
@@ -20,7 +20,7 @@
 // variable, `unseen()` does nothing: every call is Electron's own.
 import { app, BaseWindow, BrowserWindow, screen, type WebContents, type WebContentsView } from "electron";
 
-export const UNSEEN = process.env.GALAXIA_DESKTOP_UNSEEN === "1";
+export const UNSEEN = process.env.LIGHTHOUSE_DESKTOP_UNSEEN === "1";
 
 let front: BaseWindow | null = null; // the window in front, as this module keeps it
 const followed = new WeakSet<BaseWindow>();
@@ -97,7 +97,7 @@ function deafToUser(wc: WebContents): void {
   } as typeof wc.emit;
 }
 
-/** The app out of the user's way, if GALAXIA_DESKTOP_UNSEEN=1 (module doc): called first, before any window is made. */
+/** The app out of the user's way, if LIGHTHOUSE_DESKTOP_UNSEEN=1 (module doc): called first, before any window is made. */
 export function unseen(): void {
   if (!UNSEEN) return;
   if (process.platform === "darwin") app.setActivationPolicy("accessory");

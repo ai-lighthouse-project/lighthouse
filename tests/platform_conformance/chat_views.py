@@ -1,5 +1,5 @@
 """Chat's views through each server, on clones of a copy of a home (DESIGN.md, "Step 15", phase 15.6's check): Chat's
-backend's views of a sample of the home's sessions -- @galaxia/turns' driver (tests/chat_backend.py's Backend), its
+backend's views of a sample of the home's sessions -- @lighthouse/turns' driver (tests/chat_backend.py's Backend), its
 pages and bodies asked of the server under test through the system tier (agents.events, agents.event_body), each
 agent's own now its agents.now's first item -- made on each server's clone, compared, and timed.
 
@@ -87,24 +87,24 @@ def _view(backend: Any, page: Any, group: str, channel: str, at: float, now: Any
 
 def side(snapshot: str, out: str, platform: str, n: int, picked: List[Tuple[str, str]], at: float) -> str:
     """One server on a clone of its own: Chat's views of `picked` written to <out>/<platform>-<n>.jsonl -> its path."""
-    from galaxia.testing import Platform
+    from lighthouse.testing import Platform
     from chat_backend import Backend
     home = clone(snapshot, os.path.join(out, f"home-{platform}-{n}"))
     scratch = os.path.join(out, f"scratch-{platform}-{n}")
     os.makedirs(scratch, exist_ok=True)
-    keep = {k: os.environ.get(k) for k in ("GALAXIA_HOME", "GALAXIA_TEST_SERVER", "GALAXIA_STUB_HARNESS",
-                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GALAXIA_APPS_INDEX")}
-    os.environ.update({"GALAXIA_HOME": home, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": "",
+    keep = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", "LIGHTHOUSE_TEST_SERVER", "LIGHTHOUSE_STUB_HARNESS",
+                                           "CLAUDE_CONFIG_DIR", "CODEX_HOME", "LIGHTHOUSE_APPS_INDEX")}
+    os.environ.update({"LIGHTHOUSE_HOME": home, "LIGHTHOUSE_STUB_HARNESS": "1", "LIGHTHOUSE_APPS_INDEX": "",
                        "CLAUDE_CONFIG_DIR": os.path.join(scratch, "claude"), "CODEX_HOME": os.path.join(scratch, "codex")})
-    for k in ("GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_LOG_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_SUPERVISOR",
-              "GALAXIA_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
+    for k in ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_LOG_SOCKET", "LIGHTHOUSE_CONTEXT_SOCKET", "LIGHTHOUSE_SUPERVISOR",
+              "LIGHTHOUSE_SUPERVISOR_TOKEN", "ANTHROPIC_BASE_URL"):
         os.environ.pop(k, None)
     command = PLATFORMS[platform]
     if command:
         import shlex
-        os.environ["GALAXIA_TEST_SERVER"] = shlex.join(command)
+        os.environ["LIGHTHOUSE_TEST_SERVER"] = shlex.join(command)
     else:
-        os.environ.pop("GALAXIA_TEST_SERVER", None)
+        os.environ.pop("LIGHTHOUSE_TEST_SERVER", None)
     path = os.path.join(out, f"{platform}-{n}.jsonl")
     started = time.time()
     d = Platform(live_updates=False, home=home, agents_live=AGENTS_LIVE[0])
@@ -228,20 +228,20 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 def _sample_of(snapshot: str, out: str, platform: str, sessions: int, longest: int) -> List[Tuple[str, str]]:
     """The sample, of the home as a platform on a clone of it lists it."""
-    from galaxia.testing import Platform
+    from lighthouse.testing import Platform
     home = clone(snapshot, os.path.join(out, "home-sample"))
-    keep = os.environ.get("GALAXIA_HOME")
-    os.environ.update({"GALAXIA_HOME": home, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": ""})
-    os.environ.pop("GALAXIA_TEST_SERVER", None)
+    keep = os.environ.get("LIGHTHOUSE_HOME")
+    os.environ.update({"LIGHTHOUSE_HOME": home, "LIGHTHOUSE_STUB_HARNESS": "1", "LIGHTHOUSE_APPS_INDEX": ""})
+    os.environ.pop("LIGHTHOUSE_TEST_SERVER", None)
     d = Platform(live_updates=False, home=home)
     try:
         return sample(d.get("/api/home"), sessions, longest)
     finally:
         d.close()
         if keep is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = keep
+            os.environ["LIGHTHOUSE_HOME"] = keep
         subprocess.run(["chmod", "-R", "u+w", home], check=False)
         shutil.rmtree(home, ignore_errors=True)
 

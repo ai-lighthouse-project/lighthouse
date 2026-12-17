@@ -16,8 +16,7 @@ const HERE = fileURLToPath(import.meta.url);
 const DESKTOP = path.resolve(path.dirname(HERE), "..");
 const NAME = "Lighthouse";
 // its own, not Electron's: macOS keeps an app's Dock place and permissions by it (since the rename to Lighthouse a new
-// one, the user's choice: the app is pinned again and its permissions asked again; out/Galaxia.app, the one before, is
-// left as it was)
+// one, the user's choice: the app is pinned again and its permissions asked again; the one before is left as it was)
 const ID = "io.github.ai-lighthouse-project.lighthouse";
 const electron = createRequire(import.meta.url)("electron"); // its executable, <Electron.app>/Contents/MacOS/Electron
 const OUT = path.join(DESKTOP, "out", `${NAME}.app`);
@@ -52,9 +51,9 @@ function make(want) {
   const contents = path.join(OUT, "Contents");
   const plist = path.join(contents, "Info.plist");
   for (const [key, value] of [["CFBundleName", NAME], ["CFBundleDisplayName", NAME], ["CFBundleIdentifier", ID],
-    ["CFBundleIconFile", "galaxia.icns"]])
+    ["CFBundleIconFile", "lighthouse.icns"]])
     execFileSync("plutil", ["-replace", key, "-string", value, plist]);
-  copyFileSync(path.join(DESKTOP, "icon.icns"), path.join(contents, "Resources", "galaxia.icns"));
+  copyFileSync(path.join(DESKTOP, "icon.icns"), path.join(contents, "Resources", "lighthouse.icns"));
   rmSync(path.join(contents, "Resources", "default_app.asar"), { force: true }); // (Electron's "drop an app here" page)
   symlinkSync(DESKTOP, path.join(contents, "Resources", "app"));
   execFileSync("codesign", ["--force", "--deep", "--sign", "-", OUT], { stdio: "ignore" }); // Electron's own signature

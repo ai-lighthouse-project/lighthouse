@@ -1,4 +1,4 @@
-"""Chat's turns read from the end (step 36, "Chat reads what it shows"; galaxia/agents/knowledge/history/drawn.py):
+"""Chat's turns read from the end (step 36, "Chat reads what it shows"; lighthouse/agents/knowledge/history/drawn.py):
 the rows that start an agent's turns are those Chat's view starts them at, and the latest turn read from its tail -- its
 start, its newest events and what of the rest Chat draws whole, the rest outlined -- passed over by Chat's own pass
 (tests/chat_backend.py's "outline") is the turn read whole: the same replies, kinds, types, calls and counts, each text
@@ -21,12 +21,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "pro
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_backend  # noqa: E402
 import chat_replay  # noqa: E402
-from galaxia.agents.knowledge.history import drawn, events  # noqa: E402
-from galaxia.agents.protocols.agent_api import EventPage  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.model import sender as model_sender  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.core.log import writer  # noqa: E402
+from lighthouse.agents.knowledge.history import drawn, events  # noqa: E402
+from lighthouse.agents.protocols.agent_api import EventPage  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.model import sender as model_sender  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.core.log import writer  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
 #: The records Chat's backend reads whole (keep.ts's UNCUT).
@@ -272,9 +272,9 @@ class LongSession(unittest.TestCase, Parity):
     @classmethod
     def setUpClass(cls):
         import long_session
-        from galaxia.agents.context import building as ag_home
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context import building as ag_home
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         cls.tmp = tempfile.mkdtemp(prefix="drawn-")
         home = os.path.join(cls.tmp, "made")
         was = paths.HOME, paths.TRACE_DIR, where.home()
@@ -390,7 +390,7 @@ class LaterRecords(SessionsBase):
         super().tearDown()
 
     def insert(self, rows):
-        writer.insert(platform_home.galaxia(), "g", rows, {"channel": "b1"})
+        writer.insert(platform_home.lighthouse(), "g", rows, {"channel": "b1"})
 
     def test_a_prompt_the_agent_scheduled_known_as_it_fired_after_its_message_was_kept(self):
         """Its message stored first, the user's as far as anything said then; its firing's record after (d5b96d45's
@@ -429,7 +429,7 @@ def came_back(n, cid):
 
 
 class AnswerEnds(unittest.TestCase):
-    """The messages an answer of the agent's ended with (`answer_ends`: @galaxia/turns' heads.ts's `ends_turn`, the same
+    """The messages an answer of the agent's ended with (`answer_ends`: @lighthouse/turns' heads.ts's `ends_turn`, the same
     rule): an agent_message's words followed by anything but a call of that answer -- read alike of the events and of
     their outlines."""
 
@@ -471,7 +471,7 @@ class AnswerEndsInTail(SessionsBase):
         super().tearDown()
 
     def insert(self, rows):
-        writer.insert(platform_home.galaxia(), "g", rows, {"channel": "b1"})
+        writer.insert(platform_home.lighthouse(), "g", rows, {"channel": "b1"})
 
     def test_a_reply_before_a_wake_is_read_whole_however_short_the_tail(self):
         now = time.time()
@@ -503,7 +503,7 @@ class Digests(unittest.TestCase):
 
     def test_a_message_s_words_digest_is_of_them_as_they_are_matched(self):
         # (step 36's (B)) another's message held outlined: matched with a send's or a held message's words by this
-        # digest (@galaxia/turns' outline.ts `sameSaid`, its own test the same digests)
+        # digest (@lighthouse/turns' outline.ts `sameSaid`, its own test the same digests)
         self.assertEqual(drawn.said_digest("  hello \t  world\n"), drawn.digest("hello world"))
         self.assertEqual(drawn.said_digest("!ls"), drawn.digest("! ls"))
         self.assertEqual(drawn.said("!  git   status"), "! git status")

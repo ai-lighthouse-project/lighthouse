@@ -3,8 +3,8 @@
 // the two swapped; or moved from its head's menu (an app's panel, which has no head: by the handle over its corner). Each task's arrangement kept in this browser: as it was when
 // the task is opened again, or the page loaded again. Each task shown a block of its own, its panels together.
 import type { Locator, Page } from "@playwright/test";
-import { listViews } from "@galaxia/ui/home/list";
-import { chat, expect, galaxiaHeld, galaxiaRouted, oneProcess, paneChat, panelMenu, test } from "./test";
+import { listViews } from "@lighthouse/ui/home/list";
+import { chat, expect, lighthouseHeld, lighthouseRouted, oneProcess, paneChat, panelMenu, test } from "./test";
 import { CLAUDE, CODEX, open } from "./home";
 import { addNotepad, taskHome } from "./task-home";
 import { side } from "./sidebar";
@@ -181,7 +181,7 @@ test("the apps' panels kept in this browser all come back, the page loaded again
   page,
 }) => {
   await taskHome(page, false);
-  const routed = await galaxiaRouted(page); // (the page's own connection: the Notepad's word followed on it)
+  const routed = await lighthouseRouted(page); // (the page's own connection: the Notepad's word followed on it)
   await open(page);
   const claude = side(page).locator("#agents .agent:not([data-of-app])", { hasText: CLAUDE });
   await claude.click();
@@ -191,7 +191,7 @@ test("the apps' panels kept in this browser all come back, the page loaded again
   // its instance's word followed before the reload (apps.watch, on the page's connection)
   await expect.poll(() => [...routed.open.values()].some((s) => s.call === "apps.watch")).toBe(true);
   // the home held back: the apps known first, their panels opened again before any task is
-  await galaxiaHeld(page, (call) => call === "home.watch" && 1500); // (on the page's connection: its follow's)
+  await lighthouseHeld(page, (call) => call === "home.watch" && 1500); // (on the page's connection: its follow's)
   await page.reload();
   await expect(notes).toHaveCount(1);
   await expect(side(page).locator("#agents")).toContainText(CLAUDE);
@@ -206,7 +206,7 @@ test("the apps' panels kept in this browser all come back, the page loaded again
   // once the apps found are -- not taken for none
   let release: () => void = () => {};
   const held = new Promise<void>((done) => (release = done));
-  await galaxiaHeld(page, (call, args) => call === "apps.list" && !args.group && held); // (the page's, on its connection)
+  await lighthouseHeld(page, (call, args) => call === "apps.list" && !args.group && held); // (the page's, on its connection)
   await page.reload();
   await expect(page.locator("#pane-here")).toBeVisible(); // (the list an app too, the Sidebar's: drawn once the apps found are read)
   release();

@@ -3,7 +3,7 @@ name = "nook"
 label = "Nook"
 version = "1"
 description = "the corner slot's test app"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/index.html"

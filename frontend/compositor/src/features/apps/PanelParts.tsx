@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { Html } from "../../core/ui/PageNode";
 import { Guard } from "../../core/ui/mounts";
-import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
+import { GlyphIcon, StrokeIcon } from "@lighthouse/ui/Icon";
 import type { StoreApi, UseBoundStore } from "zustand";
 
 /** What a panel's parts show. */

@@ -1,4 +1,4 @@
-"""Apps' schedules (galaxia_interface's schedules.py; DESIGN.md, "Apps: the platform"): when a schedule is due, and how a
+"""Apps' schedules (lighthouse_interface's schedules.py; DESIGN.md, "Apps: the platform"): when a schedule is due, and how a
 manifest says one. (The platform running them -- once per due time, caught up after the computer slept, tried again when
 the backend says so, only for an app someone has open -- is the platform's: its own tests, and the harness's
 `Platform.schedules`; the Python server's in-process tests of it went with that server, step 15.12a.)"""
@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia_interface.manifest import ManifestError, parse  # noqa: E402
-from galaxia_interface import schedules  # noqa: E402
+from lighthouse_interface.manifest import ManifestError, parse  # noqa: E402
+from lighthouse_interface import schedules  # noqa: E402
 
 NY = ZoneInfo("America/New_York")
 

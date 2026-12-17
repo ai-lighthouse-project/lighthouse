@@ -5,7 +5,7 @@
 import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { LATEST_SHOWN, laid } from "./laid";
 import { useShown } from "./shown";
 import { foldsOf } from "./store";

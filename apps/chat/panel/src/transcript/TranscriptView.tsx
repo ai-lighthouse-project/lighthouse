@@ -3,9 +3,9 @@
 // order) -- and, under it, the line of a turn at work, what runs in the background, what waits for the turn to end.
 import type { ReactNode } from "react";
 import { create } from "zustand";
-import { ago, firstLine } from "@galaxia/ui/format";
+import { ago, firstLine } from "@lighthouse/ui/format";
 import * as prefs from "../core/prefs";
-import { Markdown } from "@galaxia/ui/Markdown";
+import { Markdown } from "@lighthouse/ui/Markdown";
 import { FoldedOutput, callLine, summary } from "./calls";
 import { transcriptBlocks, type Line, type Part, type TxBlock, type TxItem } from "./blocks";
 
@@ -235,7 +235,7 @@ export function Transcript({ f }: { f: TxFrame }) {
   );
 }
 
-/** " (… <what> Ns ago)", counting (@galaxia/ui's clocks.ts sets each `data-ago` every second); hidden from screen readers, so
+/** " (… <what> Ns ago)", counting (@lighthouse/ui's clocks.ts sets each `data-ago` every second); hidden from screen readers, so
  * the line is not read out again each second. */
 export function Since({ what, at }: { what: string; at: number | null | undefined }) {
   return (

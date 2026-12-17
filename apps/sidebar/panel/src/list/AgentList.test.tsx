@@ -2,7 +2,7 @@
 // press calls, and that a row stays the same element -- in focus -- as the list is drawn again.
 import { fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { avatarSrc } from "@galaxia/ui/stage/model";
+import { avatarSrc } from "@lighthouse/ui/stage/model";
 import type { ListHost } from "./host";
 import { buildList } from "./model";
 import { drawList } from "./mount";

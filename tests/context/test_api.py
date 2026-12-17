@@ -8,21 +8,21 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
-import galaxia.agents.context.manager  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.interface import LLM, ContextManager, Event, EventType, Property  # noqa: E402
-from galaxia.agents.context.interface.event_types import USER_MESSAGE  # noqa: E402
-from galaxia.agents.context.interface import Context, Policy  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.interface import LLM, ContextManager, Event, EventType, Property  # noqa: E402
+from lighthouse.agents.context.interface.event_types import USER_MESSAGE  # noqa: E402
+from lighthouse.agents.context.interface import Context, Policy  # noqa: E402
 from channels import CHANNEL, ch, on  # noqa: E402
 
 
 class ApiTest(unittest.TestCase):
     def test_exports(self):
-        from galaxia.agents.context import interface as ag_interface     # the contract defines no event type
+        from lighthouse.agents.context import interface as ag_interface     # the contract defines no event type
         for name in ("TYPES", "USER_MESSAGE", "ENVIRONMENT_UPDATE_TYPE", "context_stream"):
             self.assertFalse(hasattr(ag_interface, name), name)
 
@@ -37,15 +37,15 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(params(Manager.event_types), ["gatherer_id"])
 
     def test_db_path(self):
-        groups = os.path.join(paths.HOME, "groups")                           # ~/.galaxia/groups, or GALAXIA_HOME's
+        groups = os.path.join(paths.HOME, "groups")                           # ~/.lighthouse/groups, or LIGHTHOUSE_HOME's
         self.assertEqual(paths.TRACE_DIR, groups)
         saved = paths.TRACE_DIR, paths.HOME
         with tempfile.TemporaryDirectory() as tmp:                               # one log and one context database a
             paths.HOME = tmp                                                     # home, every group's (step 21)
             paths.TRACE_DIR = os.path.join(paths.HOME, "groups")
             try:
-                self.assertEqual(galaxia.agents.context.store.paths.db_path("a/b c"), os.path.join(tmp, "agents", "context.db"))
-                self.assertEqual(galaxia.agents.context.store.paths.log_db(), os.path.join(tmp, "log.db"))
+                self.assertEqual(lighthouse.agents.context.store.paths.db_path("a/b c"), os.path.join(tmp, "agents", "context.db"))
+                self.assertEqual(lighthouse.agents.context.store.paths.log_db(), os.path.join(tmp, "log.db"))
                 self.assertEqual(paths.group_dir("a/b c"), os.path.join(tmp, "groups", "a_b_c"))
             finally:
                 paths.TRACE_DIR, paths.HOME = saved
@@ -112,7 +112,7 @@ class RecorderPolicy(Policy):
     name = "recorder"
 
     def read(self, conn, read):
-        from galaxia.agents.context.store import operations as store
+        from lighthouse.agents.context.store import operations as store
         rows = [r for r in store.rows(conn, match=read.properties) if r.row_id <= read.row_id]
         return Context([r.payload for r in reversed(rows)],
                        [store.Ref(row_id=r.row_id) for r in reversed(rows)], basis="newest-first")
@@ -144,10 +144,10 @@ class ContractTest(unittest.TestCase):
         """Nothing of the context side; event.py its declarations' classes from the agent layer's model alone, beside the
         standard types they declare (step 22: the model imports the standard library alone, tests/test_layers.py)."""
         import ast
-        import galaxia.agents.context.interface.context_manager as mod
-        import galaxia.agents.context.interface.event as ev
+        import lighthouse.agents.context.interface.context_manager as mod
+        import lighthouse.agents.context.interface.event as ev
         for module, allowed in ((mod, {"abc", "typing", "event"}),
-                                (ev, {"dataclasses", "typing", "galaxia.agents.model.type_declaration"})):
+                                (ev, {"dataclasses", "typing", "lighthouse.agents.model.type_declaration"})):
             tree = ast.parse(open(module.__file__).read())
             imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
             imported |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
@@ -161,8 +161,8 @@ class ContractTest(unittest.TestCase):
                              inspect.signature(getattr(ContextManager, method)), method)
 
     def test_tokenizer_is_abstract_and_pluggable(self):
-        from galaxia.agents.context.interface import Tokenizer
-        from galaxia.agents.context.models import Tiktoken
+        from lighthouse.agents.context.interface import Tokenizer
+        from lighthouse.agents.context.models import Tiktoken
         with self.assertRaises(TypeError):
             Tokenizer()
         self.assertGreater(Tiktoken().count("hello world"), 0)
@@ -227,14 +227,14 @@ class ManagerTest(unittest.TestCase):
 
 
 class StandardTypesTest(unittest.TestCase):
-    """Step 22: the standard event types are the agent layer's catalog's (galaxia/agents/model/standard_types.py), and a
+    """Step 22: the standard event types are the agent layer's catalog's (lighthouse/agents/model/standard_types.py), and a
     policy takes them from the interface -- the built-in policy's own the same objects, in the order that gives every
     database its type ids."""
 
     def test_the_interface_gives_them_and_the_built_in_registers_them(self):
-        from galaxia.agents.context.interface import event_types as catalog
-        from galaxia.agents.context.policies.proactive_context_manager import events
-        from galaxia.agents.model import standard_types
+        from lighthouse.agents.context.interface import event_types as catalog
+        from lighthouse.agents.context.policies.proactive_context_manager import events
+        from lighthouse.agents.model import standard_types
         self.assertIs(catalog.EVENT_TYPES, standard_types.EVENT_TYPES)
         self.assertIs(events.EVENT_TYPES, catalog.EVENT_TYPES)
         self.assertIs(ProactiveContextManager.event_types, catalog.EVENT_TYPES)
@@ -247,19 +247,19 @@ class StandardTypesTest(unittest.TestCase):
             outside = t.name in (catalog.ENVIRONMENT_UPDATE, catalog.CONTEXT_STREAM)
             self.assertEqual(t.properties[0], catalog.CHANNEL_PROPERTY, t.name)
             self.assertEqual(catalog.SOURCE_PROPERTY in t.properties, outside, t.name)
-        from galaxia.agents.context.interface import EventType as InterfaceEventType
+        from lighthouse.agents.context.interface import EventType as InterfaceEventType
         self.assertIs(InterfaceEventType, standard_types.EventType)
 
 
 class ToolkitTest(unittest.TestCase):
     def test_the_toolkit_alone_by_its_name(self):
-        """The toolkit is galaxia.agents.context.policies.toolkit; its name before step 22 (policies.tools), kept for
+        """The toolkit is lighthouse.agents.context.policies.toolkit; its name before step 22 (policies.tools), kept for
         a plugin until step 22.5b's full restart, is gone -- and the config and the policy say `type_groups` alone."""
         import importlib
         with self.assertRaises(ModuleNotFoundError):
-            importlib.import_module("galaxia.agents.context.policies.tools")
-        from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager
-        from galaxia.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
+            importlib.import_module("lighthouse.agents.context.policies.tools")
+        from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager
+        from lighthouse.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
         self.assertFalse(hasattr(ProactiveContextManager, "groups"))
         self.assertFalse(hasattr(ProactiveContextManagerConfig, "groups"))
 

@@ -9,7 +9,7 @@
 // of its own, React's too, kept per actor -- mount.tsx, core/ui/frame.tsx) and what a view of the reader's own makes
 // (its message box, its footer, a minimized pane's lines and avatar) are nodes made outside it, put in their places
 // among them after each draw: the frame first, a view's own message box before the line under it, the footer last.
-import { terminalFont, terminalFontSize } from "@galaxia/tokens";
+import { terminalFont, terminalFontSize } from "@lighthouse/tokens";
 import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { mountIn, type Mount } from "../core/ui/mounts";
@@ -19,7 +19,7 @@ import { ComposerForm, type ComposerProps } from "./Composer";
 import type { Pane } from "./link";
 import { SendError, type SendErrorProps } from "./SendError";
 import type { Actor } from "./types";
-import type { ChatStyle } from "@galaxia/ui/chat-style";
+import type { ChatStyle } from "@lighthouse/ui/chat-style";
 
 /** What a card is drawn with (chat.ts makes it from the pane's view). */
 export interface CardParts {

@@ -1,4 +1,4 @@
-"""The database service's watch (galaxia/core/db/watch.py): what it asks and when it has the log service's process
+"""The database service's watch (lighthouse/core/db/watch.py): what it asks and when it has the log service's process
 started again -- `ask` against no socket, a socket that takes a connection and answers nothing, and a real database
 service; the watch's rounds against a supervisor and asks of the test's making. The drill on a whole home (SIGSTOP of
 the log service's process) and the check under load: DESIGN.md, step 38."""
@@ -17,8 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.db import server as db_server  # noqa: E402
-from galaxia.core.db import watch  # noqa: E402
+from lighthouse.core.db import server as db_server  # noqa: E402
+from lighthouse.core.db import watch  # noqa: E402
 
 
 class AskTest(unittest.TestCase):
@@ -27,7 +27,7 @@ class AskTest(unittest.TestCase):
         self.sock = os.path.join(self.dir, "db.sock")
 
     def test_nothing_there_is_down(self):
-        self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "galaxia.db"), 0.5), "down")
+        self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "lighthouse.db"), 0.5), "down")
 
     def test_a_socket_that_takes_a_connection_and_answers_nothing_is_silent(self):
         listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -35,7 +35,7 @@ class AskTest(unittest.TestCase):
         listener.listen(8)                          # (never accepted: the kernel takes the connection, nothing answers)
         try:
             began = time.monotonic()
-            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "galaxia.db"), 0.5), "silent")
+            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "lighthouse.db"), 0.5), "silent")
             self.assertLess(time.monotonic() - began, 1.5)
         finally:
             listener.close()
@@ -44,15 +44,15 @@ class AskTest(unittest.TestCase):
         listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         listener.bind(self.sock)
         listener.close()                            # (the file left, nothing listening: refused)
-        self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "galaxia.db"), 0.5), "down")
+        self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "lighthouse.db"), 0.5), "down")
 
-    def test_the_database_service_answers_with_or_without_galaxia_db(self):
+    def test_the_database_service_answers_with_or_without_lighthouse_db(self):
         stopping = threading.Event()
         running = db_server.start(self.dir, stopping, self.sock)
         try:
-            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "galaxia.db"), 2.0), "answered")  # (none yet)
-            sqlite3.connect(os.path.join(self.dir, "galaxia.db")).close()
-            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "galaxia.db"), 2.0), "answered")
+            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "lighthouse.db"), 2.0), "answered")  # (none yet)
+            sqlite3.connect(os.path.join(self.dir, "lighthouse.db")).close()
+            self.assertEqual(watch.ask(self.sock, os.path.join(self.dir, "lighthouse.db"), 2.0), "answered")
             end = time.monotonic() + 3.0                # (its probe's session closed: its close, or its connection's end)
             while running.service.counts()["open_sessions"] and time.monotonic() < end:
                 time.sleep(0.02)
@@ -162,21 +162,21 @@ class WatchTest(unittest.TestCase):
         self.assertIn("the supervisor could not be asked", said[0])
 
     def test_declared_as_a_service_of_its_own_watching_the_log_service(self):
-        from galaxia.cli import supervised
-        from galaxia.core.log import service as log
+        from lighthouse.cli import supervised
+        from lighthouse.core.log import service as log
         d = watch.declared(log.NAME)
-        self.assertEqual((d.name, d.run, d.socket, d.restart), ("db-watch", "galaxia.core.db.watch", "db-watch.sock",
+        self.assertEqual((d.name, d.run, d.socket, d.restart), ("db-watch", "lighthouse.core.db.watch", "db-watch.sock",
                                                                   "always"))
         self.assertEqual(d.args, ("--service", "log"))
         names = [s.name for s in supervised.declared(tempfile.mkdtemp(prefix="dbw-"))]
         self.assertEqual(names[:2], ["log", "db-watch"])
 
     def test_a_change_to_the_database_service_restarts_its_watch_and_never_the_whole_supervisor(self):
-        from galaxia.core import restarts
+        from lighthouse.core import restarts
         names = [s[0] for s in restarts.SERVICES]
         self.assertIn("db-watch", names)
         self.assertEqual(restarts.in_order(["web", "db-watch", "log"]), ["log", "db-watch", "web"])
-        self.assertNotIn("galaxia/core/db/", restarts.SUPERVISOR_PATHS)
+        self.assertNotIn("lighthouse/core/db/", restarts.SUPERVISOR_PATHS)
 
 
 
@@ -213,7 +213,7 @@ class WatchStopTest(unittest.TestCase):
     def setUp(self):
         self.dir = os.path.realpath(tempfile.mkdtemp(prefix="dbw-"))
         self.addCleanup(shutil.rmtree, self.dir, True)
-        self.path = os.path.join(self.dir, "galaxia.db")
+        self.path = os.path.join(self.dir, "lighthouse.db")
         made = sqlite3.connect(self.path)
         made.execute("CREATE TABLE t (x)")
         made.commit()

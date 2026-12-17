@@ -24,29 +24,29 @@ describe("the boundaries between packages", () => {
       into.map(([r]) => r),
       ["workspace/imports"],
     );
-    assert.match(into[0][1], /reaches into @galaxia\/ui: import it by its name/);
+    assert.match(into[0][1], /reaches into @lighthouse\/ui: import it by its name/);
     const out = await broken("frontend/packages/ui/src/x.ts", 'import "../../../../agent_layer/x";\n');
-    assert.match(out[0][1], /reaches out of @galaxia\/ui \(agent_layer\/x\)/);
+    assert.match(out[0][1], /reaches out of @lighthouse\/ui \(agent_layer\/x\)/);
   });
 
   it("pass a package's own modules by a path, another's by its name, and Lighthouse's shipped test helpers", async () => {
     assert.deepEqual(
       await rules(
         "frontend/compositor/src/features/x.ts",
-        'import { plural } from "@galaxia/ui/format";\nimport { PROTOCOL } from "@galaxia/protocol";\n' +
+        'import { plural } from "@lighthouse/ui/format";\nimport { PROTOCOL } from "@lighthouse/protocol";\n' +
           'import { usePlatform } from "../core/store";\nimport fs from "node:fs";\nexport const x = [plural, PROTOCOL, usePlatform, fs];\n',
       ),
       [],
     );
     assert.deepEqual(
-      await rules("frontend/compositor/e2e/x.ts", 'export * from "../../../galaxia/testing/e2e/test";\n'),
+      await rules("frontend/compositor/e2e/x.ts", 'export * from "../../../lighthouse/testing/e2e/test";\n'),
       [],
     );
   });
 
   it("fail a package that imports one its package.json does not name -- however it is imported", async () => {
     for (const code of [
-      'import { usePlatform } from "@galaxia/compositor";\nexport const x = usePlatform;\n',
+      'import { usePlatform } from "@lighthouse/compositor";\nexport const x = usePlatform;\n',
       'export * from "left-pad";\n',
       'export const x = import("zustand");\n',
       'export type K = typeof import("left-pad");\n',

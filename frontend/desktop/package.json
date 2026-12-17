@@ -1,5 +1,5 @@
 {
-  "name": "@galaxia/desktop",
+  "name": "@lighthouse/desktop",
   "private": true,
   "description": "The ag desktop app (frontend/desktop/DESIGN.md): the platform in a window of its own",
   "type": "module",

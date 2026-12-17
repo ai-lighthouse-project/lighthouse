@@ -10,7 +10,7 @@
 // the page's start boxes (the Launcher's, the list's "+", the rail's), and the harness last started on -- kept by the
 // page, in its own storage, for all of them (an app's frame has its own origin's storage: the Launcher sets it with
 // layout.set_start, and is given it in layout.new_tab's `start`, as kept: it works out from the home whether it is
-// still there, @galaxia/ui/start-rules). For the page's own starts, where things go: the place kept, else the list's top
+// still there, @lighthouse/ui/start-rules). For the page's own starts, where things go: the place kept, else the list's top
 // in the group of the actor last shown.
 // KEYS for the screen tabs: the new-tab key opens a new tab (its box in focus), the close key closes the tab shown
 // (tabs.ts's closeShown). In the ag app, ⌘T and ⌘W (its menu: frontend/desktop/src/menu.ts); in a browser, which keeps
@@ -26,7 +26,7 @@ import { workPlacer } from "./work-area";
 
 const START_PLACE_KEY = "ag-platform-start-place";
 const START_HARNESS_KEY = "ag-platform-start-harness";
-/** A place things start in (@galaxia/ui/start-rules' Place, step 35): a folder of the list (null: its top), and the
+/** A place things start in (@lighthouse/ui/start-rules' Place, step 35): a folder of the list (null: its top), and the
  * group picked where it is not the one that folder gives. One kept before step 35 ({g, folder}, {alone}) is handed on as
  * it was kept: the Launcher reads it so. */
 export type Place = { folder: number | null; group?: string };

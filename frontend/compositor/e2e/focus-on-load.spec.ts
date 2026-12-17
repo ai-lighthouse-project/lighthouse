@@ -13,7 +13,7 @@
 // the frames coming), elsewhere by Playwright's mouse (one process: nothing to take). Once they have all started, the
 // keyboard is still where the press put it, the box or menu still open.
 import type { Locator, Page } from "@playwright/test";
-import { appOrigin, engine, expect, galaxiaHeld, test } from "./test";
+import { appOrigin, engine, expect, lighthouseHeld, test } from "./test";
 import { LATER_SLOTS, open, settled, GATHERER } from "./home";
 import { launcher, newTabBox } from "./launcher";
 import { popupPage, side, folderLine } from "./sidebar";
@@ -57,7 +57,7 @@ async function openHeld(page: Page): Promise<{ go: () => void; coming: Promise<v
   let go = () => {};
   const held = new Promise<void>((r) => (go = r));
   const names = later.map((a) => a.name);
-  await galaxiaHeld(page, (call, args) => (call === "apps.open" && names.includes(String(args.app)) ? held : false));
+  await lighthouseHeld(page, (call, args) => (call === "apps.open" && names.includes(String(args.app)) ? held : false));
   const coming = new Promise<void>((done) =>
     page.on("framenavigated", (f) => {
       if (later.some((a) => f.url().startsWith(`${a.origin}/?`))) done();

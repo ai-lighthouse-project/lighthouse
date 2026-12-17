@@ -5,9 +5,9 @@
 // window of its own: "Open in new window" in that menu, or dragged out of the window and let go there -- a pane by its
 // head, an item's row of the Sidebar's (an app's panel's way out, having no head) -- a snapshot of it following the
 // pointer out there meanwhile (29.2: windows.ts's dragOutStart, told as each drag starts and ends).
-import { firstLine } from "@galaxia/ui/format";
-import { APP, appItem } from "@galaxia/ui/home/keys";
-import { appShown } from "@galaxia/ui/home/tasks";
+import { firstLine } from "@lighthouse/ui/format";
+import { APP, appItem } from "@lighthouse/ui/home/keys";
+import { appShown } from "@lighthouse/ui/home/tasks";
 import { ITEM_DRAG, ITEM_TYPE } from "../../core/features/contributions";
 import { closeAppPane } from "./app-panels";
 import { appActor } from "./app-hooks";

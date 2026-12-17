@@ -1,4 +1,4 @@
-// What Esc did to a turn, from the events (galaxia/agents/log/data.py's `on_esc`, `sent_again`, `withdrawn_reads`,
+// What Esc did to a turn, from the events (lighthouse/agents/log/data.py's `on_esc`, `sent_again`, `withdrawn_reads`,
 // `taken_back`, and files.py's `_kept`, `_stops`, ported): which calls hung up on took their user's message back, which
 // events ag withdrew are left out of the conversation, the message the harness put back in its box.
 import { type Stop } from "./heads.ts";

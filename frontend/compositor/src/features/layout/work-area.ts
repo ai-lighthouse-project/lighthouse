@@ -6,7 +6,7 @@
 // (moves.ts). None placed at a phone's width: the stylesheet lays them out, one under another. And what the work area
 // asks of the page: what a block is called, its faces and what is in it, a task's states for its screen tab, a task
 // dropped from the list.
-import { plural } from "@galaxia/ui/format";
+import { plural } from "@lighthouse/ui/format";
 import { contributions } from "../contributions/provide";
 import { parse as parseKey, taskNumber } from "../../core/model/keys";
 import { appMinimized, sweepKept } from "./app-panels";

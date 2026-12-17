@@ -1,4 +1,4 @@
-// An app's panel's own connection to Lighthouse (its WebSocket, /_galaxia/ws on the app's own origin) routed through a
+// An app's panel's own connection to Lighthouse (its WebSocket, /_lighthouse/ws on the app's own origin) routed through a
 // browser test, once for a page and an app (`panelRouted`), each helper adding to it: the home it follows (home.watch)
 // changed on its way as a test's `homes` make it, calls answered or taken here (each kept), answers changed on their
 // way back; the rest passed on. The Launcher's (launcher.ts) and the Sidebar's (sidebar.ts: the list of actors, whose
@@ -7,7 +7,7 @@
 // passed on as they came and the home let go of -- the panel's own follower asks for the whole home again where they
 // don't fit its own, as for any follower.
 import type { Page, WebSocketRoute } from "@playwright/test";
-import { applyHomePatch, PatchError } from "@galaxia/protocol";
+import { applyHomePatch, PatchError } from "@lighthouse/protocol";
 import type { HomeChange } from "../src/core/model/types";
 import { appOrigin, PASS, Refusal, type CallGo } from "./test";
 
@@ -94,7 +94,7 @@ async function route(page: Page, app: string): Promise<Routed> {
   };
   const host = new URL(appOrigin(app)).host; // (its origin http://, its connection ws://)
   await page.routeWebSocket(
-    (url) => url.host === host && url.pathname === "/_galaxia/ws",
+    (url) => url.host === host && url.pathname === "/_lighthouse/ws",
     (ws) => {
       const server = ws.connectToServer();
       const asked = new Map<number, { call: string; args: Args }>(); // this connection's calls, by id

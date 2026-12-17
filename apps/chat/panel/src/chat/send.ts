@@ -1,11 +1,11 @@
 // Sending a message to an actor, from any view's message box: what is typed goes to its session (agents.send, through the
-// page's `galaxia`, as Chat's panel sends it), shown at once by its id (actors.ts's `sends`) until the server's view has
+// page's `lighthouse`, as Chat's panel sends it), shown at once by its id (actors.ts's `sends`) until the server's view has
 // it; the box emptied, and on a failure the words put back as the actor's draft (unless something new was typed
 // meanwhile) and why said under the box (SendError.tsx).
 // A "/" command of the harness's own is not shown pending: what it does (a dialog, a report) is drawn in the session's
 // terminal and may never come back as a message -- the terminal shown once the session has one. What it needs of the
 // page it is sent from is handed to it (`SendFrom`).
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { parse } from "../core/model/keys";
 import { change, chatOf, type Send } from "./actors";
 import { drafts, keepDraft } from "./drafts";
@@ -70,7 +70,7 @@ export async function send(actor: string, text: unknown, from: SendFrom): Promis
   try {
     const opens = from.opens() as { cols?: number; rows?: number; fullscreen?: boolean };
     // its session's, as the platform runs it; one not started here, taken in by its group
-    const got = (await galaxia.system.agents.send(s ? s.session_id : channel, t, {
+    const got = (await lighthouse.system.agents.send(s ? s.session_id : channel, t, {
       cid,
       ...opens,
       ...(s ? {} : { group: gatherer }),

@@ -1,7 +1,7 @@
 """What every avatar shares: the palette of hues, the face, and the frame (a 64x64 SVG on a circle of
 its hue). An avatar is drawn in one hue -- its circle and most of its character -- so color alone tells
 actors apart; the hue is named on its root (data-hue), which the platform reads to keep the actors in
-view in different hues (galaxia/platform/src/agents/avatars.ts), and so is how it moves while its actor works (data-motion). The face is the kawaii one: small solid eyes set low
+view in different hues (lighthouse/platform/src/agents/avatars.ts), and so is how it moves while its actor works (data-motion). The face is the kawaii one: small solid eyes set low
 and wide, a tiny mouth between them and blush below."""
 
 INK = "#3a2a2a"        # eyes, mouths, noses: a soft near-black

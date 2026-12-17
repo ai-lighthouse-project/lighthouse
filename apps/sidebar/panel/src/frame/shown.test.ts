@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { key } from "@galaxia/ui/home/keys";
+import { key } from "@lighthouse/ui/home/keys";
 
 // the page's layout.watch, as the test tells it
 let tell: (item: unknown) => void = () => {};
 vi.mock("./features", () => ({
-  galaxia: {
+  lighthouse: {
     system: {
       layout: {
         watch: (fn: (item: unknown) => void) => {

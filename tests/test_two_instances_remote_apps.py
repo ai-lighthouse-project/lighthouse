@@ -1,5 +1,5 @@
 """(2026-12-15) An app only one Lighthouse instance of a server hosts (DESIGN.md I5b, "Apps installed on another
-instance only"; tests/two_instances.py's Bed): each instance keeps the apps it hosts on the server (galaxia.db's
+instance only"; tests/two_instances.py's Bed): each instance keeps the apps it hosts on the server (lighthouse.db's
 `instance_apps`), and the other reads them there. In order, on one bed, an app of the test's own installed on a alone
 (Solo: its tool `where` says which Lighthouse's backend answers): a's apps kept on the server, b's without it; an
 instance opened on a offered to b's agent of the group, under each launch's names, apps_list saying where it runs; b's
@@ -25,8 +25,8 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents.execution.runtime import run_tokens  # noqa: E402
-from galaxia.testing.apps import installed, write_app  # noqa: E402
+from lighthouse.agents.execution.runtime import run_tokens  # noqa: E402
+from lighthouse.testing.apps import installed, write_app  # noqa: E402
 from two_instances import Bed  # noqa: E402
 
 SOLO = """name = "solo"
@@ -34,7 +34,7 @@ label = "Solo"
 version = "1"
 instances = "per-folder"
 access = "group"
-galaxia = "1.3"
+lighthouse = "1.3"
 
 [backend]
 command = ["python", "backend.py"]
@@ -45,7 +45,7 @@ description = "Which Lighthouse's backend answers."
 input_schema = { type = "object", properties = {} }
 """
 BACKEND = """import json, os
-from galaxia_app import connect
+from lighthouse_app import connect
 g = connect()
 
 @g.tools.handle("where")
@@ -77,8 +77,8 @@ class AppOnOneInstanceTest(unittest.TestCase):
         src = write_app(os.path.join(cls.tmp, "apps-src"), "solo", SOLO, BACKEND)
         shared = write_app(os.path.join(cls.tmp, "apps-src"), "shared", SHARED, BACKEND)
         cls.bed = Bed(cls.tmp).make()
-        cls.bed.envs["a"] = {"GALAXIA_APPS_PATH": installed([src, shared], os.path.join(cls.tmp, "apps-a"))}
-        cls.bed.envs["b"] = {"GALAXIA_APPS_PATH": installed([shared], os.path.join(cls.tmp, "apps-b"))}
+        cls.bed.envs["a"] = {"LIGHTHOUSE_APPS_PATH": installed([src, shared], os.path.join(cls.tmp, "apps-a"))}
+        cls.bed.envs["b"] = {"LIGHTHOUSE_APPS_PATH": installed([shared], os.path.join(cls.tmp, "apps-b"))}
         try:
             cls.bed.start("a")
             for group in (GROUP, "h"):
@@ -138,7 +138,7 @@ class AppOnOneInstanceTest(unittest.TestCase):
 
     def test_1_each_keeps_its_apps_on_the_server(self):
         ids = {p["name"]: p["id"] for p in self.bed.get("b", "/api/home")["launch_instances"]}
-        kept = lambda: {(g, a) for g, a in self.bed.db("galaxia").execute("SELECT galaxia, app FROM instance_apps")}
+        kept = lambda: {(g, a) for g, a in self.bed.db("lighthouse").execute("SELECT lighthouse, app FROM instance_apps")}
         self.assertTrue(until(lambda: (ids["a"], "solo") in kept(), 15), kept())
         self.assertEqual({g for g, app in kept() if app == "solo"}, {ids["a"]}, "b's rows without it")
         self.assertEqual(len({g for g, _ in kept()}), 2, "each instance's own rows")

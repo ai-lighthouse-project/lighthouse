@@ -10,23 +10,23 @@ import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia.agents.context.manager  # noqa: E402,F401
-from galaxia.agents.context.manager import Manager  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402,F401
+from lighthouse.agents.context.manager import Manager  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.events import environment_update  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.interface.format import FORMAT  # noqa: E402
-from galaxia.agents.context.store import connection  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.events import environment_update  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.interface.format import FORMAT  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.hook import ClaudeHook  # noqa: E402
 from context_lines import Server, Typed  # noqa: E402
 from test_core import PREAMBLE, Base, ScriptedLLM, agent, call, conversation, note, output, user  # noqa: E402
 from channels import ch, on  # noqa: E402
 from dataclasses import replace  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
-from galaxia.agents.context.interface import EventType, Property  # noqa: E402
-from galaxia.agents.context.interface.event_types import ACTION, ACTION_EDIT, CHANNEL, GROUP, USER_MESSAGE  # noqa: E402
+from lighthouse.agents.context.interface import EventType, Property  # noqa: E402
+from lighthouse.agents.context.interface.event_types import ACTION, ACTION_EDIT, CHANNEL, GROUP, USER_MESSAGE  # noqa: E402
 
 KNOBS = dict(min_context_tokens=0, build_every_request=True, require_smaller=False, sync_seconds=0)
 
@@ -341,7 +341,7 @@ class BeforeItBeganTest(ParallelBase):
     def test_the_block_reads_the_newest_requests_and_no_further(self):
         """(the newest first, a page at a time) a block of the newest that fit reads one page of the other channels'
         requests, not every one of them: their history is read from its end along the type index."""
-        from galaxia.agents.context.store import events
+        from lighthouse.agents.context.store import events
         page = 200                                         # (history.PAGE: the rows one page of them is)
         self.earlier(3 * page)
         self.put(PREAMBLE + [user("my task", 1)])

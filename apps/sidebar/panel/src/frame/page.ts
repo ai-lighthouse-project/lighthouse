@@ -16,12 +16,12 @@
 //   notify      an app's notification opened (notify.open) or dismissed (notify.settle)
 //   appActors   an app's own agent (its role), its avatar from the platform's origin, an app's words in a message
 //   appHost     the apps found (apps.list), an app's instance opened (apps.open)
-import { listViews } from "@galaxia/ui/home/list";
-import { askedFrom, askedOfFrom, roleOf, type AskingApp } from "@galaxia/ui/asked";
-import { tildePath } from "@galaxia/ui/highlight";
-import { startCwd } from "@galaxia/ui/start-rules";
-import { avatarSrc } from "@galaxia/ui/stage/model";
-import { appItem, key, parse as parseKey } from "@galaxia/ui/home/keys";
+import { listViews } from "@lighthouse/ui/home/list";
+import { askedFrom, askedOfFrom, roleOf, type AskingApp } from "@lighthouse/ui/asked";
+import { tildePath } from "@lighthouse/ui/highlight";
+import { startCwd } from "@lighthouse/ui/start-rules";
+import { avatarSrc } from "@lighthouse/ui/stage/model";
+import { appItem, key, parse as parseKey } from "@lighthouse/ui/home/keys";
 import type { ListPage, PanesPart } from "../list/link";
 import type { AnyEvent } from "../list/host";
 import type { Actor, AppManifest, Gatherer } from "../list/types";
@@ -31,7 +31,7 @@ import { harnessBadge, harnessInfo, harnessLogo, harnessName } from "../page/har
 import { ICONS, closeIcon, hideIcon, saveIcon, strokeIcon } from "../page/icons";
 import { state } from "../page/state";
 import { appMarkImg, appNamed, appsFound, appsLoaded, readApps } from "./apps";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 import * as LG from "../list/groups";
 import { CTX } from "../list/list";
 import * as S from "./shown";
@@ -43,16 +43,16 @@ export const keysOf = (ev: AnyEvent | Record<string, never> | null | undefined) 
   const e = (ev || {}) as { altKey?: boolean; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean };
   return { alt: !!e.altKey, shift: !!e.shiftKey, ctrl: !!e.ctrlKey, meta: !!e.metaKey };
 };
-const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
+const say = (text: string) => void lighthouse.system.notify.say(text).catch(() => {});
 const showItem = (group: string, item: string, ev?: AnyEvent | Record<string, never> | null, view?: string | null) =>
-  galaxia.system.layout
+  lighthouse.system.layout
     .show(group, item, { keys: keysOf(ev), ...(view ? { view } : {}) })
     .catch((e: unknown) => say(`Not shown: ${String((e as Error).message || e)}`));
 /** An item's panes and panels closed wherever the page shows them, by its key (or the item named). */
 const closeIn = async (k: string | null, item?: string | null): Promise<void> => {
   if (!k) return;
   const { group, id } = parseKey(k);
-  await galaxia.system.layout.close(group, item || id).catch(() => {});
+  await lighthouse.system.layout.close(group, item || id).catch(() => {});
 };
 const apps = (): AskingApp[] => appsFound() as unknown as AskingApp[];
 /** A node's coordinator agent asked for (a crew button, a "+" menu's "Coordinator agent" line): the one the list has over that node -- open, or closed: never a second -- shown, as a click on its row shows
@@ -69,12 +69,12 @@ function openCoordinator(g: Gatherer | null, node: string, harness?: string): vo
 }
 /** One started over the node (agents.coordinator), on `harness` if named, then shown. */
 const startCoordinator = (g: Gatherer | null, node: string, harness?: string): void =>
-  void galaxia.system.agents
+  void lighthouse.system.agents
     .coordinator(node, harness ? { harness } : undefined)
     .then((s) => {
       const got = s as { gatherer?: string; session_id?: string };
       if (got.gatherer && got.session_id)
-        return galaxia.system.layout
+        return lighthouse.system.layout
           .show(got.gatherer, got.session_id, { focus: true })
           .catch((e: unknown) => say(`Not shown: ${String((e as Error).message || e)}`));
     })
@@ -86,7 +86,7 @@ export function appPanelMenu(gname: string, id: string, ev: MouseEvent): void {
   if (!S.shown.shown.some((i) => i.group === gname && i.item === item)) return;
   ev.preventDefault();
   ev.stopPropagation();
-  void galaxia.system.layout.panelMenu(gname, item, ev.clientX, ev.clientY).catch(() => {});
+  void lighthouse.system.layout.panelMenu(gname, item, ev.clientX, ev.clientY).catch(() => {});
 }
 
 const laidOut = new Set<string>();
@@ -240,11 +240,11 @@ export function framePage(redraw: () => void, again: () => void): ListPage {
     newTab: { refreshNewTab: () => {} },
     notify: {
       openNotice: (gname, id, n) =>
-        void galaxia.system.notify
+        void lighthouse.system.notify
           .open(gname, id, String((n as { id?: string; key?: string }).id ?? ""))
           .catch(() => {}),
       dismissNotice: (gname, id, n) =>
-        void galaxia.system.notify
+        void lighthouse.system.notify
           .settle(gname, id, String((n as { id?: string; key?: string }).id ?? ""))
           .catch(() => {}),
       dropGone: () => {},
@@ -267,9 +267,9 @@ export function framePage(redraw: () => void, again: () => void): ListPage {
       loaded: appsLoaded,
       named: (name) => appNamed(name),
       instanceOf: (_app, _g, id) => Promise.resolve((state.home?.instances || {})[id] || null),
-      groupApps: (gname) => galaxia.system.apps.list({ group: gname }).catch(() => null),
+      groupApps: (gname) => lighthouse.system.apps.list({ group: gname }).catch(() => null),
       open: (app, gname, folder, _key, reuse) =>
-        galaxia.system.apps
+        lighthouse.system.apps
           .open(app, gname, { ...(folder ? { folder } : {}), ...(reuse ? { reuse: true } : {}) })
           .then((i) => i as unknown as { id: string }),
     },

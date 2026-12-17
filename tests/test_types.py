@@ -1,6 +1,6 @@
 """The agent layer's types, checked (DESIGN.md, "Step 20c", phase 4: no dicts past the store): pyright, pinned in the
-`dev` extra (pyproject.toml), on the parts of galaxia/agents/ that pass domain types alone -- [tool.pyright]'s
-`include` -- each `strict` where it allows, else standard with why ([tool.galaxia.types]'s `standard`); a strict part's
+`dev` extra (pyproject.toml), on the parts of lighthouse/agents/ that pass domain types alone -- [tool.pyright]'s
+`include` -- each `strict` where it allows, else standard with why ([tool.lighthouse.types]'s `standard`); a strict part's
 file's own exception said in it (`# pyright: standard`, and why).
 Without pyright installed (`pip install -e ".[dev]"`), skipped."""
 import importlib.util
@@ -45,10 +45,10 @@ class TypesTest(unittest.TestCase):
         self.assertIn(pinned.split("==")[1], run.stdout)
 
     def test_each_part_checked_strict_unless_it_says_why(self):
-        """A part checked is checked strict, or standard with why (pyproject.toml's [tool.galaxia.types] `standard`);
+        """A part checked is checked strict, or standard with why (pyproject.toml's [tool.lighthouse.types] `standard`);
         a file of a strict part that is not says why, in words (its `# pyright:` line's)."""
         settings = _settings()["tool"]["pyright"]
-        standard = _settings()["tool"].get("galaxia", {}).get("types", {}).get("standard", {})
+        standard = _settings()["tool"].get("lighthouse", {}).get("types", {}).get("standard", {})
         self.assertEqual(sorted(settings["include"]), sorted(settings["strict"] + list(standard)))
         self.assertFalse(set(standard) & set(settings["strict"]))
         for part, why in standard.items():

@@ -20,15 +20,15 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.agents.execution.runtime import runner, sessions  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import terminal  # noqa: E402
-from galaxia.agents.execution.runtime.errors import NotAtBox  # noqa: E402
-from galaxia.agents.model.ports import Contributions, ToolServer  # noqa: E402
-from galaxia.utils.terminal.screen import Screen  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.agents.execution.runtime import runner, sessions  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import terminal  # noqa: E402
+from lighthouse.agents.execution.runtime.errors import NotAtBox  # noqa: E402
+from lighthouse.agents.model.ports import Contributions, ToolServer  # noqa: E402
+from lighthouse.utils.terminal.screen import Screen  # noqa: E402
 from test_platform_sessions import FakeContributions, SessionsBase  # noqa: E402
 
-FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "galaxia", "agents", "execution",
+FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lighthouse", "agents", "execution",
                         "harnesses")
 TOOLS = [ToolServer("ag-apps", "http://127.0.0.1:9/mcp/0123456789abcdef")]
 

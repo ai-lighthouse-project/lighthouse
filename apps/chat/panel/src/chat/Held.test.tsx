@@ -3,8 +3,8 @@
 // for its read, never landing on its place before.
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { backendAnswers, fakeGalaxia } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { backendAnswers, fakeLighthouse } from "../core/api/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { showTurn } from "./pull";
 import { AT, showEveryKind, testPage, turn, withTurns } from "./testing";
 
@@ -25,7 +25,7 @@ afterEach(() => {
 describe("an earlier turn held by its message alone", () => {
   it("opens an earlier turn held by its message alone (step 36): says it loads, asks for it, says how far the read is", async () => {
     const asked: Record<string, unknown>[] = [];
-    backendAnswers(fakeGalaxia(), {
+    backendAnswers(fakeLighthouse(), {
       view: (_channel, q) => {
         asked.push(q);
         return { turns: [], turns_from: q.from };
@@ -52,7 +52,7 @@ describe("an earlier turn held by its message alone", () => {
 
   it("goes to an earlier turn held by its message alone once it is read, never to its place before (pull.ts's showTurn)", async () => {
     const asked: Record<string, unknown>[] = [];
-    backendAnswers(fakeGalaxia(), {
+    backendAnswers(fakeLighthouse(), {
       view: (_channel, q) => {
         asked.push(q);
         return { turns: [], turns_from: q.from };

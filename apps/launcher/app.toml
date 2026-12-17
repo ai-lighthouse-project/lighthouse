@@ -13,7 +13,7 @@ name = "launcher"
 label = "Launcher"
 version = "1"
 description = "a new tab: start an agent or open an app"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/dist/index.html"

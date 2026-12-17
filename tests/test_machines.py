@@ -1,4 +1,4 @@
-"""Machines (galaxia/core/machines, galaxia/core/link: step 23.1) against a local stand-in for another machine -- its
+"""Machines (lighthouse/core/machines, lighthouse/core/link: step 23.1) against a local stand-in for another machine -- its
 reach `[python, "-"]`, its Lighthouse folder one of the test's own: the loader and the bundle sent and its supervisor
 started there; a process started through run/machines/<name>/supervisor.sock runs there, under that folder; `stream`
 carries a process's stdio both ways and `connect` reaches a port there, through the link; the link's pipe killed, what
@@ -22,12 +22,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core import services  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.link import channels  # noqa: E402
-from galaxia.core.link import link as near  # noqa: E402
-from galaxia.core.machines import bundle, machines_client, service, store  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core import services  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.link import channels  # noqa: E402
+from lighthouse.core.link import link as near  # noqa: E402
+from lighthouse.core.machines import bundle, machines_client, service, store  # noqa: E402
 
 PY = sys.executable
 ENV = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8"}
@@ -102,8 +102,8 @@ class ClientMarkTest(unittest.TestCase):
             json.dump(said, fh)
         self.assertFalse(store.client({e["name"]: e for e in store.load(home)}["lent"]))
 
-    def test_galaxia_machines_add_takes_client_before_its_reach(self):
-        from galaxia.cli import machines as cli
+    def test_lighthouse_machines_add_takes_client_before_its_reach(self):
+        from lighthouse.cli import machines as cli
         self.assertEqual(cli._add_args(["m1", "--home", "/n", "--client", "--", "ssh", "m1", "python3"]),
                          ("m1", "/n", ["ssh", "m1", "python3"], True, False, True))
         self.assertEqual(cli._add_args(["m1", "ssh", "m1", "--client"]),
@@ -204,7 +204,7 @@ class StandInTest(Home):
         """(1.11, step 35) The machines service's listing of machine `vm`: the program run once by its supervisor over the
         link, the folders in a nested folder there -- folders only, hidden ones left out -- and the machine's home folder
         by default; not listed, and a folder that is not there, each said as its own kind."""
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         nested = os.path.join(self.there, "work", "proj")
         for d in (os.path.join(nested, "build"), os.path.join(nested, ".cache")):
             os.makedirs(d)
@@ -242,7 +242,7 @@ class StandInTest(Home):
 
     def way_back(self, *words, wait=False):
         """(27.3) back.py's client, as the home on that machine runs it, through its far end's run/back.sock."""
-        argv = [PY, "-m", "galaxia.core.link.back", os.path.join(self.there, "run", "back.sock"), *words]
+        argv = [PY, "-m", "lighthouse.core.link.back", os.path.join(self.there, "run", "back.sock"), *words]
         env = dict(ENV, PYTHONPATH=ROOT)
         if wait:
             return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -254,11 +254,11 @@ class StandInTest(Home):
         self.assertEqual((refused.stdout, refused.returncode), (b"", 255))
         self.assertIn(b"not lent to the Lighthouse home on vm", refused.stderr)
         self.machines.served.kept.put("vm", {"code": "/g", "home": "~/.g", "lent": {"as": "mac1", "node": "/n"}})
-        os.environ["GALAXIA_TEST_WHOSE"] = "this home's"
+        os.environ["LIGHTHOUSE_TEST_WHOSE"] = "this home's"
         try:
-            ran = self.way_back("echo", "${GALAXIA_TEST_WHOSE:-none}", "${PATH:+path}")
+            ran = self.way_back("echo", "${LIGHTHOUSE_TEST_WHOSE:-none}", "${PATH:+path}")
         finally:
-            del os.environ["GALAXIA_TEST_WHOSE"]
+            del os.environ["LIGHTHOUSE_TEST_WHOSE"]
         self.assertEqual((ran.stdout, ran.returncode), (b"none path\n", 0), ran.stderr)
         long = self.way_back("sleep", "30", wait=True)
         vm = self.machines.machines["vm"]
@@ -269,7 +269,7 @@ class StandInTest(Home):
         self.assertIn(b"not lent", self.way_back("echo", "again").stderr)
 
     def test_a_process_started_through_its_socket_runs_there_under_its_home(self):
-        code = "import os\nprint(os.getcwd()); print(os.environ.get('GALAXIA_SUPERVISOR'))"
+        code = "import os\nprint(os.getcwd()); print(os.environ.get('LIGHTHOUSE_SUPERVISOR'))"
         self.vm.start({"name": "where", "argv": [PY, "-c", code], "env": ENV, "output": "ring", "client": True})
         self.assertEqual(self.vm.wait("where", 20), 0)
         cwd, socket_there = self.vm.output("where", 0)[0].decode().split()
@@ -280,11 +280,11 @@ class StandInTest(Home):
 
     def test_what_runs_there_uses_the_supervisor_s_client_from_the_bundle(self):
         folder = os.path.join(self.there, "bundle", bundle.version())
-        code = ("import json, sys\nsys.path.insert(0, sys.argv[1])\nfrom galaxia.core.clients import supervisor as sv\n"
+        code = ("import json, sys\nsys.path.insert(0, sys.argv[1])\nfrom lighthouse.core.clients import supervisor as sv\n"
                 "sock, token = sv.supervised()\nc = sv.Client(sock, token)\n"
                 "c.start({'name': 'mine', 'argv': ['sleep', '30'], 'env': {}})\n"
                 "print(json.dumps({'file': sv.__file__, 'seen': [p['name'] for p in c.list()],\n"
-                "                  'galaxia': sorted(m for m in sys.modules if m.startswith('galaxia'))}), flush=True)\n"
+                "                  'lighthouse': sorted(m for m in sys.modules if m.startswith('lighthouse'))}), flush=True)\n"
                 "import time; time.sleep(30)")
         self.vm.start({"name": "client", "argv": [PY, "-I", "-S", "-c", code, folder], "env": ENV,
                        "output": "ring", "client": True})
@@ -292,8 +292,8 @@ class StandInTest(Home):
         said = json.loads(out)
         self.assertTrue(said["file"].startswith(folder), said["file"])
         self.assertEqual(said["seen"], ["mine"])
-        self.assertEqual(said["galaxia"], ["galaxia", "galaxia.core", "galaxia.core.clients",
-                                           "galaxia.core.clients.supervisor"])
+        self.assertEqual(said["lighthouse"], ["lighthouse", "lighthouse.core", "lighthouse.core.clients",
+                                           "lighthouse.core.clients.supervisor"])
 
     def test_a_stream_carries_a_process_s_stdio_both_ways(self):
         self.vm.start({"name": "cat", "argv": ["cat"], "env": ENV, "output": "stream"})
@@ -357,16 +357,16 @@ class StandInTest(Home):
         listener.listen(4)
         self.closing.append(listener.close)
         code = ("import json, os, sys\nsys.path.insert(0, sys.argv[1])\n"
-                "from galaxia.core.clients import supervisor as sv\n"
+                "from lighthouse.core.clients import supervisor as sv\n"
                 "me, other, port = sys.argv[2], sys.argv[3], int(sys.argv[4])\n"
-                "c = sv.Client(sys.argv[5], os.environ['GALAXIA_SUPERVISOR_TOKEN'])\n"
+                "c = sv.Client(sys.argv[5], os.environ['LIGHTHOUSE_SUPERVISOR_TOKEN'])\n"
                 "c.start({'name': me + '-job', 'argv': ['sleep', '60'], 'env': {}})\n"
                 "said = {'client': c.hello['client'], 'seen': sorted(p['name'] for p in c.list())}\n"
                 "try:\n    c.stop(other + '-job'); said['stopped_other'] = True\n"
                 "except sv.Refused:\n    said['stopped_other'] = False\n"
                 "try:\n    c.connect(port=port).close(); said['connected'] = True\n"
                 "except sv.Refused:\n    said['connected'] = False\n"
-                "try:\n    sv.Client(sys.argv[5], os.environ['GALAXIA_SUPERVISOR_TOKEN'], acting=other); said['acted'] = True\n"
+                "try:\n    sv.Client(sys.argv[5], os.environ['LIGHTHOUSE_SUPERVISOR_TOKEN'], acting=other); said['acted'] = True\n"
                 "except sv.Refused:\n    said['acted'] = False\n"
                 "print(json.dumps(said), flush=True)\nimport time; time.sleep(60)\n")
         said = {}
@@ -433,16 +433,16 @@ class OtherPythonTest(Home):
 class ServiceTest(Home):
     """The machines service as `lighthouse start` runs it, and `lighthouse machines` through it."""
 
-    def galaxia(self, *args, wait=90):
-        env = dict(os.environ, GALAXIA_HOME=self.home, PYTHONPATH=ROOT)
-        return subprocess.run([PY, "-m", "galaxia.cli", *args], cwd=self.tmp, env=env, capture_output=True,
+    def lighthouse(self, *args, wait=90):
+        env = dict(os.environ, LIGHTHOUSE_HOME=self.home, PYTHONPATH=ROOT)
+        return subprocess.run([PY, "-m", "lighthouse.cli", *args], cwd=self.tmp, env=env, capture_output=True,
                               text=True, timeout=wait)
 
-    def test_galaxia_machines_through_the_service(self):
-        got = self.galaxia("machines", "list")
+    def test_lighthouse_machines_through_the_service(self):
+        got = self.lighthouse("machines", "list")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("no machine but this one", got.stdout)
-        got = self.galaxia("machines", "add", "vm", "--home", self.there, PY, "-")
+        got = self.lighthouse("machines", "add", "vm", "--home", self.there, PY, "-")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("vm added: reachable", got.stderr)
         listed = next(p for p in self.client.list() if p["name"] == service.NAME)    # started through the supervisor
@@ -455,14 +455,14 @@ class ServiceTest(Home):
             feed.close()
         finally:
             client.rpc.close()
-        got = self.galaxia("machines", "list", "--json")
+        got = self.lighthouse("machines", "list", "--json")
         self.assertEqual(json.loads(got.stdout)[0]["link"]["state"], "reachable")
         vm = sv.Client(homes.machine_socket(self.home, "vm"), self.owner_token())
         self.assertEqual(os.path.realpath(vm.hello["home"]), os.path.realpath(self.there))
         vm.close()
-        self.assertNotEqual(self.galaxia("machines", "add", "vm", PY).returncode, 0)          # its name taken
-        self.assertNotEqual(self.galaxia("machines", "add", "local", PY).returncode, 0)
-        got = self.galaxia("machines", "remove", "vm")
+        self.assertNotEqual(self.lighthouse("machines", "add", "vm", PY).returncode, 0)          # its name taken
+        self.assertNotEqual(self.lighthouse("machines", "add", "local", PY).returncode, 0)
+        got = self.lighthouse("machines", "remove", "vm")
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertEqual(store.load(self.home), [])
 
@@ -486,7 +486,7 @@ class StopTest(Home):
 
     def serve(self):
         sock = os.path.join(self.tmp, "m.sock")
-        proc = subprocess.Popen([PY, "-P", "-m", "galaxia.core.machines.service", "--home", self.home, "--socket",
+        proc = subprocess.Popen([PY, "-P", "-m", "lighthouse.core.machines.service", "--home", self.home, "--socket",
                                  sock], cwd=self.tmp, env=dict(os.environ, PYTHONPATH=ROOT), stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True)
         self.closing.append(proc.kill)
@@ -587,12 +587,12 @@ class FarPythonTest(unittest.TestCase):
     what apps.place sends -- an app's folder (the executor's) and Lighthouse's SDK beside it. Python 3.11's tomllib is
     not there before 3.11: reading a manifest (a TOML file) is the home's alone, and says what it needs."""
 
-    SDK = os.path.join(ROOT, "galaxia", "sdk")
+    SDK = os.path.join(ROOT, "lighthouse", "sdk")
     EXECUTOR = os.path.join(ROOT, "apps", "executor")
 
     def far_files(self):
         out = [os.path.join(ROOT, f) for f in bundle.FILES]
-        for top in (os.path.join(self.SDK, "galaxia_app"), os.path.join(self.SDK, "galaxia_interface"),
+        for top in (os.path.join(self.SDK, "lighthouse_app"), os.path.join(self.SDK, "lighthouse_interface"),
                     os.path.join(self.EXECUTOR, "executor")):
             for folder, _, names in os.walk(top):
                 out += [os.path.join(folder, n) for n in names if n.endswith(".py")]
@@ -613,14 +613,14 @@ class FarPythonTest(unittest.TestCase):
             fh.write('[project]\nname = "x"\ndependencies = ["requests"]\n')
         code = ("import sys; sys.modules['tomllib'] = None; sys.path[:0] = sys.argv[1:3]\n"
                 "import executor.commands, executor.backend\n"
-                "from galaxia_app import environment\n"
-                "from galaxia_interface.manifest import ManifestError, load\n"
+                "from lighthouse_app import environment\n"
+                "from lighthouse_interface.manifest import ManifestError, load\n"
                 "try:\n    load(sys.argv[2])\nexcept ManifestError as exc:\n    print('manifest:', exc)\n"
                 "try:\n    environment.dependencies(sys.argv[3])\nexcept environment.VenvError as exc:\n"
                 "    print('environment:', exc)\n"
                 "print('package:', environment.package(sys.argv[3]))\n")
         beside = os.path.join(project, "beside")                     # Lighthouse's own files beside the SDK, as placed
-        for path in ("galaxia/core/clients/supervisor.py",):            # (on_machine.ts's SDK_FILES)
+        for path in ("lighthouse/core/clients/supervisor.py",):            # (on_machine.ts's SDK_FILES)
             os.makedirs(os.path.dirname(os.path.join(beside, path)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, path), os.path.join(beside, path))
         code = code.replace("sys.path[:0] = sys.argv[1:3]", "sys.path[:0] = sys.argv[1:3] + sys.argv[4:5]")

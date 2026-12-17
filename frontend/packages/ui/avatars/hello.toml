@@ -1,5 +1,5 @@
 # What each actor says before its first message: in the platform's Chat view, under its avatar waving.
-# Read by the platform as it runs (galaxia/platform/src/agents/avatars.ts), as the page's build puts it beside the page
+# Read by the platform as it runs (lighthouse/platform/src/agents/avatars.ts), as the page's build puts it beside the page
 # (static/avatars/): change a line here, build the page again (`node build.mjs`), and it shows from the next update, or
 # reload the page -- nothing to restart or redraw.
 #

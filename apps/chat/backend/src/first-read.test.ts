@@ -1,27 +1,27 @@
 // Chat's backend's first read of a session as its harness starts (step 36's bare carry, agent.ts's #bare): a view whose
 // first read came before the session's first message draws each turn as it comes -- one kept so before, read back,
-// too -- and one whose turns begin at a message it read draws a turn come later as before. Given @galaxia/app's fake
+// too -- and one whose turns begin at a message it read draws a turn come later as before. Given @lighthouse/app's fake
 // Lighthouse, an agent's log of the test's own (views.fixture.ts), as chat.test.ts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { NotFound } from "@galaxia/app";
-import { FakeGalaxia } from "@galaxia/app/testing";
+import { NotFound } from "@lighthouse/app";
+import { FakeLighthouse } from "@lighthouse/app/testing";
 import { chats, setup } from "./backend.ts";
-import type { PageAsk } from "@galaxia/turns/types";
-import { AgentView } from "@galaxia/turns/agent";
-import type { Page, Source } from "@galaxia/turns/types";
+import type { PageAsk } from "@lighthouse/turns/types";
+import { AgentView } from "@lighthouse/turns/agent";
+import type { Page, Source } from "@lighthouse/turns/types";
 import { AGENT, Log, NOW, T, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
+process.env.LIGHTHOUSE_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 describe("Chat's backend's first read as a session starts", () => {
   let tmp: string, home: string, data: string, log: Log;
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   const start = async (source?: string) => {
-    const fake = await FakeGalaxia.start((g) => setup(g, { chats: { saveMs: 10 } }), { folder: FOLDER, home, data });
+    const fake = await FakeLighthouse.start((g) => setup(g, { chats: { saveMs: 10 } }), { folder: FOLDER, home, data });
     started.push(fake);
     const answers = fake.platform.answers;
     answers["agents.events"] = (a: PageAsk) => ({ ...log.page(a), source });
@@ -31,7 +31,7 @@ describe("Chat's backend's first read as a session starts", () => {
     answers["agents.now"] = () => ({ now: NOW });
     return fake;
   };
-  const view = async (fake: FakeGalaxia) => {
+  const view = async (fake: FakeLighthouse) => {
     const [status, got] = await fake.json(null, "GET", `chat/${AGENT}`, undefined, { query: { group: "g" } });
     assert.equal(status, 200, JSON.stringify(got));
     return got as Record<string, unknown> & { turns: Record<string, unknown>[] };
@@ -39,7 +39,7 @@ describe("Chat's backend's first read as a session starts", () => {
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "chat-first-read-"));
     home = path.join(tmp, "home");
-    data = path.join(home, "galaxia", "apps", "chat", "data");
+    data = path.join(home, "lighthouse", "apps", "chat", "data");
     fs.mkdirSync(home);
     log = new Log();
     log.user("Hello.");

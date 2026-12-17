@@ -4,11 +4,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { PassThrough } from "node:stream";
-import type { Message } from "@galaxia/protocol";
+import type { Message } from "@lighthouse/protocol";
 import { connectOver } from "./app.ts";
 import { PROTOCOL } from "./calls.gen.ts";
-import type { Galaxia, GalaxiaEvent } from "./index.ts";
-import { FakeGalaxia, manifestOf } from "./testing.ts";
+import type { Lighthouse, LighthouseEvent } from "./index.ts";
+import { FakeLighthouse, manifestOf } from "./testing.ts";
 import { encode, LineReader } from "./wire.ts";
 
 const MANIFEST = manifestOf({
@@ -59,7 +59,7 @@ describe("a reattach, on the wire", () => {
     });
     p.send({ hello: { protocol: PROTOCOL, calls: ["a"] } });
     const session = await connecting;
-    const g: Galaxia = session.galaxia;
+    const g: Lighthouse = session.lighthouse;
     g.tools.handle("slow", async () => {
       began = true;
       await held;
@@ -89,7 +89,7 @@ describe("a reattach, on the wire", () => {
     await p.next();
     p.send({ hello: { protocol: PROTOCOL, calls: [] } });
     const session = await connecting;
-    void session.galaxia.run();
+    void session.lighthouse.run();
     p.send({ hello: { protocol: "99.0", calls: [], reattach: true } });
     const again = (await p.next()) as { hello: { refused?: string } };
     assert.match(String(again.hello.refused), /99\.0/);
@@ -98,12 +98,12 @@ describe("a reattach, on the wire", () => {
 });
 
 describe("a reattach, on the fake Lighthouse", () => {
-  function setup(galaxia: Galaxia, seen: { kept: string[]; links: string[] }) {
-    galaxia.tools.handle("keep", async (here, args) => {
+  function setup(lighthouse: Lighthouse, seen: { kept: string[]; links: string[] }) {
+    lighthouse.tools.handle("keep", async (here, args) => {
       await here.events.insert([{ type: "probe.kept", payload: { text: args.text } }]);
       return `kept: ${String(args.text)}`;
     });
-    galaxia.native.onLink((link) => (text) => {
+    lighthouse.native.onLink((link) => (text) => {
       if (text === null) seen.links.push("ended");
       else link.send(`echo: ${text}`);
     });
@@ -111,7 +111,7 @@ describe("a reattach, on the fake Lighthouse", () => {
 
   it("fails a call waiting, and its handlers answer on with what the new hello serves", async () => {
     const seen = { kept: [] as string[], links: [] as string[] };
-    const fake = await FakeGalaxia.start((g) => setup(g, seen), { manifest: MANIFEST });
+    const fake = await FakeLighthouse.start((g) => setup(g, seen), { manifest: MANIFEST });
     const inst = await fake.open();
     const platform = fake.platform as unknown as Record<string, unknown>;
     const real = platform._events_read;
@@ -120,7 +120,7 @@ describe("a reattach, on the fake Lighthouse", () => {
       asked = true;
       return new Promise(() => {}); // the platform never answering it, on that attachment
     };
-    const here = fake.galaxia.at(inst);
+    const here = fake.lighthouse.at(inst);
     const waiting = here.events.read(["probe.kept"]);
     await until(() => asked);
     const again = await fake.reattach(["events.read", "events.insert", "instances.list"]);
@@ -128,20 +128,20 @@ describe("a reattach, on the fake Lighthouse", () => {
     await assert.rejects(waiting, (e) => kindOf(e) === "gone");
     platform._events_read = real;
     assert.equal(await fake.text(inst, "keep", { text: "milk" }, "c1"), "kept: milk");
-    assert.ok(fake.galaxia.has("events.read") && !fake.galaxia.has("agents.interrupt"));
+    assert.ok(fake.lighthouse.has("events.read") && !fake.lighthouse.has("agents.interrupt"));
     await fake.close();
   });
 
   it("ends its streams both ways, and a follower subscribes again from where it was", async () => {
     const seen = { kept: [] as string[], links: [] as string[] };
-    const fake = await FakeGalaxia.start((g) => setup(g, seen), { manifest: MANIFEST });
+    const fake = await FakeLighthouse.start((g) => setup(g, seen), { manifest: MANIFEST });
     const inst = await fake.open();
-    const here = fake.galaxia.at(inst);
-    here.events.on(["probe.kept"], (_h, e: GalaxiaEvent) => void seen.kept.push(String(e.payload.text)));
+    const here = fake.lighthouse.at(inst);
+    here.events.on(["probe.kept"], (_h, e: LighthouseEvent) => void seen.kept.push(String(e.payload.text)));
     const sub = here.events.subscribe(["probe.kept"]);
     const subItems = sub[Symbol.asyncIterator]();
     await fake.text(inst, "keep", { text: "a" });
-    assert.equal(((await subItems.next()).value as GalaxiaEvent).payload.text, "a");
+    assert.equal(((await subItems.next()).value as LighthouseEvent).payload.text, "a");
     await until(() => seen.kept.length === 1);
     const link = await fake.native(); // a stream the app answers, both ways
     const back: unknown[] = [];

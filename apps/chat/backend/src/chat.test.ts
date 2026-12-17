@@ -1,4 +1,4 @@
-// Chat's backend's views of agents (@galaxia/turns: DESIGN.md "Step 11b: the plan", phase 2) through its routes, given @galaxia/app's
+// Chat's backend's views of agents (@lighthouse/turns: DESIGN.md "Step 11b: the plan", phase 2) through its routes, given @lighthouse/app's
 // fake Lighthouse: an agent's events paged from a log of the test's own as agents.events pages them, kept fresh by
 // agents.watch_events, its status from agents.now, kept on disk in the data folder and read on from its cursor by a
 // backend started again. That the view is chat_view.py's, event for event, is tests/test_chat_backend.py's to check
@@ -8,15 +8,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
+import { FakeLighthouse } from "@lighthouse/app/testing";
 import { chats, setup } from "./backend.ts";
-import { FORMAT } from "@galaxia/turns/agent";
-import type { ChatsOptions } from "@galaxia/turns/keep";
-import type { PageAsk } from "@galaxia/turns/types";
+import { FORMAT } from "@lighthouse/turns/agent";
+import type { ChatsOptions } from "@lighthouse/turns/keep";
+import type { PageAsk } from "@lighthouse/turns/types";
 import { AGENT, Log, NOW, T, viewsOf } from "./views.fixture.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
+process.env.LIGHTHOUSE_FIRST_PARTY_APPS = path.dirname(FOLDER); // (the system tier's: an app that comes with Lighthouse)
 describe("Chat's backend's views of agents", () => {
   let tmp: string, home: string, data: string, log: Log;
   /** A test's own: each agent's log by its channel (none: `log`'s), and agents.events answered its way (none: paged). */
@@ -24,9 +24,9 @@ describe("Chat's backend's views of agents", () => {
   let events: ((a: PageAsk & { channel?: string }) => unknown) | null = null;
   /** Told of each agents.now asked: as a view is opened (keep.ts's `#open`, its first call). */
   let nowAsked: ((channel: string) => void) | null = null;
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   const start = async (o: ChatsOptions = {}) => {
-    const fake = await FakeGalaxia.start((g) => setup(g, { chats: { saveMs: 10, ...o } }), {
+    const fake = await FakeLighthouse.start((g) => setup(g, { chats: { saveMs: 10, ...o } }), {
       folder: FOLDER,
       home,
       data,
@@ -44,7 +44,7 @@ describe("Chat's backend's views of agents", () => {
     };
     return fake;
   };
-  const view = async (fake: FakeGalaxia) => {
+  const view = async (fake: FakeLighthouse) => {
     const [status, got] = await fake.json(null, "GET", `chat/${AGENT}`, undefined, { query: { group: "g" } });
     assert.equal(status, 200, JSON.stringify(got));
     return got as Record<string, unknown> & { turns: Record<string, unknown>[] };
@@ -52,7 +52,7 @@ describe("Chat's backend's views of agents", () => {
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "chat-views-"));
     home = path.join(tmp, "home");
-    data = path.join(home, "galaxia", "apps", "chat", "data");
+    data = path.join(home, "lighthouse", "apps", "chat", "data");
     fs.mkdirSync(home);
     logFor = events = nowAsked = null;
     log = new Log();

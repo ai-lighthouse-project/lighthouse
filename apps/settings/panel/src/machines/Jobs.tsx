@@ -1,6 +1,6 @@
 // SETTINGS' JOBS: what the machines service is doing -- an add, a remove, (step 27) a server started or stopped on a
-// machine, (step 34) a start asked on Galaxias -- each as it goes, its steps, and what it asks answered here. Shown on
-// Machines and on Galaxias.
+// machine, (step 34) a start asked on Lighthouses -- each as it goes, its steps, and what it asks answered here. Shown on
+// Machines and on Lighthouses.
 import { useState } from "react";
 import { otherFolder } from "./model";
 import { answer } from "./store";

@@ -3,7 +3,7 @@
 // the Sidebar's panel's mode, the rail its "compact" one: its fold button asks the page for it (ui.set_mode: the
 // column's width is the page's), drawn so at once, and the page's word (ui.mode) has the last say, kept by the page.
 // Hidden, sliding out, every actor full screen: the page's, around the frame.
-import { galaxia } from "../frame/features";
+import { lighthouse } from "../frame/features";
 import * as prefs from "../page/prefs";
 import { cardDraw, cardHide, cardsDrawn, hover, start as startCard } from "./hover-card";
 import { listDrag, markDragged } from "./drag";
@@ -27,7 +27,7 @@ export function setListMode(to: string | null | undefined, keep = true): void {
   listMode = mode;
   document.documentElement.classList.toggle("list-folded", mode === "folded");
   drawListButtons();
-  if (keep && mode !== was) void galaxia.ui.setMode(mode === "folded" ? "compact" : "whole").catch(() => {});
+  if (keep && mode !== was) void lighthouse.ui.setMode(mode === "folded" ? "compact" : "whole").catch(() => {});
   if (S().home && mode !== was) renderAgents();
 }
 // its buttons (ListButtons.tsx), as the list is: folded (or open again), and hidden (or kept open); none over the whole
@@ -164,7 +164,7 @@ export async function select(g: string, c: string): Promise<void> {
 // What this module did as the panel's script ran: the rows' hover card; the shape as the page says it (ui.mode).
 export function start(): void {
   startCard(); // the rows' hover card (hover-card.ts)
-  galaxia.ui.mode((m) => setListMode(m === "compact" ? "folded" : "list", false));
+  lighthouse.ui.mode((m) => setListMode(m === "compact" ? "folded" : "list", false));
 }
 // What the old page's modules import of these from here, as they did: the hover card (card.ts)
 export { cardDraw, cardRelease, hover } from "./hover-card";

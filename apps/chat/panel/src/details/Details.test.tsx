@@ -8,7 +8,7 @@ import {
   buildOf,
   gathererOf,
   contextOf,
-  fakeGalaxia,
+  fakeLighthouse,
   harnessInfoOf,
   homeOf,
   itemOf,
@@ -169,7 +169,7 @@ describe("the Details panel", () => {
   });
 
   it("shows the context of a read picked on the size chart, fetched first, and goes back to the latest", async () => {
-    const fake = fakeGalaxia({ answers: { "agents.context": () => context(1, "the first") } });
+    const fake = fakeLighthouse({ answers: { "agents.context": () => context(1, "the first") } });
     const { node } = drawn();
     await act(async () => {
       fireEvent.click(node.querySelector("#size-chart rect")!); // the nearest read: the first, in a box with no size
@@ -496,7 +496,7 @@ describe("the agent's own section (step 25.4)", () => {
     const apps = [
       { id: "n1", app: "notes", title: "Notes", label: "Notes", mark: "https://h/apps/mark/notes.svg", panel: true },
       { id: "b1", app: "browser", title: "Browser · github.com", label: "Browser", mark: null, panel: true },
-      { id: "g1", app: "galaxia", title: "Lighthouse", label: "Lighthouse", mark: null, panel: false },
+      { id: "g1", app: "lighthouse", title: "Lighthouse", label: "Lighthouse", mark: null, panel: false },
     ];
     const node = drawnOwn(own({ apps }), { openApp });
     const given = section(node).querySelector(".own-apps")!;

@@ -1,7 +1,7 @@
-"""An agent message's type (galaxia/agents/model/message_types.py): the marker it begins with read and taken off its
+"""An agent message's type (lighthouse/agents/model/message_types.py): the marker it begins with read and taken off its
 words wherever they are shown -- knowledge's parts.py, for every harness -- and the type beside them; a malformed
 marker, or one not at the start, no marker. What an actor said last (`actors wait`'s reply) its persistent messages,
-where it gave any; segmentation's reply of a turn the same. The TypeScript twin, @galaxia/ui's message-types.ts, is
+where it gave any; segmentation's reply of a turn the same. The TypeScript twin, @lighthouse/ui's message-types.ts, is
 held to the same messages by its own test."""
 import json
 import os
@@ -13,13 +13,13 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.policies.toolkit import segmentation, summarize
-from galaxia.agents.context.policies.toolkit.history import Entry, Turn
-from galaxia.agents.knowledge.history.parts import parts
-from galaxia.agents.model.agent import GroupId
-from galaxia.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE, unmarked
-from galaxia.agents.service import listing
-from galaxia.core import home as platform_home
+from lighthouse.agents.context.policies.toolkit import segmentation, summarize
+from lighthouse.agents.context.policies.toolkit.history import Entry, Turn
+from lighthouse.agents.knowledge.history.parts import parts
+from lighthouse.agents.model.agent import GroupId
+from lighthouse.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE, unmarked
+from lighthouse.agents.service import listing
+from lighthouse.core import home as platform_home
 import test_platform_files as files_test  # noqa: E402 - its group of a test's own, its events
 
 #: (a message, its type, its words as shown) -- the same as message-types.test.ts's

@@ -8,7 +8,7 @@ import { expect, homeRouted, homeStill, oneProcess, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { channelOf, fileIn, groupFolder, homeOf, newFolder, noFolders, treeOf, filedOf } from "./folder-tree";
 import { listCalls } from "./list-calls";
-import { treeCall } from "../../../galaxia/testing/e2e/tree";
+import { treeCall } from "../../../lighthouse/testing/e2e/tree";
 import { drag, folderLine, popupPage, side } from "./sidebar";
 import type { Page } from "@playwright/test";
 

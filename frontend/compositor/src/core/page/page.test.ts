@@ -1,7 +1,7 @@
 // The page's shared parts (core/page/): its state in its store, the nodes it builds, what it looks up in its home, an
 // actor's avatar as it draws it.
 import { afterEach, describe, expect, it } from "vitest";
-import { actorOf, gathererOf, homeOf } from "../galaxia/testing";
+import { actorOf, gathererOf, homeOf } from "../lighthouse/testing";
 import { useHome } from "../store/home";
 import { useLayout } from "../store/layout";
 import { avatarMode, bareAvatar, keepAvatarMode } from "./avatar";
@@ -59,7 +59,7 @@ describe("what it looks up in its home", () => {
 });
 
 describe("an agent's avatar", () => {
-  // drawn by the stage (@galaxia/ui's stage: its tests in stage.test.tsx and step.test.ts)
+  // drawn by the stage (@lighthouse/ui's stage: its tests in stage.test.tsx and step.test.ts)
   const fox = home.gatherers[0].agents[0];
   it("its picture alone, and how one at work is drawn: acting, or simple", () => {
     expect(bareAvatar(fox)).toBe("/avatars/fox.svg?bare=1");

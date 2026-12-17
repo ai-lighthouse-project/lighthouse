@@ -5,14 +5,14 @@
 import { flushSync } from "react-dom";
 import { createElement } from "react";
 import type { Root } from "react-dom/client";
-import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
-import { replyBlocksFrom, type HarnessBlocks } from "@galaxia/ui/md";
+import type { LighthousePopupSelf } from "@lighthouse/kit/lighthouse";
+import { replyBlocksFrom, type HarnessBlocks } from "@lighthouse/ui/md";
 import type { Command } from "../types";
 import { CardBody, type CardData } from "./CardBody";
 import type { CardAction, CardWire } from "./card";
 
 /** The card drawn in `node` from what the panel handed it, each time it does; what the reader does handed back. */
-export function startPopup(popup: GalaxiaPopupSelf, root: Root, node: HTMLElement): void {
+export function startPopup(popup: LighthousePopupSelf, root: Root, node: HTMLElement): void {
   // where its body is kept scrolled as the card is sized -- the page sizes its frame to the card after it is drawn,
   // and again as it grows: at its end, or at the user's last message -- till the reader scrolls it: a wheel, a press, a
   // key or a touch in the card, or any scroll of its body that leaves it neither where the card last put it nor where

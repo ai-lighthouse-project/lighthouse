@@ -1,7 +1,7 @@
-"""The panel kit and galaxia_interface's definition agree: the list of calls and handlers the kit binds and the page
+"""The panel kit and lighthouse_interface's definition agree: the list of calls and handlers the kit binds and the page
 answers -- the protocol's core's (frontend/packages/protocol/src/definition.gen.ts), generated from the definition by
 frontend/packages/kit/scripts/gen-kit.mjs -- is the definition's, each call a panel makes (where "both" or "panel") with
-its parameters in order and whether a stream answers it, and the kit's TypeScript declarations (galaxia.d.ts) name each.
+its parameters in order and whether a stream answers it, and the kit's TypeScript declarations (lighthouse.d.ts) name each.
 A change of the definition fails here until `pnpm gen:kit` is run (CI's `pnpm check:kit` compares every file it
 writes)."""
 
@@ -14,10 +14,10 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "galaxia", "sdk"))   # this checkout's interface, not another's
+sys.path.insert(0, os.path.join(ROOT, "lighthouse", "sdk"))   # this checkout's interface, not another's
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia_interface import definition  # noqa: E402
+from lighthouse_interface import definition  # noqa: E402
 
 KIT = os.path.join(ROOT, "frontend", "packages", "kit")
 DEFINITION = os.path.join(ROOT, "frontend", "packages", "protocol", "src", "definition.gen.ts")
@@ -29,7 +29,7 @@ def camel(s: str) -> str:
 
 class PanelKitTest(unittest.TestCase):
     def setUp(self):
-        with open(os.path.join(KIT, "galaxia.d.ts"), encoding="utf-8") as fh:
+        with open(os.path.join(KIT, "lighthouse.d.ts"), encoding="utf-8") as fh:
             self.dts = fh.read()
 
     def kit(self):
@@ -53,12 +53,12 @@ class PanelKitTest(unittest.TestCase):
         self.assertEqual(got["CALLS"], want)
 
     def test_the_system_tier_apart_and_declared_apart(self):
-        """The system tier's calls (definition.SYSTEM): the kit's SYSTEM (`galaxia.system`), declared in
-        galaxia-system.d.ts alone -- none of those of its own in galaxia.d.ts, which no first party app needs."""
+        """The system tier's calls (definition.SYSTEM): the kit's SYSTEM (`lighthouse.system`), declared in
+        lighthouse-system.d.ts alone -- none of those of its own in lighthouse.d.ts, which no first party app needs."""
         want = {c.name: [c.where, list(c.params), c.stream] for c in definition.SYSTEM.values()
                 if c.where != definition.BACKEND}
         self.assertEqual(self.kit()["SYSTEM"], want)
-        with open(os.path.join(KIT, "galaxia-system.d.ts"), encoding="utf-8") as fh:
+        with open(os.path.join(KIT, "lighthouse-system.d.ts"), encoding="utf-8") as fh:
             system_dts = fh.read()
         parts = dict(re.findall(r"\n  readonly (\w+): \{\n(.*?)\n  \};", system_dts, re.S))
         public = dict(re.findall(r"\n  readonly (\w+): \{\n(.*?)\n  \};", self.dts, re.S))
@@ -79,7 +79,7 @@ class PanelKitTest(unittest.TestCase):
         self.assertEqual({n: h[2] for n, h in got.items()}, want)
 
     def test_its_declarations_name_each(self):
-        self.assertIn('export type GalaxiaProtocol = "%d.%d";' % definition.PROTOCOL, self.dts)
+        self.assertIn('export type LighthouseProtocol = "%d.%d";' % definition.PROTOCOL, self.dts)
         parts = dict(re.findall(r"\n  readonly (\w+): \{\n(.*?)\n  \};", self.dts, re.S))
         for c in definition.CALLS.values():
             if c.where == definition.BACKEND:

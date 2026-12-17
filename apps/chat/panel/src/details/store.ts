@@ -1,11 +1,11 @@
 // Details' own state, and the data it fetches. Which call's context it shows: the latest's, followed as calls come,
 // unless one was picked on the size chart -- each actor's, kept while a pane shows it (`shown`). A call's context,
-// fetched through the page's `galaxia` (the system tier's agents.context: data.py's `context`, as /api/context gave it;
+// fetched through the page's `lighthouse` (the system tier's agents.context: data.py's `context`, as /api/context gave it;
 // a snapshot's inside it) and kept by its gatherer and read (TanStack Query): what a call sent never changes, so it is
 // fetched once.
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { create } from "zustand";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { queryClient } from "../core/api/query";
 import { key } from "../core/model/keys";
 import type { Agent, Context } from "./types";
@@ -55,7 +55,7 @@ export const contextKey = (gatherer: string, readId: number) => ["context", gath
 async function fetchContext(gatherer: string, readId: number): Promise<Context | null> {
   const snap = window.AG_SNAPSHOT;
   if (snap) return snap.contexts?.[key(gatherer, String(readId))] ?? null; // a snapshot keeps only each actor's latest
-  return (await galaxia.system.agents.context(readId, { group: gatherer })) as unknown as Context;
+  return (await lighthouse.system.agents.context(readId, { group: gatherer })) as unknown as Context;
 }
 
 const contextQuery = (gatherer: string, readId: number) => ({

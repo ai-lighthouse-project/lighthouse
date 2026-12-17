@@ -1,9 +1,9 @@
-// (step 36's 3a) An actor's view taken as patches (@galaxia/turns' patch.ts, watch.ts) draws what the whole view would:
+// (step 36's 3a) An actor's view taken as patches (@lighthouse/turns' patch.ts, watch.ts) draws what the whole view would:
 // under any switches a pane has -- two panes of the same actor, one showing every kind and one messages alone -- each
 // view of a working agent's turn as it grows (replies of every kind, a message from another actor, the turn's end).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadVendored } from "@galaxia/ui/testing";
-import { Patches, patched, type Frame } from "@galaxia/turns/patch";
+import { loadVendored } from "@lighthouse/ui/testing";
+import { Patches, patched, type Frame } from "@lighthouse/turns/patch";
 import { replyOf } from "../core/api/testing";
 import { filesClient } from "./files";
 import { useShown } from "./shown";

@@ -1,0 +1,293 @@
+# Lighthouse: the platform's own tools for agents, as an app (DESIGN.md, step 37.2) -- the apps themselves (apps_list,
+# apps_help, apps_mine, apps_call), the list (platform_ls) and `lighthouse agents`' list operations (agents_folders,
+# agents_save, agents_unsave, agents_move, agents_folder, agents_alone). Shipped with Lighthouse (apps/: the installer's
+# finding.SHIPPED), on every home, never uninstalled.
+#
+# For every agent (access "all", 1.13): its tools given to every agent, whatever its group, and ONE instance for
+# the whole Lighthouse, the home's own, which every call goes to. Its tools keep the names agents have always called them
+# by (`exact_tool_names`, 1.14: first party only). It decides nothing of who may use or reach what: it asks the
+# platform for the agent whose call it answers (the system capability `coordinate`: each call names the id its tool
+# call came with, never an agent), and says what it is told in its tools' words. Its backend is Python on the SDK
+# (agent_tools/: its package doc).
+name = "lighthouse"
+label = "Lighthouse"
+version = "1"
+description = "Lighthouse's own tools: apps, the list, filing and saving agents"
+lighthouse = "1.20"
+access = "all"
+exact_tool_names = true
+instructions = """agents_folders, agents_save, agents_unsave, agents_move, agents_folder and agents_alone arrange the list as
+`lighthouse agents` does: they file agents in folders and save them, which changes nothing of what anyone shares. A
+`group`, agents_folder's `split` and agents_alone change who shares context with whom: use them only when the user
+asks you to."""
+
+[backend]
+command = ["python", "-m", "agent_tools.backend"]
+
+[capabilities]
+coordinate = true      # (each call for the agent whose tool call it answers: apps, access, the list, a tool as its own)
+
+# (2026-12-09) A lighthouse_exec program that answered early (lighthouse.answer_now) and ran on, now ended: the platform's note
+# to its agent (agents/answered.ts's `programEnded`), as the executor's of a command's end -- the message that starts its
+# next turn where its turn is over (note_follow.ts), else a note its next call carries. Chat draws it as a notice.
+[[messages]]
+kind = "program_ended"
+shape = "notice"
+line = "{how}: {description} · {result}"
+
+# A program that answered early, still running, telling its agent something (lighthouse.notify): a note that wakes it,
+# at most once a minute a program -- those within it held and told together (agents/exec.ts's NOTIFY).
+[[messages]]
+kind = "program_said"
+shape = "notice"
+line = "{description}: {text}"
+
+# (2026-12-10) An agent's status timer telling it how its background work goes (lighthouse_timer: the platform's
+# agents/timers.ts): its programs, commands and calls of apps' tools still running, every N minutes or once -- the
+# message that starts its next turn where its turn is over, else a note its next call carries. Chat draws it as a notice.
+[[messages]]
+kind = "timer"
+shape = "notice"
+line = "Timer {id}: {summary}"
+
+# As the list shows that message: from lighthouse_exec ("a program"), its words after who it is from -- not the user's.
+[asked]
+when = "(From lighthouse_exec: "
+pattern = '^(?=\(From lighthouse_exec: [^)]*\)\s*([\s\S]*)$)\(From lighthouse_exec: ([^)]*)\)'
+otherwise = "A program's end"
+
+[[tools]]
+name = "apps_list"
+description = "Every app installed in this platform: what each is, who may use its instances (every agent of the group, or every agent), whether it can start with an agent of its own, and its tools' names."
+
+[tools.input_schema]
+type = "object"
+
+[[tools]]
+name = "apps_help"
+description = "An app's instructions, and each of its tools with what it takes."
+
+[tools.input_schema]
+type = "object"
+required = ["app"]
+
+[tools.input_schema.properties.app]
+type = "string"
+description = "The app's name, as apps_list gives it."
+
+[[tools]]
+name = "apps_mine"
+description = "The app instances you may use now: each one's app, id, name and folder, why you may use it (your app, your group), its other agents, and its link (ag://<app>?instance=<id>), to point the user to it."
+
+[tools.input_schema]
+type = "object"
+
+[[tools]]
+name = "apps_open"
+description = "Open an installed app in your group and return JSON with its instance id and link. Apps such as Browser that allow many instances open a fresh one. Use the returned instance id in the app's tools to open your destination there (for Browser, use browser_navigate with the instance and its usual checks). Link the returned pane or the app's destination in your reply."
+
+[tools.input_schema]
+type = "object"
+required = ["app"]
+
+[tools.input_schema.properties.app]
+type = "string"
+description = "The app's name, as apps_list gives it."
+
+[[tools]]
+name = "apps_call"
+description = "Call a tool of an app you were not given by name: one opened after you started. The same check as any app tool's: you must be able to use the instance."
+
+[tools.input_schema]
+type = "object"
+required = ["app", "tool"]
+
+[tools.input_schema.properties.app]
+type = "string"
+description = "The app's name, as apps_list gives it."
+
+[tools.input_schema.properties.tool]
+type = "string"
+description = "Its tool's name, as apps_help lists it."
+
+[tools.input_schema.properties.arguments]
+type = "object"
+description = "The tool's arguments."
+
+[tools.input_schema.properties.instance]
+type = "string"
+description = "Which instance, if you may use more than one (its id)."
+
+[[tools]]
+name = "platform_ls"
+description = "The platform's folders, agents and app instances, walked like a directory: what is in a folder, or an app with its own agents, with each agent's status, each app instance's id, and each folder's and instance's link, to point the user to it. Read only."
+
+[tools.input_schema]
+type = "object"
+
+[tools.input_schema.properties.path]
+type = "string"
+description = "A folder's path from the list's top (`Work/Plots`; a coordinator agent's over a folder, from its folder down), `app:<id>` (an app and its own agents), or `/` for the top; none: where you are."
+
+[[tools]]
+name = "agents_folders"
+description = "The list's folders holding agents you reach, and what is in each: the folders under your root (a coordinator agent's over a folder: its folder's) as one tree, each with its link (ag://platform/folder/<path>, to point the user to it), the agents in it you reach -- open or saved, the latest first, the closed counted, each with its group -- and the folders in it. JSON."
+
+[tools.input_schema]
+type = "object"
+
+[[tools]]
+name = "agents_save"
+description = "An agent saved for later, as the bookmark in the list saves one -- and put in a folder too, if you name one (a path, made if new), or at the top (`unfiled`). JSON: whether it is saved, and its folder."
+
+[tools.input_schema]
+type = "object"
+required = ["ref"]
+
+[tools.input_schema.properties.ref]
+type = "string"
+description = "The agent: its id or its name."
+
+[tools.input_schema.properties.folder]
+type = "string"
+description = "A folder to put it in too: its path from your root (`Work/Plots`), made if new."
+
+[tools.input_schema.properties.unfiled]
+type = "boolean"
+description = "true: put it at the top, in no folder (a coordinator agent's over a folder: its folder's)."
+
+[[tools]]
+name = "agents_unsave"
+description = "An agent no longer saved for later. JSON."
+
+[tools.input_schema]
+type = "object"
+required = ["ref"]
+
+[tools.input_schema.properties.ref]
+type = "string"
+description = "The agent: its id or its name."
+
+[[tools]]
+name = "agents_move"
+description = "Agents, of any groups, put in a folder (made if new), or at the top -- each staying in its group unless `group` is given, which also puts each in that group: it then shares context with that group's agents. `group` only when the user asks you to. JSON."
+
+[tools.input_schema]
+type = "object"
+required = ["refs", "folder"]
+
+[tools.input_schema.properties.refs]
+type = "array"
+items = { type = "string" }
+description = "The agents: their ids or names."
+
+[tools.input_schema.properties.folder]
+type = "string"
+description = "The folder's path from your root, or `top`."
+
+[tools.input_schema.properties.group]
+type = "string"
+description = "A group to put each in too (who shares context with whom)."
+
+[[tools]]
+name = "agents_folder"
+description = "A folder made (`new`), renamed (`rename`: to `to`), put in another folder or at the top (`move`: to `to`; with `group`, everything in it then put in that group), given a group of its own named after it (`split`: everything in it put there), or deleted (`delete`: what was in it moves up). A folder by its path from your root. `group` and `split` change who shares context with whom: only when the user asks you to. JSON: the list's folders after it."
+
+[tools.input_schema]
+type = "object"
+required = ["do", "name"]
+
+[tools.input_schema.properties.do]
+type = "string"
+enum = ["new", "rename", "move", "split", "delete"]
+description = "What to do."
+
+[tools.input_schema.properties.name]
+type = "string"
+description = "The folder: its path (for `new`, the new folder's)."
+
+[tools.input_schema.properties.to]
+type = "string"
+description = "rename: its new name; move: the other folder's path, or `top`."
+
+[tools.input_schema.properties.group]
+type = "string"
+description = "move: everything in it then put in this group."
+
+[[tools]]
+name = "agents_alone"
+description = "An agent taken out of every group: it works on its own, sharing context with no one, staying where it is filed. Only when the user asks you to. JSON."
+
+[tools.input_schema]
+type = "object"
+required = ["ref"]
+
+[tools.input_schema.properties.ref]
+type = "string"
+description = "The agent: its id or its name."
+
+# (37.3b) What agents ask of one another: the agent calls agents always called by these names, each as the platform
+# listed it (agent_api.json's for_agents, its parameters as JSON Schema, `actor` the platform's to fill: tests check
+# they stay the same) -- send, new, close, wait and the reads made as the calling agent (coordinate's agents.call_as);
+# when, watches and unwatch the app's own, its watches told by its loop (agent_tools/: its package doc).
+
+[[tools]]
+name = "agents_list"
+description = "List the other agents of your group: each one's id, name, status, harness, directory, what it was last asked and its recap -- and the coordinator agents over you, the nearest first (a coordinator agent: the agents its scope covers). Use it to see who else works on what before you start something that may overlap theirs. `all`: closed agents too."
+input_schema = { type = "object", properties = { all = { type = "boolean", default = false } } }
+
+[[tools]]
+name = "agents_coordinators"
+description = "The coordinator agents over you, the nearest first (a coordinator agent: and those over folders inside yours). Use it to find who settles a conflict between you and another agent."
+input_schema = { type = "object", properties = {} }
+
+[[tools]]
+name = "agents_show"
+description = "One agent in detail: what it was asked, what it said last, what it is doing now, and the files its latest turn changed; one another agent started says whether the user has interacted with it (`touched`). `ref`: its id (or the start of it), its name, or `coordinator` for the coordinator agent over you. Use it to check on an agent before you message it, or on one you started."
+input_schema = { type = "object", properties = { ref = { type = "string" } }, required = ["ref"] }
+
+[[tools]]
+name = "agents_who"
+description = "Which agents changed a file in the last day, the latest first (one of another group by its id and group alone). `path`: the file. Use it when a file you work on changed under you, to find whom to talk to."
+input_schema = { type = "object", properties = { path = { type = "string" } }, required = ["path"] }
+
+[[tools]]
+name = "agents_send"
+description = "Send another agent a message: it gets it in its conversation now -- as a new turn, or in the one it is running -- saying it is from you. `ref`: its id, its name, or `coordinator` for the coordinator agent over you and the agents `with_agents` names. `text`: the message. `with_agents`: with `coordinator`, the ids of the other agents in a conflict with you. Use it to follow up with a subagent, to answer an agent, or to tell the coordinator agent of a conflict."
+input_schema = { type = "object", properties = { ref = { type = "string" }, text = { type = "string" }, with_agents = { type = "array", items = { type = "string" }, default = [] } }, required = ["ref", "text"] }
+
+[[tools]]
+name = "agents_new"
+description = "Start a new agent with a message. With `subagent` true it is your subagent: start one for an independent part of your task, several at once for parallel work; then wait on them (agents_wait) or go on and be told as each is done (agents_when). A subagent is closed once it has answered; with `stay` true it stays open, for your follow-ups (agents_send), until you close it (agents_close): close it yourself once you are done with it, unless the user has interacted with it (agents_show says `touched` true), which leaves it the user's to close. If the answer says you now lead your subagents' folder: wait on them, follow up, settle their conflicts, and go on with your own task. `text`: its first message -- the whole task as it needs it, since it does not see your conversation. `cwd`, `harness`, `model`: where and on what it runs (by default as the agent `like` names, else as you). `name`: its name in the list. `place`: a folder of the list (its path) to put it in. `group`: a coordinator agent over several groups, the group it starts in. `app`: the agent of a new instance of an app that starts an agent of its own (agents_apps lists them), working with the user in that app."
+input_schema = { type = "object", properties = { text = { type = "string" }, cwd = { type = "string" }, harness = { type = "string" }, model = { type = "string" }, like = { type = "string" }, name = { type = "string" }, place = { type = "string" }, group = { type = "string" }, app = { type = "string" }, subagent = { type = "boolean", default = false }, stay = { type = "boolean", default = false } }, required = ["text"] }
+
+[[tools]]
+name = "agents_apps"
+description = "The apps that start an agent of their own, each one's name and what it is: agents_new with `app` starts one, working with the user in that app."
+input_schema = { type = "object", properties = {} }
+
+[[tools]]
+name = "agents_when"
+description = "Be told in your conversation once an agent is done -- its turn over, closed, or stopped on an error -- with what it was asked and said last. `ref`: the agent. `note`: what to do then, said back to you. Use it to go on with your own work while a subagent or another agent works."
+input_schema = { type = "object", properties = { ref = { type = "string" }, note = { type = "string", default = "" } }, required = ["ref"] }
+
+[[tools]]
+name = "agents_watches"
+description = "What you asked to be told of (agents_when) and have not been yet, each watch by its number."
+input_schema = { type = "object", properties = {} }
+
+[[tools]]
+name = "agents_unwatch"
+description = "Drop one of your watches, so you are not told. `watch`: its number, as agents_watches lists it."
+input_schema = { type = "object", properties = { watch = {} }, required = ["watch"] }
+
+[[tools]]
+name = "agents_wait"
+description = "Wait until each agent named is done, then get each one's status and its whole final reply. `refs`: their ids -- start several subagents, then wait on them all at once. `seconds`: the longest to wait (600 by default); one not done by then is said as it is, and you may wait again. Use it when you need their answers before you go on; to go on meanwhile, use agents_when. If Lighthouse restarts while it waits, it answers where each one is and says to call it again; an error about Lighthouse's connection or socket means the same: call it again."
+waits = "seconds"
+input_schema = { type = "object", properties = { refs = { type = "array", items = { type = "string" } }, seconds = { type = "number", default = 600 } }, required = ["refs"] }
+
+[[tools]]
+name = "agents_close"
+description = "Close an agent. No `ref`: yourself, once your turn is over (a subagent need not: it is closed once it has answered, unless it was started to stay). `ref`: an agent you started -- a subagent you started with `stay` once you are done with it, or one you stop early, but not one the user has interacted with (agents_show says `touched` true): that one is the user's to close -- or, as a coordinator agent, one in your scope: closed now."
+input_schema = { type = "object", properties = { ref = { type = "string" } } }

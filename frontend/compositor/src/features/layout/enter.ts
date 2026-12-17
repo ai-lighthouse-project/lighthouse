@@ -5,7 +5,7 @@
 // closed (terminals kept), and so are the apps' panels of other tasks (one whose agent is at work held out of sight, as
 // closing it does); the new task's actor taken into this page's pane, and its apps' panels opened above (openTaskApps).
 // A task of apps only entered (enterAppTask): its apps' panels alone, the actors' panes out of sight (`appsOnly`).
-import { plural } from "@galaxia/ui/format";
+import { plural } from "@lighthouse/ui/format";
 import { parse as parseKey, taskNumber } from "../../core/model/keys";
 import { appClosedSince, closeAppPane, instCache, instOf, renderApps, wantTaskApp } from "./app-panels";
 import { paneNote } from "./heads";

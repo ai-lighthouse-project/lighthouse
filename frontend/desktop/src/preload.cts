@@ -165,10 +165,10 @@ contextBridge.exposeInMainWorld("agApp", {
   closeWindow: () => ipcRenderer.send("ag:close-window"),
   // (29.5) the page drawn: what it starts with laid out, its panels in sight drawn (a window made out of sight shown now)
   windowDrawn: () => ipcRenderer.send("ag:window-drawn"),
-  // (step 34) a Lighthouse page this machine serves -- the one folder `folder` serves (servers.ts's galaxiaAt): nothing
+  // (step 34) a Lighthouse page this machine serves -- the one folder `folder` serves (servers.ts's lighthouseAt): nothing
   // else -- opened in a window of the app's own ("desktop") or in the user's browser ("browser") -> {opened, why?}
-  openGalaxia: (folder: unknown, where: unknown): Promise<{ opened: boolean; why?: string }> =>
-    ipcRenderer.invoke("ag:open-galaxia", { folder: String(folder ?? ""), where: String(where ?? "") }).then(
+  openLighthouse: (folder: unknown, where: unknown): Promise<{ opened: boolean; why?: string }> =>
+    ipcRenderer.invoke("ag:open-lighthouse", { folder: String(folder ?? ""), where: String(where ?? "") }).then(
       (got) => (got && typeof got === "object" ? (got as { opened: boolean; why?: string }) : { opened: false }),
       () => ({ opened: false, why: "the desktop app could not open it" }),
     ),

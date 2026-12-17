@@ -1,4 +1,4 @@
-"""The context service (galaxia/agents/context/service.py, step 22.2): a pool's front on run/context.sock and its
+"""The context service (lighthouse/agents/context/service.py, step 22.2): a pool's front on run/context.sock and its
 workers, all a scratch supervisor's, ensured as the agent service ensures it (core/services) -- each group's requests
 answered by one worker, the groups spread over them; the protocol's typed clients (model_calls/reach.py's Context, never
 raising; the threads' client, as the agent layer asks a build); a read cut off logged as a gap in the read log; a
@@ -25,18 +25,18 @@ sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from joined import joined  # noqa: E402
-from galaxia.testing.home import add_group, build  # noqa: E402
-from galaxia.agents.context import service  # noqa: E402
-from galaxia.agents.protocols import context_client  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core import services  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.testing.home import add_group, build  # noqa: E402
+from lighthouse.agents.context import service  # noqa: E402
+from lighthouse.agents.protocols import context_client  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core import services  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 
 
 def events(n: int, prefix: str) -> list:
-    from galaxia.agents.execution.harnesses.codex import adaptor as codex
+    from lighthouse.agents.execution.harnesses.codex import adaptor as codex
     items = []
     for k in range(1, n + 1):
         items += [{"type": "message", "role": "user", "id": f"{prefix}u{k}",
@@ -62,15 +62,15 @@ class ServiceBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="gx-ctx-")
         self.home = os.path.join(self.tmp, "h")
-        self.saved = {k: os.environ.get(k) for k in ("GALAXIA_HOME", service.ENV, "GALAXIA_LOG_SOCKET")}
+        self.saved = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", service.ENV, "LIGHTHOUSE_LOG_SOCKET")}
         build(self.home, "g", cwd=self.tmp)
         add_group("g2", (), cwd=self.tmp)
-        os.environ["GALAXIA_HOME"] = self.home
-        os.environ.pop("GALAXIA_LOG_SOCKET", None)
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GALAXIA_") or k == "GALAXIA_HOME"}
+        os.environ["LIGHTHOUSE_HOME"] = self.home
+        os.environ.pop("LIGHTHOUSE_LOG_SOCKET", None)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LIGHTHOUSE_") or k == "LIGHTHOUSE_HOME"}
         self.proc = sv.start(self.home, watch_stdin=True, env=env)
         self.client = sv.connect(self.home)
-        from galaxia.core.log import service as log_service
+        from lighthouse.core.log import service as log_service
         said = services.ensure(log_service.declared(), self.home, self.client, services.environment(self.home, env))
         self.assertTrue(said.answers, said.said)
         self.path = homes.context_socket(self.home)
@@ -104,7 +104,7 @@ class ServiceBase(unittest.TestCase):
 
     def run_with(self, make):
         """`make(context)` -> a coroutine, run with a hook's Context of the home's service."""
-        from galaxia.agents.execution.model_calls.reach import Context
+        from lighthouse.agents.execution.model_calls.reach import Context
 
         async def go():
             c = Context()
@@ -127,7 +127,7 @@ class ServiceBase(unittest.TestCase):
         return next(w for w in found["workers"] if w["n"] == n)
 
     def reads(self, channel: str) -> list:
-        from galaxia.agents.context.store import paths
+        from lighthouse.agents.context.store import paths
         conn = joined(paths.db_path("g"))
         try:
             return conn.execute("SELECT read_id, manager, run FROM _reads WHERE p_channel = ? ORDER BY read_id",
@@ -155,7 +155,7 @@ class ContextServiceTest(ServiceBase):
     def test_with_the_log_service_down_a_call_is_an_error_built_from_nothing_until_it_is_back(self):
         """Its workers write events through the log service alone; while it is down a model call's insert fails at
         once, and the call is answered with an error and no context -- the harness's own messages go out."""
-        from galaxia.core.log import service as log_service
+        from lighthouse.core.log import service as log_service
         self.client.stop(log_service.NAME)
         self.client.wait(log_service.NAME, 15)
         began = time.monotonic()
@@ -170,14 +170,14 @@ class ContextServiceTest(ServiceBase):
         self.assertTrue(got["context"])
 
     def test_the_agent_layer_asks_it_for_a_build(self):
-        from galaxia.agents.execution.runtime import builds
+        from lighthouse.agents.execution.runtime import builds
         self.run_with(lambda c: c.rewrite(group="g", events=events(2, "a"), properties={"channel": "c1"}))
-        saved = homes.GALAXIA
-        homes.GALAXIA = self.home
+        saved = homes.LIGHTHOUSE
+        homes.LIGHTHOUSE = self.home
         try:
             got = builds.build("g", "c1")
         finally:
-            homes.GALAXIA = saved
+            homes.LIGHTHOUSE = saved
         self.assertIsInstance(got, dict)
         self.assertNotIn("error", got)
         client = context_client.connect(self.path)
@@ -191,7 +191,7 @@ class ContextServiceTest(ServiceBase):
         got = self.run_with(lambda c: c.gap(group="g", properties={"channel": "c1"}, at="2026-11-29T10:00:00+00:00",
                                             run="r9", lost="rewrite"))
         self.assertIsInstance(got.get("read_id"), int, got)
-        from galaxia.agents.context.store import paths
+        from lighthouse.agents.context.store import paths
         conn = joined(paths.db_path("g"))
         try:
             row = conn.execute("SELECT manager, run, read_at, p_channel FROM _reads WHERE read_id = ?",
@@ -268,8 +268,8 @@ class ContextServiceTest(ServiceBase):
 #: call logged as the policies' are; "fail" answers nothing, "sleep" takes a minute.
 ECHO = '''
 import time
-from galaxia.agents.context.interface import LLM
-from galaxia.agents.context.models.calllog import CallLog
+from lighthouse.agents.context.interface import LLM
+from lighthouse.agents.context.models.calllog import CallLog
 
 
 class Echo(LLM):
@@ -291,7 +291,7 @@ class CompleteTest(ServiceBase):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents.context import building
+        from lighthouse.agents.context import building
         os.makedirs(os.path.join(self.home, "plugins"), exist_ok=True)
         with open(os.path.join(self.home, "plugins", "echo_model.py"), "w") as fh:
             fh.write(ECHO)
@@ -348,8 +348,8 @@ class ClientsTest(ServiceBase):
     their lines by legacy.py -- went with step 22.5b's full restart.)"""
 
     def test_a_change_told_reaches_a_follower(self):
-        from galaxia.agents.context import feed
-        from galaxia.agents.execution.runtime import claims
+        from lighthouse.agents.context import feed
+        from lighthouse.agents.execution.runtime import claims
         client = context_client.connect(self.path, name="follower")
         following = client.follow()
         self.assertTrue(feed.changed("g", "read", {"channel": "c1"}, 7, home=self.home))
@@ -367,7 +367,7 @@ class ClientsTest(ServiceBase):
             self.skipTest("no Node 22 on PATH")
         script = os.path.join(self.tmp, "clients.test.ts")
         with open(script, "w") as fh:
-            fh.write(TS.replace("NOW", os.path.join(ROOT, "galaxia", "agents", "execution", "model_calls", "reach.ts")))
+            fh.write(TS.replace("NOW", os.path.join(ROOT, "lighthouse", "agents", "execution", "model_calls", "reach.ts")))
         run = subprocess.run([found, "--test", "--experimental-strip-types", "--no-warnings", script], cwd=ROOT,
                              env=dict(os.environ, EVENTS=json.dumps(events(2, "t"))), capture_output=True, text=True,
                              timeout=120)

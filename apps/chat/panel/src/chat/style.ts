@@ -1,4 +1,4 @@
-import { chatStyle } from "@galaxia/ui/chat-style";
+import { chatStyle } from "@lighthouse/ui/chat-style";
 import { create } from "zustand";
 import { useShown } from "./shown";
 

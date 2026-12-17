@@ -2,7 +2,7 @@
 // (its frame follows the home itself): the top bar's counts, the work area's blocks and the screen tabs' marks, a new
 // tab's page (the Launcher's: told the actor selected), the settings panel's Manage groups and foot (the home it reads,
 // the hook servers running) -- and what the page shows told again to the Sidebar (layout.watch).
-import * as HG from "@galaxia/ui/home/groups";
+import * as HG from "@lighthouse/ui/home/groups";
 import { CTX } from "./home";
 import { snap, state } from "./common";
 import { refreshNewTab } from "./new-tab";

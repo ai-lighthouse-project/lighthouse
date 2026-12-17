@@ -23,17 +23,17 @@ import time
 from typing import Any, Callable, Dict, Generator, List, Optional, cast
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [ROOT]                                   # this checkout's galaxia, run by its path
+sys.path[:0] = [ROOT]                                   # this checkout's lighthouse, run by its path
 
-from galaxia.agents.execution.harnesses import registry  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.knowledge.state import follow, step as reducer, tail  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.organization import members as store_groups, scopes  # noqa: E402
-from galaxia.core import home  # noqa: E402
-from galaxia.agents.knowledge.agents import placement  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home  # noqa: E402
-from galaxia.agents.model.agent import GroupId  # noqa: E402
+from lighthouse.agents.execution.harnesses import registry  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.knowledge.state import follow, step as reducer, tail  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.organization import members as store_groups, scopes  # noqa: E402
+from lighthouse.core import home  # noqa: E402
+from lighthouse.agents.knowledge.agents import placement  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home  # noqa: E402
+from lighthouse.agents.model.agent import GroupId  # noqa: E402
 
 
 
@@ -138,7 +138,7 @@ def against_snapshot(group: Optional[GroupId] = None) -> Optional[Dict[str, Any]
                 continue
             compared += 1
             at = s.memory.now or 0.0
-            from galaxia.agents.model.state import says     # (as it runs: a tool, never an older process's)
+            from lighthouse.agents.model.state import says     # (as it runs: a tool, never an older process's)
             ours = says(reducer.seen(s, s.memory, at, info=registry.info))
             fresh = says(reducer.seen(mine, mine.memory, at, info=registry.info))
             ours.pop("v", None)
@@ -170,7 +170,7 @@ def _replayed_to(conn: sqlite3.Connection, last_row: int) -> Dict[str, reducer.A
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python tests/probe/replay.py",
                                      description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--home", help="Lighthouse's home to read, ag's in it (default: GALAXIA_HOME, else ~/.galaxia)")
+    parser.add_argument("--home", help="Lighthouse's home to read, ag's in it (default: LIGHTHOUSE_HOME, else ~/.lighthouse)")
     parser.add_argument("--group", help="one group's agents only")
     parser.add_argument("--show", type=int, default=50, help="the most disagreements printed (default 50)")
     args = parser.parse_args(argv)

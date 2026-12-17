@@ -3,9 +3,9 @@
 // title, a note on the right, and what goes under it instead of its plain result. The title is its harness's
 // (`view.title`), as is any argument a shape's own does not give (`view.arg`). A call no rules read: its name and inputs.
 import type { ReactNode } from "react";
-import { firstLine, plural } from "@galaxia/ui/format";
+import { firstLine, plural } from "@lighthouse/ui/format";
 import { str } from "../core/model/items";
-import { hlLines } from "@galaxia/ui/highlight";
+import { hlLines } from "@lighthouse/ui/highlight";
 
 /** A call as the history has it: its tool's name, its input, its view (the shape its harness's rules read), and the
  * calls a script made. */

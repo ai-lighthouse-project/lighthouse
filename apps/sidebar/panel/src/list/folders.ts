@@ -5,8 +5,8 @@
 // own group setting only what its "+" starts in (set in Manage groups, apps/groups). A folder CLOSED (its ×, closeFolder) is listed in its
 // parent's closed line, with its actors (shownClosed); deleted (its bin), what was in it moves up a level; HIDDEN, it is
 // out of the list, in its line of hidden folders (list.ts's setHidden).
-import { plural } from "@galaxia/ui/format";
-import { listViews, nodeOf, withTree, type ListTree, type TreeFolder } from "@galaxia/ui/home/list";
+import { plural } from "@lighthouse/ui/format";
+import { listViews, nodeOf, withTree, type ListTree, type TreeFolder } from "@lighthouse/ui/home/list";
 import * as prefs from "../page/prefs";
 import { as, given, sys } from "./calls";
 import * as FE from "./folder-edits";

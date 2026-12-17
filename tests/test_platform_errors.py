@@ -1,4 +1,4 @@
-"""A turn that stopped where ag does not see it, as the home lists it (galaxia/agents/knowledge/state/step.py's rules):
+"""A turn that stopped where ag does not see it, as the home lists it (lighthouse/agents/knowledge/state/step.py's rules):
 model calls that failed, as the hook recorded them (`failing`); the harness giving up on them, by Claude Code's record
 of the session (`stopped`) or, with none, by time -- ERROR; and the user's interruption in the terminal -- IDLE."""
 import json
@@ -13,12 +13,12 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import schema  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge import feed  # noqa: E402
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.context.store import schema  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge import feed  # noqa: E402
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
 from followed import Followed  # noqa: E402
 from test_platform_answers import GathererBase, event  # noqa: E402
 
@@ -167,7 +167,7 @@ class HungUpTest(ErrorsBase):
         self.assertIsNone(self.failing())
 
     def test_claude_code_has_the_message_back_only_after_the_key_that_stopped_it(self):
-        from galaxia.agents.execution.runtime import sessions
+        from lighthouse.agents.execution.runtime import sessions
         now = time.time()
         self.read(now - 5)
         self.assertFalse(sessions.took_back("g", SESSION, now - 2))             # the call not hung up on

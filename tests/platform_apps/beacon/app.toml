@@ -10,7 +10,7 @@ label = "Beacon"
 version = "1"
 description = "a beacon on the shared screen: commands, a badge, a status item, drags"
 instances = "many"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [backend]
 command = ["python", "-m", "beacon.backend"]

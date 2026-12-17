@@ -10,7 +10,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { GATHERER } from "./home";
 import { openSidebar, popupPage, side, sideMenu, sidebarAs, folderLine } from "./sidebar";
-import { chat, expect, galaxiaRouted, test } from "./test";
+import { chat, expect, lighthouseRouted, test } from "./test";
 
 type Home = Record<string, unknown>;
 type Args = Record<string, unknown>;
@@ -28,7 +28,7 @@ const HELD_MS = 9000;
  * that stream after it with it, in order -- as a read of the conversation that takes that long holds them. */
 async function slowConversation(page: Page) {
   const hold = { on: false, held: 0 };
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   const waiting = new Map<Args, Item[]>(); // a stream held (by its args): what came, in order
   const done = new Set<Args>();
   r.changes.push((call, args, item, later) => {

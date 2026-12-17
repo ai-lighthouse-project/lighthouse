@@ -9,7 +9,7 @@ import json
 import os
 import sqlite3
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
 from joined import joined  # noqa: E402
 import sys
 import tempfile
@@ -17,17 +17,17 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-import galaxia.agents.context.manager  # noqa: E402
-from galaxia.agents.context.interface import Event, EventType  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402
+from lighthouse.agents.context.interface import Event, EventType  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.interface import LLM, Context, Policy, Property, Ref  # noqa: E402
-from galaxia.agents.context.interface.event_types import CONTEXT, TOOL_CALL, TOOL_OUTPUT, USER_MESSAGE  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig, events  # noqa: E402
+from lighthouse.agents.context.interface import LLM, Context, Policy, Property, Ref  # noqa: E402
+from lighthouse.agents.context.interface.event_types import CONTEXT, TOOL_CALL, TOOL_OUTPUT, USER_MESSAGE  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig, events  # noqa: E402
 
 NO_GUIDE = ProactiveContextManagerConfig(gatherer_guide="")     # the store's reads, without the policy's guide
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths, reads, schema  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths, reads, schema  # noqa: E402
 from channels import ch, on  # noqa: E402
 
 # The policy's types (events.EVENT_TYPES, ids 1..6 in every gatherer it runs).
@@ -71,12 +71,12 @@ class StoreTest(unittest.TestCase):
         """A read in response to `row_id`, else the last event stored."""
         if row_id is None:
             row_id = store.high_water(self.m._conn(gatherer)) if os.path.exists(
-                galaxia.agents.context.store.paths.db_path(gatherer)) else 0
+                lighthouse.agents.context.store.paths.db_path(gatherer)) else 0
         return [i for i in self.m.read(gatherer, row_id, properties=ch(channel_id))   # the other channels' requests
                 if not (isinstance(i, dict) and i.get("type") == "ag" and i.get("name") == "parallel_request")]  # aside: the store is tested
 
     def query(self, sql, gatherer="s"):
-        conn = joined(galaxia.agents.context.store.paths.db_path(gatherer))
+        conn = joined(lighthouse.agents.context.store.paths.db_path(gatherer))
         conn.row_factory = sqlite3.Row
         try:
             return [dict(r) for r in conn.execute(sql)]
@@ -94,7 +94,7 @@ class StoreTest(unittest.TestCase):
 
 class InitTest(StoreTest):
     def test_creates_the_database_and_directory(self):
-        self.assertTrue(os.path.isfile(galaxia.agents.context.store.paths.db_path("s")))
+        self.assertTrue(os.path.isfile(lighthouse.agents.context.store.paths.db_path("s")))
         self.assertEqual(self.rows(), [])
         tables = {r["name"] for r in self.query("SELECT name FROM sqlite_master WHERE type = 'table' UNION "
                                                  "SELECT name FROM log.sqlite_master WHERE type = 'table'")}
@@ -182,7 +182,7 @@ class InitTest(StoreTest):
         self.tmp2 = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp2.cleanup)
         paths.TRACE_DIR = os.path.join(self.tmp2.name, "groups")              # a home of its own: its log from before
-        path = galaxia.agents.context.store.paths.log_db()
+        path = lighthouse.agents.context.store.paths.log_db()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         conn = sqlite3.connect(path)
         conn.execute("CREATE TABLE items (row_id INTEGER PRIMARY KEY, item_json TEXT)")
@@ -234,7 +234,7 @@ class InitTest(StoreTest):
         self.assertEqual(self.rows(), [])
 
     def test_the_database_enforces_it_too(self):
-        conn = joined(galaxia.agents.context.store.paths.db_path("s"))
+        conn = joined(lighthouse.agents.context.store.paths.db_path("s"))
         conn.execute("PRAGMA foreign_keys=ON")
         try:
             with self.assertRaises(sqlite3.IntegrityError):
@@ -320,7 +320,7 @@ class TextTest(StoreTest):
         self.assertEqual(rows["a"].payload, payload)                             # the payload, as given
 
     def test_a_file_from_before_text_gets_the_column(self):
-        path = galaxia.agents.context.store.paths.log_db()
+        path = lighthouse.agents.context.store.paths.log_db()
         conn = sqlite3.connect(path)
         conn.execute("ALTER TABLE events DROP COLUMN text")
         conn.commit(); conn.close()
@@ -401,7 +401,7 @@ class InsertTest(StoreTest):
 
     def test_committed_for_other_readers_at_once(self):
         self.insert(ev(A, "m1"))
-        other = joined(galaxia.agents.context.store.paths.db_path("s"))
+        other = joined(lighthouse.agents.context.store.paths.db_path("s"))
         try:
             self.assertEqual(other.execute("SELECT count(*) FROM events").fetchone()[0], 1)
         finally:
@@ -504,7 +504,7 @@ class ReadTest(StoreTest):
         self.assertEqual(self.read("nobody"), [])
         self.put(item(0))
         self.assertEqual(self.read("nobody"), [item(0)])
-        self.assertFalse(os.path.exists(os.path.join(galaxia.agents.context.store.paths.home(), "groups",
+        self.assertFalse(os.path.exists(os.path.join(lighthouse.agents.context.store.paths.home(), "groups",
                                                      "never-created.toml")))   # (one log: no file of its own)
 
     def test_every_read_is_logged_with_its_event_and_nothing_else_is_written(self):
@@ -561,10 +561,10 @@ class ReadTest(StoreTest):
         """Every model call's `latest` reads the channel's newest events by the log's conversations' index, newest
         first, and stops there -- by `events_id` it read every event of the channel and sorted them (124-228 ms on a
         channel of 147,000 events)."""
-        from galaxia.core.log.schema import CONVERSATION_INDEX
+        from lighthouse.core.log.schema import CONVERSATION_INDEX
         for n in range(3):
             self.put(item(n), "c1", f"q{n}")
-        conn = galaxia.agents.context.store.connection.connection("s")
+        conn = lighthouse.agents.context.store.connection.connection("s")
         ran = []
         conn.set_trace_callback(ran.append)
         try:

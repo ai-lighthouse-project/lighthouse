@@ -4,7 +4,7 @@
 import { vi } from "vitest";
 import type { Follow, GroupsCalls, GroupsHost } from "./host";
 import { setGroupsHost } from "./host";
-import { actorOf, gathererOf } from "@galaxia/ui/home/testing";
+import { actorOf, gathererOf } from "@lighthouse/ui/home/testing";
 import type { Actor, AppItem, AppManifest, Gatherer, Home } from "./model/types";
 
 export const actor = (channel: string, more: Partial<Actor> = {}): Actor =>

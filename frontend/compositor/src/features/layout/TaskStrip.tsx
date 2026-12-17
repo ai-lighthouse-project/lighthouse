@@ -4,7 +4,7 @@
 // closed by its × -- a "+" for another tab, and the task's × (closed here). Each tab drawn by its id: the same element
 // as the strip is drawn again (work.ts reads where each is, for a panel dropped on its name).
 import { Html } from "../../core/ui/PageNode";
-import { GlyphIcon } from "@galaxia/ui/Icon";
+import { GlyphIcon } from "@lighthouse/ui/Icon";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { StripHead, StripHooks, TaskTab } from "./tasks";
 

@@ -10,7 +10,7 @@ export interface PressFollowed {
 export function endPresses(): void;
 /** The element a followed press of pointer `id` holds the pointer on, if one does. */
 export function holding(id: number): Element | null;
-/** Press `ev` followed from `el` (galaxia.ui.followPress) -> a way to end it now. */
+/** Press `ev` followed from `el` (lighthouse.ui.followPress) -> a way to end it now. */
 export function followPress(el: Element, ev: PointerEvent, on: PressFollowed): () => void;
 /** Pointer `id`'s press followed from `el` (null: whichever pointer's). */
 export function followPointer(el: Element, id: number | null, on: PressFollowed): () => void;

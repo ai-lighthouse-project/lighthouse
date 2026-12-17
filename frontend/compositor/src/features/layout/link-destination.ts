@@ -1,8 +1,8 @@
 // Remote agent links use Lighthouse ownership. A machine that serves an app's files need not own the app instance.
 // A LINK AN AGENT WROTE (writtenLinkInstance) says where it opens, and nothing else is tried: `?instance=<id>` that
 // instance, `?new=1&machine=<name>` a new one there (linkMachine reads the name).
-import { cwdOf } from "@galaxia/ui/start-rules";
-import { LOCAL, machineTrouble } from "@galaxia/ui/home/executors";
+import { cwdOf } from "@lighthouse/ui/start-rules";
+import { LOCAL, machineTrouble } from "@lighthouse/ui/home/executors";
 import * as appHost from "../apps/host";
 import { CTX } from "./home";
 import type { Actor, AppManifest, Instance } from "./types";
@@ -64,7 +64,7 @@ export async function openRemoteLinkApp(
     );
     if (existing) return { instance: existing, fresh: false };
     try {
-      const instance = await appHost.open(app.name, group, folder, null, false, `galaxia:${source.id}`);
+      const instance = await appHost.open(app.name, group, folder, null, false, `lighthouse:${source.id}`);
       return { instance, fresh: true };
     } catch (error) {
       const kind = (error as { kind?: string }).kind;
@@ -82,18 +82,18 @@ export async function openRemoteLinkApp(
 
 /** The machine an agent's link names (`?machine=<name>`), as appHost.open takes one: `local`, the Lighthouse the agent
  * runs on (its, not the reader's); a Lighthouse of this server by its name (apps_mine's "on <name>"), or by
- * `galaxia:<id>`; else a machine the reader's Lighthouse reaches, by its name. None of these, or one not running or
+ * `lighthouse:<id>`; else a machine the reader's Lighthouse reaches, by its name. None of these, or one not running or
  * not reachable now: an error saying so. */
 export function linkMachine(app: AppManifest, agent: Actor, name: string): string {
   const home = CTX.home;
   const peers = home.launch_instances ?? [];
   const lighthouse = (said: string): string | null => {
     if (home.this_instance?.name === said) return LOCAL;
-    const peer = peers.find((p) => p.name === said || `galaxia:${p.id}` === said);
+    const peer = peers.find((p) => p.name === said || `lighthouse:${p.id}` === said);
     if (!peer) return null;
     if (peer.up !== true)
       throw new Error(`${app.label}: ${peer.name} is ${peer.up === false ? "not running" : "connecting"}`);
-    return `galaxia:${peer.id}`;
+    return `lighthouse:${peer.id}`;
   };
   if (name === LOCAL) {
     if (!agent.instance) return LOCAL;
@@ -145,7 +145,7 @@ export async function writtenLinkInstance(
   // (the agent's own Lighthouse, as linkMachine names it, whether it runs now or not: its folder is there)
   const said = agent.instance?.name;
   const own = said ? CTX.home.launch_instances?.find((p) => p.name === said) : null;
-  const agents = !said || said === CTX.home.this_instance?.name ? LOCAL : own ? `galaxia:${own.id}` : null;
+  const agents = !said || said === CTX.home.this_instance?.name ? LOCAL : own ? `lighthouse:${own.id}` : null;
   const at =
     folder ??
     (on === agents ? cwdOf(agent) || null : null) ??

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { fakeGalaxia } from "../core/galaxia/testing";
+import { fakeLighthouse } from "../core/lighthouse/testing";
 import { useChrome } from "../core/store/chrome";
 import { About } from "./About";
 import { checkSaid } from "./Update";
@@ -82,7 +82,7 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("has its button at the head's right, beside the ×, and none in a snapshot", () => {
-    fakeGalaxia({ answers: { "update.progress": () => null } });
+    fakeLighthouse({ answers: { "update.progress": () => null } });
     draw();
     const end = q(".about-head .about-head-end")!;
     expect([...end.children].map((e) => e.id)).toEqual(["update-btn", "about-x"]);
@@ -92,7 +92,7 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("says what updating changes and closes, the tests first, and the apps with a newer version, ticked", async () => {
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": (a: Record<string, unknown>) =>
@@ -132,11 +132,11 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("warns of a full restart, naming every agent it ends", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () =>
-          planOf({ full: { why: "galaxia/core/supervisor/supervisor.py", closes: "Every agent ends." } }),
+          planOf({ full: { why: "lighthouse/core/supervisor/supervisor.py", closes: "Every agent ends." } }),
       },
     });
     draw();
@@ -151,7 +151,7 @@ describe("Settings' Update, in the logo's menu", () => {
 
   it("can update the data server when this replica is already current", async () => {
     const current = commit("aaaa1111");
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () =>
@@ -181,7 +181,7 @@ describe("Settings' Update, in the logo's menu", () => {
   it("says the desktop app is built again and relaunches, where it is: after the backends, a full restart's too", async () => {
     const desktop = { label: "the desktop app", closes: "It relaunches.", why: "frontend/desktop/src/main.ts" };
     let full = false;
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () =>
@@ -211,13 +211,13 @@ describe("Settings' Update, in the logo's menu", () => {
         server: "gcpt",
         restarts: ["machines", "window-gcpt"],
         full: "",
-        why: "galaxia/core/machines/service.py",
+        why: "lighthouse/core/machines/service.py",
         closes: "Its window onto gcpt's page reloads and its link to gcpt reconnects in a few seconds.",
       },
     ];
     const desktop = { label: "the desktop app", closes: "It relaunches.", why: "frontend/desktop/src/main.ts" };
     let upToDate = false;
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () =>
@@ -255,7 +255,7 @@ describe("Settings' Update, in the logo's menu", () => {
   it("starts the update with the apps ticked, follows it, and loads the page again once it is done", async () => {
     vi.useFakeTimers();
     let progress: Progress | null = null;
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "update.progress": () => progress,
         "update.plan": () => planOf(),
@@ -296,7 +296,7 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("shows an update under way as the menu opens, and one that stopped with what it said", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => progressOf({ state: "running" }),
         "update.plan": () => planOf(),
@@ -307,7 +307,7 @@ describe("Settings' Update, in the logo's menu", () => {
     expect(q("#update")!.querySelector(".upd-run")).not.toBeNull();
     expect(q("#update-btn")!.getAttribute("aria-expanded")).toBe("true");
     resetUpdate();
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf(),
@@ -322,7 +322,7 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("with Lighthouse up to date, offers the backends and the apps alone; with neither, nothing", async () => {
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf({ up_to_date: true, target: commit("aaaa1111"), changes: [] }),
@@ -350,7 +350,7 @@ describe("Settings' Update, in the logo's menu", () => {
     });
     expect(fake.made("update.plan")).toEqual([{}]); // (no tests to plan)
     resetUpdate();
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf({ up_to_date: true, apps: [], backends: [] }),
@@ -360,7 +360,7 @@ describe("Settings' Update, in the logo's menu", () => {
     await flush();
     expect(q("#update-go")!.textContent).toBe("Stop 1 backend");
     resetUpdate();
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf({ up_to_date: true, apps: [], backends: [], stops: [] }),
@@ -389,7 +389,7 @@ describe("Settings' Update, in the logo's menu", () => {
       },
       { agent: "e2eeeeeeeeee", name: "Reviewer", group: "g", state: "stored", why: "", since },
     ];
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf({ up_to_date: true, apps: [], backends: [], stops: [], old_rule: oldRule }),
@@ -415,7 +415,7 @@ describe("Settings' Update, in the logo's menu", () => {
   });
 
   it("says why Lighthouse can't update", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "update.progress": () => null,
         "update.plan": () => planOf({ can: false, why_not: "/g has changes of its own", apps: [] }),

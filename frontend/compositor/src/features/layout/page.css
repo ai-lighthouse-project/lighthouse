@@ -37,7 +37,7 @@
 :root.list-folded .side-grip {
   display: none;
 }
-/* a status's dot and its word, as the home's rules say it (@galaxia/ui/home's statusOf) */
+/* a status's dot and its word, as the home's rules say it (@lighthouse/ui/home's statusOf) */
 .status {
   display: inline-flex;
   align-items: center;

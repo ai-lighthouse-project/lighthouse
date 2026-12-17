@@ -19,8 +19,8 @@
   a { color: inherit; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 14px 0 0; font-size: 12px; color: var(--muted, GrayText); }
   dd { margin: 0; color: var(--ink-2, inherit); }
-  /* minimized (1.3: galaxia.ui.mode "compact"): its own small form alone -- how many notes, the latest two -- as tall
-     as it is (galaxia.ui.compactHeight) */
+  /* minimized (1.3: lighthouse.ui.mode "compact"): its own small form alone -- how many notes, the latest two -- as tall
+     as it is (lighthouse.ui.compactHeight) */
   #compact { display: none; }
   body.compact { padding: 0 10px; }
   body.compact > :not(#compact, script) { display: none; }
@@ -28,7 +28,7 @@
   #compact-latest { flex: 1; min-width: 0; cursor: pointer; }
   #compact-latest > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #compact-count { flex: none; padding: 2px 8px; border-radius: 10px; }
-  /* its popup's own page (1.3: galaxia.popup): its notes listed, a click picking one in the panel */
+  /* its popup's own page (1.3: lighthouse.popup): its notes listed, a click picking one in the panel */
   #popup { display: none; }
   body.popup { padding: 8px; }
   body.popup > :not(#popup, script) { display: none; }
@@ -58,20 +58,20 @@
 </dl>
 <div id="compact"><button id="compact-count" type="button"></button><span id="compact-latest" title="Show the notepad whole"></span></div>
 <div id="popup"><h2>Notes</h2><ul id="popup-notes"></ul></div>
-<!-- The panel kit, from the panel's own origin: `Galaxia.connect()` -> the `galaxia` object (galaxia.d.ts). -->
-<script src="/_galaxia/galaxia.js"></script>
+<!-- The panel kit, from the panel's own origin: `Lighthouse.connect()` -> the `lighthouse` object (lighthouse.d.ts). -->
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
-  window.notes = galaxia;                                  // the browser tests drive it as the panel would
+  const lighthouse = await Lighthouse.connect();
+  window.notes = lighthouse;                                  // the browser tests drive it as the panel would
   const $ = (id) => document.getElementById(id);
-  if (galaxia.popup) return popup(galaxia);                // its popup's own page (1.3): the same page, opened so
+  if (lighthouse.popup) return popup(lighthouse);                // its popup's own page (1.3): the same page, opened so
   let settings = {};                                       // its own, as the user set them on the Apps page
   const shown = () => {
     if (settings.remind_after) $("remind").textContent = `Remind me in ${settings.remind_after} s`;
   };
-  galaxia.settings.get().then((s) => { settings = s || {}; shown(); }, () => {});   // (its connection refused: as it is)
-  galaxia.settings.onChange((s) => { settings = s || {}; shown(); });
+  lighthouse.settings.get().then((s) => { settings = s || {}; shown(); }, () => {});   // (its connection refused: as it is)
+  lighthouse.settings.onChange((s) => { settings = s || {}; shown(); });
   let picked = null;
   const kept = [];                                         // each note's text, in order
   const pick = (i) => {
@@ -98,7 +98,7 @@
 
   // MINIMIZED (1.3): its own small form -- how many notes, the latest two -- told the page as tall as it is; its count
   // hovered, its notes in a popup; the rest pressed, whole again
-  galaxia.ui.mode((m) => {
+  lighthouse.ui.mode((m) => {
     document.body.classList.toggle("compact", m === "compact");
     $("mode").textContent = m;
   });
@@ -109,9 +109,9 @@
   small();
   new ResizeObserver(() => {
     const h = $("compact").offsetHeight;
-    if (h) galaxia.ui.compactHeight(h).then((given) => { $("compact").dataset.given = String(given); }, () => {});
+    if (h) lighthouse.ui.compactHeight(h).then((given) => { $("compact").dataset.given = String(given); }, () => {});
   }).observe($("compact"));
-  $("compact-latest").addEventListener("click", () => galaxia.ui.setMode("whole"));
+  $("compact-latest").addEventListener("click", () => lighthouse.ui.setMode("whole"));
 
   // ITS POPUP (1.3): its notes, over the page -- opened from "All notes" (closed by Esc or a press away), or the
   // compact form's count hovered (closed the pointer off both too); the notes told it over their port, a note picked
@@ -121,7 +121,7 @@
   function told() { if (open && !open.closed) open.post({ notes: kept, picked: kept.indexOf(picked) }); }
   async function openNotes(opts) {
     if (open && !open.closed) open.close();
-    const p = await galaxia.ui.popup("notes", opts);
+    const p = await lighthouse.ui.popup("notes", opts);
     open = p;
     $("popup-said").textContent = `open ${p.side}`;
     p.onPlace((at) => { if (open === p) $("popup-said").textContent = `${at.side} ${at.w}x${at.h}`; });
@@ -135,12 +135,12 @@
   $("compact-count").addEventListener("pointerenter", () => {
     if (!open || open.closed) openNotes({ anchor: rect($("compact-count")), place: "above", close: "hover" });
   });
-  galaxia.events.on(["notepad.added"], draw);              // each note, those kept before first; again after a restart
-  galaxia.tools.handle("picked", () => picked ? `the user picked: ${picked}` : "the user has picked no note");
+  lighthouse.events.on(["notepad.added"], draw);              // each note, those kept before first; again after a restart
+  lighthouse.tools.handle("picked", () => picked ? `the user picked: ${picked}` : "the user has picked no note");
 
   const agents = (list) => { $("agents").textContent = list.length ? list.join(", ") : "none"; };
-  agents(await galaxia.agents.attached().catch(() => []));   // (its connection gone meanwhile: told again by its backend)
-  galaxia.ui.onMessage((m) => {                            // what the backend tells its panels (panels.tell)
+  agents(await lighthouse.agents.attached().catch(() => []));   // (its connection gone meanwhile: told again by its backend)
+  lighthouse.ui.onMessage((m) => {                            // what the backend tells its panels (panels.tell)
     if (m && Array.isArray(m.agents)) return agents(m.agents);
     $("said").textContent = m && m.said ? m.said : JSON.stringify(m);
   });
@@ -149,45 +149,45 @@
     const text = $("text").value.trim();
     if (!text) return;
     $("text").value = "";
-    await galaxia.events.insert([{ type: "notepad.added", payload: { text }, properties: { by: "user" } }]);
+    await lighthouse.events.insert([{ type: "notepad.added", payload: { text }, properties: { by: "user" } }]);
     if (settings.tell_agents !== false)                    // what the user did, told to each agent working with it
-      await galaxia.agents.tell(`added a note: ${text}`, { author: "the user" });
+      await lighthouse.agents.tell(`added a note: ${text}`, { author: "the user" });
   });
-  galaxia.ui.selection((s) => { $("focus").textContent = s ? s.channel : "none"; });   // what is now, then each change
-  galaxia.ui.theme((t) => { $("theme").textContent = t ? t.mode : ""; });
-  galaxia.intents.on("open-file", (d) => { $("intent").textContent = `open-file ${d.path}`; });
-  galaxia.notices.onOpen((where) => { $("intent").textContent = `notice ${JSON.stringify(where)}`; });
-  galaxia.links.onOpen((form, values, part) => {
+  lighthouse.ui.selection((s) => { $("focus").textContent = s ? s.channel : "none"; });   // what is now, then each change
+  lighthouse.ui.theme((t) => { $("theme").textContent = t ? t.mode : ""; });
+  lighthouse.intents.on("open-file", (d) => { $("intent").textContent = `open-file ${d.path}`; });
+  lighthouse.notices.onOpen((where) => { $("intent").textContent = `notice ${JSON.stringify(where)}`; });
+  lighthouse.links.onOpen((form, values, part) => {
     $("intent").textContent = ["link", form, JSON.stringify(values), part].filter(Boolean).join(" ");
   });
   $("remind").addEventListener("click", async () => {      // its backend's route: JSON in, JSON out
     const text = $("text").value.trim() || (document.querySelector("li:last-child") || {}).firstChild?.textContent || "";
-    const got = await galaxia.request("remind", { text });
+    const got = await lighthouse.request("remind", { text });
     $("reminding").textContent = `in ${got.in} s…`;
     setTimeout(() => { $("reminding").textContent = ""; }, got.in * 1000);
   });
-  // a file its backend writes, served by the platform: a URL (a link's), galaxia.url's
-  $("export").href = galaxia.url("export", { dl: 1 });
-  $("keys").hidden = !galaxia.has("ui.requestFocus");     // (a platform older than 1.1 has none)
+  // a file its backend writes, served by the platform: a URL (a link's), lighthouse.url's
+  $("export").href = lighthouse.url("export", { dl: 1 });
+  $("keys").hidden = !lighthouse.has("ui.requestFocus");     // (a platform older than 1.1 has none)
   $("keys").addEventListener("click", async () => {        // the keys asked of the page, then the box given them
-    await galaxia.ui.requestFocus();
+    await lighthouse.ui.requestFocus();
     $("text").focus();
   });
   document.body.dataset.ready = "1";
 })();
 
 /** Its popup's own page: the notes its panel tells it, listed; one clicked, picked in the panel. */
-function popup(galaxia) {
+function popup(lighthouse) {
   const $ = (id) => document.getElementById(id);
   document.body.classList.add("popup");
-  document.body.dataset.popup = galaxia.popup.name;
-  galaxia.popup.onMessage((m) => {
+  document.body.dataset.popup = lighthouse.popup.name;
+  lighthouse.popup.onMessage((m) => {
     if (!m || !Array.isArray(m.notes)) return;
     $("popup-notes").replaceChildren(...m.notes.map((t, i) => {
       const li = document.createElement("li");
       li.textContent = t;
       if (i === m.picked) li.classList.add("picked");
-      li.addEventListener("click", () => galaxia.popup.post({ pick: i }));
+      li.addEventListener("click", () => lighthouse.popup.post({ pick: i }));
       return li;
     }));
   });

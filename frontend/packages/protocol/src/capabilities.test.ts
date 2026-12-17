@@ -1,4 +1,4 @@
-// The interface's test vectors of the capability check (galaxia/platform/protocols/vectors/
+// The interface's test vectors of the capability check (lighthouse/platform/protocols/vectors/
 // capabilities.json, the bar any implementation passes), run against the protocol's: each call allowed or refused --
 // and by which kind -- as the Python check decides it, and installing refused for a system capability alone.
 import assert from "node:assert/strict";
@@ -7,7 +7,10 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { check, installRefusal, mayInsert, mayRead, type CheckedManifest } from "./index.ts";
 
-const VECTORS = path.resolve(import.meta.dirname, "../../../../galaxia/platform/protocols/vectors/capabilities.json");
+const VECTORS = path.resolve(
+  import.meta.dirname,
+  "../../../../lighthouse/platform/protocols/vectors/capabilities.json",
+);
 interface Case {
   about: string;
   manifest: CheckedManifest;

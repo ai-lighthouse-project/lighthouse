@@ -1,11 +1,11 @@
 // (step 36's (B)) A long latest turn as the view sends it: the replies of its far part -- read as outlines, their words
-// not read -- one `outlined` reply in their place, saying what each is and how many (@galaxia/turns' outline.ts). The
+// not read -- one `outlined` reply in their place, saying what each is and how many (@lighthouse/turns' outline.ts). The
 // panel counts and folds them as the steps they stand for, behind the turn's + (view.ts's `unfold`), never drawing one:
 // a fold of them opened, or "Expand all", reads the turn whole first, "Loading this turn…" in their place meanwhile.
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia, replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { fakeLighthouse, replyOf } from "../core/api/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { forgetEarlier } from "./earlier";
 import { foldsOf } from "./store";
 import { AT, showEveryKind, testPage, turn } from "./testing";
@@ -58,7 +58,7 @@ describe("a turn's replies sent outlined", () => {
   });
 
   it("are counted behind the turn's +, never drawn, and read whole once it is opened", async () => {
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     const asked: unknown[] = [];
     fake.answers.request = (args: Record<string, unknown>) => {
       asked.push([args.path, (args.options as { query?: unknown } | undefined)?.query]);
@@ -86,7 +86,7 @@ describe("a turn's replies sent outlined", () => {
   });
 
   it("are read whole under Expand all", async () => {
-    const fake = fakeGalaxia();
+    const fake = fakeLighthouse();
     const asked: unknown[] = [];
     fake.answers.request = (args: Record<string, unknown>) => {
       asked.push(args.path);

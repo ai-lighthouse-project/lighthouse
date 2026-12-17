@@ -14,16 +14,16 @@ import _suite_home  # noqa: F401 - use a test home when run directly
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from galaxia.agents.context import service
-from galaxia.agents.context.ops import Ops
-from galaxia.agents.execution.harnesses.claude.hook import ClaudeHook
-from galaxia.agents.execution.harnesses.codex.hook import CodexHook
-from galaxia.agents.execution.model_calls import relay
-from galaxia.agents.execution.model_calls.hook import ProxyHook
-from galaxia.agents.execution.model_calls.reach import Context
-from galaxia.agents.knowledge import feed
-from galaxia.utils import rpc
-from galaxia.agents.knowledge.live_replies import LiveReplies
+from lighthouse.agents.context import service
+from lighthouse.agents.context.ops import Ops
+from lighthouse.agents.execution.harnesses.claude.hook import ClaudeHook
+from lighthouse.agents.execution.harnesses.codex.hook import CodexHook
+from lighthouse.agents.execution.model_calls import relay
+from lighthouse.agents.execution.model_calls.hook import ProxyHook
+from lighthouse.agents.execution.model_calls.reach import Context
+from lighthouse.agents.knowledge import feed
+from lighthouse.utils import rpc
+from lighthouse.agents.knowledge.live_replies import LiveReplies
 
 
 def sse(event: dict) -> bytes:

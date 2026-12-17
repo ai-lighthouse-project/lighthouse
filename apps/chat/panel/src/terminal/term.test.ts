@@ -1,12 +1,12 @@
-// A session's terminal (term.ts) over the page's `galaxia` -- the system tier's agents.terminal, agents.type and
-// agents.resize, as a first party panel makes them -- played by a fake Lighthouse (@galaxia/kit/testing): opened at its
+// A session's terminal (term.ts) over the page's `lighthouse` -- the system tier's agents.terminal, agents.type and
+// agents.resize, as a first party panel makes them -- played by a fake Lighthouse (@lighthouse/kit/testing): opened at its
 // fitted size and followed, what is kept drawn anew where it starts over, what is typed sent as typed in order, resized
 // as its xterm is, its end said, and listened to again once the page's connection comes back. xterm.js is the page's
 // vendored script: a stand-in here, keeping what it was told.
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { failure } from "@galaxia/protocol";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { failure } from "@lighthouse/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia } from "../core/api/testing";
+import { fakeLighthouse } from "../core/api/testing";
 import { shell } from "../core/features";
 import type { PageActor } from "../core/page/types";
 import { AGAIN_MS, termFor, termListen, termOpen, termsKept, type Term } from "./term";
@@ -43,7 +43,7 @@ const xtermOf = (t: Term) => t.xterm as unknown as StandIn;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 /** agents.type's calls made: each its channel and its bytes. */
 const typed = () => fake.made("agents.type").map((a) => [a.channel, [...(a.data as Uint8Array)]]);
-let fake: FakeGalaxia;
+let fake: FakeLighthouse;
 /** The actors the panes show, by channel: their session, as the home has it. */
 let actors: Record<string, PageActor>;
 const refresh = vi.fn(async () => {});
@@ -51,7 +51,7 @@ const running = (channel: string) =>
   (actors[channel] = { channel, session: { session_id: channel, terminal: true } } as unknown as PageActor);
 
 beforeEach(() => {
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
   actors = {};
   refresh.mockClear();
   Object.assign(window, {
@@ -82,7 +82,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the terminal over the page's galaxia", () => {
+describe("the terminal over the page's lighthouse", () => {
   it("is opened at its fitted size and followed, what is kept drawn anew", async () => {
     const t = termFor("c1");
     const opened = termOpen({ channel: "c1", harness: "claude" });

@@ -2,7 +2,7 @@
 // call is shown, the frame drawn by its mount, and its events loaded a page at a time.
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia } from "../core/api/testing";
+import { fakeLighthouse } from "../core/api/testing";
 import { key } from "../core/model/keys";
 import { transcriptBlocks, type Part, type TxItem } from "./blocks";
 import { callLine, diffRows, patchRows, PermissionCall, summary, type PermissionAsk } from "./calls";
@@ -217,7 +217,7 @@ describe("the feed", () => {
     };
     const at = (a: Record<string, unknown>) =>
       a.after !== undefined ? `after=${a.after}` : a.before !== undefined ? `before=${a.before}` : "";
-    const fake = fakeGalaxia({ answers: { "agents.transcript": (a: Record<string, unknown>) => pages[at(a)] } });
+    const fake = fakeLighthouse({ answers: { "agents.transcript": (a: Record<string, unknown>) => pages[at(a)] } });
     const actor = key("demo", "c1");
     await loadTranscript(actor);
     expect(txFeedOf(actor)).toMatchObject({ first_row: 5, last_row: 6, earlier: true });
@@ -237,7 +237,7 @@ describe("the feed", () => {
   it("keeps what it has when a load fails: the next change loads it again", async () => {
     const actor = key("demo", "c1");
     let up = true;
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "agents.transcript": () => {
           if (!up) throw new Error("gone");

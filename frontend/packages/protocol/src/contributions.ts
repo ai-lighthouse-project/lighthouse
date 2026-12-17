@@ -3,13 +3,13 @@
 // the interface's README, "Contributions"). Drawn by whoever owns the place (the compositor's own: the top bar, the
 // palette, tabs, panels' frames; a first party app's: the Sidebar's actor menus and badges, Chat's pane menu,
 // Notifications' actions), which reads them through the system tier (contributions.watch) and runs a command the user
-// picks (commands.run). galaxia_interface's contributions.py, in TypeScript, but for a `when` itself: when.ts's.
+// picks (commands.run). lighthouse_interface's contributions.py, in TypeScript, but for a `when` itself: when.ts's.
 //
 //   POINTS                    {point: Point}: each point's target (what a command picked there is given) and facts
 //                             (what a [[menus]] entry's `when` may test)
 //   MENU_POINTS               the points a [[menus]] entry may name
 //   whenRefusal(text, point)  why `text` is no `when` at `point`, or ""
-//   targetOf(point, target)   the target, checked to be of its point's shape (an "invalid" GalaxiaError otherwise):
+//   targetOf(point, target)   the target, checked to be of its point's shape (an "invalid" LighthouseError otherwise):
 //                             {point, ...}
 //   answeredLink(app, answer) the place in its own app a command's answer names ({link: "ag://<app>/..."}), which
 //                             whoever ran it opens, as a click on that link (a picker in the app's panel); else null
@@ -72,7 +72,7 @@ export function whenRefusal(text: unknown, point: string): string {
 }
 
 /** `target` -- what a command was picked on -- checked to be of `point`'s shape: {point, and each of its target's keys,
- * of its type}, no other key. Throws an "invalid" GalaxiaError, saying why. */
+ * of its type}, no other key. Throws an "invalid" LighthouseError, saying why. */
 export function targetOf(point: string, target: unknown): Record<string, unknown> {
   const p = Object.hasOwn(POINTS, point) ? POINTS[point] : undefined;
   if (!p) throw failure("invalid", `${pyRepr(point)}: not a contribution point (${Object.keys(POINTS).join(", ")})`);

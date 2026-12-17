@@ -1,4 +1,4 @@
-// An app's own agent and its window, dragged in the list (@galaxia/ui/home/drags.ts's dropOf; the platform's tree.move):
+// An app's own agent and its window, dragged in the list (@lighthouse/ui/home/drags.ts's dropOf; the platform's tree.move):
 // an app's agent -- one it started, its role naming the app's window -- is one task with that window, as they start
 // together, and a task moves whole: so the group's only one of its app goes with its own agent onto the list's head,
 // the task filed at the list's top, each keeping its group (step 35: a drop only files), said under its name there.

@@ -13,9 +13,9 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import _suite_home  # noqa: E402,F401
 
-from galaxia.agents.execution.runtime import registry, runner  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import terminal  # noqa: E402
-from galaxia.agents.model.ports import Contributions, ToolServer  # noqa: E402
+from lighthouse.agents.execution.runtime import registry, runner  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import terminal  # noqa: E402
+from lighthouse.agents.model.ports import Contributions, ToolServer  # noqa: E402
 
 APPS = ToolServer("ag-apps", "http://127.0.0.1:9/mcp/0123456789abcdef?token=SECRET")
 OTHER = ToolServer("fake-tools", "http://127.0.0.1:9/other")

@@ -5,7 +5,7 @@
 import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandOf, replyOf, turnFileOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { filesClient, filesKey } from "./files";
 import { cmdKind, savedSwitches, senderShown, useShown } from "./shown";
 import { foldsOf } from "./store";

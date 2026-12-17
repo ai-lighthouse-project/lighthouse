@@ -3,7 +3,7 @@
 //
 //   - an app's notification opened (`openNotice`: the system tier's notify.open, Notifications' pop-up or a card's
 //     click): the app's panel shown (selected, as its row's click does) and handed where it said (its
-//     galaxia.notices.onOpen);
+//     lighthouse.notices.onOpen);
 //   - the settings' "Notifications": actors' pop-ups on or off, the computer's too or not -- Notifications' own
 //     settings (its [[settings]] actors, system: the corner's app), set here as on the Apps page, the pick shown here as
 //     this browser last made it (HEED_KEY) -- and, in a browser that has not given its leave for the computer's, a
@@ -12,8 +12,8 @@
 // An app's notification is listed until the reader looks at the app (features/layout/seen.ts: its panel shown, the page
 // in front), the app clears it, or the reader dismisses it. What it asks of the page's home, the panes, the apps' host and
 // the page's shell: their parts of the page's core (core/features/).
-import { failure } from "@galaxia/protocol";
-import { galaxia } from "../../core/features";
+import { failure } from "@lighthouse/protocol";
+import { lighthouse } from "../../core/features";
 import { apps } from "../apps/provide";
 import { home, layout } from "../layout/provide";
 import { shell } from "../layout/shell";
@@ -71,7 +71,7 @@ async function giveHeed(): Promise<boolean> {
   const app = apps.inSlot("corner");
   if (!app) return false;
   try {
-    await galaxia.system.apps.choose(app.name, { settings: { actors: heed.actors, system: heed.system } });
+    await lighthouse.system.apps.choose(app.name, { settings: { actors: heed.actors, system: heed.system } });
     return true;
   } catch (e) {
     shell.setLive(`Not kept: ${(e as Error).message}`);

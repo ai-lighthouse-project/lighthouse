@@ -1,6 +1,6 @@
 // The Sidebar's panel (apps/sidebar: the list of actors, a first party app's panel in the side slot): built into
 // dist/, which its manifest's [panel] entry names (dist/index.html) and the server serves on the app's own origin --
-// with the panel kit at /_galaxia/ (galaxia.js: its `galaxia`), which no build of this bundles. Its tests (Vitest,
+// with the panel kit at /_lighthouse/ (lighthouse.js: its `lighthouse`), which no build of this bundles. Its tests (Vitest,
 // jsdom) as the page's.
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vitest/config";

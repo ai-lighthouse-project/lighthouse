@@ -7,7 +7,7 @@ import {
   kindOf,
   peerFilesOn,
   runsOnOffered,
-  THIS_GALAXIA,
+  THIS_LIGHTHOUSE,
   thisInstanceLabel,
 } from "./instances";
 
@@ -39,8 +39,8 @@ describe("instances (step 34)", () => {
       "backend-only client",
     ]);
     expect([instanceName(LOCAL), instanceName(undefined), instanceName("box")]).toEqual([
-      THIS_GALAXIA,
-      THIS_GALAXIA,
+      THIS_LIGHTHOUSE,
+      THIS_LIGHTHOUSE,
       "box",
     ]);
     expect(["local", "mac-client", "box"].map((n) => instanceLabel({ machines }, n))).toEqual([
@@ -71,7 +71,7 @@ describe("instances (step 34)", () => {
       "mac-client · a full client, no window",
     );
     // (a home listing none: itself alone)
-    expect(runsOnOffered({ machines: [] }).map((i) => i.label)).toEqual([THIS_GALAXIA]);
+    expect(runsOnOffered({ machines: [] }).map((i) => i.label)).toEqual([THIS_LIGHTHOUSE]);
   });
 
   it("(the user's) says this instance as any other client where its server lists it: its alias, then its machine", () => {
@@ -83,11 +83,11 @@ describe("instances (step 34)", () => {
     expect(thisInstanceLabel(home)).toBe("mac-full · laptop-1");
     expect(runsOnOffered(home).map((i) => [i.name, i.label])).toEqual([
       [LOCAL, "mac-full · laptop-1"],
-      ["galaxia:peer", "vm-full · instance-1"],
+      ["lighthouse:peer", "vm-full · instance-1"],
     ]);
     // (its machine not said twice where it is its alias; a whole home's own, listed by no server: This Lighthouse)
     expect(thisInstanceLabel({ this_instance: { id: "me", name: "mac", machine: "mac" } })).toBe("mac");
-    expect(thisInstanceLabel({ machines })).toBe(THIS_GALAXIA);
+    expect(thisInstanceLabel({ machines })).toBe(THIS_LIGHTHOUSE);
   });
 
   it("finds another client's files on the machine of this home's it runs on, else through the client itself", () => {
@@ -101,7 +101,7 @@ describe("instances (step 34)", () => {
     };
     expect(peerFilesOn(home, "vm-full")).toBe("vm"); // (one not used as a client of this home: read all the same)
     expect(peerFilesOn(home, "mac-two")).toBe(LOCAL);
-    expect(peerFilesOn(home, "far")).toBe("galaxia:c3");
+    expect(peerFilesOn(home, "far")).toBe("lighthouse:c3");
     expect(peerFilesOn(home, "gone")).toBeNull();
     expect(peerFilesOn(home, null)).toBeNull();
   });

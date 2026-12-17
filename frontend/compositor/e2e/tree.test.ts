@@ -1,9 +1,9 @@
-// The shipped helpers' tree builders (galaxia/testing/e2e/tree.ts), which apps' own browser tests fake the list's tree
-// with: what each makes, read back as the page reads it (@galaxia/ui/home/list's listViews) -- one tree from the
+// The shipped helpers' tree builders (lighthouse/testing/e2e/tree.ts), which apps' own browser tests fake the list's tree
+// with: what each makes, read back as the page reads it (@lighthouse/ui/home/list's listViews) -- one tree from the
 // list's top (step 35). A unit test, vitest's (vite.config.ts), not Playwright's (its specs are e2e/*.spec.ts).
 import { describe, expect, it } from "vitest";
-import { listViews } from "@galaxia/ui/home/list";
-import { appItem, inFolder, inTask, withNodes, type Tree } from "../../../galaxia/testing/e2e/tree";
+import { listViews } from "@lighthouse/ui/home/list";
+import { appItem, inFolder, inTask, withNodes, type Tree } from "../../../lighthouse/testing/e2e/tree";
 
 const CH = "chan-a";
 const KEY = "0123456789abcdef";

@@ -1,0 +1,18 @@
+{
+  "$comment": "The one list of what file tracking leaves out or marks (DESIGN.md \"Steps 16-21\", 3.7; the user's choice 2, 2026-11-30), read by lighthouse/utils/files/rules.py: the watcher (watch.py), a tool call's files (touches.py), the change notices (mentions.py) and the agents' view. `{home}` is Lighthouse's home, `$NAME` an environment variable's value where it is set, `~` the user's home folder.",
+  "left_out": {
+    "$comment": "Always: a change under a hidden folder (.git, .venv, ~/.claude), one of `names`, or one of `folders`; and, for the change notices, a symbolic link.",
+    "hidden": true,
+    "names": ["__pycache__", "node_modules"],
+    "folders": ["~/Library"],
+    "links_in_notices": true
+  },
+  "unless_written": {
+    "$comment": "A change here is not a call's -- Lighthouse writes its home as calls run (its databases, its logs), a harness its transcripts and memory -- unless a call says it writes the file (a memory file written by name).",
+    "folders": ["{home}", "~/.claude", "$CLAUDE_CONFIG_DIR", "~/.codex", "$CODEX_HOME"]
+  },
+  "marked": {
+    "$comment": "What a reader is told of a file touched: in a temporary folder (a scratchpad's, a test's: not the work itself).",
+    "temporary": ["/tmp", "/private/tmp", "/var/tmp", "/var/folders", "$TMPDIR"]
+  }
+}

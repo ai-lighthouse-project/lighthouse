@@ -6,7 +6,7 @@ import type { Page } from "@playwright/test";
 import { NOW } from "./home";
 import { sideCard } from "./sidebar";
 import { panelRouted } from "./panel-as";
-import { appOrigin, expect, galaxiaHeld, test } from "./test";
+import { appOrigin, expect, lighthouseHeld, test } from "./test";
 
 const KEPT = "ag-platform-side-app";
 const side = (page: Page) => page.locator("#slot-side > .app-pane[data-app=sidebar] > iframe");
@@ -24,7 +24,7 @@ async function openFramed(page: Page) {
 async function holdApps(page: Page): Promise<() => void> {
   let go = () => {};
   const held = new Promise<void>((r) => (go = r));
-  await galaxiaHeld(page, (call, args) => call === "apps.list" && !args.group && held);
+  await lighthouseHeld(page, (call, args) => call === "apps.list" && !args.group && held);
   return go;
 }
 

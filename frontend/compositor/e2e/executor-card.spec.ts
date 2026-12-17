@@ -18,11 +18,19 @@ type Args = Record<string, unknown>;
 
 const MACHINES = [
   { name: "local", reach: [], home: "/h", state: "reachable", since: null, why: null, there: "/h" },
-  { name: "box", reach: ["sh"], home: "~/.galaxia-node", state: "reachable", since: null, why: null, there: "/r/.g" },
+  {
+    name: "box",
+    reach: ["sh"],
+    home: "~/.lighthouse-node",
+    state: "reachable",
+    since: null,
+    why: null,
+    there: "/r/.g",
+  },
   {
     name: "vm",
     reach: ["ssh", "vm"],
-    home: "~/.galaxia-node",
+    home: "~/.lighthouse-node",
     state: "unreachable",
     since: NOW - 300,
     why: "its link ended",

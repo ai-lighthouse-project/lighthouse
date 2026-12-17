@@ -4,7 +4,7 @@
 // the hover card's "+ actor", the list head's "+" for an actor on its own, the list's form for a new actor
 // under a folder's line, and what starts each (agents.create -- with the instances picked: its run, and its own
 // executor, there from its start --, apps.start, apps.open). Worked out from the
-// home by @galaxia/ui/start-rules, as the Launcher's are: the harnesses that run here, the directory a group's new actor
+// home by @lighthouse/ui/start-rules, as the Launcher's are: the harnesses that run here, the directory a group's new actor
 // starts in (its latest active actor's), the apps offered and which open with an agent of their own, the folders a box
 // offers a click away. What is started is shown as a click on its row shows it (layout.show: in a tab of its own, its
 // message box given the keys), and where it started kept as this browser's start pick (layout.set_start: the page's,
@@ -12,7 +12,7 @@
 // app's folder) is a popup of the Sidebar's (list/start-popup.ts); a menu one of its own (list/menu-popup.ts) -- one at
 // a time, so a box opened from a menu's item takes the menu's place. From the hover card (its page's press), each hangs
 // where the card did, the card gone as it opens.
-import { tildePath } from "@galaxia/ui/highlight";
+import { tildePath } from "@lighthouse/ui/highlight";
 import {
   createArgs,
   linePicker,
@@ -37,7 +37,7 @@ import {
   tooledOf as tooledIn,
   usesAppAgentDefaults,
   type StartGroup,
-} from "@galaxia/ui/start-rules";
+} from "@lighthouse/ui/start-rules";
 import { aimStart, fileStarted, fileStartedTask, startIn } from "../list/folders";
 import { ALONE_APP_NEW, ALONE_NEW } from "../list/Head";
 import type { MenuItem, StartMenu, StartSection } from "../list/host";
@@ -58,10 +58,10 @@ import { ICONS, strokeIcon } from "../page/icons";
 import { state } from "../page/state";
 import { agentItems, choices, crewItems, nextFace, pickedOr, type StartAt } from "./agent-line";
 import { crewLines, inGroupLine, placeKept } from "./start-in-group";
-import { peerLaunch } from "@galaxia/ui/home/instances";
+import { peerLaunch } from "@lighthouse/ui/home/instances";
 import { folderOn, machinePicks, onMachine, onWords, type AppOpening } from "./app-machines";
 import { appMarkImg, appNamed, appsFound } from "./apps";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 import { appsOnlyKey } from "./shown";
 import { browseFor, browseFrom } from "./browse";
 import type { Adding, PopWhat, StartBox } from "./start-types";
@@ -69,8 +69,8 @@ import type { Adding, PopWhat, StartBox } from "./start-types";
 export { agentItems, crewItems, nextFace, rowPop };
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
-const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
-const sys = () => galaxia.system;
+const say = (text: string) => void lighthouse.system.notify.say(text).catch(() => {});
+const sys = () => lighthouse.system;
 const home = () => state.home as unknown as Parameters<typeof startableIn>[0];
 const homeDir = () => state.home?.home_dir;
 const icon = (name: string, size: number) => strokeIcon(ICONS[name] || name, size);

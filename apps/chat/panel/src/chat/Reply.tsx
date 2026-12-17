@@ -4,9 +4,9 @@
 // doesn't show already (a page it published), a card (artifacts/ArtifactCard.tsx); and the turn's latest call, while it
 // has said nothing since -- while it works, thought (useLastCall).
 import { useState } from "react";
-import { firstLine } from "@galaxia/ui/format";
-import { Markdown } from "@galaxia/ui/Markdown";
-import { unplanned } from "@galaxia/ui/md";
+import { firstLine } from "@lighthouse/ui/format";
+import { Markdown } from "@lighthouse/ui/Markdown";
+import { unplanned } from "@lighthouse/ui/md";
 import { AppNotice, appSenderOf, envelopeOf, FaceDot, faceOf, MessageRow, SentBubble, YoursBubble } from "./Bubble";
 import { useChat } from "./context";
 import { Html } from "./Hosted";
@@ -28,18 +28,18 @@ const noted = (kind: string) => Object.hasOwn(NOTED, kind);
 
 /** a subagent it started as an actor (the agent layer's `spawned` with `actor`: actors_new) */
 export const SUBAGENT = "subagent";
-/** something it made for the user to look at, shown by a card of its own (@galaxia/turns' artifacts.ts: a page it
+/** something it made for the user to look at, shown by a card of its own (@lighthouse/turns' artifacts.ts: a page it
  * published, where its call came back) */
 export const ARTIFACT = "artifact";
 
-/** (step 30) an app's message given to the agent as a note as it worked (@galaxia/turns' heads.ts `appNoteSender`) */
+/** (step 30) an app's message given to the agent as a note as it worked (@lighthouse/turns' heads.ts `appNoteSender`) */
 export const APP_NOTE = "app_note";
 /** another actor's or a coordinator agent's message, an app's notice or a watch's news, written while the turn ran or
- * starting the agent working again after it (@galaxia/turns' heads.ts `givenAsRow`): a row of the latest turn, not a
+ * starting the agent working again after it (@lighthouse/turns' heads.ts `givenAsRow`): a row of the latest turn, not a
  * turn of its own */
 export const RECEIVED = "received";
-/** a message the agent sent another actor (`galaxia actors send`, or a new actor started with it): a row of its turn
- * where it sent it, by the switch of other agents' messages (@galaxia/turns' heads.ts SENT) */
+/** a message the agent sent another actor (`lighthouse actors send`, or a new actor started with it): a row of its turn
+ * where it sent it, by the switch of other agents' messages (@lighthouse/turns' heads.ts SENT) */
 export const SENT = "sent";
 
 /** A row a message not the user's makes among a turn's (an app's note, a message received as it ran): by its sender's

@@ -1,6 +1,6 @@
-// SETTINGS' GALAXIAS, the folders looked through (DESIGN.md, step 34; the user's, 2026-12-07): each machine's Lighthouse
+// SETTINGS' LIGHTHOUSES, the folders looked through (DESIGN.md, step 34; the user's, 2026-12-07): each machine's Lighthouse
 // folders -- this one's as kept, with this home and its clients' folder always; another's, the defaults where none are
-// said -- in one line, and changed (machines.folders). Galaxias looks through them, reading only; and (the user's) the
+// said -- in one line, and changed (machines.folders). Lighthouses looks through them, reading only; and (the user's) the
 // home folders the clients found name for their servers, on every machine, said once under them.
 import { useState } from "react";
 import { foldersOf, nameOf } from "./model";

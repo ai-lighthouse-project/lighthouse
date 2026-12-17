@@ -3,17 +3,17 @@
 // app from a folder or git URL is staged first (copied aside and checked by the server), then shown as it is; one
 // staged and not installed is discarded when its dialog closes. An agent's request to install, update or uninstall
 // one -- the catalog's `requests` -- put to the reader in a dialog of its own, the first not yet shown, as the apps are
-// read (or as a link names it: `askRequest`). Each through the panel's `galaxia`: the system tier's `manage_apps`
+// read (or as a link names it: `askRequest`). Each through the panel's `lighthouse`: the system tier's `manage_apps`
 // (application_layer/server/apps/manage_apps.py); an app opened from its details, `home`'s home.read (where things
 // start), `organize`'s apps.open (apps.start, with an agent of its own) and `layout`'s layout.show. The page around it follows what changes (the home's
 // apps_version: its panels of an app gone closed, its list drawn again).
 import { create } from "zustand";
-import { usesAppAgentDefaults } from "@galaxia/ui/start-rules";
-import { galaxia } from "../galaxia";
+import { usesAppAgentDefaults } from "@lighthouse/ui/start-rules";
+import { lighthouse } from "../lighthouse";
 import type { AgentRequest, Catalog, CatalogApp, LinksOpen, Staged } from "./types";
 
 /** The app manager's calls. */
-const apps = () => galaxia().system.apps;
+const apps = () => lighthouse().system.apps;
 
 /** The dialog open: which, and what it is about. */
 export type Dialog =
@@ -98,7 +98,7 @@ export function openApp(a: CatalogApp, withAgent = false, show = true): void {
   const how = withAgent ? " with an agent" : "";
   set({ note: show ? `Opening ${a.label}${how}…` : `Starting ${a.label} in the background${how}…` });
   void (async () => {
-    const g = galaxia();
+    const g = lighthouse();
     type Group = { name: string; last?: number | null };
     const home = (await g.system.home.read({ topics: ["gatherers", "cwd"] })) as { gatherers?: Group[]; cwd?: string };
     const group = [...(home.gatherers || [])].sort((x, y) => (y.last || 0) - (x.last || 0))[0];

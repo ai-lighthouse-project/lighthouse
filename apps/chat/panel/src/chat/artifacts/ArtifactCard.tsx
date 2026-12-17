@@ -3,7 +3,7 @@
 // (ArtifactList.tsx). A card with somewhere to go is a link (a page, a doc: Chat's link handler opens it in a Browser
 // in the actor's task), one its display opens itself a button (an html page: to where its reply draws it), one with
 // neither (deleted, its link gone) neither.
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import type { Artifact } from "../types";
 import { ACTIONS, displayOf, hrefOf, titleOf } from "./registry";
 

@@ -3,7 +3,7 @@
 // it by its class), which view, Details, Minimize where the pane can be, and the pane's close -- and the head itself
 // hidden (.pane:has(.fl-acts)), its room the chat's.
 import type { ReactNode } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import type { ViewChoice } from "../Controls";
 import type { Offered } from "../link";
 import { PaneMenu } from "../PaneMenu";

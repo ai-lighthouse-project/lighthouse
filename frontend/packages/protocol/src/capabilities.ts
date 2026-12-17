@@ -1,9 +1,9 @@
-// What an app may call, by its manifest's capabilities: galaxia_interface's capabilities.py's `check` (the interface's
+// What an app may call, by its manifest's capabilities: lighthouse_interface's capabilities.py's `check` (the interface's
 // README, "Capabilities"), in TypeScript -- what a fake Lighthouse in JavaScript checks each call by (the panel kit's
 // testing.ts), so a test refuses what the platform would, and what a server in TypeScript will (DESIGN.md, step 15).
 // The interface's test vectors pin it, case by case, as they pin the Python one (capabilities.test.ts).
 //
-//   check(manifest, call, args, attached, side, firstParty)   throws why the call is refused: a GalaxiaError of kind
+//   check(manifest, call, args, attached, side, firstParty)   throws why the call is refused: a LighthouseError of kind
 //                                                             "not_found" (no such call), "invalid" (not its
 //                                                             arguments) or "refused"; returns when it may
 //   installRefusal(manifest, firstParty)                      why installing it is refused (a system capability, or a
@@ -146,7 +146,7 @@ const systemRefusal = (m: CheckedManifest, name: string, system: TypedCall, firs
 
 /** Whether app `m` may make `call` with `args` from `side` ("backend" or "panel"), bound to an instance whose attached
  * agents are `attached` -- the app first party or not (`firstParty`: one that comes with Lighthouse). Throws a
- * GalaxiaError: "not_found", no such call; "invalid", not its arguments; "refused", not its to make. */
+ * LighthouseError: "not_found", no such call; "invalid", not its arguments; "refused", not its to make. */
 export function check(
   m: CheckedManifest,
   call: string,
@@ -162,7 +162,7 @@ export function check(
   const c = tier ? system : pub;
   if (!c) throw failure("refused", systemRefusal(m, call, system, firstParty));
   if (c.where === "panel" && side !== "panel")
-    throw failure("refused", `${call}: the panel's alone (galaxia.ui), not the backend's`);
+    throw failure("refused", `${call}: the panel's alone (lighthouse.ui), not the backend's`);
   if (c.where === "backend" && side === "panel")
     throw failure("refused", `${call}: the backend's alone, not the panel's`);
   try {

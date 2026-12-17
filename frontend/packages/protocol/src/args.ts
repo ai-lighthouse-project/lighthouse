@@ -1,5 +1,5 @@
 // A call's arguments and a handler's, as the definition orders them: what is made of a call written in JavaScript
-// (`galaxia.agents.send(channel, text)`, `galaxia.events.read(types, { after })`), and what a handler is given.
+// (`lighthouse.agents.send(channel, text)`, `lighthouse.events.read(types, { after })`), and what a handler is given.
 import type { HandlerDef } from "./definition.ts";
 
 /** A call's arguments by name, from those it was given in order: its required parameters, then its optional ones in one

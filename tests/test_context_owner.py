@@ -7,12 +7,12 @@ from unittest import mock
 
 import _suite_home  # noqa: F401
 from test_db_copy_service import CopyBed, start_service, _wait
-from galaxia.agents.context import building, service
-from galaxia.agents.context.ops import Ops
-from galaxia.agents.context.store import connection, owner
-from galaxia.agents.execution import handoff
-from galaxia.core import home as homes
-from galaxia.utils import rpc
+from lighthouse.agents.context import building, service
+from lighthouse.agents.context.ops import Ops
+from lighthouse.agents.context.store import connection, owner
+from lighthouse.agents.execution import handoff
+from lighthouse.core import home as homes
+from lighthouse.utils import rpc
 
 
 class LocalContext(CopyBed):
@@ -23,7 +23,7 @@ class LocalContext(CopyBed):
 
     def test_offline_rewrite_restart_upload_and_read_back(self):
         with building.at(self.home) as h, mock.patch.dict(os.environ, {
-                "GALAXIA_LOG_SOCKET": homes.log_socket(self.home), "GALAXIA_DB_SOCKET": homes.db_socket(self.home)}):
+                "LIGHTHOUSE_LOG_SOCKET": homes.log_socket(self.home), "LIGHTHOUSE_DB_SOCKET": homes.db_socket(self.home)}):
             h.ensure()
             self.addCleanup(connection.release)
             ops = Ops(h.manager)
@@ -42,7 +42,7 @@ class LocalContext(CopyBed):
                 self.assertIn("second", [i.get("payload") for i in side["context"]], side)
                 self.assertTrue(ops.measured(group="g", read_id=second["read_id"], tokens=77)["recorded"])
                 self.assertEqual(ops.counted(group="g", properties={"channel":"c"}, counts={"first":123})["events"], 1)
-                from galaxia.agents.context.policies.proactive_context_manager import tables
+                from lighthouse.agents.context.policies.proactive_context_manager import tables
                 local = connection.connection("g")
                 row = local.execute("SELECT row_id FROM events WHERE event_id='first'").fetchone()[0]
                 build = tables.create_build(local, "c")
@@ -52,7 +52,7 @@ class LocalContext(CopyBed):
                                   (row,row))
             self.proc = start_service(self.server)
             # An unrelated event has taken the row number the owner used offline.
-            from galaxia.core.log import log_client
+            from lighthouse.core.log import log_client
             remote = log_client.connect(homes.log_socket(self.server))
             self.addCleanup(remote.rpc.close)
             remote.declare(db=homes.log_db(self.server), types=[{"name": "outside"}])
@@ -85,12 +85,12 @@ class LocalContext(CopyBed):
         import fcntl
         import threading
         from pathlib import Path
-        from galaxia.agents.context.interface.store import Ref
-        from galaxia.agents.context.store import reads
-        from galaxia.agents.knowledge.history.events import events
-        from galaxia.agents.model.errors import NotFound
-        from galaxia.core.db import changes, copy
-        from galaxia.core.log import log_client
+        from lighthouse.agents.context.interface.store import Ref
+        from lighthouse.agents.context.store import reads
+        from lighthouse.agents.knowledge.history.events import events
+        from lighthouse.agents.model.errors import NotFound
+        from lighthouse.core.db import changes, copy
+        from lighthouse.core.log import log_client
 
         # Start a second copy before any of the test events exist.
         with open(os.path.join(self.server, changes.COPIES_FILE), "w") as f:
@@ -128,7 +128,7 @@ class LocalContext(CopyBed):
                     events("wrong-group", "c", scoped=True)
                 seen = []
                 notified = threading.Event()
-                from galaxia.agents.knowledge import feed
+                from lighthouse.agents.knowledge import feed
                 hub = feed.Hub()
 
                 def on_commit(group, channel, what, row):
@@ -152,7 +152,7 @@ class LocalContext(CopyBed):
                 self.assertEqual([e.row for e in events("g", "c", after=cursor, stored=True, scoped=True).events], [second])
                 local = connection.connection("g")
                 reads.record_read(local, props, [Ref(second), Ref(first), Ref(second)], manager="test", row_id=second)
-                from galaxia.agents.context.policies.proactive_context_manager import tables
+                from lighthouse.agents.context.policies.proactive_context_manager import tables
                 build = tables.create_build(local, "c")
                 tables.settle_build(local, build, "ready", through_row=first, open_from_row=first + 1)
             self.proc = start_service(self.server)
@@ -162,7 +162,7 @@ class LocalContext(CopyBed):
             # A server-origin event lands between this client's events, under different row numbers.
             with open(owner.folder(self.home) / "send.lock", "a") as busy:
                 fcntl.flock(busy, fcntl.LOCK_EX)
-                with mock.patch("galaxia.core.log.sync.BATCH", 1):
+                with mock.patch("lighthouse.core.log.sync.BATCH", 1):
                     server_log = self.there("log.db")
                     while not server_log.execute("SELECT 1 FROM events WHERE event_id='question'").fetchone():
                         self.assertGreater(owner._locked(self.home, "events.lock", owner.send_events), 0)
@@ -198,7 +198,7 @@ class LocalContext(CopyBed):
     def test_event_upload_while_remote_context_transaction_is_open(self):
         import threading
         from concurrent.futures import ThreadPoolExecutor
-        from galaxia.agents.knowledge.history.events import events
+        from lighthouse.agents.knowledge.history.events import events
         with building.at(self.home) as h, mock.patch.object(homes, "HOME", self.home):
             h.ensure()
             self.addCleanup(connection.release)
@@ -230,7 +230,7 @@ class LocalContext(CopyBed):
 
     def test_rewrite_reads_portable_harness_history_from_the_durable_log(self):
         with building.at(self.home) as h, mock.patch.dict(os.environ, {
-                "GALAXIA_LOG_SOCKET": homes.log_socket(self.home), "GALAXIA_DB_SOCKET": homes.db_socket(self.home)}):
+                "LIGHTHOUSE_LOG_SOCKET": homes.log_socket(self.home), "LIGHTHOUSE_DB_SOCKET": homes.db_socket(self.home)}):
             h.ensure()
             self.addCleanup(connection.release)
             self.stop_server()
@@ -258,7 +258,7 @@ class LocalContext(CopyBed):
 
                 server = rpc.serve(socket, service.interface(), LostAck(h.manager))
                 self.addCleanup(server.stop)
-                with mock.patch.object(homes, "galaxia", return_value=self.home):
+                with mock.patch.object(homes, "lighthouse", return_value=self.home):
                     handoff.record_boundary("g", "c", "switch", None, "claude", "codex")
                     handoff.record_boundary("g", "c", "switch", None, "claude", "codex")
                 connection.release()
@@ -284,8 +284,8 @@ class LocalContext(CopyBed):
             self.assertEqual(self.there("log.db").execute(ordered).fetchall(), [("result",), ("switch",)])
 
     def test_scope_change_removes_the_old_groups_history(self):
-        from galaxia.core.db import changes, copy
-        from galaxia.core.log import log_client
+        from lighthouse.core.db import changes, copy
+        from lighthouse.core.log import log_client
         remote = log_client.connect(homes.log_socket(self.server))
         self.addCleanup(remote.rpc.close)
         path = homes.log_db(self.server)
@@ -318,9 +318,9 @@ class LocalContext(CopyBed):
 
     def test_worker_restarts_offline_and_drains_without_another_request(self):
         from context_lines import Service
-        from galaxia.agents.context import service
-        from galaxia.agents.protocols import context_client
-        from galaxia.utils import rpc
+        from lighthouse.agents.context import service
+        from lighthouse.agents.protocols import context_client
+        from lighthouse.utils import rpc
 
         def start():
             process = Service(self.home)

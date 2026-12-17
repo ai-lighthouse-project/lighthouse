@@ -1,4 +1,4 @@
-// An app's POPUPS (protocol 1.3: galaxia.ui.popup; frontend/packages/kit/src/galaxia.js's "Popups"): one of the app's
+// An app's POPUPS (protocol 1.3: lighthouse.ui.popup; frontend/packages/kit/src/lighthouse.js's "Popups"): one of the app's
 // manifest's `[panel] popups`, opened by its panel -- the app's own page again, the same entry on its own origin, in a
 // second frame the page places outside the panel: below its anchor (a rect in the panel's own coordinates), or above
 // it where that has more room, as wide as asked within the window, as tall as its page within what was asked and the
@@ -10,9 +10,9 @@
 // under it are out of sight under their pictures (onceUncovered), never under one.
 //
 // So one opens at once, the page keeps a frame of the app's popup page loaded and waiting, per app that declares
-// popups, while a panel of it is open (`?popup=1`: the kit's `Galaxia.connect()` waits there to be opened); the one
+// popups, while a panel of it is open (`?popup=1`: the kit's `Lighthouse.connect()` waits there to be opened); the one
 // opened, the next is loaded.
-import { MARK } from "@galaxia/protocol";
+import { MARK } from "@lighthouse/protocol";
 import { createElement } from "react";
 import { hold, madeNode, PAGE, type Held } from "../../core/ui/FrameHost";
 import type { AppInfo, AppPane } from "./host";

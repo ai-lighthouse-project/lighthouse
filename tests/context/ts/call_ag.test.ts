@@ -1,12 +1,12 @@
-// galaxia/agents/execution/model_calls/call.ts: one model call through a harness's adaptor and the server, with every way it
+// lighthouse/agents/execution/model_calls/call.ts: one model call through a harness's adaptor and the server, with every way it
 // can fail leaving the harness's own messages, and the adaptor held to what it declares. The adaptor and the server are
 // stand-ins. Run: npm test.
 
 import { typed } from "./typed.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHANNEL, AG, CWD } from "../../../galaxia/agents/execution/model_calls/adaptor.ts";
-import { call_ag } from "../../../galaxia/agents/execution/model_calls/call.ts";
+import { CHANNEL, AG, CWD } from "../../../lighthouse/agents/execution/model_calls/adaptor.ts";
+import { call_ag } from "../../../lighthouse/agents/execution/model_calls/call.ts";
 
 type Req = { op: string; body?: Record<string, unknown> };
 const server = (answer: (body: any) => any) => {
@@ -88,19 +88,19 @@ test("a context entry the adaptor does not accept is noted", async () => {
 });
 
 test("an adaptor ag names is loaded from its path, and one without declarations refused", async () => {
-	const { loadAdaptor } = await import("../../../galaxia/agents/execution/model_calls/adaptor.ts");
-	const { PiAdaptor } = await import("../../../galaxia/agents/execution/harnesses/pi/adaptor.ts");
+	const { loadAdaptor } = await import("../../../lighthouse/agents/execution/model_calls/adaptor.ts");
+	const { PiAdaptor } = await import("../../../lighthouse/agents/execution/harnesses/pi/adaptor.ts");
 	const { join } = await import("node:path");
 	const here = new URL(".", import.meta.url).pathname;
-	const loaded = await loadAdaptor(join(here, "../../../galaxia/agents/execution/harnesses/pi/adaptor.ts:PiAdaptor"));
+	const loaded = await loadAdaptor(join(here, "../../../lighthouse/agents/execution/harnesses/pi/adaptor.ts:PiAdaptor"));
 	assert.ok(loaded instanceof PiAdaptor);
-	await assert.rejects(loadAdaptor(join(here, "../../../galaxia/agents/execution/model_calls/adaptor.ts:declarations")),
+	await assert.rejects(loadAdaptor(join(here, "../../../lighthouse/agents/execution/model_calls/adaptor.ts:declarations")),
 		/not an adaptor class/);
 });
 
 test("each shipped adaptor emits only what it declares", async () => {
-	const { PiAdaptor } = await import("../../../galaxia/agents/execution/harnesses/pi/adaptor.ts");
-	const { OpencodeAdaptor } = await import("../../../galaxia/agents/execution/harnesses/opencode/adaptor.ts");
+	const { PiAdaptor } = await import("../../../lighthouse/agents/execution/harnesses/pi/adaptor.ts");
+	const { OpencodeAdaptor } = await import("../../../lighthouse/agents/execution/harnesses/opencode/adaptor.ts");
 	const pi = [{ role: "user", content: "hi", timestamp: 1 }, { role: "assistant", content: [{ type: "text", text: "x" },
 		{ type: "toolCall", id: "c", name: "read", arguments: {} }, { type: "hologram" }] },
 		{ role: "toolResult", toolCallId: "c", content: [] }, { role: "robot" }, {}];

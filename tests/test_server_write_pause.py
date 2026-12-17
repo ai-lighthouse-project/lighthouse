@@ -12,12 +12,12 @@ import _suite_home  # noqa: F401
 from test_db_copy_service import StandbyBed, _wait, db, log_client
 from test_db_service import start_service
 
-from galaxia.core import home as homes
-from galaxia.core.db import changes, copy, server_move, write_gate
-from galaxia.core.log import service as log_service
-from galaxia.core.log.writes import NotWritten, Writes
-from galaxia.core.machines.remote import list_copy
-from galaxia.utils import rpc
+from lighthouse.core import home as homes
+from lighthouse.core.db import changes, copy, server_move, write_gate
+from lighthouse.core.log import service as log_service
+from lighthouse.core.log.writes import NotWritten, Writes
+from lighthouse.core.machines.remote import list_copy
+from lighthouse.utils import rpc
 
 
 class LogWriteDrain(unittest.TestCase):
@@ -68,7 +68,7 @@ class ServerWritePause(StandbyBed):
         self.enterContext(mock.patch.object(db, "MOVE_WAIT", 0.0))
         self.enterContext(mock.patch.object(log_client, "MOVE_WAIT", 0.0))
 
-    def source_writer(self, name="galaxia.db"):
+    def source_writer(self, name="lighthouse.db"):
         conn = db.connect(os.path.join(self.server, name), home=self.server, isolation_level=None)
         self.addCleanup(conn.close)
         return conn
@@ -116,7 +116,7 @@ class ServerWritePause(StandbyBed):
                        for rel, expected in checkpoints.items())
 
         self.assertTrue(_wait(caught_up))
-        with sqlite3.connect(os.path.join(self.data, "galaxia.db")) as conn:
+        with sqlite3.connect(os.path.join(self.data, "lighthouse.db")) as conn:
             self.assertEqual(self.names(conn), ["first", "admitted"])
         with self.assertRaisesRegex(rpc.Refused, "source positions changed"):
             self.control.call("fence", dict(args, positions={}, destination="vm1"))
@@ -192,7 +192,7 @@ class ServerWritePause(StandbyBed):
 
     def test_final_checkpoint_includes_history_already_pruned(self):
         self.assertTrue(_wait(lambda: all(copy.standby_positions(self.home).values())))
-        path = os.path.join(self.server, "galaxia.db")
+        path = os.path.join(self.server, "lighthouse.db")
         conn = sqlite3.connect(path, isolation_level=None)
         self.addCleanup(conn.close)
         before = changes.position(conn, log=False)
@@ -200,7 +200,7 @@ class ServerWritePause(StandbyBed):
         self.assertGreater(changes.prune(conn, before["seq"]), 0)
         args = {"move": "test-pruned"}
         self.assertTrue(self.control.call("pause", dict(args, wait=2))["drained"])
-        self.assertEqual(self.control.call("checkpoints", args)["galaxia.db"], before)
+        self.assertEqual(self.control.call("checkpoints", args)["lighthouse.db"], before)
 
     def test_service_crash_keeps_the_pause_and_rolls_back_uncommitted_work(self):
         writer = self.source_writer()
@@ -215,7 +215,7 @@ class ServerWritePause(StandbyBed):
             self.assertEqual(restarted.call("status"), {"phase": "paused", "move": "test-crash", "active": 0})
             with self.assertRaisesRegex(sqlite3.OperationalError, "paused for a move"):
                 self.source_writer()
-            reader = db.connect(os.path.join(self.server, "galaxia.db"), home=self.server, read_only=True)
+            reader = db.connect(os.path.join(self.server, "lighthouse.db"), home=self.server, read_only=True)
             self.addCleanup(reader.close)
             self.assertEqual(self.names(reader), ["first"])
             restarted.call("resume", args)
@@ -234,7 +234,7 @@ class ServerWritePause(StandbyBed):
             INSERT INTO item VALUES (100);
             DELETE FROM item;
         """)
-        path = os.path.join(self.server, "galaxia.db")
+        path = os.path.join(self.server, "lighthouse.db")
         with rpc.Client(homes.db_socket(self.server), interface="db", version="1.0") as raw:
             session = raw.call("open", {"db": path, "write": True})["session"]
             raw.call("run", {"session": session, "sql": "INSERT INTO item DEFAULT VALUES", "txid": "before-move"})
@@ -252,7 +252,7 @@ class ServerWritePause(StandbyBed):
         prepare = server_move._prepare_database
 
         def fail_partway(source, data, rel, given, position):
-            if rel == "galaxia.db":
+            if rel == "lighthouse.db":
                 raise OSError("simulated destination restart")
             return prepare(source, data, rel, given, position)
 
@@ -277,7 +277,7 @@ class ServerWritePause(StandbyBed):
                 proc.wait(timeout=10)
 
         self.addCleanup(stop)
-        path = os.path.join(self.data, "galaxia.db")
+        path = os.path.join(self.data, "lighthouse.db")
         with rpc.Client(homes.db_socket(self.data), interface="db", version="1.0") as raw:
             found = raw.call("committed", {"db": path, "txid": "before-move"})
             self.assertEqual((found["committed"], found["lastrowid"]), (True, 101))
@@ -297,7 +297,7 @@ class ServerWritePause(StandbyBed):
             CREATE TRIGGER audit_folder AFTER INSERT ON folders BEGIN INSERT INTO audited VALUES (NEW.name); END;
         """)
         def schema_copied():
-            with sqlite3.connect(os.path.join(self.data, "galaxia.db")) as replica:
+            with sqlite3.connect(os.path.join(self.data, "lighthouse.db")) as replica:
                 return replica.execute("SELECT 1 FROM sqlite_master WHERE name = 'audited'").fetchone() is not None
 
         self.assertTrue(_wait(schema_copied))
@@ -322,7 +322,7 @@ class ServerWritePause(StandbyBed):
             os.makedirs(os.path.dirname(here), exist_ok=True)
             os.symlink(there, here)
         with copy.standby(self.server, threading.Event()):
-            path = os.path.join(self.data, "galaxia.db")
+            path = os.path.join(self.data, "lighthouse.db")
             with db.connect(path, home=self.data, isolation_level=None) as writer:
                 writer.execute("INSERT INTO folders(group_name, name) VALUES ('g', 'from the second server')")
             server_move.freeze(replacement, self.server, "back")

@@ -1,5 +1,5 @@
-// The protocol's readers on the disk, Node's alone (`@galaxia/protocol/node`; the rest of the package runs anywhere):
-// an app's manifest loaded from its folder -- galaxia_interface's manifest.py's `load`, its app.toml parsed as tomllib
+// The protocol's readers on the disk, Node's alone (`@lighthouse/protocol/node`; the rest of the package runs anywhere):
+// an app's manifest loaded from its folder -- lighthouse_interface's manifest.py's `load`, its app.toml parsed as tomllib
 // parses it (smol-toml, its integers told from its floats) and the files it names read and checked there -- and
 // whether an app is first party (capabilities.py's `first_party`), by its folder.
 //
@@ -8,7 +8,7 @@
 //   NODE_FILES                    the disk, as parseManifest reads a manifest's files (realpath as Python's)
 //   realpath(path)                os.path.realpath: each link resolved, as far as the path is there
 //   firstParty(manifest, shipped) whether the app was read from a folder directly in one of `shipped` (where Lighthouse
-//                                 keeps the apps it ships) or one GALAXIA_FIRST_PARTY_APPS names (tests)
+//                                 keeps the apps it ships) or one LIGHTHOUSE_FIRST_PARTY_APPS names (tests)
 import fs from "node:fs";
 import nodePath from "node:path";
 import process from "node:process";
@@ -18,7 +18,7 @@ import { parseManifest, type Files } from "../src/manifest-parse.ts";
 import { dirname, isAbs, join, normpath } from "../src/py.ts";
 
 /** Where a test's first party apps' folders are, os.pathsep apart (capabilities.py's FIRST_PARTY_ENV). */
-export const FIRST_PARTY_ENV = "GALAXIA_FIRST_PARTY_APPS";
+export const FIRST_PARTY_ENV = "LIGHTHOUSE_FIRST_PARTY_APPS";
 
 /** os.path.abspath */
 export const abspath = (p: string): string => normpath(isAbs(p) ? p : join(process.cwd(), p));
@@ -140,8 +140,8 @@ export function loadManifest(folder: string): Manifest {
 }
 
 /** Whether app `manifest` is first party: read from a folder of its own directly in one of `shipped` -- where Lighthouse
- * keeps the apps it ships, as the platform names it -- or in one GALAXIA_FIRST_PARTY_APPS names (tests). An app parsed
- * from no folder, or installed (in <home>/apps), or found on GALAXIA_APPS_PATH elsewhere, is not. */
+ * keeps the apps it ships, as the platform names it -- or in one LIGHTHOUSE_FIRST_PARTY_APPS names (tests). An app parsed
+ * from no folder, or installed (in <home>/apps), or found on LIGHTHOUSE_APPS_PATH elsewhere, is not. */
 export function firstParty(manifest: { readonly folder: string | null }, shipped: Iterable<string> = []): boolean {
   if (!manifest.folder) return false;
   const parent = dirname(realpath(manifest.folder));

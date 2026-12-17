@@ -2,7 +2,7 @@
 // list's, a fold's mark, a group's or a folder's counts, a name's box, a coordinator agent's face, a row's buttons, its
 // tab, an actor's face.
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { plural } from "@galaxia/ui/format";
+import { plural } from "@lighthouse/ui/format";
 import { Html } from "../page/PageNode";
 import type { ListHost, PageParts } from "./host";
 import type { TabAt } from "./rows";

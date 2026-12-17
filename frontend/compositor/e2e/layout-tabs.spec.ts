@@ -7,7 +7,18 @@
 // each task's state marked on its lead's box in the tab's map. The list numbers each row open by its tab.
 // Kept in this browser.
 import type { Locator, Page } from "@playwright/test";
-import { chat, chatDocument, expect, galaxiaAs, galaxiaHeld, galaxiaRouted, homeAs, openApp, PASS, test } from "./test";
+import {
+  chat,
+  chatDocument,
+  expect,
+  lighthouseAs,
+  lighthouseHeld,
+  lighthouseRouted,
+  homeAs,
+  openApp,
+  PASS,
+  test,
+} from "./test";
 import { CLAUDE, CODEX, GATHERER, open, settledBox } from "./home";
 import { launcher } from "./launcher";
 import { appsSlow } from "./list-calls";
@@ -29,7 +40,7 @@ const box = async (l: Locator) => (await l.boundingBox())!;
 // Claude (the page's first click: in place of the actor it opened on) with a Notepad, one task, in tab 1; Codex, open
 // nowhere, clicked: in tab 2
 async function twoTabs(page: Page) {
-  await galaxiaRouted(page); // (the page's own connection routed from its start: the list's reads slowed later)
+  await lighthouseRouted(page); // (the page's own connection routed from its start: the list's reads slowed later)
   await open(page);
   await row(page, CLAUDE).click();
   await expect(tabs(page)).toHaveCount(1);
@@ -143,7 +154,7 @@ test("a click is not held up by a tab still loading what its agent shows: it goe
   // an actor's Chat slow to load, from here on: Claude's tab a long while opening (the page's connection routed as it
   // opens: before the page is)
   let slow = false;
-  await galaxiaHeld(page, (call) => slow && call === "agents.files" && 6000);
+  await lighthouseHeld(page, (call) => slow && call === "agents.files" && 6000);
   await twoTabs(page); // Codex's tab shown
   slow = true;
   await tabs(page).nth(0).click();
@@ -165,7 +176,7 @@ test("reloaded, the page shows the tab shown's agent again, whichever of its fir
   await twoTabs(page);
   await tabs(page).nth(0).click(); // Claude's tab: not the actor the page opens on by itself
   await expect(row(page, CLAUDE).locator(".a-main")).toHaveAttribute("aria-current", "true");
-  await galaxiaHeld(page, (call) => call === "home.watch" && 1500); // the apps first, then the home
+  await lighthouseHeld(page, (call) => call === "home.watch" && 1500); // the apps first, then the home
   await page.reload();
   await expect(row(page, CLAUDE).locator(".a-main")).toHaveAttribute("aria-current", "true");
   await expect(tabs(page).nth(0)).toHaveAttribute("aria-selected", "true");
@@ -182,7 +193,7 @@ test("an app selected while the agent shown just before still loads its Chat sta
   expect(made.ok()).toBe(true);
   // an actor's Chat slow to load, from here on (one at a time: Claude's after Codex's)
   let slow = false;
-  await galaxiaHeld(page, (call) => slow && call === "agents.files" && 2000);
+  await lighthouseHeld(page, (call) => slow && call === "agents.files" && 2000);
   await open(page);
   slow = true;
   await row(page, CLAUDE).click(); // its Chat loading...
@@ -453,7 +464,7 @@ async function twoAppTabs(page: Page, claude = ["a"]): Promise<Record<string, st
     expect(r.ok()).toBe(true);
     made[folder] = ((await r.json()) as { id: string }).id;
   }
-  await galaxiaRouted(page); // (the page's own connection routed from its start: the list's reads changed later)
+  await lighthouseRouted(page); // (the page's own connection routed from its start: the list's reads changed later)
   await open(page);
   await row(page, CLAUDE).click();
   await expect(notes(page)).toHaveCount(claude.length);
@@ -527,7 +538,7 @@ test("a tab shown whose app was closed since the page last read its apps: its pa
   const claude = await tabOf(page, CLAUDE);
   const known = await (await page.request.get(`/api/apps?gatherer=${GATHERER}`)).json();
   let stale = true; // the page's reads answered as before, as if read before the Notepad was closed
-  await galaxiaAs(page, { "apps.list": (args) => (stale && args.group ? known : PASS) });
+  await lighthouseAs(page, { "apps.list": (args) => (stale && args.group ? known : PASS) });
   const closed = await page.request.post("/api/apps/close", { data: { gatherer: GATHERER, instance: made.c } });
   expect(closed.ok()).toBe(true); // closed elsewhere (another window)
   stale = false;

@@ -2,7 +2,7 @@
 // tasks, gatherers.
 import { describe, expect, it } from "vitest";
 import { appNoticesOf, noticeOf, sessionOf } from "../core/api/testing";
-import { askedOf, crewLine, envelope } from "@galaxia/ui/envelope";
+import { askedOf, crewLine, envelope } from "@lighthouse/ui/envelope";
 import { crewAt, crewPlace, gathererCounts, groupCrew, titleOf, totals } from "./groups";
 import { appStatusOf, closeHow, discardable, groupOf, savedAs, statusOf } from "./status";
 import {
@@ -136,14 +136,14 @@ describe("an agent's status and group", () => {
 describe("a message from another agent", () => {
   it("is read as who it is from and its words, in a line", () => {
     const env = envelope(
-      'Message from actor 1a2b3c4d-0000, "Fix it" (answer it with: galaxia actors send 1a2b3c4d-0000 "..."):\n\nhi',
+      'Message from actor 1a2b3c4d-0000, "Fix it" (answer it with: lighthouse actors send 1a2b3c4d-0000 "..."):\n\nhi',
     );
     expect(env).toEqual({ from: "actor", id: "1a2b3c4d-0000", name: "Fix it", text: "hi" });
     expect(crewLine(env!)).toBe("From Fix it: hi");
     const crew = envelope('Message from the coordinator agent over "g/Figures":\n\ngo');
     expect(crewLine(crew!)).toBe("From the Figures coordinator: go");
     const news = envelope(
-      "Update (you asked with `galaxia actors when`, watch 3): actor 1a2b3c4d-0000 is done: its turn is over.",
+      "Update (you asked with `lighthouse actors when`, watch 3): actor 1a2b3c4d-0000 is done: its turn is over.",
     );
     expect(crewLine(news!)).toBe("Agent 1a2b3c4d is done: its turn is over");
     expect(askedOf("just words")).toBe("just words");

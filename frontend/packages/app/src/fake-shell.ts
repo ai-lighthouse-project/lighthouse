@@ -1,12 +1,12 @@
 // The system tier's calls of the shell's apps (`home`, `organize`, `layout`, `config`, `manage_apps`, `notifications`:
-// the Sidebar's, Settings', ...), as the fake Lighthouse answers them (galaxia_app.testing's): home.read answers `homeData`
+// the Sidebar's, Settings', ...), as the fake Lighthouse answers them (lighthouse_app.testing's): home.read answers `homeData`
 // (the home as the platform lists it: an empty one by default) and home.watch tells it whole, {home, v} -- each setHome
 // a new one, told whole again (a real platform tells its changes after the first: the fake never does) -- `topics`
 // keeping those fields alone and `now`; apps.list lists the fake's own instances; apps.close closes one of them (any
 // other id only recorded, in `closed`); every other stream tells `answers[call]` first, if given (a value, or fn(args)
 // -> it), then each item `push(call, item)` pushes to the streams of it open. Every other call is the platform's
 // default: `answers[call]`, else {} (or null).
-import { Streamed, type Incoming } from "@galaxia/protocol";
+import { Streamed, type Incoming } from "@lighthouse/protocol";
 import type { Instance } from "./answers.ts";
 import type { Changes } from "./fake-pane.ts";
 

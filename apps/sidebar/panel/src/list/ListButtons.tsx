@@ -1,7 +1,7 @@
 // THE LIST'S OWN BUTTONS, as its shape is (modes.ts): fold it to the rail, or open it again; hide it, or keep it open
 // (no hiding in a pane's frame) -- at the list's head, and over the rail (#list-btns). And every actor full screen (the
 // Monitor, apps/monitor), or back: in the top bar (#top-full), by the logo.
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import type { ListButtonsInfo, ListHost } from "./host";
 
 /** The paths drawn over the sidebar's own (ICONS.sidebar) for each button. */

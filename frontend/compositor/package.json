@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/compositor",
+  "name": "@lighthouse/compositor",
   "private": true,
-  "description": "The page (DESIGN.md, \"The end\": the compositor): the platform's front end, built into galaxia/platform/static/ (build.mjs), tested by Vitest and Playwright",
+  "description": "The page (DESIGN.md, \"The end\": the compositor): the platform's front end, built into lighthouse/platform/static/ (build.mjs), tested by Vitest and Playwright",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,7 @@
     "e2e:update": "node scripts/e2e.mjs --project=chromium --update-snapshots=changed"
   },
   "devDependencies": {
-    "@galaxia/turns": "workspace:*",
+    "@lighthouse/turns": "workspace:*",
     "@playwright/test": "^1.64.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -31,10 +31,10 @@
     "vitest": "~5.0.5"
   },
   "dependencies": {
-    "@galaxia/kit": "workspace:*",
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*",
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/kit": "workspace:*",
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "katex": "^0.19.1",
     "react": "^19.3.1",

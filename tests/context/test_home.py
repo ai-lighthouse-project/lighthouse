@@ -1,8 +1,8 @@
-"""Making a group's manager (`galaxia.agents.context.building`): the policies config.toml names, plugins, each
-group's settings -- and `lighthouse config`'s commands on them (galaxia/cli/config.py).
+"""Making a group's manager (`lighthouse.agents.context.building`): the policies config.toml names, plugins, each
+group's settings -- and `lighthouse config`'s commands on them (lighthouse/cli/config.py).
 
 Every test runs in a home of its own in a temporary directory; the real
-~/.galaxia is never touched."""
+~/.lighthouse is never touched."""
 
 import os
 import sqlite3
@@ -15,19 +15,19 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.interface import FORMAT  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context.interface import FORMAT  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 import codex_items as codex  # noqa: E402
-from galaxia.agents.context.building import ConfigError, Home, group_toml  # noqa: E402
-from galaxia.cli.config import main as cli_main  # noqa: E402
-from galaxia.agents.context.ops import Ops  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.context.building import ConfigError, Home, group_toml  # noqa: E402
+from lighthouse.cli.config import main as cli_main  # noqa: E402
+from lighthouse.agents.context.ops import Ops  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
 
 MINE = '''
-from galaxia.agents.context.interface.policy import Context, Policy
-from galaxia.agents.context.policies.proactive_context_manager.events import EVENT_TYPES
-from galaxia.agents.context.store import operations as store
+from lighthouse.agents.context.interface.policy import Context, Policy
+from lighthouse.agents.context.policies.proactive_context_manager.events import EVENT_TYPES
+from lighthouse.agents.context.store import operations as store
 from channels import ch, on  # noqa: E402
 
 
@@ -86,7 +86,7 @@ class RegistryTest(HomeBase):
         self.plugin("mine.py", MINE)
         self.config('''
             [context.policies.pcm_small]
-            class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+            class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
             options = { min_context_tokens = 5 }
 
             [context.policies.mine]
@@ -97,11 +97,11 @@ class RegistryTest(HomeBase):
         self.assertEqual(self.h.problems(), [])
         policies, pollers = self.h.policies(), self.h.pollers()
         self.assertEqual((policies["pcm_small"].origin, policies["mine"].origin),
-                         ("galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager", "mine.py:Everything"))
+                         ("lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager", "mine.py:Everything"))
         self.assertEqual(pollers, {})                                            # none since step 21
         small = self.h.build_policy(policies["pcm_small"], {})
         self.assertEqual((small.name, small.config.min_context_tokens), ("proactive_context_manager", 5))
-        self.assertEqual((small.jobs.factory, small.jobs.paths[-1]), ("galaxia.agents.context.building:manager", self.h.plugins))
+        self.assertEqual((small.jobs.factory, small.jobs.paths[-1]), ("lighthouse.agents.context.building:manager", self.h.plugins))
         self.assertIsNotNone(small.tokenizer)                                        # given by the home
         mine = self.h.build_policy(policies["mine"], {"depth": 3})
         self.assertEqual((mine.name, mine.options), ("everything", {"depth": 3}))   # the gatherer's options win
@@ -112,7 +112,7 @@ class RegistryTest(HomeBase):
             context_sources = "notices"
 
             [context.policies.odd]
-            class = "galaxia.agents.context.policies:NoSuchPolicy"
+            class = "lighthouse.agents.context.policies:NoSuchPolicy"
         ''', replace=True)
         problems = "\n".join(self.h.problems())
         self.assertIn("[groups] context_sources is not a list", problems)
@@ -121,7 +121,7 @@ class RegistryTest(HomeBase):
     def test_a_policy_names_no_pollers(self):
         self.config('''
             [context.policies.pcm]
-            class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+            class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
             pollers = ["file_changes"]
         ''', replace=True)
         with self.assertRaisesRegex(ConfigError, "a policy has none"):
@@ -140,7 +140,7 @@ class RegistryTest(HomeBase):
     def test_bad_options_are_refused(self):
         self.config('''
             [context.policies.pcm]
-            class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+            class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
             options = { no_such_field = 1 }
         ''', replace=True)
         with self.assertRaises(ConfigError) as caught:
@@ -283,8 +283,8 @@ class GroupPolicyTest(HomeBase):
 
 
 def cli(argv):
-    """`lighthouse config ...` in this process, on the test's home (GALAXIA_HOME, as the command reads it)."""
-    with mock.patch.dict(os.environ, {"GALAXIA_HOME": paths.HOME}):
+    """`lighthouse config ...` in this process, on the test's home (LIGHTHOUSE_HOME, as the command reads it)."""
+    with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": paths.HOME}):
         return cli_main(argv)
 
 
@@ -336,13 +336,13 @@ class LlmProblemTest(HomeBase):
     def test_a_codex_model_needs_the_codex_sdk(self):
         import importlib.util
         from unittest import mock
-        with mock.patch.dict(os.environ, {"GALAXIA_LLM_MODEL": "codex/gpt-6-sol"}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_LLM_MODEL": "codex/gpt-6-sol"}):
             with mock.patch.object(importlib.util, "find_spec", return_value=None):
                 self.assertIn("pip install openai-codex", self.h.llm_problem())
             with mock.patch.object(importlib.util, "find_spec", return_value=object()):
                 self.assertEqual(self.h.llm_problem(), "")
         for model in ("claude-code/sonnet", "gemini/gemini-3.8-flash", ""):
-            with mock.patch.dict(os.environ, {"GALAXIA_LLM_MODEL": model}):
+            with mock.patch.dict(os.environ, {"LIGHTHOUSE_LLM_MODEL": model}):
                 with mock.patch.object(importlib.util, "find_spec", return_value=None):
                     self.assertEqual(self.h.llm_problem(), "", model)
 

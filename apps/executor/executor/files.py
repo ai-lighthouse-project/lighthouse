@@ -41,7 +41,7 @@ import tempfile
 import threading
 from typing import Dict, List, Optional, Tuple
 
-from galaxia_app import Invalid, NotFound, Refused
+from lighthouse_app import Invalid, NotFound, Refused
 
 from . import places, records
 

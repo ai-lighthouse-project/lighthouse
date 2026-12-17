@@ -28,7 +28,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PATHS = [ROOT, os.path.join(ROOT, "galaxia", "sdk")]
+PATHS = [ROOT, os.path.join(ROOT, "lighthouse", "sdk")]
 
 
 def _biggest(conn) -> str:
@@ -60,18 +60,18 @@ def _timed(fn, *args):
 
 
 def reads(home: str, group: str = "", write: bool = False) -> dict:
-    os.environ["GALAXIA_HOME"] = home                  # Lighthouse's home, ag's in its ag/
-    os.environ["GALAXIA_HOME"] = os.path.join(home)
+    os.environ["LIGHTHOUSE_HOME"] = home                  # Lighthouse's home, ag's in its ag/
+    os.environ["LIGHTHOUSE_HOME"] = os.path.join(home)
     sys.path[:0] = PATHS
-    from galaxia.agents.knowledge.agents import placement
-    from galaxia.agents.knowledge.agents import home as view_home
-    from galaxia.agents.execution.harnesses import registry
-    from galaxia.agents.knowledge.state import follow
+    from lighthouse.agents.knowledge.agents import placement
+    from lighthouse.agents.knowledge.agents import home as view_home
+    from lighthouse.agents.execution.harnesses import registry
+    from lighthouse.agents.knowledge.state import follow
     out = {}
     follower = follow.Follower(keep=False, info=registry.info)
     out["follow_from_start_s"], _ = _timed(follower.catch_up)
     follow._started = follower                         # as the daemon's: the home's reads take their states from it
-    from galaxia.agents import db as store
+    from lighthouse.agents import db as store
     conn = store.group_db(group or "x")
     group = group or _biggest(conn)
     members = placement.members(conn, group)
@@ -93,7 +93,7 @@ def reads(home: str, group: str = "", write: bool = False) -> dict:
     if refresh is not None:
         out["background_whole_read_s"], _ = _timed(refresh, group)
     try:
-        from galaxia.agents.knowledge.agents import home_index
+        from lighthouse.agents.knowledge.agents import home_index
     except ImportError:
         home_index = None
     if home_index is not None:                         # a restart: the index read on from its snapshot in agent.db
@@ -130,16 +130,16 @@ def _cpu(pid: int) -> float:
 
 
 def server(home: str, port: int, group: str = "", idle: float = 60.0) -> dict:
-    os.environ["GALAXIA_HOME"] = home
-    os.environ["GALAXIA_HOME"] = os.path.join(home)
+    os.environ["LIGHTHOUSE_HOME"] = home
+    os.environ["LIGHTHOUSE_HOME"] = os.path.join(home)
     sys.path[:0] = PATHS
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "ANTHROPIC_BASE_URL")}
-    env.update(GALAXIA_DAEMON_STOPS_WITH_PLATFORM="1", PYTHONPATH=os.pathsep.join(PATHS))
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "ANTHROPIC_BASE_URL")}
+    env.update(LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM="1", PYTHONPATH=os.pathsep.join(PATHS))
     log = open(os.path.join(os.path.dirname(home), f"platform-{port}.log"), "a")
     out = {}
     began = time.time()
-    from galaxia.cli import supervised           # the platform, and the agent service it reaches over its socket
-    agents = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.agents.service", "--home", home], cwd=ROOT,
+    from lighthouse.cli import supervised           # the platform, and the agent service it reaches over its socket
+    agents = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.agents.service", "--home", home], cwd=ROOT,
                               env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
     proc = subprocess.Popen([*supervised.ts_command(), "--home", home, "--port", str(port), "--no-build",
                              "--no-first-run"], cwd=ROOT, env={**env, supervised.PYTHON_ENV: sys.executable},
@@ -167,7 +167,7 @@ def server(home: str, port: int, group: str = "", idle: float = 60.0) -> dict:
         out["home_warm_cpu_server_s"] = round((_cpu(proc.pid) - cpu[0]) / WARM_READS, 3)
         out["home_warm_cpu_daemon_s"] = round((_cpu(daemon) - cpu[1]) / WARM_READS, 3)
         out["home_bytes"] = len(body)
-        from galaxia.testing.panel import Panel
+        from lighthouse.testing.panel import Panel
         t = time.perf_counter()
         page = Panel(port=port, origin=url, timeout=600)
         stream = page.call("home.watch", {})["stream"]
@@ -192,8 +192,8 @@ def server(home: str, port: int, group: str = "", idle: float = 60.0) -> dict:
         with lock:
             out["idle_watch_items"] = len(items)
         conn = sqlite3.connect(os.path.join(home, "log.db"))
-        from galaxia.agents.knowledge.agents import placement
-        from galaxia.agents import db as store
+        from lighthouse.agents.knowledge.agents import placement
+        from lighthouse.agents import db as store
         g = store.group_db("x")
         group = group or _biggest(g)
         longest = _longest(g, placement.members(g, group))[0]
@@ -225,7 +225,7 @@ def server(home: str, port: int, group: str = "", idle: float = 60.0) -> dict:
             name = f"probe name {i} {time.time()}"
             top = conn.execute("SELECT max(row_id) FROM events").fetchone()[0]
             t = time.perf_counter()
-            from galaxia.testing.system import System    # (PATHS: this checkout's)
+            from lighthouse.testing.system import System    # (PATHS: this checkout's)
             with System(int(url.rstrip("/").rsplit(":", 1)[1]), timeout=120) as page:   # agents.rename, as the page
                 page.value("agents.rename", {"group": group, "channel": longest, "name": name})
             out.setdefault("name_answered_s", []).append(round(time.perf_counter() - t, 3))

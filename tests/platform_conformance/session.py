@@ -8,9 +8,9 @@ normalised (normalise.py) -- to be recorded or compared.
         s.stream("home.watch", {}, items=1)            # a stream's first items, then cancelled
         s.panel(app, inst) / s.panel_call(p, call, a)  # an app panel's connection, and a call on it
         s.mcp("c1", {...})                             # an agent's MCP endpoint
-        s.actor_new("hi", harness="codex")             # an actor made as c1's `galaxia actors new` makes one
-        s.actors("send", actor, "hi")                  # any `galaxia actors` op, as c1 asks it
-        s.shell(["actors", "list"], "c1", "label")     # the `galaxia` command as c1's shell runs it
+        s.actor_new("hi", harness="codex")             # an actor made as c1's `lighthouse actors new` makes one
+        s.actors("send", actor, "hi")                  # any `lighthouse actors` op, as c1 asks it
+        s.shell(["actors", "list"], "c1", "label")     # the `lighthouse` command as c1's shell runs it
         s.launched(actor)                              # what the stub standing in for its harness was started with
         s.saw("label", value)                          # anything else a scenario finds
     run(part, platform) -> {scenario: [[label, value], ...]}
@@ -18,8 +18,8 @@ normalised (normalise.py) -- to be recorded or compared.
 What it saw: an HTTP answer as {status, type, body} -- JSON parsed; a short text whole; a file by its first line --
 and its headers named in `keep=`; a call's reply as the protocol carries it, its error's message with its kind.
 
-Each call made as an actor -- its MCP server's, `lighthouse apps`' and its edit guard's requests, `galaxia actors`'
-hello, the `galaxia` command in its shell -- carries a run token of that actor's (`token`), as its run's do (DESIGN.md,
+Each call made as an actor -- its MCP server's, `lighthouse apps`' and its edit guard's requests, `lighthouse actors`'
+hello, the `lighthouse` command in its shell -- carries a run token of that actor's (`token`), as its run's do (DESIGN.md,
 "Step 32", 32.2b), the session minting it in its home: it is no run's own, the agent service keeping only hashes."""
 
 import contextlib
@@ -44,7 +44,7 @@ APPS = [os.path.join(TESTS, "apps", "notepad"), os.path.join(TESTS, "apps", "scr
         os.path.join(TESTS, "apps", "shelf"), os.path.join(TESTS, "platform_apps", "beacon")]
 #: The servers a run may be asked of: the command the harness starts as the home's web service -- the platform's bundle
 #: alone since step 15.12a (the Python server, "python", gone).
-from galaxia.cli.supervised import ts_command  # noqa: E402
+from lighthouse.cli.supervised import ts_command  # noqa: E402
 
 PLATFORMS: Dict[str, Optional[List[str]]] = {
     "ts": ts_command(),
@@ -52,8 +52,8 @@ PLATFORMS: Dict[str, Optional[List[str]]] = {
 #: What an answer of the TypeScript platform says of a part not ported yet (its shared/phases.ts's words): an exchange
 #: that says it is told apart from a difference (`compare`'s `not_here_yet`).
 NOT_HERE_YET = "not here yet"
-#: Where the stub standing in for every harness says what it was started with (galaxia/agents/execution/harnesses/stub/)
-STUB_LOG = "GALAXIA_STUB_LOG"
+#: Where the stub standing in for every harness says what it was started with (lighthouse/agents/execution/harnesses/stub/)
+STUB_LOG = "LIGHTHOUSE_STUB_LOG"
 PARTS = ("front", "gate", "link", "apps", "places", "reader", "home", "agents", "docs", "gateway", "installer")
 RECORDED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recorded")
 
@@ -84,12 +84,12 @@ class Session:
         self.home = os.path.join(self.tmp, "home")
         self.work = os.path.join(self.tmp, "work")
         os.makedirs(self.work)
-        self._env = {k: os.environ.get(k) for k in ("GALAXIA_HOME", "GALAXIA_TEST_SERVER", "GALAXIA_AGENT",
-                                                     "GALAXIA_PLATFORM", "GALAXIA_APPS_INDEX", "GALAXIA_CLIENTS",
+        self._env = {k: os.environ.get(k) for k in ("LIGHTHOUSE_HOME", "LIGHTHOUSE_TEST_SERVER", "LIGHTHOUSE_AGENT",
+                                                     "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_APPS_INDEX", "LIGHTHOUSE_CLIENTS",
                                                      STUB_LOG, "PATH")}
         # (the clients' folder a folder of its own, as the suite's guard gives every test one: what `lighthouse update
-        # --plan` (the page's update.plan) reads -- never the user's ~/.galaxia-clients, refused under tests)
-        os.environ["GALAXIA_CLIENTS"] = os.path.join(self.tmp, "clients")
+        # --plan` (the page's update.plan) reads -- never the user's ~/.lighthouse-clients, refused under tests)
+        os.environ["LIGHTHOUSE_CLIENTS"] = os.path.join(self.tmp, "clients")
         bin_ = os.path.join(self.tmp, "bin")                                # Claude Code and codex on the PATH, as
         os.makedirs(bin_)                                                   # the recordings' machine had them: the
         for name in HARNESSES_ON_PATH:                                      # harnesses a session can run on are those
@@ -103,25 +103,25 @@ class Session:
             self.index = os.path.join(self.tmp, "index.toml")              # (its text's {tmp} this run's folder)
             with open(self.index, "w", encoding="utf-8") as fh:
                 fh.write(index.replace("{tmp}", self.tmp))
-            os.environ["GALAXIA_APPS_INDEX"] = self.index
-        os.environ["GALAXIA_HOME"] = self.home
-        for k in ("GALAXIA_AGENT", "GALAXIA_PLATFORM"):
+            os.environ["LIGHTHOUSE_APPS_INDEX"] = self.index
+        os.environ["LIGHTHOUSE_HOME"] = self.home
+        for k in ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM"):
             os.environ.pop(k, None)
         command = PLATFORMS[platform]
         if command:
             import shlex
-            os.environ["GALAXIA_TEST_SERVER"] = shlex.join(command)
+            os.environ["LIGHTHOUSE_TEST_SERVER"] = shlex.join(command)
         else:
-            os.environ.pop("GALAXIA_TEST_SERVER", None)
-        from galaxia.testing import home as homes
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+            os.environ.pop("LIGHTHOUSE_TEST_SERVER", None)
+        from lighthouse.testing import home as homes
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         self._paths = paths.TRACE_DIR, paths.HOME, where.home()      # put back as it closes, as HomeBase does
         with contextlib.redirect_stderr(io.StringIO()):
             homes.build(self.home, "g", homes.TEST_ACTORS, cwd=self.work, with_harnesses=False)
         # The catalog checks this directory while first-party panel startup can also create it.
         os.makedirs(os.path.join(self.home, "apps", "chat", "data"), exist_ok=True)
-        from galaxia.testing import Platform
+        from lighthouse.testing import Platform
         self.d = Platform(apps=list(apps), live_updates=live_updates, home=self.home)
         self.norm = Norm({self.home: "<home>", self.work: "<work>", self.tmp: "<tmp>", ROOT: "<repo>",
                           os.path.realpath(self.tmp): "<tmp>", os.path.realpath(ROOT): "<repo>",
@@ -137,12 +137,12 @@ class Session:
         return value
 
     def list_op(self, actor: Any, op: str, args: Optional[dict] = None, label: Optional[str] = None) -> Any:
-        """`galaxia actors <op>` of the list's folders as the command asks it since step 37.2 -- the galaxia app's
+        """`lighthouse actors <op>` of the list's folders as the command asks it since step 37.2 -- the lighthouse app's
         tool actors_<op>, called as `actor` through the platform (/api/apps/agent/call) -- said as {status, answer,
         isError}: its answer's JSON read (its times and ids made plain as any body's are), else its words."""
         path, body = "/api/apps/agent/call", {"actor": actor, "tool": f"actors_{op}", "args": args or {}}
         status, got, _ = self.d.ask("POST", path, body, headers=self.carried(path, body))
-        return self.saw(label or f"galaxia actors {op}", {"status": status, **answered(got)})
+        return self.saw(label or f"lighthouse actors {op}", {"status": status, **answered(got)})
 
     # -- the platform's own origin, and an app's
 
@@ -174,7 +174,7 @@ class Session:
     # -- the sockets
 
     def system(self, origin: Optional[str] = None):
-        from galaxia.testing.system import System
+        from lighthouse.testing.system import System
         page = System(self.d.port, origin or self.d.url, timeout=30)
         self._closers.append(page.close)
         return page
@@ -189,7 +189,7 @@ class Session:
 
     @contextlib.contextmanager
     def _page(self):
-        from galaxia.testing.system import System
+        from lighthouse.testing.system import System
         page = System(self.d.port, self.d.url, timeout=30)
         try:
             yield page
@@ -211,7 +211,7 @@ class Session:
         return out
 
     def panel(self, app: str, inst: Any, origin: Optional[str] = None):
-        from galaxia.testing import Panel
+        from lighthouse.testing import Panel
         p = Panel(self.d, app, inst, origin=origin, timeout=30)
         self._closers.append(p.close)
         return p
@@ -227,7 +227,7 @@ class Session:
         """A run token of `actor`'s, as its run's environment has one (DESIGN.md, "Step 32", 32.2b): minted anew in the
         session's home for each call made as it -- the agent service keeps only a token's hash, so the session makes
         the one it presents; the stub that stands in for the actor's harness calls nothing."""
-        from galaxia.agents.execution.runtime import run_tokens
+        from lighthouse.agents.execution.runtime import run_tokens
         return run_tokens.mint(actor, home=self.home)
 
     def carried(self, path: str, body: Any) -> Dict[str, str]:
@@ -246,20 +246,19 @@ class Session:
     def mcp(self, actor: str, message: dict, headers: Optional[dict] = None, label: Optional[str] = None,
             query: str = "?tool_names=lighthouse") -> Any:
         """A message to the actor's MCP server, as a run launched now reaches it (`query`: the agent layer's launch.py
-        NAMES_QUERY; "?tool_names=agents" as a run launched before the rename to Lighthouse, "" as one launched before
-        "Agent, not actor")."""
+        NAMES_QUERY; "" as one launched before "Agent, not actor")."""
         return self.http("POST", f"/mcp/{actor}{query}", message, {"Accept": "application/json, text/event-stream",
                                                             **(headers or {})}, label=label or f"mcp {message.get('method')}")[1]
 
     # -- the agent layer, as an actor asks it
 
     def actors(self, op: str, *args: Any, asker: str = "c1", **opts: Any) -> dict:
-        """The agent service's actors_<op> made as the agent `asker` -> its answer: as the galaxia app makes an agent's
+        """The agent service's actors_<op> made as the agent `asker` -> its answer: as the lighthouse app makes an agent's
         call (coordinate's actors.call_as; 37.3c: AgentAPI 11.0 answers the platform alone), the platform its caller,
         naming the agent (`actor`) -- the asker an actor of the agent layer's, a session of the platform's or not."""
-        from galaxia.agents.protocols import agent_api
-        from galaxia.core import home as homes
-        from galaxia.utils import rpc
+        from lighthouse.agents.protocols import agent_api
+        from lighthouse.core import home as homes
+        from lighthouse.utils import rpc
         link = rpc.Client(homes.agents_socket(self.home), interface=agent_api.INTERFACE, version=agent_api.VERSION,
                           caller="platform", timeout=60, connect_wait=10, reconnect=False, name="conformance")
         try:
@@ -268,24 +267,24 @@ class Session:
             link.close()
 
     def actor_new(self, text: str = "hello", asker: str = "c1", **opts: Any) -> dict:
-        """A new actor, as `asker`'s `galaxia actors new` makes one -- the platform asked back where it goes (places/')
+        """A new actor, as `asker`'s `lighthouse actors new` makes one -- the platform asked back where it goes (places/')
         and what its agent is given at launch (gateway/'s `contributions`) -> its answer ({started, actor: {id,
         ...}})."""
         return self.actors("new", text, asker=asker, **opts)
 
     def shell(self, argv: Any, actor: str, label: str, script: bool = False, args: Iterable[str] = (),
               *, json_output: bool = False) -> dict:
-        """The `galaxia` command (`argv`, its arguments) -- or, `script`, a Python script (`argv`, its text; `args`,
+        """The `lighthouse` command (`argv`, its arguments) -- or, `script`, a Python script (`argv`, its text; `args`,
         its arguments) -- run as the actor's shell runs it: said and returned as {status, out, err: its last line},
         each actor's status in a listing a placeholder (`listed`). A successful command with `json_output` compares
         the parsed JSON rather than its indentation or key order."""
         import subprocess
         import sys
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")}
-        env.update({"GALAXIA_HOME": self.home, "GALAXIA_PLATFORM": self.d.url, "GALAXIA_AGENT": actor,
-                    "GALAXIA_RUN_TOKEN": self.token(actor),
-                    "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "galaxia", "cli", "pylib"), ROOT])})
-        cmd = [sys.executable, "-c", argv, *args] if script else [sys.executable, "-m", "galaxia.cli", *argv]
+        env.update({"LIGHTHOUSE_HOME": self.home, "LIGHTHOUSE_PLATFORM": self.d.url, "LIGHTHOUSE_AGENT": actor,
+                    "LIGHTHOUSE_RUN_TOKEN": self.token(actor),
+                    "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "lighthouse", "cli", "pylib"), ROOT])})
+        cmd = [sys.executable, "-c", argv, *args] if script else [sys.executable, "-m", "lighthouse.cli", *argv]
         done = subprocess.run(cmd, env=env, cwd=self.work, capture_output=True, text=True, timeout=120)
         out = json.loads(done.stdout) if json_output and done.returncode == 0 else listed(done.stdout)
         return self.saw(label, {"status": done.returncode, "out": out,
@@ -316,8 +315,8 @@ class Session:
             except Exception:  # noqa: BLE001 - closing what is gone already
                 pass
         self.d.close()
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         paths.TRACE_DIR, paths.HOME, home = self._paths
         where.point_at(home)
         for k, v in self._env.items():

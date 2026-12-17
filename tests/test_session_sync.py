@@ -13,11 +13,11 @@ from unittest import mock
 import _suite_home  # noqa: F401
 from test_db_copy_service import CopyBed, _wait, homes
 from test_db_service import start_service
-from galaxia.agents.execution.runtime import agents, instances, registry, run_tokens, session_sync
-from galaxia.agents.model.errors import Refused
-from galaxia.agents.service import callers
-from galaxia.core.db.client import UpstreamDown
-from galaxia.utils import run_token
+from lighthouse.agents.execution.runtime import agents, instances, registry, run_tokens, session_sync
+from lighthouse.agents.model.errors import Refused
+from lighthouse.agents.service import callers
+from lighthouse.core.db.client import UpstreamDown
+from lighthouse.utils import run_token
 
 
 class LocalSession(CopyBed):
@@ -31,7 +31,7 @@ class LocalSession(CopyBed):
     def own_copy(self):
         stack = ExitStack()
         self.addCleanup(stack.close)
-        for key in ("HOME", "GALAXIA"):
+        for key in ("HOME", "LIGHTHOUSE"):
             stack.enter_context(mock.patch.object(homes, key, self.home))
         stack.enter_context(mock.patch.object(agents, "own_instance", "vm1"))
 
@@ -48,7 +48,7 @@ class LocalSession(CopyBed):
             self.assertEqual(agents.own_instance, me)
             with self.assertRaises(UpstreamDown):
                 instances.refresh(self.home, proof)
-        from galaxia.core.db import copy
+        from lighthouse.core.db import copy
         copy.mark(self.data, self.server, "replacement")
         with self.assertRaises(instances.RegistrationChanged):
             instances.start(self.home)
@@ -160,10 +160,10 @@ class LocalSession(CopyBed):
                 callers.run_of(sid, credential)
 
     def test_follower_rebuilds_after_real_scope_reduction_and_replacement(self):
-        from galaxia.agents import db
-        from galaxia.agents.knowledge.state import follow
-        from galaxia.core.clients import log as log_client
-        from galaxia.core.db import copy
+        from lighthouse.agents import db
+        from lighthouse.agents.knowledge.state import follow
+        from lighthouse.core.clients import log as log_client
+        from lighthouse.core.db import copy
 
         self.own_copy()
         with closing(log_client.Client(homes.log_socket(self.home))) as client:
@@ -201,12 +201,12 @@ class LocalSession(CopyBed):
         self.assertIsNone(restored.tracked("gone"))
 
     def test_private_membership_and_first_send_are_visible_offline(self):
-        from galaxia.agents.context import building, service
-        from galaxia.agents.context.ops import Ops
-        from galaxia.agents.context.store import connection, owner
-        from galaxia.agents.execution.runtime import actions
-        from galaxia.agents.organization import members
-        from galaxia.utils import rpc
+        from lighthouse.agents.context import building, service
+        from lighthouse.agents.context.ops import Ops
+        from lighthouse.agents.context.store import connection, owner
+        from lighthouse.agents.execution.runtime import actions
+        from lighthouse.agents.organization import members
+        from lighthouse.utils import rpc
 
         with building.at(self.home) as h, mock.patch.object(homes, "HOME", self.home):
             h.ensure()
@@ -230,7 +230,7 @@ class LocalSession(CopyBed):
 
     def test_offline_creation_and_concurrent_change_during_replay(self):
         with ExitStack() as stack:
-            for key in ("HOME", "GALAXIA"):
+            for key in ("HOME", "LIGHTHOUSE"):
                 stack.enter_context(mock.patch.object(homes, key, self.home))
             stack.enter_context(mock.patch.object(agents, "own_instance", "vm1"))
             self.stop_server()
@@ -364,8 +364,8 @@ class RoundsWait(unittest.TestCase):
 
 class SessionOfNotKept(unittest.TestCase):
     def test_a_session_says_what_the_server_did_not_keep_only_where_it_refused(self):
-        from galaxia.agents.knowledge.agents.agents import session_of
-        from galaxia.agents.model.agent import Agent, Listed
+        from lighthouse.agents.knowledge.agents.agents import session_of
+        from lighthouse.agents.model.agent import Agent, Listed
         listed = Listed(agent=Agent(id="a1", group="g", harness="claude", cwd="/w", permission_mode="auto",
                                     created_at="2026-12-14T00:00:00+00:00"))
         self.assertNotIn("not_kept", session_of(listed))

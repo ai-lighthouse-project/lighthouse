@@ -2,7 +2,7 @@
 // tier's contributions.watch over the page's own connection -- its commands, menus, badges with their values and status
 // items with their text, anew each time any changes -- followed from the page's start, again a second after the
 // platform ends it (a restart), never in a snapshot. Who draws a point reads it here (points.ts), told of each change.
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 import { SNAPSHOT } from "../../core/page/state";
 
 export interface CommandC {
@@ -80,7 +80,7 @@ export function follow(): void {
   const open = () => {
     let s;
     try {
-      s = galaxia.system.contributions.watch();
+      s = lighthouse.system.contributions.watch();
     } catch {
       setTimeout(open, 1000);
       return;

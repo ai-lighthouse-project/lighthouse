@@ -1,0 +1,2241 @@
+{
+  "$schema": "./definition.schema.json",
+  "protocol": "1.31",
+  "added": {
+    "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
+    "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
+    "1.3": "instances.close: an app ends an instance of its own; panel modes: ui.mode, a panel minimized as an actor's pane is, told \"whole\" or \"compact\"; ui.compact_height, the height its own small form needs (the manifest's [panel] compact); ui.set_mode, whole or minimized asked for, as the panel's button would; ui.popup, a second frame of the app placed outside the panel (the manifest's [panel] popups), talking to the panel over a port of their own",
+    "1.4": "contributions, what an app adds to the shared screen without a panel: its manifest's [[commands]] (run by its backend's `command` handler: commands.handle), [[menus]] (a command offered at one of Lighthouse's contribution points, with a `when`), [[badges]] (badges.set: a mark on an actor) and [[status]] (status.set: an item of the top bar); ui.drag and the `drop` handler: dragging between apps' panels and the page; the manifest's [panel] slot (side, overlay, corner, new_tab: a first party app's alone); and the panel kit's requests.stream (a panel's streams over its own WebSocket, over HTTP where it has none) and lighthouse.origin (the platform's origin, in a panel's hello)",
+    "1.5": "context sources: the manifest's [context_source], an app's part the agent layer runs and asks before each model call of a group it is on (lighthouse_app.context_source: ContextSource, run), its events of the types it outputs stored before the call's context is built; its own wire to its host (README.md, \"Context sources\")",
+    "1.6": "agents' tools run by apps, on any machine (DESIGN.md, step 23): the reattach hello (an app's first hello says `reattach`; attached to its process again by a new stream, Lighthouse says hello again with `reattach`, and the app's library fails what waited and says its hello again); the manifest's [executor], the role of an app serving agents' machine tools -- its tools offered to no agent by name, the harnesses' translations calling them, each to the executor of the agent's task, else the agent's own -- which may insert `file_touched` into its caller's channel (with `context`); edits.check, the edit guard asked before an app changes a file for an agent; machines.list, add, remove and port (capability `machines`); the capabilities `processes` (processes of its own under its machine's supervisor) and `agent_files` (an agent's files reached through its executor)",
+    "1.7": "connected apps (DESIGN.md, step 28): an app's process Lighthouse did not start connects to it over a WebSocket on the platform's address (`/apps/connect`; the address `run/address.json` says, or LIGHTHOUSE_URL), speaking the protocol as a panel's socket does; its hello then says who it is and where its instance goes -- `manifest` (its app.toml's data), `group`, `folder`, `place` (the folder of the list its window is filed in as it first opens) and `instance` (the id it was given before) -- and Lighthouse opens its instance as apps.open would, its `open` handler asked; while it is not connected its tools answer that it isn't running; it runs its own [[schedules]], and the platform runs none of a connected app's",
+    "1.8": "connected apps shown (DESIGN.md, step 28, C3b): a connected app's hello may say `window` (it has a window of its own: {pid, bundle, url}) and `launch` (how Lighthouse starts it while it isn't running: {command, cwd, env}); the `show` handler (the user asked to see it, at the link they followed); the system tier's apps.show",
+    "1.9": "a connected app's panel (DESIGN.md, step 28, C4b): the `panel_file` handler -- a file of its panel, which the platform asks of it rather than reading a disk it may not share -- so a connected app's manifest's [panel] opens in Lighthouse's page as an installed app's does",
+    "1.10": "an app's own messages to its agents (DESIGN.md, step 30): the manifest's [[messages]] -- each a `kind`, a `shape` (\"notice\": one quiet line), a `line` ({field}s filled from the message's fields as plain text, never markup) and an `open` (an ag:// link) -- and a context_stream note's `said` ({kind, fields, by_user}): a note that starts the next turn of an agent whose turn is over is kept as the app's message, not the user's (a Sender of from \"app\"; `by_user`: its words the user's own, which the app carries), and Chat draws it by its kind",
+    "1.11": "apps saying what their messages are (DESIGN.md, step 30, part 2): agents.send's `kind` and `fields` -- a kind of the sending app's [[messages]], its data -- keep the message as the app's (a Sender of from \"app\", `by_user` as its manifest says), whichever way it reaches the agent; [[messages]]' `by_user` (its words the user's own: the message counts as the user's) and two shapes: \"yours\" (the user's words it carries, its `words` field, drawn as the user's message, `line` the source above them) and \"inline\" (never in the conversation: the app draws it where it belongs). A manifest whose `lighthouse` asks a newer protocol is refused as that before anything else of it is read",
+    "1.12": "an app's notes that wake its agent (DESIGN.md, step 30, part 3): a [[messages]] entry's `wakes` -- a context_stream note saying that kind (its `said`) starts the next turn of an agent whose turn is over, as the message it is, and is carried by the next model call of one at work, followed to its turn's end so one stored as its last call ran is sent then (as an executor's notes of a command's end are); the app needs the capability message_agents, its manifest refused without it",
+    "1.13": "tools with no response and apps for every agent (DESIGN.md, step 37, 37.1): a tool's `respond` false -- no app answers it: the platform checks a call's arguments against its input_schema and answers its `reply` (default \"Done.\") itself, the app learning of each call from the caller's records, so it needs no [backend] or [panel] and takes no `instance`; the manifest's access \"all\" -- every agent, whatever its group or task: its tools offered to and its instructions told to every agent, its on_task never \"join\" -- an app that comes with Lighthouse's alone, any other refused at install",
+    "1.14": "Lighthouse's own tools as an app's (DESIGN.md, step 37, 37.2): the manifest's `exact_tool_names` -- its tools named as written, an app that comes with Lighthouse's alone, a name another app's or the platform's own refused; the tool handler's caller's `call`, the id of the call it answers; and the system capability `coordinate` -- agents.told, access.usable, tools.call_as, tree.ls and actors.list_op, each for the agent whose call that id names, while it is answered",
+    "1.15": "coordination as the lighthouse app's (DESIGN.md, step 37, 37.3a): a tool's `waits` -- the number argument saying how long it may wait (an app that comes with Lighthouse's alone): bounded at 600 s a call, cut short and answered as the platform stops; and the system capability coordinate's actors.call_as (an agent call as the agent whose call it answers: send, new, close, wait, list, show, who, coordinators, apps), its grants to act once that call is over (grants.mint, grants.revoke, grants.handover, grants.handed) and what they let it do (watches.look, watches.tell, subagents.look, subagents.close) -- each grant the platform's record, presented by its app alone, for its act, target and asker alone, used once",
+    "1.16": "what an app's own messages are to its agents' contexts: a [[messages]] entry's `shared` -- \"line\", a request the user made in the app, which the group's other agents are shown as its line -- with the words the user typed, its `words` field, whole -- never the data it carries; \"none\", the app's own work (sorting, picking, a daily brief), which they are never shown -- and `kept` -- \"line\", once the turn it started is over its agent's own history keeps its line (the user's own `words` whole) and its answer, not the rest of its words and the work done on them; each stamped, with its line filled from its fields, onto the record of the message's delivery (the Sender's `shared`, `kept`, `line`), whichever way it reaches the agent; and agents.start's `kind` and `fields`, so a new agent's first message is kept as the app's too, as agents.send's are. A message carrying the user's own words (`by_user`) takes neither, its manifest refused otherwise; neither given, as before",
+    "1.17": "apps' own agents (DESIGN.md, step 44: no tasks, its 44.2): the manifest's [[agents]] -- the agents an app has, one made for each as an instance of it opens, named as it says ({app}, {folder}), the instance's own, started once something messages it -- and an instance closed closes its own agents",
+    "1.18": "an app told which agents are its own (DESIGN.md, step 44, its 44.6): agents.list's `own` -- true for an agent the app made for the instance (one of its [[agents]], or one agents.start started attached), false for any other it lists -- so an app finds its own agents by `own`, not by their names",
+    "1.19": "an app's own agents closed by the app (DESIGN.md, step 44, its 44.7): agents.close -- one of the instance's own agents (agents.list's `own`) closed as the list's × closes one, its process ended and its conversation kept; any other agent refused -- so an app can run a job on an agent of its own, start it, wait for its turn to end and close it (the Python library's here.agents.job, @lighthouse/app's agents.job)",
+    "1.20": "apps.open_as lets the platform's agent tools open an app instance in the calling agent's group and folder",
+    "1.21": "Settings can plan and run client lifecycle jobs with machines.starting and machines.start",
+    "1.22": "Apps can declare shortcuts in their Dock context menu with [[dock_actions]]",
+    "1.23": "Files can show which machine its instance shows and move it to another: instances.machines and instances.move (capability docs; Files alone)",
+    "1.24": "agents, not actors (DESIGN.md, \"Agent, not actor\"): the capabilities' names group_agents and message_group_agents (capabilities.json's `names`), the same capabilities as actors and message_actors, which are still read; the SDKs name a call's agent `agent` (the wire's `channel`, still taken as `channel=`)",
+    "1.25": "answers name an agent `agent` beside `channel`, the same id (DESIGN.md, \"Agent, not actor\"): agents.list's rows, agents.states' items, agents.send's answer, events.read's and events.subscribe's events (the agent an event is of), ui.actors' agents, ui.selection, docs.listing's and docs.writers' writers; a tool's and a guard's caller, attached and detached, an agent's ui.drag and drop item. What an app hands back -- edits.check's caller, ui.drag's item -- may name it either way",
+    "1.26": "a manifest's protocol version given as `lighthouse`, its key's name since the rename to Lighthouse (DESIGN.md, \"Lighthouse, not Galaxia\")",
+    "1.27": "the optional remote_links manifest policy for links from agents on another Lighthouse",
+    "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine",
+    "1.29": "instances.retitle: an app says what an instance shows now -- its title, which names it in the Dock's menu and the list, and a line under it there (a Browser's page and its address) -- as that changes",
+    "1.30": "machines.listing of another Lighthouse instance of this server (`name` its `lighthouse:<id>`, as agents.create's `machine` names it): its folders listed there, for a start in `group` (`alone`: on its own, run under it) -- checked by the data server's router as a launch in that group (router 1.4)",
+    "1.31": "the names since the rename to Lighthouse, one each (DESIGN.md, \"Lighthouse, not Galaxia\", stage C2): a manifest's `lighthouse` alone (its key of before no longer read); the SDKs lighthouse_app, lighthouse_interface and @lighthouse/app, the harness lighthouse.testing, the panel kit at /_lighthouse/lighthouse.js as window.Lighthouse, the LIGHTHOUSE_* settings an app is started with, Lighthouse's own app `lighthouse` and its program tool lighthouse_exec. An app written for them says `lighthouse = \"1.31\"`, which a Lighthouse speaking 1.30 or older refuses as it stages it, before anything installed is replaced (\"update Lighthouse\")"
+  },
+  "frames": "application/vnd.lighthouse.frames",
+  "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
+  "errors": {
+    "refused": {
+      "status": 403,
+      "since": "1.0",
+      "doc": "not allowed: a capability the app did not ask for, an agent that is not its to message"
+    },
+    "busy": {
+      "status": 409,
+      "since": "1.2",
+      "doc": "a refusal that may pass if tried again later: an agent's terminal busy, or a dialog open in it -- a `refused` to code written before 1.2"
+    },
+    "not_found": {
+      "status": 404,
+      "since": "1.0",
+      "doc": "no such thing: an instance, a tool, a call the other side doesn't know"
+    },
+    "gone": {
+      "status": 502,
+      "since": "1.0",
+      "doc": "the other side went away, or what was asked of ended (an agent's process, the connection)"
+    },
+    "invalid": {
+      "status": 400,
+      "since": "1.0",
+      "doc": "what was asked is malformed: a missing argument, a value of the wrong type"
+    }
+  },
+  "calls": {
+    "agents.attached": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "the channels of the agents attached to the instance"
+    },
+    "agents.list": {
+      "where": "both",
+      "params": {"all?": "boolean"},
+      "returns": "array",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "the agents, as the platform lists them: {channel, name, avatar, folder, status} -- (1.25) agent, the same id as channel -- and (1.2) hue (its avatar's), said (the first line of its latest message from the user), last (when it last did something), harness, role (\"coordinator\" for a group's coordinator agent); (1.18) own (whether the app made it for the instance: one of its [[agents]], or one agents.start started attached); all: the group's"
+    },
+    "agents.harnesses": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": null,
+      "stream": false,
+      "since": "1.2",
+      "doc": "the harnesses an agent can be started on here (agents.start's `harness`), the default first: [{name, label}]. 1.2"
+    },
+    "agents.attach": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "an agent attached to the instance"
+    },
+    "agents.detach": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "agents.state": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "object",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "{status, turn_over, asking, failing, stopped, name}: what it is doing"
+    },
+    "agents.states": {
+      "where": "both",
+      "params": {"all?": "boolean"},
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.0",
+      "doc": "each agent's state as it changes: items {channel, state} -- (1.25) and agent, the same id as channel"
+    },
+    "agents.send": {
+      "where": "both",
+      "params": {"channel": "string", "text": "string", "kind?": "string", "fields?": "object"},
+      "returns": "object",
+      "capability": "message_agents",
+      "stream": false,
+      "since": "1.0",
+      "params_since": {"kind": "1.11", "fields": "1.11"},
+      "doc": "a message to it, as the user, as Chat sends one -> {channel} -- (1.25) and agent, the same id; an agent not attached: capability message_actors -- \"gatherer\" its group's coordinator agent, started if it has none (1.2); `kind` (1.11): one of the app's [[messages]] kinds, `fields` its data -- the message kept as the app's, not the user's (by_user as its manifest says), and drawn by its kind's shape; a kind it doesn't declare refused"
+    },
+    "agents.answer": {
+      "where": "both",
+      "params": {"channel": "string", "call": "string", "choice": "object"},
+      "returns": "null",
+      "capability": "message_agents",
+      "stream": false,
+      "since": "1.0",
+      "doc": "what it asks answered, as the user"
+    },
+    "agents.interrupt": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "message_agents",
+      "stream": false,
+      "since": "1.0",
+      "doc": "its turn stopped (Esc)"
+    },
+    "agents.transcript": {
+      "where": "both",
+      "params": {"channel": "string", "after?": "integer"},
+      "returns": "object",
+      "capability": "transcript",
+      "stream": false,
+      "since": "1.0",
+      "doc": "what it said and did after a row: {items: [{row_id, type, parts}]}"
+    },
+    "agents.start": {
+      "where": "both",
+      "params": {
+        "text": "string",
+        "name?": "string",
+        "harness?": "string",
+        "model?": "string",
+        "folder?": "string",
+        "attach?": "boolean",
+        "kind?": "string",
+        "fields?": "object"
+      },
+      "returns": "string",
+      "capability": "message_agents",
+      "stream": false,
+      "since": "1.0",
+      "params_since": {"kind": "1.16", "fields": "1.16"},
+      "doc": "a new agent of the group, its first message `text` as the user -> its channel; attached unless attach=False (capability message_actors); `kind` (1.16): one of the app's [[messages]] kinds, `fields` its data -- its first message kept as the app's, as agents.send's are"
+    },
+    "agents.close": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "message_agents",
+      "stream": false,
+      "since": "1.19",
+      "doc": "one of the instance's own agents (agents.list's `own`: one of its [[agents]], or one agents.start started attached) closed, as the list's × closes one: its process ended, a turn it is in cut off, its conversation kept -- one never messaged forgotten; any other agent refused. 1.19"
+    },
+    "events.read": {
+      "where": "both",
+      "params": {"types": "array", "after?": "integer", "channel?": "string", "limit?": "integer"},
+      "returns": "array",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "its own types, the context types, and those its capability `reads` names; oldest first: each {row_id, type, payload, text, at, properties} -- (1.25) and agent, the agent it is of (its properties' channel), null for none"
+    },
+    "events.subscribe": {
+      "where": "both",
+      "params": {"types": "array", "after?": "integer", "channel?": "string"},
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.0",
+      "params_since": {"channel": "1.2"},
+      "doc": "each as it is stored, as events.read has it (agent: 1.25); channel (1.2): those in that agent's channel alone"
+    },
+    "events.insert": {
+      "where": "both",
+      "params": {"events": "array", "channel?": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "its own types, or context_stream / environment_update for an agent to see (channel: that agent) -- the context types need capability `context` (1.2)"
+    },
+    "tools.call": {
+      "where": "both",
+      "params": {"tool": "string", "args": "object"},
+      "returns": "object",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "notices.send": {
+      "where": "both",
+      "params": {"title": "string", "text?": "string", "key?": "string", "show?": "array", "where?": "object"},
+      "returns": "string",
+      "capability": "notify",
+      "stream": false,
+      "since": "1.0",
+      "doc": "-> its id"
+    },
+    "notices.clear": {
+      "where": "both",
+      "params": {"which": "string"},
+      "returns": "null",
+      "capability": "notify",
+      "stream": false,
+      "since": "1.0",
+      "doc": "by id, or every one of a key"
+    },
+    "docs.listing": {
+      "where": "both",
+      "params": {"dir": "string", "root": "string", "since?": "number"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": "a folder's entries, each with its writers, the agents that changed it lately: {gatherer, channel, at, how} -- (1.25) and agent, the same id as channel"
+    },
+    "docs.about": {
+      "where": "both",
+      "params": {"path": "string", "root": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.create": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "folder?": "boolean"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.files": {
+      "where": "both",
+      "params": {"dir": "string", "root": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.open": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "client": "integer", "hold?": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": true,
+      "since": "1.0",
+      "doc": "the open file's stream: init, update, aware, left, state, failed (Yjs updates as bytes)"
+    },
+    "docs.edit": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "update": "bytes"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.aware": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "update": "bytes"},
+      "returns": "null",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.hold": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "how": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.state": {
+      "where": "both",
+      "params": {"path": "string", "root": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.view": {
+      "where": "both",
+      "params": {"path": "string", "root": "string", "channel?": "string"},
+      "returns": "string",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.put": {
+      "where": "both",
+      "params": {
+        "path": "string",
+        "root": "string",
+        "seen": "string",
+        "wanted": "string",
+        "by": "object",
+        "how": "string"
+      },
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.save": {
+      "where": "both",
+      "params": {"path": "string", "root": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.settle": {
+      "where": "both",
+      "params": {
+        "path": "string",
+        "root": "string",
+        "conflict": "string",
+        "take": "string",
+        "text?": "string",
+        "theirs?": "string",
+        "mine?": "string"
+      },
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.clear_zone": {
+      "where": "both",
+      "params": {"path": "string", "root": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.branches": {
+      "where": "both",
+      "params": {"root": "string"},
+      "returns": "array",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.approve": {
+      "where": "both",
+      "params": {"session": "string", "on": "boolean"},
+      "returns": "null",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.decide": {
+      "where": "both",
+      "params": {"session": "string", "path": "string", "take": "string"},
+      "returns": "null",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.changes": {
+      "where": "both",
+      "params": {"channel": "string", "path": "string", "since": "number", "cwd?": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "docs.writers": {
+      "where": "both",
+      "params": {"dirs": "array", "since": "number"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.0",
+      "doc": "who changed what in the folders since then: {path: [{gatherer, channel, at, how}]} -- (1.25) each with agent, the same id as channel"
+    },
+    "panels.tell": {
+      "where": "backend",
+      "params": {"message": "object"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "to every open panel of the instance (its ui.on_message)"
+    },
+    "panels.count": {
+      "where": "backend",
+      "params": {},
+      "returns": "integer",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "how many panels of the instance are open"
+    },
+    "instances.list": {
+      "where": "backend",
+      "params": {},
+      "returns": "array",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "unbound": true,
+      "doc": "the app's open instances, in every group"
+    },
+    "data.folder": {
+      "where": "backend",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "unbound": true,
+      "doc": "its own folder: <home>/apps/<name>/data"
+    },
+    "data.home": {
+      "where": "backend",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "stream": false,
+      "since": "1.2",
+      "unbound": true,
+      "doc": "Lighthouse's home the platform runs on: its folder (a home copied elsewhere is another). 1.2"
+    },
+    "settings.get": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": null,
+      "stream": false,
+      "since": "1.2",
+      "unbound": true,
+      "doc": "{name: value} of each of its manifest's [[settings]]: the user's, else its default. 1.2"
+    },
+    "ui.selection": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.0",
+      "doc": "the agent in focus, as it changes: {gatherer, channel} -- (1.25) and agent, the same id as channel -- or null"
+    },
+    "ui.actors": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "actors",
+      "stream": true,
+      "since": "1.2",
+      "doc": "the group's agents as the platform's list shows them, as they change: {agents: [{channel, agent (1.25: the same id), name, avatar, status: [kind, words], harness, cwd, role, saved, asking, asked_of, ...}], harnesses: [{name, label}] (those a new agent can start on), start_cwd (where one starts), home_dir, cwd}. 1.2"
+    },
+    "ui.theme": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.0",
+      "doc": "{mode, vars}, as it changes"
+    },
+    "ui.focus": {
+      "where": "panel",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "an attached agent's message box focused"
+    },
+    "ui.show": {
+      "where": "panel",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "message_actors",
+      "stream": false,
+      "since": "1.0",
+      "doc": "an agent's Chat shown"
+    },
+    "ui.on_message": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.0",
+      "doc": "what the backend's panels.tell sends"
+    },
+    "ui.intent": {
+      "where": "panel",
+      "params": {"kind": "string", "data?": "object"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "something asked of whichever app handles it"
+    },
+    "ui.link": {
+      "where": "panel",
+      "params": {"href": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "any app's link opened"
+    },
+    "ui.native_place": {
+      "where": "panel",
+      "params": {"place": "object"},
+      "returns": "null",
+      "capability": "native_view",
+      "stream": false,
+      "since": "1.0",
+      "doc": "a native page kept over the panel, in the desktop app: {target, x, y, w, h, covered} in the panel's own coordinates, `covered` while something of the panel's is over it; null: none. Refused outside the desktop app"
+    },
+    "ui.native_release": {
+      "where": "panel",
+      "params": {},
+      "returns": "null",
+      "capability": "native_view",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "ui.native_stills": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "native_view",
+      "stream": true,
+      "since": "1.2",
+      "doc": "the still picture of the native page the panel placed, while something covers it, as the desktop app sends it: items {target, url} (url null: none, the page shown again). The panel draws it where the page is, under what covers it, then ui.native_drawn. 1.2"
+    },
+    "ui.native_drawn": {
+      "where": "panel",
+      "params": {"target": "string"},
+      "returns": "null",
+      "capability": "native_view",
+      "stream": false,
+      "since": "1.2",
+      "doc": "the still picture of native page `target` drawn in the panel: the desktop app hides the page. 1.2"
+    },
+    "ui.spelling_check": {
+      "where": "panel",
+      "params": {"word": "string"},
+      "returns": "object",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "ui.spelling_learn": {
+      "where": "panel",
+      "params": {"word": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "ui.close": {
+      "where": "panel",
+      "params": {"channel?": "string"},
+      "params_since": {"channel": "1.21"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.0",
+      "doc": "the panel removed from view. An agent pane can pass the channel it shows to close that agent's session."
+    },
+    "ui.request_focus": {
+      "where": "panel",
+      "params": {},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.1",
+      "doc": "the keyboard asked for: the page focuses the panel's frame (a frame's script can't take focus from the page in every browser: Firefox's). 1.1"
+    },
+    "ui.mode": {
+      "where": "panel",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "stream": true,
+      "since": "1.3",
+      "doc": "the panel's mode as it changes, what is now first: \"whole\", or \"compact\" -- minimized: its own small form shown, as tall as ui.compact_height asked (an app whose manifest's [panel] says compact), else its frame kept as it is but out of sight, the page's one-line bar in its place. 1.3"
+    },
+    "ui.compact_height": {
+      "where": "panel",
+      "params": {"px": "number"},
+      "returns": "number",
+      "capability": null,
+      "stream": false,
+      "since": "1.3",
+      "doc": "the height, in CSS pixels, the panel's small form needs, as its content changes -> the height it is given: clamped by the page (28 to 240). 1.3"
+    },
+    "ui.set_mode": {
+      "where": "panel",
+      "params": {"mode": "string"},
+      "returns": "string",
+      "capability": null,
+      "stream": false,
+      "since": "1.3",
+      "doc": "the panel whole (\"whole\") or minimized (\"compact\"), as its button would make it: with the panels beside it, where the layout lets it be (something whole left above or below) -> the mode it has now. 1.3"
+    },
+    "ui.popup": {
+      "where": "panel",
+      "params": {
+        "name": "string",
+        "anchor?": "object",
+        "place?": "string",
+        "width?": "any",
+        "height?": "any",
+        "close?": "string"
+      },
+      "returns": "object",
+      "capability": null,
+      "stream": true,
+      "since": "1.3",
+      "doc": "popup `name` (one of the manifest's [panel] popups): the app's own page in a second frame, which the page places outside the panel -- \"below\" (the default) or \"above\" `anchor` ({x, y, w, h}, in the panel's own coordinates; the whole panel when none), on the other side where that has more room -- `width` and `height` each a number or [least, most] (its height within them as tall as its page is), and closes on Esc, on a press away from it and its anchor, or (close \"hover\") once the pointer has left both a moment. Items: {event: \"placed\", side, w, h}, as it is placed; it ends as the popup closes ({event: \"closed\", why: \"esc\" | \"away\" | \"hover\" | \"closed\" | \"gone\"} last), and closing the stream closes it. The panel's kit gives a handle of it (lighthouse.d.ts's LighthousePopup): a MessagePort of the two frames' own, which the page hands both and carries nothing over. 1.3"
+    },
+    "instances.close": {
+      "where": "both",
+      "params": {},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.3",
+      "doc": "the instance ended by its own app (a shell that exited): closed as the user closes one -- its agents detached, its `close` handler told, out of its task. 1.3"
+    },
+    "instances.machines": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.23",
+      "doc": "(Files) the machines the Files instance can show, this Lighthouse's own (`local`) first: [{name, label, state, why, current, view?}] -- `state` \"reachable\" or \"unreachable\" (`why`: in words), `current` the one it shows now, listed even where it is gone, with `view`, the placement it shows (`<machine>@<moves>`): what instances.move's `view` and the panel's requests (`files_view`) are checked against. Any other app refused. 1.23"
+    },
+    "instances.move": {
+      "where": "both",
+      "params": {"machine": "string", "folder?": "string", "view?": "string"},
+      "returns": "object",
+      "capability": "docs",
+      "stream": false,
+      "since": "1.23",
+      "doc": "(Files) the Files instance shown on machine `machine` from now on (one instances.machines offers, reachable), at `folder` there (none: the home folder there) -> the instance, as instances.list has it. `view`: the placement the panel shows (instances.machines' `view`): refused if it has moved since. Nothing is copied, and nothing falls back to another machine: a folder not found there, the machine not reached, or the instance closed or moved meanwhile refuses it with the instance unchanged. Moves and closes of one instance run in turn. Its agents stay attached. Any other app refused, and an instance another Lighthouse instance opened. 1.23"
+    },
+    "instances.retitle": {
+      "where": "both",
+      "params": {"title": "string", "detail?": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.29",
+      "doc": "what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line, 120 characters at most; \"\": none, its app's label shown -- which names it in the Dock's menu and the list, under the user's name for it where they gave one; and `detail`, a line more that says which it is (a Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or \"\": its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is said by that one. 1.29"
+    },
+    "badges.set": {
+      "where": "both",
+      "params": {"badge": "string", "channel": "string", "value?": "string", "tip?": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.4",
+      "doc": "one of the manifest's [[badges]] set on an agent -- on an agent attached to the instance, or, the app asking `actors`, any agent of the instance's group: `value` the few characters it shows (16 at most; none, or \"\": the badge taken off), `tip` what a pointer on it reads. Drawn where the agent's row is; kept until set again or taken off, or the instance closes. 1.4"
+    },
+    "status.set": {
+      "where": "both",
+      "params": {"item": "string", "text?": "string", "tip?": "string"},
+      "returns": "null",
+      "capability": null,
+      "stream": false,
+      "since": "1.4",
+      "unbound": true,
+      "doc": "one of the manifest's [[status]] items set in the top bar: `text` what it shows (40 characters at most; none, or \"\": hidden), `tip` what a pointer on it reads. The app's own, not an instance's; kept until set again, or the app is uninstalled. 1.4"
+    },
+    "ui.drag": {
+      "where": "panel",
+      "params": {"item": "object", "x": "number", "y": "number"},
+      "returns": "object",
+      "capability": null,
+      "stream": false,
+      "since": "1.4",
+      "doc": "a drag out of the panel, from a press at (x, y) in the panel's own coordinates (made while it is held: on its pointerdown or a pointermove after it): `item` what is dragged, {kind, label?, ...} -- \"actor\" {channel, group?} (1.25: agent for channel, or both, alike; handed on with both), \"file\" {path}, \"link\" {href}, \"text\" {text}, or one of the app's own, \"<app>.<what>\" -- the page drawing its label under the pointer until the press ends. Answered as it ends: {dropped: true, on: \"page\" or the app's name it was dropped on}, or {dropped: false}. 1.4"
+    },
+    "edits.check": {
+      "where": "backend",
+      "params": {"path": "string", "caller": "object"},
+      "returns": "string",
+      "capability": null,
+      "stream": false,
+      "since": "1.6",
+      "doc": "whether `caller` -- a tool call's caller as the app was handed it, an agent of the instance's group -- may change the file at `path` now: why not, or null. The edit guard an agent's own edit tools are held to (each app it may use that asks `edit_guard`, asked of a file it has open), asked by an app before it changes a file for an agent (an executor, before a write). 1.6"
+    },
+    "machines.list": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "machines",
+      "stream": false,
+      "since": "1.6",
+      "unbound": true,
+      "doc": "the machines the home reaches, the home itself (`local`) first: [{name, reach, home, state, since}] -- `reach` the command that gives a pipe to it, `home` its Lighthouse folder there, `state` \"reachable\" or \"unreachable\" (`since`: when it was lost, or null). 1.6"
+    },
+    "machines.add": {
+      "where": "both",
+      "params": {"name": "string", "reach": "array", "home?": "string"},
+      "returns": "object",
+      "capability": "machines",
+      "stream": false,
+      "since": "1.6",
+      "unbound": true,
+      "doc": "a machine added to the home's list, or changed: `reach` the command that gives a pipe to it ([\"ssh\", \"vm\", \"python3\", \"-\"]), `home` its Lighthouse folder there (none: ~/.lighthouse-node) -> it, as machines.list says it. A link to it is kept up from then on, its supervisor started there through it. 1.6"
+    },
+    "machines.remove": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "null",
+      "capability": "machines",
+      "stream": false,
+      "since": "1.6",
+      "unbound": true,
+      "doc": "a machine taken off the home's list: its link closed (what runs there runs on). 1.6"
+    },
+    "machines.port": {
+      "where": "both",
+      "params": {"port": "integer", "machine?": "string"},
+      "returns": "object",
+      "capability": "machines",
+      "stream": false,
+      "since": "1.6",
+      "doc": "a port of a machine (none named: the one the instance runs on) reachable from the home -> {machine, port, address}: `address` (\"127.0.0.1:<p>\") where the home reaches it -- the port itself on the home's own machine, else a forward of it. 1.6"
+    }
+  },
+  "handlers": {
+    "open": {
+      "where": "backend",
+      "params": {"instance": "object", "args": "object"},
+      "returns": "object",
+      "stream": false,
+      "since": "1.0",
+      "doc": "a new instance: its title and data set"
+    },
+    "close": {
+      "where": "backend",
+      "params": {"instance": "object"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "sleep": {
+      "where": "backend",
+      "params": {"instance": "object"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": "its task closed: kept, nothing run for it"
+    },
+    "folded": {
+      "where": "backend",
+      "params": {"instance": "object", "was": "string", "title": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": "group `was` merged into the instance's"
+    },
+    "tool": {
+      "where": "backend",
+      "params": {"instance": "object", "tool": "string", "args": "object", "caller": "object"},
+      "returns": "object",
+      "stream": false,
+      "since": "1.0",
+      "doc": "an agent's call of one of its tools: {content, isError}; where=panel for those its panel answers. caller: {channel, gatherer, harness, folder} -- (1.25) and agent, the same id as channel; (1.2) panel, the panel the user called it from; (1.14) call, this call's id while it is answered, which the system capability coordinate's calls name: what they do, they do for its agent alone"
+    },
+    "panel_tool": {
+      "where": "panel",
+      "params": {"tool": "string", "args": "object", "caller": "object"},
+      "returns": "object",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "request": {
+      "where": "backend",
+      "params": {
+        "instance?": "object",
+        "method": "string",
+        "path": "string",
+        "query": "object",
+        "body": "bytes",
+        "panel?": "string"
+      },
+      "returns": "object",
+      "stream": false,
+      "since": "1.0",
+      "params_since": {"panel": "1.2"},
+      "doc": "its panel's /api/<path>: {status, headers, body (bytes)}, or a stream (a screen's frames), or (1.1) {status, headers, file: {path, type, name, download, root?}}: a file on disk the platform serves, ranges and all, if it is under the folders the app may serve (capabilities.served_file); (1.2) a stream of frames, its head's Content-Type FRAMES and each item {head, data (bytes or null)}, which the platform frames for the panel (lighthouse.stream). panel (1.2): the panel that asked, its id as panel_opened gave it"
+    },
+    "attached": {
+      "where": "backend",
+      "params": {"instance": "object", "channel": "string", "agent?": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "params_since": {"agent": "1.25"},
+      "doc": "an agent attached: tell it what it needs. agent (1.25): the same id as channel"
+    },
+    "detached": {
+      "where": "backend",
+      "params": {"instance": "object", "channel": "string", "agent?": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "params_since": {"agent": "1.25"},
+      "doc": "an agent detached. agent (1.25): the same id as channel"
+    },
+    "guard": {
+      "where": "backend",
+      "params": {"instance": "object", "path": "string", "caller": "object"},
+      "returns": "string",
+      "stream": false,
+      "since": "1.0",
+      "doc": "an agent about to edit `path` with its own tools: why not (capability edit_guard), or null; `caller` as tool's"
+    },
+    "scheduled": {
+      "where": "backend",
+      "params": {"schedule": "string", "due": "number"},
+      "returns": "number",
+      "stream": false,
+      "since": "1.0",
+      "doc": "seconds until a retry, or null"
+    },
+    "takes_over": {
+      "where": "backend",
+      "params": {"instance": "object"},
+      "returns": "integer",
+      "stream": false,
+      "since": "1.0",
+      "doc": "an instance of an app it `replaces`: how much"
+    },
+    "native": {
+      "where": "backend",
+      "params": {},
+      "returns": "null",
+      "stream": true,
+      "since": "1.0",
+      "doc": "the desktop app's link (capability native_view): CDP messages both ways, until it ends"
+    },
+    "panel_opened": {
+      "where": "backend",
+      "params": {"instance": "object", "panel": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.2",
+      "doc": "a panel of the instance connected (its connection to the platform open): its id, which its requests and its tool calls carry. 1.2"
+    },
+    "panel_closed": {
+      "where": "backend",
+      "params": {"instance": "object", "panel": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.2",
+      "doc": "that panel gone: closed, reloaded, its page left, the platform's page gone. 1.2"
+    },
+    "settings_changed": {
+      "where": "both",
+      "params": {"settings": "object"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.2",
+      "doc": "the user changed the app's settings on the Apps page: all of them now, as settings.get answers; told to its backend and to each of its open panels. 1.2"
+    },
+    "notice_opened": {
+      "where": "panel",
+      "params": {"where": "object", "id": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "intent": {
+      "where": "panel",
+      "params": {"kind": "string", "data": "object"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "link": {
+      "where": "panel",
+      "params": {"form": "string", "values": "object", "part?": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.0",
+      "doc": ""
+    },
+    "command": {
+      "where": "backend",
+      "params": {"name": "string", "target": "object"},
+      "returns": "any",
+      "stream": false,
+      "since": "1.4",
+      "doc": "one of the manifest's [[commands]] run: picked by the user in the command palette, at a menu its [[menus]] offer it in, or on its [[status]] item -- `target` what it was picked on and nothing else: {point, ...that point's own} (README.md, \"Contributions\"). Run in the app's own process; what it answers is its own, a failure's words shown to the user. 1.4"
+    },
+    "drop": {
+      "where": "panel",
+      "params": {"item": "object", "x": "number", "y": "number"},
+      "returns": "boolean",
+      "stream": false,
+      "since": "1.4",
+      "doc": "something dragged onto the panel and let go there, at (x, y) in its own coordinates: `item` as ui.drag says it -- another app's panel's, or the page's own (an agent dragged from the list) -> whether it took it. A panel that registers none is no place to drop. 1.4"
+    },
+    "show": {
+      "where": "backend",
+      "params": {"instance": "object", "link?": "string"},
+      "returns": "null",
+      "stream": false,
+      "since": "1.8",
+      "doc": "the user asked to see the app (a connected app with a window of its own: its hello's `window`): its window brought forward, at `link` (an ag:// link to it, as the user followed it) if given -- the page brings the app itself in front where it can. 1.8"
+    },
+    "panel_file": {
+      "where": "backend",
+      "params": {"path": "string"},
+      "returns": "object",
+      "stream": false,
+      "since": "1.9",
+      "doc": "a connected app's panel's file, `path` as its origin was asked it (`/`: its entry): {status, headers, body (bytes)} -- a file under its panel's folder (its manifest's [panel] entry's, beside its app.toml), never one outside it (no `..`, no absolute path, no link out), else 404. The platform asks it of a connected app alone -- it reads no disk of its -- and serves the answer framed as an installed app's panel's files; the kit and the blank page stay the platform's. 1.9"
+    }
+  },
+  "system": {
+    "contributions.watch": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": "contributions",
+      "stream": true,
+      "doc": "what the apps found add to the shared screen (README.md, \"Contributions\"), now, then again each time it changes: {commands: [{app, label, name, title, icon, palette}], menus: [{app, command, on, when}], badges: [{app, label, badge, title, icon, group, channel, value, tip}], status: [{app, label, item, title, icon, command, text, tip}]} -- for whoever draws a contribution point to draw what is offered there"
+    },
+    "commands.run": {
+      "where": "both",
+      "params": {"app": "string", "command": "string", "target": "object"},
+      "returns": "any",
+      "capability": "contributions",
+      "stream": false,
+      "doc": "a command the user picked, run: app `app`'s `command` handler given `target` ({point, ...}: what it was picked on, of the shape that point gives) -> what it answers. Refused unless the app offers that command there: in the palette, by a [[menus]] entry at that point, or on its [[status]] item"
+    },
+    "agents.send": {
+      "where": "both",
+      "params": {
+        "channel": "string",
+        "text": "string",
+        "kind?": "string",
+        "fields?": "object",
+        "cid?": "string",
+        "said?": "object",
+        "note?": "boolean",
+        "cols?": "integer",
+        "rows?": "integer",
+        "fullscreen?": "boolean",
+        "group?": "string"
+      },
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the user's own message to any agent of the home, as Chat sends it -> {channel, queued, terminal}: `cid` the send's id, which agents.view's turns tell the message it became by; a terminal it opens cols x rows, `fullscreen`; `group`, an agent's not started here. Refused while its message box can't take it (busy); `said` ({kind, fields, by_user}): the calling app's own message, kept as from it (its sender the app, set here), `note`: not typed, never waking it, kept as a note its next model call carries, once per `cid` (needs `said`)"
+    },
+    "agents.answer": {
+      "where": "both",
+      "params": {"channel": "string", "call": "string", "choice": "object"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what any agent of the home asks answered, as the user"
+    },
+    "agents.interrupt": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "any agent's turn stopped as Chat's Esc stops it: Esc typed into the terminal the platform runs for it, only while it works or asks, or a message opens its turn -- refused while it starts or is idle, where Esc would answer its harness's menu, or rewind"
+    },
+    "agents.dismiss_notice": {
+      "where": "both",
+      "params": {"channel": "string", "notice": "object", "group?": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "Dismiss a specific model error or question shown in Chat."
+    },
+    "agents.state": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "{status, turn_over, asking, failing, stopped, name} of any agent of the home"
+    },
+    "agents.transcript": {
+      "where": "both",
+      "params": {"channel": "string", "after?": "integer", "before?": "integer", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what any agent of the home said and did after a row, or before one: {items: [{row_id, type, parts}]}"
+    },
+    "agents.view": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string", "detail?": "boolean", "actor?": "boolean"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the agent as it changes: `detail`, {detail} (agents.detail's) at once and as the agent changes; and, `actor`, {agent} -- the agent as the home lists it (its session, its state, what it asks, what Esc took back; null: none) -- and {harnesses} ({info, default, terminals}: the harnesses' facts, as the home has them, and whether the platform runs agents' terminals) at once and as the home changes -- what Chat shows of its conversation is Chat's backend's, of agents.events and agents.now"
+    },
+    "agents.live_reply": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the latest visible text of an agent's streaming reply, at once and as it changes: {live_reply}, null when there is none"
+    },
+    "agents.detail": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what ag recorded of the agent: its calls and reads, what is pending, its tasks and builds (the Details view's)"
+    },
+    "agents.upload": {
+      "where": "both",
+      "params": {"data": "bytes", "type?": "string", "name?": "string", "draft?": "string", "channel?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a file pasted into a message (an image), kept in the home for its agent to read -> {path}, which the message names ([Image: <path>], as Chat writes it); its media type `type`, else guessed from `name` (Launcher uploads are scoped by `draft`; Chat uploads by `channel`)"
+    },
+    "agents.stage_images": {
+      "where": "both",
+      "params": {"draft": "string", "text": "string", "group": "string", "machine": "string", "alone?": "boolean"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "store the managed images from this Launcher draft on its selected Lighthouse before starting the agent, then return {text} with the destination image references"
+    },
+    "agents.terminal": {
+      "where": "both",
+      "params": {
+        "channel": "string",
+        "cols": "integer",
+        "rows": "integer",
+        "open?": "boolean",
+        "fullscreen?": "boolean",
+        "group?": "string"
+      },
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the agent's terminal, cols x rows -- `open`: opened, started if it has none (`fullscreen`: the screen its settings choose); else the one open now, resized (0 x 0: left as it is) -- and what it prints, from all that is kept: items {data (bytes), at (where they end), reset (they start over: a full screen drawn again)}, then {exit: its code} once its process ends ({exit: null, none: true}: it had none)"
+    },
+    "agents.type": {
+      "where": "both",
+      "params": {"channel": "string", "data": "bytes"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what was typed in the agent's terminal, as typed (UTF-8)"
+    },
+    "agents.resize": {
+      "where": "both",
+      "params": {"channel": "string", "cols": "integer", "rows": "integer"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the agent's terminal's new size"
+    },
+    "agents.events": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string", "after?": "integer", "before?": "integer", "types?": "array", "skip?": "array", "limit?": "integer", "preview?": "integer", "stored?": "boolean", "reads_after?": "integer", "newest?": "object", "spans?": "boolean", "uncut?": "array", "tail?": "integer", "openings?": "boolean", "digests?": "boolean"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a page of the agent's events (AgentAPI's events: its EventPage) -- after row `after` (its cursor), before row `before`, of `types` alone and none of `skip`, `limit` at most (2000): {events, first, next, more, newest, remade, withdrawn, reads, reads_next, reads_more}; each event {row, type, at, agent, text, payload, properties, parts, cut}, a conversation's as its harness's rules read it (`parts`, an answer's piece as it came too: `reply_part`'s; a call's `label`, a shell command's `writes` (the files it says it changes), a result's `spawned`; its text and payload as stored too with `stored`), every body longer than `preview` characters (4000; 0: none cut) cut to it -- the user's and the model's words and its thinking never -- where, its `cut`; `next` the cursor to read on from; `withdrawn`, the agent's events withdrawn now; `reads`, its model calls after read `reads_after` (-1: from the one before the page's first row); `newest` ({type: n}): of each type it names, its newest n alone; `spans`: each text sent once, the page's `spans` saying where the others were, for its reader to put back (AgentAPI's Span); `uncut`: of these types, no body cut; `tail` (n): the latest turn before `before` as Chat draws it -- its start, its n newest conversation events and what of the rest it draws, whole, the rest outlined (`outline`: {types, names, ids, senders, events}; `tail_from`, `turn_count`); `openings`: each turn's start beside the page (`openings`: [{row, at, text, kind, sender}]) -- with `tail`, the user messages before the turn that open none too (`others`: [[row, at, kind, words]]); `digests`: of its records, each whose message is stored with its words' digest"
+    },
+    "agents.watch_events": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string", "after?": "integer", "types?": "array", "skip?": "array", "limit?": "integer", "preview?": "integer", "stored?": "boolean", "reads_after?": "integer", "uncut?": "array"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the agent's events as they are stored: items {page} -- agents.events' pages from the cursor `after` to the newest, at once (the first even when empty), then a page each time more are stored or its withdrawn events change, read on from the page before's `next` (and `reads_next`, its reads asked); after a page `remade` (its database made again) read again from the start; `uncut`, as agents.events'"
+    },
+    "agents.event_body": {
+      "where": "both",
+      "params": {"channel": "string", "row": "integer", "path": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "one body of the agent's event of row `row`, whole -- the value at `path` in it, a cut's (agents.events'): {value}"
+    },
+    "agents.turn_files": {
+      "where": "both",
+      "params": {"channel": "string", "start": "integer", "next?": "integer", "floor?": "integer", "late?": "integer", "cwd?": "string", "left_out?": "array", "part?": "string", "first?": "integer", "last?": "integer", "index?": "integer", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a turn's files and commands as Chat's files panel shows them, of what ag's hook recorded: every file its calls touched, without its lines, and every call -- {files, commands, count}; the turn by its message's row `start`, the next turn's `next` (none: the latest), the turn before's `floor`, `late` where its calls' late results are looked for up to, `left_out` the rows the context leaves out (events the harness took back); paths read from `cwd`. `part` the part of them Chat draws or opens: \"head\" (the latest 2 commands by their lines, each before them by its kind alone), \"lines\" (commands `first` to `last` by their lines), \"one\" (command `index` whole), \"files\" (the files alone); none: all (AgentAPI's turn_files)"
+    },
+    "agents.turn_file": {
+      "where": "both",
+      "params": {"channel": "string", "start": "integer", "path": "string", "next?": "integer", "floor?": "integer", "late?": "integer", "cwd?": "string", "left_out?": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "one file of a turn's files (agents.turn_files'), its sources each with its lines: {path, sources} -- sources null where the turn touched no such file (AgentAPI's turn_file)"
+    },
+    "agents.turn_counts": {
+      "where": "both",
+      "params": {"channel": "string", "starts": "array", "end?": "integer", "left_out?": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what each of a run of turns did, for Chat to show of a turn it holds by its message alone: the turns from each row of `starts` to the next, the last to `end` (none: the newest) -- {counts: [{row, calls, replied}]}, how many commands each one's calls made, and whether the agent said or thought anything in it (AgentAPI's turn_counts)"
+    },
+    "agents.now": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "what is the agent's now and not an event, as the home lists it -- the record home.watch carries to the Sidebar, as AgentAPI's AgentNow: items {now} at once and each time it changes -- {agent, group, status (the page's word), code (the state's own), turn_over, running, stopped, cut_off, cut, stop, failing, asking, background, taken_back, queued (the runtime's queue for its terminal), sent (the messages sent from Chat, as each came), ended, terminal: {open, shown, box, stopped_at, typed}, harness, esc_takes_back, queue_ends_with_process} -- null: the home lists no such agent"
+    },
+    "agents.image": {
+      "where": "both",
+      "params": {"row": "integer", "call": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the image a call's result holds, as stored in event `row`: {type, data (bytes)}"
+    },
+    "agents.paths": {
+      "where": "both",
+      "params": {"channel": "string", "paths": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what is at each of `paths` (64 at most) on the agent's machine, as its executor sees it (its own, else its task's, else its Local one; none: this machine's), asked for no agent: nothing recorded -> {machine, paths: [{path (as there: a relative one from its executor's folder, `~` expanded), type: \"file\", \"folder\", \"other\", or null -- nothing there, or not one the executor may reach}]}"
+    },
+    "agents.image_file": {
+      "where": "both",
+      "params": {"channel": "string", "path": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a picture file on the agent's machine, read as agents.paths looks (its executor's `read`, for no agent; none: this machine's) -> {type (its media type, by its name), data (bytes), path (as there, as agents.paths says it)}. Refused: not a picture a browser draws (invalid), bigger than 8 MB, not there or not reached (not_found)"
+    },
+    "agents.history": {
+      "where": "both",
+      "params": {"channel": "string", "first": "integer", "last?": "integer", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the agent's own events from row `first` (to `last`), each clipped -- to its newest, what its model answered that no call has stored yet (the Messages view's)"
+    },
+    "agents.context": {
+      "where": "both",
+      "params": {"read": "integer", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the context one model call (`read`) was given: each item, in order (Details)"
+    },
+    "agents.rename": {
+      "where": "both",
+      "params": {"channel": "string", "name": "string", "group?": "string", "harness?": "string", "cwd?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the user's name for the agent (\"\": none), given to its harness too -> {name, store, error, terminal}"
+    },
+    "agents.close": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the agent closed, as the list's × closes it: its process ended (its turn cut off)"
+    },
+    "agents.reopen": {
+      "where": "both",
+      "params": {
+        "channel": "string",
+        "cols?": "integer",
+        "rows?": "integer",
+        "fullscreen?": "boolean",
+        "group?": "string"
+      },
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a closed agent started again with no message: its terminal opened, cols x rows (the Terminal view's Open again)"
+    },
+    "agents.discard": {
+      "where": "both",
+      "params": {"channel": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "an agent that never started -- no process, no conversation -- forgotten"
+    },
+    "agents.group_events": {
+      "where": "both",
+      "params": {"group?": "string", "channel?": "string", "after?": "integer", "limit?": "integer", "preview?": "integer"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the group's events after row `after` (the agent's alone, with `channel`), light, oldest first, `limit` at most (5000): {events: [{row_id, channel, type, tokens, at, text}], more} -- each one's `text` the first `preview` characters (300) of its words, its spaces made one: a user message's as ag cleaned it, a tool call's line; {error}: no database, nothing stored yet"
+    },
+    "agents.tasks": {
+      "where": "both",
+      "params": {"group?": "string", "channel?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what ag's context made of the group's history (the agent's alone, with `channel`): {tasks: [{channel, index, name, description, first_row, last_row, tokens}], builds: {channel: {since, build_id, status, reason, started, finished, error}}} -- each agent's tasks, and its latest build with the user messages it has since"
+    },
+    "agents.find": {
+      "where": "both",
+      "params": {"q": "string", "group?": "string", "channel?": "string", "around?": "integer", "limit?": "integer"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the group's events (the agent's alone, with `channel`) whose words hold `q`, any case, oldest first, `limit` at most (2000): {hits: [{row_id, text, before, after}], more} -- `text` the words around the first match, `around` characters (90) either side, `before` and `after` whether its words go on past it"
+    },
+    "agents.picked_events": {
+      "where": "both",
+      "params": {"rows": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "picked events (each a row, or a [first, last] run), whole, oldest first, each in parts: {rows (as runs), events: [{row_id, channel, type, tokens, at, parts}], agents: {channel: {cwd, user_messages}}} -- of each agent among them its working directory and the rows of all its user messages; refused: none picked, too many, none of the group's"
+    },
+    "agents.stored_events": {
+      "where": "both",
+      "params": {"rows": "array", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "picked events (each a row, or a [first, last] run) as stored, oldest first: {events: [{row_id, channel, type, at, tokens, text, payload}]}, each payload parsed"
+    },
+    "agents.event_parts": {
+      "where": "both",
+      "params": {"row": "integer", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "one event, as the transcript shows it, in parts: {row_id, type, parts}"
+    },
+    "history.build": {
+      "where": "both",
+      "params": {"channel": "string", "group?": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "ag asked to build the agent's history now: what its group's policy says came of it"
+    },
+    "history.complete": {
+      "where": "both",
+      "params": {
+        "prompt": "string",
+        "instruction": "string",
+        "purpose?": "string",
+        "channel?": "string",
+        "group?": "string"
+      },
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the group's model run, in the background, over `prompt`, `instruction` its system message, logged as `purpose` and put to the agent `channel` too, where one is named: the job as it is given -- {id, group, purpose, agent, prompt_tokens, running}"
+    },
+    "history.job": {
+      "where": "both",
+      "params": {"job": "string", "wait?": "number"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a history.complete job as it is once it is over, or `wait` seconds (60 at most) have passed: as it was given, and running, model, output, error, finished"
+    },
+    "history.stop": {
+      "where": "both",
+      "params": {"job": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "a history.complete job stopped"
+    },
+    "history.save": {
+      "where": "both",
+      "params": {
+        "kind": "string",
+        "made": "object",
+        "target": "string",
+        "directory?": "string",
+        "harness?": "string",
+        "version?": "string"
+      },
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "what the model made -- `kind` agents (an AGENTS.md), memory or skill; `made` {output, memories, name} -- saved where `harness` reads it: `target` dir (the sessions of `directory`) or user (every one). Without `version` the plan: {files: [{path, action, text}], where, note, home, harness, version}; with the plan's, written -> {saved, where}, refused if a file changed since"
+    },
+    "ui.pane": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the agent pane the panel draws (its app's manifest's [panel] slot \"agent\": a panel for each agent pane, bound to no instance), as the page has it, as it changes, what is now first: {group, channel, view, minimizable, alone, focused, top, apps, narrow, own} -- the agent it shows (group and channel null: none yet, the page's home not come), the view picked for it (kept with the pane by the layout), whether ui.set_mode(\"compact\") would take now (something whole left above or below it), whether it is the page's own pane with no other beside it (its head then names no one: the list's selection does), whether it is the pane in focus, whether an app's panel is open above the panes (its head then goes in Chat's files bar), the apps of the task its agent is in (an app's contribution at actor.pane, `attached`), whether the page is at a phone's width (its narrow layout, the pane's too), and (step 25.4) what its agent is made of and given, for Details' agent section, as the list reads it off the home: {executor: {id, machine, folder, via}, machines, apps: [{id, app, title, label, mark, panel}]} -- its executor by the executor rule (via `own`, `task` or `local`: its own window, its task's, else the Local one at its folder, id null), the machines it can be moved to (machines.list's, This Mac's `local` first), and the other apps given to it (its own, attached to it, in its task, its group's; one with no panel too, `panel` false) -- null where there is none to tell"
+    },
+    "ui.set_view": {
+      "where": "panel",
+      "params": {"view": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the view picked in the agent pane (\"files\", \"terminal\", \"history\", ...): kept with the pane by the layout, in its task's arrangement, and given back in ui.pane's items"
+    },
+    "ui.pane_ready": {
+      "where": "panel",
+      "params": {"group": "string", "channel": "string"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the agent pane has drawn this agent's conversation; the layout can reveal it after a launch"
+    },
+    "ui.set_opened": {
+      "where": "panel",
+      "params": {"opened": "boolean"},
+      "returns": "null",
+      "capability": "chat",
+      "stream": false,
+      "doc": "its agent's turn opened before ag stored it, or no longer: the harness has its message (Chat's view of the conversation, its `opening` seen) -- what the page's list shows of the agent meanwhile (running), as long as the pane shows it"
+    },
+    "ui.move": {
+      "where": "panel",
+      "params": {"what": "string", "x?": "number", "y?": "number", "alt?": "boolean"},
+      "returns": "boolean",
+      "capability": "chat",
+      "stream": false,
+      "doc": "the agent pane moved by its head (or its files bar's grip), as the page moves a panel by its head, the drag the panel's own (its pointer, kept while pressed): `what` \"start\" (its head pressed and dragged: the page picks the pane up -> whether it can go anywhere), \"over\" (the pointer at x, y, in the panel's coordinates: the page shows where it would go), \"drop\" (let go at x, y, `alt` held: the page's drops place it -> whether one took it), \"end\" (the drag given up), \"menu\" (its head right-clicked at x, y: the page's menu of where it can go -> whether it has one) -- until a drag of any panel's is the page's to offer (ui.drag)"
+    },
+    "ui.theme": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "the public ui.theme as an agent pane has it: {mode, vars, avatar}, as it changes -- `avatar`, how the page draws an agent at work, \"acting\" (its stage) or \"simple\" (the user's choice of the look)"
+    },
+    "ui.all_actors": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "chat",
+      "stream": true,
+      "doc": "every group's agents as the platform's list shows them, as they change, what is now first: {gatherers: [{name, agents}], harnesses, home_dir, cwd} -- the agent pane's: a message between agents names one of any group (a coordinator agent's)"
+    },
+    "home.read": {
+      "where": "both",
+      "params": {"topics?": "array"},
+      "returns": "object",
+      "capability": "home",
+      "stream": false,
+      "doc": "the home as the platform's list has it, read now (as /api/home): every group and its agents -- each its state, what it asks, its session -- its apps' open notifications; what the user keeps of them (the list's tree: nodes, items; saved, seen; the start group: start_group); the harnesses (harness_info, harnesses), where a new agent starts (cwd, home_dir, permission_modes), the group each open app is in (app_groups), the agents' requests to install an app (app_requests); `topics`, the home's fields wanted (none: all) -- those alone, and `now`"
+    },
+    "home.launch_options": {
+      "where": "both",
+      "params": {"recent?": "boolean"},
+      "returns": "object",
+      "capability": "home",
+      "stream": false,
+      "doc": "the launcher's groups, filing folders, recent working directories, available harnesses and machines"
+    },
+    "home.watch": {
+      "where": "both",
+      "params": {"topics?": "array"},
+      "returns": "object",
+      "capability": "home",
+      "stream": true,
+      "doc": "the home as it changes (the page's stream's): items {home, v} -- the home whole, home.read's, first and again whenever its changes would not do -- then {v, base, changes}: the changes that make the item before's home (`base`, its `v`) this one, each {kind, id, set?, unset?, put?, delete?}: a record of the home by its kind (home, group, agent, app, notice, folders, folder, tasks, task, saved, seen, harness, app_group, app_request) and the keys on the way to it (sync/patch.py); `topics`, the home's fields followed (none: all) -- their records and changes alone, and `now`. A watcher whose home the changes don't fit closes the stream and opens it again: the home whole"
+    },
+    "apps.list": {
+      "where": "both",
+      "params": {"group?": "string"},
+      "returns": "object",
+      "capability": "home",
+      "stream": false,
+      "doc": "the apps found -- each its manifest as listed, its panel's origin, its on_task as the user chose it, where a link to something in it opens (`links_open`, step 29.4), and, an app with [[schedules]], its work while none of its instances is open (`background`: \"off\", \"running\", or \"stopped\" by the user until it is next opened) -- and those whose manifest can't be read (`broken`); `group` named, its open instances, the agents attached to each and its tasks, with when they were read (`now`): {apps, broken, instances, attached, tasks?, now?} (as /api/apps)"
+    },
+    "home.seen": {
+      "where": "both",
+      "params": {"seen": "array"},
+      "returns": "object",
+      "capability": "home",
+      "stream": false,
+      "doc": "items of the home the user looked at -- `seen` [[group, item, last], ...], `item` an agent's channel or \"app:<instance id>\", `last` when what was seen happened -> every one seen ({group: {item: last}}): what an agent's Finished and an app's Notified are counted from"
+    },
+    "agents.create": {
+      "where": "both",
+      "params": {
+        "group": "string",
+        "cwd?": "string",
+        "harness?": "string",
+        "model?": "string",
+        "permission_mode?": "string",
+        "alone?": "boolean",
+        "machine?": "string",
+        "folder?": "string",
+        "commands_on?": "string",
+        "commands_folder?": "string",
+        "initial_folder?": "string"
+      },
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a new agent of `group`, with no message yet -- on `harness` (none: the default), in `cwd`; `alone`: on its own from its start, run under `group`; its own executor (where its harness has a machine part) on `machine` (none or `local`: the home's own, This Mac; else one machines.list names) at `folder` there (a full path, `~/...` from its user's home there; none: `cwd` on This Mac, else `~/<cwd's last part>`), placed on that machine first where it is not yet; (32.3d1) `machine` a client of this home (one that joined it: machines.list's `client`): its run there too, in that folder (made there where it is not), Claude Code and Codex alone; (step 34b) `commands_on`: the instance its own executor opens on when not where it runs (`local`: this home's own, at `cwd`; another: at `~/<cwd's last part>` there, placed first) -- beside a `machine` that is a full client, or alone with its run here; none: where it runs (a plain `machine`: that machine, as before) -> its session ({session_id, gatherer, harness, cwd, status, ...}), which agents.send messages. Refused, nothing started there instead: a client that can't take it (another harness, no window, another commit, unreachable), in its words. Refused before any start: `commands_on` beside a `machine` that is no full client (invalid). (1.28) `commands_folder`: the folder there its commands' executor opens at, with `commands_on` (a full path there, `~/...`; none: `~/<cwd's last part>`), placed there first. Refused, the new agent forgotten: a machine named for a harness with no machine part, or its executor not opened there (the machine unreachable or not listed: gone), a folder that is not a full path (invalid)"
+    },
+    "agents.told": {
+      "where": "backend",
+      "params": {"call": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.14) for the agent whose tool call `call` names, while it is answered: the apps agents are told of, each as listed (/api/apps), and those whose tools it is given by name -> {apps, offered, coordinator}"
+    },
+    "access.usable": {
+      "where": "backend",
+      "params": {"call": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.14) the app instances the agent of `call` may use now, each with why (its task, its group, it coordinates the group) and who else is in that task; the apps every agent of its group may use -> {coordinator, group_apps, instances: [{id, app, name, folder, shown, why, others}]}"
+    },
+    "apps.open_as": {
+      "where": "backend",
+      "params": {"call": "string", "app": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "open an app panel for the agent whose tool call is being answered, in its group and folder under the app's instance policy -> {id, app, folder, link}"
+    },
+    "tools.call_as": {
+      "where": "backend",
+      "params": {"call": "string", "tool": "string", "args?": "object"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.14) the tool `tool` called as the agent of `call` would call it itself -- routed and checked as its own (the instance it may use; `args`' instance) -> the tool's result {content, isError}; a tool of the calling app's own refused"
+    },
+    "tree.ls": {
+      "where": "backend",
+      "params": {"call": "string", "path?": "string"},
+      "returns": "string",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.14) one place of the list as the agent of `call` sees it -- a folder by its path from its root, app:<id> (an app and its own agents), / the top; none, where it is: its folders, agents and app instances (`lighthouse ls`)"
+    },
+    "actors.list_op": {
+      "where": "backend",
+      "params": {"call": "string", "op": "string", "args?": "object"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.14) one of `lighthouse agents`' list operations for the agent of `call` -- folders, folder, move, save, unsave, alone, with its arguments as the command gives them (ref, folder, unfiled, do, name, to, group, refs) -- what it may file, reach and name decided as for that agent -> its answer"
+    },
+    "actors.call_as": {
+      "where": "backend",
+      "params": {"call": "string", "op": "string", "args?": "object"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) the agent call actors_<op> -- send, new, close, wait, list, show, who, coordinators or apps, no other -- made as the agent whose tool call `call` names, while it is answered, with `args` as the tool takes them -> its result {content, isError} as the tool answers it; a new subagent not started to stay (`new`, subagent, not stay), or a follow-up its starter sends one closed once it answered (`send`), with its CLOSE_ANSWERED grant: `grant`, `subagent`"
+    },
+    "actors.shown": {
+      "where": "backend",
+      "params": {"call": "string", "refs": "array"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15, step 37.3b) each agent of `refs` (their ids) as `lighthouse agents watches` shows it to the agent whose tool call `call` names, while it is answered -- {id} alone for one it does not reach -> {shown}"
+    },
+    "grants.mint": {
+      "where": "backend",
+      "params": {"call": "string", "ref": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) a grant to tell the agent of `call` once `ref` -- as that agent reaches it -- is done (agents_when) -> {grant, target, group, status}: the grant's token, the platform's record keeping only its hash; (37.3b) `target` as `lighthouse agents when` shows it to the agent, `group` and `status` its; refused for the agent itself, and for one it does not reach"
+    },
+    "grants.revoke": {
+      "where": "backend",
+      "params": {"call": "string", "grant": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) a grant of the agent of `call` withdrawn (agents_unwatch) -> {revoked}; refused for another agent's"
+    },
+    "grants.handover": {
+      "where": "backend",
+      "params": {},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15, step 37.3b) the watches the agent layer kept waiting, each word for word with a grant minted here from its own watcher and target, and the subagents open there not started to stay and not touched, each with a grant to close it once it has answered from its own starter (the one other place that mints) -- once each, again only until `grants.handed` says the app keeps it; a watch handed over before and no longer handed out (told by the agent layer meanwhile) has its grant revoked -> {watches, next, subagents}: `next` the number after the highest any watch had"
+    },
+    "grants.handed": {
+      "where": "backend",
+      "params": {"ids": "array", "subagents?": "array"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15, step 37.3b) the handed-over watches `ids`, and subagents `subagents` (their ids), kept by the app: minted no more; the watches no longer looked at by the agent layer -> {handed, subagents}"
+    },
+    "watches.look": {
+      "where": "backend",
+      "params": {"watches": "array"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) each watch the app keeps ({id, group, watcher, target, note, created, seen_running, outcome, grant}) looked at by the agent layer: its group and whether its target was seen at work as they are now, and whether it is due (`tell`, or `moved`, `told_in`) -> {looked, refused}: one whose grant is refused not looked at, said why; one the app ended itself (`ended`: true) not looked at either, its grant closed, said in `refused`"
+    },
+    "watches.tell": {
+      "where": "backend",
+      "params": {"watch": "object"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) the watch told, if the agent layer's look finds it due now -- its grant claimed, used once told (or once it cannot be told at all, as the agent layer's own watches), given back where its watcher's box cannot take it now (`busy`: told at a later look) -> {told, due, busy?, failed?, look, retry?, unsettled?}: `retry` (why) where nothing was asked of the telling -- its grant not claimed or the watch not looked at, the database not answering: asked again at a later look; `unsettled` where it was answered and its grant could not be closed: the app ends the watch and says so at a look (`ended`)"
+    },
+    "subagents.look": {
+      "where": "backend",
+      "params": {"subagents": "array"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) each subagent the app keeps ({id, by, grant}) looked at by the agent layer: whether it has answered its starter's turn and is done -> {looked, refused}: one the user touched refused, its grant revoked"
+    },
+    "subagents.close": {
+      "where": "backend",
+      "params": {"id": "string", "by": "string", "grant": "string"},
+      "returns": "object",
+      "capability": "coordinate",
+      "stream": false,
+      "doc": "(1.15) the subagent closed, if the agent layer finds it answered and the user has not touched it -- its grant used -> {closed}"
+    },
+    "agents.coordinator": {
+      "where": "both",
+      "params": {"over": "string", "cwd?": "string", "harness?": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "the coordinator agent over `over` (\"folder:<id>\" or \"all\" for the list root), started if it has none. A legacy group name is accepted when it resolves to one folder -> its session"
+    },
+    "agents.switch_harness": {
+      "where": "both",
+      "params": {"group": "string", "channel": "string", "harness": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "Switch an existing agent's harness at its next model-call boundary."
+    },
+    "agents.executor": {
+      "where": "both",
+      "params": {"group": "string", "channel": "string", "machine": "string", "folder": "string"},
+      "returns": "object",
+      "capability": "chat",
+      "stream": false,
+      "doc": "(step 25) agent `channel` of `group` given its own executor on `machine` (`local`: the home's own, This Mac; else one machines.list names) at `folder` (a full path there, `~/...` from its user's home there): the executor placed on that machine first where it is not yet (as apps.place places it), its window opened there for the agent alone, in its task, and the agent's own executor before closed -- the agent goes on, its machine tools run there from its next call -> the new executor's instance ({id, app, gatherer, folder, machine?, agent}). Refused: the machine unreachable or not listed (gone), a folder that is not a full path (invalid), no such agent in `group` (not_found)"
+    },
+    "agents.save": {
+      "where": "both",
+      "params": {"group": "string", "channel": "string", "saved": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "an agent saved for later, or no longer -> every one saved ({group: {channel: when}})"
+    },
+    "tree.make": {
+      "where": "both",
+      "params": {"name": "string", "parent?": "string", "kind?": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a new folder named `name` under node `parent` -- a folder (\"folder:<n>\"); none or \"all\": at the list's top -- or, `kind` \"group\", a new group titled `name`, no place in the list (step 35's untie: a group is no node) -> what the change answered, with the list's tree after it: {nodes, items, now}, made: its node (a group's \"group:<name>\")"
+    },
+    "tree.rename": {
+      "where": "both",
+      "params": {"node": "string", "name": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a folder's or task's name; `node` \"group:<name>\": that group's title (\"\": its own again) -> what the change answered, with the list's tree after it: {nodes, items, now}"
+    },
+    "tree.move": {
+      "where": "both",
+      "params": {"to": "string", "items?": "array", "group?": "string", "nodes?": "array", "plan?": "boolean", "keep?": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "(step 35: refiles only, no one's group changed) `items` of group `group` -- agents by their channels, app windows as \"app:<id>\" -- put under node `to` (a folder, \"all\" the top), each keeping its group (a task's every item: the task with them; some of them: out of it); in a task of their group (\"task:<n>\"), joining it. Or one of `nodes`: a folder, into another folder or the top; a task, its items with it -> what the change answered, with the list's tree after it: {nodes, items, now}. `plan` and `keep` are taken and change nothing: there is never anything to ask"
+    },
+    "tree.task": {
+      "where": "both",
+      "params": {"group": "string", "items": "array", "name?": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a task made of `items` (two or more) of group `group`, where the first of them is, called `name` (none: named by what is in it), each agent attached to its apps -> what the change answered, with the list's tree after it: {nodes, items, now}, task, attached. Refused: the coordinator agent, an app every agent of the group uses"
+    },
+    "tree.remove": {
+      "where": "both",
+      "params": {"node": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "the folder `node` gone, what was in it moved up -> what the change answered, with the list's tree after it: {nodes, items, now}"
+    },
+    "tree.close": {
+      "where": "both",
+      "params": {"node": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a folder closed: every agent in it closed, whatever its group, its bookmark off, its terminals ended, then it marked closed, with the folders in it -> what the change answered, with the list's tree after it: {nodes, items, now}, left (the agents left open)"
+    },
+    "tree.reopen": {
+      "where": "both",
+      "params": {"node": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a closed folder open again -> what the change answered, with the list's tree after it: {nodes, items, now}"
+    },
+    "tree.hide": {
+      "where": "both",
+      "params": {"node": "string", "choice": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "node `node` (a folder, a task, or \"all\") kept \"hidden\" or \"shown\" in the list (\"\": as it is) -> what the change answered, with the list's tree after it: {nodes, items, now}"
+    },
+    "tree.set_group": {
+      "where": "both",
+      "params": {"node": "string", "group?": "string", "move?": "boolean", "plan?": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "(step 35) folder `node`'s group setting: the group what starts in it from now on gets -- a group's name, \"self:\" (on its own), or none (unset: its parent's; at the top, [start] group) -- kept -> {set: {node, group}}, with the list's tree after it: {nodes, items, now}. `move`: everything under it now, whatever its group, put in the group it gives now (the user's \"put everything in this folder in one group\"), each kept where it is filed (`moved`: those items); with `plan`, what that would move, nothing set: {plans}"
+    },
+    "tree.regroup": {
+      "where": "both",
+      "params": {"to": "string", "items?": "array", "plan?": "boolean", "from_group?": "string"},
+      "returns": "object",
+      "capability": "regroup",
+      "stream": false,
+      "doc": "(step 35) agents (channels) and app windows (\"app:<id>\") put in group `to` -- the agent layer's move from the group each is in, each kept where it is filed -- or, `to` \"self:\", each agent on its own where it is -> {regrouped: {to, agents, apps}}, with the list's tree after it: {nodes, items, now}. `plan`: what it would do, to ask first: {plans: [{from, agents, ...}]}. Or `from_group` in place of `items` (capability `organize` too, besides `regroup`): every agent and app window of that group put in `to` -- the merge: it gone (its agents' history kept), nothing in the list moved; its coordinator agent over the group `to`'s where `to` has none, else closed -> {merged: {group, agents, apps, joined, from, crew?}} and the tree; `plan`: {merge: {from, to, agents, before, apps, crew?}}"
+    },
+    "apps.open": {
+      "where": "both",
+      "params": {
+        "app": "string",
+        "group": "string",
+        "folder?": "string",
+        "args?": "object",
+        "channel?": "string",
+        "reuse?": "boolean", "machine?": "string", "alone?": "boolean"
+      },
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "app `app`'s instance in `group` (at `folder`, for an app with one per folder or checkout): the open one, or a new one -- `reuse`, of an app with any number, one open at `folder` in no task; `channel`, that agent attached to it as they come to be in one task (unless adding the app to an agent doesn't put it in a task) -> the instance {id, app, gatherer, folder, title, data, name}; `group` \"\", the home's own -- no group's, kept as a group's are, no agent attached: an app that comes with Lighthouse alone (Settings, a slot's app), which a home with no group has too; `machine` (step 23), the machine it runs on -- its backend there, the app placed there (apps.place) -- none: the home's; `alone` (step 31, provisional): a new one on its own, in a group of one of its own (`self:app:<its id>`), `group` unread"
+    },
+    "apps.start": {
+      "where": "both",
+      "params": {"app": "string", "group": "string", "cwd?": "string", "harness?": "string", "model?": "string", "machine?": "string", "alone?": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "a new instance of an app that opens with an agent of its own ([agent] offered), and a new agent in `cwd` attached to it -> {instance, session}; (step 27.3) `machine`: the machine the instance runs on (none: this one), as apps.open's -- its agent runs here; `alone` (step 31, provisional): both on their own -- the agent on its own run under `group`, the instance in its group of one"
+    },
+    "apps.close": {
+      "where": "both",
+      "params": {"group": "string", "id": "string"},
+      "returns": "null",
+      "capability": "organize",
+      "stream": false,
+      "doc": "any app's instance closed as the user closes one: its agents detached, its backend told, out of its task (`group` \"\": the home's own)"
+    },
+    "apps.rename": {
+      "where": "both",
+      "params": {"group": "string", "id": "string", "name": "string"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "the user's name for an instance (\"\": its own title again) -> the instance"
+    },
+    "apps.background": {
+      "where": "both",
+      "params": {"app": "string", "run": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "an app the user keeps running in the background (apps.choose's `background`) stopped until it is next opened -- every instance of its closed, none of its schedules run, its backend's process ended -- or, with `run`, started again -> {background}"
+    },
+    "apps.sleep": {
+      "where": "both",
+      "params": {"group": "string", "id": "string"},
+      "returns": "null",
+      "capability": "organize",
+      "stream": false,
+      "doc": "an instance put to sleep as its task closes: what runs for it let go of, the instance kept open, in its task"
+    },
+    "layout.watch": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "layout",
+      "stream": true,
+      "doc": "what the page shows, as it changes, what is now first: {tabs: [{id, title, here, items: [{group, item}]}] -- the screen's tabs, the one shown `here`, each with the tasks laid out in it -- shown: [{group, item, focus}] -- the agents' panes and apps' panels in sight, the one in focus -- front: the page in sight and in focus; quiet: one of the desktop app's windows that leaves what wants the reader to another (another of them in front, or none and this not the main window: nothing popped up or put on the computer from it; false in a browser); own: this page's own pane's agent ({group, item}; null: none), away: it out of sight; task: the task of what is selected, apps_only: a task of apps only shown (each {group, item}, or null); opened: the agents whose turn a pane saw opened before ag stored it; open_folders: the folders of a group the last change of groups the page followed (layout.follow's `open`) said to show open in the list -- {group, folders, n}, `n` counting such changes -- or null}; an item as the page keys it: an agent's channel, \"app:<instance id>\", a task of several \"t<n>\""
+    },
+    "layout.show": {
+      "where": "panel",
+      "params": {"group": "string", "item": "string", "keys?": "object", "view?": "string", "focus?": "boolean", "tab?": "string", "session?": "object"},
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "an item of the home shown as a click on its row shows it -- an agent's channel, \"app:<instance id>\", a task of several \"t<n>\" -- by the page's tab rules: where its task is open, else in a tab of its own; `keys`, those held as it was clicked ({alt, shift, ctrl, meta}: ⌥ into the tab shown, ⌘ or Ctrl beside it, ⇧ in the pane in focus); `view`, the view its pane opens on; `focus`, the message box of the pane then in focus given the keyboard (an agent just started, to write to); the Launcher may give `tab`, the originating New Tab id for a started agent, to fill that tab and consume its draft without switching tabs, and the `session` returned by agents.create to show it before the workspace arrives. Not found: no such item"
+    },
+    "layout.close": {
+      "where": "panel",
+      "params": {"group": "string", "item": "string", "end_app?": "boolean"},
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "an item's panes and panels closed wherever the page shows them, and taken out of the tabs' tasks. With end_app, close the app instance too (requires organize)"
+    },
+    "layout.dock_action": {
+      "where": "panel",
+      "params": {"group": "string", "app": "string", "label": "string"},
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "run the shortcut with this label from the app's Dock menu in the group"
+    },
+    "layout.panel_menu": {
+      "where": "panel",
+      "params": {"group": "string", "item": "string", "x": "number", "y": "number"},
+      "returns": "boolean",
+      "capability": "layout",
+      "stream": false,
+      "doc": "the page's menu of an item's panel in sight -- an app's instance, \"app:<instance id>\" (an app's panel has no head of its own): where it can be moved, and the panel closed, its app left open -- opened at (x, y) in the asking panel's own coordinates, as a right click on its row opens it -> whether it opened (false: no panel of it in sight)"
+    },
+    "layout.follow": {
+      "where": "panel",
+      "params": {
+        "group?": "string",
+        "to?": "string",
+        "actors?": "array",
+        "apps?": "array",
+        "joined?": "object",
+        "open?": "array"
+      },
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "what a change of groups took (groups.move, merge, own, split, alone, place; folders.create, move, file: Groups', the Sidebar's list's), followed by the page: the home read again; the panes and panels showing an agent (`actors`, channels) or an app's instance (`apps`, ids) that went from group `group` to `to` shown in `to` -- one closed for `to`'s own of its app (`joined`, {its id: that one's}) showing that one -- and the agent selected selected there; `open`, folders of `to` shown open in the list, with those they are in, and `to` itself. None given: the home read again alone"
+    },
+    "layout.new_tab": {
+      "where": "panel",
+      "params": {},
+      "returns": "object",
+      "capability": "layout",
+      "stream": true,
+      "doc": "the new tab the panel draws (its app's manifest's [panel] slot \"new_tab\": a tab showing nothing), as the page has it, as it changes, what is now first: {tab, draft, focus, selected, desktop, start} -- the tab's id (null: no new tab in sight), what is typed in it as the tab keeps it (its draft: layout.set_draft), a number that grows each time the page gives the panel the keyboard for it (the tab shown, the new-tab key pressed on it: the panel's box focused), the agent the list has selected ({group, channel}; null: none), whether the keys of the screen's tabs are the desktop app's (⌘T, ⌘W) rather than the page's, and where this browser starts things: {place, harness}, the place last picked or started in from this browser -- a new tab's page, the list's or the rail's start ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, \"self:\" on its own -- an old {g, folder} read as its folder, {alone: true} as on its own; null: none kept) -- and the harness last started on (null: none kept), as kept, whether still there or not (layout.set_start)"
+    },
+    "layout.set_draft": {
+      "where": "panel",
+      "params": {"text": "string", "tab?": "string", "previous?": "string", "pending?": "boolean"},
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "what is typed on the new tab's page, kept with the tab it draws (layout.new_tab's `tab`), as its draft: a tab with one is kept when left, and a task clicked in the list goes in a tab of its own; given back in layout.new_tab's items. With tab and previous, replace that new tab's draft only if it still holds previous, even when another tab is shown. For an empty draft, set pending first to keep its tab during an upload, then replace the draft or clear pending"
+    },
+    "layout.set_start": {
+      "where": "panel",
+      "params": {"place?": "object", "harness?": "string"},
+      "returns": "null",
+      "capability": "layout",
+      "stream": false,
+      "doc": "where this browser starts things next, kept by the page for every start box of it (a new tab's page, the list's, the rail's): `place` picked or started in ({folder, group?}: a folder, null for the list's top, and a group picked other than the one it gives, \"self:\" on its own; step 35's untie: a folder is no group's), `harness` started on; either left out: kept as it was. Given back in layout.new_tab's `start`"
+    },
+    "layout.open_lighthouse": {
+      "where": "panel",
+      "params": {"folder": "string", "where": "string", "url?": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) a Lighthouse page this machine serves opened -- `where` \"desktop\": in a window of the desktop app's own, the one folder `folder` serves (a home's, a client's: its address read there, no other); \"browser\": in the user's browser (outside the desktop app, `url` in a new tab, a page on 127.0.0.1 alone) -> {opened, why?}"
+    },
+    "apps.watch": {
+      "where": "both",
+      "params": {"group": "string", "id": "string"},
+      "returns": "object",
+      "capability": "layout",
+      "stream": true,
+      "doc": "an open instance's word as it changes, what is now first: items {name, attached} -- the user's name for it, the agents attached -- and {closed: by} last as it is closed (\"user\", \"app\", \"group\": its group merged into another) -- the page's frame host's"
+    },
+    "apps.handle": {
+      "where": "both",
+      "params": {"group": "string", "id": "string", "panel": "string", "handler": "string", "args?": "object"},
+      "returns": "object",
+      "capability": "layout",
+      "stream": false,
+      "doc": "a handler of the instance's panel on connection `panel` called -- intent {kind, data}, link {form, values, part}, notice_opened {where, id}, drop {item, x, y} -- as the page hands a panel what the user did (the page's frame host's) -> {value}: for `drop`, whether the panel took it (waited for), else none"
+    },
+    "apps.show": {
+      "where": "both",
+      "params": {"group": "string", "id": "string", "link?": "string"},
+      "returns": "object",
+      "capability": "layout",
+      "stream": false,
+      "doc": "a connected app's instance shown (step 28): the app started by its `launch` command if it isn't running (its hello's, as it connected before) and waited for, then its `show` handler called -> {shown, started, window: its hello's {pid, bundle, url} or null, why?: what kept it from being shown}"
+    },
+    "config.read": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": "config",
+      "stream": false,
+      "doc": "ag's settings, its config.toml as Settings shows it: {path, exists, text, version, error (\"\": it parses), env, llm, policies, pollers, cli}"
+    },
+    "config.model": {
+      "where": "both",
+      "params": {"model": "string", "api_base?": "string", "key_env?": "string"},
+      "returns": "object",
+      "capability": "config",
+      "stream": false,
+      "doc": "the Gatherer's model set, as `ag model` sets it (`api_base`, `key_env`: none left as they are, \"\" removed) -> the settings, and `said`: what it runs on, in words. Invalid: no model named"
+    },
+    "config.defaults": {
+      "where": "both",
+      "params": {"version": "string", "policy?": "string", "pollers?": "array", "group?": "string", "harness?": "string"},
+      "returns": "object",
+      "capability": "config",
+      "stream": false,
+      "doc": "what a new group gets -- its policy, its pollers -- the group `ag` names by default (`group`), and the harness a new agent starts on where it names none (`harness`, [start] harness: one of the harnesses Lighthouse has, \"\" none set; step 25), set in config.toml as it was read (`version`) -> the settings. Refused: no config.toml yet, or it changed since; invalid: a policy, poller, name or harness ag would not take"
+    },
+    "config.save": {
+      "where": "both",
+      "params": {"text": "string", "version": "string"},
+      "returns": "object",
+      "capability": "config",
+      "stream": false,
+      "doc": "config.toml replaced by `text`, as the user edited the one read (`version`) -> the settings. Invalid: it does not parse; refused: the file changed since"
+    },
+    "config.look": {
+      "where": "panel",
+      "params": {"theme?": "string", "avatars?": "string"},
+      "returns": "object",
+      "capability": "config",
+      "stream": false,
+      "doc": "the page's look, as picked (kept in this browser) -- `theme` \"light\", \"dark\" or \"system\"; `avatars` \"acting\" or \"simple\" (an agent at work drawn acting what it does, or small) -- each given set -> {theme, avatars}, as they are now"
+    },
+    "apps.catalog": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "every app installed -- what it gives agents and costs them, what it may do, where it came from, its windows open, its data, its settings -- those it can install from Lighthouse's index, the folders that couldn't load, and the agents' requests waiting for the user's answer (each `who`: the agent as the home names it): {installed, available, found, broken, requests}, the app folders read again first (`found`: what changed since); (step 28) the apps that connected listed among `installed`, each its `origin` \"connected\" and whether it is `running`"
+    },
+    "apps.updates": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the apps installed from git that have a newer commit: {name: commit} (asks each source)"
+    },
+    "apps.stage": {
+      "where": "both",
+      "params": {"source": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "a folder or git URL copied aside and its app.toml checked -> what it is, its staging `id`, and -- one of that name installed -- `installed` and what an update `changes`"
+    },
+    "apps.install": {
+      "where": "both",
+      "params": {"id": "string", "update?": "boolean"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the staged app installed -- `update`: in place of the one installed, its data kept -- on in every group at once -> {name}"
+    },
+    "apps.retry": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "an app of Lighthouse's index installed in the background, as a home's first run installs it (its Retry, once that failed) -> {name, state}"
+    },
+    "apps.discard": {
+      "where": "both",
+      "params": {"id": "string"},
+      "returns": "null",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "a staged app removed, not installed"
+    },
+    "apps.uninstall": {
+      "where": "both",
+      "params": {"name": "string", "data?": "boolean"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the app uninstalled: its windows close, its backend stops, agents lose its tools at their next start; its data kept unless `data` -> {name, how}; (step 28) an app that connected (no installed app of its name) forgotten -- its windows close, its manifest and its tools go, its log is deleted, its data kept unless `data`; refused while it is running, since it would connect again -> {name, how: \"connected\"}"
+    },
+    "apps.place": {
+      "where": "both",
+      "params": {"app": "string", "machine": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 23) app `app` placed on machine `machine` (one machines.list names): its folder copied to <its Lighthouse folder there>/apps/<app>, Lighthouse's SDK beside it (.lighthouse/sdk), what was there before replaced -- so an instance opened there (apps.open's `machine`) runs its backend there, on that machine's Python 3 -> {app, machine, folder}"
+    },
+    "apps.choose": {
+      "where": "both",
+      "params": {"app": "string", "agent?": "boolean", "on_task?": "string", "settings?": "object", "links?": "string", "background?": "boolean"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the user's choices of an app, each given kept: `agent`, opened with an agent of its own or on its own (an app that can have one); `on_task`, what adding it to an agent or a task does (\"join\", \"folder\", \"no\": one it can take); `settings`, {name: value} of its [[settings]], each checked against its type before any is kept, the app told (settings_changed); `links` (step 29.4), where a link to something in it opens, clicked in the page (\"window\", a new window of the desktop app's; \"tab\", a screen tab; \"here\", above what is shown); `background`, whether an app with [[schedules]] goes on running them while none of its instances is open -> {agent?, on_task?, settings?, links?, background?}"
+    },
+    "apps.decide": {
+      "where": "both",
+      "params": {"id": "string", "approve": "boolean"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the user's answer to an agent's request to install, update or uninstall an app (the home's app_requests): done as asked, or declined; the agent told -> the request, settled"
+    },
+    "machines.create": {
+      "where": "both",
+      "params": {"name": "string", "kind": "string", "fields?": "object", "folder?": "string", "to?": "string", "home?": "string", "folders?": "array"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 25) a machine added by kind, as the machines service does it (lighthouse/core/machines/jobs.py) -> its job, followed by machines.jobs: `kind` ssh (`fields` {host, user?, key?, port?}), gcloud ({zone, instance, project}), container ({image?, on?: the machine it runs on, `local` by default}) or command ({command}); Python checked there (3.9 or newer); `folder`, a folder of the home's machine, copied in (to `to`, else <its home folder there>/<its name> -- something there already: the job asks first, machines.answer); `home` Lighthouse's folder there (~/.lighthouse-node); then listed, as machines.list says it"
+    },
+    "machines.delete": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 25) a machine added by kind removed, and what adding it made: its container (only one started for it, still carrying its label), or Lighthouse's folder there where adding made it -> its job. Refused: one added otherwise (`lighthouse machines remove` takes it off the list)"
+    },
+    "machines.jobs": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 25) each add and remove by kind, running or ended in the last ten minutes, oldest first: {id, what, machine, title, state, error, steps: [{text, state, said}], started, ended, result, asking} -- `asking`, what it waits to be answered (machines.answer)"
+    },
+    "machines.answer": {
+      "where": "both",
+      "params": {"job": "string", "choice": "string", "folder?": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 25) the answer to what job `job` asks: a folder there already where one is to be copied -- `choice` into (copy into it), other (into `folder`, a full path there: asked again if that is there too) or skip (no copy) -> the job"
+    },
+    "machines.details": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 25) what is known of each machine listed, and of each added by kind and listed no more: {name, listed, made (added by kind: machines.delete removes it), kind, python, hostname, home_dir, made_home, added, container: {name, host, image}, copied: {from, to, how, files, bytes}, and (Step 25's \"Trouble\") its link's as the machines service last told it: said (what its reach wrote during its last failed try, the lines worth showing), hint (its cause in plain words, where one is known), next (when it is tried next; null while a try is on, or it is reachable), tries}"
+    },
+    "machines.serve": {
+      "where": "both",
+      "params": {"name": "string", "home?": "string", "port?": "integer", "to?": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27) a Lighthouse home started on machine `name`, as the machines service does it (lighthouse/core/machines/servers.py) -> its job, followed by machines.jobs: Node and Python checked there, this home's Lighthouse checkout copied in (to `to`, else <its home folder there>/lighthouse; something there already: the job asks first, machines.answer -- into it is an update), installed and built there, and its home `home` (~/.lighthouse) started with its platform on `port` (4200)"
+    },
+    "machines.unserve": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27) the Lighthouse home started on machine `name` stopped (everything of it) -> its job; its folders stay there"
+    },
+    "machines.servers": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27) each Lighthouse home started on a machine: {machine, state: running | stopped | unreachable, code, home, port, address, started, commit}"
+    },
+    "machines.connect": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27) a window onto the Lighthouse home started on machine `name` (running): this home's platform run as a window there, which serves that home's page and apps on ports of its own here and passes everything to it -> {machine, url, folder}: the window's address, and its folder (its desktop token there, for the desktop app); the one open already, if there is one"
+    },
+    "machines.disconnect": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27) the window onto machine `name`'s Lighthouse closed -> {closed: whether one was open}"
+    },
+    "machines.lend": {
+      "where": "both",
+      "params": {"name": "string", "named?": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27.3) this machine lent to the Lighthouse home started on machine `name`: from now on that home reaches it back over the link to `name`, listing it as `named` (default: what this home calls its machine, else its host name), and anything of that home -- its agents included -- can run programs here as this machine's user; -> its job, done once that home reaches it. Off until asked"
+    },
+    "machines.unlend": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 27.3) this machine taken back from the Lighthouse home on machine `name`: at once, what that home runs here through the link ended and refused from now on; then, as a job, the machine it lists removed there and what it ran here stopped -> its job"
+    },
+    "machines.retry": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(Step 25's \"Trouble\") machine `name`'s link tried again now, where it is down and waits out its backoff (its backoff from its first again; one being tried, or up: nothing done) -> its state as the machines service had it when asked: {name, state, since, why, tries, said, hint, next, ...}"
+    },
+    "machines.instances": {
+      "where": "both",
+      "params": {},
+      "returns": "array",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) the Lighthouse instances found on each machine, its Lighthouse folders looked through, reading only (the machines service's `instances`): [{machine, folders, host, user, found: [{kind: server | client | node, path, running, ...}], said: [{folder, why}], error}]"
+    },
+    "machines.use": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) machine `name` used as a client of this home from now on: agents' commands and apps may be placed there -> it, as the machines service lists it"
+    },
+    "machines.unuse": {
+      "where": "both",
+      "params": {"name": "string"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) machine `name` no longer used as a client of this home: nothing new is placed there; what runs there runs on -> it"
+    },
+    "machines.listing": {
+      "where": "both",
+      "params": {"name": "string", "dir?": "string", "group?": "string", "alone?": "boolean"},
+      "returns": "object",
+      "capability": "organize",
+      "stream": false,
+      "doc": "(step 35) the folders in `dir` (none: the machine's home folder) on machine `name` (`local`: this one), folders only, for a start box's Browse… -- listed there by a program run once on it through its supervisor, nothing placed or kept -> {dir, home, folders, more}. A read: it adds, removes and reaches no machine (those are `machines`'s). not_found: not listed; unavailable: its link is down or it does not answer; invalid: `dir` is not a folder there. (1.30) `name` another Lighthouse instance of this server (`lighthouse:<id>`, as agents.create's `machine`): its own folders, listed there for a start in `group` (`alone`: one on its own, run under it) -- the data server's router checking it as a launch in that group (launch_forbidden: a group not shared with both; unavailable: that instance not running, or a data server older than router 1.4)"
+    },
+    "machines.folders": {
+      "where": "both",
+      "params": {"name": "string", "folders?": "array"},
+      "returns": "array",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) machine `name`'s Lighthouse folders (`local`: this one's): as they are (`folders` not given), or said ([]: the defaults, ~/.lighthouse, ~/.lighthouse-clients, ~/.lighthouse-node*, again) -> them"
+    },
+    "machines.starting": {
+      "where": "both",
+      "params": {"what": "string", "machine": "string", "path?": "string", "folder?": "string", "port?": "integer", "client?": "object"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) what starting it would run, running nothing, for the user's confirmation: `what` server (a new one on `machine`, its home `folder`), found (the server found stopped at `path`), client (this machine a client of the server found at `path`, in `folder`) -> {what, machine, folder, port, command}"
+    },
+    "machines.start": {
+      "where": "both",
+      "params": {"what": "string", "machine": "string", "path?": "string", "folder?": "string", "port?": "integer", "client?": "object"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "(step 34) it started, as machines.starting says it, as a job -- the user's click, once confirmed, alone -> its job"
+    },
+    "update.plan": {
+      "where": "both",
+      "params": {"tests?": "boolean"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "what updating Lighthouse would do (`lighthouse update --plan`, its repository fetched first): {can, why_not, up_to_date, live, target ({commit, short, subject, date}), changes [{commit, short, subject}], more, files, restarts [{name, label, closes, why}] (the platform's last), full {why, closes} or null (the supervisor's code: every agent ends), backends [{name, label, closes, why, process, pid}] (a running shipped app's backend whose code changes, or that runs the code of before an earlier update: restarted; none in a full restart), stops [{name, label, closes, process, pid}] (a running backend whose app is no longer shipped or installed: stopped), clients [{server, as, folder, restarts, full, why, closes}] (step 32.2c: each client on this machine whose own processes run older code: restarted after the hook servers, its server listing this machine throughout), homeless (no home on this machine: its clients alone restart), install {python, packages}, check (`tests`: the go-live check's {tests, of, suites, minutes, everything}, null where it can't tell), running (an update under way: its progress)} -- and, of the home, `agents` [{agent, name, group, status}] (each open agent: those a full restart ends; those running, whose reply a hook server's restart may cut) and `apps` [{name, label, commit, open}] (each app from git with a newer commit, and how many of its windows are open) -- and (step 32.3a) `old_rule` [{agent, name, group, state, why, since}] (the runs still on the old rule, answered as they say with no run token: waiting, started again with one once their turn is over; kept, started outside the agent service, until they end; starting, started again with one and not ready yet; asking, started again and at a menu or a dialog in its terminal, waiting on the user; and failed, not started again: AgentAPI's `old_rule`)"
+    },
+    "update.start": {
+      "where": "both",
+      "params": {"to": "string", "force?": "boolean", "apps?": "array"},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "Lighthouse updated to commit `to` (as update.plan named it), on its own (`lighthouse update --start`, which outlives the restarts it makes): the go-live check first unless `force`, then the update, then the `apps` named updated -> {started, log} or {started: false, why}"
+    },
+    "update.progress": {
+      "where": "both",
+      "params": {},
+      "returns": "object",
+      "capability": "manage_apps",
+      "stream": false,
+      "doc": "the last update's progress (<home>/run/update.json), null where none ran: {state (running, done, failed), said, started, ended, log, from, to, full, force, apps, steps [{name, label, state (waiting, running, done, failed, skipped), said, at}], step}"
+    },
+    "notify.say": {
+      "where": "panel",
+      "params": {"text": "string"},
+      "returns": "null",
+      "capability": "notifications",
+      "stream": false,
+      "doc": "a short note the page shows for a moment (what was not done, and why)"
+    },
+    "notify.settle": {
+      "where": "both",
+      "params": {"group": "string", "id": "string", "which": "string"},
+      "returns": "null",
+      "capability": "notifications",
+      "stream": false,
+      "doc": "an app instance's open notification (`which`: its id, or its key) dismissed by the user, from the list or a pop-up: settled, gone from the home's"
+    },
+    "notify.open": {
+      "where": "panel",
+      "params": {"group": "string", "id": "string", "which": "string"},
+      "returns": "null",
+      "capability": "notifications",
+      "stream": false,
+      "doc": "an app instance's notification opened: its panel shown, as a click on its row shows it, and handed where the notification said (its notice_opened)"
+    },
+    "notify.system": {
+      "where": "panel",
+      "params": {"title": "string", "text?": "string", "tag?": "string"},
+      "returns": "object",
+      "capability": "notifications",
+      "stream": true,
+      "doc": "a notification on the computer (one of `tag` in place of the one before) -- items {event: \"clicked\"} as the user clicks it (the page raised); it ends as it closes. Refused without the user's leave (notify.leave)"
+    },
+    "notify.leave": {
+      "where": "panel",
+      "params": {"ask?": "boolean"},
+      "returns": "string",
+      "capability": "notifications",
+      "stream": false,
+      "doc": "whether the page may notify on the computer: \"granted\", \"denied\", \"default\" (not asked yet) or \"none\" (no notifications here); `ask`, the user asked first (from a click)"
+    }
+  }
+}

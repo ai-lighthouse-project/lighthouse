@@ -1,15 +1,15 @@
-// What the page answers of the system tier's calls that are the page's own (galaxia_interface's definition, `where`
+// What the page answers of the system tier's calls that are the page's own (lighthouse_interface's definition, `where`
 // "panel"): those an app of Lighthouse's own -- the Sidebar, Notifications, the Launcher, Monitor -- makes of the page around
 // its frame, by postMessage, as a panel's `ui` calls come (calls.ts). Each checked as the platform checks every call
-// (@galaxia/protocol's `check`: the app first party, asking the call's capability, its arguments of their types), then
+// (@lighthouse/protocol's `check`: the app first party, asking the call's capability, its arguments of their types), then
 // answered by the feature it is of, through the page's core (core/features/): what the page shows, followed and changed
 // (layout's: the new tab the Launcher draws too), what wants the reader, said (notifications'), and the page's look as
 // Settings picks it (config's).
 //
 //   SHELL          the calls answered once
 //   SHELL_STREAMS  the streams (layout.watch, notify.system, layout.new_tab): fn(pane, args, item, end) -> what stops it, the page's
-//                  items sent as they come (@galaxia/protocol's PageCalls.stream on the panel's side)
-import { check, failure, SYSTEM, type GalaxiaError } from "@galaxia/protocol";
+//                  items sent as they come (@lighthouse/protocol's PageCalls.stream on the panel's side)
+import { check, failure, SYSTEM, type LighthouseError } from "@lighthouse/protocol";
 import { type Keys, type StartPlace } from "../../core/features";
 import { layout } from "../layout/provide";
 import { notify } from "../notify/provide";
@@ -23,7 +23,7 @@ type StreamAnswer = (
   p: AppPane,
   a: Args,
   item: (v: unknown) => void,
-  end: (e: GalaxiaError | null) => void,
+  end: (e: LighthouseError | null) => void,
 ) => () => void;
 
 const text = (v: unknown) => String(v ?? "");
@@ -108,12 +108,13 @@ export const SHELL: Record<string, Answer> = {
     });
     return null;
   },
-  /** (step 34) A Lighthouse page this machine serves opened, as Settings' Galaxias asks: in the desktop app, through it
-   * (its preload's openGalaxia: the page `folder` serves, its address read there by the app); in a browser, `url` in
+  /** (step 34) A Lighthouse page this machine serves opened, as Settings' Lighthouses asks: in the desktop app, through it
+   * (its preload's openLighthouse: the page `folder` serves, its address read there by the app); in a browser, `url` in
    * a new tab -- a page on 127.0.0.1 alone. */
-  "layout.open_galaxia": async (_p, a) => {
-    const app = (window as unknown as { agApp?: { openGalaxia?: (f: string, w: string) => Promise<unknown> } }).agApp;
-    if (app?.openGalaxia) return app.openGalaxia(text(a.folder), text(a.where));
+  "layout.open_lighthouse": async (_p, a) => {
+    const app = (window as unknown as { agApp?: { openLighthouse?: (f: string, w: string) => Promise<unknown> } })
+      .agApp;
+    if (app?.openLighthouse) return app.openLighthouse(text(a.folder), text(a.where));
     if (a.where !== "browser") return { opened: false, why: "this page is in a browser, not Lighthouse's desktop app" };
     const url = text(a.url);
     if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(url))
@@ -187,7 +188,7 @@ export const SHELL_STREAMS: Record<string, StreamAnswer> = {
   },
 };
 
-/** The calls of the page's own an app of `app`'s may make here, as the page's hello tells its kit (galaxia.has): those
+/** The calls of the page's own an app of `app`'s may make here, as the page's hello tells its kit (lighthouse.has): those
  * of the system tier it answers, to an app of Lighthouse's own asking their capability. */
 export function shellServed(app: AppInfo): string[] {
   if (!app.first_party) return [];

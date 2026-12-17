@@ -3,9 +3,9 @@
 // its commands run on (`commands`: this home's, or any client it uses, backend-only ones too) -- turned into
 // agents.create's `machine`, `folder` and `commands_on`, and said in a start box's head -- and (2026-12-16) the folder
 // its Where says, put where it goes (pickedStart).
-import { ago } from "@galaxia/ui/format";
-import { folderNamedOn, LOCAL, machinesOffered } from "@galaxia/ui/home/executors";
-import { instanceName, peerLaunch, peerLaunches } from "@galaxia/ui/home/instances";
+import { ago } from "@lighthouse/ui/format";
+import { folderNamedOn, LOCAL, machinesOffered } from "@lighthouse/ui/home/executors";
+import { instanceName, peerLaunch, peerLaunches } from "@lighthouse/ui/home/instances";
 
 import { state } from "../page/state";
 import { browseFrom } from "./browse";

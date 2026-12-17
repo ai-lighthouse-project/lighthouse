@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/turns",
+  "name": "@lighthouse/turns",
   "private": true,
-  "description": "An agent's turns made of its events (DESIGN.md, step 15, section 3: Chat's backend's view/ until then): Chat's view of an agent's conversation (chat_view.py's, ported), a turn's files and commands, what an agent did to a file -- read from the agent layer's pages of its events and what is its own now (the system tier's agents.events, agents.event_body, agents.watch_events, agents.now: any source of that shape), kept fresh from a cursor and on disk (keep.ts's Chats). No I/O but its folder's: used by Chat's backend (apps/chat/backend) and the Monitor's (apps/monitor/backend). Its modules by name: @galaxia/turns/<module>",
+  "description": "An agent's turns made of its events (DESIGN.md, step 15, section 3: Chat's backend's view/ until then): Chat's view of an agent's conversation (chat_view.py's, ported), a turn's files and commands, what an agent did to a file -- read from the agent layer's pages of its events and what is its own now (the system tier's agents.events, agents.event_body, agents.watch_events, agents.now: any source of that shape), kept fresh from a cursor and on disk (keep.ts's Chats). No I/O but its folder's: used by Chat's backend (apps/chat/backend) and the Monitor's (apps/monitor/backend). Its modules by name: @lighthouse/turns/<module>",
   "type": "module",
   "exports": {
     "./*": "./src/*.ts"

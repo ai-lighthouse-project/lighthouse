@@ -1,8 +1,8 @@
 // What Notifications reads of the home (the system tier's home.watch, its fields TOPICS) and of the apps found
 // (apps.list): the server's own types (application_layer/server/models.py's Home, Gatherer, Actor, AppNotices, Notice,
-// OpenInstance, AppListed), generated from its schema (@galaxia/ui's home/types.gen.ts, named by @galaxia/ui/home/types'
+// OpenInstance, AppListed), generated from its schema (@lighthouse/ui's home/types.gen.ts, named by @lighthouse/ui/home/types'
 // Schemas), so it reads nothing of whoever draws it.
-import type { AppManifest, Schemas } from "@galaxia/ui/home/types";
+import type { AppManifest, Schemas } from "@lighthouse/ui/home/types";
 
 /** The home's fields followed (home.watch's `topics`). */
 export const TOPICS = [

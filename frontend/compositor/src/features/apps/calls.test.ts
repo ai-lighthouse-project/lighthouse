@@ -1,9 +1,9 @@
-// What the page answers of a panel's calls (calls.ts): every `ui` call of the definition (@galaxia/protocol's CALLS) is
+// What the page answers of a panel's calls (calls.ts): every `ui` call of the definition (@lighthouse/protocol's CALLS) is
 // answered one way -- by the page, by the kit itself, or over the panel's own connection -- and every call for both
 // sides goes over that connection: the page answers none of them.
 import { describe, expect, it } from "vitest";
 import { ANSWERS, KIT_ANSWERS, ON_SOCKET, PUSHED, SYSTEM_UI, isCall } from "./calls";
-import { CALLS, SYSTEM } from "@galaxia/protocol";
+import { CALLS, SYSTEM } from "@lighthouse/protocol";
 
 describe("the page's answers to a panel's calls", () => {
   it("answer each of the definition's `ui` calls one way, none a stream but a popup (its items pushed after)", () => {

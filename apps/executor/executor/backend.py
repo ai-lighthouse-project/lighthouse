@@ -1,5 +1,5 @@
-"""The executor's backend: `setup(galaxia)` registers its tools on the `galaxia` object (connect()'s, or a test's
-FakeGalaxia's); run as its manifest says (`python -m executor.backend`), it serves them until the platform closes
+"""The executor's backend: `setup(lighthouse)` registers its tools on the `lighthouse` object (connect()'s, or a test's
+FakeLighthouse's); run as its manifest says (`python -m executor.backend`), it serves them until the platform closes
 the connection -- its commands, the supervisor's processes, running on whatever becomes of it.
 
     run, output, input, stop, stop_agent, running     commands.py
@@ -17,7 +17,7 @@ is opened where it is not there (`~` its user's home on its machine)."""
 import os
 from typing import Callable, Dict, Optional
 
-from galaxia_app import Refused, connect
+from lighthouse_app import Refused, connect
 
 from . import commands, files, places, search
 
@@ -30,15 +30,15 @@ def port(here, args: dict, caller) -> dict:
                   "platform has from phase 23.4")
 
 
-def setup(galaxia, supervisor: Optional[Callable] = None,
+def setup(lighthouse, supervisor: Optional[Callable] = None,
           environment: Optional[Dict[str, str]] = None) -> commands.Commands:
-    """The executor's handlers, registered on `galaxia` -> its commands (`close()` lets go of the supervisor once it is
+    """The executor's handlers, registered on `lighthouse` -> its commands (`close()` lets go of the supervisor once it is
     done). `supervisor`: what connects to the supervisor its commands run under (a client of it); by default, the one
     that started this process, as its environment says. `environment`: what each command's environment starts from (by
     default this process's own, less what is its alone)."""
     ran = commands.Commands(supervisor or commands.from_environment(), environment)
 
-    @galaxia.instances.on_open
+    @lighthouse.instances.on_open
     def opened(here, args):
         name = os.path.basename((here.instance.folder or "").rstrip("/"))
         folders = [f for f in args.get("folders") or [] if isinstance(f, str)
@@ -58,7 +58,7 @@ def setup(galaxia, supervisor: Optional[Callable] = None,
                 "stat": files.stat, "remove": files.remove, "move": files.move, "mkdir": files.mkdir,
                 "grep": search.grep, "glob": search.glob, "port": port}
     for name in TOOLS:
-        galaxia.tools.handle(name, _as_asked(handlers[name]))
+        lighthouse.tools.handle(name, _as_asked(handlers[name]))
     return ran
 
 
@@ -71,9 +71,9 @@ def _as_asked(fn: Callable) -> Callable:
 
 
 def main() -> None:
-    galaxia = connect()
-    ran = setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    ran = setup(lighthouse)
+    lighthouse.run()
     ran.close()
 
 

@@ -2,8 +2,8 @@
 // message in Slack, a line of a file -- which an agent writes in a reply as markdown, `[its name](ag://notes/page/x)`,
 // and the user clicks to open it there. The page opens the app's panel (the instance the link names, else the one the
 // agent who wrote it is attached to, else the gatherer's) and hands it the link (the panel kit's
-// `galaxia.links.onOpen`); the panel goes there. A click calls no tool, attaches no agent and is no event: the user only
-// opens something. galaxia_interface's links.py, in TypeScript, rule by rule; the interface's vectors (wire.json's
+// `lighthouse.links.onOpen`); the panel goes there. A click calls no tool, attaches no agent and is no event: the user only
+// opens something. lighthouse_interface's links.py, in TypeScript, rule by rule; the interface's vectors (wire.json's
 // "links") pin both (links.test.ts).
 //
 // An app says which paths it takes in its manifest's [[links]], each a `form` -- segments split by "/", each a word, or
@@ -42,8 +42,8 @@
 //   folderPath(href)             the names of the folders, from the list's top, such a link names, else null
 //   folderHref(path)             the link to the folder at `path` ("Work/Plots": its names from the list's top, by "/")
 //
-// The page's side is frontend/compositor/src/features/apps/links.ts, the panel's frontend/packages/kit/src/galaxia.js
-// (`galaxia.links.onOpen`): the same rules.
+// The page's side is frontend/compositor/src/features/apps/links.ts, the panel's frontend/packages/kit/src/lighthouse.js
+// (`lighthouse.links.onOpen`): the same rules.
 import { cpLength, parseQs, pyRe, pyRepr, pyStrip, quote, strRepr, unquote } from "./py.ts";
 
 export const SCHEME = "ag";

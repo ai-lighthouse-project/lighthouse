@@ -2,7 +2,7 @@
 // rows (actors, tasks, apps), each with what its row says -- one tree from the list's top, whatever group each row is
 // in (step 35's untie) -- and what it is built from besides the home: the reader's choices, and what is shown
 // (ListView).
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import type { Actor, AppItem, Gatherer, Status, Task } from "./types";
 import type { Totals } from "./groups";
 import type { Tally } from "./tree";

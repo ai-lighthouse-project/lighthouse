@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { attachImages, send, typed } from "./actions";
 import { Tip } from "./Chip";
 import { ICONS } from "./icons";

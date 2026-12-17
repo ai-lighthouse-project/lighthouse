@@ -1,5 +1,5 @@
 // The expanded Sidebar shows the app dock above the agent tasks and folder tree.
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { useList } from "./store";
 import { drops, Kids, NewForm } from "./Boxes";
 import type { ListHost } from "./host";

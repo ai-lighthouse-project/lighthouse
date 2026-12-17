@@ -18,8 +18,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "pro
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_replay  # noqa: E402
 
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents import log as agent_log  # noqa: E402
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents import log as agent_log  # noqa: E402
 
 
 def setUpModule():
@@ -36,9 +36,9 @@ class LongSession(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import long_session
-        from galaxia.agents.context import building as ag_home
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.agents.context import building as ag_home
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         cls.tmp = tempfile.mkdtemp(prefix="chat-long-")
         home = os.path.join(cls.tmp, "made")
         was = paths.HOME, paths.TRACE_DIR, where.home()

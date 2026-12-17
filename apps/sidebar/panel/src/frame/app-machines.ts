@@ -3,8 +3,8 @@
 // both; step 34b: by instance) -- This Lighthouse first, then the instances it may run on -- where there is one besides. An
 // app opened alone goes to apps.open with that machine, and no folder: the home's folders are not there; one with an
 // agent of its own carries the pick into its start box and on to apps.start, its agent running here, in its folder.
-import { ago } from "@galaxia/ui/format";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import { ago } from "@lighthouse/ui/format";
+import { LOCAL } from "@lighthouse/ui/home/executors";
 import {
   instanceName,
   instancesOffered,
@@ -12,7 +12,7 @@ import {
   peerLaunches,
   runsOnOffered,
   type InstanceOffered,
-} from "@galaxia/ui/home/instances";
+} from "@lighthouse/ui/home/instances";
 import type { AgentPicks } from "../list/card-wire";
 import { htmlOf } from "../list/menu-popup";
 import type { AppManifest } from "../list/types";

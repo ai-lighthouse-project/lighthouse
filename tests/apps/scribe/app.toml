@@ -1,10 +1,10 @@
 # A writing desk with an agent of its own: the test app for what the host does with an app that starts an agent of its
 # own and is used by its task alone -- its menu entry ("Scribe…") and start box, the agent it starts named after it, its
-# mark on that agent; `galaxia actors new --scribe`; the gateway giving its tools and instructions to its agent alone, and the
+# mark on that agent; `lighthouse actors new --scribe`; the gateway giving its tools and instructions to its agent alone, and the
 # guard on files it keeps; a web page or a LaTeX source handed to it (intents), a link to a file in it; the desktop app's
 # native pages (native_view: one placed over its panel's sheet, its still picture drawn while it is covered) and their
 # link; an instance of an app gone (`replaces`) taken over. Its backend is a process of its own -- a Python package,
-# galaxia_scribe/ (pyproject.toml), a plain program on galaxia_app; its panel says what it was handed, for the browser
+# lighthouse_scribe/ (pyproject.toml), a plain program on lighthouse_app; its panel says what it was handed, for the browser
 # tests to read.
 name = "scribe"
 label = "Scribe"
@@ -13,7 +13,7 @@ description = "a writing desk with an agent of its own"
 instances = "many"
 access = "task"
 mark = "mark.svg"
-galaxia = "1.22"
+lighthouse = "1.22"
 replaces = ["editor"]
 instructions = """Scribe is a writing desk the user sees beside your conversation. scribe_write keeps a line there (the user
 sees it at once). A file ending in .scribe is the desk's: change it with scribe_write, not your own edit tools."""
@@ -23,7 +23,7 @@ offered = true
 name = "Scribe · {folder}"
 
 [backend]
-command = ["python", "-m", "galaxia_scribe.backend"]
+command = ["python", "-m", "lighthouse_scribe.backend"]
 
 [panel]
 entry = "panel/index.html"

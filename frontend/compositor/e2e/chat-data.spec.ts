@@ -2,7 +2,7 @@
 // connection), and a turn's files fetched beside them (agents.files) only when that view says the turns moved on -- not
 // again at each home the page's stream sends.
 import type { Page } from "@playwright/test";
-import { chat, chatAs, expect, galaxiaAs, galaxiaRouted, pageHomeRouted, test } from "./test";
+import { chat, chatAs, expect, lighthouseAs, lighthouseRouted, pageHomeRouted, test } from "./test";
 import { CLAUDE, openActor } from "./home";
 
 /** The page's home as the server sends it (the home it follows: pageHomeRouted), so `again(change)` sends the latest
@@ -22,10 +22,10 @@ async function homesAs(page: Page) {
 }
 
 test("fetches a turn's files once, and again only when the stream's view says the turns moved on", async ({ page }) => {
-  const calls = await galaxiaAs(page, {});
+  const calls = await lighthouseAs(page, {});
   const asked = () => calls.made("agents.files").length;
   let answered = 0; // the turn's files fetched and come back: each its answer
-  (await galaxiaRouted(page)).replies.push((call, _args, value) => {
+  (await lighthouseRouted(page)).replies.push((call, _args, value) => {
     if (call === "agents.files") answered++;
     return value;
   });

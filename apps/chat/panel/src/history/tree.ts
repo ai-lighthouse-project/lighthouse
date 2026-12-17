@@ -3,7 +3,7 @@
 // rows the list shows of it, and what a selection holds.
 import type { BuildState, OutlineEvent, OutlineTask } from "../core/api/types";
 import { itemType } from "../core/model/items";
-import { unmarked } from "@galaxia/ui/message-types";
+import { unmarked } from "@lighthouse/ui/message-types";
 
 // An event of the outline (history.py's `outline`), a task ag found, how an actor's latest build stands: as generated
 // from the server's schema (core/api/types.ts).

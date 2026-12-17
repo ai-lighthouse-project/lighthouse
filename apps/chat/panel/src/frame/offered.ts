@@ -5,9 +5,9 @@
 // the app (`attached`), as actor.row's facts are -- offered as "⋯" in the pane's head (Controls.tsx) or its files bar
 // (PaneActs.tsx); one picked, run by its app (commands.run), given the actor alone: {point, channel, group}; the place
 // in the app its answer names ({link}) opened, as a click on that link. Its refusal said (notify.say).
-import { answeredLink, holds } from "@galaxia/protocol";
+import { answeredLink, holds } from "@lighthouse/protocol";
 import type { Offered } from "../chat/link";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import type { PageActor, Pane } from "../core/page/types";
 import { paneInfo } from "./pane";
 import { say } from "./shim";
@@ -37,7 +37,7 @@ let commands: Command[] = [],
 /** Followed from now on, `changed` told each time what is offered may be other. */
 export function follow(changed: () => void): void {
   const open = () => {
-    const s = galaxia.system.contributions.watch();
+    const s = lighthouse.system.contributions.watch();
     s.on((item) => {
       const c = item as { commands?: Command[]; menus?: Menu[] };
       commands = Array.isArray(c.commands) ? c.commands : [];
@@ -54,9 +54,9 @@ export function follow(changed: () => void): void {
 /** A command picked, run by its app -- the place in the app its answer names opened (ui.link); its refusal said. */
 async function run(app: string, command: string, target: Record<string, unknown>, label: string): Promise<unknown> {
   try {
-    const got = await galaxia.system.commands.run(app, command, target as never);
+    const got = await lighthouse.system.commands.run(app, command, target as never);
     const link = answeredLink(app, got);
-    if (link) void galaxia.ui.link(link).catch((e: Error) => say(e.message));
+    if (link) void lighthouse.ui.link(link).catch((e: Error) => say(e.message));
     return got;
   } catch (e) {
     say(`${label}: ${String((e as Error).message || e)}`);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beacon</title>
-<link rel="stylesheet" href="/_galaxia/kit.css">
+<link rel="stylesheet" href="/_lighthouse/kit.css">
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; padding: 14px 16px; font: 14px/1.45 system-ui, sans-serif; background: var(--surface, Canvas); color: var(--ink, CanvasText); }
@@ -19,16 +19,16 @@
 <span id="actor-chip">An actor</span>
 <div>went: <span id="went"></span></div>
 <ol id="log"></ol>
-<script src="/_galaxia/galaxia.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
+  const lighthouse = await Lighthouse.connect();
   const $ = (id) => document.getElementById(id);
   const log = (text) => $("log").append(Object.assign(document.createElement("li"), { textContent: text }));
   // what its backend says it was picked on (a command run), each a line
-  galaxia.ui.onMessage((m) => log(`${m.command} on ${m.target.point}: ${JSON.stringify(m.target)}`));
+  lighthouse.ui.onMessage((m) => log(`${m.command} on ${m.target.point}: ${JSON.stringify(m.target)}`));
   // what is dropped on it: taken, said
-  galaxia.ui.onDrop((item, x, y) => {
+  lighthouse.ui.onDrop((item, x, y) => {
     // (an agent: by both its names, 1.25's `agent` and `channel` before it)
     const what = item.kind === "actor" ? `${item.channel} = ${item.agent}` : item.text || item.href || item.path || "";
     log(`dropped ${item.kind}: ${what} at ${Math.round(x)},${Math.round(y)}`);
@@ -37,12 +37,12 @@
   // its chip dragged out: a note, the label the page draws; where it went said
   $("chip").addEventListener("pointerdown", async (ev) => {
     ev.preventDefault();
-    const got = await galaxia.ui.drag({ kind: "text", text: "a note", label: "A note from Beacon" }, ev.clientX, ev.clientY);
+    const got = await lighthouse.ui.drag({ kind: "text", text: "a note", label: "A note from Beacon" }, ev.clientX, ev.clientY);
     $("went").textContent = got.dropped ? `on ${got.on}` : "nowhere";
   });
   // an actor of its group (it asks `actors`) dragged out: the page takes one, shown as a click on its row shows it
   let actor = null;
-  galaxia.ui.actors((a) => {
+  lighthouse.ui.actors((a) => {
     // the last of them: the page opens on the first
     actor = (a && a.agents && a.agents[a.agents.length - 1]) || null;
     $("actor-chip").dataset.channel = actor ? actor.channel : "";
@@ -52,7 +52,7 @@
     ev.preventDefault();
     if (!actor) return;
     // (1.25) named `agent` alone: the page hands it on both ways
-    const got = await galaxia.ui.drag({ kind: "actor", agent: actor.agent, group: galaxia.instance.group,
+    const got = await lighthouse.ui.drag({ kind: "actor", agent: actor.agent, group: lighthouse.instance.group,
                                         label: "An actor of Beacon's group" }, ev.clientX, ev.clientY);
     $("went").textContent = got.dropped ? `on ${got.on}` : "nowhere";
   });

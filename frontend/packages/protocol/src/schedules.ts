@@ -1,5 +1,5 @@
 // An app's SCHEDULES: work its backend does on its own, at times its manifest names (DESIGN.md, "5c. Schedules") --
-// galaxia_interface's schedules.py, in TypeScript, rule by rule; the interface's vectors (schedules.json) pin both
+// lighthouse_interface's schedules.py, in TypeScript, rule by rule; the interface's vectors (schedules.json) pin both
 // (schedules.test.ts).
 //
 //     [[schedules]]

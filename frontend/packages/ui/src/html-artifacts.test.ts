@@ -1,5 +1,5 @@
 // The ```html blocks Chat draws live are the ones the agent layer's finder reads as pages (html-artifacts.cases.json:
-// galaxia/agents/knowledge/history/artifacts.py's `live_blocks` holds to the same cases, tests/test_agent_artifacts.py).
+// lighthouse/agents/knowledge/history/artifacts.py's `live_blocks` holds to the same cases, tests/test_agent_artifacts.py).
 import { beforeAll, describe, expect, it } from "vitest";
 import cases from "./html-artifacts.cases.json";
 import { markdownHtml, replyBlocksFrom } from "./md";

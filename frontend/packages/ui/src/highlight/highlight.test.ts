@@ -46,7 +46,7 @@ describe("the highlighter", () => {
   });
 
   it("keeps the text as written in every language", () => {
-    const py = fs.readFileSync(path.join(ROOT, "galaxia", "agents", "knowledge", "history", "files.py"), "utf8");
+    const py = fs.readFileSync(path.join(ROOT, "lighthouse", "agents", "knowledge", "history", "files.py"), "utf8");
     // the highlighter's own code, as the page's script that the old test read it from
     const page = ["languages.ts", "shell.ts", "highlight.ts", "command.ts", "output.ts", "fence.ts"]
       .map((f) => fs.readFileSync(path.join(import.meta.dirname, f), "utf8"))

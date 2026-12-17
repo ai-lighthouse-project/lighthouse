@@ -10,9 +10,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import Action, CallKind, Kind  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.transcript import RETRY_NOTES  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import Action, CallKind, Kind  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.transcript import RETRY_NOTES  # noqa: E402
 
 CLAUDE, CODEX = harnesses.get("claude"), harnesses.get("codex")
 
@@ -33,9 +33,9 @@ def item(role, text):
 class SeparateTest(unittest.TestCase):
     #: The modules of a harness's folder that run the context manager: in its hook server, or as a policy reads its
     #: adaptor. All else of the harnesses -- each one's facts, its class, its launch, the one launch path, the stub --
-    #: is the standard library's, core's (galaxia/core: the standard library alone too), the libraries of no layer's
-    #: (galaxia/utils: shell.py, screen.py, processes, which import the standard library alone), the agent layer's model
-    #: (its event types: the standard library alone), the settings' (galaxia/agents/settings: the standard library
+    #: is the standard library's, core's (lighthouse/core: the standard library alone too), the libraries of no layer's
+    #: (lighthouse/utils: shell.py, screen.py, processes, which import the standard library alone), the agent layer's model
+    #: (its event types: the standard library alone), the settings' (lighthouse/agents/settings: the standard library
     #: and the model alone -- tests/test_settings_files.py -- which read the harnesses' sections, step 20c's phase 6) and
     #: its own alone (the launch path asks the context code, ag's, only inside functions, never as it is imported).
     CONTEXT_SIDE = ("adaptor.py", "hook.py")
@@ -56,19 +56,19 @@ class SeparateTest(unittest.TestCase):
                         [node.module or ""] if isinstance(node, ast.ImportFrom) and not node.level else []
                     for m in mods:
                         rel = os.path.relpath(path, root)
-                        if m.startswith("galaxia.agents.execution.harnesses") or m.split(".")[:2] in (["galaxia", "core"],
-                                                                                              ["galaxia", "utils"]) \
-                                or m.startswith("galaxia.agents.model") or m.startswith("galaxia.agents.settings") \
-                                or m in ("galaxia.agents.execution.model_calls.relays",
-                                         "galaxia.agents.execution.runtime.claims",
-                                         "galaxia.agents.execution.runtime.run_tokens"):
+                        if m.startswith("lighthouse.agents.execution.harnesses") or m.split(".")[:2] in (["lighthouse", "core"],
+                                                                                              ["lighthouse", "utils"]) \
+                                or m.startswith("lighthouse.agents.model") or m.startswith("lighthouse.agents.settings") \
+                                or m in ("lighthouse.agents.execution.model_calls.relays",
+                                         "lighthouse.agents.execution.runtime.claims",
+                                         "lighthouse.agents.execution.runtime.run_tokens"):
                             continue                    # (core: the standard library alone too -- the supervisor's
                             #                             client, the home's layout: the relays a launch starts
                             #                             (execution's since step 22.5a), the session a launch claims
                             #                             (execution's claims, step 22.5b), the token a launch from
                             #                             a shell mints (execution's run tokens, step 32.3a), the stub;
                             #                             the libraries of no layer: shell, screen, processes)
-                        if m.startswith("galaxia.agents.context") and id(node) not in top_level and name == "launching.py":
+                        if m.startswith("lighthouse.agents.context") and id(node) not in top_level and name == "launching.py":
                             continue                    # the context code, asked as a run is launched
                         self.assertIn(m.split(".")[0], sys.stdlib_module_names, f"{rel} imports {m}")
 
@@ -81,7 +81,7 @@ class SeparateTest(unittest.TestCase):
 
     def test_facts_are_their_own(self):
         """Each harness's rules (RULES, its facts.py's before step 20c): the standard library, the harnesses' own base,
-        the libraries of no layer (galaxia/utils: shell, screen, processes) and the rules before it in its folder alone
+        the libraries of no layer (lighthouse/utils: shell, screen, processes) and the rules before it in its folder alone
         -- never its adaptor, hook, launcher or calls."""
         root = os.path.dirname(harnesses.__file__)
         seen = 0
@@ -269,7 +269,7 @@ class CodexTest(unittest.TestCase):
         self.assertEqual([p.kind for p in got], [Kind.COMPACTION_REPEAT, Kind.COMPACTION_SUMMARY, Kind.USER])
 
     def test_compacted_on_its_own_side_its_summary_is_a_user_message_and_its_prompt_the_trigger(self):
-        from galaxia.agents.execution.harnesses.codex.transcript import LOCAL_SUMMARY
+        from lighthouse.agents.execution.harnesses.codex.transcript import LOCAL_SUMMARY
         summary = item("user", LOCAL_SUMMARY + " Here is the summary produced by the other language model:\nDid x.")
         got = CODEX.read([item("user", "kept"), summary, item("user", "new")])
         self.assertEqual([p.kind for p in got], [Kind.COMPACTION_REPEAT, Kind.COMPACTION_SUMMARY, Kind.USER])
@@ -383,7 +383,7 @@ class DerivedTest(unittest.TestCase):
             {"type": "tool_use", "id": "c1", "name": "mcp__ag-apps__browser_wait", "input": {
                 "until": [{"js": "!document.body.innerText.includes('Exporting')"}], "seconds": 150,
                 "says": "the export to finish"}},
-            {"type": "tool_use", "id": "c2", "name": "mcp__ag-apps__galaxia_exec", "input": {
+            {"type": "tool_use", "id": "c2", "name": "mcp__ag-apps__lighthouse_exec", "input": {
                 "code": "print(1)", "description": "Run the tests"}},
             {"type": "tool_use", "id": "c3", "name": "mcp__ag-apps__browser_snapshot", "input": {}},
             {"type": "tool_use", "id": "c4", "name": "Bash", "input": {"command": "grep moved log"}}]}
@@ -393,7 +393,7 @@ class DerivedTest(unittest.TestCase):
                 "arrived while it was running can reach you; it was not interrupted and keeps running; you'll receive a "
                 'notification with the result when it completes. To stop it, use TaskStop with task_id "kq3m8x1zt".'}]},
             {"type": "tool_result", "tool_use_id": "c2", "content":
-                'MCP tool "ag-apps/galaxia_exec" is still running after 120s. It was moved to the background as task '
+                'MCP tool "ag-apps/lighthouse_exec" is still running after 120s. It was moved to the background as task '
                 "kd7w2p5re and keeps running; you'll receive a notification with the result when it completes."},
             {"type": "tool_result", "tool_use_id": "c3", "content":
                 'MCP tool "ag-apps/browser_snapshot" is still running after 120s. It was moved to the background as task '
@@ -402,14 +402,14 @@ class DerivedTest(unittest.TestCase):
                 'log: MCP tool "ag-apps/browser_wait" was moved to the background as task q2'}]}
         got = [(k, d["task"], d["kind"], d["label"]) for t, k, d in self.facts(calls, results) if t == "task_started"]
         self.assertEqual(got, [("kq3m8x1zt.c1", "kq3m8x1zt", "call", "browser_wait: the export to finish"),
-                               ("kd7w2p5re.c2", "kd7w2p5re", "call", "galaxia_exec: Run the tests"),
+                               ("kd7w2p5re.c2", "kd7w2p5re", "call", "lighthouse_exec: Run the tests"),
                                ("q1.c3", "q1", "call", "browser_snapshot")])
 
     def test_one_notice_is_one_end_however_often_claude_code_writes_it(self):
         """Claude Code writes a task's notice three times in its record -- queued, taken off its queue, delivered as a
         queued_command -- and a call carries it once more: each keyed by the task and the notice's words, so the log
         keeps one end (four task_ended for one end, before)."""
-        from galaxia.agents.execution.harnesses.claude import record as claude_record
+        from lighthouse.agents.execution.harnesses.claude import record as claude_record
         note = ("<task-notification>\n<task-id>kq3m8x1zt</task-id>\n<status>completed</status>\n<summary>MCP task "
                 "kq3m8x1zt (ag-apps/browser_wait) completed.</summary>\n<result>\nMet after 41.0 s.\n</result>\n"
                 "</task-notification>")
@@ -418,7 +418,7 @@ class DerivedTest(unittest.TestCase):
                  {"type": "queue-operation", "operation": "remove", "timestamp": stamp, "sessionId": "s", "content": note},
                  {"type": "attachment", "timestamp": stamp, "uuid": "u1", "parentUuid": "u0", "isSidechain": False,
                   "attachment": {"type": "queued_command", "prompt": note}}]
-        from galaxia.agents.execution.harnesses import records
+        from lighthouse.agents.execution.harnesses import records
         record = claude_record.Record("s")
         ends = [f for n, line in enumerate(lines) for f in record.take(json.dumps(line).encode(), f"s.jsonl:{n * 100}")
                 if f.type == "task_ended"]

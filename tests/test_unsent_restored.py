@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.dirname(TESTS))
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.runtime import actions, runner  # noqa: E402
-from galaxia.agents.model.agent import SentMessage, UnsentMessage  # noqa: E402
+from lighthouse.agents.execution.runtime import actions, runner  # noqa: E402
+from lighthouse.agents.model.agent import SentMessage, UnsentMessage  # noqa: E402
 
 PEER = {"kind": "agent", "id": "other"}
 
@@ -32,7 +32,7 @@ class StoredUnsentTest(unittest.TestCase):
     def read(self, facts):
         conn = unittest.mock.MagicMock()
         with unittest.mock.patch.object(runner.store, "group_db", return_value=conn), \
-                unittest.mock.patch("galaxia.agents.knowledge.agents.agent_records.facts_of", return_value=facts) as asked:
+                unittest.mock.patch("lighthouse.agents.knowledge.agents.agent_records.facts_of", return_value=facts) as asked:
             got = runner.stored_unsent("g", "s1")
         self.assertEqual(asked.call_args.args[1], "s1")                     # the session's own records alone
         conn.close.assert_called_once()
@@ -87,7 +87,7 @@ class StoredUnsentTest(unittest.TestCase):
             self.assertIsNone(runner.stored_unsent("g", "s1"))              # no database to read yet
         conn = unittest.mock.MagicMock()
         with unittest.mock.patch.object(runner.store, "group_db", return_value=conn), \
-                unittest.mock.patch("galaxia.agents.knowledge.agents.agent_records.facts_of",
+                unittest.mock.patch("lighthouse.agents.knowledge.agents.agent_records.facts_of",
                                     side_effect=sqlite3.OperationalError("disk I/O error")):
             self.assertIsNone(runner.stored_unsent("g", "s1"))
         conn.close.assert_called_once()
@@ -170,7 +170,7 @@ class RecallTest(unittest.TestCase):
 
     def test_the_registry_counts_each_message_of_the_user_s_as_a_dismissal(self):
         import inspect
-        from galaxia.agents.execution.runtime import registry
+        from lighthouse.agents.execution.runtime import registry
         body = inspect.getsource(registry)
         at = body.index("kept.unsent.clear()")
         self.assertIn("kept.dismissals = getattr(kept, \"dismissals\", 0) + 1", body[at:at + 200])            # beside the clearing, under the same lock

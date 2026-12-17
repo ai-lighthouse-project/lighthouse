@@ -1,11 +1,11 @@
-// What is around Notifications in its frame (notify.ts's NotifyHost), through the panel's `galaxia`: what the page
+// What is around Notifications in its frame (notify.ts's NotifyHost), through the panel's `lighthouse`: what the page
 // shows (layout.watch, followed again a second after it ends), a notification opened (notify.open), an actor shown
 // (layout.show), the computer's notification (notify.system), a word in the page (notify.say), the reader's choices
 // (its [[settings]]: actors, system), and the pop-ups drawn here -- the panel as tall as they are, and a margin
 // (ui.compact_height; 0: none, the corner out of sight).
 import { createRoot } from "react-dom/client";
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
-import type { Heed, NotifyGalaxia, NotifyHost } from "./notify";
+import type { LighthouseFirstParty } from "@lighthouse/kit/lighthouse-system";
+import type { Heed, NotifyLighthouse, NotifyHost } from "./notify";
 import type { Shown } from "./types";
 
 /** The margin around the pop-ups, inside the panel: room for their shadows (notify.css's body padding). */
@@ -19,11 +19,11 @@ export const heedOf = (s: Record<string, unknown>): Heed => ({
   system: s.system !== false,
 });
 
-/** What the page around the frame does for Notifications, through the panel's `galaxia`. */
-export function frameHost(g: GalaxiaFirstParty, box: HTMLElement, heed: () => Heed): NotifyHost {
+/** What the page around the frame does for Notifications, through the panel's `lighthouse`. */
+export function frameHost(g: LighthouseFirstParty, box: HTMLElement, heed: () => Heed): NotifyHost {
   const root = createRoot(box);
   return {
-    galaxia: g as unknown as NotifyGalaxia,
+    lighthouse: g as unknown as NotifyLighthouse,
     origin: g.origin,
     followShown(fn) {
       let stopped = false,

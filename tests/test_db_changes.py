@@ -1,4 +1,4 @@
-"""The changes a server's databases record for the copies other machines keep (galaxia/core/db/changes.py; DESIGN.md
+"""The changes a server's databases record for the copies other machines keep (lighthouse/core/db/changes.py; DESIGN.md
 step 45, R2): a copy made from a snapshot and kept by `changes` answers is the database, row for row."""
 
 import json
@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import _suite_home  # noqa: E402,F401
 
-from galaxia.core.db import changes as C  # noqa: E402
+from lighthouse.core.db import changes as C  # noqa: E402
 
 
 _OPEN = []

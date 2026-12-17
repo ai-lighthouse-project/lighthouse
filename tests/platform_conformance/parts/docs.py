@@ -6,7 +6,7 @@ Rules held: docs.listing and docs.about of a folder; what a file is (about), a n
 list, a listing's writers and `since`, branches none and refused; the guard's answer for an agent attached to no app
 that refuses (none); the guard of an attached app that asks `edit_guard` (Scribe), and the guard's and
 /api/files/changes' refusals as FastAPI answered them. A file's live document is its editor app's own since
-galaxia-fileedit 0.2 (in the app's backend): its calls -- docs.open, edit, aware, hold, state, save, clear_zone,
+lighthouse-fileedit 0.2 (in the app's backend): its calls -- docs.open, edit, aware, hold, state, save, clear_zone,
 settle, view, put -- refused, 410 gone, in protocol 1.x until 2.0."""
 
 import os

@@ -16,13 +16,13 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses import AnswerError  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.agents.execution.runtime import panels, runner  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import terminal  # noqa: E402
-from galaxia.agents.execution.runtime.errors import NotAtBox, SessionError  # noqa: E402
-from galaxia.agents.knowledge.state import status  # noqa: E402
-from galaxia.agents.model.ask import Asked, Choice  # noqa: E402
+from lighthouse.agents.execution.harnesses import AnswerError  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.agents.execution.runtime import panels, runner  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import terminal  # noqa: E402
+from lighthouse.agents.execution.runtime.errors import NotAtBox, SessionError  # noqa: E402
+from lighthouse.agents.knowledge.state import status  # noqa: E402
+from lighthouse.agents.model.ask import Asked, Choice  # noqa: E402
 
 LOGIN = b"\x1b[2J\x1b[H\x1b[?25lSelect login method:\r\n\r\n > 1. Account with subscription\r\n   2. API key\r\n\r\nEsc to cancel"
 OPTIONS = [{"label": "Account with subscription", "detail": "Pro, Max", "key": ""},
@@ -115,7 +115,7 @@ class PanelsTest(unittest.TestCase):
             self.assertEqual(panels.make("g", "s1", "Claude Code", ["x"]), (None, "no model set"))
         with mock.patch.object(panels, "ask_model", return_value=('{"asks": false}', "")):
             self.assertEqual(panels.make("g", "s1", "Claude Code", ["x"])[0], None)
-        from galaxia.agents.execution.runtime import jobs
+        from lighthouse.agents.execution.runtime import jobs
         done = SimpleNamespace(id="j1", running=False, output="{}", error="")
         with mock.patch.object(jobs, "complete", return_value=done) as complete, \
                 mock.patch.object(jobs, "job", return_value=done):

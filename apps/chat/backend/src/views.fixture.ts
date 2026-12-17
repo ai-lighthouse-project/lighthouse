@@ -1,8 +1,8 @@
 // What Chat's backend's tests of its views of agents (chat.test.ts) read from: an agent's log of the test's own, paged
 // as the agent layer's events.py pages it, and the agent's status as the home lists it.
 import assert from "node:assert/strict";
-import type { Event, Page, PageAsk, Read } from "@galaxia/turns/types";
-import { patched, type Frame } from "@galaxia/turns/patch";
+import type { Event, Page, PageAsk, Read } from "@lighthouse/turns/types";
+import { patched, type Frame } from "@lighthouse/turns/patch";
 
 export const AGENT = "c1";
 export const T = 1_800_000_000;

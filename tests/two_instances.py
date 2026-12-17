@@ -12,7 +12,7 @@ place (no Claude Code, Codex or other harness is started), no app installed, and
     .close()                every instance stopped, then the server -- what a test's tear-down does
     .cli(name, *args)       `lighthouse --home <its folder> ...` -> (exit code, what it said)
     .get(name, path), .post(name, path, body), .call(name, call, args)   its platform's routes, and the page's calls
-    .db(name)               one of the server's databases ("agents", "galaxia", "log", "context"), read-only
+    .db(name)               one of the server's databases ("agents", "lighthouse", "log", "context"), read-only
     .stub(name)             what each stand-in of the instance was given, in order (its stub.log, read)
 
     python tests/two_instances.py serve <root> <app folder>   (step 43, I5b-2: the browser spec's bed,
@@ -32,7 +32,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATABASES = {"agents": "agents/agents.db", "galaxia": "galaxia.db", "log": "log.db", "context": "agents/context.db"}
+DATABASES = {"agents": "agents/agents.db", "lighthouse": "lighthouse.db", "log": "log.db", "context": "agents/context.db"}
 
 
 def free_port() -> int:
@@ -48,17 +48,17 @@ class Bed:
         self.homes = {n: os.path.join(self.root, n) for n in names}
         self.ports: Dict[str, int] = {}
         base = {k: v for k, v in os.environ.items()
-                if not k.startswith(("GALAXIA_", "AG_", "GX_", "CLAUDE_CODE", "CLAUDECODE", "CODEX_"))
+                if not k.startswith(("LIGHTHOUSE_", "AG_", "GX_", "CLAUDE_CODE", "CLAUDECODE", "CODEX_"))
                 and k != "PYTHONPATH"}
-        base.update({"PYTHONPATH": ROOT, "GALAXIA_STUB_HARNESS": "1", "GALAXIA_APPS_INDEX": "", "GX_TESTING": "1",
-                     "GALAXIA_PYTHON": sys.executable})
+        base.update({"PYTHONPATH": ROOT, "LIGHTHOUSE_STUB_HARNESS": "1", "LIGHTHOUSE_APPS_INDEX": "", "GX_TESTING": "1",
+                     "LIGHTHOUSE_PYTHON": sys.executable})
         self.env = base
-        #: (2026-12-15) settings of one instance alone, over `env` (an app installed on one only: its GALAXIA_APPS_PATH)
+        #: (2026-12-15) settings of one instance alone, over `env` (an app installed on one only: its LIGHTHOUSE_APPS_PATH)
         self.envs: Dict[str, Dict[str, str]] = {}
 
     def make(self) -> "Bed":
-        from galaxia.core import home as homes
-        from galaxia.agents.context.building import TEMPLATE
+        from lighthouse.core import home as homes
+        from lighthouse.agents.context.building import TEMPLATE
         homes.mark_server(self.server)
         for home in self.homes.values():
             os.makedirs(os.path.join(home, "work"), exist_ok=True)
@@ -69,11 +69,11 @@ class Bed:
 
     def _env(self, name: str) -> Dict[str, str]:
         home = self.homes[name]
-        return dict(self.env, **self.envs.get(name, {}), GALAXIA_HOME=home, GALAXIA_STUB_LOG=os.path.join(home, "stub.log"))
+        return dict(self.env, **self.envs.get(name, {}), LIGHTHOUSE_HOME=home, LIGHTHOUSE_STUB_LOG=os.path.join(home, "stub.log"))
 
     def cli(self, name: str, *args: str, timeout: float = 300) -> Tuple[int, str]:
         home = self.homes[name]
-        done = subprocess.run([sys.executable, "-P", "-m", "galaxia.cli", "--home", home, *args], env=self._env(name),
+        done = subprocess.run([sys.executable, "-P", "-m", "lighthouse.cli", "--home", home, *args], env=self._env(name),
                               capture_output=True, text=True, timeout=timeout, cwd=home)
         return done.returncode, (done.stdout + done.stderr).strip()
 
@@ -123,7 +123,7 @@ class Bed:
             return exc.code, exc.read().decode()[:2000]
 
     def call(self, name: str, call: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        from galaxia.testing.system import System
+        from lighthouse.testing.system import System
         with System(self.ports[name], timeout=120) as s:
             return s.call(call, args or {})
 
@@ -148,10 +148,10 @@ class Bed:
 
 def serve(root: str, app_folder: str) -> int:
     """(module doc) The browser spec's bed: said as one line of JSON, run till stdin closes."""
-    from galaxia.testing.apps import installed
-    from galaxia_interface.manifest import load
+    from lighthouse.testing.apps import installed
+    from lighthouse_interface.manifest import load
     bed = Bed(root)
-    bed.env["GALAXIA_APPS_PATH"] = installed([app_folder], os.path.join(bed.root, "apps-path"))
+    bed.env["LIGHTHOUSE_APPS_PATH"] = installed([app_folder], os.path.join(bed.root, "apps-path"))
     bed.make()
     try:
         bed.start("a")

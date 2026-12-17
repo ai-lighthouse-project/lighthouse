@@ -1,14 +1,14 @@
-// The `galaxia` object as an app's backend has it: the definition's calls (calls.gen.ts) and what the SDK adds -- each
-// handler's registration, `agents.tell`, `events.on` -- as galaxia_app's Lighthouse and Here are.
-import type { GalaxiaStream } from "@galaxia/protocol";
+// The `lighthouse` object as an app's backend has it: the definition's calls (calls.gen.ts) and what the SDK adds -- each
+// handler's registration, `agents.tell`, `events.on` -- as lighthouse_app's Lighthouse and Here are.
+import type { LighthouseStream } from "@lighthouse/protocol";
 import type { Caller, Instance, Link, Request, Response, ToolAnswer } from "./answers.ts";
-import type { GalaxiaCalls, HereAgents, HereCalls, HereEvents, JSONObject } from "./calls.gen.ts";
+import type { LighthouseCalls, HereAgents, HereCalls, HereEvents, JSONObject } from "./calls.gen.ts";
 
 /** What a handler may return: its value, or a promise of it. */
 export type Maybe<T> = T | Promise<T>;
 
 /** An event as the group's log has it (events.read, events.subscribe, events.on). */
-export interface GalaxiaEvent {
+export interface LighthouseEvent {
   row_id: number;
   type: string;
   payload: JSONObject;
@@ -57,10 +57,10 @@ export interface JobEnded {
   status: string;
 }
 
-/** The object bound to one instance (`galaxia.at(instance)`): every call of the instance's, and the SDK's own. */
+/** The object bound to one instance (`lighthouse.at(instance)`): every call of the instance's, and the SDK's own. */
 export interface Here extends Omit<HereCalls, "agents" | "events"> {
   readonly instance: Instance;
-  readonly galaxia: Galaxia;
+  readonly lighthouse: Lighthouse;
   readonly agents: HereAgents & {
     /** `text` in the context of the agent `channel` -- one attached -- or of every one attached: a context_stream from
      * the stream `source` (the app's label), by `author`, at `timestamp` (now). Capability `context`. */
@@ -76,7 +76,7 @@ export interface Here extends Omit<HereCalls, "agents" | "events"> {
      * the instance closes. */
     on(
       types: string[],
-      fn: (here: Here, event: GalaxiaEvent) => Maybe<unknown>,
+      fn: (here: Here, event: LighthouseEvent) => Maybe<unknown>,
       options?: {
         agent?: string;
         /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
@@ -94,7 +94,7 @@ export type RouteValues<P extends string> = P extends `${string}<${infer N}...>$
     : Record<never, string>;
 
 /** A route's function: fn(here, data, values, request) -> JSON, or a Response. `data`: a GET's query, else its JSON body
- * (`raw`: its bytes). Throwing Invalid answers 400, Refused 403, NotFound 404, Busy 409, another GalaxiaError 500. */
+ * (`raw`: its bytes). Throwing Invalid answers 400, Refused 403, NotFound 404, Busy 409, another LighthouseError 500. */
 export type Route<P extends string, D> = (
   here: Here,
   data: D,
@@ -103,7 +103,7 @@ export type Route<P extends string, D> = (
 ) => Maybe<unknown>;
 
 /** The handlers an app registers, and the calls of its own, on the unbound object. */
-export interface GalaxiaOwn {
+export interface LighthouseOwn {
   readonly tools: {
     /** fn(here, args, caller) answers the app's tool `name`: a ToolResult, text, JSON (nothing: "done"). caller.agent:
      * the agent's (null: the user's, from its panel -- caller.panel says which). */
@@ -114,7 +114,7 @@ export interface GalaxiaOwn {
     onAttached<F extends (here: Here, channel: string) => Maybe<unknown>>(fn: F): F;
     onDetached<F extends (here: Here, channel: string) => Maybe<unknown>>(fn: F): F;
   };
-  readonly instances: GalaxiaCalls["instances"] & {
+  readonly instances: LighthouseCalls["instances"] & {
     /** fn(here, args): a new instance -> {title?, data?}, what the app sets of it (nothing: nothing). */
     onOpen<F extends (here: Here, args: JSONObject) => Maybe<{ title?: string; data?: JSONObject } | null | void>>(
       fn: F,
@@ -149,7 +149,7 @@ export interface GalaxiaOwn {
     /** fn(here, panel): that panel gone -- closed, reloaded, its page left. */
     onClose<F extends (here: Here, panel: string) => Maybe<unknown>>(fn: F): F;
   };
-  readonly settings: GalaxiaCalls["settings"] & {
+  readonly settings: LighthouseCalls["settings"] & {
     /** fn(settings): the user changed the app's settings -- all of them now, {name: value}. */
     onChange<F extends (settings: JSONObject) => Maybe<unknown>>(fn: F): F;
   };
@@ -158,7 +158,7 @@ export interface GalaxiaOwn {
      * the app learns of it until it closes, its place kept. */
     on(
       types: string[],
-      fn: (here: Here, event: GalaxiaEvent) => Maybe<unknown>,
+      fn: (here: Here, event: LighthouseEvent) => Maybe<unknown>,
       options?: {
         agent?: string;
         /** @deprecated the agent, as it was named before: use `agent` */ channel?: string;
@@ -174,7 +174,7 @@ export interface GalaxiaOwn {
   readonly commands: {
     /** (1.4) fn(target) runs the manifest's [[commands]] `name`, picked by the user -- in the command palette, at a
      * menu its [[menus]] offer it in, or on its [[status]] item -- `target` what it was picked on and nothing else
-     * ({point, ...}: the interface's README, "Contributions"). What it answers is the app's own; a GalaxiaError's words
+     * ({point, ...}: the interface's README, "Contributions"). What it answers is the app's own; a LighthouseError's words
      * are shown to the user. */
     handle<F extends (target: JSONObject) => Maybe<unknown>>(name: string, fn: F): F;
   };
@@ -190,8 +190,8 @@ export interface GalaxiaOwn {
   };
 }
 
-/** The `galaxia` object an app's backend is given (connect()'s, or FakeGalaxia's). */
-export interface Galaxia extends Omit<GalaxiaCalls, keyof GalaxiaOwn>, GalaxiaOwn {
+/** The `lighthouse` object an app's backend is given (connect()'s, or FakeLighthouse's). */
+export interface Lighthouse extends Omit<LighthouseCalls, keyof LighthouseOwn>, LighthouseOwn {
   /** Its name, and its label (its manifest's). */
   readonly app: string;
   readonly label: string;
@@ -214,4 +214,4 @@ export interface Galaxia extends Omit<GalaxiaCalls, keyof GalaxiaOwn>, GalaxiaOw
   close(): void;
 }
 
-export type { GalaxiaStream, JSONObject, Response };
+export type { LighthouseStream, JSONObject, Response };

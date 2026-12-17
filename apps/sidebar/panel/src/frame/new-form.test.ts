@@ -3,7 +3,7 @@
 // lines, each opening its own box; none is offered in the form (an app with its agent drawn there twice, once for each
 // harness, its mark at its full size, and started on This Mac whatever machine the line picked).
 import { describe, expect, it, vi } from "vitest";
-import { harnessInfoOf } from "@galaxia/ui/home/testing";
+import { harnessInfoOf } from "@lighthouse/ui/home/testing";
 
 // (jsdom has no matchMedia, which the list's hover card asks as its module loads)
 vi.hoisted(() => {
@@ -14,7 +14,7 @@ vi.hoisted(() => {
     removeEventListener() {},
   })) as never;
 });
-vi.mock("./features", () => ({ galaxia: { origin: "http://galaxia.test", system: {} } }));
+vi.mock("./features", () => ({ lighthouse: { origin: "http://lighthouse.test", system: {} } }));
 
 import { state } from "../page/state";
 import { setListPage } from "../list/link";
@@ -50,7 +50,7 @@ describe("the list's form for a new agent", () => {
     expect(form.querySelector<HTMLButtonElement>("button.primary")?.value).toBe("claude");
     expect(form.querySelector(".desc")?.textContent).toBe("New agent in test · on gcpt");
     // a start on another Lighthouse of this server: its own folders browsed (listed there, for a start in this group)
-    state.adding = { gatherer: "test", harness: "claude", machine: "galaxia:c2" } as typeof state.adding;
+    state.adding = { gatherer: "test", harness: "claude", machine: "lighthouse:c2" } as typeof state.adding;
     expect(newForm().querySelector(".browse-btn")).not.toBeNull();
   });
 

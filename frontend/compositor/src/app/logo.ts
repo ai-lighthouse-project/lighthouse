@@ -1,4 +1,4 @@
-// GALAXIA'S MARK, as the page's top bar draws it (Chrome.tsx): written by frontend/packages/ui/art/logo.py between
+// LIGHTHOUSE'S MARK, as the page's top bar draws it (Chrome.tsx): written by frontend/packages/ui/art/logo.py between
 // the markers below -- three robot actors floating round a galaxy, its arms out to their antennas, on a night sky of
 // its own (so the same on the light and dark themes).
 // prettier-ignore

@@ -1,5 +1,5 @@
 {
-  // Its tests: Node's. And what reads the disk (node/: `@galaxia/protocol/node`), Node's alone.
+  // Its tests: Node's. And what reads the disk (node/: `@lighthouse/protocol/node`), Node's alone.
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node"] },
   "include": ["src", "node"],

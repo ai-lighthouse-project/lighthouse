@@ -44,7 +44,7 @@ export const listingVia =
     };
   };
 
-/** A ListFolders by the platform's docs.listing (`listing`: galaxia.docs.listing, or what asks it): the folders of
+/** A ListFolders by the platform's docs.listing (`listing`: lighthouse.docs.listing, or what asks it): the folders of
  * `dir`, every entry read under "/" -- folders alone, hidden ones left out. */
 export const listVia =
   (listing: (dir: string, root: string) => Promise<unknown>): ListFolders =>

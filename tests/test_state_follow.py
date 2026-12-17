@@ -1,4 +1,4 @@
-"""The reducer followed over a home (galaxia/agents/knowledge/state/follow.py): what it says of each agent is what the
+"""The reducer followed over a home (lighthouse/agents/knowledge/state/follow.py): what it says of each agent is what the
 home lists, on a gatherer ag's own server wrote, as the hooks send their records -- the platform's follower, caught up
 at each read, or each read's own; a snapshot resumed says what a replay from the start says, having read only what came
 after; changes come by version; a database made again is read from its start; a ring of the hub wakes it; AgentAPI's
@@ -20,25 +20,25 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses import records  # noqa: E402
-from galaxia.agents.model.errors import NotFound  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.model.state import StatusCode  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import tail  # noqa: E402
-from galaxia.agents.service.handlers.testing import parts as agent_parts  # noqa: E402
-from galaxia.agents.knowledge.state import follow
-from galaxia.agents.knowledge import feed
-from galaxia.agents.execution.harnesses.base import Fact, Facts  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses import records  # noqa: E402
+from lighthouse.agents.model.errors import NotFound  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.model.state import StatusCode  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import tail  # noqa: E402
+from lighthouse.agents.service.handlers.testing import parts as agent_parts  # noqa: E402
+from lighthouse.agents.knowledge.state import follow
+from lighthouse.agents.knowledge import feed
+from lighthouse.agents.execution.harnesses.base import Fact, Facts  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "probe"))
 import replay  # noqa: E402 - tests/probe/replay.py, the developer's tool
 
@@ -184,7 +184,7 @@ class FollowTest(HomeTest):
         follower.catch_up()
         theirs = self.agents()["crew"]["user_turn_last"]
         self.assertEqual(theirs, self.agents()["crew"]["last"])
-        envelope = 'Message from actor a2, "Tests" (answer it with: galaxia actors send a2 "..."): they pass'
+        envelope = 'Message from actor a2, "Tests" (answer it with: lighthouse actors send a2 "..."): they pass'
         self.record("crew", {"type": "delivered", "id": "delivered:1", "payload": {
             "text": envelope, "cid": "chat:1", "sender": {"from": "actor", "id": "a2", "name": "Tests",
                                                           "text": "they pass"}}})

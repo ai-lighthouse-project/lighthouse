@@ -9,16 +9,16 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia.agents.context.manager  # noqa: E402,F401
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store.paths import db_path  # noqa: E402
-from galaxia.agents.context.store.paths import log_db  # noqa: E402
+import lighthouse.agents.context.manager  # noqa: E402,F401
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store.paths import db_path  # noqa: E402
+from lighthouse.agents.context.store.paths import log_db  # noqa: E402
 from joined import joined  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.interface import Jobs  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.interface import Jobs  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager, ProactiveContextManagerConfig  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager.read import sections  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
 import codex_items as codex  # noqa: E402
 from test_core import PREAMBLE, Base, ScriptedLLM, agent, conversation, user  # noqa: E402
 from channels import ch  # noqa: E402
@@ -139,11 +139,11 @@ class GuideTest(JoinBase):
         self.assertEqual(with_guide.tokens, without.tokens)                  # `own`: the policy's arranging
 
     def store(self):
-        from galaxia.agents.context.manager import Store
+        from lighthouse.agents.context.manager import Store
         return Store(self.m._conn("w"), "w")
 
     def request(self):
-        from galaxia.agents.context.interface.policy import Read
+        from lighthouse.agents.context.interface.policy import Read
         return Read("w", ch("c1"), store.high_water(self.m._conn("w")))
 
 
@@ -293,7 +293,7 @@ class JoinTest(JoinBase):
     def test_the_index_reads_the_oldest_requests_and_no_further(self):
         """(the oldest first, a page at a time) the index of a build's sections reads the other channels' requests
         only as far as its budget takes them -- a page or so of 400 -- not every one of them."""
-        from galaxia.agents.context.store import events
+        from lighthouse.agents.context.store import events
         self.small_index()
         self.other_session(turns=400)
         self.put(PREAMBLE + [user("new work", 1000)], channel="c2")

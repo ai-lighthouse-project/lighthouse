@@ -1,5 +1,5 @@
-// One end of a connection that speaks galaxia_interface's protocol (protocol.py) -- an app's backend over its stdin and
-// stdout, a panel over its WebSocket (/_galaxia/ws) -- once its hellos are exchanged: requests and replies both ways,
+// One end of a connection that speaks lighthouse_interface's protocol (protocol.py) -- an app's backend over its stdin and
+// stdout, a panel over its WebSocket (/_lighthouse/ws) -- once its hellos are exchanged: requests and replies both ways,
 // each by its id (this side's odd, or even), streams of items both ways, a stream cancelled, events told, every call and
 // stream failed as the connection goes. What carries the messages (and their bytes: bytes.ts) is the transport's.
 //
@@ -12,8 +12,8 @@
 //   {event: name, args}                  told, never answered (PeerOptions.event)
 //   protocol.*                           the connection's own calls, answered whatever the side is: protocol.echo, a
 //                                        two-way stream sending back each item it is sent until either side ends it
-import { failure, type GalaxiaError } from "./errors.ts";
-import { makeHeldStream, makeStream, type GalaxiaStream } from "./stream.ts";
+import { failure, type LighthouseError } from "./errors.ts";
+import { makeHeldStream, makeStream, type LighthouseStream } from "./stream.ts";
 
 /** A message: its JSON, its bytes in place. */
 export type Message = Record<string, unknown>;
@@ -167,7 +167,7 @@ export class Peer {
     name: string,
     args?: Record<string, unknown> | null,
     stream?: StreamTo | null,
-    refuse?: () => GalaxiaError | null,
+    refuse?: () => LighthouseError | null,
   ): { id: number; promise: Promise<unknown> } {
     const id = (this.#seq += 2);
     const promise = new Promise<unknown>((resolve, reject) => {
@@ -180,13 +180,13 @@ export class Peer {
     return { id, promise };
   }
 
-  /** A call answered by a stream, as a GalaxiaStream: closed from this side, it is cancelled (if the connection is
+  /** A call answered by a stream, as a LighthouseStream: closed from this side, it is cancelled (if the connection is
    * still open). */
   stream<T = unknown>(
     name: string,
     args?: Record<string, unknown> | null,
-    refuse?: () => GalaxiaError | null,
-  ): GalaxiaStream<T> {
+    refuse?: () => LighthouseError | null,
+  ): LighthouseStream<T> {
     return makeStream<T>((item, end) => {
       const { id, promise } = this.ask(name, args, { item: item as (v: unknown) => void, end }, refuse);
       promise.catch((e: Error) => end(e));
@@ -201,7 +201,7 @@ export class Peer {
     name: string,
     args?: Record<string, unknown> | null,
     signal?: CancelSignal | null,
-  ): Promise<{ value: unknown } | { id: number; stream: GalaxiaStream<unknown> }> {
+  ): Promise<{ value: unknown } | { id: number; stream: LighthouseStream<unknown> }> {
     let streamed = false,
       to: StreamTo | null = null,
       id = 0;

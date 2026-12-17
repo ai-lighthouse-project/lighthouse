@@ -7,10 +7,10 @@
 // command or a reply opened, an earlier turn's commands asked for, the chat shown again at a turn -- comes back the
 // same way. Drawn again with its pane (`drawn`).
 import { create } from "zustand";
-import type { HarnessBlocks } from "@galaxia/ui/md";
-import { inkOf } from "@galaxia/ui/stage/model";
-import type { GalaxiaPopup } from "@galaxia/kit/galaxia";
-import { galaxia } from "../../core/features";
+import type { HarnessBlocks } from "@lighthouse/ui/md";
+import { inkOf } from "@lighthouse/ui/stage/model";
+import type { LighthousePopup } from "@lighthouse/kit/lighthouse";
+import { lighthouse } from "../../core/features";
 import { fetchEarlier, isBare, isStub, readTurn } from "../earlier";
 import { isOutlined } from "../view";
 import { filesClient, keptFiles, loadFiles, wantLine, wantWhole, type FilesOf } from "../files";
@@ -44,8 +44,8 @@ export type CardAction =
   | { openAt: number | null; side: boolean };
 export type CardSaid = CardAction & { scope: number };
 
-let popup: GalaxiaPopup | null = null,
-  opening: Promise<GalaxiaPopup | null> | null = null;
+let popup: LighthousePopup | null = null,
+  opening: Promise<LighthousePopup | null> | null = null;
 let anchor: HTMLElement | null = null,
   kind = "now",
   info: KeyedActor | null = null,
@@ -189,7 +189,7 @@ function open(r: HTMLElement, grow: boolean, from: Pane | null = null): void {
   if (opening) return;
   const box = anchorRect(r);
   const w = Math.max(420, Math.min(640, box.w + 80)); // (the page keeps it within its own width)
-  opening = galaxia.ui
+  opening = lighthouse.ui
     .popup("lines", { anchor: box, place: "above", width: w, height: [120, 640], close: "hover" })
     .then(
       (got) => {

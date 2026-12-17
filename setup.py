@@ -1,20 +1,20 @@
 """The build steps pyproject.toml can't say.
 
-The platform (galaxia/platform/ into its dist/platform.mjs), the page and the panel kit it serves, built from frontend/
-into galaxia/platform/static/ and panel_kit/, and the shipped apps' panels and TypeScript backends
+The platform (lighthouse/platform/ into its dist/platform.mjs), the page and the panel kit it serves, built from frontend/
+into lighthouse/platform/static/ and panel_kit/, and the shipped apps' panels and TypeScript backends
 (apps/<name>/panel/ into its dist/, apps/<name>/backend/ into its dist/backend.mjs) -- `node build.mjs`, at the
 repository's root -- when a wheel is built from a checkout (`pip install .`, `pip install git+...`), so the wheel
 carries them. With no Node to build them, the wheel goes without them: the agent layer alone needs no Node.
 An editable install (`pip install -e .`) builds nothing: the platform builds them when it first starts. From an sdist
 (PyPI's) they come built, and nothing runs.
 
-The apps Lighthouse ships (apps/, at the repository's root: no package), copied into the wheel's galaxia/platform/apps/ --
+The apps Lighthouse ships (apps/, at the repository's root: no package), copied into the wheel's lighthouse/platform/apps/ --
 after the build above, so with their backends built; not what their packages install (node_modules) -- where the
 platform finds them once installed (its shared/build_paths.ts; the context sources' found.py). An editable install
 copies nothing: the platform finds them in the checkout. An sdist carries apps/ (MANIFEST.in).
 
-The apps' contract as data (galaxia/platform/protocols/), copied into the wheel's galaxia_interface/data/, its own copy
-(galaxia_interface/__init__.py reads it there; in a checkout, and so in an editable install, it reads protocols/)."""
+The apps' contract as data (lighthouse/platform/protocols/), copied into the wheel's lighthouse_interface/data/, its own copy
+(lighthouse_interface/__init__.py reads it there; in a checkout, and so in an editable install, it reads protocols/)."""
 
 import os
 import shutil
@@ -84,20 +84,20 @@ class Build(build):
 
 class BuildPy(build_py):
     """build_py, and apps/ copied into the package (module doc): all of it, as it is in the checkout, but what a run
-    or a build left there; and the apps' contract as data, into galaxia_interface's own copy (module doc)."""
+    or a build left there; and the apps' contract as data, into lighthouse_interface's own copy (module doc)."""
 
     def run(self):
         super().run()
         if getattr(self, "editable_mode", False):
             return
-        protocols = os.path.join(ROOT, "galaxia", "platform", "protocols")
+        protocols = os.path.join(ROOT, "lighthouse", "platform", "protocols")
         if os.path.isfile(os.path.join(protocols, "definition.json")):
-            shutil.copytree(protocols, os.path.join(self.build_lib, "galaxia_interface", "data"), dirs_exist_ok=True,
+            shutil.copytree(protocols, os.path.join(self.build_lib, "lighthouse_interface", "data"), dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         shipped = os.path.join(ROOT, "apps")
         if not os.path.isdir(shipped):
             return
-        shutil.copytree(shipped, os.path.join(self.build_lib, "galaxia", "platform", "apps"),
+        shutil.copytree(shipped, os.path.join(self.build_lib, "lighthouse", "platform", "apps"),
                         dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "node_modules"))
 
 

@@ -7,7 +7,7 @@
 // So as a bar is pressed, each frame beside it is made, once, as large as its pane can grow in the drag (by the length
 // of the panes on the bar's other side), held against its pane's far side -- the side away from the bar -- and clipped
 // by its pane; and its panel is told, at each move, what its pane shows of it: its kit (frontend/packages/kit's
-// galaxia.js, `showVisible`) lays the panel's page out to that, where it shows. The panel follows the bar, laid out
+// lighthouse.js, `showVisible`) lays the panel's page out to that, where it shows. The panel follows the bar, laid out
 // anew at each move, and the page never waits for it. Let go, each frame takes its pane's size, once, and its panel
 // lays itself out as before. A frame is made larger only once its panel says it lays itself out to what shows -- never,
 // a moment, laid out at a size no part of which shows; a panel that doesn't say so (not connected yet) keeps its frame

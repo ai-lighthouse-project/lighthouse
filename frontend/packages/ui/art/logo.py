@@ -8,7 +8,7 @@ sail, the lighthouse's beam sweeping out over the sea above them -- with the ava
   src/app/Chrome.tsx); it brings its own sky, so it is the same on the light and dark themes, and a frame in the robots'
   colours round it, so it stands apart from a bar as dark as it;
 - frontend/compositor/index.html, between <!--FAVICON--> and <!--/FAVICON-->: the same, framed, as the page's icon;
-- frontend/compositor/public/icons/galaxia.svg: that icon, as a file;
+- frontend/compositor/public/icons/lighthouse.svg: that icon, as a file;
 - the app's icon, the sky the icon itself (no frame: the Dock's own edge is its), as pictures (PNG, drawn by a headless Chrome: $CHROME, else where it is
   installed): frontend/compositor/public/icons/, what the page's manifest names -- the icon a browser installs the page as an app
   with, as Chrome's "Install" does, and puts in the Dock or the task bar -- and frontend/desktop/icon.png, the desktop app's
@@ -34,7 +34,7 @@ from kit import CREAM, P, face, shine  # noqa: E402
 ROOT = os.path.join(HERE, "..", "..", "..", "..")
 PAGE = os.path.join(ROOT, "frontend", "compositor", "index.html")
 MARK = os.path.join(ROOT, "frontend", "compositor", "src", "app", "logo.ts")
-ICON = os.path.join(ROOT, "frontend", "compositor", "public", "icons", "galaxia.svg")
+ICON = os.path.join(ROOT, "frontend", "compositor", "public", "icons", "lighthouse.svg")
 ICONS = os.path.join(ROOT, "frontend", "compositor", "public", "icons")
 DESKTOP_ICON = os.path.join(ROOT, "frontend", "desktop", "icon.png")
 DESKTOP_ICNS = os.path.join(ROOT, "frontend", "desktop", "icon.icns")
@@ -43,8 +43,8 @@ DESKTOP_ICNS = os.path.join(ROOT, "frontend", "desktop", "icon.icns")
 # "tile", the sky to the canvas's edges, its corners rounded, for where an icon is shown as it is; "full", the sky square
 # to its edges, the galaxy inside the middle 80% every mask keeps (a "maskable" icon: Chrome on macOS cuts it to the
 # Dock's rounded square, Safari to its own)
-APP_ICONS = [("galaxia-192.png", "tile", 192), ("galaxia-512.png", "tile", 512), ("galaxia-maskable-192.png", "full", 192),
-             ("galaxia-maskable-512.png", "full", 512), ("apple-touch-icon.png", "full", 180)]
+APP_ICONS = [("lighthouse-192.png", "tile", 192), ("lighthouse-512.png", "tile", 512), ("lighthouse-maskable-192.png", "full", 192),
+             ("lighthouse-maskable-512.png", "full", 512), ("apple-touch-icon.png", "full", 180)]
 
 f = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")  # noqa: E731
 
@@ -349,7 +349,7 @@ def icns(png, out):
     """The 1024 picture `png` as a macOS icon file (.icns, every size the Finder and the Dock ask for), by macOS's own
     sips and iconutil: the desktop app's bundle's (frontend/desktop/scripts/bundle.mjs)."""
     with tempfile.TemporaryDirectory() as tmp:
-        kit = os.path.join(tmp, "galaxia.iconset")
+        kit = os.path.join(tmp, "lighthouse.iconset")
         os.makedirs(kit)
         for px in (16, 32, 128, 256, 512):
             for scale in (1, 2):

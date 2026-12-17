@@ -1,5 +1,5 @@
 """The page's own connection (DESIGN.md, "The end", step 3): a WebSocket from the platform's page
-to its own origin's /_galaxia/ws, speaking the protocol a panel's does, its calls dispatched by the one dispatcher and
+to its own origin's /_lighthouse/ws, speaking the protocol a panel's does, its calls dispatched by the one dispatcher and
 capability check as the compositor's -- Lighthouse's own, trusted as a first party app: the system
 tier and the public calls that need no instance, bound to no instance unless a call names one. Checked as the page's
 routes are: the page's own origin, to this host as named. And the Terminal view's calls over it, as the page makes them
@@ -17,8 +17,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import Platform, HomeBase, Panel, until  # noqa: E402
-from galaxia_interface import definition  # noqa: E402
+from lighthouse.testing import Platform, HomeBase, Panel, until  # noqa: E402
+from lighthouse_interface import definition  # noqa: E402
 
 
 class PageSocketTest(HomeBase):
@@ -32,7 +32,7 @@ class PageSocketTest(HomeBase):
         with open(fake, "w") as fh:                       # (a name's event, what Chat sent: the agent layer's own
             fh.write(FAKE_AG)                             # writes, with ag's code, no `ag home insert`)
         env = mock.patch.dict(os.environ, {
-            "GALAXIA_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": os.path.join(self.tmp.name, "fake.log"),
+            "LIGHTHOUSE_STUB_HARNESS": f"{sys.executable} {fake}", "FAKE_AG_LOG": os.path.join(self.tmp.name, "fake.log"),
             "FAKE_AG_DELAY": "0", "CLAUDE_CONFIG_DIR": os.path.join(self.tmp.name, "claude")})
         env.start()
         self.addCleanup(env.stop)
@@ -100,13 +100,13 @@ class PageSocketTest(HomeBase):
         self.assertTrue(self.opens(self.d.url, f"127.0.0.1:{self.d.port}"))
 
     def opens(self, origin, host):
-        """Whether a WebSocket to the page's /_galaxia/ws from `origin`, naming `host`, is accepted."""
+        """Whether a WebSocket to the page's /_lighthouse/ws from `origin`, naming `host`, is accepted."""
         from wsproto import ConnectionType, WSConnection
         from wsproto.events import AcceptConnection, RejectConnection, Request
         sock = socket.create_connection(("127.0.0.1", self.d.port), timeout=10)
         try:
             ws = WSConnection(ConnectionType.CLIENT)
-            sock.sendall(ws.send(Request(host=host, target="/_galaxia/ws",
+            sock.sendall(ws.send(Request(host=host, target="/_lighthouse/ws",
                                          extra_headers=[(b"origin", origin.encode())] if origin else [])))
             while True:
                 data = sock.recv(65536)

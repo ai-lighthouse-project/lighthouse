@@ -1,9 +1,9 @@
 // The server's answers, whole, for tests: each type's fields that are always there given a plain value -- empty, none,
 // at rest -- and what a test gives over them, so a test says only what it is about, and its answers keep the server's
 // shape (./types.gen.ts) as it changes.
-import { FakeGalaxia, type FakeOptions } from "@galaxia/kit/testing";
-import { TYPED } from "@galaxia/protocol";
-import { galaxia, provide, type PageGalaxia } from "../features";
+import { FakeLighthouse, type FakeOptions } from "@lighthouse/kit/testing";
+import { TYPED } from "@lighthouse/protocol";
+import { lighthouse, provide, type PageLighthouse } from "../features";
 import type * as api from "./types";
 
 /** An app found, as the host lists it: one per group, joining the task it is added to, giving agents nothing. */
@@ -439,7 +439,7 @@ export const noticeOf = (more: Partial<api.AppNotices["notices"][number]> = {}):
  * request's query or body, and kept in `fake.calls` under that name (`fake.made`) -- as they were before Chat's backend
  * made them. Any other path: not found, as the fake says. */
 const HISTORY = /^history\/(outline|search|export|complete)$/;
-async function historyRequest(fake: FakeGalaxia, args: Record<string, unknown>): Promise<unknown> {
+async function historyRequest(fake: FakeLighthouse, args: Record<string, unknown>): Promise<unknown> {
   const m = HISTORY.exec(String(args.path));
   const name = m ? `history.${m[1]}` : "";
   if (!m || !(name in fake.answers))
@@ -455,12 +455,12 @@ async function historyRequest(fake: FakeGalaxia, args: Record<string, unknown>):
   return typeof a === "function" ? await (a as (x: Record<string, unknown>) => unknown)(given) : a;
 }
 
-/** A fake `galaxia` (@galaxia/kit/testing's FakeGalaxia) as Chat's panel has it -- Chat, first party, asking `chat`,
- * bound to no instance (an agent pane's) -- and put in the panel's registry (core/features/galaxia.ts) for the parts
+/** A fake `lighthouse` (@lighthouse/kit/testing's FakeLighthouse) as Chat's panel has it -- Chat, first party, asking `chat`,
+ * bound to no instance (an agent pane's) -- and put in the panel's registry (core/features/lighthouse.ts) for the parts
  * under test: the fake, to answer, push into and read back. Its backend's History routes answered as calls
  * (`historyRequest`). */
-export function fakeGalaxia(options: FakeOptions = {}): FakeGalaxia {
-  const fake = new FakeGalaxia({
+export function fakeLighthouse(options: FakeOptions = {}): FakeLighthouse {
+  const fake = new FakeLighthouse({
     manifest: {
       name: "chat",
       label: "Chat",
@@ -472,7 +472,7 @@ export function fakeGalaxia(options: FakeOptions = {}): FakeGalaxia {
   });
   if (!("request" in fake.answers))
     fake.answers.request = (args: Record<string, unknown>) => historyRequest(fake, args);
-  provide(galaxia, { ...(fake.galaxia as unknown as PageGalaxia) });
+  provide(lighthouse, { ...(fake.lighthouse as unknown as PageLighthouse) });
   return fake;
 }
 
@@ -480,11 +480,11 @@ export function fakeGalaxia(options: FakeOptions = {}): FakeGalaxia {
 export type BackendRoute = (agent: string, query: Record<string, unknown>) => unknown;
 
 /**
- * Chat's backend's routes answered for a test, on the fake's `request` (galaxia.request): `chat/<agent>` (its view:
+ * Chat's backend's routes answered for a test, on the fake's `request` (lighthouse.request): `chat/<agent>` (its view:
  * earlier turns by `from`, `to`), `chat/<agent>/files` -- each by `routes`' fn of its name ("view", "files"), given the
  * agent and the request's query, numbers as numbers. Any other path: not found, as the fake says.
  */
-export function backendAnswers(fake: FakeGalaxia, routes: Partial<Record<"view" | "files", BackendRoute>>): void {
+export function backendAnswers(fake: FakeLighthouse, routes: Partial<Record<"view" | "files", BackendRoute>>): void {
   fake.answers.request = async (args: Record<string, unknown>) => {
     const m = /^chat\/([^/]+)(?:\/(files))?$/.exec(String(args.path));
     const fn = m ? routes[(m[2] as "files" | undefined) ?? "view"] : undefined;

@@ -1,5 +1,5 @@
 // (1.13) A call's arguments checked against a tool's input_schema, where no app checks them: a tool with no response
-// (its manifest's `respond` false), which the platform answers itself (galaxia/platform/src/agents/tools.ts). The part of
+// (its manifest's `respond` false), which the platform answers itself (lighthouse/platform/src/agents/tools.ts). The part of
 // JSON Schema tools' schemas use -- `type` (one, or a list), `enum`, `const`, `required`, `properties`,
 // `additionalProperties` false, `items`, `minLength`/`maxLength` (in code points), `pattern` (a Unicode regular
 // expression, found anywhere in the string), `minimum`/`maximum` -- each checked as JSON Schema says; any other keyword

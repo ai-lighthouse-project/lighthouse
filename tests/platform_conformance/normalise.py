@@ -30,7 +30,7 @@ from typing import Any, Dict, Optional
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
 HEX16 = re.compile(r"\b[0-9a-f]{16}\b")
 HEX = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{12,40}\b")     # a staging's, a notice's, a commit's
-APPS_DIR = re.compile(r"/[^\s\"']*/galaxia-apps-[A-Za-z0-9_]+")                # the harness's folder of the apps installed
+APPS_DIR = re.compile(r"/[^\s\"']*/lighthouse-apps-[A-Za-z0-9_]+")                # the harness's folder of the apps installed
 UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
 PORT = re.compile(r"\b(127\.0\.0\.1|localhost):(\d{2,5})\b")
 DIGITS = re.compile(r"\b[0-9]{12,40}\b")      # an id of hexadecimal digits that are digits alone, said in text

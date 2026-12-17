@@ -1,9 +1,9 @@
 // SETTINGS' MACHINES, as plain rules (MachinesPage.tsx draws them; store.ts reads what they work on): the machines --
 // This Mac first, each in words: its kind, whether it is connected and since when, its Python, the folder copied in --
 // and the form that adds one, by its kind.
-import { agentsOn, inSentence, THIS_MAC } from "@galaxia/ui/home/executors";
-import { actorTitle } from "@galaxia/ui/home/tasks";
-import type { Actor } from "@galaxia/ui/home/types";
+import { agentsOn, inSentence, THIS_MAC } from "@lighthouse/ui/home/executors";
+import { actorTitle } from "@lighthouse/ui/home/tasks";
+import type { Actor } from "@lighthouse/ui/home/types";
 import { FOLDERS, LOCAL, type Details, type Job, type Listed, type Machine, type Server } from "./types";
 
 /** The machines shown: machines.list's (This Mac first, as it says them), each with what machines.details knows of
@@ -123,14 +123,14 @@ export function agentsSaid(m: Machine): string {
 
 /** (step 27) The Lighthouse home started on a machine, in words: whether it answers, its home and port there. */
 export function homeSaid(s: Server, now = new Date()): string {
-  const where = `${s.home || "~/.galaxia"}, port ${s.port || 4200}`;
+  const where = `${s.home || "~/.lighthouse"}, port ${s.port || 4200}`;
   if (s.state === "running") return `A Lighthouse server of its own runs here (${where})`;
   if (s.state === "stopped") return `A Lighthouse server of its own here is stopped (${where})`;
   const started = s.started ? `, started ${when(s.started, now)}` : "";
   return `A Lighthouse server of its own here (${where})${started}: not asked now`;
 }
 
-/** The agents whose own executor runs on each machine, by its name, each as named (@galaxia/ui's `agentsOn`): of the
+/** The agents whose own executor runs on each machine, by its name, each as named (@lighthouse/ui's `agentsOn`): of the
  * home (its open instances, its groups) and the apps found (which have the [executor] role). */
 export function runningOn(
   home: {

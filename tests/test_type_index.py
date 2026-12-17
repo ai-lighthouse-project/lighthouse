@@ -17,13 +17,13 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents import log as agent_log  # noqa: E402
-from galaxia.agents.knowledge.agents import agent_records  # noqa: E402
-from galaxia.agents.knowledge.history import programs, senders  # noqa: E402
-from galaxia.agents.model import event_types  # noqa: E402
-from galaxia.core.log import schema as log_schema, store as log_store  # noqa: E402
+from lighthouse.agents import log as agent_log  # noqa: E402
+from lighthouse.agents.knowledge.agents import agent_records  # noqa: E402
+from lighthouse.agents.knowledge.history import programs, senders  # noqa: E402
+from lighthouse.agents.model import event_types  # noqa: E402
+from lighthouse.core.log import schema as log_schema, store as log_store  # noqa: E402
 
-CODE = "print(galaxia.machine.run(command='ls')['output'])"
+CODE = "print(lighthouse.machine.run(command='ls')['output'])"
 SHA = hashlib.sha256(CODE.encode("utf-8")).hexdigest()
 FACTS = [event_types.SESSION_FILE, event_types.MESSAGE_QUEUED, event_types.TASK_STARTED, event_types.TASK_ACTIVITY]
 ROWS_OF = "call_failed"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duo</title>
-<link rel="stylesheet" href="/_galaxia/kit.css">
+<link rel="stylesheet" href="/_lighthouse/kit.css">
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; padding: 14px 16px; font: 14px/1.45 system-ui, sans-serif; background: var(--surface, Canvas); color: var(--ink, CanvasText); }
@@ -16,14 +16,14 @@
 <h1>Duo</h1>
 <div id="folder"></div>
 <ul id="agents"></ul>
-<script src="/_galaxia/kit.js"></script>
-<script src="/_galaxia/galaxia.js"></script>
+<script src="/_lighthouse/kit.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
+  const lighthouse = await Lighthouse.connect();
   const $ = (id) => document.getElementById(id);
-  $("folder").textContent = galaxia.instance.folder || "";
-  const agents = await galaxia.agents.attached().catch(() => []);
+  $("folder").textContent = lighthouse.instance.folder || "";
+  const agents = await lighthouse.agents.attached().catch(() => []);
   for (const c of agents) {
     const li = document.createElement("li");
     li.textContent = String(c);

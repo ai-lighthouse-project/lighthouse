@@ -1,5 +1,5 @@
-"""A new harness, the platform untouched (galaxia/agents/execution/harnesses/DESIGN.md): the platform's code names no harness -- what it knows
-of one it reads through its class (galaxia/agents/execution/harnesses/) -- and a harness registered from outside (a toy one, here) is listed, started and
+"""A new harness, the platform untouched (lighthouse/agents/execution/harnesses/DESIGN.md): the platform's code names no harness -- what it knows
+of one it reads through its class (lighthouse/agents/execution/harnesses/) -- and a harness registered from outside (a toy one, here) is listed, started and
 drawn by the platform as it is, with nothing of the platform changed for it."""
 import io
 import json
@@ -16,25 +16,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
 
 #: Where stage 3 moved part of the platform's code: the agent layer's packages, and the home's kit both layers use.
-MOVED_TO = ("galaxia/agents/knowledge", "galaxia/agents/execution/runtime", "galaxia/agents/organization",
-            "galaxia/agents/service", "galaxia/agents/db.py", "galaxia/agents/log.py")
+MOVED_TO = ("lighthouse/agents/knowledge", "lighthouse/agents/execution/runtime", "lighthouse/agents/organization",
+            "lighthouse/agents/service", "lighthouse/agents/db.py", "lighthouse/agents/log.py")
 NAMES = set(harnesses.HARNESSES) | {"agy"}                      # agy: Antigravity's command
 LONG = sorted(n for n in NAMES if len(n) >= 5)                    # named in any text; a short one ("pi") only whole
 LABELS = sorted({h.label for h in harnesses.HARNESSES.values() if h.label})
 IN_TEXT = re.compile(r"(?i:%s)|\b(?:%s)\b" % ("|".join(LONG), "|".join(map(re.escape, LABELS))))
 IDENT = re.compile(r"(?i)(?:^|_)(?:%s)(?:_|$)" % "|".join(sorted(NAMES - {"pi"})))   # codex_rules, _claude_status, AGY_HEAD
-#: A harness's own module named: its folder's (galaxia/agents/execution/harnesses/<folder>/), or harness_kit's as it was.
-MODULE = re.compile(r"(?:harness_kit|harnesses)\.(?:%s)\b|from (?:harness_kit|galaxia\.agents\.harnesses) import [^\n#]*\b(?:%s)\b"
-                    r"|from galaxia\.agents\.harnesses\.(?:%s)\b" % ("|".join(NAMES), "|".join(NAMES), "|".join(NAMES)))
+#: A harness's own module named: its folder's (lighthouse/agents/execution/harnesses/<folder>/), or harness_kit's as it was.
+MODULE = re.compile(r"(?:harness_kit|harnesses)\.(?:%s)\b|from (?:harness_kit|lighthouse\.agents\.harnesses) import [^\n#]*\b(?:%s)\b"
+                    r"|from lighthouse\.agents\.harnesses\.(?:%s)\b" % ("|".join(NAMES), "|".join(NAMES), "|".join(NAMES)))
 
 #: What the platform's code may still say that names a harness, and why it is not a harness's rule: (file, the words).
 ALLOWED = {
-    ("galaxia/agents/knowledge/history/reads.py", '"codex"'): "the Gatherer model's providers (codex/..., claude-code/...): a model, not a session's harness",
-    ("galaxia/agents/knowledge/history/reads.py", '"claude-code"'): "the same",
-    ("galaxia/agents/service/handlers/settings.py", '"name a model, e.g. claude-code/'): "the context model's providers, "
+    ("lighthouse/agents/knowledge/history/reads.py", '"codex"'): "the Gatherer model's providers (codex/..., claude-code/...): a model, not a session's harness",
+    ("lighthouse/agents/knowledge/history/reads.py", '"claude-code"'): "the same",
+    ("lighthouse/agents/service/handlers/settings.py", '"name a model, e.g. claude-code/'): "the context model's providers, "
     "in `set_model`'s refusal: a model, not a session's harness (the agent service's, since step 22.4a)",
     ("frontend/compositor/src/features/settings/AgSettings.tsx", '"claude-code/'): "the Gatherer model's providers: a model, not a session's harness",
     ("frontend/compositor/src/features/settings/AgSettings.tsx", '"codex/'): "the same",
@@ -105,7 +105,7 @@ _CHAT_PRESET_READER = (
     "export function chatStylePreset(value: unknown): (typeof chatStylePresets)[number] | undefined {",
     "  switch (value) {",
     '    case "Chat view":',
-    '    case "Galaxia":',
+    '    case "Lighthouse":',
     '      return "Chat view";',
     '    case "Terminal view":',
     *(f"    case {alias}:" for alias in _TERMINAL_ALIASES),
@@ -156,7 +156,7 @@ class PlatformNamesNoHarnessTest(unittest.TestCase):
                           if (line, what) not in preset_cases
                           and not any(f == rel and what.startswith(words) for f, words in ALLOWED)]
         self.assertEqual(found, [], "a harness's rule in the platform: put it in its harness's class, and read it "
-                                    "through a generic field (galaxia/agents/execution/harnesses/DESIGN.md)")
+                                    "through a generic field (lighthouse/agents/execution/harnesses/DESIGN.md)")
 
     def test_it_would_be_found(self):
         """The checks themselves: what the old platform had is found; what is only words about one is not."""
@@ -203,7 +203,7 @@ class PlatformNamesNoHarnessTest(unittest.TestCase):
 
 TOY_HARNESS = textwrap.dedent(r'''
     import os
-    from galaxia.agents.execution.harnesses import Action, Harness, Kind, Part, Shape, ToolCall, ToolResult
+    from lighthouse.agents.execution.harnesses import Action, Harness, Kind, Part, Shape, ToolCall, ToolResult
 
     class Toy(Harness):
         """Its messages are {say}, {ask}, {look, id} (a read) and {run, id} (a shell command), {saw, id} a result."""
@@ -255,7 +255,7 @@ TOY_HARNESS = textwrap.dedent(r'''
 TOY = textwrap.dedent(r'''
     import json, os, sqlite3, sys, time
     sys.path.insert(0, sys.argv[1])
-    tmp = os.environ["TOY_TMP"]                                   # Lighthouse's home (GALAXIA_HOME)
+    tmp = os.environ["TOY_TMP"]                                   # Lighthouse's home (LIGHTHOUSE_HOME)
     cli = os.path.join(tmp, "toy-cli")
     with open(cli, "w") as fh:
         fh.write("#!/bin/sh\n")
@@ -263,13 +263,13 @@ TOY = textwrap.dedent(r'''
     with open(os.path.join(tmp, "config.toml"), "w") as fh:           # the harness named in the home's settings
         fh.write(f'[agents]\nchat = "headless"\n\n[harnesses.toy]\nclass = "{tmp}/toy_harness.py:Toy"\n'
                  f'command = ["{cli}"]\n')
-    from galaxia.agents.knowledge.agents import agents as view_agents   # only now: as they load with the harness there
-    from galaxia.agents.knowledge.history import calls as readings, parts as view_parts
-    import galaxia
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(galaxia.__file__)), "tests"))
+    from lighthouse.agents.knowledge.agents import agents as view_agents   # only now: as they load with the harness there
+    from lighthouse.agents.knowledge.history import calls as readings, parts as view_parts
+    import lighthouse
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(lighthouse.__file__)), "tests"))
     import chat_backend                                           # (a turn's files: Chat's backend's, its pages read here)
-    from galaxia.agents.execution.runtime import sessions
-    from galaxia.core import home
+    from lighthouse.agents.execution.runtime import sessions
+    from lighthouse.core import home
 
     out = {"listed": {"runnable": "toy" in sessions.HARNESSES, "available": sessions.available(),
                       "info": {k: view_agents.harness_info()["toy"][k] for k in ("label", "runs")}},
@@ -333,9 +333,9 @@ class ToyHarnessTest(unittest.TestCase):
             for name, text in (("toy.py", TOY), ("toy_harness.py", TOY_HARNESS), ("fake_ag.py", FAKE_AG)):
                 with open(os.path.join(tmp, name), "w") as fh:
                     fh.write(text)
-            env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_AGENT", "GALAXIA_PLATFORM", "ANTHROPIC_BASE_URL")}
-            env.update({"TOY_TMP": tmp, "GALAXIA_HOME": tmp, "FAKE_AG_LOG": os.path.join(tmp, "fake.log"),
-                        "GALAXIA_STUB_HARNESS": f"{sys.executable} {os.path.join(tmp, 'fake_ag.py')}"})
+            env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "ANTHROPIC_BASE_URL")}
+            env.update({"TOY_TMP": tmp, "LIGHTHOUSE_HOME": tmp, "FAKE_AG_LOG": os.path.join(tmp, "fake.log"),
+                        "LIGHTHOUSE_STUB_HARNESS": f"{sys.executable} {os.path.join(tmp, 'fake_ag.py')}"})
             got = subprocess.run([sys.executable, os.path.join(tmp, "toy.py"), ROOT], capture_output=True, text=True,
                                  env=env, timeout=120, cwd=tmp)
             self.assertEqual(got.returncode, 0, got.stderr[-3000:])

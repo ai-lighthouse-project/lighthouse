@@ -5,12 +5,12 @@
 // answered StartBoxListed). Its keys its own as it opens (the page asked for them): the first item in focus, arrows,
 // Home and End between them (a box or a drop-down in focus keeps them, to type or pick in it), a letter to the next item
 // it starts, Enter or Space choosing; Esc is the page's, which closes it.
-import type { GalaxiaPopupSelf } from "@galaxia/kit/galaxia";
+import type { LighthousePopupSelf } from "@lighthouse/kit/lighthouse";
 import { createElement, Fragment } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import type { Listed } from "@galaxia/ui/FolderBrowser";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import type { Listed } from "@lighthouse/ui/FolderBrowser";
+import { LOCAL } from "@lighthouse/ui/home/executors";
 import type { MenuSaid, MenuWire, StartBoxList, StartBoxListed } from "../list/card-wire";
 import { AgentLine, type ListOn } from "../list/AgentLine";
 import { takeKeys } from "./keys";
@@ -18,7 +18,7 @@ import { takeKeys } from "./keys";
 const h = createElement;
 
 /** The menu drawn from what the panel hands it, the item chosen handed back. */
-export function startMenu(popup: GalaxiaPopupSelf): void {
+export function startMenu(popup: LighthousePopupSelf): void {
   const node = document.createElement("div");
   node.className = "br-menu row-menu popup";
   node.setAttribute("role", "menu");

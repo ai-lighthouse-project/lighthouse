@@ -3,11 +3,11 @@
 // picks the pane up (ui.move "start") and is told where the pointer goes ("over") and where it is let go ("drop"), its
 // own drops placing it -- the drag is this frame's: the pointer it keeps while pressed, wherever it goes over the page
 // (a browser's own drag and drop out of a frame is not every browser's to carry, nor a test's to play), followed by the
-// kit (galaxia.ui.followPress) so it ends however the press ends. Esc, the pointer taken away, or a release the frame
+// kit (lighthouse.ui.followPress) so it ends however the press ends. Esc, the pointer taken away, or a release the frame
 // never heard (let go over a native page of the desktop app, outside the window, the keys gone elsewhere) gives it up
 // ("end"). Right-clicked, the page's menu of where it can go ("menu", at the press). Not from a button or a box in the
 // head.
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 
 const FROM = "#pane-here > .pane-top, .fl-grip";
 /** How far (px) the pointer goes, pressed, before the press is a drag. */
@@ -18,7 +18,7 @@ const from = (t: EventTarget | null): HTMLElement | null =>
 const busy = (t: EventTarget | null) =>
   t instanceof Element && !!t.closest("button, input, textarea, select, a, [contenteditable]");
 const move = (what: string, at?: { x: number; y: number; alt?: boolean }): Promise<boolean> =>
-  galaxia.system.ui.move(what, at).catch(() => false);
+  lighthouse.system.ui.move(what, at).catch(() => false);
 
 /** The press that may become a drag: its pointer, where it began, what it pressed; `moving`, a drag now -- its press
  * followed then, `unfollow` its end. */
@@ -76,7 +76,7 @@ export function start(): void {
       if (Math.hypot(ev.clientX - p.x, ev.clientY - p.y) < STEP) return;
       p.moving = true;
       // (the pointer this frame's while pressed, over the page too; its moves and its end the follower's to tell)
-      p.unfollow = galaxia.ui.followPress(p.node, ev, {
+      p.unfollow = lighthouse.ui.followPress(p.node, ev, {
         move: (e) => {
           e.preventDefault(); // (no text picked on the way)
           void move("over", { x: e.clientX, y: e.clientY, alt: e.altKey });

@@ -3,7 +3,7 @@ a panel -- its [[commands]], [[menus]], [[badges]] and [[status]] -- at Lighthou
 runs a command the user picked (`command`: commands.handle), given only what it was picked on; it sets a badge on an
 actor it may reach (badges.set) and an item of the top bar (status.set); whoever draws a point reads them through the
 system tier (contributions.watch) and runs a command there (commands.run), refused unless the app offers it at that
-point and its target is of that point's shape. On FakeGalaxia, the conformance check, and a platform; and the slots
+point and its target is of that point's shape. On FakeLighthouse, the conformance check, and a platform; and the slots
 of the screen's own (`[panel] slot`), a first party app's alone, one app each."""
 import os
 import sys
@@ -15,19 +15,19 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia.testing import Platform, HomeBase, Panel, write_app  # noqa: E402
-from galaxia_app import conformance  # noqa: E402
-from galaxia_app.testing import FakeGalaxia  # noqa: E402
-from galaxia_interface import capabilities  # noqa: E402
-from galaxia_interface.errors import Invalid, NotFound, Refused  # noqa: E402
-from galaxia_interface.manifest import load, parse  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse.testing import Platform, HomeBase, Panel, write_app  # noqa: E402
+from lighthouse_app import conformance  # noqa: E402
+from lighthouse_app.testing import FakeLighthouse  # noqa: E402
+from lighthouse_interface import capabilities  # noqa: E402
+from lighthouse_interface.errors import Invalid, NotFound, Refused  # noqa: E402
+from lighthouse_interface.manifest import load, parse  # noqa: E402
 
 TOML = """
 name = "beacon"
 label = "Beacon"
 version = "1"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [backend]
 command = ["python", "backend.py"]
@@ -66,21 +66,21 @@ command = "tidy"
 """
 
 BACKEND = '''
-from galaxia_app import connect
-from galaxia_interface.errors import Refused
+from lighthouse_app import connect
+from lighthouse_interface.errors import Refused
 
 
-def setup(galaxia):
-    @galaxia.commands.handle("tidy")
+def setup(lighthouse):
+    @lighthouse.commands.handle("tidy")
     def tidy(target):
-        galaxia.status.set("kept", text="tidied on " + target["point"], tip="what Beacon keeps")
+        lighthouse.status.set("kept", text="tidied on " + target["point"], tip="what Beacon keeps")
         return {"tidied": target}
 
-    @galaxia.commands.handle("sum")
+    @lighthouse.commands.handle("sum")
     def sum_up(target):
         if target["channel"] == "nobody":
             raise Refused("nothing to sum up")
-        here = galaxia.at(galaxia.instances.list()[0])
+        here = lighthouse.at(lighthouse.instances.list()[0])
         here.badges.set("notes", target["channel"], value="3", tip="three notes")
         return {"summed": target["channel"]}
 
@@ -120,7 +120,7 @@ class OnTheFakeTest(unittest.TestCase):
         self.folder = beacon(tempfile.mkdtemp())
         ns: dict = {}
         exec(compile(BACKEND, "backend.py", "exec"), ns)
-        self.fake = FakeGalaxia(ns["setup"], folder=self.folder).__enter__()
+        self.fake = FakeLighthouse(ns["setup"], folder=self.folder).__enter__()
         self.addCleanup(self.fake.__exit__, None, None, None)
 
     def test_a_command_runs_as_the_user_picks_it_given_only_what_it_was_picked_on(self):
@@ -138,7 +138,7 @@ class OnTheFakeTest(unittest.TestCase):
 
     def test_a_badge_only_on_an_agent_it_may_reach(self):
         inst = self.fake.open(folder=self.folder)
-        here = self.fake.galaxia.at(inst)
+        here = self.fake.lighthouse.at(inst)
         with self.assertRaises(Refused):                                # not attached, no `actors`
             here.badges.set("notes", "c9", value="1")
         self.fake.attach(inst, "c9")
@@ -153,7 +153,7 @@ class ConformanceTest(unittest.TestCase):
     def test_each_command_answered(self):
         folder = beacon(tempfile.mkdtemp())
         got = conformance.check([sys.executable, "backend.py"], folder, env={
-            **os.environ, "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "galaxia", "sdk")])})
+            **os.environ, "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "lighthouse", "sdk")])})
         by = {name: (passed, said) for name, passed, said in got}
         self.assertEqual(by["command tidy"][0], True, got)
         self.assertEqual(by["command sum"][0], True, got)              # (on actor.row: its first menu)
@@ -162,9 +162,9 @@ class ConformanceTest(unittest.TestCase):
     def test_a_command_with_no_handler_fails(self):
         folder = beacon(tempfile.mkdtemp())
         with open(os.path.join(folder, "backend.py"), "w") as fh:
-            fh.write("from galaxia_app import connect\ng = connect()\ng.run()\n")
+            fh.write("from lighthouse_app import connect\ng = connect()\ng.run()\n")
         got = conformance.check([sys.executable, "backend.py"], folder, env={
-            **os.environ, "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "galaxia", "sdk")])})
+            **os.environ, "PYTHONPATH": os.pathsep.join([os.path.join(ROOT, "lighthouse", "sdk")])})
         self.assertEqual({n: p for n, p, _ in got}["command tidy"], False, got)
 
 

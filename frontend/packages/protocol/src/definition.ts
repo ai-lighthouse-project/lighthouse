@@ -1,5 +1,5 @@
-// The definition's calls and handlers, as galaxia_interface's definition gives them once
-// (galaxia/sdk/galaxia_interface/definition.py): each call a panel makes and each handler it registers,
+// The definition's calls and handlers, as lighthouse_interface's definition gives them once
+// (lighthouse/sdk/lighthouse_interface/definition.py): each call a panel makes and each handler it registers,
 // by name, and every call of both tiers with its parameters' types (TYPED), generated into definition.gen.ts
 // (frontend/packages/kit/scripts/gen-kit.mjs). And their names as JavaScript has them.
 

@@ -1,4 +1,4 @@
-"""`galaxia actors` (galaxia/cli/actors.py): (37.3c) every op asked of the galaxia app's tool actors_<op> through the
+"""`lighthouse actors` (lighthouse/cli/actors.py): (37.3c) every op asked of the lighthouse app's tool actors_<op> through the
 platform (POST /api/apps/agent/call) -- none of the agent service itself. From an agent's shell its run token carried
 as the bearer header; from a plain shell none -- and with no actor given, refused as before, before anything is asked.
 What each prints is what it printed; a wait's words after its answer (cut short as Lighthouse restarted) printed after
@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.cli import actors  # noqa: E402
-from galaxia.utils import run_token as tokens  # noqa: E402
+from lighthouse.cli import actors  # noqa: E402
+from lighthouse.utils import run_token as tokens  # noqa: E402
 
 TARGET = {"id": "t1", "channel": "t1", "status": "running", "you": False, "gatherer_agent": False}
 
@@ -37,7 +37,7 @@ class Answer:
 
 
 def run(argv, env, answers):
-    """`galaxia actors argv` in `env`: (code, out, err, [(url, body, headers, timeout)] asked of the platform)."""
+    """`lighthouse actors argv` in `env`: (code, out, err, [(url, body, headers, timeout)] asked of the platform)."""
     asked = []
 
     def urlopen(req, timeout=None):
@@ -53,8 +53,8 @@ def run(argv, env, answers):
     return code, out.getvalue(), err.getvalue(), asked
 
 
-AGENT_SHELL = {"GALAXIA_AGENT": "c1", "GALAXIA_RUN_TOKEN": "rt1", "GALAXIA_PLATFORM": "http://127.0.0.1:9"}
-PLAIN_SHELL = {"GALAXIA_PLATFORM": "http://127.0.0.1:9"}
+AGENT_SHELL = {"LIGHTHOUSE_AGENT": "c1", "LIGHTHOUSE_RUN_TOKEN": "rt1", "LIGHTHOUSE_PLATFORM": "http://127.0.0.1:9"}
+PLAIN_SHELL = {"LIGHTHOUSE_PLATFORM": "http://127.0.0.1:9"}
 WAITED = {"actors": [{"id": "t1", "status": "running", "done": False}], "cut": "its agent service stopped"}
 ANSWERS = {"actors_when": {"watch": 12, "target": TARGET, "note": "then merge"},
            "actors_send": {"sent": True, "to": TARGET, "queued": False},
@@ -119,11 +119,11 @@ if __name__ == "__main__":
 
 
 class NamesTest(unittest.TestCase):
-    """(DESIGN.md, "Agent, not actor") `lighthouse agents` is the command, `galaxia actors` its name before: the same
+    """(DESIGN.md, "Agent, not actor") `lighthouse agents` is the command, `lighthouse actors` its name before: the same
     command, asked the same way of the same tool, as the same agent with the same token."""
 
-    def test_galaxia_agents_and_galaxia_actors_are_one_command(self):
-        from galaxia.cli import main as cli
+    def test_lighthouse_agents_and_lighthouse_actors_are_one_command(self):
+        from lighthouse.cli import main as cli
         got = {}
         for name in ("agents", "actors"):
             seen = []

@@ -1,6 +1,6 @@
 // THE MONITOR'S PANEL at work: every actor of the groups not hidden, a column for each group of the list that has any,
 // Saved and Closed folded to a strip until opened (each column's fold kept in this browser) -- and in each, a card for
-// each actor (Monitor.tsx, from model.ts's model). It reaches the platform through its `galaxia` alone: the home
+// each actor (Monitor.tsx, from model.ts's model). It reaches the platform through its `lighthouse` alone: the home
 // followed (home.ts: home.watch), each card's turn read of its backend (`cards`) -- for the cards in sight, again when the
 // actor changes (sigOf), at most every GAP ms -- what the page shows (layout.watch: the cards open marked), the look
 // (ui.theme: its colours, and how an actor at work is drawn). A card pressed: the overlay closed (ui.close) and its
@@ -9,7 +9,7 @@
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import type { MouseEvent } from "react";
-import type { GalaxiaFirstParty } from "@galaxia/kit/galaxia-system";
+import type { LighthouseFirstParty } from "@lighthouse/kit/lighthouse-system";
 import { followHome } from "./home";
 import { Monitor, type MonitorHost } from "./Monitor";
 import { buildMonitor, type MonShown } from "./model";
@@ -60,7 +60,7 @@ export class MonitorApp {
   private readonly host: MonitorHost;
 
   constructor(
-    private readonly galaxia: GalaxiaFirstParty,
+    private readonly lighthouse: LighthouseFirstParty,
     box: HTMLElement,
   ) {
     this.root = createRoot(box);
@@ -105,12 +105,12 @@ export class MonitorApp {
   /** Everything it follows, followed: the home, what the page shows, the look. */
   start(): void {
     this.stops.push(
-      followHome(this.galaxia, (home) => {
+      followHome(this.lighthouse, (home) => {
         this.home = home;
         this.draw();
       }),
     );
-    const shown = this.galaxia.system.layout.watch((item) => {
+    const shown = this.lighthouse.system.layout.watch((item) => {
       const s = ((item as { shown?: { group: string; item: string; focus: boolean }[] }).shown || []).map(
         (i) => [i.group, i.item, i.focus] as const,
       );
@@ -118,7 +118,7 @@ export class MonitorApp {
       this.shown = { focused: f ? ([f[0], f[1]] as const) : null, open: s.map((i) => [i[0], i[1]] as const) };
       this.draw();
     });
-    const theme = this.galaxia.ui.theme((item) => {
+    const theme = this.lighthouse.ui.theme((item) => {
       const t = item as { mode?: string; avatar?: string } | null;
       if (!t) return;
       document.documentElement.dataset.theme = t.mode === "light" ? "light" : "dark";
@@ -170,11 +170,11 @@ export class MonitorApp {
   /** A card's actor shown, as a click on its row shows it: the overlay closed first, then shown where the page's tab
    * rules say (the keys held). Not shown (gone since): said. */
   private async show(g: Gatherer, a: Actor, keys: Record<string, boolean>): Promise<void> {
-    void this.galaxia.ui.close();
+    void this.lighthouse.ui.close();
     try {
-      await this.galaxia.system.layout.show(g.name, a.channel, { keys });
+      await this.lighthouse.system.layout.show(g.name, a.channel, { keys });
     } catch (e) {
-      void this.galaxia.system.notify.say(`Not shown: ${(e as Error).message}`).catch(() => {});
+      void this.lighthouse.system.notify.say(`Not shown: ${(e as Error).message}`).catch(() => {});
     }
   }
 
@@ -201,7 +201,9 @@ export class MonitorApp {
     this.busy = true;
     this.last = performance.now();
     try {
-      const got = (await this.galaxia.request("cards", { actors: batch.map((b) => b.ask) })) as { actors?: MonData[] };
+      const got = (await this.lighthouse.request("cards", { actors: batch.map((b) => b.ask) })) as {
+        actors?: MonData[];
+      };
       batch.forEach((b, i) => {
         const d = (got.actors || [])[i];
         this.got.set(b.k, { sig: b.sig, data: d && !d.error ? d : null });

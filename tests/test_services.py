@@ -1,4 +1,4 @@
-"""Core's declared processes (galaxia/core/services/) against a real supervisor on a scratch home: a service ensured
+"""Core's declared processes (lighthouse/core/services/) against a real supervisor on a scratch home: a service ensured
 once and waited for, its spec made in one place; services started in the order of their needs; a job run, its output
 logged and its exit status collected; and a POOL -- a front and its workers, all the supervisor's: one key's requests
 answered by one worker, in order, under load from many connections and keys and lanes; a key let go of once idle; a
@@ -26,10 +26,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core import services  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core import services  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 from rpc_echo import echo_client  # noqa: E402
 from test_rpc import said_of_itself  # noqa: E402
 
@@ -51,7 +51,7 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="gx-svc-")              # (short: its sockets are in the home)
         self.home = os.path.join(self.tmp, "h")
         os.makedirs(self.home)
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GALAXIA_")}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("LIGHTHOUSE_")}
         self.env["PYTHONPATH"] = TESTS                              # (where the test's service is; core's first)
         self.proc = sv.start(self.home, watch_stdin=True, env=dict(self.env))
         self.client = sv.connect(self.home)
@@ -102,11 +102,11 @@ class Base(unittest.TestCase):
 class ServiceTest(Base):
     def test_a_service_is_started_once_through_the_supervisor_and_waited_for(self):
         service = services.Service("echo", RUN, "echo.sock", labels={"kind": "test_echo"})
-        spec = services.spec(service, self.home, dict(self.env, GALAXIA_SUPERVISOR="x", GALAXIA_SUPERVISOR_TOKEN="y"))
+        spec = services.spec(service, self.home, dict(self.env, LIGHTHOUSE_SUPERVISOR="x", LIGHTHOUSE_SUPERVISOR_TOKEN="y"))
         self.assertEqual(spec["argv"][1:5], ["-P", "-m", RUN, "--home"])
-        self.assertNotIn("GALAXIA_SUPERVISOR_TOKEN", spec["env"])
+        self.assertNotIn("LIGHTHOUSE_SUPERVISOR_TOKEN", spec["env"])
         self.assertEqual(spec["env"]["PYTHONPATH"].split(os.pathsep)[:2], [ROOT, TESTS])
-        self.assertEqual((spec["env"]["GALAXIA_HOME"], spec["log"]), (self.home, os.path.join(homes.logs(self.home),
+        self.assertEqual((spec["env"]["LIGHTHOUSE_HOME"], spec["log"]), (self.home, os.path.join(homes.logs(self.home),
                                                                                                 "echo.log")))
         got = self.ensure(service)
         self.assertTrue(got.started)
@@ -179,7 +179,7 @@ class ServiceTest(Base):
             results = services.start_all([d], self.home, self.client, env=self.env, outside=[b, c])
             self.assertEqual([(r.service, r.answers) for r in results], [("c", False), ("d2", False)])
             self.assertEqual(results[0].said, f"the server's c service does not answer at "
-                                              f"{services.socket_path(folder, 'c.sock')}: start it with galaxia "
+                                              f"{services.socket_path(folder, 'c.sock')}: start it with lighthouse "
                                               "server start")
             self.assertIn("not started: c does not answer", results[1].said)
             self.assertIsNone(self.listed("c"))

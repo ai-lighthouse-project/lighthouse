@@ -33,12 +33,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_backend  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.agents.execution.runtime import actions, pending, runner, sessions  # noqa: E402
-from galaxia.agents.knowledge.agents import agent_records  # noqa: E402
-from galaxia.agents.model.agent import Agent, Listed, Running, SentMessage  # noqa: E402
-from galaxia.agents.model.ports import Contributions, ToolServer  # noqa: E402
-from galaxia.agents.service import actors  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.agents.execution.runtime import actions, pending, runner, sessions  # noqa: E402
+from lighthouse.agents.knowledge.agents import agent_records  # noqa: E402
+from lighthouse.agents.model.agent import Agent, Listed, Running, SentMessage  # noqa: E402
+from lighthouse.agents.model.ports import Contributions, ToolServer  # noqa: E402
+from lighthouse.agents.service import actors  # noqa: E402
 from test_platform_sessions import FakeContributions, SessionsBase  # noqa: E402
 
 AT = "http://127.0.0.1:9/mcp/0123456789abcdef"

@@ -4,7 +4,7 @@
 // × -- the "New tab" a task dragged over the bar may go to, and "+". What a press, a drag or a right-click on it does is
 // the Tabs' own (BarActs). Each tab is drawn by its id, so a tab drawn again is the same element: a tab dragged along
 // the bar keeps the slide bar-drag.ts gives it.
-import { GlyphIcon, StrokeIcon } from "@galaxia/ui/Icon";
+import { GlyphIcon, StrokeIcon } from "@lighthouse/ui/Icon";
 import { useLayoutEffect, useRef, type CSSProperties, type DragEvent, type MouseEvent } from "react";
 import type { StoreApi, UseBoundStore } from "zustand";
 import type { TabLook } from "./tab-look";

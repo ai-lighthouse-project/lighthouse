@@ -1,4 +1,4 @@
-// A session's turns, from its events (galaxia/agents/view/files.py's turn-building, ported for Chat's view: `_turn_starts`
+// A session's turns, from its events (lighthouse/agents/view/files.py's turn-building, ported for Chat's view: `_turn_starts`
 // and `_pass` for no turn's files). A turn is what follows one of the user's messages, up to the next -- each message of
 // the user's its own turn, one written while a turn ran too; a message not the user's (another agent's, an app's notice,
 // a watch's news) is a row of the latest turn (kind "received", `sender` who it is from: givenAsRow), where it came,
@@ -144,9 +144,9 @@ export interface Row {
  * `by_user`). Another actor's or a coordinator agent's, an app's notice, a watch's news: not. */
 const theUsers = (sender: Sender | undefined): boolean => !sender || (sender.from === "app" && sender.by_user === true);
 
-/** Whether a call is of the platform's galaxia_exec, by its name after any MCP prefix (knowledge's programs.py) -- or
- * by its name since the rename to Lighthouse, lighthouse_exec. */
-const PROGRAMS = ["galaxia_exec", "lighthouse_exec"];
+/** Whether a call is of the platform's lighthouse_exec, by its name after any MCP prefix (knowledge's programs.py) -- or
+ * by its name in what was stored before the rename. */
+const PROGRAMS = ["lighthouse_exec", "galaxia_exec"]; // (stored before the rename)
 const isProgram = (name: unknown): boolean =>
   PROGRAMS.includes(
     String(name ?? "")
@@ -462,7 +462,7 @@ export function pass(
       }
     } else {
       const p = o.part as Part;
-      // a script's calls, each a command: a codex script's (its text its input), a galaxia_exec program's (the
+      // a script's calls, each a command: a codex script's (its text its input), a lighthouse_exec program's (the
       // platform's records of them, put on its call by knowledge's events.py)
       const inner =
         p.calls && p.calls.length && p.id && (typeof p.input === "string" || isProgram(p.name))

@@ -1,9 +1,9 @@
-"""The context manager as codex's hook (`galaxia/agents/execution/harnesses/codex/hook.py`): codex's model calls through
+"""The context manager as codex's hook (`lighthouse/agents/execution/harnesses/codex/hook.py`): codex's model calls through
 the context manager, as the hook server calls it.
 
 What it decides -- which requests are model calls, the thread, the working
 directory -- is checked on its own; then requests go through the real hook
-server (`galaxia/agents/execution/model_calls/relay.py`) calling the hook, to a stand-in
+server (`lighthouse/agents/execution/model_calls/relay.py`) calling the hook, to a stand-in
 upstream that records what it receives and answers with a short event stream,
 so what is checked is what reaches the model and what reaches codex. Behind
 the hook, a fake server client (what it asks, what it is answered), then the
@@ -27,14 +27,14 @@ try:
 except ImportError:                                   # the proxy's one dependency
     web = None
 
-from galaxia.agents.execution.harnesses.codex import adaptor as codex_format  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex_format  # noqa: E402
 
-from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
 from context_lines import Requests, Service  # noqa: E402
 from channels import ch, on  # noqa: E402
 
 if web is not None:
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 SSE = b'event: response.created\ndata: {"type": "response.created"}\n\n' \
       b'event: response.completed\ndata: {"type": "response.completed", "response": {"output": []}}\n\n'
@@ -75,7 +75,7 @@ def cat(name, n):
 
 
 class FakeClient:
-    """Stands in for a gatherer's server client (`galaxia.agents.context.client.ag_client.AgClient`):
+    """Stands in for a gatherer's server client (`lighthouse.agents.context.client.ag_client.AgClient`):
     records each request and answers a rewrite with an `ag` message before
     the events, as sent; `answer` can be replaced."""
 
@@ -433,8 +433,8 @@ if web is not None:
     class ProxyBase(unittest.IsolatedAsyncioTestCase):
         async def asyncSetUp(self):
             self.tmp = tempfile.TemporaryDirectory()
-            self.saved = os.environ.get("GALAXIA_HOME")
-            os.environ["GALAXIA_HOME"] = self.home = os.path.join(self.tmp.name, "ag")   # what a real server sees
+            self.saved = os.environ.get("LIGHTHOUSE_HOME")
+            os.environ["LIGHTHOUSE_HOME"] = self.home = os.path.join(self.tmp.name, "ag")   # what a real server sees
             self.received, self.lines = [], []
 
             async def upstream(request):
@@ -464,9 +464,9 @@ if web is not None:
             await self.client.close()                     # the app's cleanup closes the hook: its servers stop
             await self.upstream.close()
             if self.saved is None:
-                os.environ.pop("GALAXIA_HOME", None)
+                os.environ.pop("LIGHTHOUSE_HOME", None)
             else:
-                os.environ["GALAXIA_HOME"] = self.saved
+                os.environ["LIGHTHOUSE_HOME"] = self.saved
             self.tmp.cleanup()
 
         async def call(self, items, thread="t1", **extra):
@@ -564,7 +564,7 @@ class RealServerTest(ProxyBase):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         from notice_source import NoticeSource                 # a file's change told: the tests' own source
-        self.saved_home = os.environ.get("GALAXIA_HOME")      # (one home since step 21: the servers' and the
+        self.saved_home = os.environ.get("LIGHTHOUSE_HOME")      # (one home since step 21: the servers' and the
         self.source = NoticeSource(self.home)                  # source's record in it, the context side's own)
         self.service = Service(self.home).start()              # the context service the hook reaches
         self.addCleanup(self.service.stop)
@@ -577,9 +577,9 @@ class RealServerTest(ProxyBase):
             self.service.stop()
             self.source.stop()
             if self.saved_home is None:
-                os.environ.pop("GALAXIA_HOME", None)
+                os.environ.pop("LIGHTHOUSE_HOME", None)
             else:
-                os.environ["GALAXIA_HOME"] = self.saved_home
+                os.environ["LIGHTHOUSE_HOME"] = self.saved_home
 
     def database(self, gatherer):
         return os.path.join(self.home, "log.db")

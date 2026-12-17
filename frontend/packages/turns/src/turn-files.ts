@@ -1,5 +1,5 @@
 // A turn's files and commands, and what an agent did to a file since a time, as the agent layer reads them (AgentAPI's
-// turn_files and turn_file: galaxia/agents/knowledge/history/turn_files.py, DESIGN.md "Step 36") -- by a filter of what
+// turn_files and turn_file: lighthouse/agents/knowledge/history/turn_files.py, DESIGN.md "Step 36") -- by a filter of what
 // ag's hook recorded, next to the data, not of every event of the turn read here -- of the turn Chat's view says (agent.ts's
 // `filesPlan`: by its rows). Chat's backend's files panel (keep.ts's `files`, `fileLines`, `changes`) and the tests'
 // driver (driver.ts) ask through it.

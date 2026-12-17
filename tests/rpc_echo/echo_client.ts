@@ -1,8 +1,8 @@
 // echo 1.2's client and types: GENERATED from tests/rpc_echo/echo.json by
-// `python -m galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
+// `python -m lighthouse.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is
 // stale). Plain TypeScript over client.ts's RpcClient (Node and Bun, no dependencies).
 
-import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../galaxia/utils/rpc/client.ts";
+import { type CallOptions, type ClientOptions, RpcClient, type RpcFeed } from "../../lighthouse/utils/rpc/client.ts";
 
 export const INTERFACE = "echo";
 export const VERSION = "1.2";

@@ -13,13 +13,13 @@ import {
   tooledOf,
   usesAppAgentDefaults,
   type Place,
-} from "@galaxia/ui/start-rules";
-import { imageTag, uploadImage } from "@galaxia/ui/message-images";
-import { galaxia } from "./galaxia";
+} from "@lighthouse/ui/start-rules";
+import { imageTag, uploadImage } from "@lighthouse/ui/message-images";
+import { lighthouse } from "./lighthouse";
 import { readLaunchOptions } from "./home";
 import { useLauncher, type AppFound, type LauncherState } from "./store";
 import { cwdOf, groupOf, groupOfStart, harnessOf, harnesses, keep, localDirOf, placeKept, placeOf } from "./where";
-import { ALONE } from "@galaxia/ui/home/folder-groups";
+import { ALONE } from "@lighthouse/ui/home/folder-groups";
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
 const set = (part: Partial<ReturnType<typeof useLauncher.getState>>) => useLauncher.setState(part);
@@ -27,7 +27,7 @@ const set = (part: Partial<ReturnType<typeof useLauncher.getState>>) => useLaunc
 /** What is typed kept with the tab, as its draft. */
 export function typed(text: string): void {
   set({ text, typed: true, ...(useLauncher.getState().error ? { error: "" } : {}) });
-  void galaxia()
+  void lighthouse()
     .system.layout.setDraft(text)
     .catch(() => {});
 }
@@ -40,7 +40,7 @@ export async function attachImages(files: File[], at: number): Promise<void> {
     busy,
   } = useLauncher.getState();
   if (!tab || busy || !files.length) return;
-  const G = galaxia().system;
+  const G = lighthouse().system;
   set({ busy: "Attaching…", error: "" });
   let error = "";
   let pending = false;
@@ -120,7 +120,7 @@ export async function send(): Promise<void> {
   const here = localDirOf(s, p) || (s.home?.cwd ?? ""); // (the ordinary local folder for this place; the home's if none)
   if (remote && !here) return set({ error: "No folder here to start the agent in." });
   set({ busy: "Starting…", error: "" });
-  const G = galaxia().system;
+  const G = lighthouse().system;
   let firstMessage = text;
   let started: { session_id: string; gatherer: string; initial_filing?: "queued" | "failed" | "legacy" };
   try {
@@ -213,7 +213,7 @@ export function openApp(app: AppFound, location?: { machine: string; folder: str
       g = groupOf(s, p)!,
       cwd = cwdOf(s, p);
     const folder = p.folder;
-    const G = galaxia().system;
+    const G = lighthouse().system;
     const tooled = tooledOf(home, harnesses(s));
     if (opensWithAgent(app, tooled)) {
       const chosen = harnessOf(s);
@@ -258,7 +258,7 @@ export function openApp(app: AppFound, location?: { machine: string; folder: str
 
 /** "Apps…": the apps installed and to install, in their own place (a link to it, as any app's). */
 export function manageApps(): void {
-  void galaxia()
+  void lighthouse()
     .ui.link("ag://settings/apps")
     .catch((e: unknown) => set({ error: said(e) }));
 }

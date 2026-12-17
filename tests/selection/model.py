@@ -23,8 +23,8 @@ QUARANTINE_FILE = os.path.join(ROOT, "tests", "quarantine.toml")
 
 #: Python packages a test or module imports by a top-level name of their own (their folder put on sys.path).
 PY_ALIASES = {
-    "galaxia_app": "galaxia/sdk/galaxia_app",
-    "galaxia_interface": "galaxia/sdk/galaxia_interface",
+    "lighthouse_app": "lighthouse/sdk/lighthouse_app",
+    "lighthouse_interface": "lighthouse/sdk/lighthouse_interface",
     "executor": "apps/executor/executor",
 }
 TS_EXTS = (".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx")
@@ -309,7 +309,7 @@ class Map:
                 f = self.ts_resolve(os.path.normpath(os.path.join(os.path.dirname(path), spec)))
                 if f:
                     out.add(f)
-            elif spec.startswith("@galaxia/"):
+            elif spec.startswith("@lighthouse/"):
                 name = "/".join(spec.split("/")[:2])
                 if name in packages:
                     out.add(os.path.join(packages[name], "package.json"))

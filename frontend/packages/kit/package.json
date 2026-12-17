@@ -1,11 +1,11 @@
 {
-  "name": "@galaxia/kit",
+  "name": "@lighthouse/kit",
   "private": true,
-  "description": "The panel kit (DESIGN.md, \"The end\": packages/kit): galaxia.js, the `galaxia` object a panel connects with, built on the protocol's core; kit.js (agKit); kit.css, the theme's colours from the tokens; and the declarations, public and system; and a fake Lighthouse for unit tests (`@galaxia/kit/testing`), which a first party panel in a snapshot connects to (`@galaxia/kit/snapshot`). Built (build.mjs) into what the server serves every panel at /_galaxia/",
+  "description": "The panel kit (DESIGN.md, \"The end\": packages/kit): lighthouse.js, the `lighthouse` object a panel connects with, built on the protocol's core; kit.js (agKit); kit.css, the theme's colours from the tokens; and the declarations, public and system; and a fake Lighthouse for unit tests (`@lighthouse/kit/testing`), which a first party panel in a snapshot connects to (`@lighthouse/kit/snapshot`). Built (build.mjs) into what the server serves every panel at /_lighthouse/",
   "type": "module",
   "exports": {
-    "./galaxia": "./galaxia.d.ts",
-    "./galaxia-system": "./galaxia-system.d.ts",
+    "./lighthouse": "./lighthouse.d.ts",
+    "./lighthouse-system": "./lighthouse-system.d.ts",
     "./kit": "./kit.d.ts",
     "./testing": "./src/testing.ts",
     "./snapshot": "./src/snapshot.ts",
@@ -21,11 +21,11 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@galaxia/protocol": "workspace:*",
-    "@galaxia/tokens": "workspace:*"
+    "@lighthouse/protocol": "workspace:*",
+    "@lighthouse/tokens": "workspace:*"
   },
   "devDependencies": {
-    "@galaxia/ui": "workspace:*",
+    "@lighthouse/ui": "workspace:*",
     "@types/node": "^22.20.5",
     "jsdom": "^30.1.3",
     "prettier": "^3.9.10",

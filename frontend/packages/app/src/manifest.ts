@@ -1,15 +1,15 @@
 // An app's manifest (app.toml) as the fake Lighthouse reads it (testing.ts): what it may call -- its name and label, its
 // capabilities, its event types -- its tools, its settings with their defaults, and its folder; and whether it is first
-// party, as the platform finds one for a test (its folder in one GALAXIA_FIRST_PARTY_APPS names). Not the manifest's
+// party, as the platform finds one for a test (its folder in one LIGHTHOUSE_FIRST_PARTY_APPS names). Not the manifest's
 // whole check: the interface's manifest.py is that, at install; the conformance check and the platform read it so.
-import type { CheckedManifest } from "@galaxia/protocol";
+import type { CheckedManifest } from "@lighthouse/protocol";
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { Invalid } from "./errors.ts";
 
 /** Where a test's first party apps' folders are, os.pathsep apart. */
-export const FIRST_PARTY_ENV = "GALAXIA_FIRST_PARTY_APPS";
+export const FIRST_PARTY_ENV = "LIGHTHOUSE_FIRST_PARTY_APPS";
 
 type Args = Record<string, unknown>;
 
@@ -99,7 +99,7 @@ export function loadManifest(folder: string): Manifest {
   return manifestOf(parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>, path.resolve(folder));
 }
 
-/** Whether `m` is first party: read from a folder directly in one GALAXIA_FIRST_PARTY_APPS names. */
+/** Whether `m` is first party: read from a folder directly in one LIGHTHOUSE_FIRST_PARTY_APPS names. */
 export function firstParty(m: Manifest | null): boolean {
   if (!m?.folder) return false;
   const parent = path.dirname(fs.realpathSync(m.folder));

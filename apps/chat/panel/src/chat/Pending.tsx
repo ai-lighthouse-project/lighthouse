@@ -2,7 +2,7 @@
 // next step, at the latest turn's end, faded and marked pending; and the turn a message opened that is not stored yet,
 // drawn in the turn list the moment it is sent. If the session has not received it for a while, show the way to its
 // terminal.
-import { givenAsRow } from "@galaxia/turns/heads";
+import { givenAsRow } from "@lighthouse/turns/heads";
 import { useChat } from "./context";
 import { Bubble } from "./Bubble";
 import { RECEIVED, Reply } from "./Reply";
@@ -75,7 +75,7 @@ function NotSent() {
  * state "asking"), that it goes once that is answered, in the card below; what waits after it. Replaced by the stored
  * turn, which counts from the same moment. One a message not the user's opens after a turn (another actor's, a
  * coordinator agent's, an app's notice, a watch's news) is stored as a row of that turn, not a turn of its own
- * (@galaxia/turns' givenAsRow): drawn as that row from the start -- not in a bubble first, a line once stored. */
+ * (@lighthouse/turns' givenAsRow): drawn as that row from the start -- not in a bubble first, a line once stored. */
 export function OpenedTurn({ o, n, interrupting }: { o: Opening; n: number; interrupting: boolean }) {
   const { feed, host } = useChat();
   const now = interrupting ? "Interrupting…" : "Working…";

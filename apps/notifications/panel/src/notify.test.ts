@@ -1,12 +1,12 @@
 // What wants the reader, worked out apart (want.ts), in words (words.ts); the pop-ups that say it (Pops.tsx); and the
-// whole of it on a fake `galaxia` (notify.ts: the home followed, what is new popped up, said on the computer, opened).
+// whole of it on a fake `lighthouse` (notify.ts: the home followed, what is new popped up, said on the computer, opened).
 import { act, fireEvent } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
-import { FakeGalaxia } from "@galaxia/kit/testing";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { startNotify, type NotifyGalaxia, type NotifyHost } from "./notify";
+import { startNotify, type NotifyLighthouse, type NotifyHost } from "./notify";
 import { mountPops, POP_MOST, POP_SECONDS, popUp, usePops } from "./Pops";
-import { actorOf, appListedOf, gathererOf, openInstanceOf, sessionOf } from "@galaxia/ui/home/testing";
+import { actorOf, appListedOf, gathererOf, openInstanceOf, sessionOf } from "@lighthouse/ui/home/testing";
 import type { Ask, Home, Notice } from "./types";
 import { freshOf, saidWhere, wanting } from "./want";
 import { Words } from "./words";
@@ -217,14 +217,14 @@ describe("the pop-ups", () => {
   });
 });
 
-describe("Notifications on a galaxia", () => {
+describe("Notifications on a lighthouse", () => {
   afterEach(() => {
     act(() => usePops.setState({ pops: [] }));
     document.body.replaceChildren();
   });
 
   function started(front = false) {
-    const fake = new FakeGalaxia({
+    const fake = new FakeLighthouse({
       manifest: {
         name: "notifications",
         capabilities: { home: true, layout: true, notifications: true, contributions: true },
@@ -242,7 +242,7 @@ describe("Notifications on a galaxia", () => {
     type Told = { shown: { group: string; item: string }[]; front: boolean; quiet?: boolean };
     let shown: (s: Told) => void = () => {};
     const host: NotifyHost = {
-      galaxia: fake.galaxia as unknown as NotifyGalaxia,
+      lighthouse: fake.lighthouse as unknown as NotifyLighthouse,
       origin: "",
       followShown: (fn) => {
         shown = fn;

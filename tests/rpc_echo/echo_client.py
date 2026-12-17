@@ -1,5 +1,5 @@
 """echo 1.2's clients and types: GENERATED from tests/rpc_echo/echo.json by `python -m
-galaxia.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
+lighthouse.utils.rpc.generate` -- not edited by hand (`--check`, and its test, fail when it is stale).
 
     Handlers         what a server of it implements (a Protocol): each op a method, its arguments by name
     Client           its ops over client.py's Client (`connect(path, **options)`); AsyncClient over aio.py's
@@ -14,8 +14,8 @@ try:
 except ImportError:                                  # (the standard library's, where it is not there)
     from typing import NotRequired, TypedDict
 
-from galaxia.utils import rpc
-from galaxia.utils.rpc import aio
+from lighthouse.utils import rpc
+from lighthouse.utils.rpc import aio
 
 INTERFACE = "echo"
 VERSION = "1.2"

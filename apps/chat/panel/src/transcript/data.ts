@@ -1,11 +1,11 @@
-// The transcript feed (the system tier's agents.transcript, through the page's `galaxia`: AgentAPI's `transcript`, as
+// The transcript feed (the system tier's agents.transcript, through the page's `lighthouse`: AgentAPI's `transcript`, as
 // /api/transcript gave it): the actor's events as the Transcript view draws them, kept for the actor shown. Its newest
 // TRANSCRIPT_ITEMS at first, then each time only those after the last one kept, so an event is never listed twice;
 // earlier ones a page at a time, as asked for; the pending ones replaced each time. One load at a time: a stream message
 // and the reader's own action can ask at once. A load that fails (the connection gone, the group with no database yet)
 // leaves the feed as it was: the next change loads it again.
 import { create } from "zustand";
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { failed, type Failed, type Transcript } from "../core/api/types";
 import { parse } from "../core/model/keys";
 import type { TxItem } from "./blocks";
@@ -46,7 +46,7 @@ async function loadNow(actor: string | null, earlier: boolean): Promise<void> {
   /** the transcript after a row, or before one (neither: the newest) -- {error} where it could not be read */
   const get = async (at: { after?: number; before?: number } = {}): Promise<Got | Failed> => {
     try {
-      return (await galaxia.system.agents.transcript(c, { ...at, group: g })) as unknown as Got | Failed;
+      return (await lighthouse.system.agents.transcript(c, { ...at, group: g })) as unknown as Got | Failed;
     } catch (err) {
       return { error: (err as Error).message };
     }

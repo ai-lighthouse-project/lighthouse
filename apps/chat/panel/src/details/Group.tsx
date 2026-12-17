@@ -5,7 +5,7 @@
 // tree.regroup, Chat's capability `regroup`, tree.* else not Chat's). Refused, said in the box, which stays. The list's
 // rows say an agent's group where it differs from its folder's; changing it is here, a folder's in Manage groups.
 import { useState } from "react";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { parse } from "../core/model/keys";
 import { ICONS } from "../core/page/icons";
 import type { DetailsFeed, DetailsHost } from "./types";

@@ -1,5 +1,5 @@
 // What Details draws from: the agent's detail -- what ag recorded of its calls and reads, what is pending, its tasks and
-// builds (data.py's `agent`) -- of each actor the panes show, followed through the page's `galaxia`: the system tier's
+// builds (data.py's `agent`) -- of each actor the panes show, followed through the page's `lighthouse`: the system tier's
 // agents.view, its detail alone (`chat` false: what Chat shows is not read for it), at once and each time the agent
 // changes -- in place of /api/agent and the page's stream's `agent`. Each comes to the page through `took` (core/
 // features/details.ts's followAgents), which keeps it with each pane showing the actor and loads what the pane's view
@@ -7,8 +7,8 @@
 // stream ends of itself), ten after it is refused (the group gone); while it is not, the detail kept is what is shown.
 //
 // Moved into Chat's frame (step 4c), this is Chat's own agents.view, its `detail` asked for: one stream for both.
-import type { GalaxiaStream } from "@galaxia/protocol";
-import { galaxia } from "../core/features";
+import type { LighthouseStream } from "@lighthouse/protocol";
+import { lighthouse } from "../core/features";
 import type { Failed } from "../core/api/types";
 import { parse } from "../core/model/keys";
 import type { Agent } from "./types";
@@ -25,7 +25,7 @@ const REFUSED_MS = 10_000;
 const FIRST_MS = 1500;
 
 interface Followed {
-  stream: GalaxiaStream<unknown> | null;
+  stream: LighthouseStream<unknown> | null;
   /** the newest detail come, or null before the first */
   latest: AgentDetail | null;
   /** those waiting for the first */
@@ -49,7 +49,7 @@ function follow(actor: string): Followed {
 
 function listen(actor: string, f: Followed): void {
   const { group, id: channel } = parse(actor);
-  const s = galaxia.system.agents.view(channel, { group, detail: true });
+  const s = lighthouse.system.agents.view(channel, { group, detail: true });
   f.stream = s;
   const mine = () => followed.get(actor) === f && f.stream === s;
   s.on((item) => {

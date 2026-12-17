@@ -2,7 +2,7 @@
 // contributions.watch, offered at a menu point where a `when` holds of its facts, run through commands.run with what
 // they were picked on alone, the palette's commands found by what is typed, the top bar's items drawn.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeGalaxia } from "../../core/galaxia/testing";
+import { fakeLighthouse } from "../../core/lighthouse/testing";
 import { layout } from "../layout/provide";
 import { closePalette, isOpen, isPaletteKey, matching, openPalette } from "./palette";
 import { offeredAt, paletteCommands } from "./points";
@@ -68,7 +68,7 @@ describe("the apps' contributions, as the page draws them", () => {
   });
 
   it("runs a command picked with what it was picked on, and its point, alone", async () => {
-    const fake = fakeGalaxia({ answers: { "commands.run": (a: Record<string, unknown>) => ({ ran: a }) } });
+    const fake = fakeLighthouse({ answers: { "commands.run": (a: Record<string, unknown>) => ({ ran: a }) } });
     const [o] = offeredAt("actor.row", () => ({ status: "idle", coordinator: false }), { channel: "c1", group: "g" });
     expect(await o.run()).toEqual({
       ran: { app: "beacon", command: "sum", target: { channel: "c1", group: "g", point: "actor.row" } },
@@ -81,7 +81,7 @@ describe("the apps' contributions, as the page draws them", () => {
   it("opens the place in its own app a command's answer names ({link}), and no other app's", async () => {
     const opened: string[] = [];
     (layout as Record<string, unknown>).openLink = (href: string) => opened.push(href);
-    fakeGalaxia({ answers: { "commands.run": () => ({ link: "ag://beacon/task/g/t3" }) } });
+    fakeLighthouse({ answers: { "commands.run": () => ({ link: "ag://beacon/task/g/t3" }) } });
     const [tidy, jot] = paletteCommands();
     expect(await tidy.run()).toEqual({ link: "ag://beacon/task/g/t3" });
     await jot.run(); // (Notes' command, answering Beacon's link: not Notes' to open)
@@ -90,7 +90,7 @@ describe("the apps' contributions, as the page draws them", () => {
   });
 
   it("says a command's refusal in its app's words, and answers nothing", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "commands.run": () => {
           throw new Error("nothing to tidy");
@@ -112,7 +112,7 @@ describe("the apps' contributions, as the page draws them", () => {
   });
 
   it("opens the palette, moves through it by keys, runs the one picked and closes", async () => {
-    const fake = fakeGalaxia({ answers: { "commands.run": null } });
+    const fake = fakeLighthouse({ answers: { "commands.run": null } });
     openPalette();
     expect(isOpen()).toBe(true);
     const q = document.querySelector<HTMLInputElement>(".palette-q")!;
@@ -144,7 +144,7 @@ describe("the apps' contributions, as the page draws them", () => {
   });
 
   it("draws the top bar's items -- pressed, its command -- and the palette's button; none, nothing", async () => {
-    const fake = fakeGalaxia({ answers: { "commands.run": null } });
+    const fake = fakeLighthouse({ answers: { "commands.run": null } });
     const slot = document.createElement("div");
     drawStatus(slot);
     const item = slot.querySelector<HTMLButtonElement>(".top-item")!;

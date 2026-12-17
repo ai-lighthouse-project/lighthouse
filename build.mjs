@@ -1,11 +1,11 @@
 // THE PAGE'S BUILD (DESIGN.md, step 15, section 3: the build, a Node script at the workspace's root; until then
 // application_layer/server/page_build.py): the platform's page, built from frontend/compositor/ (Vite) into
-// galaxia/platform/static/, and the panel kit it serves every app's panel at /_galaxia/, from
-// frontend/packages/kit/ into galaxia/platform/panel_kit/ -- and the panels and TypeScript backends of the apps
+// lighthouse/platform/static/, and the panel kit it serves every app's panel at /_lighthouse/, from
+// frontend/packages/kit/ into lighthouse/platform/panel_kit/ -- and the panels and TypeScript backends of the apps
 // Lighthouse ships: each apps/<name>/panel/ (a package of the workspace: Vite) into its dist/, the page its manifest's
 // [panel] entry names (Chat's: every agent's pane; Settings'; the Monitor's), and each apps/<name>/backend/ (laid out as
 // tests/apps/memo is) into its dist/backend.mjs, the one file its manifest's command runs on Node; and the platform in
-// TypeScript, galaxia/platform/ (DESIGN.md, "Step 15"), into its dist/platform.mjs, which the home's web service runs
+// TypeScript, lighthouse/platform/ (DESIGN.md, "Step 15"), into its dist/platform.mjs, which the home's web service runs
 // once it is switched to (step 15.11; until then nothing but a test runs it) -- in a checkout of
 // the repository only, as Lighthouse from a wheel comes with them built. Run by the platform as it starts, when the page, a
 // panel or a backend is missing or older than its source (the first start, a pull: page_build.py's `ensure`), so only
@@ -43,7 +43,7 @@ export const COMMAND = "node build.mjs";
 /** The apps Lighthouse ships, under the root (the installer's SHIPPED). */
 export const APPS = "apps";
 /** The platform in TypeScript, under the root: its package, built into its dist/platform.mjs. */
-export const PLATFORM = "galaxia/platform";
+export const PLATFORM = "lighthouse/platform";
 /** What the build is made from, under the root: the page's own files, the packages it, the panel kit and the backends
  * are built of, the shipped apps (their backends' sources), the TypeScript platform's package, the workspace's
  * manifest and lockfile. */
@@ -77,13 +77,13 @@ export const STEPS = [
   ["install", "--frozen-lockfile", "--ignore-scripts"],
   [
     "--filter",
-    "@galaxia/kit",
+    "@lighthouse/kit",
     "--filter",
-    "@galaxia/compositor",
+    "@lighthouse/compositor",
     "--filter",
     `./${APPS}/**`,
     "--filter",
-    "@galaxia/platform",
+    "@lighthouse/platform",
     "run",
     "build",
   ],
@@ -96,7 +96,7 @@ export class NoTools extends BuildError {}
 
 /** Where a build of the repository at `root` is made, and what it is made from. */
 export function places(root = ROOT) {
-  const platform = path.join(root, "galaxia", "platform");
+  const platform = path.join(root, "lighthouse", "platform");
   const STATIC = path.join(platform, "static"); // the page's build (its vite.config.ts's outDir), which the package ships
   const KIT = path.join(platform, "panel_kit"); // the panel kit's build (frontend/packages/kit/build.mjs's OUT), too
   return {
@@ -104,7 +104,7 @@ export function places(root = ROOT) {
     static: STATIC,
     index: path.join(STATIC, "index.html"),
     kit: KIT,
-    kitIndex: path.join(KIT, "galaxia.js"),
+    kitIndex: path.join(KIT, "lighthouse.js"),
   };
 }
 
@@ -182,7 +182,7 @@ export function backends(root = ROOT) {
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-/** The TypeScript platform's bundle, in a checkout where its package is: [galaxia/platform/dist/platform.mjs]; []
+/** The TypeScript platform's bundle, in a checkout where its package is: [lighthouse/platform/dist/platform.mjs]; []
  * outside a checkout (a wheel comes with it built). */
 export function platform(root = ROOT) {
   if (!checkout(root) || !isFile(path.join(root, PLATFORM, "package.json"))) return [];
@@ -194,7 +194,7 @@ export function platform(root = ROOT) {
 function newest(root) {
   let most = 0;
   // the page's and the panel kit's builds, and a wheel's copy of the apps, beside the platform's source in
-  // galaxia/platform/ (since step 15.12b): what is built, not its source
+  // lighthouse/platform/ (since step 15.12b): what is built, not its source
   const at = places(root);
   const built = new Set([at.static, at.kit, path.join(root, PLATFORM, "apps")]);
   const walk = (dir) => {
@@ -297,7 +297,7 @@ export function pnpm({ root = ROOT, env = process.env, version = process.version
 export function build({ root = ROOT, quiet = false, env = process.env, version, out = "stderr" } = {}) {
   if (!checkout(root))
     throw new BuildError(
-      `there is no front end around ${path.join(root, "galaxia", "platform")} to build the page from ` +
+      `there is no front end around ${path.join(root, "lighthouse", "platform")} to build the page from ` +
         "(frontend/, pnpm-workspace.yaml)",
     );
   const run = pnpm({ root, env, version });

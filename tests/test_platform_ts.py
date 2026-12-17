@@ -1,13 +1,13 @@
-"""The platform in TypeScript (galaxia/platform/, DESIGN.md "Step 15"): its own tests (galaxia/platform/test/*.test.ts:
+"""The platform in TypeScript (lighthouse/platform/, DESIGN.md "Step 15"): its own tests (lighthouse/platform/test/*.test.ts:
 the router and the own-page rules, the gate's check and a connection's protocol, the import rules, the link to the
 agent service -- a fake's, then the real agent and log services on a scratch home this test builds, the agent service
 killed and started again under a feed) in Node's own test runner, their types stripped, as `pnpm --filter
-@galaxia/platform test` runs them but with the home. Skipped where no Node 22 is on PATH, or the front end's workspace is
+@lighthouse/platform test` runs them but with the home. Skipped where no Node 22 is on PATH, or the front end's workspace is
 not installed (`node build.mjs` installs it). And the conformance suite's scenarios of the parts built so far (step
 15.2's frame: front, gate, link; 15.9's installer; 15.5's apps; 15.4's home; 15.6's agents; 15.7's docs; 15.8's
 gateway) on its bundle. And `--out`, the page written with its data inside it (OutTest). (A large file's merge
 not holding the platform's other calls was LargeMergeTest here until the live documents left the platform: it is
-galaxia-fileedit's now, whose backend keeps them.)"""
+lighthouse-fileedit's now, whose backend keeps them.)"""
 
 import os
 import re
@@ -25,11 +25,11 @@ sys.path.insert(0, TESTS)
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from test_rpc_ts import node  # noqa: E402
 
-PLATFORM = os.path.join(ROOT, "galaxia", "platform")
+PLATFORM = os.path.join(ROOT, "lighthouse", "platform")
 #: Set by a run whose node step ran the platform's tests already (the selection's `run`, CI's node job): here, only the
 #: files that need what this test gives them -- its built home, Lighthouse's Python (each says "tests/test_platform_ts.py
 #: gives one" where it skips without) -- not the whole suite a second time.
-NODE_RAN = "GALAXIA_TESTS_PLATFORM_SUITE_RAN"
+NODE_RAN = "LIGHTHOUSE_TESTS_PLATFORM_SUITE_RAN"
 GIVES = "tests/test_platform_ts.py gives one"
 #: Each test's limit, and each file's (node --test-timeout; the package's own test script has the same): a file that
 #: never ends -- its tests passed, a timer or a child keeping it alive -- fails, named, in place of holding the run.
@@ -63,9 +63,9 @@ class PlatformTest(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="gx-ts-")
         self.addCleanup(shutil.rmtree, tmp, True)
         home = os.path.join(tmp, "home")
-        from galaxia.testing import home as homes
-        from galaxia.agents.context.store import paths
-        from galaxia.agents.service import where
+        from lighthouse.testing import home as homes
+        from lighthouse.agents.context.store import paths
+        from lighthouse.agents.service import where
         was = paths.TRACE_DIR, paths.HOME, where.home()
         try:
             homes.build(home, "g", homes.TEST_ACTORS, cwd=tmp)
@@ -73,10 +73,10 @@ class PlatformTest(unittest.TestCase):
             paths.TRACE_DIR, paths.HOME, back = was
             where.point_at(back)
         env = {k: v for k, v in os.environ.items() if k not in (
-            "GALAXIA_HOME", "GALAXIA_LOG_SOCKET", "GALAXIA_CONTEXT_SOCKET", "GALAXIA_AGENT", "GALAXIA_PLATFORM",
-            "GALAXIA_SUPERVISOR", "GALAXIA_SUPERVISOR_TOKEN", "GALAXIA_SUPERVISOR_PID")}
-        env.update(PLATFORM_TEST_HOME=home, GALAXIA_TEST_PYTHON=sys.executable, GALAXIA_STUB_HARNESS="1",
-                   GALAXIA_APPS_INDEX="", PYTHONPATH=os.pathsep.join([ROOT, env.get("PYTHONPATH", "")]).rstrip(os.pathsep))
+            "LIGHTHOUSE_HOME", "LIGHTHOUSE_LOG_SOCKET", "LIGHTHOUSE_CONTEXT_SOCKET", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM",
+            "LIGHTHOUSE_SUPERVISOR", "LIGHTHOUSE_SUPERVISOR_TOKEN", "LIGHTHOUSE_SUPERVISOR_PID")}
+        env.update(PLATFORM_TEST_HOME=home, LIGHTHOUSE_TEST_PYTHON=sys.executable, LIGHTHOUSE_STUB_HARNESS="1",
+                   LIGHTHOUSE_APPS_INDEX="", PYTHONPATH=os.pathsep.join([ROOT, env.get("PYTHONPATH", "")]).rstrip(os.pathsep))
         tests = sorted(os.path.join("test", n) for n in os.listdir(os.path.join(PLATFORM, "test")) if n.endswith(".test.ts"))
         if os.environ.get(NODE_RAN) == "1":
             tests = [t for t in tests if GIVES in open(os.path.join(PLATFORM, t), encoding="utf-8").read()]
@@ -165,12 +165,12 @@ def _snapshot(text: str):
 class OutTest(unittest.TestCase):
     """`--out FILE` (step 15.10): the page written with its data inside it -- the home's snapshot, every agent over
     time, the avatars as kept, the Sidebar's snapshot build and the page's scripts inside it -- on a test home whose
-    services run (a platform on it: `--out` asks the agent service, as a client); galaxia.db not written. (Until step
+    services run (a platform on it: `--out` asks the agent service, as a client); lighthouse.db not written. (Until step
     15.12a it was held to the Python server's page, byte for byte but the time it was read.)"""
 
     def test_the_page_with_its_data(self):
         from platform_conformance.session import Session, platform_named
-        from galaxia.cli import supervised
+        from lighthouse.cli import supervised
         if not node():
             self.skipTest("no Node 22 on PATH")
         why = platform_named("ts")
@@ -179,8 +179,8 @@ class OutTest(unittest.TestCase):
         with Session("ts") as s:
             s.d.open("notepad", "g", s.work)
             s.http("POST", "/api/saved", {"gatherer": "g", "channel": "c2", "saved": True})
-            env = {**os.environ, "GALAXIA_HOME": s.home}
-            db = os.path.join(s.home, "galaxia.db")
+            env = {**os.environ, "LIGHTHOUSE_HOME": s.home}
+            db = os.path.join(s.home, "lighthouse.db")
             before = os.stat(db).st_mtime_ns
             out = os.path.join(s.tmp, "ts.html")
             done = subprocess.run([*supervised.ts_command(node()), "--home", s.home, "--out", out, "--no-build"],

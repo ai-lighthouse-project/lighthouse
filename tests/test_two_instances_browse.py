@@ -1,5 +1,5 @@
 """A start box's Browse… of another Lighthouse instance of the same server (app protocol 1.30, router 1.4; tests/
-two_instances.py's Bed): b asks machines.listing of a's `galaxia:<id>` for a start in a group -- a's platform lists its own
+two_instances.py's Bed): b asks machines.listing of a's `lighthouse:<id>` for a start in a group -- a's platform lists its own
 folders, through the server's router, which checks it as a launch in that group (none said: refused before a lists
 anything); then b's agents.create on a, in the folder picked there, starts the agent on a in that folder at once. A
 stopped, the listing is refused plainly. Every folder the test's own, never the user's home."""
@@ -73,19 +73,19 @@ class BrowseAnotherInstanceTest(unittest.TestCase):
 
     def test_1_bs_browse_lists_as_own_folders_for_a_start_in_the_group(self):
         a = self.peer()
-        got = self.bed.call("b", "machines.listing", {"name": f"galaxia:{a['id']}", "dir": self.tree, "group": GROUP})
+        got = self.bed.call("b", "machines.listing", {"name": f"lighthouse:{a['id']}", "dir": self.tree, "group": GROUP})
         self.assertIn("value", got, got)
         listed = got["value"]
         self.assertEqual(os.path.realpath(listed["dir"]), os.path.realpath(self.tree))
         self.assertEqual(sorted(f for f in listed["folders"] if not f.startswith(".")), ["api", "web"])
         self.assertNotIn("README.md", listed["folders"])          # (folders only)
-        home = self.bed.call("b", "machines.listing", {"name": f"galaxia:{a['id']}", "group": GROUP})
+        home = self.bed.call("b", "machines.listing", {"name": f"lighthouse:{a['id']}", "group": GROUP})
         self.assertIn("value", home, home)                        # (none said: the home folder there)
         self.assertTrue(home["value"]["dir"])
 
     def test_2_a_browse_with_no_group_is_refused_by_the_router(self):
         a = self.peer()
-        got = self.bed.call("b", "machines.listing", {"name": f"galaxia:{a['id']}", "dir": self.tree})
+        got = self.bed.call("b", "machines.listing", {"name": f"lighthouse:{a['id']}", "dir": self.tree})
         self.assertEqual(got.get("error"), "launch_forbidden", got)          # (the router's: checked as a launch)
         self.assertIn("group", got["message"].lower(), got)
 
@@ -93,7 +93,7 @@ class BrowseAnotherInstanceTest(unittest.TestCase):
         a = self.peer()
         picked = os.path.join(self.tree, "web")
         got = self.bed.call("b", "agents.create", {"group": GROUP, "harness": "claude", "cwd": picked,
-                                                   "machine": f"galaxia:{a['id']}"})
+                                                   "machine": f"lighthouse:{a['id']}"})
         self.assertIn("value", got, got)
         session = got["value"]["session_id"]
         with contextlib.closing(self.bed.db("agents")) as db:
@@ -109,7 +109,7 @@ class BrowseAnotherInstanceTest(unittest.TestCase):
             gone = until(lambda: not any(p["up"] for p in self.bed.get("b", "/api/home").get("launch_instances", [])
                                          if p["name"] == "a"), 30)
             self.assertTrue(gone, "b still lists a as up")
-            got = self.bed.call("b", "machines.listing", {"name": f"galaxia:{a['id']}", "dir": self.tree,
+            got = self.bed.call("b", "machines.listing", {"name": f"lighthouse:{a['id']}", "dir": self.tree,
                                                           "group": GROUP})
             self.assertIn("error", got, got)
             self.assertIn("a is not running", got["message"], got)

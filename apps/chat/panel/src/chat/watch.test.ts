@@ -1,12 +1,12 @@
-// Chat following its actors itself (watch.ts), through the page's `galaxia` -- a fake's (@galaxia/kit/testing): for
+// Chat following its actors itself (watch.ts), through the page's `lighthouse` -- a fake's (@lighthouse/kit/testing): for
 // each actor a pane shows, its view from Chat's backend (`chat/<agent>/watch`, frames) and agents.view, their items kept
 // (its view, its record as the home lists it, the harnesses' facts) and the panes drawn again; let go of once no pane shows it, none while the page is not live, followed again a
 // second after the platform ends it; and an actor read once, the page paused. And what else Chat reaches the server
 // by: a pasted image kept (upload.ts), a call's image shown (side/image.tsx).
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import { failure } from "@galaxia/protocol";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import { failure } from "@lighthouse/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { actorOf, backendAnswers, currentOf, fakeGalaxia, harnessInfoOf, sessionOf } from "../core/api/testing";
+import { actorOf, backendAnswers, currentOf, fakeLighthouse, harnessInfoOf, sessionOf } from "../core/api/testing";
 import { harnessesOf, infoOf, recordOf, recordSeq, useChatData, viewOf } from "./data";
 import { harnessName, hasChat, runnableNames } from "./harnesses";
 import { setChatHost, type ChatHost } from "./link";
@@ -26,7 +26,7 @@ import {
   settle,
   viewsReadAgain,
 } from "./watch";
-import { Patches, type Frame } from "@galaxia/turns/patch";
+import { Patches, type Frame } from "@lighthouse/turns/patch";
 
 const A = "g\u0000a",
   B = "g\u0000b";
@@ -39,13 +39,13 @@ const view = (n: number): ChatView => ({
   version: [n],
 });
 /** The actor's view as Chat's backend's watch sends it: a frame. */
-const pushView = (fake: FakeGalaxia, v: ChatView) => fake.push("stream", { head: { view: v }, data: null });
+const pushView = (fake: FakeLighthouse, v: ChatView) => fake.push("stream", { head: { view: v }, data: null });
 const HARNESSES = { info: { claude: harnessInfoOf({ label: "Claude Code", runs: true }) }, default: "claude" };
 
-let fake: FakeGalaxia, live: boolean, shown: string[], redrawn: number, wanted: Set<string>;
+let fake: FakeLighthouse, live: boolean, shown: string[], redrawn: number, wanted: Set<string>;
 
 beforeEach(() => {
-  fake = fakeGalaxia();
+  fake = fakeLighthouse();
   live = true;
   shown = [];
   redrawn = 0;
@@ -323,7 +323,7 @@ describe("an agent's view as what changed (step 36's 3a)", () => {
       { ...view(3), turns: turns([a, b], [{ kind: "text", text: "Done." }]) },
     ];
   };
-  /** The frames a backend's stream sends of `vs` (@galaxia/turns' Patches), as they go over the connection. */
+  /** The frames a backend's stream sends of `vs` (@lighthouse/turns' Patches), as they go over the connection. */
   const framesOf = (vs: ChatView[]) => {
     const p = new Patches();
     return vs.map((v) => JSON.parse(JSON.stringify(p.next(v as unknown as Record<string, unknown>))) as Frame);
@@ -433,9 +433,9 @@ describe("an agent's view as what changed (step 36's 3a)", () => {
 
 describe("what else Chat reaches the server by", () => {
   it("keeps a pasted file for the agent by agents.upload, its bytes as they are", async () => {
-    fake.answers["agents.upload"] = { path: "/home/u/.galaxia/uploads/x.png" };
+    fake.answers["agents.upload"] = { path: "/home/u/.lighthouse/uploads/x.png" };
     const f = new File([new Uint8Array([137, 80, 78, 71])], "shot.png", { type: "image/png" });
-    expect(await upload(f, "g\0actor")).toBe("/home/u/.galaxia/uploads/x.png");
+    expect(await upload(f, "g\0actor")).toBe("/home/u/.lighthouse/uploads/x.png");
     const [made] = fake.made("agents.upload");
     expect([made.channel, made.type, made.name, [...(made.data as Uint8Array)]]).toEqual([
       "actor",

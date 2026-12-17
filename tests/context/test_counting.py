@@ -1,4 +1,4 @@
-"""Claude's own counts of Claude Code's calls (galaxia/agents/execution/harnesses/claude/hook.py
+"""Claude's own counts of Claude Code's calls (lighthouse/agents/execution/harnesses/claude/hook.py
 counting.py), against a stand-in for the API's count_tokens whose every count is known: each block
 costs what its content says, each message 2 more, and a thinking block counts only after a history
 the model wrote it in -- here, when no `SUMMARY` (a build's section) comes before it. And the
@@ -23,19 +23,19 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Typed  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.response import as_events  # noqa: E402
-from galaxia.agents.context.store import operations as store_ops  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.context.interface.policy import Context  # noqa: E402
-from galaxia.agents.context.interface.store import Ref  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.hook import Counter, fresh_thinking  # noqa: E402
+from lighthouse.agents.context.response import as_events  # noqa: E402
+from lighthouse.agents.context.store import operations as store_ops  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.context.interface.policy import Context  # noqa: E402
+from lighthouse.agents.context.interface.store import Ref  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.hook import Counter, fresh_thinking  # noqa: E402
 from context_lines import Requests  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
 
 SYSTEM, TOOLS = "You are Claude Code." * 4, [{"name": "Bash", "input_schema": {"type": "object"}}]
 THINK = {"type": "thinking", "thinking": "", "signature": "sig-1"}

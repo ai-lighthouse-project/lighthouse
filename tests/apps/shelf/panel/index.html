@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf</title>
-<link rel="stylesheet" href="/_galaxia/kit.css">
+<link rel="stylesheet" href="/_lighthouse/kit.css">
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; padding: 14px 16px; font: 14px/1.45 system-ui, sans-serif; background: var(--surface, Canvas); color: var(--ink, CanvasText); }
@@ -20,17 +20,17 @@
   <dt>handed</dt><dd id="opened"></dd>
   <dt>backend</dt><dd id="said"></dd>
 </dl>
-<script src="/_galaxia/kit.js"></script>
-<script src="/_galaxia/galaxia.js"></script>
+<script src="/_lighthouse/kit.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
-  window.shelf = galaxia;
+  const lighthouse = await Lighthouse.connect();
+  window.shelf = lighthouse;
   const $ = (id) => document.getElementById(id);
-  $("folder").textContent = galaxia.instance.folder || "";
-  galaxia.ui.onMessage((m) => { $("said").textContent = m && m.show ? `show ${m.show}${m.line ? `:${m.line}` : ""}` : JSON.stringify(m); });
-  galaxia.intents.on("open-file", (d) => { $("opened").textContent = `open-file ${d.path}${d.line ? `:${d.line}` : ""}`; });
-  galaxia.links.onOpen((form, values, part) => {
+  $("folder").textContent = lighthouse.instance.folder || "";
+  lighthouse.ui.onMessage((m) => { $("said").textContent = m && m.show ? `show ${m.show}${m.line ? `:${m.line}` : ""}` : JSON.stringify(m); });
+  lighthouse.intents.on("open-file", (d) => { $("opened").textContent = `open-file ${d.path}${d.line ? `:${d.line}` : ""}`; });
+  lighthouse.links.onOpen((form, values, part) => {
     $("opened").textContent = ["link", form, JSON.stringify(values), part].filter(Boolean).join(" ");
   });
   document.body.dataset.ready = "1";

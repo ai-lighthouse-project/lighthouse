@@ -10,7 +10,7 @@ checkout's platform and its ag.
 (PROBE_SCREEN=1: the terminal's last text logged after each step.)
 
 It runs on this checkout, apart from everything of the user's: a throwaway ag home (BASE/f7*, short for macOS's socket
-paths) with ~/.galaxia/config.toml copied whole, a gatherer of its own, a platform on a free port
+paths) with ~/.lighthouse/config.toml copied whole, a gatherer of its own, a platform on a free port
 (4750-4759) -- `lighthouse start` on the scratch home: its supervisor, agent service and web server -- a scratch folder
 to work in. The harness's command is wrap.py, which puts a tap (tap.py) between the
 harness and ag's hook server: every call as the harness sent it, headers and all, and its answer. The session is
@@ -44,9 +44,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 AG_TESTS = os.path.join(ROOT, "tests/context")           # ag's tests: the fixtures, and what reads them
 sys.path[:0] = [HERE, os.path.join(AG_TESTS, "probe"), ROOT]
 
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import CallKind  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.transcript import PLAN_FILE  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import CallKind  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.transcript import PLAN_FILE  # noqa: E402
 
 import fixtures  # noqa: E402
 from drive import Platform, Term  # noqa: E402
@@ -94,19 +94,19 @@ def child_env(scratch: str, home: str) -> dict:
     under (its hook server's address, its Claude Code's variables, its ag's)."""
     env = {k: v for k, v in os.environ.items()
            if not (k.startswith(("CLAUDE_CODE_", "AG_")) or k in ("CLAUDECODE", "CLAUDE_PID", "ANTHROPIC_BASE_URL"))}
-    return {**env, "GALAXIA_HOME": home, "PYTHONPATH": ROOT, "PROBE_DIR": scratch, "PROBE_FAIL": MARK}
+    return {**env, "LIGHTHOUSE_HOME": home, "PYTHONPATH": ROOT, "PROBE_DIR": scratch, "PROBE_FAIL": MARK}
 
 
 def config(harness: str, home: str) -> None:
-    """The user's home's config.toml (~/.galaxia, or ~/.lighthouse: core/home.py's own_folder), whole, its harness's
+    """The user's home's config.toml (~/.lighthouse, or ~/.lighthouse: core/home.py's own_folder), whole, its harness's
     command wrap.py's."""
-    from galaxia.core.home import own_folder
-    with open(os.path.join(own_folder(".galaxia"), "config.toml"), encoding="utf-8") as fh:
+    from lighthouse.core.home import own_folder
+    with open(os.path.join(own_folder(".lighthouse"), "config.toml"), encoding="utf-8") as fh:
         text = fh.read()
     command = tomllib.loads(text)["cli"]["harnesses"][harness]["command"]
     section = re.search(rf"(?ms)^\[cli\.harnesses\.{harness}\]\n.*?(?=^\[|\Z)", text)
     if section is None:
-        raise SystemExit(f"no [harnesses.{harness}] in ~/.galaxia/config.toml")
+        raise SystemExit(f"no [harnesses.{harness}] in ~/.lighthouse/config.toml")
     wrapped = json.dumps([sys.executable, os.path.join(HERE, "wrap.py"), *command])
     body = re.sub(r"(?m)^command\s*=.*$", lambda _: f"command = {wrapped}", section.group(0), count=1)
     body = re.sub(r"(?m)^(launcher|adaptor)\s*=.*\n", "", body)     # a harness's class is found by its name (step 17)
@@ -145,10 +145,10 @@ class Run:
             fh.write("---\nname: probe-greet\ndescription: Greet someone by name, in the probe's house style.\n---\n\n"
                      'Reply with exactly: "Ahoy, <the name in the arguments>!" and nothing else.\n')
         config(self.harness, self.home)
-        subprocess.run([sys.executable, "-m", "galaxia.cli", "new", "probe"], env=self.env, cwd=self.scratch,
+        subprocess.run([sys.executable, "-m", "lighthouse.cli", "new", "probe"], env=self.env, cwd=self.scratch,
                        capture_output=True, check=True, timeout=120)
         port = free_port()
-        got = subprocess.run([sys.executable, "-m", "galaxia.cli.platform", "--home", self.home, "start", "--port",
+        got = subprocess.run([sys.executable, "-m", "lighthouse.cli.platform", "--home", self.home, "start", "--port",
                               str(port), "--no-open"], env=self.env, cwd=self.scratch, stdin=subprocess.DEVNULL,
                              capture_output=True, text=True, timeout=180)   # returns once the platform answers
         with open(os.path.join(self.scratch, "dash.log"), "w") as fh:
@@ -168,9 +168,9 @@ class Run:
             except Exception:  # noqa: BLE001
                 pass
         if self.proc is not None:                      # the platform, its agent service, every agent: the supervisor's
-            subprocess.run([sys.executable, "-m", "galaxia.cli.platform", "--home", self.home, "stop", "--all"],
+            subprocess.run([sys.executable, "-m", "lighthouse.cli.platform", "--home", self.home, "stop", "--all"],
                            env=self.env, cwd=self.scratch, capture_output=True, timeout=120)
-        subprocess.run([sys.executable, "-m", "galaxia.cli", "stop"], env=self.env, cwd=self.scratch,
+        subprocess.run([sys.executable, "-m", "lighthouse.cli", "stop"], env=self.env, cwd=self.scratch,
                        capture_output=True, timeout=120)
         taps = os.path.join(self.scratch, "calls.jsonl")             # each tap's command line names its file
         subprocess.run(["pkill", "-f", taps], capture_output=True)

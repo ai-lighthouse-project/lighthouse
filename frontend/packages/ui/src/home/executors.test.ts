@@ -146,7 +146,7 @@ describe("an agent's executor, as the home says it (step 25)", () => {
       ...instances,
       n1: openInstanceOf("n1", "notes", "g"), // (a group app: every agent of the group's)
       b1: openInstanceOf("b1", "browser", "g", { attached: ["a1"] }),
-      f1: openInstanceOf("f1", "galaxia", "g", { attached: ["a2"] }),
+      f1: openInstanceOf("f1", "lighthouse", "g", { attached: ["a2"] }),
       b2: openInstanceOf("b2", "browser", "h", { attached: ["a1"] }), // (another group's)
     };
     const ctx = ctxOf({ instances: given, ...tree });

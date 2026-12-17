@@ -17,7 +17,7 @@ from typing import Callable, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tests/: page_calls
 import page_calls  # noqa: E402
-from galaxia.testing.system import System  # noqa: E402
+from lighthouse.testing.system import System  # noqa: E402
 
 COLS, ROWS = 150, 48
 ESCAPES = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-?]*[ -/]*[@-~]|\x1b[@-Z\\-_]|[\x00-\x08\x0b-\x1f]")

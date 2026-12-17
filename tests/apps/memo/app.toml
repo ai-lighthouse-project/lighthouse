@@ -1,15 +1,15 @@
-# Memo: Notepad's backend in TypeScript -- the test app for @galaxia/app, the Node SDK an app's backend is written with
+# Memo: Notepad's backend in TypeScript -- the test app for @lighthouse/app, the Node SDK an app's backend is written with
 # (frontend/packages/app, its README the guide). Laid out as a TypeScript app's repository is: its backend's source in
 # src/, built (build.mjs) into one file with the SDK and every other dependency in it, dist/backend.mjs, which its
 # manifest's command runs on Node -- nothing installed for it when it is installed. Lighthouse's tests build it first
 # (tests/node_apps.py), then run it through the platform (tests/test_app_node.py, frontend/compositor/e2e/app-node.spec.ts)
-# and the conformance check (python -m galaxia_app.conformance -- node dist/backend.mjs).
+# and the conformance check (python -m lighthouse_app.conformance -- node dist/backend.mjs).
 name = "memo"
 label = "Memo"
 version = "1"
 description = "a notepad you and your agents share, its backend in TypeScript"
 instances = "per-folder"
-galaxia = "1.3"
+lighthouse = "1.3"
 instructions = """Memo is a notepad the user sees beside your conversation. memo_add keeps a note there (the user sees it at
 once)."""
 

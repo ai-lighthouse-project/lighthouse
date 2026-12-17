@@ -1,5 +1,5 @@
 // A contribution's `when` (protocol 1.4; the interface's README, "Contributions"): a small expression of the facts of
-// the point a menu is drawn at -- galaxia_interface's contributions.py, in TypeScript, for whoever draws a point (the
+// the point a menu is drawn at -- lighthouse_interface's contributions.py, in TypeScript, for whoever draws a point (the
 // compositor now; the Sidebar and Chat once they are apps). The interface's vectors pin both (when.test.ts); what its
 // errors say is the Python's, word for word (a value in them as Python's repr writes it): a manifest's refusal names it.
 //

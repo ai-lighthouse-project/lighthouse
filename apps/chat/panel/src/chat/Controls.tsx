@@ -6,7 +6,7 @@
 // not change stays as it is under the pointer.
 import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { mountIn, type Mount } from "../core/ui/mounts";
 import { useActorChat } from "./actors";
 import type { Offered } from "./link";

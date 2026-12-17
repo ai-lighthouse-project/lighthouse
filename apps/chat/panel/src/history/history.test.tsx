@@ -4,9 +4,9 @@
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryClient } from "../core/api/query";
-import { fakeGalaxia, outlineTaskOf } from "../core/api/testing";
+import { fakeLighthouse, outlineTaskOf } from "../core/api/testing";
 import { key } from "../core/model/keys";
-import { sizesForTests } from "@galaxia/ui/lists";
+import { sizesForTests } from "@lighthouse/ui/lists";
 import { loadOutline, outlineKey, outlineOf, useAsked } from "./data";
 import { setHistHost } from "./host";
 import { drawHistory } from "./mount";
@@ -221,7 +221,7 @@ describe("the view, drawn by its mount", () => {
   });
 
   it("opens a turn to its messages, and a message to its whole text, fetched once", async () => {
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: { "agents.history": { items: [{ name: "user_message", text: "first ask, in full", clipped: 3 }] } },
     });
     const node = drawn();
@@ -280,7 +280,7 @@ describe("the outline", () => {
       "3": { events: EVENTS.slice(3), tasks: [], builds: {}, more: false },
       "6": { events: [ev(7, "user_message", "third")], tasks: [], builds: {}, more: false },
     };
-    const fake = fakeGalaxia({ answers: { "history.outline": ({ after }: { after: number }) => pages[after] } });
+    const fake = fakeLighthouse({ answers: { "history.outline": ({ after }: { after: number }) => pages[after] } });
     const listed: string[] = [];
     setHistHost({ records: { ...recordsOf([]), list: async (g) => (listed.push(g), []) } });
     await loadOutline(ACTOR);
@@ -292,7 +292,7 @@ describe("the outline", () => {
   });
 
   it("says why it was not loaded", async () => {
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "history.outline": () => {
           throw new Error("demo: no database yet");
@@ -305,7 +305,7 @@ describe("the outline", () => {
 
   it("asks for a build once the view opens on an agent due one, and loads its tasks as it starts", async () => {
     let built = false;
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "history.build": () => ({ started: (built = true) }),
         "history.outline": () => ({
@@ -370,7 +370,7 @@ describe("what the Gatherer's model makes", () => {
   it("is asked of the group's model, kept running, waited for, and kept with the memories it made", async () => {
     const records = recordsOf([]);
     let over: (job: unknown) => void = () => {};
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "history.complete": JOB,
         "history.job": () => new Promise((r) => (over = r)),
@@ -409,7 +409,7 @@ describe("what the Gatherer's model makes", () => {
     const jobs: Record<string, unknown> = {
       a00000000001: { ...JOB, running: false, output: "Here are your memories: ...", error: "" },
     };
-    fakeGalaxia({
+    fakeLighthouse({
       answers: {
         "history.job": ({ job }: { job: string }) => {
           if (!jobs[job]) throw Object.assign(new Error(`no job ${job}`), { kind: "not_found" });
@@ -473,7 +473,7 @@ describe("what the Gatherer's model makes", () => {
       harness: "claude",
       files: [{ path: "/w/AGENTS.md", action: "create", text: "## Commands" }],
     };
-    const fake = fakeGalaxia({
+    const fake = fakeLighthouse({
       answers: {
         "history.export": { name: "history.md", text: "# The history" },
         "history.save": ({ version }: { version?: string }) =>

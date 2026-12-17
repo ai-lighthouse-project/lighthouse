@@ -11,10 +11,10 @@
 // in front -- or none, and this not the main window: what wants the reader is said once, by the one whose part it is).
 //
 // It reads the home (home.watch: home.ts), the apps found (apps.list: their names and marks) and what the apps offer
-// (contributions.watch), through `galaxia` alone, and asks the rest of whoever hosts it (NotifyHost): what the page
+// (contributions.watch), through `lighthouse` alone, and asks the rest of whoever hosts it (NotifyHost): what the page
 // shows, the reader's choices, an app's notification opened (its panel shown, handed where it said), an actor shown,
 // the computer's notification, a word said, and where the pop-ups draw.
-import { holds } from "@galaxia/protocol";
+import { holds } from "@lighthouse/protocol";
 import { followHome, type Watching } from "./home";
 import { mountPops, POP_MOST, popUp, type PopAction } from "./Pops";
 import { TOPICS, type AppFound, type Home, type Shown } from "./types";
@@ -26,8 +26,8 @@ interface Streamed {
   close(): void;
   readonly done: Promise<unknown>;
 }
-/** The calls of the system tier it makes, as the page's `galaxia` and a first party panel's have them. */
-export interface NotifyGalaxia extends Watching {
+/** The calls of the system tier it makes, as the page's `lighthouse` and a first party panel's have them. */
+export interface NotifyLighthouse extends Watching {
   system: Watching["system"] & {
     apps: { list(options?: { group?: string }): Promise<unknown> };
     contributions: { watch(each: (item: Item) => void): Streamed };
@@ -42,7 +42,7 @@ export interface Heed {
 }
 
 export interface NotifyHost {
-  galaxia: NotifyGalaxia;
+  lighthouse: NotifyLighthouse;
   /** where an avatar and an app's mark are served from ("": the page's own origin) */
   origin: string;
   /** what the page shows, followed: fn told it now, then as it changes -> what stops it */
@@ -69,7 +69,7 @@ interface Offered {
 
 /** Started: the home followed, what wants the reader said as it comes -> what stops it. */
 export function startNotify(host: NotifyHost): () => void {
-  const g = host.galaxia;
+  const g = host.lighthouse;
   let shown: Shown = { shown: [], front: false },
     apps: AppFound[] = [],
     appsVersion: unknown,

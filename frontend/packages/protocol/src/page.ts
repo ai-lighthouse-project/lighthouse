@@ -13,7 +13,7 @@
 //                   {ag: 1, re, end: true, error?} its end (failed: `error`), from the page's side
 //                   {ag: 1, push, value}           told on its own: PUSHES
 import { failure } from "./errors.ts";
-import { makeStream, type GalaxiaStream } from "./stream.ts";
+import { makeStream, type LighthouseStream } from "./stream.ts";
 
 /** What marks a message as one of these (any other message on the window is not). */
 export const MARK = 1;
@@ -113,7 +113,7 @@ export class PageCalls {
 
   /** A stream of the page's (a system call of the page's: layout.watch): its items as the page sends them, until it
    * ends it or the panel closes it (`_close`). A refusal ends it at once, failed by its kind. */
-  stream(op: string, args?: Record<string, unknown> | null): GalaxiaStream<unknown> {
+  stream(op: string, args?: Record<string, unknown> | null): LighthouseStream<unknown> {
     return makeStream((item, end) => {
       const id = ++this.#seq;
       this.#streams.set(id, { item, end });

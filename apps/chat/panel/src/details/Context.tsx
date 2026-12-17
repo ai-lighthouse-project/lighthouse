@@ -3,7 +3,7 @@
 // context to show), and the parts the Messages view lists its events with too -- an item's row, the columns' heads, the
 // chips of the types shown.
 import { useEffect, useRef, useState } from "react";
-import { clock, full } from "@galaxia/ui/format";
+import { clock, full } from "@lighthouse/ui/format";
 import {
   GATHERER,
   HISTORY,
@@ -168,7 +168,7 @@ export function ContextCardBody({ actor, gatherer, agent, snapshot }: CallsOf) {
         {title}
         <div className="desc">
           {snapshot && !latest
-            ? "A snapshot keeps only each agent's latest context. Run `galaxia` live to see older ones."
+            ? "A snapshot keeps only each agent's latest context. Run `lighthouse` live to see older ones."
             : "No context sent yet."}
         </div>
       </>

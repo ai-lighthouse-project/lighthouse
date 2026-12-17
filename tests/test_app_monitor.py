@@ -1,7 +1,7 @@
 """The Monitor's cards of every actor (apps/monitor/backend: cards.ts's `card`, the platform's monitor.py until step
 15): each actor's latest turn made small for its card -- what it was asked, what it is doing now, its newest calls, what
 it said last, how many files it worked on of each kind -- of recorded turns: the agent layer's pages of them (events.py,
-as AgentAPI's `events` answers), the turn's files and commands as @galaxia/turns makes them (tests/chat_backend.py: its
+as AgentAPI's `events` answers), the turn's files and commands as @lighthouse/turns makes them (tests/chat_backend.py: its
 driver), then the card as the Monitor's backend makes it, in Node. (The route, its refusals and several actors at once:
 the backend's own cards.test.ts.)"""
 import json
@@ -16,7 +16,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 import chat_backend  # noqa: E402
 from test_platform_files import asked, call, result, said, thought  # noqa: E402
 
@@ -26,7 +26,7 @@ SAID_CHARS = 600                                         # (cards.ts's)
 
 
 def card(gatherer: str, channel: str, cwd: str = "") -> dict:
-    """The actor's card, as the Monitor's backend makes it of what @galaxia/turns read of its latest turn."""
+    """The actor's card, as the Monitor's backend makes it of what @lighthouse/turns read of its latest turn."""
     got = chat_backend.files(gatherer, channel, None, cwd)
     done = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
                            f"import {{ card }} from {json.dumps(CARDS)}; let s = ''; process.stdin.on('data', (d) => "

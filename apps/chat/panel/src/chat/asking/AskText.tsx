@@ -2,7 +2,7 @@
 // its harness's terminal, which shows them as typed in one width of letter -- so what it lines up in columns (a table
 // drawn with " | ", a diagram, anything spaced to line up) is drawn as that, not read as markdown, which would take a
 // "#" column for a heading and close up its spaces. Anything else is markdown, its line breaks kept.
-import { Markdown } from "@galaxia/ui/Markdown";
+import { Markdown } from "@lighthouse/ui/Markdown";
 
 export type Shaped =
   { kind: "table"; rows: string[][] } | { kind: "pre"; text: string } | { kind: "markdown"; text: string };

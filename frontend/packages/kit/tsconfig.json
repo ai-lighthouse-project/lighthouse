@@ -1,6 +1,6 @@
 {
-  // The kit's declarations (the panel's `galaxia`, its system tier, agKit) and its tests; its own code is plain
-  // JavaScript (src/galaxia.js, src/kit.js), bundled as it is by build.mjs.
+  // The kit's declarations (the panel's `lighthouse`, its system tier, agKit) and its tests; its own code is plain
+  // JavaScript (src/lighthouse.js, src/kit.js), bundled as it is by build.mjs.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],

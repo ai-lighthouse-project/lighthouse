@@ -1,4 +1,4 @@
-// A LIVE PAGE'S ERRORS in an agent's reply (@galaxia/ui's html-blocks.ts shows each under its page), and the agent
+// A LIVE PAGE'S ERRORS in an agent's reply (@lighthouse/ui's html-blocks.ts shows each under its page), and the agent
 // told of them:
 //
 // TOLD, ON ITS OWN: a page of the latest turn -- the replies since the user's last message -- that fails is told to its
@@ -12,8 +12,8 @@
 // can send (its chatSend the actor's: a pane with a message box).
 //
 // Either way the page's words are quoted, as what the page reported, never as words of the user's or orders.
-import type { ErrorBlock, LiveOptions, PageError } from "@galaxia/ui/html-blocks";
-import { galaxia } from "../core/features";
+import type { ErrorBlock, LiveOptions, PageError } from "@lighthouse/ui/html-blocks";
+import { lighthouse } from "../core/features";
 import { parse } from "../core/model/keys";
 import { P, paneActor } from "./link";
 
@@ -86,7 +86,7 @@ function tell(actor: string, err: PageError, block: ErrorBlock, whose: Whose): P
     const info = paneActor(paneOf(actor));
     const { group, id: channel } = parse(actor);
     const s = info?.session;
-    got = galaxia.system.agents
+    got = lighthouse.system.agents
       .send(s ? s.session_id : channel, noteText(err, block.html, whose), {
         said: { kind: "page_error", fields: noteFields(err, block.html), by_user: false },
         note: true,

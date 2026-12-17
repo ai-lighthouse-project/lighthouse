@@ -34,12 +34,12 @@ import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, befo
 
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
-from galaxia.agents.execution.harnesses import executor  # noqa: E402
-from galaxia.agents.execution.harnesses.executor import Machine  # noqa: E402
-from galaxia.agents.execution.harnesses.launching import Run  # noqa: E402
-from galaxia.agents.execution.model_calls import machines  # noqa: E402
-from galaxia.agents.model.agent import RUN_TOKEN_VAR  # noqa: E402
-from galaxia.utils import run_token  # noqa: E402
+from lighthouse.agents.execution.harnesses import executor  # noqa: E402
+from lighthouse.agents.execution.harnesses.executor import Machine  # noqa: E402
+from lighthouse.agents.execution.harnesses.launching import Run  # noqa: E402
+from lighthouse.agents.execution.model_calls import machines  # noqa: E402
+from lighthouse.agents.model.agent import RUN_TOKEN_VAR  # noqa: E402
+from lighthouse.utils import run_token  # noqa: E402
 
 URL = "http://127.0.0.1:9/mcp/a1"
 TOKEN, OTHER = "t" * 43, "o" * 43
@@ -52,13 +52,13 @@ def machine(**env: str) -> Machine:
 class RegistrationTest(unittest.TestCase):
     def test_the_file_holds_no_token_the_rest_kept(self):
         with tempfile.TemporaryDirectory() as home:
-            path = executor.register(home, machine(**{RUN_TOKEN_VAR: TOKEN, "GALAXIA_AGENT": "a1"}))
+            path = executor.register(home, machine(**{RUN_TOKEN_VAR: TOKEN, "LIGHTHOUSE_AGENT": "a1"}))
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
             self.assertNotIn(TOKEN, text)
             got = executor.registered(home, "a1")
             assert got is not None
-            self.assertEqual(got.env, {"GALAXIA_AGENT": "a1"})
+            self.assertEqual(got.env, {"LIGHTHOUSE_AGENT": "a1"})
             self.assertEqual((got.url, got.prefix, got.cwd), (URL, "executor_", "/w"))
 
 
@@ -122,13 +122,13 @@ class HarnessTest(unittest.TestCase):
         return Run([], ["claude"], env, "g", "/w", machine=machine())
 
     def test_claude_code_s_stand_ins_send_the_variable_never_the_token(self):
-        from galaxia.agents.execution.harnesses.claude import machine as claude
+        from lighthouse.agents.execution.harnesses.claude import machine as claude
         h = claude.ClaudeMachine()
         with mock.patch.object(claude, "installed_version", return_value=None):
             args, _, notes = h.machine_launch(self.run_of(True), "http://127.0.0.1:7")
             config = json.loads(args[args.index("--mcp-config") + 1])
             server = next(iter(config["mcpServers"].values()))
-            self.assertEqual(server["headers"], {"Authorization": "Bearer ${GALAXIA_RUN_TOKEN}"})
+            self.assertEqual(server["headers"], {"Authorization": "Bearer ${LIGHTHOUSE_RUN_TOKEN}"})
             self.assertNotIn(TOKEN, json.dumps(args) + json.dumps(notes))
             args, _, _ = h.machine_launch(self.run_of(False), "http://127.0.0.1:7")
             config = json.loads(args[args.index("--mcp-config") + 1])
@@ -142,15 +142,15 @@ class HarnessTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         url = f"http://127.0.0.1:{server.server_address[1]}/x/a1/shell"
         env = {k: v for k, v in os.environ.items() if k != RUN_TOKEN_VAR}
-        bang = os.path.join(ROOT, "galaxia", "agents", "execution", "harnesses", "claude", "bang.py")
+        bang = os.path.join(ROOT, "lighthouse", "agents", "execution", "harnesses", "claude", "bang.py")
         for token in (TOKEN, None):
-            run_env = {**env, "GALAXIA_BANG_URL": url, **({RUN_TOKEN_VAR: token} if token else {})}
+            run_env = {**env, "LIGHTHOUSE_BANG_URL": url, **({RUN_TOKEN_VAR: token} if token else {})}
             subprocess.run([sys.executable, bang, "true"], env=run_env, capture_output=True, timeout=60)
         self.assertEqual(handler.seen[0]["headers"].get("Authorization"), f"Bearer {TOKEN}")
         self.assertNotIn("Authorization", handler.seen[1]["headers"])
 
     def test_codex_s_exec_url_carries_it_in_its_query_said_nowhere(self):
-        from galaxia.agents.execution.harnesses.codex import machine as codex
+        from lighthouse.agents.execution.harnesses.codex import machine as codex
         h = codex.CodexMachine()
         with mock.patch.object(codex, "codex_version", return_value="0.169.1"):
             _, env, notes = h.machine_launch(self.run_of(True), "http://127.0.0.1:7")
@@ -168,7 +168,7 @@ class AccessLogTest(unittest.TestCase):
         import contextlib
         import io
         from aiohttp import web
-        from galaxia.agents.execution.model_calls import relay
+        from lighthouse.agents.execution.model_calls import relay
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             relay.Said(mock.Mock(), "").log(make_mocked_request("GET", path), web.Response(status=status), 0.012)
@@ -186,7 +186,7 @@ class AccessLogTest(unittest.TestCase):
         import io
         import urllib.request
         from aiohttp import web
-        from galaxia.agents.execution.model_calls import relay
+        from lighthouse.agents.execution.model_calls import relay
 
         async def ok(request):
             return web.Response(text="ok")

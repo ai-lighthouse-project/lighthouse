@@ -1,7 +1,7 @@
 // Chat's sends and what each became (chat_view's `_sends`, and the links the agent layer puts in since): the messages
 // sent from Chat -- and from other agents, through Lighthouse -- as the runtime recorded them (`chat_sent`) and as it holds
 // them now, before its records have them (AgentNow's `sent`); and, of each, the user's message it was stored as, which
-// the call storing it said (`chat_stored`: galaxia/agents/context/sends.py).
+// the call storing it said (`chat_stored`: lighthouse/agents/context/sends.py).
 import type { Store } from "./store.ts";
 import type { AgentNow } from "./types.ts";
 
@@ -53,7 +53,7 @@ export function sends(s: Store, now: AgentNow | null): Send[] {
 }
 
 /** The sends each stored message came of, by its row, in the order linked (`chat_stored`: the call that stored it, or
- * stored it again after Esc took it back, said which -- galaxia/agents/context/sends.py). */
+ * stored it again after Esc took it back, said which -- lighthouse/agents/context/sends.py). */
 export function linksOf(s: Store): Map<number, string[]> {
   const out = new Map<number, string[]>();
   for (const f of s.of("chat_stored")) {

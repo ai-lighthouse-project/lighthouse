@@ -3,7 +3,7 @@
 // it means to send before the call that sends it, so Chat would show the words twice: once untyped, once with their
 // type. The untyped copy is left out -- one message, the type the call gave it.
 //
-// And the other way round: a message a script or a galaxia_exec program said (typed, by no call of the agent's own --
+// And the other way round: a message a script or a lighthouse_exec program said (typed, by no call of the agent's own --
 // knowledge's events.py puts a program's at its result), then said again by the agent's own chat_say. The first is
 // kept, where the program said it; the agent's repeat is not shown again (`repeated`).
 import { strip } from "./text.ts";

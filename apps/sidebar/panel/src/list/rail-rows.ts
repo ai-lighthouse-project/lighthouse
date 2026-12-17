@@ -1,7 +1,7 @@
 // THE RAIL'S VIEW-MODEL, its shape (rail-model.ts builds it): what nav#rail draws -- its nodes (folders, their saved and
 // closed lines, the rail drilled in) and its tiles (actors, tasks, apps), each with what it says -- one tree from the
 // list's top, as the list's (step 35) -- and what it is built from besides the list's view (RailView).
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import type { Tally } from "./tree";
 import type { Actor, Gatherer, Status, Task } from "./types";
 

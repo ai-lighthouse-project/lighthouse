@@ -1,4 +1,4 @@
-// What the History view fetches -- through the page's `galaxia` alone (Chat's backend's history/* routes, the system
+// What the History view fetches -- through the page's `lighthouse` alone (Chat's backend's history/* routes, the system
 // tier's history.* and agents.*), kept by TanStack Query (core/api/query.ts): an actor's outline (its backend's
 // history/outline: its events, light, a page at a time -- all at first, then each time only those after the last
 // kept), what the Gatherer's model made of a gatherer's history (its records: the view's host keeps them, host.ts), a
@@ -10,8 +10,8 @@
 // model has answered, then its answer is put in it and kept -- by whichever page shows it, if not the one that asked.
 import { failed, type Event, type Failed, type History, type Outline as Got, type Search } from "../core/api/types";
 import { queryClient } from "../core/api/query";
-import { galaxia } from "../core/features";
-import { full } from "@galaxia/ui/format";
+import { lighthouse } from "../core/features";
+import { full } from "@lighthouse/ui/format";
 import { str, wordless } from "../core/model/items";
 import { key, parse } from "../core/model/keys";
 import { create } from "zustand";
@@ -73,7 +73,7 @@ async function loadNow(actor: string | null): Promise<void> {
   for (let page = 0; page < PAGES; page++) {
     let got: Got | Failed;
     try {
-      got = (await galaxia.request("history/outline", undefined, {
+      got = (await lighthouse.request("history/outline", undefined, {
         query: { group: g, channel: c, after: h.last },
       })) as Got | Failed;
     } catch (err) {
@@ -112,7 +112,7 @@ async function askBuild(actor: string) {
   setOutline({ ...h, builds: { ...h.builds, [h.channel]: { ...b, status: "running" } } }); // not asked again before the
   let got: { started?: boolean; running?: boolean; failed?: string }; //                          outline says how it went
   try {
-    got = (await galaxia.system.history.build(h.channel, { group: h.gatherer })) as typeof got;
+    got = (await lighthouse.system.history.build(h.channel, { group: h.gatherer })) as typeof got;
   } catch (err) {
     got = { failed: why(err) };
   }
@@ -178,7 +178,7 @@ export async function finish(rec: Rec): Promise<void> {
     let job: Job;
     for (;;) {
       try {
-        job = (await galaxia.system.history.job(rec.id, { wait: JOB_WAIT })) as unknown as Job;
+        job = (await lighthouse.system.history.job(rec.id, { wait: JOB_WAIT })) as unknown as Job;
       } catch (err) {
         if ((err as { kind?: string }).kind !== "gone") {
           job = { running: false, error: why(err) }; // the job let go before its end was read
@@ -234,7 +234,8 @@ export const fullTextKey = (gatherer: string, e: OutlineEvent) =>
 export async function fetchFullText(gatherer: string, e: OutlineEvent): Promise<string> {
   try {
     if (e.type === "tool_call") {
-      const got = (await galaxia.system.agents.eventParts(e.row_id, { group: gatherer })) as unknown as Event | Failed;
+      const got = (await lighthouse.system.agents.eventParts(e.row_id, { group: gatherer })) as unknown as
+        Event | Failed;
       return (
         (failed(got) ? [] : got.parts)
           .filter((p) => p.kind === "call")
@@ -242,7 +243,7 @@ export async function fetchFullText(gatherer: string, e: OutlineEvent): Promise<
           .join("\n\n") || "(no input)"
       );
     }
-    const got = (await galaxia.system.agents.history(e.channel, e.row_id, {
+    const got = (await lighthouse.system.agents.history(e.channel, e.row_id, {
       last: e.row_id,
       group: gatherer,
     })) as unknown as History | Failed;
@@ -264,7 +265,7 @@ export interface Hits {
 export async function fetchHits(h: Pick<Outline, "gatherer" | "channel">, q: string): Promise<Hits> {
   let got: Search | Failed;
   try {
-    got = (await galaxia.request("history/search", undefined, {
+    got = (await lighthouse.request("history/search", undefined, {
       query: { group: h.gatherer, channel: h.channel, q },
     })) as Search | Failed;
   } catch {

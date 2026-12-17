@@ -43,7 +43,7 @@ const terminal: ChatStyle = {
 export function chatStylePreset(value: unknown): (typeof chatStylePresets)[number] | undefined {
   switch (value) {
     case "Chat view":
-    case "Galaxia":
+    case "Lighthouse":
       return "Chat view";
     case "Terminal view":
     case "Claude Code–inspired":

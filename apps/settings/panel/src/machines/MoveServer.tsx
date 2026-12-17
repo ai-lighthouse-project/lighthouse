@@ -20,7 +20,7 @@ export function MoveServer({ all }: { all: Machine[] }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<ServerMoveStatus | null>(null);
   const [machine, setMachine] = useState("");
-  const [folder, setFolder] = useState("~/.galaxia-standby");
+  const [folder, setFolder] = useState("~/.lighthouse-standby");
   const [standby, setStandby] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);

@@ -10,12 +10,12 @@ import re
 import tempfile
 import unittest
 
-from galaxia.agents.context import building as ag_home
+from lighthouse.agents.context import building as ag_home
 from context_lines import serve
 from context_lines import server_for
-from galaxia.agents.context.store import paths
-from galaxia.agents.context.interface import LLM
-from galaxia.agents.execution.harnesses.codex import adaptor as codex
+from lighthouse.agents.context.store import paths
+from lighthouse.agents.context.interface import LLM
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 

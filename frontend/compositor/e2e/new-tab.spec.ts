@@ -5,7 +5,7 @@
 // last started in. What is typed is kept with the tab: left with
 // something typed, the tab stays, and a task clicked in the list goes in a tab of its own. ⌃W closes the tab shown; the
 // only one, emptied, is a new tab again.
-import { appFrame, chat, expect, galaxiaHeld, galaxiaRouted, PASS, test } from "./test";
+import { appFrame, chat, expect, lighthouseHeld, lighthouseRouted, PASS, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, open } from "./home";
 import { launcher } from "./launcher";
 import { panelRouted } from "./panel-as";
@@ -29,7 +29,7 @@ test("a new tab opens and sends while the full workspace is unavailable", async 
   const { asked } = await newTabHome(page);
   let release = () => {};
   const pending = new Promise<void>((resolve) => (release = resolve));
-  const held = await galaxiaHeld(page, (call) => (call === "home.watch" || call === "home.read" ? pending : false));
+  const held = await lighthouseHeld(page, (call) => (call === "home.watch" || call === "home.read" ? pending : false));
   try {
     await page.goto("/");
     const start = Date.now();
@@ -81,7 +81,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
   };
   let release = () => {};
   const pending = new Promise<void>((resolve) => (release = resolve));
-  const held = await galaxiaHeld(page, (call) => (call === "home.watch" || call === "home.read" ? pending : false));
+  const held = await lighthouseHeld(page, (call) => (call === "home.watch" || call === "home.read" ? pending : false));
   try {
     await page.goto("/");
     await page.getByRole("button", { name: "New tab", exact: true }).click();
@@ -95,7 +95,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
     await chipButton(page, "group").click();
     await menuItem(page, "another").click();
     await expect(chip(page, "group")).toHaveText("another");
-    await pickWhere(page, "galaxia:peer");
+    await pickWhere(page, "lighthouse:peer");
 
     const draft = "Read [Image: /origin/uploads/draft-shot.png]";
     await box(page).fill(draft);
@@ -105,7 +105,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
     expect(asked).toEqual([]);
     expect(routed.calls.find(({ call }) => call === "agents.stage_images")?.args).toMatchObject({
       group: "another",
-      machine: "galaxia:peer",
+      machine: "lighthouse:peer",
     });
 
     await chipButton(page, "in").click();
@@ -115,7 +115,7 @@ test("a remembered folder and a selected remote executor survive failure and ret
     await expect
       .poll(() => asked)
       .toEqual([
-        { path: "sessions", body: { group: GATHERER, cwd: "~", harness: "claude", machine: "galaxia:peer" } },
+        { path: "sessions", body: { group: GATHERER, cwd: "~", harness: "claude", machine: "lighthouse:peer" } },
         { path: "folders", body: { to: `folder:${FOLDER.id}`, items: [STARTED], group: GATHERER } },
         {
           path: "send",
@@ -291,7 +291,7 @@ test("a launch fills its New Tab even if another tab is selected before startup 
 
 test("keeps the Launcher visible until the first Chat view is ready", async ({ page }) => {
   await newTabHome(page);
-  const routed = await galaxiaRouted(page);
+  const routed = await lighthouseRouted(page);
   let showChat: (() => void) | undefined;
   routed.calls.push((call, args, go) => {
     if (call !== "requests.stream" || args.path !== `chat/${STARTED}/watch`) return false;

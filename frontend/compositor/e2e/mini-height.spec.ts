@@ -3,7 +3,7 @@
 // and nothing of the strip is past its top; shrunk again, the frame as it was. What the agent asks, no taller than the
 // most the page gives a small form (240px): its body scrolls.
 import type { Page } from "@playwright/test";
-import { chat, expect, galaxiaAs, homeAs, test } from "./test";
+import { chat, expect, lighthouseAs, homeAs, test } from "./test";
 import { CLAUDE, openActor } from "./home";
 import { addNotepad } from "./task-home";
 import { side } from "./sidebar";
@@ -38,7 +38,7 @@ const sizes = async (page: Page) => {
 test("a minimized pane grows with what grows in its strip -- lines typed, a question -- and shrinks back", async ({
   page,
 }) => {
-  await galaxiaAs(page, { "agents.interrupt": () => null });
+  await lighthouseAs(page, { "agents.interrupt": () => null });
   let asking = false;
   const homes = await homeAs(page, (home) => {
     for (const g of home.gatherers as { agents: Record<string, unknown>[] }[])

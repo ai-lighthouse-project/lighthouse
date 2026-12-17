@@ -1,9 +1,9 @@
-// A ```html block runs as a page (@galaxia/ui's html-blocks.ts) only where Chat draws the agent's own reply to the user
+// A ```html block runs as a page (@lighthouse/ui's html-blocks.ts) only where Chat draws the agent's own reply to the user
 // -- the turn's replies and a subagent's -- never in what it thought, a subagent's report or another session's message.
 import { act } from "@testing-library/react";
 import { beforeAll, beforeEach, expect, it } from "vitest";
 import { actorOf, gathererOf, homeOf, replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, AT, showEveryKind, testPage, turn } from "./testing";
 
 beforeAll(() => loadVendored());

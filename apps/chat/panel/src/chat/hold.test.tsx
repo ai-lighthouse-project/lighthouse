@@ -4,7 +4,7 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { callRunOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { statusHold } from "./hold";
 import type { CallRun, Current } from "./types";
 import { AT, chatView, now, showEveryKind, testPage, turn } from "./testing";

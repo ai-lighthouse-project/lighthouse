@@ -6,7 +6,7 @@
 // actor's artifacts, a section folded to its heading ("3 artifacts") the same way, its list drawn by their own component
 // (`artifacts`, `count` of them). Nothing while neither has anything.
 import { useState, type ReactNode } from "react";
-import { ago, firstLine, plural } from "@galaxia/ui/format";
+import { ago, firstLine, plural } from "@lighthouse/ui/format";
 import { TASK_KINDS } from "./side/marks";
 import { leftRunning, nextUpdate, notification, notificationKinds, type Task } from "./side/Side";
 import { useSide } from "./side/store";

@@ -1,4 +1,4 @@
-// The reader's own chat views (galaxia_home.py's `view_names`/`view_file` and the page's /api/views, /views/<name>,
+// The reader's own chat views (lighthouse_home.py's `view_names`/`view_file` and the page's /api/views, /views/<name>,
 // moved here: DESIGN.md "Apps: plan" G.2): each a script of the reader's, <folder>/<name>.js in Chat's data folder,
 // which Chat loads once it is drawn (the view's features/chat/own-views.ts, through its host's `ownViews` and
 // `loadOwnView`).

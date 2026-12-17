@@ -1,9 +1,9 @@
-// What the Node SDK for an app's backend (@galaxia/app) takes from the `galaxia` object's definition -- the interface's
-// data, galaxia/platform/protocols/definition.json, read as it is (no Python run), as the panel
-// kit's gen-kit.mjs reads it -- so a backend in TypeScript has each call typed, with its doc, as galaxia_app's calls.py
+// What the Node SDK for an app's backend (@lighthouse/app) takes from the `lighthouse` object's definition -- the interface's
+// data, lighthouse/platform/protocols/definition.json, read as it is (no Python run), as the panel
+// kit's gen-kit.mjs reads it -- so a backend in TypeScript has each call typed, with its doc, as lighthouse_app's calls.py
 // and system.py type a Python one's:
 //
-//   frontend/packages/app/src/calls.gen.ts    the calls of the bound object (`galaxia.at(instance)`: every call made from
+//   frontend/packages/app/src/calls.gen.ts    the calls of the bound object (`lighthouse.at(instance)`: every call made from
 //                                             the backend's side, `where` both or backend), of the unbound object (those
 //                                             the definition marks `unbound`: the app's own), and of the system tier
 //                                             (system.at(here)), part by part, as interfaces; and UNBOUND, their names
@@ -13,7 +13,7 @@
 //
 // The names are the panel's: camelCase where the definition has snake_case (`docs.clear_zone` is `docs.clearZone`). A
 // call's required parameters are its arguments, in the definition's order; its optional ones, by name, an object after
-// them; a call answered by a stream returns a GalaxiaStream (a function as its last argument: each item's).
+// them; a call answered by a stream returns a LighthouseStream (a function as its last argument: each item's).
 import fs from "node:fs";
 import path from "node:path";
 import * as prettier from "prettier";
@@ -21,7 +21,7 @@ import * as prettier from "prettier";
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const OUT = path.resolve(import.meta.dirname, "../src/calls.gen.ts");
 /** The interface's definition, as data: its format is definition.schema.json beside it. */
-const SOURCE = path.join(ROOT, "galaxia/platform/protocols/definition.json");
+const SOURCE = path.join(ROOT, "lighthouse/platform/protocols/definition.json");
 
 const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 const pascal = (s) => camel(s).replace(/^./, (c) => c.toUpperCase());
@@ -40,7 +40,7 @@ const ts = (type) =>
   })[type] || "unknown";
 
 /** A parameter's name in the SDK where the definition (and the wire) names it otherwise: `agent` for `channel`
- * (@galaxia/protocol's args.ts SDK_NAMES, which takes `channel` too). */
+ * (@lighthouse/protocol's args.ts SDK_NAMES, which takes `channel` too). */
 const SDK_NAMES = { channel: "agent" };
 const sdk = (p) => SDK_NAMES[p] ?? p;
 /** An option renamed: its name before too, marked deprecated (taken until the release that drops it). */
@@ -65,9 +65,9 @@ function signature(name, c) {
   const item = ts(c.returns) === "void" ? "unknown" : ts(c.returns);
   const each = `each?: (item: ${item}) => void`;
   const out = [
-    `${doc}${what}(${[...args, ...(opts ? [`options?: ${opts}`] : []), each].join(", ")}): GalaxiaStream<${item}>;`,
+    `${doc}${what}(${[...args, ...(opts ? [`options?: ${opts}`] : []), each].join(", ")}): LighthouseStream<${item}>;`,
   ];
-  if (opts) out.push(`${what}(${[...args, `each: (item: ${item}) => void`].join(", ")}): GalaxiaStream<${item}>;`);
+  if (opts) out.push(`${what}(${[...args, `each: (item: ${item}) => void`].join(", ")}): LighthouseStream<${item}>;`);
   return out.join("\n");
 }
 
@@ -91,14 +91,14 @@ export async function generated() {
   const backend = Object.fromEntries(Object.entries(def.calls).filter(([, c]) => c.where !== "panel"));
   const unbound = Object.fromEntries(Object.entries(backend).filter(([, c]) => c.unbound));
   const system = Object.fromEntries(Object.entries(def.system).filter(([, c]) => c.where !== "panel"));
-  const body = `// The \`galaxia\` object's calls as an app's backend in TypeScript makes them (@galaxia/app), generated from the
-// interface's definition (galaxia/platform/protocols/definition.json) by
+  const body = `// The \`lighthouse\` object's calls as an app's backend in TypeScript makes them (@lighthouse/app), generated from the
+// interface's definition (lighthouse/platform/protocols/definition.json) by
 // frontend/packages/app/scripts/gen-app.mjs: \`pnpm gen:app\` writes it again, and \`pnpm check:app\` fails when it is
 // stale. Not edited by hand.
 //
 // A call's required parameters are its arguments, in order; its optional ones an object after them, by name; one
-// answered by a stream returns a GalaxiaStream. Its failure rejects with a GalaxiaError of its kind (errors.ts).
-import type { GalaxiaStream } from "@galaxia/protocol";
+// answered by a stream returns a LighthouseStream. Its failure rejects with a LighthouseError of its kind (errors.ts).
+import type { LighthouseStream } from "@lighthouse/protocol";
 
 export type JSONObject = Record<string, unknown>;
 
@@ -109,11 +109,11 @@ export const FRAMES = ${JSON.stringify(def.frames)};
 /** The calls of the unbound object: the app's own, not one instance's. */
 export const UNBOUND: readonly string[] = ${JSON.stringify(Object.keys(unbound))};
 
-${parts("Here", "HereCalls", backend, "The calls bound to one instance (`galaxia.at(instance)`)")}
+${parts("Here", "HereCalls", backend, "The calls bound to one instance (`lighthouse.at(instance)`)")}
 
-${parts("Galaxia", "GalaxiaCalls", unbound, "The app's own calls, bound to no instance (`galaxia`)")}
+${parts("Lighthouse", "LighthouseCalls", unbound, "The app's own calls, bound to no instance (`lighthouse`)")}
 
-${parts("System", "SystemCalls", system, "The system tier's calls (`system.at(here)`), Galaxia's own apps' alone")}
+${parts("System", "SystemCalls", system, "The system tier's calls (`system.at(here)`), Lighthouse's own apps' alone")}
 `;
   const options = { ...(await prettier.resolveConfig(OUT)), filepath: OUT, printWidth: 120 };
   return [[OUT, await prettier.format(body, options)]];

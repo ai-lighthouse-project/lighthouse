@@ -92,7 +92,7 @@ function Planned() {
   const ticked = useUpdate((s) => s.ticked);
   const starting = useUpdate((s) => s.starting);
   if (!plan) return <p className="cfg-note">{asking || !error ? "Checking for updates…" : error}</p>;
-  const galaxiaToo = plan.can && !plan.up_to_date;
+  const lighthouseToo = plan.can && !plan.up_to_date;
   const server = serverNeedsUpdate(plan);
   const serverBlocked = plan.server_update?.state === "blocked";
   const backends = plan.backends.length + plan.stops.length;
@@ -100,9 +100,9 @@ function Planned() {
   const apps = plan.apps.filter((a) => ticked[a.name]).length;
   return (
     <>
-      <GalaxiaSaid plan={plan} />
+      <LighthouseSaid plan={plan} />
       <ServerSaid server={plan.server_update} />
-      {galaxiaToo ? (
+      {lighthouseToo ? (
         <Closes plan={plan} />
       ) : backends || clients ? (
         <div className="upd-closes">
@@ -117,7 +117,7 @@ function Planned() {
       <OldRuleSaid plan={plan} />
       {error ? <p className="cfg-note err">{error}</p> : null}
       <div className="upd-go">
-        {galaxiaToo ? (
+        {lighthouseToo ? (
           <button type="button" id="update-force" disabled={starting} onClick={() => void start(true)}>
             Update without the tests
           </button>
@@ -125,11 +125,11 @@ function Planned() {
         <button
           type="button"
           id="update-go"
-          className={plan.full && galaxiaToo ? "primary danger" : "primary"}
-          disabled={starting || serverBlocked || (!galaxiaToo && !server && !apps && !backends && !clients)}
+          className={plan.full && lighthouseToo ? "primary danger" : "primary"}
+          disabled={starting || serverBlocked || (!lighthouseToo && !server && !apps && !backends && !clients)}
           onClick={() => void start(false)}
         >
-          {starting ? "Starting…" : goSaid(plan, galaxiaToo, apps)}
+          {starting ? "Starting…" : goSaid(plan, lighthouseToo, apps)}
         </button>
       </div>
     </>
@@ -137,15 +137,15 @@ function Planned() {
 }
 
 /** The Update button's words: what it does. */
-export function goSaid(plan: Plan, galaxiaToo: boolean, apps: number): string {
+export function goSaid(plan: Plan, lighthouseToo: boolean, apps: number): string {
   const did: string[] = [];
-  if (galaxiaToo) did.push("update Lighthouse");
+  if (lighthouseToo) did.push("update Lighthouse");
   else if (plan.server_update?.state === "update") did.push("update the data server");
   else if (plan.server_update?.state === "reconnect") did.push("check the data server connection");
   else if (plan.backends.length) did.push(`restart ${plural(plan.backends.length, "backend")}`);
   else if (plan.stops.length) did.push(`stop ${plural(plan.stops.length, "backend")}`);
   else if (plan.clients?.length) did.push(`restart ${plural(plan.clients.length, "client")}`);
-  if (apps) did.push(galaxiaToo ? plural(apps, "app") : `update ${plural(apps, "app")}`);
+  if (apps) did.push(lighthouseToo ? plural(apps, "app") : `update ${plural(apps, "app")}`);
   return did.length ? upper(did.join(" and ")) : "Nothing to update";
 }
 
@@ -254,7 +254,7 @@ function OldRuleSaid({ plan }: { plan: Plan }) {
 }
 
 /** Lighthouse's own part: up to date, or the commits it would take (folded), or why it can't. */
-function GalaxiaSaid({ plan }: { plan: Plan }) {
+function LighthouseSaid({ plan }: { plan: Plan }) {
   if (plan.up_to_date)
     return (
       <p className="upd-line">
@@ -287,7 +287,7 @@ function GalaxiaSaid({ plan }: { plan: Plan }) {
   );
 }
 
-/** The desktop app built again (galaxia/cli/update.py's DESKTOP): it relaunches. */
+/** The desktop app built again (lighthouse/cli/update.py's DESKTOP): it relaunches. */
 function DesktopSaid({ desktop }: { desktop: NonNullable<Plan["desktop"]> }) {
   return (
     <>
@@ -422,11 +422,11 @@ function StepSaid({ s }: { s: Step }) {
 
 /** An update under way, or ended: its steps, what it said, its log. */
 function Following({ p }: { p: Progress }) {
-  const galaxia = p.from?.commit !== p.to?.commit;
+  const lighthouse = p.from?.commit !== p.to?.commit;
   const server = p.steps.some((step) => step.name === "server_update");
   const title =
     p.state === "running"
-      ? galaxia
+      ? lighthouse
         ? `Updating Lighthouse to ${p.to?.short ?? ""}`
         : server
           ? "Updating the data server"
@@ -449,13 +449,13 @@ function Following({ p }: { p: Progress }) {
       {p.state === "running" ? (
         <p className="cfg-note">
           {p.full ? "Every agent ends during the restart. " : ""}
-          {galaxia ? "The page loads again on its own once Lighthouse is back." : ""}
+          {lighthouse ? "The page loads again on its own once Lighthouse is back." : ""}
         </p>
       ) : null}
       {p.state === "done" ? (
         <p className="cfg-note">
           {upper(p.said)}
-          {galaxia ? ". Loading the page again…" : "."}
+          {lighthouse ? ". Loading the page again…" : "."}
         </p>
       ) : null}
       {p.state === "failed" ? (

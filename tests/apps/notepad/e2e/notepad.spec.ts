@@ -1,6 +1,6 @@
 // Notepad's own browser tests: its panel, on its own origin, talking to Lighthouse over the panel kit -- a note the user adds
 // stored and shown, one an agent's tool adds told to the panel, a file its backend writes served by the platform, the
-// keyboard asked for. Lighthouse's helpers (./galaxia: test with its checks, the test home and its actors) are linked in by
+// keyboard asked for. Lighthouse's helpers (./lighthouse: test with its checks, the test home and its actors) are linked in by
 // playwright.config.ts.
 import type { FrameLocator, Locator, Page } from "@playwright/test";
 import {
@@ -10,14 +10,14 @@ import {
   holdCalls,
   Refusal,
   test,
-} from "./galaxia/test";
-import { CLAUDE, GATHERER, openActor } from "./galaxia/home";
+} from "./lighthouse/test";
+import { CLAUDE, GATHERER, openActor } from "./lighthouse/home";
 import {
   openAppsMenu,
   sidebar,
   sidebarHomeAs,
   sidebarPopupPage,
-} from "./galaxia/sidebar";
+} from "./lighthouse/sidebar";
 
 async function openNotepadActor(page: Page): Promise<void> {
   await sidebarHomeAs(page, (home) => ({ ...home, start_group: GATHERER }));
@@ -163,7 +163,7 @@ type Panel = {
   agents: { send: (c: string, t: string) => Promise<unknown> };
 };
 
-test("its backend asked by galaxia.request and galaxia.stream, its refusals by kind, what it serves by has", async ({
+test("its backend asked by lighthouse.request and lighthouse.stream, its refusals by kind, what it serves by has", async ({
   page,
 }) => {
   await openNotepadActor(page);
@@ -210,7 +210,7 @@ test("its settings, set on the Apps page, reach its open panel", async ({
     data: { app: "notepad", settings: { remind_after: "30" } },
   });
   expect(set.ok()).toBe(true);
-  await expect(panel.locator("#remind")).toHaveText("Remind me in 30 s"); // galaxia.settings.onChange
+  await expect(panel.locator("#remind")).toHaveText("Remind me in 30 s"); // lighthouse.settings.onChange
   const back = await request.post("/api/apps/settings", {
     data: { app: "notepad", settings: { remind_after: "5" } },
   });

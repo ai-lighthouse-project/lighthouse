@@ -1,5 +1,5 @@
-"""ag's settings through AgentAPI (galaxia/agents/service/handlers/settings.py): config.toml read as the agent layer
-reads it (`config`: galaxia/agents/execution/runtime/config.py's `read`), the model ag's policies call set by the real `ag model`
+"""ag's settings through AgentAPI (lighthouse/agents/service/handlers/settings.py): config.toml read as the agent layer
+reads it (`config`: lighthouse/agents/execution/runtime/config.py's `read`), the model ag's policies call set by the real `ag model`
 (`set_model`), a new gatherer's defaults and the file itself set (`set_defaults`, `save_config`), their refusals
 AgentAPI's. (The system tier's config.* that call them, Settings' calls: the platform's tests.)"""
 
@@ -13,11 +13,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model.errors import Invalid, Refused
-from galaxia.agents.protocols.agent_api import ModelSet  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.execution.runtime import config, launch  # noqa: E402
-from galaxia.agents.knowledge import feed  # noqa: E402
+from lighthouse.agents.model.errors import Invalid, Refused
+from lighthouse.agents.protocols.agent_api import ModelSet  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.execution.runtime import config, launch  # noqa: E402
+from lighthouse.agents.knowledge import feed  # noqa: E402
 from test_platform_settings import SettingsBase  # noqa: E402
 
 # An `ag` that will not set the model: says why, and exits 3.
@@ -126,7 +126,7 @@ class WriteTest(CallsBase):
     def test_the_harness_a_new_agent_starts_on_is_set_in_start(self):
         """Step 25: [start] harness, one of the harnesses Lighthouse has ("" none), shown as `cli`'s `harness`; read by the
         settings as written."""
-        from galaxia.agents.settings import agents as home_settings
+        from lighthouse.agents.settings import agents as home_settings
         self.api.set_model("claude-code/haiku")
         self.assertEqual(self.api.config()["cli"]["harness"], "")
         got = self.api.set_defaults(self.api.config()["version"], harness="codex")
@@ -142,7 +142,7 @@ class WriteTest(CallsBase):
     def test_the_start_group_is_start_group_as_written(self):
         """Step 35: [start] group as written -- "default" where none is set, or there is no file; "." (one per
         terminal session) as written -- the group what starts at the list's top gets."""
-        from galaxia.agents.settings import agents as home_settings
+        from lighthouse.agents.settings import agents as home_settings
         self.assertEqual(home_settings.start_group(self.home), "default")
         self.api.set_model("claude-code/haiku")
         self.assertEqual(home_settings.start_group(self.home), "default")
@@ -172,8 +172,8 @@ class FirstGroupTest(CallsBase):
     runtime's `first_group`, service/process.py's)."""
 
     def test_a_home_with_no_group_is_given_its_start_group_once(self):
-        from galaxia.agents.organization import members
-        from galaxia.agents.service import process
+        from lighthouse.agents.organization import members
+        from lighthouse.agents.service import process
         self.assertEqual(members.group_names(every=True), [])
         self.assertEqual(process.first_group(self.api.parts), "default")
         self.assertEqual(members.group_names(), ["default"])
@@ -185,10 +185,10 @@ class FirstGroupTest(CallsBase):
         """(step 43, I6) The log has no group record yet and `default` is the home's one group: an agent started in
         `g1` is g1's -- its row's -- and its process starts under g1, never `default` (members.py's guess for a log
         with no record is not an agent's group)."""
-        from galaxia.agents.execution.runtime import agents, launch
-        from galaxia.agents.execution.runtime.registry import Sessions
-        from galaxia.agents.organization import members
-        from galaxia.agents.service import process
+        from lighthouse.agents.execution.runtime import agents, launch
+        from lighthouse.agents.execution.runtime.registry import Sessions
+        from lighthouse.agents.organization import members
+        from lighthouse.agents.service import process
         self.assertEqual(process.first_group(self.api.parts), "default")
         made = Sessions().create("g1", self.home, harness="claude")
         members.insert("default", [{"type": "chat_sending", "id": f"chat_sending:{made.id}:1",   # (its first message,
@@ -200,16 +200,16 @@ class FirstGroupTest(CallsBase):
         self.assertEqual(launch.launch_group(got), "g1")
 
     def test_the_start_group_as_written(self):
-        from galaxia.agents.execution.runtime import sessions
-        from galaxia.agents.organization import members
+        from lighthouse.agents.execution.runtime import sessions
+        from lighthouse.agents.organization import members
         self.config_file('[start]\ngroup = "work"\n')
         self.assertEqual((sessions.start_group(), self.api.start_options()["start_group"]), ("work", "work"))
         self.assertEqual(sessions.first_group(), "work")
         self.assertEqual(members.group_names(), ["work"])
 
     def test_none_for_one_group_per_session_or_a_home_with_a_group(self):
-        from galaxia.agents.execution.runtime import sessions
-        from galaxia.agents.organization import members
+        from lighthouse.agents.execution.runtime import sessions
+        from lighthouse.agents.organization import members
         self.config_file('[start]\ngroup = "."\n')
         self.assertIsNone(sessions.first_group())
         self.assertEqual(members.group_names(every=True), [])
@@ -219,8 +219,8 @@ class FirstGroupTest(CallsBase):
         self.assertEqual(members.group_names(), ["lab"])
 
     def test_one_that_fails_is_said_never_raised(self):
-        from galaxia.agents.execution.runtime import sessions
-        from galaxia.agents.service import process
+        from lighthouse.agents.execution.runtime import sessions
+        from lighthouse.agents.service import process
         with unittest.mock.patch.object(sessions, "new_group", side_effect=sessions.SessionError("no")), \
                 unittest.mock.patch("sys.stderr") as err:
             self.assertIsNone(process.first_group(self.api.parts))

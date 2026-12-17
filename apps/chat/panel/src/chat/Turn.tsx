@@ -15,7 +15,7 @@
 // The agent's persistent messages (laid.ts) are whole where they came, in its place of "its last message"; folded
 // with their turn.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { plural } from "@galaxia/ui/format";
+import { plural } from "@lighthouse/ui/format";
 import { appSenderOf, bashOutput, Bubble, envelopeOf } from "./Bubble";
 import { useChat } from "./context";
 import { Pending, Unsent, waiting } from "./Pending";
@@ -114,7 +114,7 @@ export function Turn({ t, place }: { t: TurnData; place: TurnPlace }) {
   // as the turns move on (flips), until it puts it back
   const earlier = !latest,
     atFirst = !earlier || (folds.all ? folds.all === "expanded" : t.n >= place.folds || feed.earlierTurns === "whole");
-  // a turn a message not the user's started -- the session's first, with none of the user's before it (@galaxia/turns'
+  // a turn a message not the user's started -- the session's first, with none of the user's before it (@lighthouse/turns'
   // givenAsRow): another actor's or a coordinator agent's, an app's notice (a Settings Diagnose brief), a watch's news
   // (an app carrying the user's own words aside: theirs) -- as a turn of the user's: its message in a bubble as the
   // user's is, who it is from beside it (Bubble.tsx's OtherWords), its files button, folded as the user's, a click on

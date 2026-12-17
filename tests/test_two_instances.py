@@ -91,11 +91,11 @@ class TwoInstancesTest(unittest.TestCase):
         self.assertTrue(got, self.bed.stub("b")[-5:])
 
     def as_agent(self, name, agent, call, args):
-        """AgentAPI's `call` of `name`'s agent service, made as its agent `agent` (as the galaxia app's actors_* tools
+        """AgentAPI's `call` of `name`'s agent service, made as its agent `agent` (as the lighthouse app's actors_* tools
         pass an agent's `lighthouse agents` on): its answer, or {"error", "message"}. Never an application's link."""
-        from galaxia.agents.protocols import agent_api
-        from galaxia.core import home as homes
-        from galaxia.utils import rpc
+        from lighthouse.agents.protocols import agent_api
+        from lighthouse.core import home as homes
+        from lighthouse.utils import rpc
         link = rpc.Client(homes.agents_socket(self.bed.homes[name]), interface=agent_api.INTERFACE,
                           version=agent_api.VERSION, caller="platform", timeout=60.0, reconnect=False, name="test-agent")
         try:
@@ -197,7 +197,7 @@ class TwoInstancesTest(unittest.TestCase):
         """(step 45) While b is merely down, closing or discarding its agents from a is refused as before; once b is
         removed (its row gone from the server's instances, as `lighthouse server remove` drops it before stopping it), a
         closes and discards them -- and nothing else of them: a message, a resume or an answer is refused plainly."""
-        from galaxia.cli import server as server_cli
+        from lighthouse.cli import server as server_cli
         bed, channel = self.bed, self.made[("b", "g1")]
         fresh = self.agent("b", "g1")                               # (never started: one to discard)
         b = dict((n, i) for i, n in bed.db("agents").execute("SELECT id, name FROM instances").fetchall())["b"]
@@ -223,8 +223,8 @@ class TwoInstancesTest(unittest.TestCase):
         # one whose instance stopped with it in a terminal: its row left "terminal", no turn counted (the user's VM
         # agent, 2026-12-10) -- closed all the same
         other = self.made[("b", "g2")]
-        from galaxia.core import home as homes
-        from galaxia.core.db import client as dbc
+        from lighthouse.core import home as homes
+        from lighthouse.core.db import client as dbc
         w = dbc.connect(homes.agents_db(bed.server), home=bed.server, isolation_level=None)
         try:
             w.execute("UPDATE sessions SET status = 'terminal', turns = 0, kept = 0, ended = 0 WHERE session_id = ?",

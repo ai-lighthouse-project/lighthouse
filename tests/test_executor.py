@@ -26,12 +26,12 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "apps", "executor"))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia_app import GalaxiaError, Invalid, NotFound, Refused  # noqa: E402
-from galaxia_app.testing import FakeGalaxia  # noqa: E402
-from galaxia_interface.manifest import Manifest, parse  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse_app import LighthouseError, Invalid, NotFound, Refused  # noqa: E402
+from lighthouse_app.testing import FakeLighthouse  # noqa: E402
+from lighthouse_interface.manifest import Manifest, parse  # noqa: E402
 
-from galaxia.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
 from executor import backend, commands, files, places, records, search, shells  # noqa: E402
 
 FOLDER = os.path.join(ROOT, "apps", "executor")
@@ -59,7 +59,7 @@ class Case(unittest.TestCase):
         return setup
 
     def make(self, folder=None, args=None):
-        fake = FakeGalaxia(self.backend(), manifest=manifest())
+        fake = FakeLighthouse(self.backend(), manifest=manifest())
         self.addCleanup(fake.close)
         inst = fake.open(folder=folder or self.folder, args=args)
         fake.attach(inst, "c1")
@@ -504,7 +504,7 @@ class FoundTest(Case):
     def test_it_is_found_as_an_executor_of_protocol_1_10(self):
         m = manifest()
         self.assertTrue(m.executor)
-        self.assertEqual(m.galaxia, "1.10")                         # (1.6's [executor]; 1.10's [[messages]])
+        self.assertEqual(m.lighthouse, "1.10")                         # (1.6's [executor]; 1.10's [[messages]])
         self.assertTrue(m.capabilities.processes and m.capabilities.context)
         self.assertTrue(m.may_insert("file_touched"))
         self.assertFalse(os.path.exists(os.path.join(FOLDER, "app.pending.toml")))
@@ -706,10 +706,10 @@ class ShellsTest(unittest.TestCase):
 
 class TextTest(unittest.TestCase):
     def test_a_command_s_environment_is_the_backend_s_less_its_own(self):
-        import galaxia_app
-        sdk = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))
-        env = commands.base_environment({"PATH": "/bin", "GALAXIA_SUPERVISOR": "s", "GALAXIA_SUPERVISOR_TOKEN": "t",
-                                         "GALAXIA_SUPERVISOR_PID": "1", "PYTHONUNBUFFERED": "1",
+        import lighthouse_app
+        sdk = os.path.dirname(os.path.dirname(os.path.abspath(lighthouse_app.__file__)))
+        env = commands.base_environment({"PATH": "/bin", "LIGHTHOUSE_SUPERVISOR": "s", "LIGHTHOUSE_SUPERVISOR_TOKEN": "t",
+                                         "LIGHTHOUSE_SUPERVISOR_PID": "1", "PYTHONUNBUFFERED": "1",
                                          "PYTHONPATH": os.pathsep.join([sdk, "/mine"]), "HOME": "/h", "USER": "u",
                                          "LOGNAME": "u", "SHELL": "/bin/sh"})
         self.assertEqual(env, {"PATH": "/bin", "PYTHONPATH": "/mine", "HOME": "/h", "USER": "u", "LOGNAME": "u",
@@ -718,7 +718,7 @@ class TextTest(unittest.TestCase):
     def test_who_runs_it_where_the_backend_s_environment_has_none(self):
         import pwd
         me = pwd.getpwuid(os.getuid())                              # (a backend on another machine: no HOME given)
-        env = commands.base_environment({"PATH": "/bin", "GALAXIA_APP": "executor"})
+        env = commands.base_environment({"PATH": "/bin", "LIGHTHOUSE_APP": "executor"})
         self.assertEqual(env, {"PATH": "/bin", "HOME": me.pw_dir, "USER": me.pw_name, "LOGNAME": me.pw_name,
                                "SHELL": me.pw_shell})
 
@@ -741,7 +741,7 @@ class CommandsTest(Case):
         os.makedirs(cls.home)
         cls.proc = sv.start(cls.home, watch_stdin=True, env=dict(os.environ))
         cls.owner = sv.connect(cls.home)
-        said = ("import os, time\nprint(os.environ['GALAXIA_SUPERVISOR'], os.environ['GALAXIA_SUPERVISOR_TOKEN'], "
+        said = ("import os, time\nprint(os.environ['LIGHTHOUSE_SUPERVISOR'], os.environ['LIGHTHOUSE_SUPERVISOR_TOKEN'], "
                 "flush=True)\ntime.sleep(3600)")
         cls.owner.start({"name": "executor-backend", "argv": [sys.executable, "-c", said], "env": {},
                          "cwd": cls.home, "client": True, "output": "ring"})
@@ -860,7 +860,7 @@ class CommandsTest(Case):
         row = [r for r in self.fake.rows if r["type"] == "executor.ran"][-1]
         self.assertEqual((row["properties"]["channel"], row["properties"]["call"]), ("c1", "x1"))
         self.assertEqual(self.touched(), [])                       # a command's files: not recorded here
-        env = self.call("run", {"command": "echo $GALAXIA_SUPERVISOR_TOKEN-$MINE-${HOME}", "env": {"MINE": "m"}})
+        env = self.call("run", {"command": "echo $LIGHTHOUSE_SUPERVISOR_TOKEN-$MINE-${HOME}", "env": {"MINE": "m"}})
         self.assertEqual(env["output"], f"-m-{self.home}\n")      # the supervisor's word to the backend: not passed on
         self.assertEqual(self.call("run", {"command": "pwd", "cwd": "/"})["output"], "/\n")   # anywhere: its harness's
 
@@ -996,7 +996,7 @@ class CommandsTest(Case):
         self.assertIsNotNone(self.call("stop", {"id": other["id"]}, caller=None)["code"])   # the user's: any
 
     def test_running_lists_the_asking_agent_s_own_commands_alone(self):
-        """`running` (the platform's galaxia_running and galaxia_kill, and a program's end): the commands the agent
+        """`running` (the platform's lighthouse_running and lighthouse_kill, and a program's end): the commands the agent
         asking started that still run, the oldest first, each with the call that started it -- another agent's, in the
         executor they share, never listed; the platform's call names the agents, and an agent may name only itself."""
         self.fake.attach(self.inst, "c2")
@@ -1025,7 +1025,7 @@ class CommandsTest(Case):
     def test_its_output_after_the_backend_restarts(self):
         got = self.call("run", {"command": "echo one; sleep 1; echo two", "background": True})
         self.fake.close()                                          # the backend gone; the command runs on
-        fake = FakeGalaxia(self.backend(), manifest=manifest())
+        fake = FakeLighthouse(self.backend(), manifest=manifest())
         self.addCleanup(fake.close)
         inst = fake.platform.open(self.folder, None, None, instance_id=self.inst.id)   # the same instance, again
         fake.attach(inst, "c1")

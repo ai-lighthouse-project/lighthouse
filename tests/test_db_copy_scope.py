@@ -1,4 +1,4 @@
-"""Every table of a home's databases has a rule saying what a copy by group keeps of it (galaxia/core/db/scope.py;
+"""Every table of a home's databases has a rule saying what a copy by group keeps of it (lighthouse/core/db/scope.py;
 DESIGN.md step 45, R2): a table with none is sent empty -- safe, but what an instance on another machine reads of it
 is then nothing, so a table added without a rule fails here first. The home's databases as a platform, its agent
 service and its log service make them, and the context side's as its schema does."""
@@ -14,12 +14,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import schema as context_schema  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.db import changes as C  # noqa: E402
-from galaxia.core.db import scope  # noqa: E402
-from galaxia.testing.home import HomeBase  # noqa: E402
-from galaxia.testing.platform import Platform  # noqa: E402
+from lighthouse.agents.context.store import schema as context_schema  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.db import changes as C  # noqa: E402
+from lighthouse.core.db import scope  # noqa: E402
+from lighthouse.testing.home import HomeBase  # noqa: E402
+from lighthouse.testing.platform import Platform  # noqa: E402
 
 
 class EveryTableHasARule(HomeBase):
@@ -30,7 +30,7 @@ class EveryTableHasARule(HomeBase):
             # also runs the filing migration, which creates its own tables on demand.
             self.assertTrue(system.value("tree.make", {"name": "Scope fixture"})["made"])
             system.value("home.read", {"topics": ["instances"]})
-        platform_db = os.path.join(self.data, "galaxia.db")
+        platform_db = os.path.join(self.data, "lighthouse.db")
         context = homes.context_db(self.home)
         os.makedirs(os.path.dirname(context), exist_ok=True)
         c = sqlite3.connect(context, isolation_level=None)
@@ -55,7 +55,7 @@ class EveryTableHasARule(HomeBase):
             lacking = sorted(n for n in names if n not in rules)
             if lacking:
                 missing[os.path.basename(path)] = lacking
-        self.assertEqual(missing, {}, "tables with no rule in galaxia/core/db/scope.py's RULES (a copy by group "
+        self.assertEqual(missing, {}, "tables with no rule in lighthouse/core/db/scope.py's RULES (a copy by group "
                                       "sends them empty): say what of each a copy keeps")
 
 
@@ -73,7 +73,7 @@ class AppAgentScope(unittest.TestCase):
                 INSERT INTO app_agents_folder VALUES (1, 'private-folder');
             """)
             scope.prepare(src, ["chosen-actor"], ["chosen"])
-            replica = os.path.join(tmp, "galaxia.db")
+            replica = os.path.join(tmp, "lighthouse.db")
             C.snapshot(src, replica, keep=scope.keep(replica))
             with closing(sqlite3.connect(replica)) as copy:
                 self.assertEqual(copy.execute("SELECT * FROM app_agents_filed").fetchall(), [("chosen", "first")])

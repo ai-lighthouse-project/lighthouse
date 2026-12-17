@@ -15,7 +15,7 @@ const { chromium } = createRequire(path.join(process.cwd(), "package.json"))(
 const { DASH, OUT } = process.env;
 const ROUNDS = Number(process.env.ROUNDS || 7);
 const MODES = (process.env.MODES || "frame").split(",");
-/** The Sidebar's frame: the list of actors, since it is an app (galaxia/testing/e2e/sidebar.ts's SIDEBAR). */
+/** The Sidebar's frame: the list of actors, since it is an app (lighthouse/testing/e2e/sidebar.ts's SIDEBAR). */
 const SIDEBAR = "#slot-side > .app-pane[data-app=sidebar] > iframe";
 // the browser tests' actors: as the list names them, and their channels
 const CLAUDE = "Parser fixes",

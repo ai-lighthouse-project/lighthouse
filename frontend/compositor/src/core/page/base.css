@@ -1,4 +1,4 @@
-/* (the theme's colours, light and dark: @galaxia/tokens' theme.css, loaded before this sheet: styles.ts) */
+/* (the theme's colours, light and dark: @lighthouse/tokens' theme.css, loaded before this sheet: styles.ts) */
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
 body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-body)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; display: flex; flex-direction: column; }
@@ -7,7 +7,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font: var(--fs-bod
 #app { display: contents; }
 /* AN ACTOR AT WORK, wherever the page shows one (the list's, the rail's and a tab's state dot, the top bar's count; a
    status line's .spin): Lighthouse's mark for it, three meteors in the robots' colours orbiting a small silver sun
-   (@galaxia/tokens' working.css: --orbit, loaded before this sheet). A box of its own size (1em: each place sets its
+   (@lighthouse/tokens' working.css: --orbit, loaded before this sheet). A box of its own size (1em: each place sets its
    font-size), so nothing beside it moves; the picture moves itself, every copy in step; at rest under reduced motion */
 .spin::before, .agent .dot.running::before, .rail .r-actor .rd.running::before,
 .lay-dot[data-status="working"]::before, .top-totals .count.running i::before { content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
@@ -103,7 +103,7 @@ button { font: inherit; font-size: var(--fs-meta); color: var(--ink); background
 button:hover { background: var(--wash); }
 /* AN ICON BUTTON -- an icon alone, no words -- is var(--ib) square wherever it is (the top bar, the list's head, a group's
    row, a pane's head, an app panel's corner, the files panel), bare at rest, a wash under the pointer, the selection's
-   tint while on. Its × and + are icons (ICONS.x, ICONS.plus; @galaxia/ui's glyphs.ts), never the characters. */
+   tint while on. Its × and + are icons (ICONS.x, ICONS.plus; @lighthouse/ui's glyphs.ts), never the characters. */
 :root { --ib: 28px; }
 /* The page's layers, what is over what, lowest first (a component's own small z-indexes stay inside it): the list over
    the page, the top bar, the hidden list peeking out, the minimized chat's card, the hover card, menus, notices, and a
@@ -122,5 +122,5 @@ button:hover { background: var(--wash); }
   -webkit-mask: var(--chev) center / 12px 12px no-repeat; mask: var(--chev) center / 12px 12px no-repeat; transition: transform .15s; }
 :is(.caret, .tw, .car, .h-tw).open, .caret.down, .h-tw[aria-expanded="true"], [aria-expanded="true"] > :is(.caret, .tw) { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { :is(.caret, .tw, .car, .h-tw) { transition: none; } }
-/* a long list's box held at its height (@galaxia/ui's lists.tsx's holdHeight): out of sight, from its top */
+/* a long list's box held at its height (@lighthouse/ui's lists.tsx's holdHeight): out of sight, from its top */
 .list-hold { position: absolute; top: 0; left: 0; width: 1px; visibility: hidden; pointer-events: none; overflow-anchor: none; }

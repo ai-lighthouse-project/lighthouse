@@ -1,10 +1,10 @@
 // A live page's error (page-errors.ts): told to its agent on its own -- a page of the latest turn only, once per page and
 // error, a note never the user's -- and sent back by "Ask to fix"; which page, the error quoted as the page's; one set
 // of options for each actor's replies, as Markdown's `live` asks.
-import type { FakeGalaxia } from "@galaxia/kit/testing";
-import type { PageError } from "@galaxia/ui/html-blocks";
+import type { FakeLighthouse } from "@lighthouse/kit/testing";
+import type { PageError } from "@lighthouse/ui/html-blocks";
 import { beforeEach, describe, expect, it } from "vitest";
-import { actorOf, fakeGalaxia, sessionOf } from "../core/api/testing";
+import { actorOf, fakeLighthouse, sessionOf } from "../core/api/testing";
 import { setChatHost, type ChatHost } from "./link";
 import { fixMessage, livePages, noteId, noteText } from "./page-errors";
 
@@ -53,14 +53,14 @@ describe("Ask to fix", () => {
 describe("the agent told of a page's error", () => {
   const A = "g\u0000c";
   const ERR: PageError = { kind: "error", message: "SyntaxError: Identifier 'top' has already been declared", line: 3 };
-  let fake: FakeGalaxia;
+  let fake: FakeLighthouse;
   let answer: () => unknown;
   const told = () => fake.made("agents.send");
   const settle = () => new Promise((r) => setTimeout(r, 0));
 
   beforeEach(() => {
     answer = () => ({ channel: "s1", queued: false, terminal: false });
-    fake = fakeGalaxia();
+    fake = fakeLighthouse();
     fake.answers["agents.send"] = () => answer();
     const pane = { chatSend: Object.assign(async () => true, { draft: A }) };
     const info = actorOf("c", { session: sessionOf({ session_id: "s1" }) });

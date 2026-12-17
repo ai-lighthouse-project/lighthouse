@@ -1,6 +1,6 @@
 """What the platform reads from a home, through the agent layer: its gatherers and agents, one agent over time, what a
-read held, the Gatherer's own model calls; a part's close; `galaxia`, the one command. (The Python server's page and
-snapshot tests went with it, step 15.12a: the platform's own are galaxia/platform's and the browser tests'.)"""
+read held, the Gatherer's own model calls; a part's close; `lighthouse`, the one command. (The Python server's page and
+snapshot tests went with it, step 15.12a: the platform's own are lighthouse/platform's and the browser tests'.)"""
 import json
 import os
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
@@ -14,27 +14,27 @@ import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
-from galaxia.agents.context.policies.proactive_context_manager import tables  # noqa: E402
-from galaxia.agents.service import actors as coordination
-from galaxia.agents.service import listing as view_actors  # noqa: E402
-from galaxia.agents.service import watches as crew_watches  # noqa: E402
-from galaxia.agents import log as agent_log
-from galaxia.agents.knowledge.history import events as view_events
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.history import parts as view_parts
-from galaxia.agents.knowledge.history import reads as view_reads
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents import db as dstore  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import ProactiveContextManager  # noqa: E402
+from lighthouse.agents.context.policies.proactive_context_manager import tables  # noqa: E402
+from lighthouse.agents.service import actors as coordination
+from lighthouse.agents.service import listing as view_actors  # noqa: E402
+from lighthouse.agents.service import watches as crew_watches  # noqa: E402
+from lighthouse.agents import log as agent_log
+from lighthouse.agents.knowledge.history import events as view_events
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.history import parts as view_parts
+from lighthouse.agents.knowledge.history import reads as view_reads
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents import db as dstore  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 from channels import ch  # noqa: E402
 from scripted import PREAMBLE, ScriptedLLM, agent, conversation, long_turn, user  # noqa: E402
 import codex_items  # noqa: E402
 from replies import answered, insert, turn  # noqa: E402
-from galaxia.agents.execution.harnesses import records  # noqa: E402
+from lighthouse.agents.execution.harnesses import records  # noqa: E402
 
 
 class HomeBase(unittest.TestCase):
@@ -536,15 +536,14 @@ class StopTest(HomeBase):
 
 
 class CommandTest(unittest.TestCase):
-    def test_galaxia_is_the_platform_s_own_command(self):
-        """`galaxia`, the console script Lighthouse installs, is its one command (galaxia/cli/main.py: `lighthouse start` the
+    def test_lighthouse_is_the_platform_s_own_command(self):
+        """`lighthouse`, the console script Lighthouse installs, is its one command (lighthouse/cli/main.py: `lighthouse start` the
         platform; actors, apps, a harness's agent, ...); no `ag` since step 21."""
         import tomllib
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(root, "pyproject.toml"), "rb") as fh:
             scripts = tomllib.load(fh)["project"]["scripts"]
-        # (its name since the rename to Lighthouse, and before it: the same entry point)
-        self.assertEqual(scripts, {"lighthouse": "galaxia.cli.main:main", "galaxia": "galaxia.cli.main:main"})
+        self.assertEqual(scripts, {"lighthouse": "lighthouse.cli.main:main"})
 
 
 if __name__ == "__main__":

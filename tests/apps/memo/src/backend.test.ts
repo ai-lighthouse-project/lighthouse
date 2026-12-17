@@ -1,11 +1,11 @@
-// Memo's own tests: its backend's setup(galaxia) given @galaxia/app's fake Lighthouse's object, as its program gives it
+// Memo's own tests: its backend's setup(lighthouse) given @lighthouse/app's fake Lighthouse's object, as its program gives it
 // connect()'s -- as Notepad's (tests/apps/notepad/tests/test_notepad.py) test its Python one.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
-import type { Instance } from "@galaxia/app";
+import { FakeLighthouse } from "@lighthouse/app/testing";
+import type { Instance } from "@lighthouse/app";
 import { setup } from "./backend.ts";
 
 const FOLDER = path.resolve(import.meta.dirname, ".."); // its app.toml: what it may call
@@ -15,9 +15,9 @@ const until = async (test: () => boolean, ms = 5000) => {
 };
 
 describe("Memo", () => {
-  let fake: FakeGalaxia, inst: Instance;
+  let fake: FakeLighthouse, inst: Instance;
   before(async () => {
-    fake = await FakeGalaxia.start(setup, { folder: FOLDER });
+    fake = await FakeLighthouse.start(setup, { folder: FOLDER });
     inst = await fake.open({ folder: FOLDER });
   });
   after(() => fake.close());
@@ -61,7 +61,7 @@ describe("Memo", () => {
   });
 
   it("waits a reminder as the user set it", async () => {
-    assert.deepEqual(await fake.galaxia.settings.get(), { remind_after: "5" });
+    assert.deepEqual(await fake.lighthouse.settings.get(), { remind_after: "5" });
     assert.deepEqual(await fake.json(inst, "POST", "remind", { text: "x" }), [200, { in: 5 }]);
     await fake.setSettings({ remind_after: "30" });
     assert.deepEqual(await fake.json(inst, "POST", "remind", { text: "x" }), [200, { in: 30 }]);

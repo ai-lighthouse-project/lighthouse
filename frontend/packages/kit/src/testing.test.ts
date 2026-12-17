@@ -1,17 +1,17 @@
-// The fake Lighthouse (testing.ts): a panel's `galaxia` in memory -- each call checked as the platform checks it, answered
+// The fake Lighthouse (testing.ts): a panel's `lighthouse` in memory -- each call checked as the platform checks it, answered
 // by what the test gives or by defaults, recorded; its streams pushed into by the test; its handlers driven; and the
 // connection dropped and opened again, as a platform restarting does.
-import { failure } from "@galaxia/protocol";
+import { failure } from "@lighthouse/protocol";
 import { describe, expect, it } from "vitest";
-import { FakeGalaxia } from "./testing";
+import { FakeLighthouse } from "./testing";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const NOTES = { name: "notes", label: "Notes", capabilities: { notify: true }, events: [{ name: "notes.added" }] };
 
 describe("the fake's calls", () => {
   it("answers each by default, by a value or by a function, and records it", async () => {
-    const fake = new FakeGalaxia({ manifest: NOTES, attached: ["c1"] });
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse({ manifest: NOTES, attached: ["c1"] });
+    const g = fake.lighthouse;
     expect(await g.agents.attached()).toEqual(["c1"]);
     expect(await g.agents.transcript("c1").catch((e) => e.kind)).toBe("refused"); // no `transcript` asked
     fake.answers["agents.list"] = [{ channel: "c1" }];
@@ -34,8 +34,8 @@ describe("the fake's calls", () => {
   });
 
   it("refuses what the platform refuses, by the same check", async () => {
-    const fake = new FakeGalaxia({ manifest: NOTES, attached: ["c1"] });
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse({ manifest: NOTES, attached: ["c1"] });
+    const g = fake.lighthouse;
     const kind = (p: Promise<unknown>) =>
       p.then(
         () => "allowed",
@@ -55,24 +55,24 @@ describe("the fake's calls", () => {
   });
 
   it("serves the system tier to Lighthouse's own app, and only the calls it is told to serve", async () => {
-    const own = new FakeGalaxia(); // first party, asking every system capability
-    expect(own.galaxia.has("system.agents.terminal")).toBe(true);
-    await own.galaxia.system.agents.type("c9", new Uint8Array([104, 105]));
+    const own = new FakeLighthouse(); // first party, asking every system capability
+    expect(own.lighthouse.has("system.agents.terminal")).toBe(true);
+    await own.lighthouse.system.agents.type("c9", new Uint8Array([104, 105]));
     expect(own.made("agents.type")).toEqual([{ channel: "c9", data: new Uint8Array([104, 105]) }]);
-    const notFirst = new FakeGalaxia({ manifest: { name: "copy", capabilities: { chat: true } } });
-    expect(notFirst.galaxia.has("system.agents.terminal")).toBe(false);
-    const page = new FakeGalaxia({ instance: null, calls: ["agents.harnesses", "agents.terminal"] });
-    expect(page.galaxia.instance).toBeNull();
-    expect(page.galaxia.has("agents.harnesses") && !page.galaxia.has("agents.list")).toBe(true);
-    expect(await page.galaxia.agents.list().catch((e) => e.kind)).toBe("not_found");
+    const notFirst = new FakeLighthouse({ manifest: { name: "copy", capabilities: { chat: true } } });
+    expect(notFirst.lighthouse.has("system.agents.terminal")).toBe(false);
+    const page = new FakeLighthouse({ instance: null, calls: ["agents.harnesses", "agents.terminal"] });
+    expect(page.lighthouse.instance).toBeNull();
+    expect(page.lighthouse.has("agents.harnesses") && !page.lighthouse.has("agents.list")).toBe(true);
+    expect(await page.lighthouse.agents.list().catch((e) => e.kind)).toBe("not_found");
   });
 });
 
 describe("the fake's streams", () => {
   it("are the test's to push into, each recorded, closed from either side", async () => {
-    const fake = new FakeGalaxia();
+    const fake = new FakeLighthouse();
     const got: unknown[] = [];
-    const s = fake.galaxia.system.agents.terminal("c1", 80, 24, { open: true }, (item) => got.push(item));
+    const s = fake.lighthouse.system.agents.terminal("c1", 80, 24, { open: true }, (item) => got.push(item));
     await tick();
     expect(fake.stream("agents.terminal").args).toEqual({ channel: "c1", cols: 80, rows: 24, open: true });
     fake.push("agents.terminal", { data: new Uint8Array([65]), at: 1, reset: true });
@@ -80,26 +80,26 @@ describe("the fake's streams", () => {
     expect(got).toEqual([{ data: new Uint8Array([65]), at: 1, reset: true }, { exit: 0 }]);
     s.close();
     expect(fake.streams("agents.terminal")[0].closed).toBe(true);
-    const again = fake.galaxia.system.agents.terminal("c1", 80, 24);
+    const again = fake.lighthouse.system.agents.terminal("c1", 80, 24);
     await tick();
     fake.stream("agents.terminal").end(failure("not_found", "no such terminal"));
     expect(((await again.done) as unknown as { kind: string }).kind).toBe("not_found");
   });
 
   it("gives what is now first, where the page does, and an answer's first item", async () => {
-    const fake = new FakeGalaxia({ answers: { "agents.view": { chat: { version: "v1" } } } });
+    const fake = new FakeLighthouse({ answers: { "agents.view": { chat: { version: "v1" } } } });
     const theme: unknown[] = [],
       view: unknown[] = [];
-    fake.galaxia.ui.theme((t) => theme.push(t));
-    fake.galaxia.system.agents.view("c1", (v) => view.push(v));
+    fake.lighthouse.ui.theme((t) => theme.push(t));
+    fake.lighthouse.system.agents.view("c1", (v) => view.push(v));
     await tick();
     expect(theme).toEqual([{ mode: "light", vars: {} }]);
     expect(view).toEqual([{ chat: { version: "v1" } }]);
   });
 
   it("answers the shell's system calls: the page's by default, the home as the test pushes it", async () => {
-    const fake = new FakeGalaxia(); // first party, asking every system capability
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse(); // first party, asking every system capability
+    const g = fake.lighthouse;
     const shown: unknown[] = [],
       homes: unknown[] = [];
     g.system.layout.watch((s) => shown.push(s));
@@ -112,15 +112,15 @@ describe("the fake's streams", () => {
     expect(await g.system.notify.leave()).toBe("default");
     await g.system.layout.show("g", "c1", { keys: { alt: true } });
     expect(fake.made("layout.show")).toEqual([{ group: "g", item: "c1", keys: { alt: true } }]);
-    const chatOnly = new FakeGalaxia({ manifest: { name: "chat", capabilities: { chat: true } }, firstParty: true });
-    expect(await chatOnly.galaxia.system.home.read().catch((e) => e.kind)).toBe("not_found"); // not served to it
+    const chatOnly = new FakeLighthouse({ manifest: { name: "chat", capabilities: { chat: true } }, firstParty: true });
+    expect(await chatOnly.lighthouse.system.home.read().catch((e) => e.kind)).toBe("not_found"); // not served to it
   });
 });
 
 describe("the fake's events and connection", () => {
   it("keeps what is inserted for events.read and .subscribe, and events.on follows across a drop", async () => {
-    const fake = new FakeGalaxia({ manifest: NOTES, attached: ["c1"] });
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse({ manifest: NOTES, attached: ["c1"] });
+    const g = fake.lighthouse;
     const seen: unknown[] = [];
     const f = g.events.on(["notes.added"], (e) => seen.push(e.payload));
     await g.events.insert([{ type: "notes.added", payload: { n: 1 } }]);
@@ -141,8 +141,8 @@ describe("the fake's events and connection", () => {
   });
 
   it("drives the panel's handlers as Lighthouse calls them", async () => {
-    const fake = new FakeGalaxia({ manifest: NOTES });
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse({ manifest: NOTES });
+    const g = fake.lighthouse;
     g.tools.handle("add", (args) => `added ${String(args.text)}`);
     const opened: unknown[] = [];
     g.intents.on("open-file", (data) => opened.push(data));
@@ -156,8 +156,8 @@ describe("the fake's events and connection", () => {
   });
 
   it("drives a drop on the panel, and records a drag's and the contributions' calls (1.4)", async () => {
-    const fake = new FakeGalaxia({ manifest: NOTES, answers: { "ui.drag": { dropped: true, on: "page" } } });
-    const g = fake.galaxia;
+    const fake = new FakeLighthouse({ manifest: NOTES, answers: { "ui.drag": { dropped: true, on: "page" } } });
+    const g = fake.lighthouse;
     g.ui.onDrop((item) => (item as { kind: string }).kind === "actor");
     expect(await fake.dropOn({ kind: "actor", channel: "c1" }, 3, 4)).toBe(true);
     expect(await fake.dropOn({ kind: "text", text: "x" })).toBe(false);
@@ -166,8 +166,8 @@ describe("the fake's events and connection", () => {
   });
 
   it("follows a press as the kit does, ended by the page's word that it was let go elsewhere (1.4)", () => {
-    const g = new FakeGalaxia({ manifest: NOTES }).galaxia;
-    const fake = new FakeGalaxia({ manifest: NOTES });
+    const g = new FakeLighthouse({ manifest: NOTES }).lighthouse;
+    const fake = new FakeLighthouse({ manifest: NOTES });
     const el = document.body.appendChild(document.createElement("div"));
     const pointer = (type: string, x: number, buttons = 1) =>
       window.dispatchEvent(Object.assign(new Event(type), { pointerId: 1, clientX: x, clientY: 0, buttons }));
@@ -181,7 +181,7 @@ describe("the fake's events and connection", () => {
     follow(g);
     pointer("pointermove", 5);
     pointer("pointerup", 7, 0);
-    follow(fake.galaxia);
+    follow(fake.lighthouse);
     pointer("pointermove", 9);
     fake.released();
     pointer("pointermove", 11);

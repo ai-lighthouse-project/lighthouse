@@ -11,7 +11,7 @@
 // changes -- the stream's view of the conversation (data.ts), the turn's files (files.ts), a fold, a file picked -- and as
 // the page draws, with what the page hands it (its feed). A frame kept drawn while another actor's is on the page stays
 // as it was: the turn list's state (store.ts) is that one's now.
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { parse as parseKey } from "../core/model/keys";
 import { useQuery } from "@tanstack/react-query";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -157,11 +157,11 @@ function FrameView({ chat, side, d, interrupting, onPage }: FrameProps) {
   useLayoutEffect(() => {
     if (!ready) return;
     const { group, id } = parseKey(feed.key);
-    if (!id || !galaxia.system?.ui.paneReady) return;
+    if (!id || !lighthouse.system?.ui.paneReady) return;
     // Give the panel a paint before the compositor lifts the Launcher above it.
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => void galaxia.system.ui.paneReady(group, id).catch(() => {}));
+      second = requestAnimationFrame(() => void lighthouse.system.ui.paneReady(group, id).catch(() => {}));
     });
     return () => {
       cancelAnimationFrame(first);
@@ -185,7 +185,7 @@ function FrameView({ chat, side, d, interrupting, onPage }: FrameProps) {
     return (
       <>
         <div className="desc" style={{ padding: "10px 16px" }}>
-          {feed.snapshot ? "A snapshot has no files. Run `galaxia` live to see them." : "Loading…"}
+          {feed.snapshot ? "A snapshot has no files. Run `lighthouse` live to see them." : "Loading…"}
         </div>
         {pending && (
           <div className="fl-talk">

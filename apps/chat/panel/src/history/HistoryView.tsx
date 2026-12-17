@@ -21,8 +21,8 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Virtuoso } from "react-virtuoso";
 import { queryClient } from "../core/api/query";
-import { ago, clock, compact, full, plural } from "@galaxia/ui/format";
-import { Measured, OVERSCAN_PX, holdHeight } from "@galaxia/ui/lists";
+import { ago, clock, compact, full, plural } from "@lighthouse/ui/format";
+import { Measured, OVERSCAN_PX, holdHeight } from "@lighthouse/ui/lists";
 import { TYPES, wordless } from "../core/model/items";
 import { key } from "../core/model/keys";
 import { BUILD_MESSAGES, fetchFullText, fetchHits, fullTextKey, useAsked } from "./data";
@@ -448,7 +448,7 @@ function Rows({
   const scroller = useCallback(
     (n: HTMLElement | Window | null) => {
       listRef.current = n instanceof HTMLDivElement ? n : null;
-      if (listRef.current) holdHeight(listRef.current); // (Safari's: @galaxia/ui's lists.tsx)
+      if (listRef.current) holdHeight(listRef.current); // (Safari's: @lighthouse/ui's lists.tsx)
     },
     [listRef],
   );

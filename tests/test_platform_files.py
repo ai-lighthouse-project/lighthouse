@@ -14,12 +14,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_backend  # noqa: E402
-from galaxia.agents import log as agent_log
-from galaxia.agents.knowledge.history import parts as view_parts
-from galaxia.agents.knowledge.history import files, calls as readings  # noqa: E402
-from galaxia.utils.files import shell  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents import log as agent_log
+from lighthouse.agents.knowledge.history import parts as view_parts
+from lighthouse.agents.knowledge.history import files, calls as readings  # noqa: E402
+from lighthouse.utils.files import shell  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.core import home as platform_home  # noqa: E402
 
 words = lambda replies: [{k: v for k, v in r.items() if k != "after"} for r in replies]   # what they say, not where
 
@@ -136,7 +136,7 @@ class CallKindTest(unittest.TestCase):
 
     @staticmethod
     def read(harness, name, inp=None):
-        from galaxia.agents.execution import harnesses
+        from lighthouse.agents.execution import harnesses
         if harness == "claude":
             item = {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": name, "input": inp or {}}]}
         elif harness == "codex":
@@ -301,7 +301,7 @@ class FilesTest(unittest.TestCase):
     def test_a_turn_s_parts_as_chat_draws_them(self):
         """The head (the latest commands whole, the others by their kind), a run of commands' lines, one command whole,
         the files alone -- each what the whole turn holds of it -- read once, until a newer row."""
-        from galaxia.agents.knowledge.history import turn_files
+        from lighthouse.agents.knowledge.history import turn_files
         self.hook()
         start = chat_backend.files("g", "c1", 1, cwd="/w")["turns"][1]["row_id"]
         conn = sqlite3.connect(self.db)

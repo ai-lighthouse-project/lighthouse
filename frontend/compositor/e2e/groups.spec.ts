@@ -1,4 +1,4 @@
-// Moves in the list between groups' actors (apps/sidebar/panel/src/list/drag.ts and folders.ts; @galaxia/ui/home/drags.ts;
+// Moves in the list between groups' actors (apps/sidebar/panel/src/list/drag.ts and folders.ts; @lighthouse/ui/home/drags.ts;
 // the platform's tree.move): the list is one tree from its top, whatever group each actor or app is in (step 35's
 // untie), and its drags only FILE -- no one's group changes by a drop, nothing is asked. An actor dragged into a folder
 // that starts things in another group keeps its group. The same applies at the list's top and to agents on their own.

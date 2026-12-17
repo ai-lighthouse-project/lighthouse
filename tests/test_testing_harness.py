@@ -1,4 +1,4 @@
-"""The harness apps test themselves with in their own repositories (galaxia/testing/): a home of a test's own,
+"""The harness apps test themselves with in their own repositories (lighthouse/testing/): a home of a test's own,
 a platform on it with the app folders given installed, and the browser tests' home served -- and, with it, the host
 itself with no app (DESIGN.md, "Apps: plan" C; Lighthouse comes with none since E but its own, Settings): its own flows
 work with no app installed; and a file a process app answers its panel with, served by the platform from disk, ranges and all,
@@ -21,31 +21,31 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import Platform, HomeBase, installed, until  # noqa: E402
-from galaxia.testing import e2e_path, home as homes  # noqa: E402
+from lighthouse.testing import Platform, HomeBase, installed, until  # noqa: E402
+from lighthouse.testing import e2e_path, home as homes  # noqa: E402
 
 APPS = os.path.join(ROOT, "tests", "apps")
 NOTEPAD = os.path.join(APPS, "notepad")
 SHIPPED = os.path.join(ROOT, "apps")            # the apps Lighthouse ships, in a checkout
-INDEX_ENV = "GALAXIA_APPS_INDEX"                # Lighthouse's index of apps read from this file instead ("": none)
+INDEX_ENV = "LIGHTHOUSE_APPS_INDEX"                # Lighthouse's index of apps read from this file instead ("": none)
 
 
 def shipped() -> list:
     """The names of the apps Lighthouse ships: each a folder of SHIPPED holding an app.toml."""
-    from galaxia_interface.manifest import load
+    from lighthouse_interface.manifest import load
     return sorted(load(os.path.join(SHIPPED, n)).name for n in os.listdir(SHIPPED)
                   if os.path.isfile(os.path.join(SHIPPED, n, "app.toml")))
 
 
 class HomeTest(HomeBase):
-    SPLIT = False                                       # (a whole home, whatever GALAXIA_TESTS_SPLIT says)
+    SPLIT = False                                       # (a whole home, whatever LIGHTHOUSE_TESTS_SPLIT says)
 
     def test_its_home_holds_a_group_with_two_actors_on_two_harnesses(self):
-        from galaxia.agents.knowledge.agents import home as view_home
+        from lighthouse.agents.knowledge.agents import home as view_home
         (g,) = view_home.home([])["gatherers"]
         self.assertEqual(g["name"], "g")
         self.assertEqual({a["channel"]: a["harness"] for a in g["agents"]}, {"c1": "codex", "c2": "claude"})
-        self.assertTrue(os.environ["GALAXIA_HOME"].startswith(self.tmp.name))
+        self.assertTrue(os.environ["LIGHTHOUSE_HOME"].startswith(self.tmp.name))
         kinds = self.conn().execute("SELECT count(*) FROM events").fetchone()[0]
         self.assertGreater(kinds, 10)
         self.assertEqual(self.data, self.home, "a whole home: its data in itself")
@@ -69,8 +69,8 @@ class SplitHomeTest(HomeBase):
     SPLIT = True
 
     def test_every_database_in_its_server_s_folder_and_its_agents_read_back(self):
-        from galaxia.agents.knowledge.agents import home as view_home
-        from galaxia.core import home as core_home
+        from lighthouse.agents.knowledge.agents import home as view_home
+        from lighthouse.core import home as core_home
         server = os.path.join(self.tmp.name, "home-server")
         self.assertEqual(self.data, server)
         self.assertTrue(core_home.is_instance(self.home))
@@ -81,7 +81,7 @@ class SplitHomeTest(HomeBase):
         self.assertGreater(self.conn().execute("SELECT count(*) FROM events").fetchone()[0], 10)
         made = ["log.db", os.path.join("agents", "context.db")]
         if os.path.isdir(homes.AVATARS):                    # (the actors' pictures built: their avatars given)
-            made.append("galaxia.db")
+            made.append("lighthouse.db")
         for name in made:
             self.assertTrue(os.path.isfile(os.path.join(server, name)), f"{name} not in the server's folder")
         in_home = sorted(os.path.relpath(os.path.join(top, n), self.home) for top, _, files in os.walk(self.home)
@@ -107,7 +107,7 @@ class NoAppsTest(HomeBase):
         self.assertEqual(([a["name"] for a in listed["apps"]], listed["instances"]), (shipped(), []))
         self.assertTrue(all(a["first_party"] for a in listed["apps"]))
         catalog = self.d.get("/api/apps/catalog")
-        self.assertEqual({a["origin"] for a in catalog["installed"]}, {"galaxia"})
+        self.assertEqual({a["origin"] for a in catalog["installed"]}, {"lighthouse"})
         self.assertEqual(self.d.ask("GET", "/apps/mark/notes.svg")[0], 404)
         with self.d.system() as page:                                       # its system tier, on the page's socket
             self.assertEqual([h["name"] for h in page.value("agents.harnesses", {})], ["claude", "codex"])
@@ -125,7 +125,7 @@ class NoAppsTest(HomeBase):
         without it, not found -- nor on one started with it off a test home (GX_TESTING unset: DESIGN.md step 44's
         /_test/attach, an agent put with an app, never on a home of anyone's) -- a platform of anyone's never answers
         them."""
-        from galaxia.cli import supervised
+        from lighthouse.cli import supervised
         self.assertEqual(self.d.post("/_test/flush"), {})
         routes = (("POST", "/_test/flush", {}), ("POST", "/_test/call", {"app": "x"}),
                   ("POST", "/_test/adopt", {"rows": []}), ("GET", "/_test/schedules", None),
@@ -164,7 +164,7 @@ class AroundAnAppTest(HomeBase):
         super().setUp()
         self.d = Platform(apps=[os.path.join(APPS, "scribe"), NOTEPAD]).within(self)
 
-    def test_its_data_folder_in_galaxia_s_folder_of_the_home(self):
+    def test_its_data_folder_in_lighthouse_s_folder_of_the_home(self):
         self.assertEqual(self.data_folder("notepad"), os.path.join(self.home, "apps", "notepad", "data"))
         self.assertEqual(self.d.data_folder("notepad"), self.data_folder("notepad"))
         self.assertEqual(os.listdir(self.data_folder("notepad")), [])
@@ -189,7 +189,7 @@ class AroundAnAppTest(HomeBase):
 
 
 class ProcessAppFileTest(HomeBase):
-    """A process app's answer that names a file (galaxia_app's Response.file_at): served by the platform from disk, in
+    """A process app's answer that names a file (lighthouse_app's Response.file_at): served by the platform from disk, in
     the ranges asked for; one outside the folders the app may serve, refused."""
 
     def setUp(self):
@@ -241,7 +241,7 @@ class StdinWatchTest(unittest.TestCase):
         """serve.py's --watch-stdin thread, still waiting on an open input as the process ends: a clean exit, not the
         interpreter's abort on the input's lock (SIGABRT, exit 134)."""
         code = ("import sys, time\n"
-                "from galaxia.testing import serve\n"
+                "from lighthouse.testing import serve\n"
                 "serve._stdin_watched()\n"
                 "time.sleep(0.3)\n"
                 "sys.exit(0)\n")
@@ -275,7 +275,7 @@ class HomeLogsSaidTest(unittest.TestCase):
     def test_its_home_s_logs_are_said_on_its_output_before_the_home_goes(self):
         """serve.py, stopping a home of its own: the end of each of its logs said on its output -- a browser test's
         worker keeps that output (its platform-w<N>.log) after the home, a temporary one, is gone."""
-        from galaxia.testing import serve
+        from lighthouse.testing import serve
         home = tempfile.mkdtemp(prefix="gx-logs-")
         self.addCleanup(shutil.rmtree, home, True)
         os.makedirs(os.path.join(home, "logs"))
@@ -295,19 +295,19 @@ class HomeLogsSaidTest(unittest.TestCase):
 
 class HomeLogsAskedForTest(unittest.TestCase):
     def test_without_the_variable_serve_py_says_none_of_its_home_s_logs(self):
-        """serve.py is the harness apps' own tests run too: a home's logs said only where asked (GALAXIA_SERVE_SAY_LOGS,
+        """serve.py is the harness apps' own tests run too: a home's logs said only where asked (LIGHTHOUSE_SERVE_SAY_LOGS,
         Lighthouse's own browser tests'), never by default."""
-        env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "GALAXIA_APPS_PATH",
-                                                                INDEX_ENV, "GALAXIA_HOME", "GALAXIA_SERVE_SAY_LOGS")}
+        env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_APPS_PATH",
+                                                                INDEX_ENV, "LIGHTHOUSE_HOME", "LIGHTHOUSE_SERVE_SAY_LOGS")}
         env["PYTHONPATH"] = ROOT
         said = {}
         for asked in (False, True):
             ready = os.path.join(tempfile.mkdtemp(prefix="serve-ready-"), "address")
             self.addCleanup(shutil.rmtree, os.path.dirname(ready), True)
-            proc = subprocess.Popen([sys.executable, "-m", "galaxia.testing.serve", "--port", "0", "--ready-file", ready,
+            proc = subprocess.Popen([sys.executable, "-m", "lighthouse.testing.serve", "--port", "0", "--ready-file", ready,
                                      "--watch-stdin"], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, start_new_session=True,
-                                    env={**env, **({"GALAXIA_SERVE_SAY_LOGS": "1"} if asked else {})})
+                                    env={**env, **({"LIGHTHOUSE_SERVE_SAY_LOGS": "1"} if asked else {})})
             self.addCleanup(lambda p=proc: p.poll() is None and (p.terminate(), p.wait(60)))
             self.assertTrue(until(lambda: os.path.isfile(ready) or proc.poll() is not None, 120, 0.1))
             proc.stdin.close()
@@ -323,10 +323,10 @@ class StoppedNotKilledTest(unittest.TestCase):
         """A Playwright config whose webServer is serve.py stops it as Ctrl-C would (SIGTERM: it ends its platform
         and removes its home), not kills it -- killed, its platform's processes were left stopping after the run
         (the selection's run folder found them, 2026-12-09)."""
-        for path in ("tests/apps/notepad/playwright.config.ts", "galaxia/testing/README.md"):
+        for path in ("tests/apps/notepad/playwright.config.ts", "lighthouse/testing/README.md"):
             with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
                 text = fh.read()
-            self.assertIn("galaxia.testing.serve", text, path)
+            self.assertIn("lighthouse.testing.serve", text, path)
             self.assertIn('gracefulShutdown: { signal: "SIGTERM"', text, path)
 
 
@@ -336,14 +336,14 @@ class StartTest(unittest.TestCase):
 
     def test_its_wait_is_longer_than_the_platform_s_own_for_the_agent_service(self):
         import re
-        from galaxia.testing import platform
-        with open(os.path.join(ROOT, "galaxia", "platform", "src", "connections", "services", "agent_service.ts"),
+        from lighthouse.testing import platform
+        with open(os.path.join(ROOT, "lighthouse", "platform", "src", "connections", "services", "agent_service.ts"),
                   encoding="utf-8") as fh:
             ms = int(re.search(r"export const START_WAIT = ([0-9_]+);", fh.read()).group(1).replace("_", ""))
         self.assertGreater(platform.START_WAIT, ms / 1000)
 
     def test_a_start_that_did_not_finish_is_said_where_it_was(self):
-        from galaxia.testing.platform import started_so_far
+        from lighthouse.testing.platform import started_so_far
         home = tempfile.mkdtemp(prefix="gx-start-")
         self.addCleanup(shutil.rmtree, home, True)
         os.makedirs(os.path.join(home, "logs"))
@@ -358,15 +358,15 @@ class StartTest(unittest.TestCase):
 
 
 class ServeTest(unittest.TestCase):
-    """`python -m galaxia.testing.serve`: the browser tests' home, served with the app folders given and no
+    """`python -m lighthouse.testing.serve`: the browser tests' home, served with the app folders given and no
     other, Lighthouse's index read as none; and where Lighthouse's Playwright helpers are."""
 
     def test_it_serves_the_home_with_the_apps_given_alone(self):
         port = free_port()
-        env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "GALAXIA_APPS_PATH",
-                                                                INDEX_ENV, "GALAXIA_HOME")}
+        env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_APPS_PATH",
+                                                                INDEX_ENV, "LIGHTHOUSE_HOME")}
         env["PYTHONPATH"] = ROOT
-        proc = subprocess.Popen([sys.executable, "-m", "galaxia.testing.serve", "--app", NOTEPAD, "--port",
+        proc = subprocess.Popen([sys.executable, "-m", "lighthouse.testing.serve", "--app", NOTEPAD, "--port",
                                  str(port)], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                                 start_new_session=True)
         self.addCleanup(lambda: (proc.terminate(), proc.wait(30)))
@@ -388,12 +388,12 @@ class ServeTest(unittest.TestCase):
     def test_at_any_free_port_its_address_said_and_stopped_as_its_input_closes(self):
         """A Playwright worker's own platform (frontend/compositor/e2e/platforms.ts): --port 0, its address written to
         the ready file once its page answers; its standard input closed, it stops, its home removed."""
-        env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "GALAXIA_APPS_PATH",
-                                                                INDEX_ENV, "GALAXIA_HOME")}
+        env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_APPS_PATH",
+                                                                INDEX_ENV, "LIGHTHOUSE_HOME")}
         env["PYTHONPATH"] = ROOT
         ready = os.path.join(tempfile.mkdtemp(prefix="serve-ready-"), "address")
         self.addCleanup(shutil.rmtree, os.path.dirname(ready), True)
-        proc = subprocess.Popen([sys.executable, "-m", "galaxia.testing.serve", "--port", "0",
+        proc = subprocess.Popen([sys.executable, "-m", "lighthouse.testing.serve", "--port", "0",
                                  "--ready-file", ready, "--watch-stdin"], cwd=ROOT, env=env, stdin=subprocess.PIPE,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, start_new_session=True)
         self.addCleanup(lambda: proc.poll() is None and (proc.terminate(), proc.wait(30)))
@@ -415,14 +415,14 @@ class ServeTest(unittest.TestCase):
         nothing of its home left running. (serve.py once gave up first, at the same 30 s, and killed the supervisor's
         process group: the supervisor alone, each of its processes a session of its own -- the web server left running,
         its parent pid 1.)"""
-        from galaxia.cli.supervised import WEB
-        from galaxia.core.clients import supervisor as sv
-        env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT", "GALAXIA_APPS_PATH",
-                                                                INDEX_ENV, "GALAXIA_HOME")}
+        from lighthouse.cli.supervised import WEB
+        from lighthouse.core.clients import supervisor as sv
+        env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_APPS_PATH",
+                                                                INDEX_ENV, "LIGHTHOUSE_HOME")}
         env["PYTHONPATH"] = ROOT
         ready = os.path.join(tempfile.mkdtemp(prefix="serve-ready-"), "address")
         self.addCleanup(shutil.rmtree, os.path.dirname(ready), True)
-        proc = subprocess.Popen([sys.executable, "-m", "galaxia.testing.serve", "--port", "0",
+        proc = subprocess.Popen([sys.executable, "-m", "lighthouse.testing.serve", "--port", "0",
                                  "--ready-file", ready, "--watch-stdin"], cwd=ROOT, env=env, stdin=subprocess.PIPE,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, start_new_session=True)
         self.addCleanup(lambda: proc.poll() is None and (proc.terminate(), proc.wait(60)))
@@ -448,7 +448,7 @@ class ServeTest(unittest.TestCase):
 
     def test_kill_supervised_kills_every_process_under_the_supervisor(self):
         """A supervisor stuck (SIGSTOP), its processes each a session of its own: killed, nothing of it left."""
-        from galaxia.testing.platform import kill_supervised
+        from lighthouse.testing.platform import kill_supervised
         home, sup = self.fake_supervisor()
         under = _under(sup.pid)
         self.addCleanup(_killed, [sup.pid, *under])
@@ -461,7 +461,7 @@ class ServeTest(unittest.TestCase):
     def test_kill_supervised_leaves_alone_a_process_that_is_not_the_home_s_supervisor(self):
         """A pid that is not the home's supervisor -- gone and given to another process, or another home's -- is left
         alone, and what it is said: never the user's own supervisor and all it runs."""
-        from galaxia.testing.platform import kill_supervised
+        from lighthouse.testing.platform import kill_supervised
         other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], start_new_session=True)
         self.addCleanup(_killed, [other.pid])
         home, sup = self.fake_supervisor()
@@ -502,14 +502,14 @@ class ServeTest(unittest.TestCase):
     def test_the_harness_waits_longer_than_the_supervisor_does(self):
         """The harness's give-up longer than the supervisor's own wait before it kills the web server: the supervisor,
         not the harness, ends what it runs."""
-        from galaxia.cli import supervised
-        from galaxia.testing import platform, serve
+        from lighthouse.cli import supervised
+        from lighthouse.testing import platform, serve
         web = supervised.web(tempfile.gettempdir(), "127.0.0.1", 0, [], ROOT, {}, ["true"])
         self.assertGreater(platform.SUPERVISOR_WAIT, web.stop_wait)
         self.assertGreater(serve.STOP_WAIT, web.stop_wait)
 
     def test_the_playwright_helpers_are_where_it_says(self):
-        got = subprocess.run([sys.executable, "-m", "galaxia.testing.e2e_path"], cwd=ROOT,
+        got = subprocess.run([sys.executable, "-m", "lighthouse.testing.e2e_path"], cwd=ROOT,
                              env={**os.environ, "PYTHONPATH": ROOT}, capture_output=True, text=True, check=True)
         folder = got.stdout.strip()
         self.assertEqual(folder, e2e_path.E2E)
@@ -529,7 +529,7 @@ def _stopped(pid: int) -> bool:
 
 
 def _under(pid: int) -> list:
-    from galaxia.testing.platform import descendants
+    from lighthouse.testing.platform import descendants
     return descendants(pid)
 
 

@@ -26,10 +26,10 @@ const PANELS = "apps/*/panel";
 /** What the full lint covers: the page, the packages and the first party apps' panels (the desktop app has its own
  * checks: the boundaries alone), and the backends of the apps Lighthouse ships (apps/chat/backend). */
 const BACKENDS = "apps/*/backend/**/*.{ts,mjs}";
-/** The platform in TypeScript (galaxia/platform: DESIGN.md, "Step 15"): its own import rules are its test's
- * (galaxia/platform/test/imports.test.ts), not the packages' boundaries -- it imports utils/rpc's client and the
+/** The platform in TypeScript (lighthouse/platform: DESIGN.md, "Step 15"): its own import rules are its test's
+ * (lighthouse/platform/test/imports.test.ts), not the packages' boundaries -- it imports utils/rpc's client and the
  * contracts' data by their paths, as the generated clients do. */
-const PLATFORM = "galaxia/platform/{src,test}/**/*.{ts,mjs}";
+const PLATFORM = "lighthouse/platform/{src,test}/**/*.{ts,mjs}";
 const LINTED = [
   `${PAGE}/**/*.{ts,tsx,js,mjs}`,
   "frontend/packages/**/*.{ts,tsx,js,mjs}",
@@ -37,7 +37,7 @@ const LINTED = [
   "frontend/lint/**/*.mjs",
   BACKENDS,
   PLATFORM,
-  "galaxia/platform/build.mjs",
+  "lighthouse/platform/build.mjs",
 ];
 /** The packages that run in Node as in a browser: their code, less their tests (the live documents' merge, no I/O of
  * its own, among them). */
@@ -69,11 +69,11 @@ export default tseslint.config(
       "frontend/packages/ui/src/home/types.gen.ts",
       "frontend/packages/vendor/",
       "{ag,tests/context,agent_layer,application_layer,tests}/",
-      "galaxia/*",
-      "!galaxia/platform/",
-      "galaxia/platform/dist/",
-      "galaxia/platform/static/",
-      "galaxia/platform/panel_kit/",
+      "lighthouse/*",
+      "!lighthouse/platform/",
+      "lighthouse/platform/dist/",
+      "lighthouse/platform/static/",
+      "lighthouse/platform/panel_kit/",
     ],
   },
   {
@@ -98,14 +98,14 @@ export default tseslint.config(
       ],
     },
   },
-  // what is generated (a *.gen.ts: the protocol's definition.gen.ts, from the interface's definition; @galaxia/turns'
+  // what is generated (a *.gen.ts: the protocol's definition.gen.ts, from the interface's definition; @lighthouse/turns'
   // agent_api.gen.ts, from AgentAPI's data) is as long as what it is made from
   {
-    files: ["frontend/**/*.gen.ts", "apps/*/backend/src/**/*.gen.ts", "galaxia/platform/src/**/*.gen.ts"],
+    files: ["frontend/**/*.gen.ts", "apps/*/backend/src/**/*.gen.ts", "lighthouse/platform/src/**/*.gen.ts"],
     rules: { "max-lines": "off" },
   },
   // (an op of no arguments has its arguments' type all the same: an empty interface, in the generated clients)
-  { files: ["galaxia/platform/src/**/*.gen.ts"], rules: { "@typescript-eslint/no-empty-object-type": "off" } },
+  { files: ["lighthouse/platform/src/**/*.gen.ts"], rules: { "@typescript-eslint/no-empty-object-type": "off" } },
   // the boundaries between the packages: every one's modules, the desktop app's and the apps' panels' and backends' too
   {
     files: ["frontend/**/*.{ts,tsx,cts,mts,js,mjs,cjs}", `${PANELS}/**/*.{ts,tsx,cts,mts,js,mjs,cjs}`, BACKENDS],

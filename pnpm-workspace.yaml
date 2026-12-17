@@ -5,9 +5,9 @@
 # apps/sidebar/panel, apps/chat/backend and apps/monitor/backend the panels (Chat's, Settings', the Monitor's,
 # Notifications', Groups', the Launcher's, the Sidebar's) and the TypeScript backends
 # (Chat's, the Monitor's) of apps Lighthouse ships (apps/), built with the page (build.mjs); tests/apps/memo the test app of the backends' SDK
-# (@galaxia/app); frontend/packages/turns an agent's turns made of its events, which Chat's and the Monitor's backends
-# use; galaxia/platform the platform in TypeScript (DESIGN.md, "Step 15"), its bundle built with the page;
-# tests/apps/notepad the example app laid out as an app's own repository is (galaxia/testing/README.md), whose browser
+# (@lighthouse/app); frontend/packages/turns an agent's turns made of its events, which Chat's and the Monitor's backends
+# use; lighthouse/platform the platform in TypeScript (DESIGN.md, "Step 15"), its bundle built with the page;
+# tests/apps/notepad the example app laid out as an app's own repository is (lighthouse/testing/README.md), whose browser
 # tests (the app-e2e suite) run on the Playwright installed for it here. The package.json beside this holds the tools
 # they share and the scripts CI runs.
 packages:
@@ -25,7 +25,7 @@ packages:
   - apps/sidebar/panel
   - tests/apps/memo
   - tests/apps/notepad
-  - galaxia/platform
+  - lighthouse/platform
 
 # A project's peers are not installed for it: the root's package.json is also the pi extension's manifest (ag's), whose
 # peer, pi itself, is pi's to give it -- not the workspace's to install. Every package names what it needs.

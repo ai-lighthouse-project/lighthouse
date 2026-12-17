@@ -1,8 +1,8 @@
 // What Groups reads of the home (home.watch's: the home as the platform's list has it -- its fields TOPICS, frame.ts's)
-// and of the apps found (apps.list's): the server's own types, generated from its schema (@galaxia/ui's home/types.gen.ts,
-// named by @galaxia/ui/home/types' Schemas) -- and what Groups makes of them: an open instance with its manifest, and
+// and of the apps found (apps.list's): the server's own types, generated from its schema (@lighthouse/ui's home/types.gen.ts,
+// named by @lighthouse/ui/home/types' Schemas) -- and what Groups makes of them: an open instance with its manifest, and
 // what its derivations read besides.
-import type { AppManifest, Folder, Schemas, Task, Tasks } from "@galaxia/ui/home/types";
+import type { AppManifest, Folder, Schemas, Task, Tasks } from "@lighthouse/ui/home/types";
 
 /** A name the user or its harness gave. */
 export type Name = Schemas["Name"];

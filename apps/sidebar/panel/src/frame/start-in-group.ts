@@ -1,25 +1,25 @@
 // (Step 35) A new actor from a "+" started in another group than its place gives -- the line's "…" form's Group: another
 // group, on its own, or a new group made first -- filed where the "+" was all the same (the list's startIn: starts.ts's
 // startSession files it), whatever group it is in.
-import { nodeOf } from "@galaxia/ui/home/list";
-import { everyActor, startCwd } from "@galaxia/ui/start-rules";
-import { peerLaunch } from "@galaxia/ui/home/instances";
+import { nodeOf } from "@lighthouse/ui/home/list";
+import { everyActor, startCwd } from "@lighthouse/ui/start-rules";
+import { peerLaunch } from "@lighthouse/ui/home/instances";
 import { as } from "../list/calls";
 import type { AgentPicked } from "../list/card-wire";
 import { L } from "../list/link";
 import type { MenuItem } from "../list/host";
 import type { Folder, Gatherer } from "../list/types";
-import { ALONE, startGroupOf } from "@galaxia/ui/home/folder-groups";
+import { ALONE, startGroupOf } from "@lighthouse/ui/home/folder-groups";
 import { folderById, startIn } from "../list/folders";
 import { crewItems, groupPicks, pickedOr, type agentItems } from "./agent-line";
 import { state } from "../page/state";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 import { pickedStart } from "./start-where";
 import { openPop, railNewBox, startSession } from "./starts";
 
 const said = (e: unknown): string => String((e as Error)?.message || e);
-const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
-const sys = () => galaxia.system;
+const say = (text: string) => void lighthouse.system.notify.say(text).catch(() => {});
+const sys = () => lighthouse.system;
 
 /** (Step 35) A new actor from a "+" (in `folder`; none: the list's top) started in another group than its place gives --
  * `group` ("self:" on its own; "new:" a new group named `named`, made first) -- in the folder its Where says (none
@@ -71,7 +71,7 @@ export function crewLines(g: Gatherer, folder: Folder | null, over: "all" | null
   return folder ? crewItems(g, nodeOf(folder.id), hs) : [];
 }
 
-/** Where something started in group `gname` (on its own: `alone`) is kept as started in (@galaxia/ui/start-rules'
+/** Where something started in group `gname` (on its own: `alone`) is kept as started in (@lighthouse/ui/start-rules'
  * Place): the folder aimed at (the list's startIn), else the list's top -- and its group, where it is not the one that
  * folder gives. */
 export function placeKept(gname: string, alone: boolean): Record<string, unknown> {

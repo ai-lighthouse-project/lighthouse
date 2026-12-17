@@ -1,4 +1,4 @@
-"""The settings every Lighthouse instance of one server shares (DESIGN.md, step 43, I4; galaxia/agents/execution/runtime/shared_settings.py):
+"""The settings every Lighthouse instance of one server shares (DESIGN.md, step 43, I4; lighthouse/agents/execution/runtime/shared_settings.py):
 config.toml's SHARED keys and each group's file kept in the server's agents.db, each instance's files kept in step with
 them; what names a path or a port on an instance's machine, or runs code there, never shared -- no secret in the
 database; an instance's file that differed at its switch kept beside it, no setting lost; a whole home's files alone, as
@@ -17,11 +17,11 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents import db  # noqa: E402
-from galaxia.agents.execution.runtime import agents, instances  # noqa: E402
-from galaxia.agents.execution.runtime import shared_settings as shared  # noqa: E402
-from galaxia.agents.settings import files  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
+from lighthouse.agents import db  # noqa: E402
+from lighthouse.agents.execution.runtime import agents, instances  # noqa: E402
+from lighthouse.agents.execution.runtime import shared_settings as shared  # noqa: E402
+from lighthouse.agents.settings import files  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
 
 CONFIG_A = """# the home's settings
 [context]

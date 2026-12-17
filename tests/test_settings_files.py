@@ -1,9 +1,9 @@
 """The home's settings read in one place (DESIGN.md, "Step 20c": settings read in one place): config.toml and each group's
-file opened by the settings package alone (galaxia/agents/settings/), which imports of Lighthouse only the model;
+file opened by the settings package alone (lighthouse/agents/settings/), which imports of Lighthouse only the model;
 and every setting read as the readers read it before -- each reader as it was on origin/main before phase 6 (5b94cfc3),
 copied here as OLD_*, on the settings as they were (their sections before step 21: settings_before.py), against what
 the settings read now on the same settings as step 21's one-time home move rewrites them (settings_before.py's MOVED_*,
-its output kept as data; GALAXIA_HOME_MOVE naming galaxia-switch's move.py has them made by it and checked) -- on
+its output kept as data; LIGHTHOUSE_HOME_MOVE naming lighthouse-switch's move.py has them made by it and checked) -- on
 settings shaped as a home's and on the edge cases: no file, a file that is not TOML (or not UTF-8, or a folder), a
 section missing, keys no one reads, a section of the wrong type. The same value, or the same error (its class and
 words), each; where they differ, said why (EXPECTED, MOVED_EXPECTED)."""
@@ -22,33 +22,37 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context import building as ag_home  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.cli import config as cli_config  # noqa: E402
-from galaxia.agents.settings import agents as agent_settings  # noqa: E402
-from galaxia.agents.settings import context as group_settings  # noqa: E402
-from galaxia.agents.context.sources import found  # noqa: E402
-from galaxia.agents.execution.harnesses import launching  # noqa: E402
-from galaxia.agents.execution.runtime import config as runtime_config  # noqa: E402
-from galaxia.agents.execution.runtime import launch, sessions  # noqa: E402
-from galaxia.agents.organization import members as store_groups  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home  # noqa: E402
-from galaxia.core import home as core_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.cli import config as cli_config  # noqa: E402
+from lighthouse.agents.settings import agents as agent_settings  # noqa: E402
+from lighthouse.agents.settings import context as group_settings  # noqa: E402
+from lighthouse.agents.context.sources import found  # noqa: E402
+from lighthouse.agents.execution.harnesses import launching  # noqa: E402
+from lighthouse.agents.execution.runtime import config as runtime_config  # noqa: E402
+from lighthouse.agents.execution.runtime import launch, sessions  # noqa: E402
+from lighthouse.agents.organization import members as store_groups  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home  # noqa: E402
+from lighthouse.core import home as core_home  # noqa: E402
 import settings_before  # noqa: E402
 
-SETTINGS = os.path.join("galaxia", "agents", "settings")
+SETTINGS = os.path.join("lighthouse", "agents", "settings")
 #: The files' names: a module that names one names its path (os.path.join(..., "config.toml")).
 NAMES = ("config.toml", "gatherer.toml", "harnesses.toml")
 #: Where code names a file of one of those names that is not the home's -- another program's settings, which the rule
 #: is not about -- and what it is (the list only shrinks).
 NOT_THE_HOMES = {
     # Codex's own settings, <CODEX_HOME>/config.toml (~/.codex): its provider and model, which a launch reads and passes
-    os.path.join("galaxia", "agents", "execution", "harnesses", "codex", "launcher.py"): "Codex's own config.toml, in CODEX_HOME",
+    os.path.join("lighthouse", "agents", "execution", "harnesses", "codex", "launcher.py"): "Codex's own config.toml, in CODEX_HOME",
 }
-#: Where code writes a settings file without reading it, outside the settings package (the list only shrinks): none --
-#: every writer is the settings' too (the home move's one-time script is outside the repository).
-WRITES_ONLY: Dict[str, str] = {}
-SCANNED = ("galaxia", "ag", "application_layer", "apps", "agent_layer")
+#: Where code writes a settings file outside the settings package (the list only shrinks): the rename's one-time
+#: migration alone -- every other writer is the settings' (the home move's one-time script is outside the repository).
+WRITES_ONLY: Dict[str, str] = {
+    os.path.join("lighthouse", "cli", "migrate_galaxia.py"): "the one-time migration of a home from before the rename: "
+    "standard library alone (run where no Lighthouse is installed), a `policy`'s or `class`'s module and machine_tools "
+    "said as now, line by line, with nothing of Lighthouse's running",
+}
+SCANNED = ("lighthouse", "ag", "application_layer", "apps", "agent_layer")
 SKIPPED = ("node_modules", "__pycache__", "build", "dist")
 
 
@@ -97,7 +101,7 @@ class OnePlaceTest(unittest.TestCase):
             named = _named_paths(path)
             if named:
                 found[rel] = named
-        self.assertEqual(found, {}, "these open the home's settings themselves: ask galaxia/agents/settings/")
+        self.assertEqual(found, {}, "these open the home's settings themselves: ask lighthouse/agents/settings/")
 
     def test_each_exception_is_still_there(self):
         for rel in (*NOT_THE_HOMES, *WRITES_ONLY):
@@ -114,7 +118,7 @@ class OnePlaceTest(unittest.TestCase):
             self.assertNotIn("open", calls, name)
             self.assertNotIn("tomllib", source.replace("tomllib.TOMLDecodeError", ""), name)
 
-    def test_the_settings_import_of_galaxia_the_model_alone(self):
+    def test_the_settings_import_of_lighthouse_the_model_alone(self):
         for name in sorted(os.listdir(os.path.join(ROOT, SETTINGS))):
             if not name.endswith(".py"):
                 continue
@@ -124,7 +128,7 @@ class OnePlaceTest(unittest.TestCase):
                     [node.module or ""] if isinstance(node, ast.ImportFrom) and not node.level else []
                 for module in modules:
                     top = module.split(".")[0]
-                    self.assertTrue(top in sys.stdlib_module_names or module.startswith("galaxia.agents.model"),
+                    self.assertTrue(top in sys.stdlib_module_names or module.startswith("lighthouse.agents.model"),
                                     f"{name} imports {module}")
 
 
@@ -181,14 +185,14 @@ def OLD_entries(home: str) -> Optional[Dict[str, dict]]:         # harnesses/lau
 
 
 class OLD_cli:
-    class ConfigError(Exception):                                # galaxia/cli/config.py's own, before the one class
+    class ConfigError(Exception):                                # lighthouse/cli/config.py's own, before the one class
         pass
 
 
 OLD_CliConfigError = OLD_cli.ConfigError
 
 
-def OLD_cli_read(p: str) -> Dict[str, Any]:                      # galaxia/cli/config.py's `_read`
+def OLD_cli_read(p: str) -> Dict[str, Any]:                      # lighthouse/cli/config.py's `_read`
     if not os.path.exists(p):
         return {}
     with open(p, "rb") as fh:
@@ -198,7 +202,7 @@ def OLD_cli_read(p: str) -> Dict[str, Any]:                      # galaxia/cli/c
             raise OLD_CliConfigError(f"{p}: {exc}") from exc
 
 
-def OLD_cli_load(p: str) -> Dict[str, Any]:                      # galaxia/cli/config.py's `load`, its file made already
+def OLD_cli_load(p: str) -> Dict[str, Any]:                      # lighthouse/cli/config.py's `load`, its file made already
     cli = OLD_cli_read(p).get("cli") or {}
     if not isinstance(cli, dict):
         raise OLD_CliConfigError(f"{p}: [cli] is not a table")
@@ -251,7 +255,7 @@ def OLD_view(path: str) -> Dict[str, Any]:                       # runtime/confi
     return out
 
 
-class OLD_Home:                                                  # galaxia/agents/context/home's Home: its reads
+class OLD_Home:                                                  # lighthouse/agents/context/home's Home: its reads
     def __init__(self, root):
         self.root, self.config_path = root, os.path.join(root, "config.toml")
 
@@ -321,11 +325,11 @@ class OLD_Home:                                                  # galaxia/agent
         return str(self._section("policies").get("default") or "proactive_context_manager")
 
     def model(self):
-        return os.environ.get("GALAXIA_LLM_MODEL") or str(self._llm_config().get("model") or "")
+        return os.environ.get("LIGHTHOUSE_LLM_MODEL") or str(self._llm_config().get("model") or "")
 
     def api_base(self):
         cfg = self._llm_config()
-        return ag_home.Home.api_base_of(os.environ.get("GALAXIA_LLM_URL") or cfg.get("api_base") or cfg.get("url"))
+        return ag_home.Home.api_base_of(os.environ.get("LIGHTHOUSE_LLM_URL") or cfg.get("api_base") or cfg.get("url"))
 
     def llm_settings(self):
         cfg = self._llm_config()
@@ -426,8 +430,8 @@ CONFIGS = {
 
 
 def _move_script():
-    """galaxia-switch's home move (move.py), where GALAXIA_HOME_MOVE names it: its rewrites, not the data kept of them."""
-    path = os.environ.get("GALAXIA_HOME_MOVE")
+    """lighthouse-switch's home move (move.py), where LIGHTHOUSE_HOME_MOVE names it: its rewrites, not the data kept of them."""
+    path = os.environ.get("LIGHTHOUSE_HOME_MOVE")
     if not path:
         return None
     spec = importlib.util.spec_from_file_location("home_move", path)
@@ -495,12 +499,12 @@ def _norm(value: Any, home: str) -> Any:
 #: The sections' names, old -> new (the home move's), longest first.
 SECTION_NAMES = (("cli.harnesses", "harnesses"), ("policies.available", "context.policies"),
                  ("policies.llm", "context.model"), ("policies", "context"), ("cli", "start"), ("platform", "agents"))
-MODULE_NAMES = (("ag.ag_policies", "galaxia.agents.context.policies"), ("ag.ag_tools.llm", "galaxia.agents.context.models"))
+MODULE_NAMES = (("ag.ag_policies", "lighthouse.agents.context.policies"), ("ag.ag_tools.llm", "lighthouse.agents.context.models"))
 BUILT_IN = group_settings.BUILT_IN
 
 
-#: The command's words, old -> new (its text since step 21's release: group for gatherer, galaxia for ag).
-WORDS = (("is ag's own command", "is a galaxia command"), ("the Gatherer's model ", "the context model "),
+#: The command's words, old -> new (its text since step 21's release: group for gatherer, lighthouse for ag).
+WORDS = (("is ag's own command", "is a lighthouse command"), ("the Gatherer's model ", "the context model "),
          ("A gatherer keeps its policy", "A group keeps its policy"))
 
 
@@ -631,7 +635,7 @@ class EveryConfigSettingTest(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        for var in ("GALAXIA_LLM_MODEL", "GALAXIA_LLM_URL", "GALAXIA_LLM_KEY"):
+        for var in ("LIGHTHOUSE_LLM_MODEL", "LIGHTHOUSE_LLM_URL", "LIGHTHOUSE_LLM_KEY"):
             os.environ.pop(var, None)
 
     def tearDown(self):
@@ -694,14 +698,14 @@ class EveryConfigSettingTest(unittest.TestCase):
 def _built_ins_where_none(got: Dict[str, Any]) -> Dict[str, Any]:
     """What was read before, under the one rule added since: a file that names no harness reads as the built-in ones,
     with their defaults (config.py's `load`), so every `lighthouse <harness>` is there."""
-    from galaxia.agents.execution import harnesses
+    from lighthouse.agents.execution import harnesses
     if got["harnesses"]:
         return got
     return {**got, "harnesses": {h.name: dict(h.defaults) for h in harnesses.HARNESSES.values()}}
 
 
 def _with_home(h: str, fn):
-    with unittest.mock.patch.multiple(core_home, HOME=h, GALAXIA=h):
+    with unittest.mock.patch.multiple(core_home, HOME=h, LIGHTHOUSE=h):
         return fn()
 
 
@@ -791,7 +795,7 @@ class EveryGroupSettingTest(unittest.TestCase):
         settings its folder's gatherer.toml) and step 21's (root: config.toml the template, a group's settings
         groups/<name>.toml, as the home move left it)."""
         top = tempfile.mkdtemp(dir=self.tmp.name)
-        self.old_root, self.root = os.path.join(top, "ag"), os.path.join(top, "galaxia")
+        self.old_root, self.root = os.path.join(top, "ag"), os.path.join(top, "lighthouse")
         for root, template in ((self.old_root, settings_before.OLD_TEMPLATE), (self.root, ag_home.TEMPLATE)):
             os.makedirs(os.path.join(root, "groups"))
             _write(os.path.join(root, "config.toml"), template)
@@ -924,8 +928,8 @@ class WritesTest(unittest.TestCase):
 
 
 MINE = '''
-from galaxia.agents.context.interface.policy import Context, Policy
-from galaxia.agents.context.policies.proactive_context_manager.events import EVENT_TYPES
+from lighthouse.agents.context.interface.policy import Context, Policy
+from lighthouse.agents.context.policies.proactive_context_manager.events import EVENT_TYPES
 
 
 class Everything(Policy):
@@ -970,7 +974,7 @@ class OneErrorTest(unittest.TestCase):
     nothing of the agent layer -- AgentAPI's Refused is the wire's.)"""
 
     def test_one_class(self):
-        from galaxia.agents import settings
+        from lighthouse.agents import settings
         self.assertIs(ag_home.ConfigError, settings.ConfigError)
         self.assertIs(cli_config.ConfigError, settings.ConfigError)
         self.assertIs(runtime_config.ConfigError, settings.ConfigError)
@@ -979,8 +983,8 @@ class OneErrorTest(unittest.TestCase):
 
     def test_one_not_written(self):
         """And the log's NotWritten one class: core's writer's and ag's store's are writes.py's (three before)."""
-        from galaxia.agents.context.store import log_writes as ag_log
-        from galaxia.core.log import writer, writes
+        from lighthouse.agents.context.store import log_writes as ag_log
+        from lighthouse.core.log import writer, writes
         self.assertIs(writer.NotWritten, writes.NotWritten)
         self.assertIs(ag_log.NotWritten, writes.NotWritten)
 

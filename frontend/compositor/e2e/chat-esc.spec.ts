@@ -1,9 +1,9 @@
 // Esc in Chat (features/layout/main-view.ts): the agent's turn interrupted -- the key typed into the terminal the platform runs
-// for it: agents.interrupt, over the page's own connection (its `galaxia`) -- from the message box, and from anywhere
+// for it: agents.interrupt, over the page's own connection (its `lighthouse`) -- from the message box, and from anywhere
 // else on the page that nothing else takes it. The same while the agent asks: the question dismissed, as an Esc on it in
 // its terminal.
 import type { Page } from "@playwright/test";
-import { chat, expect, galaxiaAs, homeAs, test } from "./test";
+import { chat, expect, lighthouseAs, homeAs, test } from "./test";
 import { CLAUDE, openActor } from "./home";
 import { side } from "./sidebar";
 
@@ -19,7 +19,7 @@ const ASK = {
  * ASK) -- once the page shows it so: an Esc before that is rightly not sent; the interrupts sent, as the page's
  * connection carries them (agents.interrupt: the channel of each). */
 async function actorAtWork(page: Page, asking: boolean) {
-  const calls = await galaxiaAs(page, { "agents.interrupt": () => null });
+  const calls = await lighthouseAs(page, { "agents.interrupt": () => null });
   const homes = await homeAs(page, (home) => {
     for (const g of home.gatherers as { agents: Record<string, unknown>[] }[])
       for (const a of g.agents)

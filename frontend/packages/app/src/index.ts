@@ -1,4 +1,4 @@
-// @galaxia/app: what an app's backend in TypeScript is written with (README.md), as galaxia_app is a Python one's.
+// @lighthouse/app: what an app's backend in TypeScript is written with (README.md), as lighthouse_app is a Python one's.
 export { connect, connectOver, LIBRARY, VERSION, type ConnectOptions } from "./app.ts";
 export {
   Link,
@@ -15,15 +15,23 @@ export {
 } from "./answers.ts";
 export { FRAMES, PROTOCOL, UNBOUND } from "./calls.gen.ts";
 export type * from "./calls.gen.ts";
-export { asGalaxiaError, Busy, errorOf, GalaxiaError, Gone, Invalid, NotFound, Refused, STATUS } from "./errors.ts";
-// (RENAME.md, stage C1) by their names since the rename to Lighthouse: the same
-export { GalaxiaError as LighthouseError } from "./errors.ts";
+export {
+  asLighthouseError,
+  Busy,
+  errorOf,
+  LighthouseError,
+  Gone,
+  Invalid,
+  NotFound,
+  Refused,
+  STATUS,
+} from "./errors.ts";
 export { CLOCK_ENV, NAME_ENV, takeStdio } from "./stdio.ts";
 export { PLATFORM_PID_ENV, platformPid } from "./platform.ts";
 export type {
   Following,
-  Galaxia,
-  GalaxiaEvent,
+  Lighthouse,
+  LighthouseEvent,
   Here,
   JobEnded,
   JobOptions,
@@ -31,5 +39,4 @@ export type {
   RouteValues,
   TellOptions,
 } from "./types.ts";
-export type { GalaxiaStream } from "@galaxia/protocol";
-export type { Galaxia as Lighthouse } from "./types.ts";
+export type { LighthouseStream } from "@lighthouse/protocol";

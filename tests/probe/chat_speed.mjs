@@ -3,7 +3,7 @@
 // its list of actors the Sidebar's frame since the list is an app (the page's own #agents before). Each measure
 // taken where the pane draws -- the page, or Chat's frame -- on a clock both share (performance.timeOrigin + now: the
 // same moment in either document): an init script, run in every frame, wraps WebSocket (a frame of the page's stream,
-// /api/ws, its own connection and the panel's, /_galaxia/ws, timed as it goes out or comes in) and notes each moment the
+// /api/ws, its own connection and the panel's, /_lighthouse/ws, timed as it goes out or comes in) and notes each moment the
 // pane's conversation is drawn for an actor (its #chat-list's data-sig, its latest turn there, nothing loading); what
 // the stand-in harness read and the group's log kept, as they say it. Run from a checkout's frontend/compositor (its
 // Playwright).
@@ -26,7 +26,7 @@ const {
   PROBE_GOT,
   PYTHON,
   ASK,
-  GALAXIA_HOME,
+  LIGHTHOUSE_HOME,
 } = process.env;
 const { DatabaseSync } = await import("node:sqlite");
 const [A, B] = ACTORS.split(",");
@@ -78,7 +78,7 @@ await context.addInitScript(() => {
 });
 const page = await context.newPage();
 
-/** The Sidebar's frame: the list of actors, since it is an app (galaxia/testing/e2e/sidebar.ts's SIDEBAR). */
+/** The Sidebar's frame: the list of actors, since it is an app (lighthouse/testing/e2e/sidebar.ts's SIDEBAR). */
 const SIDEBAR = "#slot-side > .app-pane[data-app=sidebar] > iframe";
 /** Where the list is: the Sidebar's frame, else the page (a checkout before the list was an app). */
 const list = async () => {
@@ -156,7 +156,7 @@ async function keptAt(type, word) {
     "context.db",
     path.join("gatherers", "g", "context.db"),
   ]
-    .map((f) => path.join(GALAXIA_HOME, f))
+    .map((f) => path.join(LIGHTHOUSE_HOME, f))
     .find((f) => fs.existsSync(f));
   if (!file) return null;
   const end = Date.now() + 10000;
@@ -331,7 +331,7 @@ for (let i = 0; i < ROUNDS; i++) {
     async ({ sid, call }) => {
       const end = performance.now() + 10000;
       while (performance.now() < end) {
-        const st = await window.agPage.galaxia.system.agents.state(sid);
+        const st = await window.agPage.lighthouse.system.agents.state(sid);
         if (
           st &&
           st.asking &&
@@ -351,7 +351,7 @@ for (let i = 0; i < ROUNDS; i++) {
         const t0 = window.__now();
         let refused = false;
         try {
-          await window.agPage.galaxia.system.agents.answer(sid, call, {
+          await window.agPage.lighthouse.system.agents.answer(sid, call, {
             answers: [{ options: [0] }],
           });
         } catch {

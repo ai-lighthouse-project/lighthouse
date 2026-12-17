@@ -1,16 +1,16 @@
-// A PANEL IN A SNAPSHOT (`@galaxia/kit/snapshot`): a page that stands alone, its data inside it (`galaxia --out`),
+// A PANEL IN A SNAPSHOT (`@lighthouse/kit/snapshot`): a page that stands alone, its data inside it (`lighthouse --out`),
 // has no server -- no app's origin to load a panel from, no panel kit served, no connection. A first party app's panel
 // built for one (the Sidebar's snapshot build) runs in a frame the snapshot's page makes of it (srcdoc: the page's own
-// origin) and connects to the kit's fake galaxia (testing.ts's FakeGalaxia: the same calls, checked as the platform
+// origin) and connects to the kit's fake lighthouse (testing.ts's FakeLighthouse: the same calls, checked as the platform
 // checks them), fed what the page around it hands it: the snapshot's home, and its answers to what a panel's kit asks
 // of the page -- every call whose `where` is "panel" (ui.*, layout.*, notify.say, ...), its streams too -- through the
 // page's SnapshotHost (on its window). What would go over the panel's connection is answered as a snapshot has it: the
 // home (home.watch: the snapshot's, whole, once), no apps found, nothing else -- a snapshot writes nothing. A popup's
 // page (ui.popup) is the same build in another frame the page makes, kept loaded and waiting till the page opens it (so
-// one opens at once, as a live page's): its `galaxia.popup` the page's port to its opener.
-import { CALLS, SYSTEM } from "@galaxia/protocol";
-import type { GalaxiaFirstParty } from "../galaxia-system";
-import { FakeGalaxia, type FakeStream } from "./testing";
+// one opens at once, as a live page's): its `lighthouse.popup` the page's port to its opener.
+import { CALLS, SYSTEM } from "@lighthouse/protocol";
+import type { LighthouseFirstParty } from "../lighthouse-system";
+import { FakeLighthouse, type FakeStream } from "./testing";
 
 type Args = Record<string, unknown>;
 
@@ -20,7 +20,7 @@ export interface SnapshotPopupEvents {
   closed(why: string): void;
 }
 
-/** What the snapshot's page answers its panels' frames (on its window, as `GALAXIA_SNAPSHOT_HOST`), each call given the
+/** What the snapshot's page answers its panels' frames (on its window, as `LIGHTHOUSE_SNAPSHOT_HOST`), each call given the
  * frame's own window. */
 export interface SnapshotHost {
   /** The snapshot's data: its home, the avatars' pictures. */
@@ -47,7 +47,7 @@ export interface SnapshotHost {
   key(w: Window, key: { key: string; code: string; meta: boolean; ctrl: boolean; shift: boolean; alt: boolean }): void;
 }
 
-/** The galaxia handle of a popup the page placed (the kit's: galaxia.js's ui.popup). */
+/** The lighthouse handle of a popup the page placed (the kit's: lighthouse.js's ui.popup). */
 function popupHandle(name: string, host: SnapshotHost, args: Args) {
   const msgs = new Set<(m: unknown) => void>(),
     early: unknown[] = [],
@@ -118,13 +118,13 @@ function popupHandle(name: string, host: SnapshotHost, args: Args) {
     });
 }
 
-/** A panel's frame in a snapshot: whether it is a popup's, and what its `Galaxia.connect()` resolves with -- the kit's
+/** A panel's frame in a snapshot: whether it is a popup's, and what its `Lighthouse.connect()` resolves with -- the kit's
  * fake, answered as the page around it says (`host`); in a popup's frame, once the page opens it, with its `popup` the
  * page's port to its opener. */
 export function snapshotConnect(
   host: SnapshotHost,
   app: { name: string; label: string },
-): { popup: boolean; connect: () => Promise<GalaxiaFirstParty> } {
+): { popup: boolean; connect: () => Promise<LighthouseFirstParty> } {
   const answers: Record<string, unknown> = {
     "home.watch": (_a: Args, s: FakeStream) => s.push({ home: host.snapshot.home, v: 0 }),
     "apps.list": { apps: [] },
@@ -137,7 +137,7 @@ export function snapshotConnect(
       ? (a: Args, s: FakeStream) => host.follow(name, a, window, (v) => s.push(v))
       : (a: Args) => host.call(name, a, window);
   }
-  const fake = new FakeGalaxia({
+  const fake = new FakeLighthouse({
     manifest: null, // (every call made, its arguments checked by the definition)
     firstParty: true,
     instance: { app: app.name, label: app.label, group: "", id: "snapshot", title: app.label },
@@ -160,7 +160,7 @@ export function snapshotConnect(
       alt: ev.altKey,
     });
   });
-  if (!opened) return { popup: false, connect: () => Promise.resolve(fake.galaxia) };
+  if (!opened) return { popup: false, connect: () => Promise.resolve(fake.lighthouse) };
   let told = -1;
   const sized = () => {
     const b = document.body;
@@ -195,7 +195,7 @@ export function snapshotConnect(
       },
       close: () => host.call("_popup_close", {}, window),
     });
-    return Object.freeze({ ...fake.galaxia, popup }) as unknown as GalaxiaFirstParty;
+    return Object.freeze({ ...fake.lighthouse, popup }) as unknown as LighthouseFirstParty;
   });
   return { popup: true, connect: () => connecting };
 }

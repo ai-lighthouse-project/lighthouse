@@ -1,12 +1,12 @@
-// (DESIGN.md, step 28, C4) A connected app's own clock, as galaxia_app's clock.py is a Python one's: its manifest's
+// (DESIGN.md, step 28, C4) A connected app's own clock, as lighthouse_app's clock.py is a Python one's: its manifest's
 // [[schedules]] run by its library, connected or not, on the platform's rules (apps/schedules.ts) -- looked at every
 // TICK, a schedule first seen running from its next time, a run due once its time passed and it hasn't run since (one
 // that doesn't catch up skipping a run more than GRACE late), one run of a schedule at a time, a handler's seconds
 // trying it again (RETRY_MIN at least), a failure RETRY_ON_ERROR later, a newer due time taking the place of one still
-// tried. What it keeps, in <home>/apps/<name>/data/.galaxia_schedules.json (its data folder on this machine).
+// tried. What it keeps, in <home>/apps/<name>/data/.lighthouse_schedules.json (its data folder on this machine).
 import fs from "node:fs";
 import path from "node:path";
-import { lastDue, parseSchedule, type Schedule } from "@galaxia/protocol";
+import { lastDue, parseSchedule, type Schedule } from "@lighthouse/protocol";
 import { homeOf } from "./dial.ts";
 
 export const TICK = 30_000; // ms between looks
@@ -15,7 +15,7 @@ export const GRACE = 300; // seconds late a run of a schedule that doesn't catch
 export const RETRY_MIN = 30;
 export const RETRY_ON_ERROR = 600;
 export const ERROR_CHARS = 400;
-export const FILE = ".galaxia_schedules.json";
+export const FILE = ".lighthouse_schedules.json";
 
 type State = Record<string, Record<string, unknown>>;
 

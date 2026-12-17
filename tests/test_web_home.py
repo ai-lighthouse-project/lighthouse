@@ -11,17 +11,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import web_home  # noqa: E402
-from galaxia.agents.context import building as ag_home  # noqa: E402
-from galaxia.agents.context.store import paths  # noqa: E402
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.core import home as platform_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context.store import paths  # noqa: E402
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.core import home as platform_home  # noqa: E402
 
 
 class WebHomeTest(unittest.TestCase):
     def setUp(self):
-        self.saved = paths.TRACE_DIR, paths.HOME, platform_home.GALAXIA
+        self.saved = paths.TRACE_DIR, paths.HOME, platform_home.LIGHTHOUSE
         self.tmp = tempfile.TemporaryDirectory()
-        # the environment as it was, after: web_home's snapshot sets GALAXIA_STUB_HARNESS for its command line, which
+        # the environment as it was, after: web_home's snapshot sets LIGHTHOUSE_STUB_HARNESS for its command line, which
         # left in the suite's process would put the stub in every harness's place for each test after this one
         env = unittest.mock.patch.dict(os.environ)
         env.start()

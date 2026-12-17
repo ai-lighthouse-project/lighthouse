@@ -1,4 +1,4 @@
-"""Several Lighthouse instances of one server (DESIGN.md, step 43, I1; galaxia/agents/execution/runtime/instances.py):
+"""Several Lighthouse instances of one server (DESIGN.md, step 43, I1; lighthouse/agents/execution/runtime/instances.py):
 each instance kept, by its home's id; every agent kept with the instance that started it, those of before taken as the
 first instance's; only an agent's own instance holds and drives it -- another's registry refuses it, naming the
 instance that runs it, and never makes a runner (so never a process) for it; what a process from before left running is
@@ -18,12 +18,12 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents import db  # noqa: E402
-from galaxia.agents.execution.runtime import agents, instances  # noqa: E402
-from galaxia.agents.execution.runtime.errors import SessionError  # noqa: E402
-from galaxia.agents.model.agent import Agent, RunPhase  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.machines.found import home_id  # noqa: E402
+from lighthouse.agents import db  # noqa: E402
+from lighthouse.agents.execution.runtime import agents, instances  # noqa: E402
+from lighthouse.agents.execution.runtime.errors import SessionError  # noqa: E402
+from lighthouse.agents.model.agent import Agent, RunPhase  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.machines.found import home_id  # noqa: E402
 
 
 def agent(aid: str, status: RunPhase = RunPhase.STOPPED) -> Agent:
@@ -63,9 +63,9 @@ class RegisterTest(Split):
         self.assertEqual([r["id"] for r in instances.every()], [ia, ib])          # the first first
         self.assertEqual(instances.get(ia)["home"], self.a)
         self.assertEqual(instances.get(ib)["name"], "b")
-        # a hidden folder's name without its dot (~/.galaxia: galaxia); one that is only dots, as it is
-        self.assertEqual([instances._name(h) for h in ("/u/.galaxia", "/u/.galaxia/", "/u/clients/vm-full", "/u/..")],
-                         ["galaxia", "galaxia", "vm-full", ".."])
+        # a hidden folder's name without its dot (~/.lighthouse: lighthouse); one that is only dots, as it is
+        self.assertEqual([instances._name(h) for h in ("/u/.lighthouse", "/u/.lighthouse/", "/u/clients/vm-full", "/u/..")],
+                         ["lighthouse", "lighthouse", "vm-full", ".."])
         self.assertTrue(os.path.exists(os.path.join(self.server, "agents", "agents.db")))
         self.assertFalse(os.path.exists(os.path.join(self.a, "agents", "agents.db")))
         again = self.at(self.a)                                                    # a restart: the same row
@@ -107,7 +107,7 @@ class RegisterTest(Split):
 
 class HoldTest(Split):
     def test_another_instances_agent_is_refused_and_no_runner_made(self):
-        from galaxia.agents.execution.runtime.registry import Sessions
+        from lighthouse.agents.execution.runtime.registry import Sessions
         self.at(self.a)
         agents.add(agent("of-a"))
         self.at(self.b)
@@ -157,9 +157,9 @@ class PlacesTest(Split):
         "terminal"): open -- the platform sizes it at the page's size, and Chat's Terminal view shows and types into
         it; B's own agent with the same row, which B's runtime runs nothing of: not open."""
         from types import SimpleNamespace
-        from galaxia.agents.knowledge.part import KNOWN
-        from galaxia.agents.model.agent import Listed, NOTHING_RUNNING
-        from galaxia.agents.service.handlers.agents import AgentsCalls
+        from lighthouse.agents.knowledge.part import KNOWN
+        from lighthouse.agents.model.agent import Listed, NOTHING_RUNNING
+        from lighthouse.agents.service.handlers.agents import AgentsCalls
         self.at(self.a)
         agents.add(agent("of-a", RunPhase.TERMINAL))
         self.at(self.b)
@@ -221,8 +221,8 @@ class ListedTest(unittest.TestCase):
     and not running where its instance is down; one of this instance's -- a whole home's always -- as before."""
 
     def entry(self, channel, status="running"):
-        from galaxia.agents.knowledge.agents.home_reads import AgentRead
-        from galaxia.agents.knowledge.agents.records import Entry
+        from lighthouse.agents.knowledge.agents.home_reads import AgentRead
+        from lighthouse.agents.knowledge.agents.records import Entry
         e = Entry(read=AgentRead(channel=channel, harness="claude", cwd="/w"))
         e.status, e.running, e.turn_over, e.stated = status, status == "running", status != "running", True
         e.asking = {"question": "?"} if status == "asking" else None
@@ -230,8 +230,8 @@ class ListedTest(unittest.TestCase):
         return e
 
     def test_another_instances_agent_said_so_and_not_running_when_its_instance_is_down(self):
-        from galaxia.agents.knowledge.agents.home import with_instances
-        from galaxia.agents.knowledge.agents.records import wire
+        from lighthouse.agents.knowledge.agents.home import with_instances
+        from lighthouse.agents.knowledge.agents.records import wire
         mine, up, down = self.entry("mine"), self.entry("up"), self.entry("down", "asking")
         before = wire(mine)
         with_instances([{"agents": [mine, up, down]}], {
@@ -251,9 +251,9 @@ class ListedTest(unittest.TestCase):
         read as its process gone -- that made it CLOSED, and each turn it ran "Interrupted" in Chat. One of this
         instance's whose process is gone is closed as before."""
         from unittest import mock
-        from galaxia.agents.knowledge.agents.home_reads import AgentRead, Process
-        from galaxia.agents.knowledge.agents.records import Entry
-        from galaxia.agents.knowledge.state import follow, status
+        from lighthouse.agents.knowledge.agents.home_reads import AgentRead, Process
+        from lighthouse.agents.knowledge.agents.records import Entry
+        from lighthouse.agents.knowledge.state import follow, status
 
         def entry(channel):
             e = Entry(read=AgentRead(channel=channel, harness="claude", cwd="/w"))
@@ -272,8 +272,8 @@ class ListedTest(unittest.TestCase):
         ran there: Chat's Terminal view stayed under "Opening the terminal…", dropped what was typed and never sized
         it. Its terminal is open while its row says so and its instance is not known to be down; one of this
         instance's, as its runtime has it."""
-        from galaxia.agents.knowledge.agents.agents import session_of
-        from galaxia.agents.model.agent import Listed, NOTHING_RUNNING
+        from lighthouse.agents.knowledge.agents.agents import session_of
+        from lighthouse.agents.model.agent import Listed, NOTHING_RUNNING
         open_there = Listed(agent("t", RunPhase.TERMINAL), NOTHING_RUNNING)
         place = {"name": "b", "home": "/h/b"}
         self.assertTrue(session_of(open_there, {**place, "up": True})["terminal"])
@@ -284,8 +284,8 @@ class ListedTest(unittest.TestCase):
         self.assertFalse(session_of(open_there)["terminal"])        # its own: this runtime runs nothing of it
 
     def test_nothing_changes_with_no_places(self):
-        from galaxia.agents.knowledge.agents.home import with_instances
-        from galaxia.agents.knowledge.agents.records import wire
+        from lighthouse.agents.knowledge.agents.home import with_instances
+        from lighthouse.agents.knowledge.agents.records import wire
         e = self.entry("w")
         before = wire(e)
         with_instances([{"agents": [e]}], {})

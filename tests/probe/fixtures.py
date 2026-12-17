@@ -13,8 +13,8 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from galaxia.agents.execution import harnesses
-from galaxia.agents.execution.harnesses import CallKind, Kind
+from lighthouse.agents.execution import harnesses
+from lighthouse.agents.execution.harnesses import CallKind, Kind
 
 LONG = 1600                     # a string longer than this keeps its head and tail
 HEAD, TAIL = 1000, 400

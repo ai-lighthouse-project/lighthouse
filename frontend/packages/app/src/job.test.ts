@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { NotFound, Refused, type JobEnded } from "./index.ts";
 import { job, JOB_EVERY, type JobAgents } from "./parts.ts";
-import { FakeGalaxia, manifestOf } from "./testing.ts";
+import { FakeLighthouse, manifestOf } from "./testing.ts";
 
 /** An agents part whose states come from `states`, one each look (the last kept); what it was asked, in order. */
 function scripted(states: (string | Error)[]) {
@@ -88,9 +88,9 @@ describe("(1.19) a job's rules", () => {
 });
 
 describe("(1.19) agents.close and agents.job on the fake Lighthouse", () => {
-  let fake: FakeGalaxia;
+  let fake: FakeLighthouse;
   before(async () => {
-    fake = await FakeGalaxia.start(() => undefined, {
+    fake = await FakeLighthouse.start(() => undefined, {
       manifest: manifestOf({ name: "sorter", label: "Sorter", capabilities: { message_agents: true } }),
     });
   });
@@ -101,7 +101,7 @@ describe("(1.19) agents.close and agents.job on the fake Lighthouse", () => {
   it("closes its own agent alone, as the platform does", async () => {
     const inst = await fake.open();
     await fake.attach(inst, "c1"); // (attached, not its own)
-    const here = fake.galaxia.at(inst);
+    const here = fake.lighthouse.at(inst);
     const mine = await here.agents.start("go");
     assert.equal((await here.agents.state(mine)).status, "starting"); // (at work till its message reached it)
     await here.agents.close(mine);
@@ -115,7 +115,7 @@ describe("(1.19) agents.close and agents.job on the fake Lighthouse", () => {
   it("runs a job: started as its own, its turn waited for, then closed", async () => {
     const inst = await fake.open();
     const before = fake.started.length;
-    const running: Promise<JobEnded> = fake.galaxia.at(inst).agents.job("sort these 3 threads", { name: "Sorting" });
+    const running: Promise<JobEnded> = fake.lighthouse.at(inst).agents.job("sort these 3 threads", { name: "Sorting" });
     const channel = `agent-${before + 1}`;
     const deadline = Date.now() + 3000;
     while (fake.started.length === before && Date.now() < deadline) await new Promise((ok) => setTimeout(ok, 10));

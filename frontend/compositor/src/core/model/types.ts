@@ -16,7 +16,7 @@ export type Failed = Schemas["Failed"];
  * is, and what a new session starts from here. */
 export type Home = Schemas["Home"];
 /** The stream's `home-patch`: the changes that make the home of its base's version the home of its own
- * (application_layer/server/sync; @galaxia/protocol's home-patch.ts makes it). */
+ * (application_layer/server/sync; @lighthouse/protocol's home-patch.ts makes it). */
 export type HomePatch = Schemas["HomePatch"];
 /** A record of the home changed, by its kind and id: some of its fields set or unset, put whole, or deleted. */
 export type HomeChange = Schemas["HomeChange"];

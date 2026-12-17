@@ -1,4 +1,4 @@
-"""The server's router (DESIGN.md, step 43, I2; galaxia/core/router/): two instances' links joined to it -- a request
+"""The server's router (DESIGN.md, step 43, I2; lighthouse/core/router/): two instances' links joined to it -- a request
 from one passed to the other and its answer back, its error as it came; an instance not connected refused plainly, at
 once; and its restarts (the coordinator's): the links join again by themselves, a call in flight across the gap
 answered `unavailable` -- never left hanging -- a call for an instance gone just now waiting for it, up to the grace,
@@ -19,8 +19,8 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core.router import bound_socket, link as router_link, server as router  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.core.router import bound_socket, link as router_link, server as router  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 
 GRACE = 1.5
 

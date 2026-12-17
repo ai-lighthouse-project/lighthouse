@@ -5,11 +5,11 @@
 // window of the app's own onto it, with its own Browser pages. Plain Node, no Electron, so it is tested on its own
 // (test/servers.test.ts).
 //
-// (Step 32.1) And this machine's CLIENTS of Lighthouse servers (galaxia/core/machines/client.py): each a folder of its own
-// in ~/.galaxia-clients (GALAXIA_CLIENTS), marked by its client.json, its window onto its server in
+// (Step 32.1) And this machine's CLIENTS of Lighthouse servers (lighthouse/core/machines/client.py): each a folder of its own
+// in ~/.lighthouse-clients (LIGHTHOUSE_CLIENTS), marked by its client.json, its window onto its server in
 // windows/<server>/ -- laid out as a home's window, so it is opened as one (`clientWindows`).
 //
-// (Step 42, the home split: galaxia/core/home.py's module doc) A home may be an INSTANCE, its data (galaxia.db,
+// (Step 42, the home split: lighthouse/core/home.py's module doc) A home may be an INSTANCE, its data (lighthouse.db,
 // log.db) in a server's folder its data.json names: a home all the same, its page its own. That server's folder,
 // marked by its role.json, holds the data alone and serves no page: no Lighthouse to open.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -26,12 +26,10 @@ export interface ServerWindow {
   origin: string;
 }
 
-/** (step 32.1) Where this machine's clients live: GALAXIA_CLIENTS (LIGHTHOUSE_CLIENTS), else ~/.galaxia-clients where
- * that is a folder of its own (from before the rename to Lighthouse), else ~/.lighthouse-clients. */
+/** (step 32.1) Where this machine's clients live: LIGHTHOUSE_CLIENTS, else ~/.lighthouse-clients. */
 export function clientsRoot(env: NodeJS.ProcessEnv): string {
   const user = env.HOME || os.homedir(); // (the environment's home, as homeOf's)
-  const given =
-    env.GALAXIA_CLIENTS || env.LIGHTHOUSE_CLIENTS || ownFolder(".galaxia-clients", ".lighthouse-clients", user);
+  const given = env.LIGHTHOUSE_CLIENTS || ownFolder(".lighthouse-clients", user);
   return path.resolve(given.startsWith("~") ? path.join(user, given.slice(1)) : given);
 }
 
@@ -103,9 +101,9 @@ export function serverWindowAt(home: string, url: string, clients?: string): Ser
 /** A Lighthouse page this machine serves: an origin on 127.0.0.1 or localhost. */
 const HERE = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 
-/** (step 42) What marks a home's folder: its data (galaxia.db, log.db) or, an instance's, the data.json naming the
- * server's folder its data is in (galaxia/platform/src/shared/home_folder.ts's DATA_FILE). */
-const HOME_MARKS = ["galaxia.db", "log.db", "data.json"];
+/** (step 42) What marks a home's folder: its data (lighthouse.db, log.db) or, an instance's, the data.json naming the
+ * server's folder its data is in (lighthouse/platform/src/shared/home_folder.ts's DATA_FILE). */
+const HOME_MARKS = ["lighthouse.db", "log.db", "data.json"];
 
 /** (step 42) Whether `folder` is a server's: its role.json says so (home_folder.ts's `isServer`). */
 function isServer(folder: string): boolean {
@@ -119,11 +117,11 @@ function isServer(folder: string): boolean {
 }
 
 /** (step 34) The Lighthouse page folder `folder` serves on this machine, as a window onto it: a client's (its client.json:
- * its window's address, windows/<server>/run/address.json) or a home's (galaxia.db or log.db beside its own
+ * its window's address, windows/<server>/run/address.json) or a home's (lighthouse.db or log.db beside its own
  * run/address.json; step 42, an instance's: its data.json in their place) -- the address read from the folder itself,
  * never handed in -> it; null: the folder holds no Lighthouse (a server's folder among them: its data alone, no page), it
  * serves no page now, or its page is not this machine's (an address not 127.0.0.1 or localhost). */
-export function galaxiaAt(folder: string): ServerWindow | null {
+export function lighthouseAt(folder: string): ServerWindow | null {
   const real = path.resolve(folder);
   let server: unknown = null;
   try {

@@ -9,7 +9,7 @@ environment, paths and window (runtime/launch_there.py); what is held there when
                    taken; nothing within its wait: it ends with nothing run
     ProbeTest      a client refuses a run on another commit than its server's, with no window, with no endpoints, or
                    with no such folder -- each said plainly -- and takes one otherwise
-    LaunchTest     the run's environment made the client's: the user's own, the launch's additions, GALAXIA_HOME the
+    LaunchTest     the run's environment made the client's: the user's own, the launch's additions, LIGHTHOUSE_HOME the
                    node folder, the carried context service, the window for the server's platform in every address
     HeldTest       a terminal on a client whose link is down: what is typed refused in plain words, never lost unsaid
 
@@ -35,21 +35,21 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.agents.execution.runtime import agents, launch_there, on_machine  # noqa: E402
-from galaxia.agents.execution.runtime.drivers import held, later  # noqa: E402
-from galaxia.agents.execution.runtime.errors import SessionError  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.machines import client as C, store  # noqa: E402
+from lighthouse.agents.execution.runtime import agents, launch_there, on_machine  # noqa: E402
+from lighthouse.agents.execution.runtime.drivers import held, later  # noqa: E402
+from lighthouse.agents.execution.runtime.errors import SessionError  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.machines import client as C, store  # noqa: E402
 from test_run_tokens import HomeBase  # noqa: E402
 
 
 class RowTest(HomeBase):
     def registry(self):
-        from galaxia.agents.execution.runtime.registry import Sessions
+        from lighthouse.agents.execution.runtime.registry import Sessions
         return Sessions()
 
     def test_a_row_from_before_runs_on_the_home(self):
-        from galaxia.agents import db
+        from lighthouse.agents import db
         with db.transaction(agents.TABLE) as conn:
             conn.execute("UPDATE sessions SET machine = NULL")
         self.assertIsNone(agents.get("a1").machine, "no machine: the home, as before")
@@ -57,7 +57,7 @@ class RowTest(HomeBase):
     def test_a_start_naming_none_runs_on_the_home_and_one_naming_a_client_keeps_it(self):
         made = self.registry().create("g", self.tmp.name, harness="claude")
         self.assertIsNone(agents.get(made.id).machine)
-        store.add(self.tmp.name, "mac1", ["python3"], "/Users/u/.galaxia-clients/srv/windows/srv/node")
+        store.add(self.tmp.name, "mac1", ["python3"], "/Users/u/.lighthouse-clients/srv/windows/srv/node")
         with mock.patch.object(on_machine.There, "probe", return_value=("/Users/u/work", "http://127.0.0.1:9")) as asked:
             made = self.registry().create("g", "~/work", harness="codex", machine="mac1")
         asked.assert_called_once_with("~/work", mock.ANY, make=True)    # (32.3d1: asked there at its start)
@@ -99,7 +99,7 @@ class TakeBackTest(HomeBase):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents import db
+        from lighthouse.agents import db
         with db.transaction(agents.TABLE) as conn:
             conn.execute("UPDATE sessions SET machine = 'mac1', status = 'terminal' WHERE session_id = 'a1'")
             conn.execute("UPDATE sessions SET machine = 'mac2', status = 'terminal' WHERE session_id = 'cx'")
@@ -117,8 +117,8 @@ class TakeBackTest(HomeBase):
                                    let_go=mock.DEFAULT)
 
     def test_a_client_s_runs_are_taken_back_and_an_unreached_one_s_left_as_they_are(self):
-        from galaxia.agents.execution.runtime.registry import Sessions
-        from galaxia.agents.execution.runtime.runner import Runner
+        from lighthouse.agents.execution.runtime.registry import Sessions
+        from lighthouse.agents.execution.runtime.runner import Runner
         with self.patched(), mock.patch.object(Runner, "reattach") as reattached:
             r = Sessions()
             self.assertEqual(list(r.held), ["a1"])
@@ -129,8 +129,8 @@ class TakeBackTest(HomeBase):
             self.assertEqual(reattached.call_args.args[0].machine, "mac1", "bound to its client")
 
     def test_one_not_reached_at_the_start_is_taken_back_before_any_launch_there(self):
-        from galaxia.agents.execution.runtime.registry import Sessions
-        from galaxia.agents.execution.runtime.runner import Runner
+        from lighthouse.agents.execution.runtime.registry import Sessions
+        from lighthouse.agents.execution.runtime.runner import Runner
         with self.patched() as m:
             r = Sessions()
             self.reached.add("mac2")                           # (its link up again since)
@@ -161,7 +161,7 @@ class LaterTest(unittest.TestCase):
 
     def test_it_takes_its_launch_from_the_one_connection_to_its_socket(self):
         out = os.path.join(self.tmp, "out.txt")
-        proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia.agents.execution.runtime.drivers.later",
+        proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse.agents.execution.runtime.drivers.later",
                                  "--socket", self.sock], env={**os.environ, "PYTHONPATH": ROOT})
         self.addCleanup(proc.kill)
         deadline = time.time() + 20
@@ -221,7 +221,7 @@ class ProbeTest(unittest.TestCase):
         shutil.rmtree(self.tmp, True)
 
     def probe(self, n: Node, **asked: Any) -> Dict[str, Any]:
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": n.node}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": n.node}):
             return launch_there.probe({"commit": "c" * 40, "cwd": self.work, "machine": "mac1", **asked})
 
     def test_a_client_that_can_run_it_takes_it(self):
@@ -280,7 +280,7 @@ class ProbeMakesTest(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="gx-probe-make-")
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
         n, new = Node(tmp), os.path.join(tmp, "new", "work")
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": n.node}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": n.node}):
             said = launch_there.probe({"commit": "c" * 40, "cwd": new, "machine": "mac1"})
             self.assertEqual(said["refused"], f"no folder {new} on mac1")
             self.assertFalse(os.path.exists(new), "not made unless asked")
@@ -300,46 +300,46 @@ class LaunchTest(unittest.TestCase):
 
         def launched(harness, run, at, entry=None):
             caught.update(harness=harness, run=run, at=at, entry=entry)
-            from galaxia.agents.execution.harnesses.launching import Launch
+            from lighthouse.agents.execution.harnesses.launching import Launch
             return Launch(argv=["claude", *run.args], env=run.env, notes=["n"])
 
         run = {"harness": "claude", "commit": "c" * 40, "cwd": work, "group": "g", "channel": "a1", "pid": 42,
                "args": ["--mcp-config", '{"url": "http://127.0.0.1:4200/mcp/a1"}'],
-               "extra": {"GALAXIA_AGENT": "a1", "GALAXIA_PLATFORM": "http://127.0.0.1:4200",
-                         "GALAXIA_HOME": "/server/home", "PATH": "/server/agents/bin:/usr/bin",
-                         "PYTHONPATH": "/server/galaxia"},
+               "extra": {"LIGHTHOUSE_AGENT": "a1", "LIGHTHOUSE_PLATFORM": "http://127.0.0.1:4200",
+                         "LIGHTHOUSE_HOME": "/server/home", "PATH": "/server/agents/bin:/usr/bin",
+                         "PYTHONPATH": "/server/lighthouse"},
                "platform": "http://127.0.0.1:4200", "entry": {"port": 4117},
                "machine": {"agent": "a1", "url": "http://127.0.0.1:4200/api/apps/executor/mcp", "prefix": "executor_",
-                           "cwd": work, "env": {"GALAXIA_AGENT": "a1", "GALAXIA_HOME": "/server/home",
-                                                "GALAXIA_PLATFORM": "http://127.0.0.1:4200"}}}
+                           "cwd": work, "env": {"LIGHTHOUSE_AGENT": "a1", "LIGHTHOUSE_HOME": "/server/home",
+                                                "LIGHTHOUSE_PLATFORM": "http://127.0.0.1:4200"}}}
         user = {"HOME": "/Users/u", "PATH": "/opt/homebrew/bin:/usr/bin", "SERVER_ONLY": "x"}
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": n.node, **user}, clear=True), \
-                mock.patch("galaxia.agents.execution.harnesses.launching.launch", side_effect=launched):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": n.node, **user}, clear=True), \
+                mock.patch("lighthouse.agents.execution.harnesses.launching.launch", side_effect=launched):
             said = launch_there.launch(run)
         self.assertEqual(said["cwd"], os.path.realpath(work))
         r = caught["run"]
-        self.assertEqual(caught["at"], n.node, "the node folder its home, never the client's own ~/.galaxia")
-        self.assertEqual(r.env["GALAXIA_HOME"], n.node)
+        self.assertEqual(caught["at"], n.node, "the node folder its home, never the client's own ~/.lighthouse")
+        self.assertEqual(r.env["LIGHTHOUSE_HOME"], n.node)
         self.assertEqual(r.env[homes.CONTEXT_ENV], homes.carried_socket(n.node, "context"))
-        self.assertEqual(r.env["GALAXIA_PLATFORM"], "http://127.0.0.1:61234")
+        self.assertEqual(r.env["LIGHTHOUSE_PLATFORM"], "http://127.0.0.1:61234")
         self.assertEqual(r.env["HOME"], user["HOME"], "the user's own")
         self.assertEqual(r.env["PATH"], os.pathsep.join([os.path.join(n.node, "run", "bin"), user["PATH"]]),
-                         "this client's `galaxia` first, then the user's own PATH: never the server's")
+                         "this client's `lighthouse` first, then the user's own PATH: never the server's")
         self.assertNotIn("PYTHONPATH", r.env, "the server's paths are not this machine's")
         self.assertNotIn("SERVER_ONLY", r.env, "only what USER_ENV names of this machine's")
-        self.assertEqual(r.env["GALAXIA_AGENT"], "a1", "the launch's additions")
+        self.assertEqual(r.env["LIGHTHOUSE_AGENT"], "a1", "the launch's additions")
         self.assertIn("http://127.0.0.1:61234/mcp/a1", r.args[1], "the window in place of the server's platform")
         self.assertEqual((r.pid, r.channel, caught["entry"]), (42, "a1", {"port": 4117}))
         m = r.machine                                        # its executor's commands: this client's, the same way
         self.assertEqual(m.url, "http://127.0.0.1:61234/api/apps/executor/mcp")
-        self.assertEqual((m.env["GALAXIA_HOME"], m.env["GALAXIA_PLATFORM"]), (n.node, "http://127.0.0.1:61234"))
-        self.assertEqual(m.env["PATH"], r.env["PATH"], "this client's `galaxia` first, then the user's own")
+        self.assertEqual((m.env["LIGHTHOUSE_HOME"], m.env["LIGHTHOUSE_PLATFORM"]), (n.node, "http://127.0.0.1:61234"))
+        self.assertEqual(m.env["PATH"], r.env["PATH"], "this client's `lighthouse` first, then the user's own")
 
     def test_codex_s_mcp_servers_file_is_written_in_the_client_s_codex_home(self):
         """Codex's MCP servers' file (codex/launcher.py's `servers_file`) is made by the launch, which runs on the machine
         codex runs on: on a client, in that user's codex home, for the run's process there (its later.py's pid)."""
-        from galaxia.agents.execution.harnesses.codex import launcher as codex
-        from galaxia.agents.execution.model_calls.relays import HookServers
+        from lighthouse.agents.execution.harnesses.codex import launcher as codex
+        from lighthouse.agents.execution.model_calls.relays import HookServers
         tmp = tempfile.mkdtemp(prefix="gx-codex-there-")
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
         n, work, user_home = Node(tmp), os.path.join(tmp, "work"), os.path.join(tmp, "user")
@@ -355,15 +355,15 @@ class LaunchTest(unittest.TestCase):
         pid = os.getpid()                                    # (the run's process there: alive, so not pruned)
         run = {"harness": "codex", "commit": "c" * 40, "cwd": work, "group": "g", "channel": "a1", "pid": pid,
                "args": ["-c", 'mcp_servers.ag-apps.url="http://127.0.0.1:4200/mcp/a1"',
-                        "-c", 'mcp_servers.ag-apps.bearer_token_env_var="GALAXIA_RUN_TOKEN"'],
+                        "-c", 'mcp_servers.ag-apps.bearer_token_env_var="LIGHTHOUSE_RUN_TOKEN"'],
                "extra": {}, "platform": "http://127.0.0.1:4200", "name": None}
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": n.node, "HOME": user_home, "PATH": "/usr/bin",
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": n.node, "HOME": user_home, "PATH": "/usr/bin",
                                           "CODEX_HOME": server_home}, clear=True), \
                 mock.patch.object(codex, "HookServers", Servers), mock.patch.object(codex, "catalog", return_value={}), \
                 mock.patch.object(codex, "takes", return_value=True):
             said = launch_there.launch(run)
         self.assertNotIn("refused", said)
-        mine = os.path.join(user_home, ".codex", f"galaxia-{pid}.config.toml")
+        mine = os.path.join(user_home, ".codex", f"lighthouse-{pid}.config.toml")
         self.assertTrue(os.path.exists(mine), os.listdir(os.path.join(user_home, ".codex")))
         with open(mine) as fh:
             self.assertIn("http://127.0.0.1:61234/mcp/a1", fh.read(), "the client's window, as the -c had it there")
@@ -374,8 +374,8 @@ class LaunchTest(unittest.TestCase):
         """(found by the gcloud live check) The folder trust a harness keeps in its settings file is the client's: the
         server makes none for a run on a client (`there`), and the launch there makes it in the client user's file --
         Claude Code's ~/.claude.json, Codex's a `-c` of its command line."""
-        from galaxia.agents.execution.runtime import launch
-        from galaxia.agents.model.agent import Agent
+        from lighthouse.agents.execution.runtime import launch
+        from lighthouse.agents.model.agent import Agent
         tmp = tempfile.mkdtemp(prefix="gx-trust-there-")
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
         n, work, user_home = Node(tmp), os.path.join(tmp, "work"), os.path.join(tmp, "user")
@@ -386,7 +386,7 @@ class LaunchTest(unittest.TestCase):
         a = Agent(id="a1", group="g", harness="claude", cwd=work, permission_mode="auto", created_at="",
                   machine="mac1")
         with mock.patch.object(launch, "trusts_folders", return_value=True), \
-                mock.patch("galaxia.agents.execution.harnesses.claude.launcher.trust_folder") as trusted_here:
+                mock.patch("lighthouse.agents.execution.harnesses.claude.launcher.trust_folder") as trusted_here:
             launch.terminal_command(a, False, False, None, False, lambda _: "s1", lambda _: [], there=True)
             trusted_here.assert_not_called()
             launch.terminal_command(a, False, False, None, False, lambda _: "s1", lambda _: [])
@@ -395,15 +395,15 @@ class LaunchTest(unittest.TestCase):
 
         def launched(harness, run, at, entry=None):
             caught[harness] = list(run.args)
-            from galaxia.agents.execution.harnesses.launching import Launch
+            from lighthouse.agents.execution.harnesses.launching import Launch
             return Launch(argv=[harness, *run.args], env=run.env)
 
         for harness in ("claude", "codex"):
             run = {"harness": harness, "commit": "c" * 40, "cwd": work, "group": "g", "channel": "a1", "pid": 42,
                    "args": ["--x"], "extra": {}, "platform": "http://127.0.0.1:4200", "trust": True}
-            with mock.patch.dict(os.environ, {"GALAXIA_HOME": n.node, "HOME": user_home, "PATH": "/usr/bin"},
+            with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": n.node, "HOME": user_home, "PATH": "/usr/bin"},
                                  clear=True), \
-                    mock.patch("galaxia.agents.execution.harnesses.launching.launch", side_effect=launched):
+                    mock.patch("lighthouse.agents.execution.harnesses.launching.launch", side_effect=launched):
                 launch_there.launch(run)
         with open(os.path.join(user_home, ".claude.json")) as fh:
             projects = json.load(fh)["projects"]

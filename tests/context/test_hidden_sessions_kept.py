@@ -4,10 +4,10 @@ read whole."""
 import unittest
 
 import _suite_home  # noqa: F401 - the suite's home, never the user's
-from galaxia.agents.context.interface import EventType, Row
-from galaxia.agents.context.interface.event_types import GROUP, ROLE
-from galaxia.agents.context.interface.policy import TypeIds
-from galaxia.agents.context.policies.proactive_context_manager.read import visibility
+from lighthouse.agents.context.interface import EventType, Row
+from lighthouse.agents.context.interface.event_types import GROUP, ROLE
+from lighthouse.agents.context.interface.policy import TypeIds
+from lighthouse.agents.context.policies.proactive_context_manager.read import visibility
 
 ROLE_T, GROUP_T = EventType(ROLE, (), id=7), EventType(GROUP, (), id=8)
 TYPES = TypeIds([ROLE_T, GROUP_T])

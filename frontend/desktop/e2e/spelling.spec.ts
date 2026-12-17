@@ -1,7 +1,7 @@
 // Typos in the app: the platform's page asks the system's spellchecker (the one underlining words) through the preload
 // (the panel kit's ui.spelling_check), so a click in a misspelled word of a Notes line offers its fixes; and a right-click in one,
 // even in an app's panel (another site's frame), has them first in the window's menu. "Add to Dictionary" is never
-// clicked here: it writes to the user's own dictionary, the system's. The Notes app's clone: GALAXIA_NOTES_APP
+// clicked here: it writes to the user's own dictionary, the system's. The Notes app's clone: LIGHTHOUSE_NOTES_APP
 // (e2e/apps.ts).
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -16,8 +16,8 @@ import { portsOf } from "./ports.ts";
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(DESKTOP, "..", ".."); // the repository: this folder is its frontend/desktop/
-const PYTHON = process.env.GALAXIA_PYTHON || "";
-test.skip(!PYTHON, "GALAXIA_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "";
+test.skip(!PYTHON, "LIGHTHOUSE_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
 test.skip(process.platform !== "darwin", "the words misspelled and their fixes are macOS's spellchecker's");
 test.skip(!NOTES_APP, NO_NOTES_APP);
 
@@ -31,8 +31,8 @@ let platform: ChildProcess | null = null;
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) out[k] = v;
-  for (const k of ["GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
-  out.GALAXIA_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
+  for (const k of ["LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
+  out.LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
   Object.assign(out, appsEnv(["notes"])); // no index of apps; the Notes app (e2e/apps.ts)
   return out;
 }
@@ -62,16 +62,16 @@ test.beforeAll(async () => {
   configureHome(PYTHON, REPO, env(), home);
   port = await ports.platform();
   ports.keepApps(home);
-  platform = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
-    cwd: REPO, env: { ...env(), PYTHONPATH: REPO, GALAXIA_STUB_HARNESS: "1" },
+  platform = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
+    cwd: REPO, env: { ...env(), PYTHONPATH: REPO, LIGHTHOUSE_STUB_HARNESS: "1" },
     stdio: process.env.AG_E2E_DEBUG ? ["ignore", "inherit", "inherit"] : "ignore",
   });
   await until(async () => (await homeOf()) === home);
   // gatherer g's database, made once the home's database service runs -- the platform's supervisor's: since step 38.4
   // the context side's connections go through it, so a fresh home has none to make it before the platform starts
-  execFileSync(PYTHON, ["-c", "from galaxia.agents.context.building import home\nhome().manager('g').init('g')"], {
+  execFileSync(PYTHON, ["-c", "from lighthouse.agents.context.building import home\nhome().manager('g').init('g')"], {
     cwd: REPO,
-    env: { ...env(), GALAXIA_HOME: home },
+    env: { ...env(), LIGHTHOUSE_HOME: home },
   });
 });
 

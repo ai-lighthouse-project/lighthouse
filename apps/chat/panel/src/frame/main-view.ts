@@ -2,7 +2,7 @@
 // conversation (Chat's card) -- all of it, the message box under it where the actor can be messaged here -- or another
 // of its views; what it is, what ag saw and did for it, the details panel beside it (opened from the head's ⓘ).
 // Minimized (the page's word: ui.mode), its own small form (mini.ts): the message box, the last lines, the avatar.
-import { galaxia } from "../core/features";
+import { lighthouse } from "../core/features";
 import { key, parse as parseKey } from "../core/model/keys";
 import { el } from "../core/page/dom";
 import { useShown } from "../core/model/items";
@@ -123,20 +123,20 @@ const detailsHost = (p: Pane) => ({
   // (ui.link: a link naming its instance, no path -- the page shows that instance)
   switchHarness: (harness: string) => {
     const { group, id } = parseKey(paneKey(p));
-    return galaxia.system.agents.switchHarness(group, id, harness);
+    return lighthouse.system.agents.switchHarness(group, id, harness);
   },
   moveExecutor: (machine: string, folder: string) => {
     const { group, id } = parseKey(paneKey(p));
-    return galaxia.system.agents.executor(group, id, machine, folder);
+    return lighthouse.system.agents.executor(group, id, machine, folder);
   },
   openApp: (app: string, id: string) => {
-    galaxia.ui.link(`ag://${app}?instance=${encodeURIComponent(id)}`).catch((e: Error) => say(e.message));
+    lighthouse.ui.link(`ag://${app}?instance=${encodeURIComponent(id)}`).catch((e: Error) => say(e.message));
   },
   // (step 35) its group changed, where it is filed still (tree.regroup: the system tier's, capability `regroup`, the one
   // tree.* call Chat may make), what was done said
   regroup: async (to: string) => {
     const { id } = parseKey(paneKey(p));
-    await galaxia.system.tree.regroup(to, { items: [id] });
+    await lighthouse.system.tree.regroup(to, { items: [id] });
     say(to === "self:" ? "It is on its own" : "Its group is changed");
   },
 });

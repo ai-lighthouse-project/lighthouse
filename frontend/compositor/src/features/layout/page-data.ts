@@ -4,12 +4,12 @@
 // it -- the parts of it that read the home (the top bar's counts, the work area's blocks, the tabs' marks: the layout's
 // home-drawn.ts) and each pane (its panel told what it shows: Chat's draws the rest), only where what each draws from
 // changed (render), and the page's state said in the settings panel (setLive). What it draws is the features' (./link.ts).
-import { galaxia } from "../../core/features";
+import { lighthouse } from "../../core/features";
 import { SNAPSHOT, state } from "../../core/page/state";
 import { appWindowHere } from "../../core/page/window";
 import { useChrome } from "../../core/store/chrome";
 import { layoutState } from "../../core/store/layout";
-import { clock } from "@galaxia/ui/format";
+import { clock } from "@lighthouse/ui/format";
 import { signature } from "../../core/page/dom";
 import type { PageActor, PageHome, PageSession, Pane } from "../../core/page/types";
 import { startLook } from "./page-look";
@@ -67,7 +67,7 @@ export function took(home: PageHome): void {
 /** The home read now (the system tier's home.read: one made a moment ago, which the follow has not brought yet), and
  * taken; a snapshot's, its own. */
 export async function loadHome(): Promise<void> {
-  took(SNAPSHOT ? SNAPSHOT.home : ((await galaxia.system.home.read()) as unknown as PageHome));
+  took(SNAPSHOT ? SNAPSHOT.home : ((await lighthouse.system.home.read()) as unknown as PageHome));
 }
 /** What the home's parts were last drawn from (`drawn.agents`, the layout's home-drawn.ts keeps it), so a home that
  * brings them nothing new draws nothing. Not the clock. */

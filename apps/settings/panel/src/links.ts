@@ -4,7 +4,7 @@
 // (`model`: the model's box focused, the keyboard asked of the page),
 // an agent's request to install an app come in (`request/<id>`) -- and any link to it an agent writes.
 import { askRequest, reload, select, useCatalog } from "./apps/store";
-import { galaxia } from "./galaxia";
+import { lighthouse } from "./lighthouse";
 import { useSettings } from "./general/store";
 import { show } from "./Settings";
 
@@ -20,7 +20,7 @@ export async function opened(form: string, values: Record<string, unknown>): Pro
         .load()
         .catch(() => {});
       await new Promise((r) => requestAnimationFrame(r)); // (once drawn)
-      await galaxia()
+      await lighthouse()
         .ui.requestFocus()
         .catch(() => {});
       // the box focused -- tried again a moment later while the frame is still being laid out, which WebKit's focus()

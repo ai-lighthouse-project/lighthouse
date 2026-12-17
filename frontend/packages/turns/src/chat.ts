@@ -1,4 +1,4 @@
-// Chat's view of an agent's conversation (galaxia/agents/log/chat_view.py's `view`, ported): made from what the backend
+// Chat's view of an agent's conversation (lighthouse/agents/log/chat_view.py's `view`, ported): made from what the backend
 // keeps of its events (store.ts), its turns (heads.ts) and what is its own now (agents.now: AgentNow) -- the agent's
 // status is the one the home lists, not a reducer of Chat's own; Chat adds its own: a send shown before it is stored,
 // a turn Esc took back.

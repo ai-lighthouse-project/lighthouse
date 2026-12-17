@@ -16,16 +16,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 from followed import Followed  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.knowledge.agents import agent_records
-from galaxia.agents import log as agent_log
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.core import home as platform_home  # noqa: E402
-from galaxia.agents.model.state import StatusCode  # noqa: E402
-from galaxia.agents.knowledge.state import follow  # noqa: E402
-from galaxia.agents.knowledge import feed  # noqa: E402
-from galaxia.agents.knowledge.state import step as reducer  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.knowledge.agents import agent_records
+from lighthouse.agents import log as agent_log
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.core import home as platform_home  # noqa: E402
+from lighthouse.agents.model.state import StatusCode  # noqa: E402
+from lighthouse.agents.knowledge.state import follow  # noqa: E402
+from lighthouse.agents.knowledge import feed  # noqa: E402
+from lighthouse.agents.knowledge.state import step as reducer  # noqa: E402
 from session_rows import listed, listed_all  # noqa: E402
 
 NOTICE = ("[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated background-task event, NOT a message from the "

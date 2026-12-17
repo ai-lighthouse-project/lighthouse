@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 import _suite_home  # noqa: F401
 from test_log_core import ServiceBase
-from galaxia.core.log import log_client, sync
-from galaxia.utils import rpc
+from lighthouse.core.log import log_client, sync
+from lighthouse.utils import rpc
 
 
 def event(text, at="2026-12-11T10:00:00Z"):

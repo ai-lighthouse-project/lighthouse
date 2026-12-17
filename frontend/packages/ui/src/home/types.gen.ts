@@ -131,7 +131,7 @@ export interface components {
     };
     /**
      * AppListed
-     * @description An app found, as the host lists it (/api/apps): its manifest (galaxia_interface's `to_dict`), its panel's origin
+     * @description An app found, as the host lists it (/api/apps): its manifest (lighthouse_interface's `to_dict`), its panel's origin
      *     and folder, whether the reader opens it with an agent of its own, why its backend failed (None: it didn't), and what
      *     "+" on an actor or a task does with it as chosen.
      */
@@ -330,7 +330,7 @@ export interface components {
       name: string;
       label: string;
       description?: string;
-      /** @description where it is: "home" (installed), "path" (GALAXIA_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
+      /** @description where it is: "home" (installed), "path" (LIGHTHOUSE_APPS_PATH), "index" (Lighthouse's, to install), "staged" */
       origin?: string;
       kind?: string;
       source?: string;
@@ -499,7 +499,7 @@ export interface components {
     /**
      * Home
      * @description The home (/api/home, and the stream's `home`): every gatherer and its actors, what the reader keeps of them, what
-     *     each harness is; and what a new session starts from here (`Server.read_home`). A snapshot's home (`galaxia
+     *     each harness is; and what a new session starts from here (`Server.read_home`). A snapshot's home (`lighthouse
      *     --out`: data.snapshot) is data.home()'s alone: none of read_home's fields (`app_groups` on).
      */
     Home: {
@@ -577,7 +577,7 @@ export interface components {
     };
     /**
      * LinkForm
-     * @description The paths of `ag://<app>/...` links an app's panel opens (galaxia_interface's links.py); `paths`, a file's path
+     * @description The paths of `ag://<app>/...` links an app's panel opens (lighthouse_interface's links.py); `paths`, a file's path
      *     an agent writes with no app named opens in it.
      */
     LinkForm: {
@@ -739,7 +739,7 @@ export interface components {
     };
     /**
      * Sender
-     * @description Who a message an agent was given is from, where another agent sent it or a watch's news told it (galaxia/agents/model/sender.py): `from` "actor", "coordinator" or "update" (a watch's news); the sender's `id` (a coordinator agent's None where it named none; news: the actor watched), an actor's `name`, a coordinator agent's `over` (its scope's label), news' `how` and `watch`, the message's own words (`text`). As the runtime recorded it as it delivered the message; one delivered before step 22.4b, as its envelope says.
+     * @description Who a message an agent was given is from, where another agent sent it or a watch's news told it (lighthouse/agents/model/sender.py): `from` "actor", "coordinator" or "update" (a watch's news); the sender's `id` (a coordinator agent's None where it named none; news: the actor watched), an actor's `name`, a coordinator agent's `over` (its scope's label), news' `how` and `watch`, the message's own words (`text`). As the runtime recorded it as it delivered the message; one delivered before step 22.4b, as its envelope says.
      */
     Sender: {
       from: string;

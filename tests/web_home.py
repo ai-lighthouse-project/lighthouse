@@ -1,6 +1,6 @@
-"""A home for the platform's browser tests (frontend/compositor/e2e/): galaxia/testing/home.py's -- its group `demo` holds
+"""A home for the platform's browser tests (frontend/compositor/e2e/): lighthouse/testing/home.py's -- its group `demo` holds
 a Claude Code actor and a Codex actor, each the longest conversation of a recorded session of its harness, stored at a
-fixed clock (AT) -- served by galaxia/testing/serve.py, as an app's own browser tests are, with the platform's
+fixed clock (AT) -- served by lighthouse/testing/serve.py, as an app's own browser tests are, with the platform's
 clock an hour after (NOW), as the tests hold the page's, so every run draws the same page. The test apps (tests/apps/)
 are installed in it, and no other but Lighthouse's own (apps/: Settings, the Launcher, ...); its index is read as none
 (serve.py).
@@ -31,8 +31,8 @@ from typing import Optional
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from galaxia.testing import home as homes  # noqa: E402
-from galaxia.testing import serve as served  # noqa: E402
+from lighthouse.testing import home as homes  # noqa: E402
+from lighthouse.testing import serve as served  # noqa: E402
 
 AT, NOW, GATHERER, CWD, ACTORS = homes.AT, homes.NOW, homes.GATHERER, homes.CWD, homes.ACTORS
 #: The test apps (tests/apps/: Notepad, Scribe, Shelf; Memo, its backend in TypeScript, built first: node_apps.py),
@@ -42,16 +42,16 @@ TEST_APPS = sorted(os.path.join(ROOT, "tests", "apps", n) for n in os.listdir(os
 
 
 def build(home: str) -> str:
-    """The home, made at `home` (galaxia/testing/home.py's: the harness apps' tests are served on too)."""
+    """The home, made at `home` (lighthouse/testing/home.py's: the harness apps' tests are served on too)."""
     return homes.build(home)
 
 
 def serve_at(port: int, ready_file: Optional[str] = None, watch_stdin: bool = False) -> None:
     """A home built in a temporary folder, and the platform on it at `port` until stopped; the folder removed then:
-    galaxia/testing/serve.py's, with the test apps installed (tests/apps/). `ready_file`, `watch_stdin`:
+    lighthouse/testing/serve.py's, with the test apps installed (tests/apps/). `ready_file`, `watch_stdin`:
     serve.py's."""
-    # the agents it starts: the stub in every harness's place (galaxia/agents/execution/harnesses/stub/), nothing real run
-    os.environ.setdefault("GALAXIA_STUB_HARNESS", "1")
+    # the agents it starts: the stub in every harness's place (lighthouse/agents/execution/harnesses/stub/), nothing real run
+    os.environ.setdefault("LIGHTHOUSE_STUB_HARNESS", "1")
     from node_apps import CHAT_BACKEND, MEMO, MONITOR_BACKEND, built
     built(MEMO)                                     # (its backend one built file, as a TypeScript app's is)
     built(CHAT_BACKEND)                             # and Chat's, Lighthouse's own (apps/chat), for a platform that has it
@@ -60,19 +60,19 @@ def serve_at(port: int, ready_file: Optional[str] = None, watch_stdin: bool = Fa
 
 
 def snapshot_to(out: str) -> None:
-    """The page with a home's data inside it (`galaxia --out`: the platform's, run on Node), written to `out`, as at
+    """The page with a home's data inside it (`lighthouse --out`: the platform's, run on Node), written to `out`, as at
     NOW -- the home's agent service, which `--out` asks, run meanwhile by a test platform on the home (the harness's
     Platform, on the same clock)."""
-    from galaxia.testing.platform import Platform
-    from galaxia.cli import supervised
-    os.environ.setdefault("GALAXIA_STUB_HARNESS", "1")
+    from lighthouse.testing.platform import Platform
+    from lighthouse.cli import supervised
+    os.environ.setdefault("LIGHTHOUSE_STUB_HARNESS", "1")
     tmp = tempfile.mkdtemp(prefix="ag-web-home-")
     home = os.path.join(tmp, "home")
     try:
         build(home)
         behind = repr(time.time() - NOW)
         with Platform(home=home, clock_behind=float(behind)):
-            env = {**os.environ, "GALAXIA_HOME": home, supervised.PYTHON_ENV: sys.executable}
+            env = {**os.environ, "LIGHTHOUSE_HOME": home, supervised.PYTHON_ENV: sys.executable}
             subprocess.run([*supervised.ts_command(), "--home", home, "--out", out, "--no-build", "--clock-behind",
                             behind], env=env, check=True, stdout=subprocess.DEVNULL)
     finally:

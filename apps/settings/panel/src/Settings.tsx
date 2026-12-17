@@ -1,19 +1,19 @@
 // SETTINGS, the panel: its four parts, one shown at a time -- General (the page's look; Lighthouse's settings: the
 // Gatherer's model, a new group's defaults, the harnesses it runs, config.toml itself), Apps (the app manager),
-// Machines (the machines Lighthouse reaches: machines/) and (step 34) Galaxias (the servers and their clients found on
-// them: machines/GalaxiasPage.tsx) -- picked in its bar, or by a link to a place in it (links.ts:
+// Machines (the machines Lighthouse reaches: machines/) and (step 34) Lighthouses (the servers and their clients found on
+// them: machines/LighthousesPage.tsx) -- picked in its bar, or by a link to a place in it (links.ts:
 // `ag://settings/<where>`), and the app manager's dialogs over them.
 import { useEffect, type ReactNode } from "react";
 import { closeDialog, reload, select, useCatalog } from "./apps/store";
 import { AgSettings } from "./general/AgSettings";
 import { Look } from "./general/Look";
 import { useSettings } from "./general/store";
-import { GalaxiasPage } from "./machines/GalaxiasPage";
+import { LighthousesPage } from "./machines/LighthousesPage";
 import { MachinesPage } from "./machines/MachinesPage";
 import { again, look } from "./machines/store";
 import { create } from "zustand";
 
-export type Part = "general" | "apps" | "machines" | "galaxias";
+export type Part = "general" | "apps" | "machines" | "lighthouses";
 
 // The app manager (its page and dialogs, and what they are built with) loaded apart: General drawn first, without it --
 // what opening Settings waits on -- then the app manager fetched while the panel is idle, ready for its first showing.
@@ -41,7 +41,7 @@ export function show(part: Part): void {
   useShown.setState({ part });
   if (part === "apps") void reload(true);
   else if (part === "machines") again();
-  else if (part === "galaxias") {
+  else if (part === "lighthouses") {
     again();
     void look();
   } else
@@ -73,7 +73,7 @@ function Bar() {
         {tab("general", "General")}
         {tab("apps", "Apps")}
         {tab("machines", "Machines")}
-        {tab("galaxias", "Instances")}
+        {tab("lighthouses", "Instances")}
       </div>
     </div>
   );
@@ -126,9 +126,9 @@ export function Settings() {
           <div className="st-machines" id="part-machines" role="tabpanel" aria-labelledby="nav-machines">
             <MachinesPage />
           </div>
-        ) : part === "galaxias" ? (
-          <div className="st-machines" id="part-galaxias" role="tabpanel" aria-labelledby="nav-galaxias">
-            <GalaxiasPage />
+        ) : part === "lighthouses" ? (
+          <div className="st-machines" id="part-lighthouses" role="tabpanel" aria-labelledby="nav-lighthouses">
+            <LighthousesPage />
           </div>
         ) : (
           <div className="st-apps" id="part-apps" role="tabpanel" aria-labelledby="nav-apps">

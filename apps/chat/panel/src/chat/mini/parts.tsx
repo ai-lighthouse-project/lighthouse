@@ -1,13 +1,13 @@
 // What the minimized pane's lines and its card draw alike: what they are drawn from for a pane (`miniOf`), the actor's
 // icon on a line, a line's words and how long ago, a call's line and a call opened -- and the chat shown again from them.
-import { ago, lasting } from "@galaxia/ui/format";
-import { StrokeIcon } from "@galaxia/ui/Icon";
-import { DoneIcon } from "@galaxia/ui/stage/Stage";
-import { bareAvatar } from "@galaxia/ui/stage/model";
+import { ago, lasting } from "@lighthouse/ui/format";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
+import { DoneIcon } from "@lighthouse/ui/stage/Stage";
+import { bareAvatar } from "@lighthouse/ui/stage/model";
 import { chatViewOf, mySends, setFilesTurn, showTurnFiles, viewAtWork } from "../files-view";
 import { P, type Pane } from "../link";
 import { CallLabel, CallView, Paths, shellCommand } from "../side/CallView";
-import { firstLine } from "@galaxia/ui/format";
+import { firstLine } from "@lighthouse/ui/format";
 import type { Actor, CallRun, Command, FilesData } from "../types";
 import type { LineIcon, LinePart, Mark, MiniOf } from "./model";
 
@@ -105,7 +105,7 @@ export const Part = ({ part }: { part: LinePart }) =>
     <CallLine c={part.call} n={160} />
   );
 
-/** How long ago `t` was, counted on where it is (@galaxia/ui's clocks.ts). */
+/** How long ago `t` was, counted on where it is (@lighthouse/ui's clocks.ts). */
 export const Ago = ({ t }: { t: number | null | undefined }) => (t ? <span data-ago={t}>{ago(t)}</span> : null);
 
 /** How long since `t`, counted on where it is. */

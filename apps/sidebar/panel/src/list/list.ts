@@ -3,7 +3,7 @@
 // mount.tsx's drawList, with what it calls of the page, list-host.ts's LIST_HOST). What the old page's modules import of
 // the list they import from here, as they did: the list's derivations bound to the page's home (CTX), and what the
 // list's other modules do.
-import { withMark } from "@galaxia/ui/home/list";
+import { withMark } from "@lighthouse/ui/home/list";
 import { contributions } from "../frame/features";
 import * as prefs from "../page/prefs";
 import { readApps, gathererApps } from "./apps";
@@ -254,7 +254,7 @@ export function start(): void {
 
 // What the old page's modules import of the list: its derivations bound to the page's home, and the other modules' own
 export { appFace, appMarkOf, crewFace, plainFace } from "./faces";
-export { envelope } from "@galaxia/ui/envelope";
+export { envelope } from "@lighthouse/ui/envelope";
 export { appInfo, appsKnown, gathererApps, readApps } from "./apps";
 export { listDrag } from "./drag";
 export {

@@ -1,5 +1,5 @@
 // terminal_speed.py's driver: the platform's page in Chrome, the same terminal measured over the old routes and over
-// the page's galaxia. Run from frontend/compositor (its Playwright).
+// the page's lighthouse. Run from frontend/compositor (its Playwright).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -11,7 +11,7 @@ const { DASH, SID, OUT } = process.env;
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
 await page.goto(DASH);
-await page.waitForFunction(() => window.agPage && window.agPage.galaxia && window.agPage.galaxia.system);
+await page.waitForFunction(() => window.agPage && window.agPage.lighthouse && window.agPage.lighthouse.system);
 
 const results = await page.evaluate(
   async ({ sid }) => {
@@ -53,7 +53,7 @@ const results = await page.evaluate(
             body: JSON.stringify({ session_id: sid, data: t }),
           });
       } else {
-        const g = window.agPage.galaxia;
+        const g = window.agPage.lighthouse;
         const s = g.system.agents.terminal(sid, 0, 0, (item) => {
           if (item.reset) resets++;
           if (item.data) took(item.data);

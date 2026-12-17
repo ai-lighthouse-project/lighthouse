@@ -1,9 +1,9 @@
 // What a change of the folders does to the list's tree (the platform's tree/folders.ts), as the page makes it at once
 // before the server answers (folders.ts's folderPost), and the words and names it checks first -- apart from the page.
-import { plural } from "@galaxia/ui/format";
-import type { ListTree as Tree } from "@galaxia/ui/home/list";
-import { groupOf, isCoordinator, isOpen, savedAs } from "@galaxia/ui/home/status";
-import { crewFolder, folderOf, membersOf, within } from "@galaxia/ui/home/tree";
+import { plural } from "@lighthouse/ui/format";
+import type { ListTree as Tree } from "@lighthouse/ui/home/list";
+import { groupOf, isCoordinator, isOpen, savedAs } from "@lighthouse/ui/home/status";
+import { crewFolder, folderOf, membersOf, within } from "@lighthouse/ui/home/tree";
 import type { Folder, ListCtx } from "./types";
 
 /** A folder's name: as long as the server keeps. */

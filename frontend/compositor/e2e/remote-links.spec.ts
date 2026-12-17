@@ -1,6 +1,16 @@
 import { appPanel, says } from "./app-home";
 import { CLAUDE, GATHERER, openActor } from "./home";
-import { appsListedAs, expect, fakePanelSocket, galaxiaAs, homeRouted, homeStill, openApp, PASS, test } from "./test";
+import {
+  appsListedAs,
+  expect,
+  fakePanelSocket,
+  lighthouseAs,
+  homeRouted,
+  homeStill,
+  openApp,
+  PASS,
+  test,
+} from "./test";
 import type { Page } from "@playwright/test";
 
 const PEER = "test-peer";
@@ -42,7 +52,7 @@ test("a remote agent's web link opens a fresh local Browser without its folder",
     if (group) got.instances.push(instance("scribe", REMOTE));
     return got;
   });
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     "apps.open": (args) => {
       if (args.app !== "scribe") return PASS;
       if (args.folder) throw Object.assign(new Error(`no directory ${args.folder}`), { kind: "invalid" });
@@ -64,7 +74,7 @@ test("a remote agent's link naming an instance opens it, whatever the app's remo
     if (group) got.instances.push({ ...instance("scribe", REMOTE), elsewhere: { name: PEER, up: true } });
     return got;
   });
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     "apps.open": (args) => (args.app === "scribe" ? instance("scribe", LOCAL) : PASS),
   });
   await fakePanelSocket(page, REMOTE);
@@ -82,7 +92,7 @@ test("a remote agent's link naming no instance opens nothing: not one on its Lig
 }) => {
   await remoteAgent(page);
   await openApp(page, { data: { app: "notepad", gatherer: GATHERER, folder: "/" } });
-  const asked = await galaxiaAs(page, {});
+  const asked = await lighthouseAs(page, {});
   await openActor(page, CLAUDE);
   await (await says(page, "remote-app", "[Note](ag://notepad/note/12)")).click();
   await expect(page.locator(".pane-note")).toHaveText(
@@ -104,9 +114,9 @@ for (const phase of ["launch", "offline", "disconnect"] as const) {
       if (group) got.instances = got.instances.filter((i: { id: string }) => i.id !== remote); // (not listed yet)
       return got;
     });
-    const asked = await galaxiaAs(page, {
+    const asked = await lighthouseAs(page, {
       "apps.open": (args) => {
-        if (args.machine !== `galaxia:${PEER}`) return PASS;
+        if (args.machine !== `lighthouse:${PEER}`) return PASS;
         if (phase === "disconnect") throw Object.assign(new Error("The peer disconnected"), { kind: "unavailable" });
         return { ...instance("notepad", remote), folder: FOLDER };
       },
@@ -117,7 +127,7 @@ for (const phase of ["launch", "offline", "disconnect"] as const) {
     if (phase === "launch") {
       await expect(page.locator(`.app-pane[data-app=notepad] iframe[src*="instance=${remote}"]`)).toBeVisible();
       await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"12"}');
-      expect(opens()).toEqual([{ app: "notepad", group: GATHERER, folder: FOLDER, machine: `galaxia:${PEER}` }]);
+      expect(opens()).toEqual([{ app: "notepad", group: GATHERER, folder: FOLDER, machine: `lighthouse:${PEER}` }]);
       return;
     }
     await expect(page.locator(".pane-note")).toContainText(
@@ -130,7 +140,7 @@ for (const phase of ["launch", "offline", "disconnect"] as const) {
 
 test("a remote agent's link to a new one on the reader's Lighthouse opens it here, at the home", async ({ page }) => {
   await remoteAgent(page);
-  const asked = await galaxiaAs(page, {});
+  const asked = await lighthouseAs(page, {});
   await openActor(page, CLAUDE);
   await (await says(page, "reader-new", `[Note](ag://notepad/note/3?new=1&machine=${READER})`)).click();
   await expect(appPanel(page, "notepad").locator("#intent")).toHaveText('link note/<n> {"n":"3"}');
@@ -155,7 +165,7 @@ for (const phase of ["reachable", "closed", "offline"] as const) {
       }
       return got;
     });
-    const asked = await galaxiaAs(page, {});
+    const asked = await lighthouseAs(page, {});
     await openActor(page, CLAUDE);
     const panel = (id: string) => page.frameLocator(`.app-pane[data-app=notepad] iframe[src*="instance=${id}"]`);
     if (phase !== "reachable") {
@@ -185,7 +195,7 @@ test("a local Files pane is rooted at the linked file's parent on the file machi
     got.apps.find((app: { name: string }) => app.name === "shelf").remote_links = "local-new";
     return got;
   });
-  const asked = await galaxiaAs(page, {
+  const asked = await lighthouseAs(page, {
     "agents.paths": () => ({
       machine: "vm",
       paths: [

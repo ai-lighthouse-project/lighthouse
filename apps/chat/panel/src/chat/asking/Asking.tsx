@@ -12,9 +12,9 @@
 // model read them off the screen, picked the same way ({pick}), and a field for words it asks for ({text}).
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "../../core/api/types";
-import { ago, plural } from "@galaxia/ui/format";
-import { StrokeIcon } from "@galaxia/ui/Icon";
-import { Markdown } from "@galaxia/ui/Markdown";
+import { ago, plural } from "@lighthouse/ui/format";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
+import { Markdown } from "@lighthouse/ui/Markdown";
 import { askKey, askOf, askSays, askWhere, harnessName, isLate, lateAt, whoAsks, type Answer } from "./ask";
 import { answer, answered, choiceOf, draftOf, nextOpen, show, tabOf, typeChange, useAnswers } from "./answers";
 import { DialogView, Own, Question } from "./Options";

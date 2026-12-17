@@ -126,11 +126,11 @@ test("an app with an agent of its own started on another Lighthouse: its box sta
   await expect(box.locator(".folders")).toHaveCount(0);
   await box.getByRole("button", { name: "Browse…" }).click();
   await expect(box.getByRole("group", { name: "Browse folders" }).locator(".b-dir")).toHaveText(["proj"]);
-  expect(listed).toEqual([{ name: "galaxia:peer", dir: "~", group: GATHERER }]);
+  expect(listed).toEqual([{ name: "lighthouse:peer", dir: "~", group: GATHERER }]);
   await box.locator("button.go").first().click();
   await expect
     .poll(() => asked.at(-1))
-    .toEqual({ app: "scribe", group: GATHERER, cwd: "~", harness: "claude", machine: "galaxia:peer" });
+    .toEqual({ app: "scribe", group: GATHERER, cwd: "~", harness: "claude", machine: "lighthouse:peer" });
 });
 
 test("the list head's + app lines (step 31) keep the instance picked in each one's '…': an app on its own opened or started there", async ({

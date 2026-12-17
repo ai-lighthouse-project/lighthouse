@@ -6,7 +6,7 @@ rows. Run by hand, not by the suite (tests/test_home_kept.py builds a small one)
     python tests/probe/big_home.py HOME [--actors 400] [--long 3] [--long-events 150000] [--medium 40]
                                         [--medium-events 8000] [--short-events 1500] [--others 3] [--seed 0]
 
-HOME must not exist yet. What it is made of is ag's own: a seed built with ag's hooks' calls (galaxia/testing/
+HOME must not exist yet. What it is made of is ag's own: a seed built with ag's hooks' calls (lighthouse/testing/
 home.py's two recorded conversations, a Claude Code one and a Codex one, and an answer's records), whose event types,
 properties and rows every actor's events are copies of, in turn -- each with its own channel, ids and times, the actors'
 rows interleaved as they would be written -- with a model call per turn (its read in the read log, the newest read's
@@ -31,7 +31,7 @@ from joined import joined  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "galaxia", "sdk")]
+sys.path[:0] = [ROOT, os.path.join(ROOT, "lighthouse", "sdk")]
 
 GROUP = "big"
 DAY = 86400.0
@@ -44,13 +44,13 @@ def _stamp(t: float) -> str:
 
 
 def seed(home: str) -> None:
-    """The seed: galaxia/testing/home.py's home, in the home's one database, and an answer's records of one of
+    """The seed: lighthouse/testing/home.py's home, in the home's one database, and an answer's records of one of
     its actors (ag's own inserts: the types and properties they declare)."""
-    from galaxia.testing import home as homes
+    from lighthouse.testing import home as homes
     homes.build(home, GROUP, homes.ACTORS, f"/w/{GROUP}")       # (the home's one log: every home's, step 21)
     from context_lines import serve
     from context_lines import server_for
-    from galaxia.agents.execution.harnesses import records
+    from lighthouse.agents.execution.harnesses import records
     import io
     server = server_for()
     channel = homes.ACTORS[0][0]
@@ -115,7 +115,7 @@ def build(home: str, actors: int = 400, long: int = 3, long_events: int = 150_00
     props = [c for c in cols if c.startswith("p_")]
     read_cols = {r[1] for r in conn.execute("PRAGMA table_info(_reads)")}
     templates = {}                                       # harness -> its conversation's rows
-    from galaxia.testing import home as homes
+    from lighthouse.testing import home as homes
     for channel, harness, *_ in homes.ACTORS:
         rows = conn.execute(f"SELECT e.event_type_id, e.event_id, e.payload_json, e.tokens, e.text, "
                             f"{', '.join('e.' + p for p in props)} FROM events e JOIN event_types t USING (event_type_id) "
@@ -249,7 +249,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if os.path.exists(a.home):
         raise SystemExit(f"{a.home} exists already")
-    os.environ["GALAXIA_HOME"] = os.path.abspath(a.home)
+    os.environ["LIGHTHOUSE_HOME"] = os.path.abspath(a.home)
     got = build(os.path.abspath(a.home), a.actors, a.long, a.long_events, a.medium, a.medium_events, a.short_events,
                 a.others, a.seed)
     with open(os.path.join(a.home, "big_home.json"), "w") as fh:

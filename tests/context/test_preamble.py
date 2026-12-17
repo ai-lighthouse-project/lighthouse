@@ -20,16 +20,16 @@ try:
 except ImportError:
     web = None
 
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import serve, Service  # noqa: E402
 from context_lines import server_for  # noqa: E402
-from galaxia.agents.context.store import paths, reads  # noqa: E402
-from galaxia.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
-from galaxia.agents.execution.model_calls.call import preamble_of  # noqa: E402
+from lighthouse.agents.context.store import paths, reads  # noqa: E402
+from lighthouse.agents.execution.harnesses.codex import adaptor as codex  # noqa: E402
+from lighthouse.agents.execution.model_calls.call import preamble_of  # noqa: E402
 
 if web is not None:
-    from galaxia.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
-    from galaxia.agents.execution.model_calls import relay as hook_server  # noqa: E402
+    from lighthouse.agents.execution.harnesses.codex import hook as codex_ag  # noqa: E402
+    from lighthouse.agents.execution.model_calls import relay as hook_server  # noqa: E402
 
 DEV = {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "instructions"}]}
 
@@ -96,8 +96,8 @@ class PartsTest(unittest.TestCase):
 class CodexProxyTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = os.environ.get("GALAXIA_HOME")
-        os.environ["GALAXIA_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
+        self.saved = os.environ.get("LIGHTHOUSE_HOME")
+        os.environ["LIGHTHOUSE_HOME"] = self.home = os.path.join(self.tmp.name, "ag")
         self.service = Service(self.home).start()                 # the context service the hook reaches
         self.addCleanup(self.service.stop)
 
@@ -122,9 +122,9 @@ class CodexProxyTest(unittest.IsolatedAsyncioTestCase):
         await self.upstream.close()
         self.service.stop()
         if self.saved is None:
-            os.environ.pop("GALAXIA_HOME", None)
+            os.environ.pop("LIGHTHOUSE_HOME", None)
         else:
-            os.environ["GALAXIA_HOME"] = self.saved
+            os.environ["LIGHTHOUSE_HOME"] = self.saved
         self.tmp.cleanup()
 
     async def test_codex_s_instructions_and_tools_are_kept_with_the_call(self):

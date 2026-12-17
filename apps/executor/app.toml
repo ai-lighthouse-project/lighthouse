@@ -6,7 +6,7 @@
 # Its role, [executor] (protocol 1.6): its tools are offered to no agent by name; the harnesses' translations call them,
 # the platform sending each to the executor of the agent's task, else the agent's own Local one (the platform's
 # relationships/access/serving.ts). `processes`: the platform starts its backend through its machine's supervisor with
-# `client: true` (GALAXIA_SUPERVISOR, GALAXIA_SUPERVISOR_TOKEN in its environment), and it starts its commands as that
+# `client: true` (LIGHTHOUSE_SUPERVISOR, LIGHTHOUSE_SUPERVISOR_TOKEN in its environment), and it starts its commands as that
 # client. `context`: its `file_touched` records, into the calling agent's channel (executor/records.py), and its
 # `executor.ran`. Before a write it asks the platform's edit guard (`edits.check`: records.guard).
 name = "executor"
@@ -15,7 +15,7 @@ version = "1"
 description = "runs agents' commands and file tools on its machine"
 instances = "per-folder"
 access = "task"
-galaxia = "1.10"
+lighthouse = "1.10"
 instructions = """The executor runs commands and reads, writes and searches files on its machine, starting from its
 folder: a relative path starts there, and any other path is reached too. What an agent may do there is its harness's to
 check (its permission mode: Claude Code's auto-mode check or the user's prompts, Codex's approvals and sandbox)."""

@@ -1,6 +1,6 @@
 // What an app's panel is told of what an actor asks, and the media type an intent opens (app-said.ts).
 import { describe, expect, it } from "vitest";
-import { actorOf, askOf } from "../../core/galaxia/testing";
+import { actorOf, askOf } from "../../core/lighthouse/testing";
 import { askingSaid, folderOfPath, mediaTypeOf } from "./app-said";
 
 describe("askingSaid", () => {

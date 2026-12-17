@@ -3,7 +3,7 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { actorOf, gathererOf, homeOf, replyOf, sentMessageOf, userMessageOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { ACTOR, AT, showEveryKind, testPage, turn } from "./testing";
 import type { Actor } from "./types";
 
@@ -24,7 +24,7 @@ function page(text: string, over: Parameters<typeof turn>[1], agents: Actor[]) {
     home: homeOf({ now: AT, gatherers: [gathererOf("g", { agents })] }),
   });
 }
-/** The page with one turn of the user's, given `sender`'s message as it ran (@galaxia/turns' givenAsRow): its row, the
+/** The page with one turn of the user's, given `sender`'s message as it ran (@lighthouse/turns' givenAsRow): its row, the
  * turn's first reply (#fl-r-0-0). */
 function given(sender: Record<string, unknown>, agents: Actor[]) {
   const replies = [replyOf({ kind: "received", sender: sender as never }), replyOf({ kind: "text", text: "Answer 0" })];
@@ -227,7 +227,7 @@ describe("Bubble", () => {
 
   it("names a coordinator agent after its folder: its own name, else the folder its message says it is over", () => {
     const text =
-      'Message from the coordinator agent over "paper/Figures" (answer it with: galaxia actors send ff-1 "..."):\n\nWait.';
+      'Message from the coordinator agent over "paper/Figures" (answer it with: lighthouse actors send ff-1 "..."):\n\nWait.';
     const named: Actor = actorOf("ff-1", {
       role: "coordinator",
       over: "folder:3",
@@ -274,8 +274,8 @@ describe("Bubble", () => {
       "From this agent to agent ffff0000 (a new agent, started with it)",
     ]);
     expect(msgs.map((b) => b.querySelector("summary")!.getAttribute("title"))).toEqual([
-      "Sent with `galaxia actors send`",
-      "Sent with `galaxia actors send`",
+      "Sent with `lighthouse actors send`",
+      "Sent with `lighthouse actors send`",
       "A new agent, started with this message",
     ]);
     expect(msgs[0].querySelector("summary .first")!.textContent).toBe("Please review.");

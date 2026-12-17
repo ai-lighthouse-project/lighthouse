@@ -4,9 +4,9 @@
 // written -- the page opens it from the agent's executor's folder, on that executor's machine, in an app that shows
 // files), a web page (29.6: whatever key is held -- in a Browser of the actor's task, else one of no agent's; a tab of
 // its own only where no app takes web pages). Any other click on a link is the browser's. And how a message's pictures of files and its paths are read, from the agent's machine (startFiles:
-// @galaxia/ui's file-refs.ts, through the platform's agents.paths and agents.image_file).
-import { setAgentFiles, type PathSeen } from "@galaxia/ui/file-refs";
-import { galaxia } from "../core/features";
+// @lighthouse/ui's file-refs.ts, through the platform's agents.paths and agents.image_file).
+import { setAgentFiles, type PathSeen } from "@lighthouse/ui/file-refs";
+import { lighthouse } from "../core/features";
 import { allPanes, paneAt } from "./pane";
 import { say } from "./shim";
 
@@ -35,7 +35,7 @@ export function linkOpened(href: string, ev: MouseEvent | null, path = false): b
   else if (path || /^file:/i.test(text)) to = fileUrl(text);
   else if (/^https?:\/\//i.test(text)) to = text; // (29.6: a key held too -- never the system's browser)
   if (!to) return false;
-  galaxia.ui.link(to).catch((e: Error) => say(e.message));
+  lighthouse.ui.link(to).catch((e: Error) => say(e.message));
   return true;
 }
 
@@ -48,9 +48,10 @@ export function startFiles(): void {
       return p && p.g && p.c ? { group: p.g, channel: p.c } : null;
     },
     paths: async (a, paths) =>
-      ((await galaxia.system.agents.paths(a.channel, paths, { group: a.group })).paths as unknown as PathSeen[]) || [],
+      ((await lighthouse.system.agents.paths(a.channel, paths, { group: a.group })).paths as unknown as PathSeen[]) ||
+      [],
     image: async (a, path) => {
-      const got = (await galaxia.system.agents.imageFile(a.channel, path, { group: a.group })) as unknown as {
+      const got = (await lighthouse.system.agents.imageFile(a.channel, path, { group: a.group })) as unknown as {
         type: string;
         data: Uint8Array;
         path?: string;

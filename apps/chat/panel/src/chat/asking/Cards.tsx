@@ -4,7 +4,7 @@
 // views and the views of the reader's own (mount.tsx, for the old page). Each card is its box (`shellOf`: its classes,
 // role and name) and what is in it.
 import type { ComponentType } from "react";
-import { ago } from "@galaxia/ui/format";
+import { ago } from "@lighthouse/ui/format";
 import type { Actor, Harnesses } from "../types";
 import { cardOf, errorHint, whoAsks, type Ask, type CardKind, type StoppedCall } from "./ask";
 import { dismiss, useAnswers } from "./answers";

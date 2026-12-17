@@ -19,14 +19,14 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.core import home as homes  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
 from test_db_service import own_service, start_service  # noqa: E402
 
 WORKER = r"""
 import json, os, sys, time
 sys.path.insert(0, sys.argv[1])
-from galaxia.core.db import client
-from galaxia.agents.context.policies.proactive_context_manager import tables
+from lighthouse.core.db import client
+from lighthouse.agents.context.policies.proactive_context_manager import tables
 home, path, at, what = sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5]
 conn = client.connect(path, isolation_level=None, home=home, timeout=30)
 while time.time() < at:
@@ -56,8 +56,8 @@ class ClaimedOnceTest(unittest.TestCase):
         self.addCleanup(self.service.wait, 10)
         self.addCleanup(self.service.terminate)
         self.path = os.path.join(self.server, "agents", "context.db")
-        from galaxia.core.db import client
-        from galaxia.agents.context.policies.proactive_context_manager import tables
+        from lighthouse.core.db import client
+        from lighthouse.agents.context.policies.proactive_context_manager import tables
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         conn = client.connect(self.path, isolation_level=None, home=self.homes[0], timeout=30)
         tables.create(conn)
@@ -65,9 +65,9 @@ class ClaimedOnceTest(unittest.TestCase):
 
     def race(self, what):
         at = time.time() + 1.5
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
         procs = [subprocess.Popen([sys.executable, "-c", WORKER, ROOT, h, self.path, str(at), what],
-                                  env=dict(env, GALAXIA_HOME=h), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  env=dict(env, LIGHTHOUSE_HOME=h), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                   text=True)
                  for h in self.homes for _ in range(EACH)]
         got = []

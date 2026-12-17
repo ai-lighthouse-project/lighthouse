@@ -7,7 +7,7 @@
 // Its group -- who it shares context with -- and Change…: the other groups and on its own, each saying what changes,
 // one picked asked once, then tree.regroup (Chat's capability `regroup`), here answered by the test.
 import type { Page } from "@playwright/test";
-import { chat, closePanel, expect, galaxiaAs, homeAs, test, type Args } from "./test";
+import { chat, closePanel, expect, lighthouseAs, homeAs, test, type Args } from "./test";
 import { CLAUDE, GATHERER, NOW, openActor } from "./home";
 import { Refused } from "./list-calls";
 
@@ -20,11 +20,19 @@ type Instance = Record<string, unknown> & { id: string; app: string; attached?: 
 
 const MACHINES = [
   { name: "local", reach: [], home: "/h", state: "reachable", since: null, why: null, there: "/h" },
-  { name: "box", reach: ["sh"], home: "~/.galaxia-node", state: "reachable", since: null, why: null, there: "/r/.g" },
+  {
+    name: "box",
+    reach: ["sh"],
+    home: "~/.lighthouse-node",
+    state: "reachable",
+    since: null,
+    why: null,
+    there: "/r/.g",
+  },
   {
     name: "vm",
     reach: ["ssh", "vm"],
-    home: "~/.galaxia-node",
+    home: "~/.lighthouse-node",
     state: "unreachable",
     since: NOW - 300,
     why: "its link ended",
@@ -58,14 +66,14 @@ test("Details starts with the agent: its harness, its executor moved from there,
     for (const g of home.gatherers as Group[]) for (const a of g.agents) if (a.channel === CLAUDE_CHANNEL) a.cwd = CWD;
     const instances = { ...((home.instances as Record<string, Instance>) || {}) };
     instances["x-demo"] = own();
-    instances["f-demo"] = { ...own(), id: "f-demo", app: "galaxia", folder: CWD };
+    instances["f-demo"] = { ...own(), id: "f-demo", app: "lighthouse", folder: CWD };
     delete instances["f-demo"].agent;
     delete instances["f-demo"].machine;
     if (pad && instances[pad]) instances[pad] = { ...instances[pad], attached: [CLAUDE_CHANNEL] };
     return { ...home, machines: MACHINES, instances };
   });
   const moved: Args[] = [];
-  await galaxiaAs(page, {
+  await lighthouseAs(page, {
     "agents.executor": (args) => {
       moved.push(args);
       if (args.machine === "vm")
@@ -155,7 +163,7 @@ test("Details of an agent with no executor of its own says where its commands ru
     return { ...home, machines: MACHINES };
   });
   const moved: Args[] = [];
-  await galaxiaAs(page, {
+  await lighthouseAs(page, {
     "agents.executor": (args) => {
       moved.push(args);
       return { id: "x-own", app: "executor", gatherer: GATHERER, folder: args.folder, agent: CLAUDE_CHANNEL };
@@ -188,7 +196,7 @@ test("(step 35) Details' Group row: its group; Change… offers the others and o
     return home;
   });
   const asked: Args[] = [];
-  await galaxiaAs(page, {
+  await lighthouseAs(page, {
     "tree.regroup": (args) => {
       asked.push(args);
       return { regrouped: { to: args.to, actors: args.items, apps: [] } };

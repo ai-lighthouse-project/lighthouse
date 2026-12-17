@@ -1,5 +1,5 @@
 // LINKS clicked in an actor's pane -- in a message, in its terminal. A link to a web page opened in the app that takes the
-// open-url intent (galaxia_interface's INTENTS: the first whose manifest [[handles]] it), in that actor's task: the
+// open-url intent (lighthouse_interface's INTENTS: the first whose manifest [[handles]] it), in that actor's task: the
 // instance attached to the actor -- the one whose panel shows, if several are; with none, a new one in the actor's
 // folder, put in its task (an actor alone made a task with it: task_links.py), told the link. Its panel shown above,
 // selected; the actor's task entered first, if another is shown. (29.6) A web page is never the system's browser's
@@ -20,9 +20,9 @@
 // holding it, that window in front, handed the link there; else "window", in a window of its own (only in the desktop
 // app: in a browser, as "here"), handed the link there; "tab", as a click on its row shows it -- its task's tab, else a
 // tab of its own; "here", above what is shown (or, of another task, that task shown).
-import { actorId, folderPath, isAgentsLink, PLATFORM } from "@galaxia/protocol";
-import { listViews, type TreeFolder } from "@galaxia/ui/home/list";
-import { galaxia } from "../../core/features";
+import { actorId, folderPath, isAgentsLink, PLATFORM } from "@lighthouse/protocol";
+import { listViews, type TreeFolder } from "@lighthouse/ui/home/list";
+import { lighthouse } from "../../core/features";
 import { key } from "../../core/model/keys";
 import { paneNote } from "./heads";
 import { frames, snap, state, gathererNamed } from "./common";
@@ -30,9 +30,9 @@ import { googleConsent, webLink } from "./link-rules";
 import { openRemoteLinkApp, requireReachableLinkInstance, writtenLinkInstance } from "./link-destination";
 import { selectAppPane, selectedTask, taskKey } from "./open";
 import { instOf, showAppPanel } from "./app-panels";
-import { cwdOf } from "@galaxia/ui/start-rules";
-import { executorOf, LOCAL, machineTrouble } from "@galaxia/ui/home/executors";
-import { peerFilesOn, peerLaunch } from "@galaxia/ui/home/instances";
+import { cwdOf } from "@lighthouse/ui/start-rules";
+import { executorOf, LOCAL, machineTrouble } from "@lighthouse/ui/home/executors";
+import { peerFilesOn, peerLaunch } from "@lighthouse/ui/home/instances";
 import { isExecutor } from "./agent-own";
 import { SETTINGS, showSettings } from "./settings-page";
 import { canOpenWindows, hasHere, openAppInWindow, viaWindows } from "./windows";
@@ -88,7 +88,7 @@ async function openedElsewhere(g: string, inst: Instance, hand: Hand | null, whe
 
 /** Whether the page takes a click on a link to `href` shown with the actor of pane `p` (the one clicked in; this page's
  * own, by default). A link to something in an app (ag://, openAppLink), or to a file -- file://, or a path in what an
- * agent wrote (`path`: one Chat drew from its words, @galaxia/ui's md.ts's data-path; not one of the platform's own, as
+ * agent wrote (`path`: one Chat drew from its words, @lighthouse/ui's md.ts's data-path; not one of the platform's own, as
  * /api/image?…): openFileLink -- always, whatever key is held: never the browser's to open. */
 export function linkClicked(href: string, ev: MouseEvent | null, path = false, p: Pane | null = null): boolean {
   const pane = p || paneView.paneAt(ev?.target as Node | null | undefined) || frames.here,
@@ -192,10 +192,10 @@ export function openLinkHere(href: string): void {
   );
 }
 
-// A LINK TO SOMETHING IN AN APP (`ag://<app>/<path>[?instance=<id>][#<part>]`, galaxia_interface's links.py) -- clicked
-// in an actor's pane (`c`, the actor whose message it is in), or opened by a panel (its galaxia.ui.link; `from`: its
+// A LINK TO SOMETHING IN AN APP (`ag://<app>/<path>[?instance=<id>][#<part>]`, lighthouse_interface's links.py) -- clicked
+// in an actor's pane (`c`, the actor whose message it is in), or opened by a panel (its lighthouse.ui.link; `from`: its
 // instance's folder and item) -- opened in the app: its panel shown, selected, and handed the link (its `link` handler:
-// its galaxia.links.onOpen), which takes it there. An empty path shows the app's panel. `new=1` asks to open an
+// its lighthouse.links.onOpen), which takes it there. An empty path shows the app's panel. `new=1` asks to open an
 // instance under the app's own instance policy. An optional `url` uses its open-url intent, instead of a link path.
 // A LINK AN AGENT WROTE (`written`: one clicked in its pane, openLink's) opens only where it says: the instance it names,
 // or (`new=1&machine=<name>`) a new one on that machine -- link-destination.ts's writtenLinkInstance. One that says
@@ -326,7 +326,7 @@ export async function openAppLink(
   }
   if (isFilePlace && peerLaunch(machine ?? undefined)) {
     // (another Lighthouse client of this server, on a machine this home doesn't reach: opened through it, while it runs)
-    const peer = H.CTX.home.launch_instances?.find((x) => `galaxia:${x.id}` === machine);
+    const peer = H.CTX.home.launch_instances?.find((x) => `lighthouse:${x.id}` === machine);
     if (!peer) throw new Error(`${app.label}: that Lighthouse is no longer a client of this server`);
     if (peer.up !== true)
       throw new Error(`${app.label}: ${peer.name} is ${peer.up === false ? "not running" : "connecting"}`);
@@ -413,9 +413,9 @@ async function shownHanded(
   if (made) await H.readApps(gname, true); // the list's rows, the app now open
 }
 
-// A LINK TO AN ACTOR (`ag://actors/<id>`, @galaxia/protocol's links.ts) -- clicked in a pane, or opened by a panel --
+// A LINK TO AN ACTOR (`ag://actors/<id>`, @lighthouse/protocol's links.ts) -- clicked in a pane, or opened by a panel --
 // the actor shown as a plain click on its row in the list shows it (items.ts's showItem: its task entered, its pane
-// picked), whichever group it is of. Its id, or its first characters (8 at least) -- as the actors_* tools and `galaxia
+// picked), whichever group it is of. Its id, or its first characters (8 at least) -- as the actors_* tools and `lighthouse
 // actors` name it -- read as one actor's (actorsNamed); none such, the home read again first (one started a moment
 // ago). A click sends nothing, attaches nothing and is no event: the user only looks. What can't be opened: an error
 // saying why.
@@ -433,7 +433,7 @@ async function openActorLink(href: string): Promise<void> {
   const [g, a] = found[0];
   await I.showItem(g, a.channel, {}, null);
 }
-// A LINK TO A FOLDER OF THE LIST (`ag://platform/folder/<path>`, @galaxia/protocol's links.ts) -- clicked in a pane, or
+// A LINK TO A FOLDER OF THE LIST (`ag://platform/folder/<path>`, @lighthouse/protocol's links.ts) -- clicked in a pane, or
 // opened by a panel -- the folder shown in the list as a click on it shows it: opened, with the folders it is in, and
 // brought into view (the Sidebar's openFollowed, told by layout.watch's `open_folders`: shown.ts's foldersToOpen). Its
 // path read from the list's top, each name a folder's in the one before; none such, the home read again first (one made
@@ -483,7 +483,7 @@ export function actorsNamed(id: string): [string, Actor][] {
   return exact.length ? exact : starts;
 }
 /** Where an agent's files are, as this page opens an app on them: a machine (`local`, one of the home's, or another
- * Lighthouse client of this server, `galaxia:<id>`: peerFilesOn) and the executor's folder there. `owned`: the executor
+ * Lighthouse client of this server, `lighthouse:<id>`: peerFilesOn) and the executor's folder there. `owned`: the executor
  * is one another Lighthouse client opened (its `elsewhere`), whose answers name its own machine "local". */
 interface FilesAt {
   machine: string;
@@ -507,7 +507,7 @@ function filesAt(g: Gatherer, a: Actor): FilesAt {
 function placeOf(i: Instance | null): string {
   const there = i?.elsewhere?.name;
   const owner = there ?? (i?.id ? H.CTX.home.instances?.[i.id]?.elsewhere?.name : undefined);
-  if (owner) return peerFilesOn(H.CTX.home, owner) ?? `galaxia:${owner}`;
+  if (owner) return peerFilesOn(H.CTX.home, owner) ?? `lighthouse:${owner}`;
   return i?.machine || LOCAL;
 }
 
@@ -515,7 +515,7 @@ function placeOf(i: Instance | null): string {
  * terminal marks as a link, a picture or a path Chat drew from its machine) opened as a link to it (openAppLink) in an
  * app that shows files -- one whose [[links]] take `file/<path...>` (FILE_FORM): the one whose FILE_FORM says `paths`
  * (the app files open in, as its manifest says), else of several, one the actor has open, else the first installed --
- * ON THE MACHINE THE AGENT'S FILES ARE ON: its executor's (@galaxia/ui's executorOf: its own window, else its task's,
+ * ON THE MACHINE THE AGENT'S FILES ARE ON: its executor's (@lighthouse/ui's executorOf: its own window, else its task's,
  * else the Local one at its folder), a relative path from that executor's folder (a panel's: its instance's). None
  * installed: an error saying so. */
 async function openFileLink(gname: string, c: string | null, href: string, from: { folder?: string | null } = {}) {
@@ -562,7 +562,7 @@ async function wholeThere(
   path: string,
 ): Promise<[string | null, string]> {
   type Paths = { machine?: string; paths?: { path?: string; type?: string | null }[] };
-  const asked = galaxia.system.agents.paths(channel, [".", path], { group }) as unknown as Promise<Paths>;
+  const asked = lighthouse.system.agents.paths(channel, [".", path], { group }) as unknown as Promise<Paths>;
   // (an executor another Lighthouse client holds, asked through it: where it can't answer, the folder and path as given)
   const got = at.owned ? await asked.catch((): Paths => ({})) : await asked;
   if (got.machine !== (at.owned ? LOCAL : at.machine)) return [folder, path];

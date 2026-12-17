@@ -25,9 +25,9 @@ describe("a start box's remote pick", () => {
 describe('a "+" line\'s Where (2026-12-16)', () => {
   const local = "/Users/me/demo";
   it("starts another Lighthouse's run in the folder picked there: its cwd, sent as its folder", () => {
-    const { cwd, where } = pickedStart({ machine: "galaxia:p2", dir: "~/work/api" }, local);
+    const { cwd, where } = pickedStart({ machine: "lighthouse:p2", dir: "~/work/api" }, local);
     expect(cwd).toBe("~/work/api");
-    expect(createArgs(where, cwd)).toEqual({ machine: "galaxia:p2", folder: "~/work/api" });
+    expect(createArgs(where, cwd)).toEqual({ machine: "lighthouse:p2", folder: "~/work/api" });
   });
 
   it("keeps the agent here on a commands machine, its commands' executor at the folder picked there", () => {

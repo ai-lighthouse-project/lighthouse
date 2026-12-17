@@ -1,12 +1,12 @@
-"""opencode's launcher (galaxia/agents/execution/harnesses/opencode/launcher.py): the plugin for the run, merged
+"""opencode's launcher (lighthouse/agents/execution/harnesses/opencode/launcher.py): the plugin for the run, merged
 into any OPENCODE_CONFIG_CONTENT given."""
 
 import json
 import unittest
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.launching import LaunchError
-from galaxia.agents.execution.harnesses.opencode import launcher as opencode
+from lighthouse.agents.execution.harnesses.launching import LaunchError
+from lighthouse.agents.execution.harnesses.opencode import launcher as opencode
 from cli_home import Home
 
 
@@ -16,7 +16,7 @@ class Opencode(Home):
         self.assertEqual(code, 0, err)
         self.assertIn("OPENCODE_CONFIG_CONTENT=", out)
         self.assertIn(opencode.PLUGIN, out)
-        self.assertIn("galaxia/agents/execution/harnesses/opencode/adaptor.ts:OpencodeAdaptor", out)   # GALAXIA_ADAPTOR
+        self.assertIn("lighthouse/agents/execution/harnesses/opencode/adaptor.ts:OpencodeAdaptor", out)   # LIGHTHOUSE_ADAPTOR
 
 
     def test_merged_into_a_config_given_and_not_twice(self):

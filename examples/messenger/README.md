@@ -15,12 +15,12 @@ python messenger.py
 
 Then open http://127.0.0.1:4719/ (it prints the address; if 4719 is taken it picks another).
 
-It needs Python 3.11 or later and Lighthouse's app library, `galaxia_app` (in this repository's `galaxia/sdk`). Lighthouse's
-own virtual environment has both: run it with that environment's `python`, or put `galaxia/sdk` on `PYTHONPATH`.
+It needs Python 3.11 or later and Lighthouse's app library, `lighthouse_app` (in this repository's `lighthouse/sdk`). Lighthouse's
+own virtual environment has both: run it with that environment's `python`, or put `lighthouse/sdk` on `PYTHONPATH`.
 
-- `--group NAME`: the Lighthouse group whose agents it works with (else `GALAXIA_GROUP`, else Lighthouse's default group).
+- `--group NAME`: the Lighthouse group whose agents it works with (else `LIGHTHOUSE_GROUP`, else Lighthouse's default group).
 - `--port N`, `--data FOLDER`: where its page is, and where its messages are kept (default `data/` in this folder).
-- `--no-galaxia`: run on its own, never connecting.
+- `--no-lighthouse`: run on its own, never connecting.
 
 ## What it does with Lighthouse
 

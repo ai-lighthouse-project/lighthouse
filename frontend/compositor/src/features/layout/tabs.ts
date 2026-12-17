@@ -125,7 +125,7 @@ export class Tabs {
         // (step 11) its tasks, for the side slot's panel alone (the Sidebar's: onto a folder's name, filed there)
         ev.dataTransfer?.setData(
           ITEM_TYPE,
-          JSON.stringify({ kind: "galaxia.tab", tab: id, label: chip.textContent || "", tasks: this.tasksOf(t) }),
+          JSON.stringify({ kind: "lighthouse.tab", tab: id, label: chip.textContent || "", tasks: this.tasksOf(t) }),
         );
         document.documentElement.setAttribute(ITEM_DRAG, "side");
         this.drag.lift(id);

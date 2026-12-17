@@ -11,10 +11,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia.testing import Platform, HomeBase, Panel  # noqa: E402
-from galaxia_interface.capabilities import first_party  # noqa: E402
-from galaxia_interface.manifest import load  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse.testing import Platform, HomeBase, Panel  # noqa: E402
+from lighthouse_interface.capabilities import first_party  # noqa: E402
+from lighthouse_interface.manifest import load  # noqa: E402
 
 SHIPPED = os.path.join(ROOT, "apps")                    # where Lighthouse keeps the apps it ships, in a checkout
 LAUNCHER = os.path.join(SHIPPED, "launcher")

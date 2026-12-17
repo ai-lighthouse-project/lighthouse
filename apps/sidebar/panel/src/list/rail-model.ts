@@ -5,10 +5,10 @@
 // the reader checks at the rail's foot (RailView's `show`): unchecked, only the folders with an actor not closed in them
 // (a busy folder open unless the reader folded it there), and no saved or closed lines. Drilled into a folder (RailView's
 // `at`): only the tree from there. The view draws it as it is (Rail.tsx); nothing here touches the page.
-import { firstLine, plural } from "@galaxia/ui/format";
-import { key } from "@galaxia/ui/home/keys";
-import { askedOf } from "@galaxia/ui/envelope";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import { firstLine, plural } from "@lighthouse/ui/format";
+import { key } from "@lighthouse/ui/home/keys";
+import { askedOf } from "@lighthouse/ui/envelope";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import { startsIn } from "./folder-groups";
 import { crewAt } from "./groups";
 import { boxKey, closedListed, folderKey, type ListView } from "./rows";

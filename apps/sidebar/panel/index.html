@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sidebar</title>
-<!-- the panel kit, served by Lighthouse on the app's own origin (its `galaxia`) -->
-<script src="/_galaxia/galaxia.js"></script>
+<!-- the panel kit, served by Lighthouse on the app's own origin (its `lighthouse`) -->
+<script src="/_lighthouse/lighthouse.js"></script>
 <!-- connected, and the home asked (home.watch of the fields the list reads: src/frame/topics.ts, written in by
      vite.config.ts), while the panel's own script (src/main.tsx, which adopts both) still loads: what the first draw
      waits on, under way meanwhile. A popup's page (?popup=1) asks no home: it has no connection of its own. -->
 <script>
   (function () {
-    var g = window.Galaxia.connect();
+    var g = window.Lighthouse.connect();
     g.catch(function () {}); // (main.tsx says why it failed)
-    var early = (window.sidebarEarly = { galaxia: g, home: null });
+    var early = (window.sidebarEarly = { lighthouse: g, home: null });
     if (new URLSearchParams(location.search).has("popup")) return;
     g.then(function (x) {
       var held = [], to = null;

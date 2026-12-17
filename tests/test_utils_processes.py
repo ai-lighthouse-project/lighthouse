@@ -1,4 +1,4 @@
-"""galaxia/utils/processes/ (step 20): the one copy of whether a pid runs (`running`) and of whether a process is still
+"""lighthouse/utils/processes/ (step 20): the one copy of whether a pid runs (`running`) and of whether a process is still
 the one recorded (recorded.py), each copy's answers kept -- the options that told them apart -- run for real on this
 OS, and against a /proc of the test's own where the answer depends on what /proc holds; on macOS against what `ps`
 says of the same process (darwin.py, 2026-12-09)."""
@@ -14,8 +14,8 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.utils import processes  # noqa: E402
-from galaxia.utils.processes import recorded  # noqa: E402
+from lighthouse.utils import processes  # noqa: E402
+from lighthouse.utils.processes import recorded  # noqa: E402
 
 #: Where a process's start can be told: Linux (/proc), macOS (its kernel).
 TOLD = sys.platform.startswith("linux") or sys.platform == "darwin"
@@ -40,7 +40,7 @@ class RunningTest(unittest.TestCase):
 
     def test_no_pid_above_none_is_a_group_s(self):
         """0 or less names no one process: os.kill would take it for a process group (0: the caller's own, which
-        always runs; the platform's copy, galaxia_home.alive, said False, and so do all now). Nothing is sent."""
+        always runs; the platform's copy, lighthouse_home.alive, said False, and so do all now). Nothing is sent."""
         for pid in (0, -1, -os.getpid()):
             self.assertFalse(processes.running(pid), pid)
 
@@ -173,7 +173,7 @@ class DarwinTest(unittest.TestCase):
         self.assertEqual(recorded.identity(child.pid), me)                   # asked again: the same
 
     def test_its_parent_is_the_one_ps_says(self):
-        from galaxia.utils.processes import darwin
+        from lighthouse.utils.processes import darwin
         child = self.child()
         self.assertEqual(darwin.parent(child.pid), os.getpid())
         self.assertEqual(darwin.parent(os.getpid()), os.getppid())

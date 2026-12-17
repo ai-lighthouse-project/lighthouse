@@ -1,4 +1,4 @@
-"""An app whose backend is written in TypeScript, on @galaxia/app (frontend/packages/app): Memo, Notepad's backend
+"""An app whose backend is written in TypeScript, on @lighthouse/app (frontend/packages/app): Memo, Notepad's backend
 ported (tests/apps/memo), built as such an app is -- one file, dist/backend.mjs, its manifest's command `node
 dist/backend.mjs` -- passes the conformance check, and runs in a platform as a Python app does: its instance opened,
 its tool called as the user and as an agent, its events stored, its panel's requests answered -- JSON, a file the
@@ -14,10 +14,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-import galaxia  # noqa: E402,F401 - this checkout's galaxia_app first (galaxia/sdk)
-from galaxia.testing import Platform, HomeBase  # noqa: E402
-from galaxia_app import conformance  # noqa: E402
-from galaxia_interface import frames  # noqa: E402
+import lighthouse  # noqa: E402,F401 - this checkout's lighthouse_app first (lighthouse/sdk)
+from lighthouse.testing import Platform, HomeBase  # noqa: E402
+from lighthouse_app import conformance  # noqa: E402
+from lighthouse_interface import frames  # noqa: E402
 from node_apps import MEMO, built  # noqa: E402
 
 
@@ -27,7 +27,7 @@ class ConformanceTest(unittest.TestCase):
         self.assertEqual([(name, passed) for name, passed, _ in got],
                          [("hello", True), ("open", True), ("tool add", True), ("request", True), ("stream", True),
                           ("panels", True), ("commands", True), ("refusal", True), ("close", True)], got)
-        self.assertIn("@galaxia/app", got[0][2])
+        self.assertIn("@lighthouse/app", got[0][2])
 
 
 class InAPlatformTest(HomeBase):

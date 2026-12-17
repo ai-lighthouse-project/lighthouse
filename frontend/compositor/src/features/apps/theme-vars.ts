@@ -1,9 +1,9 @@
 // The theme's colours handed to the apps' panels (host.ts), which have no stylesheet of the platform's own: each one a
-// panel is given (@galaxia/tokens' PANEL_COLOURS), as the page has it now.
-import { PANEL_COLOURS } from "@galaxia/tokens";
+// panel is given (@lighthouse/tokens' PANEL_COLOURS), as the page has it now.
+import { PANEL_COLOURS } from "@lighthouse/tokens";
 import { avatarMode } from "../../core/page/avatar";
 
-/** The platform's theme, as a panel (or a popup) is told it (`galaxia.ui.theme`): its mode, and its colours. */
+/** The platform's theme, as a panel (or a popup) is told it (`lighthouse.ui.theme`): its mode, and its colours. */
 export interface AgTheme {
   mode: "light" | "dark";
   vars: Record<string, string>;

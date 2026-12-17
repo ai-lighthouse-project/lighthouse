@@ -15,7 +15,7 @@ token."""
 import json
 import socket
 
-from galaxia.testing import Panel
+from lighthouse.testing import Panel
 
 
 def _raw(s, head: bytes) -> dict:
@@ -97,7 +97,7 @@ def scenario_a_body_too_large(s):
 
 
 def scenario_the_page_s_socket(s):
-    """/_galaxia/ws on the platform's origin: from its own origin, accepted, its hello (the calls it answers); from
+    """/_lighthouse/ws on the platform's origin: from its own origin, accepted, its hello (the calls it answers); from
     another origin, none, or a rebound name: refused."""
     p = Panel(port=s.d.port, origin=s.d.url, timeout=30)
     try:
@@ -121,7 +121,7 @@ def scenario_an_app_s_origin(s):
     origin = s.d.origin("notepad")
     port = int(origin.rsplit(":", 1)[1])
     s.http("GET", "/", port=port, label="GET its panel", keep=("content-security-policy", "x-content-type-options"))
-    s.http("GET", "/_galaxia/galaxia.js", port=port, label="GET the panel kit", keep=("content-type",))
+    s.http("GET", "/_lighthouse/lighthouse.js", port=port, label="GET the panel kit", keep=("content-type",))
     s.http("GET", "/api/home", port=port, label="GET the platform's route there")
     s.http("GET", f"/api/w/g/{inst.id}/count", port=port, headers={"Origin": origin}, label="GET its backend's route")
     s.http("GET", f"/api/count?gatherer=g&instance={inst.id}", port=port, headers={"Origin": origin},

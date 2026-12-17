@@ -15,8 +15,7 @@ node build.mjs                                                 # installs the fr
 
 ## Run Lighthouse on a scratch home
 
-Your own home holds your real agents and their history. It is `~/.lighthouse`, or `~/.galaxia` if you installed
-Lighthouse before it was renamed; `lighthouse home` prints it. Work on a scratch home instead:
+Your own home holds your real agents and their history. It is `~/.lighthouse`; `lighthouse home` prints it. Work on a scratch home instead:
 
 ```sh
 .venv/bin/lighthouse --home /tmp/scratch-home start --port 4700
@@ -43,7 +42,7 @@ The Python suite never runs on your own home. To run only the tests a change can
 ## CI
 
 `.github/workflows/tests.yml` runs the tests a pull request can affect, on Linux, and every test once a week. Each
-app repository's CI checks Lighthouse out with a read-only deploy key (the secret `GALAXIA_DEPLOY_KEY`).
+app repository's CI checks Lighthouse out with a read-only deploy key (the secret `LIGHTHOUSE_DEPLOY_KEY`).
 
 ## Run the data server at boot on Linux
 
@@ -51,8 +50,7 @@ Use the data server's folder for the service. The command owns the data supervis
 for as long as the service runs. The Lighthouse client has its own supervisor.
 
 For a user systemd service, save this as `~/.config/systemd/user/lighthouse-data.service`.
-Adjust the absolute paths to the installed checkout and the data server's folder (`~/.lighthouse-server`, or
-`~/.galaxia-server` on a home from before the rename).
+Adjust the absolute paths to the installed checkout and the data server's folder (`~/.lighthouse-server`).
 
     [Unit]
     Description=Lighthouse data server

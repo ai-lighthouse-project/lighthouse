@@ -10,13 +10,13 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import Action, CallKind, Kind  # noqa: E402
-from galaxia.agents.execution.harnesses.launching import LaunchError  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.adaptor import AntigravityAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.adaptor import ag_message  # noqa: E402
-from galaxia.agents.execution.harnesses.agy.launcher import instructions_of, session_args  # noqa: E402
-from galaxia.agents.execution.model_calls.trace import response_of, streamed_of  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import Action, CallKind, Kind  # noqa: E402
+from lighthouse.agents.execution.harnesses.launching import LaunchError  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.adaptor import AntigravityAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.adaptor import ag_message  # noqa: E402
+from lighthouse.agents.execution.harnesses.agy.launcher import instructions_of, session_args  # noqa: E402
+from lighthouse.agents.execution.model_calls.trace import response_of, streamed_of  # noqa: E402
 
 AGY = harnesses.get("antigravity")
 CONVERSATION = "73dbf702-17a8-4782-a076-b522c70d64ff"
@@ -97,7 +97,7 @@ SUMMARY = {"role": "user", "parts": [{"text": "<CONTEXT_SUMMARY>\nThe following 
 
 def agy_screen(box_row, cursor=True):
     """agy's screen as its message box shows (its prompt row between two rules), the cursor in it or hidden."""
-    from galaxia.utils.terminal.screen import Screen
+    from lighthouse.utils.terminal.screen import Screen
     screen = Screen(60, 8)
     rule_ = "─" * 60
     rows = ["  Antigravity CLI 1.4.12", "> earlier message", "  answer", rule_, box_row, rule_, "? for shortcuts"]
@@ -130,7 +130,7 @@ class PlatformTest(unittest.TestCase):
     """What the platform makes of agy's events: Chat's parts, its notes and command labels, what it answers with."""
 
     def test_its_calls_and_results_drawn(self):
-        from galaxia.agents.knowledge.history import parts as view_parts
+        from lighthouse.agents.knowledge.history import parts as view_parts
         [call] = view_parts.parts("tool_call", json.dumps(RUN), None, harness="antigravity")
         self.assertEqual({k: call[k] for k in ("kind", "id", "name", "input")},
                          {"kind": "call", "id": "call_9", "name": "run_command", "input": RUN["parts"][0]["functionCall"]["args"]})
@@ -142,9 +142,9 @@ class PlatformTest(unittest.TestCase):
                          [{"kind": "thinking", "text": "hmm"}])
 
     def test_a_subagents_message_a_report_and_its_calls_labelled(self):
-        from galaxia.agents.execution.harnesses import Kind
-        from galaxia.agents.knowledge.history import parts as view_parts
-        from galaxia.agents.knowledge.history import calls as readings
+        from lighthouse.agents.execution.harnesses import Kind
+        from lighthouse.agents.knowledge.history import parts as view_parts
+        from lighthouse.agents.knowledge.history import calls as readings
         note = lambda event: view_parts.parts("context", json.dumps(event), None, None, "antigravity")[0]   # noqa: E731
         said = note(REPORT)["said"]                     # (Chat's view shows a report by this: its backend's `note`)
         self.assertEqual((said["kind"], said["detail"]["from"], said["detail"]["text"]),
@@ -155,8 +155,8 @@ class PlatformTest(unittest.TestCase):
         self.assertEqual(readings.label(call(ASK), ""), "Ask: Which color do you like? + 1 more")
 
     def test_what_it_asks_is_answered_by_its_own_dialog(self):
-        from galaxia.agents.knowledge.state import status as view_status
-        from galaxia.agents.execution.runtime import answers  # noqa: F401
+        from lighthouse.agents.knowledge.state import status as view_status
+        from lighthouse.agents.execution.runtime import answers  # noqa: F401
         import typed_asks
         ask = view_status.ask_view({"kind": "question", "call": "c", **AGY.read(AGY.items([ASK]))[0].tool.ask}, "antigravity")
         self.assertEqual(ask["harness"], "antigravity")

@@ -5,7 +5,7 @@
 // (its release gone elsewhere: let go over a native page of the desktop app, frontend/desktop/e2e/drag.spec.ts); each
 // time the sizes it reached kept, and the pointer's moves after it nothing to the panels.
 // And A DRAG OF A PANEL'S OWN -- in its frame, a window of its own: an actor's pane picked up by its grip (Chat's
-// ui.move), a row out of the Sidebar (its ui.drag) -- the same, its press followed by the panel kit (galaxia.ui
+// ui.move), a row out of the Sidebar (its ui.drag) -- the same, its press followed by the panel kit (lighthouse.ui
 // .followPress): ended by the desktop app's word that the button went up over a native page (agApp.onReleased, told to
 // every panel), a move with no button held in its frame, its frame's window losing the keys -- given up each time,
 // nothing moved or opened.

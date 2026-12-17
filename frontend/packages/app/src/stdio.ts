@@ -1,22 +1,22 @@
 // The process an app's backend runs in, as the platform starts it (the interface's README, "An app's process"): its
-// stdin and stdout the protocol's, its stderr its log; marked GALAXIA_APP (its name); its clock held behind the
-// computer's by GALAXIA_CLOCK_BEHIND seconds, where set (a test harness's fixed clock). As galaxia_app's take_stdio and
-// held_clock, both done as @galaxia/app is first imported in such a process -- before the app's own modules run -- so
+// stdin and stdout the protocol's, its stderr its log; marked LIGHTHOUSE_APP (its name); its clock held behind the
+// computer's by LIGHTHOUSE_CLOCK_BEHIND seconds, where set (a test harness's fixed clock). As lighthouse_app's take_stdio and
+// held_clock, both done as @lighthouse/app is first imported in such a process -- before the app's own modules run -- so
 // that what is printed from then on, the app's or a library's, lands in its log:
 //
 //   - the protocol's pipes are held on descriptors of their own, which no child process inherits (Node opens each
 //     close-on-exec); descriptor 1 is then the log (stderr's), so console.log and a child given the process's stdout
 //     write there; descriptor 0 is /dev/null. Where that cannot be done (no /dev/fd: Windows), the protocol keeps 0 and
 //     1, and process.stdout writes to stderr.
-//   - the mark is taken out of its environment, which its children inherit: a child that imports @galaxia/app is no app.
+//   - the mark is taken out of its environment, which its children inherit: a child that imports @lighthouse/app is no app.
 import fs from "node:fs";
 import net from "node:net";
 import type { Readable, Writable } from "node:stream";
 
 /** The app's name, which the platform starts its process with. */
-export const NAME_ENV = "GALAXIA_APP";
+export const NAME_ENV = "LIGHTHOUSE_APP";
 /** Seconds the app's clock is behind the computer's: a test harness's fixed clock, which its apps keep too. */
-export const CLOCK_ENV = "GALAXIA_CLOCK_BEHIND";
+export const CLOCK_ENV = "LIGHTHOUSE_CLOCK_BEHIND";
 
 let taken: { input: Readable; output: Writable } | null = null;
 let startedAs = "";
@@ -68,7 +68,7 @@ export function takeStdio(): { input: Readable; output: Writable } {
   if (taken) return taken;
   startedAs = process.env[NAME_ENV] || startedAs;
   delete process.env[NAME_ENV];
-  if (startedAs) process.env.GALAXIA_APP_PARENT = startedAs; // (its children: no app of their own, step 28)
+  if (startedAs) process.env.LIGHTHOUSE_APP_PARENT = startedAs; // (its children: no app of their own, step 28)
   const { O_RDONLY, O_WRONLY } = fs.constants;
   let inFd = 0,
     outFd = 1,

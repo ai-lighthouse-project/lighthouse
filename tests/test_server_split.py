@@ -1,4 +1,4 @@
-"""`lighthouse server split` and `join` (DESIGN.md, step 42; galaxia/cli/split.py): a whole home's databases moved to its
+"""`lighthouse server split` and `join` (DESIGN.md, step 42; lighthouse/cli/split.py): a whole home's databases moved to its
 server's folder and back, with their WAL; what runs asked to stop and start in that order; what is refused, and a split
 that fails part way undone. And on a running home -- a real supervisor running its log service and db-watch, no
 platform -- split and joined by the command (`LiveTest`): the server's supervisor started with the data, the home's no
@@ -19,12 +19,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401
-from galaxia.cli import server, split, supervised  # noqa: E402
-from galaxia.core import home as homes, services  # noqa: E402
-from galaxia.core.clients import supervisor as sv  # noqa: E402
-from galaxia.core.db import client as db  # noqa: E402
+from lighthouse.cli import server, split, supervised  # noqa: E402
+from lighthouse.core import home as homes, services  # noqa: E402
+from lighthouse.core.clients import supervisor as sv  # noqa: E402
+from lighthouse.core.db import client as db  # noqa: E402
 
-ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GALAXIA_", "AG_")) and k != "PYTHONPATH"}
+ENV = {k: v for k, v in os.environ.items() if not k.startswith(("LIGHTHOUSE_", "AG_")) and k != "PYTHONPATH"}
 
 
 class Live:
@@ -78,7 +78,7 @@ class FreshHomeTest(unittest.TestCase):
         self.assertFalse(os.path.exists(homes.log_db(self.server)))
 
     def test_initialize_accepts_model_setup_and_the_desktop_log(self):
-        from galaxia.agents.context.building import Home
+        from lighthouse.agents.context.building import Home
 
         Home(self.home).ensure()
         logs = os.path.join(self.home, "logs")
@@ -120,7 +120,7 @@ class SplitFilesTest(unittest.TestCase):
         self.server = homes.server_folder(self.home)
         for i, rel in enumerate(split.DATABASES):
             _db(os.path.join(self.home, rel), [i, i + 10])
-        for rel in ("config.toml", os.path.join("apps", "notes", "data", "notes.db"), "galaxia.db.v2-backup",
+        for rel in ("config.toml", os.path.join("apps", "notes", "data", "notes.db"), "lighthouse.db.v2-backup",
                     os.path.join("agents", "coordinator.md")):
             os.makedirs(os.path.dirname(os.path.join(self.home, rel)), exist_ok=True)
             with open(os.path.join(self.home, rel), "w") as f:
@@ -135,7 +135,7 @@ class SplitFilesTest(unittest.TestCase):
         for i, rel in enumerate(split.DATABASES):
             self.assertFalse(os.path.exists(os.path.join(self.home, rel)), rel)
             self.assertEqual(_rows(os.path.join(self.server, rel)), [i, i + 10])
-        for rel in ("config.toml", os.path.join("apps", "notes", "data", "notes.db"), "galaxia.db.v2-backup",
+        for rel in ("config.toml", os.path.join("apps", "notes", "data", "notes.db"), "lighthouse.db.v2-backup",
                     os.path.join("agents", "coordinator.md")):
             self.assertTrue(os.path.exists(os.path.join(self.home, rel)), f"{rel} moved")
         self.assertEqual(homes.log_db(self.home), os.path.join(self.server, "log.db"))
@@ -232,8 +232,8 @@ class LiveTest(unittest.TestCase):
                     pass
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def galaxia(self, *args):
-        return subprocess.run([sys.executable, "-P", "-m", "galaxia.cli", "--home", self.home, *args], cwd=self.tmp,
+    def lighthouse(self, *args):
+        return subprocess.run([sys.executable, "-P", "-m", "lighthouse.cli", "--home", self.home, *args], cwd=self.tmp,
                               capture_output=True, text=True, timeout=180, env=self.env)
 
     def write(self, x):
@@ -262,7 +262,7 @@ class LiveTest(unittest.TestCase):
             client.close()
 
     def test_split_and_join_while_it_runs(self):
-        got = self.galaxia("server", "split")
+        got = self.lighthouse("server", "split")
         self.assertEqual(got.returncode, 0, got.stderr + got.stdout)
         self.assertTrue(homes.is_instance(self.home))
         self.assertTrue(server.runs(self.folder), "the server's log service does not answer")
@@ -271,9 +271,9 @@ class LiveTest(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.folder, "agents", "agents.db")))
         self.assertEqual(self.read(), [1])
         self.write(2)                                        # (through the server's service now)
-        got = self.galaxia("server", "status")
+        got = self.lighthouse("server", "status")
         self.assertEqual(got.returncode, 0, got.stderr + got.stdout)
-        got = self.galaxia("server", "join")
+        got = self.lighthouse("server", "join")
         self.assertEqual(got.returncode, 0, got.stderr + got.stdout)
         self.assertFalse(homes.is_instance(self.home))
         self.assertTrue(until(lambda: sv.running(self.folder) is None), "the server's supervisor still runs")

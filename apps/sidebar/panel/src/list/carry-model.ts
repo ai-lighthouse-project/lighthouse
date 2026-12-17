@@ -4,7 +4,7 @@
 // a folder of groups -- one holding a group's box -- open (as each was to begin with) unless folded; a box's saved and closed lines shown, by the
 // folder's key, the start group's top's (and the actors on their own's) by the list's top's; the rail's busy folders
 // folded by id, and where it was drilled in, a group's top as the folder it became.
-import type { ListNode } from "@galaxia/ui/home/list";
+import type { ListNode } from "@lighthouse/ui/home/list";
 import { boxKey, folderKey } from "./rows";
 
 /** What the list kept in this browser before (by group), and keeps now (by id). */

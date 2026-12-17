@@ -1,6 +1,6 @@
 # Actor avatars
 
-Each actor in the platform's list has one of these pictures (galaxia/platform/src/agents/avatars.ts gives them out
+Each actor in the platform's list has one of these pictures (lighthouse/platform/src/agents/avatars.ts gives them out
 and keeps who has which), with its harness's mark small at the corner. The page's build puts them beside the page
 (static/avatars/: frontend/compositor/vite.config.ts), where the platform finds them. Every SVG here is in the pool:
 `<kind>/<name>.svg`, where kind and name are lowercase letters, digits, `-` and `_`.
@@ -31,7 +31,7 @@ They are the page's `.m-<move>` and `.buddy.f-<effect>`; the drawn ones name the
 MOTIONS (frontend/packages/ui/art/avatars).
 
 It works on a stage (the page's `stage`), the same for every avatar: for each kind of call its turn makes
-(@galaxia/turns' frontend/packages/turns/src/work.ts), the character holds the same tool, so a tool means one thing whatever the character --
+(@lighthouse/turns' frontend/packages/turns/src/work.ts), the character holds the same tool, so a tool means one thing whatever the character --
 a book (read), a magnifying glass (search), a pencil and sheet (edit), a checklist (test), gears (run), a parcel
 sent off (ship), an hourglass (wait), little copies of itself (team). As a call ends it slows to a stop and puts
 the tool away, then thinks until the next, with a thought bubble whose dots are in its hue; only then does it
@@ -45,7 +45,7 @@ Under it waving, it says something to start: one of its lines in `hello.toml`, h
 every hue, `daruma-red`, under its name without the hue, `daruma`). The drawn ones have four each, one of each
 style -- playful, plain with its name, its sound and "Ready when you are.", a haiku. Each actor says one, the
 same always: the next actor given a picture says another, at random, every style coming round in turn
-(galaxia/platform/src/agents/avatars.ts's `next_said`). The platform reads the build's copy again whenever it changes, so an
+(lighthouse/platform/src/agents/avatars.ts's `next_said`). The platform reads the build's copy again whenever it changes, so an
 edited line, built again (`node build.mjs`), shows from the next update, or a reload of the page. With none, it says only that there are no messages yet.
 
 A platform running sees a new one once the page is built again. Removing one gives its actors another.
@@ -54,4 +54,4 @@ A coordinator agent (one the user started, or an actor made the lead of its suba
 like any actor, and keeps it; the page draws it in a hexagon in its circle's place, which tells it from the actors: the
 platform serves that too, `/avatars/<kind>/<name>.svg?frame=hexagon` (the circle made a hexagon of its fill, framed in
 a darker line of it, the same centre, its corners on the circle: what reaches past the hexagon's sides is drawn over the
-page), and the stage draws the hexagon behind its character at work (@galaxia/ui's stage/model.ts `hexagonOf`).
+page), and the stage draws the hexagon behind its character at work (@lighthouse/ui's stage/model.ts `hexagonOf`).

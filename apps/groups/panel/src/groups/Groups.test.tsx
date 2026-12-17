@@ -2,7 +2,7 @@
 // (model/words.ts), and Manage groups drawn -- a merge asked first, made through tree.regroup's `from_group` and
 // followed by the page; a new group and a group's title named in place; Esc closing the box being named or the question
 // on top before the panel.
-import { listFrom } from "@galaxia/ui/home/list";
+import { listFrom } from "@lighthouse/ui/home/list";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CTX } from "./ctx";

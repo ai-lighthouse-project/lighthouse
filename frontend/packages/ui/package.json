@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/ui",
+  "name": "@lighthouse/ui",
   "private": true,
-  "description": "The UI library the page and first-party panels draw with (DESIGN.md, \"The end\": packages/ui): Markdown, highlighting, LaTeX, the avatar stage, icons, live times, an item's names and colours. Its modules by name: @galaxia/ui/<module>",
+  "description": "The UI library the page and first-party panels draw with (DESIGN.md, \"The end\": packages/ui): Markdown, highlighting, LaTeX, the avatar stage, icons, live times, an item's names and colours. Its modules by name: @lighthouse/ui/<module>",
   "type": "module",
   "exports": {
     "./Markdown": "./src/Markdown.tsx",

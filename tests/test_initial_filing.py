@@ -1,4 +1,4 @@
-"""The server's side of a copy's deferred folder placement (galaxia/core/db/initial_filing.py's `place`, server.py's
+"""The server's side of a copy's deferred folder placement (lighthouse/core/db/initial_filing.py's `place`, server.py's
 `file_initial`): which replica a connection came through read by the mark its link bound it with, and the instance over
 the copy found by the home the server's list registers for it -- its id need not be the copy's (a full client runs over
 a replica made for another client, such as a standby's copy)."""
@@ -11,8 +11,8 @@ import unittest
 from contextlib import closing
 
 import _suite_home  # noqa: F401
-from galaxia.core.db import initial_filing
-from galaxia.core.router import bound_socket
+from lighthouse.core.db import initial_filing
+from lighthouse.core.router import bound_socket
 
 COPY = "c0" * 16
 INSTANCE = "i1" * 16
@@ -21,7 +21,7 @@ CREATED = "2026-12-14T00:00:00Z"
 
 
 def databases():
-    """galaxia.db as main, with agents.db as agency and log.db as history: what `place` is given, in memory."""
+    """lighthouse.db as main, with agents.db as agency and log.db as history: what `place` is given, in memory."""
     conn = sqlite3.connect(":memory:")
     conn.execute("ATTACH DATABASE ':memory:' AS agency")
     conn.execute("ATTACH DATABASE ':memory:' AS history")

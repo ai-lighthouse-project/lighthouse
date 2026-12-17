@@ -49,7 +49,7 @@ const INIT = () => {
   };
 };
 
-/** The Sidebar's frame: the list of actors, since it is an app (galaxia/testing/e2e/sidebar.ts's SIDEBAR). */
+/** The Sidebar's frame: the list of actors, since it is an app (lighthouse/testing/e2e/sidebar.ts's SIDEBAR). */
 const SIDEBAR = "#slot-side > .app-pane[data-app=sidebar] > iframe";
 
 /** The document the Monitor draws in: the page's own (#monitor), or the overlay's frame of the Monitor app's panel. */
@@ -86,7 +86,7 @@ const hiding = (page, choice) =>
   page.evaluate(
     async ([g, c]) => {
       const t0 = window.__now();
-      await window.agPage.galaxia.system.groups.hide(g, c); // (POST /api/hiding until step 15.0)
+      await window.agPage.lighthouse.system.groups.hide(g, c); // (POST /api/hiding until step 15.0)
       return t0;
     },
     [GROUP, choice],

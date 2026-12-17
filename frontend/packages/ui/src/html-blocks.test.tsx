@@ -103,7 +103,7 @@ describe("a ```html block", () => {
     const { container } = render(<Markdown text={REPLY} live />);
     const f = frameIn(container)!;
     const say = (height: unknown, source: MessageEventSource | null) =>
-      window.dispatchEvent(new MessageEvent("message", { data: { said: "galaxia-html-height", height }, source }));
+      window.dispatchEvent(new MessageEvent("message", { data: { said: "lighthouse-html-height", height }, source }));
     say(321, f.contentWindow);
     expect(f.style.height).toBe("321px");
     say(5, f.contentWindow);
@@ -174,7 +174,7 @@ describe("a ```html block", () => {
 
 describe("a page's errors", () => {
   const say = (m: Record<string, unknown>, source: MessageEventSource | null) =>
-    window.dispatchEvent(new MessageEvent("message", { data: { said: "galaxia-html-error", ...m }, source }));
+    window.dispatchEvent(new MessageEvent("message", { data: { said: "lighthouse-html-error", ...m }, source }));
 
   it("are reported by the page's own script: a script's, a file not loaded, a promise left failing", () => {
     const p = pageOf("<p>x</p>", { theme: "dark", color: "#fff", font: "sans-serif" });

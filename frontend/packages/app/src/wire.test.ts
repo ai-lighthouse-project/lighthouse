@@ -1,4 +1,4 @@
-// The protocol on a pipe, against the interface's wire vectors (galaxia/platform/protocols/vectors/
+// The protocol on a pipe, against the interface's wire vectors (lighthouse/platform/protocols/vectors/
 // wire.json): each message encoded as its line, a newline and its blob, and read back from those bytes however they are
 // cut -- many in one piece, one in many.
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { encode, LineReader } from "./wire.ts";
 
-const PROTOCOLS = path.resolve(import.meta.dirname, "../../../../galaxia/platform/protocols");
+const PROTOCOLS = path.resolve(import.meta.dirname, "../../../../lighthouse/platform/protocols");
 type B64 = { $base64: string };
 const wire = JSON.parse(fs.readFileSync(path.join(PROTOCOLS, "vectors/wire.json"), "utf8")) as {
   messages: { about: string; message: unknown; line: string; blob?: B64 }[];

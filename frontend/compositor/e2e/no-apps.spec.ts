@@ -1,5 +1,5 @@
 // The host with no app installed -- none of the test apps, and Lighthouse comes with its own alone (Chat, every agent's
-// pane; Settings: a platform started by galaxia/testing/serve.py with no --app: playwright.config.ts's
+// pane; Settings: a platform started by lighthouse/testing/serve.py with no --app: playwright.config.ts's
 // second, the projects "<engine>-bare") -- and its own flows: the list and an actor's Chat, a menu with no app in it,
 // Settings' Apps with none installed but Lighthouse's own, a new tab, tabs and panes, and links to apps or to web pages,
 // which no app is there to take.
@@ -14,7 +14,7 @@ oneProcess(); // (Esc in a popup of the Sidebar's, which closes it: e2e/test.ts)
 
 const tabs = (page: Page) => page.locator(".lay-tabs:visible .lay-tab");
 
-/** A message's words in the actor's pane, drawn as Chat draws them (@galaxia/ui's md.ts): its link. */
+/** A message's words in the actor's pane, drawn as Chat draws them (@lighthouse/ui's md.ts): its link. */
 async function says(page: Page, id: string, md: string) {
   await chat(page) // (Chat's panel: its frame)
     .locator("#pane-here")
@@ -43,9 +43,9 @@ test("no app here but Lighthouse's own: the server says so, and the page lists i
   expect(listed.map((a) => [a.name, a.slot]).sort()).toEqual([
     ["chat", "agent"],
     ["executor", "panel"], // (no panel: agents' commands and file tools, run where it runs; its slot the default)
-    ["galaxia", "panel"], // (no panel: the tools for the apps and the list every agent has; its slot the default)
     ["groups", "overlay"],
     ["launcher", "new_tab"],
+    ["lighthouse", "panel"], // (no panel: the tools for the apps and the list every agent has; its slot the default)
     ["monitor", "overlay"],
     ["notifications", "corner"],
     ["settings", "panel"],

@@ -2,7 +2,7 @@
 // (#list-btns: its fold the Sidebar's own, in its frame) -- and every actor full screen (the Monitor, apps/monitor), or
 // back: in the top bar (#top-full), by the logo.
 import { flushSync } from "react-dom";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { mountIn, type Mount } from "../../core/ui/mounts";
 
 /** The paths each button draws. */

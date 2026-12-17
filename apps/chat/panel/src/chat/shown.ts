@@ -38,7 +38,7 @@ const BY_KIND = new Set<string>(CMD_KINDS.map(([k]) => k));
 
 export type MsgKind = "persistent_message" | "progress_update" | "untyped";
 
-/** The types of the agent's messages (its `message_type`: galaxia/agents/model/message_types.py), in the order the
+/** The types of the agent's messages (its `message_type`: lighthouse/agents/model/message_types.py), in the order the
  * Messages list shows them, with their words: a message it gave none, untyped. */
 export const MSG_KINDS: readonly (readonly [MsgKind, string])[] = [
   ["persistent_message", "Persistent messages"],

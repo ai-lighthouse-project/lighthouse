@@ -1,8 +1,8 @@
 // THE HOVER CARD's parts (Card.tsx, CardTask.tsx, CardFolder.tsx): what it is drawn from and what it calls of the page
 // (CardHost), and what each kind of card has -- a row's status, a card's own button, the tab it is open in, its name box.
-import { LOCAL, machineTrouble, type ExecutorAt } from "@galaxia/ui/home/executors";
-import { instanceName } from "@galaxia/ui/home/instances";
-import type { TreeFolder } from "@galaxia/ui/home/list";
+import { LOCAL, machineTrouble, type ExecutorAt } from "@lighthouse/ui/home/executors";
+import { instanceName } from "@lighthouse/ui/home/instances";
+import type { TreeFolder } from "@lighthouse/ui/home/list";
 import { useCallback, type MouseEvent, type ReactNode } from "react";
 import { Html } from "../page/PageNode";
 import type { ListHost, PageParts } from "./host";
@@ -80,7 +80,7 @@ export interface CardHost
   /** a card's "+ actor" and "+ ⋯": what each says, and a press */
   startInfo(g: Gatherer, f: Folder | null): StartInfo | null;
   startPress(g: Gatherer, f: Folder | null, at: HungFrom): void;
-  /** (step 25.3) an agent's executor, as the home says it (@galaxia/ui's executorOf); and a press on it in its card:
+  /** (step 25.3) an agent's executor, as the home says it (@lighthouse/ui's executorOf); and a press on it in its card:
    * the picker of where it runs, hung where the card is (`at`: the panel's to say) */
   executor(g: Gatherer, a: Actor): ExecutorAt;
   executorPress(g: Gatherer, a: Actor, at?: HungFrom): void;

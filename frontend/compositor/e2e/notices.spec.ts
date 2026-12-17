@@ -6,9 +6,9 @@ import { useAppStartGroup } from "./app-home";
 // front of them or they turned actors' pop-ups off; and what apps offer on a notification (the point `notice`). The
 // app is Notepad (tests/apps/notepad/, `notify`), sent its notifications through the route its panel's SDK calls.
 import type { FrameLocator, Locator, Page, WebSocketRoute } from "@playwright/test";
-import { applyHomePatch } from "@galaxia/protocol";
+import { applyHomePatch } from "@lighthouse/protocol";
 import type { HomeChange } from "../src/core/model/types";
-import { appOrigin, attachTo, closePanel, expect, galaxiaRouted, homeAs, oneProcess, test } from "./test";
+import { appOrigin, attachTo, closePanel, expect, lighthouseRouted, homeAs, oneProcess, test } from "./test";
 import { CLAUDE, CODEX, GATHERER, openActor } from "./home";
 import { popupPage, side, openAppsMenu } from "./sidebar";
 
@@ -44,9 +44,9 @@ async function openNotepad(page: Page): Promise<{ pane: Locator; instance: strin
 /** Once Notifications has its first home: what comes after it, it says. */
 const cornerReady = (page: Page) => expect(corner(page).locator("body[data-ready='1']")).toHaveCount(1);
 /** A choice of the settings' "Notifications" pressed, and kept (Notifications' settings, told its panel): the page's
- * apps.choose answered (on its own connection, routed before the page opened: galaxiaRouted). */
+ * apps.choose answered (on its own connection, routed before the page opened: lighthouseRouted). */
 async function heed(page: Page, pick: string) {
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   let answered = false;
   const kept = new Promise<unknown>((done) =>
     r.replies.push((call, _args, value) => {
@@ -62,7 +62,7 @@ async function heed(page: Page, pick: string) {
 }
 
 type Item = Record<string, unknown>;
-/** The connection of Notifications' panel (its origin's /_galaxia/ws), passed through the test: `each` given every
+/** The connection of Notifications' panel (its origin's /_lighthouse/ws), passed through the test: `each` given every
  * stream item the platform sends (its call, its id) -> the item to send on (null: none), and its socket; `take`, each
  * call the panel makes -> its answer here (undefined: passed on to the platform). */
 async function cornerRouted(
@@ -73,7 +73,7 @@ async function cornerRouted(
   const listed = (await (await page.request.get("/api/apps")).json()) as { apps: { slot?: string; origin: string }[] };
   const port = new URL(listed.apps.find((a) => a.slot === "corner")!.origin).port;
   await page.routeWebSocket(
-    (url) => url.port === port && url.pathname === "/_galaxia/ws",
+    (url) => url.port === port && url.pathname === "/_lighthouse/ws",
     (ws) => {
       const server = ws.connectToServer();
       const calls = new Map<number, string>(); // its calls, by id

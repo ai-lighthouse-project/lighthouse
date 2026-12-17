@@ -1,4 +1,4 @@
-"""LocalAgentAPI's agents (galaxia/agents/service/handlers/agents.py): each call done with today's sessions, groups,
+"""LocalAgentAPI's agents (lighthouse/agents/service/handlers/agents.py): each call done with today's sessions, groups,
 names and coordinator agents, its refusals AgentAPI's, and the transitional calls today's routes and saved.py read. A
 fake ag answers each message (test_platform_sessions.py's); no real agent runs."""
 
@@ -14,25 +14,25 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model.ask import Asked, Choice  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
-from galaxia.agents.model.agent import COORDINATOR
-from galaxia.agents.protocols.agent_api import Harness, Renamed, Sent, StartSpec, Started
-from galaxia.agents.model.errors import Invalid, NotFound, Refused  # noqa: E402
-from galaxia.agents.model.ports import NoApplication  # noqa: E402
-from galaxia.agents.service import callers  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI, build  # noqa: E402
-from galaxia.agents.model.agent import Agent, HarnessName  # noqa: E402
-from galaxia.agents.organization import groups, members
-from galaxia.agents.organization import reach as crew_reach  # noqa: E402
-from galaxia.agents.service import listing as view_actors
-from galaxia.agents.knowledge.agents import agents as view_agents
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.knowledge.state import status as view_status
-from galaxia.agents.execution.runtime import actions, agents as runtime_agents, launch, sessions  # noqa: E402
-from galaxia.agents.knowledge import feed  # noqa: E402
+from lighthouse.agents.model.ask import Asked, Choice  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import ClaudeCode  # noqa: E402
+from lighthouse.agents.model.agent import COORDINATOR
+from lighthouse.agents.protocols.agent_api import Harness, Renamed, Sent, StartSpec, Started
+from lighthouse.agents.model.errors import Invalid, NotFound, Refused  # noqa: E402
+from lighthouse.agents.model.ports import NoApplication  # noqa: E402
+from lighthouse.agents.service import callers  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI, build  # noqa: E402
+from lighthouse.agents.model.agent import Agent, HarnessName  # noqa: E402
+from lighthouse.agents.organization import groups, members
+from lighthouse.agents.organization import reach as crew_reach  # noqa: E402
+from lighthouse.agents.service import listing as view_actors
+from lighthouse.agents.knowledge.agents import agents as view_agents
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.knowledge.state import status as view_status
+from lighthouse.agents.execution.runtime import actions, agents as runtime_agents, launch, sessions  # noqa: E402
+from lighthouse.agents.knowledge import feed  # noqa: E402
 from test_platform_sessions import SessionsBase  # noqa: E402
 
 
@@ -86,7 +86,7 @@ class StartTest(AgentsBase):
     def test_fresh_startup_proof_cannot_override_revoked_replica_scope(self):
         agent = self.made()
         self.assertIsNone(self.api.events(agent, group="g", scoped=True).source)
-        from galaxia.core.db import changes
+        from lighthouse.core.db import changes
         with unittest.mock.patch.object(changes, "held", return_value={"scope": "filtered", "channels": []}):
             with self.assertRaises(NotFound):
                 self.api.events(agent, group="g", scoped=True)
@@ -429,7 +429,7 @@ class _Request:
 
 
 class ActorsCallsTest(AgentsBase):
-    """`galaxia actors`' calls (handlers/actors.py), each its own: coordination's, answered as their asker."""
+    """`lighthouse actors`' calls (handlers/actors.py), each its own: coordination's, answered as their asker."""
 
     def setUp(self):
         super().setUp()

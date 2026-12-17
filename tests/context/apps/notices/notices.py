@@ -4,7 +4,7 @@ a.py was changed on disk" -- its id the folder, the file and the moment, so the 
 once."""
 import os
 
-from galaxia_app.context_source import Call, ContextSource, run
+from lighthouse_app.context_source import Call, ContextSource, run
 
 
 class Notices(ContextSource):

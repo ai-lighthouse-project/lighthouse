@@ -1,8 +1,8 @@
-// The panel's unit tests' `galaxia`: @galaxia/kit/testing's FakeGalaxia as Settings' own -- its manifest's capabilities
+// The panel's unit tests' `lighthouse`: @lighthouse/kit/testing's FakeLighthouse as Settings' own -- its manifest's capabilities
 // (../../app.toml's), first party, bound to its instance of group g -- each call answered by `answers` (a value, or
 // fn(args) -> it; thrown: refused) or the fake's default, and kept (`fake.made(call)`).
-import { FakeGalaxia } from "@galaxia/kit/testing";
-import { setGalaxia, type PanelGalaxia } from "./galaxia";
+import { FakeLighthouse } from "@lighthouse/kit/testing";
+import { setLighthouse, type PanelLighthouse } from "./lighthouse";
 
 export const CAPABILITIES = {
   config: true,
@@ -15,13 +15,13 @@ export const CAPABILITIES = {
   chat: true,
 };
 
-export function fakeGalaxia(answers: Record<string, unknown> = {}): FakeGalaxia {
-  const fake = new FakeGalaxia({
+export function fakeLighthouse(answers: Record<string, unknown> = {}): FakeLighthouse {
+  const fake = new FakeLighthouse({
     manifest: { name: "settings", label: "Settings", capabilities: CAPABILITIES },
     firstParty: true,
     instance: { app: "settings", label: "Settings", group: "", id: "s0000000000000001", title: "", folder: null },
     answers: answers as Record<string, unknown>,
   });
-  setGalaxia(fake.galaxia as unknown as PanelGalaxia);
+  setLighthouse(fake.lighthouse as unknown as PanelLighthouse);
   return fake;
 }

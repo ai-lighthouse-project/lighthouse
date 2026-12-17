@@ -26,10 +26,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.core import home as homes  # noqa: E402
-from galaxia.core.db import changes as C  # noqa: E402
-from galaxia.core.db import copy  # noqa: E402
-from galaxia.core.machines import remote, store  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
+from lighthouse.core.db import changes as C  # noqa: E402
+from lighthouse.core.db import copy  # noqa: E402
+from lighthouse.core.machines import remote, store  # noqa: E402
 
 from two_instances import Bed  # noqa: E402
 
@@ -73,7 +73,7 @@ class RemoteInstanceTest(unittest.TestCase):
                 with open(os.path.join(home, "config.toml"), "a", encoding="utf-8") as fh:
                     fh.write('\n[agents]\nchat = "headless"\n')
             plain = bed._env                                        # (vm's stub takes TURN seconds a turn)
-            bed._env = lambda name: dict(plain(name), **({"GALAXIA_STUB_DELAY": str(TURN)} if name == "vm" else {}))
+            bed._env = lambda name: dict(plain(name), **({"LIGHTHOUSE_STUB_DELAY": str(TURN)} if name == "vm" else {}))
             bed.start("a")                                          # (the server first: its machines service too)
             group = bed.call("a", "tree.make", {"kind": "group", "name": "g"})
             if "value" not in group:
@@ -149,7 +149,7 @@ class RemoteInstanceTest(unittest.TestCase):
         peer = until(lambda: next((p for p in self.bed.get("a", "/api/home").get("launch_instances", [])
                                    if p["name"] == "vm" and p["up"]), None))
         self.assertTrue(peer)
-        machine = "galaxia:" + peer["id"]
+        machine = "lighthouse:" + peer["id"]
         folder = os.path.join(self.bed.homes["vm"], "work")
         for harness in ("claude", "codex"):
             with self.subTest(harness=harness):
@@ -180,11 +180,11 @@ class RemoteInstanceTest(unittest.TestCase):
         remote.replace_copies(self.bed.server, scoped)
         self.addCleanup(remote.replace_copies, self.bed.server, copies)
         a_id = homes.home_id(a)
-        launch = {"machine": f"galaxia:{a_id}", "cwd": os.path.join(a, "work"), "harness": "claude"}
+        launch = {"machine": f"lighthouse:{a_id}", "cwd": os.path.join(a, "work"), "harness": "claude"}
         permitted = self.bed.call("vm", "agents.create", {**launch, "group": "g"})
         self.assertIn("value", permitted, permitted)
-        from galaxia.agents.protocols import agent_api
-        from galaxia.utils import rpc
+        from lighthouse.agents.protocols import agent_api
+        from lighthouse.utils import rpc
 
         with contextlib.closing(self.bed.db("agents")) as db, rpc.Client(
             homes.agents_socket(vm), interface=agent_api.INTERFACE, caller="platform", timeout=10
@@ -202,7 +202,7 @@ class RemoteInstanceTest(unittest.TestCase):
         vm_id = homes.home_id(vm)
         for frm, to, folder in (("vm", a_id, os.path.join(a, "work")), ("a", vm_id, os.path.join(vm, "work"))):
             with self.subTest(frm=frm):
-                asked = {"name": f"galaxia:{to}", "dir": folder}
+                asked = {"name": f"lighthouse:{to}", "dir": folder}
                 listed = self.bed.call(frm, "machines.listing", {**asked, "group": "g"})
                 self.assertIn("value", listed, listed)
                 self.assertEqual(os.path.realpath(listed["value"]["dir"]), os.path.realpath(folder))
@@ -234,13 +234,13 @@ class RemoteInstanceTest(unittest.TestCase):
         """The link's reach killed (its pipe closed: the link down at once, tried again within seconds): vm's reads
         go on, on its copy, meanwhile; once it is back, a message from a's page reaches vm's agent again, and a write
         on vm is on the server."""
-        from galaxia.core.db import client as db
+        from lighthouse.core.db import client as db
         from unittest import mock
         env = mock.patch.dict(os.environ)                       # (vm's own database socket, not the suite's: the
-        env.start()                                             # one GALAXIA_DB_SOCKET names for the rest of it)
+        env.start()                                             # one LIGHTHOUSE_DB_SOCKET names for the rest of it)
         self.addCleanup(env.stop)
         os.environ.pop(db.ENV, None)
-        service = subprocess.run(["pgrep", "-f", f"galaxia.core.machines.service --home {self.bed.server}"],
+        service = subprocess.run(["pgrep", "-f", f"lighthouse.core.machines.service --home {self.bed.server}"],
                                  capture_output=True, text=True).stdout.split()
         self.assertTrue(service, "the server's machines service is not running")
         reaches = [int(p) for s_ in service for p in subprocess.run(["pgrep", "-P", s_], capture_output=True,
@@ -258,12 +258,12 @@ class RemoteInstanceTest(unittest.TestCase):
                         self.said(log))
         self.assertTrue(until(lambda: "error" not in self.send("a", self.made["vm"], "after the link is back"), 60))
         self.assertTrue(until(lambda: self.heard("vm", "after the link is back"), 60))
-        w = db.connect(os.path.join(self.bed.homes["vm"], "data", "galaxia.db"), home=self.bed.homes["vm"],
+        w = db.connect(os.path.join(self.bed.homes["vm"], "data", "lighthouse.db"), home=self.bed.homes["vm"],
                        isolation_level=None)
         self.addCleanup(w.close)
         w.execute("CREATE TABLE IF NOT EXISTS _remote_probe (x TEXT)")
         w.execute("INSERT INTO _remote_probe VALUES ('written on vm after the cut')")
-        g = sqlite3.connect(f"file:{os.path.join(self.bed.server, 'galaxia.db')}?mode=ro", uri=True)
+        g = sqlite3.connect(f"file:{os.path.join(self.bed.server, 'lighthouse.db')}?mode=ro", uri=True)
         self.addCleanup(g.close)
         self.assertEqual(g.execute("SELECT x FROM _remote_probe").fetchall(), [("written on vm after the cut",)])
 
@@ -281,7 +281,7 @@ class RemoteInstanceTest(unittest.TestCase):
         self.assertTrue(until(lambda: (self.bed.listed("a", ch) or {}).get("running") is True, 30),
                         self.bed.listed("a", ch))
         started = time.monotonic()
-        service = subprocess.run(["pgrep", "-f", f"galaxia.core.machines.service --home {self.bed.server}"],
+        service = subprocess.run(["pgrep", "-f", f"lighthouse.core.machines.service --home {self.bed.server}"],
                                  capture_output=True, text=True).stdout.split()
         reaches = [int(p) for s_ in service for p in subprocess.run(["pgrep", "-P", s_], capture_output=True,
                                                                    text=True).stdout.split()]
@@ -299,20 +299,20 @@ class RemoteInstanceTest(unittest.TestCase):
         """As `lighthouse server remove` takes vm off: its row in the server's instances dropped (the CLI's Instances,
         through the server's database service), then vm stopped -- a's agent service then says one instance, a's
         platform reads it again as vm's going is told it, and follows nothing (I5b: only while there are several)."""
-        from galaxia.agents.protocols import agent_api
-        from galaxia.cli import server as server_cli
-        from galaxia.utils import rpc
+        from lighthouse.agents.protocols import agent_api
+        from lighthouse.cli import server as server_cli
+        from lighthouse.utils import rpc
         vm = homes.home_id(self.bed.homes["vm"])
         a = homes.home_id(self.bed.homes["a"])
         link = rpc.Client(homes.agents_socket(self.bed.homes["a"]), interface=agent_api.INTERFACE,
                           version=agent_api.VERSION, caller="platform", timeout=10.0, name="test")
         self.addCleanup(link.close)
-        ids = lambda: sorted(i["id"] for i in link.call("galaxia_instances", {})["instances"])   # noqa: E731
+        ids = lambda: sorted(i["id"] for i in link.call("lighthouse_instances", {})["instances"])   # noqa: E731
         self.assertEqual(ids(), sorted([a, vm]))
         self.bed.stop("vm")
         with contextlib.closing(self.bed.db("agents")) as db:
             before = db.execute("SELECT count(*) FROM sessions").fetchone()[0]
-            refused = self.bed.call("a", "agents.create", {"group": "g", "machine": f"galaxia:{vm}",
+            refused = self.bed.call("a", "agents.create", {"group": "g", "machine": f"lighthouse:{vm}",
                                                           "cwd": os.path.join(self.bed.homes["vm"], "work"),
                                                           "harness": "claude"})
             self.assertIn("error", refused, refused)

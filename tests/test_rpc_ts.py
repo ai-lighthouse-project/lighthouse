@@ -1,4 +1,4 @@
-"""The request protocol's TypeScript client (galaxia/utils/rpc/client.ts) and the echo interface's generated one,
+"""The request protocol's TypeScript client (lighthouse/utils/rpc/client.ts) and the echo interface's generated one,
 against a Python server of the test's: tests/rpc_echo/client.test.ts in Node's own test runner, its types stripped, as
 the TypeScript plugins' tests run (.github/workflows/tests.yml). Skipped where no Node 22 is on PATH."""
 
@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 from rpc_echo.service import INTERFACE, Echo  # noqa: E402
 
 

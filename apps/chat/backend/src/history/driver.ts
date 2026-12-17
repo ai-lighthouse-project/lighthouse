@@ -13,8 +13,8 @@
 //                                    name: answered {answer, value} or {answer, error: {kind, message}}
 //         {id, value} | {id, error: {kind, message}}   a request's answer
 import { createInterface } from "node:readline";
-import { errorOf } from "@galaxia/app";
-import type { JSONObject } from "@galaxia/app/system";
+import { errorOf } from "@lighthouse/app";
+import type { JSONObject } from "@lighthouse/app/system";
 import { complete, exported, outline, search, type Agents, type Jobs } from "./history.ts";
 
 type Obj = Record<string, unknown>;

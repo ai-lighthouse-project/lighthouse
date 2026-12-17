@@ -1,11 +1,11 @@
-// galaxia/utils/rpc/client.ts, and the echo interface's generated client over it, against the Python server
+// lighthouse/utils/rpc/client.ts, and the echo interface's generated client over it, against the Python server
 // tests/test_rpc_ts.py serves (RPC_ECHO_SOCKET): calls side by side, large bodies, feeds and their cancel, errors by
 // kind, a timeout, a call's signal aborted, the hello's refusal, and a connection made again. Run by tests/test_rpc_ts.py: node --test.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { RpcClient, RpcError, RpcFeed } = await import("../../galaxia/utils/rpc/client.ts");
+const { RpcClient, RpcError, RpcFeed } = await import("../../lighthouse/utils/rpc/client.ts");
 const { EchoClient } = await import("./echo_client.ts");
 
 const path = process.env.RPC_ECHO_SOCKET || "";

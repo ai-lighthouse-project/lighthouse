@@ -1,7 +1,7 @@
-// The platform's side, in memory, as galaxia_app.testing's FakePlatform is: every call an app's backend makes
+// The platform's side, in memory, as lighthouse_app.testing's FakePlatform is: every call an app's backend makes
 // answered, each checked against its manifest as the platform checks it (the protocol's capability check, which the
 // interface's test vectors pin), and what it did recorded. It speaks the protocol itself, over a pair of pipes, so what
-// passes here is what goes over an app's stdin and stdout. FakeGalaxia (testing.ts) drives an app with it.
+// passes here is what goes over an app's stdin and stdout. FakeLighthouse (testing.ts) drives an app with it.
 import {
   check,
   compatible,
@@ -11,7 +11,7 @@ import {
   checkArguments,
   type Incoming,
   type Message,
-} from "@galaxia/protocol";
+} from "@lighthouse/protocol";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -138,7 +138,7 @@ export class FakePlatform {
 
   /** This platform answering an app over `input` and `output`: the hellos (the app's first), then served. */
   async connect(input: Readable, output: Writable, calls: readonly string[] | null = null): Promise<Message> {
-    const pipe = (this.pipe = new Pipe(input, output, `fake galaxia for ${this.name}`));
+    const pipe = (this.pipe = new Pipe(input, output, `fake lighthouse for ${this.name}`));
     const first = await pipe.first();
     const theirs = (first?.hello || null) as Message | null;
     if (!theirs)
@@ -153,7 +153,7 @@ export class FakePlatform {
       pipe.close(refused);
       throw failure("refused", refused);
     }
-    this.link = new FakeLink(pipe, theirs, `fake galaxia for ${this.name}`, (c, a, inc) => this.serve(c, a, inc));
+    this.link = new FakeLink(pipe, theirs, `fake lighthouse for ${this.name}`, (c, a, inc) => this.serve(c, a, inc));
     return theirs;
   }
 
@@ -446,13 +446,12 @@ export class FakePlatform {
     return this.instances.set(inst.id, { ...inst, title: String(title ?? ""), detail } as Instance) && null;
   }
   _data_folder() {
-    if (!this.#data)
-      this.#own.push((this.#data = fs.mkdtempSync(path.join(os.tmpdir(), `galaxia-${this.name}-data-`))));
+    if (!this.#data) this.#own.push((this.#data = fs.mkdtempSync(path.join(os.tmpdir(), `lh-${this.name}-data-`))));
     fs.mkdirSync(this.#data, { recursive: true });
     return this.#data;
   }
   _data_home() {
-    if (!this.home) this.#own.push((this.home = fs.mkdtempSync(path.join(os.tmpdir(), `galaxia-${this.name}-home-`))));
+    if (!this.home) this.#own.push((this.home = fs.mkdtempSync(path.join(os.tmpdir(), `lh-${this.name}-home-`))));
     return this.home;
   }
   /** Each declared setting: the user's value, else its default. */

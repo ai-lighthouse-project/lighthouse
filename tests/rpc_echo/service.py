@@ -10,7 +10,7 @@ from typing import Any, Iterator, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from galaxia.utils import rpc  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
 from rpc_echo.echo_client import Busy, Handlers, Name, Seen, Shape, Stopped  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -105,7 +105,7 @@ _: Handlers = Echo()          # (its methods are the interface's: pyright checks
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    from galaxia.core.services import process
+    from lighthouse.core.services import process
     return process.main(INTERFACE, lambda started: Echo(started.worker), argv, name="echo")
 
 

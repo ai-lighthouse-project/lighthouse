@@ -1,6 +1,6 @@
 // Step 2 end to end (frontend/desktop/DESIGN.md): in the app, a Browser's tab is a native page kept over its panel's screen (the
-// Browser app's: github.com/ai-lighthouse-project/lighthouse-browser, GALAXIA_BROWSER_APP's clone, e2e/apps.ts; its panel an iframe on its own origin that says where its screen is: the panel kit's
-// galaxia.ui.nativePlace); the agent's tools act on it through the app's link; a page's popup opens as a real one and hands its result
+// Browser app's: github.com/ai-lighthouse-project/lighthouse-browser, LIGHTHOUSE_BROWSER_APP's clone, e2e/apps.ts; its panel an iframe on its own origin that says where its screen is: the panel kit's
+// lighthouse.ui.nativePlace); the agent's tools act on it through the app's link; a page's popup opens as a real one and hands its result
 // back; quitting the app pauses the Browser, and opening it again brings its tabs back. A real platform from this
 // checkout, a local test site.
 import { _electron as electron, expect, test, type ElectronApplication, type FrameLocator, type Page } from "@playwright/test";
@@ -10,7 +10,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { closePanel as closePanelOf } from "../../../galaxia/testing/e2e/test.ts";
+import { closePanel as closePanelOf } from "../../../lighthouse/testing/e2e/test.ts";
 import { appsEnv, BROWSER_APP, FRONT, NO_BROWSER_APP, NOT_FRONT } from "./apps.ts";
 import { actorRow, appWindow, chat, ONE_PROCESS, platformShown, sidebarPopupPage } from "./page.ts";
 import { configureHome } from "./home.ts";
@@ -19,8 +19,8 @@ import { systemCall } from "./system.ts";
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(DESKTOP, "..", ".."); // the repository: this folder is its frontend/desktop/
-const PYTHON = process.env.GALAXIA_PYTHON || "";
-test.skip(!PYTHON, "GALAXIA_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "";
+test.skip(!PYTHON, "LIGHTHOUSE_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
 test.skip(!BROWSER_APP, NO_BROWSER_APP);
 
 const SHOP = `<!doctype html><title>Shop</title><h1>Checkout</h1>
@@ -61,8 +61,8 @@ let siteServer: http.Server | null = null;
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) out[k] = v;
-  for (const k of ["GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
-  out.GALAXIA_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
+  for (const k of ["LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
+  out.LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
   Object.assign(out, appsEnv(true)); // no index of apps; the Browser app (e2e/apps.ts)
   return out;
 }
@@ -237,22 +237,22 @@ test.beforeAll(async () => {
   ports.keepApps(home);
   // ag run from this checkout (as the platform's own tests run it: tests/web_home.py), not one installed: the app's
   // events are written with it
-  const stubbed = { ...env(), GALAXIA_STUB_HARNESS: "1" }; // the stub in every harness's place: nothing real run
-  platform = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
+  const stubbed = { ...env(), LIGHTHOUSE_STUB_HARNESS: "1" }; // the stub in every harness's place: nothing real run
+  platform = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], { cwd: REPO, env: stubbed,
     stdio: process.env.AG_E2E_DEBUG ? ["ignore", "inherit", "inherit"] : "ignore" });
   await until(async () => (await ask("/api/home").catch((): Record<string, unknown> => ({}))).home === home);
   // gatherer g's database, made once the home's database service runs -- the platform's supervisor's: since step 38.4
   // the context side's connections go through it, so a fresh home has none to make it before the platform starts
-  execFileSync(PYTHON, ["-c", "from galaxia.agents.context.building import home\nhome().manager('g').init('g')"], {
+  execFileSync(PYTHON, ["-c", "from lighthouse.agents.context.building import home\nhome().manager('g').init('g')"], {
     cwd: REPO,
-    env: { ...env(), GALAXIA_HOME: home },
+    env: { ...env(), LIGHTHOUSE_HOME: home },
   });
   const made = systemCall(PYTHON, REPO, stubbed, port, "apps.start", { app: "browser", group: "g", cwd: root, harness: "claude" });
   key = String((made.instance as { id: string }).id);
   agent = String((made.session as { session_id: string }).session_id);
   // its run's token, as the agent service gives each run it launches one: a call made as it carries it (32.3a: none is
   // refused), minted in the test's home as the conformance suite's session mints one (run_tokens.py's `mint`)
-  token = execFileSync(PYTHON, ["-c", "import sys; from galaxia.agents.execution.runtime import run_tokens; "
+  token = execFileSync(PYTHON, ["-c", "import sys; from lighthouse.agents.execution.runtime import run_tokens; "
     + "print(run_tokens.mint(sys.argv[1], home=sys.argv[2]))", agent, home], { cwd: REPO, env: stubbed }).toString().trim();
   await originOf("browser");
 });
@@ -363,8 +363,8 @@ test("quitting the app pauses the Browser; the agent is told to ask for the app"
 
 // ---- step 3: what the platform draws over the screen elsewhere, and the user's own input, in the native page ----
 
-/** The Browser's state, as a page showing it gets it first: its stream's first frame (the Browser app's galaxia_browser/
- * backend.py's `stream`, framed as galaxia_interface's frames.py frames one: its head's length and its data's, 4 bytes
+/** The Browser's state, as a page showing it gets it first: its stream's first frame (the Browser app's lighthouse_browser/
+ * backend.py's `stream`, framed as lighthouse_interface's frames.py frames one: its head's length and its data's, 4 bytes
  * each, then its head, {e: "state", s}). */
 function stateOf(): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {

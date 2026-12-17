@@ -1,4 +1,4 @@
-// The home's records, whole, for the tests of what reads them (@galaxia/ui's rules, the Groups, Monitor, Launcher and
+// The home's records, whole, for the tests of what reads them (@lighthouse/ui's rules, the Groups, Monitor, Launcher and
 // Notifications panels): each type's fields that are always there given a plain value -- empty, none, at rest -- and
 // what a test gives over them, so a test says only what it is about, and its home keeps the server's shape
 // (./types.gen.ts, through ./types.ts's Schemas). The Sidebar's and the page's are their own (core/api/testing.ts).

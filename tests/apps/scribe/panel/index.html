@@ -23,33 +23,33 @@
   <dt>backend</dt><dd id="said"></dd>
 </dl>
 <div id="sheet" aria-label="Sheet"><img alt="" hidden></div>
-<script src="/_galaxia/galaxia.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
-  window.scribe = galaxia;
+  const lighthouse = await Lighthouse.connect();
+  window.scribe = lighthouse;
   const $ = (id) => document.getElementById(id);
-  const post = (path, body) => galaxia.request(path, body).catch(() => {});   // (its own routes: backend.py)
-  $("folder").textContent = galaxia.instance.folder || "";
+  const post = (path, body) => lighthouse.request(path, body).catch(() => {});   // (its own routes: backend.py)
+  $("folder").textContent = lighthouse.instance.folder || "";
   const agents = (list) => { $("agents").textContent = list && list.length ? list.join(", ") : "none"; };
-  agents(await galaxia.agents.attached().catch(() => []));
-  galaxia.ui.onMessage((m) => {
+  agents(await lighthouse.agents.attached().catch(() => []));
+  lighthouse.ui.onMessage((m) => {
     if (m && Array.isArray(m.agents)) return agents(m.agents);
     $("said").textContent = m && m.said ? m.said : JSON.stringify(m);
   });
   // what the page hands it, said, and told its backend (the browser tests read either)
-  galaxia.intents.on("open-url", (d) => { $("opened").textContent = `open-url ${d.url}`; post("open", { url: d.url }); });
-  galaxia.intents.on("open-file", (d) => {
+  lighthouse.intents.on("open-url", (d) => { $("opened").textContent = `open-url ${d.url}`; post("open", { url: d.url }); });
+  lighthouse.intents.on("open-file", (d) => {
     $("opened").textContent = `open-file ${d.path}${d.line ? `:${d.line}` : ""}`;
     post("open", { path: d.path, line: d.line || null });
   });
-  galaxia.links.onOpen((form, values, part) => {
+  lighthouse.links.onOpen((form, values, part) => {
     $("opened").textContent = ["link", form, JSON.stringify(values), part].filter(Boolean).join(" ");
   });
   // In the desktop app, a native page kept over the sheet (a test app's stand-in for one its backend would open), told
   // covered while something is over its middle; its still picture drawn there, and the desktop app told so.
-  const sheet = $("sheet"), still = sheet.querySelector("img"), target = `sheet-${galaxia.instance.id}`;
-  if (galaxia.has("ui.nativePlace")) {
+  const sheet = $("sheet"), still = sheet.querySelector("img"), target = `sheet-${lighthouse.instance.id}`;
+  if (lighthouse.has("ui.nativePlace")) {
     let told = "";
     const place = () => {
       const r = sheet.getBoundingClientRect();
@@ -57,17 +57,17 @@
       const p = { target, x: r.left, y: r.top, w: r.width, h: r.height, covered: !!hit && hit !== sheet && hit !== still };
       if (JSON.stringify(p) === told) return;
       told = JSON.stringify(p);
-      galaxia.ui.nativePlace(p).catch(() => { told = ""; });
+      lighthouse.ui.nativePlace(p).catch(() => { told = ""; });
     };
     place();
     setInterval(place, 100);
-    galaxia.ui.nativeStills(async (s) => {
+    lighthouse.ui.nativeStills(async (s) => {
       if (s.target !== target) return;
       if (!s.url) { still.hidden = true; return; }
       still.src = s.url;
       await still.decode().catch(() => {});
       still.hidden = false;
-      galaxia.ui.nativeDrawn(target).catch(() => {});
+      lighthouse.ui.nativeDrawn(target).catch(() => {});
     });
   }
   document.body.dataset.ready = "1";

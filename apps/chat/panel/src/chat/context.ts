@@ -2,7 +2,7 @@
 // (store.ts) as the frame read them (ChatMain.tsx).
 import { createContext, useContext } from "react";
 import type { Folds } from "./store";
-import { inkOf } from "@galaxia/ui/stage/model";
+import { inkOf } from "@lighthouse/ui/stage/model";
 import type { Actor, ChatFeed, TurnsHost } from "./types";
 
 export interface Chat {
@@ -19,7 +19,7 @@ export function useChat(): Chat {
   return chat;
 }
 
-/** The actor's words in its hue (@galaxia/ui's stage's inkOf), as React takes a style. */
+/** The actor's words in its hue (@lighthouse/ui's stage's inkOf), as React takes a style. */
 export const inkStyle = (a: Actor): { color: string } | undefined => {
   const ink = inkOf(a);
   return ink ? { color: ink } : undefined;

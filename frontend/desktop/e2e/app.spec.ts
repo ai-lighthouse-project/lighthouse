@@ -15,8 +15,8 @@ import { portsOf } from "./ports.ts";
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(DESKTOP, "..", ".."); // the repository: this folder is its frontend/desktop/
-const PYTHON = process.env.GALAXIA_PYTHON || "";
-test.skip(!PYTHON, "GALAXIA_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "";
+test.skip(!PYTHON, "LIGHTHOUSE_PYTHON (a Python with ag's platform packages) is needed to run real platforms");
 
 // A short home path: ag's notification socket in it must fit macOS's ~104-byte limit.
 let scratch = "";
@@ -25,8 +25,8 @@ test.beforeAll(() => {
   scratch = mkdtempSync("/tmp/agd-");
   bin = path.join(scratch, "bin");
   mkdirSync(bin);
-  // `galaxia`, as this checkout's (the server's main), and `ag`, as installed beside it, on this Python
-  for (const [name, module] of [["galaxia", "galaxia.cli.platform"], ["ag", "galaxia.cli"]]) {
+  // `lighthouse`, as this checkout's (the server's main), and `ag`, as installed beside it, on this Python
+  for (const [name, module] of [["lighthouse", "lighthouse.cli.platform"], ["ag", "lighthouse.cli"]]) {
     writeFileSync(path.join(bin, name), `#!/bin/sh\nPYTHONPATH="${REPO}" exec "${PYTHON}" -m ${module} "$@"\n`);
     chmodSync(path.join(bin, name), 0o755);
   }
@@ -42,12 +42,12 @@ function newHome(): string {
   return home;
 }
 
-/** The environment the app and its platforms run in: this checkout's `galaxia` first on the PATH, no outer ag session's. */
+/** The environment the app and its platforms run in: this checkout's `lighthouse` first on the PATH, no outer ag session's. */
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) out[k] = v;
-  for (const k of ["GALAXIA_AGENT", "GALAXIA_PLATFORM", "GALAXIA_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
-  out.GALAXIA_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
+  for (const k of ["LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_STUB_HARNESS", "ANTHROPIC_BASE_URL"]) delete out[k];
+  out.LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM = "1"; // its agent daemon stopped with the test's platform
   Object.assign(out, appsEnv()); // no index of apps (e2e/apps.ts)
   out.PATH = `${bin}${path.delimiter}${out.PATH}`;
   return out;
@@ -125,7 +125,7 @@ test("shows the home's running platform, found at once: at the start, and each t
   const home = newHome();
   const port = await ports.platform(0);
   const url = `http://127.0.0.1:${port}/`;
-  const server: ChildProcess = spawn(PYTHON, ["-m", "galaxia.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
+  const server: ChildProcess = spawn(PYTHON, ["-m", "lighthouse.testing.serve", "--home", home, "--as-is", "--port", String(port)], {
     cwd: REPO,
     env: env(),
     stdio: "ignore",

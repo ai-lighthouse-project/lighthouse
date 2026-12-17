@@ -1,11 +1,11 @@
-// What the panel kit's tests share (galaxia.test.ts, galaxia-own.test.ts, galaxia-modes.test.ts): the kit (galaxia.js,
+// What the panel kit's tests share (lighthouse.test.ts, lighthouse-own.test.ts, lighthouse-modes.test.ts): the kit (lighthouse.js,
 // built as the server serves it: build.mjs) loaded as a panel loads it, in a frame whose page and whose own connection
 // to the platform the test plays.
-import { CALLS, PROTOCOL } from "@galaxia/protocol";
+import { CALLS, PROTOCOL } from "@lighthouse/protocol";
 import { expect } from "vitest";
-import { galaxiaJs } from "../build.mjs";
+import { lighthouseJs } from "../build.mjs";
 
-export const KIT = await galaxiaJs();
+export const KIT = await lighthouseJs();
 export const HOST = "http://127.0.0.1:4200";
 export const OWN = "http://127.0.0.1:51234";
 export const camel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -13,7 +13,7 @@ export const STREAMED = new Set([
   ...Object.entries(CALLS)
     .filter(([, c]) => c.stream)
     .map(([n]) => n),
-  "requests.stream", // (the panel's connection's own: its backend's frames, galaxia.stream)
+  "requests.stream", // (the panel's connection's own: its backend's frames, lighthouse.stream)
 ]);
 
 export type Fn = (...a: unknown[]) => unknown;
@@ -41,7 +41,7 @@ export interface Frame {
   socketCalls: string[];
   /** Each connection the panel opened, in order: its URL, and whether the panel closed it. */
   sockets: { url: string; closed: boolean }[];
-  Galaxia: { connect(): Promise<Obj> };
+  Lighthouse: { connect(): Promise<Obj> };
   /** What else the kit put on the page's window, by name (the old kit's AgApp: nothing). */
   globals: string[];
 }
@@ -197,9 +197,9 @@ export function frame(opts: { popup?: boolean } = {}): Frame {
     origin: OWN,
   };
   new Function("window", "location", "WebSocket", KIT)(win, loc, FakeSocket);
-  f.Galaxia = win.Galaxia as Frame["Galaxia"];
+  f.Lighthouse = win.Lighthouse as Frame["Lighthouse"];
   f.globals = Object.keys(win).filter(
-    (k) => !["parent", "addEventListener", "removeEventListener", "Galaxia"].includes(k),
+    (k) => !["parent", "addEventListener", "removeEventListener", "Lighthouse"].includes(k),
   );
   return f;
 }

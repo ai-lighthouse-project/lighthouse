@@ -1,4 +1,4 @@
-// What the page reads of an app's actor and of a message an app wrote: @galaxia/ui's (its asked.ts), which first party
+// What the page reads of an app's actor and of a message an app wrote: @lighthouse/ui's (its asked.ts), which first party
 // panels read them with too (Notifications' words).
 export {
   askedFrom,
@@ -9,4 +9,4 @@ export {
   wroteIn,
   type AskingApp,
   type SaidBy,
-} from "@galaxia/ui/asked";
+} from "@lighthouse/ui/asked";

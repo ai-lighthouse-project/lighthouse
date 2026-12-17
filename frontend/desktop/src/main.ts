@@ -54,7 +54,7 @@ import {
   clientFolders,
   clientsRoot,
   clientWindows,
-  galaxiaAt,
+  lighthouseAt,
   serverWindowAt as serverWindowIn,
   type ServerWindow,
 } from "./servers.ts";
@@ -177,7 +177,7 @@ let quitting = false;
 /** The window whose platform page `sender` is. */
 const shownBy = (sender: WebContents): Shown | null => [...shown].find((s) => s.w.webContents === sender) ?? null;
 
-unseen(); // (GALAXIA_DESKTOP_UNSEEN=1, its end-to-end tests': out of the user's way, unseen.ts)
+unseen(); // (LIGHTHOUSE_DESKTOP_UNSEEN=1, its end-to-end tests': out of the user's way, unseen.ts)
 
 if (!app.requestSingleInstanceLock()) app.quit(); // one app per home: a second start shows the first one's window
 app.on("second-instance", () => {
@@ -740,11 +740,11 @@ ipcMain.on("ag:window-drawn", (event) => {
   s.whenDrawn?.();
 });
 // (step 34) A page asking for a Lighthouse page this machine serves -- the one folder `folder` serves, its address read
-// there (servers.ts's galaxiaAt): no address is taken from the page -- in a window of the app's own ("desktop") or in
+// there (servers.ts's lighthouseAt): no address is taken from the page -- in a window of the app's own ("desktop") or in
 // the user's browser ("browser"). Any other: refused, saying why.
-ipcMain.handle("ag:open-galaxia", (_event, asked: unknown) => {
+ipcMain.handle("ag:open-lighthouse", (_event, asked: unknown) => {
   const a = (asked && typeof asked === "object" ? asked : {}) as { folder?: unknown; where?: unknown };
-  const at = typeof a.folder === "string" && a.folder ? galaxiaAt(a.folder) : null;
+  const at = typeof a.folder === "string" && a.folder ? lighthouseAt(a.folder) : null;
   if (!at) return { opened: false, why: "not a Lighthouse page this machine serves (no home or client running there)" };
   if (a.where === "browser") void shell.openExternal(`${at.origin}/`);
   else openWindow({ kind: "server", server: at });

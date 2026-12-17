@@ -1,8 +1,8 @@
-"""The agent layer's daemon (galaxia/agents/service/process.py) and its socket (utils/rpc's frames, agent_api.json;
+"""The agent layer's daemon (lighthouse/agents/service/process.py) and its socket (utils/rpc's frames, agent_api.json;
 client.py, callbacks.py): its clients reach it, and find it again when it restarts; one daemon per home; a client and a
 daemon of different versions of agent_api refuse each other; what crosses the socket (errors by their kind, feeds, calls
 back both ways); and what each call back does while no application is connected. (That a platform's agents outlive it
-in the agent service: the supervised tests, test_galaxia_supervised.py.)
+in the agent service: the supervised tests, test_lighthouse_supervised.py.)
 
 Every daemon runs on a scratch home, with the fake ag the sessions tests use: no real agent runs."""
 
@@ -23,17 +23,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.service import process as agent_daemon  # noqa: E402
-from galaxia.agents.model.errors import AgentAPIError, NotFound, Refused
-from galaxia.agents.protocols.agent_api import Contributions, Ring, ToolServer
-from galaxia.agents.protocols import callbacks
-from galaxia.agents.service import callers, client
-from galaxia.agents.service import files as wire
-from galaxia.agents.protocols import agent_api  # noqa: E402
-from galaxia.utils import rpc  # noqa: E402
-from galaxia.agents.protocols.agent_api import AgentsMoved, App, AppInstance, GroupChange, GroupMade  # noqa: E402
-from galaxia.agents.model.plain import plain, typed  # noqa: E402
-from galaxia.agents.execution.runtime import launch  # noqa: E402
+from lighthouse.agents.service import process as agent_daemon  # noqa: E402
+from lighthouse.agents.model.errors import AgentAPIError, NotFound, Refused
+from lighthouse.agents.protocols.agent_api import Contributions, Ring, ToolServer
+from lighthouse.agents.protocols import callbacks
+from lighthouse.agents.service import callers, client
+from lighthouse.agents.service import files as wire
+from lighthouse.agents.protocols import agent_api  # noqa: E402
+from lighthouse.utils import rpc  # noqa: E402
+from lighthouse.agents.protocols.agent_api import AgentsMoved, App, AppInstance, GroupChange, GroupMade  # noqa: E402
+from lighthouse.agents.model.plain import plain, typed  # noqa: E402
+from lighthouse.agents.execution.runtime import launch  # noqa: E402
 from test_platform_sessions import FAKE_AG  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,14 +69,14 @@ class DaemonBase(unittest.TestCase):
         self.log = os.path.join(self.tmp.name, "fake.log")
         with open(os.path.join(self.home, "config.toml"), "w") as fh:
             fh.write('[agents]\nchat = "headless"\n')        # a message runs the agent headless: its process stays
-        self.env = {**os.environ, "GALAXIA_HOME": self.home,
-                    "GALAXIA_STUB_HARNESS": f"{PYTHON} {fake}", "FAKE_AG_LOG": self.log,
-                    "GALAXIA_APPS_INDEX": "",                       # its platforms' first run: nothing to install
+        self.env = {**os.environ, "LIGHTHOUSE_HOME": self.home,
+                    "LIGHTHOUSE_STUB_HARNESS": f"{PYTHON} {fake}", "FAKE_AG_LOG": self.log,
+                    "LIGHTHOUSE_APPS_INDEX": "",                       # its platforms' first run: nothing to install
                     "FAKE_AG_DELAY": "0", "CLAUDE_CONFIG_DIR": os.path.join(self.tmp.name, "claude"),
-                    "GALAXIA_APPS_PATH": os.path.join(self.tmp.name, "no-apps"), client.ENV: client.SOCKET,
+                    "LIGHTHOUSE_APPS_PATH": os.path.join(self.tmp.name, "no-apps"), client.ENV: client.SOCKET,
                     "PYTHONPATH": os.pathsep.join([ROOT] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep)
                                                             if p])}
-        for name in (client.STOPS_WITH_PLATFORM, "GALAXIA_AGENT", "GALAXIA_PLATFORM", "ANTHROPIC_BASE_URL"):
+        for name in (client.STOPS_WITH_PLATFORM, "LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM", "ANTHROPIC_BASE_URL"):
             self.env.pop(name, None)
         self.platforms = []
         self.addCleanup(self._clean)
@@ -122,7 +122,7 @@ class DaemonBase(unittest.TestCase):
 
 class RestartTest(DaemonBase):
     def test_the_platform_connects_again_when_the_daemon_restarts(self):
-        env = mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home, "GALAXIA_STUB_HARNESS": self.env["GALAXIA_STUB_HARNESS"]})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home, "LIGHTHOUSE_STUB_HARNESS": self.env["LIGHTHOUSE_STUB_HARNESS"]})
         env.start()
         self.addCleanup(env.stop)
         api = client.SocketAgentAPI(self.home, {}, live_updates=False)
@@ -140,7 +140,7 @@ class RestartTest(DaemonBase):
 
 
     def test_a_platform_whose_home_was_removed_starts_no_daemon_for_it(self):
-        env = mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home, "GALAXIA_STUB_HARNESS": self.env["GALAXIA_STUB_HARNESS"]})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home, "LIGHTHOUSE_STUB_HARNESS": self.env["LIGHTHOUSE_STUB_HARNESS"]})
         env.start()
         self.addCleanup(env.stop)
         api = client.SocketAgentAPI(self.home, {}, live_updates=False)
@@ -161,10 +161,10 @@ class OwnAgTest(DaemonBase):
         decoy = os.path.join(self.tmp.name, "decoy")
         ran = os.path.join(self.tmp.name, "decoy.log")
         os.makedirs(decoy)
-        with open(os.path.join(decoy, "galaxia"), "w") as fh:                     # another `galaxia` first on the PATH
+        with open(os.path.join(decoy, "lighthouse"), "w") as fh:                     # another `lighthouse` first on the PATH
             fh.write(f'#!/bin/sh\necho "$@" >> "{ran}"\nexit 7\n')
-        os.chmod(os.path.join(decoy, "galaxia"), 0o755)
-        env = mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home,
+        os.chmod(os.path.join(decoy, "lighthouse"), 0o755)
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home,
                                            "PATH": decoy + os.pathsep + os.environ.get("PATH", "")})
         env.start()
         self.addCleanup(env.stop)
@@ -185,7 +185,7 @@ class OwnAgTest(DaemonBase):
             os.makedirs(os.path.join(other, package))
             with open(os.path.join(other, package, "__init__.py"), "w") as fh:
                 fh.write(f"open({imported!r}, 'a').write(__file__ + '\\n')\nraise ImportError('another ag')\n")
-        env = mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home})
         env.start()
         self.addCleanup(env.stop)
         os.remove(os.path.join(self.home, "config.toml"))                # the context's own, with its policies, made by it
@@ -213,7 +213,7 @@ class LongHomeTest(DaemonBase):
         home = os.path.join(self.folder, "home")
         shutil.move(self.home, home)
         self.home = home
-        self.env.update(GALAXIA_HOME=home)
+        self.env.update(LIGHTHOUSE_HOME=home)
 
     def test_a_home_at_a_long_path_starts_its_daemon_and_its_clients_reach_it(self):
         where = wire.paths(self.home)
@@ -224,13 +224,13 @@ class LongHomeTest(DaemonBase):
         os.symlink(self.folder, short)                      # another spelling of the home: the same socket
         self.assertEqual(wire.paths(os.path.join(short, "home"))["socket"], where["socket"])
 
-        with mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home, "GALAXIA_STUB_HARNESS": self.env["GALAXIA_STUB_HARNESS"]}):
+        with mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home, "LIGHTHOUSE_STUB_HARNESS": self.env["LIGHTHOUSE_STUB_HARNESS"]}):
             first = client.SocketAgentAPI(self.home, {}, live_updates=False)      # a client: it starts the daemon
             self.addCleanup(first.shutdown)
             daemon = wire.running(self.home)
             self.assertIsNotNone(daemon)
             self.assertTrue(os.path.exists(where["socket"]))
-            self.assertFalse(os.path.exists(os.path.join(self.home, "run", "galaxia.sock")))   # too long: in the temporary folder
+            self.assertFalse(os.path.exists(os.path.join(self.home, "run", "lighthouse.sock")))   # too long: in the temporary folder
             self.assertEqual(first.sessions(), [])                                         # reached
             api = client.SocketAgentAPI(os.path.join(short, "home"), {}, live_updates=False, start=False)
             try:                                            # another, by the other spelling: the same daemon
@@ -246,7 +246,7 @@ class LongHomeTest(DaemonBase):
 
 class OneDaemonTest(DaemonBase):
     def test_two_daemons_never_run_for_one_home(self):
-        runs = [subprocess.Popen([PYTHON, "-m", "galaxia.agents.service", "--home", self.home, "--no-live-updates"],
+        runs = [subprocess.Popen([PYTHON, "-m", "lighthouse.agents.service", "--home", self.home, "--no-live-updates"],
                                  env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True) for _ in range(3)]
         self.platforms += runs                     # (ended with the test, as its platforms are)
@@ -263,7 +263,7 @@ class OneDaemonTest(DaemonBase):
         self.assertEqual(kept[0].wait(30), 0)
 
     def test_two_platforms_starting_at_once_share_one_daemon(self):
-        env = mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home, "GALAXIA_STUB_HARNESS": self.env["GALAXIA_STUB_HARNESS"]})
+        env = mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home, "LIGHTHOUSE_STUB_HARNESS": self.env["LIGHTHOUSE_STUB_HARNESS"]})
         env.start()
         self.addCleanup(env.stop)
         made, failed = [], []
@@ -307,10 +307,10 @@ class OneDaemonTest(DaemonBase):
                 os.close(got)
 
     def test_a_tests_daemon_stops_once_its_last_platform_is_killed(self):
-        """GALAXIA_DAEMON_STOPS_WITH_PLATFORM's daemon (the tests'): stopped once no platform has been connected for
+        """LIGHTHOUSE_DAEMON_STOPS_WITH_PLATFORM's daemon (the tests'): stopped once no platform has been connected for
         a moment, even one killed without saying it leaves -- as the browser tests' server is. (Its platform here: a
         process of the agent layer's client, which starts the daemon as it connects.)"""
-        code = ("import sys, time; from galaxia.agents.service import client; "
+        code = ("import sys, time; from lighthouse.agents.service import client; "
                 "client.SocketAgentAPI(sys.argv[1], {}, live_updates=False); print('connected', flush=True); "
                 "time.sleep(120)")
         proc = subprocess.Popen([PYTHON, "-c", code, self.home], env={**self.env, client.STOPS_WITH_PLATFORM: "1"},
@@ -324,16 +324,16 @@ class OneDaemonTest(DaemonBase):
         self.assertIn("no platform connected for", self.daemon_log())
 
     def test_stop_with_none_running_says_so(self):
-        got = subprocess.run([PYTHON, "-m", "galaxia.agents.service", "--home", self.home, "--stop"], env=self.env,
+        got = subprocess.run([PYTHON, "-m", "lighthouse.agents.service", "--home", self.home, "--stop"], env=self.env,
                              capture_output=True, text=True, timeout=30)
         self.assertEqual((got.returncode, got.stderr.strip()), (0, f"agent daemon: none runs for {self.home}"))
 
 
 class ProtocolTest(DaemonBase):
     def start_daemon(self, version=None):
-        code = "import sys; from galaxia.agents.service import process as daemon; sys.exit(daemon.main(sys.argv[1:]))"
+        code = "import sys; from lighthouse.agents.service import process as daemon; sys.exit(daemon.main(sys.argv[1:]))"
         if version is not None:
-            code = (f"from galaxia.agents.protocols import declared; declared.interface().version = {version!r}; "
+            code = (f"from lighthouse.agents.protocols import declared; declared.interface().version = {version!r}; "
                     + code)
         proc = subprocess.Popen([PYTHON, "-c", code, "--home", self.home, "--no-live-updates"], env=self.env,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -685,7 +685,7 @@ class SocketTest(_Served):
 
 
 class _Actors(_Local):
-    """The agent side's `galaxia actors` calls, each saying whom it was asked as (callers.py's `asker`)."""
+    """The agent side's `lighthouse actors` calls, each saying whom it was asked as (callers.py's `asker`)."""
 
     def actors_list(self, *, all=False, actor=None):
         return {"gatherer": "g", "you": callers.asker(actor), "node": None, "actors": [], "over": [], "closed": 0}
@@ -696,7 +696,7 @@ class _Actors(_Local):
 
 class CallersTest(_Served):
     """Who calls the agent service (agent_api.json's `callers`, callers.py): the platform, every call, naming whom it
-    asks as; (37.3c, AgentAPI 11.0) an agent's hello -- a `galaxia actors` of before -- refused, told to update."""
+    asks as; (37.3c, AgentAPI 11.0) an agent's hello -- a `lighthouse actors` of before -- refused, told to update."""
 
     def setUp(self):
         super().setUp()
@@ -752,7 +752,7 @@ class LaunchOwnerTest(unittest.TestCase):
         self.daemon = agent_daemon.Daemon(self.tmp.name)
 
     def refused(self, owner):
-        from galaxia.agents.execution.runtime import agents, instances
+        from lighthouse.agents.execution.runtime import agents, instances
         with mock.patch.object(agents, "instance_of", return_value=owner), \
                 mock.patch.object(instances, "get", return_value={"name": "vm-full"}), \
                 mock.patch.object(agent_daemon, "LAUNCH_READY", 0.05):
@@ -762,7 +762,7 @@ class LaunchOwnerTest(unittest.TestCase):
         return caught.exception.message
 
     def test_the_owner_seen_lets_the_first_message_go(self):
-        from galaxia.agents.execution.runtime import agents
+        from lighthouse.agents.execution.runtime import agents
         with mock.patch.object(agents, "instance_of", return_value="target-id"):
             self.daemon._wait_for_launch_owner("c1", "target-id")
 
@@ -770,7 +770,7 @@ class LaunchOwnerTest(unittest.TestCase):
         said = self.refused(None)
         self.assertIn("vm-full created agent c1, but its record has not reached the server yet", said)
 
-    def test_a_record_of_another_galaxia_is_said_so(self):
+    def test_a_record_of_another_lighthouse_is_said_so(self):
         self.assertIn("the server records it as another Lighthouse's", self.refused("someone-else"))
 
 

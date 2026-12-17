@@ -1,18 +1,18 @@
-# A notepad that agents and the user share: the test app for galaxia_app, the library apps are written with
-# (galaxia/sdk), and the example its guide is built around (galaxia/sdk/README.md).
+# A notepad that agents and the user share: the test app for lighthouse_app, the library apps are written with
+# (lighthouse/sdk), and the example its guide is built around (lighthouse/sdk/README.md).
 # Its backend is a process of its own, over its stdin and stdout -- a Python package, notepad/ (pyproject.toml) -- and
-# its panel talks to Lighthouse with the panel kit (Galaxia.connect()). It uses every part of an app -- a tool the backend
+# its panel talks to Lighthouse with the panel kit (Lighthouse.connect()). It uses every part of an app -- a tool the backend
 # answers and one its panel answers, its own event type, a message to its agents, an intent it takes, a link to it, a
 # notification to the user, its panel's requests and streams, a file the platform serves for it, its settings, its
 # panels opening and closing, the keyboard asked for, a small form of its own when minimized and a popup (1.3) -- so the
 # browser tests (frontend/compositor/e2e/apps.spec.ts, notices.spec.ts, app-links.spec.ts, app-modes.spec.ts, ...) can drive each,
-# and the conformance check (python -m galaxia_app.conformance) runs against it.
+# and the conformance check (python -m lighthouse_app.conformance) runs against it.
 name = "notepad"
 label = "Notepad"
 version = "1"
 description = "a notepad you and your agents share"
 instances = "per-folder"
-galaxia = "1.3"
+lighthouse = "1.3"
 instructions = """Notepad is a notepad the user sees beside your conversation. notepad_add keeps a note there (the user sees
 it at once); notepad_picked says which note the user has picked in it."""
 

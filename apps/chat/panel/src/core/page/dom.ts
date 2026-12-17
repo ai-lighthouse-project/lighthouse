@@ -1,5 +1,5 @@
 // The page's own way of building nodes, and the small parts it builds with it everywhere.
-import { ago } from "@galaxia/ui/format";
+import { ago } from "@lighthouse/ui/format";
 
 /** What `el` sets on a node: its class, its text, a listener for each `on<event>`, any other attribute (none left out
  * for null or undefined). */
@@ -38,7 +38,7 @@ export function svgEl(tag: string, attrs: Attrs = {}): SVGElement {
 /** What a value is, as one text: drawn again only when it changes. */
 export const signature = (value: unknown): string => JSON.stringify(value);
 
-/** " (… <what> Ns ago)", counting: the time `t` (the server's seconds) set every second (@galaxia/ui's clocks.ts, by
+/** " (… <what> Ns ago)", counting: the time `t` (the server's seconds) set every second (@lighthouse/ui's clocks.ts, by
  * `data-ago`); hidden from screen readers, so a status line holding it is not read out again each second. */
 export const agoEl = (what: string, t: number | null | undefined): HTMLSpanElement =>
   el("span", { "aria-hidden": "true" }, ` (${what} `, el("span", { "data-ago": t || "", text: ago(t ?? null) }), ")");

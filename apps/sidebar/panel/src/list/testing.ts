@@ -2,7 +2,7 @@
 // choices with nothing shown (ListView).
 import { actorOf, appListedOf, gathererOf, homeOf } from "../core/api/testing";
 import type { ListView } from "./rows";
-import { listFrom, type ListViews } from "@galaxia/ui/home/list";
+import { listFrom, type ListViews } from "@lighthouse/ui/home/list";
 import type { Actor, AppItem, Gatherer, ListCtx, ListHome } from "./types";
 
 /** An actor of gatherer `g`, at rest, seen: its key set as the page sets it. */
@@ -19,7 +19,7 @@ export const gatherer = (name: string, agents: Actor[], more: Partial<Gatherer> 
 });
 
 /** The list's tree as its views have it (the tree, the tasks, the hidden marks), a test's way to give it: the home's
- * `nodes` and `items` made of them (@galaxia/ui's listFrom). */
+ * `nodes` and `items` made of them (@lighthouse/ui's listFrom). */
 export type ViewsGiven = Partial<ListViews>;
 
 /** The context of `home` -- the list's tree given as `nodes` and `items`, or as the views (ViewsGiven) --: every actor

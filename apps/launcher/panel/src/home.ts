@@ -1,12 +1,12 @@
 // The Launcher reads its start settings independently of the workspace stream.
-import { galaxia } from "./galaxia";
+import { lighthouse } from "./lighthouse";
 import { useLauncher, type AppFound, type LauncherHome } from "./store";
 
 let loading: Promise<void> | null = null;
 
 export function readLaunchOptions(recent = false): Promise<void> {
   if (loading) return recent ? loading.then(() => readLaunchOptions(true)) : loading;
-  loading = galaxia()
+  loading = lighthouse()
     .system.home.launchOptions(recent ? { recent: true } : undefined)
     .then((value) => {
       const home = value as unknown as LauncherHome;
@@ -27,7 +27,7 @@ export function readLaunchOptions(recent = false): Promise<void> {
 /** The apps found read again (apps.list): those the reader opens -- none of Lighthouse's own -- into the store. */
 export async function readApps(): Promise<void> {
   try {
-    const got = (await galaxia().system.apps.list()) as unknown as {
+    const got = (await lighthouse().system.apps.list()) as unknown as {
       apps?: AppFound[];
     };
     useLauncher.setState({

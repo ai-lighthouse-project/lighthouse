@@ -127,7 +127,7 @@
 .md > .proposed-plan:first-child { margin-top: 0; } .md > .proposed-plan:last-child { margin-bottom: 0; }
 .term .md .proposed-plan { background: none; border-color: var(--term-rule); }
 .term .md .proposed-plan > .pp-head { color: var(--term-dim); }
-/* LaTeX math in a message (@galaxia/ui's tex.ts): KaTeX's, a little smaller than its own 1.21em so it sits in a line of text;
+/* LaTeX math in a message (@lighthouse/ui's tex.ts): KaTeX's, a little smaller than its own 1.21em so it sits in a line of text;
    displayed math set apart, scrolled sideways in a narrow pane rather than overflowing it; a formula KaTeX couldn't
    read shown as written, dotted, its reason in its tooltip */
 .md .katex { font-size: 1.1em; }
@@ -182,7 +182,7 @@
 .drawer .facts dt { color: var(--muted); } .drawer .facts dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 :root.page-narrow { .drawer { position: fixed; inset: 0; width: auto; } }
 /* (step 25.4) the agent's own section, at the top of the panel (details/Own.tsx): its harness; its executor, Change...
-   the picker under it (@galaxia/ui's ExecutorPicker, as the Sidebar's card opens it); the apps given to it */
+   the picker under it (@lighthouse/ui's ExecutorPicker, as the Sidebar's card opens it); the apps given to it */
 .agent-own { display: grid; gap: 1px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--grid); font-size: var(--fs-meta); }
 .agent-own > h4 { margin: 0 0 6px; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
 .agent-own > h4 span { margin-left: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; }

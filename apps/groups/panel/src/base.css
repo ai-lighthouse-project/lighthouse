@@ -1,6 +1,6 @@
 /* GROUPS' PANEL'S OWN BASE: what of the page's styles Manage groups was drawn with (the page's core/page/base.css and
    features/list/list.css: the type scale, the layers, a button, a form's fields, the outside-every-group area), here
-   for its frame -- the theme's colours are @galaxia/tokens', loaded before this sheet (styles.ts). */
+   for its frame -- the theme's colours are @lighthouse/tokens', loaded before this sheet (styles.ts). */
 * {
   box-sizing: border-box;
   scrollbar-width: thin;

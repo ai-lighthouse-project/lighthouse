@@ -4,7 +4,7 @@
 // in the top row, the actor it is attached to below it.
 import { askKey, askWhere } from "./asking";
 import { focusFramed } from "./chat-frames";
-import { firstLine } from "@galaxia/ui/format";
+import { firstLine } from "@lighthouse/ui/format";
 import { appsSelection, instOf, showAppPanel } from "./app-panels";
 import { askingSaid, folderOfPath, mediaTypeOf } from "./app-said";
 import { paneNote } from "./heads";
@@ -15,8 +15,8 @@ import { openAppLink } from "./pane-links";
 import { offeredMenu, pressedAway } from "./popups";
 import { taskLayout } from "./remember";
 import { show } from "./show";
-import { cwdOf, startCwd } from "@galaxia/ui/start-rules";
-import { LOCAL } from "@galaxia/ui/home/executors";
+import { cwdOf, startCwd } from "@lighthouse/ui/start-rules";
+import { LOCAL } from "@lighthouse/ui/home/executors";
 import type { PaneHooks as AppFrameHooks } from "../apps/host";
 import type { Actor, AppManifest, AppPanel, Gatherer, Instance } from "./types";
 import * as H from "./home";
@@ -30,7 +30,7 @@ import * as appHost from "../apps/host";
 export const appActor = (g: string, c: string): Actor | null =>
   gathererNamed(g)?.agents.find((a) => a.channel === c || a.started_as === c || a.session?.started_as === c) || null;
 
-/** The actors as the list has them, for a panel that asks (galaxia.ui.actors): each one's name, avatar, hue, folder,
+/** The actors as the list has them, for a panel that asks (lighthouse.ui.actors): each one's name, avatar, hue, folder,
  * status -- what an app shows of an actor -- and what it asks the user, by gatherer; the harnesses a new one can start on
  * here; and the platform's own folder and the home folder. */
 function appActors() {
@@ -206,7 +206,7 @@ export async function openAppTab(gname: string, name: string, folder: string | n
   if (o) await I.selectApp(gname, o, {});
   else await openApp(gname, name, folder);
 }
-/** An intent (galaxia_interface's INTENTS) raised by a panel or a view: the app that takes it opened (in `g`) and told
+/** An intent (lighthouse_interface's INTENTS) raised by a panel or a view: the app that takes it opened (in `g`) and told
  * it. */
 async function appIntent(kind: string, data: Record<string, unknown> | null, g: string | null): Promise<void> {
   const apps = appHost.handlers(kind, mediaTypeOf(kind, data)),

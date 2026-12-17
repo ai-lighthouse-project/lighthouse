@@ -8,7 +8,7 @@ label = "Duo"
 version = "1"
 description = "a board two agents of its own keep"
 instances = "per-folder"
-galaxia = "1.17"
+lighthouse = "1.17"
 
 [backend]
 command = ["python", "-m", "duo.backend"]

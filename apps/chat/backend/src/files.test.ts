@@ -6,14 +6,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { FakeGalaxia } from "@galaxia/app/testing";
+import { FakeLighthouse } from "@lighthouse/app/testing";
 import { chats, setup } from "./backend.ts";
-import type { PageAsk } from "@galaxia/turns/types";
+import type { PageAsk } from "@lighthouse/turns/types";
 import { AGENT, Log, NOW } from "./views.fixture.ts";
 
 type Ask = Record<string, unknown>;
 const FOLDER = path.resolve(import.meta.dirname, "..", ".."); // apps/chat: its app.toml
-process.env.GALAXIA_FIRST_PARTY_APPS = path.dirname(FOLDER);
+process.env.LIGHTHOUSE_FIRST_PARTY_APPS = path.dirname(FOLDER);
 const CWD = "/w";
 const LISTED = {
   files: [
@@ -40,13 +40,13 @@ const WHOLE = [
 
 describe("Chat's backend's files of a turn, as the agent layer reads them", () => {
   let tmp: string, log: Log, asked: { op: string; a: Ask }[];
-  const started: FakeGalaxia[] = [];
+  const started: FakeLighthouse[] = [];
   /** A backend of its own data folder, its agent's events paged from `log`; the agent layer's reads of files noted. */
   const start = async (name: string) => {
     const home = path.join(tmp, name);
     fs.mkdirSync(home);
-    const data = path.join(home, "galaxia", "apps", "chat", "data");
-    const fake = await FakeGalaxia.start((g) => setup(g, { chats: { saveMs: 10 } }), { folder: FOLDER, home, data });
+    const data = path.join(home, "lighthouse", "apps", "chat", "data");
+    const fake = await FakeLighthouse.start((g) => setup(g, { chats: { saveMs: 10 } }), { folder: FOLDER, home, data });
     started.push(fake);
     const answers = fake.platform.answers;
     answers["agents.events"] = (a: PageAsk) => {
@@ -67,7 +67,7 @@ describe("Chat's backend's files of a turn, as the agent layer reads them", () =
     };
     return fake;
   };
-  const get = async (fake: FakeGalaxia, route: string, query: Record<string, string>) => {
+  const get = async (fake: FakeLighthouse, route: string, query: Record<string, string>) => {
     const [status, got] = await fake.json(null, "GET", `chat/${AGENT}/${route}`, undefined, {
       query: { group: "g", cwd: CWD, ...query },
     });

@@ -1,10 +1,10 @@
-"""A message to the user before a turn's last one, through the platform's chat_say (galaxia/agents/model/message_types.py):
+"""A message to the user before a turn's last one, through the platform's chat_say (lighthouse/agents/model/message_types.py):
 its call read as the agent's message, its type the call's -- in knowledge's parts.py for every harness, the events'
 page without its result, the context policies' reading of a turn -- and what a turn keeps of its messages: its
 persistent ones and its last where that gave no type (its reply). A Codex code-mode script's chat_say call (as one was
 recorded live: Codex 0.169.1, gpt-6-luna) the same, the script's command row without it; and what a harness whose model
 is not shown the tools one by one is told at launch (launch.py's `told_of_tools`). The platform's side (the tool, its
-answer, what agents are told) is held by galaxia/platform/test/agent_tools.test.ts."""
+answer, what agents are told) is held by lighthouse/platform/test/agent_tools.test.ts."""
 import json
 import os
 import sys
@@ -13,17 +13,17 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.policies.toolkit import segmentation, summarize
-from galaxia.agents.context.policies.toolkit.history import Entry, Turn
-from galaxia.agents.execution import harnesses
-from galaxia.agents.execution.harnesses import contract
-from galaxia.agents.execution.runtime import launch
-from galaxia.agents.knowledge.history import calls, events, group as group_history
-from galaxia.agents.knowledge.history.parts import parts
-from galaxia.agents.model.agent import Agent, GroupId
-from galaxia.agents.protocols.agent_api import Contributions, ToolServer
-from galaxia.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE, kept, said, said_in
-from galaxia.agents.service import listing
+from lighthouse.agents.context.policies.toolkit import segmentation, summarize
+from lighthouse.agents.context.policies.toolkit.history import Entry, Turn
+from lighthouse.agents.execution import harnesses
+from lighthouse.agents.execution.harnesses import contract
+from lighthouse.agents.execution.runtime import launch
+from lighthouse.agents.knowledge.history import calls, events, group as group_history
+from lighthouse.agents.knowledge.history.parts import parts
+from lighthouse.agents.model.agent import Agent, GroupId
+from lighthouse.agents.protocols.agent_api import Contributions, ToolServer
+from lighthouse.agents.model.message_types import PERSISTENT_MESSAGE, PROGRESS_UPDATE, kept, said, said_in
+from lighthouse.agents.service import listing
 import test_platform_files as files_test  # noqa: E402 - its group of a test's own, its events
 
 NAME = "mcp__ag-apps__chat_say"

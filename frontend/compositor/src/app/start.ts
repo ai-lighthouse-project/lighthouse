@@ -2,15 +2,15 @@
 // script had them), then its modules in the order that script had them. The page's state (core/page/state.ts) is the
 // one module that runs as it loads. App.tsx imports this module first, and main.tsx imports
 // App first, so they load in this order still. Then, once the App is drawn (startPage, from its effect): the page's
-// `galaxia` filled (core/features/galaxia.ts); then each module started (its start(): its listeners, what it sets up
+// `lighthouse` filled (core/features/lighthouse.ts); then each module started (its start(): its listeners, what it sets up
 // and draws at once) in the order the script ran, once every module is there to be called. (The list of actors is the
 // Sidebar's, apps/sidebar: the side slot's app, in its frame.)
 import "../styles"; // (first: every style of the page, in the order they cascade)
 import "../features/apps/host";
 import "../features/layout/work";
-import { pageConnection, pageGalaxia } from "../core/galaxia/galaxia";
-import { galaxia, provide } from "../core/features";
-import { markdown } from "@galaxia/ui/md";
+import { pageConnection, pageLighthouse } from "../core/lighthouse/lighthouse";
+import { lighthouse, provide } from "../core/features";
+import { markdown } from "@lighthouse/ui/md";
 import "../core/page/state";
 import { start as startLostPress } from "../core/page/lost-press";
 import { start as startPageData } from "../features/layout/page-data";
@@ -28,12 +28,12 @@ import { start as startContributions } from "../features/contributions/contribut
 import { startWindows } from "../features/layout/windows";
 import { showItem } from "../features/layout/items";
 
-/** What the page's tests, and a reader at the console, reach: its `galaxia` and its markdown (app-links, notes-links,
+/** What the page's tests, and a reader at the console, reach: its `lighthouse` and its markdown (app-links, notes-links,
  * latex). */
 const agPage = Object.freeze({
-  /** The page's `galaxia` (core/api/galaxia.ts): the calls its features make of Lighthouse's interface, over its own
+  /** The page's `lighthouse` (core/api/lighthouse.ts): the calls its features make of Lighthouse's interface, over its own
    * connection. */
-  galaxia,
+  lighthouse,
   ui: Object.freeze({ markdown }),
 });
 declare global {
@@ -44,12 +44,12 @@ declare global {
 
 let started = false;
 
-/** The page's `galaxia` filled, what a feature ported to the interface talks to Lighthouse through (core/features/
- * galaxia.ts). (What each feature does for the others it exports: its provide.ts's part, imported where called.) */
+/** The page's `lighthouse` filled, what a feature ported to the interface talks to Lighthouse through (core/features/
+ * lighthouse.ts). (What each feature does for the others it exports: its provide.ts's part, imported where called.) */
 export function provideParts(): void {
   // the connection gone: said, and -- once the platform answers again -- the script it now serves compared with this page's
-  provide(galaxia, {
-    ...pageGalaxia(
+  provide(lighthouse, {
+    ...pageLighthouse(
       pageConnection({
         gone: () => {
           connectionGone();

@@ -5,8 +5,8 @@
 // or a right-click on the row does) and, beside it, its own buttons (bookmark, ×, a selected actor's check): no button
 // inside another, each one the keys reach in turn. A row being named is a box in place of its name, its main part a div.
 import { type DragEvent, type MouseEvent, type ReactNode } from "react";
-import { firstLine } from "@galaxia/ui/format";
-import { frameOf } from "@galaxia/ui/stage/model";
+import { firstLine } from "@lighthouse/ui/format";
+import { frameOf } from "@lighthouse/ui/stage/model";
 import { Html } from "../page/PageNode";
 import type { ListHost } from "./host";
 import { Badges, offeredButton, taskOfferedButton } from "./Offered";

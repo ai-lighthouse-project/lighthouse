@@ -1,7 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useState, type ReactNode } from "react";
-import { LOCAL } from "@galaxia/ui/home/executors";
-import type { InstanceOffered } from "@galaxia/ui/home/instances";
+import { LOCAL } from "@lighthouse/ui/home/executors";
+import type { InstanceOffered } from "@lighthouse/ui/home/instances";
 import { openApp } from "./actions";
 import type { AppFound } from "./store";
 

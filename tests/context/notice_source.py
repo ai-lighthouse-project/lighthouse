@@ -1,7 +1,7 @@
 """The tests' own context source (tests/context/apps/notices/: a notice of each file changed on disk under a call's
 folder), run for a test's home as its host runs it: its process on a socket of the home's, its record in the home's
-run/, first party (GALAXIA_FIRST_PARTY_APPS) and on in every group of the home ([groups] context_sources), so that a
-context server of that home (GALAXIA_HOME) asks it before each read with a conversation."""
+run/, first party (LIGHTHOUSE_FIRST_PARTY_APPS) and on in every group of the home ([groups] context_sources), so that a
+context server of that home (LIGHTHOUSE_HOME) asks it before each read with a conversation."""
 import json
 import os
 import subprocess
@@ -12,13 +12,13 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 APPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps")
 NAME = "notices"
-ENV = ("GALAXIA_APPS_PATH", "GALAXIA_FIRST_PARTY_APPS")
+ENV = ("LIGHTHOUSE_APPS_PATH", "LIGHTHOUSE_FIRST_PARTY_APPS")
 
 
 class NoticeSource:
     def __init__(self, home: str):
         sys.path[:0] = [p for p in (REPO,) if p not in sys.path]
-        from galaxia.core import home as homes
+        from lighthouse.core import home as homes
         self.saved = {k: os.environ.get(k) for k in ENV}
         for k in ENV:                                       # found by the home's context side, and first party
             os.environ[k] = os.pathsep.join([APPS, *[p for p in (self.saved[k] or "").split(os.pathsep) if p]])
@@ -30,11 +30,11 @@ class NoticeSource:
         self.home, self.data = home, tempfile.mkdtemp(prefix="notices-")
         self.sock = homes.source_socket(home, NAME)
         token = "t3st"
-        env = dict(os.environ, PYTHONPATH=os.pathsep.join([REPO, os.path.join(REPO, "galaxia", "sdk")]),
-                   GALAXIA_SOURCE_TOKEN=token, GALAXIA_SOURCE_DATA=self.data, GALAXIA_SOURCE_NAME=NAME)
-        env.pop("GALAXIA_APP", None)
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join([REPO, os.path.join(REPO, "lighthouse", "sdk")]),
+                   LIGHTHOUSE_SOURCE_TOKEN=token, LIGHTHOUSE_SOURCE_DATA=self.data, LIGHTHOUSE_SOURCE_NAME=NAME)
+        env.pop("LIGHTHOUSE_APP", None)
         self.log = open(os.path.join(self.data, "log"), "w")
-        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia_app.context_source", "--folder",
+        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse_app.context_source", "--folder",
                                       os.path.join(APPS, NAME), "--entry", "notices:Notices", "--socket", self.sock,
                                       "--name", NAME], env=env, stdin=subprocess.DEVNULL,
                                      stdout=subprocess.DEVNULL, stderr=self.log)

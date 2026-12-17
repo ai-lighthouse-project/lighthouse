@@ -1,8 +1,8 @@
 // THE PANE'S HEAD: whose it is (its actor's avatar and name -- none for the page's own pane alone, whose actor the
 // list's selection says), its view's controls (Chat's: Controls.tsx, drawn with the card) and its ×, which closes the
 // pane, the actor left open (ui.close: the page closes it).
-import { avatarSrc, frameOf } from "@galaxia/ui/stage/model";
-import { galaxia } from "../core/features";
+import { avatarSrc, frameOf } from "@lighthouse/ui/stage/model";
+import { lighthouse } from "../core/features";
 import { el } from "../core/page/dom";
 import { harnessBadge, harnessLogo, harnessName } from "../core/page/harness";
 import type { PageActor, Pane } from "../core/page/types";
@@ -80,14 +80,14 @@ export function drawWho(p: Pane): void {
     : "";
 }
 
-export const minimizePane = () => void galaxia.ui.close().catch(() => {});
+export const minimizePane = () => void lighthouse.ui.close().catch(() => {});
 
 export function start(p: Pane): void {
   p.close.title = "Close session";
   p.close.setAttribute("aria-label", p.close.title);
   p.close.hidden = true;
   p.close.addEventListener("click", () => {
-    if (p.c && frameState.pane?.closeable) void galaxia.ui.close({ channel: p.c }).catch(() => {});
+    if (p.c && frameState.pane?.closeable) void lighthouse.ui.close({ channel: p.c }).catch(() => {});
   });
   const minimize = el(
     "button",

@@ -11,7 +11,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { mountIn, type Mount } from "../../core/ui/mounts";
-import { HUE_INK } from "@galaxia/ui/stage/model";
+import { HUE_INK } from "@lighthouse/ui/stage/model";
 import type { Pane } from "../link";
 import { useHot, miniCard } from "./card";
 import { lineSig, linesOf, restOf, type Line } from "./model";

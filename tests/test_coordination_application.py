@@ -1,4 +1,4 @@
-"""The application's side, as coordination asks it (galaxia/agents/model/ports.py): coordination and groups driven by
+"""The application's side, as coordination asks it (lighthouse/agents/model/ports.py): coordination and groups driven by
 a fake one -- what they read of it, what they ask of it, and what they tell it when groups change -- while the agent
 layer, alone, moves only its own rows. (The platform's own side -- titles, saved and seen marks, tasks and task links
 kept right through a move, a merge and a split -- is its own tests'; the Python server's went with it, step 15.12a.)"""
@@ -14,18 +14,18 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.model.errors import Refused
-from galaxia.agents.model.ports import (AgentsMoved, App, AppAgent, Application, AppInstance, GroupMade,
+from lighthouse.agents.model.errors import Refused
+from lighthouse.agents.model.ports import (AgentsMoved, App, AppAgent, Application, AppInstance, GroupMade,
                                               GroupMerged, NoApplication)
-from galaxia.agents.organization import groups
-from galaxia.agents.service import actors as coordination
-from galaxia.agents.service import listing as view_actors  # noqa: E402
-from galaxia.agents.organization import reach as crew_reach  # noqa: E402
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.execution.runtime import agents as agents_table  # noqa: E402
-from galaxia.agents.execution.runtime.part import RUNTIME  # noqa: E402
-from galaxia.agents.service import where  # noqa: E402
+from lighthouse.agents.organization import groups
+from lighthouse.agents.service import actors as coordination
+from lighthouse.agents.service import listing as view_actors  # noqa: E402
+from lighthouse.agents.organization import reach as crew_reach  # noqa: E402
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.execution.runtime import agents as agents_table  # noqa: E402
+from lighthouse.agents.execution.runtime.part import RUNTIME  # noqa: E402
+from lighthouse.agents.service import where  # noqa: E402
 # the homes of the groups' and the coordination's tests, borrowed: their classes are not named in this module, so their
 # own tests run in theirs only
 import test_platform_coordination  # noqa: E402
@@ -154,9 +154,9 @@ class FakeSideGroupsTest(unittest.TestCase):
         self.changes = groups.Groups(self.fake, RUNTIME)
 
     def saved_mark(self, group, channel):
-        """The application's own record that `channel` is saved, in its database (<home>/galaxia.db: its `saved`
+        """The application's own record that `channel` is saved, in its database (<home>/lighthouse.db: its `saved`
         table, as the platform keeps it), which a move of the agent layer's never touches."""
-        conn = sqlite3.connect(os.path.join(where.home(), "galaxia.db"))
+        conn = sqlite3.connect(os.path.join(where.home(), "lighthouse.db"))
         try:
             with conn:
                 conn.execute("CREATE TABLE IF NOT EXISTS saved (group_name TEXT NOT NULL, channel TEXT NOT NULL, "
@@ -288,7 +288,7 @@ class FakeSideGroupsTest(unittest.TestCase):
 
 
 class FakeSideCoordinationTest(test_platform_coordination.CoordinationBase):
-    """`galaxia actors` with a fake application's side: two actors of gatherer g started here, A and B (CoordinationBase's)."""
+    """`lighthouse actors` with a fake application's side: two actors of gatherer g started here, A and B (CoordinationBase's)."""
 
     def setUp(self):
         super().setUp()

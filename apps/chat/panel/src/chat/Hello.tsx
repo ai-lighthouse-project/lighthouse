@@ -1,6 +1,6 @@
 // Before the first message: the actor waves hello and shows anything still waiting to reach it.
 import { Fragment } from "react";
-import { Greeting } from "@galaxia/ui/stage/Stage";
+import { Greeting } from "@lighthouse/ui/stage/Stage";
 import { useChat } from "./context";
 import { Pending, Unsent, waiting } from "./Pending";
 

@@ -1,6 +1,6 @@
-// (step 28, C4b) A connected app's panel's files as @galaxia/app answers `panel_file` (dial.ts's panelFile): its entry
+// (step 28, C4b) A connected app's panel's files as @lighthouse/app answers `panel_file` (dial.ts's panelFile): its entry
 // at `/`, a file of its panel's folder with its type -- and nothing outside that folder: no `..`, no absolute path, no
-// link out; as galaxia_app's dial.panel_file does.
+// link out; as lighthouse_app's dial.panel_file does.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";

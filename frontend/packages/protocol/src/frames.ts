@@ -1,4 +1,4 @@
-// Frames: what a backend's Response.stream answers (galaxia_interface's frames.py, which the platform's relay uses) --
+// Frames: what a backend's Response.stream answers (lighthouse_interface's frames.py, which the platform's relay uses) --
 // each its head's length and its data's length (0xFFFFFFFF: none), both 4 bytes big-endian; its head's JSON; its data.
 
 /** One frame: its head (JSON) and its data (bytes, or none). */

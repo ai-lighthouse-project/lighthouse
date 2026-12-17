@@ -1,18 +1,18 @@
-// The Terminal view over its panel's connection (Chat's panel's `galaxia`: apps/chat's terminal/term.ts): an actor whose terminal
+// The Terminal view over its panel's connection (Chat's panel's `lighthouse`: apps/chat's terminal/term.ts): an actor whose terminal
 // the platform runs, its view listening through agents.terminal -- what it printed drawn -- and each key typed in it
 // going out as agents.type, its bytes after it, as typed. Those two calls are played by the test (no terminal runs on
 // the test home): the stream's item with its bytes, each call recorded.
 import type { Page } from "@playwright/test";
-import { chat, expect, galaxiaRouted, homeAs, test } from "./test";
+import { chat, expect, lighthouseRouted, homeAs, test } from "./test";
 import { CLAUDE, openActor } from "./home";
 
 const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 
 /** Chat's connection, its Terminal's calls played: each call recorded ({call, args}, bytes as their text),
  * agents.terminal answered with `printed`, agents.type with null; the others passed on. */
-async function playGalaxia(page: Page, printed: string) {
+async function playLighthouse(page: Page, printed: string) {
   const calls: { call: string; args: Record<string, unknown> }[] = [];
-  const r = await galaxiaRouted(page);
+  const r = await lighthouseRouted(page);
   r.calls.push((call, args, go) => {
     if (call !== "agents.terminal" && call !== "agents.type") return false;
     calls.push({ call, args });
@@ -38,7 +38,7 @@ test("the Terminal view listens through agents.terminal and types through agents
           });
     return home;
   });
-  const calls = await playGalaxia(page, "hello from the terminal\r\n");
+  const calls = await playLighthouse(page, "hello from the terminal\r\n");
   await openActor(page, CLAUDE);
   await expect.poll(() => homes.sent()).toBe(true);
   homes.again();

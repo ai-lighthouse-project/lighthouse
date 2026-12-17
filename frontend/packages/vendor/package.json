@@ -1,7 +1,7 @@
 {
-  "name": "@galaxia/vendor",
+  "name": "@lighthouse/vendor",
   "private": true,
-  "description": "The scripts the page and Chat's panel load as they are, vendored, each with its licence: marked and DOMPurify (Markdown, made safe), xterm.js and its fit and WebGL add-ons, and its stylesheet (a terminal). Not imported: the page's build (frontend/compositor/vite.config.ts) puts them beside the page, in vendor/ -- which the platform puts inside the page (server.py's page()) and serves at /vendor/<name> -- and Chat's panel's build into its own dist/vendor/; @galaxia/ui's testing runs them as the page does",
+  "description": "The scripts the page and Chat's panel load as they are, vendored, each with its licence: marked and DOMPurify (Markdown, made safe), xterm.js and its fit and WebGL add-ons, and its stylesheet (a terminal). Not imported: the page's build (frontend/compositor/vite.config.ts) puts them beside the page, in vendor/ -- which the platform puts inside the page (server.py's page()) and serves at /vendor/<name> -- and Chat's panel's build into its own dist/vendor/; @lighthouse/ui's testing runs them as the page does",
   "files": [
     "*.js",
     "*.css",

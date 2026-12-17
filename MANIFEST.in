@@ -1,9 +1,9 @@
 # What an sdist carries besides the packages and their data (pyproject.toml): the apps Lighthouse ships, which setup.py's
-# build copies into the wheel's galaxia/platform/apps/ -- a shipped app's panel and TypeScript backend as
+# build copies into the wheel's lighthouse/platform/apps/ -- a shipped app's panel and TypeScript backend as
 # built (dist/: build.mjs's), not what their packages install; and the apps' contract as data, which it copies into
-# galaxia_interface's own (data/).
+# lighthouse_interface's own (data/).
 graft apps
-graft galaxia/platform/protocols
+graft lighthouse/platform/protocols
 prune apps/*/backend/node_modules
 prune apps/*/panel/node_modules
 global-exclude __pycache__ *.py[cod]

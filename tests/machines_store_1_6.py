@@ -1,8 +1,8 @@
-# machines.json as a reader before 1.7 reads it: galaxia/core/machines/store.py as it was at machines 1.6 (main a8231bdc),
+# machines.json as a reader before 1.7 reads it: lighthouse/core/machines/store.py as it was at machines 1.6 (main a8231bdc),
 # kept unchanged for tests/test_machines_found.py: an older reader is not broken by 1.7's fields.
 """The list of machines (DESIGN.md, "Step 23", 5): <home>/machines.json (0600), {"machines": [{name, reach, home}]} --
 each machine but the home itself (`local`, never listed). Read and written under its lock (machines.json.lock): the
-machines service writes it, and `lighthouse machines` where the service does not run. Standard library and galaxia.core
+machines service writes it, and `lighthouse machines` where the service does not run. Standard library and lighthouse.core
 alone.
 
     NAME, LOCAL, DEFAULT_HOME   what a machine's name may be; the home's own name; a machine's Lighthouse folder where
@@ -14,7 +14,7 @@ alone.
     dialed(entry)               (step 32.1) whether it dialed in: reached back over its own link (a client, or a
                                 machine lent: 27.3)
     client(entry)               (1.6, 32.3d1) whether it is a client of this home: it joined it, listed so (`client`)
-                                (galaxia/core/link/back.py's client is its reach), not one this home reaches itself
+                                (lighthouse/core/link/back.py's client is its reach), not one this home reaches itself
 """
 
 import fcntl
@@ -24,11 +24,11 @@ import re
 from contextlib import contextmanager
 from typing import Any, Dict, Iterator, List, Sequence
 
-from galaxia.core import home as homes
+from lighthouse.core import home as homes
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
 LOCAL = "local"
-DEFAULT_HOME = "~/.galaxia-node"
+DEFAULT_HOME = "~/.lighthouse-node"
 
 Entry = Dict[str, Any]
 
@@ -104,8 +104,8 @@ def add(home: str, name: str, reach: Sequence[str], there: str = DEFAULT_HOME, c
     return entry
 
 
-#: (step 32.1) the way back's client (galaxia/core/link/back.py), in the reach of a client that dialed in
-WAY_BACK = "galaxia.core.link.back"
+#: (step 32.1) the way back's client (lighthouse/core/link/back.py), in the reach of a client that dialed in
+WAY_BACK = "lighthouse.core.link.back"
 
 
 def dialed(entry: Entry) -> bool:

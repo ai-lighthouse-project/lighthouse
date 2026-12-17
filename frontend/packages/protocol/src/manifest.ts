@@ -1,9 +1,9 @@
 // An app's manifest: its `app.toml`, read and checked (DESIGN.md, "Apps: the platform"), as plain data: what an app,
-// the platform and the panel kit read alike -- galaxia_interface's manifest.py, in TypeScript, rule by rule (the
+// the platform and the panel kit read alike -- lighthouse_interface's manifest.py, in TypeScript, rule by rule (the
 // interface's README, "The manifest"); the interface's vectors (manifest.json) pin both (manifest.test.ts).
 //
 //   parseManifest(data, folder, options)   the manifest the TOML's `data` says (manifest-parse.ts): with `folder`, the
-//                                          files it names read there through `options.files`; `@galaxia/protocol/
+//                                          files it names read there through `options.files`; `@lighthouse/protocol/
 //                                          node`'s loadManifest(folder) reads its app.toml and the disk
 //   Manifest                  what the manifest says: name, label, version, instances, access, on_task, backend, panel
 //                             (its entry; and, 1.3, whether it has a small form of its own, `compact`, and its
@@ -14,7 +14,7 @@
 //   settingValue(s, v)        `v` as setting `s` takes it (a path's "~" left as it is); throws: not one it takes
 //   toolName(app, tool)       a tool's name as agents see it: <app>_<tool>
 //   splitToolName(name, apps) the reverse, given the apps there are
-//   tooNew(manifest)          why a platform speaking this protocol can't run it (its `galaxia` asks a newer one), or null
+//   tooNew(manifest)          why a platform speaking this protocol can't run it (its `lighthouse` asks a newer one), or null
 //   checkedOf(manifest)       as the capability check reads one (capabilities.ts: check, installRefusal, mayRead,
 //                             mayInsert -- Manifest.may_read and may_insert are those)
 //
@@ -58,17 +58,17 @@ export const NAME = /* @__PURE__ */ pyRe(DEFS.app_name.pattern);
 export const PART = /* @__PURE__ */ pyRe(DEFS.part.pattern);
 /** The longest a tool's name may be as agents see it (<app>_<tool>): the Messages API's and MCP clients' limit. */
 export const TOOL_NAME_MAX = 64;
-/** A property's name, as ag's (galaxia.agents.context.interface.event.PROPERTY_NAME). */
+/** A property's name, as ag's (lighthouse.agents.context.interface.event.PROPERTY_NAME). */
 export const PROPERTY_NAME = /* @__PURE__ */ pyRe(DEFS.property_name.pattern);
-/** The protocol version a manifest's `galaxia` names: "<major>.<minor>". */
-export const GALAXIA_VERSION = /* @__PURE__ */ pyRe("^(\\d+)\\.(\\d+)$");
+/** The protocol version a manifest's `lighthouse` names: "<major>.<minor>". */
+export const LIGHTHOUSE_VERSION = /* @__PURE__ */ pyRe("^(\\d+)\\.(\\d+)$");
 /** The argument the host adds to every tool: which instance, for an agent attached to more than one of the app's. */
 export const INSTANCE_ARG = "instance";
 
 /** How many instances of an app there are: one per gatherer, one per folder, one per git checkout, one per git
  * repository (its worktrees share it), or any number. */
 export const INSTANCES: readonly string[] = TOP.instances.enum;
-/** Who may use an app's instances (galaxia/platform/src/relationships/access/access.ts, checked at every call): the
+/** Who may use an app's instances (lighthouse/platform/src/relationships/access/access.ts, checked at every call): the
  * agents in the same task as the instance ("task"), or every agent of the instance's group ("group"). A coordinator
  * agent may use every instance of the groups it is over, either way. A "task" app's instructions go in the agent's own
  * instructions when it starts able to use one (the harness's `instruction_args`); a "group" app's in its MCP server's,
@@ -83,7 +83,7 @@ export const OFFERS: Readonly<Record<string, string>> = { always: "group", attac
  * otherwise, app by app, on the Apps page (application_layer/server/app_policy.py). */
 export const ON_TASK: readonly string[] = TOP.on_task.enum;
 /** Names no app may take: the tools agents are given for the apps themselves are named <name>_<what> (`apps_list`,
- * `platform_ls`: galaxia/platform/src/agents/told.ts's AG_TOOLS), as an app's are <app>_<tool>. */
+ * `platform_ls`: lighthouse/platform/src/agents/told.ts's AG_TOOLS), as an app's are <app>_<tool>. */
 export const RESERVED: readonly string[] = TOP.name.not.enum;
 /** Who answers a tool's calls: the app's backend, or its open panel (the call waits for one to be open). */
 export const HANDLED_BY: readonly string[] = DEFS.tool.properties.handled_by.enum;
@@ -170,7 +170,7 @@ export class ManifestError extends Error {
   override name = "ManifestError";
 }
 
-/** (1.11) A manifest whose `galaxia` asks a newer protocol, refused as that before anything else of it is read
+/** (1.11) A manifest whose `lighthouse` asks a newer protocol, refused as that before anything else of it is read
  * (parseManifest): its message `tooNew`'s words alone, which the user is shown -- not a reader's refusal of a key or a
  * value only the newer protocol knows. */
 export class TooNewError extends ManifestError {
@@ -267,7 +267,7 @@ export function pollerCatalog(p: PollerDef, folder: string | null): Record<strin
   return entry;
 }
 
-/** (1.5) Its context source, [context_source] (galaxia_app.context_source; DESIGN.md "Steps 16-21", 3.6): run by the
+/** (1.5) Its context source, [context_source] (lighthouse_app.context_source; DESIGN.md "Steps 16-21", 3.6): run by the
  * agent layer, not the platform -- `entry` ("module:Class" in the app's folder), the types it puts in (`outputs`),
  * whether it is asked before calls (`before_call`), given the conversation's texts (`texts`: the `transcript`
  * capability), handed these types as they are stored (`watches`: each named by its `reads` capability), on in every
@@ -282,8 +282,8 @@ export interface ContextSourceDef {
 }
 
 /** Where the app's backend runs: `command`, a process of its own speaking Lighthouse's app protocol over its stdin and
- * stdout (galaxia_interface's protocol.py; `["python", "-m", "notepad.backend"]` for a program written with
- * galaxia_app, "python" the app's own environment's, else Lighthouse's); or `python`, a "module:Class" (the server's
+ * stdout (lighthouse_interface's protocol.py; `["python", "-m", "notepad.backend"]` for a program written with
+ * lighthouse_app, "python" the app's own environment's, else Lighthouse's); or `python`, a "module:Class" (the server's
  * app_backend.App) in the host's process. Neither: an app whose tools its panel answers. */
 export interface Backend {
   readonly python: string | null;
@@ -357,7 +357,7 @@ export function capabilitiesAsked(c: Capabilities): string[] {
 }
 
 /** One of the app's [[settings]] (protocol 1.2): what the user sets for the app on the Apps page, kept by the platform
- * per home (galaxia/platform/src/apps/settings.ts) and read by the app with `settings.get()`, its backend told of a
+ * per home (lighthouse/platform/src/apps/settings.ts) and read by the app with `settings.get()`, its backend told of a
  * change (`settings.on_change`). `type` one of SETTING_TYPES (a choice's `choices` its values); `default` its value
  * until the user sets one -- or, `from_config` naming a key of the home's config.toml ("platform.browser"), that key's
  * value the first time, where it has one. Its JSON is itself (Setting.to_dict). */
@@ -471,7 +471,7 @@ export interface Asked {
 
 /** `[agent]`: whether the app can be opened with an agent of its own -- a new agent attached to the new instance (not
  * the agent in focus attached); the gatherer's menus list it once, opened that way or alone as the user chose on the
- * Apps page (galaxia/platform/src/apps/settings.ts: with one, until they say not) -- and the name that agent is
+ * Apps page (lighthouse/platform/src/apps/settings.ts: with one, until they say not) -- and the name that agent is
  * given ({folder}: the instance's folder's name; {app}: its label). `offered` is the key; `start`, its older name, is
  * read too. */
 export interface Agent {
@@ -544,9 +544,9 @@ export interface Manifest {
   /** Apps it takes the place of: an instance of one of them -- the app gone (removed, or split into others) -- is
    * taken over by this one, as its backend says (App.takes_over), the app it was opened as no longer found. */
   readonly replaces: readonly string[];
-  /** The protocol version of Lighthouse's it needs ("1.0"), its manifest's `galaxia`; "" says none (any of the major the
+  /** The protocol version of Lighthouse's it needs ("1.0"), its manifest's `lighthouse`; "" says none (any of the major the
    * library it is written with speaks). `tooNew` refuses one a platform can't run. */
-  readonly galaxia: string;
+  readonly lighthouse: string;
   /** What it does with what a group's instance keeps when that group is merged into another (its `folded` handler), as
    * the merge asks first: one sentence, {from} and {to} the two groups' titles. "" says nothing of its own (the page
    * says its instance goes, or closes for the other group's). */
@@ -700,10 +700,10 @@ export const checkedOf = (m: Manifest): CheckedManifest => ({
   messages: m.messages,
 });
 
-/** Why a platform speaking `protocol` can't run the app: its manifest's `galaxia` names another major, or a newer
+/** Why a platform speaking `protocol` can't run the app: its manifest's `lighthouse` names another major, or a newer
  * minor -- in the words the user is shown, saying which; null: it can (or it names none). */
-export function tooNew(m: Pick<Manifest, "galaxia" | "label">, protocol: string = PROTOCOL): string | null {
-  const got = GALAXIA_VERSION.exec(m.galaxia || "");
+export function tooNew(m: Pick<Manifest, "lighthouse" | "label">, protocol: string = PROTOCOL): string | null {
+  const got = LIGHTHOUSE_VERSION.exec(m.lighthouse || "");
   if (!got) return null;
   const major = pyInt(got[1]),
     minor = pyInt(got[2]);
@@ -711,12 +711,12 @@ export function tooNew(m: Pick<Manifest, "galaxia" | "label">, protocol: string 
   const speaks = `${speaksMajor}.${speaksMinor}`;
   if (major !== speaksMajor)
     return (
-      `${m.label} is written for Lighthouse's app protocol ${m.galaxia}, and this Lighthouse speaks ${speaks}: ` +
+      `${m.label} is written for Lighthouse's app protocol ${m.lighthouse}, and this Lighthouse speaks ${speaks}: ` +
       `a different major version. ` +
       (major > speaksMajor ? "Update Lighthouse to run it." : "It needs updating to run here.")
     );
   if (minor > speaksMinor)
-    return `${m.label} needs Lighthouse's app protocol ${m.galaxia}, and this Lighthouse speaks ${speaks}: update Lighthouse to run it.`;
+    return `${m.label} needs Lighthouse's app protocol ${m.lighthouse}, and this Lighthouse speaks ${speaks}: update Lighthouse to run it.`;
   return null;
 }
 

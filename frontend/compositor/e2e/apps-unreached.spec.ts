@@ -25,7 +25,7 @@ async function outOfReach(
 
 /** The apps' ports, as the relay reads them. */
 async function appPorts(page: Page): Promise<string[]> {
-  const got = (await (await page.request.get("/_galaxia/relay/ports")).json()) as { apps: { port: number }[] };
+  const got = (await (await page.request.get("/_lighthouse/relay/ports")).json()) as { apps: { port: number }[] };
   return got.apps.map((a) => String(a.port));
 }
 
@@ -88,7 +88,7 @@ test("an app's port answered here by another program: not taken for this Lightho
   const notice = page.locator(".apps-unreached");
   await expect(notice).toBeVisible();
   await expect(notice.locator("strong")).toHaveText("This browser can't reach the apps' panels."); // (none counted)
-  expect(asked).toContain("/_galaxia/whose"); // (asked, and its answer not this Lighthouse's)
+  expect(asked).toContain("/_lighthouse/whose"); // (asked, and its answer not this Lighthouse's)
   await loadsAgain(page, () => (out = false));
 });
 

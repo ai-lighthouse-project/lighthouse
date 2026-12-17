@@ -12,7 +12,7 @@ name = "groups"
 label = "Groups"
 version = "1"
 description = "who shares context with whom: merge, split and move groups"
-galaxia = "1.4"
+lighthouse = "1.4"
 
 [panel]
 entry = "panel/dist/index.html"

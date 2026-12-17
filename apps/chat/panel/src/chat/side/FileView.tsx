@@ -5,8 +5,8 @@
 // file is opened (files.ts's `fileLines`), and again as a call new to it comes.
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { firstLine, plural } from "@galaxia/ui/format";
-import { ansiHtml, guessWeb, hlLines, hlPart, langOfPath } from "@galaxia/ui/highlight";
+import { firstLine, plural } from "@lighthouse/ui/format";
+import { ansiHtml, guessWeb, hlLines, hlPart, langOfPath } from "@lighthouse/ui/highlight";
 import { CallView, str } from "./CallView";
 import { CallImage } from "./image";
 import { Changed, FILE_KINDS, GitMark, KindMark, Stroke } from "./marks";

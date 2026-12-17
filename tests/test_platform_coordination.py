@@ -1,6 +1,6 @@
-"""Actors talking to one another and the gatherer agent (galaxia/agents/organization/, and the view's actors.py): the
-envelope a message goes in, the gatherer agent's role and instructions as its sessions are run with them, what `galaxia
-actors` asks (galaxia/cli/actors.py) and how the agent service answers -- each message typed to its receiver as Chat
+"""Actors talking to one another and the gatherer agent (lighthouse/agents/organization/, and the view's actors.py): the
+envelope a message goes in, the gatherer agent's role and instructions as its sessions are run with them, what `lighthouse
+actors` asks (lighthouse/cli/actors.py) and how the agent service answers -- each message typed to its receiver as Chat
 sends one, here to the fake ag of test_platform_sessions -- and the watches that tell an actor when another's turn is
 over. The gatherer's actors are given by the test (`agents`), as the view would read them; one test reads them from a
 real gatherer. With no application's side (the agent layer's NoApplication): what the platform adds -- the list's
@@ -27,34 +27,34 @@ from threading import Barrier
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses.base import Box  # noqa: E402
-from galaxia.cli import actors as cli  # noqa: E402
-from galaxia.agents import db as store  # noqa: E402
-from galaxia.agents.organization import groups
-from galaxia.agents.service import actors as coordination
-from galaxia.agents.service import messages as crew_messages
-from galaxia.agents.knowledge.history import senders as crew_senders
-from galaxia.agents.organization import reach as crew_reach
-from galaxia.agents.organization import scopes
-from galaxia.agents.service import guide
-from galaxia.agents.service import watches as crew_watches
-from galaxia.agents.execution.runtime import actions
-from galaxia.core import home
-from galaxia.agents.service import listing as view_actors  # noqa: E402
-from galaxia.agents.model import status as status_words
-from galaxia.agents.organization import members as store_groups
-from galaxia.agents.knowledge.agents import placement
-from galaxia.agents.knowledge.history import events as view_events
-from galaxia.agents.knowledge.agents import home as view_home
-from galaxia.agents.execution.runtime import sessions  # noqa: E402
-from galaxia.agents.protocols.agent_api import StartSpec  # noqa: E402
-from galaxia.agents.model.ports import NoApplication  # noqa: E402
-from galaxia.agents.model.errors import Refused  # noqa: E402
-from galaxia.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
-from galaxia.agents.knowledge.agents.agents import session_of  # noqa: E402
-from galaxia.agents.model.agent import Agent, Listed, RunPhase, Running  # noqa: E402
-from galaxia.agents.model.home_agent import HomeAgent, LatestTurn  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses.base import Box  # noqa: E402
+from lighthouse.cli import actors as cli  # noqa: E402
+from lighthouse.agents import db as store  # noqa: E402
+from lighthouse.agents.organization import groups
+from lighthouse.agents.service import actors as coordination
+from lighthouse.agents.service import messages as crew_messages
+from lighthouse.agents.knowledge.history import senders as crew_senders
+from lighthouse.agents.organization import reach as crew_reach
+from lighthouse.agents.organization import scopes
+from lighthouse.agents.service import guide
+from lighthouse.agents.service import watches as crew_watches
+from lighthouse.agents.execution.runtime import actions
+from lighthouse.core import home
+from lighthouse.agents.service import listing as view_actors  # noqa: E402
+from lighthouse.agents.model import status as status_words
+from lighthouse.agents.organization import members as store_groups
+from lighthouse.agents.knowledge.agents import placement
+from lighthouse.agents.knowledge.history import events as view_events
+from lighthouse.agents.knowledge.agents import home as view_home
+from lighthouse.agents.execution.runtime import sessions  # noqa: E402
+from lighthouse.agents.protocols.agent_api import StartSpec  # noqa: E402
+from lighthouse.agents.model.ports import NoApplication  # noqa: E402
+from lighthouse.agents.model.errors import Refused  # noqa: E402
+from lighthouse.agents.service.handlers import AgentParts, LocalAgentAPI  # noqa: E402
+from lighthouse.agents.knowledge.agents.agents import session_of  # noqa: E402
+from lighthouse.agents.model.agent import Agent, Listed, RunPhase, Running  # noqa: E402
+from lighthouse.agents.model.home_agent import HomeAgent, LatestTurn  # noqa: E402
 from test_platform_sessions import FAKE_AG, SessionsBase  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,8 +63,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # id: the fake agents of a test write one log, at once, so what one was sent is told apart by its pid, not by its
 # place after that process's argv (another's lines can land between)
 FAKE = FAKE_AG.replace('"claudecode": os.environ.get("CLAUDECODE")}',
-                       '"claudecode": os.environ.get("CLAUDECODE"), "actor": os.environ.get("GALAXIA_AGENT"), '
-                       '"platform": os.environ.get("GALAXIA_PLATFORM"), "pid": os.getpid()}')
+                       '"claudecode": os.environ.get("CLAUDECODE"), "actor": os.environ.get("LIGHTHOUSE_AGENT"), '
+                       '"platform": os.environ.get("LIGHTHOUSE_PLATFORM"), "pid": os.getpid()}')
 assert "json.dumps(what)" in FAKE                    # what the fake's headless protocol says it was sent
 FAKE = FAKE.replace("json.dumps(what)", 'json.dumps({**what, "pid": os.getpid()})')
 
@@ -83,10 +83,10 @@ class EnvelopeTest(unittest.TestCase):
                 ({"kind": "actor", "id": "1a2b3c4d-0000", "name": None}, "hi", {"from": "actor", "id": "1a2b3c4d-0000", "name": None})]:
             got = crew_senders.opened(crew_messages.envelope(sender, text))
             self.assertEqual(got, {**want, "text": text.strip()})
-        for old in ('Message from the coordinator agent (answer it with: galaxia actors send coordinator "..."):\n\nWait.',
-                    'Message from the gatherer agent (answer it with: galaxia actors send gatherer "..."):\n\nWait.',
-                    # (before the rename to Lighthouse)
-                    'Message from the coordinator agent (answer it with: galaxia agents send coordinator "..."):\n\nWait.'):
+        for old in ('Message from the coordinator agent (answer it with: galaxia actors send coordinator "..."):\n\nWait.',  # (stored before the rename)
+                    'Message from the gatherer agent (answer it with: galaxia actors send gatherer "..."):\n\nWait.',  # (stored before the rename)
+                    'Message from the coordinator agent (answer it with: galaxia agents send coordinator "..."):\n\nWait.',  # (stored before the rename)
+                    'Message from the coordinator agent (answer it with: lighthouse actors send coordinator "..."):\n\nWait.'):
             self.assertEqual(crew_senders.opened(old), {"from": "coordinator", "id": None, "name": None, "over": None,
                                                         "text": "Wait."})              # from before nodes: still its
         self.assertIsNone(crew_senders.opened("Message from someone:\n\nno"))
@@ -95,32 +95,31 @@ class EnvelopeTest(unittest.TestCase):
         self.assertEqual(crew_senders.opened(news), {"from": "update", "id": "1a2b3c4d-0000", "name": 'Fix "it"', "watch": 3,
                                                      "how": "its turn is over", "text": "It said last: done."})
         self.assertEqual(crew_senders.opened(crew_messages.update(4, "x", None, "it is closed", ""))["how"], "it is closed")
-        for before in ('Message from agent 1a2b (answer it with: galaxia agents send 1a2b "..."):\n\nhi',    # (stored before
-                       "Update (you asked with `galaxia agents when`, watch 2): agent 1a2b is done: its turn is over."):  # Lighthouse)
+        for before in ('Message from agent 1a2b (answer it with: galaxia agents send 1a2b "..."):\n\nhi',  # (stored before the rename)
+                       "Update (you asked with `galaxia agents when`, watch 2): agent 1a2b is done: its turn is over."):  # (stored before the rename)
             self.assertEqual(crew_senders.opened(before)["id"], "1a2b")
         one_line = " ".join(crew_messages.envelope({"kind": "actor", "id": "1a2b3c4d", "name": None}, "a\n\nb").split())
         self.assertEqual(crew_senders.opened(one_line), {"from": "actor", "id": "1a2b3c4d", "name": None, "text": "a b"})
         self.assertIsNone(crew_senders.opened("just a message"))
 
     def test_the_page_reads_envelopes_by_the_same_patterns(self):
-        # the list's and Chat's reading of them: frontend/packages/ui/src/envelope.ts (@galaxia/ui's)
+        # the list's and Chat's reading of them: frontend/packages/ui/src/envelope.ts (@lighthouse/ui's)
         with open(os.path.join(ROOT, "frontend", "packages", "ui", "src", "envelope.ts"), encoding="utf-8") as fh:
             page = fh.read()
         for name in ("ENVELOPE", "UPDATE"):
-            js = re.search(rf"^const {name} = /(.*)/;$", page, re.M).group(1)
+            js = re.search(rf"^const {name} = /(.*)/;(?: //.*)?$", page, re.M).group(1)
             self.assertEqual(js, getattr(crew_senders, name).pattern, name)
 
     def test_the_policy_shows_no_envelope_to_the_other_actors(self):
-        from galaxia.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
+        from lighthouse.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
         openings = ProactiveContextManagerConfig().unshared_openings
         for text in (crew_messages.envelope({"kind": "coordinator", "id": "c", "over": "g/F"}, "x"),
                      crew_messages.envelope({"kind": "actor", "id": "a", "name": None}, "x"),
                      crew_messages.update(1, "a", None, "its turn is over", ""),
                      # (as they were written before "Agent, not actor": stored, read again)
-                     'Message from actor a (answer it with: galaxia actors send a "..."):\n\nx',
-                     "Update (you asked with `galaxia actors when`, watch 1): actor a is done: its turn is over.",
-                     # (as they were written before the rename to Lighthouse)
-                     "Update (you asked with `galaxia agents when`, watch 1): agent a is done: its turn is over."):
+                     'Message from actor a (answer it with: galaxia actors send a "..."):\n\nx',  # (stored before the rename)
+                     "Update (you asked with `galaxia actors when`, watch 1): actor a is done: its turn is over.",  # (stored before the rename)
+                     "Update (you asked with `galaxia agents when`, watch 1): agent a is done: its turn is over."):  # (stored before the rename)
             self.assertTrue(text.startswith(openings), text)
 
     def test_the_answer_it_names_is_a_command_the_receiver_can_run(self):
@@ -170,8 +169,8 @@ class InstructionsTest(unittest.TestCase):
 
     def test_its_instructions_are_a_file_the_homes_own_copy_first(self):
         import tempfile
-        from galaxia.core import home
-        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.multiple(home, HOME=tmp, GALAXIA=tmp):
+        from lighthouse.core import home
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.multiple(home, HOME=tmp, LIGHTHOUSE=tmp):
             with open(guide.INSTRUCTIONS) as fh:
                 self.assertIn("{over}", fh.read())
             self.assertIn('You are a coordinator agent, over the folder "g"', guide.instructions("g"))
@@ -183,13 +182,12 @@ class InstructionsTest(unittest.TestCase):
     def test_every_actor_is_told_of_the_others_and_of_the_gatherer_agent(self):
         """The agent layer's actor guide (model/actor_guide.py), which every policy puts in its contexts -- the
         built-in's guide ends with it."""
-        from galaxia.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
-        from galaxia.agents.context.policies.proactive_context_manager.read.sections import guide as built_in_guide
-        from galaxia.agents.model.actor_guide import ACTOR_GUIDE as guide
+        from lighthouse.agents.context.policies.proactive_context_manager.config import ProactiveContextManagerConfig
+        from lighthouse.agents.context.policies.proactive_context_manager.read.sections import guide as built_in_guide
+        from lighthouse.agents.model.actor_guide import ACTOR_GUIDE as guide
         self.assertTrue(built_in_guide(ProactiveContextManagerConfig(), None).endswith("\n\n" + guide))
-        # (by the names an agent launched since the rename to Lighthouse has, and those one launched before has)
-        self.assertIn("lighthouse-coordination skill (galaxia-coordination where that is the one listed)", guide)
-        for route in ("lighthouse.agents inside lighthouse_exec (galaxia_exec where that is the one listed)",
+        self.assertIn("Use the lighthouse-coordination skill when available.", guide)
+        for route in ("lighthouse.agents inside lighthouse_exec, the agents_* tools",
                       "agents_* tools", "lighthouse agents --help"):
             self.assertIn(route, guide)
         for instruction in ("stop changing the shared files", "agents_send to coordinator (with_agents",
@@ -345,7 +343,7 @@ class CoordinationTest(CoordinationBase):
         log = self.until(lambda: [x for x in self.agent_log(row["session_id"]) if "argv" in x])[0]
         i = log["argv"].index("--append-system-prompt")
         self.assertEqual(log["argv"][i + 1], guide.instructions("g", row["session_id"]))
-        self.assertEqual(log["actor"], row["session_id"])                          # who it is, for its own `galaxia actors`
+        self.assertEqual(log["actor"], row["session_id"])                          # who it is, for its own `lighthouse actors`
         sent = self.until(lambda: self.messages(row["session_id"]))
         self.assertEqual(crew_senders.opened(sent[0])["from"], "actor")
         self.assertEqual([r["session_id"] for r in map(session_of, self.s.list()) if r.get("role")], [row["session_id"]])
@@ -382,8 +380,8 @@ class CoordinationTest(CoordinationBase):
         """(2026-12-15) Its folder is that machine's: the instance that runs the agent it is like starts it (its
         platform's agents.create, through the router) and is given its first message (AgentAPI's send). That instance
         not reached: refused, saying so, and nothing started here."""
-        from galaxia.agents.execution.runtime import agents as rows, instances
-        from galaxia.agents.model.errors import Refused
+        from lighthouse.agents.execution.runtime import agents as rows, instances
+        from lighthouse.agents.model.errors import Refused
         there = os.path.join(self.tmp.name, "there")
         os.makedirs(there)
         c = self.s.create("g", there, permission_mode="acceptEdits", harness="claude").id
@@ -413,7 +411,7 @@ class CoordinationTest(CoordinationBase):
     def _owners(self, owners, own="inst-here", removed=False):
         """(2026-12-15) This instance `own`; each agent of `owners` ({agent: instance}) run by that instance, every
         other by this one; `removed`: those of other instances removed from the server (agents.py's `gone`)."""
-        from galaxia.agents.execution.runtime import agents as rows, instances
+        from lighthouse.agents.execution.runtime import agents as rows, instances
         of = lambda a: owners.get(a, own)                                      # noqa: E731
         stack = contextlib.ExitStack()
         stack.enter_context(unittest.mock.patch.object(rows, "own_instance", own))
@@ -426,7 +424,7 @@ class CoordinationTest(CoordinationBase):
 
     def _asked(self, answer=None, raised=None):
         """instances.py's `ask` stood in for: each ask kept, `answer` given (or `raised` raised) -> the asks."""
-        from galaxia.agents.execution.runtime import instances
+        from lighthouse.agents.execution.runtime import instances
         asked = []
 
         def ask(to, call, args):
@@ -444,7 +442,7 @@ class CoordinationTest(CoordinationBase):
         (instances.py's DELIVER, through the router) with ids alone -- who asks, whom, the group the router checks --
         never a sender's words or name; how its session took it there is the answer. Kept as sent here, nothing typed
         here."""
-        from galaxia.agents.execution.runtime import instances
+        from lighthouse.agents.execution.runtime import instances
         asked = self._asked({"status": "running", "terminal": True, "waits": coordination.WAITS_TURN})
         with self._owners({self.b: "inst-b"}):
             got = self.coordination.send(self.a, self.b[:6], "I am changing page.html: leave it to me.")
@@ -479,8 +477,8 @@ class CoordinationTest(CoordinationBase):
         ask, a data server too old to check it, or an answer that is no delivery's: CoordinationError naming the
         instance, its words in it; its terminal there unable to take it: NotAtBox, as for one here; its instance
         removed from the server: refused plainly, nothing asked. None kept as sent, none taken as delivered."""
-        from galaxia.agents.model.errors import Refused as ApiRefused
-        from galaxia.utils import rpc
+        from lighthouse.agents.model.errors import Refused as ApiRefused
+        from lighthouse.utils import rpc
         failures = [(ApiRefused("the Lighthouse instance vm is not connected to the server"), "not connected"),
                     (ApiRefused("the Lighthouse instance inst-b went before it answered deliver: whether it was done is "
                                 "not known"), "whether it was done is not known"),
@@ -571,9 +569,9 @@ class CoordinationTest(CoordinationBase):
         """(2026-12-15) process.py's `_routed`: DELIVER answered by coordination's `deliver_routed`, the asking
         instance as the router named it; a refusal back as refused; a message box that cannot take it, its `box`
         with it (what the sender's instance makes NotAtBox again)."""
-        from galaxia.agents.execution.runtime import instances
-        from galaxia.agents.service import process
-        from galaxia.utils import rpc
+        from lighthouse.agents.execution.runtime import instances
+        from lighthouse.agents.service import process
+        from lighthouse.utils import rpc
 
         class Daemon:
             local = types.SimpleNamespace(parts=types.SimpleNamespace(coordination=self.coordination,
@@ -608,7 +606,7 @@ class CoordinationTest(CoordinationBase):
 
     def test_who_started_a_new_actor_is_kept_in_its_channel_and_shown(self):
         """Step 26: its `started_by` record, in its channel before its first message -- which the home's reads give as
-        its `started_by`, and `galaxia actors` shows."""
+        its `started_by`, and `lighthouse actors` shows."""
         got = self.coordination.new(self.a, "Write the tests.")
         new = got["actor"]["channel"]
         self.assertEqual(got["actor"]["started_by"], self.a)
@@ -751,8 +749,8 @@ class SetRoleTest(CoordinationBase):
         return [said for _, ch, said in self.roles if ch == channel]
 
     def test_an_actor_made_a_coordinator_agent_while_it_runs_is_told_nothing_at_launch(self):
-        from galaxia.agents.organization import roles
-        from galaxia.agents.model.scope import Scope
+        from lighthouse.agents.organization import roles
+        from lighthouse.agents.model.scope import Scope
         self.api.set_role(self.a, "coordinator")
         self.assertEqual(self.api.session(self.a)["role"], "coordinator")
         self.assertEqual(self.records_of(self.a), [{"role": "coordinator", "lead": True}])
@@ -772,8 +770,8 @@ class SetRoleTest(CoordinationBase):
         self.assertNotEqual(guide.instructions("g", self.b), "")            # (any other's: its instructions)
 
     def test_one_made_ordinary_again_loses_its_scope_and_its_record_says_so(self):
-        from galaxia.agents.organization import kept_scopes
-        from galaxia.agents.model.scope import Scope
+        from lighthouse.agents.organization import kept_scopes
+        from lighthouse.agents.model.scope import Scope
         crew = self.start_crew("g")["session_id"]                       # the user's, from its start
         self.coordination.set_scope(crew, Scope(agents=[self.b], label="Docs"))
         self.api.set_role(crew, None)
@@ -787,7 +785,7 @@ class SetRoleTest(CoordinationBase):
         self.assertEqual(len([r for r in self.records_of(crew) if r == {"role": None}]), 1)
 
     def test_a_lead_and_its_group_s_coordinator_agent_reach_each_other(self):
-        from galaxia.agents.model.scope import Scope
+        from lighthouse.agents.model.scope import Scope
         crew = self.start_crew("g")["session_id"]                        # over the group g (its scope never set)
         self.api.set_role(self.a, "coordinator")                         # A leads B in a folder of g, as the platform
         self.coordination.set_scope(self.a, Scope(agents=[self.a, self.b], label="g/Fix the editor"))  # sets it
@@ -801,7 +799,7 @@ class SetRoleTest(CoordinationBase):
         self.assertEqual(view_actors.coordinators_of(self.coordination, self.a)["over"], [])
 
     def test_another_role_or_agent_is_refused(self):
-        from galaxia.agents.model.errors import Invalid, NotFound
+        from lighthouse.agents.model.errors import Invalid, NotFound
         with self.assertRaises(Invalid):
             self.api.set_role(self.a, "manager")
         with self.assertRaises(NotFound):
@@ -815,7 +813,7 @@ class FolderReachTest(CoordinationBase):
     those of its own group."""
 
     def test_a_folder_s_coordinator_agent_reaches_its_actors_of_every_group(self):
-        from galaxia.agents.model.scope import Scope
+        from lighthouse.agents.model.scope import Scope
         other = self.s.create("h", self.work, harness="claude").id       # an actor of another group, filed in the folder
         self.names[other] = "Plot the figures"
         crew = self.start_crew("g")["session_id"]
@@ -837,7 +835,7 @@ def _plain(v):
 
 
 class AppWatches:
-    """(37.3c) What the galaxia app does of watches (apps/galaxia/agent_tools/keeper.py), against the agent layer's
+    """(37.3c) What the lighthouse app does of watches (apps/lighthouse/agent_tools/keeper.py), against the agent layer's
     AgentAPI as the platform asks it (the grants aside: the platform's to check): the watches kept here, looked at and
     told by `watch_look` and `watch_tell` -- so what the agent layer looks at and tells is tested as the app uses it."""
 
@@ -889,8 +887,8 @@ class AppWatches:
 
 
 class _FakePlatform:
-    """(37.3c) The platform as `galaxia actors` asks it (POST /api/apps/agent/call {actor, tool, args}): the run's token
-    checked by `run_of` (403 in its words, as the platform's routes), then the galaxia app's tool actors_<op> -- the
+    """(37.3c) The platform as `lighthouse actors` asks it (POST /api/apps/agent/call {actor, tool, args}): the run's token
+    checked by `run_of` (403 in its words, as the platform's routes), then the lighthouse app's tool actors_<op> -- the
     agent layer's call made as the agent (the app's actors.call_as: AgentAPI, the platform its caller), answered as the
     tool answers (its JSON, nulls left out; a refusal the tool's error, in the agent layer's words); its watches the
     app's own (AppWatches)."""
@@ -898,9 +896,9 @@ class _FakePlatform:
     def __init__(self, api):
         import http.server
         import threading
-        from galaxia.agents.model.errors import AgentAPIError
-        from galaxia.agents.service import callers
-        from galaxia.utils import run_token as tokens
+        from lighthouse.agents.model.errors import AgentAPIError
+        from lighthouse.agents.service import callers
+        from lighthouse.utils import run_token as tokens
         me = self
         self.api, self.watching, self.asked = api, AppWatches(api), []
 
@@ -950,7 +948,7 @@ class WatchBase(CoordinationBase):
     def setUp(self):
         super().setUp()
         self.coordinator = self.start_crew("g")["session_id"]
-        self.app = AppWatches(self.api)               # (37.3c: the galaxia app's, the agent layer's look and telling)
+        self.app = AppWatches(self.api)               # (37.3c: the lighthouse app's, the agent layer's look and telling)
 
     def told(self):
         return [crew_senders.opened(m) for m in self.messages(self.coordinator)]
@@ -1034,7 +1032,7 @@ class WatchTest(WatchBase):
 
 
 class WatchLookTest(WatchBase):
-    """(37.3a, 37.3c) The galaxia app's watches through AgentAPI: a look at each (`watch_look`) and its telling
+    """(37.3a, 37.3c) The lighthouse app's watches through AgentAPI: a look at each (`watch_look`) and its telling
     (`watch_tell`) -- what its watcher is told word for word; a busy box said, nothing typed, the end it missed told at
     a later look; a closed watcher opened again by the news, as any message to a closed actor opens it."""
 
@@ -1083,7 +1081,7 @@ class WatchLookTest(WatchBase):
 
 
 class HandingTest(WatchBase):
-    """(37.3b, 37.3c) The watches of a home from before 37.3b, in the agent layer's table, handed over to the galaxia
+    """(37.3b, 37.3c) The watches of a home from before 37.3b, in the agent layer's table, handed over to the lighthouse
     app: each once, word for word, its number kept; one handed out and not kept handed out again; the table dropped
     once nothing waits in it (the last kept), never made again, a second start not failing on it."""
 
@@ -1127,7 +1125,7 @@ class HandingTest(WatchBase):
         self.assertFalse(crew_watches._there())                                            # never made again
 
     def test_find_shows_the_target_as_the_list_shows_it(self):
-        """(10.32) actors_find's `shown`: what the galaxia app's when and watches answer."""
+        """(10.32) actors_find's `shown`: what the lighthouse app's when and watches answer."""
         shown = self.api.actors_find(self.b, shown=True, actor=self.coordinator)["shown"]
         listed = next(a for a in self.api.actors_list(all=True, actor=self.coordinator)["actors"] if a["id"] == self.b)
         for k in ("id", "channel", "link", "name", "status", "harness", "cwd"):
@@ -1142,7 +1140,7 @@ class WaitTest(CoordinationBase):
 
     def setUp(self):
         super().setUp()
-        from galaxia.agents.service import waits
+        from lighthouse.agents.service import waits
         for target, name, value in ((waits, "LOOK", 0.02), (crew_watches, "WATCH_GRACE", 0.5)):
             p = unittest.mock.patch.object(target, name, value)
             p.start()
@@ -1194,14 +1192,14 @@ class WaitTest(CoordinationBase):
             whole = self.api.actors_wait([self.b], seconds=5, actor=self.a)   # the agent service stopping: at once
         self.assertLess(time.time() - begun, 0.2)
         self.assertFalse(whole["actors"][0]["done"])
-        from galaxia.agents.service import waits
+        from lighthouse.agents.service import waits
         self.assertEqual(whole.get("cut"), waits.CUT)                     # (10.31) said cut: its caller asks again
 
     def test_it_ends_once_its_request_is_stopped(self):
         """Its caller no longer there for its answer -- the platform cancelled the call (a harness's Esc on the tool
         call), or hung up -- or the agent service stopping gracefully (37.3a) (utils/rpc's `current().ending()`): it
         ends at its next look, saying where each one is."""
-        from galaxia.utils import rpc
+        from lighthouse.utils import rpc
         self.status[self.b] = status_words.RUNNING
         set_at = time.time()
         until = set_at + 0.2
@@ -1233,7 +1231,7 @@ class WaitTest(CoordinationBase):
         self.assertGreaterEqual(took, 0.4)
 
     def test_an_actor_the_asker_does_not_reach_is_refused(self):
-        from galaxia.agents.model.errors import Refused
+        from lighthouse.agents.model.errors import Refused
         other = self.s.create("h", self.work, harness="claude").id         # of another group
         for refs, why in (([other], f"no agent {other}"), ([self.a], "that is you"), ([], "wait on which agents")):
             with self.assertRaisesRegex(Refused, why):
@@ -1270,7 +1268,7 @@ class CloseTest(CoordinationBase):
         self.assertEqual(self.stopped, [self.a])
 
     def test_an_actor_closes_one_it_started_and_no_other(self):
-        from galaxia.agents.model.errors import Refused
+        from lighthouse.agents.model.errors import Refused
         sub = self.coordination.new(self.a, "Port the parser.", subagent=True)["actor"]["channel"]
         self.status[sub] = status_words.RUNNING
         got = self.api.actors_close(sub[:8], actor=self.a)                # now, at work or not
@@ -1283,8 +1281,8 @@ class CloseTest(CoordinationBase):
         self.assertEqual(self.stopped, [sub])
 
     def test_a_coordinator_agent_closes_one_in_its_scope(self):
-        from galaxia.agents.model.errors import Refused
-        from galaxia.agents.model.scope import Scope
+        from lighthouse.agents.model.errors import Refused
+        from lighthouse.agents.model.scope import Scope
         crew = self.start_crew("g")["session_id"]
         self.coordination.set_scope(crew, Scope(agents=[self.b], label="Docs"))
         self.assertTrue(self.api.actors_close(self.b, actor=crew)["closed"])
@@ -1348,7 +1346,7 @@ class SubagentCloseTest(CoordinationBase):
         return next(r.agent for r in self.s.list() if r.agent.id == ch)
 
     def test_the_open_ones_are_handed_over_and_the_agent_service_closes_none_itself(self):
-        """(37.3b) `subagents_handover`: the subagents open now, not started to stay, not touched -- the galaxia app's
+        """(37.3b) `subagents_handover`: the subagents open now, not started to stay, not touched -- the lighthouse app's
         to close; the agent service's own look no longer closes any."""
         sub = self.started()
         stays = self.started("Port the lexer.", stay=True)
@@ -1523,7 +1521,7 @@ class SubagentCloseTest(CoordinationBase):
 
 
 class CommandTest(CoordinationBase):
-    """`galaxia actors`, as an actor's shell runs it: (37.3c) every op asked of the galaxia app's tools through the
+    """`lighthouse actors`, as an actor's shell runs it: (37.3c) every op asked of the lighthouse app's tools through the
     platform -- here a stand-in for it (_FakePlatform: the run's token checked by `run_of`, the agent layer's call made
     as the agent), the test's agent layer behind it. (The list's folders: the command's own tests' and the platform's.)"""
 
@@ -1538,24 +1536,24 @@ class CommandTest(CoordinationBase):
 
     def run_cli(self, *args, env=None):
         out, err = io.StringIO(), io.StringIO()
-        base = {"GALAXIA_PLATFORM": self.url, "CLAUDE_CODE_SESSION_ID": self.a, "GALAXIA_HOME": home.HOME}
+        base = {"LIGHTHOUSE_PLATFORM": self.url, "CLAUDE_CODE_SESSION_ID": self.a, "LIGHTHOUSE_HOME": home.HOME}
         with unittest.mock.patch.dict(os.environ, base), redirect_stdout(out), redirect_stderr(err):
-            for v in ("CODEX_THREAD_ID", "GALAXIA_AGENT", "GALAXIA_RUN_TOKEN"):
+            for v in ("CODEX_THREAD_ID", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_RUN_TOKEN"):
                 os.environ.pop(v, None)
             os.environ.update(env or {})
             code = cli.main(list(args))
         return code, out.getvalue(), err.getvalue()
 
     def test_the_command_leaves_no_database_unclosed(self):
-        """`galaxia actors` in a process of its own, as an actor's shell runs it, every warning of a resource left
+        """`lighthouse actors` in a process of its own, as an actor's shell runs it, every warning of a resource left
         open shown and the garbage collected before it ends: none -- a connection left to the collector says so on
         the command's stderr at a moment no one chose (what made CommandTest's `err == ""` fail at random)."""
         import subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        run = ("import gc, sys; from galaxia.cli import actors as cli; code = cli.main(sys.argv[1:]); "
+        run = ("import gc, sys; from lighthouse.cli import actors as cli; code = cli.main(sys.argv[1:]); "
                "gc.collect(); sys.exit(code)")
-        env = {k: v for k, v in os.environ.items() if k not in ("CODEX_THREAD_ID", "GALAXIA_AGENT", "GALAXIA_RUN_TOKEN")}
-        env.update({"GALAXIA_PLATFORM": self.url, "CLAUDE_CODE_SESSION_ID": self.a, "GALAXIA_HOME": home.HOME,
+        env = {k: v for k, v in os.environ.items() if k not in ("CODEX_THREAD_ID", "LIGHTHOUSE_AGENT", "LIGHTHOUSE_RUN_TOKEN")}
+        env.update({"LIGHTHOUSE_PLATFORM": self.url, "CLAUDE_CODE_SESSION_ID": self.a, "LIGHTHOUSE_HOME": home.HOME,
                     "PYTHONPATH": root})
         for args in ([], ["--json", "list"], ["show", self.b[:8]]):
             done = subprocess.run([sys.executable, "-W", "always::ResourceWarning", "-X", "tracemalloc=10", "-c", run,
@@ -1625,7 +1623,7 @@ class CommandTest(CoordinationBase):
         self.assertEqual(stopped, [new, self.a])
 
     def test_an_actor_on_a_branch_is_refused(self):
-        """(An older `galaxia`'s --branch and --approve, which the platform refused saying agent branches were removed,
+        """(An older `lighthouse`'s --branch and --approve, which the platform refused saying agent branches were removed,
         until step 22.5b's full restart: the command has no such flag.)"""
         before = len(self.s.list())
         code, _, err = self.run_cli("new", "--branch", "--cwd", self.work, "Go.")       # ag's own: no such flag now
@@ -1640,7 +1638,7 @@ class CommandTest(CoordinationBase):
         code, _, err = self.run_cli("list", env={"CLAUDE_CODE_SESSION_ID": ""})
         self.assertIn("which agent asks?", err)
         for op in ("folders", "list"):                                      # (37.3c: every op the platform's)
-            code, _, err = self.run_cli(op, env={"GALAXIA_PLATFORM": "http://127.0.0.1:1"})
+            code, _, err = self.run_cli(op, env={"LIGHTHOUSE_PLATFORM": "http://127.0.0.1:1"})
             self.assertEqual(code, 1)
             self.assertIn("no platform answers at http://127.0.0.1:1", err)
 
@@ -1651,7 +1649,7 @@ class CommandTest(CoordinationBase):
 
         def only_tcp(family=socket.AF_INET, *a, **kw):
             if family == socket.AF_UNIX:
-                raise AssertionError("galaxia actors opened a unix socket")
+                raise AssertionError("lighthouse actors opened a unix socket")
             return real(family, *a, **kw)
         with unittest.mock.patch.object(socket, "socket", side_effect=only_tcp):
             for args in (("list",), ("show", self.b[:8]), ("send", self.b[:8], "hi"), ("coordinators",)):
@@ -1675,41 +1673,41 @@ class CommandTest(CoordinationBase):
         self.assertIn("a sandbox keeps this command from reaching the platform", err)
 
     def test_the_agent_the_command_runs_in_is_the_platform_s_else_its_harness_s(self):
-        """GALAXIA_AGENT first: the id every part of Lighthouse knows the agent by. A codex thread's id is not the agent's
+        """LIGHTHOUSE_AGENT first: the id every part of Lighthouse knows the agent by. A codex thread's id is not the agent's
         (it is kept as its `harness_id` only once the agent is reopened); its harness's id is asked as only where the
         platform did not start the harness."""
-        self.assertEqual(cli.actor_id({"CODEX_THREAD_ID": "t", "GALAXIA_AGENT": "x"}), "x")
-        self.assertEqual(cli.actor_id({"CLAUDE_CODE_SESSION_ID": "c", "GALAXIA_AGENT": "x"}), "x")
+        self.assertEqual(cli.actor_id({"CODEX_THREAD_ID": "t", "LIGHTHOUSE_AGENT": "x"}), "x")
+        self.assertEqual(cli.actor_id({"CLAUDE_CODE_SESSION_ID": "c", "LIGHTHOUSE_AGENT": "x"}), "x")
         self.assertEqual(cli.actor_id({"CODEX_THREAD_ID": "t"}), "t")
-        self.assertEqual(cli.actor_id({"GALAXIA_AGENT": "x"}, given="me"), "me")
+        self.assertEqual(cli.actor_id({"LIGHTHOUSE_AGENT": "x"}, given="me"), "me")
         self.assertIsNone(cli.actor_id({}))
-        from galaxia.cli.pylib import agapps                              # agapps asks as the same, by the same list
+        from lighthouse.cli.pylib import agapps                              # agapps asks as the same, by the same list
         self.assertEqual(agapps.ACTOR_VARS, cli.ACTOR_VARS)
-        with unittest.mock.patch.dict(os.environ, {"CODEX_THREAD_ID": "t", "GALAXIA_AGENT": "x"}):
+        with unittest.mock.patch.dict(os.environ, {"CODEX_THREAD_ID": "t", "LIGHTHOUSE_AGENT": "x"}):
             self.assertEqual(agapps.actor(), "x")
 
     def test_a_codex_agent_never_reopened_asks_from_its_shell_with_its_run_s_token_or_none(self):
         """A codex agent the platform started, in a terminal and never reopened: its row has no `harness_id`, so its
-        thread's id names no agent. Its shell's `galaxia actors` asks as GALAXIA_AGENT, and is answered as it -- a run
+        thread's id names no agent. Its shell's `lighthouse actors` asks as LIGHTHOUSE_AGENT, and is answered as it -- a run
         from before run tokens (none), and one given a token."""
-        from galaxia.agents import db
-        from galaxia.agents.execution.runtime import run_tokens
+        from lighthouse.agents import db
+        from lighthouse.agents.execution.runtime import run_tokens
         codex = self.s.create("g", self.work, harness="codex").id
         self.names[codex] = "Port the parser"
         with db.transaction(run_tokens.TABLE) as conn:                  # a run from before run tokens: no row
             run_tokens.forget(conn, codex)
         thread = "01a24e2c-8557-7342-8455-310d72c9d75d"
-        shell = {"CLAUDE_CODE_SESSION_ID": "", "CODEX_THREAD_ID": thread, "GALAXIA_AGENT": codex}
+        shell = {"CLAUDE_CODE_SESSION_ID": "", "CODEX_THREAD_ID": thread, "LIGHTHOUSE_AGENT": codex}
         for given in (False, True):                                     # (its run given a token only then)
             with self.subTest(token=given):
-                env = {**shell, **({"GALAXIA_RUN_TOKEN": run_tokens.mint(codex)} if given else {})}
+                env = {**shell, **({"LIGHTHOUSE_RUN_TOKEN": run_tokens.mint(codex)} if given else {})}
                 code, out, err = self.run_cli("--json", "list", env=env)
                 self.assertEqual((code, err), (0, ""))
                 self.assertEqual(json.loads(out)["you"], codex)
                 code, out, err = self.run_cli("send", self.b[:8], "from", "codex", env=env)
                 self.assertEqual((code, err), (0, ""))
                 self.assertIn(f'Sent to agent {self.b} ("Write the docs")', out)
-        code, _, err = self.run_cli("list", env={**shell, "GALAXIA_AGENT": ""})    # its thread's id: no agent's
+        code, _, err = self.run_cli("list", env={**shell, "LIGHTHOUSE_AGENT": ""})    # its thread's id: no agent's
         self.assertEqual(code, 1)
         self.assertIn(f"no agent {thread}", err)
 
@@ -1765,7 +1763,7 @@ class RealGathererTest(unittest.TestCase):
         never come: what it said is read from it (an actors_wait's reply, step 26). One that broke off (a turn's call
         since, no end) does not count."""
         from replies import insert
-        from galaxia.agents.execution.harnesses import records
+        from lighthouse.agents.execution.harnesses import records
         user = {"type": "user_message", "payload": {"role": "user", "content": [{"type": "text", "text": "count the lines"}]}}
         close = {"type": "tool_use", "id": "t1", "name": "mcp__ag-apps__actors_close", "input": {}}
         made = {"type": "model_call", "payload": {"kind": "turn", "harness": "claude"}}

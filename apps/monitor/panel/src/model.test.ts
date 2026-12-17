@@ -1,10 +1,10 @@
 // The Monitor's view-model and the list's rules it reads: a column for each group of the list with actors, in the
 // Monitor's order, Saved's cards under their folders, the actor shown and those open marked, a card's signature.
-import { listFrom } from "@galaxia/ui/home/list";
+import { listFrom } from "@lighthouse/ui/home/list";
 import { describe, expect, it } from "vitest";
 import { buildMonitor } from "./model";
 import { seenOf, statusOf } from "./rules";
-import { sessionOf } from "@galaxia/ui/home/testing";
+import { sessionOf } from "@lighthouse/ui/home/testing";
 import { actor, ctxOf, gatherer, homeOf } from "./testing";
 
 const mv = { folded: new Set<string>(), got: new Map(), avatarMode: "acting" };

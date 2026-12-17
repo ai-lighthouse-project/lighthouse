@@ -1,7 +1,7 @@
 // panel_start_speed.py's driver: each side's page loaded, a round of each in turn, in a browser that loaded it before
 // (its localStorage kept). Every document -- the page's and each panel's frame -- is given a watcher before its own
 // script (an init script, which runs in every frame): one clock for all (performance.timeOrigin + now), the first
-// frame where each of its marks holds, its Galaxia.connect resolved, and each press's own time (its event's timeStamp,
+// frame where each of its marks holds, its Lighthouse.connect resolved, and each press's own time (its event's timeStamp,
 // the browser's: a press waiting behind a busy main thread counts its wait). Run from a checkout's frontend/compositor.
 //
 //   tab        the page's own: its tab bar's first tab drawn                         (from the navigation)
@@ -10,7 +10,7 @@
 //   sidebar    the Sidebar's rows drawn in its frame (a load with ?sidebar)
 //   chat       Chat's pane: the shown actor's latest message drawn in its frame
 //   made.<app> each panel's frame made (its document's navigation started)
-//   conn.<app> each panel's Galaxia.connect resolved, in its frame
+//   conn.<app> each panel's Lighthouse.connect resolved, in its frame
 //   launcher   "+" pressed (LAUNCH_AT ms from the navigation, or `drawn`: once the list and Chat are) to the new tab's
 //              box in focus, its "In" chip drawn                                     (from the press)
 //   monitor    the top bar's full-screen button to the Monitor's cards drawn
@@ -62,7 +62,7 @@ const WATCH = (asks) => {
   );
   // its kit's connect, resolved
   let G;
-  Object.defineProperty(window, "Galaxia", {
+  Object.defineProperty(window, "Lighthouse", {
     configurable: true,
     get: () => G,
     set: (v) => {

@@ -14,4 +14,4 @@ export { chat, type Chat, type ChatViewDef, type ChatFeed, type AddedView, type 
 export { terminal, type Terminal } from "./terminal";
 export { details, type Details, type DetailsFeed } from "./details";
 export { transcript, type Transcript, type Followed } from "./transcript";
-export { galaxia, type PanelGalaxia, type PageGalaxia } from "./galaxia";
+export { lighthouse, type PanelLighthouse, type PageLighthouse } from "./lighthouse";

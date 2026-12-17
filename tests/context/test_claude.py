@@ -1,6 +1,6 @@
 """The claude harness: Claude Code's Anthropic Messages API messages as the context manager's
-events and back (`galaxia/agents/execution/harnesses/claude/adaptor.py`), and the hook that routes its model
-calls (`galaxia/agents/execution/harnesses/claude/hook.py`). Behind the hook, a fake
+events and back (`lighthouse/agents/execution/harnesses/claude/adaptor.py`), and the hook that routes its model
+calls (`lighthouse/agents/execution/harnesses/claude/hook.py`). Behind the hook, a fake
 server client; nothing of the context manager is imported here."""
 
 import asyncio
@@ -13,13 +13,13 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.model_calls.relays import HookServers  # noqa: E402
-from galaxia.agents.execution.harnesses.launching import Run  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import adaptor as back  # noqa: E402
-from galaxia.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as claude  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.model_calls.relays import HookServers  # noqa: E402
+from lighthouse.agents.execution.harnesses.launching import Run  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as back  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude.adaptor import ClaudeAdaptor  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_ag  # noqa: E402
 from context_lines import Requests, Typed  # noqa: E402
 
 USER_MESSAGE, AGENT_MESSAGE, TOOL_CALL, TOOL_OUTPUT, CONTEXT, AGENT_REASONING = claude.OUTPUTS
@@ -1172,7 +1172,7 @@ class GatewayTest(unittest.TestCase):
             claude_ag.ClaudeHook(context=Requests(lambda gatherer: FakeClient()), system_messages="x")
 
     def test_the_launcher_passes_the_setting_only_when_set(self):
-        from galaxia.agents.execution.harnesses.claude import launcher as launch
+        from lighthouse.agents.execution.harnesses.claude import launcher as launch
         seen = []
 
         class Servers:
@@ -1201,7 +1201,7 @@ class TraceAnswerTest(unittest.TestCase):
         return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode()
 
     def test_a_stream_is_put_together(self):
-        from galaxia.agents.execution.model_calls.trace import response_of
+        from lighthouse.agents.execution.model_calls.trace import response_of
         raw = self.sse(
             {"type": "message_start", "message": {"id": "msg_1", "usage": {
                 "input_tokens": 10, "cache_read_input_tokens": 100, "cache_creation_input_tokens": 5, "output_tokens": 1}}},
@@ -1225,7 +1225,7 @@ class TraceAnswerTest(unittest.TestCase):
                                             "output_tokens": 42, "reasoning_output_tokens": 0, "total_tokens": 157})
 
     def test_a_json_answer_and_an_error(self):
-        from galaxia.agents.execution.model_calls.trace import response_of
+        from lighthouse.agents.execution.model_calls.trace import response_of
         body = {"type": "message", "id": "msg_2", "stop_reason": "end_turn",
                 "content": [{"type": "text", "text": "7"}], "usage": {"input_tokens": 3, "output_tokens": 1}}
         r = response_of(json.dumps(body).encode())
@@ -1237,7 +1237,7 @@ class TraceAnswerTest(unittest.TestCase):
 
 class LauncherTraceTest(unittest.TestCase):
     def test_trace_root_is_handed_to_the_hook_server_with_claude_codes_session_header(self):
-        from galaxia.agents.execution.harnesses.claude import launcher as launch
+        from lighthouse.agents.execution.harnesses.claude import launcher as launch
         seen = {}
 
         class Servers:
@@ -1260,7 +1260,7 @@ class LauncherTraceTest(unittest.TestCase):
         self.assertIn("model trace: /tmp/tr", out.notes)
 
     def test_claude_code_is_asked_to_say_what_each_call_is(self):
-        from galaxia.agents.execution.harnesses.claude import launcher as launch
+        from lighthouse.agents.execution.harnesses.claude import launcher as launch
 
         class Servers:
             serving = HookServers.serving                  # the real one, over these

@@ -11,11 +11,11 @@ name = "chat"
 label = "Chat"
 version = "1"
 description = "every agent's pane: conversation, terminal and history"
-galaxia = "1.13"
+lighthouse = "1.13"
 # For every agent (1.13): how Chat shows an agent's replies -- each kind of markdown, math, diagram, picture, link and
 # live page it draws -- and its tool chat_say, told to and given every agent. Kept short: told before the list of
 # apps, it must fit the start of the platform's instructions that a harness keeps (Claude Code: 4,096 characters;
-# galaxia/platform/src/agents/told.ts's `instructions`, test/agent_skills.test.ts).
+# lighthouse/platform/src/agents/told.ts's `instructions`, test/agent_skills.test.ts).
 access = "all"
 instructions = '''
 Chat draws your replies' markdown, GitHub's (tables, code coloured by language, ~~strikethrough~~ with double tildes, `> [!NOTE]` or `> [!WARNING]` alerts), LaTeX math (`$...$`, `$$...$$`, ```math) and a ```mermaid block as the diagram it says: for a flowchart, a sequence of calls or a state machine, write Mermaid rather than drawing it in text. `![what it shows](/absolute/path.png)` (or `~/...`) draws an image file from your machine: show a screenshot or plot that way, not only its path. A path alone in inline code opens the file; a link a tool gives you (`ag://agents/<id>`, an app's, a folder's) opens it in Lighthouse. Raw HTML shows as text but for <br>, <details>, <summary>, <kbd>, <sub> and <sup>. A ```html block (its info string just html) is drawn as a live page in your reply: its scripts run, it may load from the internet, sandboxed (no forms, dialogs or storage), its <html> data-theme="light" or "dark". Use one for a plot or a visualization, with a <title> naming it: Chat lists it by that name. To show HTML as code instead, write ```html source.
@@ -33,7 +33,7 @@ line = "Page error: {error}"
 
 # chat_say (1.13: a tool with no response): an agent's message to the user before its turn's last one. No backend
 # answers it: the platform checks its arguments and says "Shown."; the call itself is the agent's message, read from its
-# records (galaxia/agents/model/message_types.py's `said`), which Chat draws whole or folded by its type.
+# records (lighthouse/agents/model/message_types.py's `said`), which Chat draws whole or folded by its type.
 [[tools]]
 name = "say"
 description = "Tell the user something in Chat before your turn's last message: use it for every message you have for the user while you still have tool calls to make, rather than writing it as text between tool calls -- that text may reach the user only as a short summary, while these words are shown whole, as your message. Call it together with your next tool call, in the same response, so that it costs no step of its own, and give the message's type. Not for your turn's last message, the one after your last tool call: write that as your reply, which Chat always shows."
@@ -60,7 +60,7 @@ slot = "agent"
 compact = true
 popups = ["lines"]
 
-# Its backend (backend/, a TypeScript app's on @galaxia/app): the History view's layout of a group's history and its
+# Its backend (backend/, a TypeScript app's on @lighthouse/app): the History view's layout of a group's history and its
 # records, the reader's own chat views, in its data folder, and Chat's view of each agent. Built into one file with the front end (build.mjs, at the repository's root:
 # `lighthouse start` in a checkout, a wheel's build), run on Node.
 [backend]

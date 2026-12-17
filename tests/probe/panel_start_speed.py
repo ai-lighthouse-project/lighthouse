@@ -3,7 +3,7 @@ origin), measured in a browser on several checkouts side by side -- each its own
 (tests/web_home.py --serve), its page as that checkout built it -- a round of each in turn, each round two page loads in
 a browser that loaded the page before (its localStorage kept, as one reloading has): the page with its own list, then
 with the Sidebar's (`?sidebar`). From the page's navigation: the page's own first draws (its tab, its list), Chat's
-pane's (the actor shown at load), the Sidebar's, and each panel connected (Galaxia.connect resolved, in each frame);
+pane's (the actor shown at load), the Sidebar's, and each panel connected (Lighthouse.connect resolved, in each frame);
 then, in the second load, each panel's first opening -- a new tab's page (the Launcher's: "+" pressed at --launch-at ms
 from the navigation, or as soon as the list and Chat are drawn: `drawn`), the Monitor (for the overlay's apps: Groups'
 rows need a home of merged groups), Settings -- from the press (its event's own time) to the first frame that shows
@@ -27,9 +27,9 @@ W = os.path.dirname(os.path.dirname(HERE))
 
 def serve(checkout: str, port: int) -> subprocess.Popen:
     """`checkout`'s platform on the browser tests' home at `port`, until stopped."""
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_PLATFORM", "GALAXIA_AGENT")}
-    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "galaxia/sdk")])
-    env["GALAXIA_APPS_INDEX"] = ""
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_PLATFORM", "LIGHTHOUSE_AGENT")}
+    env["PYTHONPATH"] = os.pathsep.join([checkout, os.path.join(checkout, "lighthouse/sdk")])
+    env["LIGHTHOUSE_APPS_INDEX"] = ""
     proc = subprocess.Popen([sys.executable, os.path.join(checkout, "tests/web_home.py"), "--serve", str(port)],
                             cwd=checkout, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)

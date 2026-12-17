@@ -4,7 +4,7 @@
 // notice of it is unread says both. Its agents: each open instance's own (its task's, tasks.ts) and every other agent
 // the app started, in any group -- its role names the app (asked.ts's `roleOf`): one of an instance since closed, a
 // job's (Mail's sorting, Paper news' picks) -- so an agent of the app at work shows on its icon, its window open or not.
-import { roleOf } from "@galaxia/ui/asked";
+import { roleOf } from "@lighthouse/ui/asked";
 import { pressing } from "./apps-part";
 import { NOTIFIED, statusOf } from "./status";
 import { appTaskOf, taskActors } from "./tasks";

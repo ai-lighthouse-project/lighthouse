@@ -1,4 +1,4 @@
-// A first run: a home with no group, no actor and no model set (galaxia/testing/serve.py --empty:
+// A first run: a home with no group, no actor and no model set (lighthouse/testing/serve.py --empty:
 // playwright.config.ts's fourth platform, the projects "<engine>-fresh"). The agent service's start gives it its start
 // group, "default", and nothing else (step 35: a new user works as if in one group). The page opens Settings -- the
 // home's own instance, in no group (features/layout/settings-page.ts) -- at the model's box, as it opened that box

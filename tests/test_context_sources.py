@@ -19,21 +19,21 @@ import unittest.mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "galaxia", "sdk"))
+sys.path.insert(0, os.path.join(ROOT, "lighthouse", "sdk"))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.interface import Event, EventType  # noqa: E402
-from galaxia.agents.context.manager import Manager  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import connection, paths  # noqa: E402
-from galaxia.agents.context.interface import Property  # noqa: E402
-from galaxia.agents.context.interface.policy import Context, Policy  # noqa: E402
-from galaxia.agents.context.sources import asking, found, marks  # noqa: E402
-from galaxia.core import home as homes  # noqa: E402
+from lighthouse.agents.context.interface import Event, EventType  # noqa: E402
+from lighthouse.agents.context.manager import Manager  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import connection, paths  # noqa: E402
+from lighthouse.agents.context.interface import Property  # noqa: E402
+from lighthouse.agents.context.interface.policy import Context, Policy  # noqa: E402
+from lighthouse.agents.context.sources import asking, found, marks  # noqa: E402
+from lighthouse.core import home as homes  # noqa: E402
 
 SOURCE = '''
 import json, os, time
-from galaxia_app.context_source import ContextSource
+from lighthouse_app.context_source import ContextSource
 
 class Echo(ContextSource):
     """Answers each ask with one `told` event saying what it was told; sleeps or fails where told to."""
@@ -57,19 +57,19 @@ class Echo(ContextSource):
             raise SystemExit(3)
 
     def watched(self, events):
-        with open(os.path.join(self.galaxia.data, "watched.log"), "a") as fh:
+        with open(os.path.join(self.lighthouse.data, "watched.log"), "a") as fh:
             for e in events:
                 fh.write(json.dumps({"row": e.get("row"), "type": e.get("type"), "agent": e.get("agent")}) + "\\n")
         for e in events:
-            self.galaxia.events.insert([{"type": "told", "id": f"seen:{e['row']}", "payload": {"row": e["row"]},
+            self.lighthouse.events.insert([{"type": "told", "id": f"seen:{e['row']}", "payload": {"row": e["row"]},
                                          "properties": {"channel": e["agent"]}}], group=e["group"])
-            self.galaxia.events.insert([{"type": "secret", "id": f"no:{e['row']}", "payload": {}}], group=e["group"])
+            self.lighthouse.events.insert([{"type": "secret", "id": f"no:{e['row']}", "payload": {}}], group=e["group"])
 '''
 
 MANIFEST = '''
 name = "echo"
 version = "1"
-galaxia = "1.5"
+lighthouse = "1.5"
 
 [capabilities]
 context = true
@@ -105,9 +105,9 @@ def _app(folder: str, name: str = "echo") -> str:
 
 
 def _env(data: str, token: str) -> dict:
-    env = {k: v for k, v in os.environ.items() if k not in ("GALAXIA_APP",)}
-    env["PYTHONPATH"] = os.pathsep.join([ROOT, os.path.join(ROOT, "galaxia", "sdk")])
-    env.update(GALAXIA_SOURCE_TOKEN=token, GALAXIA_SOURCE_DATA=data, GALAXIA_SOURCE_NAME="echo")
+    env = {k: v for k, v in os.environ.items() if k not in ("LIGHTHOUSE_APP",)}
+    env["PYTHONPATH"] = os.pathsep.join([ROOT, os.path.join(ROOT, "lighthouse", "sdk")])
+    env.update(LIGHTHOUSE_SOURCE_TOKEN=token, LIGHTHOUSE_SOURCE_DATA=data, LIGHTHOUSE_SOURCE_NAME="echo")
     return env
 
 
@@ -118,7 +118,7 @@ class Running:
         self.sock = homes.source_socket(home, "echo")
         self.data = os.path.join(home, "apps", "echo", "data")
         os.makedirs(self.data, exist_ok=True)
-        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "galaxia_app.context_source", "--folder", app,
+        self.proc = subprocess.Popen([sys.executable, "-P", "-m", "lighthouse_app.context_source", "--folder", app,
                                       "--entry", "echo_source:Echo", "--socket", self.sock, "--name", "echo"],
                                      env=_env(self.data, token), cwd=app, stdin=subprocess.DEVNULL,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -211,13 +211,13 @@ class AskingTest(Hosted):
         self.assertIsNotNone(mark)
 
     def test_a_worker_s_ops_start_no_thread_until_an_answer_is_late(self):
-        """The context service's handlers made (service.make, as a worker and galaxia/testing's home builder make
+        """The context service's handlers made (service.make, as a worker and lighthouse/testing's home builder make
         them): an Asker, and no thread of its; its close ends the late answers' thread where one was started."""
-        from galaxia.agents.context import service
-        from galaxia.core.services.process import Started
+        from lighthouse.agents.context import service
+        from lighthouse.core.services.process import Started
         late = lambda: [t for t in threading.enumerate() if t.name == "source-late"]
         before = late()
-        with unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": self.home}):
+        with unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.home}):
             ops = service.make(Started(self.home, "", None), own=False)
         self.assertIsInstance(ops.sources, asking.Asker)
         self.assertEqual(late(), before)
@@ -348,7 +348,7 @@ class FakeFeed:
 
 class HostingTest(unittest.TestCase):
     def setUp(self):
-        from galaxia.core.clients import supervisor as sv
+        from lighthouse.core.clients import supervisor as sv
         self.tmp = tempfile.TemporaryDirectory()
         self.home = os.path.join(self.tmp.name, "h")
         os.makedirs(os.path.join(self.home, "ag"))
@@ -369,7 +369,7 @@ class HostingTest(unittest.TestCase):
         self.said = []
 
     def tearDown(self):
-        from galaxia.core.clients import supervisor as sv
+        from lighthouse.core.clients import supervisor as sv
         for h in getattr(self, "hostings", []):
             h.close()
         try:
@@ -388,7 +388,7 @@ class HostingTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def hosting(self, feed):
-        from galaxia.agents.context.sources.hosting import Hosting
+        from lighthouse.agents.context.sources.hosting import Hosting
         h = Hosting(self.home, feed, say=self.said.append)
         h.writes = lambda: self
         self.hostings = getattr(self, "hostings", []) + [h]
@@ -530,7 +530,7 @@ class FakeClients:
     "mac", its supervisor a second one here (its node folder), reached only while `reachable`."""
 
     def __init__(self, node):
-        from galaxia.core.clients import supervisor as sv
+        from lighthouse.core.clients import supervisor as sv
         self.node, self.agents, self.reachable = node, {}, True
         self.sup = sv.start(node, watch_stdin=True)
         self.client = sv.connect(node)
@@ -548,9 +548,9 @@ class FakeClients:
         return self.client
 
     def source_spec(self, machine, name, token):
-        from galaxia.agents.context.sources import there
+        from lighthouse.agents.context.sources import there
         self.supervisor(machine)
-        with unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": self.node}):
+        with unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.node}):
             got = there.source({"name": name, "token": token})
         if got.get("refused"):
             raise RuntimeError(got["refused"])
@@ -572,7 +572,7 @@ class ClientCopiesTest(HostingTest):
     once; stopped, its record and splice removed, once no run of the client's is live."""
 
     def setUp(self):
-        from galaxia.agents.context.sources import clients, hosting
+        from lighthouse.agents.context.sources import clients, hosting
         super().setUp()
         self.node = os.path.join(self.tmp.name, "node")
         os.makedirs(self.node)
@@ -590,7 +590,7 @@ class ClientCopiesTest(HostingTest):
         super().tearDown()
 
     def hosting(self, feed):
-        from galaxia.agents.context.sources.hosting import Hosting
+        from lighthouse.agents.context.sources.hosting import Hosting
         h = Hosting(self.home, feed, say=self.said.append, clients=self.clients)
         h.writes = lambda: self
         self.hostings = getattr(self, "hostings", []) + [h]
@@ -743,9 +743,9 @@ class ClientCopiesTest(HostingTest):
                          and x.endswith("no run of its there now")], self.said)
         self.assertTrue(self.pids("source-echo"))                      # (the home's copy: run, as before)
 
-    def test_a_source_not_in_the_client_s_galaxia_is_refused_plainly(self):
-        from galaxia.agents.context.sources import there
-        with unittest.mock.patch.dict(os.environ, {"GALAXIA_HOME": self.node}):
+    def test_a_source_not_in_the_client_s_lighthouse_is_refused_plainly(self):
+        from lighthouse.agents.context.sources import there
+        with unittest.mock.patch.dict(os.environ, {"LIGHTHOUSE_HOME": self.node}):
             got = there.source({"name": "nothing", "token": "t"})
         self.assertEqual(got, {"refused": "no context source nothing in this client's Lighthouse"})
 

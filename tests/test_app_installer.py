@@ -4,19 +4,19 @@ page's own connection alone. Moved here from test_app_first_run.py and test_plat
 Python server, gone since step 15.12a, in their own process.
 
     FirstRunTest      a home's first run (first_run.ts; DESIGN.md, "Apps: plan" E): the apps of Lighthouse's index marked
-                      `default` installed from git in the background as `galaxia` starts on a home that never had them
-                      -- the index the test's (GALAXIA_APPS_INDEX), its sources file:// repositories of the test apps,
+                      `default` installed from git in the background as `lighthouse` starts on a home that never had them
+                      -- the index the test's (LIGHTHOUSE_APPS_INDEX), its sources file:// repositories of the test apps,
                       never GitHub: the platform answers at once, each app said installing, then installed or failed
                       with why, a failed one retried; the home's mark written once every default was tried, so one
                       uninstalled after is not installed again
     CatalogTest       the catalog read again each time (an app put there or taken away by hand), an app of the index
                       failed and retried in the background, the refusals
-    CommandTest       `lighthouse apps install|update|uninstall|list --all` (galaxia/cli/apps.py) against the platform:
+    CommandTest       `lighthouse apps install|update|uninstall|list --all` (lighthouse/cli/apps.py) against the platform:
                       from a folder and from a local git repository (by its URL and by its name in the index), updated
                       to a new commit, uninstalled, asking first unless told yes; run in an agent's shell, waiting for
                       the user's answer
 
-GALAXIA_FIRST_RUN_CLONES, set to a folder of clones of the apps' repositories (galaxia-<app>), runs the same first
+LIGHTHOUSE_FIRST_RUN_CLONES, set to a folder of clones of the apps' repositories (lighthouse-<app>), runs the same first
 run on those (`FirstRunOfTheSevenTest`): Lighthouse's own apps installed as a new home installs them, but from those
 clones -- never from GitHub. Skipped without it."""
 
@@ -36,17 +36,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.testing import HomeBase, Platform, write_app  # noqa: E402
-from galaxia_interface.manifest import load  # noqa: E402
+from lighthouse.testing import HomeBase, Platform, write_app  # noqa: E402
+from lighthouse_interface.manifest import load  # noqa: E402
 
-CLONES_ENV = "GALAXIA_FIRST_RUN_CLONES"
+CLONES_ENV = "LIGHTHOUSE_FIRST_RUN_CLONES"
 SEVEN = ("browser", "calendar", "docwriter", "files", "latex", "mail", "notes", "paper_news", "slack", "terminal")
 MARK = "first_run.json"
-INDEX_ENV = "GALAXIA_APPS_INDEX"        # Lighthouse's index of apps read from this file instead ("": none)
-PATH_ENV = "GALAXIA_APPS_PATH"          # folders apps are found in, besides the home's own
+INDEX_ENV = "LIGHTHOUSE_APPS_INDEX"        # Lighthouse's index of apps read from this file instead ("": none)
+PATH_ENV = "LIGHTHOUSE_APPS_PATH"          # folders apps are found in, besides the home's own
 SHIPPED = os.path.join(ROOT, "apps")    # the apps Lighthouse ships, in a checkout
 #: Lighthouse's own index of apps (what a home's first run installs, the Apps page lists)
-INDEX = os.path.join(ROOT, "galaxia", "platform", "index.toml")
+INDEX = os.path.join(ROOT, "lighthouse", "platform", "index.toml")
 
 #: Lighthouse's own apps of the screen's own places (a system slot: Chat's agent pane, the Monitor's overlay,
 #: Notifications' corner, Groups' overlay, the Launcher's new tab, the Sidebar's side): the page's,
@@ -60,7 +60,7 @@ PAGER = """name = "pager"
 label = "Pager"
 version = "1"
 description = "pages you"
-galaxia = "1.3"
+lighthouse = "1.3"
 [panel]
 entry = "panel/index.html"
 [[tools]]
@@ -155,10 +155,10 @@ class FirstRunTest(InstallerBase):
         super().setUp()
         repos = os.path.join(self.tmp.name, "repos")
         self.notepad = git_repo(shutil.copytree(os.path.join(ROOT, "tests", "apps", "notepad"),
-                                                os.path.join(repos, "galaxia-notepad")))
+                                                os.path.join(repos, "lighthouse-notepad")))
         self.shelf = git_repo(shutil.copytree(os.path.join(ROOT, "tests", "apps", "shelf"),
-                                              os.path.join(repos, "galaxia-shelf")))
-        self.ghost = os.path.join(repos, "galaxia-ghost")                     # not there: its clone fails
+                                              os.path.join(repos, "lighthouse-shelf")))
+        self.ghost = os.path.join(repos, "lighthouse-ghost")                     # not there: its clone fails
         self.write_index([("notepad", self.notepad, True), ("shelf", self.shelf, True),
                           ("ghost", "file://" + self.ghost, True), ("extra", self.shelf, False)])
 
@@ -178,7 +178,7 @@ class FirstRunTest(InstallerBase):
         self.assertEqual({k: installed["notepad"][k] for k in ("origin", "kind", "source")},
                          {"origin": "home", "kind": "git", "source": self.notepad})
         self.assertEqual(sorted(set(installed) - set(shipped())), ["notepad", "shelf"])
-        self.assertEqual({installed[n]["origin"] for n in set(shipped()) - SLOTTED}, {"galaxia"})
+        self.assertEqual({installed[n]["origin"] for n in set(shipped()) - SLOTTED}, {"lighthouse"})
         # the mark: every default tried, written once
         for _ in range(50):
             mark = read_mark(self.home)
@@ -192,7 +192,7 @@ class FirstRunTest(InstallerBase):
         self.assertEqual(installed["notepad"]["data"]["path"].replace("~", os.path.expanduser("~"), 1),
                          os.path.join(self.home, "apps", "notepad", "data"))
         # the failed one: its repository there now, retried from Settings
-        write_app(os.path.dirname(self.ghost), "galaxia-ghost",
+        write_app(os.path.dirname(self.ghost), "lighthouse-ghost",
                   'name = "ghost"\nlabel = "Ghost"\nversion = "1"\ndescription = "boo"\n')
         git_repo(self.ghost)
         self.assertEqual(self.call("apps.retry", {"name": "ghost"})["value"]["name"], "ghost")
@@ -291,12 +291,12 @@ class CatalogTest(InstallerBase):
         got = self.call("apps.retry", {"name": "nope"})
         self.assertEqual((got["error"], got["message"]), ("invalid", "nope isn't in Lighthouse's index"))
 
-    def test_refused_one_of_galaxia_s_a_bad_source_and_one_not_installed(self):
+    def test_refused_one_of_lighthouse_s_a_bad_source_and_one_not_installed(self):
         status, said, _ = self.d.ask("POST", "/api/apps/uninstall", {"name": "settings"})
         self.assertEqual(status, 400)
         self.assertIn("comes with Lighthouse", said["error"])
         self.assertEqual((self.installed()["settings"]["origin"], self.installed()["settings"]["tools"]),
-                         ("galaxia", []))
+                         ("lighthouse", []))
         self.assertEqual(self.d.ask("POST", "/api/apps/uninstall", {"name": "nope"})[0], 400)
         status, got, _ = self.d.ask("POST", "/api/apps/stage", {"source": os.path.join(self.tmp.name, "nowhere")})
         self.assertEqual(status, 400)
@@ -316,15 +316,15 @@ class CommandTest(InstallerBase):
         self.start()
 
     def run_cli(self, *args, agent: str = "", wait: float = 0.5):
-        from galaxia.cli import actors as actors_cli
-        from galaxia.cli import apps as apps_cli
+        from lighthouse.cli import actors as actors_cli
+        from lighthouse.cli import apps as apps_cli
         out, err = io.StringIO(), io.StringIO()
-        env = {actors_cli.PLATFORM_VAR: self.d.url, **({"GALAXIA_AGENT": agent} if agent else {})}
+        env = {actors_cli.PLATFORM_VAR: self.d.url, **({"LIGHTHOUSE_AGENT": agent} if agent else {})}
         with unittest.mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(err), unittest.mock.patch.object(sys.stdin, "isatty", return_value=False), \
                 unittest.mock.patch.object(apps_cli, "WAIT", wait), unittest.mock.patch.object(apps_cli, "POLL", 0.1):
             for v in actors_cli.ACTOR_VARS:                                     # the user's own terminal: no agent's
-                if not (agent and v == "GALAXIA_AGENT"):
+                if not (agent and v == "LIGHTHOUSE_AGENT"):
                     os.environ.pop(v, None)
             code = apps_cli.main(list(args))
         return code, out.getvalue() + err.getvalue()
@@ -399,15 +399,15 @@ class CommandTest(InstallerBase):
 
 @unittest.skipUnless(os.environ.get(CLONES_ENV), f"{CLONES_ENV}: a folder of clones of the apps' repositories")
 class FirstRunOfTheSevenTest(InstallerBase):
-    """The apps of Lighthouse's index (galaxia/platform/index.toml), installed by a new home's first run from
-    clones of their repositories (GALAXIA_FIRST_RUN_CLONES: galaxia-<app> each) -- the index's own entries, their
+    """The apps of Lighthouse's index (lighthouse/platform/index.toml), installed by a new home's first run from
+    clones of their repositories (LIGHTHOUSE_FIRST_RUN_CLONES: lighthouse-<app> each) -- the index's own entries, their
     sources those clones -- and each backend started."""
 
     def test_the_index_s_apps_are_installed_and_run(self):
         clones = os.path.abspath(os.environ[CLONES_ENV])
         entries = index_entries()
         self.assertEqual(sorted(e["name"] for e in entries if e["default"]), sorted(SEVEN))  # (the rest: on request)
-        self.write_index([(e["name"], "file://" + os.path.join(clones, "galaxia-" + e["name"].replace("_", "-")),
+        self.write_index([(e["name"], "file://" + os.path.join(clones, "lighthouse-" + e["name"].replace("_", "-")),
                            e["default"]) for e in entries])
         self.start(first_run=True)
         got = self.settled(SEVEN, seconds=900)

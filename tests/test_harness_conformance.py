@@ -1,5 +1,5 @@
 """Every harness is one plugin (DESIGN.md, "Step 20c": the harness, defined): its info and its parts, each part what
-the contract says (galaxia/agents/execution/harnesses/contract.py) -- present or not as its info says -- and its recordings,
+the contract says (lighthouse/agents/execution/harnesses/contract.py) -- present or not as its info says -- and its recordings,
 beside it (<harness>/tests/: its runs, its runs with Esc, the screens its terminal drew as it started), replayed: each
 run through the reducer and Chat's view, moment by moment, passing Chat's checks; each screen's menu read by its
 terminal. A new harness, or one of the
@@ -18,10 +18,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 import chat_replay  # noqa: E402
-from galaxia.agents.execution import harnesses  # noqa: E402
-from galaxia.agents.execution.harnesses import contract, registry  # noqa: E402
-from galaxia.agents.model.harness import HarnessInfo  # noqa: E402
-from galaxia.utils.terminal.screen import Screen  # noqa: E402
+from lighthouse.agents.execution import harnesses  # noqa: E402
+from lighthouse.agents.execution.harnesses import contract, registry  # noqa: E402
+from lighthouse.agents.model.harness import HarnessInfo  # noqa: E402
+from lighthouse.utils.terminal.screen import Screen  # noqa: E402
 
 PARTS = {"launcher": contract.Launcher, "terminal": contract.Terminal, "transcript": contract.Transcript,
          "record": contract.Record, "calls": contract.Calls, "files": contract.Files}
@@ -54,7 +54,7 @@ class ContractTest(unittest.TestCase):
     def test_one_plugin_a_harness_a_process(self):
         self.assertIs(registry.get("claude"), registry.get("claude"))
         self.assertIs(registry.harness("claude"), harnesses.HARNESSES["claude"])
-        from galaxia.agents.execution.harnesses.claude import adaptor, hook
+        from lighthouse.agents.execution.harnesses.claude import adaptor, hook
         self.assertIs(adaptor.HARNESS, harnesses.HARNESSES["claude"])       # the hook's and the adaptor's: the same
         self.assertIs(hook.ClaudeHook.harness, harnesses.HARNESSES["claude"])
 
@@ -65,7 +65,7 @@ class ContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             with open(os.path.join(home, "mine.py"), "w") as fh:
                 fh.write(textwrap.dedent('''
-                    from galaxia.agents.execution.harnesses import Harness
+                    from lighthouse.agents.execution.harnesses import Harness
                     class Mine(Harness):
                         name, label, headless = "mine", "Mine", "turn"
                         def items(self, history):
@@ -84,7 +84,7 @@ class ContractTest(unittest.TestCase):
             self.assertIsNone(registry.get("nobody's", home))
 
     def test_each_part_has_a_base_and_a_harness_is_its_parts(self):
-        from galaxia.agents.execution.harnesses import base
+        from lighthouse.agents.execution.harnesses import base
         for name, h in harnesses.HARNESSES.items():
             with self.subTest(name):
                 for b in (base.InfoBase, base.LauncherBase, base.TranscriptBase, base.RecordBase, base.CallsBase,
@@ -103,7 +103,7 @@ class RecordingsTest(unittest.TestCase):
     def test_each_run_replays_through_the_reducer_and_chat_s_view_passing_its_checks(self):
         import chat_backend
         from chat_check import check
-        from galaxia.agents.knowledge.state import follow
+        from lighthouse.agents.knowledge.state import follow
         for name in sorted(chat_replay.recordings("chat_runs")):
             with self.subTest(name):
                 run = chat_replay.load(name)

@@ -1,11 +1,11 @@
-// ag's settings (config.toml), as Settings shows and changes them: through its `galaxia`, the system tier's `config`
+// ag's settings (config.toml), as Settings shows and changes them: through its `lighthouse`, the system tier's `config`
 // (application_layer/server/apps/config.py); and the harnesses a new agent can start on here (agents.harnesses: the
 // default first), of which [start] harness picks the default (step 25).
 import { create } from "zustand";
-import { galaxia } from "../galaxia";
+import { lighthouse } from "../lighthouse";
 import type { Harness, Settings } from "./types";
 
-const config = () => galaxia().system.config;
+const config = () => lighthouse().system.config;
 
 interface SettingsState {
   settings: Settings | null;
@@ -48,7 +48,7 @@ export const useSettings = create<SettingsState>()((set, getState) => ({
   harnesses: null,
   readHarnesses: async () => {
     try {
-      const got = (await galaxia().agents.harnesses()) as unknown as Harness[];
+      const got = (await lighthouse().agents.harnesses()) as unknown as Harness[];
       set({ harnesses: Array.isArray(got) ? got : [] });
     } catch {
       set({ harnesses: [] });
@@ -114,5 +114,5 @@ export const useSettings = create<SettingsState>()((set, getState) => ({
   },
 }));
 
-/** Whether no model is set, in the file or for this platform (GALAXIA_LLM_MODEL): every Gatherer call fails until one is. */
-export const unset = (s: Settings | null) => !!s && !s.llm.model && !(s.env || {}).GALAXIA_LLM_MODEL;
+/** Whether no model is set, in the file or for this platform (LIGHTHOUSE_LLM_MODEL): every Gatherer call fails until one is. */
+export const unset = (s: Settings | null) => !!s && !s.llm.model && !(s.env || {}).LIGHTHOUSE_LLM_MODEL;

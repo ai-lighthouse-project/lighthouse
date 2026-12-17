@@ -2,7 +2,7 @@
 // Mac first, each one added with its kind, connected or since when, its Python, the folder copied in -- adding one by
 // its kind (a container on a machine added, a folder of this Mac copied in), the job's steps as it goes and what it
 // asks answered (a folder there already), and removing one Lighthouse added, asked first; one added otherwise says how to
-// take it off instead. The machines service's side (the panel's `galaxia`'s machines.* calls, over its own connection)
+// take it off instead. The machines service's side (the panel's `lighthouse`'s machines.* calls, over its own connection)
 // is the test's own here: adding a machine is the service's unit tests' and the live check's.
 import type { Page } from "@playwright/test";
 import { expect, holdCalls, test } from "./test";
@@ -15,16 +15,16 @@ const LOCAL = { name: "local", reach: [], home: "/h", state: "reachable", since:
 const VM = {
   name: "vm",
   reach: ["gcloud", "compute", "ssh", "--zone", "z", "vm", "--project", "p", "--quiet", "--", "python3"],
-  home: "~/.galaxia-node",
+  home: "~/.lighthouse-node",
   state: "reachable",
   since: NOW - 600,
   why: null,
-  there: "/home/u/.galaxia-node",
+  there: "/home/u/.lighthouse-node",
 };
 const BOX = {
   name: "box",
   reach: ["ssh", "box", "python3"],
-  home: "~/.galaxia-node",
+  home: "~/.lighthouse-node",
   state: "unreachable",
   since: NOW - 60,
   why: "ssh: connect to host box port 22: Connection refused",
@@ -105,7 +105,10 @@ async function machinesHome(page: Page) {
           ],
         },
       ];
-      state.listed = [...state.listed, { ...VM, name: "c2", reach: ["docker", "exec", "-i", "galaxia-c2", "python3"] }];
+      state.listed = [
+        ...state.listed,
+        { ...VM, name: "c2", reach: ["docker", "exec", "-i", "lighthouse-c2", "python3"] },
+      ];
       state.details = [
         ...state.details,
         known("c2", {
@@ -113,7 +116,7 @@ async function machinesHome(page: Page) {
           kind: "container",
           python: "3.11.16",
           hostname: "c0ffee",
-          container: { name: "galaxia-c2", host: "vm", image: "python:3.11-slim" },
+          container: { name: "lighthouse-c2", host: "vm", image: "python:3.11-slim" },
           copied: { from: "/work/project", to: a.folder, how: "git", files: 4, bytes: 52 },
         }),
       ];
@@ -132,7 +135,7 @@ async function machinesHome(page: Page) {
           error: "",
           steps: [
             { text: "Taking it off Lighthouse's list", state: "done", said: "" },
-            { text: "Deleting the container galaxia-c2", state: "done", said: "galaxia-c2 deleted" },
+            { text: "Deleting the container lighthouse-c2", state: "done", said: "lighthouse-c2 deleted" },
           ],
           started: NOW,
           ended: NOW,
@@ -218,7 +221,7 @@ test("adding a container on a machine with a folder copied in: the job's steps, 
   await sure.getByRole("button", { name: "Remove" }).click();
   await expect(row(page, "c2")).toHaveCount(0);
   expect(state.asked[2]).toEqual(["machines.delete", { name: "c2" }]);
-  await expect(machinesPage(page).locator('.mc-job[data-machine="c2"]')).toContainText("galaxia-c2 deleted");
+  await expect(machinesPage(page).locator('.mc-job[data-machine="c2"]')).toContainText("lighthouse-c2 deleted");
 });
 
 test("Settings prepares a server move before enabling the switch", async ({ page }) => {
@@ -244,8 +247,8 @@ test("Settings prepares a server move before enabling the switch", async ({ page
   });
   await open(page);
   await openSettings(page);
-  await settings(page).locator("#nav-galaxias").click();
-  const panel = settings(page).locator("#part-galaxias");
+  await settings(page).locator("#nav-lighthouses").click();
+  const panel = settings(page).locator("#part-lighthouses");
   await panel.getByRole("button", { name: "Move server…" }).click();
   const move = panel.getByRole("group", { name: "Move server" });
   await expect(move).toContainText("Copies every group and its history.");
@@ -293,8 +296,8 @@ test("Settings stages a registered whole client, then switches to it", async ({ 
   });
   await open(page);
   await openSettings(page);
-  await settings(page).locator("#nav-galaxias").click();
-  const panel = settings(page).locator("#part-galaxias");
+  await settings(page).locator("#nav-lighthouses").click();
+  const panel = settings(page).locator("#part-lighthouses");
   await panel.getByRole("button", { name: "Move server…" }).click();
   const move = panel.getByRole("group", { name: "Move server" });
   await expect(move.getByLabel("Move destination")).toHaveValue("existing");

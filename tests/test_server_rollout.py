@@ -15,8 +15,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 import _suite_home  # noqa: F401
-from galaxia.cli import server, server_rollout, server_rollout_worker, update
-from galaxia.core.clients import supervisor
+from lighthouse.cli import server, server_rollout, server_rollout_worker, update
+from lighthouse.core.clients import supervisor
 
 
 class ServerRolloutTest(unittest.TestCase):
@@ -30,9 +30,9 @@ class ServerRolloutTest(unittest.TestCase):
         (home / "data.json").write_text(json.dumps({"folder": str(data)}))
         (data / "role.json").write_text('{"role":"server"}')
         (data / "server-move.json").write_text('{"phase":"open","move":"epoch"}')
-        (code / ".galaxia-instance.json").write_text("{}")
+        (code / ".lighthouse-instance.json").write_text("{}")
         self.calls = root / "calls"
-        for command in ("python", "galaxia"):
+        for command in ("python", "lighthouse"):
             path = code / ".venv/bin" / command
             path.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{self.calls}"\n')
             path.chmod(0o755)
@@ -98,7 +98,7 @@ class ServerRolloutTest(unittest.TestCase):
         deployed = self.code / "bin/command"
         self.assertEqual(deployed.read_bytes(), b"run")
         self.assertEqual(deployed.stat().st_mode & 0o777, 0o755)
-        self.assertEqual((self.code / ".galaxia-commit").read_text().strip(), self.sha)
+        self.assertEqual((self.code / ".lighthouse-commit").read_text().strip(), self.sha)
 
     def test_rejects_archive_before_modifying_the_checkout(self):
         original = self.code / "version"
@@ -194,10 +194,10 @@ class ServerRolloutTest(unittest.TestCase):
 
     def test_job_restarts_the_real_log_service_before_reporting_ready(self):
         source = str(Path(server.__file__).resolve().parents[2])
-        command = self.code / ".venv/bin/galaxia"
+        command = self.code / ".venv/bin/lighthouse"
         command.write_text(f"#!/bin/sh\nexport PYTHONPATH={shlex.quote(source)}\n"
-                           f'exec {shlex.quote(sys.executable)} -m galaxia.cli "$@"\n')
-        env = {key: val for key, val in os.environ.items() if not key.startswith(("GALAXIA_", "AG_"))}
+                           f'exec {shlex.quote(sys.executable)} -m lighthouse.cli "$@"\n')
+        env = {key: val for key, val in os.environ.items() if not key.startswith(("LIGHTHOUSE_", "AG_"))}
         self.addCleanup(server.stop, str(self.data))
         first = subprocess.run([str(command), "--home", str(self.data), "server", "start", "--folder", str(self.data)],
                                env=env, capture_output=True, text=True, timeout=30)
@@ -218,7 +218,7 @@ class ServerRolloutTest(unittest.TestCase):
     def test_local_update_leaves_checkout_in_place_when_server_fails(self):
         run = Mock(repo=str(self.repo))
         with patch.object(server_rollout, "apply", side_effect=server_rollout.RolloutError("restart failed")):
-            self.assertEqual(update._galaxia(run, self.plan(), {}, True), 1)
+            self.assertEqual(update._lighthouse(run, self.plan(), {}, True), 1)
         run.cmd.assert_not_called()
         run.gx.assert_not_called()
         run.prog.end.assert_called_once_with(
@@ -258,7 +258,7 @@ class ServerRolloutTest(unittest.TestCase):
                 patch.object(server_rollout.time, "monotonic", side_effect=[0, 0, 2]), \
                 patch.object(server_rollout.time, "sleep"), \
                 patch.object(server_rollout, "_wait_for_link") as reconnect:
-            self.assertEqual(update._galaxia(run, self.plan(), {}, True), 1)
+            self.assertEqual(update._lighthouse(run, self.plan(), {}, True), 1)
         reconnect.assert_not_called()
         run.cmd.assert_not_called()
         run.gx.assert_not_called()
@@ -273,7 +273,7 @@ class ServerRolloutTest(unittest.TestCase):
                 with patch.object(server_rollout, "_upload"), \
                         patch.object(server_rollout, "_status", side_effect=replies), \
                         patch.object(server_rollout, "_wait_for_link"):
-                    self.assertEqual(update._galaxia(run, self.plan(), {}, True), 1)
+                    self.assertEqual(update._lighthouse(run, self.plan(), {}, True), 1)
                 run.cmd.assert_not_called()
                 run.gx.assert_not_called()
                 self.assertIn(self.sha[:8], run.prog.end.call_args.args[1])
@@ -290,6 +290,6 @@ class ServerRolloutTest(unittest.TestCase):
                 patch.object(server_rollout.time, "sleep"), \
                 patch.object(server_rollout, "_wait_for_link", actions.reconnect), \
                 patch.object(update, "git", return_value=""):
-            self.assertEqual(update._galaxia(run, self.plan(), {}, True), 0)
+            self.assertEqual(update._lighthouse(run, self.plan(), {}, True), 0)
         names = [call[0] for call in actions.mock_calls]
         self.assertEqual(names[:6], ["upload", "status", "status", "reconnect", "status", "cmd"])

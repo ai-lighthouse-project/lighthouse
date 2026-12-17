@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memo</title>
-<link rel="stylesheet" href="/_galaxia/kit.css">
+<link rel="stylesheet" href="/_lighthouse/kit.css">
 <style>
   body { margin: 0; padding: 14px 16px; font: 14px/1.45 system-ui, sans-serif; background: var(--surface); color: var(--ink); }
   h1 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--muted); }
@@ -34,13 +34,13 @@
   <dt>backend</dt><dd id="said"></dd>
   <dt>asked</dt><dd id="asked"></dd>
 </dl>
-<!-- The panel kit, from the panel's own origin: `Galaxia.connect()` -> the `galaxia` object (galaxia.d.ts). -->
-<script src="/_galaxia/galaxia.js"></script>
+<!-- The panel kit, from the panel's own origin: `Lighthouse.connect()` -> the `lighthouse` object (lighthouse.d.ts). -->
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();
+  const lighthouse = await Lighthouse.connect();
   const $ = (id) => document.getElementById(id);
-  galaxia.events.on(["memo.added"], (row) => {             // each note, those kept before first
+  lighthouse.events.on(["memo.added"], (row) => {             // each note, those kept before first
     const li = document.createElement("li");
     li.textContent = row.payload.text;
     const by = document.createElement("small");
@@ -49,8 +49,8 @@
     $("notes").append(li);
   });
   const agents = (list) => { $("agents").textContent = list.length ? list.join(", ") : "none"; };
-  agents(await galaxia.agents.attached().catch(() => []));
-  galaxia.ui.onMessage((m) => {                            // what its backend tells its panels (panels.tell)
+  agents(await lighthouse.agents.attached().catch(() => []));
+  lighthouse.ui.onMessage((m) => {                            // what its backend tells its panels (panels.tell)
     if (m && Array.isArray(m.agents)) return agents(m.agents);
     $("said").textContent = m && m.said ? m.said : JSON.stringify(m);
   });
@@ -59,24 +59,24 @@
     const text = $("text").value.trim();
     if (!text) return;
     $("text").value = "";
-    await galaxia.events.insert([{ type: "memo.added", payload: { text }, properties: { by: "user" } }]);
-    await galaxia.agents.tell(`added a note: ${text}`, { author: "the user" });
+    await lighthouse.events.insert([{ type: "memo.added", payload: { text }, properties: { by: "user" } }]);
+    await lighthouse.agents.tell(`added a note: ${text}`, { author: "the user" });
   });
   $("count").addEventListener("click", async () => {      // its backend's routes: JSON in, JSON out
-    const got = await galaxia.request("count");
+    const got = await lighthouse.request("count");
     $("asked").textContent = `${got.notes} notes, ${got.panels} panels`;
   });
   $("frames").addEventListener("click", async () => {     // a stream of frames, each a head and bytes
     const seen = [];
-    for await (const { head, data } of galaxia.stream("frames", { n: 3 }))
+    for await (const { head, data } of lighthouse.stream("frames", { n: 3 }))
       seen.push(head.done ? "done" : `${head.n}:${data ? data.length : 0}`);
     $("asked").textContent = seen.join(" ");
   });
   $("remind").addEventListener("click", async () => {
-    const got = await galaxia.request("remind", { text: "from the memo" });
+    const got = await lighthouse.request("remind", { text: "from the memo" });
     $("asked").textContent = `in ${got.in} s`;
   });
-  $("export").href = galaxia.url("export", { dl: 1 });     // a file its backend writes, served by the platform
+  $("export").href = lighthouse.url("export", { dl: 1 });     // a file its backend writes, served by the platform
   document.body.dataset.ready = "1";
 })();
 </script>

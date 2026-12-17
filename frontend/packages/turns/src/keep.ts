@@ -1,4 +1,4 @@
-// An app's views of the agents it shows, kept (DESIGN.md "Step 11b: the plan", phase 2; @galaxia/turns since step 15:
+// An app's views of the agents it shows, kept (DESIGN.md "Step 11b: the plan", phase 2; @lighthouse/turns since step 15:
 // Chat's backend's, the Monitor's): for each agent asked for, its
 // AgentView (agent.ts) read in through the system tier -- agents.events, agents.event_body -- and kept fresh from its
 // cursor by agents.watch_events, with what is its own now from agents.now (the home's record: its status, its
@@ -36,7 +36,7 @@ export { AHEAD_MS, FOLLOW_AGAIN } from "./entry.ts";
 
 export const FOLDER = "chats";
 export const IDLE_MS = 120_000;
-/** What a stream ended with that following it again will not mend: given up on (@galaxia/app's Follower's). */
+/** What a stream ended with that following it again will not mend: given up on (@lighthouse/app's Follower's). */
 const FOLLOWED_IN_VAIN = new Set(["refused", "invalid"]);
 export const SAVE_MS = 1000;
 export const KEPT = 32;
@@ -77,7 +77,7 @@ export class Chats {
   #asking = 0;
   #quiet: (() => void)[] = [];
 
-  /** `agents`: the system tier's (system.of(galaxia).agents: bound to no instance, as Chat's panels are); `folder`,
+  /** `agents`: the system tier's (system.of(lighthouse).agents: bound to no instance, as Chat's panels are); `folder`,
    * where what is kept is written (an app's data folder: <folder>/chats/). */
   constructor(agents: Agents, folder: Promise<string>, o: ChatsOptions = {}) {
     this.#agents = agents;

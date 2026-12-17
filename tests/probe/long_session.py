@@ -1,5 +1,5 @@
 """A very long session, made up, for measuring what Chat's view of it costs (chat_long_speed.py): the test home of
-galaxia/testing/home.py (its two recorded actors, for ag's schema, event types and properties), and beside
+lighthouse/testing/home.py (its two recorded actors, for ag's schema, event types and properties), and beside
 them in its group one Claude Code session of `events` events -- turns of the user's message (a system reminder before
 some), the model's calls (each logged in the read log, its answer's records after it), thinking, what it says, and its
 tool calls with their outputs: files read (their numbered lines), shell commands and what they print, edits, searches,
@@ -28,7 +28,7 @@ from joined import joined  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "galaxia", "sdk")]
+sys.path[:0] = [ROOT, os.path.join(ROOT, "lighthouse", "sdk")]
 
 GROUP = "g"
 CHANNEL = "0c4a1b2c-long-4e5f-8a9b-5e551011aaaa"
@@ -194,13 +194,13 @@ class Session:
 def build(home: str, events: int = 100_000, per_turn: int = 150, seed: int = 0, say=print) -> dict:
     """The home (module doc), made at `home` -- Lighthouse's, the context side's too (step 21) -- its paths pointed at it: {group, channel,
     events, turns, rows}."""
-    from galaxia.testing import home as homes
+    from lighthouse.testing import home as homes
     ag = home                                         # the context side's home: Lighthouse's own (step 21)
     homes.build(home, GROUP, homes.TEST_ACTORS, CWD)
     import io
     from context_lines import serve
     from context_lines import server_for
-    from galaxia.agents.execution.harnesses import records
+    from lighthouse.agents.execution.harnesses import records
     said = records.reply_parts("seed-answer", [{"type": "agent_message", "payload": {"text": "Done."}, "text": "Done."}])
     said += [records.reply_end("seed-answer", "end_turn"),           # an answer's records and a file touched: their
              {"type": "file_touched", "id": "touched:seed", "payload": {"path": f"{CWD}/a.py", "how": "read"}}]  # types
@@ -233,7 +233,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if os.path.exists(a.home):
         raise SystemExit(f"{a.home} exists already")
-    os.environ["GALAXIA_HOME"] = os.path.abspath(a.home)
+    os.environ["LIGHTHOUSE_HOME"] = os.path.abspath(a.home)
     got = build(os.path.abspath(a.home), a.events, a.per_turn, a.seed)
     with open(os.path.join(a.home, "long_session.json"), "w") as fh:
         json.dump(got, fh)

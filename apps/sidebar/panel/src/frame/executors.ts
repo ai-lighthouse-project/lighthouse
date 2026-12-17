@@ -4,10 +4,10 @@
 // folder's name under that machine's home), then Move: agents.executor, which places the executor there where it is
 // not yet, opens it at that folder for the agent and closes the one before. The agent goes on, its next command run
 // there. What the platform refuses (the machine unreachable, the folder no full path) is said in the picker.
-import { ago } from "@galaxia/ui/format";
-import { executorChoices, executorOf } from "@galaxia/ui/home/executors";
-import { instanceName } from "@galaxia/ui/home/instances";
-import { actorTitle } from "@galaxia/ui/home/tasks";
+import { ago } from "@lighthouse/ui/format";
+import { executorChoices, executorOf } from "@lighthouse/ui/home/executors";
+import { instanceName } from "@lighthouse/ui/home/instances";
+import { actorTitle } from "@lighthouse/ui/home/tasks";
 import type { ExecutorBoxSaid, ExecutorBoxWire, StartBoxSaid } from "../list/card-wire";
 import { CTX } from "../list/list";
 import type { HungFrom } from "../list/menu-popup";
@@ -15,9 +15,9 @@ import { openBox } from "../list/start-popup";
 import type { Actor, Gatherer } from "../list/types";
 import { state } from "../page/state";
 import { appNamed } from "./apps";
-import { galaxia } from "./features";
+import { lighthouse } from "./features";
 
-const say = (text: string) => void galaxia.system.notify.say(text).catch(() => {});
+const say = (text: string) => void lighthouse.system.notify.say(text).catch(() => {});
 
 /** The picker's wire for agent `a` of `g`: its executor now, and each machine with the folder offered there. */
 export function executorWire(g: Gatherer, a: Actor): ExecutorBoxWire {
@@ -30,7 +30,7 @@ export function openExecutorBox(g: Gatherer, a: Actor, at: HungFrom): void {
   const go = async (s: StartBoxSaid | ExecutorBoxSaid) => {
     if (!("move" in s)) return;
     const { machine, folder } = s.move;
-    await galaxia.system.agents.executor(g.name, a.channel, machine, folder.trim());
+    await lighthouse.system.agents.executor(g.name, a.channel, machine, folder.trim());
     say(`${actorTitle(a)} runs its commands on ${instanceName(machine)} now, in ${folder.trim()}`);
   };
   openBox(`executor:${g.name}\u0000${a.channel}`, at, executorWire(g, a), go, (why) => say(`Not moved: ${why}`));

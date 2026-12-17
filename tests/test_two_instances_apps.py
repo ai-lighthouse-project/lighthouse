@@ -26,7 +26,7 @@ sys.path.insert(0, TESTS)
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
 
-from galaxia.testing.apps import installed, write_app  # noqa: E402
+from lighthouse.testing.apps import installed, write_app  # noqa: E402
 from two_instances import Bed  # noqa: E402
 
 PROBE = """name = "probe"
@@ -34,7 +34,7 @@ label = "Probe"
 version = "1"
 instances = "per-folder"
 access = "group"
-galaxia = "1.3"
+lighthouse = "1.3"
 
 [backend]
 command = ["python", "backend.py"]
@@ -52,7 +52,7 @@ description = "Which Lighthouse's backend answers."
 input_schema = { type = "object", properties = {} }
 """
 BACKEND = """import json, os
-from galaxia_app import connect
+from lighthouse_app import connect
 g = connect()
 
 @g.tools.handle("where")
@@ -84,7 +84,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="gx-2a-")
         src = write_app(os.path.join(cls.tmp, "apps-src"), "probe", PROBE, BACKEND)
         cls.bed = Bed(cls.tmp).make()
-        cls.bed.env["GALAXIA_APPS_PATH"] = installed([src], os.path.join(cls.tmp, "apps-path"))
+        cls.bed.env["LIGHTHOUSE_APPS_PATH"] = installed([src], os.path.join(cls.tmp, "apps-path"))
         try:
             cls.bed.start("a")
             made = cls.bed.call("a", "tree.make", {"kind": "group", "name": GROUP})
@@ -151,7 +151,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
 
     def panel(self, name):
         from types import SimpleNamespace
-        from galaxia.testing.panel import Panel
+        from lighthouse.testing.panel import Panel
         origin = self.origin(name)
         return Panel(app="probe", instance=SimpleNamespace(id=self.probe, gatherer=GROUP),
                      port=int(origin.rsplit(":", 1)[1]), origin=origin, timeout=30)
@@ -162,7 +162,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         self.assertTrue(peer)
         work = os.path.join(self.bed.homes["a"], "work")
         got = self.bed.call("b", "apps.open", {"app": "probe", "group": GROUP,
-                                               "folder": work, "machine": "galaxia:" + peer["id"]})
+                                               "folder": work, "machine": "lighthouse:" + peer["id"]})
         self.assertIn("value", got, got)
         app = got["value"]
         self.assertEqual(app["folder"], work)
@@ -177,7 +177,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         peer = next(p for p in self.bed.get("b", "/api/home")["launch_instances"] if p["name"] == "a")
         work = os.path.join(self.bed.homes["a"], "work")
         got = self.bed.call("b", "apps.start", {"app": "probe", "group": GROUP, "harness": "claude",
-                                                "cwd": work, "machine": "galaxia:" + peer["id"]})
+                                                "cwd": work, "machine": "lighthouse:" + peer["id"]})
         self.assertIn("value", got, got)
         app, session = got["value"]["instance"], got["value"]["session"]
         with contextlib.closing(self.bed.db("agents")) as db:
@@ -192,7 +192,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         that same one -- an instance is its machine's (instances_there.ts's `here`), so neither makes a second."""
         peer = next(p for p in self.bed.get("b", "/api/home")["launch_instances"] if p["name"] == "a")
         work = os.path.join(self.bed.homes["a"], "work")
-        on_a = {"app": "probe", "group": GROUP, "folder": work, "machine": "galaxia:" + peer["id"]}
+        on_a = {"app": "probe", "group": GROUP, "folder": work, "machine": "lighthouse:" + peer["id"]}
         first = self.bed.call("b", "apps.open", on_a)["value"]
         self.assertEqual(self.bed.call("b", "apps.open", on_a)["value"]["id"], first["id"])
         mine = self.bed.call("b", "apps.open", {"app": "probe", "group": GROUP, "folder": work})
@@ -245,7 +245,7 @@ class AppsOfTwoInstancesTest(unittest.TestCase):
         down = until(lambda: (self.listed("b").get(self.probe) or {}).get("elsewhere", {}).get("up") is False, 30)
         self.assertTrue(down, self.listed("b").get(self.probe))
         peer = next(p for p in self.bed.get("b", "/api/home")["launch_instances"] if p["name"] == "a")
-        got = self.bed.call("b", "apps.open", {"app": "probe", "group": GROUP, "machine": "galaxia:" + peer["id"]})
+        got = self.bed.call("b", "apps.open", {"app": "probe", "group": GROUP, "machine": "lighthouse:" + peer["id"]})
         self.assertIn("not running", got.get("message", ""))
         text, error = self.where("b")
         self.assertTrue(error)

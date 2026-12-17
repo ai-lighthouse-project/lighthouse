@@ -17,7 +17,7 @@ const CLAUDE_CHANNEL = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 const box = async (l: Locator) => (await l.boundingBox())!;
 const here = (page: Page) => page.locator("#pane-here");
 type Notes = { notes: { ui: Record<string, (...a: unknown[]) => Promise<unknown>> } };
-type Galaxia = { events: { read(types: string[]): Promise<unknown> } };
+type Lighthouse = { events: { read(types: string[]): Promise<unknown> } };
 
 /** Apps `apps` opened in Claude's task (attached to it), above its pane, and Claude's task shown: their ids. */
 async function withApps(page: Page, ...apps: string[]): Promise<string[]> {
@@ -35,7 +35,7 @@ async function withApps(page: Page, ...apps: string[]): Promise<string[]> {
   for (const app of apps) await expect(appPanel(page, app).locator("body[data-ready='1']")).toHaveCount(1);
   return ids;
 }
-/** A call of Notepad's panel's kit, in its frame (`window.notes`: its galaxia object). */
+/** A call of Notepad's panel's kit, in its frame (`window.notes`: its lighthouse object). */
 const notepad = (page: Page, call: string, ...args: unknown[]) =>
   appFrame(page, "notepad")!.evaluate(
     ([call, args]) => (window as unknown as Notes).notes.ui[call as string](...(args as unknown[])),
@@ -49,7 +49,7 @@ async function addNotes(panel: FrameLocator, ...notes: string[]) {
     // every write queued before it (the host's flush).
     await panel
       .locator("body")
-      .evaluate(() => (window as unknown as { notes: Galaxia }).notes.events.read(["notepad.added"]));
+      .evaluate(() => (window as unknown as { notes: Lighthouse }).notes.events.read(["notepad.added"]));
     await panel.locator("#text").fill(n);
     await panel.locator("#add button").click();
     await expect(panel.locator("#notes li", { hasText: n })).toHaveCount(1);
@@ -304,14 +304,14 @@ test("a popup over a native page, in the desktop app: floats over it, shown once
   await page.evaluate(() => {
     const w = window as unknown as {
       shownCovered: unknown[];
-      __galaxiaDesktop: { placed: { target: string; covered: boolean }[][] };
+      __lighthouseDesktop: { placed: { target: string; covered: boolean }[][] };
     };
     w.shownCovered = [];
     new MutationObserver(() => {
       const pop = document.querySelector(".app-popup:not(.waiting)");
       if (pop && !pop.classList.contains("placing") && !w.shownCovered.length)
         w.shownCovered.push(
-          (w.__galaxiaDesktop.placed.at(-1) || []).find((s) => s.target.startsWith("sheet-"))?.covered,
+          (w.__lighthouseDesktop.placed.at(-1) || []).find((s) => s.target.startsWith("sheet-"))?.covered,
         );
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
   });

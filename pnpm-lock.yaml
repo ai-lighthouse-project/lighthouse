@@ -210,10 +210,10 @@ importers:
 
   apps/chat/backend:
     dependencies:
-      '@galaxia/app':
+      '@lighthouse/app':
         specifier: workspace:*
         version: link:../../../frontend/packages/app
-      '@galaxia/turns':
+      '@lighthouse/turns':
         specifier: workspace:*
         version: link:../../../frontend/packages/turns
     devDependencies:
@@ -232,19 +232,19 @@ importers:
 
   apps/chat/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/turns':
+      '@lighthouse/turns':
         specifier: workspace:*
         version: link:../../../frontend/packages/turns
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       '@radix-ui/react-dropdown-menu':
@@ -308,16 +308,16 @@ importers:
 
   apps/groups/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       '@radix-ui/react-dialog':
@@ -369,16 +369,16 @@ importers:
 
   apps/launcher/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       '@radix-ui/react-dropdown-menu':
@@ -433,10 +433,10 @@ importers:
 
   apps/monitor/backend:
     dependencies:
-      '@galaxia/app':
+      '@lighthouse/app':
         specifier: workspace:*
         version: link:../../../frontend/packages/app
-      '@galaxia/turns':
+      '@lighthouse/turns':
         specifier: workspace:*
         version: link:../../../frontend/packages/turns
     devDependencies:
@@ -455,16 +455,16 @@ importers:
 
   apps/monitor/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       react:
@@ -510,16 +510,16 @@ importers:
 
   apps/notifications/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       react:
@@ -568,16 +568,16 @@ importers:
 
   apps/settings/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       '@radix-ui/react-dialog':
@@ -632,16 +632,16 @@ importers:
 
   apps/sidebar/panel:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../../../frontend/packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../../frontend/packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../../../frontend/packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../../../frontend/packages/ui
       '@radix-ui/react-dropdown-menu':
@@ -693,16 +693,16 @@ importers:
 
   frontend/compositor:
     dependencies:
-      '@galaxia/kit':
+      '@lighthouse/kit':
         specifier: workspace:*
         version: link:../packages/kit
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../packages/protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../packages/tokens
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../packages/ui
       '@radix-ui/react-dropdown-menu':
@@ -724,7 +724,7 @@ importers:
         specifier: ^5.0.16
         version: 5.0.16(@types/react@19.3.0)(react@19.3.1)
     devDependencies:
-      '@galaxia/turns':
+      '@lighthouse/turns':
         specifier: workspace:*
         version: link:../packages/turns
       '@playwright/test':
@@ -784,7 +784,7 @@ importers:
 
   frontend/packages/app:
     dependencies:
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../protocol
       smol-toml:
@@ -803,14 +803,14 @@ importers:
 
   frontend/packages/kit:
     dependencies:
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@galaxia/tokens':
+      '@lighthouse/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
-      '@galaxia/ui':
+      '@lighthouse/ui':
         specifier: workspace:*
         version: link:../ui
       '@types/node':
@@ -920,9 +920,9 @@ importers:
 
   frontend/packages/vendor: {}
 
-  galaxia/platform:
+  lighthouse/platform:
     dependencies:
-      '@galaxia/protocol':
+      '@lighthouse/protocol':
         specifier: workspace:*
         version: link:../../frontend/packages/protocol
       smol-toml:
@@ -953,7 +953,7 @@ importers:
 
   tests/apps/memo:
     dependencies:
-      '@galaxia/app':
+      '@lighthouse/app':
         specifier: workspace:*
         version: link:../../../frontend/packages/app
     devDependencies:

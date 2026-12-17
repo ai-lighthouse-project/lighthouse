@@ -3,7 +3,7 @@
 // given to the Gatherer's model to summarize, or to make a memory or a skill of, with what the reader asks of it; what
 // the model made is listed at the right, kept by the view's host (host.ts: Chat's backend, in its data folder's
 // records/). Drawn by React (its frame HistoryView.tsx, the panel Side.tsx), for the actor a pane
-// shows; its data reached through the page's `galaxia` as data.ts says, and what it needs of the page through its host
+// shows; its data reached through the page's `lighthouse` as data.ts says, and what it needs of the page through its host
 // alone. Added among the panes' views (Chat's registry) through Chat's part
 // of the page's core (core/features/chat.ts): a feature's TypeScript may not import another feature
 // (application_layer/server/DESIGN.md's Rules) -- in Chat's frame (step 4c), one of Chat's own views.

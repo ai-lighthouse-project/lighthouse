@@ -11,7 +11,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { popupPage } from "./sidebar";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
-const PY = process.env.GALAXIA_PYTHON || path.join(ROOT, ".venv", "bin", "python");
+const PY = process.env.LIGHTHOUSE_PYTHON || path.join(ROOT, ".venv", "bin", "python");
 type Bed = { a: string; b: string; homes: { a: string; b: string }; instance: string; app: string; group: string };
 
 let bed: ChildProcessWithoutNullStreams | null = null;
@@ -23,7 +23,7 @@ test.beforeAll(async ({ browserName }) => {
   test.setTimeout(300_000);
   root = fs.mkdtempSync(path.join(os.tmpdir(), "gx-2i-e2e-"));
   const env: Record<string, string | undefined> = { ...process.env, PYTHONPATH: ROOT, GX_TESTING: "1" };
-  for (const k of Object.keys(env)) if (k.startsWith("GALAXIA_") && k !== "GALAXIA_PYTHON") delete env[k];
+  for (const k of Object.keys(env)) if (k.startsWith("LIGHTHOUSE_") && k !== "LIGHTHOUSE_PYTHON") delete env[k];
   bed = spawn(
     PY,
     [path.join(ROOT, "tests", "two_instances.py"), "serve", root, path.join(ROOT, "tests", "apps", "notepad")],
@@ -95,9 +95,9 @@ test("b's page opens a's Notepad: carried to a, typed into, kept by a's backend"
   expect(fs.existsSync(path.join(s.homes.b, "apps", "notepad", "data"))).toBe(false); // (b's backend never ran)
   await pageA.close();
   // a stopped: b's panel says so over its frame, plainly, and its row "not running"
-  const env = { ...process.env, PYTHONPATH: ROOT, GX_TESTING: "1", GALAXIA_HOME: s.homes.a };
+  const env = { ...process.env, PYTHONPATH: ROOT, GX_TESTING: "1", LIGHTHOUSE_HOME: s.homes.a };
   await new Promise((ok) =>
-    spawn(PY, ["-m", "galaxia.cli", "--home", s.homes.a, "stop", "--all"], { cwd: ROOT, env }).on("exit", ok),
+    spawn(PY, ["-m", "lighthouse.cli", "--home", s.homes.a, "stop", "--all"], { cwd: ROOT, env }).on("exit", ok),
   );
   await expect(page.locator(".app-pane[data-app=notepad] .app-down")).toHaveText(
     "Notepad runs on a, another Lighthouse of this server, which isn't running now. It comes back here when a runs again.",

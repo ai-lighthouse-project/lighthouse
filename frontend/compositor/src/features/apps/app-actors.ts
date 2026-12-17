@@ -4,7 +4,7 @@
 // page knows it by its session's role (asked.ts's roleOf) and shows it as the app's manifest says, naming no app: its
 // mark on the actor's avatar (`appMark`), and what it was asked, in the list, out of the message the app's page wrote
 // (`appAsked`: the manifest's [asked]).
-import { avatarSrc } from "@galaxia/ui/stage/model";
+import { avatarSrc } from "@lighthouse/ui/stage/model";
 import { SNAPSHOT } from "../../core/page/state";
 import { el } from "../../core/page/dom";
 import { harnessBadge, harnessLogo } from "../../core/page/harness";
@@ -16,7 +16,7 @@ import * as appHost from "./host";
 type App = appHost.AppInfo & AskingApp;
 const apps = (): App[] => (SNAPSHOT ? [] : (appHost.found() as App[]));
 
-/** The actor's avatar (avatars.ts; in its frame, a coordinator agent's in a hexagon: @galaxia/ui's `avatarSrc`), its
+/** The actor's avatar (avatars.ts; in its frame, a coordinator agent's in a hexagon: @lighthouse/ui's `avatarSrc`), its
  * harness's badge small at the corner; an actor with none (no picture to give, or a snapshot from before them) has its
  * harness's mark alone. */
 export function actorLogo(a: PageActor): Element {

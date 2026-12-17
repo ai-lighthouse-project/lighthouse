@@ -5,7 +5,7 @@
 // Idle actors need nothing, so they are counted only in the bar's one tooltip, which names every count; shown only when
 // nothing else is (the bar keeps something to point at, which slides a hidden list out).
 import { flushSync } from "react-dom";
-import type { Totals } from "@galaxia/ui/home/groups";
+import type { Totals } from "@lighthouse/ui/home/groups";
 import { mountIn, type Mount } from "../../core/ui/mounts";
 
 /** Each count with any: [how many, its class, what they do]. */

@@ -1,7 +1,7 @@
 // The pane's styles, as the page had them (its styles.ts's sheets, those the agent pane draws with), in the same order,
-// after the theme's colours (@galaxia/tokens); then the frame's own (frame/frame.css: the pane taking the whole frame).
-import "@galaxia/tokens/theme.css";
-import "@galaxia/tokens/working.css";
+// after the theme's colours (@lighthouse/tokens); then the frame's own (frame/frame.css: the pane taking the whole frame).
+import "@lighthouse/tokens/theme.css";
+import "@lighthouse/tokens/working.css";
 import "./frame/base.css";
 import "./frame/layout.css";
 import "./frame/panes.css";

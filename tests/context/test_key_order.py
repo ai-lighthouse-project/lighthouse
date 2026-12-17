@@ -1,6 +1,6 @@
 """An event's payload kept with its keys in the order its harness sent them (the context store's `row_of`), and the
 Claude hook's requests append-only byte for byte because of it: a model reads a tool call's arguments in the order
-they are sent, and a stored tool_use re-sent with its input's keys sorted -- galaxia_exec's description before its
+they are sent, and a stored tool_use re-sent with its input's keys sorted -- lighthouse_exec's description before its
 code, Edit's old_string before its new_string -- changed the prompt once that call was no longer the newest, so the
 prompt cache read no further than the call before it (DESIGN.md, "Step 33", 33.3's 4th task, found 1). An event stays
 the same event by its id whichever order its payload was stored in."""
@@ -16,18 +16,18 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import _suite_home  # noqa: E402,F401 - the suite's home, never the user's, before anything reads one
-from galaxia.agents.context.store import connection  # noqa: E402
-from galaxia.agents.context import building as ag_home  # noqa: E402
+from lighthouse.agents.context.store import connection  # noqa: E402
+from lighthouse.agents.context import building as ag_home  # noqa: E402
 from context_lines import server_for, Typed, Requests  # noqa: E402
-from galaxia.agents.context.store import operations as store  # noqa: E402
-from galaxia.agents.context.store import paths, schema  # noqa: E402
-from galaxia.agents.context.interface import Event  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import hook as claude_hook  # noqa: E402
-from galaxia.agents.execution.harnesses.claude import adaptor as claude_adaptor  # noqa: E402
+from lighthouse.agents.context.store import operations as store  # noqa: E402
+from lighthouse.agents.context.store import paths, schema  # noqa: E402
+from lighthouse.agents.context.interface import Event  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import hook as claude_hook  # noqa: E402
+from lighthouse.agents.execution.harnesses.claude import adaptor as claude_adaptor  # noqa: E402
 
-#: A tool call whose arguments the model wrote out of alphabetical order, as galaxia_exec's usually are.
-CALL = {"type": "tool_use", "id": "toolu_1", "name": "mcp__ag-apps__galaxia_exec",
-        "input": {"description": "List the files", "code": "print(galaxia.machine.list())"}}
+#: A tool call whose arguments the model wrote out of alphabetical order, as lighthouse_exec's usually are.
+CALL = {"type": "tool_use", "id": "toolu_1", "name": "mcp__ag-apps__lighthouse_exec",
+        "input": {"description": "List the files", "code": "print(lighthouse.machine.list())"}}
 
 
 class StoreTest(unittest.TestCase):
@@ -109,7 +109,7 @@ class HookTest(unittest.TestCase):
 
     def send(self, messages):
         req = SimpleNamespace(method="POST", path="/v1/messages", label="g", headers={"X-Claude-Code-Session-Id": "s"},
-                              body={"model": "m", "tools": [{"name": "mcp__ag-apps__galaxia_exec"}],
+                              body={"model": "m", "tools": [{"name": "mcp__ag-apps__lighthouse_exec"}],
                                     "messages": messages}, state={})
         out = asyncio.run(self.hook(req))
         self.assertIsNotNone(out, "ag's context, not the request as it came")
@@ -119,7 +119,7 @@ class HookTest(unittest.TestCase):
         def call(n):
             return {"role": "assistant", "content": [
                 {"type": "thinking", "thinking": "", "signature": f"sig{n}"},
-                {"type": "tool_use", "id": f"toolu_{n}", "name": "mcp__ag-apps__galaxia_exec",
+                {"type": "tool_use", "id": f"toolu_{n}", "name": "mcp__ag-apps__lighthouse_exec",
                  "input": {"description": f"Step {n}", "code": f"print({n})"}}]}
 
         def result(n):

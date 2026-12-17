@@ -1,11 +1,11 @@
-// What the page answers of a panel's calls (the panel kit: frontend/packages/kit/src/galaxia.js), by the definition's
-// names (@galaxia/protocol's CALLS, from galaxia_interface's definition). Most of a panel's calls go over its own
+// What the page answers of a panel's calls (the panel kit: frontend/packages/kit/src/lighthouse.js), by the definition's
+// names (@lighthouse/protocol's CALLS, from lighthouse_interface's definition). Most of a panel's calls go over its own
 // connection to the platform (api/panel_socket.py), served as its backend's are: every call whose `where` is "both",
 // and ui.on_message (ON_SOCKET). The page answers the rest of `ui` -- what acts on the page in front of the user --
 // each once (`ANSWERS`), with the page's hooks (the list's actors, the panes, the desktop app's native pages). The kit
 // answers `KIT_ANSWERS` itself, from what the page pushes it (the theme, the agent in focus, the group's actors).
 // calls.test.ts checks every `ui` call is answered one way.
-import { CALLS, SYSTEM } from "@galaxia/protocol";
+import { CALLS, SYSTEM } from "@lighthouse/protocol";
 import type { AppInfo, AppPane } from "./host";
 import { dragStart } from "./drag";
 import { desktop, laidOut, nativePanes, nativeSoon, stillDrawn, type NativePlace } from "./native";
@@ -20,7 +20,7 @@ const LACKS: Record<string, string> = {
   native_view: "shows no native page",
 };
 
-/** Refused unless the app's manifest asks `capability`, as galaxia_interface's capabilities.py words it: the page's own
+/** Refused unless the app's manifest asks `capability`, as lighthouse_interface's capabilities.py words it: the page's own
  * `ui` calls' check. The rest of a panel's calls are checked at the server, over the panel's connection, by the one
  * check of every app call (application_layer/server/apps/capabilities.py's `check`, side "panel"). */
 export function need(app: AppInfo, capability: string): void {
@@ -124,7 +124,7 @@ export const ANSWERS: Record<string, Answer> = {
 };
 
 /** The streams the page answers: their first answer (a popup's id and port), their items pushed to the kit after,
- * which makes its own handle of them (galaxia.js's "Popups"). */
+ * which makes its own handle of them (lighthouse.js's "Popups"). */
 export const PUSHED = new Set(["ui.popup"]);
 /** The calls the kit answers itself, from what the page pushes it (the actors: to an app asking `actors` alone; the
  * panel's mode, 1.3). */
@@ -148,7 +148,7 @@ export const ON_SOCKET = new Set([
   "ui.on_message",
 ]);
 
-/** The `ui` calls a panel of `app` is served here, as the page's hello tells its kit (galaxia.has): each the page or
+/** The `ui` calls a panel of `app` is served here, as the page's hello tells its kit (lighthouse.has): each the page or
  * the kit answers -- the native views only in the desktop app, to an app asking `native_view`; spelling only where the
  * desktop app has it; a small form's height to an app whose manifest's [panel] says compact, popups to one that names
  * some -- and ui.on_message, over the panel's own connection. */

@@ -1,4 +1,4 @@
-// A PRESS FOLLOWED (protocol 1.4: galaxia.ui.followPress; galaxia.js's "FOLLOWING A PRESS"), as the page follows its own
+// A PRESS FOLLOWED (protocol 1.4: lighthouse.ui.followPress; lighthouse.js's "FOLLOWING A PRESS"), as the page follows its own
 // (the compositor's core/page/press-drag.ts): a press the panel's own handlers drag -- a bar, a row picked up, its own
 // drag of the kit's (ui.drag) -- its moves told and its end told once, however it ends. The panel is a frame of the
 // page's, with a window of its own: a release that goes where the frame never hears it leaves a drag waiting on its

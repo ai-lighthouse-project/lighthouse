@@ -1,6 +1,6 @@
 // Monitor's panel (apps/monitor: every actor's latest turn, a first party app's panel in the overlay slot): built into
 // dist/, which its manifest's [panel] entry names (dist/index.html) and the server serves on the app's own origin --
-// with the panel kit at /_galaxia/ (galaxia.js: its `galaxia`), which no build of this bundles. Its tests (Vitest,
+// with the panel kit at /_lighthouse/ (lighthouse.js: its `lighthouse`), which no build of this bundles. Its tests (Vitest,
 // jsdom) as the page's.
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";

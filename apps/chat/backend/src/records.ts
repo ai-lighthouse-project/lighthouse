@@ -15,7 +15,7 @@
 // What it keeps of a record is what it was given, `server` aside: the view's to say.
 import fs from "node:fs";
 import path from "node:path";
-import { Invalid, platformPid } from "@galaxia/app";
+import { Invalid, platformPid } from "@lighthouse/app";
 
 /** What a group's model was asked for (the view's features/history/kinds.ts), and "claude": an AGENTS.md made as a
  * CLAUDE.md, before AGENTS.md was. */
@@ -36,7 +36,7 @@ export type Rec = Record<string, unknown> & { id: string; gatherer: string; kind
 
 export interface RecordsOptions {
   /** The process of the platform this backend runs under -- whose jobs the records it is given running are -- as the
-   * platform says it (@galaxia/app's `platformPid`: its hello, the one of each reattach, else its environment): under a
+   * platform says it (@lighthouse/app's `platformPid`: its hello, the one of each reattach, else its environment): under a
    * supervisor, the backend's parent is the supervisor, not the platform. */
   owner?: number;
   /** Whether a process runs (`alive`, below). */

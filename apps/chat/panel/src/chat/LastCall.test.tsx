@@ -5,7 +5,7 @@
 import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { callRunOf, commandOf, replyOf } from "../core/api/testing";
-import { loadVendored } from "@galaxia/ui/testing";
+import { loadVendored } from "@lighthouse/ui/testing";
 import { useShown } from "./shown";
 import { AT, chatView, now, showEveryKind, testPage, turn } from "./testing";
 

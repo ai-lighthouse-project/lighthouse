@@ -2,7 +2,7 @@
 // harness it runs on; (34c) the Lighthouse instance it runs on; its executor, where its commands and edits run: "Its
 // commands on <instance>", the folder there (this home's as ~/..., a long one cut at its start, whole in its title),
 // what is wrong with reaching that instance -- with Change...,
-// the executor picker the Sidebar's card opens too (@galaxia/ui's ExecutorPicker), drawn under the row: a machine and
+// the executor picker the Sidebar's card opens too (@lighthouse/ui's ExecutorPicker), drawn under the row: a machine and
 // folder picked, agents.executor (the host's moveExecutor), a refusal said in the picker, which stays; moved, the picker
 // closed, and the row as the page tells it next (ui.pane's `own`: the home's); and the other apps given to it, each its
 // mark and name -- one with a panel shown by a click (the host's openApp), one with none only listed. (25.5) An agent
@@ -13,12 +13,12 @@
 // Pi -- has the row as well.) (Step 35) Its group, who it shares context with, and Change… (Group.tsx). The beginning of
 // an agent's settings.
 import { useEffect, useRef, useState } from "react";
-import { ExecutorPicker, type ExecutorPicked, type PickerTold } from "@galaxia/ui/ExecutorPicker";
-import { ago } from "@galaxia/ui/format";
-import { tildePath } from "@galaxia/ui/highlight";
-import { executorChoices, LOCAL, machineTrouble } from "@galaxia/ui/home/executors";
-import { instanceName } from "@galaxia/ui/home/instances";
-import { StrokeIcon } from "@galaxia/ui/Icon";
+import { ExecutorPicker, type ExecutorPicked, type PickerTold } from "@lighthouse/ui/ExecutorPicker";
+import { ago } from "@lighthouse/ui/format";
+import { tildePath } from "@lighthouse/ui/highlight";
+import { executorChoices, LOCAL, machineTrouble } from "@lighthouse/ui/home/executors";
+import { instanceName } from "@lighthouse/ui/home/instances";
+import { StrokeIcon } from "@lighthouse/ui/Icon";
 import { failed } from "../core/api/types";
 import { harnessLabel, harnessOf, runsHere } from "../core/model/harness";
 import { ICONS } from "../core/page/icons";
