@@ -1,9 +1,9 @@
 // THE SCREEN TABS' BAR, as React draws it (step 12, phase 6): tabs.ts's Tabs draws it in its place -- the top bar's
 // #tab-slot; a test's bare page's work area -- a mount of the page's root, over the bar's own store (BarState, which
 // Tabs sets as it draws): each tab -- its map of its panels (TabMap), its name (typed in place once double-clicked), its
-// × -- the "New tab" a task dragged over the bar may go to, and "+". What a press, a drag or a right-click on it does is
-// the Tabs' own (BarActs). Each tab is drawn by its id, so a tab drawn again is the same element: a tab dragged along
-// the bar keeps the slide bar-drag.ts gives it.
+// × at its right end -- the "New tab" a task dragged over the bar may go to, and "+". What a press, a drag or a
+// right-click on it does is the Tabs' own (BarActs). Each tab is drawn by its id, so a tab drawn again is the same
+// element: a tab dragged along the bar keeps the slide bar-drag.ts gives it.
 import { GlyphIcon, StrokeIcon } from "@lighthouse/ui/Icon";
 import { useLayoutEffect, useRef, type CSSProperties, type DragEvent, type MouseEvent } from "react";
 import type { StoreApi, UseBoundStore } from "zustand";

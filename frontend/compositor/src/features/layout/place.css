@@ -427,7 +427,8 @@
 .lay-tab:not([aria-selected="true"]) .lay-map {
   opacity: 0.85;
 }
-/* The action pair covers the tab map on hover, keeping the name in place. */
+/* The action pair at the tab's right end, as a browser's tab has its × (a tester's feedback: at its left, over the map, it
+   was where no one looks for it), shown on hover -- its place kept while hidden, so the name never moves. */
 @media (hover: hover) {
   .lay-tab:not(:hover, :focus-within) > .lay-tab-actions {
     opacity: 0;
@@ -531,26 +532,20 @@
   bottom: -4px;
 }
 .lay-tab-actions {
-  position: absolute;
-  left: 4px; /* the tab's padding: exactly over its map */
-  top: 50%;
-  width: 40px;
-  height: 24px;
-  margin-top: -12px;
+  flex: none;
+  margin-left: auto;
   display: flex;
-  box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: var(--surface);
-  border-radius: 6px;
+  gap: 1px;
 }
 .lay-tab-actions > button {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: none;
   color: var(--muted);
 }
