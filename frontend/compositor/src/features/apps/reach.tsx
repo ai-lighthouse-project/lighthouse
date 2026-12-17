@@ -17,7 +17,9 @@
 // to its own machine -- the forwarded port), and where that way doesn't, on their own ports again. Where the other way
 // reaches every one, it is chosen (kept for this page's origin) and the page loaded again: the panes made there, no
 // command run, nothing said. Through the page's port chosen once per tab at most (sessionStorage), so a way that
-// answers and then doesn't never loads the page again and again. Safari resolves no *.localhost name: there the notice.
+// answers and then doesn't never loads the page again and again -- and the page loaded again only once the choice and
+// that mark are kept, read back so: where the browser keeps neither (storage off), the notice instead, as where the
+// other way doesn't answer. Safari resolves no *.localhost name: there the notice.
 import { Fragment, useEffect, useState } from "react";
 import { hold, PAGE } from "../../core/ui/FrameHost";
 import { ownOrigin, setThroughPage, throughOrigin, throughPage } from "./through-page";
@@ -33,6 +35,28 @@ const SETTLED = 3;
 const APP = /^http:\/\/(?:127\.0\.0\.1:\d+|p\d+\.localhost(?::\d+)?)$/;
 /** (sessionStorage) set once this tab chose the apps through the page's port */
 const CHOSEN = "lighthouse.apps-through-page-chosen";
+
+/** The page loaded again (a test's to stand in for). */
+export const page = { reload: (): void => location.reload() };
+
+/** Whether this tab chose the apps through the page's port already. */
+function chosenHere(): boolean {
+  try {
+    return sessionStorage.getItem(CHOSEN) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** This tab marked as having chosen it -> whether the mark is kept (read back). */
+function markChosen(): boolean {
+  try {
+    sessionStorage.setItem(CHOSEN, "1");
+    return sessionStorage.getItem(CHOSEN) === "1";
+  } catch {
+    return false;
+  }
+}
 
 /** `url`'s JSON {lighthouse}'s word, asked across origins where it is another's (CORS: only a page it lets read it
  * reads it), in WAIT_MS at most -> null: no answer, not one this page may read, or none said. */
@@ -70,26 +94,16 @@ const own = (origins: Origins): string[] => [...new Set(origins().filter((o) => 
 
 /** (issue 2) The apps framed the other way -- through the page's port, or on their own ports -- where that way reaches
  * every one of `shown` (their origins as framed now): chosen, and the page loaded again -> whether it was. Through the
- * page's port at most once per tab (module doc). */
+ * page's port at most once per tab; the page loaded again only once the choice -- and that mark -- is kept (module
+ * doc): else nothing done, the notice said. */
 async function otherWay(shown: string[], word: string): Promise<boolean> {
   const through = throughPage();
-  let chosen = false;
-  try {
-    chosen = sessionStorage.getItem(CHOSEN) === "1";
-  } catch {
-    /* (no storage: chosen at most once a load) */
-  }
-  if (!through && chosen) return false;
+  if (!through && chosenHere()) return false;
   const other = shown.map((o) => (through ? ownOrigin(o) : throughOrigin(o)));
   if ((await reached(other, word)).length !== other.length) return false;
-  if (!through)
-    try {
-      sessionStorage.setItem(CHOSEN, "1");
-    } catch {
-      /* (as above) */
-    }
-  setThroughPage(!through);
-  location.reload();
+  if (!through && !markChosen()) return false;
+  if (!setThroughPage(!through)) return false;
+  page.reload();
   return true;
 }
 
@@ -104,14 +118,13 @@ export async function watchReach(origins: Origins): Promise<void> {
   const at = answered.length;
   if (at === first.length) return;
   if (await otherWay(first, word)) return;
-  if (throughPage()) {
+  if (throughPage() && setThroughPage(false)) {
     // (through the page's port, some out of reach and their own ports no better: on their own ports again, where the
     // relay can reach them -- the notice said there)
-    setThroughPage(false);
-    location.reload();
+    page.reload();
     return;
   }
-  const out = first.filter((o) => !answered.includes(o));
+  const out = first.filter((o) => !answered.includes(o)).map(ownOrigin); // (the ports the relay is to pass)
   const shown = hold(PAGE, <Unreached page={location.origin} out={out} all={first.length} />);
   let last = at,
     same = 0;
@@ -122,7 +135,7 @@ export async function watchReach(origins: Origins): Promise<void> {
     last = n;
     if (n === now.length || (n > at && same >= SETTLED)) {
       shown.release();
-      location.reload();
+      page.reload();
       return;
     }
     setTimeout(() => void ask(), AGAIN_MS);
