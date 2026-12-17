@@ -444,6 +444,10 @@ test("a new tab's page is one frame, never loaded again: the same after Settings
   await expect(settings(page).locator("#part-apps")).toBeVisible();
   await page.keyboard.press("Escape"); // (in Settings' frame, handed the page)
   await expect(page.locator(".settings-dialog")).toBeHidden();
+  // the focus given back to what had it as Settings opened: the Launcher's frame
+  expect(await page.evaluate(() => document.activeElement?.closest(".app-pane")?.getAttribute("data-app"))).toBe(
+    "launcher",
+  );
   await page.locator(".lay-tab-add").click();
   await expect(box(page)).toBeFocused();
   expect(await frame.evaluate(() => (window as unknown as { kept?: string }).kept)).toBe("the same document");

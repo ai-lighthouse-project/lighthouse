@@ -124,3 +124,30 @@ test("ag's settings in its panel: the model, the harnesses, config.toml; opened 
   await expect(settingsPane(page)).toHaveCount(1); // the same panel
   await expect(settings(page).locator("#cfg-model-name")).toHaveValue("claude-code/sonnet");
 });
+
+test("Settings' dialog is modal: the page under it out of the keyboard's reach, Tab kept off it, Esc closing it", async ({
+  page,
+}) => {
+  await open(page);
+  await openSettings(page);
+  const dialog = page.locator("dialog.settings-dialog");
+  expect(await dialog.evaluate((d) => (d as HTMLDialogElement).open && d.matches(":modal"))).toBe(true);
+  /** whether the focus is on a control of the page's under the dialog (none: on the dialog's, or nowhere) */
+  const onThePage = () =>
+    page.evaluate(() => {
+      const at = document.activeElement;
+      return !!at && at !== document.body && !at.closest("dialog.settings-dialog");
+    });
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest("dialog.settings-dialog"))).toBe(true);
+  await page.locator("#about-btn").focus(); // the page under it inert: its control takes no focus
+  expect(await onThePage()).toBe(false);
+  for (const key of [...Array<string>(12).fill("Tab"), ...Array<string>(12).fill("Shift+Tab")]) {
+    await page.keyboard.press(key);
+    expect(await onThePage(), key).toBe(false);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(await dialog.evaluate((d) => (d as HTMLDialogElement).open)).toBe(false);
+  await page.locator("#about-btn").click(); // the page its reader's again
+  await expect(page.locator("#about")).toBeVisible();
+});

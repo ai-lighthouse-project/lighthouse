@@ -1,11 +1,14 @@
 // SETTINGS' DIALOG: Settings (apps/settings, the first party app), the home's own -- its instance in no group (the
 // server's app_host.py HOME), so a home with no group has it -- shown over the page in a dialog of its own (a tester's
 // feedback: in a tab of its own it took the whole window, its × at the far right): a box in the middle of the window,
-// the page dimmed around it and left as it was, whatever tab it shows. Its × (the pane's), Esc -- on the page, or in Settings'
-// frame, whose kit hands the page an Esc it leaves alone -- or a press outside the box closes it. Its panel's frame is
-// made in that box as Settings is first opened (the frame host's), and kept there -- hidden while the dialog is closed,
-// never moved: moving a frame loads it anew. A link to a place in it (`ag://settings/<where>`) is handed to its panel as
-// any app link is.
+// the page dimmed around it and left as it was, whatever tab it shows. The browser's own modal dialog (a <dialog>
+// shown with showModal): the page under it inert -- out of the pointer's and the keyboard's reach, Tab kept among the
+// dialog's own controls and Settings' frame -- and drawn over everything else. Its × (the pane's), Esc -- on the page
+// (the dialog's `cancel`), or in Settings' frame, whose kit hands the page an Esc it leaves alone -- or a press outside
+// the box closes it, the focus given back to what had it. Its panel's frame is made in that box as Settings is first
+// opened (the frame host's), and kept there -- hidden while the dialog is closed, never moved: moving a frame loads it
+// anew (showModal moves no element). A link to a place in it (`ag://settings/<where>`) is handed to its panel as any app
+// link is.
 //
 // Ahead of a first open, as the logo's menu opens (`settingsAhead`, features/apps/settings-app.ts): its instance opened
 // -- no frame made -- so the open itself asks the server nothing.
@@ -30,25 +33,28 @@ export function settingsAhead(): Promise<Instance | null> {
   return ahead || Promise.resolve(null);
 }
 
-/** The dialog -- a backdrop and its box, in the page's root -- made once, closed. */
-let dialog: { root: HTMLElement; box: HTMLElement } | null = null;
-function dialogMade(): { root: HTMLElement; box: HTMLElement } {
+/** The dialog -- the browser's, the whole window, a backdrop and its box in it -- made once in the page's root, closed. */
+let dialog: { root: HTMLDialogElement; box: HTMLElement } | null = null;
+function dialogMade(): { root: HTMLDialogElement; box: HTMLElement } {
   if (dialog) return dialog;
-  const root = document.createElement("div");
+  const root = document.createElement("dialog");
   root.className = "settings-dialog";
-  root.hidden = true;
+  root.setAttribute("aria-label", "Settings");
   const backdrop = document.createElement("div");
   backdrop.className = "settings-backdrop";
   backdrop.addEventListener("pointerdown", (ev) => {
-    ev.preventDefault(); // (the page under it given no press, nor the focus)
+    ev.preventDefault(); // (no press, nor the focus, given anything)
     void closeSettings();
   });
   const box = document.createElement("div");
   box.className = "settings-box";
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-label", "Settings");
   root.append(backdrop, box);
+  // Esc with the focus on the page: closed as any other way (the browser's own close kept to that one)
+  root.addEventListener("cancel", (ev) => {
+    ev.preventDefault();
+    void closeSettings();
+  });
+  root.addEventListener("close", closed); // (however it closes: what goes with it)
   document.body.append(root);
   dialog = { root, box };
   return dialog;
@@ -75,12 +81,13 @@ function frame(): Promise<AppFrame> {
 }
 
 /** Whether the dialog shows now. */
-export const settingsShown = (): boolean => !!dialog && !dialog.root.hidden;
+export const settingsShown = (): boolean => !!dialog && dialog.root.open;
 
 /** What had the focus as the dialog opened: given it back as it closes, if it is still on the page. */
 let before: HTMLElement | null = null;
 
-/** Esc while the dialog shows: it closed, nothing else of the page's told (its menus, its panes). */
+/** Esc handed the page by Settings' frame (its kit's: a key event of the page's own, which no dialog's `cancel` follows)
+ * while the dialog shows: it closed, nothing else of the page's told (its menus, its panes). */
 function onKey(ev: KeyboardEvent): void {
   if (ev.key !== "Escape" || ev.defaultPrevented || !settingsShown()) return;
   ev.preventDefault();
@@ -93,9 +100,9 @@ export async function showSettings(href: string): Promise<void> {
   if (snap()) return;
   const p = await frame();
   const d = dialogMade();
-  if (d.root.hidden) {
+  if (!d.root.open) {
     before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    d.root.hidden = false;
+    d.root.showModal();
     window.addEventListener("keydown", onKey, true);
   }
   if (p.node.hidden) {
@@ -109,11 +116,14 @@ export async function showSettings(href: string): Promise<void> {
   p.frame.focus();
 }
 
-/** The dialog closed (its ×, Esc, a press outside it): its frame stays, hidden, for the next open; the focus given back
- * to what had it before. */
+/** The dialog closed (its ×, Esc, a press outside it). */
 export async function closeSettings(): Promise<void> {
-  if (!dialog || dialog.root.hidden) return;
-  dialog.root.hidden = true;
+  if (dialog?.root.open) dialog.root.close(); // (`closed`, on its close event)
+}
+
+/** As the dialog closes, however it does: its frame kept, hidden, for the next open; the focus given back to what had
+ * it before, where it is still on the page. */
+function closed(): void {
   if (pane) pane.node.hidden = true;
   window.removeEventListener("keydown", onKey, true);
   const was = before;

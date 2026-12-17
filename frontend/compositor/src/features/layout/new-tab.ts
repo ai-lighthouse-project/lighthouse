@@ -20,7 +20,7 @@
 import * as prefs from "../../core/prefs";
 import { useLayout } from "../../core/store/layout";
 import { snap, state } from "./common";
-import { SETTINGS } from "./settings-page";
+import { SETTINGS, settingsShown } from "./settings-page";
 import { newTabNow, newTabSlot } from "./slots";
 import { workPlacer } from "./work-area";
 
@@ -166,7 +166,8 @@ let askedFrom: Element | null | undefined;
  * (launcherStarted). */
 export function ntFocus(): void {
   const node = newTabSlot();
-  if (node && ntShown()) {
+  if (node && ntShown() && !settingsShown()) {
+    // (Settings' dialog over the page: the keyboard its, never taken by the new tab under it)
     focus++;
     const frame = node.querySelector<HTMLIFrameElement>("iframe");
     if (frame && frame === startedFrame) frame.focus({ preventScroll: true });
@@ -182,6 +183,7 @@ export function launcherStarted(frame: HTMLIFrameElement): void {
   const now = document.activeElement;
   const free =
     askedFrom !== undefined &&
+    !settingsShown() && // (Settings' dialog over the page: the keyboard its -- a first run's, opened at the model)
     (!now || now === document.body || now === document.documentElement || now === frame || now === askedFrom);
   askedFrom = undefined;
   placeNewTab(free);

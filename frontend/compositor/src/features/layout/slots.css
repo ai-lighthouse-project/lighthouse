@@ -119,17 +119,26 @@
   color: var(--muted);
   font-size: var(--fs-ui);
 }
-/* SETTINGS' DIALOG (settings-page.ts, a tester's feedback): over the page, the page dimmed around it and left as it was -- a
-   box in the middle of the window, Settings' pane the whole of it, its × at the box's corner, near what it closes */
-.settings-dialog {
+/* SETTINGS' DIALOG (settings-page.ts, a tester's feedback): the browser's modal dialog, the whole window, over
+   everything (its top layer) -- the page dimmed around a box in the middle of the window, Settings' pane the whole of
+   it, its × at the box's corner, near what it closes */
+.settings-dialog[open] {
   position: fixed;
   inset: 0;
-  z-index: var(--z-modal);
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
-.settings-dialog[hidden] {
-  display: none;
+.settings-dialog::backdrop {
+  background: transparent; /* (.settings-backdrop dims the page: a press on it closes the dialog) */
 }
 .settings-backdrop {
   position: absolute;
