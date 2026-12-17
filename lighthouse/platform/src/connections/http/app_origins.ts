@@ -74,9 +74,17 @@ export const BLANK = {
  * alone (CORS: its Origin given back where it is one of the page's, else nothing), never kept. */
 export const WHOSE = "/_lighthouse/whose";
 
-/** An app's origin's answer to WHOSE (above): `lighthouse`, readable by the page's origins on `platformPort`. */
-export function whose(lighthouse: string, origin: string | undefined, platformPort: number): Res {
-  const page = [`http://127.0.0.1:${platformPort}`, `http://localhost:${platformPort}`];
+/** The platform's page's origins on its port, and -- an app's panel reached through the page's port (through_page.ts)
+ * at another port where the browser is -- on that one too. */
+export function pageOrigins(platformPort: number, alsoAt?: number): string[] {
+  const ports = alsoAt && alsoAt !== platformPort ? [platformPort, alsoAt] : [platformPort];
+  return ports.flatMap((p) => [`http://127.0.0.1:${p}`, `http://localhost:${p}`]);
+}
+
+/** An app's origin's answer to WHOSE (above): `lighthouse`, readable by the page's origins on `platformPort` (and
+ * `alsoAt`: pageOrigins). */
+export function whose(lighthouse: string, origin: string | undefined, platformPort: number, alsoAt?: number): Res {
+  const page = pageOrigins(platformPort, alsoAt);
   const allowed: Record<string, string> =
     origin && page.includes(origin) ? { "access-control-allow-origin": origin } : {};
   return send(200, JSON.stringify({ lighthouse }), "application/json", "no-store", {
@@ -86,11 +94,11 @@ export function whose(lighthouse: string, origin: string | undefined, platformPo
   });
 }
 
-/** An app's answers framed by the platform's own page, or by its own, and read as what they say they are; each an
- * agent cluster of its origin's own (`_framed`). */
-export function framed(platformPort: number): Record<string, string> {
+/** An app's answers framed by the platform's own page (on `platformPort`, and `alsoAt`: pageOrigins), or by its own,
+ * and read as what they say they are; each an agent cluster of its origin's own (`_framed`). */
+export function framed(platformPort: number, alsoAt?: number): Record<string, string> {
   return {
-    "content-security-policy": `frame-ancestors 'self' http://127.0.0.1:${platformPort} http://localhost:${platformPort}`,
+    "content-security-policy": `frame-ancestors 'self' ${pageOrigins(platformPort, alsoAt).join(" ")}`,
     "x-content-type-options": "nosniff",
     "cache-control": "no-store",
     "origin-agent-cluster": "?1",
@@ -126,10 +134,17 @@ export function plain(status: number, text: string): Res {
 }
 
 /** A GET of the app's panel's files, the kit or the blank page (module doc): its file, framed; else 404, a write 405. */
-export function panelFiles(m: Manifest, method: string, urlPath: string, kit: string, platformPort: number): Res {
+export function panelFiles(
+  m: Manifest,
+  method: string,
+  urlPath: string,
+  kit: string,
+  platformPort: number,
+  alsoAt?: number,
+): Res {
   if (method !== "GET") return plain(405, "its panel's files are read only");
   if (urlPath === BLANK.path)
-    return send(200, BLANK.body, "text/html; charset=utf-8", "no-store", framed(platformPort));
+    return send(200, BLANK.body, "text/html; charset=utf-8", "no-store", framed(platformPort, alsoAt));
   const kitName = urlPath.startsWith("/_lighthouse/") ? urlPath.slice("/_lighthouse/".length) : null;
   const found = kitName !== null && KIT_NAMES.includes(kitName) ? path.join(kit, kitName) : panelFile(m, urlPath);
   if (!found) return plain(404, "not found");
@@ -141,5 +156,5 @@ export function panelFiles(m: Manifest, method: string, urlPath: string, kit: st
   }
   const kind =
     kitName !== null && KIT_NAMES.includes(kitName) ? (KIT_TYPES[path.extname(found)] ?? typeOf(found)) : typeOf(found);
-  return send(200, raw, kind, "no-store", framed(platformPort));
+  return send(200, raw, kind, "no-store", framed(platformPort, alsoAt));
 }

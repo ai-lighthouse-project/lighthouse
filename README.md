@@ -107,8 +107,9 @@ lighthouse stop --all                                       # stops everything, 
 lighthouse update                                           # says what will change and restart, then updates
 ```
 
-If Lighthouse runs on another machine (over SSH, or in VS Code's Remote-SSH) and you forward only its page's port, you need to run
-a relay on your own machine:
+If Lighthouse runs on another machine (over SSH, or in VS Code's Remote-SSH) and you forward only its page's port, Chrome, Firefox
+and the desktop app reach every app through that port by themselves. Safari can't, so there you need to run a relay on your own
+machine:
 
 ```bash
 ssh -L 4200:127.0.0.1:4200 my-server                        # or VS Code's port forwarding of 4200

@@ -37,6 +37,7 @@ import { FilesThere } from "./files_there.ts";
 import { follow, SocketTransport } from "./socket_frames.ts";
 import { addRelay, asksTunnel, fromHere, tunnel } from "./relay_tunnel.ts";
 import { Underway, Upgraded } from "./lifecycle.ts";
+import { appOf, THROUGH_REFUSED, type Through } from "./through_page.ts";
 
 /** (37.3a) ms an answer being written as the front closes is given to finish, before its connection is closed */
 export const CLOSE_GRACE = 1500;
@@ -267,8 +268,9 @@ export class Http implements Routes {
     res.once("close", made);
     let answered: Res & { close?: boolean };
     try {
-      const key = this.ports.nameAt(req.socket.localPort ?? 0); // (an app's port: its key, C4b)
-      answered = key ? await this.appRequest(key, req) : await this.pageRequest(req);
+      const at = appOf(req, this.port, (p) => this.ports.nameAt(p)); // (its key, C4b; or named through the page's port)
+      if (at === "refused") answered = (req.resume(), plain(403, THROUGH_REFUSED));
+      else answered = at.key ? await this.appRequest(at.key, req, at.via) : await this.pageRequest(req);
     } catch (err) {
       answered = failedWith(err);
     }
@@ -425,13 +427,13 @@ export class Http implements Routes {
     }
   }
 
-  private async appRequest(key: string, req: http.IncomingMessage): Promise<Res> {
+  private async appRequest(key: string, req: http.IncomingMessage, via: Through | null = null): Promise<Res> {
     const { path, headers } = this.parts(req);
     const method = req.method || "GET";
-    if (!namedHere(headers.host, this.listening)) return plain(403, "only the platform's own page may do that");
+    if (!via && !namedHere(headers.host, this.listening)) return plain(403, "only the platform's own page may do that");
     const { app, m, connected } = this.appAt(key); // (an installed app's name: always the installed app's)
     if (!m) return plain(404, "no such app");
-    const origin = this.ports.origin(key);
+    const origin = via ? via.origin : this.ports.origin(key);
     if (path === "/api" || path.startsWith("/api/")) {
       if (method !== "GET" && headers.origin !== origin) return plain(403, "only the app's own panel may do that");
       let body: Buffer;
@@ -454,16 +456,17 @@ export class Http implements Routes {
       });
     }
     req.resume();
-    if (path === WHOSE && method === "GET") return whose(this.lighthouse, headers.origin, this.port);
-    if (connected && method === "GET" && !path.startsWith("/_lighthouse/")) return this.connectedPanel(app, path);
-    return panelFiles(m, method, path, this.o.built.kit, this.port);
+    if (path === WHOSE && method === "GET") return whose(this.lighthouse, headers.origin, this.port, via?.pagePort);
+    if (connected && method === "GET" && !path.startsWith("/_lighthouse/"))
+      return this.connectedPanel(app, path, via?.pagePort);
+    return panelFiles(m, method, path, this.o.built.kit, this.port, via?.pagePort);
   }
 
   /** (C4b) A file of a connected app's panel: its process's answer, framed as an installed app's panel's files are. */
-  private async connectedPanel(app: string, path: string): Promise<Res> {
+  private async connectedPanel(app: string, path: string, alsoAt?: number): Promise<Res> {
     const got = await (this.o.connected as NonNullable<HttpOptions["connected"]>).panelFile(app, path);
     const kind = Object.entries(got.headers).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? typeOf(path);
-    return send(got.status, got.body, kind, "no-store", framed(this.port));
+    return send(got.status, got.body, kind, "no-store", framed(this.port, alsoAt));
   }
 
   // -- WebSockets
@@ -472,11 +475,13 @@ export class Http implements Routes {
     const { path, headers } = this.parts(req);
     const raw = req.url || "/";
     const query = new URLSearchParams(raw.includes("?") ? raw.slice(raw.indexOf("?") + 1) : "");
-    const key = this.ports.nameAt(req.socket.localPort ?? 0); // (an app's port: its key, C4b)
     const refuse = () => {
       socket.write("HTTP/1.1 403 Forbidden\r\nconnection: close\r\ncontent-length: 0\r\n\r\n");
       socket.destroy();
     };
+    const at = appOf(req, this.port, (p) => this.ports.nameAt(p)); // (its key, C4b; or named through the page's port)
+    if (at === "refused") return refuse();
+    const { key, via } = at;
     if (!key && asksTunnel(path, headers)) {
       // (relay_tunnel.ts) a relay's tunnel: on the page's port, from this machine (a forwarded port's end), from no
       // page, to this host as named, to an app's port or the page's -- nothing else
@@ -490,11 +495,14 @@ export class Http implements Routes {
     if (key) {
       // an app's panel's own connection: on its port, to this host as named, from its own origin, naming an instance
       // of that app open in its group -- or none, an agent pane's (an app whose panels are agent panes)
+      // (through the page's port: named by its host name, from this machine, its origin that name's)
       const { app, m } = this.appAt(key);
-      if (!m || path !== PATH || !namedHere(headers.host, this.listening) || headers.origin !== this.ports.origin(key))
+      const hostOk = via ? true : namedHere(headers.host, this.listening);
+      if (!m || path !== PATH || !hostOk || headers.origin !== (via ? via.origin : this.ports.origin(key)))
         return refuse();
-      const name = hostOf(headers.host) || "127.0.0.1";
-      this.upgraded.hold(req.socket.localPort ?? 0, socket); // (ended if a move retires this port)
+      const name = via ? "127.0.0.1" : hostOf(headers.host) || "127.0.0.1";
+      const pagePort = via ? via.pagePort : this.port; // (the platform's origin as the browser names it)
+      this.upgraded.hold(via ? via.port : (req.socket.localPort ?? 0), socket); // (ended if a move retires that port)
       const accept = (instance: Bound | null) =>
         this.wss.handleUpgrade(req, socket, head, (ws) => {
           const t = new SocketTransport(ws);
@@ -502,7 +510,7 @@ export class Http implements Routes {
             app,
             instance,
             t,
-            `http://${name}:${this.port}`,
+            `http://${name}:${pagePort}`,
             LOOPBACK.has(req.socket.remoteAddress || ""),
           );
           if (!c) return ws.close(1008);

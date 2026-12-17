@@ -7,15 +7,19 @@ import type { JSONObject } from "@lighthouse/kit/lighthouse";
 import type { AppListed, Apps, Instance } from "../../core/model/types";
 import { lighthouse } from "../../core/features";
 import { LOCAL } from "@lighthouse/ui/home/executors";
+import { shownOrigin } from "./through-page";
 export { movedPane, type Moved } from "./links"; // (1.23: a pane's instance moved to another machine)
 
 type AppInfo = AppListed;
 type Listed = Apps;
 
 let listed: Listed = { apps: [], broken: [], instances: [], attached: {} };
-/** The apps found, and -- `group` named -- its open instances, the agents attached to each, its tasks (apps.list). */
-const list = async (group?: string): Promise<Listed> =>
-  (await lighthouse.system.apps.list(group ? { group } : {})) as unknown as Listed;
+/** The apps found, and -- `group` named -- its open instances, the agents attached to each, its tasks (apps.list):
+ * each app's origin as this page frames it (through-page.ts: through the page's port, where it chose that). */
+const list = async (group?: string): Promise<Listed> => {
+  const got = (await lighthouse.system.apps.list(group ? { group } : {})) as unknown as Listed;
+  return { ...got, apps: got.apps.map((a) => (a.origin ? { ...a, origin: shownOrigin(a.origin) } : a)) };
+};
 let first: Promise<AppInfo[]> | null = null, // the first read of the apps found
   readOnce = false;
 

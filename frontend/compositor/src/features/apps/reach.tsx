@@ -11,8 +11,16 @@
 // Lighthouse's -- or more are than at first, and no more after a few asks (the rest the relay said it could not reach)
 // -- the page loaded again, its panes made where they are reached now. No more than at first: no load again (a page
 // whose some apps are out of reach for good says so, once a load).
+//
+// (github issue 2) Before any notice, the other way of framing them: where their own origins don't all answer, each
+// app through the page's port (through-page.ts: p<its port>.localhost on this page's port, which a browser resolves
+// to its own machine -- the forwarded port), and where that way doesn't, on their own ports again. Where the other way
+// reaches every one, it is chosen (kept for this page's origin) and the page loaded again: the panes made there, no
+// command run, nothing said. Through the page's port chosen once per tab at most (sessionStorage), so a way that
+// answers and then doesn't never loads the page again and again. Safari resolves no *.localhost name: there the notice.
 import { Fragment, useEffect, useState } from "react";
 import { hold, PAGE } from "../../core/ui/FrameHost";
+import { ownOrigin, setThroughPage, throughOrigin, throughPage } from "./through-page";
 
 const WHOSE = "/_lighthouse/whose";
 /** ms between an ask's end and the next, while the notice shows */
@@ -21,7 +29,10 @@ export const AGAIN_MS = 3000;
 const WAIT_MS = 4000;
 /** asks with more answering than at first, the same number, before the page is loaded again without the rest */
 const SETTLED = 3;
-const OWN = /^http:\/\/127\.0\.0\.1:\d+$/;
+/** an app's origin as this page frames it: its own port's, or through the page's port (through-page.ts) */
+const APP = /^http:\/\/(?:127\.0\.0\.1:\d+|p\d+\.localhost(?::\d+)?)$/;
+/** (sessionStorage) set once this tab chose the apps through the page's port */
+const CHOSEN = "lighthouse.apps-through-page-chosen";
 
 /** `url`'s JSON {lighthouse}'s word, asked across origins where it is another's (CORS: only a page it lets read it
  * reads it), in WAIT_MS at most -> null: no answer, not one this page may read, or none said. */
@@ -53,9 +64,34 @@ const reached = async (origins: string[], word: string): Promise<string[]> => {
   return origins.filter((_, i) => each[i]);
 };
 
-/** The apps' origins as listed now (each app's own: 127.0.0.1 and its port). */
+/** The apps' origins as listed now (each app's own: 127.0.0.1 and its port; or through the page's port). */
 type Origins = () => string[];
-const own = (origins: Origins): string[] => [...new Set(origins().filter((o) => OWN.test(o)))];
+const own = (origins: Origins): string[] => [...new Set(origins().filter((o) => APP.test(o)))];
+
+/** (issue 2) The apps framed the other way -- through the page's port, or on their own ports -- where that way reaches
+ * every one of `shown` (their origins as framed now): chosen, and the page loaded again -> whether it was. Through the
+ * page's port at most once per tab (module doc). */
+async function otherWay(shown: string[], word: string): Promise<boolean> {
+  const through = throughPage();
+  let chosen = false;
+  try {
+    chosen = sessionStorage.getItem(CHOSEN) === "1";
+  } catch {
+    /* (no storage: chosen at most once a load) */
+  }
+  if (!through && chosen) return false;
+  const other = shown.map((o) => (through ? ownOrigin(o) : throughOrigin(o)));
+  if ((await reached(other, word)).length !== other.length) return false;
+  if (!through)
+    try {
+      sessionStorage.setItem(CHOSEN, "1");
+    } catch {
+      /* (as above) */
+    }
+  setThroughPage(!through);
+  location.reload();
+  return true;
+}
 
 /** Once the apps are first read (page-start.ts): where any of their origins is not this Lighthouse's, the notice
  * (module doc), and the page loaded again once they are. */
@@ -67,6 +103,14 @@ export async function watchReach(origins: Origins): Promise<void> {
   const answered = await reached(first, word);
   const at = answered.length;
   if (at === first.length) return;
+  if (await otherWay(first, word)) return;
+  if (throughPage()) {
+    // (through the page's port, some out of reach and their own ports no better: on their own ports again, where the
+    // relay can reach them -- the notice said there)
+    setThroughPage(false);
+    location.reload();
+    return;
+  }
   const out = first.filter((o) => !answered.includes(o));
   const shown = hold(PAGE, <Unreached page={location.origin} out={out} all={first.length} />);
   let last = at,
