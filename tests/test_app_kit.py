@@ -344,13 +344,16 @@ class LinksTest(unittest.TestCase):
         m = manifest.load(app_folder())
         told = m.told()
         self.assertTrue(told.startswith("Use notes_add to keep a note."))
-        self.assertIn("`[its name](ag://notes/note/<id>)`, in one of these forms", told)
+        self.assertIn("`[its name](ag://notes/note/<id>?instance=<its id>)`, in one of these forms", told)
         self.assertIn("- `ag://notes/note/<id>`: A note: its id from notes_add.", told)
         self.assertIn("- `ag://notes/file/<path...>`", told)
-        self.assertIn("`?instance=<its id>`", told)                # several Notes may be open: per-folder
+        self.assertIn("Each link names its Notes: `?instance=<its id>` before any #", told)
+        self.assertIn("For one on a machine instead, `?new=1&machine=<machine>`", told)   # per-folder: one there
+        self.assertTrue(told.endswith("A link that names neither opens nothing."))
         one = manifest.parse({"name": "x", "instances": "one", "panel": {"entry": "i.html"},
                              "links": [{"form": "a/<b>"}]})
-        self.assertNotIn("?instance=", one.told())
+        self.assertIn("`?instance=<its id>`", one.told())         # every link names its instance, even of one
+        self.assertNotIn("?new=1", one.told())                     # one a group: never a new one
         self.assertEqual(manifest.parse({"name": "x"}).told(), "")
 
     def test_a_form_it_may_not_have(self):

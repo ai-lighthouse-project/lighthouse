@@ -16,7 +16,8 @@ place (no Claude Code, Codex or other harness is started), no app installed, and
     .stub(name)             what each stand-in of the instance was given, in order (its stub.log, read)
 
     python tests/two_instances.py serve <root> <app folder>   (step 43, I5b-2: the browser spec's bed,
-                            e2e/two-instances.spec.ts) the bed under <root> with that app installed, an agent of
+                            e2e/two-instances.spec.ts) the bed under <root> with that app installed, Claude Code
+                            and Codex listed as runnable on each (the stub still stands in), an agent of
                             group g on each, the app opened on a at a's folder; says {a, b, homes, instance, app,
                             group} as one line of JSON, and runs till its stdin closes"""
 
@@ -149,10 +150,13 @@ class Bed:
 def serve(root: str, app_folder: str) -> int:
     """(module doc) The browser spec's bed: said as one line of JSON, run till stdin closes."""
     from lighthouse.testing.apps import installed
+    from lighthouse.testing.home import set_harnesses
     from lighthouse_interface.manifest import load
     bed = Bed(root)
     bed.env["LIGHTHOUSE_APPS_PATH"] = installed([app_folder], os.path.join(bed.root, "apps-path"))
     bed.make()
+    for home in bed.homes.values():  # (Claude Code and Codex listed as runnable, as on a machine that has them: the
+        set_harnesses(os.path.join(home, "config.toml"))  # page's "+" enabled where neither is on the PATH -- CI's)
     try:
         bed.start("a")
         bed.start("b")
