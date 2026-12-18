@@ -3,7 +3,7 @@
 // of Node's: the page, the kit's build and a server alike use it.
 
 export const terminalFont = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-export const terminalFontSize = 13;
+export const terminalFontSize = 13; // (written out too in apps/chat/panel/src/chat/style.css: a transcript's .fl-talk)
 
 /** The colours of the page's an app's panel is given, as the page has them now (lighthouse.ui.theme's `vars`, and
  * kit.css's): every one a panel's stylesheet may read -- each falls back to its light value where it is not given, so

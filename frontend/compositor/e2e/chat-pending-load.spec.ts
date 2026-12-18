@@ -50,8 +50,10 @@ test("shows only this agent's pending send before its first Chat view and reconc
   await expect.poll(() => !!showView).toBe(true);
   await expect(main.getByText("Loading…", { exact: true })).toBeVisible();
   const box = pane.locator("#composer-text");
-  await box.fill(MESSAGE);
-  await box.press("Enter");
+  await box.focus(); // (Firefox, driven, gives a frame's box no focus on a click, nor fill's: as chat-esc.spec.ts does)
+  await page.keyboard.insertText(MESSAGE);
+  await expect(box).toHaveValue(MESSAGE);
+  await page.keyboard.press("Enter");
   await expect.poll(() => cid).toMatch(/^page:/);
   await expect(pending.getByText(MESSAGE, { exact: true })).toBeVisible();
   await expect(pending.getByText("Pending", { exact: true })).toBeVisible();

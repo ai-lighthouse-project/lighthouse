@@ -51,12 +51,15 @@
 .chat[data-chat-font="mono"] .composer textarea {
   font-family: var(--chat-terminal-font);
 }
-.chat[data-chat-font="mono"][data-chat-transcript] .files .fl-talk,
 .chat[data-chat-font="mono"][data-chat-transcript] .composer textarea {
   font-size: var(--chat-terminal-font-size);
   line-height: normal;
 }
+/* terminalFontSize (@lighthouse/tokens), written out: no var() in the font-size of the element the row height's 1lh is
+   resolved on -- Firefox takes the two for a cycle and drops both (its font-size inherited, the row height 15px). */
 .chat[data-chat-font="mono"][data-chat-transcript] .files .fl-talk {
+  font-size: 13px;
+  line-height: normal;
   --chat-terminal-row-height: 1lh;
   --lh: var(--chat-terminal-row-height);
 }

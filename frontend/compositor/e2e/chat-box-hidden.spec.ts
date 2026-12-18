@@ -97,7 +97,10 @@ test("its screen tab left and shown again: the box as tall as its draft", async 
 
 test("its pane made narrower, then wider: the box fitted to what is typed as it wraps anew", async ({ page }) => {
   await shown(page, CLAUDE);
-  await box(page).fill("word ".repeat(24).trim()); // one line at this width
+  const words = "word ".repeat(24).trim(); // one line at this width
+  await box(page).focus(); // (Firefox, driven, gives a frame's box no focus on a click, nor fill's: as twoLines does)
+  await page.keyboard.insertText(words);
+  await expect(box(page)).toHaveValue(words);
   const one = await high(box(page));
   await page.setViewportSize({ width: 760, height: 700 });
   await expect.poll(() => high(box(page))).toBeGreaterThan(one); // wrapped: two lines or more

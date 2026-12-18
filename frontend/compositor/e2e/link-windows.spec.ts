@@ -134,7 +134,8 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
     await expect(notepad).toHaveCount(0);
 
     await linksOpen(page, "notepad", "window");
-    await page.reload();
+    // (the page loaded again by openActor's own goto: a reload just before it, its apps' whose asks still out, has
+    // WebKit say each one cut short as refused -- "due to access control checks" -- an error of the page's)
     await openActor(page, CLAUDE);
     await (await says(page, "said-t2", `[note 4](ag://notepad/note/4?instance=${pad})`)).click();
     await expect.poll(async () => (await app.asked()).length).toBe(1);
@@ -144,8 +145,7 @@ test("a task's app's link opens here; chosen a new window, in one of its own; ch
     await expect(notepad).toHaveCount(0);
 
     await linksOpen(page, "notepad", "tab");
-    await page.reload();
-    await openActor(page, CLAUDE);
+    await openActor(page, CLAUDE); // (loaded again: as above)
     await expect(tabs(page)).toHaveCount(1);
     await (await says(page, "said-t3", `[note 5](ag://notepad/note/5?instance=${pad})`)).click();
     await expect(tabs(page)).toHaveCount(2); // a tab of its own, shown

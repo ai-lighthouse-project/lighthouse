@@ -72,7 +72,10 @@ test("a bar's drag ends as the window loses the keys (another app in front, a na
 }) => {
   const d = await dragging(page);
   await page.evaluate(() => {
-    (document.activeElement as HTMLElement | null)?.blur?.(); // (the keys in no frame of the page's)
+    // (the keys in no frame of the page's: a frame that has them, blurred, keeps them in Firefox and WebKit -- the
+    // page's own window focused takes them back)
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.focus();
     window.dispatchEvent(new FocusEvent("blur"));
   });
   await ended(page, d);

@@ -327,9 +327,11 @@ test("a minimized pane's line between its box and its last lines, dragged: the r
   await minimize(here(page)).click(); // this page's own pane (Codex), and the one beside it (Claude) with it
   const strip = chat(page).locator("#main > .chat.mini"),
     fstrip = paneChat(frame).locator("main > .chat.mini");
+  // (its box: the message box, or the line saying it can't be messaged from here -- as mini.ts's grip takes either;
+  // loaded again below, WebKit has drawn one, then the other, as the actor's listing came: NaN while neither is shown)
   const widths = async (s: Locator) => [
-    (await box(s.locator(":scope > .composer"))).width,
-    (await box(s.locator(":scope > .mini-hist"))).width,
+    (await s.locator(":scope > :is(.composer, .readonly)").boundingBox())?.width ?? NaN,
+    (await s.locator(":scope > .mini-hist").boundingBox())?.width ?? NaN,
   ];
   await expect(strip.locator(":scope > .mini-hist")).toBeVisible();
   await expect(fstrip.locator(":scope > .mini-hist")).toBeVisible();
@@ -386,11 +388,15 @@ test("a minimized pane's line between its box and its last lines, dragged: the r
   // kept: the page loaded again, the pane minimized again
   await page.reload();
   await expect(strip.locator(":scope > .mini-hist")).toBeVisible();
-  expect(Math.abs((await widths(strip))[1] - 140)).toBeLessThan(2);
+  await expect.poll(async () => Math.abs((await widths(strip))[1] - 140) < 2).toBe(true);
   // double-clicked: as it was, here and in the pane beside
   await strip.locator(":scope > .mini-grip").dblclick();
-  const [b2, h2] = await widths(strip);
-  expect(b2 / (b2 + h2)).toBeCloseTo(0.4, 1);
+  await expect
+    .poll(async () => {
+      const [b2, h2] = await widths(strip);
+      return Math.round((b2 / (b2 + h2)) * 10) / 10;
+    })
+    .toBe(0.4);
   expect(await (await chatDocument(page)).evaluate(() => localStorage.getItem("ag-platform-mini-split"))).toBeNull();
   await expect
     .poll(async () => {
