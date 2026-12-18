@@ -381,11 +381,15 @@ describe("db_client: its cost, and the bundle", { skip: NO_PYTHON }, () => {
     );
     // about a plain round trip -- not a fixed 5 ms, missed at load ~60 by the machine, not by the client -- a call
     // that takes two, or waits on a poll, well past it. The median says it: a client that waits on a poll waits on
-    // most calls. The tail, generous (5 ms past four plain round trips' p95): a loaded machine's spikes land on the
-    // two series at different moments (p95 2.98 ms against a plain 0.29 at load 11, 2026-12-10), the client's never
+    // most calls. The tail, generous (8 ms past four plain round trips' p95): a loaded machine's spikes land on the
+    // two series at different moments (p95 2.98 ms against a plain 0.29 at load 11, 2026-12-10), the client's never.
+    // The slack, 3 ms on the median and 8 on the tail (2026-12-18; 1 and 5 before): CI's frontend job, its packages'
+    // tests run at once (load 7-16), slows the service's median to 1-2 ms while the plain one, timed a moment after,
+    // stays ~0.05 -- over 35 runs the median 0.3-0.5 ms when quiet, 2.0 at most (load 15.8), the tail 6.9 at most; the
+    // 1 ms failed runs more than once. A client waiting on a poll (its retry's 50 ms) is still well past both.
     const said = `through the service p50 ${a.p50} p95 ${a.p95}; plain p50 ${plain.p50} p95 ${plain.p95} (ms)`;
-    assert.ok(a.p50 < 4 * plain.p50 + 1, said);
-    assert.ok(a.p95 < 4 * plain.p95 + 5, said);
+    assert.ok(a.p50 < 4 * plain.p50 + 3, said);
+    assert.ok(a.p95 < 4 * plain.p95 + 8, said);
     ours.close();
     theirs.close();
     await stopped(h.proc);
