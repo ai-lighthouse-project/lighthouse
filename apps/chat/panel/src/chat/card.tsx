@@ -75,8 +75,21 @@ export function place(section: Element, parts: CardParts, errLine: Element | nul
     if (n.parentNode !== section || n.nextSibling !== before) section.insertBefore(n, before);
     before = n;
   }
-  const tail = [...section.childNodes].slice(-footer.length);
-  if (footer.length && footer.some((n, i) => tail[i] !== n)) for (const n of footer) section.appendChild(n);
+  // the footer last: what was drawn after it since (React's, put at the section's end: a box come in place of the line
+  // saying it can't be messaged) moved before it, and a node of the footer moved only where out of order -- one moved
+  // loses what it held (a minimized pane's grip, dragged: the pointer's capture)
+  const mine = new Set<Node>(footer),
+    first = [...section.childNodes].find((n) => mine.has(n));
+  for (let n = first?.nextSibling ?? null; n;) {
+    const next: ChildNode | null = n.nextSibling;
+    if (!mine.has(n)) section.insertBefore(n, first!);
+    n = next;
+  }
+  let after: Node | null = null;
+  for (const n of [...footer].reverse()) {
+    if (n.parentNode !== section || n.nextSibling !== after) section.insertBefore(n, after);
+    after = n;
+  }
   return { frame: parts.frame, own, footer };
 }
 

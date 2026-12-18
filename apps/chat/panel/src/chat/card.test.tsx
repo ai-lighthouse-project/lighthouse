@@ -2,7 +2,7 @@
 // card has, the views offered and picked, and the card drawn -- its parts in order, the nodes made outside it put in their
 // places and kept while the same, the message box kept from draw to draw.
 import { act } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { actorOf } from "../core/api/testing";
 import { cardShape, heldWhy, noneYetWords, readOnlyWhy } from "./card-model";
 import { drawCard, place, NONE_PLACED, type CardParts } from "./card";
@@ -147,6 +147,21 @@ describe("the card drawn", () => {
     const foot3 = div("foot", "other");
     place(s, parts({ footer: [foot3] }), mid, was);
     expect([...s.children].map((n) => n.textContent)).toEqual(["", "", "other"]);
+  });
+
+  it("moves what was drawn after the footer before it, not the footer's kept nodes (a grip dragged keeps the pointer)", () => {
+    const s = document.createElement("section");
+    s.append(div("cards"));
+    const grip = div("mini-grip"),
+      me = div("mini-me");
+    const was = place(s, parts({ footer: [div("mini-hist", "a"), grip, me] }), null, NONE_PLACED);
+    s.append(div("composer")); // (React's box, come in place of the line saying it can't be messaged: at the end)
+    const moved = [vi.spyOn(s, "insertBefore"), vi.spyOn(s, "appendChild")];
+    place(s, parts({ footer: [div("mini-hist", "b"), div("mini-grip"), div("mini-me")] }), null, was);
+    expect([...s.children].map((n) => n.className)).toEqual(["cards", "composer", "mini-hist", "mini-grip", "mini-me"]);
+    expect(s.querySelector(".mini-grip")).toBe(grip);
+    expect(s.querySelector(".mini-me")).toBe(me);
+    expect(moved.flatMap((m) => m.mock.calls.map((c) => c[0]))).not.toContain(grip);
   });
 
   it("draws the parts in order in the pane's one section, its message box the same node from draw to draw", () => {
