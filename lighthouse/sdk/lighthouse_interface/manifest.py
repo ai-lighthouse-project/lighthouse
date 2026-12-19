@@ -293,6 +293,7 @@ class Backend:
 class Capabilities:
     native_view: bool = False
     reads: Tuple[str, ...] = ()
+    uses: Tuple[str, ...] = ()                  # (1.32) the other apps of its group it uses as itself, by name
     files: bool = False
     commands: bool = False
     message_agents: bool = False
@@ -327,6 +328,8 @@ class Capabilities:
             said.append(CAPABILITIES["native_view"])
         if self.reads:
             said.append(f"reading these events of the gatherer: {', '.join(self.reads)}")
+        if self.uses:
+            said.append(f"using these apps of its group as itself: {', '.join(self.uses)}")
         if self.files:
             said.append(CAPABILITIES["files"])
         for k in ("commands", "message_agents", "transcript", "edit_guard", "docs", "actors", "notify", "message_actors",
@@ -674,6 +677,7 @@ class Manifest:
             "badges": [b.to_dict() for b in self.badges],
             "status": [x.to_dict() for x in self.status],
             "capabilities": {"native_view": self.capabilities.native_view, "reads": list(self.capabilities.reads),
+                             **({"uses": list(self.capabilities.uses)} if self.capabilities.uses else {}),
                              "files": self.capabilities.files, "commands": self.capabilities.commands,
                              "message_agents": self.capabilities.message_agents,
                              "transcript": self.capabilities.transcript,
@@ -1347,7 +1351,11 @@ def _capabilities(r: _Reader, d: Any) -> Capabilities:
                     r.fail(f"capabilities.{now}", f"the name now of `{before}`, given too and otherwise: give one")
                 d[before] = d.pop(now)
     reads = r.strings(d, "reads", at="capabilities.")
-    return Capabilities(native_view=r.flag(d, "native_view", "capabilities."), reads=reads,
+    uses = r.strings(d, "uses", at="capabilities.")
+    for i, name in enumerate(uses):
+        if not NAME.match(name):
+            r.fail(f"capabilities.uses[{i}]", f"{name!r}: an app's name")
+    return Capabilities(native_view=r.flag(d, "native_view", "capabilities."), reads=reads, uses=uses,
                         files=r.flag(d, "files", "capabilities."), commands=r.flag(d, "commands", "capabilities."),
                         message_agents=r.flag(d, "message_agents", "capabilities."),
                         transcript=r.flag(d, "transcript", "capabilities."),

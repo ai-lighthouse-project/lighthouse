@@ -6406,7 +6406,7 @@
   [
    "the page's hello",
    {
-    "protocol": "1.31",
+    "protocol": "1.32",
     "calls": [
      "access.usable",
      "actors.call_as",

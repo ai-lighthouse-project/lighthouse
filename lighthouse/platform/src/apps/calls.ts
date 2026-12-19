@@ -7,6 +7,15 @@
 //                                                    events as they are stored, an app's events put in
 //   tools.call                                       one of the app's own tools, by the user from its panel or its
 //                                                    backend (the caller's panel named, where a panel made it)
+//   apps.use, apps.call                              (1.32) another app of the instance's group used as the app --
+//                                                    one its capabilities.uses names (the gate checks that), never
+//                                                    Lighthouse's own nor an executor (`usable`): an instance of it
+//                                                    kept by the app while it is open in the group, else one opened
+//                                                    there as an agent's apps_open opens one (relationships/'
+//                                                    instanceAnswers.open: `Used`); its tool called with a caller of no
+//                                                    agent, `app` and `app_instance` the calling app's. Both from an
+//                                                    instance open here, its group the one held now (`calling`); never
+//                                                    one another Lighthouse instance runs (tools.ts's `appsHere`)
 //   notices.send, notices.clear                      a notification to the user; one of its own cleared
 //   panels.tell, panels.count                        a message to the instance's open panels; how many are open
 //   data.folder, data.home                           the app's own folder of the home (made); the home's folder
@@ -113,6 +122,30 @@ export async function startApp(host: Apps, agents: AgentCalls, a: Record<string,
   return { instance: instanceDict(got.instance), session: got.session };
 }
 
+/** (1.32) What apps.use and apps.call reach of relationships/: an instance opened as an agent's apps_open opens one, and
+ * which apps are Lighthouse's own (main.ts's `places`). */
+export interface Used {
+  instanceAnswers: { open(body: Record<string, unknown>): Promise<Record<string, unknown>> };
+  instances: { firstPartyOf(name: string): boolean };
+}
+
+/** (1.32) The instance a call of apps.use or apps.call is bound to, as the platform holds it now -- its group the one it
+ * is in now (moved: its new one); closed, or not held here, refused: an app uses another only from an instance open. */
+function calling(host: Apps, c: CallContext): Instance {
+  const held = c.instance ? host.places.get(c.instance.id) : null;
+  if (!held) throw new AppError(`${c.instance?.id ?? "?"}: not open here, so it can't use another app`, 404);
+  return held;
+}
+
+/** (1.32) App `name` as another app may use it: one found, neither Lighthouse's own (agents use those: Lighthouse's own
+ * app's tools start agents and move groups) nor an executor; AppError else. */
+function usable(host: Apps, used: Used | undefined, name: string): void {
+  const m = host.need(name).manifest;
+  if (!used) throw new AppError(`apps.use: ${name} can't be opened here`, 503);
+  if (used.instances.firstPartyOf(name) || m.executor)
+    throw new AppError(`${m.label} is Lighthouse's own: agents use it, other apps don't`, 403);
+}
+
 /** Each call's answer (module doc), registered with the gate by main.ts. */
 export function answers(
   host: Apps,
@@ -120,6 +153,7 @@ export function answers(
   agents: AgentCalls,
   homeFolder: string,
   startThere?: (body: Record<string, unknown>) => Promise<Record<string, unknown> | null>,
+  used?: Used,
 ): Record<string, Answer> {
   const app = (c: CallContext) => c.who.name;
   const config = async () => (await agents.call("config", {})) as Record<string, unknown>;
@@ -168,6 +202,30 @@ export function answers(
       const args =
         a.args && typeof a.args === "object" && !Array.isArray(a.args) ? (a.args as Record<string, unknown>) : {};
       return host.call(app(c), inst, str(a.tool), args, { channel: null, gatherer: inst.gatherer, panel: c.panel });
+    },
+    "apps.use": async (c, a) => {
+      const inst = calling(host, c);
+      const name = str(a.app);
+      usable(host, used, name);
+      const kept = typeof a.kept === "string" && a.kept ? host.places.get(a.kept) : null;
+      if (kept && kept.app === name && kept.gatherer === inst.gatherer && !host.lighthouses?.elsewhere(kept.id))
+        return { instance: instanceDict(kept), link: `ag://${name}?instance=${kept.id}` };
+      const got = await (used as Used).instanceAnswers.open({ app: name, gatherer: inst.gatherer, folder: inst.folder });
+      return { instance: got, link: `ag://${name}?instance=${String(got.id)}` };
+    },
+    "apps.call": async (c, a) => {
+      const inst = calling(host, c);
+      const name = str(a.app);
+      usable(host, used, name);
+      const target = await host.places.find(inst.gatherer, str(a.target), name); // (404: none of its group's)
+      const args =
+        a.args && typeof a.args === "object" && !Array.isArray(a.args) ? (a.args as Record<string, unknown>) : {};
+      return host.call(name, target, str(a.tool), args, {
+        channel: null,
+        gatherer: inst.gatherer,
+        app: app(c),
+        app_instance: inst.id,
+      });
     },
     "notices.send": (c, a) =>
       host.notify(

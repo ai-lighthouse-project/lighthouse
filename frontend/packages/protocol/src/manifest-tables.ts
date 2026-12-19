@@ -15,6 +15,7 @@ import {
   INSTANCE_ARG,
   INTENTS,
   keysOf,
+  NAME,
   PART,
   PROPERTY_NAME,
   SCHEMA,
@@ -436,10 +437,15 @@ export function readCapabilities(r: Reader, given: unknown): Capabilities {
     delete d[now];
   }
   const reads = r.strings(d, "reads", "capabilities.");
+  const uses = r.strings(d, "uses", "capabilities."); // (1.32) the other apps of its group it uses as itself
+  uses.forEach((name, i) => {
+    if (!NAME.test(name)) r.fail(`capabilities.uses[${i}]`, `${strRepr(name)}: an app's name`);
+  });
   const flag = (k: string): boolean => r.flag(d, k, "capabilities.");
   const caps: Capabilities = {
     native_view: flag("native_view"),
     reads,
+    uses,
     files: flag("files"),
     commands: flag("commands"),
     message_agents: flag("message_agents"),

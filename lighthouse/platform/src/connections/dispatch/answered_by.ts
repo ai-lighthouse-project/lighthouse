@@ -20,6 +20,8 @@ const CALLS: Readonly<Record<string, string>> = {
   "apps.list": "overview",
   "apps.open": "relationships",
   "apps.start": "apps", // (an app opened with an agent of its own: app_agents.py's, apps/')
+  "apps.use": "apps", // (1.32: another app of the group used as the app)
+  "apps.call": "apps",
   "apps.close": "relationships",
   "apps.rename": "relationships",
   "apps.sleep": "relationships",

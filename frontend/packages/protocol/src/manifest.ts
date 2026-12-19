@@ -301,6 +301,8 @@ export interface Backend {
 export type Capabilities = {
   readonly native_view: boolean;
   readonly reads: readonly string[];
+  /** (1.32) the other apps of its group it uses as itself, by name (apps.use, apps.call) */
+  readonly uses: readonly string[];
   readonly files: boolean;
   readonly commands: boolean;
   readonly message_agents: boolean;
@@ -351,6 +353,7 @@ export function capabilitiesAsked(c: Capabilities): string[] {
   const said: string[] = [];
   if (c.native_view) said.push(CAPABILITIES.native_view);
   if (c.reads.length) said.push(`reading these events of the gatherer: ${c.reads.join(", ")}`);
+  if (c.uses.length) said.push(`using these apps of its group as itself: ${c.uses.join(", ")}`);
   if (c.files) said.push(CAPABILITIES.files);
   for (const k of FLAGS) if (c[k]) said.push(CAPABILITIES[k]);
   return said;
@@ -677,6 +680,7 @@ export function toDict(m: Manifest): Record<string, unknown> {
     capabilities: {
       native_view: c.native_view,
       reads: [...c.reads],
+      ...(c.uses.length ? { uses: [...c.uses] } : {}),
       files: c.files,
       ...Object.fromEntries(
         FLAGS.filter((k) => c[k] || !(NEWER_FLAGS as readonly string[]).includes(k)).map((k) => [k, c[k]]),

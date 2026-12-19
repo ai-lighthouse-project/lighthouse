@@ -85,6 +85,9 @@ export interface Caller {
   panel?: string | null;
   /** (1.14) the call's id while it is answered: what the system capability `coordinate` acts for (agents/for_apps.ts) */
   call?: string | null;
+  /** (1.32) an app calling as itself (apps.call): its name and the instance of it that called, no agent */
+  app?: string | null;
+  app_instance?: string | null;
 }
 
 /** The agent a caller's JSON names: its `channel`, else (1.25) its `agent`; null, none (the user's). TypeError: the two
@@ -107,6 +110,7 @@ export function callerDict(c: Caller): Record<string, unknown> {
     folder: c.folder ?? null,
     ...(c.panel ? { panel: c.panel } : {}),
     ...(c.call ? { call: c.call } : {}),
+    ...(c.app ? { app: c.app, app_instance: c.app_instance ?? null } : {}),
   };
 }
 

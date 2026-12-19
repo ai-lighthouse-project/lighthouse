@@ -227,10 +227,8 @@ export async function build(o: {
     return m ? { name: app, manifest: checkedOf(m), firstParty: listed.firstParty(m), instanced, serves: null } : null;
   };
   const panels = new Panels(apps);
-  gate.answer(
-    "apps",
-    appAnswers(apps, panels, agents, home.folder, (body) => launch.ask("apps.start", body, refreshApps)),
-  );
+  const startThere = (body: Record<string, unknown>) => launch.ask("apps.start", body, refreshApps);
+  gate.answer("apps", appAnswers(apps, panels, agents, home.folder, startThere, places)); // (places: 1.32's apps.use)
   launch.serve(
     "apps.open",
     (body) => places.instanceAnswers.open(body),

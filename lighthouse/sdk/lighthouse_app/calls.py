@@ -22,6 +22,10 @@ class LighthouseAgents(parts.LighthouseAgentsOwn):
     _part = "agents"
 
 
+class LighthouseApps(parts.Part):
+    _part = "apps"
+
+
 class LighthouseBadges(parts.Part):
     _part = "badges"
 
@@ -226,6 +230,29 @@ class HereAgents(parts.HereAgentsOwn):
         attached) closed, as the list's × closes one: its process ended, a turn it is in cut off, its conversation
         kept -- one never messaged forgotten; any other agent refused. 1.19 (capability `message_agents`)"""
         return self._call("agents.close", {"channel": agent})
+
+
+class HereApps(parts.Part):
+    _part = "apps"
+
+    def use(self, app: str, kept: Optional[str] = None) -> Dict[str, Any]:
+        """an instance of app `app` -- one capabilities.uses names, never Lighthouse's own or an executor -- for this
+        instance to use: `kept` (the id of one it was given before, which it keeps), while that is open in this
+        instance's group; else one opened there, at this instance's folder, as an agent's apps_open opens one ->
+        {instance, link}: the instance as instances.list has one, and the link that shows it
+        (ag://<app>?instance=<id>). Never another group's, nor one another Lighthouse instance of the server runs.
+        Refused from an instance no longer open. 1.32 (capability `uses`)"""
+        return self._call("apps.use", {"app": app, "kept": kept})
+
+    def call(self, app: str, target: str, tool: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """tool `tool` of app `app` -- one capabilities.uses names -- called on instance `target` (its id: an
+        instance of it open in this instance's group, as apps.use gives one) with `args`, as this app: the app
+        called is told a caller with no agent, `app` this app's name and `app_instance` this instance's id, and
+        checks it as its own rules say -> its result, {content, isError}, as an agent's call gets it. A tool the
+        app called refuses comes back as an error result, as an agent reads it. Refused: an instance of another
+        group, one another Lighthouse instance of the server runs (an app's call is never carried to another
+        instance), or a call from an instance no longer open. 1.32 (capability `uses`)"""
+        return self._call("apps.call", {"app": app, "target": target, "tool": tool, "args": args})
 
 
 class HereBadges(parts.Part):
@@ -531,6 +558,7 @@ class LighthouseParts:
     """The unbound object's parts, made for its session (and instance)."""
 
     agents: LighthouseAgents
+    apps: LighthouseApps
     badges: LighthouseBadges
     commands: LighthouseCommands
     data: LighthouseData
@@ -550,6 +578,7 @@ class LighthouseParts:
 
     def _make_parts(self, session: Any, instance: Any = None) -> None:
         self.agents = LighthouseAgents(session, instance)
+        self.apps = LighthouseApps(session, instance)
         self.badges = LighthouseBadges(session, instance)
         self.commands = LighthouseCommands(session, instance)
         self.data = LighthouseData(session, instance)
@@ -572,6 +601,7 @@ class HereParts:
     """The bound object's parts, made for its session (and instance)."""
 
     agents: HereAgents
+    apps: HereApps
     badges: HereBadges
     data: HereData
     docs: HereDocs
@@ -587,6 +617,7 @@ class HereParts:
 
     def _make_parts(self, session: Any, instance: Any = None) -> None:
         self.agents = HereAgents(session, instance)
+        self.apps = HereApps(session, instance)
         self.badges = HereBadges(session, instance)
         self.data = HereData(session, instance)
         self.docs = HereDocs(session, instance)

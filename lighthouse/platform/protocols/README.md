@@ -542,6 +542,7 @@ it is first party, the side the call came from, and the agents attached to the i
      (`app_opened`, `app_call`, ...), or one `reads` names.
    - `events.insert`: each event an object whose type is one of its declared `[[events]]` or a context type -- or, an
      executor's (1.6), `file_touched`; a context type, or `file_touched`, needs `context`.
+   - (1.32) `apps.use`, `apps.call`: `app` one that `uses` names, never the app itself.
 7. **The call's own capability** (the definition's `capability`): the manifest asks it, or `refused`.
 
 **(1.24) Names now.** `group_agents` and `message_group_agents` are the capabilities `actors` and `message_actors`
@@ -572,6 +573,20 @@ the app it was minted for alone, for its act, target and asker alone, and used o
 `subagents.close`: claimed, the act done, used; given back where the act cannot be done now); it is revoked by its
 asker (`grants.revoke`), by a discard of its asker or target, and, a subagent's, once the user touched it. When a watch
 or a subagent is due is the agent layer's to say (`watches.look`, `subagents.look`), and what a watcher is told.
+
+**(1.32) An app using another: `uses`.** An app's backend may use other apps of its group as an agent of the group
+may -- the Twitter app reading the user's timeline in a Browser, with no agent between them -- each one its manifest
+names in `[capabilities] uses` (app names; the user is shown them before installing it). `apps.use(app, kept?)` gives
+an instance of it: `kept`, the id of one it was given before, while that is open in the app's group, else one opened
+there at the instance's folder, as an agent's apps_open opens one. `apps.call(app, target, tool, args?)` calls its tool
+on `target`, an instance of it in the group, and answers what the tool does, an error result as an agent reads one.
+The app called is told a caller with no agent, `app` and `app_instance` the calling app's, and applies its own rules to
+it as to an agent's call (a Browser asks the user about a site, shows each action and is stopped by Esc). The platform
+refuses Lighthouse's own apps and executors (agents use those: Lighthouse's own app's tools start agents and move
+groups), an instance of another group, an app `uses` doesn't name, and a call from an instance no longer open (its
+group is the one the platform holds it in now). An app's call is never carried to another Lighthouse instance of the
+server: an instance another one runs is refused, and a carried call naming an app is refused by its owner, which has
+no record of the app's instance to check it by.
 
 **First party**: an app read from a folder of its own directly in the folder where Lighthouse keeps the apps it ships (the
 repository's `apps/`; the installer's `finding.SHIPPED`), or, for tests, in a folder `LIGHTHOUSE_FIRST_PARTY_APPS` names.

@@ -29,6 +29,10 @@ What it records, as the app made each call:
     sent        [(channel, text)]: agents.send; `answered`, `interrupted`, `started` the same for theirs;
                 `agents_closed` (1.19), the channels agents.close closed
     closed      [instance id]: the instances the app ended itself (instances.close), or closed (apps.close)
+    used        {instance id: {app, instance, by}}: (1.32) the instances of other apps apps.use gave it, each the
+                fake's own, "<app>-<n>"; `app_calls` [(app, instance id, tool, args, caller)]: apps.call's, each
+                answered by `app_tools[app][tool]` -- fn(args, caller) -> text, a ToolResult's dict, or any JSON --
+                as the test sets them; a tool not set, an error result (as the platform answers one refused)
     instances   {instance id: Instance}: the open ones, each its title as the app last said it (1.29: instances.retitle)
     details     {instance id: its line more}: what the app last said under its title (1.29: instances.retitle's detail)
     badges      {(instance id, badge, channel): {value, tip}}: badges.set's, as they are now (1.4; taken off: gone)
@@ -147,6 +151,9 @@ class FakePlatform:
         self.typed: List[Tuple[str, bytes]] = []
         self.resized: List[Tuple[str, int, int]] = []
         self.answers: Dict[str, Any] = {}
+        self.used: Dict[str, dict] = {}              # (1.32) apps.use's, by the instance's id
+        self.app_calls: List[tuple] = []             # (1.32) apps.call's
+        self.app_tools: Dict[str, Dict[str, Any]] = {}   # (1.32) the other apps' tools, as the test gives them
         self.states: Dict[str, dict] = {}
         self.transcripts: Dict[str, List[dict]] = {}
         self.actors: List[dict] = []
@@ -408,6 +415,40 @@ class FakePlatform:
                 raise Refused(f"{tool}: its panel answers it, and the fake Lighthouse has no panel")
         return self.ask("tool", {"instance": inst.to_dict(), "tool": tool, "args": dict(args.get("args") or {}),
                                  "caller": {"gatherer": inst.gatherer}})
+
+    def _apps_use(self, inst, args, _):
+        """(1.32) An instance of another app for this one to use: the one it kept (`kept`), while the fake has it
+        for that app in its group, else a new one -- {instance, link}."""
+        app = str(args["app"])
+        with self.lock:
+            kept = self.used.get(str(args.get("kept") or ""))
+            if kept is None or kept["app"] != app or kept["gatherer"] != inst.gatherer:
+                n = sum(1 for u in self.used.values() if u["app"] == app) + 1
+                kept = {"id": f"{app}-{n}", "app": app, "gatherer": inst.gatherer, "folder": inst.folder, "title": "",
+                        "data": {}, "name": "", "by": inst.id}
+                self.used[kept["id"]] = kept
+        return {"instance": {k: v for k, v in kept.items() if k != "by"}, "link": f"ag://{app}?instance={kept['id']}"}
+
+    def _apps_call(self, inst, args, _):
+        """(1.32) A tool of another app, called as this one: on an instance apps.use gave it, in its group (NotFound
+        else); answered by `app_tools` (module doc)."""
+        app, iid, tool = str(args["app"]), str(args["target"]), str(args["tool"])
+        with self.lock:
+            kept = self.used.get(iid)
+        if kept is None or kept["app"] != app or kept["gatherer"] != inst.gatherer:
+            raise NotFound(f"{iid}: no {app} of this group open")
+        caller = {"channel": None, "agent": None, "gatherer": inst.gatherer, "app": self.name, "app_instance": inst.id}
+        given = dict(args.get("args") or {})
+        with self.lock:
+            self.app_calls.append((app, iid, tool, given, caller))
+        fn = self.app_tools.get(app, {}).get(tool)
+        if fn is None:
+            return {"content": [{"type": "text", "text": f"{tool}: not a tool of {app}"}], "isError": True}
+        got = fn(given, caller)
+        if isinstance(got, dict) and "content" in got:
+            return got
+        text = got if isinstance(got, str) else json.dumps(got)
+        return {"content": [{"type": "text", "text": text}], "isError": False}
 
     def _notices_send(self, inst, args, _):
         nid = secrets.token_hex(6)

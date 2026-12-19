@@ -291,6 +291,33 @@ describe("apps/tools_there.ts: another instance's app run by it alone", () => {
     );
   });
 
+  it("(1.32) refuses an app's call of another's instance, never carrying it: its owner can't check the app", async () => {
+    const { g, asked } = await lighthousesOf(split("ib", [A, B]), () => ({ content: [], isError: false }));
+    g.owned("a1", "ia");
+    let backends = 0;
+    const tools = new Tools(
+      {
+        need: () => ({ manifest: pad }),
+        backend: async () => (backends++, {}) as never,
+        mayUse: async () => true,
+        record: () => undefined,
+        lighthouses: () => g,
+      },
+      {} as Live,
+    );
+    const app = { channel: null, gatherer: "g", app: "twit", app_instance: "t1" };
+    const got = await tools.call("pad", inst, "add", {}, app);
+    assert.equal(got.isError, true);
+    assert.equal(
+      String((got.content[0] as { text?: unknown }).text),
+      "Pad runs on the Lighthouse instance a: an app uses only the instances its own Lighthouse instance runs",
+    );
+    assert.equal(asked.length, 0, "never asked of its owner");
+    assert.equal(backends, 0);
+    await tools.call("pad", inst, "add", {}, { channel: "c1", gatherer: "g" }); // (an agent's: carried, as before)
+    assert.equal(asked.length, 1);
+  });
+
   it("starts no backend for another's instance, and runs no schedule for it", async () => {
     const { g } = await lighthousesOf(split("ib", [A, B]));
     g.owned("a1", "ia");
@@ -351,7 +378,7 @@ describe("apps/tools_there.ts: a carried call's access decided by the owner's ow
         fromPanel: false,
         reachesAll,
       }) as Promise<ToolResult>;
-    return { ask, seen };
+    return { ask, seen, g, mine };
   }
   const text = (r: ToolResult) => String((r.content[0] as { text?: unknown }).text);
 
@@ -378,6 +405,32 @@ describe("apps/tools_there.ts: a carried call's access decided by the owner's ow
     const { ask, seen } = await owner([session("worker", "g")]);
     assert.equal((await ask("worker", "h", false)).isError, false); // (a said h: g, as recorded here)
     assert.equal(seen[0].gatherer, "g");
+  });
+
+  it("(1.32) refuses a carried call naming an app, from a peer of any protocol: an app's call is never carried", async () => {
+    const { seen, g, mine } = await owner([session("worker", "g")]);
+    const carried = (caller: Row) =>
+      g.routed("ia", "app.tool", {
+        app: "pad",
+        group: "g",
+        instance: mine.id,
+        tool: "add",
+        args: {},
+        caller,
+      }) as Promise<ToolResult>;
+    for (const caller of [
+      { agent: null, channel: null, gatherer: "g", app: "twit", app_instance: "t1" },
+      { channel: null, gatherer: "g", app_instance: "t1" }, // (its instance alone said: refused all the same)
+    ]) {
+      const got = await carried(caller);
+      assert.equal(got.isError, true);
+      assert.match(text(got), /^Pad runs on the Lighthouse instance b: an app uses only the instances its own/);
+    }
+    assert.equal(seen.length, 0, "never reached the backend");
+    // (an older peer's carried call says no app: an agent's or the panel's, answered as before)
+    assert.equal((await carried({ channel: "worker", gatherer: "g" })).isError, false);
+    assert.equal((await carried({ channel: null, gatherer: "g", panel: "p1" })).isError, false);
+    assert.equal(seen.length, 2);
   });
 
   it("refuses a caller not known here yet, saying so; one whose record arrives while waited for is let in", async () => {

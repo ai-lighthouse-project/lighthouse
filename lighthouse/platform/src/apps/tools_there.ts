@@ -6,7 +6,9 @@
 // (2026-12-15) The owner decides access from its own records alone: the asker's `reachesAll` (its reading of whether
 // the caller coordinates its group) is not taken, and the caller's group is the owner's record of it. A caller whose
 // session the owner does not know yet (its record not here yet: KNOWN_WAIT seconds waited for it) is refused, saying
-// so -- never let in by the asker's word, as a channel no session is would be by the app's access alone.
+// so -- never let in by the asker's word, as a channel no session is would be by the app's access alone. (1.32) An app's
+// call (apps.call: a caller naming an `app`) is never carried, and one carried is refused: the owner has no record of
+// the app's instance to check it by, and a caller with no agent would otherwise read as the user.
 //
 //   callThere(g, there, label, asked)   a call of `there`'s instance -> its result, or an error result saying why not
 //   serveTools(g, places, tools)        "app.tool", what another instance asks of one this instance owns, answered
@@ -16,7 +18,7 @@ import { callerAgent, callerDict, toolError, type Caller, type Instance, type To
 import type { AppPlaces } from "../interfaces/apps.ts";
 import { AppError } from "../interfaces/dispatch.ts";
 import { Lighthouses, type Lighthouse } from "./lighthouses.ts";
-import type { Tools } from "./tools.ts";
+import { appsHere, type Tools } from "./tools.ts";
 import type { AgentCalls, Callbacks } from "../interfaces/services.ts";
 import type { Store } from "../shared/store.ts";
 import { AppsThere, type Hosted } from "./apps_there.ts";
@@ -101,6 +103,9 @@ function callerOf(c: Record<string, unknown>): Caller {
  * access decided by this instance's own records. `knownWait`: seconds a caller not known yet is waited for (a test's). */
 export function serveTools(g: Lighthouses, tools: Tools, places: () => AppPlaces, knownWait = KNOWN_WAIT): void {
   g.serve("app.tool", async (_from, a) => {
+    const said = (a.caller ?? {}) as Record<string, unknown>;
+    if (said.app || said.app_instance)
+      return toolError(appsHere(tools.labelOf(String(a.app ?? "")), g.own ? (g.lighthouse(g.own)?.name ?? "") : ""));
     const id = String(a.instance ?? "");
     let inst: Instance;
     try {

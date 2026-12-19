@@ -21,6 +21,7 @@ import { instanceOf, type FileAt, type Instance } from "./answers.ts";
 import { PROTOCOL } from "./calls.gen.ts";
 import { firstParty, settingValue, type Manifest } from "./manifest.ts";
 import { closed, started, stateOf } from "./fake-agents.ts";
+import { calledApp, used } from "./fake-apps.ts";
 import { Changes, FakePane } from "./fake-pane.ts";
 import { FakeLink } from "./fake-link.ts";
 import { FakeShell } from "./fake-shell.ts";
@@ -304,9 +305,10 @@ export class FakePlatform {
     const after = Number(args.after) || 0;
     return { items: (this.transcripts[String(args.channel)] || []).filter((i) => Number(i.row_id || 0) > after) };
   }
-  _agents_start(inst: Instance, args: Args) {
-    return started(this, inst, args); // (fake-agents.ts: (1.18) the instance's own; (1.19) at work till its turn ends)
-  }
+  // (fake-agents.ts: (1.18) the instance's own; (1.19) at work till its turn ends)
+  _agents_start = (inst: Instance, args: Args) => started(this, inst, args);
+  _apps_use = (inst: Instance, args: Args) => used(this, inst, args); // (fake-apps.ts: (1.32) another app used)
+  _apps_call = (inst: Instance, args: Args) => calledApp(this, inst, args);
   _agents_close(inst: Instance, args: Args, inc: Incoming) {
     return closed(this, inst, args, inc); // (1.19) one of its own alone
   }

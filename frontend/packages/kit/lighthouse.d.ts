@@ -8,8 +8,8 @@
 // arguments, in order; its optional ones an object after them, by name. A call answered by a stream returns a
 // LighthouseStream: `for await` its items, or `.on(fn)` (a function as its last argument is the same), and `.close()`.
 
-/** Protocol 1.31: within a major version only additions. */
-export type LighthouseProtocol = "1.31";
+/** Protocol 1.32: within a major version only additions. */
+export type LighthouseProtocol = "1.32";
 export type JSONObject = Record<string, unknown>;
 
 /** A call's answer that comes as a stream of items, until either side ends it. */

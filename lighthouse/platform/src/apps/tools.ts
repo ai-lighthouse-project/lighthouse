@@ -4,7 +4,7 @@
 // instance: each told {"ag": "call", id, tool, args, caller}, the first answer the call's; a panel waited for PAGE_WAIT
 // seconds to be open, then TOOL_WAIT for its answer. A refusal is an error result, as the agent reads it. (Step 43, I5b)
 // A call of an instance another Lighthouse instance of the server owns is asked of that one whole (tools_there.ts), its
-// access checked there.
+// access checked there -- but (1.32) an app's call (apps.call: `caller.app`), which is refused, never carried.
 import { randomBytes } from "node:crypto";
 import { toolOf, type Manifest } from "@lighthouse/protocol";
 import { callerDict, toolError, type Caller, type Instance, type ToolResult } from "../interfaces/apps.ts";
@@ -32,6 +32,12 @@ export interface ToolHost {
   record(instance: Instance, kind: string, payload: Record<string, unknown>, channel?: string | null): void;
   /** (I5b) the Lighthouse instances of the server, and whose each app instance is (none: every one this one's) */
   lighthouses?: () => Lighthouses | null;
+}
+
+/** (1.32) Why an app may not use an instance another Lighthouse instance runs: its call would be carried there, and
+ * the owner can't check the app by its own records (tools_there.ts's `serveTools` refuses one carried). */
+export function appsHere(label: string, there: string): string {
+  return `${label} runs on the Lighthouse instance ${there}: an app uses only the instances its own Lighthouse instance runs`;
 }
 
 export class Tools {
@@ -73,6 +79,7 @@ export class Tools {
     if (t.handled_by === "panel" && fromPanel) return toolError(`${tool}: its panel answers it, not its backend`);
     const gs = this.host.lighthouses?.() ?? null;
     const there = gs?.elsewhere(instance.id) ?? null; // (I5b: its owner's to answer, whole)
+    if (gs && there && caller.app) return toolError(appsHere(m.label, there.name)); // (1.32: never carried)
     if (gs && there)
       return callThere(gs, there, m.label, { app: name, instance, tool, args, caller, fromPanel, reachesAll });
     if (caller.channel && !reachesAll && !(await this.host.mayUse(instance, caller)))

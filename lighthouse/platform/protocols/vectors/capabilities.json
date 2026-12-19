@@ -1576,6 +1576,76 @@
       "call": "ui.show",
       "args": {"channel": "c9"},
       "result": "allowed"
+    },
+    {
+      "about": "(1.32) apps.use of an app its uses names",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["browser"]}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.use",
+      "args": {"app": "browser"},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.32) apps.call of an app its uses names",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["browser"]}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.call",
+      "args": {"app": "browser", "target": "b1", "tool": "navigate", "args": {"url": "https://example.com"}},
+      "result": "allowed"
+    },
+    {
+      "about": "(1.32) apps.use of an app its uses doesn't name",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["browser"]}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.use",
+      "args": {"app": "mail"},
+      "result": "refused"
+    },
+    {
+      "about": "(1.32) apps.call with no uses at all",
+      "manifest": {"name": "probe", "label": "Probe"},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.call",
+      "args": {"app": "browser", "target": "b1", "tool": "navigate"},
+      "result": "refused"
+    },
+    {
+      "about": "(1.32) apps.use of the app itself, even named in its uses",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["probe"]}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.use",
+      "args": {"app": "probe"},
+      "result": "refused"
+    },
+    {
+      "about": "(1.32) apps.call from the panel: the backend's alone",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["browser"]}},
+      "first_party": false,
+      "side": "panel",
+      "attached": [],
+      "call": "apps.call",
+      "args": {"app": "browser", "target": "b1", "tool": "navigate"},
+      "result": "refused"
+    },
+    {
+      "about": "(1.32) apps.call without its target",
+      "manifest": {"name": "probe", "label": "Probe", "capabilities": {"uses": ["browser"]}},
+      "first_party": false,
+      "side": "backend",
+      "attached": [],
+      "call": "apps.call",
+      "args": {"app": "browser", "tool": "navigate"},
+      "result": "invalid"
     }
   ],
   "install": [

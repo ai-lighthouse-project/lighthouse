@@ -199,6 +199,19 @@ export function check(
     if (!has(m, need)) throw failure("refused", asks(m, need));
     return;
   }
+  if (call === "apps.use" || call === "apps.call") {
+    // (1.32) `app` one its capabilities.uses names, never itself (the platform checks the instance is of its group)
+    const app = args.app;
+    if (app === m.name)
+      throw failure("refused", `${call}: ${labelOf(m)}'s own tools are its own to run, not another app's to call`);
+    const uses = m.capabilities?.uses;
+    if (!Array.isArray(uses) || !uses.includes(app))
+      throw failure(
+        "refused",
+        `${String(app)}: not an app ${labelOf(m)} uses (capabilities.uses names the apps it may)`,
+      );
+    return;
+  }
   if ((call === "agents.list" || call === "agents.states") && args.all && !has(m, "actors"))
     throw failure("refused", asks(m, "actors"));
   if (call === "agents.state" && !mine && !has(m, "actors"))

@@ -18,6 +18,8 @@ the panel's alone, a backend's the backend's: Refused):
     agents.transcript                  transcript, of an agent attached to it
     agents.close (1.19)                message_agents, of an agent attached to it (the platform closes only the
                                        instance's own: agents.list's `own`)
+    apps.use, apps.call (1.32)         `app` one its capabilities.uses names -- never itself: its own tools are its
+                                       own to run (the platform checks the instance called is of its group)
     events.read, events.subscribe      types it may read (Manifest.may_read): its own, the context types, the host's
                                        records of it; any other (another app's, the agents' own) named in `reads`
     events.insert                      types it may insert (Manifest.may_insert): its own, and the context types --
@@ -216,6 +218,13 @@ def check(manifest: Any, call: str, args: Dict[str, Any], attached: Collection[s
         need = "message_agents" if args.get("attach", True) is not False else "message_actors"
         if not _has(manifest, need):
             raise Refused(_asks(manifest, need))
+        return
+    if call in ("apps.use", "apps.call"):
+        app = args.get("app")
+        if app == getattr(manifest, "name", None):
+            raise Refused(f"{call}: {manifest.label}'s own tools are its own to run, not another app's to call")
+        if app not in (getattr(manifest.capabilities, "uses", None) or ()):
+            raise Refused(f"{app}: not an app {manifest.label} uses (capabilities.uses names the apps it may)")
         return
     if call in ("agents.list", "agents.states") and args.get("all") and not _has(manifest, "actors"):
         raise Refused(_asks(manifest, "actors"))

@@ -158,7 +158,9 @@ class Instance:
 @dataclass(frozen=True)
 class Caller:
     """Who made a tool call: an agent, `agent` (its group, harness, the folder it works in); or the user, from the
-    app's panel (`agent` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says. As a field,
+    app's panel (`agent` None) -- `panel` (1.2) that panel's id, as panels.on_open gave it, where it says; or (1.32)
+    another app of the group, as itself (its apps.call): `app` its name and `app_instance` the instance of it that
+    called, `agent` None. As a field,
     the agent is `channel`, its name before; on the wire (1.25) `agent` and `channel` alike (DESIGN.md, "Agent, not
     actor")."""
     channel: Optional[str] = None
@@ -167,6 +169,8 @@ class Caller:
     folder: Optional[str] = None
     panel: Optional[str] = None
     call: Optional[str] = None              # (1.14) this call's id while it is answered: the coordinate calls' `call`
+    app: Optional[str] = None               # (1.32) the app that called as itself (apps.call), no agent
+    app_instance: Optional[str] = None      # (1.32) and the instance of it that called
     #: (2026-12-10) set once the platform cancels this call -- its agent's harness stopped waiting for it (Esc, a call it
     #: had moved to the background stopped): a handler that waits looks at it and ends early. The app's own, never sent
     #: (to_dict leaves it out); None where no platform's request gives one (a Caller made by hand).
@@ -174,7 +178,7 @@ class Caller:
 
     @property
     def agent(self) -> Optional[str]:
-        """The agent that made the call (None: the user, from the app's panel)."""
+        """The agent that made the call (None: the user, from the app's panel; or, `app` said, another app)."""
         return self.channel
 
     def to_dict(self) -> dict:
@@ -184,13 +188,17 @@ class Caller:
             d.pop("panel", None)                  # (a caller from no panel says nothing of one, as before 1.2)
         if d.get("call") is None:
             d.pop("call", None)                   # (nor one with no call's id, as before 1.14)
+        if d.get("app") is None:
+            d.pop("app", None)                    # (nor one no app made, as before 1.32)
+            d.pop("app_instance", None)
         return d
 
     @classmethod
     def from_dict(cls, d: Any) -> "Caller":
         d = d if isinstance(d, dict) else {}
         return cls(channel=d.get("agent") or d.get("channel"), gatherer=d.get("gatherer"), harness=d.get("harness"),
-                   folder=d.get("folder"), panel=d.get("panel"), call=d.get("call"))
+                   folder=d.get("folder"), panel=d.get("panel"), call=d.get("call"), app=d.get("app"),
+                   app_instance=d.get("app_instance"))
 
 
 @dataclass

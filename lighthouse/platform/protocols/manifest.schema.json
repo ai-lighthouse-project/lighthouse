@@ -420,6 +420,7 @@
         "transcript": {"type": "boolean", "default": false},
         "edit_guard": {"type": "boolean", "default": false},
         "reads": {"type": "array", "items": {"type": "string"}, "default": []},
+        "uses": {"type": "array", "items": {"$ref": "#/$defs/app_name"}, "default": [], "description": "(1.32) the other apps of its group its backend uses as itself (apps.use, apps.call), by name"},
         "files": {"type": "boolean", "default": false},
         "commands": {"type": "boolean", "default": false},
         "docs": {"type": "boolean", "default": false},

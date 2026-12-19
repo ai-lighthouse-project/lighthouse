@@ -1,6 +1,6 @@
 {
   "$schema": "./definition.schema.json",
-  "protocol": "1.31",
+  "protocol": "1.32",
   "added": {
     "1.1": "ui.request_focus; a request's answer may be a file the platform serves (`file`: Response.file_at)",
     "1.2": "ui.native_stills, ui.native_drawn: a native page's still picture, drawn by its panel while it is covered; agents.harnesses; agents.list's agents with their hue, said, last and harness; ui.actors; agents.send to \"gatherer\": the group's coordinator agent, started if it has none; events.subscribe's channel; data.home; settings.get and the settings_changed handler (the app's own [[settings]]); the panel_opened and panel_closed handlers, and the panel a request (`panel`) or a tool call (its caller's `panel`) came from; the error kind \"busy\" (a refusal that may pass later: an agent's terminal busy); a request answered with frames (Response.stream: each {head, data}); the capability `context`, which events.insert of a context type (context_stream, environment_update) needs",
@@ -32,7 +32,8 @@
     "1.28": "machines.listing (a system call under organize, read only: no machine added, removed or reached): a machine's folders listed for a start box's Browse… (folders only, nothing placed there); agents.create's commands_folder: the folder its commands' executor opens at on another machine",
     "1.29": "instances.retitle: an app says what an instance shows now -- its title, which names it in the Dock's menu and the list, and a line under it there (a Browser's page and its address) -- as that changes",
     "1.30": "machines.listing of another Lighthouse instance of this server (`name` its `lighthouse:<id>`, as agents.create's `machine` names it): its folders listed there, for a start in `group` (`alone`: on its own, run under it) -- checked by the data server's router as a launch in that group (router 1.4)",
-    "1.31": "the names since the rename to Lighthouse, one each (DESIGN.md, \"Lighthouse, not Galaxia\", stage C2): a manifest's `lighthouse` alone (its key of before no longer read); the SDKs lighthouse_app, lighthouse_interface and @lighthouse/app, the harness lighthouse.testing, the panel kit at /_lighthouse/lighthouse.js as window.Lighthouse, the LIGHTHOUSE_* settings an app is started with, Lighthouse's own app `lighthouse` and its program tool lighthouse_exec. An app written for them says `lighthouse = \"1.31\"`, which a Lighthouse speaking 1.30 or older refuses as it stages it, before anything installed is replaced (\"update Lighthouse\")"
+    "1.31": "the names since the rename to Lighthouse, one each (DESIGN.md, \"Lighthouse, not Galaxia\", stage C2): a manifest's `lighthouse` alone (its key of before no longer read); the SDKs lighthouse_app, lighthouse_interface and @lighthouse/app, the harness lighthouse.testing, the panel kit at /_lighthouse/lighthouse.js as window.Lighthouse, the LIGHTHOUSE_* settings an app is started with, Lighthouse's own app `lighthouse` and its program tool lighthouse_exec. An app written for them says `lighthouse = \"1.31\"`, which a Lighthouse speaking 1.30 or older refuses as it stages it, before anything installed is replaced (\"update Lighthouse\")",
+    "1.32": "apps.use and apps.call: an app's backend uses another app of its group -- one its manifest names in capabilities.uses -- as an agent of the group may: an instance of it opened or taken, and its tools called, as the app (a tool's caller: `app` and `app_instance`, no agent)"
   },
   "frames": "application/vnd.lighthouse.frames",
   "system_capabilities": ["chat", "home", "organize", "regroup", "layout", "config", "manage_apps", "notifications", "coordinate", "contributions"],
@@ -714,6 +715,24 @@
       "stream": false,
       "since": "1.29",
       "doc": "what the instance shows now, said by its own app as it changes (a Browser's page): its title -- one line, 120 characters at most; \"\": none, its app's label shown -- which names it in the Dock's menu and the list, under the user's name for it where they gave one; and `detail`, a line more that says which it is (a Browser's page's address), shown under its title in the Dock's menu in place of its folder -- none, or \"\": its folder there, as before. Kept while the instance runs, not recorded: the title its `open` handler gave is the one it has again as it opens, until said again. An instance another Lighthouse instance opened is said by that one. 1.29"
+    },
+    "apps.use": {
+      "where": "backend",
+      "params": {"app": "string", "kept?": "string"},
+      "returns": "object",
+      "capability": "uses",
+      "stream": false,
+      "since": "1.32",
+      "doc": "an instance of app `app` -- one capabilities.uses names, never Lighthouse's own or an executor -- for this instance to use: `kept` (the id of one it was given before, which it keeps), while that is open in this instance's group; else one opened there, at this instance's folder, as an agent's apps_open opens one -> {instance, link}: the instance as instances.list has one, and the link that shows it (ag://<app>?instance=<id>). Never another group's, nor one another Lighthouse instance of the server runs. Refused from an instance no longer open. 1.32"
+    },
+    "apps.call": {
+      "where": "backend",
+      "params": {"app": "string", "target": "string", "tool": "string", "args?": "object"},
+      "returns": "object",
+      "capability": "uses",
+      "stream": false,
+      "since": "1.32",
+      "doc": "tool `tool` of app `app` -- one capabilities.uses names -- called on instance `target` (its id: an instance of it open in this instance's group, as apps.use gives one) with `args`, as this app: the app called is told a caller with no agent, `app` this app's name and `app_instance` this instance's id, and checks it as its own rules say -> its result, {content, isError}, as an agent's call gets it. A tool the app called refuses comes back as an error result, as an agent reads it. Refused: an instance of another group, one another Lighthouse instance of the server runs (an app's call is never carried to another instance), or a call from an instance no longer open. 1.32"
     },
     "badges.set": {
       "where": "both",

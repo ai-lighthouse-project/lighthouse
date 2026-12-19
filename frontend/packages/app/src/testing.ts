@@ -30,6 +30,7 @@ import type { Session } from "./session.ts";
 import type { Lighthouse } from "./types.ts";
 
 export { FakePlatform, hello, type FakeDocs } from "./fake-platform.ts";
+export { appsOf, type FakeApps } from "./fake-apps.ts"; // (1.32) the other apps an app uses, as the fake has them
 export { firstParty, loadManifest, manifestOf, offers, type Manifest } from "./manifest.ts";
 
 type Args = Record<string, unknown>;
