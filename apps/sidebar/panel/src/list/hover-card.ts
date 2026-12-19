@@ -54,11 +54,54 @@ export const hover = {
 // over what was just opened (the app's panel, its native page hidden under the card), held there by a pointer that never
 // moved -- or never left as the frame saw it (the desktop app's tests, its window out of sight: no pointerleave). So a card
 // for another item than the one shown waits for the pointer to move in the box (`held`), as no card comes back over what
-// a click opened till it does; the pointer moving there since the last draw (`moved`), shown as ever.
-const pointer = { moved: false, held: null as { from: From; key: string } | null };
-/** The list or the rail drawn again (list.ts, modes.ts): the pointer at rest over it, till it moves. */
+// a click opened till it does; the pointer moving there since the last draw (`moved`), shown as ever. Firefox tells
+// nothing of a row moved under a pointer at rest -- the rows slide to their places by transforms (slide.ts), which it
+// never hit-tests again -- so once they have, what is under the pointer where it was last seen in the box (`at`) is
+// asked of the box itself, and taken as that pointerover would be (`drawn`: the latest draw's ask alone).
+const pointer = {
+  moved: false,
+  held: null as { from: From; key: string } | null,
+  at: null as { from: From; x: number; y: number } | null,
+  drawn: 0,
+};
+/** The item a pointer over `t` would show the card of: none over an actor's own buttons, which say what they do. */
+function itemAt(t: Element | null): string | null {
+  const at = t && t.closest<HTMLElement>("[data-card]");
+  return at && !t!.closest(".save-btn, .close-btn, .f-acts, .pick") ? at.dataset.card! : null;
+}
+/** Item `k` come under the pointer in `from`: at rest since the last draw, the card shown put away and `k`'s held till
+ * the pointer moves; else its card, as ever. */
+function cameUnder(from: From, k: string | null): void {
+  pointer.held = null;
+  if (k && !pointer.moved && !(k === hover.key && from === hover.from)) {
+    pointer.held = { from, key: k }; // (drawn under a pointer at rest: its card once the pointer moves)
+    // (DESIGN.md 44.8) and the card shown put away: its item is no longer under the pointer -- the list moved under
+    // it (an app's row come into the Apps part above), the row it was of drawn elsewhere, not gone
+    if (hover.shown) cardHide();
+    return;
+  }
+  hoverTo(from, k);
+}
+/** The list or the rail drawn again (list.ts, modes.ts): the pointer at rest over it, till it moves -- and what is under
+ * it once its rows have slid (slideList, just after), unless the pointer has moved or left since, or the card is the
+ * keys'. */
 export function cardsDrawn(): void {
   pointer.moved = false;
+  const at = pointer.at,
+    drawn = ++pointer.drawn;
+  if (!at) return;
+  const still = () => drawn === pointer.drawn && !pointer.moved && pointer.at === at && !hover.keys;
+  requestAnimationFrame(() => {
+    const box = document.getElementById(at.from);
+    const sliding = (box ? box.getAnimations({ subtree: true }) : []).filter((a) =>
+      Number.isFinite(Number(a.effect?.getComputedTiming().endTime)),
+    );
+    void Promise.all(sliding.map((a) => a.finished.catch(() => {}))).then(() =>
+      requestAnimationFrame(() => {
+        if (still()) cameUnder(at.from, itemAt(document.elementFromPoint(at.x, at.y)));
+      }),
+    );
+  });
 }
 const HOVER_FROM: Record<From, () => boolean> = {
   rail: () => listMode === "folded",
@@ -294,21 +337,12 @@ export function start(): void {
     box.addEventListener("pointerover", (ev) => {
       if (ev.pointerType === "touch") return;
       hover.keys = false;
-      const t = ev.target as Element;
-      const at = t.closest<HTMLElement>("[data-card]");
-      const k = at && !t.closest(".save-btn, .close-btn, .f-acts, .pick") ? at.dataset.card! : null;
-      pointer.held = null;
-      if (k && !pointer.moved && !(k === hover.key && from === hover.from)) {
-        pointer.held = { from, key: k }; // (drawn under a pointer at rest: its card once the pointer moves)
-        // (DESIGN.md 44.8) and the card shown put away: its item is no longer under the pointer -- the list moved under
-        // it (an app's row come into the Apps part above), the row it was of drawn elsewhere, not gone
-        if (hover.shown) cardHide();
-        return;
-      }
-      hoverTo(from, k);
+      pointer.at = { from, x: ev.clientX, y: ev.clientY };
+      cameUnder(from, itemAt(ev.target as Element));
     });
     box.addEventListener("pointermove", (ev) => {
       if (ev.pointerType === "touch") return;
+      pointer.at = { from, x: ev.clientX, y: ev.clientY };
       pointer.moved = true;
       const h = pointer.held;
       if (!h || h.from !== from) return;
@@ -317,6 +351,7 @@ export function start(): void {
       hoverTo(from, h.key);
     });
     box.addEventListener("pointerleave", () => {
+      pointer.at = null;
       pointer.held = null;
       hoverTo(from, null);
     });
